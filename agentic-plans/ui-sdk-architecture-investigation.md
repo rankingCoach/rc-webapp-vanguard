@@ -5796,3 +5796,8 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
     - Standalone typing cases that need such a twin: "serializes, edits and republishes" (typed edits), "partial digits,
       IME, cross-section navigation and clearing", "digits typed one at a time", "multi-character insert".
       Non-typing cases (paste, keys, select-all, hit targets) are not affected by caret placement.
+- 2026-11-28 — final5 cut on ID-13 (a0ff02bc…, HEAD 00a515a7 = final4 + fb9c87dd + docs).
+  - Coverage attempt 1 was red on one unreproduced test (SearchableSelect differential; 1 in 51 runs; K 3.20).
+  - Attempt 2 was green (658/658, 4445).
+  - Package PASS; audits clean. Pack final5-a0ff02bce8b2.tgz.
+  - Compare vs final4: exactly dist/index-DateField.js. dist-wordpress/index.js is byte-identical to final4.
