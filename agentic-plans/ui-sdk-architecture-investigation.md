@@ -5821,3 +5821,67 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
     (12,207), V1's targeted sweep (655 records), the AgentConversationInspector runs and the WP smoke (B carry-over
     note).
   - Missing: candidate timing on final6 (host on battery; nothing timed on battery).
+
+## 37. Delivery requirement: beta publish from a release branch (2026-11-28, recorded by A)
+
+User (22:35, via watchdog): "i will want to publish a beta version at the end, that is possible only from a /release branch".
+Nothing executed. Branch name, new `release/*` vs the existing `release/file-manager-variants`, and the merge are the
+user's decision. No branch is created, merged or pushed by the agents.
+
+### 37.1 Facts (watchdog, local refs, no fetch; A re-read the cut delta)
+1. The feature branch contains all of origin/master (behind 0). Against origin/release/file-manager-variants it lacks only
+   the merge commit 2a9c54f2 (master into release), which carries no content.
+2. `npm run release` on a non-master branch runs `npm version <version>-<branch, non-alnum to '-'>.<rev-list --count HEAD>`
+   (`--no-git-tag-version`). Package version is 2.11.0 today. The rev count is 826 at HEAD; the cut head 9cd47878 is 821.
+   The beta's version string depends on the branch name and on the commit count of the release branch.
+3. 9cd47878..HEAD changes only files under `agentic-plans/`, which is not in package `files`.
+
+### 37.2 What a release-branch publish can differ in from the verified pack (final6-2d6c5c212547.tgz)
+TeamCity rebuilds from source, so the verified tarball is evidence for the source, not for the published bytes.
+1. `package.json` `version`. Expected to differ. Read (A): no version string is inlined in `dist/` or `dist-wordpress/`
+   (no `2.11.0` or branch name in the final6 pack). `dist/.version` holds `default`; `dist-wordpress/.version` is
+   absent from the final6 pack.
+2. Toolchain: there is no `engines` and no `.nvmrc` / `.node-version` in the repo. Node is NOT pinned (local cuts ran on
+   v22.16.0). pnpm is declared as `packageManager: pnpm@11.5.1`. A different Node on the agent can change minified
+   output, chunk hashes and chunk names.
+3. Install: `pnpm-lock.yaml` is tracked (lockfile 9.0, last changed db8296ce, 2026-11-19, @mui/material 9.5.0).
+   `package-lock.json` is gitignored and is not used by a clean checkout. A non-frozen install (`pnpm install`
+   without `--frozen-lockfile`) can resolve newer patch versions.
+4. Build-time generated content: `prepare`/`build` regenerate `dist/types` (vendor-mui-types) and the agent docs
+   (`generate-agent-docs.mjs` → `docs/`, `skills/`). Same source gives the same output unless the toolchain differs.
+
+### 37.3 Cheap post-publish check (proposal)
+1. `npm pack @rankingcoach/vanguard@<beta>` from registry.npmjs.org (the ~/.npmrc proxy may lag), then unpack.
+2. Normalised compare against final6-2d6c5c212547.tgz with the existing `compare-normalized.py`, for `dist/`,
+   `dist-wordpress/`, `docs/`, `skills/`, `scripts/`.
+3. Expected differences, named in advance:
+   1. `package.json` `version`.
+   2. Nothing else if Node and the lockfile match.
+   3. If Node differs: minified bytes, chunk hashes and file names under `dist*/`, with an equal file set after
+      hash-normalisation.
+   Anything outside these is a finding.
+4. Then one consumer smoke on the beta: the WP paired smoke, or V1's rc-webapp leg with the beta installed.
+
+### 37.4 What `files` ships, and public-safety reading (final6 pack file list read with `tar tzf`; no new pack run)
+1. Shipped: `LICENSE`, `README.md`, `package.json`, `dist/` (3453 entries), `dist-wordpress/` (585), `docs/` (301),
+   `skills/` (`skills/vanguard/SKILL.md`), `scripts/` (37 files; `.472` shipped 25). `agentic-plans/`: 0 entries,
+   confirmed not shipped.
+2. Grep of the unpacked final6 `docs/`, `skills/`, `README.md`, `scripts/`, `dist*/` for `/Users/`, `/private/tmp`,
+   `vanguard-verify`, thread ids (`mcp:launch`, UUIDs) and `agentic-plans`:
+   1. docs/, skills/, README.md, dist*/: clean.
+   2. scripts/ has 3 hits of internal wording, with no paths or ids:
+      1. `check-fallback-audit.mjs:5,15` reads `agentic-plans/mui-upgrade-gates/fallback-audit-allowlist.json`.
+         That file is NOT shipped, so the script cannot run from the package.
+      2. `check-eager-mui.mjs:21` mentions "watchdog decision, plan §36.3".
+      3. `_package-contents.spec.ts:37` mentions "watchdog licence point".
+3. New in `scripts/` since `.472` (12 files): 6 `_*.spec.ts` test files and the gate scripts `check-eager-mui`,
+   `check-fallback-audit`, `check-package-contents`, `check-wordpress-dynamic-imports`, `generate-agent-docs`,
+   `vendor-mui-types`. The specs and gate scripts are repo tooling, not consumer runtime. Whether they should ship
+   publicly is an OWNER DECISION. Options: narrow `files` to the scripts consumers run (postinstall-build, vanguard-cli,
+   vanguard-config, …), or ship as is (no secrets found). Changing `files` changes the package, so it needs a new cut.
+
+### 37.5 Tree state for a release branch
+1. The parked `src/core/_internal/InputBase/_TextFieldV9Compatibility.spec.tsx` (+35 lines, uncommitted, K 1.9) is a
+   working-tree change only. A branch made from a commit does not carry it, and the TeamCity build never sees it.
+2. Safe to leave behind. Committing it is K 1.9's owner call (keep it as a local characterisation, or drop it). It is
+   outside every gate input.
