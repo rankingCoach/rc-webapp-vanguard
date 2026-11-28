@@ -1,7 +1,7 @@
 # Vanguard rebuild: known issues and open items
 
-Build under test: `/Users/a.kott/vanguard-verify/packs/final-56fde55967ba.tgz` (sha256 `5a8ba1b9…6e402e83`, commit `76dff3f6`, branch `feature/ui-sdk-architecture-investigation`, not pushed). Compared against `2.10.0-release-file-manager-variants.472` at rc-webapp `3018e8d9c5a`.
-Owner decision 2026-11-23: this build is frozen as the testable build; the items below are tracked here and handled afterwards.
+QA build (decided-by-watchdog 2026-11-28): `/Users/a.kott/vanguard-verify/packs/final6-2d6c5c212547.tgz` (sha256 `b37f3e86…764b`), release input ID-15 `2d6c5c21…`, cut head `9cd47878`, branch `feature/ui-sdk-architecture-investigation`, not pushed. Compared against `2.10.0-release-file-manager-variants.472` at rc-webapp `3018e8d9c5a`. Supersedes final3 (`ea48a66b…`); final4 and final5 were candidates, never promoted.
+Earlier testable build: `final-56fde55967ba.tgz` (commit `76dff3f6`, owner decision 2026-11-23).
 Labels: `confirmed` = two independent methods agree; `single-source` = one harness; `open` = not yet examined.
 
 ## 1. New in this build (regressions or declared changes)

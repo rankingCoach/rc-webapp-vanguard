@@ -5809,3 +5809,14 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
     VALID.
   - Battery rule from now on: functional runs need at least 35%; nothing timed on battery.
   - Candidate, not yet promoted. Waiting for V2's cells on final6 and B's WP byte-compare plus sheet.
+- 2026-11-28 — PROMOTION (decided-by-watchdog): final6-2d6c5c212547.tgz (sha256 b37f3e86…764b, ID-15, cut head 9cd47878)
+  is the QA BUILD. final3 is superseded; final5 was never promoted.
+  - Evidence on final6:
+    - gates all first attempt
+    - compare vs final5: dist/index-DatePickerShell.js only; WP byte-identical
+    - V2: 120/120 functional cells equal vs shipped .472; tz 48/48 with the NaN-safe recorder (the old 9 display
+      differences withdrawn as recorder artifacts)
+  - Carried over, not re-run on final6, because only dist/index-DatePickerShell.js differs: the paired unit suite
+    (12,207), V1's targeted sweep (655 records), the AgentConversationInspector runs and the WP smoke (B carry-over
+    note).
+  - Missing: candidate timing on final6 (host on battery; nothing timed on battery).
