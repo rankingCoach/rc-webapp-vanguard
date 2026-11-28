@@ -20,7 +20,7 @@ import { DatePicker } from './DatePicker';
  *   NnAsync0 / NnAsync50: Nn answered after setTimeout 0 / 50 ms (form libraries, debounced setters)
  *   NnAfterRerender: an unrelated parent re-render with the same value first, then Nn after setTimeout 0
  * Parent actions inside a key list: '@clear' (the parent sets null), '@set:YYYY-MM-DD' (the parent sets a date),
- * '@blur' (focus leaves the field).
+ * '@blur' (focus leaves the field), '@rerender' (an unrelated parent re-render, the same value).
  */
 const meta = { title: 'Vanguard/DatePicker/Section Typing Parity' } satisfies Meta;
 export default meta;
@@ -32,7 +32,10 @@ const JAN_FIRST = Date.UTC(2026, 0, 1);
 const MARCH_THIRD = Date.UTC(2026, 2, 3);
 let showImpl: ((impl: 'frozen' | 'own' | null) => void) | null = null;
 let setExternal: ((value: number | null) => void) | null = null;
-let fixtureValue: number | undefined = FILLED;
+let rerenderParent: (() => void) | null = null;
+let fixtureValue: number | null | undefined = FILLED;
+// `EMPTY_NULL` as a start: the picker gets value={null} from the first render (a consumer with null state).
+const EMPTY_NULL = -1;
 let shape: Shape = 'Ni';
 let calls: string[] = [];
 let mounts = 0;
@@ -53,6 +56,7 @@ const Host = () => {
     setImpl(next);
   };
   setExternal = setValue;
+  rerenderParent = () => setTick((t) => t + 1);
   const stableStore = useCallback((next: number | null | undefined) => {
     record(next);
     setValue(next);
@@ -127,6 +131,7 @@ const observe = async (canvas: HTMLElement, impl: 'frozen' | 'own', section: str
   for (const key of keys) {
     if (key === '@clear') setExternal?.(null);
     else if (key === '@blur') (document.activeElement as HTMLElement | null)?.blur();
+    else if (key === '@rerender') rerenderParent?.();
     else if (key.startsWith('@set:')) setExternal?.(Date.parse(`${key.slice(5)}T00:00:00Z`));
     else await userEvent.keyboard(key);
     await new Promise((r) => setTimeout(r, 120));
@@ -150,7 +155,7 @@ const observe = async (canvas: HTMLElement, impl: 'frozen' | 'own', section: str
 const parity = (section: string, keys: string[], start: number | null, consumer: Shape): Story => ({
   render: () => <Host />,
   play: async ({ canvasElement }) => {
-    fixtureValue = start ?? undefined;
+    fixtureValue = start === EMPTY_NULL ? null : (start ?? undefined);
     shape = consumer;
     const frozen = await observe(canvasElement, 'frozen', section, keys);
     const own = await observe(canvasElement, 'own', section, keys);
@@ -345,3 +350,12 @@ export const ParentClearAfterBlurWhileInvalidDraftNs = parity('Month', ['0', '@b
 export const ParentClearAfterBlurWhileInvalidDraftNi = parity('Month', ['0', '@blur', '@clear'], FILLED, 'Ni');
 export const ParentClearAfterBlurWhileInvalidDraftNn = parity('Month', ['0', '@blur', '@clear'], FILLED, 'Nn');
 export const ParentClearAfterBlurWhileInvalidDraftNu = parity('Month', ['0', '@blur', '@clear'], FILLED, 'Nu');
+export const NnSyncEchoThenUnrelatedRerenderNn = parity('Month', ['0', '@rerender', '@rerender'], FILLED, 'Nn');
+export const ParentClearWithRerenderWhileInvalidDraftNn = parity('Month', ['0', '@clear', '@rerender'], FILLED, 'Nn');
+export const UnrelatedRerenderThenDigitNn = parity('Month', ['0', '@rerender', '1'], FILLED, 'Nn');
+export const NnSyncEchoThenUnrelatedRerenderNu = parity('Month', ['0', '@rerender', '@rerender'], FILLED, 'Nu');
+export const ParentClearWithRerenderWhileInvalidDraftNu = parity('Month', ['0', '@clear', '@rerender'], FILLED, 'Nu');
+export const UnrelatedRerenderThenDigitNu = parity('Month', ['0', '@rerender', '1'], FILLED, 'Nu');
+// Empty field, value null from the start, null consumer: every NaN publication is answered with a no-op null.
+export const EmptyNullTypeFullDateNn = parity('Day', ['1', '5', '0', '1', '2', '0', '2', '6'], EMPTY_NULL, 'Nn');
+export const EmptyNullTypeFullDateNu = parity('Day', ['1', '5', '0', '1', '2', '0', '2', '6'], EMPTY_NULL, 'Nu');
