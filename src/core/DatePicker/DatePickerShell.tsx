@@ -74,6 +74,12 @@ export const DatePickerShell = ({
   const accepted = useRef({ stamp: value, date: value === undefined ? null : moment(value) });
   const pendingField = useRef<{ date: Moment | null } | undefined>(undefined);
   const pendingSectionEdit = useRef(false);
+  // The shell's own last publication while it is an invalid date (a pending section edit, e.g. month "00"). Lifetime: set
+  // by `publish`, consumed by the FIRST null/undefined/NaN value that arrives (the consumer's echo, whether synchronous,
+  // after a timeout or after unrelated re-renders, which do not run the accept block), or replaced by the next
+  // publication, or cleared by a valid incoming value. Written only in the accept block below (it already runs during
+  // render and is idempotent under a double render: its condition is false the second time) and in `publish` (event).
+  const ownInvalidDraft = useRef<Moment | null>(null);
   const [, refreshField] = useState(0);
   if (pendingField.current || !Object.is(accepted.current.stamp, value)) {
     const pending = pendingField.current;
@@ -82,6 +88,14 @@ export const DatePickerShell = ({
       if (pending?.date && !pending.date.isValid()) date = pending.date;
       else if (!pending && pendingSectionEdit.current) date = accepted.current.date;
     }
+    // null/undefined/NaN while our own invalid draft is outstanding is the consumer's answer to it, not a parent clear:
+    // keep the draft (BoostDuration stores null for NaN). With no invalid draft outstanding, null still clears.
+    if ((value == null || Number.isNaN(value)) && ownInvalidDraft.current) {
+      date = ownInvalidDraft.current;
+      // One publication, one echo: the first null/undefined/NaN after it is consumed; a later one is a parent clear.
+      ownInvalidDraft.current = null;
+    }
+    if (typeof value === 'number' && !Number.isNaN(value)) ownInvalidDraft.current = null;
     accepted.current = {
       stamp: value,
       date,
@@ -189,6 +203,7 @@ export const DatePickerShell = ({
 
   const publish = (next: Moment | null) => {
     pendingField.current = { date: next };
+    ownInvalidDraft.current = next && !next.isValid() ? next : null;
     refreshField((version) => version + 1);
     onChange?.(next?.valueOf());
   };
