@@ -325,17 +325,18 @@ describe('DateCalendar own behaviour', () => {
   beforeEach(() => vi.setSystemTime(new Date(2024, 2, 15, 12)));
   afterEach(() => vi.useRealTimers());
 
-  it('keeps its own value without a value prop', () => {
+  // DateCalendar has no defaultValue prop: without `value` it starts empty and keeps the picked day itself.
+  it('starts empty and keeps its own selection without a value prop', () => {
     const changes: string[] = [];
     const view = render(
       <DateCalendar
         locale="en"
         reduceAnimations
-        defaultValue={date('2024-03-15')}
         onChange={(next) => changes.push(next?.format('YYYY-MM-DD') ?? 'null')}
       />,
     );
     try {
+      expect(view.container.querySelector('[role="gridcell"][aria-selected="true"]')).toBeNull();
       fireEvent.click(day(view.container, '2024-03-20'));
       expect(changes).toEqual(['2024-03-20']);
       expect(day(view.container, '2024-03-20').getAttribute('aria-selected')).toBe('true');
