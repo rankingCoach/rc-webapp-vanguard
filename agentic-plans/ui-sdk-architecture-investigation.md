@@ -5885,3 +5885,60 @@ TeamCity rebuilds from source, so the verified tarball is evidence for the sourc
    working-tree change only. A branch made from a commit does not carry it, and the TeamCity build never sees it.
 2. Safe to leave behind. Committing it is K 1.9's owner call (keep it as a local characterisation, or drop it). It is
    outside every gate input.
+
+## 38. ButtonBase extra commit: cause reading and fix proposal for a later cut (2026-11-28, A)
+
+Decision [decided-by-watchdog]: declared for final6 (K 1.4). Not fixed in this build: wall time is inside the band on all
+11 lanes (pagination +0.6%, band 1.4), and ButtonBase sits under every button, menu item and pagination item.
+
+### 38.1 Measured (V2 attrib.log, 2 runs, count-only, [single])
+One own ButtonBase re-renders alone in an extra commit per interaction (hosts `button[data-slot=pagination-item]`,
+`li[data-slot=menu-option]`). Pagination 11.6 → 13.1 commits per cycle; dropdown-file and dropdown-cover +1 per cycle
+(10 → 11). The matching `.472` commits carry MUI TouchRipple children. The delta reproduced; absolute counts run
+0.3–0.5 low against the harness.
+
+### 38.2 Cause (reading: the structure is certain, the exact step is a HYPOTHESIS until 38.4 runs)
+1. The update logic is a faithful port. MUI 9.5 `TouchRipple.js:395-412` `stop` uses the same exiting-ripple model and
+   returns `prevState` when no ripple is active; own `use-ripple.tsx:170-184` does the same. `setFocusVisible`:
+   MUI `ButtonBase.js:163/165/211/238/250`, own `ButtonBase.tsx:79/80/90/148/156`. Same writes, same conditions.
+2. Structural difference: MUI keeps the ripple list in a separate child fiber (TouchRipple). Own keeps it in a hook
+   inside ButtonBase (`use-ripple.tsx:52`, called at `ButtonBase.tsx:85`), so `focusVisible` and the ripple list share
+   ONE fiber.
+3. Hypothesis for the extra commit: React skips a no-op setState (eager bailout) only when the fiber AND its alternate
+   have no pending lanes. Blur and mouseleave fire two no-op writes: `setFocusVisible(false)` while already false
+   (`ButtonBase.tsx:156`), and a `stop()` with no active ripple, run from a microtask (`use-ripple.tsx:170`).
+   1. Own: both land on the same recently committed fiber. The first renders ButtonBase alone and leaves the alternate
+      dirty for the second, which gives the two identical "ButtonBase×1" commits V2 sees where `.472` has one.
+   2. MUI: the ripple no-op lands on the clean TouchRipple fiber and is skipped.
+   3. Not a timing split of real work: focus-visible and the ripple start use the same paths on both builds (the lazy
+      mount promise is `useLazyRipple` vs `use-ripple.tsx:186-215`, identical shape).
+
+### 38.3 Fix proposal (later cut, text only)
+1. Recommended, smallest: skip the no-op writes. `stopNow` returns early when a ref mirror of the ripple list has no
+   active ripple, and blur calls `setFocusVisible(false)` only when it is true.
+   1. Equivalence: a no-op stop never ran its `cb` before either. The callback effect is keyed on `state.items`, which
+      did not change; MUI behaves the same.
+   2. focus-visible class timing is unchanged, because the skipped write was false → false.
+2. Alternative: move the ripple state into a child component (TouchRipple layout). This matches MUI's fiber shape
+   exactly, but is a larger diff and changes which fiber re-renders on every ripple.
+3. What pins the behaviour:
+   1. `src/primitives/react/ButtonBase/_ripple-parity.spec.tsx`, `_use-ripple.spec.tsx`,
+      `_buttonbase-class-tokens.spec.tsx`.
+   2. The Pagination focus hand-over (`_Pagination.cleanup.spec.tsx`, `_PaginationParity.stories.tsx`).
+   3. 26 spec and story files that touch ripple or focus-visible: Button, Chip, Accordion, Slider, ToggleButton(Group),
+      Autocomplete, SearchableSelect, Drawer, Snackbar, Documents, AIAssistantPanel, and others.
+   4. V2's commit-count lanes.
+4. Risks:
+   1. A stale ref mirror skips a real stop. Mitigation: update the mirror inside the same updater.
+   2. Keyboard Space: `stop(cb → start)` relies on a real stop. Unchanged, because it only runs with an active ripple.
+   3. Touch: the delayed-start path at `use-ripple.tsx:147-152,160-166` is untouched.
+   4. Gate scope: ButtonBase is shared-level, so this needs the full spec project plus the junk-token check before pack
+      (standing rule), plus the storybook and coverage legs.
+5. Deciding test, red first (TDD): a jsdom React Profiler spec that mounts own and MUI 9.5 ButtonBase side by side, fires
+   the same mousedown / mouseup / click / mouseleave / blur sequence, and asserts equal commit counts per step. Red now
+   if 38.2.3 holds; green after the fix.
+
+### 38.4 Bundling
+If the owner narrows package `files` (37.4.3, needs a new cut anyway), A recommends this fix as the passenger, on two
+conditions: the red in 38.3.5 lands first, and the cut runs the full gate set it needs anyway. Without a new cut, keep it
+declared.
