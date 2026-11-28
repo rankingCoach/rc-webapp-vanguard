@@ -409,4 +409,71 @@ describe('internal DateField against frozen MUI X 9.17.0', () => {
       snap();
     });
   });
+
+  // The select-all handlers live on the sections container (MUI X PickersSectionList root), not on the group.
+  const sectionsContainer = (host: HTMLElement) => host.querySelector<HTMLElement>('.MuiPickersSectionList-root')!;
+
+  it('pastes a whole date into the sections container after Ctrl+A', () => {
+    pair({}, ({ select, snap, host }) => {
+      key(select(0), 'a', true);
+      paste(sectionsContainer(host), '04/18/2024');
+      snap();
+    });
+  });
+
+  it.each([
+    ['a typed whole date', '04/18/2024'],
+    ['an emptied field', ''],
+  ])('applies %s typed into the sections container after Ctrl+A', (_name, text) => {
+    pair({}, ({ select, snap, host }) => {
+      key(select(1), 'a', true);
+      const container = sectionsContainer(host);
+      container.textContent = text;
+      fireEvent.input(container, { inputType: text ? 'insertText' : 'deleteContentBackward', data: text || null });
+      snap();
+    });
+  });
+
+  // A click without a preceding mousedown (element.click(), some assistive-technology activations).
+  it('focuses the first section on a click on the field root without a press', () => {
+    pair({}, ({ snap, host }) => {
+      fireEvent.click(host.querySelector<HTMLElement>('.MuiPickersInputBase-root')!);
+      snap();
+    });
+  });
+
+  it('selects the first section on a click on the label', () => {
+    pair({}, ({ snap, host }) => {
+      fireEvent.click(host.querySelector<HTMLElement>('label')!);
+      snap();
+    });
+  });
+
+  it('parses a value written into the hidden input (autofill)', () => {
+    pair({}, ({ snap, host }) => {
+      fireEvent.change(serializedDateInput(host), { target: { value: '05/19/2024' } });
+      snap();
+    });
+  });
+});
+
+// DECLARED DIFFERENCE (decided-by-watchdog 2026-11-28): programmatic focus of the hidden input (tabIndex -1,
+// aria-hidden; e.g. a native form's reportValidity on a required, empty date). MUI X 9.17 leaves focus on that hidden
+// input with no section active (focus on an element hidden from assistive technology); the own DateField moves focus to
+// the first section and selects it. Reach (A, by reading, 2026-11-28): the public DatePicker exposes no ref to the
+// input (.472 and HEAD DatePickerProps), and the Vanguard Form's native <form> sets noValidate (Form.tsx:227-229), so
+// rc-webapp has no path that focuses the hidden input.
+describe('internal DateField, declared difference from MUI X 9.17.0', () => {
+  it('moves programmatic focus of the hidden input to the first section', () => {
+    const view = render(<DateField {...options} onChange={() => undefined} />);
+    try {
+      act(() => serializedDateInput(view.container).focus());
+      const first = dateSection(serializedDateInput(view.container), 0);
+      expect(document.activeElement).toBe(first);
+      expect(window.getSelection()?.toString()).toBe('03');
+    } finally {
+      view.unmount();
+      window.getSelection()?.removeAllRanges();
+    }
+  });
 });

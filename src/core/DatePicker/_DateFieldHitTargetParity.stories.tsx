@@ -33,7 +33,7 @@ const Host = () => {
   );
 };
 
-type Target = 'separator0' | 'separator1' | 'paddingLeft' | 'paddingRight';
+type Target = 'separator0' | 'separator1' | 'paddingLeft' | 'paddingRight' | 'containerGap';
 const observe = async (canvas: HTMLElement, impl: 'reference' | 'own', target: Target) => {
   showImpl?.(impl);
   const root = await waitFor(() => {
@@ -44,7 +44,19 @@ const observe = async (canvas: HTMLElement, impl: 'reference' | 'own', target: T
   const separators = [...root.querySelectorAll<HTMLElement>('.MuiPickersInputBase-sectionAfter')].filter((span) =>
     span.textContent?.trim(),
   );
-  if (target === 'separator0' || target === 'separator1') {
+  if (target === 'containerGap') {
+    // A press on the sections container itself between two sections (the gap branch of the field's mousedown
+    // resolver: the closest section by x). Dispatched on the container so the target is the container, at the real x
+    // just right of the Day section's right edge.
+    const container = root.querySelector<HTMLElement>('.MuiPickersSectionList-root')!;
+    const day = root.querySelector<HTMLElement>('[data-sectionindex="0"]')!.getBoundingClientRect();
+    const y = day.top + day.height / 2;
+    for (const type of ['mousedown', 'mouseup', 'click']) {
+      container.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: day.right + 1, clientY: y }),
+      );
+    }
+  } else if (target === 'separator0' || target === 'separator1') {
     const span = separators[target === 'separator0' ? 0 : 1];
     if (span) await userEvent.click(span);
   } else {
@@ -77,3 +89,4 @@ export const ClickFirstSeparator = parity('separator0');
 export const ClickSecondSeparator = parity('separator1');
 export const ClickPaddingLeft = parity('paddingLeft');
 export const ClickPaddingRight = parity('paddingRight');
+export const PressSectionsContainerGap = parity('containerGap');

@@ -154,10 +154,12 @@ export const DateField = (props: DateFieldProps) => {
     publish(next);
   };
 
-  const clear = () => {
+  // `keepAll`: an input event that empties the select-all editor (cut, delete of the selection) keeps every section
+  // selected in MUI X; Backspace/Delete keys go back to the first section.
+  const clear = (keepAll = false) => {
     characterQuery.current = null;
     setParts(sectionValues(adapter, model, null));
-    setSelection(0);
+    if (!keepAll) setSelection(0);
     publish(null);
   };
 
@@ -371,17 +373,27 @@ export const DateField = (props: DateFieldProps) => {
             if (!list.contains(document.activeElement)) spin(0)?.focus();
             return;
           }
+          // MUI X findClosestSectionIndexToPoint: the spinbutton whose centre is closest to the press (separators are
+          // not part of the distance).
           let closest = 0;
           let distance = Number.POSITIVE_INFINITY;
-          sections.forEach((element, index) => {
-            const box = element.getBoundingClientRect();
-            const d = Math.min(Math.abs(event.clientX - box.left), Math.abs(event.clientX - box.right));
+          sections.forEach((_element, index) => {
+            const box = spin(index)?.getBoundingClientRect();
+            if (!box) return;
+            const d = Math.abs(event.clientX - (box.left + box.right) / 2);
             if (d < distance) {
               distance = d;
               closest = index;
             }
           });
           spin(closest)?.focus();
+        }}
+        onClick={() => {
+          // MUI X handleClick: a click without a preceding mousedown (element.click(), some assistive-technology
+          // activations) focuses the first section; after a real press the mousedown resolver already focused one.
+          const list = editor.current;
+          if (disabled || selection === 'all' || !list || list.contains(list.ownerDocument.activeElement)) return;
+          list.querySelector<HTMLElement>('[data-sectionindex="0"] [role="spinbutton"]')?.focus();
         }}
         onBlur={(event) => {
           const focus = event.currentTarget.ownerDocument.activeElement;
@@ -406,7 +418,7 @@ export const DateField = (props: DateFieldProps) => {
                   const text = event.currentTarget.textContent ?? '';
                   event.currentTarget.textContent = serialized || format;
                   if (text) changeFullDate(text);
-                  else clear();
+                  else clear(true);
                 }
               : undefined
           }
