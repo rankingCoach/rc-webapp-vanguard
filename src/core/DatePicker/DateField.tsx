@@ -120,10 +120,23 @@ export const DateField = (props: DateFieldProps) => {
     if (target) selectContents(target);
   }, [parts, selected, selection]);
 
-  const publish = (next: Moment | null) => {
-    const previous = value;
-    if (previous === next || (previous?.isValid() && next?.isValid() && previous.valueOf() === next.valueOf())) return;
-    if (previous && next && !previous.isValid() && !next.isValid()) return;
+  const same = (a: Moment | null | undefined, b: Moment | null) =>
+    a === b ||
+    Boolean(a?.isValid() && b?.isValid() && a.valueOf() === b.valueOf()) ||
+    Boolean(a && b && !a.isValid() && !b.isValid());
+  // `typed`: a section edit by the user. Inside the DatePicker, MUI X (.472) calls onChange on such an edit even when the
+  // date is unchanged (re-typing the shown digit); parent-driven replacements stay de-duplicated.
+  const publish = (next: Moment | null, typed = false) => {
+    // Skip only when the consumer already has this value: the parent's `value` AND, when the field published since,
+    // its last publication. Inside the DatePicker the parent keeps its last valid date while an edit passes through an
+    // invalid one (month "00"), so completing the section back to that date must still be published (V2 final4:
+    // month "0","1" left the consumer at NaN with 15.01.2026 on screen).
+    if (
+      !(typed && pickerSectionEditing && next?.isValid()) &&
+      same(value, next) &&
+      (lastPublication.current === undefined || same(lastPublication.current, next))
+    )
+      return;
     lastPublication.current = next;
     if (next?.isValid()) lastValid.current = next;
     if (controlledValue === undefined) setUncontrolledValue(next);
@@ -139,7 +152,7 @@ export const DateField = (props: DateFieldProps) => {
     // The picker keeps its last draft until the parent accepts a complete, valid edit.
     if (!pickerSectionEditing || !date?.isValid()) setParts(draft);
     if (date?.isValid()) {
-      publish(complete ? adapter.mergeDateAndTime(date, lastValid.current) : date);
+      publish(complete ? adapter.mergeDateAndTime(date, lastValid.current) : date, true);
     } else if (onUnpublishedSectionEdit && (value ? !value.isValid() : !complete)) {
       onUnpublishedSectionEdit();
     } else if (complete || value) {
@@ -262,7 +275,13 @@ export const DateField = (props: DateFieldProps) => {
     }
     const advance = digits.length === section.token.length || Number(digits) * 10 > max;
     characterQuery.current = advance ? null : { index, prefix: digits, expires: now + 5000 };
-    if (Number(digits) >= min || !advance) updatePart(index, digits.padStart(section.token.length, '0'), advance);
+    // MUI X: a section typed to its full length is applied and advances even below its minimum (month "00").
+    const full = digits.length === section.token.length;
+    if (Number(digits) >= min || !advance || full)
+      updatePart(index, digits.padStart(section.token.length, '0'), advance);
+    // Inside the DatePicker a key that leaves the date unchanged (re-typing the shown digit) re-renders nothing, so the
+    // reset text above stays unselected and the next key would insert at the caret. MUI X keeps the section selected.
+    if (!advance && selected) selectContents(event.currentTarget);
   };
 
   const handlePaste = (event: React.ClipboardEvent, index: number | 'all') => {

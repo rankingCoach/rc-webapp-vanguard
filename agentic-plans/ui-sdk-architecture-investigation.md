@@ -5783,3 +5783,16 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
   - Browser disconnect (K 3.11): display-off is the cause for 2 of 3 sightings; caffeinate -dims and the power-event
     guard are in place.
   - Tooling: diag-run-trap.sh now fails if the run dir exists; slots run under caffeinate -dims with a lid check.
+- 2026-11-28 — reject13 (V2, final4 vs .472). Month "01", type "1", "3": .472 → 03 and advance; ours stays 01.
+  - Cause: the key leaves the date unchanged. Inside the DatePicker (`pickerSectionEditing`) nothing re-renders, so the
+    text reset in handleInput stays unselected and the browser inserts "3" at the caret ("013", rejected). Pre-existing;
+    the value outcome is the same on final3.
+  - Lesson for the differential suite:
+    - Standalone DateField differentials do not cover the picker composition (`pickerSectionEditing`).
+    - Helpers that set section text (`type()`) model a REPLACE, never a caret insert.
+    - Digit-typing cases therefore need a DatePicker-level, real-keyboard twin. Covered now by
+      `_DatePickerSectionTypingParity.stories.tsx` (Chromium `userEvent.keyboard`, own vs the .472 wrapper), plus the
+      jsdom keystroke model `_DatePickerSectionTyping.differential.spec.tsx` (supporting, not evidence).
+    - Standalone typing cases that need such a twin: "serializes, edits and republishes" (typed edits), "partial digits,
+      IME, cross-section navigation and clearing", "digits typed one at a time", "multi-character insert".
+      Non-typing cases (paste, keys, select-all, hit targets) are not affected by caret placement.
