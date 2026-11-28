@@ -5942,3 +5942,35 @@ One own ButtonBase re-renders alone in an extra commit per interaction (hosts `b
 If the owner narrows package `files` (37.4.3, needs a new cut anyway), A recommends this fix as the passenger, on two
 conditions: the red in 38.3.5 lands first, and the cut runs the full gate set it needs anyway. Without a new cut, keep it
 declared.
+
+### 38.5 Result of the jsdom Profiler spec (2026-11-28 23:50, one run, [single])
+Out-of-tree spec `/Users/a.kott/vanguard-verify/logs/buttonbase-commits.noindex/` (fake DevTools hook: per commit, the
+components with PerformedWork and the hook indices whose state changed). It mounts own and MUI 9.5 ButtonBase in
+separate roots.
+
+| Step | own commits | MUI commits |
+|---|---|---|
+| mousedown + focus | 2 (ButtonBase h1,h17; ButtonBase h3) | 2 (ButtonBase + TouchRipple mount; TouchRipple h4 ripple) |
+| mouseup | 1 (ButtonBase h3) | 1 (TouchRipple h4) |
+| click | 0 | 0 |
+| mouseleave | 1 (empty: nothing performed work) | 1 (Ripple exit) |
+| ripple exit (700 ms) | 1 (ButtonBase h3) | 1 (TouchRipple h4) |
+| blur | 1 (ButtonBase h1) | 1 (ButtonBase h6) |
+| keyboard Tab focus | 1 | 2 |
+| Enter | 0 | 0 |
+| keyboard blur | 1 | 1 |
+| total | 8 | 9 |
+
+1. Admission:
+   1. Known-good (mouseup, click, exit equal): holds.
+   2. Known-bad (expected +1 at blur or mouseleave): FAILED. Blur is 1 vs 1, mouseleave 1 vs 1.
+2. Conclusion: the 38.2.3 hypothesis is REFUTED in jsdom, and the guard proposal in 38.3.1 is withdrawn. A bare own
+   ButtonBase does not commit more than MUI's per mouse interaction.
+3. The lane's +1 has another source that jsdom does not reproduce. Candidates (unmeasured):
+   1. Chromium's real pointer and focus-visible sequence (pointerdown/up, `:focus-visible` heuristics).
+   2. Hover moving to the next item.
+   3. The parent context (Menu list or Pagination) re-rendering one ButtonBase.
+4. Answered: "ButtonBase alone" (own) and "TouchRipple children" (`.472`) are the SAME ripple commits on different
+   fibers.
+5. Next, if wanted: a browser-side per-step split in V2's lane (which DOM event precedes the extra commit). No fix until
+   then.
