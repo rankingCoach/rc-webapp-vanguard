@@ -359,6 +359,7 @@ Source: `/Users/a.kott/PhpstormProjects/mgm/rc-webapp/tmp/research/vanguard-ui-s
 1. Root entry: **no** `redux`/`@reduxjs/toolkit`/`redux-persist` in production. `react-redux` only in `use-legacy-dispatch.ts` until rc-webapp's fork binds dispatch, then optional.
 2. Dead: 5 slices, `use-global-slice` + `GlobalReducer` helpers, PersistGates/get-persistor (not reached).
 3. ListPage* / ReviewsTypesCheckboxGroup: not reached by rc-webapp, so they're rebuilt on the seam (internal, class a).
+4. Observed 2026-11-28 (A, jsdom, packs): final6 mounts `PhoneNumber` with no redux `<Provider>`; shipped `.472` throws "could not find react-redux context value". Additive difference from the redux-optional work, expected, not a finding.
 
 ### D8 (revised after reading Select's characterization spec). Popup host = portal into `document.body` + OverlayStacking, not top layer (PROPOSED)
 1. `_Select.mui.spec.tsx` pins:
