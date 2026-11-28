@@ -74,6 +74,14 @@ export const MenuPopup = (props: MenuPopupProps) => {
   if (wasOpen.current && !open && !exiting) setExiting(true);
   wasOpen.current = open;
 
+  // The last position written per paper node. The browser serialises style values (transform-origin as "0px 0px"), so
+  // comparing with what was written, not with `paper.style`, is what lets idle re-renders skip the write.
+  const written = useRef<{ paper: HTMLElement | null; top: string; left: string; origin: string }>({
+    paper: null,
+    top: '',
+    left: '',
+    origin: '',
+  });
   const position = useCallback(() => {
     const paper = paperRef.current;
     if (!paper || !anchorEl) return;
@@ -85,24 +93,31 @@ export const MenuPopup = (props: MenuPopupProps) => {
       viewport: { width: window.innerWidth, height: window.innerHeight },
       marginThreshold,
     });
-    paper.style.top = p.top;
-    paper.style.left = p.left;
-    paper.style.transformOrigin = p.transformOrigin;
+    // Idle re-renders write nothing: only a changed position touches the paper's style.
+    const last = written.current.paper === paper ? written.current : { paper, top: '', left: '', origin: '' };
+    if (last.top !== p.top) paper.style.top = p.top;
+    if (last.left !== p.left) paper.style.left = p.left;
+    if (last.origin !== p.transformOrigin) paper.style.transformOrigin = p.transformOrigin;
+    written.current = { paper, top: p.top, left: p.left, origin: p.transformOrigin };
   }, [anchorEl, anchorOrigin, transformOrigin, marginThreshold]);
+  // Callers pass anchorOrigin/transformOrigin as inline objects (Menu.tsx defaults), so `position` is a new function on
+  // most renders. The effects read it through a ref: a re-render must not restart the Grow enter or re-add listeners.
+  const positionRef = useRef(position);
+  positionRef.current = position;
 
   // Enter: position, then run the Grow transition from the hidden state.
   // biome-ignore lint/correctness/useExhaustiveDependencies: paperNode rearms position + Grow when the paper attaches after open (pruning skips the enter on delayed attach; B log "MenuPopup committed paper")
   useLayoutEffect(() => {
     const paper = paperRef.current;
     if (!open || !paper) return;
-    position();
+    positionRef.current();
     paper.style.opacity = '0';
     paper.style.transform = GROW_HIDDEN_TRANSFORM;
     void paper.offsetHeight; // reflow so the transition starts from the hidden styles
     paper.style.transition = growTransition('enter', paper.clientHeight);
     paper.style.opacity = '1';
     paper.style.transform = 'none';
-  }, [open, position, paperNode]);
+  }, [open, paperNode]);
 
   // Exit: reverse Grow, unmount when done.
   useLayoutEffect(() => {
@@ -116,12 +131,18 @@ export const MenuPopup = (props: MenuPopupProps) => {
     return () => clearTimeout(t);
   }, [exiting]);
 
+  // MUI Popover re-positions after every render while open (Popover.js `useEffect` without deps), so a parent re-render
+  // after the anchor moved puts the paper back on the anchor.
+  useEffect(() => {
+    if (open) position();
+  });
+
   useEffect(() => {
     if (!open) return undefined;
-    const onResize = () => position();
+    const onResize = () => positionRef.current();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [open, position]);
+  }, [open]);
 
   // Tab closes the menu (MUI Menu's handleListKeyDown); everything else is MenuList's.
   const handleListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {

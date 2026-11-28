@@ -1,8 +1,11 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { MenuItem as MuiMenuItem } from '@mui/material';
 import { Menu, MenuItemConfig, MenuProps } from '@vanguard/Menu/Menu';
+import { Select } from '@vanguard/Select/Select';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
-import React, { useState } from 'react';
+import MuiMenu from './MuiMenuFallback';
+import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 /**
@@ -224,5 +227,189 @@ export const BackdropClickClosesMenu: Story = {
     // waitClosed also proves no leftover portal node
     await waitClosed();
     await expect(onCloseSpy).toHaveBeenCalledWith('backdropClick');
+  },
+};
+
+/**
+ * The paper follows an anchor that moves AFTER open (V1, MediaLibrary tag filter: .472 paper at the anchor's left,
+ * final3 16 px short). MUI Popover re-positions after every render while open (Popover.js `useEffect` without deps), so
+ * a parent re-render after the anchor moved puts the paper back on the anchor; the shift here is 16 px, 50 ms after open.
+ * Own Menu and Select (MenuPopup) are compared with MUI Menu and MUI Select (TextField select): same delta to the anchor.
+ */
+const SHIFT = 16;
+// Module constants, as the tag filter passes them (MediaBrowserTagFilter.tsx MENU_ANCHOR_ORIGIN/MENU_TRANSFORM_ORIGIN):
+// stable origins keep the own Menu's position callback stable, so only a per-render re-position can follow the anchor.
+const ANCHOR_ORIGIN = { vertical: 'bottom', horizontal: 'left' } as const;
+const TRANSFORM_ORIGIN = { vertical: 'top', horizontal: 'left' } as const;
+const useShiftAfterOpen = (open: boolean) => {
+  const [shift, setShift] = useState(0);
+  useEffect(() => {
+    if (!open) return undefined;
+    // After the Grow enter has settled, as on the tag filter (.472 re-positions about 120-290 ms after open).
+    const t = setTimeout(() => setShift(SHIFT), 400);
+    return () => clearTimeout(t);
+  }, [open]);
+  return shift;
+};
+const ShiftingMenu = ({ impl }: { impl: 'own' | 'mui' }) => {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const shift = useShiftAfterOpen(Boolean(anchorEl));
+  const close = () => setAnchorEl(null);
+  return (
+    <div style={{ padding: '16px 80px', display: 'flex' }}>
+      <span style={{ display: 'inline-block', width: shift }} />
+      <button
+        data-testid={`shift-anchor-${impl}`}
+        style={{ width: 140, height: 36 }}
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+      >
+        {`Open ${impl}`}
+      </button>
+      {impl === 'own' ? (
+        <Menu
+          testId={'shift-menu-own'}
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={close}
+          items={items}
+          anchorOrigin={ANCHOR_ORIGIN}
+          transformOrigin={TRANSFORM_ORIGIN}
+        />
+      ) : (
+        <MuiMenu
+          data-testid={'shift-menu-mui'}
+          anchorEl={anchorEl}
+          open={Boolean(anchorEl)}
+          onClose={close}
+          anchorOrigin={ANCHOR_ORIGIN}
+          transformOrigin={TRANSFORM_ORIGIN}
+        >
+          {items.map((item) => (
+            <MuiMenuItem key={item.key}>{item.children}</MuiMenuItem>
+          ))}
+        </MuiMenu>
+      )}
+    </div>
+  );
+};
+const paperLeftMinusAnchor = async (anchor: HTMLElement) => {
+  const paper = await waitFor(() => {
+    const p = document.querySelector<HTMLElement>('.MuiMenu-paper, .MuiPopover-paper');
+    if (!p) throw new Error('no paper');
+    return p;
+  }, SETTLE);
+  await waitFor(() => expect(getComputedStyle(paper).transform).toBe('none'), SETTLE);
+  await new Promise((r) => setTimeout(r, 700));
+  return Math.round(paper.getBoundingClientRect().left - anchor.getBoundingClientRect().left);
+};
+
+export const FollowsAnchorMovedAfterOpen: Story = {
+  render: () => (
+    <>
+      <ShiftingMenu impl="mui" />
+      <ShiftingMenu impl="own" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const deltas: Record<string, number> = {};
+    for (const impl of ['mui', 'own'] as const) {
+      const anchor = within(canvasElement).getByTestId(`shift-anchor-${impl}`);
+      await userEvent.click(anchor);
+      deltas[impl] = await paperLeftMinusAnchor(anchor);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(document.querySelector('.MuiMenu-paper, .MuiPopover-paper')).toBeNull(), SETTLE);
+    }
+    await expect({ own: deltas.own }).toEqual({ own: deltas.mui });
+  },
+};
+
+/**
+ * Re-positioning after every render must not write the paper's style when nothing moved, and must never send the paper
+ * back to the hidden Grow state (opacity 0) while open. On HEAD the default (inline) origins restarted the Grow enter on
+ * every parent re-render: Menu (Menu.tsx default origins) and Select (SelectTextField.tsx:587-588 default origins).
+ */
+const useTicks = (active: boolean) => {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!active) return undefined;
+    const t = setInterval(() => setTick((n) => n + 1), 40);
+    return () => clearInterval(t);
+  }, [active]);
+};
+const TickingMenu = () => {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  useTicks(Boolean(anchorEl));
+  return (
+    <div style={{ padding: 80 }}>
+      <button
+        data-testid={'tick-anchor'}
+        style={{ width: 140, height: 36 }}
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+      >
+        {'Open'}
+      </button>
+      <Menu
+        testId={'tick-menu'}
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+        items={items}
+      />
+    </div>
+  );
+};
+const selectOptions = items.map((item, i) => ({
+  key: String(item.key),
+  value: String(i),
+  title: String(item.children),
+}));
+const TickingSelect = () => {
+  const [ticking, setTicking] = useState(false);
+  useTicks(ticking);
+  return (
+    <div style={{ padding: 80, width: 320 }} data-testid={'tick-select'} onClickCapture={() => setTicking(true)}>
+      <Select options={selectOptions} value={'0'} onChange={() => undefined} />
+    </div>
+  );
+};
+const watchIdlePaper = async () => {
+  const paper = await waitFor(() => {
+    const p = document.querySelector<HTMLElement>('.MuiMenu-paper, .MuiPopover-paper');
+    if (!p) throw new Error('no paper');
+    return p;
+  }, SETTLE);
+  await waitFor(() => expect(getComputedStyle(paper).transform).toBe('none'), SETTLE);
+  let writes = 0;
+  let hidden = 0;
+  // Each record's oldValue is the style before that write, so a hidden Grow state shows up even when the same task
+  // restores opacity 1 before the observer runs.
+  const observer = new MutationObserver((records) => {
+    writes += records.length;
+    hidden += records.filter((record) => /opacity:\s*0(;|$)/.test(record.oldValue ?? '')).length;
+  });
+  observer.observe(paper, { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+  // About 10 parent re-renders while open, nothing moves.
+  await new Promise((r) => setTimeout(r, 450));
+  observer.disconnect();
+  return { writes, hidden };
+};
+
+export const NoPaperStyleWritesOnIdleRerender: Story = {
+  render: () => <TickingMenu />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('tick-anchor'));
+    await expect(await watchIdlePaper()).toEqual({ writes: 0, hidden: 0 });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('.MuiMenu-paper')).toBeNull(), SETTLE);
+  },
+};
+
+export const SelectNoPaperStyleWritesOnIdleRerender: Story = {
+  render: () => <TickingSelect />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(within(canvasElement).getByTestId('tick-select')).getByRole('combobox'));
+    await expect(await watchIdlePaper()).toEqual({ writes: 0, hidden: 0 });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.querySelector('.MuiMenu-paper, .MuiPopover-paper')).toBeNull(), SETTLE);
   },
 };
