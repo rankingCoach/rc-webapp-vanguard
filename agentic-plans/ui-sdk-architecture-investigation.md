@@ -5801,3 +5801,11 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
   - Attempt 2 was green (658/658, 4445).
   - Package PASS; audits clean. Pack final5-a0ff02bce8b2.tgz.
   - Compare vs final4: exactly dist/index-DateField.js. dist-wordpress/index.js is byte-identical to final4.
+- 2026-11-28 — final6 cut on ID-15 (2d6c5c21…, HEAD 9cd47878).
+  - Every leg first time; pack final6-2d6c5c212547.tgz, sha256 b37f3e86…
+  - Compare vs final5: dist/index-DatePickerShell.js only; WP byte-identical.
+  - Power: static, spec, storybook and coverage ran on AC. The package leg switched to battery at about 20:06:35 (pmset
+    "Using Batt (Charge: 100)"). There was no sleep or display event and the leg has no timing content, so it stays
+    VALID.
+  - Battery rule from now on: functional runs need at least 35%; nothing timed on battery.
+  - Candidate, not yet promoted. Waiting for V2's cells on final6 and B's WP byte-compare plus sheet.
