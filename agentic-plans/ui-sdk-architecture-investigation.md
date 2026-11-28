@@ -5764,3 +5764,22 @@ behaviour, NOT for the .472 Vanguard wrapper (which used them only inside DatePi
   actual path is v2/. Metadata only in .git/worktrees/; no checkout, branch or commit change here. `git worktree list`
   shows 23 entries, among them two older V2 worktrees (v2-wt-32a6b93a…, v2-wt-9d3b75b). Clean-up is mine, at the end,
   once the trees are no longer evidence. V2 will use COW copies of the release-input snapshots from now on.
+- 2026-11-28 — final4 work, after the owner's "restart everything" and resume.
+  - The 3 confirmed visual differences:
+    - Optimiser card: closed, build stack text (K 1.20).
+    - Tooltip 8 px: accepted as final3, the owner's call (K 1.19).
+    - Tag-filter menu: fixed in 2619abeb. MenuPopup now re-positions per render, skips idle writes, and no longer replays the
+      Grow. Red on HEAD: -16, 44 writes, 22/24 hidden. Changes dist-wordpress through Select (K 1.17).
+  - DatePicker coverage gate, option (b):
+    - 0537f659: reselect after a rejected multi-character insert.
+    - 8a3fddf4: select-all clear, press-free click, gap press by spinbutton centre; hidden-input focus declared (K 1.18).
+    - 180f51df + b750ba5a: DatePickerShell 99.31/91.6, DateCalendar 98.39/92.51 and DateField 100/92.85 join
+      coverage-files.json (38 files).
+  - Retention (K 1.1, 2.7):
+    - The selection hypothesis is refuted.
+    - Native text input in a direct Drawer leaks on both builds; .472 Vanguard Input releases, final3 own Input does not.
+    - V2's production bisect excludes CSS/class, animation handler, control and autofill.
+    - Open: the transition census, then focus-change, ref, label/id, blur and spellCheck arms (V2).
+  - Browser disconnect (K 3.11): display-off is the cause for 2 of 3 sightings; caffeinate -dims and the power-event
+    guard are in place.
+  - Tooling: diag-run-trap.sh now fails if the run dir exists; slots run under caffeinate -dims with a lid check.
