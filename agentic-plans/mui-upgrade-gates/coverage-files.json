@@ -7,6 +7,7 @@
   "src/core/Button/Button.tsx",
   "src/core/Collapse/Collapse/Collapse.tsx",
   "src/core/DatePicker/DateCalendar.tsx",
+  "src/core/DatePicker/DateField.tsx",
   "src/core/DatePicker/DatePicker.tsx",
   "src/core/DatePicker/DatePickerShell.tsx",
   "src/core/DateRangeInput/DateRangeInput.tsx",
