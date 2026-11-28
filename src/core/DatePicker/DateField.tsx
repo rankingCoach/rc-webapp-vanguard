@@ -253,7 +253,11 @@ export const DateField = (props: DateFieldProps) => {
     const now = Date.now();
     const combined = previous?.index === index && previous.expires >= now ? previous.prefix + text : text;
     const digits = combined.length <= section.token.length && Number(combined) <= max ? combined : text;
-    if (digits.length > section.token.length || Number(digits) > max) return;
+    if (digits.length > section.token.length || Number(digits) > max) {
+      // MUI X re-selects the section text after rejecting an insert (e.g. "13" in one event for a month).
+      if (selected) selectContents(event.currentTarget);
+      return;
+    }
     const advance = digits.length === section.token.length || Number(digits) * 10 > max;
     characterQuery.current = advance ? null : { index, prefix: digits, expires: now + 5000 };
     if (Number(digits) >= min || !advance) updatePart(index, digits.padStart(section.token.length, '0'), advance);

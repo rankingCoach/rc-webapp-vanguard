@@ -258,6 +258,111 @@ describe('DateCalendar compared with frozen MUI X 9.17.0', () => {
     expect(reference.trace[3]?.focus).toBe(reference.trace[2]?.focus);
     expect(run(DateCalendar, options, navigate)).toEqual(reference);
   });
+
+  // Coverage gate (watchdog, final4): range clamping, year-view keys, disabled states, against the frozen calendar.
+  it.each([
+    ['today before minDate', { minDate: date('2024-06-01'), maxDate: date('2024-12-31') }],
+    ['today after maxDate', { minDate: date('2023-01-01'), maxDate: date('2023-11-30') }],
+  ] as const)('focuses the nearest available day when %s', (_name, range) => {
+    const options = { ...props, ...range, value: null, autoFocus: true };
+    const look = (_host: HTMLElement, snap: () => void) => snap();
+    expect(run(DateCalendar, options, look)).toEqual(run(DateCalendarReference, options, look));
+  });
+
+  it('moves a month jump past the range to the nearest available day', () => {
+    const options = { ...props, value: date('2025-12-20'), maxDate: date('2025-12-31'), autoFocus: true };
+    const navigate = (_host: HTMLElement, snap: () => void) => {
+      for (const key of ['PageDown', 'PageUp', 'PageUp']) {
+        press(key);
+        snap();
+      }
+    };
+    expect(run(DateCalendar, options, navigate)).toEqual(run(DateCalendarReference, options, navigate));
+  });
+
+  it('walks the year view with the arrow keys, Home and End inside the range', () => {
+    const options = { ...props, autoFocus: true, minDate: date('2018-01-01'), maxDate: date('2030-12-31') };
+    const navigate = (host: HTMLElement, snap: () => void) => {
+      click(host, /switch to year view/i);
+      act(() => within(host).getByRole('radio', { name: '2024' }).focus());
+      snap();
+      for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Home', 'End']) {
+        press(key);
+        snap();
+      }
+    };
+    expect(run(DateCalendar, options, navigate)).toEqual(run(DateCalendarReference, options, navigate));
+  });
+
+  it('limits the upper end to today with disableFuture', () => {
+    const options = { ...props, disableFuture: true, autoFocus: true };
+    const navigate = (_host: HTMLElement, snap: () => void) => {
+      press('ArrowRight');
+      snap();
+      press('PageDown');
+      snap();
+    };
+    expect(run(DateCalendar, options, navigate)).toEqual(run(DateCalendarReference, options, navigate));
+  });
+
+  it.each(['readOnly', 'disabled'] as const)('ignores day, year and view-switch clicks when %s', (flag) => {
+    const options = { ...props, [flag]: true };
+    const tryAll = (host: HTMLElement, snap: () => void) => {
+      fireEvent.click(day(host, '2024-03-20'));
+      snap();
+      const toggle = within(host).queryByRole('button', { name: /switch to year view/i });
+      if (toggle) fireEvent.click(toggle);
+      snap();
+      const year = within(host).queryByRole('radio', { name: '2023' });
+      if (year) fireEvent.click(year);
+      snap();
+    };
+    expect(run(DateCalendar, options, tryAll)).toEqual(run(DateCalendarReference, options, tryAll));
+  });
+});
+
+describe('DateCalendar own behaviour', () => {
+  beforeEach(() => vi.setSystemTime(new Date(2024, 2, 15, 12)));
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps its own value without a value prop', () => {
+    const changes: string[] = [];
+    const view = render(
+      <DateCalendar
+        locale="en"
+        reduceAnimations
+        defaultValue={date('2024-03-15')}
+        onChange={(next) => changes.push(next?.format('YYYY-MM-DD') ?? 'null')}
+      />,
+    );
+    try {
+      fireEvent.click(day(view.container, '2024-03-20'));
+      expect(changes).toEqual(['2024-03-20']);
+      expect(day(view.container, '2024-03-20').getAttribute('aria-selected')).toBe('true');
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('mirrors the horizontal day and year keys and the month arrows under dir="rtl"', () => {
+    const view = render(
+      <div dir="rtl">
+        <DateCalendar locale="en" reduceAnimations value={date('2024-03-15')} autoFocus onChange={() => undefined} />
+      </div>,
+    );
+    try {
+      press('ArrowLeft');
+      expect(document.activeElement).toBe(day(view.container, '2024-03-16'));
+      press('ArrowRight');
+      expect(document.activeElement).toBe(day(view.container, '2024-03-15'));
+      click(view.container, /switch to year view/i);
+      act(() => within(view.container).getByRole('radio', { name: '2024' }).focus());
+      press('ArrowLeft');
+      expect(document.activeElement?.textContent).toBe('2025');
+    } finally {
+      view.unmount();
+    }
+  });
 });
 
 describe('Moment calendar adapter compared with frozen AdapterMoment', () => {

@@ -336,4 +336,77 @@ describe('internal DateField against frozen MUI X 9.17.0', () => {
     });
     expect(frozen.events).toEqual([]);
   });
+
+  // Coverage gate (watchdog, final4): keyboard paths of a section, clamped by min/max, against the frozen MUI X field.
+  it.each(['ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'])(
+    'steps every section with %s inside min/max',
+    (pressed) => {
+      pair({}, ({ select, snap }) => {
+        for (const index of [0, 1, 2]) {
+          key(select(index), pressed);
+          snap();
+        }
+      });
+    },
+  );
+
+  // Two characters in one input event (paste-like insert, IME commit, autofill, some mobile keyboards) past the
+  // section maximum: MUI X rejects it and re-selects the section text; the follow-up digits must land the same way.
+  it('rejects a multi-character insert past the maximum and keeps the section selected', () => {
+    pair({ value: null }, ({ select, snap }) => {
+      type(select(0), '13');
+      snap();
+      type(select(0), '0');
+      snap();
+      type(select(0), '4');
+      snap();
+    });
+  });
+
+  it('handles digits past the section maximum or length typed one at a time', () => {
+    pair({ value: null }, ({ select, snap }) => {
+      for (const [index, digits] of [
+        [0, '13'],
+        [1, '45'],
+        [2, '20245'],
+      ] as const) {
+        for (const digit of digits) {
+          type(select(index), digit);
+          snap();
+        }
+      }
+    });
+  });
+
+  it('selects all sections with Ctrl+A, then pastes and clears the whole date', () => {
+    pair({}, ({ select, snap, host }) => {
+      key(select(0), 'a', true);
+      snap();
+      paste(within(host).getByRole('group'), '05/19/2024');
+      snap();
+      key(select(2), 'a', true);
+      key(within(host).getByRole('group'), 'Backspace');
+      snap();
+    });
+  });
+
+  it('parses a pasted full date with separators into a single section', () => {
+    pair({}, ({ select, snap }) => {
+      paste(select(1), '06/21/2024');
+      snap();
+      paste(select(1), '7');
+      snap();
+    });
+  });
+
+  it('does not republish when the parent replaces the value with the same date or another invalid date', () => {
+    pair({}, ({ snap, replaceValue }) => {
+      replaceValue(date('2024-03-15T13:42:56.789'));
+      snap();
+      replaceValue(moment.invalid());
+      snap();
+      replaceValue(moment.invalid());
+      snap();
+    });
+  });
 });
