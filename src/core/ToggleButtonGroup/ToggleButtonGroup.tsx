@@ -40,7 +40,8 @@ type Props = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'color'> & 
   >;
   /** Accepts every MUI SxProps shape; only flat CSS objects apply (see sx-compat). */
   sx?: SxCompat;
-  ref?: React.Ref<HTMLDivElement>;
+  /** MUI's `Ref<unknown>` (consumer prop-type contract, .472); attached to the group's root div. */
+  ref?: React.Ref<unknown>;
   [dataAttr: `data-${string}`]: unknown;
   /**
    * `segmented`: a 32px muted track with the pressed item as a white glass chip; labels keep their case.

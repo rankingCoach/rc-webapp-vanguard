@@ -1,5 +1,7 @@
 /** `data-*` attributes a component accepts and forwards to its DOM element (D2 DOM contract). */
-export type DataAttributes = { 'data-slot'?: string } & { [key: `data-${string}`]: string | boolean | undefined };
+export type DataAttributes = { 'data-slot'?: string } & {
+  [key: `data-${string}`]: string | number | boolean | undefined;
+};
 
 /**
  * Returns only the `data-*` keys of `props`, so nothing else leaks to the DOM. `data-testid` (any casing) is excluded:
