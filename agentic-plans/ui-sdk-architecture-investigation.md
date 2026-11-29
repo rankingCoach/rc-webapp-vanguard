@@ -6061,3 +6061,55 @@ contract. Branch `feature/ui-sdk-mui-out` (from 532e5129).
    dead (no fallback modules left) but MUI-free. Delete them in one clean-up.
 2. `useThemeDefaultProps` is an identity; remove its 6 call sites.
 3. DatePickerShell's theme-read `disabled`/`readOnly` are now always undefined; simplify.
+
+## 40. Redux out (Option A) + FormControl removal + one-hook form binding: cut notes for final8
+
+Owner priority 2026-11-29 (relayed by the watchdog): "please focus on form and redux removal … now it should be handled
+with react 19 form"; "the initial design i proposed kept the api with formconfig and used it only in the Form component,
+keeping the API". Branch `feature/ui-sdk-redux-out` (from bf4f835c): e5c4c7e8 gate, 6d1ba080 store contract, 5d003f9c
+FormControl removal, 8e7831cc one-hook binding.
+
+### 40.1 Consumer-visible changes
+| Area | Before | After |
+|---|---|---|
+| peerDependencies | `react-redux`, `@reduxjs/toolkit` | none (devDependencies only, tests) |
+| Store source for form setters / ModalStepper `slice.setStep` / `useAppDispatch` | react-redux `ReactReduxContext` | `VanguardThemeProvider store={…}` or `<VanguardStoreProvider store={…}>`; structural `{getState, subscribe, dispatch}` (a Redux store fits). No store: inputs work as plain inputs, a returned action is dropped, one dev warning on the first drop |
+| rc-webapp | — | 4 roots pass `store`: `rc-webapp/tmp/research/vanguard-redux-out/redux-out-4-roots.patch` (App.tsx `mainStore`, RenderRoot.tsx `customStore ?? mainStore`, mount-widget-preview/-image `store`); NOT applied |
+| New exports | — | `VanguardStoreProvider`, `useVanguardStore`, types `VanguardStore`, `VanguardDispatch`, `VanguardAction`, `VanguardActionCreator`, `VanguardSliceActions`, `VanguardPayloadAction`, `VanguardStoreProviderProps` (WP entry: provider, hook, `VanguardStore`) |
+| `useAppDispatch` | react-redux `useDispatch` typed dispatch | `(action: unknown) => void` through the same shim |
+| `useFormConfig` options, `extractErrorScopes`, `generateErrorBoundaryData`, use-stepper types | Redux types | structural types (Redux types proven assignable: `_store-contract-types.spec.ts`) |
+| `FormControl` | exported, renders the own frame | REMOVED (0 renders in Vanguard, 0 uses in rc-webapp and rc-wordpress, never in the WP entry). `MuiFormControl-root` stays on the text-field frame (rc-webapp: 1 SCSS selector, 2 test-helper `closest()` reads) |
+| `formconfig` prop on inputs | — | unchanged (types, resolution order prop → `field`, no id/name mapping) |
+| d.ts | app-shell redux files emitted | excluded: `*.slice.ts`, `redux-base.store.ts`, `redux-common.ts`, `use-global-slice.ts`, `use-bind-query-param-to-redux-state.ts`, `use-step-status.ts` |
+
+### 40.2 Contract changes (tests): existing assertions unchanged
+| File | Change |
+|---|---|
+| `test-utils/vitest.setup.tsx` | harness: `VanguardStoreProvider` next to the react-redux Provider (both wrappers) |
+| `primitives/react/form/_use-legacy-dispatch.spec.tsx` | harness as above; no-Provider case resets the once-warning; + "warns only once", + "ThemeProvider store prop" |
+| `primitives/react/form/_use-field-binding.spec.tsx` | harness as above |
+| `scripts/_dts-package-imports.spec.ts` | `immer`, `redux` leave KNOWN_UNDECLARED (frozen list only shrinks) |
+| `FormControl/*` (mui/own specs, stories), showcase FormControl section, package fixtures `components.tsx`/`mui-typed.tsx` FormControl uses, smoke shape `FormControl: []` | REMOVED with the component |
+| New: `Form/_FormRcWebappShapes.storeContract.spec.tsx` | rc-webapp shapes through a real store and NO react-redux Provider (red 3/3 on the old shim, log 121625) |
+| New: `_internal/_store-contract-types.spec.ts` | Redux store/dispatch/action-creator/slice-actions assignable to the contract |
+| New: `VanguardStoreProvider/_use-store-selector.renders.spec.tsx` | render counts equal to react-redux `useSelector` (stable + new-object selector) |
+| New: `scripts/_formconfig-direct-reads.spec.ts` | no `formconfig.x` access in the 8 binding inputs (red 6/8 before 8e7831cc) |
+| New: `Form/_FormBoundInputCommits.spec.tsx` | bound Input: 2 commits per typed char before and after the one-hook refactor |
+
+### 40.3 Gates
+1. New `scripts/check-no-redux-runtime.mjs` (in package.sh, built + packed): red proof on final7 = 4 runtime files,
+   19 .d.ts, 2 peers (`redux-gate-red-final7.txt`).
+2. final8 package run: `package.sh` rc=0 on the working tree (parked spec stashed), log `mui-out-runs.noindex/pkg-123639`:
+   source spec 411/411 files, 2999/2999 tests; scripts 13/13 files, 88/88; package consumers 34/34/44/44 (aggregate
+   156/156); package contents ok; fallback audit 0 unexpected/0 stale; WP dynamic imports 0 missing; eager @mui 0/299;
+   MUI/emotion runtime 0 (built + packed); Redux runtime 0, .d.ts 0, peers 0 (built + packed). Static gate rc=0 (Biome
+   0 errors, 796 warnings, 0 introduced identities). Pack `rankingcoach-vanguard-2.11.0.tgz` sha256 fdd530479fe6….
+3. Smoke re-point (`package-fixture/smoke/bundle.test.tsx`): the WP export list gains `VanguardStoreProvider`,
+   `useVanguardStore`; the field-binding case gets its store through `VanguardStoreProvider` instead of a react-redux
+   Provider (assertion unchanged); `providers.tsx` comment updated (Provider no longer required).
+
+### 40.4 Follow-ups (not in this cut)
+1. Dead app-shell redux in src (main.store, slices, ListPage, use-step-status with react-redux `useSelector`) and
+   `redux-logger` in dependencies.
+2. Exhaustive-deps on the binding inputs: 8 targeted `biome-ignore`s keep the pre-existing dependency lists; fixing the
+   lists is a behaviour change, separate.
