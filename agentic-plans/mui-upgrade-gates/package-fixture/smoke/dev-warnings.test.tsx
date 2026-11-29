@@ -5,12 +5,17 @@
  * setting NODE_ENV here is what a consumer bundler would bake in.
  * Own file: the warnings are once-per-session module flags, so no other smoke case may consume them first.
  * Order matters: production first (silent, flags untouched), then development (exactly once each).
+ * WordPress bundle: built with NODE_ENV fixed to "production" (no consumer bundler), so it is silent in both modes and
+ * contains no `process.env.NODE_ENV` read at all.
  */
 import { Autocomplete, Form, Input, useFormConfig } from '@rankingcoach/vanguard';
 import { createSlice } from '@reduxjs/toolkit';
 import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { installedBundle, packageRoot } from './installed-package';
 
 const slice = createSlice({
   name: 'devWarn',
@@ -63,7 +68,16 @@ describe('development warnings decided by the consumer NODE_ENV', () => {
     render(<Autocomplete id="dev-warn-dev-1" options={[]} sx={{ maxWidth: 280 }} />);
     render(<Autocomplete id="dev-warn-dev-2" options={[]} sx={{ maxWidth: 280 }} />);
     const messages = vanguardWarnings(warn);
-    expect(messages.filter((m) => m.includes('it was dropped'))).toHaveLength(1);
-    expect(messages.filter((m) => m.startsWith('Vanguard Autocomplete: ignored MUI-only prop(s) sx'))).toHaveLength(1);
+    const expected = installedBundle === 'wordpress' ? 0 : 1;
+    expect(messages.filter((m) => m.includes('it was dropped'))).toHaveLength(expected);
+    expect(messages.filter((m) => m.startsWith('Vanguard Autocomplete: ignored MUI-only prop(s) sx'))).toHaveLength(
+      expected,
+    );
+  });
+
+  it('the WordPress bundle decides NODE_ENV at build time; the default bundle leaves it to the consumer', () => {
+    const entry = fs.readFileSync(path.join(packageRoot, 'dist', installedBundle === 'wordpress' ? 'index.js' : 'index-dev-build.js'), 'utf8');
+    if (installedBundle === 'wordpress') expect(entry).not.toContain('process.env.NODE_ENV');
+    else expect(entry).toContain('process.env.NODE_ENV !== "production"');
   });
 });

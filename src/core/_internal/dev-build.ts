@@ -3,19 +3,15 @@
  * consumer's bundler:
  * - `import.meta.env.*` is inlined by Vite when Vanguard is built (always "production" in dist), so it cannot be used.
  * - `process.env.NODE_ENV` is left as written in a Vite library build; every consumer bundler (Vite, webpack, esbuild,
- *   Rollup + replace) replaces this exact member expression, so a production consumer build sees
- *   `"production" !== "production"` and drops the dev-only code. Keep the plain form: no optional chaining, no
- *   `globalThis.process`, no destructuring, or bundlers no longer recognise it.
- * - Without a bundler and without `process` (the WordPress single-file bundle loaded by a browser), reading `process`
- *   throws; that is a deployed build, so it counts as production (silent).
+ *   Rollup + replace) replaces this exact member expression, so a production consumer build folds the function to
+ *   `() => false` and drops every dev-only warning with its message (measured: Vite consumer build of the packed
+ *   package). Keep the plain form: no optional chaining, no `globalThis.process`, no try/catch (a bundler cannot fold
+ *   a try), or the warnings stay in production bundles.
+ * - The ESM dist already relies on the consumer replacing `process.env.NODE_ENV` (bundled prop-types, tiny-invariant,
+ *   use-gesture read it unguarded). The WordPress single file has no consumer bundler: vite.config.wordpress.ts
+ *   defines it as "production" at Vanguard build time, so that bundle is silent and never reads `process`.
  */
-export const isDevBuild = (): boolean => {
-  try {
-    return process.env.NODE_ENV !== 'production';
-  } catch {
-    return false;
-  }
-};
+export const isDevBuild = (): boolean => process.env.NODE_ENV !== 'production';
 
 /**
  * A development-only warning. Vanguard's library build drops `console.*` calls (esbuild `drop: ["console"]`, a

@@ -3,8 +3,8 @@ import json
 import re
 import sys
 from pathlib import Path
-# +2 per consumer: smoke/dev-warnings.test.tsx (consumer NODE_ENV decides Vanguard's dev warnings).
-EXPECTED = {'default-declared': 36, 'default-mui': 36, 'wp-declared': 46, 'wp-mui': 46}
+# +3 per consumer: smoke/dev-warnings.test.tsx (who decides NODE_ENV for Vanguard's dev warnings).
+EXPECTED = {'default-declared': 37, 'default-mui': 37, 'wp-declared': 47, 'wp-mui': 47}
 
 def validate(root):
     counts = {}
