@@ -63,7 +63,7 @@ describe('AppBar / Toolbar own core equal MUI', () => {
     });
   }
   // MUI out (2026-11-29): replaces 'routing: the modelled props render the own core; sx / component keep MUI'.
-  it('[MUI out] routing: AppBar always renders the own core (sx ignored with a dev warning); Toolbar component keeps MUI', () => {
+  it('[MUI out] routing: AppBar and Toolbar always render the own core (sx / component ignored with dev warnings)', () => {
     resetIgnoredMuiPropWarnings();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const own = render(
@@ -80,8 +80,9 @@ describe('AppBar / Toolbar own core equal MUI', () => {
       </AppBar>,
     );
     expect(mui.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(true);
-    expect(mui.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(false);
+    expect(mui.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(true);
     mui.unmount();
+    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Toolbar: ignored MUI-only prop\\(s\\) (.*, )?component(,|\\.)`).test(String(m))).length).toBe(1);
     expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard AppBar: ignored MUI-only prop\\(s\\) (.*, )?sx(,|\\.)`).test(String(m))).length).toBe(1);
     warn.mockRestore();
   });
