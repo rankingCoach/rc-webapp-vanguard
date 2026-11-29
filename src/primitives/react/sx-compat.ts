@@ -15,11 +15,12 @@ import { devWarn } from '../../core/_internal/dev-build';
  */
 type SxThemeCallback = { bivarianceHack(theme: unknown): unknown }['bivarianceHack'];
 
+/** Every shape MUI's SxProps accepts (style objects of any declared type, theme callbacks, arrays with null holes). */
 export type SxCompat =
   | React.CSSProperties
-  | Record<string, unknown>
+  | object
   | SxThemeCallback
-  | ReadonlyArray<boolean | Record<string, unknown> | SxThemeCallback>
+  | ReadonlyArray<boolean | object | SxThemeCallback | null | undefined>
   | null
   | undefined;
 

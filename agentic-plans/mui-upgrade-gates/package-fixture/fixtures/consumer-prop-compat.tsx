@@ -6,10 +6,31 @@
  * the .472 → head exported-props narrowing sweep (data-* numbers, ToggleButton form attributes, theme-typed sx,
  * ToggleButtonGroup Ref<unknown>).
  */
-import { ComponentContainer, FrostedGlass, GlobalStateComponent, StyledSVG, ToggleButton, ToggleButtonGroup } from '@rankingcoach/vanguard';
+import {
+  ComponentContainer,
+  type ComponentContainerProps,
+  FrostedGlass,
+  GlobalStateComponent,
+  StyledSVG,
+  ToggleButton,
+  ToggleButtonGroup,
+} from '@rankingcoach/vanguard';
+import type React from 'react';
 import { useRef } from 'react';
 
 type MuiLikeTheme = { spacing: (n: number) => string };
+
+// A consumer's own props interface (no data-* index signature) handed on as Vanguard props.
+interface ConsumerCardProps {
+  className?: string;
+  children: React.ReactNode;
+  id?: string;
+}
+type ConsumerToggleProps = { value: string; name?: string };
+
+const toContainerProps = (props: ConsumerCardProps): ComponentContainerProps => props;
+const toToggleProps = (props: ConsumerToggleProps): React.ComponentProps<typeof ToggleButton> => props;
+const toGroupProps = (props: ConsumerCardProps): React.ComponentProps<typeof ToggleButtonGroup> => props;
 
 export const ConsumerPropCompat = ({ logo }: { logo?: string }) => {
   const groupRef = useRef<HTMLElement>(null);
@@ -32,6 +53,11 @@ export const ConsumerPropCompat = ({ logo }: { logo?: string }) => {
         sx={(theme: MuiLikeTheme) => ({ padding: theme.spacing(1) })}
       />
       <ToggleButtonGroup ref={groupRef} sx={(theme: MuiLikeTheme) => ({ gap: theme.spacing(1) })} />
+      {/* MUI SxProps arrays may hold null/false holes and typed style objects */}
+      <ToggleButtonGroup sx={[{ gap: 8 }, null, false, (theme: MuiLikeTheme) => ({ padding: theme.spacing(1) })]} />
+      <ComponentContainer {...toContainerProps({ children: 'x' })} />
+      <ToggleButton {...toToggleProps({ value: 'a' })} />
+      <ToggleButtonGroup {...toGroupProps({ children: 'x' })} />
     </>
   );
 };

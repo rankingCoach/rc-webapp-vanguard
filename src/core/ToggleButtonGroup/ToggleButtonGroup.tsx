@@ -42,7 +42,6 @@ type Props = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'color'> & 
   sx?: SxCompat;
   /** MUI's `Ref<unknown>` (consumer prop-type contract, .472); attached to the group's root div. */
   ref?: React.Ref<unknown>;
-  [dataAttr: `data-${string}`]: unknown;
   /**
    * `segmented`: a 32px muted track with the pressed item as a white glass chip; labels keep their case.
    * Holds text items and icon-only items (a single `Icon` child, painted in the item's text colour).

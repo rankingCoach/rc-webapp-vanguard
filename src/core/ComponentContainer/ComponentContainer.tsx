@@ -1,7 +1,12 @@
-import { DataAttributes, pickDataAttributes } from '@helpers/data-attributes';
+import { pickDataAttributes } from '@helpers/data-attributes';
 import React, { MouseEventHandler, MutableRefObject } from 'react';
 
-export interface ComponentContainerProps extends DataAttributes {
+/**
+ * No `data-*` index signature on purpose (consumer prop-type contract, .472): it made a consumer's own props interface
+ * unassignable. JSX accepts any hyphenated `data-*` attribute without one; they are still forwarded.
+ */
+export interface ComponentContainerProps {
+  'data-slot'?: string;
   children: React.ReactNode;
   className?: string;
   innerRef?: MutableRefObject<HTMLDivElement | null> | ((node?: Element | null | undefined) => void);

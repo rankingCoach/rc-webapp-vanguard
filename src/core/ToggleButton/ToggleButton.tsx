@@ -18,7 +18,8 @@ type ButtonFormAttributes = Pick<
   'form' | 'formAction' | 'formEncType' | 'formMethod' | 'formNoValidate' | 'formTarget' | 'name'
 >;
 
-type Props = Omit<ButtonBaseProps, 'onChange' | 'onClick' | 'value'> &
+// No `data-*` index signature in the exported props (consumer prop-type contract, .472); JSX still accepts data-*.
+type Props = Omit<ButtonBaseProps, 'onChange' | 'onClick' | 'value' | `data-${string}`> &
   ButtonFormAttributes & {
     value: NonNullable<any>;
     selected?: boolean;
