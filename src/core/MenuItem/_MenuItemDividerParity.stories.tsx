@@ -4,7 +4,6 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React from 'react';
 import { expect, within } from 'storybook/test';
-
 import { MenuList } from '../../primitives/react/Menu/MenuList';
 import { MenuItem } from './MenuItem';
 

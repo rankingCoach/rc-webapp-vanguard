@@ -14,16 +14,15 @@
  */
 import '@testing-library/jest-dom/vitest';
 
-// MUI out (2026-11-29): MenuItem's real host is the own MenuList (Menu, Select); MUI's MenuList was the MUI route's host.
-import { MenuList } from '../../primitives/react/Menu/MenuList';
 import userEvent from '@testing-library/user-event';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { MenuItem } from '@vanguard/MenuItem/MenuItem';
 import { TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
-import { describe, expect, test, vi, beforeAll } from 'vitest';
-
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '../../../test-utils/test-utils';
+// MUI out (2026-11-29): MenuItem's real host is the own MenuList (Menu, Select); MUI's MenuList was the MUI route's host.
+import { MenuList } from '../../primitives/react/Menu/MenuList';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
@@ -48,7 +47,11 @@ describe('MenuItem (MUI MenuItem) contract', () => {
       const onClick = vi.fn();
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       try {
-        renderInList(<MenuItem testId={'solo'} onClick={onClick}>{'Solo'}</MenuItem>);
+        renderInList(
+          <MenuItem testId={'solo'} onClick={onClick}>
+            {'Solo'}
+          </MenuItem>,
+        );
         const item = screen.getByTestId('solo');
         expect(item.tagName).toBe('LI');
         expect(item).toHaveAttribute('role', 'menuitem');
@@ -152,7 +155,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
 
     // MUI9 ButtonBase suppresses disabled non-native activation.
     // The prior v5 quirk and its expected migration RED are retained in the evidence.
-    test("[v5-quirk] disabled items ignore dispatched clicks (v9)", () => {
+    test('[v5-quirk] disabled items ignore dispatched clicks (v9)', () => {
       // Baseline characterization: not a promised contract.
       const onClick = vi.fn();
       renderInList(
@@ -259,7 +262,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
     });
 
     // MUI v5 ButtonBase calls onClick directly from keydown; v9 dispatches a click (MouseEvent) that bubbles.
-    test("[v5-quirk] Enter delivers a click MouseEvent and bubbles to ancestors (v9)", async () => {
+    test('[v5-quirk] Enter delivers a click MouseEvent and bubbles to ancestors (v9)', async () => {
       // Baseline characterization: not a promised contract.
       const { user, onClick, onAncestorClick } = setup();
 
@@ -279,7 +282,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
     });
 
     // MUI v5 ButtonBase calls onClick directly from keyup; v9 dispatches a click (MouseEvent) that bubbles.
-    test("[v5-quirk] Space delivers a click MouseEvent and bubbles to ancestors (v9)", async () => {
+    test('[v5-quirk] Space delivers a click MouseEvent and bubbles to ancestors (v9)', async () => {
       // Baseline characterization: not a promised contract.
       const { user, onClick, onAncestorClick } = setup();
 
