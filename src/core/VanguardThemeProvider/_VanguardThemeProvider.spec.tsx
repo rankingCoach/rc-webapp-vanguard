@@ -1,30 +1,22 @@
 import '@testing-library/jest-dom/vitest';
 
-import { useTheme } from '@mui/material';
 import { render, screen } from '@test-utils/test-utils';
 import React from 'react';
 import { describe, expect, test } from 'vitest';
-
+import { useVanguardTypography } from '../../primitives/react/typography-context';
 import { Button } from '../Button/Button';
 import { VanguardThemeProvider } from './VanguardThemeProvider';
 
-const ThemeProbe = () => {
-  const theme = useTheme();
-  return (
-    <span data-testid="probe">
-      {`${theme.typography.fontSize}|${theme.typography.htmlFontSize}|${String(theme.typography.button.textTransform)}`}
-    </span>
-  );
-};
+const TypographyProbe = () => <span data-testid="probe">{useVanguardTypography()}</span>;
 
 describe('VanguardThemeProvider', () => {
-  test('provides the Vanguard MUI theme (16px, no uppercase buttons) to the bundled MUI', () => {
+  test('selects the Vanguard typography for its subtree (no MUI theme since the MUI removal)', () => {
     render(
       <VanguardThemeProvider>
-        <ThemeProbe />
+        <TypographyProbe />
       </VanguardThemeProvider>,
     );
-    expect(screen.getByTestId('probe')).toHaveTextContent('16|16|none');
+    expect(screen.getByTestId('probe')).toHaveTextContent('vanguard');
   });
 
   test('renders Vanguard components inside it', () => {

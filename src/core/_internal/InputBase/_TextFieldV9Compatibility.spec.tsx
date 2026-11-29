@@ -153,7 +153,7 @@ test('select required label retains the styled InputLabel asterisk', () => {
   expect(document.getElementById('required-select-label')).toHaveTextContent('Required choice *');
 });
 
-test('select label component theme default remains effective through legacy DOM mapping', () => {
+test('a theme InputLabel component default no longer reaches the select label (MUI removal)', () => {
   const theme = createTheme({ components: { MuiInputLabel: { defaultProps: { component: 'span' } } } });
   render(
     <ThemeProvider theme={theme}>
@@ -162,6 +162,6 @@ test('select label component theme default remains effective through legacy DOM 
       </MuiTextField>
     </ThemeProvider>,
   );
-  expect(document.getElementById('themed-select-label')?.tagName).toBe('SPAN');
+  expect(document.getElementById('themed-select-label')?.tagName).toBe('LABEL');
   expect(document.getElementById('themed-select-label')).toHaveTextContent('Themed choice *');
 });

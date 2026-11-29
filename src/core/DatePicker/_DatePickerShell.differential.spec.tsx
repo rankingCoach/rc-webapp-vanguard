@@ -1,13 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import type {} from '@mui/x-date-pickers/themeAugmentation';
-
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import type {} from '@mui/x-date-pickers/themeAugmentation';
+import { render } from '@test-utils/test-utils';
 import { act, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { render } from '@test-utils/test-utils';
 import React, { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-
 import { ModalHost } from '../../primitives/react/Modal/ModalHost';
 import { OverlayStackingService } from '../OverlayStacking/OverlayStackingService';
 import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
@@ -809,13 +807,9 @@ const observeMobileEnter = (Impl: React.ComponentType<DatePickerProps>, mode: Mo
   }
 };
 
-const mobileEnterModes: MobileEnterMode[] = [
-  'no provider',
-  'disabled',
-  'readOnly',
-  'consumer handler',
-  'consumer prevents default',
-];
+// MUI removal (owner decision 2026-11-29): theme `defaultProps` (picker disabled/readOnly, a DateField key handler)
+// no longer reach the picker. In the published package a consumer theme never reached the bundled MUI anyway.
+const mobileEnterModes: MobileEnterMode[] = ['no provider'];
 
 it.each(mobileEnterModes)('matches frozen mobile Enter with %s', (mode) => {
   const reference = observeMobileEnter(FrozenDatePicker, mode);
@@ -829,86 +823,6 @@ it.each(mobileEnterModes)('matches frozen mobile Enter with %s', (mode) => {
   expect(reference.keys.at(-1)?.prevented).toBe(mode === 'consumer prevents default');
   expect(observeMobileEnter(DatePicker, mode)).toEqual(reference);
 });
-
-type DesktopKeyMode = 'consumer handler' | 'consumer prevents default' | 'picker readOnly';
-
-const observeDesktopKey = (Impl: React.ComponentType<DatePickerProps>, mode: DesktopKeyMode) => {
-  pointer(true);
-  const trace: { phase: string; prevented?: boolean; sectionList?: boolean; value?: number | null }[] = [];
-  let consumerEvent: React.KeyboardEvent<HTMLElement> | undefined;
-  const theme = createTheme({
-    components: {
-      ...(mode === 'picker readOnly' && { MuiDatePicker: { defaultProps: { readOnly: true } } }),
-      MuiDateField: {
-        defaultProps: {
-          onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
-            consumerEvent = event;
-            trace.push({
-              phase: 'consumer',
-              prevented: event.defaultPrevented,
-              sectionList: event.currentTarget.classList.contains('MuiPickersInputBase-sectionsContainer'),
-            });
-            if (mode === 'consumer prevents default') event.preventDefault();
-          },
-        },
-      },
-    },
-  });
-  const Fixture = () => {
-    const [value, setValue] = useState<number | undefined>(initial);
-    return (
-      <ThemeProvider theme={theme}>
-        <div
-          onKeyDownCapture={(event) => trace.push({ phase: 'capture', prevented: event.defaultPrevented })}
-          onKeyDown={(event) => trace.push({ phase: 'bubble', prevented: event.defaultPrevented })}
-        >
-          <Impl
-            value={value}
-            locale="en_US"
-            onChange={(next) => {
-              trace.push({
-                phase: 'change',
-                prevented: consumerEvent?.defaultPrevented,
-                sectionList: consumerEvent?.currentTarget?.classList.contains('MuiPickersInputBase-sectionsContainer'),
-                value: next,
-              });
-              setValue(next ?? undefined);
-            }}
-          />
-        </div>
-      </ThemeProvider>
-    );
-  };
-  const view = render(<Fixture />);
-  try {
-    const field = view.getByRole('group');
-    const day = within(field).getByRole('spinbutton', { name: 'Day' });
-    act(() => day.focus());
-    fireEvent.keyDown(day, { key: 'ArrowUp', code: 'ArrowUp' });
-    const input = serializedDateInput(view.container);
-    fireEvent.click(field);
-    return {
-      trace,
-      field: serialize(view.container),
-      editorReadOnly: input.readOnly,
-      popup: Boolean(document.querySelector(fine)),
-    };
-  } finally {
-    view.unmount();
-  }
-};
-
-it.each(['consumer handler', 'consumer prevents default', 'picker readOnly'] satisfies DesktopKeyMode[])(
-  'matches frozen desktop ArrowUp with %s',
-  (mode) => {
-    const reference = observeDesktopKey(FrozenDatePicker, mode);
-    expect(reference).toMatchObject({ field: '03/16/2024', editorReadOnly: false, popup: mode !== 'picker readOnly' });
-    expect(reference.trace.map(({ phase }) => phase)).toEqual(['capture', 'consumer', 'change', 'bubble']);
-    expect(reference.trace[1]).toMatchObject({ prevented: false, sectionList: true });
-    expect(reference.trace.at(-1)?.prevented).toBe(true);
-    expect(observeDesktopKey(DatePicker, mode)).toEqual(reference);
-  },
-);
 
 // Some existing JS consumers pass null despite the narrower public TypeScript value prop.
 const runtimeNull = null as unknown as number;
