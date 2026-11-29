@@ -9,31 +9,27 @@
  * agentic-plans/mui-upgrade-breaking-changes.md, "MUI class names Vanguard depends on").
  */
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
-import { MenuOption as MenuItem } from '../../../primitives/react/Menu/MenuOption';
 import userEvent from '@testing-library/user-event';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { createRef, MutableRefObject } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-
 import { act, fireEvent, render, screen, waitFor, within } from '../../../../test-utils/test-utils';
+import { MenuOption as MenuItem } from '../../../primitives/react/Menu/MenuOption';
+import { resetIgnoredMuiPropWarnings } from '../warn-ignored-mui-props';
 import { InputBase, rcInputBaseProps } from './InputBase';
 
 const ReceivedInputContext = React.createContext<Record<string, unknown>[]>([]);
 
-
-const CustomHarness794 = React.forwardRef<HTMLInputElement, any> (({ customFlag, ...rest }, ref) => {
+const CustomHarness794 = React.forwardRef<HTMLInputElement, any>(({ customFlag, ...rest }, ref) => {
   const received = React.useContext(ReceivedInputContext);
 
-        received.push({ customFlag, ...rest });
-        return <input ref={ref} data-testid="custom-input" {...rest} />;
-      
+  received.push({ customFlag, ...rest });
+  return <input ref={ref} data-testid="custom-input" {...rest} />;
 });
 
-
 const LintCustom541 = React.forwardRef<HTMLInputElement, any>(({ customFlag, ...rest }, ref) => (
-      <input ref={ref} data-testid="custom-input" data-flag={customFlag} {...rest} />
-    ));
-
+  <input ref={ref} data-testid="custom-input" data-flag={customFlag} {...rest} />
+));
 
 /** jsdom has no ResizeObserver; InputBase needs one whenever a highlight backdrop is active. */
 class ResizeObserverStub {
@@ -633,30 +629,27 @@ describe('InputBase: textFieldProps legacy keys reach the DOM', () => {
     expect(textFieldProps.InputProps.endAdornment).toBeTruthy();
   });
 
-  test('SelectProps.native renders a native <select> with the given options', async () => {
-    const user = userEvent.setup();
-    const onChange = vi.fn();
+  test('SelectProps.native is ignored since the MUI removal: the own select renders and a dev warning names it', () => {
+    // Owner decision 2026-11-29 (MUI out): MUI-only props with 0 real consumer uses are ignored with a dev warning.
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const { container } = renderBase({
       select: true,
       label: 'Native',
       textFieldProps: { SelectProps: { native: true }, defaultValue: 'b' },
-      onChange,
       children: [
-        <option key="a" value="a">
+        <MenuItem key="a" value="a">
           A
-        </option>,
-        <option key="b" value="b">
+        </MenuItem>,
+        <MenuItem key="b" value="b">
           B
-        </option>,
+        </MenuItem>,
       ],
     });
-    const select = container.querySelector('select') as HTMLSelectElement;
-    expect(select).not.toBeNull();
-    expect(screen.queryByRole('combobox', { name: /Native/ })?.tagName).toBe('SELECT');
-    expect(select.value).toBe('b');
-    await user.selectOptions(select, 'a');
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][0].target.value).toBe('a');
+    expect(container.querySelector('select')).toBeNull();
+    expect(screen.getByRole('combobox', { name: /Native/ }).tagName).not.toBe('SELECT');
+    expect(warn.mock.calls.some(([m]) => String(m).includes('SelectProps.native'))).toBe(true);
+    warn.mockRestore();
   });
 
   test('[bug-lock] SelectProps.MenuProps reaches the menu, but replaces InputBase SelectProps entirely', async () => {
@@ -694,13 +687,17 @@ describe('InputBase: textFieldProps legacy keys reach the DOM', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  test('textFieldProps overrides InputBase-owned TextField props (variant=filled drops the outlined notch)', () => {
+  test('textFieldProps variant=filled is ignored since the MUI removal: the outlined field stays and warns', () => {
+    // Owner decision 2026-11-29 (MUI out): non-outlined variants have 0 real consumer uses.
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const outlined = renderBase({ id: 'o' });
     expect(outlined.container.querySelector('fieldset')).not.toBeNull();
     const filled = render(<InputBase id="f" textFieldProps={{ variant: 'filled' }} />);
-    expect(filled.container.querySelector('fieldset')).toBeNull();
-    // Vanguard SCSS targets `.MuiOutlinedInput-root`, so a filled field loses all Vanguard input styling
-    expect(getInput(filled.container).closest('.MuiOutlinedInput-root')).toBeNull();
+    expect(filled.container.querySelector('fieldset')).not.toBeNull();
+    expect(getInput(filled.container).closest('.MuiOutlinedInput-root')).not.toBeNull();
+    expect(warn.mock.calls.some(([m]) => String(m).includes('variant'))).toBe(true);
+    warn.mockRestore();
   });
 });
 
@@ -783,10 +780,11 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
       expect(both.container.querySelector('.vanguard-input-counter')?.textContent).toBe('0/3');
     });
 
-    test('[bug-lock] textFieldProps.InputProps.inputProps replaces textFieldProps.inputProps and InputBase onScroll', () => {
-      // Baseline characterization: not a promised contract.
-      // CURRENT BEHAVIOUR (suspected bug): MUI TextField spreads InputProps after `inputProps={...}`, so the
-      // nested object wins wholesale: the outer keys and InputBase's scroll sync are dropped.
+    test('textFieldProps.InputProps.inputProps is ignored since the MUI removal: outer inputProps and InputBase onScroll apply', () => {
+      // Was a [bug-lock] of MUI's nested-object override. Owner decision 2026-11-29 (MUI out): 0 real uses, so the
+      // nested object is ignored with a dev warning and the outer inputProps plus the scroll sync are kept.
+      resetIgnoredMuiPropWarnings();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       const onScroll = vi.fn();
       const { container } = renderBase({
         highlightUrl: true,
@@ -796,22 +794,34 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
         },
       });
       const input = getInput(container);
-      expect(input.getAttribute('data-inner')).toBe('i');
-      expect(input.hasAttribute('data-outer')).toBe(false);
+      expect(input.hasAttribute('data-inner')).toBe(false);
+      expect(input.getAttribute('data-outer')).toBe('o');
       setScroll(input, 6);
       fireEvent.scroll(input);
-      expect(onScroll).toHaveBeenCalledTimes(1);
-      expect(highlights(container).style.transform).not.toBe('translate(0px, -6px)');
+      expect(onScroll).not.toHaveBeenCalled();
+      expect(highlights(container).style.transform).toBe('translate(0px, -6px)');
+      expect(warn.mock.calls.some(([m]) => String(m).includes('InputProps.inputProps'))).toBe(true);
+      warn.mockRestore();
     });
 
     test('InputProps.inputComponent receives textFieldProps.inputProps plus the InputBase onScroll handler', () => {
       const received: Record<string, unknown>[] = [];
       const Custom = CustomHarness794;
-    const inputObserverValue = received;
-      const { container } = render(<ReceivedInputContext.Provider value={inputObserverValue}><InputBase id="field" {...{
-        highlightUrl: true,
-        textFieldProps: { InputProps: { inputComponent: Custom as any }, inputProps: { customFlag: 'yes' } as any },
-      }} /></ReceivedInputContext.Provider>);
+      const inputObserverValue = received;
+      const { container } = render(
+        <ReceivedInputContext.Provider value={inputObserverValue}>
+          <InputBase
+            id="field"
+            {...{
+              highlightUrl: true,
+              textFieldProps: {
+                InputProps: { inputComponent: Custom as any },
+                inputProps: { customFlag: 'yes' } as any,
+              },
+            }}
+          />
+        </ReceivedInputContext.Provider>,
+      );
       const last = received.at(-1) as Record<string, unknown>;
       expect(last.customFlag).toBe('yes');
       expect(typeof last.onScroll).toBe('function');
