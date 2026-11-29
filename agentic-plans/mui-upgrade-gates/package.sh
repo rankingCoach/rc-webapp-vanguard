@@ -43,5 +43,9 @@ packed="${PACKAGE_FIXTURE_TGZ:-$(ls "$PACKAGE_FIXTURE_OUT"/pack/*.tgz | head -1)
 unpacked="$(mktemp -d "$PACKAGE_FIXTURE_OUT/no-mui-pack.XXXXXX")"
 tar xzf "$packed" -C "$unpacked"
 node "$HERE/../../scripts/check-no-mui-runtime.mjs" "$unpacked/package" | tee "$PACKAGE_FIXTURE_OUT/no-mui-runtime-pack.txt" || mui_out=1
-if [ "$mui_out" -ne 0 ]; then echo "MUI-out gate FAILED (eager-mui --assert-zero or no-mui-runtime)" >&2; [ "$fixture" -ne 0 ] || fixture=1; fi
+# Redux removal (owner priority 2026-11-29, Option A): no Redux package imported by the .js or .d.ts of dist/ and
+# dist-wordpress/, built and packed, and none in dependencies/peerDependencies.
+node "$HERE/../../scripts/check-no-redux-runtime.mjs" "$ROOT" | tee "$PACKAGE_FIXTURE_OUT/no-redux-runtime.txt" || mui_out=1
+node "$HERE/../../scripts/check-no-redux-runtime.mjs" "$unpacked/package" | tee "$PACKAGE_FIXTURE_OUT/no-redux-runtime-pack.txt" || mui_out=1
+if [ "$mui_out" -ne 0 ]; then echo "MUI-out / Redux-out gate FAILED (eager-mui --assert-zero, no-mui-runtime or no-redux-runtime)" >&2; [ "$fixture" -ne 0 ] || fixture=1; fi
 exit "$fixture"
