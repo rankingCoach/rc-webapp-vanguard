@@ -1,8 +1,8 @@
-import React from "react";
-import { InputLabel, TextField } from "@mui/material";
-import { within, expect } from "storybook/test";
-import { Story } from "./_FormControl.default";
-import { FormControl } from "../FormControl";
+import { InputLabel, TextField } from '@mui/material';
+import React from 'react';
+import { expect, within } from 'storybook/test';
+import { FormControl } from '../FormControl';
+import { Story } from './_FormControl.default';
 
 export const Required: Story = {
   render: () => (
@@ -13,10 +13,10 @@ export const Required: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const label = canvas.getByText("Required Field");
+    const label = canvas.getByText('Required Field');
     await expect(label).toBeInTheDocument();
     // Check that the label has the required asterisk
-    const asterisk = canvas.getByText("*");
+    const asterisk = canvas.getByText('*');
     await expect(asterisk).toBeInTheDocument();
   },
 };

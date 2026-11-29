@@ -1,8 +1,8 @@
-import React from "react";
-import { InputLabel, TextField } from "@mui/material";
-import { within, expect } from "storybook/test";
-import { Story } from "./_FormControl.default";
-import { FormControl } from "../FormControl";
+import { InputLabel, TextField } from '@mui/material';
+import React from 'react';
+import { expect, within } from 'storybook/test';
+import { FormControl } from '../FormControl';
+import { Story } from './_FormControl.default';
 
 export const HiddenLabel: Story = {
   render: () => (
@@ -13,10 +13,10 @@ export const HiddenLabel: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByPlaceholderText("Field with hidden label");
+    const input = canvas.getByPlaceholderText('Field with hidden label');
     await expect(input).toBeInTheDocument();
     // The label should be present but visually hidden
-    const label = canvas.getByText("Hidden Label");
+    const label = canvas.getByText('Hidden Label');
     await expect(label).toBeInTheDocument();
   },
 };

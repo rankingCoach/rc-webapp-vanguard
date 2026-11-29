@@ -1,24 +1,24 @@
-import { SbDecorator } from "@test-utils/get-storybook-decorator";
-import { preloadMuiFallbacks } from "../_internal/lazy-fallback";
-import { FormControl } from "./FormControl";
-import { Story } from "./stories/_FormControl.default";
-import { Default as _Default } from "./stories/Default.story";
-import { WithSelect as _WithSelect } from "./stories/WithSelect.story";
-import { WithHelperText as _WithHelperText } from "./stories/WithHelperText.story";
-import { ErrorState as _ErrorState } from "./stories/ErrorState.story";
-import { Disabled as _Disabled } from "./stories/Disabled.story";
-import { FullWidth as _FullWidth } from "./stories/FullWidth.story";
-import { WithColor as _WithColor } from "./stories/WithColor.story";
-import { HiddenLabel as _HiddenLabel } from "./stories/HiddenLabel.story";
-import { Required as _Required } from "./stories/Required.story";
-import { WithSize as _WithSize } from "./stories/WithSize.story";
-import { WithVariant as _WithVariant } from "./stories/WithVariant.story";
-import { WithSx as _WithSx } from "./stories/WithSx.story";
-import { WithClassName as _WithClassName } from "./stories/WithClassName.story";
+import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { FormControl } from './FormControl';
+import { Story } from './stories/_FormControl.default';
+import { Default as _Default } from './stories/Default.story';
+import { Disabled as _Disabled } from './stories/Disabled.story';
+import { ErrorState as _ErrorState } from './stories/ErrorState.story';
+import { FullWidth as _FullWidth } from './stories/FullWidth.story';
+import { HiddenLabel as _HiddenLabel } from './stories/HiddenLabel.story';
+import { Required as _Required } from './stories/Required.story';
+import { WithClassName as _WithClassName } from './stories/WithClassName.story';
+import { WithColor as _WithColor } from './stories/WithColor.story';
+import { WithHelperText as _WithHelperText } from './stories/WithHelperText.story';
+import { WithSelect as _WithSelect } from './stories/WithSelect.story';
+import { WithSize as _WithSize } from './stories/WithSize.story';
+import { WithSx as _WithSx } from './stories/WithSx.story';
+import { WithVariant as _WithVariant } from './stories/WithVariant.story';
 
 export default {
   ...SbDecorator({
-    title: "Vanguard/FormControl",
+    title: 'Vanguard/FormControl',
     component: FormControl,
   }),
   beforeEach: async () => {

@@ -1,8 +1,8 @@
-import React from "react";
-import { InputLabel, TextField, FormHelperText } from "@mui/material";
-import { within, expect } from "storybook/test";
-import { Story } from "./_FormControl.default";
-import { FormControl } from "../FormControl";
+import { FormHelperText, InputLabel, TextField } from '@mui/material';
+import React from 'react';
+import { expect, within } from 'storybook/test';
+import { FormControl } from '../FormControl';
+import { Story } from './_FormControl.default';
 
 export const ErrorState: Story = {
   render: () => (
@@ -14,7 +14,7 @@ export const ErrorState: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const errorText = canvas.getByText("This field is required");
+    const errorText = canvas.getByText('This field is required');
     await expect(errorText).toBeInTheDocument();
   },
 };

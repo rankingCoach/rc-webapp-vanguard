@@ -1,31 +1,29 @@
 /**
- * MUI upgrade contract (S0): FormControl is a thin pass-through of MUI FormControl in a container.
- * Every prop is MUI's own FormControlProps, so the MUI context (disabled/error/required/size/focused
- * propagation to InputLabel / InputBase / FormHelperText) is the public behaviour.
+ * FormControl contract after the MUI removal (owner decision 2026-11-29): an own MuiFormControl-root with MUI's
+ * root classes and props; MUI's form-control context is no longer provided, so MUI children do not read its state.
  */
 import { FormHelperText, InputLabel, OutlinedInput, useFormControl } from '@mui/material';
 import React, { createRef } from 'react';
-import { describe, expect, test, beforeAll } from 'vitest';
-
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { render, screen } from '../../../test-utils/test-utils';
-import { FormControl } from './FormControl';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
+import { FormControl } from './FormControl';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
 
 const ProbeHarness63 = ({ seen }: { seen: Array<Record<string, unknown> | undefined> }) => {
-      const ctx = useFormControl();
-      seen.push(ctx && { fullWidth: ctx.fullWidth, size: ctx.size, variant: ctx.variant });
-      return null;
-    };
+  const ctx = useFormControl();
+  seen.push(ctx && { fullWidth: ctx.fullWidth, size: ctx.size, variant: ctx.variant });
+  return null;
+};
 
 const ProbeHarness82 = ({ seen }: { seen: Array<Record<string, unknown> | undefined> }) => {
-      const ctx = useFormControl();
-      seen.push(ctx && { fullWidth: ctx.fullWidth, size: ctx.size, variant: ctx.variant });
-      return null;
-    };
-
+  const ctx = useFormControl();
+  seen.push(ctx && { fullWidth: ctx.fullWidth, size: ctx.size, variant: ctx.variant });
+  return null;
+};
 
 describe('FormControl', () => {
   test('wraps MUI FormControl in a FormControl-container div', () => {
@@ -54,7 +52,11 @@ describe('FormControl', () => {
     expect(ref.current).toBe(screen.getByTestId('fc'));
   });
 
-  test('disabled / error / required propagate through MUI context to label, input and helper', () => {
+  // MUI removal (owner decision 2026-11-29): FormControl no longer provides MUI's form-control context, so MUI children
+  // do not receive its state (0 uses in rc-webapp and rc-wordpress). The props are ignored with a dev warning.
+  test('disabled / error / required no longer reach MUI children; the props are ignored with a dev warning', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(
       <FormControl disabled error required>
         <InputLabel htmlFor="fc-in">Name</InputLabel>
@@ -63,34 +65,28 @@ describe('FormControl', () => {
       </FormControl>,
     );
     const input = screen.getByLabelText(/Name/) as HTMLInputElement;
-    expect(input.disabled).toBe(true);
-    expect(input.required).toBe(true);
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    const label = document.querySelector('label') as HTMLElement;
-    expect(label.classList.contains('Mui-disabled')).toBe(true);
-    expect(label.classList.contains('Mui-error')).toBe(true);
-    expect(label.querySelector('.MuiInputLabel-asterisk')).not.toBeNull();
-    const helper = screen.getByTestId('helper');
-    expect(helper.classList.contains('Mui-error')).toBe(true);
-    expect(helper.classList.contains('Mui-disabled')).toBe(true);
+    expect(input.disabled).toBe(false);
+    expect(input.required).toBe(false);
+    expect(screen.getByTestId('helper').classList.contains('Mui-error')).toBe(false);
+    expect(warn.mock.calls.some(([m]) => /disabled, error, required/.test(String(m)))).toBe(true);
+    warn.mockRestore();
   });
 
-  test('fullWidth / size / variant reach children through the MUI form-control context', () => {
+  test('fullWidth / margin stay root geometry; MUI children see no MUI form-control context', () => {
     const seen: Array<Record<string, unknown> | undefined> = [];
     const Probe = ProbeHarness63;
     render(
-      <FormControl fullWidth size="small" variant="filled" margin="dense" data-testid="fc">
+      <FormControl fullWidth size="small" margin="dense" data-testid="fc">
         <Probe seen={seen} />
       </FormControl>,
     );
-    expect(seen.at(-1)).toEqual({ fullWidth: true, size: 'small', variant: 'filled' });
-    // fullWidth / margin are root geometry
+    expect(seen.at(-1)).toBeUndefined();
     const root = screen.getByTestId('fc');
     expect(getComputedStyle(root).width).toBe('100%');
     expect(getComputedStyle(root).marginTop).toBe('8px');
   });
 
-  test('defaults: medium, outlined, not fullWidth, no margin', () => {
+  test('defaults: no margin, not fullWidth; MUI children see no MUI form-control context', () => {
     const seen: Array<Record<string, unknown> | undefined> = [];
     const Probe = ProbeHarness82;
     render(
@@ -98,11 +94,13 @@ describe('FormControl', () => {
         <Probe seen={seen} />
       </FormControl>,
     );
-    expect(seen.at(-1)).toEqual({ fullWidth: false, size: 'medium', variant: 'outlined' });
+    expect(seen.at(-1)).toBeUndefined();
     expect(getComputedStyle(screen.getByTestId('fc')).marginTop).toBe('0px');
   });
 
-  test('focused forces the label into the focused + shrunk state', () => {
+  test('focused is ignored with a dev warning (no MUI context for the label)', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(
       <FormControl focused>
         <InputLabel>Lbl</InputLabel>
@@ -110,8 +108,9 @@ describe('FormControl', () => {
       </FormControl>,
     );
     const label = document.querySelector('label') as HTMLElement;
-    expect(label.classList.contains('Mui-focused')).toBe(true);
-    expect(label.getAttribute('data-shrink')).toBe('true');
+    expect(label.classList.contains('Mui-focused')).toBe(false);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('focused'))).toBe(true);
+    warn.mockRestore();
   });
 
   test('without props renders an empty MUI FormControl', () => {
