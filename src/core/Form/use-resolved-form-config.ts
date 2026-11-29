@@ -1,15 +1,8 @@
 import type { FormConfigElement } from '@custom-hooks/useFormConfig';
 import { useEffect } from 'react';
+import { devWarn, isDevBuild } from '../_internal/dev-build';
 import { useFormConfigContext } from './FormConfigContext';
 import { useFormElementBinding } from './FormElement/FormElement';
-
-const isDev = () => {
-  try {
-    return import.meta.env?.MODE !== 'production';
-  } catch {
-    return false;
-  }
-};
 
 const noop = () => undefined;
 
@@ -45,13 +38,13 @@ export const useResolvedFormConfig = (
   });
 
   useEffect(() => {
-    if (!isDev() || !field) return;
+    if (!isDevBuild() || !field) return;
     if (fromProp) {
-      console.warn(`Vanguard: both \`formconfig\` and \`field="${field}"\` were given; \`formconfig\` wins.`);
+      devWarn(`Vanguard: both \`formconfig\` and \`field="${field}"\` were given; \`formconfig\` wins.`);
     } else if (!ctx?.formConfig) {
-      console.warn(`Vanguard: \`field="${field}"\` has no <Form config> above it; the input is not bound.`);
+      devWarn(`Vanguard: \`field="${field}"\` has no <Form config> above it; the input is not bound.`);
     } else if (!source) {
-      console.warn(`Vanguard: \`field="${field}"\` is not a key of the nearest Form's config; the input is not bound.`);
+      devWarn(`Vanguard: \`field="${field}"\` is not a key of the nearest Form's config; the input is not bound.`);
     }
   }, [field, fromProp, ctx?.formConfig, source]);
 

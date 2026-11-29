@@ -1,16 +1,15 @@
 // MUI removal (owner decision 2026-11-29): MUI-only props with no real consumer use are accepted by the types and
-// ignored at runtime. In development each distinct (component, prop) pair warns once.
+// ignored at runtime. In development each distinct (component, prop) pair warns once (consumer's build: dev-build.ts).
+import { devWarn, isDevBuild } from './dev-build';
+
 const warned = new Set<string>();
 
-// `process` may not exist in the WordPress single-file build; a consumer bundler replaces it in the ESM build.
-const isProduction = () => typeof process !== 'undefined' && process.env?.NODE_ENV === 'production';
-
 export const warnIgnoredMuiProps = (component: string, keys: readonly string[]) => {
-  if (keys.length === 0 || isProduction()) return;
+  if (keys.length === 0 || !isDevBuild()) return;
   const fresh = keys.filter((key) => !warned.has(`${component}:${key}`));
   if (fresh.length === 0) return;
   for (const key of fresh) warned.add(`${component}:${key}`);
-  console.warn(
+  devWarn(
     `Vanguard ${component}: ignored MUI-only prop(s) ${fresh.join(', ')}. Vanguard no longer ships MUI; ` +
       'these props have no effect.',
   );

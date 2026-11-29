@@ -1,4 +1,5 @@
 import type React from 'react';
+import { devWarn } from '../../core/_internal/dev-build';
 
 /**
  * `sx` compatibility for components that used to be MUI-backed. The prop keeps accepting every shape MUI's SxProps
@@ -17,18 +18,10 @@ export type SxCompat =
 
 const MUI_SHORTHAND = /^(m|p)[trblxy]?$|^(bgcolor|displayPrint)$/;
 
-const isDev = () => {
-  try {
-    return import.meta.env?.MODE !== 'production';
-  } catch {
-    return false;
-  }
-};
-
 export const sxToStyle = (sx: SxCompat, component: string): React.CSSProperties | undefined => {
   if (sx == null) return undefined;
   const unsupported = (why: string) => {
-    if (isDev()) console.warn(`Vanguard ${component}: sx ${why} is not supported since MUI was removed; ignored.`);
+    devWarn(`Vanguard ${component}: sx ${why} is not supported since MUI was removed; ignored.`);
     return undefined;
   };
   if (typeof sx === 'function') return unsupported('theme callback');

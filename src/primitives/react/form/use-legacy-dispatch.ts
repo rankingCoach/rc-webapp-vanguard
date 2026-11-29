@@ -1,15 +1,8 @@
 import { useCallback } from 'react';
+import { devWarn, isDevBuild } from '../../../core/_internal/dev-build';
 import type { VanguardDispatch } from '../../../core/_internal/store-contract';
 import { useVanguardStore } from '../../../core/VanguardStoreProvider/VanguardStoreProvider';
 import { isLocalFormAction } from './local-form-action';
-
-const isDev = () => {
-  try {
-    return import.meta.env?.MODE !== 'production';
-  } catch {
-    return false;
-  }
-};
 
 let warnedNoStore = false;
 /** Test hook: forget that the missing-store warning was shown. */
@@ -40,9 +33,9 @@ export const useLegacyDispatch = (own?: VanguardDispatch) => {
       }
       if (dispatch) {
         dispatch(result as never);
-      } else if (isDev() && !warnedNoStore) {
+      } else if (isDevBuild() && !warnedNoStore) {
         warnedNoStore = true;
-        console.warn(
+        devWarn(
           'Vanguard: a form setter returned an action but no dispatch or store is provided; it was dropped. Put your ' +
             'dispatch on the form config (`dispatch`), or pass your store to VanguardThemeProvider (store prop) or ' +
             'VanguardStoreProvider.',
