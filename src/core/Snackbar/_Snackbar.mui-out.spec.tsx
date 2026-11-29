@@ -3,7 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { act, render, screen } from '../../../test-utils/test-utils';
-import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 /**
  * MUI out (owner decision 2026-11-29, rule decided-by-watchdog): Snackbar has no MUI route any more. MUI-only props
@@ -48,9 +48,9 @@ describe('Snackbar without MUI: MUI-only props are ignored with a dev warning', 
       for (const cls of ['from-slot-props', 'from-content-props', 'from-components-props', 'from-classes'])
         expect(document.getElementsByClassName(cls)).toHaveLength(0);
       rerender(<Snackbar {...props} />);
-      const calls = warn.mock.calls.filter(([m]) => String(m).includes(`Snackbar: ${name}`));
+      const calls = warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?${name}(,|\\.)`).test(String(m)));
       expect(calls).toHaveLength(1);
-      expect(String(calls[0][0])).toMatch(/not supported since MUI was removed; ignored/);
+      expect(String(calls[0][0])).toMatch(/Vanguard no longer ships MUI; these props have no effect\./);
     });
   }
 

@@ -10,7 +10,7 @@ import { AppBar } from '../AppBar/AppBar';
 import { Autocomplete } from '../Autocomplete/Autocomplete';
 import { Snackbar } from './Snackbar';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
-import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -126,7 +126,7 @@ test('[MUI out] Snackbar ignores themed and explicit slots with one dev warning;
   );
   expect(themed).not.toHaveBeenCalled();
   expect(local).not.toHaveBeenCalled();
-  expect(warn.mock.calls.filter(([m]) => String(m).includes('Vanguard Snackbar: slots is not supported'))).toHaveLength(1);
+  expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?slots(,|\\.)`).test(String(m)))).toHaveLength(1);
   warn.mockRestore();
 });
 
@@ -157,7 +157,7 @@ for (const functional of [false, true]) {
     expect(exited).not.toHaveBeenCalled();
     expect(legacyEntered).not.toHaveBeenCalled();
     for (const prop of ['TransitionProps', 'slotProps'])
-      expect(warn.mock.calls.filter(([m]) => String(m).includes(`Vanguard Snackbar: ${prop} is not supported`))).toHaveLength(1);
+      expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?${prop}(,|\\.)`).test(String(m)))).toHaveLength(1);
     warn.mockRestore();
   });
 }

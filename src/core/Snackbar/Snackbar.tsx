@@ -2,7 +2,7 @@ import './Snackbar.scss';
 
 import React from 'react';
 import { Snackbar as OwnSnackbar } from '../../primitives/react/Snackbar/Snackbar';
-import { dropIgnoredMuiProps } from '../_internal/ignored-mui-props';
+import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import type { VanguardSnackbarProps as SnackbarProps } from '../_internal/mui-legacy-props';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';

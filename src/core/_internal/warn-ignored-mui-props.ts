@@ -18,3 +18,22 @@ export const warnIgnoredMuiProps = (component: string, keys: readonly string[]) 
 
 /** Test hook: forget which pairs already warned. */
 export const resetIgnoredMuiPropWarnings = () => warned.clear();
+
+/**
+ * Splits `props` into the modelled part (returned) and ignored MUI-only props (dropped and warned through
+ * `warnIgnoredMuiProps`). `data-*` and undefined values are kept. Returns the same object when nothing is dropped.
+ */
+export const dropIgnoredMuiProps = <P extends Record<string, unknown>>(
+  component: string,
+  props: P,
+  isModelled: (name: string) => boolean,
+): P => {
+  const ignored = Object.keys(props).filter(
+    (name) => !isModelled(name) && !name.startsWith('data-') && props[name] !== undefined,
+  );
+  if (ignored.length === 0) return props;
+  warnIgnoredMuiProps(component, ignored);
+  const kept: Record<string, unknown> = { ...props };
+  for (const name of ignored) delete kept[name];
+  return kept as P;
+};

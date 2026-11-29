@@ -6,7 +6,7 @@ import { expect, test, vi, beforeAll } from 'vitest';
 import { Snackbar } from './Snackbar';
 import type { VanguardSnackbarProps } from '../_internal/mui-legacy-props';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
-import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -26,6 +26,6 @@ test('[MUI out] themed TransitionProps is ignored with a dev warning; the snackb
   );
   await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Theme transition'));
   expect(onEnter).not.toHaveBeenCalled();
-  expect(warn.mock.calls.filter(([m]) => String(m).includes('Vanguard Snackbar: TransitionProps is not supported'))).toHaveLength(1);
+  expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?TransitionProps(,|\\.)`).test(String(m)))).toHaveLength(1);
   warn.mockRestore();
 });

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vite
 
 import { act, fireEvent, render, screen } from '../../../test-utils/test-utils';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
-import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -42,7 +42,7 @@ describe('Snackbar (MUI Snackbar contract)', () => {
 
   /** MUI out (2026-11-29): replaced MUI-route cases assert that the MUI-only prop is ignored with one dev warning. */
   const warnedOnce = (prop: string) =>
-    expect(warn.mock.calls.filter(([m]) => String(m).includes(`Vanguard Snackbar: ${prop} is not supported`))).toHaveLength(1);
+    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?${prop}(,|\\.)`).test(String(m)))).toHaveLength(1);
 
   describe('render', () => {
     it('renders nothing from MUI while closed, only the Vanguard container', () => {

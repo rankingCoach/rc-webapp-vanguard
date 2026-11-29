@@ -10,7 +10,7 @@ import { Snackbar } from './Snackbar';
 import { snackbarSlotProps } from './snackbar-slot-compat';
 import type { VanguardSnackbarProps } from '../_internal/mui-legacy-props';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
-import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -51,7 +51,7 @@ const TransitionHarness22 = React.forwardRef<unknown, GrowProps> ((props, forwar
 
 
 const warnings = (warn: ReturnType<typeof vi.spyOn>, prop: string) =>
-  warn.mock.calls.filter(([m]) => String(m).includes(`Vanguard Snackbar: ${prop} is not supported`)).length;
+  warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Snackbar: ignored MUI-only prop\\(s\\) (.*, )?${prop}(,|\\.)`).test(String(m))).length;
 
 // MUI out (2026-11-29): replaces 'legacy transition callbacks preserve <mode> slot precedence and stable state' (MUI route).
 for (const mode of ['undefined', 'function', 'object'] as const) {
