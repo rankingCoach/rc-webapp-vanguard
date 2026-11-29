@@ -6041,6 +6041,8 @@ contract. Branch `feature/ui-sdk-mui-out` (from 532e5129).
 | `DatePicker/_DatePickerShell.differential.spec.tsx` | mobile Enter with theme disabled/readOnly/consumer handler/prevent ×4; desktop ArrowUp ×3 | REMOVED (feature gone); replacement in KeyboardSync |
 | `_internal/_theme-default-props.differential.spec.tsx` | whole file (equality with MUI useThemeProps) | REMOVED (feature gone); replacement in `_VanguardThemeProvider.spec.tsx` |
 | B's items (Snackbar, AppBar, Toolbar, PopoverPopper, …) | fallback-route cases | re-pointed per B log |
+| `agentic-plans/mui-upgrade-gates/package-fixture/smoke/bundle.test.tsx` (WordPress bundle) | retained inline MUI Autocomplete route (sx); retained inline MUI TextField routes (filled Input/Select/Textarea) | re-pointed: own core on first render, filled renders outlined (rc-wordpress has 0 `sx` and 0 filled uses) |
+| `src/core/DateRangePicker/_DateRangePicker.differential.spec.tsx`, `_DateRangePicker.mui.spec.tsx` | frozen reference fields pinned to the MUI route | reference wrapped in the test-side `MuiTextFieldReferenceProvider` (mode `unmodelled`); frozen file byte-identical (U2 pin) |
 
 ### 39.3 Test infrastructure
 1. `src/test-utils/vanguard-reference-theme.tsx`: test-side MUI theme for frozen MUI references (22 parity files).
