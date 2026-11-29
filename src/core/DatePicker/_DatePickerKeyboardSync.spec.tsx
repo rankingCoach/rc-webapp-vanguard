@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type {} from '@mui/x-date-pickers/themeAugmentation';
 import moment from 'moment';
 import React, { useState } from 'react';
@@ -75,4 +76,25 @@ test('an acknowledged invalid edit does not leak into a locale restore or remoun
   view.unmount();
   const fresh = render(<DatePicker locale="en_US" value={date} />);
   expect(serializedDateInput(fresh.container)).toHaveValue('03/15/2024');
+});
+
+// MUI removal (owner decision 2026-11-29): MUI theme `components.*.defaultProps` no longer reach the picker. Replaces
+// the theme-fed cases 'mobile Enter honors the picker disabled/readOnly state' and 'a consumer DateField key handler
+// still receives mobile Enter'.
+test('MUI theme defaultProps (picker disabled, DateField onKeyDown) are not applied and do not throw', () => {
+  const key = vi.fn();
+  const theme = createTheme({
+    components: {
+      MuiDatePicker: { defaultProps: { disabled: true } },
+      MuiDateField: { defaultProps: { onKeyDown: key } },
+    },
+  });
+  render(
+    <ThemeProvider theme={theme}>
+      <DatePicker locale="en_US" value={date} />
+    </ThemeProvider>,
+  );
+  fireEvent.keyDown(screen.getByRole('group'), { key: 'Enter' });
+  expect(key).not.toHaveBeenCalled();
+  expect(screen.getAllByRole('dialog')).toHaveLength(1);
 });
