@@ -31,8 +31,17 @@ fi
 node "$HERE/../../scripts/check-fallback-audit.mjs"
 # WordPress output integrity: every import() / static chunk import of dist-wordpress/index.js exists after cleanup.
 node "$HERE/../../scripts/check-wordpress-dynamic-imports.mjs" "$HERE/../../dist-wordpress"
-# Plan §36.2 B.3: exports whose EAGER ESM graph contains @mui/* (report until every fallback is lazy, then --assert-zero).
+# MUI removal (owner decision 2026-11-29): zero exports with @mui/* in their eager graph, and zero MUI/emotion code in
+# the runtime files of the built dist/ + dist-wordpress/ AND of the packed tarball. Any hit fails the gate.
 node "$HERE/../../scripts/check-eager-mui.mjs" > "$PACKAGE_FIXTURE_OUT/eager-mui.txt"
 node "$HERE/../../scripts/check-eager-mui.mjs" --wordpress-table > "$PACKAGE_FIXTURE_OUT/eager-mui-wordpress.txt"
 head -1 "$PACKAGE_FIXTURE_OUT/eager-mui.txt"
+mui_out=0
+node "$HERE/../../scripts/check-eager-mui.mjs" --assert-zero > /dev/null || mui_out=1
+node "$HERE/../../scripts/check-no-mui-runtime.mjs" "$ROOT" | tee "$PACKAGE_FIXTURE_OUT/no-mui-runtime.txt" || mui_out=1
+packed="${PACKAGE_FIXTURE_TGZ:-$(ls "$PACKAGE_FIXTURE_OUT"/pack/*.tgz | head -1)}"
+unpacked="$(mktemp -d "$PACKAGE_FIXTURE_OUT/no-mui-pack.XXXXXX")"
+tar xzf "$packed" -C "$unpacked"
+node "$HERE/../../scripts/check-no-mui-runtime.mjs" "$unpacked/package" | tee "$PACKAGE_FIXTURE_OUT/no-mui-runtime-pack.txt" || mui_out=1
+if [ "$mui_out" -ne 0 ]; then echo "MUI-out gate FAILED (eager-mui --assert-zero or no-mui-runtime)" >&2; [ "$fixture" -ne 0 ] || fixture=1; fi
 exit "$fixture"
