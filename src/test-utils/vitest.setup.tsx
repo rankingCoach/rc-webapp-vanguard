@@ -7,6 +7,7 @@ import { afterEach } from 'vitest';
 import '../styles/mui-compat.scss';
 
 import { PersistGates } from '../components/PersistGates';
+import { VanguardStoreProvider } from '../core/VanguardStoreProvider/VanguardStoreProvider';
 import { keepMuiCompatLast } from '../styles/keep-mui-compat-last';
 import { storeNonPersist } from './get-storybook-decorator';
 import { installPointerCapture } from './pointer-capture';
@@ -31,7 +32,8 @@ export const GlobalTestWrapper = ({
   customStore?: EnhancedStore;
 }) => (
   <PersistGates customStore={customStore || storeNonPersist} shouldPersist={false}>
-    {children}
+    {/* Redux removal (Option A): Vanguard reads the store through its own provider, next to react-redux's. */}
+    <VanguardStoreProvider store={customStore || storeNonPersist}>{children}</VanguardStoreProvider>
   </PersistGates>
 );
 
@@ -39,7 +41,7 @@ export const GlobalTestWrapper = ({
 export const createGlobalTestWrapper = (customStore?: EnhancedStore) => {
   return ({ children }: { children: React.ReactNode }) => (
     <PersistGates customStore={customStore || storeNonPersist} shouldPersist={false}>
-      {children}
+      <VanguardStoreProvider store={customStore || storeNonPersist}>{children}</VanguardStoreProvider>
     </PersistGates>
   );
 };

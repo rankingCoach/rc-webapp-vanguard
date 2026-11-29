@@ -91,12 +91,10 @@
     "skills"
   ],
   "peerDependencies": {
-    "@reduxjs/toolkit": ">=1.7.1",
     "imask": "7.6.1",
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0",
-    "react-imask": "7.6.1",
-    "react-redux": ">=7.2.6"
+    "react-imask": "7.6.1"
   },
   "license": "MIT",
   "homepage": "https://github.com/rankingCoach/rc-webapp-vanguard#readme",

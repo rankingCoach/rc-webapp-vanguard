@@ -1,7 +1,6 @@
-import { EnhancedStore } from '@reduxjs/toolkit';
 import { ErrorInfo } from 'react';
 import { from, Observable } from 'rxjs';
-
+import type { VanguardStore } from '../_internal/store-contract';
 import { logVanguardError, VanguardErrorLogEntry } from './error-logger';
 
 /**
@@ -15,10 +14,10 @@ export const generateErrorBoundaryData = (
   key: string,
   error?: Error,
   errorInfo?: ErrorInfo | any,
-  store?: EnhancedStore,
+  store?: Pick<VanguardStore<any>, 'getState'>,
   source?: string,
 ): Observable<unknown> => {
-  const reduceStoreSize = (store: EnhancedStore) => {
+  const reduceStoreSize = (store: Pick<VanguardStore<any>, 'getState'>) => {
     const loggedState = { ...store.getState() };
 
     // remove Settings property from store

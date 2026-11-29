@@ -7,8 +7,6 @@
     "src/index.ts",
     "src/index-wordpress.ts",
     "src/styles.ts",
-    "src/rootReducer.ts",
-    "src/global.slice.ts",
     "src/primitives",
     "src/core",
     "src/common",
@@ -21,5 +19,9 @@
   ],
   "exclude": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx", "**/*.story.tsx",
     "**/*.mui-reference.ts", "**/*.mui-reference.tsx", "**/*.reference.ts", "**/*.reference.tsx",
-    "**/stories/**", "src/custom-hooks/use-dynamic-import/assets/**"]
+    "**/stories/**", "src/custom-hooks/use-dynamic-import/assets/**",
+    // Redux removal (Option A): app-shell / Storybook Redux modules are not part of the published types.
+    "src/stores/redux-base.store.ts", "src/**/*.slice.ts", "src/helpers/redux-common.ts",
+    "src/custom-hooks/jwt-hooks/use-global-slice.ts", "src/custom-hooks/use-bind-query-param-to-redux-state.ts",
+    "src/custom-hooks/use-stepper/helpers/use-step-status.ts"]
 }

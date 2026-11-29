@@ -1,46 +1,23 @@
 /// <reference path="./global.d.ts" />
 /// <reference types="vite/client" />
 
-export * as VanguardStyle from './styles/general.module.tsx';
-
-// Export styles helpers
-export type { ComponentContainerProps } from './core/ComponentContainer/ComponentContainer.tsx';
-export { ComponentContainer } from './core/ComponentContainer/ComponentContainer.tsx';
-export * from './styles';
-
-// Text
-export type { LinkReplacements, LinkReplacementsData, TextProps, TextReplacements } from './core/Text';
-export type { Props, SeeMoreConfig, TextWordBreak } from './core/Text';
-export { FontWeights, Text, TextTypes } from './core/Text';
-export { childrenAsText } from './core/Text';
-export type { TextHighlightedProps } from './core/TextHighlighted';
-export { TextHighlighted } from './core/TextHighlighted';
-
-// RelativeTime
-export type { RelativeTimeProps } from './core/RelativeTime';
-export { RelativeTime } from './core/RelativeTime';
-
+// EditableCard
+export type { EditableCardProps, EditableCardTitleAIType } from './common/EditableCard/EditableCard.tsx';
+export { EditableCard } from './common/EditableCard/EditableCard.tsx';
+// GeneratedWithAIPill
+export type { GeneratedWithAIPillProps } from './common/GeneratedWithAIPill/GeneratedWithAIPill.tsx';
+export { GeneratedWithAIPill } from './common/GeneratedWithAIPill/GeneratedWithAIPill.tsx';
+// InfoIcons
+export type { InfoIconProps } from './common/InfoIcon/InfoIcon.tsx';
+export { InfoIcon } from './common/InfoIcon/InfoIcon.tsx';
+export type { InfoIconModalProps } from './common/InfoIcon/InfoIconModal/InfoIconModal.tsx';
+export { InfoIconModal } from './common/InfoIcon/InfoIconModal/InfoIconModal.tsx';
+// PageSectionLoading
+export type { PageSectionLoadingProps } from './common/PageSectionLoading/PageSectionLoading.tsx';
+export { PageSectionLoading } from './common/PageSectionLoading/PageSectionLoading.tsx';
 // TextIcon
 export type { TextIconProps } from './common/TextIcon/TextIcon.tsx';
 export { TextIcon } from './common/TextIcon/TextIcon.tsx';
-
-// Textarea
-export type { TextareaProps } from './core/Textarea';
-export { Textarea } from './core/Textarea';
-
-// Button
-export type { ButtonProps, ButtonShape } from './core/Button';
-export { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from './core/Button';
-
-// Form
-export type { FormStatus } from './core/Form';
-export type { ValidationResultWithInfo } from './core/Form';
-export { extractErrorScopes, extractSetErrorsFromConfig, Form } from './core/Form';
-
-// CheckBox
-export type { CheckBoxProps } from './core/CheckBox';
-export { CheckBox } from './core/CheckBox';
-
 // Link
 export type {
   InputAdornmentProps,
@@ -54,151 +31,153 @@ export type {
   InputValueProps,
 } from './core/_internal';
 export { InputBase } from './core/_internal';
+// Accordion
+export type { AccordionProps } from './core/Accordion';
+export { Accordion } from './core/Accordion';
+// AIOrb
+export type { AIOrbProps } from './core/AIOrb';
+export { AIOrb, AIOrbSize, AIOrbStatus } from './core/AIOrb';
+// FrostedGlass
+export { AnimatedConditional } from './core/AnimatedConditional';
+// AnimatedNumber
+export type { AnimatedNumberProps, UseAnimatedValueOptions } from './core/AnimatedNumber';
+export { AnimatedNumber, useAnimatedValue } from './core/AnimatedNumber';
+// Autocomplete
+export type { AutocompleteOptionState, AutocompleteProps } from './core/Autocomplete';
+export { Autocomplete } from './core/Autocomplete';
+// Button
+export type { ButtonProps, ButtonShape } from './core/Button';
+export { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from './core/Button';
+// CheckBox
+export type { CheckBoxProps } from './core/CheckBox';
+export { CheckBox } from './core/CheckBox';
+// CircularGauge
+export type { CircularGaugeProps } from './core/CircularGauge';
+export { CircularGauge } from './core/CircularGauge';
+// Export styles helpers
+export type { ComponentContainerProps } from './core/ComponentContainer/ComponentContainer.tsx';
+export { ComponentContainer } from './core/ComponentContainer/ComponentContainer.tsx';
+// Modals
+export type { EditModalProps } from './core/CustomModals';
+// CustomModals
+export { BigAssEditModal, EditModal } from './core/CustomModals';
+// Form
+export type { FormStatus, ValidationResultWithInfo } from './core/Form';
+export { extractErrorScopes, extractSetErrorsFromConfig, Form } from './core/Form';
+export type { FrostedGlassProps } from './core/FrostedGlass';
+export { FrostedGlass } from './core/FrostedGlass';
+// Icon
+export type { IconProps } from './core/Icon';
+export { Icon, IconNames, IconSize } from './core/Icon';
 export type { IMaskInputProps } from './core/IMaskInput';
 export { IMaskInput } from './core/IMaskInput';
 export type { InputProps } from './core/Input';
 export { Input } from './core/Input';
 export type { LinkProps } from './core/Link';
 export { Link } from './core/Link';
-export type { SelectOnChange, SelectOptionProp, SelectOptionProps, SelectProps } from './core/Select';
-export type { SelectOptionsComponentProps } from './core/Select';
-export { Select } from './core/Select';
-
+// List, ListShowMore
+export type { ListElementSchema, ListProps, ListShowMoreProps, ListType } from './core/List';
+export { List, ListShowMore } from './core/List';
+// Lottie
+export type {
+  Action,
+  Axis,
+  InitInteractivity,
+  InteractivityProps,
+  Listener,
+  LottieAnimationLoaderProps,
+  LottieAnimationType,
+  LottieOptions,
+  LottieRef,
+  LottieRefCurrentProps,
+  PartialListener,
+  Position,
+} from './core/LottieAnimationLoader';
+export {
+  getContainerCursorPosition,
+  getContainerVisibility,
+  useInitInteractivity,
+  useLottie,
+  useLottieInteractivity,
+} from './core/LottieAnimationLoader';
 // Menu
 export type { MenuItemConfig, MenuProps } from './core/Menu';
 export { Menu } from './core/Menu';
-
 // MenuItem
 export type { MenuItemIconPosition, MenuItemProps } from './core/MenuItem';
 export { MenuItem } from './core/MenuItem';
-
-// Tabs
-export type { TabProps } from './core/Tabs';
-export type { TabConfig, TabsProps } from './core/Tabs';
-export { Tabs } from './core/Tabs';
-
-// Icon
-export type { IconProps } from './core/Icon';
-export { Icon, IconNames, IconSize } from './core/Icon';
-
-// InfoIcons
-export type { InfoIconProps } from './common/InfoIcon/InfoIcon.tsx';
-export { InfoIcon } from './common/InfoIcon/InfoIcon.tsx';
-export type { InfoIconModalProps } from './common/InfoIcon/InfoIconModal/InfoIconModal.tsx';
-export { InfoIconModal } from './common/InfoIcon/InfoIconModal/InfoIconModal.tsx';
-
-// GeneratedWithAIPill
-export type { GeneratedWithAIPillProps } from './common/GeneratedWithAIPill/GeneratedWithAIPill.tsx';
-export { GeneratedWithAIPill } from './common/GeneratedWithAIPill/GeneratedWithAIPill.tsx';
-
-// Accordion
-export type { AccordionProps } from './core/Accordion';
-export { Accordion } from './core/Accordion';
-
-// PageSection
-export type { PageSectionProps, PageSectionWithoutTitle, PageSectionWithTitle } from './core/PageSection';
-export { PageSection, PageSectionBackground, PageSectionRoundedEdges } from './core/PageSection';
-
-// PageSectionLoading
-export type { PageSectionLoadingProps } from './common/PageSectionLoading/PageSectionLoading.tsx';
-export { PageSectionLoading } from './common/PageSectionLoading/PageSectionLoading.tsx';
-
-// FrostedGlass
-export { AnimatedConditional } from './core/AnimatedConditional';
-export type { FrostedGlassProps } from './core/FrostedGlass';
-export { FrostedGlass } from './core/FrostedGlass';
-
-// Modals
-export type { EditModalProps } from './core/CustomModals';
-export type { ModalBackdrop, ModalProps } from './core/Modal';
-export type { ModalFooterAction, ModalFooterProps, SubButtonProps } from './core/Modal';
-export type { ModalType } from './core/Modal';
-export type { ModalResponse } from './core/Modal';
-export type { ModalResponseHandler, ModalState, StandardModalProps } from './core/Modal';
-export type { ComponentWithId, ModalOpts, ModalWindowMetadata, ModalWindow, ModalWindowEvent } from './core/Modal';
-export type { Step } from './core/Modal';
-export type { NavigationModalProps } from './core/Modal';
-export { FullScreenModalContainer } from './core/Modal';
-export { Modal } from './core/Modal';
-export { ModalBody } from './core/Modal';
-export { ModalProvider, useModalContext } from './core/Modal';
-export { ModalFooter } from './core/Modal';
-export { ModalHeader } from './core/Modal';
-export { ModalRoot } from './core/Modal';
-export { ModalService } from './core/Modal';
-// OverlayStacking: the shared z-index ledger used by ModalService, Drawer and Popover
-export type { OverlayKind } from './core/OverlayStacking';
-export { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from './core/OverlayStacking';
 export type {
+  ComponentWithId,
+  ModalBackdrop,
+  ModalFooterAction,
+  ModalFooterProps,
+  ModalOpts,
+  ModalPresentationState,
+  ModalProps,
+  ModalResponse,
+  ModalResponseHandler,
   ModalSplitViewCollapseMode,
   ModalSplitViewCollapseToggle,
   ModalSplitViewResize,
+  ModalState,
+  ModalType,
+  ModalWindow,
+  ModalWindowEvent,
+  ModalWindowMetadata,
+  NavigationModalProps,
   SplitViewElement,
+  StandardModalProps,
+  Step,
+  SubButtonProps,
 } from './core/Modal';
-export { ModalSplitView } from './core/Modal';
-export { ModalStepper } from './core/Modal';
-export { NavigationModal } from './core/Modal';
-export type { ModalPresentationState } from './core/Modal';
-export { useModalPresentation } from './core/Modal';
-// CustomModals
-export { BigAssEditModal } from './core/CustomModals';
-export { EditModal } from './core/CustomModals';
-
-// Tags
-export type { TagProps, TagVariant } from './core/TagList';
-export { Tag } from './core/TagList';
-export { TagType } from './core/TagList';
-export { TagList } from './core/TagList';
-
-// List, ListShowMore
-export type { ListElementSchema, ListProps, ListType } from './core/List';
-export type { ListShowMoreProps } from './core/List';
-export { List } from './core/List';
-export { ListShowMore } from './core/List';
-
+export {
+  FullScreenModalContainer,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  ModalProvider,
+  ModalRoot,
+  ModalService,
+  ModalSplitView,
+  ModalStepper,
+  NavigationModal,
+  useModalContext,
+  useModalPresentation,
+} from './core/Modal';
+// OverlayStacking: the shared z-index ledger used by ModalService, Drawer and Popover
+export type { OverlayKind } from './core/OverlayStacking';
+export { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from './core/OverlayStacking';
+// PageSection
+export type { PageSectionProps, PageSectionWithoutTitle, PageSectionWithTitle } from './core/PageSection';
+export { PageSection, PageSectionBackground, PageSectionRoundedEdges } from './core/PageSection';
 // Popover
 export type { PopoverPosition, PopoverProps, PopoverTheme } from './core/Popover';
 export { Popover } from './core/Popover';
-
+// RelativeTime
+export type { RelativeTimeProps } from './core/RelativeTime';
+export { RelativeTime } from './core/RelativeTime';
 // Render
 export type { RenderProps } from './core/Render';
 export { Render } from './core/Render';
-
-// Switch
-export type { LoadingBoolean, SwitchProps } from './core/Switch';
-export { Switch } from './core/Switch';
-
-// Skeleton
-export type { SkeletonProps } from './core/Skeleton';
-export { Skeleton, SkeletonTypes } from './core/Skeleton';
-
-// CircularGauge
-export type { CircularGaugeProps } from './core/CircularGauge';
-export { CircularGauge } from './core/CircularGauge';
-
-// AnimatedNumber
-export type { AnimatedNumberProps, UseAnimatedValueOptions } from './core/AnimatedNumber';
-export { AnimatedNumber, useAnimatedValue } from './core/AnimatedNumber';
-
-// TrendIndicator
-export type { TrendDeltaProps, TrendDirection, TrendIndicatorProps } from './core/TrendIndicator';
-export { formatMagnitude, getTrend, TREND_THRESHOLD, TrendDelta, TrendIndicator } from './core/TrendIndicator';
-
 // SegmentBar
 export type { SegmentBarProps, SegmentBarSegment } from './core/SegmentBar';
 export { SegmentBar } from './core/SegmentBar';
-
-// Toggle
-export type { TogglerOption, TogglerState, TogglerWithTextProps } from './core/TogglerWithText';
-export { TogglerWithText } from './core/TogglerWithText';
-
-// EditableCard
-export type { EditableCardProps, EditableCardTitleAIType } from './common/EditableCard/EditableCard.tsx';
-export { EditableCard } from './common/EditableCard/EditableCard.tsx';
-
+export type {
+  SelectOnChange,
+  SelectOptionProp,
+  SelectOptionProps,
+  SelectOptionsComponentProps,
+  SelectProps,
+} from './core/Select';
+export { Select } from './core/Select';
+// Skeleton
+export type { SkeletonProps } from './core/Skeleton';
+export { Skeleton, SkeletonTypes } from './core/Skeleton';
 // StatusBadge
 export type {
   StatusBadgeBoostStatus,
+  StatusBadgeIconProps,
   StatusBadgeIconVariant,
   StatusBadgePostStatus,
   StatusBadgeProps,
@@ -206,110 +185,74 @@ export type {
   StatusBadgeSize,
   StatusBadgeStatus,
 } from './core/StatusBadge';
-export type { StatusBadgeIconProps } from './core/StatusBadge';
-export { StatusBadge } from './core/StatusBadge';
-export { StatusBadgeIcon } from './core/StatusBadge';
-
-// Autocomplete
-export type { AutocompleteOptionState, AutocompleteProps } from './core/Autocomplete';
-export { Autocomplete } from './core/Autocomplete';
-
+export { StatusBadge, StatusBadgeIcon } from './core/StatusBadge';
 // SVG
 export { SvgImage } from './core/SvgImage';
-
-// AIOrb
-export type { AIOrbProps } from './core/AIOrb';
-export { AIOrb, AIOrbSize, AIOrbStatus } from './core/AIOrb';
-
-// Lottie
+// Switch
+export type { LoadingBoolean, SwitchProps } from './core/Switch';
+export { Switch } from './core/Switch';
+// Tabs
+export type { TabConfig, TabProps, TabsProps } from './core/Tabs';
+export { Tabs } from './core/Tabs';
+// Tags
+export type { TagProps, TagVariant } from './core/TagList';
+export { Tag, TagList, TagType } from './core/TagList';
+// Text
 export type {
-  Listener,
-  LottieOptions,
-  LottieRef,
-  LottieRefCurrentProps,
-  PartialListener,
-} from './core/LottieAnimationLoader';
-export type { Action, Axis, InitInteractivity, InteractivityProps, Position } from './core/LottieAnimationLoader';
-export type { LottieAnimationLoaderProps, LottieAnimationType } from './core/LottieAnimationLoader';
-export { useLottie } from './core/LottieAnimationLoader';
-export {
-  getContainerCursorPosition,
-  getContainerVisibility,
-  useInitInteractivity,
-  useLottieInteractivity,
-} from './core/LottieAnimationLoader';
+  LinkReplacements,
+  LinkReplacementsData,
+  Props,
+  SeeMoreConfig,
+  TextProps,
+  TextReplacements,
+  TextWordBreak,
+} from './core/Text';
+export { childrenAsText, FontWeights, Text, TextTypes } from './core/Text';
+// Textarea
+export type { TextareaProps } from './core/Textarea';
+export { Textarea } from './core/Textarea';
+export type { TextHighlightedProps } from './core/TextHighlighted';
+export { TextHighlighted } from './core/TextHighlighted';
+// Toggle
+export type { TogglerOption, TogglerState, TogglerWithTextProps } from './core/TogglerWithText';
+export { TogglerWithText } from './core/TogglerWithText';
+// TrendIndicator
+export type { TrendDeltaProps, TrendDirection, TrendIndicatorProps } from './core/TrendIndicator';
+export { formatMagnitude, getTrend, TREND_THRESHOLD, TrendDelta, TrendIndicator } from './core/TrendIndicator';
+export * from './styles';
+export * as VanguardStyle from './styles/general.module.tsx';
 // Export lottieAnimation as a dummy value for backward compatibility
 export const lottieAnimation = '';
-export type { LottieBaseProps } from './core/LottieAnimationLoader';
-export { LottieAnimationLoader } from './core/LottieAnimationLoader';
-export { LottieBase } from './core/LottieAnimationLoader';
-
-// Slide transition
-export type { SlideTransitionProps } from './core/SlideTransition';
-export { SlideTransition } from './core/SlideTransition';
-
-// CardMotion
-export type { CardMotionProps } from './core/CardMotion';
-export { CardMotion } from './core/CardMotion';
-
-// OnboardingWelcomeAnimation
-export type { OnboardingWelcomeAnimationProps } from './common/OnboardingWelcomeAnimation/OnboardingWelcomeAnimation.tsx';
-export { OnboardingWelcomeAnimation } from './common/OnboardingWelcomeAnimation/OnboardingWelcomeAnimation.tsx';
-
-// StyledSVG
-export type { RcSvgProps } from './core/StyledSVG';
-export { StyledSVG } from './core/StyledSVG';
-
 // AIBudgetEnd
 export type { AIBudgetEndProps } from './common/AIBudgetEnd/AIBudgetEnd.tsx';
 export { AIBudgetEnd } from './common/AIBudgetEnd/AIBudgetEnd.tsx';
-
-// Avatar
-export type { KeyOfAvatarIconMap, ValueOfAvatarIconMap } from './core/Avatar';
-export type { AvatarIcon, AvatarProps, AvatarSize } from './core/Avatar';
-export type { AvatarPreloadProps } from './core/Avatar';
-export { AvatarIconMap } from './core/Avatar';
-export { Avatar } from './core/Avatar';
-export { AvatarPreload } from './core/Avatar';
-
-// AiGlow
-export type { AiGlowProps } from './core/AiGlow';
-export { AiGlow } from './core/AiGlow';
-
-// ArcGauge
-export type { ArcGaugeProps } from './core/ArcGauge';
-export { ArcGauge } from './core/ArcGauge';
-
-// BenchmarkGauge
+// OnboardingWelcomeAnimation
+export type { OnboardingWelcomeAnimationProps } from './common/OnboardingWelcomeAnimation/OnboardingWelcomeAnimation.tsx';
+export { OnboardingWelcomeAnimation } from './common/OnboardingWelcomeAnimation/OnboardingWelcomeAnimation.tsx';
 export type {
-  BenchmarkGaugeLegendInteraction,
-  BenchmarkGaugeMarkerType,
-  BenchmarkGaugeProps,
-  MarkerRenderContext,
-} from './core/BenchmarkGauge';
-export { BenchmarkGauge } from './core/BenchmarkGauge';
-
+  VanguardAction,
+  VanguardActionCreator,
+  VanguardDispatch,
+  VanguardPayloadAction,
+  VanguardSliceActions,
+  VanguardStore,
+} from './core/_internal/store-contract';
 // ActionBar
-export type { ActionBarProps } from './core/ActionBar';
-export type { ActionBarFooterButton, ActionBarFooterProps } from './core/ActionBar';
-export { actionBarService } from './core/ActionBar';
-export { ActionBar } from './core/ActionBar';
-export { ActionBarRoot } from './core/ActionBar';
-
+export type { ActionBarFooterButton, ActionBarFooterProps, ActionBarProps } from './core/ActionBar';
+export { ActionBar, ActionBarRoot, actionBarService } from './core/ActionBar';
 // ActionButton
 export type { ActionButtonProps } from './core/ActionButton';
 export { ActionButton } from './core/ActionButton';
-
 // ActionCard
-export type { ActionCardProps } from './core/ActionCard';
-export type { ActionCardActionProps } from './core/ActionCard';
-export { ActionCard } from './core/ActionCard';
-export { ActionCardAction } from './core/ActionCard';
-export { ActionCardActions } from './core/ActionCard';
-export { ActionCardBody } from './core/ActionCard';
-export { ActionCardHeader } from './core/ActionCard';
-export { ActionCardInfo } from './core/ActionCard';
-
+export type { ActionCardActionProps, ActionCardProps } from './core/ActionCard';
+export {
+  ActionCard,
+  ActionCardAction,
+  ActionCardActions,
+  ActionCardBody,
+  ActionCardHeader,
+  ActionCardInfo,
+} from './core/ActionCard';
 // AIAssistant
 export type {
   AIAssistantAdjustCallback,
@@ -320,67 +263,100 @@ export type {
   AIAssistantStatus,
 } from './core/AIAssistant';
 export { AIAssistant } from './core/AIAssistant';
-
+// AiGlow
+export type { AiGlowProps } from './core/AiGlow';
+export { AiGlow } from './core/AiGlow';
 // Alert
 export type { AlertProps } from './core/Alert';
 export { Alert } from './core/Alert';
-
 // Alert
 export { AnimatedSwitchConditional } from './core/AnimatedSwitchConditional';
-
 // AppBar
 export { AppBar } from './core/AppBar';
-
+// ArcGauge
+export type { ArcGaugeProps } from './core/ArcGauge';
+export { ArcGauge } from './core/ArcGauge';
 // AssetPreloader
 export type { AssetPreloaderProps } from './core/AssetPreloader';
 export { AssetPreloader } from './core/AssetPreloader';
-
+// Avatar
+export type {
+  AvatarIcon,
+  AvatarPreloadProps,
+  AvatarProps,
+  AvatarSize,
+  KeyOfAvatarIconMap,
+  ValueOfAvatarIconMap,
+} from './core/Avatar';
+export { Avatar, AvatarIconMap, AvatarPreload } from './core/Avatar';
 // AvatarCheckbox
 export type { AvatarCheckboxProps } from './core/AvatarCheckbox';
 export { AvatarCheckbox } from './core/AvatarCheckbox';
-
 // AvatarCheckbox
 export type { AvatarStackItem, AvatarStackProps } from './core/AvatarStack';
 export { AvatarStack } from './core/AvatarStack';
-
-// Charts
-export type { AreaChartProps } from './core/Charts';
-export type { BarChartProps, BarChartSeries } from './core/Charts';
-export type { BigLegendProps } from './core/Charts';
-export type { BigLegendItemProps } from './core/Charts';
-export type { ChartTabsProps } from './core/Charts';
-export type { DonutChartDirectoriesProps } from './core/Charts';
-export type { DonutChartStatisticsProps } from './core/Charts';
-export type { DonutChartProps } from './core/Charts';
-export type { HSBChartProps, HSBChartSeries, RenderBigLegendFnType } from './core/Charts';
-export type { BigLegendDataTypeBase, LineChartBaseProps, lineChartBaseSeriesType } from './core/Charts';
-export { AreaChart } from './core/Charts';
-export { BarChart } from './core/Charts';
-export { BigLegend } from './core/Charts';
-export { BigLegendItem } from './core/Charts';
-export { ChartsPlaceholder } from './core/Charts';
-export { ChartTabs } from './core/Charts';
-export { DonutChartDirectories } from './core/Charts';
-export { DonutChartStatistics } from './core/Charts';
-export { DonutChart } from './core/Charts';
-export { HSBChart } from './core/Charts';
-export { LineChartBase } from './core/Charts';
-
-// ClipboardText
-export type { ClipboardTextProps } from './core/ClipboardText';
-export { ClipboardText } from './core/ClipboardText';
-
+// BenchmarkGauge
+export type {
+  BenchmarkGaugeLegendInteraction,
+  BenchmarkGaugeMarkerType,
+  BenchmarkGaugeProps,
+  MarkerRenderContext,
+} from './core/BenchmarkGauge';
+export { BenchmarkGauge } from './core/BenchmarkGauge';
 // Breadcrumbs
 export type { BreadcrumbsProps } from './core/Breadcrumbs';
 export { Breadcrumbs } from './core/Breadcrumbs';
-
+// CardMotion
+export type { CardMotionProps } from './core/CardMotion';
+export { CardMotion } from './core/CardMotion';
+// Charts
+export type {
+  AreaChartProps,
+  BarChartProps,
+  BarChartSeries,
+  BigLegendDataTypeBase,
+  BigLegendItemProps,
+  BigLegendProps,
+  ChartTabsProps,
+  DonutChartDirectoriesProps,
+  DonutChartProps,
+  DonutChartStatisticsProps,
+  HSBChartProps,
+  HSBChartSeries,
+  LineChartBaseProps,
+  lineChartBaseSeriesType,
+  RenderBigLegendFnType,
+} from './core/Charts';
+export {
+  AreaChart,
+  BarChart,
+  BigLegend,
+  BigLegendItem,
+  ChartsPlaceholder,
+  ChartTabs,
+  DonutChart,
+  DonutChartDirectories,
+  DonutChartStatistics,
+  HSBChart,
+  LineChartBase,
+} from './core/Charts';
 // Chip
 export type { ChipProps } from './core/Chip';
 export { Chip } from './core/Chip';
-
+// ClipboardText
+export type { ClipboardTextProps } from './core/ClipboardText';
+export { ClipboardText } from './core/ClipboardText';
 // Collapse
 export { Collapse } from './core/Collapse';
-
+// ColorPicker
+export type { ColorPickerProps } from './core/ColorPicker';
+export { ColorPicker } from './core/ColorPicker';
+// CreditCard
+export type { CreditCardProps } from './core/CreditCard';
+export { CreditCard, CreditCardType } from './core/CreditCard';
+// CustomDrawers
+export type { MultiSelectDrawerProps, TextEditDrawerProps } from './core/CustomDrawers';
+export { MultiSelectDrawer, TextEditDrawer } from './core/CustomDrawers';
 // DataTable
 export type {
   DataTableCellProps,
@@ -396,63 +372,30 @@ export {
   DataTableHead,
   DataTableRow,
 } from './core/DataTable';
-
-// Fade
-export type { FadeProps } from './core/Fade';
-export { Fade } from './core/Fade';
-
-// FocusTrap
-export type { FocusTrapProps } from './core/FocusTrap';
-export { FocusTrap } from './core/FocusTrap';
-
-// Pagination
-export type { PaginationProps } from './core/Pagination';
-export { Pagination } from './core/Pagination';
-
-// TreeView
-export type { TreeItemProps, TreeViewProps } from './core/TreeView';
-export { TreeItem, TreeView } from './core/TreeView';
-
-// VanguardThemeProvider
-export type { VanguardThemeProviderProps } from './core/VanguardThemeProvider';
-export { VanguardThemeProvider } from './core/VanguardThemeProvider';
-
-// ColorPicker
-export type { ColorPickerProps } from './core/ColorPicker';
-export { ColorPicker } from './core/ColorPicker';
-
-// CreditCard
-export type { CreditCardProps } from './core/CreditCard';
-export { CreditCard, CreditCardType } from './core/CreditCard';
-
-// CustomDrawers
-export type { MultiSelectDrawerProps } from './core/CustomDrawers';
-export type { TextEditDrawerProps } from './core/CustomDrawers';
-export { MultiSelectDrawer } from './core/CustomDrawers';
-export { TextEditDrawer } from './core/CustomDrawers';
-
 // DatePicker
 export type { DatePickerProps } from './core/DatePicker';
 export { DatePicker } from './core/DatePicker';
-
 // DateRangeInput
 export { DateRangeInput } from './core/DateRangeInput';
-
 // DateRangePicker
-export type { StaticRangeWithDefault } from './core/DateRangePicker';
-export type { DateRangePickerProps, DateRangePickerReturn, DateRangePickerState } from './core/DateRangePicker';
+export type {
+  DateRangePickerProps,
+  DateRangePickerReturn,
+  DateRangePickerState,
+  StaticRangeWithDefault,
+} from './core/DateRangePicker';
 export {
   areDatesEqual,
   createDatePickerRange,
+  DateRangePicker,
   ensureIsRealDate,
   formatDateForComparison,
 } from './core/DateRangePicker';
-export { DateRangePicker } from './core/DateRangePicker';
 export { DateRangePickerIMaskInput as maskInput } from './core/DateRangePicker/DateRangePickerIMaskInput.tsx';
-
 // DateTimePicker
 export type { DateTimePickerProps } from './core/DateTimePicker';
 export {
+  DateTimePicker,
   isBackendDateAfterNow,
   isDateTimePickerAfterNow,
   mapBackendDateToDateTimePicker,
@@ -461,15 +404,16 @@ export {
   mapDateTimePickerToUnix,
   mapToBackendDate,
 } from './core/DateTimePicker';
-export { DateTimePicker } from './core/DateTimePicker';
-
 // Divider
 export { Divider } from './core/Divider';
-
 // Documents
-export type { DocumentDataType, DocumentFileMimeType, MediaItemFileType } from './core/Documents';
-export type { DocumentDisplayProps } from './core/Documents';
-export type { DocumentUploadProps } from './core/Documents';
+export type {
+  DocumentDataType,
+  DocumentDisplayProps,
+  DocumentFileMimeType,
+  DocumentUploadProps,
+  MediaItemFileType,
+} from './core/Documents';
 export {
   CONTENT_TYPE_IMAGE_ANY,
   CONTENT_TYPE_IMAGE_JPEG,
@@ -478,295 +422,256 @@ export {
   CONTENT_TYPE_UNKNOWN,
   CONTENT_TYPE_VIDEO_MOV,
   CONTENT_TYPE_VIDEO_MP4,
-  ContentType,
   CONTENY_TYPE_APPLICATION_PDF,
+  ContentType,
+  DocumentDisplay,
+  DocumentUpload,
 } from './core/Documents';
-export { DocumentDisplay } from './core/Documents';
-export { DocumentUpload } from './core/Documents';
-
 //DragAndDropFile
 export type { DragAndDropFileProps } from './core/DragAndDropFile';
 export { DragAndDropFile } from './core/DragAndDropFile';
-
 //Drawer
-export type { AllowedDrawerProps, DrawerProps } from './core/Drawer';
-export type { BaseDrawerProps } from './core/Drawer';
-export { Drawer } from './core/Drawer';
-export { DrawerRoot } from './core/Drawer';
-export { DrawerService } from './core/Drawer';
-
+export type { AllowedDrawerProps, BaseDrawerProps, DrawerProps } from './core/Drawer';
+export { Drawer, DrawerRoot, DrawerService } from './core/Drawer';
 //DropdownMenu
 export type { DropdownMenuItemProps, DropdownMenuProps } from './core/DropdownMenu';
 export { DropdownMenu } from './core/DropdownMenu';
-
 //ExportXLS
 export type { ExportXLSProps } from './core/ExportXLS';
 export { ExportXLS, useExportXLS } from './core/ExportXLS';
-
+// Fade
+export type { FadeProps } from './core/Fade';
+export { Fade } from './core/Fade';
 //FadeCarouselAuto
 export type { FadeCarouselAutoProps } from './core/FadeCarouselAuto';
 export { FadeCarouselAuto } from './core/FadeCarouselAuto';
-
 //FadedCarousel
 export type { FadedCarouselProps } from './core/FadedCarousel';
 export { FadedCarousel } from './core/FadedCarousel';
-
 //FileSelect
-export { MediaItemSelectInput } from './core/FileSelect';
-export { MediaItemTransformer } from './core/FileSelect';
-export { ImageCompressorTransformer } from './core/FileSelect';
-export { ImageCropperTransformer } from './core/FileSelect';
-export { VideoTrimmerTransformer } from './core/FileSelect';
-export { MediaItemProcessor } from './core/FileSelect';
-export { DocumentContentProcessor } from './core/FileSelect';
-export { ImageContentProcessor } from './core/FileSelect';
-export { ImageMetadataProcessor } from './core/FileSelect';
-export { VideoMetadataProcessor } from './core/FileSelect';
-export { VideoThumbnailProcessor } from './core/FileSelect';
-export { MediaItemValidator } from './core/FileSelect';
-export { CsvContentValidator } from './core/FileSelect';
-export { FileSizeValidator } from './core/FileSelect';
-export { FileTypeValidator } from './core/FileSelect';
-export { ImageResolutionValidator } from './core/FileSelect';
-export { VideoDurationValidator } from './core/FileSelect';
-export { VideoResolutionValidator } from './core/FileSelect';
-export { POST_VIDEO_VALIDATION_REQUIREMENTS } from './core/FileSelect';
-
+export {
+  CsvContentValidator,
+  DocumentContentProcessor,
+  FileSizeValidator,
+  FileTypeValidator,
+  ImageCompressorTransformer,
+  ImageContentProcessor,
+  ImageCropperTransformer,
+  ImageMetadataProcessor,
+  ImageResolutionValidator,
+  MediaItemProcessor,
+  MediaItemSelectInput,
+  MediaItemTransformer,
+  MediaItemValidator,
+  POST_VIDEO_VALIDATION_REQUIREMENTS,
+  VideoDurationValidator,
+  VideoMetadataProcessor,
+  VideoResolutionValidator,
+  VideoThumbnailProcessor,
+  VideoTrimmerTransformer,
+} from './core/FileSelect';
 //FlagAdornment
 export type { FlagAdornmentProps } from './core/FlagAdornment';
 export { FlagAdornment } from './core/FlagAdornment';
-
+// FocusTrap
+export type { FocusTrapProps } from './core/FocusTrap';
+export { FocusTrap } from './core/FocusTrap';
 //FormControl
 export { FormControl } from './core/FormControl';
-
 //Gallery
-export type { MediaItemFile } from './core/Gallery';
-export type { GalleryChange } from './core/Gallery';
-export { Gallery, GALLERY_PHOTO_SCOPE, GalleryMediaItemType } from './core/Gallery';
-export { GalleryMediaItem } from './core/Gallery';
-export { PhotoPlaceholder } from './core/Gallery';
-
+export type { GalleryChange, MediaItemFile } from './core/Gallery';
+export { GALLERY_PHOTO_SCOPE, Gallery, GalleryMediaItem, GalleryMediaItemType, PhotoPlaceholder } from './core/Gallery';
 //GallerySummary
 export { GallerySummary } from './core/GallerySummary';
-
 //GlobalStateComponent
 export type { GlobalStateComponentProps } from './core/GlobalStateComponent';
 export { GlobalStateComponent } from './core/GlobalStateComponent';
-
 //GoogleMaps
-export type { GoogleMapsProps } from './core/GoogleMaps';
-export type { GoogleMapsCircleProps } from './core/GoogleMaps';
-export type { GoogleMapsMarkerProps } from './core/GoogleMaps';
-export type { GoogleMapsMarkerDefaultProps } from './core/GoogleMaps';
-export type { AdvancedMarkerProps } from './core/GoogleMaps';
-export type { GoogleMapsAdvancedMarkerProps } from './core/GoogleMaps';
-export type { GoogleMapsAdvancedMarkerContentProps } from './core/GoogleMaps';
-export { panToOffset } from './core/GoogleMaps';
-export { GoogleMaps } from './core/GoogleMaps';
-export { GoogleMapsCircle } from './core/GoogleMaps';
-export { MarkerF } from './core/GoogleMaps';
-export { GoogleMapsMarker } from './core/GoogleMaps';
-export { GoogleMapsMarkerDefault } from './core/GoogleMaps';
-export { defaultGoogleMarker, defaultMarkerIcon } from './core/GoogleMaps';
-export { AdvancedMarker, AdvancedMarkerF } from './core/GoogleMaps';
-export { GoogleMapsAdvancedMarker } from './core/GoogleMaps';
-export { GoogleMapsAdvancedMarkerContent } from './core/GoogleMaps';
-
+export type {
+  AdvancedMarkerProps,
+  GoogleMapsAdvancedMarkerContentProps,
+  GoogleMapsAdvancedMarkerProps,
+  GoogleMapsCircleProps,
+  GoogleMapsMarkerDefaultProps,
+  GoogleMapsMarkerProps,
+  GoogleMapsProps,
+} from './core/GoogleMaps';
+export {
+  AdvancedMarker,
+  AdvancedMarkerF,
+  defaultGoogleMarker,
+  defaultMarkerIcon,
+  GoogleMaps,
+  GoogleMapsAdvancedMarker,
+  GoogleMapsAdvancedMarkerContent,
+  GoogleMapsCircle,
+  GoogleMapsMarker,
+  GoogleMapsMarkerDefault,
+  MarkerF,
+  panToOffset,
+} from './core/GoogleMaps';
+//Header
+export type { HeaderProps } from './core/Header';
+export { Header, HeaderTypes } from './core/Header';
 // IconButton
 export type { IconButtonProps } from './core/IconButton';
 export { IconButton } from './core/IconButton';
-
 // IllustrationBlob
 export type { IllustrationBlobProps } from './core/IllustrationBlob';
 export { IllustrationBlob } from './core/IllustrationBlob';
-
 // ImgLoader
 export type { ImgLoaderProps } from './core/ImgLoader';
 export { ImgLoader } from './core/ImgLoader';
-
 // ImgWithLoader
 export type { ImgWithLoaderProps } from './core/ImgWithLoader';
 export { ImgWithLoader } from './core/ImgWithLoader';
-
 // InfoBox
 export type { InfoBoxProps } from './core/InfoBox';
 export { InfoBox } from './core/InfoBox';
-
 // Label
 export type { LabelProps } from './core/Label';
 export { Label } from './core/Label';
-
 // LineAlert
 export type { LineAlertProps } from './core/LineAlert';
 export { LineAlert } from './core/LineAlert';
-
 // LinkConditional
 export type { LinkConditionalProps } from './core/LinkConditional';
 export { LinkConditional } from './core/LinkConditional';
-
 // ListItems
-export type { ListItemType } from './core/ListItems';
-export type { ListItemsProps } from './core/ListItems';
+export type { ListItemsProps, ListItemType } from './core/ListItems';
 export { ListItems } from './core/ListItems';
-
 // ListLoader
 export { ListLoader } from './core/ListLoader';
-
 // Loader
 export { Loader } from './core/Loader';
-
+export type { LottieBaseProps } from './core/LottieAnimationLoader';
+export { LottieAnimationLoader, LottieBase } from './core/LottieAnimationLoader';
 // Notification
-export type { NotificationProps } from './core/Notification';
-export type { NotificationActionProps } from './core/Notification';
-export { ContentPlaceholder } from './core/Notification';
-export { Notification } from './core/Notification';
-export { NotificationAction } from './core/Notification';
-export { NotificationReview } from './core/Notification';
-export { NotificationSocialPost } from './core/Notification';
-
+export type { NotificationActionProps, NotificationProps } from './core/Notification';
+export {
+  ContentPlaceholder,
+  Notification,
+  NotificationAction,
+  NotificationReview,
+  NotificationSocialPost,
+} from './core/Notification';
 // NotificationSource
 export type { NotificationSourceProps } from './core/NotificationSource';
 export { NotificationSource } from './core/NotificationSource';
-
+// Pagination
+export type { PaginationProps } from './core/Pagination';
+export { Pagination } from './core/Pagination';
 // PhoneNumber
 export type { PhoneNumberProps } from './core/PhoneNumber';
 export { PhoneNumber } from './core/PhoneNumber';
-
 // PopoverModal
 export type { PopoverModalProps } from './core/PopoverModal';
 export { PopoverModal } from './core/PopoverModal';
-
 // ProgressBar
 export type { ProgressBarProps } from './core/ProgressBar';
 export { ProgressBar } from './core/ProgressBar';
-
 // ProgressCircle
 export type { ProgressCircleProps } from './core/ProgressCircle';
 export { ProgressCircle } from './core/ProgressCircle';
-
 // QuoteContainer
 export { QuoteContainer } from './core/QuoteContainer';
-
 // RadioButton
 export type { RadioData } from './core/RadioButton';
 export { RadioButton } from './core/RadioButton';
-
 // RadioButtonGroup
 export type { RadioButtonGroupProps } from './core/RadioButtonGroup';
 export { RadioButtonGroup } from './core/RadioButtonGroup';
-
 // Rating
 export type { RatingProps } from './core/Rating';
 export { Rating } from './core/Rating';
-
 // RcErrorBoundary
-export type { ErrorBoundaryProps } from './core/RcErrorBoundry';
-export type { VanguardErrorLogEntry, VanguardErrorLogger } from './core/RcErrorBoundry';
+export type { ErrorBoundaryProps, VanguardErrorLogEntry, VanguardErrorLogger } from './core/RcErrorBoundry';
 export { ErrorBoundary, generateErrorBoundaryData, setVanguardErrorLogger } from './core/RcErrorBoundry';
-
 // RcNavLink
 export type { LinkComponentProps } from './core/RcNavLink';
 export { RcNavLink } from './core/RcNavLink';
-
 // RichTextEditor
 export type { RichTextEditorAiProps, RichTextEditorProps } from './core/RichTextEditor';
 export { RichTextEditor } from './core/RichTextEditor';
-export type { SanitizeHtmlOptions } from './helpers/sanitize-html';
-export { sanitizeHtml } from './helpers/sanitize-html';
-
 // SearchableSelect
 export type { SearchableSelectProps } from './core/SearchableSelect';
 export { SearchableSelect } from './core/SearchableSelect';
-
-// Slider
-export type { SliderProps } from './core/Slider';
-export { Slider } from './core/Slider';
-
 //SlideCarousel
 export type { SlideCarouselProps } from './core/SlideCarousel';
 export { SlideCarousel } from './core/SlideCarousel';
-
+// Slider
+export type { SliderProps } from './core/Slider';
+export { Slider } from './core/Slider';
+// Slide transition
+export type { SlideTransitionProps } from './core/SlideTransition';
+export { SlideTransition } from './core/SlideTransition';
 // SmallLoader
 export type { SmallLoaderProps } from './core/SmallLoader';
 export { SmallLoader } from './core/SmallLoader';
-
 // Snackbar
 export { Snackbar } from './core/Snackbar';
-
 // SnackbarRoot
-export { SnackbarRoot } from './core/SnackbarRoot';
-export { snackbarService } from './core/SnackbarRoot';
-
+export { SnackbarRoot, snackbarService } from './core/SnackbarRoot';
 // SocialMediaLink
 export type { SocialMediaLinkProps } from './core/SocialMediaLink';
 export { SocialMediaLink } from './core/SocialMediaLink';
-
 // StandardModals
-export { AcceptModal } from './core/StandardModals';
-export { ConfirmModal } from './core/StandardModals';
-export { DateRangeModal } from './core/StandardModals';
-export { ErrorModal } from './core/StandardModals';
-export { LoadingModal } from './core/StandardModals';
-export { SuccessModal } from './core/StandardModals';
-
+export {
+  AcceptModal,
+  ConfirmModal,
+  DateRangeModal,
+  ErrorModal,
+  LoadingModal,
+  SuccessModal,
+} from './core/StandardModals';
 // StarRating
-export type { StarValueChangedEventHandler } from './core/StarRating';
-export type { StarRatingProps } from './core/StarRating';
-export { Star } from './core/StarRating';
-export { StarRating } from './core/StarRating';
-
+export type { StarRatingProps, StarValueChangedEventHandler } from './core/StarRating';
+export { Star, StarRating } from './core/StarRating';
+// StyledSVG
+export type { RcSvgProps } from './core/StyledSVG';
+export { StyledSVG } from './core/StyledSVG';
 // Table
 export type {
+  CtaWithIconProps,
+  TableBodyProps,
+  TableCellProps,
   TableClientPagination,
   TableColumnProps,
   TableDataProps,
+  TableFooterProps,
+  TableHeaderProps,
   TableOptionsProps,
   TableProps,
   TableRowProps,
   TableSort,
   TableSortDirection,
-} from './core/Table';
-export type { TableBodyProps } from './core/Table';
-export type { TableCellProps } from './core/Table';
-export type { TableFooterProps } from './core/Table';
-export type { TableHeaderProps } from './core/Table';
-export type {
   TableToolbarColumnPicker,
   TableToolbarDownload,
   TableToolbarOptions,
   TableToolbarSearch,
 } from './core/Table';
-export type { CtaWithIconProps } from './core/Table';
-export { Table } from './core/Table';
-export { TableBody } from './core/Table';
-export { TableCell } from './core/Table';
-export { TableFooter } from './core/Table';
-export { TableHeader } from './core/Table';
-export { CtaWithIcon } from './core/Table';
-
+export { CtaWithIcon, Table, TableBody, TableCell, TableFooter, TableHeader } from './core/Table';
 // TimePicker
 export type { TimePickerProps } from './core/TimePicker';
 export { TimePicker } from './core/TimePicker';
-
 // ToggleButton
 export { ToggleButton } from './core/ToggleButton';
-
 // ToggleButtonGroup
 export { ToggleButtonGroup } from './core/ToggleButtonGroup';
-
 // Toolbar
 export { Toolbar } from './core/Toolbar';
-
+// TreeView
+export type { TreeItemProps, TreeViewProps } from './core/TreeView';
+export { TreeItem, TreeView } from './core/TreeView';
+// VanguardStoreProvider (Redux removal, Option A): the consumer store for the form binding, no react-redux in Vanguard
+export type { VanguardStoreProviderProps } from './core/VanguardStoreProvider';
+export { useVanguardStore, VanguardStoreProvider } from './core/VanguardStoreProvider';
+// VanguardThemeProvider
+export type { VanguardThemeProviderProps } from './core/VanguardThemeProvider';
+export { VanguardThemeProvider } from './core/VanguardThemeProvider';
 // VideoPlayer
 export type { VideoPlayerProps } from './core/VideoPlayer';
-export { VideoPlayer } from './core/VideoPlayer';
-export { videoPlayerService } from './core/VideoPlayer';
-export { isYouTubeUrl } from './core/VideoPlayer';
-
-//Header
-export type { HeaderProps } from './core/Header';
-export { Header, HeaderTypes } from './core/Header';
-
+export { isYouTubeUrl, VideoPlayer, videoPlayerService } from './core/VideoPlayer';
 /**
  * Custom hooks
  *
@@ -778,15 +683,16 @@ export type {
   VanguardConfig,
 } from './custom-hooks/use-dynamic-import/use-selective-dynamic-import.ts';
 export { useSelectiveDynamicImport } from './custom-hooks/use-dynamic-import/use-selective-dynamic-import.ts';
-export type { FormConfig, FormConfigElement, FormFieldType } from './custom-hooks/useFormConfig.ts';
-export { useFormConfig } from './custom-hooks/useFormConfig.ts';
 export type { UseFormStoreOptions, UseFormStoreResult } from './custom-hooks/use-form-store.ts';
 export { useFormStore } from './custom-hooks/use-form-store.ts';
 export type { UseMediaQueryOptions } from './custom-hooks/use-media-query';
 export { useMediaQuery } from './custom-hooks/use-media-query';
-export { classNames } from './helpers/classNames';
-export { hexToRgb, hexToRgba } from './helpers/hex-to-rgba';
-
+export type { FormConfig, FormConfigElement, FormFieldType } from './custom-hooks/useFormConfig.ts';
+export { useFormConfig } from './custom-hooks/useFormConfig.ts';
 // Examples
 export type { SelectiveImportExampleProps } from './examples/SelectiveImportExample';
 export { SelectiveImportExample } from './examples/SelectiveImportExample';
+export { classNames } from './helpers/classNames';
+export { hexToRgb, hexToRgba } from './helpers/hex-to-rgba';
+export type { SanitizeHtmlOptions } from './helpers/sanitize-html';
+export { sanitizeHtml } from './helpers/sanitize-html';

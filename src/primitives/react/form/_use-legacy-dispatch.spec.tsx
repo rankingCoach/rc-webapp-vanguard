@@ -3,8 +3,10 @@ import { act, render } from '@testing-library/react';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
+import { VanguardStoreProvider } from '../../../core/VanguardStoreProvider/VanguardStoreProvider';
+import { VanguardThemeProvider } from '../../../core/VanguardThemeProvider/VanguardThemeProvider';
 import { localFormAction } from './local-form-action';
-import { useLegacyDispatch } from './use-legacy-dispatch';
+import { resetMissingStoreWarning, useLegacyDispatch } from './use-legacy-dispatch';
 
 const slice = createSlice({
   name: 'f',
@@ -23,7 +25,9 @@ const setup = () => {
   const store = configureStore({ reducer: slice.reducer });
   render(
     <Provider store={store}>
-      <Probe />
+      <VanguardStoreProvider store={store}>
+        <Probe />
+      </VanguardStoreProvider>
     </Provider>,
   );
   return { store, emit: (r: unknown) => act(() => sink.emit(r)) };
@@ -56,11 +60,35 @@ describe('useLegacyDispatch (D9 single dispatch shim)', () => {
   });
 
   it('without a react-redux Provider: renders (no throw) and drops results with a dev warning', () => {
+    resetMissingStoreWarning();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     expect(() => render(<Loose />)).not.toThrow();
     act(() => looseSink.emit({ type: 'x' }));
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('useLegacyDispatch store sources (Redux removal, Option A)', () => {
+  it('warns only once for repeated drops without a store', () => {
+    resetMissingStoreWarning();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(<Loose />);
+    act(() => looseSink.emit({ type: 'x' }));
+    act(() => looseSink.emit({ type: 'y' }));
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('VanguardThemeProvider store prop provides the store (no react-redux Provider)', () => {
+    const store = configureStore({ reducer: slice.reducer });
+    render(
+      <VanguardThemeProvider store={store}>
+        <Probe />
+      </VanguardThemeProvider>,
+    );
+    act(() => sink.emit(slice.actions.setV('theme')));
+    expect(store.getState().v).toBe('theme');
   });
 });
 
@@ -77,7 +105,9 @@ describe('useLegacyDispatch with F4 local form actions', () => {
     const spy = vi.spyOn(store, 'dispatch');
     render(
       <Provider store={store}>
-        <LocalProbe />
+        <VanguardStoreProvider store={store}>
+          <LocalProbe />
+        </VanguardStoreProvider>
       </Provider>,
     );
     localSink.fire(localFormAction(applied));
