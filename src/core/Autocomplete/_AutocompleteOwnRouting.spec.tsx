@@ -1,11 +1,13 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from '../../../test-utils/test-utils';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 import { Autocomplete } from './Autocomplete';
 
 /**
- * Handoff 15 (Codex review): the own Autocomplete render models the props Vanguard and rc-webapp pass; any consumer
- * slot / slotProps / sx / legacy component prop keeps MUI's Autocomplete, so nothing is silently dropped.
+ * MUI removal (owner decision 2026-11-29): every Autocomplete renders on the own core. Slots, slot props, renderGroup
+ * and the legacy component/slot aliases are modelled by the own primitive; `sx` is ignored with a dev warning.
+ * rc-webapp and rc-wordpress pass none of these keys.
  */
 const Plain = (p: Record<string, unknown>) => <div {...p} />;
 const OPTIONS = [{ key: 0, value: 'apple', title: 'Apple' }];
@@ -33,7 +35,15 @@ describe('Autocomplete routing to the own core', () => {
     ['ListboxComponent', { ListboxComponent: 'div' }],
     ['ChipProps', { ChipProps: { color: 'primary' } }],
     ['renderGroup', { renderGroup: () => null }],
-  ])('%s keeps MUI', (_name, props) => {
-    expect(isOwn(props as Record<string, unknown>)).toBe(false);
+  ])('%s renders on the own core (no MUI route since the MUI removal)', (_name, props) => {
+    expect(isOwn(props as Record<string, unknown>)).toBe(true);
+  });
+
+  it('sx is ignored with a dev warning', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(isOwn({ sx: { width: 120 } })).toBe(true);
+    expect(warn.mock.calls.some(([m]) => String(m).includes('sx'))).toBe(true);
+    warn.mockRestore();
   });
 });
