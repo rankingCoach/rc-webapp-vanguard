@@ -1,7 +1,7 @@
-import { createTheme, ThemeProvider, useTheme } from '@mui/material/styles';
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import React, { useMemo, useRef } from 'react';
+import { MuiTextFieldReferenceProvider } from '@test-utils/mui-text-field-reference';
+import React, { useRef } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { VerificationPinInput } from '../../common/VerificationPinInput/VerificationPinInput';
 import { InputBase } from '../_internal/InputBase/InputBase';
@@ -24,13 +24,10 @@ type Mask = 'phone' | 'phone-with-flag' | 'pin' | 'date-range';
 
 // Preserve the containing typography theme and force only TextField to take its frozen MUI path. The real phone
 // and pin wrappers construct their own legacy inputComponent props, so the two panes use the exact same wrappers.
+// Reference pane: every text field renders MUI's TextField through the test seam (the product route is gone since the
+// MUI removal, owner decision 2026-11-29).
 function FrozenTextField({ children }: { children: React.ReactNode }) {
-  const parent = useTheme();
-  const theme = useMemo(
-    () => createTheme(parent, { components: { MuiTextField: { defaultProps: { classes: {} } } } }),
-    [parent],
-  );
-  return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
+  return <MuiTextFieldReferenceProvider>{children}</MuiTextFieldReferenceProvider>;
 }
 
 function InvoicePhoneNumber() {
@@ -54,7 +51,13 @@ function MaskPair({ mask }: { mask: Mask }) {
   const renderMask = (reference: boolean) => {
     if (mask === 'date-range') {
       const Picker = reference ? DateRangePickerMuiReference : DateRangePicker;
-      return <Picker testId="native-box-picker" />;
+      return reference ? (
+        <FrozenTextField>
+          <Picker testId="native-box-picker" />
+        </FrozenTextField>
+      ) : (
+        <Picker testId="native-box-picker" />
+      );
     }
     const view =
       mask === 'phone' ? (

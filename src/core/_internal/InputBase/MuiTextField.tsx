@@ -5,6 +5,7 @@ import type { VanguardTextFieldProps } from '../mui-legacy-props';
 import { mapLegacyComponentAliases, mapLegacyModalAliases, mapLegacySlots } from '../mui-slot-compat';
 import { useThemeDefaultProps } from '../theme-default-props';
 import { warnIgnoredMuiProps } from '../warn-ignored-mui-props';
+import { TextFieldReferenceContext } from './text-field-reference-seam';
 
 /**
  * InputBase-root props only MUI models. MUI removal (owner decision 2026-11-29): no consumer passes them, so they are
@@ -37,6 +38,7 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
   // Theme defaults for the label (consumer MUI ThemeProvider), honoured on the own-core select path too.
   const labelThemeDefaults = useThemeDefaultProps({}, 'MuiInputLabel') as { component?: React.ElementType };
   const generatedId = React.useId();
+  const Reference = React.useContext(TextFieldReferenceContext);
   const id = props.id ?? generatedId;
   const mapped = mapLegacySlots(
     { ...props, id },
@@ -82,6 +84,21 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
     const { component, ...labelProps } = withDefaults;
     return { ...labelProps, vanguardComponent: component };
   };
+  if (Reference) {
+    // Test seam only: the parity reference pane renders MUI's TextField with exactly what the removed MUI route got.
+    return (
+      <Reference
+        {...(mapped as Record<string, unknown>)}
+        slotProps={{
+          ...(mapped.slotProps as Record<string, unknown>),
+          input: typeof input === 'function' ? (state: never) => mapInput(input(state)) : mapInput(input),
+          inputLabel:
+            typeof inputLabel === 'function' ? (state: never) => mapLabel(inputLabel(state)) : mapLabel(inputLabel),
+          select: typeof select === 'function' ? (state: never) => mapSelect(select(state)) : mapSelect(select),
+        }}
+      />
+    );
+  }
   const resolve = <T,>(slot: T) => (typeof slot === 'function' ? (slot as (s: object) => T)({}) : slot);
   const nonOutlined = (mapped.variant ?? 'outlined') !== 'outlined';
   const ownProps = nonOutlined

@@ -1,5 +1,6 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { MuiTextFieldReferenceProvider } from '@test-utils/mui-text-field-reference';
 import React, { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -66,7 +67,9 @@ function PickerPair({ disabled }: { disabled: boolean }) {
   return (
     <div style={{ width: 700 }}>
       <div data-testid="picker-reference">
-        <DateRangePickerMuiReference testId="reference" disabled={disabled} />
+        <MuiTextFieldReferenceProvider>
+          <DateRangePickerMuiReference testId="reference" disabled={disabled} />
+        </MuiTextFieldReferenceProvider>
       </div>
       <div data-testid="picker-candidate">
         <DateRangePicker testId="candidate" disabled={disabled} />
