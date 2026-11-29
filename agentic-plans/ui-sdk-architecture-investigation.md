@@ -6005,3 +6005,59 @@ the page-change click (pagination). §38.5's `el.blur()` path never left the rip
       TDD; it must turn own 3 → 2 and leave case B and the §38.5 table unchanged.
    5. Gates: shared-level, so the full spec project + junk-token check + storybook + coverage legs, then V2's
       count lanes.
+
+## 39. MUI out (owner decision 2026-11-29 03:00): cut notes for final7
+
+Owner, verbatim: "The idea for props identical was for components exported, I want the lib still be a drop in
+replacement, I don't care for internal components." Rule [decided-by-watchdog]: exported components keep their
+TypeScript prop types (vendored types stay). An MUI-only prop or condition with ZERO real uses (rc-webapp 3018e8d and
+origin/master, rc-wordpress, Vanguard's own callers) is accepted and ignored with a once-per-prop dev warning
+(`src/core/_internal/warn-ignored-mui-props.ts`). One with real uses is own-modelled. Internal fallbacks have no
+contract. Branch `feature/ui-sdk-mui-out` (from 532e5129).
+
+### 39.1 Usage evidence [single: mechanical JSX call-site prop extraction over every file importing from vanguard]
+1. Text field: `textFieldProps` at 67 rc-webapp sites carries only htmlInput keys, `error`, one
+   `InputProps.inputComponent` (VerificationPinInput) and 2× `SelectProps.SelectDisplayProps`. rc-wordpress has
+   `{ multiline, rows }` ×3. No fallback condition is used anywhere.
+2. Autocomplete MUI-only keys: 0 uses. `renderOption` (5 sites) was already own.
+3. AppBar, Toolbar, Snackbar, PopoverModal, MenuItem standalone, FormControl, ProgressBar buffer/query: 0 uses of any
+   MUI-only prop.
+4. Theme: rc-webapp 3018e8d imports no @mui. Master has its own MUI 5.3 copy, which can never reach Vanguard's bundled
+   context. rc-wordpress reads no theme. rc-wordpress consumes the old unscoped `vanguard@0.1.125`, not this package.
+   Its deep type import `vanguard/dist/types/core/_internal/InputBase/InputBase` (`InputTextareaProps`) is untouched.
+
+### 39.2 Contract changes (tests): re-pointed unless marked REMOVED
+| File | Case | Change |
+|---|---|---|
+| `_internal/InputBase/_InputBase.mui.spec.tsx` | SelectProps.native; variant=filled; [bug-lock] nested InputProps.inputProps | re-pointed: ignored + warn |
+| `_internal/InputBase/_TextFieldV9Compatibility.spec.tsx` | native SelectProps; InputProps.components.Input; InputProps.componentsProps.input; theme InputLabel component | re-pointed: ignored + warn / theme default not applied |
+| `Autocomplete/_AutocompleteOwnRouting.spec.tsx` | "%s keeps MUI" ×10 | re-pointed: renders on the own core; `sx` warns |
+| `FormControl/_FormControl.mui.spec.tsx` | MUI-context propagation ×4 | re-pointed: MUI children see no MUI context; props warn |
+| `FormControl/stories/Required.story.tsx` | asterisk from MUI context | re-pointed: no asterisk |
+| `Snackbar/_SnackbarCompatibility.mui.spec.tsx` | themed AppBar sx, Autocomplete onInputChange, Snackbar onClose | re-pointed: theme default not applied, explicit prop applies |
+| `Snackbar/_SnackbarRemaining.spec.tsx`, `_SnackbarSlotCompatibility.spec.tsx` | themed TransitionComponent / TransitionProps | re-pointed: no themed transition |
+| `VanguardThemeProvider/_VanguardThemeProvider.spec.tsx` | MUI useTheme 16px probe | re-pointed: typography probe; + MUI theme defaults not applied |
+| `DatePicker/_DatePickerKeyboardSync.spec.tsx` | theme disabled/readOnly ×2, theme DateField onKeyDown | REMOVED (feature gone); one replacement case asserts theme defaults are not applied |
+| `DatePicker/_DatePickerShell.differential.spec.tsx` | mobile Enter with theme disabled/readOnly/consumer handler/prevent ×4; desktop ArrowUp ×3 | REMOVED (feature gone); replacement in KeyboardSync |
+| `_internal/_theme-default-props.differential.spec.tsx` | whole file (equality with MUI useThemeProps) | REMOVED (feature gone); replacement in `_VanguardThemeProvider.spec.tsx` |
+| B's items (Snackbar, AppBar, Toolbar, PopoverPopper, …) | fallback-route cases | re-pointed per B log |
+| `agentic-plans/mui-upgrade-gates/package-fixture/smoke/bundle.test.tsx` (WordPress bundle) | retained inline MUI Autocomplete route (sx); retained inline MUI TextField routes (filled Input/Select/Textarea) | re-pointed: own core on first render, filled renders outlined (rc-wordpress has 0 `sx` and 0 filled uses) |
+| `src/core/DateRangePicker/_DateRangePicker.differential.spec.tsx`, `_DateRangePicker.mui.spec.tsx` | frozen reference fields pinned to the MUI route | reference wrapped in the test-side `MuiTextFieldReferenceProvider` (mode `unmodelled`); frozen file byte-identical (U2 pin) |
+
+### 39.3 Test infrastructure
+1. `src/test-utils/vanguard-reference-theme.tsx`: test-side MUI theme for frozen MUI references (22 parity files).
+2. `TextFieldReferenceContext` (internal seam, default null) + `src/test-utils/mui-text-field-reference.tsx`: a live
+   MUI TextField reference for the masked-field parity stories.
+3. The parked `_TextFieldV9Compatibility.spec.tsx` local edit is kept in `git stash` ("PARKED-TextFieldV9-owner-K1.9")
+   during the work and restored before handover.
+
+### 39.4 Gates
+1. `check-eager-mui.mjs --assert-zero`: final6 22/298, trial build 0/298.
+2. New `scripts/check-no-mui-runtime.mjs` over the .js/.css of dist + dist-wordpress (built and packed). Red proof: the
+   final6 pack hit 15 runtime files.
+
+### 39.5 Follow-ups (not in this cut)
+1. `lazy-fallback.tsx` / `preloadMuiFallbacks` / `config/inline-mui-fallbacks.ts` / the fallback-audit allow-list are
+   dead (no fallback modules left) but MUI-free. Delete them in one clean-up.
+2. `useThemeDefaultProps` is an identity; remove its 6 call sites.
+3. DatePickerShell's theme-read `disabled`/`readOnly` are now always undefined; simplify.

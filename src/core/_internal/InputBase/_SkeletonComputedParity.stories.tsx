@@ -1,8 +1,8 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
 import { Skeleton as MuiSkeleton } from '@mui/material';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React from 'react';
 import { expect } from 'storybook/test';
 import { Skeleton } from '../../../primitives/react/Skeleton/Skeleton';
@@ -74,9 +74,9 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 export const ComputedStylesMatchMui: Story = { render: () => <Pair />, play };
 export const ComputedStylesMatchMuiInVanguardTheme: Story = {
   render: () => (
-    <VanguardThemeProvider>
+    <VanguardReferenceThemeProvider>
       <Pair />
-    </VanguardThemeProvider>
+    </VanguardReferenceThemeProvider>
   ),
   play,
 };

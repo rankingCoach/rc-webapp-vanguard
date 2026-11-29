@@ -1,7 +1,7 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { AutocompleteMuiReference } from './_Autocomplete.mui-reference';
@@ -115,7 +115,7 @@ const Runner = ({ themed }: { themed: boolean }) => {
       {s ? <C key={`${which}-${i}`} testId="ac" id="ac" options={OPTIONS} optionKey="title" {...s.props} /> : null}
     </div>
   );
-  return themed ? <VanguardThemeProvider>{body}</VanguardThemeProvider> : body;
+  return themed ? <VanguardReferenceThemeProvider>{body}</VanguardReferenceThemeProvider> : body;
 };
 
 const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {

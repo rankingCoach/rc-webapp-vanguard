@@ -14,15 +14,15 @@
  */
 import '@testing-library/jest-dom/vitest';
 
-import { MenuList } from '@mui/material';
 import userEvent from '@testing-library/user-event';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { MenuItem } from '@vanguard/MenuItem/MenuItem';
 import { TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
-import { describe, expect, test, vi, beforeAll } from 'vitest';
-
+import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '../../../test-utils/test-utils';
+// MUI out (2026-11-29): MenuItem's real host is the own MenuList (Menu, Select); MUI's MenuList was the MUI route's host.
+import { MenuList } from '../../primitives/react/Menu/MenuList';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
@@ -35,14 +35,11 @@ const renderInList = (ui: React.ReactElement) => render(<MenuList>{ui}</MenuList
 describe('MenuItem (MUI MenuItem) contract', () => {
   describe('standalone render (outside Menu/MenuList; v9 throws)', () => {
     // User-approved v9 requirement: standalone throws; the supported MenuList path retains content and activation.
-    test('standalone rendering requires Menu or MenuList context', () => {
-      // User-approved v9 break: MenuItem/MenuItem.mjs:188 and MenuList/MenuListContext.mjs:16.
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      try {
-        expect(() => render(<MenuItem testId={'solo'}>{'Solo'}</MenuItem>)).toThrow('MenuListContext is missing');
-      } finally {
-        errorSpy.mockRestore();
-      }
+    // MUI out (2026-11-29): replaces 'standalone rendering requires Menu or MenuList context' (MUI v9 throw).
+    test('[MUI out] standalone rendering no longer throws; the own option renders', () => {
+      render(<MenuItem testId={'solo'}>{'Solo'}</MenuItem>);
+      expect(screen.getByTestId('solo').tagName).toBe('LI');
+      expect(screen.getByTestId('solo')).toHaveAttribute('data-vg-core');
     });
 
     test('inside MenuList the item renders its li role and click callback', async () => {
@@ -50,7 +47,11 @@ describe('MenuItem (MUI MenuItem) contract', () => {
       const onClick = vi.fn();
       const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
       try {
-        renderInList(<MenuItem testId={'solo'} onClick={onClick}>{'Solo'}</MenuItem>);
+        renderInList(
+          <MenuItem testId={'solo'} onClick={onClick}>
+            {'Solo'}
+          </MenuItem>,
+        );
         const item = screen.getByTestId('solo');
         expect(item.tagName).toBe('LI');
         expect(item).toHaveAttribute('role', 'menuitem');
@@ -154,7 +155,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
 
     // MUI9 ButtonBase suppresses disabled non-native activation.
     // The prior v5 quirk and its expected migration RED are retained in the evidence.
-    test("[v5-quirk] disabled items ignore dispatched clicks (v9)", () => {
+    test('[v5-quirk] disabled items ignore dispatched clicks (v9)', () => {
       // Baseline characterization: not a promised contract.
       const onClick = vi.fn();
       renderInList(
@@ -178,20 +179,24 @@ describe('MenuItem (MUI MenuItem) contract', () => {
       expect(style.borderBottomStyle).not.toBe('solid');
     });
 
-    test('dense / divider / disableGutters change padding and add a bottom border', () => {
+    // MUI out (2026-11-29): replaces 'dense / divider / disableGutters change padding and add a bottom border' (MUI
+    // MenuItem's emotion rules). The own option keeps dense/disableGutters padding and the MuiMenuItem-divider class;
+    // the divider's bottom border comes from MenuItem.scss (not loaded in jsdom) and is checked in the browser by
+    // _MenuItemDividerParity.stories.tsx against MUI's MenuItem.
+    test('[MUI out] dense / disableGutters change padding; divider adds the MuiMenuItem-divider class', () => {
       renderInList(
         <MenuItem dense divider disableGutters>
           {'Flags'}
         </MenuItem>,
       );
 
-      const style = getComputedStyle(screen.getByRole('menuitem'));
+      const item = screen.getByRole('menuitem');
+      const style = getComputedStyle(item);
       expect(style.paddingTop).toBe('4px');
       expect(style.paddingBottom).toBe('4px');
       expect(style.paddingLeft).toBe('0px');
       expect(style.paddingRight).toBe('0px');
-      expect(style.borderBottomWidth).toBe('1px');
-      expect(style.borderBottomStyle).toBe('solid');
+      expect(item).toHaveClass('MuiMenuItem-divider');
     });
 
     test('className and testId are forwarded to the <li>', () => {
@@ -257,7 +262,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
     });
 
     // MUI v5 ButtonBase calls onClick directly from keydown; v9 dispatches a click (MouseEvent) that bubbles.
-    test("[v5-quirk] Enter delivers a click MouseEvent and bubbles to ancestors (v9)", async () => {
+    test('[v5-quirk] Enter delivers a click MouseEvent and bubbles to ancestors (v9)', async () => {
       // Baseline characterization: not a promised contract.
       const { user, onClick, onAncestorClick } = setup();
 
@@ -277,7 +282,7 @@ describe('MenuItem (MUI MenuItem) contract', () => {
     });
 
     // MUI v5 ButtonBase calls onClick directly from keyup; v9 dispatches a click (MouseEvent) that bubbles.
-    test("[v5-quirk] Space delivers a click MouseEvent and bubbles to ancestors (v9)", async () => {
+    test('[v5-quirk] Space delivers a click MouseEvent and bubbles to ancestors (v9)', async () => {
       // Baseline characterization: not a promised contract.
       const { user, onClick, onAncestorClick } = setup();
 

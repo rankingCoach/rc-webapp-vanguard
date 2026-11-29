@@ -1,17 +1,26 @@
+import './MenuItem.scss';
+
 import type { MenuItemProps as MuiMenuItemProps } from '@mui/material';
 import { IconNames } from '@vanguard/Icon';
 import { Icon, IconProps } from '@vanguard/Icon/Icon';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import { MenuOption } from '../../primitives/react/Menu/MenuOption';
-import { useInOwnOptionHost } from '../../primitives/react/Menu/option-host-context';
 import { sxToStyle } from '../../primitives/react/sx-compat';
-import { lazyFallback } from '../_internal/lazy-fallback';
+import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 
-// MUI's MenuItem route behind a lazy boundary (plan §36.2 B.3); inside own-core hosts the own MenuOption renders.
-const MuiMenuItem = lazyFallback(() => import('./MuiMenuItemFallback') as never) as React.ComponentType<
-  Record<string, unknown>
->;
+// MUI out (2026-11-29): MUI MenuItem props with 0 real uses stay in the types and are ignored with a dev warning.
+const IGNORED_MUI_PROPS = [
+  'autoFocus',
+  'classes',
+  'focusVisibleClassName',
+  'disableRipple',
+  'disableTouchRipple',
+  'focusRipple',
+  'TouchRippleProps',
+  'touchRippleRef',
+  'component',
+] as const;
 
 export type MenuItemIconPosition = 'before' | 'after';
 
@@ -36,7 +45,6 @@ export const MenuItem = ({
   useActiveIcon = false,
   ...rest
 }: MenuItemProps) => {
-  const inOwnHost = useInOwnOptionHost();
   const text = typeof children === 'string' ? <Text type={textType}>{children}</Text> : children;
 
   const isSelected = rest.selected;
@@ -66,40 +74,38 @@ export const MenuItem = ({
     text
   );
 
-  if (inOwnHost) {
-    // Inside an own-core popup (Select menu): same content and props on the own-core option.
-    const {
-      autoFocus: _autoFocus,
-      classes: _classes,
-      focusVisibleClassName: _fvc,
-      disableRipple: _dr,
-      disableTouchRipple: _dtr,
-      focusRipple: _fr,
-      TouchRippleProps: _trp,
-      touchRippleRef: _trr,
-      component: _component,
-      sx,
-      style,
-      role,
-      ...optionProps
-    } = rest as typeof rest & Record<string, unknown>;
-    return (
-      <MenuOption
-        data-testid={testId}
-        className={className}
-        style={sx || style ? { ...sxToStyle(sx as never, 'MenuItem'), ...(style as React.CSSProperties) } : undefined}
-        {...(optionProps as Record<string, unknown>)}
-        // MUI MenuItem's default role (an explicit undefined still gets it); Select clones options with role="option".
-        role={(role as string | undefined) ?? 'menuitem'}
-      >
-        {content}
-      </MenuOption>
-    );
-  }
-
+  // The own option renders in every host (own-core popups such as Menu and the Select menu) and standalone; the MUI
+  // route outside an own host is gone (0 real uses).
+  const restProps = rest as typeof rest & Record<string, unknown>;
+  warnIgnoredMuiProps(
+    'MenuItem',
+    IGNORED_MUI_PROPS.filter((name) => restProps[name] !== undefined),
+  );
+  const {
+    autoFocus: _autoFocus,
+    classes: _classes,
+    focusVisibleClassName: _fvc,
+    disableRipple: _dr,
+    disableTouchRipple: _dtr,
+    focusRipple: _fr,
+    TouchRippleProps: _trp,
+    touchRippleRef: _trr,
+    component: _component,
+    sx,
+    style,
+    role,
+    ...optionProps
+  } = restProps;
   return (
-    <MuiMenuItem data-testid={testId} className={className} {...rest}>
+    <MenuOption
+      data-testid={testId}
+      className={className}
+      style={sx || style ? { ...sxToStyle(sx as never, 'MenuItem'), ...(style as React.CSSProperties) } : undefined}
+      {...(optionProps as Record<string, unknown>)}
+      // MUI MenuItem's default role (an explicit undefined still gets it); Select clones options with role="option".
+      role={(role as string | undefined) ?? 'menuitem'}
+    >
       {content}
-    </MuiMenuItem>
+    </MenuOption>
   );
 };

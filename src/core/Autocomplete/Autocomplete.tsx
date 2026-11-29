@@ -27,14 +27,11 @@ import parse from 'autosuggest-highlight/parse';
 import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
 import { OwnAutocomplete } from '../../primitives/react/Autocomplete/Autocomplete';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
-import { lazyFallback } from '../_internal/lazy-fallback';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
+import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Text } from '../Text/Text';
-
-// MUI's Autocomplete route behind a lazy boundary (plan §36.2 B.3): the eager graph stays free of @mui/*.
-const MuiAutocomplete = lazyFallback(() => import('./MuiAutocompleteFallback') as never);
 
 /** State handed to a custom `renderOption`. */
 export interface AutocompleteOptionState {
@@ -195,22 +192,10 @@ export const Autocomplete = (props: AutocompleteProps) => {
   delete slotMapped.renderTags;
   const listboxProps = slotMapped.slotProps?.listbox;
 
-  // Own-core render for the props Vanguard and rc-webapp pass; consumer slots, slot props, sx or legacy component props
-  // keep MUI's Autocomplete so nothing is silently dropped (Codex review, handoff 15). Same JSX either way.
-  const consumerKeys = rest as Record<string, unknown>;
-  const usesUnmodelled = [
-    'slots',
-    'slotProps',
-    'componentsProps',
-    'sx',
-    'ListboxProps',
-    'ListboxComponent',
-    'ChipProps',
-    'PaperComponent',
-    'PopperComponent',
-    'renderGroup',
-  ].some((key) => consumerKeys[key] !== undefined);
-  const AutocompleteImpl = (usesUnmodelled ? MuiAutocomplete : OwnAutocomplete) as typeof OwnAutocomplete;
+  // MUI removal (owner decision 2026-11-29): every Autocomplete renders on the own core. The own primitive models
+  // slots, slot props, renderGroup and the legacy aliases mapped above; `sx` has no own model and is ignored.
+  if ((rest as Record<string, unknown>).sx !== undefined) warnIgnoredMuiProps('Autocomplete', ['sx']);
+  const AutocompleteImpl = OwnAutocomplete;
 
   // F1: form writes go through the binding seam (plain setStateValue, as before).
   const binding = useFieldBinding(formconfig);

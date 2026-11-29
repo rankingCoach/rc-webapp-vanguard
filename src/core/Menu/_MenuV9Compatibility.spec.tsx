@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi, beforeAll } from 'vitest';
 
 import { Menu } from './Menu';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -33,7 +34,20 @@ const ExplicitRoot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
   return <div {...domProps} ref={ref} data-testid="explicit-root" />;
 });
 
-test('inherited legacy Menu components.Root and componentsProps.root still reach the root', async () => {
+
+// MUI out (2026-11-29): replaced MUI-route cases assert ignore + one dev warning per key; the own menu renders.
+const warnedFor = (warn: ReturnType<typeof vi.spyOn>, key: string) =>
+  warn.mock.calls.filter(([m]) =>
+    new RegExp(`^Vanguard Menu: ignored MUI-only prop\\(s\\) (.*, )?${key.replace(/[.()]/g, '\\$&')}(,|\\.)`).test(String(m)),
+  ).length;
+const spyWarn = () => {
+  resetIgnoredMuiPropWarnings();
+  return vi.spyOn(console, 'warn').mockImplementation(() => {});
+};
+
+// Replaces 'inherited legacy Menu components.Root and componentsProps.root still reach the root' (MUI route).
+test('[MUI out] legacy components.Root / componentsProps are ignored with a dev warning; the own menu renders and takes focus', async () => {
+  const warn = spyWarn();
   const trigger = anchor();
   render(
     <Menu
@@ -44,18 +58,20 @@ test('inherited legacy Menu components.Root and componentsProps.root still reach
       componentsProps={{ root: { title: 'legacy root props' }, backdrop: { title: 'legacy backdrop props' } }}
     />,
   );
-  expect(screen.getByTestId('legacy-root')).toHaveAttribute('title', 'legacy root props');
-  expect(screen.getByTestId('legacy-root').parentElement).toBe(document.body);
+  expect(screen.queryByTestId('legacy-root')).toBeNull();
+  expect(screen.queryByTitle('legacy root props')).toBeNull();
+  const root = document.querySelector('[data-slot="menu-popup"]') as HTMLElement;
   trigger.focus();
-  await waitFor(() =>
-    expect(screen.getByTestId('legacy-root')).toContainElement(document.activeElement as HTMLElement),
-  );
-  expect(trigger).not.toHaveFocus();
-  expect(getComputedStyle(screen.getByTitle('legacy backdrop props')).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  await waitFor(() => expect(root).toContainElement(document.activeElement as HTMLElement));
   expect(screen.getByRole('menuitem', { name: 'One' })).toBeInTheDocument();
+  // The legacy aliases map to a callback root slot (mui-slot-compat), which is what gets ignored.
+  expect(warnedFor(warn, 'slotProps.root(function)')).toBe(1);
+  warn.mockRestore();
 });
 
-test('explicit root slots and callback slot props override inherited legacy Menu aliases', () => {
+// Replaces 'explicit root slots and callback slot props override inherited legacy Menu aliases' (MUI route).
+test('[MUI out] explicit root slots and callback slot props are ignored with dev warnings, like the legacy aliases', () => {
+  const warn = spyWarn();
   render(
     <Menu
       open
@@ -68,7 +84,10 @@ test('explicit root slots and callback slot props override inherited legacy Menu
     />,
   );
   expect(screen.queryByTestId('legacy-root')).toBeNull();
-  expect(screen.getByTestId('explicit-root')).toHaveAttribute('title', 'explicit root props');
+  expect(screen.queryByTestId('explicit-root')).toBeNull();
+  expect(document.querySelector('[data-slot="menu-popup"]')).not.toBeNull();
+  for (const key of ['slots.root', 'slotProps.root(function)']) expect(warnedFor(warn, key)).toBeGreaterThanOrEqual(1);
+  warn.mockRestore();
 });
 
 test('legacy disableEscapeKeyDown prevents the close callback without suppressing Tab close', () => {

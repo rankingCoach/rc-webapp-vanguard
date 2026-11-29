@@ -16,6 +16,7 @@ import { describe, expect, test, vi, beforeAll } from 'vitest';
 import { render, screen } from '../../../test-utils/test-utils';
 import { AppBar } from './AppBar';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -58,12 +59,16 @@ describe('AppBar MUI contract: props reach MUI', () => {
     expect(container.firstElementChild).not.toHaveClass('my-bar');
   });
 
-  test('component="div" changes the root element (and drops the banner role)', () => {
-    const { container } = renderAppBar({ component: 'div' } as Partial<AppBarProps>);
-    expect(screen.queryByRole('banner')).toBeNull();
-    const root = container.querySelector('.AppBar-container')!.firstElementChild as HTMLElement;
-    expect(root.tagName).toBe('DIV');
+  // MUI out (2026-11-29): replaces 'component="div" changes the root element (and drops the banner role)' (MUI route).
+  test('[MUI out] component is ignored with one dev warning; the root stays the <header> banner', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    renderAppBar({ component: 'div' } as Partial<AppBarProps>);
+    const root = getHeader();
+    expect(root.tagName).toBe('HEADER');
     expect(root).toHaveTextContent('Title');
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
+    warn.mockRestore();
   });
 
   test('event handlers are forwarded', async () => {
@@ -80,8 +85,14 @@ describe('AppBar MUI contract: props reach MUI', () => {
     expect(ref.current).toBe(getHeader());
   });
 
-  test('classes.root (public MUI passthrough) lands on the root', () => {
+  // MUI out (2026-11-29): replaces 'classes.root (public MUI passthrough) lands on the root' (MUI route).
+  test('[MUI out] classes is ignored with one dev warning', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     renderAppBar({ classes: { root: 'custom-root-class' } });
-    expect(getHeader()).toHaveClass('custom-root-class');
+    expect(getHeader()).not.toHaveClass('custom-root-class');
+    expect(getHeader()).toHaveAttribute('data-vg-core');
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?classes(,|\.)/.test(String(m))).length).toBe(1);
+    warn.mockRestore();
   });
 });

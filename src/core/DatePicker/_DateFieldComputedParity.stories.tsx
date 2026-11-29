@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import moment from 'moment';
 import React, { useState } from 'react';
 import { expect, fireEvent, waitFor, within } from 'storybook/test';
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { DateFieldReference } from './_DateField.mui-reference';
 import { DateField } from './DateField';
 
@@ -47,7 +47,7 @@ const Stage = (options: Options) => {
       ))}
     </div>
   );
-  return options.withProvider ? <VanguardThemeProvider>{pair}</VanguardThemeProvider> : pair;
+  return options.withProvider ? <VanguardReferenceThemeProvider>{pair}</VanguardReferenceThemeProvider> : pair;
 };
 
 const meta = { title: 'Vanguard/DatePicker/DateField Computed Parity', component: Stage } satisfies Meta<typeof Stage>;

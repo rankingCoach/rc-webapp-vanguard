@@ -1,10 +1,9 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
-import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { StoryObj } from '@storybook/react';
+import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
-
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { ProgressBar, ProgressBarProps } from './ProgressBar';
 import { ProgressBarMui } from './ProgressBarMui';
 
@@ -22,19 +21,51 @@ const CASES: Record<string, ProgressBarProps> = {
   blurred: { progressValue: 30, isBlurred: true },
   custom: { progressValue: 60, color: '--s500', bgColor: '--n100', height: '8px', width: '50%' },
 };
-const ROOT = ['position', 'overflow', 'display', 'height', 'width', 'z-index', 'background-color', 'filter', 'border-radius', 'transform'];
-const BAR = ['width', 'position', 'left', 'bottom', 'top', 'transition', 'transform-origin', 'background-color', 'transform', 'animation-duration', 'animation-timing-function', 'animation-delay', 'animation-iteration-count', '--LinearProgressBar2-barColor'];
+const ROOT = [
+  'position',
+  'overflow',
+  'display',
+  'height',
+  'width',
+  'z-index',
+  'background-color',
+  'filter',
+  'border-radius',
+  'transform',
+];
+const BAR = [
+  'width',
+  'position',
+  'left',
+  'bottom',
+  'top',
+  'transition',
+  'transform-origin',
+  'background-color',
+  'transform',
+  'animation-duration',
+  'animation-timing-function',
+  'animation-delay',
+  'animation-iteration-count',
+  '--LinearProgressBar2-barColor',
+];
 
 const pick = (el: Element | null, props: string[], skip: string[] = []) => {
   if (!el) return null;
   const cs = getComputedStyle(el);
-  return Object.fromEntries([...props, ...TRANSITION_LONGHANDS].filter((p) => !skip.includes(p)).map((p) => [p, cs.getPropertyValue(p)]));
+  return Object.fromEntries(
+    [...props, ...TRANSITION_LONGHANDS].filter((p) => !skip.includes(p)).map((p) => [p, cs.getPropertyValue(p)]),
+  );
 };
 const anims = (el: Element | null) =>
   el
     ? el.getAnimations().map((a) => ({
-        keyframes: (a.effect as KeyframeEffect).getKeyframes().map(({ offset, left, right }) => ({ offset, left, right })),
-        timing: (({ duration, delay, iterations, easing }) => ({ duration, delay, iterations, easing }))((a.effect as KeyframeEffect).getTiming()),
+        keyframes: (a.effect as KeyframeEffect)
+          .getKeyframes()
+          .map(({ offset, left, right }) => ({ offset, left, right })),
+        timing: (({ duration, delay, iterations, easing }) => ({ duration, delay, iterations, easing }))(
+          (a.effect as KeyframeEffect).getTiming(),
+        ),
       }))
     : [];
 
@@ -79,9 +110,9 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 export const DefaultTheme: StoryObj = { render: () => <Grid />, play };
 export const VanguardTheme: StoryObj = {
   render: () => (
-    <VanguardThemeProvider>
+    <VanguardReferenceThemeProvider>
       <Grid />
-    </VanguardThemeProvider>
+    </VanguardReferenceThemeProvider>
   ),
   play,
 };

@@ -13,7 +13,8 @@ import type { ProgressBarProps } from './ProgressBar';
  * the same Mui* classes, role and aria values, the bar1 transform) with MUI's emotion rules as static rules in
  * _ProgressBar.compat.scss (D15 last block); Vanguard's `sx` values (filter, background, height, width, bar colour)
  * are inline styles.
- * LTR only (Vanguard renders no MUI RtlProvider). buffer / query stay on the MUI path (ProgressBarMui).
+ * LTR only (Vanguard renders no MUI RtlProvider). MUI out (2026-11-29): buffer / query render here as determinate /
+ * indeterminate with a dev warning (ProgressBar.tsx); ProgressBarMui.tsx is the test-only MUI reference.
  */
 export const OwnProgressBar = (props: ProgressBarProps & { variant: 'determinate' | 'indeterminate' }) => {
   const { progressValue, width = '100%', className, variant, isBlurred } = props;

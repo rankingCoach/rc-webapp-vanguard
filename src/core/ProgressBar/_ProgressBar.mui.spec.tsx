@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '../../../test-utils/test-utils';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 /**
  * MUI contract for ProgressBar (wraps MUI v5 `LinearProgress`).
@@ -71,14 +72,18 @@ describe('ProgressBar (MUI LinearProgress contract)', () => {
   });
 
   describe('other variants', () => {
-    it('buffer: renders two bars, bar1 translated by value, aria-valuenow set', () => {
+    // MUI out (2026-11-29): replaces 'buffer: renders two bars, bar1 translated by value, aria-valuenow set' (MUI route).
+    it('[MUI out] buffer is ignored with one dev warning and renders the own determinate bar', () => {
+      resetIgnoredMuiPropWarnings();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       render(<ProgressBar variant="buffer" progressValue={40} />);
 
       const root = screen.getByRole('progressbar');
       expect(root.getAttribute('aria-valuenow')).toBe('40');
-      const bars = getBars(root);
-      expect(bars).toHaveLength(2);
-      expect(bars[0].style.transform).toBe('translateX(-60%)');
+      expect(root.hasAttribute('data-vg-core')).toBe(true);
+      expect(getBars(root)[0].style.transform).toBe('translateX(-60%)');
+      expect(warn.mock.calls.filter(([m]) => /^Vanguard ProgressBar: ignored MUI-only prop\(s\) (.*, )?variant="buffer"(,|\.)/.test(String(m))).length).toBe(1);
+      warn.mockRestore();
     });
 
     it('indeterminate: renders two bars without aria-valuenow or inline transform', () => {

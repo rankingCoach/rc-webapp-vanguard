@@ -1,8 +1,8 @@
-import React from "react";
-import { TextField } from "@mui/material";
-import { within, expect } from "storybook/test";
-import { Story } from "./_FormControl.default";
-import { FormControl } from "../FormControl";
+import { TextField } from '@mui/material';
+import React from 'react';
+import { expect, within } from 'storybook/test';
+import { FormControl } from '../FormControl';
+import { Story } from './_FormControl.default';
 
 export const WithSx: Story = {
   render: () => (
@@ -11,7 +11,7 @@ export const WithSx: Story = {
         border: '2px solid blue',
         borderRadius: '8px',
         padding: '16px',
-        backgroundColor: 'lightblue'
+        backgroundColor: 'lightblue',
       }}
     >
       <TextField label="Custom Styled Form Control" variant="outlined" />
@@ -19,7 +19,7 @@ export const WithSx: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const textField = canvas.getByLabelText("Custom Styled Form Control");
+    const textField = canvas.getByLabelText('Custom Styled Form Control');
     await expect(textField).toBeInTheDocument();
   },
 };

@@ -10,11 +10,12 @@
 import '@testing-library/jest-dom/vitest';
 
 import React, { createRef } from 'react';
-import { describe, expect, test, beforeAll } from 'vitest';
+import { describe, expect, test, vi, beforeAll } from 'vitest';
 
 import { render, screen } from '../../../test-utils/test-utils';
 import { Toolbar } from './Toolbar';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -56,10 +57,15 @@ describe('Toolbar MUI contract', () => {
     expect(screen.getByRole('toolbar')).toBe(tb);
   });
 
-  test('component="nav" changes the root element', () => {
+  // MUI out (2026-11-29): replaces 'component="nav" changes the root element' (MUI route).
+  test('[MUI out] component is ignored with one dev warning; the root stays a <div>', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     renderToolbar({ component: 'nav' } as Partial<ToolbarProps>);
-    expect(getToolbar().tagName).toBe('NAV');
-    expect(screen.getByRole('navigation')).toBe(getToolbar());
+    expect(getToolbar().tagName).toBe('DIV');
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard Toolbar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
+    warn.mockRestore();
   });
 
   test('ref (React 19 ref-as-prop) reaches the MUI root', () => {

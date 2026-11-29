@@ -1,6 +1,6 @@
 import { OutlinedInput } from '@mui/material';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import { Input } from '@vanguard/Input/Input';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, waitFor } from '../../../test-utils/test-utils';
@@ -70,9 +70,9 @@ describe('FlagAdornment own core equals MUI', () => {
     [
       'Vanguard Input adornment, VanguardThemeProvider',
       (f) => (
-        <VanguardThemeProvider>
+        <VanguardReferenceThemeProvider>
           <Input label="Phone" adornment={f} />
-        </VanguardThemeProvider>
+        </VanguardReferenceThemeProvider>
       ),
       withFrameContext('Medium'),
     ],

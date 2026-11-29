@@ -111,13 +111,14 @@ export const Elevation: Story = {
       </AppBar>
     </div>
   ),
+  // MUI out (2026-11-29): elevation is MUI-only (0 real uses) and ignored with a dev warning (spec _AppBar.mui-out);
+  // replaces the MUI-route check 'elevation 0/4/8 give none / distinct shadows'. Every bar keeps the default shadow.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const shadow = (id: string) => getComputedStyle(canvas.getByTestId(id)).boxShadow;
-    await expect(shadow('bar-e0')).toBe('none');
-    await expect(shadow('bar-e4')).not.toBe('none');
-    await expect(shadow('bar-e8')).not.toBe('none');
-    await expect(shadow('bar-e8')).not.toBe(shadow('bar-e4'));
+    await expect(canvas.getByTestId('bar-e0').hasAttribute('data-vg-core')).toBe(true);
+    await expect(shadow('bar-e0')).toBe(shadow('bar-e4'));
+    await expect(shadow('bar-e8')).toBe(shadow('bar-e4'));
   },
 };
 
@@ -132,10 +133,12 @@ export const SquareVsRounded: Story = {
       </AppBar>
     </div>
   ),
+  // MUI out (2026-11-29): square is MUI-only (0 real uses) and ignored with a dev warning (spec _AppBar.mui-out);
+  // replaces the MUI-route check 'square={false} rounds to 4px'. Both bars stay square.
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(getComputedStyle(canvas.getByTestId('bar-square')).borderTopLeftRadius).toBe('0px');
-    await expect(getComputedStyle(canvas.getByTestId('bar-rounded')).borderTopLeftRadius).toBe('4px');
+    await expect(getComputedStyle(canvas.getByTestId('bar-rounded')).borderTopLeftRadius).toBe('0px');
   },
 };
 

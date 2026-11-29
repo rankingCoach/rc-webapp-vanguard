@@ -4,11 +4,13 @@ import { SelectTextField } from '../../../primitives/react/TextField/SelectTextF
 import type { VanguardTextFieldProps } from '../mui-legacy-props';
 import { mapLegacyComponentAliases, mapLegacyModalAliases, mapLegacySlots } from '../mui-slot-compat';
 import { useThemeDefaultProps } from '../theme-default-props';
-import MuiTextFieldFallback from './MuiTextFieldFallback';
+import { warnIgnoredMuiProps } from '../warn-ignored-mui-props';
+import { TextFieldReferenceContext } from './text-field-reference-seam';
 
-// Keep the fallback eager while the remaining public shapes are audited for first-render reachability (plan §36.4).
-
-/** InputBase-root props only MUI models: their presence keeps a text field on MUI. */
+/**
+ * InputBase-root props only MUI models. MUI removal (owner decision 2026-11-29): no consumer passes them, so they are
+ * dropped with a dev warning and the field stays on the own core.
+ */
 const OWN_TEXT_FALLBACK_INPUT_KEYS = [
   'inputProps',
   'slots',
@@ -22,6 +24,13 @@ const OWN_TEXT_FALLBACK_INPUT_KEYS = [
 ];
 const OWN_TEXT_FALLBACK_SLOT_PROPS = ['root', 'select'];
 
+const omit = <T extends Record<string, unknown>>(object: T | undefined, keys: readonly string[]) => {
+  if (!object) return object;
+  const out: Record<string, unknown> = { ...object };
+  for (const key of keys) delete out[key];
+  return out as T;
+};
+
 /** Resolve theme defaults before removing the legacy public TextField aliases. */
 export const MuiTextField = (inProps: VanguardTextFieldProps) => {
   // MUI's useThemeProps semantics without importing MUI (src/core/_internal/theme-default-props.ts, option 5.3).
@@ -29,6 +38,7 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
   // Theme defaults for the label (consumer MUI ThemeProvider), honoured on the own-core select path too.
   const labelThemeDefaults = useThemeDefaultProps({}, 'MuiInputLabel') as { component?: React.ElementType };
   const generatedId = React.useId();
+  const Reference = React.useContext(TextFieldReferenceContext);
   const id = props.id ?? generatedId;
   const mapped = mapLegacySlots(
     { ...props, id },
@@ -74,14 +84,53 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
     const { component, ...labelProps } = withDefaults;
     return { ...labelProps, vanguardComponent: component };
   };
-  const resolvedSelect = typeof select === 'function' ? undefined : select;
-  const ownSelect = mapped.select && !resolvedSelect?.native && (mapped.variant ?? 'outlined') === 'outlined';
-  if (ownSelect) {
+  if (Reference) {
+    // Test seam only (parity references). The removed MUI route's condition, unchanged: a select with a native or
+    // non-outlined field, or a text field with any MUI-only key.
+    const outlined = (mapped.variant ?? 'outlined') === 'outlined';
+    const inputSlot = typeof input === 'function' ? undefined : (mapInput(input as never) as Record<string, unknown>);
+    const removedRouteTook = mapped.select
+      ? !outlined || Boolean(typeof select === 'function' ? false : select?.native)
+      : !outlined ||
+        typeof input === 'function' ||
+        typeof mapped.slotProps?.htmlInput === 'function' ||
+        typeof inputLabel === 'function' ||
+        OWN_TEXT_FALLBACK_INPUT_KEYS.some((key) => inputSlot?.[key] !== undefined) ||
+        !Object.keys(mapped.slots ?? {}).every((key) => key === 'inputLabel') ||
+        OWN_TEXT_FALLBACK_SLOT_PROPS.some((key) => (mapped.slotProps as Record<string, unknown> | undefined)?.[key]) ||
+        (mapped as { classes?: unknown }).classes !== undefined;
+    if (Reference.mode === 'all' || removedRouteTook) return renderReference(Reference.component);
+  }
+  function renderReference(Component: React.ComponentType<Record<string, unknown>>) {
+    // The parity reference pane renders MUI's TextField with exactly what the removed MUI route got.
+    return (
+      <Component
+        {...(mapped as Record<string, unknown>)}
+        slotProps={{
+          ...(mapped.slotProps as Record<string, unknown>),
+          input: typeof input === 'function' ? (state: never) => mapInput(input(state)) : mapInput(input),
+          inputLabel:
+            typeof inputLabel === 'function' ? (state: never) => mapLabel(inputLabel(state)) : mapLabel(inputLabel),
+          select: typeof select === 'function' ? (state: never) => mapSelect(select(state)) : mapSelect(select),
+        }}
+      />
+    );
+  }
+  const resolve = <T,>(slot: T) => (typeof slot === 'function' ? (slot as (s: object) => T)({}) : slot);
+  const nonOutlined = (mapped.variant ?? 'outlined') !== 'outlined';
+  const ownProps = nonOutlined
+    ? omit(mapped as Record<string, unknown>, ['variant'])
+    : (mapped as Record<string, unknown>);
+  if (mapped.select) {
     // Select mode runs on Vanguard's own core (no MUI): same post-mapping props, MUI-identical DOM/behaviour.
-    const resolve = <T,>(slot: T) => (typeof slot === 'function' ? (slot as (s: object) => T)({}) : slot);
+    const resolvedSelect = resolve(select) as Record<string, unknown> | undefined;
+    warnIgnoredMuiProps('TextField', [
+      ...(nonOutlined ? ['variant'] : []),
+      ...(resolvedSelect?.native ? ['SelectProps.native'] : []),
+    ]);
     return (
       <SelectTextField
-        {...(mapped as Record<string, unknown>)}
+        {...ownProps}
         id={id}
         select
         slots={mapped.slots as Record<string, unknown>}
@@ -92,50 +141,45 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
             ...(labelThemeDefaults.component ? { component: labelThemeDefaults.component } : {}),
             ...(mapLabel(resolve(inputLabel) as never) as Record<string, unknown>),
           },
-          select: mapSelect(resolve(select) as never) as Record<string, unknown>,
+          select: mapSelect(omit(resolvedSelect, ['native']) as never) as Record<string, unknown>,
         }}
       />
     );
   }
-  const resolvedInput = typeof input === 'function' ? undefined : (mapInput(input as never) as Record<string, unknown>);
-  const resolvedHtmlInput = mapped.slotProps?.htmlInput;
-  const ownText =
-    !mapped.select &&
-    (mapped.variant ?? 'outlined') === 'outlined' &&
-    typeof input !== 'function' &&
-    typeof resolvedHtmlInput !== 'function' &&
-    typeof inputLabel !== 'function' &&
-    !OWN_TEXT_FALLBACK_INPUT_KEYS.some((key) => resolvedInput?.[key] !== undefined) &&
-    Object.keys(mapped.slots ?? {}).every((key) => key === 'inputLabel') &&
-    !OWN_TEXT_FALLBACK_SLOT_PROPS.some((key) => (mapped.slotProps as Record<string, unknown> | undefined)?.[key]) &&
-    (mapped as { classes?: unknown }).classes === undefined;
-  if (ownText) {
-    // Text mode (input / auto-growing textarea) on Vanguard's own core, MUI-identical DOM and behaviour. Anything the
-    // own core does not model (MUI classes/slots, for example) stays on MUI.
-    return (
-      <InputTextField
-        {...(mapped as Record<string, unknown>)}
-        id={id}
-        slots={mapped.slots as Record<string, unknown>}
-        slotProps={{
-          ...(mapped.slotProps as Record<string, unknown>),
-          input: resolvedInput,
-          inputLabel: {
-            ...(labelThemeDefaults.component ? { component: labelThemeDefaults.component } : {}),
-            ...(mapLabel(inputLabel as never) as Record<string, unknown>),
-          },
-        }}
-      />
-    );
-  }
+  // Text mode (input / auto-growing textarea) on Vanguard's own core, MUI-identical DOM and behaviour. MUI-only props
+  // (non-outlined variants, MUI classes/slots, function slot props) are dropped with a dev warning.
+  const resolvedInputRaw = mapInput(resolve(input) as never) as Record<string, unknown> | undefined;
+  const ignoredInputKeys = OWN_TEXT_FALLBACK_INPUT_KEYS.filter((key) => resolvedInputRaw?.[key] !== undefined);
+  const resolvedInput = omit(resolvedInputRaw, ignoredInputKeys);
+  const ignoredSlots = Object.keys(mapped.slots ?? {}).filter((key) => key !== 'inputLabel');
+  const slotProps = (mapped.slotProps ?? {}) as Record<string, unknown>;
+  const ignoredSlotProps = OWN_TEXT_FALLBACK_SLOT_PROPS.filter((key) => slotProps[key] !== undefined);
+  const functionSlots = (['input', 'htmlInput', 'inputLabel'] as const).filter(
+    (key) => typeof slotProps[key] === 'function',
+  );
+  const hasClasses = (mapped as { classes?: unknown }).classes !== undefined;
+  warnIgnoredMuiProps('TextField', [
+    ...(nonOutlined ? ['variant'] : []),
+    ...(hasClasses ? ['classes'] : []),
+    ...ignoredSlots.map((key) => `slots.${key}`),
+    ...ignoredSlotProps.map((key) => `slotProps.${key}`),
+    ...functionSlots.map((key) => `slotProps.${key} (function form)`),
+    ...ignoredInputKeys.map((key) => `InputProps.${key}`),
+  ]);
+  const textProps = omit(ownProps, hasClasses ? ['classes'] : []) as Record<string, unknown>;
   return (
-    <MuiTextFieldFallback
-      {...(mapped as object)}
+    <InputTextField
+      {...textProps}
+      id={id}
+      slots={omit(mapped.slots as Record<string, unknown>, ignoredSlots)}
       slotProps={{
-        ...mapped.slotProps,
-        input: typeof input === 'function' ? (state) => mapInput(input(state)) : mapInput(input),
-        inputLabel: typeof inputLabel === 'function' ? (state) => mapLabel(inputLabel(state)) : mapLabel(inputLabel),
-        select: typeof select === 'function' ? (state) => mapSelect(select(state)) : mapSelect(select),
+        ...omit(slotProps, ignoredSlotProps),
+        input: resolvedInput,
+        ...(typeof slotProps.htmlInput === 'function' ? { htmlInput: resolve(slotProps.htmlInput) } : {}),
+        inputLabel: {
+          ...(labelThemeDefaults.component ? { component: labelThemeDefaults.component } : {}),
+          ...(mapLabel(resolve(inputLabel) as never) as Record<string, unknown>),
+        },
       }}
     />
   );

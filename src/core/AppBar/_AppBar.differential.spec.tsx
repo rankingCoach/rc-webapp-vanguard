@@ -1,11 +1,12 @@
 import { render } from '@test-utils/test-utils';
 import React, { createRef } from 'react';
-import { describe, expect, it, beforeAll } from 'vitest';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
 import { ToolbarMuiReference } from '../Toolbar/_Toolbar.mui-reference';
 import { Toolbar } from '../Toolbar/Toolbar';
 import { AppBarMuiReference } from './_AppBar.mui-reference';
 import { AppBar } from './AppBar';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -61,7 +62,10 @@ describe('AppBar / Toolbar own core equal MUI', () => {
       expect(go('own', bar, tool)).toEqual(go('mui', bar, tool));
     });
   }
-  it('routing: the modelled props render the own core; sx / component keep MUI', () => {
+  // MUI out (2026-11-29): replaces 'routing: the modelled props render the own core; sx / component keep MUI'.
+  it('[MUI out] routing: AppBar and Toolbar always render the own core (sx / component ignored with dev warnings)', () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const own = render(
       <AppBar className="appBar" position="fixed" style={{ top: 48 }}>
         <Toolbar className="toolbar">{'Nav'}</Toolbar>
@@ -75,8 +79,11 @@ describe('AppBar / Toolbar own core equal MUI', () => {
         <Toolbar component="nav">{'Nav'}</Toolbar>
       </AppBar>,
     );
-    expect(mui.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(false);
-    expect(mui.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(false);
+    expect(mui.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(true);
+    expect(mui.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(true);
     mui.unmount();
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard Toolbar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?sx(,|\.)/.test(String(m))).length).toBe(1);
+    warn.mockRestore();
   });
 });

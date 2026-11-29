@@ -1,9 +1,9 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { BreadcrumbsMui } from './_BreadcrumbsMui.reference';
 import { Breadcrumbs, BreadcrumbsProps } from './Breadcrumbs';
 
@@ -189,9 +189,9 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 export const DefaultTheme: StoryObj = { render: () => <Grid />, play };
 export const VanguardTheme: StoryObj = {
   render: () => (
-    <VanguardThemeProvider>
+    <VanguardReferenceThemeProvider>
       <Grid />
-    </VanguardThemeProvider>
+    </VanguardReferenceThemeProvider>
   ),
   play,
 };

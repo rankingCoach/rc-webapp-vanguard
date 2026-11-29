@@ -1,26 +1,15 @@
-import { createTheme, ThemeProvider } from '@mui/material';
 import React from 'react';
 import { VanguardTypographyContext } from '../../primitives/react/typography-context';
-
-/**
- * MUI theme of Vanguard's internal (bundled) MUI: 16px base font, 1rem = 16px, no uppercase buttons.
- * A consumer's own @mui ThemeProvider cannot reach Vanguard's bundled MUI copy, so the theme lives here.
- */
-const vanguardMuiTheme = createTheme({
-  typography: {
-    fontSize: 16,
-    htmlFontSize: 16,
-    button: { textTransform: 'none' },
-  },
-});
 
 export interface VanguardThemeProviderProps {
   children?: React.ReactNode;
 }
 
-/** Wrap the app root (and every separately mounted React root) once so Vanguard components get their theme. */
+/**
+ * Wrap the app root (and every separately mounted React root) once so Vanguard components use Vanguard typography.
+ * It used to feed a theme (16px base, no uppercase buttons) to Vanguard's bundled MUI; MUI is no longer shipped (owner
+ * decision 2026-11-29), so only the typography selection remains. Export and props are unchanged.
+ */
 export const VanguardThemeProvider = (props: VanguardThemeProviderProps) => (
-  <ThemeProvider theme={vanguardMuiTheme}>
-    <VanguardTypographyContext.Provider value="vanguard">{props.children}</VanguardTypographyContext.Provider>
-  </ThemeProvider>
+  <VanguardTypographyContext.Provider value="vanguard">{props.children}</VanguardTypographyContext.Provider>
 );

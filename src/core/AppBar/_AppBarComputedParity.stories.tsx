@@ -2,7 +2,7 @@ import { StoryObj } from '@storybook/react';
 import { EntryCss } from '@test-utils/consumer-css';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React from 'react';
 import { expect } from 'storybook/test';
 import { ToolbarMuiReference } from '../Toolbar/_Toolbar.mui-reference';
@@ -119,9 +119,9 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 export const ComputedStylesMatchMui: Story = { render: () => <Pair />, play };
 export const ComputedStylesMatchMuiInVanguardTheme: Story = {
   render: () => (
-    <VanguardThemeProvider>
+    <VanguardReferenceThemeProvider>
       <Pair />
-    </VanguardThemeProvider>
+    </VanguardReferenceThemeProvider>
   ),
   play,
 };

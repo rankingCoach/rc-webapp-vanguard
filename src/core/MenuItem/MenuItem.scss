@@ -1,0 +1,6 @@
+// MUI out follow-up (decided-by-watchdog 2026-11-29): MUI 9.5 MenuItem's divider rule on the own option
+// (MenuItem/MenuItem.js: borderBottom 1px solid palette.divider, backgroundClip padding-box; default palette divider).
+.MuiMenuItem-root:where([data-vg-core]).MuiMenuItem-divider {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  background-clip: padding-box;
+}

@@ -3,9 +3,10 @@ import { RtlProvider } from '@mui/system';
 import { act, render } from '@testing-library/react';
 import { MenuItem } from '@vanguard/MenuItem/MenuItem';
 import React from 'react';
-import { describe, expect, it, beforeAll } from 'vitest';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
 import { Menu } from './Menu';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -39,45 +40,70 @@ describe('Menu routing to the own core', () => {
     view.unmount();
   });
 
-  it('keeps MUI for unmodelled paper slot content (elevation)', () => {
-    const view = renderMenu({ slotProps: { paper: { elevation: 0 } }, items: [{ id: 'a', children: 'A' }] });
-    expect(ownRoot()).toBeNull();
-    expect(muiRoot()).not.toBeNull();
-    view.unmount();
-  });
+  // MUI out (2026-11-29): the five 'keeps MUI ...' cases below are replaced; every shape now takes the own path.
+  const warnedFor = (warn: ReturnType<typeof vi.spyOn>, key: string) =>
+    warn.mock.calls.filter(([m]) =>
+      new RegExp(`^Vanguard (Menu|MenuItem): ignored MUI-only prop\\(s\\) (.*, )?${key.replace(/[.()]/g, '\\$&')}(,|\\.)`).test(
+        String(m),
+      ),
+    ).length;
+  const withWarn = (body: (warn: ReturnType<typeof vi.spyOn>) => void) => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      body(warn);
+    } finally {
+      warn.mockRestore();
+    }
+  };
 
-  it('keeps MUI for unmodelled list slot content (disablePadding)', () => {
-    const view = renderMenu({ slotProps: { list: { disablePadding: true } }, items: [{ id: 'a', children: 'A' }] });
-    expect(ownRoot()).toBeNull();
-    view.unmount();
-  });
+  it('[MUI out] unmodelled paper slot content (elevation) is ignored with a dev warning; the own path renders (was: keeps MUI)', () =>
+    withWarn((warn) => {
+      const view = renderMenu({ slotProps: { paper: { elevation: 0 } }, items: [{ id: 'a', children: 'A' }] });
+      expect(ownRoot()).not.toBeNull();
+      expect(muiRoot()).toBeNull();
+      expect(warnedFor(warn, 'slotProps.paper.elevation')).toBe(1);
+      view.unmount();
+    }));
 
-  it('keeps MUI when an item renders as another component (component="a", href)', () => {
-    const view = renderMenu({ items: [{ id: 'a', children: 'Settings', component: 'a', href: '/settings' }] });
-    expect(ownRoot()).toBeNull();
-    expect(document.querySelector('a[href="/settings"]')).not.toBeNull();
-    view.unmount();
-  });
+  it('[MUI out] unmodelled list slot content (disablePadding) is ignored with a dev warning; the own path renders (was: keeps MUI)', () =>
+    withWarn((warn) => {
+      const view = renderMenu({ slotProps: { list: { disablePadding: true } }, items: [{ id: 'a', children: 'A' }] });
+      expect(ownRoot()).not.toBeNull();
+      expect(warnedFor(warn, 'slotProps.list.disablePadding')).toBe(1);
+      view.unmount();
+    }));
 
-  it('keeps MUI when a child MenuItem renders as another component', () => {
-    const view = renderMenu(
-      {},
-      <MenuItem id="a" {...({ component: 'a', href: '/s' } as Record<string, unknown>)}>
-        {'Settings'}
-      </MenuItem>,
-    );
-    expect(ownRoot()).toBeNull();
-    expect(document.querySelector('a[href="/s"]')).not.toBeNull();
-    view.unmount();
-  });
+  it('[MUI out] an item with component="a" stays an own option inside the own menu; component is ignored with a dev warning (was: keeps MUI)', () =>
+    withWarn((warn) => {
+      const view = renderMenu({ items: [{ id: 'a', children: 'Settings', component: 'a', href: '/settings' }] });
+      expect(ownRoot()).not.toBeNull();
+      expect(document.querySelector('li[data-slot="menu-option"]')?.textContent).toContain('Settings');
+      expect(warnedFor(warn, 'component')).toBe(1);
+      view.unmount();
+    }));
 
-  it('keeps MUI in an RTL context (MUI flips the default origins)', () => {
+  it('[MUI out] a child MenuItem with component="a" stays an own option; component is ignored with a dev warning (was: keeps MUI)', () =>
+    withWarn((warn) => {
+      const view = renderMenu(
+        {},
+        <MenuItem id="a" {...({ component: 'a', href: '/s' } as Record<string, unknown>)}>
+          {'Settings'}
+        </MenuItem>,
+      );
+      expect(ownRoot()).not.toBeNull();
+      expect(document.querySelector('li[data-slot="menu-option"]')?.textContent).toContain('Settings');
+      expect(warnedFor(warn, 'component')).toBe(1);
+      view.unmount();
+    }));
+
+  it('[MUI out] an MUI RTL context no longer routes; the own menu renders with the LTR default origins (was: keeps MUI)', () => {
     const view = render(
       <RtlProvider value>
         <Menu open anchorEl={anchor()} onClose={() => undefined} items={[{ id: 'a', children: 'A' }]} />
       </RtlProvider>,
     );
-    expect(ownRoot()).toBeNull();
+    expect(ownRoot()).not.toBeNull();
     view.unmount();
   });
 });

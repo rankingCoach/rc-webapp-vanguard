@@ -23,6 +23,7 @@ import { afterEach, describe, expect, test, vi, beforeAll } from 'vitest';
 import { render, screen, waitFor } from '../../../test-utils/test-utils';
 import styles from './Menu.module.scss';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -448,7 +449,10 @@ describe('Menu (MUI Menu) contract', () => {
       await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Gamma' })).toHaveFocus());
     });
 
-    test('variant="menu" ignores selected and focuses the first item', async () => {
+    // MUI out (2026-11-29): replaces 'variant="menu" ignores selected and focuses the first item' (MUI route).
+    test('[MUI out] variant is ignored with a dev warning; the own menu focuses the selected item (selectedMenu)', async () => {
+      resetIgnoredMuiPropWarnings();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const user = userEvent.setup();
       render(
         <Harness
@@ -462,7 +466,11 @@ describe('Menu (MUI Menu) contract', () => {
 
       await openMenu(user);
 
-      await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Alpha' })).toHaveFocus());
+      await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Gamma' })).toHaveFocus());
+      expect(
+        warn.mock.calls.filter(([m]) => /^Vanguard Menu: ignored MUI-only prop\(s\) (.*, )?variant(,|\.)/.test(String(m))),
+      ).toHaveLength(1);
+      warn.mockRestore();
     });
 
     test('autoFocus={false}: no menu item receives focus on open', async () => {

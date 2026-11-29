@@ -1,11 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 
-import { MenuOption as MenuItem } from '../../../primitives/react/Menu/MenuOption';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { expect, test, vi } from 'vitest';
-
+import { MenuOption as MenuItem } from '../../../primitives/react/Menu/MenuOption';
+import { resetIgnoredMuiPropWarnings } from '../warn-ignored-mui-props';
 import type { rcInputBaseProps } from './InputBase';
 import { MuiTextField } from './MuiTextField';
 
@@ -29,14 +29,20 @@ test('legacy public InputLabelProps still reaches the label', () => {
   expect(screen.getByTitle('legacy label').tagName).toBe('LABEL');
 });
 
-test('legacy public SelectProps still selects the native input path', () => {
+// MUI removal (owner decision 2026-11-29): the MUI-only shapes below have 0 real consumer uses (rc-webapp, rc-wordpress,
+// Vanguard callers); they are ignored with a dev warning on the own field.
+test('legacy public SelectProps.native is ignored since the MUI removal and the own select renders', () => {
+  resetIgnoredMuiPropWarnings();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   const props: PublicTextFieldProps = { SelectProps: { native: true } };
   render(
     <MuiTextField {...props} select defaultValue="one">
-      <option value="one">One</option>
+      <MenuItem value="one">One</MenuItem>
     </MuiTextField>,
   );
-  expect(screen.getByRole('combobox').tagName).toBe('SELECT');
+  expect(screen.getByRole('combobox').tagName).not.toBe('SELECT');
+  expect(warn.mock.calls.some(([m]) => String(m).includes('SelectProps.native'))).toBe(true);
+  warn.mockRestore();
 });
 
 test('legacy public FormHelperTextProps still reaches the helper', () => {
@@ -98,15 +104,23 @@ const LegacyHtmlInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttrib
   },
 );
 
-test('legacy InputProps.components.Input still selects the custom input without replacing the styled root', () => {
+test('legacy InputProps.components.Input is ignored since the MUI removal: the own input renders and warns', () => {
+  resetIgnoredMuiPropWarnings();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   render(<MuiTextField InputProps={{ components: { Input: LegacyHtmlInput } }} />);
-  expect(screen.getByTestId('legacy-html-input')).toBe(screen.getByRole('textbox'));
+  expect(screen.queryByTestId('legacy-html-input')).toBeNull();
   expect(screen.getByRole('textbox').closest('.MuiOutlinedInput-root')).not.toBeNull();
+  expect(warn.mock.calls.some(([m]) => String(m).includes('InputProps.slots'))).toBe(true);
+  warn.mockRestore();
 });
 
-test('legacy InputProps.componentsProps.input still reaches the input', () => {
+test('legacy InputProps.componentsProps.input is ignored since the MUI removal and warns', () => {
+  resetIgnoredMuiPropWarnings();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   render(<MuiTextField InputProps={{ componentsProps: { input: { title: 'legacy nested input props' } } }} />);
-  expect(screen.getByRole('textbox')).toHaveAttribute('title', 'legacy nested input props');
+  expect(screen.getByRole('textbox')).not.toHaveAttribute('title');
+  expect(warn.mock.calls.some(([m]) => String(m).includes('InputProps.slotProps'))).toBe(true);
+  warn.mockRestore();
 });
 
 test('nested legacy MenuProps.disableEscapeKeyDown blocks only Escape and preserves the Select close handler', () => {
@@ -139,7 +153,7 @@ test('select required label retains the styled InputLabel asterisk', () => {
   expect(document.getElementById('required-select-label')).toHaveTextContent('Required choice *');
 });
 
-test('select label component theme default remains effective through legacy DOM mapping', () => {
+test('a theme InputLabel component default no longer reaches the select label (MUI removal)', () => {
   const theme = createTheme({ components: { MuiInputLabel: { defaultProps: { component: 'span' } } } });
   render(
     <ThemeProvider theme={theme}>
@@ -148,6 +162,6 @@ test('select label component theme default remains effective through legacy DOM 
       </MuiTextField>
     </ThemeProvider>,
   );
-  expect(document.getElementById('themed-select-label')?.tagName).toBe('SPAN');
+  expect(document.getElementById('themed-select-label')?.tagName).toBe('LABEL');
   expect(document.getElementById('themed-select-label')).toHaveTextContent('Themed choice *');
 });

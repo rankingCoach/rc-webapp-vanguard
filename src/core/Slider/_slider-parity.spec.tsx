@@ -1,7 +1,7 @@
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import { act, fireEvent, render } from '@testing-library/react';
 import React, { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { SliderMui } from './_SliderMui.reference';
 import { Slider, SliderProps } from './Slider';
 
@@ -114,7 +114,7 @@ describe('Slider parity: MUI 9.5 path vs own', () => {
   for (const theme of ['default', 'vanguard'] as const)
     it(`DOM over ${matrix.length} combinations (${theme} theme)`, () => {
       const wrap = (x: React.ReactElement) =>
-        theme === 'vanguard' ? <VanguardThemeProvider>{x}</VanguardThemeProvider> : x;
+        theme === 'vanguard' ? <VanguardReferenceThemeProvider>{x}</VanguardReferenceThemeProvider> : x;
       const diffs: string[] = [];
       for (const { name, p } of matrix) {
         const Own = C('own');

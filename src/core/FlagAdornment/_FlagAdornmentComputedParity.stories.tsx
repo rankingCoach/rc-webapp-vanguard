@@ -1,8 +1,8 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import { Input } from '@vanguard/Input/Input';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { FlagAdornmentMuiReference } from './_FlagAdornment.mui-reference';
@@ -108,9 +108,9 @@ const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 export const ComputedStylesMatchMui: Story = { render: () => <Pair />, play };
 export const ComputedStylesMatchMuiInVanguardTheme: Story = {
   render: () => (
-    <VanguardThemeProvider>
+    <VanguardReferenceThemeProvider>
       <Pair />
-    </VanguardThemeProvider>
+    </VanguardReferenceThemeProvider>
   ),
   play,
 };

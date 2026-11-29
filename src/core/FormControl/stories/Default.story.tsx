@@ -1,8 +1,8 @@
-import React from "react";
-import { TextField } from "@mui/material";
-import { within, expect } from "storybook/test";
-import { Story } from "./_FormControl.default";
-import { FormControl } from "../FormControl";
+import { TextField } from '@mui/material';
+import React from 'react';
+import { expect, within } from 'storybook/test';
+import { FormControl } from '../FormControl';
+import { Story } from './_FormControl.default';
 
 export const Default: Story = {
   render: () => (
@@ -12,7 +12,7 @@ export const Default: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const textField = canvas.getByLabelText("Default Form Control");
+    const textField = canvas.getByLabelText('Default Form Control');
     await expect(textField).toBeInTheDocument();
   },
 };
