@@ -82,8 +82,8 @@ describe('AppBar / Toolbar own core equal MUI', () => {
     expect(mui.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(true);
     expect(mui.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(true);
     mui.unmount();
-    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Toolbar: ignored MUI-only prop\\(s\\) (.*, )?component(,|\\.)`).test(String(m))).length).toBe(1);
-    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard AppBar: ignored MUI-only prop\\(s\\) (.*, )?sx(,|\\.)`).test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard Toolbar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?sx(,|\.)/.test(String(m))).length).toBe(1);
     warn.mockRestore();
   });
 });

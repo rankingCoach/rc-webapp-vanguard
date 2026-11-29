@@ -67,7 +67,7 @@ describe('AppBar MUI contract: props reach MUI', () => {
     const root = getHeader();
     expect(root.tagName).toBe('HEADER');
     expect(root).toHaveTextContent('Title');
-    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard AppBar: ignored MUI-only prop\\(s\\) (.*, )?component(,|\\.)`).test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
     warn.mockRestore();
   });
 
@@ -92,7 +92,7 @@ describe('AppBar MUI contract: props reach MUI', () => {
     renderAppBar({ classes: { root: 'custom-root-class' } });
     expect(getHeader()).not.toHaveClass('custom-root-class');
     expect(getHeader()).toHaveAttribute('data-vg-core');
-    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard AppBar: ignored MUI-only prop\\(s\\) (.*, )?classes(,|\\.)`).test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?classes(,|\.)/.test(String(m))).length).toBe(1);
     warn.mockRestore();
   });
 });

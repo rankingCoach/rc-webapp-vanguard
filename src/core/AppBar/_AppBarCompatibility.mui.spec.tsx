@@ -24,6 +24,6 @@ test('[MUI out] consumer sx arrays are ignored with one dev warning; color="inhe
   expect(banner).toHaveAttribute('data-vg-core');
   expect(banner).toHaveClass('MuiAppBar-colorInherit');
   expect(getComputedStyle(banner).color).not.toBe('rgb(44, 55, 66)');
-  expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard AppBar: ignored MUI-only prop\\(s\\) (.*, )?sx(,|\\.)`).test(String(m))).length).toBe(1);
+  expect(warn.mock.calls.filter(([m]) => /^Vanguard AppBar: ignored MUI-only prop\(s\) (.*, )?sx(,|\.)/.test(String(m))).length).toBe(1);
   warn.mockRestore();
 });

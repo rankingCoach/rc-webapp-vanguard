@@ -64,7 +64,7 @@ describe('Toolbar MUI contract', () => {
     renderToolbar({ component: 'nav' } as Partial<ToolbarProps>);
     expect(getToolbar().tagName).toBe('DIV');
     expect(screen.queryByRole('navigation')).toBeNull();
-    expect(warn.mock.calls.filter(([m]) => new RegExp(`^Vanguard Toolbar: ignored MUI-only prop\\(s\\) (.*, )?component(,|\\.)`).test(String(m))).length).toBe(1);
+    expect(warn.mock.calls.filter(([m]) => /^Vanguard Toolbar: ignored MUI-only prop\(s\) (.*, )?component(,|\.)/.test(String(m))).length).toBe(1);
     warn.mockRestore();
   });
 
