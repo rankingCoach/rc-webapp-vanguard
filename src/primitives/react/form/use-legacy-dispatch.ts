@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import type { VanguardDispatch } from '../../../core/_internal/store-contract';
 import { useVanguardStore } from '../../../core/VanguardStoreProvider/VanguardStoreProvider';
 import { isLocalFormAction } from './local-form-action';
 
@@ -21,13 +22,14 @@ export const resetMissingStoreWarning = () => {
  * (`formconfig.setStateValue`, `setStateValueArray`, ModalStepper `slice.setStep`) are called as plain functions;
  * whatever they return that is not `undefined` (action object or thunk) is dispatched, exactly as the inputs did
  * with `dispatch(setter(...))`. A setter that already dispatches itself and returns nothing is a no-op here.
- * Redux removal (Option A): the store comes from `VanguardStoreProvider` / `VanguardThemeProvider store`, never from
- * react-redux. Without one an input renders as a plain input; a returned action is dropped and the first drop warns
- * once in development, because a silent drop is the failure mode.
+ * Redux removal (Option A), resolution order: 1. `own`, the dispatch carried by the config (formconfig element
+ * `dispatch`, useFormConfig `dispatch`, ModalStepper `dispatch`): the consumer's nearest store, correct under nested
+ * Providers; 2. the `VanguardStoreProvider` / `VanguardThemeProvider store`; 3. none: an input renders as a plain
+ * input, a returned action is dropped and the first drop warns once in development (a silent drop is the failure mode).
  */
-export const useLegacyDispatch = () => {
+export const useLegacyDispatch = (own?: VanguardDispatch) => {
   const store = useVanguardStore();
-  const dispatch = store?.dispatch;
+  const dispatch = own ?? store?.dispatch;
   return useCallback(
     (result: unknown) => {
       if (result === undefined) return;
@@ -41,8 +43,9 @@ export const useLegacyDispatch = () => {
       } else if (isDev() && !warnedNoStore) {
         warnedNoStore = true;
         console.warn(
-          'Vanguard: a form setter returned an action but no store is provided; it was dropped. Pass your store to ' +
-            'VanguardThemeProvider (store prop) or wrap the tree in VanguardStoreProvider.',
+          'Vanguard: a form setter returned an action but no dispatch or store is provided; it was dropped. Put your ' +
+            'dispatch on the form config (`dispatch`), or pass your store to VanguardThemeProvider (store prop) or ' +
+            'VanguardStoreProvider.',
         );
       }
     },

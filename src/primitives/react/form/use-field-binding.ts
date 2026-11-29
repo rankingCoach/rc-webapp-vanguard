@@ -52,7 +52,8 @@ export interface FieldBinding {
  * without touching the inputs.
  */
 export const useFieldBinding = (formconfig: FormConfigElement | undefined): FieldBinding => {
-  const dispatch = useLegacyDispatch();
+  // The element's own dispatch first (primary path), then the store contract.
+  const dispatch = useLegacyDispatch(formconfig?.dispatch);
   return useMemo<FieldBinding>(
     () => ({
       bound: Boolean(formconfig),
