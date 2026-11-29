@@ -5974,3 +5974,34 @@ separate roots.
    fibers.
 5. Next, if wanted: a browser-side per-step split in V2's lane (which DOM event precedes the extra commit). No fix until
    then.
+
+### 38.6 Real-order jsdom run (2026-11-29 02:05, one run, [single]) and the restored proposal
+V2's Chromium per-event split put the +1 at the menu item's `focusout` (dropdowns) and at an owner-less commit after
+the page-change click (pagination). §38.5's `el.blur()` path never left the ripple unmounted, which is why it showed
+1 vs 1. Spec: `/Users/a.kott/vanguard-verify/logs/buttonbase-commits.noindex/realorder.commits.spec.tsx`.
+
+| Case | own | MUI 9.5 |
+|---|---|---|
+| A: focus with no press | 1 (ButtonBase h1) | 1 (ButtonBase h6) |
+| A: outside pointerdown + mousedown → focusout | **2**: (i) ButtonBase h1,h17, (ii) EMPTY bail-out | **1** (ButtonBase h1,h6 + TouchRipple mount) |
+| B: pagination real click on "next" (4 steps) | 5 | 5 |
+
+1. Admission:
+   1. Known-good (A focus): equal.
+   2. Known-bad (A focusout): own = MUI + 1, with an owner-less commit. Reproduced.
+2. The no-op write is the EMPTY RIPPLE STOP. Hook 17 is `shouldMount` (`use-ripple.tsx:187`), so blur's `stop()`
+   lazily mounts the ripple in commit (i). Hook 1 (`focusVisible`) really changes true → false in that same commit,
+   so it is not the no-op. The deferred `stopNow` then runs `setState(prev => prev)` (`use-ripple.tsx:170-184`) on the
+   just-committed ButtonBase fiber, and its pending lanes block the eager bailout: commit (ii). In MUI the same empty
+   stop lands on the freshly mounted TouchRipple fiber and is skipped.
+3. Pagination's +1: not reproduced in jsdom (5 vs 5). Its Chromium signature (owner-less ButtonBase commit) matches the
+   same family. Unconfirmed.
+4. Restored proposal (measured for the dropdown shape), for a later cut:
+   1. In `stopNow`, return without calling `setState` when a ref mirror of the list has no active ripple. Keep the
+      mirror in step inside every updater.
+   2. Equivalence: an empty stop never changed state or ran its callback before.
+   3. The `setFocusVisible(false)`-when-false guard (§38.3.1) is not needed for this case and is dropped.
+   4. Red for that cut: `realorder.commits.spec.tsx` case A. Move it in-tree as `_ButtonBase.commits.spec.tsx` under
+      TDD; it must turn own 3 → 2 and leave case B and the §38.5 table unchanged.
+   5. Gates: shared-level, so the full spec project + junk-token check + storybook + coverage legs, then V2's
+      count lanes.
