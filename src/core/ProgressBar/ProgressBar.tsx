@@ -1,5 +1,5 @@
 import React from 'react';
-import { lazyFallback } from '../_internal/lazy-fallback';
+import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { OwnProgressBar } from './own-progress-bar';
 
 export interface ProgressBarProps {
@@ -13,14 +13,14 @@ export interface ProgressBarProps {
   variant?: 'determinate' | 'indeterminate' | 'buffer' | 'query';
 }
 
-/** MUI LinearProgress route (buffer / query) behind a lazy boundary (plan §36.2 B.3): no @mui/* in the eager graph. */
-const ProgressBarMui = lazyFallback(
-  () => import('./ProgressBarMuiFallback') as never,
-) as React.ComponentType<ProgressBarProps>;
-
-/** determinate (default) and indeterminate render on the own core; buffer and query keep the MUI LinearProgress path. */
+/**
+ * Every variant renders on the own core. MUI out (2026-11-29): MUI LinearProgress's `buffer` and `query` variants
+ * (0 real uses) stay in the type, render the closest own variant (buffer → determinate, query → indeterminate) and
+ * warn once in development.
+ */
 export const ProgressBar = (props: ProgressBarProps) => {
   const { variant = 'determinate' } = props;
   if (variant === 'determinate' || variant === 'indeterminate') return <OwnProgressBar {...props} variant={variant} />;
-  return <ProgressBarMui {...props} />;
+  warnIgnoredMuiProps('ProgressBar', [`variant="${variant}"`]);
+  return <OwnProgressBar {...props} variant={variant === 'buffer' ? 'determinate' : 'indeterminate'} />;
 };
