@@ -261,14 +261,13 @@ export const Autocomplete = (props: AutocompleteProps) => {
     required = binding.validation?.required;
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
     const autocompleteEl = binding.autocompleteRef?.current;
     if (autocompleteEl) {
       autocompleteEl.value = binding.value;
       setAdornmentIndex(Number(binding.value?.key));
     }
-  }, [formconfig]);
+  }, [binding]);
 
   const [uncontrolledVal, setVal] = useState((value ?? multiple) ? [] : null); //Autocompletes's Value
   const val = controlled ? (value ?? (multiple ? [] : null)) : uncontrolledVal;
