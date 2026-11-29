@@ -280,7 +280,6 @@ const MUI_NOTES = {
   Popover: 'Own core, including positioning. Popper options the own Popper does not support, `slots` or `component`: MUI Popper route (pending rebuild).',
   InputBase:
     'Outlined text and select fields: own core, including a custom `inputComponent`. Filled/standard variants, a native select, MUI `classes`/`slots`/`sx`/`inputProps` on the input, or function-valued slot props: MUI TextField route (pending rebuild).',
-  FormControl: 'Renders MUI FormControl through a lazy fallback; not exported by the WordPress entry. The own port is pending rebuild.',
 };
 
 const kindOf = (r) => {

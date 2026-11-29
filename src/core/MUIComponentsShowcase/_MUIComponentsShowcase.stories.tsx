@@ -14,7 +14,6 @@ import { DocumentUpload } from '@vanguard/Documents/DocumentUpload/DocumentUploa
 import { Drawer } from '@vanguard/Drawer/Drawer';
 import { DropdownMenu } from '@vanguard/DropdownMenu/DropdownMenu';
 import { FlagAdornment } from '@vanguard/FlagAdornment/FlagAdornment';
-import { FormControl } from '@vanguard/FormControl/FormControl';
 import { Input } from '@vanguard/Input/Input';
 import { ListShowMore } from '@vanguard/List/ListShowMore/ListShowMore';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -64,12 +63,6 @@ export const Showcase: React.FC = () => {
         <section>
           <h2>Form Controls</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
-            <div>
-              <h3>FormControl</h3>
-              <FormControl>
-                <Input label="Email" type="email" placeholder="Enter email" />
-              </FormControl>
-            </div>
             <div>
               <h3>Select</h3>
               <Select

@@ -18,7 +18,6 @@
   "src/core/Drawer/Drawer.tsx",
   "src/core/DropdownMenu/DropdownMenu.tsx",
   "src/core/FlagAdornment/FlagAdornment.tsx",
-  "src/core/FormControl/FormControl.tsx",
   "src/core/Input/Input.tsx",
   "src/core/List/ListShowMore/ListShowMore.tsx",
   "src/core/Menu/Menu.tsx",

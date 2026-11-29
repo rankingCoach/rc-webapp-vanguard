@@ -476,8 +476,6 @@ export { FlagAdornment } from './core/FlagAdornment';
 // FocusTrap
 export type { FocusTrapProps } from './core/FocusTrap';
 export { FocusTrap } from './core/FocusTrap';
-//FormControl
-export { FormControl } from './core/FormControl';
 //Gallery
 export type { GalleryChange, MediaItemFile } from './core/Gallery';
 export { GALLERY_PHOTO_SCOPE, Gallery, GalleryMediaItem, GalleryMediaItemType, PhotoPlaceholder } from './core/Gallery';
