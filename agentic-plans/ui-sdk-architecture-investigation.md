@@ -6067,14 +6067,18 @@ contract. Branch `feature/ui-sdk-mui-out` (from 532e5129).
 Owner priority 2026-11-29 (relayed by the watchdog): "please focus on form and redux removal … now it should be handled
 with react 19 form"; "the initial design i proposed kept the api with formconfig and used it only in the Form component,
 keeping the API". Branch `feature/ui-sdk-redux-out` (from bf4f835c): e5c4c7e8 gate, 6d1ba080 store contract, 5d003f9c
-FormControl removal, 8e7831cc one-hook binding.
+FormControl removal, 8e7831cc one-hook binding, 9e023e99 smoke re-point, 0c289141 Autocomplete deps + storybook harness,
+d9f0d974 dispatch carried by the config (primary path). final8 (fdd53047, store-at-root primary) is WITHDRAWN as candidate
+(watchdog: rc-webapp mounts react-redux Providers in 21 non-test files, nested in PersistGates, and in 142 spec/story
+files; a root store would silently drop their writes). final9 is cut from the config-dispatch design.
 
 ### 40.1 Consumer-visible changes
 | Area | Before | After |
 |---|---|---|
 | peerDependencies | `react-redux`, `@reduxjs/toolkit` | none (devDependencies only, tests) |
-| Store source for form setters / ModalStepper `slice.setStep` / `useAppDispatch` | react-redux `ReactReduxContext` | `VanguardThemeProvider store={…}` or `<VanguardStoreProvider store={…}>`; structural `{getState, subscribe, dispatch}` (a Redux store fits). No store: inputs work as plain inputs, a returned action is dropped, one dev warning on the first drop |
-| rc-webapp | — | 4 roots pass `store`: `rc-webapp/tmp/research/vanguard-redux-out/redux-out-4-roots.patch` (App.tsx `mainStore`, RenderRoot.tsx `customStore ?? mainStore`, mount-widget-preview/-image `store`); NOT applied |
+| Where form setters / ModalStepper `slice.setStep` dispatch | react-redux `ReactReduxContext` (nearest Provider) | 1. the dispatch carried by the config: formconfig element `dispatch`, `useFormConfig({ dispatch })`, ModalStepper `dispatch` prop (the consumer's nearest store, correct under nested Providers); 2. `VanguardThemeProvider store` / `VanguardStoreProvider` (structural `{getState, subscribe, dispatch}`); 3. dropped, one dev warning on the first drop |
+| Where Vanguard's `useFormConfig` reads state | react-redux `useSelector(reducer)` | `state` option (the consumer's own `useSelector(reducer)`; Vanguard reads no store), else `reducer` on the VanguardStoreProvider store |
+| rc-webapp | — | `rc-webapp/tmp/research/vanguard-redux-out/redux-out-config-dispatch.patch` (19 added lines, NOT applied): own `useFormConfig.ts` puts `dispatch` on every element (1 line); the one Vanguard `useFormConfig` site (AIExtensionSuggestionModal.formConfig.ts) passes `state` + `dispatch`; 6 ModalStepper `slice=` sites (5 product + `_use-stepper.spec.tsx`) pass `dispatch`. No root change needed: no other exported Vanguard API dispatches or reads the store. (`redux-out-4-roots.patch.withdrawn` kept for the record.) Reads [single: reading]: every rc-webapp form value already arrives through rc-webapp's own hook (`useSelector(reducer)` → stateValue); Vanguard's only store reads are inside its own `useFormConfig` (none when `state` is given) |
 | New exports | — | `VanguardStoreProvider`, `useVanguardStore`, types `VanguardStore`, `VanguardDispatch`, `VanguardAction`, `VanguardActionCreator`, `VanguardSliceActions`, `VanguardPayloadAction`, `VanguardStoreProviderProps` (WP entry: provider, hook, `VanguardStore`) |
 | `useAppDispatch` | react-redux `useDispatch` typed dispatch | `(action: unknown) => void` through the same shim |
 | `useFormConfig` options, `extractErrorScopes`, `generateErrorBoundaryData`, use-stepper types | Redux types | structural types (Redux types proven assignable: `_store-contract-types.spec.ts`) |
@@ -6095,6 +6099,9 @@ FormControl removal, 8e7831cc one-hook binding.
 | New: `VanguardStoreProvider/_use-store-selector.renders.spec.tsx` | render counts equal to react-redux `useSelector` (stable + new-object selector) |
 | New: `scripts/_formconfig-direct-reads.spec.ts` | no `formconfig.x` access in the 8 binding inputs (red 6/8 before 8e7831cc) |
 | New: `Form/_FormBoundInputCommits.spec.tsx` | bound Input: 2 commits per typed char before and after the one-hook refactor |
+| `Form/_FormRcWebappShapes.storeContract.spec.tsx` (+3) | element `dispatch`, `useFormConfig` `dispatch`+`state`, ModalStepper `dispatch`: no VanguardStoreProvider, two nested real stores, inner written / outer not (red 3/3 on the previous implementation, log 125050) |
+| `test-utils/get-storybook-decorator.tsx` | harness: `withRedux` stories get VanguardStoreProvider next to the react-redux Provider (5 form story files were red on 9e023e99, sb-124342) |
+| `package-fixture/smoke/bundle.test.tsx` | WP export list + `VanguardStoreProvider`, `useVanguardStore`; field-binding case store via `VanguardStoreProvider` (assertion unchanged) |
 
 ### 40.3 Gates
 1. New `scripts/check-no-redux-runtime.mjs` (in package.sh, built + packed): red proof on final7 = 4 runtime files,
@@ -6111,5 +6118,6 @@ FormControl removal, 8e7831cc one-hook binding.
 ### 40.4 Follow-ups (not in this cut)
 1. Dead app-shell redux in src (main.store, slices, ListPage, use-step-status with react-redux `useSelector`) and
    `redux-logger` in dependencies.
-2. Exhaustive-deps on the binding inputs: 8 targeted `biome-ignore`s keep the pre-existing dependency lists; fixing the
-   lists is a behaviour change, separate.
+2. Exhaustive-deps on the binding inputs: 6 targeted `biome-ignore`s keep the pre-existing dependency lists (each
+   effect's warnings on 688dc23b are the same set under the old name, or fewer); fixing the lists is a behaviour change,
+   separate. A 7th (Autocomplete sync effect) hid a NEW missing dependency and was fixed instead (deps `[binding]`).
