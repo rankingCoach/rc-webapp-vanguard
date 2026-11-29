@@ -137,6 +137,17 @@ export const MenuPopup = (props: MenuPopupProps) => {
     if (open) position();
   });
 
+  // The paper can grow after its first positioning when content arrives late (item icons are inline SVGs that load
+  // asynchronously). MUI's paper is re-positioned by a later render; nothing guarantees one here, so the own paper
+  // re-positions on its own resize while open. Position writes change top/left/transform-origin only, never the paper's
+  // size, so this cannot loop; an unchanged position writes nothing (see `written`).
+  useEffect(() => {
+    if (!open || !paperNode || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => positionRef.current());
+    observer.observe(paperNode);
+    return () => observer.disconnect();
+  }, [open, paperNode]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onResize = () => positionRef.current();
