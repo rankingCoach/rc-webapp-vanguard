@@ -12,16 +12,16 @@
  */
 import '@testing-library/jest-dom/vitest';
 
+import { MuiTextFieldReferenceProvider } from '@test-utils/mui-text-field-reference';
 import userEvent from '@testing-library/user-event';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import moment from 'moment';
 import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-
 import { act, render, screen, waitFor, within } from '../../../test-utils/test-utils';
-import { createDatePickerRange } from './date-range-picker-utils/date-range-picker-utils';
 import { DateRangePickerMuiReference } from './_DateRangePicker.mui-reference';
 import { DateRangePicker, DateRangePickerProps } from './DateRangePicker';
+import { createDatePickerRange } from './date-range-picker-utils/date-range-picker-utils';
 
 // Each test opens the MUI calendar popper and drives real transitions (~1s isolated). In a full parallel
 // spec run that exceeds the 5s default, so this file gets a longer per-test timeout.
@@ -110,7 +110,12 @@ describe('DateRangePicker contract: initial render', () => {
     const isAdornmentEmotionClass = (token: string) => /^css-[a-z0-9]+-MuiInputAdornment-root$/.test(token);
 
     // The frozen picker pins MUI's default disableInjectingGlobalStyles:false so the shared Input keeps its old frame.
-    const reference = render(<DateRangePickerMuiReference testId={TEST_ID} />);
+    // MUI removal: the frozen reference's pinned fields keep MUI's TextField through the test-side provider.
+    const reference = render(
+      <MuiTextFieldReferenceProvider>
+        <DateRangePickerMuiReference testId={TEST_ID} />
+      </MuiTextFieldReferenceProvider>,
+    );
     const expected = calendarAdornmentClasses();
     expect(expected).toEqual(expect.arrayContaining(['MuiInputAdornment-outlined', 'MuiInputAdornment-sizeMedium']));
     expect(expected.filter(isAdornmentEmotionClass)).toHaveLength(1);
@@ -238,7 +243,9 @@ describe('DateRangePicker contract: popper (MUI Popper + Fade)', () => {
     expect(container.contains(popper)).toBe(false);
     expect(document.body.contains(popper)).toBe(true);
     expect(isPresetDropdown()).toBe(true);
-    DEFAULT_PRESETS.forEach((label) => { expect(within(popper).getByRole('button', { name: label })).toBeInTheDocument(); });
+    DEFAULT_PRESETS.forEach((label) => {
+      expect(within(popper).getByRole('button', { name: label })).toBeInTheDocument();
+    });
   });
 
   test('registers a popover slot and applies it as inline z-index; releases it on close', async () => {

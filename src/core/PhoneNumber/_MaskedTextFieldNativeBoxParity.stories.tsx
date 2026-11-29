@@ -24,10 +24,10 @@ type Mask = 'phone' | 'phone-with-flag' | 'pin' | 'date-range';
 
 // Preserve the containing typography theme and force only TextField to take its frozen MUI path. The real phone
 // and pin wrappers construct their own legacy inputComponent props, so the two panes use the exact same wrappers.
-// Reference pane: every text field renders MUI's TextField through the test seam (the product route is gone since the
+// Reference pane: every text field renders MUI's TextField through the test seam (mode all, as the old theme trick did) (the product route is gone since the
 // MUI removal, owner decision 2026-11-29).
 function FrozenTextField({ children }: { children: React.ReactNode }) {
-  return <MuiTextFieldReferenceProvider>{children}</MuiTextFieldReferenceProvider>;
+  return <MuiTextFieldReferenceProvider mode="all">{children}</MuiTextFieldReferenceProvider>;
 }
 
 function InvoicePhoneNumber() {

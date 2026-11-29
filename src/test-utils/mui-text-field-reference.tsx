@@ -1,6 +1,6 @@
 import { InputLabel, InputLabelProps, TextField, TextFieldProps } from '@mui/material';
 import React from 'react';
-import { TextFieldReferenceContext } from '../core/_internal/InputBase/text-field-reference-seam';
+import { TextFieldReference, TextFieldReferenceContext } from '../core/_internal/InputBase/text-field-reference-seam';
 
 type CompatibleInputLabelProps = InputLabelProps & { vanguardComponent?: React.ElementType };
 
@@ -20,11 +20,24 @@ const MuiTextFieldReference = (props: TextFieldProps) => (
 );
 
 /**
- * Test-side only: renders every Vanguard text field below it through MUI's TextField, the frozen reference of the
- * removed MUI route (MUI stays a devDependency for references). Used by parity stories for the reference pane.
+ * Test-side only (MUI stays a devDependency for references). `mode="unmodelled"` (default) sends exactly the fields the
+ * removed MUI route used to take to MUI's TextField, as before the MUI removal; `mode="all"` sends every Vanguard text
+ * field below it. An outer `all` provider wins over an inner one, like the theme default it replaces.
  */
-export const MuiTextFieldReferenceProvider = ({ children }: { children?: React.ReactNode }) => (
-  <TextFieldReferenceContext.Provider value={MuiTextFieldReference as React.ComponentType<Record<string, unknown>>}>
-    {children}
-  </TextFieldReferenceContext.Provider>
-);
+export const MuiTextFieldReferenceProvider = ({
+  children,
+  mode = 'unmodelled',
+}: {
+  children?: React.ReactNode;
+  mode?: TextFieldReference['mode'];
+}) => {
+  const outer = React.useContext(TextFieldReferenceContext);
+  const value = React.useMemo<TextFieldReference>(
+    () =>
+      outer?.mode === 'all'
+        ? outer
+        : { component: MuiTextFieldReference as React.ComponentType<Record<string, unknown>>, mode },
+    [outer, mode],
+  );
+  return <TextFieldReferenceContext.Provider value={value}>{children}</TextFieldReferenceContext.Provider>;
+};

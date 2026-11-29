@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { cleanupOverlaySpec } from '@test-utils/cleanup-overlay-spec';
+import { MuiTextFieldReferenceProvider } from '@test-utils/mui-text-field-reference';
 import { act, render, screen } from '@test-utils/test-utils';
 import { waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -72,9 +73,17 @@ const settle = (signal: AbortSignal) =>
 
 afterEach(cleanupOverlaySpec);
 
+// MUI removal (owner decision 2026-11-29): the frozen reference's pinned fields (InputProps.disableInjectingGlobalStyles)
+// keep MUI's TextField through the test-side provider; the frozen file itself stays byte-identical (U2 pin).
+const PinnedReference = (p: React.ComponentProps<typeof DateRangePicker>) => (
+  <MuiTextFieldReferenceProvider>
+    <DateRangePickerMuiReference {...p} />
+  </MuiTextFieldReferenceProvider>
+);
+
 const go = async (impl: Impl, signal: AbortSignal) => {
   signal.throwIfAborted();
-  const C = impl === 'mui' ? DateRangePickerMuiReference : DateRangePicker;
+  const C = impl === 'mui' ? PinnedReference : DateRangePicker;
   const user = userEvent.setup();
   const view = render(
     <div>

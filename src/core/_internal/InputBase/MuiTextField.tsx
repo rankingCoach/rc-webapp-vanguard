@@ -85,9 +85,26 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
     return { ...labelProps, vanguardComponent: component };
   };
   if (Reference) {
-    // Test seam only: the parity reference pane renders MUI's TextField with exactly what the removed MUI route got.
+    // Test seam only (parity references). The removed MUI route's condition, unchanged: a select with a native or
+    // non-outlined field, or a text field with any MUI-only key.
+    const outlined = (mapped.variant ?? 'outlined') === 'outlined';
+    const inputSlot = typeof input === 'function' ? undefined : (mapInput(input as never) as Record<string, unknown>);
+    const removedRouteTook = mapped.select
+      ? !outlined || Boolean(typeof select === 'function' ? false : select?.native)
+      : !outlined ||
+        typeof input === 'function' ||
+        typeof mapped.slotProps?.htmlInput === 'function' ||
+        typeof inputLabel === 'function' ||
+        OWN_TEXT_FALLBACK_INPUT_KEYS.some((key) => inputSlot?.[key] !== undefined) ||
+        !Object.keys(mapped.slots ?? {}).every((key) => key === 'inputLabel') ||
+        OWN_TEXT_FALLBACK_SLOT_PROPS.some((key) => (mapped.slotProps as Record<string, unknown> | undefined)?.[key]) ||
+        (mapped as { classes?: unknown }).classes !== undefined;
+    if (Reference.mode === 'all' || removedRouteTook) return renderReference(Reference.component);
+  }
+  function renderReference(Component: React.ComponentType<Record<string, unknown>>) {
+    // The parity reference pane renders MUI's TextField with exactly what the removed MUI route got.
     return (
-      <Reference
+      <Component
         {...(mapped as Record<string, unknown>)}
         slotProps={{
           ...(mapped.slotProps as Record<string, unknown>),

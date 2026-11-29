@@ -1,5 +1,4 @@
 import './FormControl.scss';
-import '../../primitives/react/TextField/TextField.scss';
 
 import type { FormControlProps } from '@mui/material';
 import React, { useMemo } from 'react';
