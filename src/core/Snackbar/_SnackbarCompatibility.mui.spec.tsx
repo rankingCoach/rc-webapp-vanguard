@@ -10,6 +10,7 @@ import { AppBar } from '../AppBar/AppBar';
 import { Autocomplete } from '../Autocomplete/Autocomplete';
 import { Snackbar } from './Snackbar';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -102,7 +103,10 @@ test('Snackbar honors themed close callback and explicit callback wins', () => {
   expect(themed).not.toHaveBeenCalled();
 });
 
-test('Snackbar preserves themed transition selection and explicit slot precedence', () => {
+// MUI out (2026-11-29): replaces 'Snackbar preserves themed transition selection and explicit slot precedence' (MUI route).
+test('[MUI out] Snackbar ignores themed and explicit slots with one dev warning; the default transition runs', () => {
+  resetIgnoredMuiPropWarnings();
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const themed = vi.fn();
   const local = vi.fn();
   const Themed = ThemedHarness76;
@@ -114,19 +118,23 @@ test('Snackbar preserves themed transition selection and explicit slot precedenc
       <Snackbar open message="Hello" />
     </ThemeProvider>}</TransitionObserverContext.Provider>,
   );
-  expect(themed).toHaveBeenCalled();
-  themed.mockClear();
+  expect(screen.getByRole('alert')).toHaveTextContent('Hello');
   rerender(
     <TransitionObserverContext.Provider value={transitionObservers}>{<ThemeProvider theme={theme}>
       <Snackbar open message="Hello" slots={{ transition: Local }} />
     </ThemeProvider>}</TransitionObserverContext.Provider>,
   );
-  expect(local).toHaveBeenCalled();
   expect(themed).not.toHaveBeenCalled();
+  expect(local).not.toHaveBeenCalled();
+  expect(warn.mock.calls.filter(([m]) => String(m).includes('Vanguard Snackbar: slots is not supported'))).toHaveLength(1);
+  warn.mockRestore();
 });
 
+// MUI out (2026-11-29): replaces 'Snackbar explicit object/function transition props win and exit still unmounts' (MUI route).
 for (const functional of [false, true]) {
-  test(`Snackbar explicit ${functional ? 'function' : 'object'} transition props win and exit still unmounts`, async () => {
+  test(`[MUI out] Snackbar ignores TransitionProps and ${functional ? 'function' : 'object'} slotProps.transition with dev warnings; TransitionComponent still enters and exit still unmounts`, async () => {
+    resetIgnoredMuiPropWarnings();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const observed = vi.fn();
     const legacyEntered = vi.fn();
     const entered = vi.fn();
@@ -141,12 +149,15 @@ for (const functional of [false, true]) {
       slotProps: { transition: functional ? () => explicit : explicit },
     };
     const { rerender } = render(<TransitionObserverContext.Provider value={transitionObservers}>{<Snackbar {...props} open />}</TransitionObserverContext.Provider>);
-    expect(observed.mock.lastCall?.[0].timeout).toBe(0);
-    expect(observed.mock.lastCall?.[0].style).toEqual(explicit.style);
-    await waitFor(() => expect(entered).toHaveBeenCalledTimes(1));
-    expect(legacyEntered).not.toHaveBeenCalled();
+    expect(observed).toHaveBeenCalled();
+    expect(observed.mock.lastCall?.[0].style).not.toEqual(explicit.style);
     rerender(<TransitionObserverContext.Provider value={transitionObservers}>{<Snackbar {...props} open={false} />}</TransitionObserverContext.Provider>);
-    await waitFor(() => expect(exited).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(entered).not.toHaveBeenCalled();
+    expect(exited).not.toHaveBeenCalled();
+    expect(legacyEntered).not.toHaveBeenCalled();
+    for (const prop of ['TransitionProps', 'slotProps'])
+      expect(warn.mock.calls.filter(([m]) => String(m).includes(`Vanguard Snackbar: ${prop} is not supported`))).toHaveLength(1);
+    warn.mockRestore();
   });
 }

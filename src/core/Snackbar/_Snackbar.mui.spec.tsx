@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vite
 
 import { act, fireEvent, render, screen } from '../../../test-utils/test-utils';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
@@ -27,13 +28,21 @@ const getRoot = () => document.querySelector('.Snackbar-container > *') as HTMLE
 const armClickAway = () => act(() => vi.advanceTimersByTime(1));
 
 describe('Snackbar (MUI Snackbar contract)', () => {
+  let warn: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
     vi.useFakeTimers();
+    resetIgnoredMuiPropWarnings();
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.useRealTimers();
+    warn.mockRestore();
   });
+
+  /** MUI out (2026-11-29): replaced MUI-route cases assert that the MUI-only prop is ignored with one dev warning. */
+  const warnedOnce = (prop: string) =>
+    expect(warn.mock.calls.filter(([m]) => String(m).includes(`Vanguard Snackbar: ${prop} is not supported`))).toHaveLength(1);
 
   describe('render', () => {
     it('renders nothing from MUI while closed, only the Vanguard container', () => {
@@ -107,12 +116,13 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       expect(ref.current).toBe(root);
     });
 
-    it('ContentProps reach the SnackbarContent (removed in v9 -> slotProps.content)', () => {
+    it('[MUI out] ContentProps is ignored with a dev warning (0 real uses; was: reaches the SnackbarContent)', () => {
       render(<Snackbar open message="Hi" ContentProps={{ className: 'content-x', 'aria-describedby': 'msg' }} />);
 
       const alert = screen.getByRole('alert');
-      expect(alert.classList.contains('content-x')).toBe(true);
-      expect(alert.getAttribute('aria-describedby')).toBe('msg');
+      expect(alert.classList.contains('content-x')).toBe(false);
+      expect(alert.getAttribute('aria-describedby')).toBeNull();
+      warnedOnce('ContentProps');
     });
   });
 
@@ -209,7 +219,7 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
-    it('ClickAwayListenerProps.mouseEvent changes the clickaway trigger (removed in v9 -> slotProps.clickAwayListener)', () => {
+    it('[MUI out] ClickAwayListenerProps.mouseEvent is ignored with a dev warning; the built-in click trigger stays (was: changes the trigger)', () => {
       const onClose = vi.fn();
       render(
         <>
@@ -220,15 +230,12 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       armClickAway();
 
       fireEvent.click(screen.getByText('outside'));
-      expect(onClose).not.toHaveBeenCalled();
-
-      fireEvent.mouseDown(screen.getByText('outside'));
       expect(onClose).toHaveBeenCalledTimes(1);
       expect(onClose.mock.calls[0][1]).toBe('clickaway');
+      warnedOnce('ClickAwayListenerProps');
     });
 
-    it('[v5-quirk] ClickAwayListenerProps.onClickAway replaces the built-in handler, so onClose gets no clickaway', () => {
-      // Baseline characterization: not a promised contract.
+    it('[MUI out] ClickAwayListenerProps.onClickAway is ignored with a dev warning; onClose gets the clickaway (was: [v5-quirk] replaces the handler)', () => {
       const onClose = vi.fn();
       const onClickAway = vi.fn();
       render(
@@ -241,8 +248,10 @@ describe('Snackbar (MUI Snackbar contract)', () => {
 
       fireEvent.click(screen.getByText('outside'));
 
-      expect(onClickAway).toHaveBeenCalledTimes(1);
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onClickAway).not.toHaveBeenCalled();
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onClose.mock.calls[0][1]).toBe('clickaway');
+      warnedOnce('ClickAwayListenerProps');
     });
 
     it('a closed snackbar ignores Escape', () => {
@@ -273,7 +282,7 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       expect(getRoot()).toBeNull();
     });
 
-    it('TransitionComponent + TransitionProps drive a custom Slide (removed in v9 -> slots/slotProps.transition)', () => {
+    it('[MUI out] TransitionProps is ignored with a dev warning; TransitionComponent still drives enter and exit (was: both drive a custom Slide)', () => {
       const SlideLeft = LintSlideLeft270;
       const onEntered = vi.fn();
       const onExited = vi.fn();
@@ -290,11 +299,10 @@ describe('Snackbar (MUI Snackbar contract)', () => {
         <Snackbar open message="Hi" TransitionComponent={SlideLeft} TransitionProps={{ onEntered, onExited }} />,
       );
       const content = screen.getByRole('alert');
-      // Slide is entering: MUI sets transform none and a transform transition
+      // Slide is entering: transform none and a transform transition
       expect(content.style.transform).toBe('none');
       expect(content.style.transition).toContain('transform');
       act(() => vi.advanceTimersByTime(1000));
-      expect(onEntered).toHaveBeenCalledTimes(1);
 
       rerender(
         <Snackbar
@@ -307,8 +315,10 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       // Leaving: Slide writes a translateX() offset (the px value is NaN in jsdom, real value in the story)
       expect(screen.getByRole('alert').style.transform.startsWith('translateX(')).toBe(true);
       act(() => vi.advanceTimersByTime(1000));
-      expect(onExited).toHaveBeenCalledTimes(1);
       expect(getRoot()).toBeNull();
+      expect(onEntered).not.toHaveBeenCalled();
+      expect(onExited).not.toHaveBeenCalled();
+      warnedOnce('TransitionProps');
     });
   });
 });
