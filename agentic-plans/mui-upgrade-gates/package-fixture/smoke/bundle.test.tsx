@@ -152,13 +152,15 @@ if (process.env.BUNDLE === 'wp') {
       ].sort());
     });
 
-    it('renders the retained inline MUI Autocomplete route on its first render', () => {
+    // MUI removal (owner decision 2026-11-29): no MUI route is retained inline in WordPress. MUI-only props (Autocomplete
+    // `sx`, non-outlined TextField variants) render the own core on the first render and are ignored with a dev warning.
+    it('renders an Autocomplete with MUI-only sx on the own core on its first render', () => {
       renderWithProviders(<Autocomplete id="wp-mui-fruit" options={fixtureOptions} optionKey="title" sx={{ maxWidth: 280 }} />);
       const input = screen.getByRole('combobox');
-      expect(input.closest('.MuiAutocomplete-root')?.hasAttribute('data-vg-core')).toBe(false);
+      expect(input.closest('.MuiAutocomplete-root')?.hasAttribute('data-vg-core')).toBe(true);
     });
 
-    it('renders retained inline MUI TextField routes from Input, Select and Textarea', () => {
+    it('renders Input, Select and Textarea with a filled variant as the own outlined field', () => {
       const { container } = renderWithProviders(
         <>
           <Input value="Fixture filled input" textFieldProps={{ variant: 'filled' }} />
@@ -166,10 +168,10 @@ if (process.env.BUNDLE === 'wp') {
           <Textarea value="Fixture filled textarea" textFieldProps={{ variant: 'filled' }} />
         </>,
       );
-      expect(screen.getByDisplayValue('Fixture filled input').closest('.MuiFilledInput-root')).not.toBeNull();
-      expect(screen.getByRole('combobox').closest('.MuiFilledInput-root')).not.toBeNull();
-      expect(screen.getByDisplayValue('Fixture filled textarea').closest('.MuiFilledInput-root')).not.toBeNull();
-      expect(container.querySelectorAll('.MuiFilledInput-root')).toHaveLength(3);
+      expect(screen.getByDisplayValue('Fixture filled input').closest('.MuiOutlinedInput-root')).not.toBeNull();
+      expect(screen.getByRole('combobox').closest('.MuiOutlinedInput-root')).not.toBeNull();
+      expect(screen.getByDisplayValue('Fixture filled textarea').closest('.MuiOutlinedInput-root')).not.toBeNull();
+      expect(container.querySelectorAll('.MuiFilledInput-root')).toHaveLength(0);
     });
   });
 } else {
