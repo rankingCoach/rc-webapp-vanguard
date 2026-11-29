@@ -19,6 +19,13 @@ import { VanguardThemeProvider } from './VanguardThemeProvider';
 
 const TypographyProbe = () => <span data-testid="typography">{String(useVanguardTypography())}</span>;
 
+const passThroughProps = { label: 'L', slotProps: { input: { className: 'own' } } };
+const seenDefaults: unknown[] = [];
+const DefaultsProbe = () => {
+  seenDefaults.push(useThemeDefaultProps(passThroughProps, 'MuiTextField'));
+  return null;
+};
+
 describe('VanguardThemeProvider without MUI', () => {
   it('keeps its export and props and still selects the Vanguard typography for its subtree', () => {
     render(
@@ -30,17 +37,12 @@ describe('VanguardThemeProvider without MUI', () => {
   });
 
   it('useThemeDefaultProps returns the given props unchanged (no MUI theme to read)', () => {
-    const seen: unknown[] = [];
-    const props = { label: 'L', slotProps: { input: { className: 'own' } } };
-    const Probe = () => {
-      seen.push(useThemeDefaultProps(props, 'MuiTextField'));
-      return null;
-    };
+    seenDefaults.length = 0;
     render(
       <VanguardThemeProvider>
-        <Probe />
+        <DefaultsProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen[0]).toBe(props);
+    expect(seenDefaults[0]).toBe(passThroughProps);
   });
 });
