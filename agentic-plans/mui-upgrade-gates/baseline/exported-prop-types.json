@@ -1,0 +1,16 @@
+{
+  "comment": "Consumer prop-type contract (owner: drop-in replacement for exported components). Frozen baseline = the published package below, pinned by tarball sha256. Allow-list = owner-ordered changes only.",
+  "baseline": {
+    "package": "@rankingcoach/vanguard",
+    "version": "2.10.0-release-file-manager-variants.472",
+    "sha256": "496a86c09a5a136cf52fda98f77e689fadb6ee1f1d7c2bed4774da771e673631"
+  },
+  "allow": {
+    "removed": {
+      "FormControl": "owner order 2026-11-29: exported FormControl removed (0 uses in rc-webapp and rc-wordpress); plan §40"
+    },
+    "wasAny": {
+      "StyledSVG": "untyped (any) in .472 via styled-components; typed since 817bf044; rc-webapp shapes pinned in package-fixture/fixtures/consumer-prop-compat.tsx"
+    }
+  }
+}

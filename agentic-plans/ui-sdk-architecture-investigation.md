@@ -6115,9 +6115,52 @@ files; a root store would silently drop their writes). final9 is cut from the co
    `useVanguardStore`; the field-binding case gets its store through `VanguardStoreProvider` instead of a react-redux
    Provider (assertion unchanged); `providers.tsx` comment updated (Provider no longer required).
 
-### 40.4 Follow-ups (not in this cut)
+### 40.4 Dev warnings (final9 → final10)
+1. Root cause, two independent defects; V1 read the final9 dist. (a) The guard `import.meta.env.MODE !== 'production'` is
+   inlined by Vite at Vanguard's library build: dist had `() => { try { return !1 } catch { return !1 } }`.
+   (b) `vite.config.lib.ts` `esbuild.drop: ["console", "debugger"]`, present since the first commit (d1d7be0a, master
+   too), strips every `console.*` call from the shipped package; it removed the warning even where the guard survived
+   (warn-ignored-mui-props). A third, latent defect: `typeof process !== 'undefined'` counted browser builds as
+   development.
+2. Fix (5c04491c, 8c06c4f2): `src/core/_internal/dev-build.ts`. `isDevBuild = () => process.env.NODE_ENV !== 'production'`:
+   plain, no try/catch. A try cannot be folded: the 5c04491c version stayed in consumer production bundles together
+   with its messages. `devWarn` writes through `globalThis.console`, which the drop does not match. Used by
+   use-legacy-dispatch, warn-ignored-mui-props, use-resolved-form-config and sx-compat.
+3. Who decides NODE_ENV:
+   - ESM dist: the consumer's bundler. The dist already relied on that through bundled prop-types, tiny-invariant and
+     use-gesture.
+   - WordPress single file: vite.config.wordpress.ts defines it as "production". It has no consumer bundler, so it is a
+     deployed build: silent, with 0 `process` reads; it had one unguarded read before.
+4. Measured on final10: a Vite consumer production build of the packed package has 0 warning strings and 0
+   `globalThis.console.warn`; a `NODE_ENV=development` build has 1 of each.
+   Packed-consumer smoke `smoke/dev-warnings.test.tsx`: red on final9 (development case, 4/4 consumers), green on
+   final10.
+
+### 40.5 Consumer prop-type contract
+1. rc-webapp's consumer tsc (V1) on final9 + the patch gave 2 new errors, both StyledSVG: `src` optional → required,
+   `fillOpacity` number → string. Origin: 817bf044 (2026-11-19, styled-components removal). .472 exported
+   `StyledSVG: any`. The narrowing is already in final7, so **57f1afeb (release/ui-sdk, = final7 tree) does not
+   type-check in rc-webapp**.
+2. A sweep of every exported component (.472 → head, TypeScript assignability of `React.ComponentProps`) found 5
+   more narrowings, all present in final7: a `data-${string}` index signature on ComponentContainer, FrostedGlass,
+   GlobalStateComponent, ToggleButton and ToggleButtonGroup (a consumer's own props interface became unassignable);
+   SxCompat (theme-typed callbacks, arrays with null holes); ToggleButton form attributes + `name`; ToggleButtonGroup
+   `ref`. All were widened back (664c25e7, 00985eea; types only). final10: 202 compatible, 0 findings.
+3. Gates:
+   - `scripts/check-exported-prop-types.mjs` in package.sh (packed d.ts vs the frozen .472 baseline, pinned by tarball
+     sha256; allow-list `baseline/exported-prop-types.json`: FormControl removed, StyledSVG any → typed). Red on final9
+     (5 findings + 2 allowed), green on final10.
+   - The strict consumer fixture `package-fixture/fixtures/consumer-prop-compat.tsx` (gated consumer tsc) pins the
+     StyledSVG shapes the gate cannot compare (its baseline was `any`).
+4. Rule from final10 on: **every cut runs the rc-webapp consumer tsc (V1 shadow) and the exported prop-type gate;
+   neither carries over from an earlier pack.**
+
+### 40.6 Follow-ups (not in this cut)
 1. Dead app-shell redux in src (main.store, slices, ListPage, use-step-status with react-redux `useSelector`) and
    `redux-logger` in dependencies.
 2. Exhaustive-deps on the binding inputs: 6 targeted `biome-ignore`s keep the pre-existing dependency lists (each
    effect's warnings on 688dc23b are the same set under the old name, or fewer); fixing the lists is a behaviour change,
    separate. A 7th (Autocomplete sync effect) hid a NEW missing dependency and was fixed instead (deps `[binding]`).
+3. `esbuild.drop: ["console"]` in vite.config.lib.ts still strips 60 console.warn/error sites in 40 src files (only the
+   4 dev warnings go through dev-build.ts). Moving them to `devWarn`, or dropping only `console.log`, changes what
+   consumers see in development: owner decision.
