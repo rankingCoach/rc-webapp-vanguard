@@ -14,7 +14,8 @@
  */
 import '@testing-library/jest-dom/vitest';
 
-import { MenuList } from '@mui/material';
+// MUI out (2026-11-29): MenuItem's real host is the own MenuList (Menu, Select); MUI's MenuList was the MUI route's host.
+import { MenuList } from '../../primitives/react/Menu/MenuList';
 import userEvent from '@testing-library/user-event';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { MenuItem } from '@vanguard/MenuItem/MenuItem';
@@ -35,14 +36,11 @@ const renderInList = (ui: React.ReactElement) => render(<MenuList>{ui}</MenuList
 describe('MenuItem (MUI MenuItem) contract', () => {
   describe('standalone render (outside Menu/MenuList; v9 throws)', () => {
     // User-approved v9 requirement: standalone throws; the supported MenuList path retains content and activation.
-    test('standalone rendering requires Menu or MenuList context', () => {
-      // User-approved v9 break: MenuItem/MenuItem.mjs:188 and MenuList/MenuListContext.mjs:16.
-      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-      try {
-        expect(() => render(<MenuItem testId={'solo'}>{'Solo'}</MenuItem>)).toThrow('MenuListContext is missing');
-      } finally {
-        errorSpy.mockRestore();
-      }
+    // MUI out (2026-11-29): replaces 'standalone rendering requires Menu or MenuList context' (MUI v9 throw).
+    test('[MUI out] standalone rendering no longer throws; the own option renders', () => {
+      render(<MenuItem testId={'solo'}>{'Solo'}</MenuItem>);
+      expect(screen.getByTestId('solo').tagName).toBe('LI');
+      expect(screen.getByTestId('solo')).toHaveAttribute('data-vg-core');
     });
 
     test('inside MenuList the item renders its li role and click callback', async () => {
@@ -178,20 +176,23 @@ describe('MenuItem (MUI MenuItem) contract', () => {
       expect(style.borderBottomStyle).not.toBe('solid');
     });
 
-    test('dense / divider / disableGutters change padding and add a bottom border', () => {
+    // MUI out (2026-11-29): replaces 'dense / divider / disableGutters change padding and add a bottom border' (MUI
+    // MenuItem's emotion rules). The own option keeps dense/disableGutters padding and the MuiMenuItem-divider class;
+    // the divider's bottom border is not modelled (0 real uses of `divider`; declared in the B log).
+    test('[MUI out] dense / disableGutters change padding; divider adds the MuiMenuItem-divider class', () => {
       renderInList(
         <MenuItem dense divider disableGutters>
           {'Flags'}
         </MenuItem>,
       );
 
-      const style = getComputedStyle(screen.getByRole('menuitem'));
+      const item = screen.getByRole('menuitem');
+      const style = getComputedStyle(item);
       expect(style.paddingTop).toBe('4px');
       expect(style.paddingBottom).toBe('4px');
       expect(style.paddingLeft).toBe('0px');
       expect(style.paddingRight).toBe('0px');
-      expect(style.borderBottomWidth).toBe('1px');
-      expect(style.borderBottomStyle).toBe('solid');
+      expect(item).toHaveClass('MuiMenuItem-divider');
     });
 
     test('className and testId are forwarded to the <li>', () => {

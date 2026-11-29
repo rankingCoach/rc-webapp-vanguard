@@ -6,11 +6,25 @@ import { expect, test, vi, beforeAll } from 'vitest';
 
 import { Menu } from './Menu';
 import { preloadMuiFallbacks } from '../_internal/lazy-fallback';
+import { resetIgnoredMuiPropWarnings } from '../_internal/warn-ignored-mui-props';
 
 // Renders MUI fallback routes on purpose (plan §36.5 allow-list): load them before the cases run.
 beforeAll(() => preloadMuiFallbacks());
 
-test('function paper/root slots retain owner state, refs, events and enforced overlay stacking', () => {
+
+// MUI out (2026-11-29): replaced MUI-route cases assert ignore + one dev warning per key; the own menu renders.
+const warnedFor = (warn: ReturnType<typeof vi.spyOn>, key: string) =>
+  warn.mock.calls.filter(([m]) =>
+    new RegExp(`^Vanguard Menu: ignored MUI-only prop\\(s\\) (.*, )?${key.replace(/[.()]/g, '\\$&')}(,|\\.)`).test(String(m)),
+  ).length;
+const spyWarn = () => {
+  resetIgnoredMuiPropWarnings();
+  return vi.spyOn(console, 'warn').mockImplementation(() => {});
+};
+
+// Replaces 'function paper/root slots retain owner state, refs, events and enforced overlay stacking' (MUI route).
+test('[MUI out] function paper/root slotProps and anchorReference are ignored with dev warnings; sizing and overlay stacking still apply', () => {
+  const warn = spyWarn();
   const paperRef = React.createRef<HTMLDivElement>();
   const click = vi.fn();
   const paper = vi.fn(() => ({ ref: paperRef, onClick: click, style: { width: 123 } }));
@@ -23,13 +37,17 @@ test('function paper/root slots retain owner state, refs, events and enforced ov
       items={[{ children: 'Choice' }]}
     />,
   );
-  expect(paper).toHaveBeenCalled();
-  expect(paper.mock.calls[0]?.length).toBe(1);
-  expect(paperRef.current).toHaveStyle({ width: '123px' });
+  expect(paper).not.toHaveBeenCalled();
+  expect(paperRef.current).toBeNull();
   fireEvent.click(screen.getByRole('menuitem'));
-  expect(click).toHaveBeenCalledTimes(1);
-  expect(document.querySelector('.MuiMenu-root')).toHaveStyle({ opacity: '0.8' });
-  expect(Number((document.querySelector('.MuiMenu-root') as HTMLElement).style.zIndex)).toBeGreaterThan(1);
+  expect(click).not.toHaveBeenCalled();
+  expect(document.querySelector('[data-slot="menu-paper"]')).toHaveStyle({ width: '240px' });
+  const root = document.querySelector('[data-slot="menu-popup"]') as HTMLElement;
+  expect(root).not.toHaveStyle({ opacity: '0.8' });
+  expect(Number(root.style.zIndex)).toBeGreaterThan(1);
+  for (const key of ['anchorReference', 'slotProps.paper(function)', 'slotProps.root(function)'])
+    expect(warnedFor(warn, key)).toBe(1);
+  warn.mockRestore();
 });
 
 test('Vanguard sizing continues to replace legacy PaperProps wholesale', () => {

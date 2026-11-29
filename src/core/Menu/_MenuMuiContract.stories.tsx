@@ -4,7 +4,7 @@ import { MenuItem as MuiMenuItem } from '@mui/material';
 import { Menu, MenuItemConfig, MenuProps } from '@vanguard/Menu/Menu';
 import { Select } from '@vanguard/Select/Select';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
-import MuiMenu from './MuiMenuFallback';
+import { Menu as MuiMenu } from '@mui/material'; // test-only MUI reference (the fallback module is gone, MUI out 2026-11-29)
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 

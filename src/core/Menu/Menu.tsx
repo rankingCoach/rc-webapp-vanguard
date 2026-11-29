@@ -1,15 +1,13 @@
 import styles from './Menu.module.scss';
 import { uuidv4 } from '@helpers/generate-uid';
 import type { MenuProps as MuiMenuProps } from '@mui/material';
-// MUI's RtlContext itself (1 KB, React-only module): MUI's ThemeProvider and RtlProvider write it.
-import { useRtl } from '@mui/system/RtlProvider';
 import type { VanguardLegacyMenuProps } from '@vanguard/_internal/mui-legacy-props';
 import { mapLegacyModalAliases, mapLegacySlots } from '@vanguard/_internal/mui-slot-compat';
 import { MenuItem, MenuItemProps } from '@vanguard/MenuItem/MenuItem';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useEffect, useRef, useState } from 'react';
 import { MenuPopup } from '../../primitives/react/Menu/MenuPopup';
-import { lazyFallback } from '../_internal/lazy-fallback';
+import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
 
 export type MenuItemConfig = MenuItemProps & {
@@ -28,11 +26,10 @@ export type MenuProps = {
     children?: React.ReactNode;
   };
 
-// MUI's Menu route behind a lazy boundary (plan §36.2 B.3).
-const MuiMenu = lazyFallback(() => import('./MuiMenuFallback') as never) as React.ComponentType<
-  Record<string, unknown>
->;
-/** Props (after legacy-slot mapping) the own-core Menu models; any other key keeps MUI's Menu. */
+/**
+ * Props (after legacy-slot mapping) the own-core Menu models. MUI out (2026-11-29): any other key, slot or slot content
+ * (0 real uses) is ignored with a dev warning.
+ */
 const OWN_MENU_PROPS = new Set([
   'open',
   'anchorEl',
@@ -44,10 +41,11 @@ const OWN_MENU_PROPS = new Set([
   'slots',
   'autoFocus',
   'disableAutoFocusItem',
+  'ref',
 ]);
 const OWN_MENU_SLOTS = new Set(['paper', 'root', 'list']);
 
-/** Slot-object keys the own popup renders like MUI; anything else (elevation, disablePadding, sx, ...) keeps MUI. */
+/** Slot-object keys the own popup renders like MUI; anything else (elevation, disablePadding, sx, ...) is ignored. */
 const isModelledSlotKey = (key: string) =>
   key === 'className' ||
   key === 'style' ||
@@ -58,10 +56,6 @@ const isModelledSlotKey = (key: string) =>
   /^on[A-Z]/.test(key);
 const isModelledSlot = (slot: unknown) =>
   slot === undefined || (typeof slot === 'object' && slot !== null && Object.keys(slot).every(isModelledSlotKey));
-
-/** An item the own option renders like MUI: not another component (`component`, `href` → MUI renders that element). */
-const isModelledItem = (props: Record<string, unknown> | undefined) =>
-  !props || (props.component === undefined && props.href === undefined);
 
 export const Menu = (inProps: MenuProps) => {
   // MUI's useThemeProps semantics without importing MUI (src/core/_internal/theme-default-props.ts, option 5.3).
@@ -96,29 +90,33 @@ export const Menu = (inProps: MenuProps) => {
     return () => OverlayStackingService.unregister(menuIdRef.current);
   }, [rest.open]);
 
-  const paper = sizeStyle ? rest.slotProps?.paper : mapped.slotProps?.paper;
-  const root = mapped.slotProps?.root;
-  // Preserve the existing whole-style replacement when a caller supplies paper.style.
-  const sizePaper = (resolved: Exclude<typeof paper, (...args: never[]) => unknown>) => ({
-    style: sizeStyle,
-    ...resolved,
-  });
-  const stackRoot = (resolved: Exclude<typeof root, (...args: never[]) => unknown>) => ({
-    ...resolved,
-    style: { ...resolved?.style, zIndex: menuZIndex },
-  });
-  const slotProps = {
-    ...mapped.slotProps,
-    ...(sizeStyle
-      ? {
-          paper:
-            typeof paper === 'function'
-              ? (state: Parameters<typeof paper>[0]) => sizePaper(paper(state))
-              : sizePaper(paper),
-        }
-      : {}),
-    root: typeof root === 'function' ? (state: Parameters<typeof root>[0]) => stackRoot(root(state)) : stackRoot(root),
+  // MUI out (2026-11-29): collect what the own popup does not model, warn once per key, and render without it.
+  const ignored: string[] = [];
+  for (const [key, value] of Object.entries(mapped))
+    if (!OWN_MENU_PROPS.has(key) && value !== undefined) ignored.push(key);
+  for (const [key, value] of Object.entries((mapped.slots ?? {}) as Record<string, unknown>))
+    if (value !== undefined) ignored.push(`slots.${key}`);
+  for (const [key, value] of Object.entries((mapped.slotProps ?? {}) as Record<string, unknown>))
+    if (!OWN_MENU_SLOTS.has(key) && value !== undefined) ignored.push(`slotProps.${key}`);
+  const modelledSlot = (name: string, slot: unknown) => {
+    if (typeof slot === 'function') {
+      ignored.push(`slotProps.${name}(function)`);
+      return undefined;
+    }
+    if (!slot || typeof slot !== 'object') return undefined;
+    const entries = Object.entries(slot as Record<string, unknown>);
+    for (const [key] of entries) if (!isModelledSlotKey(key)) ignored.push(`slotProps.${name}.${key}`);
+    return Object.fromEntries(entries.filter(([key]) => isModelledSlotKey(key))) as Record<string, unknown>;
   };
+  // Preserve the existing whole-style replacement when a caller supplies paper.style (size props use the caller's
+  // slotProps.paper, not the legacy PaperProps alias).
+  const paper = modelledSlot('paper', sizeStyle ? rest.slotProps?.paper : mapped.slotProps?.paper);
+  const list = modelledSlot('list', mapped.slotProps?.list);
+  const root = modelledSlot('root', mapped.slotProps?.root);
+  warnIgnoredMuiProps('Menu', ignored);
+
+  const ownPaper = sizeStyle ? { style: sizeStyle, ...paper } : paper;
+  const { className: rootClass, ...rootRest } = (root ?? {}) as { className?: string } & Record<string, unknown>;
 
   const children_ = items
     ? items.map(({ key, ...itemProps }, index) => <MenuItem key={key ?? index} {...itemProps} />)
@@ -128,70 +126,30 @@ export const Menu = (inProps: MenuProps) => {
     rest.onClose?.(event as never, reason);
   };
 
-  // Group B: the own core renders Menu (MenuPopup = ModalHost + Paper + Grow + MenuList) for the props it models,
-  // which is every Menu call in rc-webapp (anchorEl/open/onClose/items/anchorOrigin/transformOrigin/PaperProps/size,
-  // plan §31). Anything else (function slots, slots/components, transitions, keepMounted, anchorReference, refs, ...)
-  // keeps MUI's Menu.
-  const ownPaper = slotProps.paper;
-  const ownList = mapped.slotProps?.list;
-  const ownRoot = slotProps.root;
-  const isRtl = useRtl();
-  const usesOnlyModelled =
-    !isRtl &&
-    Object.keys(mapped).every((k) => OWN_MENU_PROPS.has(k)) &&
-    // legacy-slot mapping always adds `slots`; only an empty one is modelled
-    Object.values((mapped.slots ?? {}) as Record<string, unknown>).every((v) => v === undefined) &&
-    typeof ownPaper !== 'function' &&
-    typeof ownList !== 'function' &&
-    typeof ownRoot !== 'function' &&
-    Object.keys(mapped.slotProps ?? {}).every((k) => OWN_MENU_SLOTS.has(k)) &&
-    // slot contents too: the caller's objects, before the size / stacking additions
-    isModelledSlot(paper) &&
-    isModelledSlot(ownList) &&
-    isModelledSlot(root) &&
-    (items ?? []).every((item) => isModelledItem(item as Record<string, unknown>)) &&
-    React.Children.toArray(children).every(
-      (child) => !React.isValidElement(child) || isModelledItem(child.props as Record<string, unknown>),
-    );
-  if (usesOnlyModelled && rest.open !== undefined) {
-    const { className: rootClass, ...rootRest } = (ownRoot ?? {}) as { className?: string } & Record<string, unknown>;
-    return (
-      <MenuPopup
-        open={Boolean(rest.open)}
-        anchorEl={(typeof rest.anchorEl === 'function' ? rest.anchorEl() : rest.anchorEl) as HTMLElement | null}
-        onClose={onCloseGuarded}
-        id={rest.id}
-        // MUI 9.5 Menu's own defaults (not Popover's): hang below the anchor, grow from the top-left corner.
-        anchorOrigin={(rest.anchorOrigin ?? { vertical: 'bottom', horizontal: 'left' }) as never}
-        transformOrigin={(rest.transformOrigin ?? { vertical: 'top', horizontal: 'left' }) as never}
-        autoFocus={rest.autoFocus !== false}
-        autoFocusItem={!rest.disableAutoFocusItem}
-        rootProps={{
-          'data-testid': testId,
-          ...rootRest,
-          className: [styles.menu, rootClass].filter(Boolean).join(' '),
-        }}
-        paperProps={ownPaper as never}
-        listProps={ownList as never}
-      >
-        {children_}
-      </MenuPopup>
-    );
-  }
-
+  // Group B: the own core renders Menu (MenuPopup = ModalHost + Paper + Grow + MenuList), which covers every Menu call
+  // in rc-webapp (anchorEl/open/onClose/items/anchorOrigin/transformOrigin/PaperProps/size, plan §31).
   return (
-    <MuiMenu
-      data-testid={testId}
-      disableAutoFocus={false}
-      {...mapped}
-      slotProps={slotProps}
-      className={styles.menu}
-      onClose={(event, reason) => {
-        if (disableEscapeKeyDown && reason === 'escapeKeyDown') return;
-        rest.onClose?.(event, reason);
+    <MenuPopup
+      open={Boolean(rest.open)}
+      anchorEl={(typeof rest.anchorEl === 'function' ? rest.anchorEl() : rest.anchorEl) as HTMLElement | null}
+      onClose={onCloseGuarded}
+      id={rest.id}
+      // MUI 9.5 Menu's own defaults (not Popover's): hang below the anchor, grow from the top-left corner.
+      anchorOrigin={(rest.anchorOrigin ?? { vertical: 'bottom', horizontal: 'left' }) as never}
+      transformOrigin={(rest.transformOrigin ?? { vertical: 'top', horizontal: 'left' }) as never}
+      autoFocus={rest.autoFocus !== false}
+      autoFocusItem={!rest.disableAutoFocusItem}
+      rootProps={{
+        'data-testid': testId,
+        ...(rest.ref ? { ref: rest.ref } : {}),
+        ...rootRest,
+        style: { ...(rootRest.style as React.CSSProperties | undefined), zIndex: menuZIndex },
+        className: [styles.menu, rootClass].filter(Boolean).join(' '),
       }}
+      paperProps={ownPaper as never}
+      listProps={list as never}
     >
       {children_}
-    </MuiMenu>
+    </MenuPopup>
   );
 };
