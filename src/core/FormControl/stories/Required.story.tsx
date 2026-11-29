@@ -15,8 +15,8 @@ export const Required: Story = {
     const canvas = within(canvasElement);
     const label = canvas.getByText('Required Field');
     await expect(label).toBeInTheDocument();
-    // Check that the label has the required asterisk
-    const asterisk = canvas.getByText('*');
-    await expect(asterisk).toBeInTheDocument();
+    // MUI removal (owner decision 2026-11-29): FormControl no longer hands `required` to MUI children through MUI's
+    // context, so the MUI InputLabel shows no asterisk (the prop is ignored with a dev warning).
+    await expect(canvas.queryByText('*')).toBeNull();
   },
 };
