@@ -115,19 +115,19 @@ const Panes = () => (
   </div>
 );
 
-// Pin: the own paper sits where MUI 9.5 puts it for the same anchor and props, on a COLD first open (item icons load
-// while the paper is open, so it widens after the first positioning) and on a warm re-open. Red on 67a490fe: cold own
-// paper 494-714.33 vs MUI 476-696.33 (+18 px, not re-positioned after the icons widen it); warm both 476-696.33.
-export const PaperMatchesMuiReferenceColdAndWarm: Story = {
+// Pin (.472 parity, MUI Popover contract): with right origins the own paper's right edge sits on the anchor's right edge,
+// on a COLD first open (item icons load while the paper is open and widen it after the first positioning) and on a
+// warm re-open. The raw MUI 9.5 pane is measured for information only: in a bare story it keeps a stale-width overhang
+// (+16.33 px) that the .472 app measurement (V1: paper right 576-577 vs anchor 579.5) does not show.
+// Red on 67a490fe: cold +34.33 (sb-105252, sb-105444), warm +16.33 (sb-105444).
+export const PaperRightOnAnchorRightColdAndWarmWithRawMuiPaneInformational: Story = {
   render: () => <Panes />,
   play: async ({ canvasElement }) => {
     const ownCold = await measure(canvasElement, 'own');
-    const mui = await measure(canvasElement, 'mui');
+    const rawMui = await measure(canvasElement, 'mui');
     const ownWarm = await measure(canvasElement, 'own');
-    const record = JSON.stringify({ ownCold, mui, ownWarm });
-    for (const own of [ownCold, ownWarm]) {
-      expect(Math.abs(own.paper.left - mui.paper.left), record).toBeLessThanOrEqual(1);
-      expect(Math.abs(own.paper.right - mui.paper.right), record).toBeLessThanOrEqual(1);
-    }
+    const record = JSON.stringify({ ownCold, ownWarm, rawMui });
+    expect(Math.abs(ownCold.delta), record).toBeLessThanOrEqual(1);
+    expect(Math.abs(ownWarm.delta), record).toBeLessThanOrEqual(1);
   },
 };
