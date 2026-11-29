@@ -62,7 +62,8 @@ export const Slider = (props: SliderProps) => {
   const formconfig = useResolvedFormConfig(formconfigProp, field, fieldIndex);
   // F3 `field` path stores the value; the legacy formconfig path keeps its known no-op (decision log).
   const boundViaField = !formconfigProp && Boolean(formconfig);
-  const binding = useFieldBinding(boundViaField ? formconfig : undefined);
+  // Item 2: one binding for reads; writes stay on the `field` path only (boundViaField gate below).
+  const binding = useFieldBinding(formconfig);
 
   let { targetRef } = props;
   const [controlledValue, setControlledValue] = useState(value);
@@ -70,29 +71,31 @@ export const Slider = (props: SliderProps) => {
   /**
    * FormConfig
    */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
-    if (formconfig?._inputRef) {
-      formconfig.fieldType = 'Slider';
+    if (binding.inputRef) {
+      binding.fieldType = 'Slider';
 
       if (targetRef) {
-        formconfig._inputRef = targetRef;
+        binding.inputRef = targetRef;
       } else {
-        targetRef = formconfig._inputRef;
+        targetRef = binding.inputRef;
       }
     }
   }, []);
 
   useEffect(() => {
-    if (formconfig?.stateValue !== undefined && formconfig.stateValue !== null) {
-      setControlledValue(formconfig?.stateValue);
+    if (binding.value !== undefined && binding.value !== null) {
+      setControlledValue(binding.value);
     }
 
-    handleOnChange(null, formconfig?.stateValue, formconfig?.stateValue);
-  }, [formconfig?.stateValue]);
+    handleOnChange(null, binding.value, binding.value);
+  }, [binding.value]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
     if (formconfig) {
-      formconfig?.setStateValue?.(value);
+      binding.callSetter(value);
     } else {
       setControlledValue(value);
     }

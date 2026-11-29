@@ -251,34 +251,36 @@ export const Autocomplete = (props: AutocompleteProps) => {
 
   let autoRef: MutableRefObject<HTMLInputElement | HTMLTextAreaElement | null> | null = null;
   if (formconfig) {
-    autoRef = formconfig._autocompleteRef ?? null;
-    innerInputRef = formconfig._inputRef;
+    autoRef = binding.autocompleteRef ?? null;
+    innerInputRef = binding.inputRef;
   }
 
   // Required field
   let { required } = props;
-  if (formconfig?.validation?.required === true || formconfig?.validation?.required === false) {
-    required = formconfig?.validation?.required;
+  if (binding.validation?.required === true || binding.validation?.required === false) {
+    required = binding.validation?.required;
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
-    const autocompleteEl = formconfig?._autocompleteRef?.current;
+    const autocompleteEl = binding.autocompleteRef?.current;
     if (autocompleteEl) {
-      autocompleteEl.value = formconfig?.stateValue;
-      setAdornmentIndex(Number(formconfig?.stateValue?.key));
+      autocompleteEl.value = binding.value;
+      setAdornmentIndex(Number(binding.value?.key));
     }
   }, [formconfig]);
 
   const [uncontrolledVal, setVal] = useState((value ?? multiple) ? [] : null); //Autocompletes's Value
   const val = controlled ? (value ?? (multiple ? [] : null)) : uncontrolledVal;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
     if (formconfig) {
       setTimeout(() => {
-        setVal(formconfig?.stateValue);
-        setAdornmentIndex(Number(formconfig?.stateValue?.key));
+        setVal(binding.value);
+        setAdornmentIndex(Number(binding.value?.key));
       }, 0);
     }
-  }, [formconfig?.stateValue]);
+  }, [binding.value]);
 
   const showAdornment = (index?: number): React.ReactNode | null => {
     if (!adornment || index === undefined) return null;

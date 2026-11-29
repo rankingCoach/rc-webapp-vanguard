@@ -1,7 +1,6 @@
 import { InputAdornment } from '../../primitives/react/TextField/InputAdornment';
 import './DateRangeInput.scss';
 
-import { validInput } from '@helpers/validators/valid-input/valid-input';
 import { InputBase, rcInputBaseProps } from '@vanguard/_internal/InputBase/InputBase';
 import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
@@ -33,10 +32,10 @@ export const DateRangeInput = (props: Props) => {
   // F3: explicit formconfig (legacy) or `field` resolved from the nearest Form's context.
   const formconfig = useResolvedFormConfig(formconfigProp, field, fieldIndex);
   const { formatFn, reverseFormatFn } = inputFormatter || {};
-  let inputRef = formconfig?._inputRef;
-  const [s, updateState] = useState({});
-  // F1: form writes go through the binding seam (plain setStateValue, as before).
+  // F1 + item 2: form state is read and written through the binding seam (plain setStateValue, as before).
   const binding = useFieldBinding(formconfig);
+  let inputRef = binding.inputRef;
+  const [s, updateState] = useState({});
   if (!inputRef) {
     inputRef = useRef(null);
   }
@@ -44,11 +43,11 @@ export const DateRangeInput = (props: Props) => {
   useEffect(() => {
     setTimeout(() => {
       if (inputRef?.current?.value) {
-        inputRef.current.value = formconfig?.stateValue;
+        inputRef.current.value = binding.value;
         updateState({});
       }
     }, 0);
-  }, [formconfig?.stateValue]);
+  }, [binding.value]);
 
   const onModalClose: ModalResponseHandler<DateRangePickerResp> = (e) => {
     if (inputRef?.current) {
@@ -64,7 +63,7 @@ export const DateRangeInput = (props: Props) => {
         inputRef.current.value = formattedValue;
         if (binding.canWrite) {
           binding.writeScalar(formattedValue);
-          validInput(formconfig);
+          binding.validate();
         }
       }
     }
