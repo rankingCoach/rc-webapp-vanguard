@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import moment from 'moment';
 import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { DateCalendarReference } from './_DateCalendar.mui-reference';
 import { DateCalendar } from './DateCalendar';
 
@@ -29,7 +29,7 @@ const Stage = ({ reduceAnimations, ownFirst, withProvider }: Options) => {
       ))}
     </div>
   );
-  return withProvider ? <VanguardThemeProvider>{frames}</VanguardThemeProvider> : frames;
+  return withProvider ? <VanguardReferenceThemeProvider>{frames}</VanguardReferenceThemeProvider> : frames;
 };
 
 const meta = {

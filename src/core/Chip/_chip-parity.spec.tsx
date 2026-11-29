@@ -1,7 +1,7 @@
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import { act, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { ChipMui } from './_ChipMui.reference';
 import { Chip, ChipProps } from './Chip';
 
@@ -91,7 +91,7 @@ describe('Chip parity: MUI 9.5 path vs own', () => {
   for (const theme of ['default', 'vanguard'] as const)
     it(`DOM over ${matrix.length} prop combinations (${theme} theme)`, () => {
       const wrap = (n: React.ReactElement) =>
-        theme === 'vanguard' ? <VanguardThemeProvider>{n}</VanguardThemeProvider> : n;
+        theme === 'vanguard' ? <VanguardReferenceThemeProvider>{n}</VanguardReferenceThemeProvider> : n;
       const diffs: string[] = [];
       for (const { name, props } of matrix) {
         const a = render(wrap(<div data-host="">{element('own', props)}</div>));

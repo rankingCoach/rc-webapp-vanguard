@@ -1,5 +1,5 @@
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import { ToggleButton } from '@vanguard/ToggleButton/ToggleButton';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '../../../test-utils/test-utils';
@@ -15,12 +15,12 @@ describe('ToggleButton typography', () => {
 
   it('inside VanguardThemeProvider: 1rem, no uppercase; small 13/14rem', () => {
     render(
-      <VanguardThemeProvider>
+      <VanguardReferenceThemeProvider>
         <ToggleButton value="a">{'A'}</ToggleButton>
         <ToggleButton value="b" size="small">
           {'B'}
         </ToggleButton>
-      </VanguardThemeProvider>,
+      </VanguardReferenceThemeProvider>,
     );
     const a = getComputedStyle(screen.getByRole('button', { name: 'A' }));
     expect(a.fontSize).toBe('1rem');

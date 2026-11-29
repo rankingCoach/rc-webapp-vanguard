@@ -1,9 +1,9 @@
-import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
 import { Tooltip as MuiTooltip } from '@mui/material';
 import { createPopper } from '@popperjs/core';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import { TRANSITION_LONGHANDS } from '@test-utils/transition-longhands';
+import { VanguardReferenceThemeProvider } from '@test-utils/vanguard-reference-theme';
 import React, { useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { Tooltip } from '../../../primitives/react/Tooltip/Tooltip';
@@ -143,7 +143,7 @@ const Runner = ({ themed }: { themed: boolean }) => {
       {i < CASES.length ? <Pair key={`${which}-${i}`} which={which} c={CASES[i]} /> : null}
     </div>
   );
-  return themed ? <VanguardThemeProvider>{body}</VanguardThemeProvider> : body;
+  return themed ? <VanguardReferenceThemeProvider>{body}</VanguardReferenceThemeProvider> : body;
 };
 
 const play = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
