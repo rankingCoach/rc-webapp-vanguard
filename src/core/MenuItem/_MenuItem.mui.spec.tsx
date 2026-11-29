@@ -178,7 +178,8 @@ describe('MenuItem (MUI MenuItem) contract', () => {
 
     // MUI out (2026-11-29): replaces 'dense / divider / disableGutters change padding and add a bottom border' (MUI
     // MenuItem's emotion rules). The own option keeps dense/disableGutters padding and the MuiMenuItem-divider class;
-    // the divider's bottom border is not modelled (0 real uses of `divider`; declared in the B log).
+    // the divider's bottom border comes from MenuItem.scss (not loaded in jsdom) and is checked in the browser by
+    // _MenuItemDividerParity.stories.tsx against MUI's MenuItem.
     test('[MUI out] dense / disableGutters change padding; divider adds the MuiMenuItem-divider class', () => {
       renderInList(
         <MenuItem dense divider disableGutters>

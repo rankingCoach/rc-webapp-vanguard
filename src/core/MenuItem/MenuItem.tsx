@@ -1,3 +1,5 @@
+import './MenuItem.scss';
+
 import type { MenuItemProps as MuiMenuItemProps } from '@mui/material';
 import { IconNames } from '@vanguard/Icon';
 import { Icon, IconProps } from '@vanguard/Icon/Icon';
