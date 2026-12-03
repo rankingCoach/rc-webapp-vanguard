@@ -2,6 +2,53 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v2.11.0...v3.0.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* **vanguard:** drop the backend API layer, opt-in Table toolbar
+* **mui:** DatePicker uses the accessible sections DOM with documented
+editor/typing and payload changes. Vanguard MenuItem requires Vanguard Menu
+or its menu-building components; an external MUI Menu/MenuList is unsupported.
+Legacy v5 quirks change: keyboard activation delivers bubbling click events,
+Slider uses pointer events, plain Backdrop no longer supplies aria-hidden,
+disabled items ignore activation, Menu uses roving tabindex, and Autocomplete
+right-click no longer opens the list. Legacy public props remain deprecated
+compatibility shims. Emotion peers are 11.14.0/11.14.1. Supported minimums
+are Chrome 117, Edge 121, Firefox 121 and Safari/iOS Safari 17.0.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+### Features
+
+* **ai-assistant:** consumer-configured requests, deprecate built-in ones (VAN-64) ([d1c3abb](https://github.com/rankingCoach/rc-webapp-vanguard/commit/d1c3abb8be7fff2f1199648edef03516df682e6c))
+* **button:** add neutral text colour to the default button ([bdf5e57](https://github.com/rankingCoach/rc-webapp-vanguard/commit/bdf5e57c9c8c5cdc30274f089f312352032b7e64))
+* **icon:** add bookmark, bookmark-active and folder icons ([9e68c62](https://github.com/rankingCoach/rc-webapp-vanguard/commit/9e68c623e159a3c3633e6f3d8451fc2dfa0436d6))
+* **input:** add compact small size for input and select ([64a963b](https://github.com/rankingCoach/rc-webapp-vanguard/commit/64a963b206cb30237602dc7ee20091d475b61ac4))
+* **modal:** immersive backdrop variant ([8b7b3c5](https://github.com/rankingCoach/rc-webapp-vanguard/commit/8b7b3c55db6de4d825d537e464a07f4c9963b684))
+* **mui:** upgrade to MUI core 9.5 and x-date-pickers 9.17 ([36efe27](https://github.com/rankingCoach/rc-webapp-vanguard/commit/36efe27a085aa0be9119e5e1c9ebe6569e8976e0))
+* **status-badge:** add glass variant ([08846f6](https://github.com/rankingCoach/rc-webapp-vanguard/commit/08846f6a4c1d2f81708ee1a8caec789197e76722))
+* **tag-list:** add chip-filled variant ([3da74bf](https://github.com/rankingCoach/rc-webapp-vanguard/commit/3da74bf252b3dc2138442bf604a643a7eff2beac))
+* **toggle-button-group:** add rounded and large options to the segmented variant ([22eb79a](https://github.com/rankingCoach/rc-webapp-vanguard/commit/22eb79a1391e675b0e237795c1d1a238b0e2a8f2))
+* **toggle-button-group:** add segmented variant ([42fe905](https://github.com/rankingCoach/rc-webapp-vanguard/commit/42fe9050335245260674686700033a5dad0766d2))
+* **vanguard:** components the webapp needs to drop MUI, package fixes ([04fca13](https://github.com/rankingCoach/rc-webapp-vanguard/commit/04fca13f3da4b8dc9598f0e409e751340ae4c208))
+
+
+### Bug Fixes
+
+* **ai-assistant:** clean loading state for AI writing ([b300a5b](https://github.com/rankingCoach/rc-webapp-vanguard/commit/b300a5b82beccf3aa1e3f73f44b0773a7773de61))
+* **date-picker:** restore Vanguard input look on the MUI 9 field ([1aadbdc](https://github.com/rankingCoach/rc-webapp-vanguard/commit/1aadbdc777f7b067f8fb40d08c6cf162a4ac5d42))
+* **date-range-picker:** keep the calendar inside the viewport ([8276561](https://github.com/rankingCoach/rc-webapp-vanguard/commit/8276561e2bf27fcfd589ed93ea8ae4e238f78152))
+* **modal:** immersive backdrop drops the window dim ([4edcb1a](https://github.com/rankingCoach/rc-webapp-vanguard/commit/4edcb1ae2484ca3eef6e2e235f015d290fb0776e))
+* **modal:** immersive pool fades without a ring ([9d3b75b](https://github.com/rankingCoach/rc-webapp-vanguard/commit/9d3b75b6ebde5e643747acdcd397d174e0bebb1c))
+* **storybook:** isolate builds and opt in to coverage ([83d1c63](https://github.com/rankingCoach/rc-webapp-vanguard/commit/83d1c637f6b3a8b9dbb4556d737cdd2717d3e75d))
+
+
+### Refactoring
+
+* **vanguard:** drop the backend API layer, opt-in Table toolbar ([80ebfa3](https://github.com/rankingCoach/rc-webapp-vanguard/commit/80ebfa3dbaaf907d9408dd7e6bb514170e0fcb19))
+
 ## [2.11.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v2.10.0...v2.11.0) (2026-11-19)
 
 
