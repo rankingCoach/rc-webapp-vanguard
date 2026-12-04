@@ -41,13 +41,30 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Check tag matches package.json
+      # stable tag vX.Y.Z (master, standard-version): package.json must match, publish as `latest`
+      # prerelease tag vX.Y.Z-<branch>.<count> (deploy-package.sh): version from the tag,
+      #   dist-tag from the tag message "dist-tag: <branch>"
+      - name: Version from tag
+        id: fromtag
         if: github.ref_type == 'tag'
         run: |
-          PKG="v$(node -p "require('./package.json').version")"
-          [ "$PKG" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; }
+          TAG="$GITHUB_REF_NAME"
+          case "$TAG" in
+            *-*)
+              git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+              DIST="$(git tag -l --format='%(contents:subject)' "$TAG" | sed -n 's/^dist-tag: //p')"
+              [ -n "$DIST" ] || { echo "tag $TAG has no 'dist-tag: <name>' message"; exit 1; }
+              npm version "${TAG#v}" --no-git-tag-version --allow-same-version
+              echo "dist=$DIST" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              PKG="v$(node -p "require('./package.json').version")"
+              [ "$PKG" = "$TAG" ] || { echo "tag $TAG != package.json $PKG"; exit 1; }
+              echo "dist=latest" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
 
-      # same scheme as `pnpm release` on a non-master branch:
+      # manual run on a branch (fallback): same scheme as `pnpm release` on a non-master branch:
       # <version>-<branch-sanitized>.<commit-count>, dist-tag = branch name
       - name: Prerelease version (non-master branch)
         if: github.ref_type == 'branch' && github.ref_name != 'master'
@@ -60,7 +77,7 @@ jobs:
         id: tag
         run: |
           V="$(node -p "require('./package.json').version")"
-          T="${{ inputs.dist-tag }}"
+          T="${{ inputs.dist-tag || steps.fromtag.outputs.dist }}"
           if [ -z "$T" ]; then
             if [ "$GITHUB_REF_TYPE" = branch ] && [ "$GITHUB_REF_NAME" != master ]; then
               T="$GITHUB_REF_NAME"
