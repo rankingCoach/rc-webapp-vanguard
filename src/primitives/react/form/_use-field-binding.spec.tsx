@@ -3,6 +3,7 @@ import { act, render } from '@testing-library/react';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { describe, expect, it, vi } from 'vitest';
+import { VanguardStoreProvider } from '../../../core/VanguardStoreProvider/VanguardStoreProvider';
 import { FieldBinding, useFieldBinding } from './use-field-binding';
 
 /** F1 seam: the value-write path every input repeats, with the exact current semantics. */
@@ -19,7 +20,9 @@ const setup = (cfg: Parameters<typeof useFieldBinding>[0]) => {
   });
   render(
     <Provider store={store}>
-      <Probe cfg={cfg} />
+      <VanguardStoreProvider store={store}>
+        <Probe cfg={cfg} />
+      </VanguardStoreProvider>
     </Provider>,
   );
   return { store, b: sink.b as FieldBinding };

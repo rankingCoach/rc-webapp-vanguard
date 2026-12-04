@@ -35,6 +35,9 @@ export default defineConfig(
     publicDir: false,  // Exclude assets for WordPress build
     define: {
       'import.meta.env.WORDPRESS_BUILD': true,
+      // The single-file WordPress bundle runs in a browser with no consumer bundler: decide NODE_ENV here (deployed =
+      // production). Vanguard's dev warnings (src/core/_internal/dev-build.ts) fold away and nothing reads `process`.
+      'process.env.NODE_ENV': JSON.stringify('production'),
     },
     build: {
       outDir: 'dist-wordpress',

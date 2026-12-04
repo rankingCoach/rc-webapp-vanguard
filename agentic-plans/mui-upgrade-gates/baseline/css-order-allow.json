@@ -1,0 +1,29 @@
+{
+  "comment": "Rules whose cascade position differs from the published baseline (exported-prop-types.json) and is accepted: exactly the set final7 (26d0c995, swept clean against .472 by V1) already had. Anything else out of order fails check-css-order.mjs; entries that are no longer out of order fail as stale.",
+  "allowMoved": {
+    "dist": [
+      " > :root #3",
+      " > :root #4",
+      " > .portal_2j #1",
+      " > .container_KP #1",
+      " > .topLine_Vk #1",
+      " > .topLine_Vk>div #1",
+      " > .menu_Ur #1",
+      " > .rightMenu_yt #1",
+      "@media(max-width:766px) > .rightMenu_yt #1",
+      " > .x_MT #1",
+      " > .adjustContainer_4e #1",
+      " > .adjustItem_Kg #1",
+      " > .adjustItem_Kg .content_-9 #1",
+      " > .adjustItem_Kg .rightIcon_n4 #1",
+      " > .adjustItem_Kg :hover #1",
+      " > .dropdown_P8 #1",
+      " > .animation_iz path #1",
+      " > :root #5"
+    ],
+    "dist-wordpress": [
+      " > :root #3",
+      " > :root #4"
+    ]
+  }
+}

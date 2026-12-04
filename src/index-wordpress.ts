@@ -1,5 +1,7 @@
 /// <reference path="./global.d.ts" />
 /// <reference types="vite/client" />
+// Export ORDER is load-bearing: Rollup emits vanguard.css in module order, so reordering exports reorders the CSS
+// cascade (6d1ba080 flipped .rc-text vs utility margins). biome.json turns organizeImports off for this file.
 
 import { withLazy } from './helpers/with-lazy';
 
@@ -35,6 +37,11 @@ export { Textarea } from './core/Textarea/Textarea.tsx';
 export type { ButtonProps, ButtonShape } from './core/Button/Button.tsx';
 export { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from './core/Button/Button.tsx';
 
+// VanguardStoreProvider (Redux removal, Option A): the consumer store for the form binding
+export type { VanguardStoreProviderProps } from './core/VanguardStoreProvider/VanguardStoreProvider.tsx';
+export { useVanguardStore, VanguardStoreProvider } from './core/VanguardStoreProvider/VanguardStoreProvider.tsx';
+export type { VanguardStore } from './core/_internal/store-contract.ts';
+
 // Form
 export { extractErrorScopes } from './core/Form/extract-error-scopes';
 export type { FormStatus } from './core/Form/Form.tsx';
@@ -55,7 +62,6 @@ export { Link } from './core/Link/Link.tsx';
 export type { SelectOnChange, SelectOptionProp, SelectOptionProps, SelectProps } from './core/Select/Select.tsx';
 export type { SelectOptionsComponentProps } from './core/Select/Select.tsx';
 export { Select } from './core/Select/Select.tsx';
-
 
 // Tabs
 export type { TabProps } from './core/Tabs/Tab/Tab.tsx';
@@ -95,7 +101,13 @@ export type { ModalResponseHandler, ModalState, StandardModalProps } from './cor
 export { ModalRoot } from './core/Modal/ModalRoot/ModalRoot.tsx';
 
 // ModalService
-export type { ComponentWithId, ModalOpts, ModalWindowMetadata, ModalWindow, ModalWindowEvent } from './core/Modal/ModalService.tsx';
+export type {
+  ComponentWithId,
+  ModalOpts,
+  ModalWindowMetadata,
+  ModalWindow,
+  ModalWindowEvent,
+} from './core/Modal/ModalService.tsx';
 export { ModalService } from './core/Modal/ModalService.tsx';
 
 // Error logging (VAN-64): ModalService can open an ErrorModal, which logs through the consumer's logger
@@ -170,7 +182,6 @@ export type { UseFormStoreOptions, UseFormStoreResult } from './custom-hooks/use
 export { useFormStore } from './custom-hooks/use-form-store.ts';
 export { classNames } from './helpers/classNames';
 
-
 // AIOrb
 export type { AIOrbProps } from './core/AIOrb/AIOrb.tsx';
 export { AIOrb, AIOrbSize, AIOrbStatus } from './core/AIOrb/AIOrb.tsx';
@@ -182,5 +193,3 @@ export { Accordion } from './core/Accordion/Accordion.tsx';
 // CheckBox
 export type { CheckBoxProps } from './core/CheckBox/CheckBox.tsx';
 export { CheckBox } from './core/CheckBox/CheckBox.tsx';
-
-

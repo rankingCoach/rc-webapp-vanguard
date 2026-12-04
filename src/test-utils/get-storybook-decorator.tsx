@@ -7,8 +7,8 @@ import React from 'react';
 import logger from 'redux-logger';
 import { persistReducer } from 'redux-persist';
 import storage from 'redux-persist/lib/storage';
-
 import { PersistGates } from '../components/PersistGates';
+import { VanguardStoreProvider } from '../core/VanguardStoreProvider/VanguardStoreProvider';
 
 export const removeVerifiedDecorator: Decorator = (storyFn, context) => {
   context.kind = context.kind.replace(/\.verified$/, '');
@@ -132,20 +132,23 @@ export const SbDecorator = (sbArgs: StorybookDecorator, a?: any) => {
               customStore={opts?.customStore ? opts.customStore : store}
               shouldPersist={opts?.shouldPersist}
             >
-              <ModalProvider>
-                <ModalRoot />
-                <SnackbarRoot />
-                <div
-                  className={'react-container'}
-                  style={{
-                    flex: 1,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Story />
-                </div>
-              </ModalProvider>
+              {/* Redux removal (Option A): Vanguard reads the store through the contract, next to the react-redux Provider. */}
+              <VanguardStoreProvider store={opts?.customStore ? opts.customStore : store}>
+                <ModalProvider>
+                  <ModalRoot />
+                  <SnackbarRoot />
+                  <div
+                    className={'react-container'}
+                    style={{
+                      flex: 1,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Story />
+                  </div>
+                </ModalProvider>
+              </VanguardStoreProvider>
             </PersistGates>
           )
         : (Story: any) => (

@@ -7,7 +7,7 @@
     "*.css",
     "**/*.css"
   ],
-  "version": "2.11.0",
+  "version": "4.0.0",
   "packageManager": "pnpm@11.5.1",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -91,12 +91,10 @@
     "skills"
   ],
   "peerDependencies": {
-    "@reduxjs/toolkit": ">=1.7.1",
     "imask": "7.6.1",
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0",
-    "react-imask": "7.6.1",
-    "react-redux": ">=7.2.6"
+    "react-imask": "7.6.1"
   },
   "license": "MIT",
   "homepage": "https://github.com/rankingCoach/rc-webapp-vanguard#readme",
@@ -125,6 +123,7 @@
     "@storybook/addon-links": "10.6.0",
     "@storybook/addon-vitest": "10.6.0",
     "@storybook/react-vite": "10.6.0",
+    "@testing-library/react": "16.3.0",
     "@types/facebook-js-sdk": "3.3.5",
     "@types/node": "24.3.0",
     "@types/react": "19.2.0",
@@ -171,6 +170,7 @@
     "react-spring": "10.0.3",
     "react-twitter-widgets": "1.10.0",
     "react-wrap-balancer": "0.4.1",
+    "redux-logger": "3.0.6",
     "redux-persist": "6.0.0",
     "release": "6.3.1",
     "rollup-plugin-visualizer": "5.12.0",
@@ -199,12 +199,10 @@
     "storybook": "$storybook"
   },
   "dependencies": {
-    "@testing-library/react": "16.3.0",
     "date-fns": "2.30.0",
     "dom-serializer": "2.0.0",
     "domhandler": "5.0.3",
     "htmlparser2": "8.0.2",
-    "redux-logger": "3.0.6",
     "type-fest": "4.41.0"
   }
 }

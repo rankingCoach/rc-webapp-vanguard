@@ -106,20 +106,21 @@ export const CheckBox = (props: CheckBoxProps) => {
   /**
    * FormConfig
    */
-  const [checkboxRef, setCheckboxRef] = useState(formconfig?._inputRef ?? inputRef ?? useRef(null));
+  const [checkboxRef, setCheckboxRef] = useState(binding.inputRef ?? inputRef ?? useRef(null));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
-    if (formconfig?._inputRef) {
-      formconfig.fieldType = 'Checkbox';
-      setCheckboxRef(formconfig?._inputRef);
+    if (binding.inputRef) {
+      binding.fieldType = 'Checkbox';
+      setCheckboxRef(binding.inputRef);
     }
   }, []);
 
   useEffect(() => {
-    if (formconfig?.stateValue !== undefined && formconfig.stateValue !== null) {
-      setIsChecked(formconfig?.stateValue);
+    if (binding.value !== undefined && binding.value !== null) {
+      setIsChecked(binding.value);
     }
-  }, [formconfig?.stateValue]);
+  }, [binding.value]);
 
   useEffect(() => {
     setIsChecked(checked);

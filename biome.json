@@ -81,6 +81,10 @@
     {
       "includes": ["**/*.stories.tsx", "**/*.story.tsx", "**/window.store.ts"],
       "linter": { "enabled": false }
+    },
+    {
+      "includes": ["src/index.ts", "src/index-wordpress.ts"],
+      "assist": { "actions": { "source": { "organizeImports": "off" } } }
     }
   ],
   "assist": {

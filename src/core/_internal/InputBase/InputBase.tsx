@@ -11,7 +11,6 @@ import { isBlockedNumericKey } from '@helpers/input-preventions/prevent-numeric-
 import { sanitizeHtml } from '@helpers/sanitize-html';
 import { highlightedTextMaxLength } from '@helpers/string-helpers';
 import { isValidHexColor } from '@helpers/validators/hex-color/hex-color';
-import { validInput } from '@helpers/validators/valid-input/valid-input';
 import { translationService } from '@services/translation.service';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -21,7 +20,7 @@ import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
 import React, { CSSProperties, MutableRefObject, ReactNode, useEffect, useRef, useState } from 'react';
-import { useFieldBinding } from '../../../primitives/react/form/use-field-binding';
+import { type FieldBinding, useFieldBinding } from '../../../primitives/react/form/use-field-binding';
 import { Skeleton } from '../../../primitives/react/Skeleton/Skeleton';
 import { useResolvedFormConfig } from '../../Form/use-resolved-form-config';
 import type { VanguardTextFieldProps } from '../mui-legacy-props';
@@ -31,7 +30,7 @@ import { useNumberInputGuard } from './use-number-input-guard';
 const BottomContainerRender = (
   label: rcInputBaseProps['label'],
   length: number,
-  formconfig: rcInputBaseProps['formconfig'],
+  binding: Pick<FieldBinding, 'validation' | 'errors'>,
   replacements: rcInputBaseProps['replacements'],
   hasError: boolean,
   infoText: rcInputBaseProps['infoText'],
@@ -47,8 +46,8 @@ const BottomContainerRender = (
   const textReplacements = {
     field_name: label, // Case text contains field_name
     length: length ? length : '0', // Case text contains current input length
-    ...(formconfig?.validation as any), //Add the keys from the validation to make sure we have them in input
-    ...formconfig?.validation?.replacements, // Error Messages translation variables
+    ...(binding.validation as any), //Add the keys from the validation to make sure we have them in input
+    ...binding.validation?.replacements, // Error Messages translation variables
     ...replacements, // Info Text translation variables
   };
 
@@ -65,7 +64,7 @@ const BottomContainerRender = (
         aria-live="polite"
         aria-atomic="true"
       >
-        {formconfig?.errors ? formconfig?.errors[0] : null}
+        {binding.errors ? binding.errors[0] : null}
       </Text>
     );
   } else if (infoText) {
@@ -401,6 +400,8 @@ export const InputBase = (props: rcInputBaseProps) => {
   } = props;
   // F3: explicit formconfig (legacy, child-walking Form) or `field` resolved from the nearest Form's context.
   const formconfig = useResolvedFormConfig(formconfigProp, field, fieldIndex);
+  // F1 + item 2: the form-binding seam is the one place this input reads and writes its form state.
+  const binding = useFieldBinding(formconfig);
 
   const isSmall = size === 'small';
 
@@ -414,13 +415,13 @@ export const InputBase = (props: rcInputBaseProps) => {
    */
   // Component Type
   if (formconfig) {
-    formconfig.fieldType = formFieldType;
+    binding.fieldType = formFieldType;
   }
 
   // Input Ref
   let { inputRef } = props;
   if (formconfig) {
-    inputRef = formconfig._inputRef;
+    inputRef = binding.inputRef;
   } else if (!inputRef) {
     inputRef = useRef(null);
   }
@@ -514,64 +515,64 @@ export const InputBase = (props: rcInputBaseProps) => {
   }, [isLoading, resizeBackdrop]);
 
   if (formconfig) {
-    if (formconfig?.validation && 'maxLength' in formconfig?.validation) {
-      maxLength = formconfig?.validation?.maxLength;
+    if (binding.validation && 'maxLength' in binding.validation) {
+      maxLength = binding.validation?.maxLength;
     }
   }
 
   // Required field
   let { required } = props;
-  if (formconfig?.validation?.required === true || formconfig?.validation?.required === false) {
-    required = formconfig?.validation?.required;
+  if (binding.validation?.required === true || binding.validation?.required === false) {
+    required = binding.validation?.required;
   }
 
   // Errors state
-  let [hasError, setHasError] = useState(formconfig?.hasError ?? false);
+  let [hasError, setHasError] = useState(binding.hasError ?? false);
   if (formconfig) {
-    hasError = !!formconfig.hasError;
+    hasError = !!binding.hasError;
   }
-  if (formconfig?.setHasError) {
-    setHasError = formconfig.setHasError;
+  if (binding.setHasError) {
+    setHasError = binding.setHasError;
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
     if (formconfig) {
-      formconfig.hasError = hasError;
+      binding.hasError = hasError;
     }
   }, [hasError]);
 
   // Set State Value
+  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
     if (formconfig) {
-      formconfig.hasError = hasError;
-      const inputElement = formconfig._inputRef?.current;
+      binding.hasError = hasError;
+      const inputElement = binding.inputRef?.current;
       if (formFieldType !== 'Autocomplete') {
-        if (formconfig.stateValue && inputElement) {
-          inputElement.value = formconfig?.stateValue;
+        if (binding.value && inputElement) {
+          inputElement.value = binding.value;
           if (triggerChangeOnStateFieldChange && onChange) {
             onChange({
               target: {
-                value: formconfig?.stateValue,
+                value: binding.value,
               },
             } as any);
           }
         }
       }
-      if (formconfig.stateValue) {
-        setLength(formconfig.stateValue.length);
+      if (binding.value) {
+        setLength(binding.value.length);
       }
     }
-  }, [formconfig?.stateValue]);
+  }, [binding.value]);
 
   useEffect(() => {
-    updateBackdrop(formconfig?.stateValue);
+    updateBackdrop(binding.value);
     // Re-sync geometry and scroll position after programmatic value changes;
     // the ResizeObserver picks up any later autosize adjustment
     resizeBackdrop();
-  }, [formconfig?.stateValue, prohibitedWords]);
+  }, [binding.value, prohibitedWords]);
   // Is Valid
-  const doValidate = (formconfig?: FormConfigElement): boolean => {
-    return validInput(formconfig);
-  };
+  const doValidate = (): boolean => binding.validate();
 
   useEffect(() => {
     if (value && highlightUrl && typeof value === 'string') {
@@ -691,7 +692,7 @@ export const InputBase = (props: rcInputBaseProps) => {
     null,
     label,
     length,
-    formconfig,
+    binding,
     replacements,
     hasError,
     infoText,
@@ -876,8 +877,6 @@ export const InputBase = (props: rcInputBaseProps) => {
     onClick && onClick(e);
   };
 
-  // F1: the form-binding seam is the one place this input writes into its formconfig.
-  const binding = useFieldBinding(formconfig);
   const onChangeFn = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     onChange && onChange(e);
 
@@ -919,14 +918,14 @@ export const InputBase = (props: rcInputBaseProps) => {
       // Validate field
       debounce(() => {
         console.log('VALIDATIIIIIING');
-        doValidate(formconfig);
+        doValidate();
       }, 100);
 
       // MUI Select updates its native input asynchronously after the change
       // event, so eagerly sync the DOM ref to prevent getValue() reading
       // a stale value during change detection.
-      if (formFieldType === 'Select' && formconfig._inputRef?.current) {
-        formconfig._inputRef.current.value = e.target?.value ?? '';
+      if (formFieldType === 'Select' && binding.inputRef?.current) {
+        binding.inputRef.current.value = e.target?.value ?? '';
       }
       // Form Callback
       binding.notifyChange();

@@ -15,7 +15,6 @@ Vanguard integrates MUI components to provide:
 The following Vanguard components use MUI:
 
 #### Form Controls
-- **FormControl**: Wrapper for form elements with MUI FormControl
 - **Input**: Text input using MUI TextField
 - **Select**: Dropdown selection with MUI Select
 - **Autocomplete**: Advanced autocomplete with MUI Autocomplete
@@ -51,15 +50,6 @@ The following Vanguard components use MUI:
 - **ListShowMore**: Expandable list with MUI Collapse
 
 ### Usage Examples
-
-#### Basic Form Control
-```tsx
-import { FormControl, Input } from '@vanguard';
-
-<FormControl>
-  <Input label="Email" type="email" />
-</FormControl>
-```
 
 #### Navigation
 ```tsx

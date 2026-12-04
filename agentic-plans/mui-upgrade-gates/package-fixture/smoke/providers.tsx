@@ -1,8 +1,8 @@
 /**
- * Providers, set up the way a consumer would. The package exports no store or provider of its own for this:
- * Input / Autocomplete / Select call react-redux `useDispatch()` internally, so a react-redux <Provider> with ANY
- * store is required (react-redux 9 throws "could not find react-redux context value" without one). Nothing else
- * (no MUI ThemeProvider, no LocalizationProvider) is needed: those are internal to the bundle.
+ * Providers, set up the way rc-webapp does today: a react-redux <Provider>. Since the Redux removal (Option A) Vanguard
+ * imports no react-redux and needs no Provider (the store reaches it through `VanguardThemeProvider store` /
+ * `VanguardStoreProvider`); this wrapper only shows that keeping one is harmless. Nothing else (no MUI ThemeProvider,
+ * no LocalizationProvider) is needed.
  */
 import { configureStore } from '@reduxjs/toolkit';
 import { render, type RenderOptions } from '@testing-library/react';

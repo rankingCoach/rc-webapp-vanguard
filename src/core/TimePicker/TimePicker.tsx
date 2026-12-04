@@ -8,10 +8,10 @@ import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContai
 import { Select, SelectOnChange, SelectOptionProps } from '@vanguard/Select/Select';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
-
+import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
+import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Icon } from '../Icon/Icon';
 import { IconNames } from '../Icon/IconNames';
-import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 
 export type TimePickerProps = {
   id?: string;
@@ -51,8 +51,10 @@ export const TimePicker = (props: TimePickerProps) => {
   } = props;
   // F3: explicit formconfig (legacy) or `field` resolved from the nearest Form's context.
   const formconfig = useResolvedFormConfig(formconfigProp, field, fieldIndex);
+  // Item 2: form state is read through the binding seam only.
+  const binding = useFieldBinding(formconfig);
 
-  const [valueFormatted, setValueFormatted] = useState(formatHours(value ?? formconfig?.getValue?.() ?? '', showAmPm));
+  const [valueFormatted, setValueFormatted] = useState(formatHours(value ?? binding.currentValue ?? '', showAmPm));
   useEffect(() => {
     if (value) {
       setValueFormatted(formatHours(value, showAmPm));

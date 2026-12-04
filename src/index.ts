@@ -1,5 +1,7 @@
 /// <reference path="./global.d.ts" />
 /// <reference types="vite/client" />
+// Export ORDER is load-bearing: Rollup emits vanguard.css in module order, so reordering exports reorders the CSS
+// cascade (6d1ba080 flipped .rc-text vs utility margins). biome.json turns organizeImports off for this file.
 
 export * as VanguardStyle from './styles/general.module.tsx';
 
@@ -416,6 +418,17 @@ export { TreeItem, TreeView } from './core/TreeView';
 // VanguardThemeProvider
 export type { VanguardThemeProviderProps } from './core/VanguardThemeProvider';
 export { VanguardThemeProvider } from './core/VanguardThemeProvider';
+// VanguardStoreProvider (Redux removal, Option A): the consumer store for the form binding, no react-redux in Vanguard
+export type { VanguardStoreProviderProps } from './core/VanguardStoreProvider';
+export { useVanguardStore, VanguardStoreProvider } from './core/VanguardStoreProvider';
+export type {
+  VanguardAction,
+  VanguardActionCreator,
+  VanguardDispatch,
+  VanguardPayloadAction,
+  VanguardSliceActions,
+  VanguardStore,
+} from './core/_internal/store-contract';
 
 // ColorPicker
 export type { ColorPickerProps } from './core/ColorPicker';
@@ -535,9 +548,6 @@ export { POST_VIDEO_VALIDATION_REQUIREMENTS } from './core/FileSelect';
 //FlagAdornment
 export type { FlagAdornmentProps } from './core/FlagAdornment';
 export { FlagAdornment } from './core/FlagAdornment';
-
-//FormControl
-export { FormControl } from './core/FormControl';
 
 //Gallery
 export type { MediaItemFile } from './core/Gallery';

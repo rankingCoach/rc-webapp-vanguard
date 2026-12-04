@@ -69,7 +69,5 @@
 
   "PopoverPopper": [
     {"keys": ["anchorEl", "children", "className", "open", "style"]}
-  ],
-
-  "FormControl": []
+  ]
 }

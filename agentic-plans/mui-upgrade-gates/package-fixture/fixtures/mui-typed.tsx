@@ -9,7 +9,7 @@
  * Rules: one probe per line, the tag in [brackets] is what run.sh reports. A probe that holds = the prop is typed.
  * Errors other than TS2578 in this file are reported as "unexpected" (valid usage that stopped compiling).
  */
-import { Accordion, AppBar, Autocomplete, DateRangeInput, Drawer, FormControl, Input, Menu, MenuItem, Popover, Snackbar, ToggleButton, ToggleButtonGroup, Toolbar } from '@rankingcoach/vanguard';
+import { Accordion, AppBar, Autocomplete, DateRangeInput, Drawer, Input, Menu, MenuItem, Popover, Snackbar, ToggleButton, ToggleButtonGroup, Toolbar } from '@rankingcoach/vanguard';
 import type { AccordionProps, AutocompleteProps, InputProps, MenuProps } from '@rankingcoach/vanguard';
 
 import type { IsAny } from './_helpers';
@@ -65,15 +65,13 @@ export const MuiTypedProbes = () => (
     {/* @ts-expect-error [Accordion.detailsChildren:required] own prop, required */}
     <Accordion accordionId="a" />
 
-    {/* AppBar / Toolbar / FormControl / Snackbar / ToggleButton(Group): {} & MUI props */}
+    {/* AppBar / Toolbar / Snackbar / ToggleButton(Group): {} & MUI props */}
     {/* @ts-expect-error [AppBar.position] unknown position */}
     <AppBar position="sideways" />
     {/* @ts-expect-error [AppBar.unknownProp] excess prop */}
     <AppBar notAProp={1} />
     {/* @ts-expect-error [Toolbar.variant] unknown variant */}
     <Toolbar variant="huge" />
-    {/* @ts-expect-error [FormControl.margin] unknown margin */}
-    <FormControl margin="huge" />
     {/* @ts-expect-error [Snackbar.anchorOrigin] unknown vertical */}
     <Snackbar anchorOrigin={{ vertical: 'middle', horizontal: 'left' }} />
     {/* @ts-expect-error [Snackbar.unknownProp] excess prop */}

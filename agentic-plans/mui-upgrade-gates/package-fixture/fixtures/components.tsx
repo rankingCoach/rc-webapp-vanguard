@@ -34,7 +34,6 @@ import {
   DrawerService,
   DropdownMenu,
   FlagAdornment,
-  FormControl,
   IconNames,
   Input,
   type InputProps,
@@ -232,9 +231,6 @@ export const ConsumerPage = () => {
           toolbar
         </Toolbar>
       </AppBar>
-      <FormControl fullWidth margin="dense" variant="outlined" error={false}>
-        <span>form control</span>
-      </FormControl>
       <ToggleButtonGroup
         value={toggle}
         exclusive

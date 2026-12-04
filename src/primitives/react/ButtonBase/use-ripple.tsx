@@ -103,8 +103,11 @@ export const useRipple = (options: {
     }
   }, [state.items]);
 
+  // Ripples started and not yet stopped, tracked synchronously with the updaters below (state may not have rendered yet).
+  const activeRipples = useRef(0);
   const startCommit = useCallback((item: Omit<RippleItem, 'key' | 'exiting'>, cb: () => void) => {
     const key = nextKey.current++;
+    activeRipples.current += 1;
     setState((prev) => {
       const items = [...prev.items, { ...item, key, exiting: false }];
       return {
@@ -167,6 +170,12 @@ export const useRipple = (options: {
       return;
     }
     startTimerCommit.current = null;
+    rippleCallback.current = cb ?? null;
+    // K 1.4: a stop with no active ripple is a no-op; skipping the setState avoids a bail-out render + commit of the
+    // ButtonBase fiber (MUI keeps this state on a separate TouchRipple fiber, where React skips it). Same result: the
+    // callback above is stored exactly as before and the ripple list is unchanged.
+    if (activeRipples.current === 0) return;
+    activeRipples.current -= 1;
     setState((prev) => {
       const idx = prev.items.findIndex((i) => !i.exiting);
       if (idx === -1) return prev;
@@ -180,7 +189,6 @@ export const useRipple = (options: {
         ),
       };
     });
-    rippleCallback.current = cb ?? null;
   }, []);
 
   // ---- lazy mount (MUI LazyRipple): every call waits for the root, always asynchronously.

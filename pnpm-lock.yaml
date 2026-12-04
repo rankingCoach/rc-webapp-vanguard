@@ -10,9 +10,6 @@ importers:
 
   .:
     dependencies:
-      '@testing-library/react':
-        specifier: 16.3.0
-        version: 16.3.0(@testing-library/dom@10.4.2)(@types/react-dom@19.2.0(@types/react@19.2.0))(@types/react@19.2.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       date-fns:
         specifier: 2.30.0
         version: 2.30.0
@@ -28,9 +25,6 @@ importers:
       imask:
         specifier: 7.6.1
         version: 7.6.1
-      redux-logger:
-        specifier: 3.0.6
-        version: 3.0.6
       type-fest:
         specifier: 4.41.0
         version: 4.41.0
@@ -98,6 +92,9 @@ importers:
       '@storybook/react-vite':
         specifier: 10.6.0
         version: 10.6.0(@types/react-dom@19.2.0(@types/react@19.2.0))(@types/react@19.2.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)(rollup@4.61.0)(storybook@10.6.0(@types/react@19.2.0)(prettier@3.4.1)(react@19.2.0))(typescript@7.0.2)(vite@6.3.5(@types/node@24.3.0)(sass@1.62.1)(terser@5.48.0)(yaml@2.9.0))
+      '@testing-library/react':
+        specifier: 16.3.0
+        version: 16.3.0(@testing-library/dom@10.4.2)(@types/react-dom@19.2.0(@types/react@19.2.0))(@types/react@19.2.0)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@types/facebook-js-sdk':
         specifier: 3.3.5
         version: 3.3.5
@@ -233,6 +230,9 @@ importers:
       react-wrap-balancer:
         specifier: 0.4.1
         version: 0.4.1(react@19.2.0)
+      redux-logger:
+        specifier: 3.0.6
+        version: 3.0.6
       redux-persist:
         specifier: 6.0.0
         version: 6.0.0(react@19.2.0)(redux@4.2.1)

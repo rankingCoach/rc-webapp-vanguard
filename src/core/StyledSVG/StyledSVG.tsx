@@ -19,8 +19,13 @@ export type RcSvgProps = SVGProps<unknown> & {
  * an unset prop must leave no declaration at all. `filter` was emitted as invalid CSS and never applied; it still
  * reaches the element only as an attribute.
  */
-/** Accepted props, as with the former styled(InlineSvg): the InlineSvg props plus RcSvgProps. */
-export type StyledSVGProps = React.ComponentProps<typeof SVG> & RcSvgProps;
+/**
+ * Accepted props, as with the former styled(InlineSvg): the InlineSvg props plus RcSvgProps. The former export was
+ * untyped (`any`, .472), so consumers pass an optional `src` and a numeric `fillOpacity` (rc-webapp BundleBadge,
+ * FrequencySelectOption): both stay accepted (the runtime already handled them: `String(fillOpacity)`; `src` as before).
+ */
+export type StyledSVGProps = Omit<React.ComponentProps<typeof SVG>, 'src'> &
+  Omit<RcSvgProps, 'fillOpacity'> & { src?: string; fillOpacity?: number | string };
 
 export const StyledSVG = (props: StyledSVGProps) => {
   const { testid, width, color, fillOpacity, backgroundcolor, backgroundrepeat, hovercolor, className, style } = props;

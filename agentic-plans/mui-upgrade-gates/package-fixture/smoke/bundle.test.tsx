@@ -2,7 +2,6 @@ import * as Vanguard from '@rankingcoach/vanguard';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Accordion, Autocomplete, Button, Form, InfoBox, Input, Popover, Select, Textarea, useFormConfig, useFormStore } from '@rankingcoach/vanguard';
 import { configureStore, createSlice } from '@reduxjs/toolkit';
-import { Provider } from 'react-redux';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { type ReactElement, useState } from 'react';
 import userEvent from '@testing-library/user-event';
@@ -149,6 +148,8 @@ if (process.env.BUNDLE === 'wp') {
         'PageSectionRoundedEdges', 'SkeletonTypes', 'TagType', 'TextTypes', 'VanguardStyle', 'applyWordAnimation',
         'childToString', 'childrenAsText', 'classNames', 'extractErrorScopes', 'extractSetErrorsFromConfig',
         'parseFullLinks', 'setVanguardErrorLogger', 'useFormConfig', 'useFormStore', 'useModalContext',
+        // Redux removal (Option A): the store contract's provider and hook.
+        'VanguardStoreProvider', 'useVanguardStore',
       ].sort());
     });
 
@@ -350,10 +351,12 @@ describe('installed Vanguard bundle', () => {
         </Form>
       );
     };
+    // Redux removal (Option A): the store reaches Vanguard through the structural contract (`VanguardStoreProvider`; both
+    // entries export it), with no react-redux Provider anywhere.
     render(
-      <Provider store={store}>
+      <Vanguard.VanguardStoreProvider store={store}>
         <Fixture />
-      </Provider>,
+      </Vanguard.VanguardStoreProvider>,
     );
     await user.type(screen.getByRole('textbox', { name: 'Fixture name' }), 'Ann');
     expect(store.getState().fixtureForm.name).toBe('Ann');

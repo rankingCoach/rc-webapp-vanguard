@@ -13,6 +13,7 @@ import { Render } from '@vanguard/Render/Render';
 import { Text } from '@vanguard/Text/Text';
 import React, { useEffect, useRef } from 'react';
 import { useLegacyDispatch } from '../../../primitives/react/form/use-legacy-dispatch';
+import type { VanguardDispatch } from '../../_internal/store-contract';
 import { ModalStepperSteps } from './ModalStepperSteps/ModalStepperSteps';
 
 export type StepperStepsPosition = 'left' | ' right' | 'center';
@@ -60,6 +61,11 @@ export interface ModalStepperProps {
   stepperStepsPosition?: StepperStepsPosition;
   bgColor?: string;
   slice?: SetupSliceType<any>;
+  /**
+   * Where `slice.setStep`'s action goes (e.g. react-redux `useDispatch()`): your nearest store. Without it the
+   * VanguardStoreProvider / VanguardThemeProvider `store`; without that, dropped with one development warning.
+   */
+  dispatch?: VanguardDispatch;
   scrollToTop?: boolean;
   modalBodyMode?: 'fill';
 }
@@ -77,6 +83,7 @@ export const ModalStepper = (props: ModalStepperProps) => {
     scrollToTop,
     modalBodyMode,
     slice,
+    dispatch: ownDispatch,
   } = props;
   let { bgColor } = props;
   const { activeStepInStepper, currentStepOpts, innerVisibleSteps } = useStepper(
@@ -90,7 +97,7 @@ export const ModalStepper = (props: ModalStepperProps) => {
   const scrollToTopFn = useScrollToTop();
   const ref = useRef<HTMLDivElement | null>(null);
   // D9: consumer setters go through the single dispatch shim (dispatches any non-undefined result).
-  const dispatch = useLegacyDispatch();
+  const dispatch = useLegacyDispatch(ownDispatch);
   useEffect(() => {
     if (ref.current && scrollToTop) {
       setTimeout(() => {

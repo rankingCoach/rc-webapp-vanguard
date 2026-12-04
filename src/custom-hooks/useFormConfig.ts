@@ -3,18 +3,15 @@
  * Bind default value from store
  * trigger store updates when changes happen
  */
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
 import { FormConfigTextPrevention } from '@helpers/input-preventions/prevent-input-types';
 import { setFieldValidity, validInput } from '@helpers/validators/valid-input/valid-input';
 import { CustomErrorsKeys, ErrorsKeys } from '@helpers/validators/valid-input/validate-input-errors';
 import { FormConfigValidation } from '@helpers/validators/valid-input/validate-input-types.ts';
-import { CaseReducerActions } from '@reduxjs/toolkit';
 import { ValidationResultWithInfo } from '@vanguard/Form/extract-error-scopes';
 import React, { Dispatch, MutableRefObject, SetStateAction, useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
-import { CombinedState } from 'redux';
-
-import { AllRootStates } from '../rootReducer';
+import type { VanguardDispatch, VanguardSliceActions } from '../core/_internal/store-contract';
+import { useStoreSelector } from '../core/VanguardStoreProvider/use-store-selector';
+import { useLegacyDispatch } from '../primitives/react/form/use-legacy-dispatch';
 
 /**
  * Types
@@ -71,14 +68,30 @@ export type FormConfigElement<T = any> = {
   isDirty?: boolean;
   setIsDirty?: Dispatch<SetStateAction<boolean>>;
   passError?: string | Array<string | undefined | null>;
+  /**
+   * The dispatch this field's setters go to (primary path): the consumer's own form hook puts the dispatch of its
+   * nearest store on every element (e.g. react-redux `useDispatch()`), so nested stores, stories and specs need no
+   * extra provider. Without it: the VanguardStoreProvider / VanguardThemeProvider `store`; without that, dropped with
+   * one development warning.
+   */
+  dispatch?: VanguardDispatch;
 };
 
 export type FormConfig<T> = Partial<Record<keyof T, FormConfigElement<T>>>;
 
 type Options<T> = {
-  reducer?: (state: AllRootStates) => CombinedState<any>;
+  /** Selects this form's state from the store given to VanguardStoreProvider / VanguardThemeProvider (`store`). */
+  reducer?: (state: any) => any;
+  /**
+   * This form's state as the consumer's own hook selects it (e.g. react-redux `useSelector(reducer)`). Given: Vanguard
+   * does not read any store. Not given: `reducer` is applied to the VanguardStoreProvider store.
+   */
+  state?: any;
+  /** The consumer's dispatch (e.g. react-redux `useDispatch()`), carried on every element; see `FormConfigElement`. */
+  dispatch?: VanguardDispatch;
   validateOn?: 'change' | 'blur';
-  slice?: CaseReducerActions<any>;
+  /** The slice's action creators (a Toolkit `slice.actions` fits); their results are dispatched to that store. */
+  slice?: VanguardSliceActions;
   debugDisplayBeErrors?: boolean;
   inputs: Partial<FormConfig<T>>;
   stateErrorsConfig?: {
@@ -103,11 +116,14 @@ export function useFormConfig<T>(config: Options<T>): {
   config.validateOn = config.validateOn ?? 'change';
   const slice = config.slice;
   const internalInputs = useRef({});
-  const reduxData = config.reducer ? useSelector(config.reducer) : {};
+  // Consumer state first; the store contract only when none is given (no store read, no subscription then).
+  const fromStore = useStoreSelector(config.state === undefined ? config.reducer : undefined);
+  const selected = config.state !== undefined ? config.state : fromStore;
+  const reduxData = (selected ?? {}) as Record<string, any>;
   const reduxSlice = config.slice ?? {};
   const stateErrorsConfig = config.stateErrorsConfig ?? { errorsStateFieldName: 'errors' };
 
-  const dispatch = useAppDispatch();
+  const dispatch = useLegacyDispatch(config.dispatch);
 
   useEffect(() => {
     const errorField = stateErrorsConfig.errorsStateFieldName;
@@ -131,7 +147,8 @@ export function useFormConfig<T>(config: Options<T>): {
       _autocompleteRef: useRef(null),
       _inputRef: useRef(null),
       stateFieldName: stringKey,
-      reducer: reducer ? useSelector(reducer) : null,
+      reducer: (reducer ? selected : undefined) ?? null,
+      ...(config.dispatch ? { dispatch: config.dispatch } : {}),
       slice: slice,
       stateValue: null,
       setStateValue: null,
@@ -265,7 +282,7 @@ export function useFormConfig<T>(config: Options<T>): {
     const keys = path.split('.');
     let current = obj;
     for (const key of keys) {
-      if (current.hasOwnProperty(key)) {
+      if (Object.hasOwn(current, key)) {
         current = current[key];
       } else {
         return undefined;
@@ -276,7 +293,7 @@ export function useFormConfig<T>(config: Options<T>): {
 
   const validateFromState = () => {
     const errorField = stateErrorsConfig.errorsStateFieldName;
-    if (reduxData.hasOwnProperty(errorField)) {
+    if (Object.hasOwn(reduxData, errorField)) {
       const errors: ValidationResultWithInfo[] = reduxData[errorField];
 
       if (config.debugDisplayBeErrors) {
@@ -291,7 +308,7 @@ export function useFormConfig<T>(config: Options<T>): {
           if (!Array.isArray(errorMatchingsArr)) errorMatchingsArr = [errorMatchingsArr];
           for (const errorMatchings of errorMatchingsArr) {
             for (const errorPath in errorMatchings) {
-              if (errorMatchings.hasOwnProperty(errorPath)) {
+              if (Object.hasOwn(errorMatchings, errorPath)) {
                 const matching = errorMatchings[errorPath];
                 const errorObj = traverseObject(serverError, errorPath);
                 if (errorObj !== undefined) {

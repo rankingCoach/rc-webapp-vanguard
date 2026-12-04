@@ -1,4 +1,4 @@
-import { PayloadAction } from '@reduxjs/toolkit';
+import type { VanguardPayloadAction } from '../_internal/store-contract';
 
 /**
  * One failed validation rule of a backend `BadRequestException`: the same shape as the consumer's generated
@@ -33,7 +33,7 @@ export type ValidationResultWithInfo = ValidationResult & {
   info: unknown;
 };
 export const extractErrorScopes = <T extends Record<string, string>>(
-  request: PayloadAction<any, any, any>,
+  request: VanguardPayloadAction<any> & { meta?: any; error?: any },
 ): ValidationResult[] => {
   const payloadErrors = request.payload as unknown as BadRequestException;
   const errors = payloadErrors.validationErrors;

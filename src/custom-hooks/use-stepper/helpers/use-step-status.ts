@@ -1,9 +1,9 @@
 import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
 import { SetupSelector, SetupSliceType, StepStatus, UseStepStatusPairs } from '@custom-hooks/use-stepper/helpers/types';
 import { objectsAreDifferent } from '@helpers/objects-are-different';
-import { ActionCreatorWithPayload } from '@reduxjs/toolkit';
 import { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
+import type { VanguardActionCreator } from '../../../core/_internal/store-contract';
 
 // This is used to force the request to be made, even if there are no changes/depencencies on the page
 export const FORCE_DIRTY_STATE = [1, 2] as any;
@@ -22,7 +22,7 @@ export const useStepStatus = <Steps = '', Selector = null>(
   pairs: UseStepStatusPairs,
   slice: SetupSliceType<Steps>,
   selector: SetupSelector<Selector>,
-): ['clean' | 'dirty', ActionCreatorWithPayload<any>] => {
+): ['clean' | 'dirty', VanguardActionCreator<any>] => {
   const dispatch = useAppDispatch();
   const { stepStatus, step } = useSelector(selector);
   const { setStepStatus } = slice;

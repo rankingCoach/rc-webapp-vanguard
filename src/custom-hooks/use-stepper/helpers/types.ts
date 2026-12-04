@@ -1,4 +1,4 @@
-import type { ActionCreatorWithPayload } from '@reduxjs/toolkit';
+import type { VanguardActionCreator } from '../../../core/_internal/store-contract';
 
 /**
  * Setup for slice
@@ -26,8 +26,8 @@ export type SetupSelector<RootState> = (state: RootState) => any;
  * instead of pinning to a throwaway internal slice's `typeof`.
  */
 export type SetupSliceType<Steps = unknown> = {
-  setStep: ActionCreatorWithPayload<any>;
-  setStepStatus: ActionCreatorWithPayload<any>;
+  setStep: VanguardActionCreator<any>;
+  setStepStatus: VanguardActionCreator<any>;
 };
 
 export type StepsOrFN<Steps, T = unknown> = Steps | ((data?: T) => void);

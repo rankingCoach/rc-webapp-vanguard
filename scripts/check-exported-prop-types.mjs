@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+/**
+ * Consumer prop-type contract gate (watchdog 2026-11-29, after rc-webapp's consumer tsc found narrowed StyledSVG props).
+ * For every value export of the baseline package that is a React component, the baseline props type
+ * (React.ComponentProps<typeof X>, which covers forwardRef/memo and erases generics) must stay assignable to head's,
+ * and head's props must not gain a non-string index signature (e.g. `data-${string}`: it makes a consumer's own props
+ * interface unassignable). Removed exports and baseline `any` exports fail unless allow-listed (owner-ordered changes).
+ *
+ * Baseline: the published package pinned in agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json,
+ * fetched with `npm pack` into a cache and verified by tarball sha256 (frozen; never re-pointed silently).
+ *
+ * Usage: node scripts/check-exported-prop-types.mjs [headTypesEntry]
+ *   default head: <repo>/dist/types/index.d.ts (built). Exit 1 on any finding, 2 on setup errors.
+ */
+import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const ts = require(path.join(ROOT, 'node_modules/typescript5'));
+const config = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'), 'utf8'),
+);
+const headEntry = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist/types/index.d.ts'));
+if (!fs.existsSync(headEntry)) {
+  console.error(`missing head types entry: ${headEntry}`);
+  process.exit(2);
+}
+
+const { package: pkg, version, sha256 } = config.baseline;
+const cache = path.join(os.tmpdir(), 'vanguard-prop-type-baseline', sha256);
+const baselineEntry = path.join(cache, 'package/dist/types/index.d.ts');
+if (!fs.existsSync(baselineEntry)) {
+  fs.mkdirSync(cache, { recursive: true });
+  const out = execFileSync(
+    'npm',
+    ['pack', `${pkg}@${version}`, '--registry=https://registry.npmjs.org', '--pack-destination', cache, '--silent'],
+    { encoding: 'utf8' },
+  ).trim();
+  const tgz = path.join(cache, out.split('\n').pop());
+  const digest = crypto.createHash('sha256').update(fs.readFileSync(tgz)).digest('hex');
+  if (digest !== sha256) {
+    console.error(`baseline sha256 mismatch: ${digest} (expected ${sha256})`);
+    process.exit(2);
+  }
+  execFileSync('tar', ['-xzf', tgz, '-C', cache]);
+}
+
+const options = {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  jsx: ts.JsxEmit.ReactJSX,
+  strict: true,
+  skipLibCheck: true,
+  noEmit: true,
+  baseUrl: '/',
+  paths: {
+    BASELINE: [baselineEntry],
+    HEAD: [headEntry],
+    '*': [path.join(ROOT, 'node_modules/@types/*'), path.join(ROOT, 'node_modules/*')],
+  },
+  types: [],
+};
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-prop-types-'));
+
+// Pass 1: value export names.
+const namesFile = path.join(work, 'names.ts');
+fs.writeFileSync(namesFile, "import * as Old from 'BASELINE';\nimport * as New from 'HEAD';\nexport { Old, New };\n");
+let program = ts.createProgram([namesFile], options);
+let checker = program.getTypeChecker();
+const valueExports = (sf, name) => {
+  const imp = sf.statements.find((s) => ts.isImportDeclaration(s) && s.importClause.namedBindings.name.text === name);
+  const mod = checker.getAliasedSymbol(checker.getSymbolAtLocation(imp.importClause.namedBindings.name));
+  return checker
+    .getExportsOfModule(mod)
+    .filter((s) => ((s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s).flags & ts.SymbolFlags.Value) !== 0)
+    .map((s) => s.name);
+};
+let sf = program.getSourceFile(namesFile);
+const baselineNames = valueExports(sf, 'Old').filter((n) => /^[A-Z]/.test(n));
+const headNames = new Set(valueExports(sf, 'New'));
+
+// Pass 2: props aliases.
+const lines = [
+  "import type React from 'react';",
+  "import * as Old from 'BASELINE';",
+  "import * as New from 'HEAD';",
+  "type CP<C> = 0 extends 1 & C ? 'ANY' : C extends React.JSXElementConstructor<any> ? React.ComponentProps<C> : 'NOT';",
+];
+for (const n of baselineNames) {
+  if (headNames.has(n)) lines.push(`export type O_${n} = CP<typeof Old.${n}>; export type N_${n} = CP<typeof New.${n}>;`);
+}
+const propsFile = path.join(work, 'props.ts');
+fs.writeFileSync(propsFile, lines.join('\n'));
+program = ts.createProgram([propsFile], options);
+checker = program.getTypeChecker();
+sf = program.getSourceFile(propsFile);
+const setup = ts
+  .getPreEmitDiagnostics(program)
+  .filter((d) => d.file && d.file.fileName === propsFile)
+  .map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '));
+if (setup.length) {
+  console.error(`probe does not compile (setup error):\n  ${setup.slice(0, 5).join('\n  ')}`);
+  process.exit(2);
+}
+const alias = new Map();
+for (const st of sf.statements) if (ts.isTypeAliasDeclaration(st)) alias.set(st.name.text, checker.getTypeAtLocation(st.name));
+const literal = (t, s) => t.isStringLiteral() && t.value === s;
+const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
+
+const findings = [];
+const allowed = [];
+let compatible = 0;
+for (const n of baselineNames) {
+  if (!headNames.has(n)) {
+    (config.allow.removed[n] ? allowed : findings).push(`${n}: export removed`);
+    continue;
+  }
+  const op = alias.get(`O_${n}`);
+  const np = alias.get(`N_${n}`);
+  if (literal(op, 'NOT')) continue; // not a component in the baseline (enum, service, constant, class)
+  if (literal(op, 'ANY')) {
+    (config.allow.wasAny[n] ? allowed : findings).push(`${n}: baseline export was any (now typed)`);
+    continue;
+  }
+  if (literal(np, 'NOT') || literal(np, 'ANY')) {
+    findings.push(`${n}: head export is ${literal(np, 'ANY') ? 'any' : 'no longer a component'}`);
+    continue;
+  }
+  const details = [];
+  const newIndex = extraIndex(np);
+  if (newIndex.length && !extraIndex(op).length) {
+    details.push(`new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]`);
+  }
+  if (!checker.isTypeAssignableTo(op, np)) {
+    for (const prop of checker.getPropertiesOfType(op)) {
+      if (prop.name === 'key') continue; // JSX always accepts key
+      const headProp = checker.getPropertyOfType(np, prop.name);
+      if (!headProp) {
+        details.push(`${prop.name}: removed`);
+        continue;
+      }
+      if (prop.flags & ts.SymbolFlags.Optional && !(headProp.flags & ts.SymbolFlags.Optional)) {
+        details.push(`${prop.name}: optional -> required`);
+      }
+      const ot = checker.getTypeOfSymbol(prop);
+      const nt = checker.getTypeOfSymbol(headProp);
+      if (!checker.isTypeAssignableTo(ot, nt)) {
+        details.push(`${prop.name}: ${checker.typeToString(ot)} -> ${checker.typeToString(nt)}`);
+      }
+    }
+    for (const prop of checker.getPropertiesOfType(np)) {
+      if (!(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
+        details.push(`${prop.name}: new required prop`);
+      }
+    }
+    if (!details.length) details.push('props not assignable');
+  }
+  if (details.length) findings.push(`${n}: ${details.join('; ')}`);
+  else compatible += 1;
+}
+const staleAllow = [
+  ...Object.keys(config.allow.removed).filter((n) => headNames.has(n)),
+  ...Object.keys(config.allow.wasAny).filter((n) => !baselineNames.includes(n)),
+];
+for (const n of staleAllow) findings.push(`${n}: stale allow-list entry`);
+
+console.log(`baseline ${pkg}@${version} vs ${path.relative(ROOT, headEntry) || headEntry}`);
+console.log(`components compatible: ${compatible}; allowed (owner-ordered): ${allowed.length}; findings: ${findings.length}`);
+for (const a of allowed) console.log(`  allowed  ${a}`);
+for (const f of findings) console.log(`  NARROWED ${f}`);
+fs.rmSync(work, { recursive: true, force: true });
+process.exit(findings.length ? 1 : 0);

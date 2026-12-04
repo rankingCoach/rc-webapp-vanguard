@@ -1,4 +1,5 @@
 import type React from 'react';
+import { devWarn } from '../../core/_internal/dev-build';
 
 /**
  * `sx` compatibility for components that used to be MUI-backed. The prop keeps accepting every shape MUI's SxProps
@@ -7,28 +8,28 @@ import type React from 'react';
  * selectors, breakpoint objects and MUI spacing/shorthand keys (m, p, mt, bgcolor, …) are ignored with a dev warning.
  * Listed as an API delta for approval; no Vanguard or rc-webapp call site uses sx on migrated components.
  */
+/**
+ * A theme callback typed by the consumer (`(theme: Theme) => …` with MUI's or any other theme type). Declared as a
+ * method so its parameter is bivariant: under `strictFunctionTypes` a `(theme: unknown) => unknown` member rejected
+ * every typed callback MUI's SxProps accepted (consumer prop-type contract, .472).
+ */
+type SxThemeCallback = { bivarianceHack(theme: unknown): unknown }['bivarianceHack'];
+
+/** Every shape MUI's SxProps accepts (style objects of any declared type, theme callbacks, arrays with null holes). */
 export type SxCompat =
   | React.CSSProperties
-  | Record<string, unknown>
-  | ((theme: unknown) => unknown)
-  | ReadonlyArray<boolean | Record<string, unknown> | ((theme: unknown) => unknown)>
+  | object
+  | SxThemeCallback
+  | ReadonlyArray<boolean | object | SxThemeCallback | null | undefined>
   | null
   | undefined;
 
 const MUI_SHORTHAND = /^(m|p)[trblxy]?$|^(bgcolor|displayPrint)$/;
 
-const isDev = () => {
-  try {
-    return import.meta.env?.MODE !== 'production';
-  } catch {
-    return false;
-  }
-};
-
 export const sxToStyle = (sx: SxCompat, component: string): React.CSSProperties | undefined => {
   if (sx == null) return undefined;
   const unsupported = (why: string) => {
-    if (isDev()) console.warn(`Vanguard ${component}: sx ${why} is not supported since MUI was removed; ignored.`);
+    devWarn(`Vanguard ${component}: sx ${why} is not supported since MUI was removed; ignored.`);
     return undefined;
   };
   if (typeof sx === 'function') return unsupported('theme callback');

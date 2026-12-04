@@ -6061,3 +6061,114 @@ contract. Branch `feature/ui-sdk-mui-out` (from 532e5129).
    dead (no fallback modules left) but MUI-free. Delete them in one clean-up.
 2. `useThemeDefaultProps` is an identity; remove its 6 call sites.
 3. DatePickerShell's theme-read `disabled`/`readOnly` are now always undefined; simplify.
+
+## 40. Redux out (Option A) + FormControl removal + one-hook form binding: cut notes for final8
+
+Owner priority 2026-11-29 (relayed by the watchdog): "please focus on form and redux removal … now it should be handled
+with react 19 form"; "the initial design i proposed kept the api with formconfig and used it only in the Form component,
+keeping the API". Branch `feature/ui-sdk-redux-out` (from bf4f835c): e5c4c7e8 gate, 6d1ba080 store contract, 5d003f9c
+FormControl removal, 8e7831cc one-hook binding, 9e023e99 smoke re-point, 0c289141 Autocomplete deps + storybook harness,
+d9f0d974 dispatch carried by the config (primary path). final8 (fdd53047, store-at-root primary) is WITHDRAWN as candidate
+(watchdog: rc-webapp mounts react-redux Providers in 21 non-test files, nested in PersistGates, and in 142 spec/story
+files; a root store would silently drop their writes). final9 is cut from the config-dispatch design.
+
+### 40.1 Consumer-visible changes
+| Area | Before | After |
+|---|---|---|
+| peerDependencies | `react-redux`, `@reduxjs/toolkit` | none (devDependencies only, tests) |
+| Where form setters / ModalStepper `slice.setStep` dispatch | react-redux `ReactReduxContext` (nearest Provider) | 1. the dispatch carried by the config: formconfig element `dispatch`, `useFormConfig({ dispatch })`, ModalStepper `dispatch` prop (the consumer's nearest store, correct under nested Providers); 2. `VanguardThemeProvider store` / `VanguardStoreProvider` (structural `{getState, subscribe, dispatch}`); 3. dropped, one dev warning on the first drop |
+| Where Vanguard's `useFormConfig` reads state | react-redux `useSelector(reducer)` | `state` option (the consumer's own `useSelector(reducer)`; Vanguard reads no store), else `reducer` on the VanguardStoreProvider store |
+| rc-webapp | — | `rc-webapp/tmp/research/vanguard-redux-out/redux-out-config-dispatch.patch` (19 added lines, NOT applied): own `useFormConfig.ts` puts `dispatch` on every element (1 line); the one Vanguard `useFormConfig` site (AIExtensionSuggestionModal.formConfig.ts) passes `state` + `dispatch`; 6 ModalStepper `slice=` sites (5 product + `_use-stepper.spec.tsx`) pass `dispatch`. No root change needed: no other exported Vanguard API dispatches or reads the store. (`redux-out-4-roots.patch.withdrawn` kept for the record.) Reads [single: reading]: every rc-webapp form value already arrives through rc-webapp's own hook (`useSelector(reducer)` → stateValue); Vanguard's only store reads are inside its own `useFormConfig` (none when `state` is given) |
+| New exports | — | `VanguardStoreProvider`, `useVanguardStore`, types `VanguardStore`, `VanguardDispatch`, `VanguardAction`, `VanguardActionCreator`, `VanguardSliceActions`, `VanguardPayloadAction`, `VanguardStoreProviderProps` (WP entry: provider, hook, `VanguardStore`) |
+| `useAppDispatch` | react-redux `useDispatch` typed dispatch | `(action: unknown) => void` through the same shim |
+| `useFormConfig` options, `extractErrorScopes`, `generateErrorBoundaryData`, use-stepper types | Redux types | structural types (Redux types proven assignable: `_store-contract-types.spec.ts`) |
+| `FormControl` | exported, renders the own frame | REMOVED (0 renders in Vanguard, 0 uses in rc-webapp and rc-wordpress, never in the WP entry). `MuiFormControl-root` stays on the text-field frame (rc-webapp: 1 SCSS selector, 2 test-helper `closest()` reads) |
+| `formconfig` prop on inputs | — | unchanged (types, resolution order prop → `field`, no id/name mapping) |
+| d.ts | app-shell redux files emitted | excluded: `*.slice.ts`, `redux-base.store.ts`, `redux-common.ts`, `use-global-slice.ts`, `use-bind-query-param-to-redux-state.ts`, `use-step-status.ts` |
+
+### 40.2 Contract changes (tests): existing assertions unchanged
+| File | Change |
+|---|---|
+| `test-utils/vitest.setup.tsx` | harness: `VanguardStoreProvider` next to the react-redux Provider (both wrappers) |
+| `primitives/react/form/_use-legacy-dispatch.spec.tsx` | harness as above; no-Provider case resets the once-warning; + "warns only once", + "ThemeProvider store prop" |
+| `primitives/react/form/_use-field-binding.spec.tsx` | harness as above |
+| `scripts/_dts-package-imports.spec.ts` | `immer`, `redux` leave KNOWN_UNDECLARED (frozen list only shrinks) |
+| `FormControl/*` (mui/own specs, stories), showcase FormControl section, package fixtures `components.tsx`/`mui-typed.tsx` FormControl uses, smoke shape `FormControl: []` | REMOVED with the component |
+| New: `Form/_FormRcWebappShapes.storeContract.spec.tsx` | rc-webapp shapes through a real store and NO react-redux Provider (red 3/3 on the old shim, log 121625) |
+| New: `_internal/_store-contract-types.spec.ts` | Redux store/dispatch/action-creator/slice-actions assignable to the contract |
+| New: `VanguardStoreProvider/_use-store-selector.renders.spec.tsx` | render counts equal to react-redux `useSelector` (stable + new-object selector) |
+| New: `scripts/_formconfig-direct-reads.spec.ts` | no `formconfig.x` access in the 8 binding inputs (red 6/8 before 8e7831cc) |
+| New: `Form/_FormBoundInputCommits.spec.tsx` | bound Input: 2 commits per typed char before and after the one-hook refactor |
+| `Form/_FormRcWebappShapes.storeContract.spec.tsx` (+3) | element `dispatch`, `useFormConfig` `dispatch`+`state`, ModalStepper `dispatch`: no VanguardStoreProvider, two nested real stores, inner written / outer not (red 3/3 on the previous implementation, log 125050) |
+| `test-utils/get-storybook-decorator.tsx` | harness: `withRedux` stories get VanguardStoreProvider next to the react-redux Provider (5 form story files were red on 9e023e99, sb-124342) |
+| `package-fixture/smoke/bundle.test.tsx` | WP export list + `VanguardStoreProvider`, `useVanguardStore`; field-binding case store via `VanguardStoreProvider` (assertion unchanged) |
+
+### 40.3 Gates
+1. New `scripts/check-no-redux-runtime.mjs` (in package.sh, built + packed): red proof on final7 = 4 runtime files,
+   19 .d.ts, 2 peers (`redux-gate-red-final7.txt`).
+2. final8 package run: `package.sh` rc=0 on the working tree (parked spec stashed), log `mui-out-runs.noindex/pkg-123639`:
+   source spec 411/411 files, 2999/2999 tests; scripts 13/13 files, 88/88; package consumers 34/34/44/44 (aggregate
+   156/156); package contents ok; fallback audit 0 unexpected/0 stale; WP dynamic imports 0 missing; eager @mui 0/299;
+   MUI/emotion runtime 0 (built + packed); Redux runtime 0, .d.ts 0, peers 0 (built + packed). Static gate rc=0 (Biome
+   0 errors, 796 warnings, 0 introduced identities). Pack `rankingcoach-vanguard-2.11.0.tgz` sha256 fdd530479fe6….
+3. Smoke re-point (`package-fixture/smoke/bundle.test.tsx`): the WP export list gains `VanguardStoreProvider`,
+   `useVanguardStore`; the field-binding case gets its store through `VanguardStoreProvider` instead of a react-redux
+   Provider (assertion unchanged); `providers.tsx` comment updated (Provider no longer required).
+
+### 40.4 Dev warnings (final9 → final10)
+1. Root cause, two independent defects; V1 read the final9 dist. (a) The guard `import.meta.env.MODE !== 'production'` is
+   inlined by Vite at Vanguard's library build: dist had `() => { try { return !1 } catch { return !1 } }`.
+   (b) `vite.config.lib.ts` `esbuild.drop: ["console", "debugger"]`, present since the first commit (d1d7be0a, master
+   too), strips every `console.*` call from the shipped package; it removed the warning even where the guard survived
+   (warn-ignored-mui-props). A third, latent defect: `typeof process !== 'undefined'` counted browser builds as
+   development.
+2. Fix (5c04491c, 8c06c4f2): `src/core/_internal/dev-build.ts`. `isDevBuild = () => process.env.NODE_ENV !== 'production'`:
+   plain, no try/catch. A try cannot be folded: the 5c04491c version stayed in consumer production bundles together
+   with its messages. `devWarn` writes through `globalThis.console`, which the drop does not match. Used by
+   use-legacy-dispatch, warn-ignored-mui-props, use-resolved-form-config and sx-compat.
+3. Who decides NODE_ENV:
+   - ESM dist: the consumer's bundler. The dist already relied on that through bundled prop-types, tiny-invariant and
+     use-gesture.
+   - WordPress single file: vite.config.wordpress.ts defines it as "production". It has no consumer bundler, so it is a
+     deployed build: silent, with 0 `process` reads; it had one unguarded read before.
+4. Measured on final10: a Vite consumer production build of the packed package has 0 warning strings and 0
+   `globalThis.console.warn`; a `NODE_ENV=development` build has 1 of each.
+   Packed-consumer smoke `smoke/dev-warnings.test.tsx`: red on final9 (development case, 4/4 consumers), green on
+   final10.
+
+### 40.5 Consumer prop-type contract
+1. rc-webapp's consumer tsc (V1) on final9 + the patch gave 2 new errors, both StyledSVG: `src` optional → required,
+   `fillOpacity` number → string. Origin: 817bf044 (2026-11-19, styled-components removal). .472 exported
+   `StyledSVG: any`. The narrowing is already in final7, so **57f1afeb (release/ui-sdk, = final7 tree) does not
+   type-check in rc-webapp**.
+2. A sweep of every exported component (.472 → head, TypeScript assignability of `React.ComponentProps`) found 5
+   more narrowings, all present in final7: a `data-${string}` index signature on ComponentContainer, FrostedGlass,
+   GlobalStateComponent, ToggleButton and ToggleButtonGroup (a consumer's own props interface became unassignable);
+   SxCompat (theme-typed callbacks, arrays with null holes); ToggleButton form attributes + `name`; ToggleButtonGroup
+   `ref`. All were widened back (664c25e7, 00985eea; types only). final10: 202 compatible, 0 findings.
+3. Gates:
+   - `scripts/check-exported-prop-types.mjs` in package.sh (packed d.ts vs the frozen .472 baseline, pinned by tarball
+     sha256; allow-list `baseline/exported-prop-types.json`: FormControl removed, StyledSVG any → typed). Red on final9
+     (5 findings + 2 allowed), green on final10.
+   - The strict consumer fixture `package-fixture/fixtures/consumer-prop-compat.tsx` (gated consumer tsc) pins the
+     StyledSVG shapes the gate cannot compare (its baseline was `any`).
+4. Rule from final10 on: **every cut runs the rc-webapp consumer tsc (V1 shadow) and the exported prop-type gate;
+   neither carries over from an earlier pack.**
+
+### 40.6 Follow-ups (not in this cut)
+1. Dead app-shell redux in src (main.store, slices, ListPage, use-step-status with react-redux `useSelector`) and
+   `redux-logger` in dependencies.
+2. Exhaustive-deps on the binding inputs: 6 targeted `biome-ignore`s keep the pre-existing dependency lists (each
+   effect's warnings on 688dc23b are the same set under the old name, or fewer); fixing the lists is a behaviour change,
+   separate. A 7th (Autocomplete sync effect) hid a NEW missing dependency and was fixed instead (deps `[binding]`).
+3. `esbuild.drop: ["console"]` in vite.config.lib.ts still strips 60 console.warn/error sites in 40 src files (only the
+   4 dev warnings go through dev-build.ts). Moving them to `devWarn`, or dropping only `console.log`, changes what
+   consumers see in development: owner decision.
+4. Parked `_TextFieldV9Compatibility.spec.tsx` edit (+35, the red-by-design K1.9 case): DROPPED
+   [decided-by-watchdog, 2026-12-03]: it pins MUI behaviour that was removed by owner order. Record kept at
+   /Users/a.kott/vanguard-verify/logs/parked-TextFieldV9-K1.9.patch; not restored.
+5. `dependencies` after redux-logger moved to devDependencies (final12; measured on final11's dist, [single: reading]
+   for "bundled"): @testing-library/react: not shipped (only helpers/wait-with-act.ts and a DatePicker test helper; not
+   exported, 0 dist hits) → moved to devDependencies too (watchdog, same cut); date-fns: bundled (index-protectedTokens),
+   not imported by Vanguard code; dom-serializer, domhandler, htmlparser2: bundled (sanitize-html); type-fest: named by 2
+   shipped .d.ts. Bundled packages need not be runtime dependencies; owner decision, not in this cut.
