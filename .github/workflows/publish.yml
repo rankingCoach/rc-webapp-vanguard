@@ -1,0 +1,76 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dist-tag:
+        description: 'npm dist-tag override (empty = latest on master tags, branch name on other branches)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for npm trusted publishing
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-publish # must match "Environment name" on npmjs.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # prerelease version uses the commit count
+
+      - uses: pnpm/action-setup@v4 # version read from packageManager
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+          cache: pnpm
+
+      # trusted publishing needs npm CLI >= 11.5.1
+      - run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check tag matches package.json
+        if: github.ref_type == 'tag'
+        run: |
+          PKG="v$(node -p "require('./package.json').version")"
+          [ "$PKG" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != package.json $PKG"; exit 1; }
+
+      # same scheme as `pnpm release` on a non-master branch:
+      # <version>-<branch-sanitized>.<commit-count>, dist-tag = branch name
+      - name: Prerelease version (non-master branch)
+        if: github.ref_type == 'branch' && github.ref_name != 'master'
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          SUFFIX="$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'a-zA-Z0-9' '-')"
+          npm version "$V-$SUFFIX.$(git rev-list --count HEAD)" --no-git-tag-version --allow-same-version
+
+      - name: Resolve dist-tag
+        id: tag
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          T="${{ inputs.dist-tag }}"
+          if [ -z "$T" ]; then
+            if [ "$GITHUB_REF_TYPE" = branch ] && [ "$GITHUB_REF_NAME" != master ]; then
+              T="$GITHUB_REF_NAME"
+            else
+              case "$V" in *-*) T=beta ;; *) T=latest ;; esac
+            fi
+          fi
+          echo "version=$V dist-tag=$T"
+          echo "dist=$T" >> "$GITHUB_OUTPUT"
+
+      # no NODE_AUTH_TOKEN: npm exchanges the OIDC token for a short-lived publish token;
+      # provenance attestation is added automatically
+      - run: npm publish --access public --tag "${{ steps.tag.outputs.dist }}"
