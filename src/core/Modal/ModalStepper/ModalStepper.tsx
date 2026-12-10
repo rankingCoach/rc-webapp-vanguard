@@ -99,10 +99,13 @@ export const ModalStepper = (props: ModalStepperProps) => {
     }
   }, [ref.current, scrollToTop]);
 
+  // only real step changes: steps rebuilt per render give new currentStepOpts that can carry a stale step
+  const lastDispatchedStep = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (slice && slice.setStep && currentStepOpts) {
-      dispatch(slice.setStep(currentStepOpts.name));
-    }
+    if (!slice?.setStep || !currentStepOpts) return;
+    if (lastDispatchedStep.current === currentStepOpts.name) return;
+    lastDispatchedStep.current = currentStepOpts.name;
+    dispatch(slice.setStep(currentStepOpts.name));
   }, [currentStepOpts]);
 
   if (variant === 'bottom') {
