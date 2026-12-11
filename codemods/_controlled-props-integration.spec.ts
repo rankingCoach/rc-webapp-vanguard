@@ -170,3 +170,29 @@ it('flags an arity-changing adapter when the callback reads arguments', () => {
   expect(output).toContain('onChange={track}');
   expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['callback-reads-arguments']);
 });
+
+
+describe('controlled-props: R1-18 lexical bindings', () => {
+  it.each(['tracker.track', "tracker['track']"])('flags an arity-changing method reference %s', (handler) => {
+    const input = `
+      import { ToggleButtonGroup } from 'vanguard';
+      const tracker = { track() { const selected = () => arguments[1]; record(selected()); } };
+      <ToggleButtonGroup onChange={${handler}} />;
+    `;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['callback-reads-arguments']);
+  });
+
+  it('coalesces a shadowed undefined without replacing its runtime value', () => {
+    const { output } = migrate(`
+      import { Switch, Collapse } from 'vanguard';
+      function Demo(undefined: boolean | undefined) {
+        return <><Switch value={undefined} /><Collapse isOpen={undefined} /></>;
+      }
+    `);
+    expect(typeErrors(output)).toEqual([]);
+    expect(output).toContain('<Switch checked={undefined ?? false} />');
+    expect(output).toContain('<Collapse open={undefined ?? false} />');
+  });
+});
