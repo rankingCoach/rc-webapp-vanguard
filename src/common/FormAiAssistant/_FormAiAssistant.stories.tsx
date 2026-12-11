@@ -76,7 +76,7 @@ const DescriptionField = (props: { initialText: string; writes: 'atOnce' | 'neve
         counter={true}
         allowBreakLines={true}
         placeholder={'Write description for your event'}
-        onChange={(event) => setText(event.target.value)}
+        onValueChange={(value) => setText(value)}
       />
     </div>
   );

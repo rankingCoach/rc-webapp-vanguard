@@ -28,7 +28,7 @@ export const Default: Story = {
             <Textarea
               value={text}
               counter={false}
-              onChange={(e) => setText(e.target.value)}
+              onValueChange={(value) => setText(value)}
             />
           </AIAssistant>
         </div>

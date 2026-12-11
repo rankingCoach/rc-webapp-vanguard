@@ -20,6 +20,7 @@ import { TestRequiredProp as _TestRequiredProp } from "./stories/TestRequiredPro
 import { TestCounterProp as _TestCounterProp } from "./stories/TestCounterProp.story";
 import { TestPlaceholderProp as _TestPlaceholderProp } from "./stories/TestPlaceholderProp.story";
 import { TestValueProp as _TestValueProp } from "./stories/TestValueProp.story";
+import { ValueChange as _ValueChange } from "./stories/ValueChange.story";
 import { TestInfoTextProp as _TestInfoTextProp } from "./stories/TestInfoTextProp.story";
 import { TestWriteInsideInput as _TestWriteInsideInput } from "./stories/TestWriteInsideInput.story";
 import { WithPlaceholderTextarea as _WithPlaceholderTextarea } from "./stories/WithPlaceholderTextarea.story";
@@ -44,6 +45,7 @@ export const TestRequiredProp = { ..._TestRequiredProp };
 export const TestCounterProp = { ..._TestCounterProp };
 export const TestPlaceholderProp = { ..._TestPlaceholderProp };
 export const TestValueProp = { ..._TestValueProp };
+export const ValueChange = { ..._ValueChange };
 export const TestInfoTextProp = { ..._TestInfoTextProp };
 export const TestWriteInsideInput = { ..._TestWriteInsideInput };
 export const WithPlaceholderTextarea = { ..._WithPlaceholderTextarea };

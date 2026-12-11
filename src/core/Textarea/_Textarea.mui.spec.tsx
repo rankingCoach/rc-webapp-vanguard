@@ -8,7 +8,12 @@ import React, { createRef, MutableRefObject } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { fireEvent, render, screen } from '../../../test-utils/test-utils';
+import { Textarea as WordPressTextarea } from '../../index-wordpress';
+import type { NonCancelableChangeDetails, ValueChangeHandler } from '../../primitives/core/change-details';
 import { getRowsBasedOnContent, Textarea } from './Textarea';
+
+vi.mock('lottie-web', () => ({ default: {} }));
+vi.mock('lottie-web/build/player/lottie_light', () => ({ default: {} }));
 
 class ResizeObserverStub {
   observe() {}
@@ -72,13 +77,59 @@ describe('Textarea', () => {
     expect(marks.length).toBeGreaterThan(0);
   });
 
-  test('controlled value + onChange event with target.value', () => {
+  test('controlled value + onValueChange', () => {
     const seen: string[] = [];
-    const onChange = vi.fn((e: React.ChangeEvent<HTMLTextAreaElement>) => seen.push(e.target.value));
-    const { container } = render(<Textarea value="abc" onChange={onChange} />);
+    const onValueChange = vi.fn((value: string) => seen.push(value));
+    const { container } = render(<Textarea value="abc" onValueChange={onValueChange} />);
     expect(visibleTextarea(container).value).toBe('abc');
     fireEvent.change(visibleTextarea(container), { target: { value: 'abcd' } });
     expect(seen).toEqual(['abcd']);
+  });
+
+  test('onValueChange reports edited text with the original keyboard input event and no cancellation', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn<ValueChangeHandler<string, NonCancelableChangeDetails<'input-change' | 'imperative'>>>();
+    const { container } = render(<Textarea defaultValue="a" onValueChange={onValueChange} />);
+    const textarea = visibleTextarea(container);
+    const nativeInput = vi.fn();
+    textarea.addEventListener('input', nativeInput);
+
+    await user.type(textarea, 'b');
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+      'ab',
+      expect.objectContaining({ reason: 'input-change', source: 'keyboard' }),
+    );
+    const details = onValueChange.mock.calls[0][1];
+    expect(details.event).toBe(nativeInput.mock.calls[0][0]);
+    expect(details).not.toHaveProperty('cancel');
+    expect(details).not.toHaveProperty('canceled');
+    expect(textarea.value).toBe('ab');
+  });
+
+  test('onValueChange reports pointer-led edits while an explicit null keeps the textarea empty', () => {
+    const onValueChange = vi.fn();
+    const { container } = render(<Textarea value={null} onValueChange={onValueChange} />);
+    const textarea = visibleTextarea(container);
+
+    fireEvent(textarea, new MouseEvent('pointerdown', { bubbles: true }));
+    fireEvent.input(textarea, { target: { value: 'edited' } });
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+      'edited',
+      expect.objectContaining({ reason: 'input-change', source: 'mouse' }),
+    );
+    expect(textarea.value).toBe('');
+  });
+
+  test('the core textarea ignores the 4.0 callback when supplied through a spread', () => {
+    const onChange = vi.fn();
+    const legacyProps = { label: 'Bio', onChange };
+    const { container } = render(<Textarea {...legacyProps} />);
+
+    fireEvent.input(visibleTextarea(container), { target: { value: 'edited' } });
+
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   test('disabled / required / placeholder reach the textarea', () => {
@@ -118,5 +169,24 @@ describe('Textarea', () => {
   test('[v5-quirk] getRowsBasedOnContent is an exported no-op', () => {
     // Baseline characterization: not a promised contract.
     expect(getRowsBasedOnContent('a\nb', 1, 3)).toBeUndefined();
+  });
+});
+
+describe('WordPress Textarea', () => {
+  test('leaves undefined uncontrolled and passes the 4.0 React ChangeEvent', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn((event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      expect(event.type).toBe('change');
+      expect(event.currentTarget).toBe(textarea);
+      expect(event.currentTarget.value).toBe('ab');
+      expect(event.nativeEvent).toBeInstanceOf(Event);
+    });
+    const { container } = render(<WordPressTextarea value={undefined} defaultValue="a" onChange={onChange} />);
+    const textarea = visibleTextarea(container);
+
+    await user.type(textarea, 'b');
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(textarea.value).toBe('ab');
   });
 });
