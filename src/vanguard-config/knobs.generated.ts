@@ -497,7 +497,10 @@ export type VanguardKnobId =
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
   | 'textarea.counterFontSize'
-  | 'textarea.counterLineHeight';
+  | 'textarea.counterLineHeight'
+  | 'radioButton.checkedColor'
+  | 'radioButton.checkedHoverColor'
+  | 'radioButton.focusRing';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -981,6 +984,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
   'textarea.counterFontSize': '--vgk-textarea-counter-font-size',
   'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
+  'radioButton.checkedColor': '--vgk-radio-button-checked-color',
+  'radioButton.checkedHoverColor': '--vgk-radio-button-checked-hover-color',
+  'radioButton.focusRing': '--vgk-radio-button-focus-ring',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

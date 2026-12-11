@@ -1,6 +1,7 @@
 @import '@styles/color-functions';
 @import '../../styles/spacings';
 @import '../../styles/media-mixins';
+@import '@styles/design-language';
 
 .RadioButton {
 
@@ -142,6 +143,28 @@
     &.disabled {
       opacity: 60%;
       pointer-events: none;
+    }
+  }
+}
+
+.RadioButton-label-text.checked:not(.disabled) {
+  @include design-language {
+    &::before {
+      border-color: var(--fn-bg-cta, var(--vgk-radio-button-checked-color, #006a85));
+    }
+
+    &:hover::before {
+      border-color: var(--fn-bg-cta-hov, var(--vgk-radio-button-checked-hover-color, #006a85));
+    }
+  }
+}
+
+.RadioButton-label:focus-within .RadioButton-label-text {
+  @include design-language {
+    &::before {
+      box-shadow: var(--vgk-radio-button-focus-ring, none);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
     }
   }
 }

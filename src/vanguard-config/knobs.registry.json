@@ -5154,6 +5154,38 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       }
+    },
+    {
+      "id": "radioButton.checkedColor",
+      "kind": "token",
+      "var": "--vgk-radio-button-checked-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "radioButton.checkedHoverColor",
+      "kind": "token",
+      "var": "--vgk-radio-button-checked-hover-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "radioButton.focusRing",
+      "kind": "token",
+      "var": "--vgk-radio-button-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      }
     }
   ]
 }
