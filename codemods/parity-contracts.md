@@ -144,17 +144,8 @@ node codemods/cli.mjs mui-class-selectors <dir> [--write]
 3. `subpath-imports` emits `@rankingcoach/vanguard/<Dir>` by default. A TS `paths` alias like rc-webapp's `"vanguard/*": ["./node_modules/@rankingcoach/vanguard/*"]` maps to files and does not read package.json `exports`, so `vanguard/Select` would not type-check through it.
 4. A file whose output would have more syntax errors than its input is never written; it is listed as `output-does-not-parse`.
 
-## 7. Shipping the codemods with the package (D8.4; owner of the wiring: G3)
+## 7. Shipping the codemods with the package (D8.4)
 
-The code is ready for this plan. `package.json` is not changed yet.
-
-1. `package.json` `files`: add `"codemods"` and `"!codemods/**/_*.spec.ts"`. The specs stay out; `cli.mjs`, `lib/`, the three codemod folders, `parity-contracts.md` and the generated `export-map.json` ship.
-2. `package.json` `bin`: add `"vanguard-codemod": "./codemods/cli.mjs"` next to the existing `"vanguard"` entry. A consumer runs `npx vanguard-codemod controlled-props src`.
-3. Build step: append `node codemods/cli.mjs export-map . --out codemods/export-map.json` to `build-lib`, after `node scripts/build-subpaths.mjs`. It writes the name → subpath map that `subpath-imports` otherwise computes from `src/index.ts` and the barrels, which are not shipped. The file is a build output: add `codemods/export-map.json` to `.gitignore`.
-4. `subpath-imports` reads the map from `src/` when `src/index.ts` exists (this repo), otherwise from `codemods/export-map.json` (a consumer install). It still imports `scripts/build-subpaths.mjs`, which ships because `scripts` is already in `files`.
-5. TypeScript: the codemods need the compiler's JS API, which typescript@7 (tsgo) does not have. The CLI takes the first of:
-   1. `typescript5` (this repo's devDependency alias).
-   2. The consumer's own `typescript`, resolved from the working directory.
-   3. A `typescript` next to the package.
-6. If none has the API, the CLI stops with: run `npx -p typescript@5 -p @rankingcoach/vanguard vanguard-codemod …`, or add `typescript@5` as a devDependency. Optionally declare `"typescript": ">=4.7 <7"` as an optional peer dependency (`peerDependenciesMeta.typescript.optional: true`), so package managers warn about an incompatible version instead of installing one.
-7. Check after wiring: `npm pack`, install the tarball into an empty project with `typescript@5`, run `npx vanguard-codemod subpath-imports <dir>`. The same flow was simulated without packing (package copied without `src/`, no `typescript5`, consumer `typescript` 5.9): 1 file, 2 specifiers moved.
+1. The package ships the CLI, the codemod modules and the generated `export-map.json`. Consumers run `npx vanguard-codemod controlled-props src`.
+2. `build-lib` generates `codemods/export-map.json` after the subpath build. The codemod reads the map from source in this repo or from the generated JSON in an installed package.
+3. The CLI uses the package's `typescript5` dependency, an alias of TypeScript 5.9.3 with the JavaScript compiler API. A consumer can keep TypeScript 7 or its existing compiler.

@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { pickTypeScript } from './lib/common.mjs';
 import { buildExportMap, loadExportMap, writeExportMap } from './subpath-imports/index.mjs';
 
 const root = path.resolve(__dirname, '..');
 
-describe('codemods ship without src/ and without the typescript5 dev dependency (R1 finding 5)', () => {
+describe('codemods ship with a compiler and without src/', () => {
   it('pickTypeScript takes the first candidate with the JS compiler API (TS 7 has none) and says what to do otherwise', () => {
     const ts7 = { version: '7.0.2' };
     const ts5 = { version: '5.9.3', createSourceFile: () => null };
@@ -17,6 +17,32 @@ describe('codemods ship without src/ and without the typescript5 dev dependency 
     };
     expect(pickTypeScript([missing, () => ts7, () => ts5])).toBe(ts5);
     expect(() => pickTypeScript([missing, () => ts7])).toThrow(/typescript@5/);
+  });
+
+  it('runs in an installed package beside a TypeScript 7 consumer using its declared compiler dependency', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-consumer-ts7-'));
+    try {
+      const pkg = path.join(dir, 'node_modules', '@rankingcoach', 'vanguard');
+      fs.mkdirSync(path.join(pkg, 'node_modules'), { recursive: true });
+      fs.cpSync(path.join(root, 'codemods'), path.join(pkg, 'codemods'), { recursive: true });
+      fs.symlinkSync(fs.realpathSync(path.join(root, 'node_modules', 'typescript')), path.join(dir, 'node_modules', 'typescript'));
+      if (manifest.dependencies?.typescript5) {
+        fs.symlinkSync(fs.realpathSync(path.join(root, 'node_modules', 'typescript5')), path.join(pkg, 'node_modules', 'typescript5'));
+      }
+      const fixture = path.join(dir, 'consumer.tsx');
+      fs.writeFileSync(fixture, "import { Switch } from '@rankingcoach/vanguard'; <Switch value={false} />;");
+      const run = spawnSync(process.execPath, [path.join(pkg, 'codemods', 'cli.mjs'), 'controlled-props', fixture, '--quiet'], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.stdout).toContain('prop Switch.value → checked: 1');
+      expect(manifest.dependencies.typescript5).toMatch(/^npm:typescript@5\./);
+      expect(manifest.peerDependencies.typescript).toBeUndefined();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('the export map round-trips through the JSON the build ships, and is read when src/ is absent', () => {
