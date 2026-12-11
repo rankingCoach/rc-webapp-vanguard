@@ -1,0 +1,6 @@
+.selectionActionsOverlay {
+    // Fixed in the parent viewport (the ring lives inside the iframe); `left`/`top`/`transform` come
+    // in inline from the streamed selection rect. Above the ring's z-order so it's never occluded.
+    position: fixed;
+    z-index: 10;
+}
