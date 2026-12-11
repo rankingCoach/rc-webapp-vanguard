@@ -368,5 +368,20 @@
     --vgk-charts-series-three-half: rgba(var(--vanguard-chart-03-rgb), 0.5);
     --vgk-charts-grid-stroke: var(--dl-line);
     --vgk-charts-axis-label-size: 11px;
+    --vgk-color-picker-swatch-size: 20px;
+    --vgk-color-picker-swatch-inset: 16px;
+    --vgk-color-picker-swatch-radius: 50%;
+    --vgk-color-picker-text-inset: 44px;
+    --vgk-field-radius: var(--dl-ctl-radius);
+    --vgk-field-fill: initial;
+    --vgk-field-hover-fill: initial;
+    --vgk-field-shadow: initial;
+    --vgk-field-transition-duration: 150ms;
+    --vgk-field-multiline-radius: var(--dl-r-xl);
+    --vgk-field-label-patch-opacity: 0%;
+    --vgk-textarea-counter-clearance: 28px;
+    --vgk-textarea-counter-inline-inset: 16px;
+    --vgk-textarea-counter-block-inset: 8px;
+    --vgk-textarea-counter-line-height: 16px;
   }
 }

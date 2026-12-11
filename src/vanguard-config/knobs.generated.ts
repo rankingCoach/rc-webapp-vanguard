@@ -421,7 +421,26 @@ export type VanguardKnobId =
   | 'charts.seriesThreeHalf'
   | 'charts.gridStroke'
   | 'charts.axisLabelColor'
-  | 'charts.axisLabelSize';
+  | 'charts.axisLabelSize'
+  | 'colorPicker.swatchSize'
+  | 'colorPicker.swatchInset'
+  | 'colorPicker.swatchRadius'
+  | 'colorPicker.swatchLineWidth'
+  | 'colorPicker.textInset'
+  | 'field.radius'
+  | 'field.fill'
+  | 'field.hoverFill'
+  | 'field.shadow'
+  | 'field.transitionDuration'
+  | 'field.errorGap'
+  | 'field.errorSpread'
+  | 'field.multilineRadius'
+  | 'field.labelPatchOpacity'
+  | 'textarea.counterClearance'
+  | 'textarea.counterInlineInset'
+  | 'textarea.counterBlockInset'
+  | 'textarea.counterFontSize'
+  | 'textarea.counterLineHeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -829,6 +848,25 @@ export const VANGUARD_TOKEN_KNOBS = {
   'charts.gridStroke': '--vgk-charts-grid-stroke',
   'charts.axisLabelColor': '--vgk-charts-axis-label-color',
   'charts.axisLabelSize': '--vgk-charts-axis-label-size',
+  'colorPicker.swatchSize': '--vgk-color-picker-swatch-size',
+  'colorPicker.swatchInset': '--vgk-color-picker-swatch-inset',
+  'colorPicker.swatchRadius': '--vgk-color-picker-swatch-radius',
+  'colorPicker.swatchLineWidth': '--vgk-color-picker-swatch-line-width',
+  'colorPicker.textInset': '--vgk-color-picker-text-inset',
+  'field.radius': '--vgk-field-radius',
+  'field.fill': '--vgk-field-fill',
+  'field.hoverFill': '--vgk-field-hover-fill',
+  'field.shadow': '--vgk-field-shadow',
+  'field.transitionDuration': '--vgk-field-transition-duration',
+  'field.errorGap': '--vgk-field-error-gap',
+  'field.errorSpread': '--vgk-field-error-spread',
+  'field.multilineRadius': '--vgk-field-multiline-radius',
+  'field.labelPatchOpacity': '--vgk-field-label-patch-opacity',
+  'textarea.counterClearance': '--vgk-textarea-counter-clearance',
+  'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
+  'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
+  'textarea.counterFontSize': '--vgk-textarea-counter-font-size',
+  'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
