@@ -480,7 +480,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-on-dark-sec:"
-      }
+      },
+      "darkFixed": "The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text."
     },
     {
       "id": "dl.onDarkSecHov",
@@ -973,7 +974,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-alt-rgb:"
-      }
+      },
+      "channels": true,
+      "dark": "147, 161, 255"
     },
     {
       "id": "dl.dataAltStrong",
@@ -988,11 +991,23 @@
       "dark": "#93a1ff"
     },
     {
+      "id": "dl.dataThirdFallback",
+      "kind": "token",
+      "var": "--dl-data-third-fallback",
+      "classic": "unset",
+      "default": "#00ace7",
+      "dark": "#34dfdf",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-data-third-fallback:"
+      }
+    },
+    {
       "id": "dl.dataThird",
       "kind": "token",
       "var": "--dl-data-third",
       "classic": "unset",
-      "default": "var(--ado-glow-accent, #00ace7)",
+      "default": "var(--ado-glow-accent, var(--dl-data-third-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-third:"
@@ -1007,7 +1022,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-third-rgb:"
-      }
+      },
+      "channels": true,
+      "dark": "var(--ado-glow-accent-rgb, 52, 223, 223)"
     },
     {
       "id": "dl.shadowColor",
@@ -1187,7 +1204,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-dark:"
-      }
+      },
+      "darkFixed": "The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes."
     },
     {
       "id": "dl.ringGap",
@@ -1221,7 +1239,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring-dark:"
-      }
+      },
+      "darkFixed": "The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark."
     },
     {
       "id": "dl.rXs",
@@ -1398,7 +1417,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ado-strong:"
-      }
+      },
+      "darkFixed": "Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes."
     },
     {
       "id": "dl.cloudBaseFallback",
