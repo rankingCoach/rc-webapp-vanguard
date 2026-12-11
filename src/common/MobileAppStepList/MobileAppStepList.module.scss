@@ -1,0 +1,36 @@
+@import "@styles/spacings";
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mobile-app-step-list-gap, #{$x1});
+  margin: var(--mobile-app-step-list-margin, 0);
+  padding: 0;
+  list-style: none;
+
+  b {
+    font-weight: bold;
+  }
+}
+
+// Top-aligned, so a step that wraps keeps its number beside its first line.
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: $x1_5;
+}
+
+// The reassurance line's mint badge, sized for a step number.
+.stepNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $x3;
+  height: $x3;
+  // Centres the circle on the first line of the step's text.
+  margin-top: $x0_25;
+  border-radius: 50%;
+  background: rgba(var(--ado-shader-light-end-col2-rgb), 0.18);
+  color: var(--ado-shader-light-end-col2);
+  --text-color: var(--ado-shader-light-end-col2);
+}
