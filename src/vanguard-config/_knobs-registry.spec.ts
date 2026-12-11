@@ -54,6 +54,9 @@ const sourceFiles = (dir: string): string[] =>
     .map((f) => path.join(dir, f))
     .filter((f) => !GENERATED.test(f));
 
+/** A read of a --dl-* token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
+const DL_READ = /[vV][aA][rR]\(\s*(--dl-[\w-]+)/g;
+
 describe('knob registry', () => {
   test('ids and CSS variables are unique', () => {
     const ids = knobs.map((k) => k.id);
@@ -139,7 +142,7 @@ describe('knob registry', () => {
     const problems: string[] = [];
     const used = new Set<string>();
     for (const file of sourceFiles('src')) {
-      for (const [, name] of read(file).matchAll(/var\(\s*(--dl-[a-z0-9-]+)/g)) {
+      for (const [, name] of read(file).matchAll(DL_READ)) {
         used.add(name);
         const knob = registered.get(name);
         if (knob) {
@@ -171,7 +174,7 @@ describe('knob registry', () => {
         continue;
       }
       const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-      for (const [, name] of plain.matchAll(/var\(\s*(--dl-[\w-]+)/g)) {
+      for (const [, name] of plain.matchAll(DL_READ)) {
         const knob = registered.get(name);
         if (knob ? knob.default === UNSET : !allowed.has(name)) problems.push(`${name} (${file}, compiled)`);
       }
@@ -179,6 +182,11 @@ describe('knob registry', () => {
     expect(problems).toEqual([]);
     expect(notCompiled).toEqual([]);
     expect(entries.length).toBeGreaterThan(300);
+  });
+
+  test('the --dl-* read pattern sees every spelling of var() (R1-12 F7)', () => {
+    const sample = '.a { color: VAR(--dl-r1-a); top: Var( --dl-r1-b); left: var(--dl-r1-c, 1px); }';
+    expect([...sample.matchAll(DL_READ)].map((m) => m[1])).toEqual(['--dl-r1-a', '--dl-r1-b', '--dl-r1-c']);
   });
 
   test('component-scoped --dl-* variables are not also knobs', () => {
