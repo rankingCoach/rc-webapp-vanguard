@@ -678,7 +678,7 @@ export const Discrepancy = (props: DiscrepancyProps) => {
             </AnimatedConditional>
 
             <RadioButtonGroup
-              value={selectedOption}
+              value={selectedOption ?? null}
               direction="row"
               formClassName={className}
               options={discrepancyOption.options.map((option) =>
@@ -694,7 +694,7 @@ export const Discrepancy = (props: DiscrepancyProps) => {
                   : option,
               )}
               name={`discrepancy-${divergency.type}`}
-              setRadioValueFn={(value) => {
+              onValueChange={(value) => {
                 onSelection && onSelection(value.toString() as DiscrepancySelectionType);
                 setSelectedOption(value);
                 if (divergency.type === ListingDataDivergencyType.BUSINESSTYPE) {

@@ -77,6 +77,7 @@ The last column shows how each OLD callback argument is rebuilt from the new `(n
 | Tabs | – | `onChange` → `onValueChange` | event, next |
 | Tabs | – | `onValueChange` → `onValueChange` | next, event |
 | Pagination | – | `onChange` → `onPageChange` | event, next |
+| RadioButtonGroup | – | `setRadioValueFn` → `onValueChange` | next |
 | StarRating | – | `onChange` → `onValueChange` | { value: next } |
 | DatePicker | – | `onChange` → `onValueChange` | next |
 | DateRangePicker | – | `onChange` → `onValueChange` | next, details.origin |
@@ -105,6 +106,8 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
 ## 5. Handler adapter shape
 
 A potentially nullish value on a renamed controlled boolean prop is coalesced to `false`. This preserves the 4.x off state when data is missing.
+
+RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selection and `null` for a controlled empty selection. When migrating `setRadioValueFn`, the codemod coalesces a potentially missing legacy `value` to `null` to retain control.
 
 1. **Inline arrow function:** rewritten in place.
    1. `e.target.value` / `e.target.checked` (including `currentTarget`) → the new first parameter.

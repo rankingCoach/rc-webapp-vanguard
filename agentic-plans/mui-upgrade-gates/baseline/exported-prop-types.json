@@ -137,6 +137,12 @@
           "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails<'item-press'>); codemod controlled-props"
         }
       ],
+      "RadioButtonGroup": [
+        {
+          "prop": "setRadioValueFn",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails<'item-press'>); codemod controlled-props"
+        }
+      ],
       "StarRating": [
         {
           "prop": "onChange",

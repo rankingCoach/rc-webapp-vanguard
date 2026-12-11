@@ -67,6 +67,16 @@ describe('controlled-props: input → output', () => {
       `${imp('StarRating')}<StarRating onValueChange={(value) => rate?.({ value: value })} />`,
     ],
     [
+      'RadioButtonGroup: keep a nullable legacy value controlled and rename the setter',
+      `${imp('RadioButtonGroup')}<RadioButtonGroup value={selected} setRadioValueFn={setSelected} />`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup value={selected ?? null} onValueChange={setSelected} />`,
+    ],
+    [
+      'RadioButtonGroup: preserve a definite falsy value and rewrite the inline setter',
+      `${imp('RadioButtonGroup')}<RadioButtonGroup value={0} setRadioValueFn={(selected) => save(selected)} />`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup value={0} onValueChange={(selected) => save(selected)} />`,
+    ],
+    [
       'DatePicker: same arguments → plain rename',
       `${imp('DatePicker')}<DatePicker value={d} onChange={setD} />`,
       `${imp('DatePicker')}<DatePicker value={d} onValueChange={setD} />`,
