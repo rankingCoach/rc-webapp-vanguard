@@ -3,7 +3,7 @@ import { PUB_SUB_EVENTS, pubSubService } from '@helpers/pub-sub';
 import { Slide, SlideProps } from '@mui/material';
 import { LineAlert } from '@vanguard/LineAlert/LineAlert';
 import React, { useEffect, useState } from 'react';
-import { Snackbar } from '../Snackbar/Snackbar';
+import { SnackbarMuiReference as Snackbar } from '../Snackbar/_Snackbar.mui-reference';
 import { SnackbarType } from './SnackBarService';
 
 type Props = NonNullable<unknown>;

@@ -76,11 +76,11 @@ test('Snackbar ignores a themed close callback; the explicit callback still runs
   const theme = createTheme({ components: { MuiSnackbar: { defaultProps: { onClose: themed } } } });
   render(
     <ThemeProvider theme={theme}>
-      <Snackbar open message="Hello" onClose={local} />
+      <Snackbar open message="Hello" onOpenChange={local} />
     </ThemeProvider>,
   );
   fireEvent.keyDown(document, { key: 'Escape' });
-  expect(local).toHaveBeenCalledWith(expect.anything(), 'escapeKeyDown');
+  expect(local).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'escape-key', event: expect.any(KeyboardEvent) }));
   expect(themed).not.toHaveBeenCalled();
 });
 

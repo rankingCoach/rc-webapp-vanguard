@@ -126,122 +126,148 @@ describe('Snackbar (MUI Snackbar contract)', () => {
     });
   });
 
-  describe('onClose reasons', () => {
-    it("autoHideDuration: calls onClose(null, 'timeout') after the duration", () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" autoHideDuration={3000} onClose={onClose} />);
+  describe('onOpenChange reasons', () => {
+    it('reports the native Escape and outside touch and leaves visibility controlled', () => {
+      const onOpenChange = vi.fn();
+      const props = { onOpenChange };
+      const view = render(
+        <>
+          <button type="button">Outside</button>
+          <Snackbar {...props} open message="Saved" />
+        </>,
+      );
+      armClickAway();
+      const escape = new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' });
+      const touch = new TouchEvent('touchend', { bubbles: true });
+
+      fireEvent(document, escape);
+      fireEvent(screen.getByText('Outside'), touch);
+
+      expect(onOpenChange.mock.calls).toEqual([
+        [false, { reason: 'escape-key', source: 'keyboard', event: escape }],
+        [false, { reason: 'outside-press', source: 'touch', event: touch }],
+      ]);
+      expect(screen.getByRole('alert')).toHaveTextContent('Saved');
+      view.rerender(<Snackbar {...props} open={false} message="Saved" />);
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it("autoHideDuration: emits a timeout close request after the duration", () => {
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" autoHideDuration={3000} onOpenChange={onOpenChange} />);
 
       act(() => vi.advanceTimersByTime(2999));
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       act(() => vi.advanceTimersByTime(1));
 
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose.mock.calls[0]).toEqual([null, 'timeout']);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0]).toEqual([false, { reason: 'timeout', source: 'programmatic', event: undefined }]);
     });
 
     it('autoHideDuration: no timeout without autoHideDuration', () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" onClose={onClose} />);
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" onOpenChange={onOpenChange} />);
 
       act(() => vi.advanceTimersByTime(60_000));
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
     });
 
     it('autoHideDuration: hovering the snackbar pauses the timer, leaving resumes it (resumeHideDuration)', () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" autoHideDuration={3000} resumeHideDuration={500} onClose={onClose} />);
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" autoHideDuration={3000} resumeHideDuration={500} onOpenChange={onOpenChange} />);
 
       act(() => vi.advanceTimersByTime(2000));
       fireEvent.mouseEnter(getRoot()!);
       act(() => vi.advanceTimersByTime(5000));
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       fireEvent.mouseLeave(getRoot()!);
       act(() => vi.advanceTimersByTime(499));
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       act(() => vi.advanceTimersByTime(1));
-      expect(onClose.mock.calls[0]).toEqual([null, 'timeout']);
+      expect(onOpenChange.mock.calls[0]).toEqual([false, { reason: 'timeout', source: 'programmatic', event: undefined }]);
     });
 
     it('autoHideDuration: window blur pauses the timer, focus resumes it', () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" autoHideDuration={1000} onClose={onClose} />);
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" autoHideDuration={1000} onOpenChange={onOpenChange} />);
 
       act(() => {
         window.dispatchEvent(new Event('blur'));
       });
       act(() => vi.advanceTimersByTime(5000));
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
 
       act(() => {
         window.dispatchEvent(new Event('focus'));
       });
       act(() => vi.advanceTimersByTime(1000));
-      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
     });
 
-    it("Escape on the document calls onClose(event, 'escapeKeyDown')", () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" onClose={onClose} />);
+    it("Escape on the document requests close with escape-key", () => {
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" onOpenChange={onOpenChange} />);
 
       fireEvent.keyDown(document, { key: 'Escape' });
 
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose.mock.calls[0][0].type).toBe('keydown');
-      expect(onClose.mock.calls[0][1]).toBe('escapeKeyDown');
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0]).toEqual([false, { reason: 'escape-key', source: 'keyboard', event: expect.any(KeyboardEvent) }]);
     });
 
-    it("a click outside calls onClose(event, 'clickaway') once the listener is armed", () => {
-      const onClose = vi.fn();
+    it("a click outside requests close with outside-press once the listener is armed", () => {
+      const onOpenChange = vi.fn();
       render(
         <>
           <button>{'outside'}</button>
-          <Snackbar open message="Hi" onClose={onClose} />
+          <Snackbar open message="Hi" onOpenChange={onOpenChange} />
         </>,
       );
       armClickAway();
 
       fireEvent.click(screen.getByText('outside'));
 
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose.mock.calls[0][0].type).toBe('click');
-      expect(onClose.mock.calls[0][1]).toBe('clickaway');
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0][0]).toBe(false);
+      expect(onOpenChange.mock.calls[0][1].event.type).toBe('click');
+      expect(onOpenChange.mock.calls[0][1].reason).toBe('outside-press');
     });
 
     it('a click inside the snackbar is not a clickaway', () => {
-      const onClose = vi.fn();
-      render(<Snackbar open message="Hi" onClose={onClose} />);
+      const onOpenChange = vi.fn();
+      render(<Snackbar open message="Hi" onOpenChange={onOpenChange} />);
       armClickAway();
 
       fireEvent.click(screen.getByRole('alert'));
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
     });
 
     it('[MUI out] ClickAwayListenerProps.mouseEvent is ignored with a dev warning; the built-in click trigger stays (was: changes the trigger)', () => {
-      const onClose = vi.fn();
+      const onOpenChange = vi.fn();
       render(
         <>
           <button>{'outside'}</button>
-          <Snackbar open message="Hi" onClose={onClose} ClickAwayListenerProps={{ mouseEvent: 'onMouseDown' }} />
+          <Snackbar open message="Hi" onOpenChange={onOpenChange} ClickAwayListenerProps={{ mouseEvent: 'onMouseDown' }} />
         </>,
       );
       armClickAway();
 
       fireEvent.click(screen.getByText('outside'));
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose.mock.calls[0][1]).toBe('clickaway');
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0][1].reason).toBe('outside-press');
       warnedOnce('ClickAwayListenerProps');
     });
 
-    it('[MUI out] ClickAwayListenerProps.onClickAway is ignored with a dev warning; onClose gets the clickaway (was: [v5-quirk] replaces the handler)', () => {
-      const onClose = vi.fn();
+    it('[MUI out] ClickAwayListenerProps.onClickAway is ignored with a dev warning; onOpenChange gets the clickaway (was: [v5-quirk] replaces the handler)', () => {
+      const onOpenChange = vi.fn();
       const onClickAway = vi.fn();
       render(
         <>
           <button>{'outside'}</button>
-          <Snackbar open message="Hi" onClose={onClose} ClickAwayListenerProps={{ onClickAway }} />
+          <Snackbar open message="Hi" onOpenChange={onOpenChange} ClickAwayListenerProps={{ onClickAway }} />
         </>,
       );
       armClickAway();
@@ -249,18 +275,18 @@ describe('Snackbar (MUI Snackbar contract)', () => {
       fireEvent.click(screen.getByText('outside'));
 
       expect(onClickAway).not.toHaveBeenCalled();
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose.mock.calls[0][1]).toBe('clickaway');
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange.mock.calls[0][1].reason).toBe('outside-press');
       warnedOnce('ClickAwayListenerProps');
     });
 
     it('a closed snackbar ignores Escape', () => {
-      const onClose = vi.fn();
-      render(<Snackbar open={false} message="Hi" onClose={onClose} />);
+      const onOpenChange = vi.fn();
+      render(<Snackbar open={false} message="Hi" onOpenChange={onOpenChange} />);
 
       fireEvent.keyDown(document, { key: 'Escape' });
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
     });
   });
 

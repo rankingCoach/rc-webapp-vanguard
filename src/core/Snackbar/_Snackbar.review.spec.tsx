@@ -1,6 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LEGACY_REASON_TO_CHANGE_REASON } from '../../primitives/core/change-details';
 import { defaultLayerStack } from '../../primitives/core/layer-stack';
 import { SnackbarMuiReference } from './_Snackbar.mui-reference';
 import { Snackbar } from './Snackbar';
@@ -11,6 +12,12 @@ import { Snackbar } from './Snackbar';
  */
 type Impl = 'mui' | 'own';
 const C = (impl: Impl) => (impl === 'mui' ? SnackbarMuiReference : Snackbar) as React.ElementType;
+
+type CloseRequest = [boolean, string];
+const trackClose = (impl: Impl, requests: CloseRequest[]) =>
+  impl === 'mui'
+    ? { onClose: (_event: unknown, reason: string) => requests.push([false, LEGACY_REASON_TO_CHANGE_REASON[reason]]) }
+    : { onOpenChange: (open: boolean, details: { reason: string }) => requests.push([open, details.reason]) };
 
 afterEach(() => {
   vi.useRealTimers();
@@ -37,23 +44,22 @@ describe('own Snackbar equals MUI (review cases)', () => {
     expect(go('own')).toEqual(go('mui'));
   });
 
-  it('onClose supplied after opening still receives the auto-hide timeout', () => {
+  it('a close callback supplied after opening still receives the auto-hide timeout', () => {
     const go = (impl: Impl) => {
       vi.useFakeTimers();
       const D = C(impl);
-      const onClose = vi.fn();
+      const requests: CloseRequest[] = [];
       const view = render(<D open autoHideDuration={1000} message="Saved" />);
       act(() => {
         vi.advanceTimersByTime(500);
       });
-      view.rerender(<D open autoHideDuration={1000} message="Saved" onClose={onClose} />);
+      view.rerender(<D open autoHideDuration={1000} message="Saved" {...trackClose(impl, requests)} />);
       act(() => {
         vi.advanceTimersByTime(600);
       });
-      const reasons = onClose.mock.calls.map((c) => c[1]);
       view.unmount();
       vi.useRealTimers();
-      return reasons;
+      return requests;
     };
     expect(go('own')).toEqual(go('mui'));
   });
@@ -62,9 +68,9 @@ describe('own Snackbar equals MUI (review cases)', () => {
     const go = (impl: Impl) => {
       vi.useFakeTimers();
       const D = C(impl);
-      const onClose = vi.fn();
+      const requests: CloseRequest[] = [];
       const view = render(
-        <D open onClose={onClose} action={<button type="button">{'More'}</button>} message="Saved" />,
+        <D open {...trackClose(impl, requests)} action={<button type="button">{'More'}</button>} message="Saved" />,
       );
       act(() => {
         vi.advanceTimersByTime(10);
@@ -75,10 +81,9 @@ describe('own Snackbar equals MUI (review cases)', () => {
       const layer = defaultLayerStack.push(() => modal, action);
       fireEvent.click(modal);
       defaultLayerStack.remove(layer);
-      const reasons = onClose.mock.calls.map((c) => c[1]);
       view.unmount();
       vi.useRealTimers();
-      return reasons;
+      return requests;
     };
     expect(go('own')).toEqual(go('mui'));
   });
