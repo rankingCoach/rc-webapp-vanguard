@@ -4,6 +4,11 @@
 @layer vanguard.defaults {
   body[data-design-language] {
     --dl-accent: var(--p500, #006a85);
+    --dl-fg: light-dark(#263349, #f6f9fc);
+    --dl-fg-muted: light-dark(#506586, #b9c5d8);
+    --dl-surface-variant: light-dark(#f2f5f9, #01040b);
+    --dl-surface: light-dark(#ffffff, #18212f);
+    --dl-danger-action-hover-base: light-dark(#5c0a05, #ffece6);
     --dl-accent-rgb: var(--p500-rgb, 0, 106, 133);
     --dl-accent-strong: var(--p700, #00495d);
     --dl-ctl-radius: var(--buttons-border-radius, 999px);

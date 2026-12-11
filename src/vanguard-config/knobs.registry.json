@@ -210,6 +210,66 @@
       }
     },
     {
+      "id": "dl.fg",
+      "kind": "token",
+      "var": "--dl-fg",
+      "classic": "unset",
+      "default": "#263349",
+      "dark": "#f6f9fc",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-fg:"
+      }
+    },
+    {
+      "id": "dl.fgMuted",
+      "kind": "token",
+      "var": "--dl-fg-muted",
+      "classic": "unset",
+      "default": "#506586",
+      "dark": "#b9c5d8",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-fg-muted:"
+      }
+    },
+    {
+      "id": "dl.surfaceVariant",
+      "kind": "token",
+      "var": "--dl-surface-variant",
+      "classic": "unset",
+      "default": "#f2f5f9",
+      "dark": "#01040b",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-surface-variant:"
+      }
+    },
+    {
+      "id": "dl.surface",
+      "kind": "token",
+      "var": "--dl-surface",
+      "classic": "unset",
+      "default": "#ffffff",
+      "dark": "#18212f",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-surface:"
+      }
+    },
+    {
+      "id": "dl.dangerActionHoverBase",
+      "kind": "token",
+      "var": "--dl-danger-action-hover-base",
+      "classic": "unset",
+      "default": "#5c0a05",
+      "dark": "#ffece6",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-danger-action-hover-base:"
+      }
+    },
+    {
       "id": "dl.accentRgb",
       "kind": "token",
       "var": "--dl-accent-rgb",
