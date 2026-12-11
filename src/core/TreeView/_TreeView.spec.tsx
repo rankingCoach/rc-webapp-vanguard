@@ -21,7 +21,7 @@ const Tree = (props: Partial<TreeViewProps>) => (
 
 const Controlled = () => {
   const [expanded, setExpanded] = useState<string[]>([]);
-  return <Tree expanded={expanded} onNodeToggle={(_event, nodeIds) => setExpanded(nodeIds)} />;
+  return <Tree expanded={expanded} onExpandedChange={setExpanded} />;
 };
 
 const item = (label: string) => screen.getByTestId(`tree-item-${label === 'Leaf' ? 'leaf' : label.toLowerCase()}`);
@@ -37,18 +37,18 @@ describe('TreeView', () => {
   });
 
   test('defaultExpanded opens nested groups (uncontrolled) and clicking toggles them', () => {
-    const onNodeToggle = vi.fn();
-    render(<Tree defaultExpanded={['root']} onNodeToggle={onNodeToggle} />);
+    const onExpandedChange = vi.fn();
+    render(<Tree defaultExpanded={['root']} onExpandedChange={onExpandedChange} />);
     expect(screen.getByRole('group')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('tree-item-a-content'));
-    expect(onNodeToggle).toHaveBeenLastCalledWith(expect.anything(), ['a', 'root']);
+    expect(onExpandedChange).toHaveBeenLastCalledWith(['a', 'root'], expect.objectContaining({ event: expect.anything() }));
     expect(screen.getByText('A1')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('tree-item-a-content'));
-    expect(onNodeToggle).toHaveBeenLastCalledWith(expect.anything(), ['root']);
+    expect(onExpandedChange).toHaveBeenLastCalledWith(['root'], expect.objectContaining({ event: expect.anything() }));
     expect(screen.queryByText('A1')).not.toBeInTheDocument();
   });
 
-  test('controlled expanded only changes through onNodeToggle', () => {
+  test('controlled expanded only changes through onExpandedChange', () => {
     render(<Controlled />);
     fireEvent.click(screen.getByTestId('tree-item-root-content'));
     expect(item('Root')).toHaveAttribute('aria-expanded', 'true');
@@ -58,27 +58,27 @@ describe('TreeView', () => {
     expect(screen.getAllByTestId('tree-item-root')[1]).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('selection: controlled selected marks the node, clicks call onNodeSelect', () => {
-    const onNodeSelect = vi.fn();
-    render(<Tree selected="leaf" onNodeSelect={onNodeSelect} />);
+  test('selection: controlled value marks the node, clicks call onValueChange', () => {
+    const onValueChange = vi.fn();
+    render(<Tree value="leaf" onValueChange={onValueChange} />);
     expect(item('Leaf')).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByTestId('tree-item-root-content'));
-    expect(onNodeSelect).toHaveBeenCalledWith(expect.anything(), 'root');
+    expect(onValueChange).toHaveBeenCalledWith('root', expect.objectContaining({ event: expect.anything() }));
     expect(item('Leaf')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('disabled nodes neither select nor toggle', () => {
-    const onNodeSelect = vi.fn();
-    render(<Tree defaultExpanded={['root']} onNodeSelect={onNodeSelect} />);
+    const onValueChange = vi.fn();
+    render(<Tree defaultExpanded={['root']} onValueChange={onValueChange} />);
     fireEvent.click(screen.getByTestId('tree-item-b-content'));
-    expect(onNodeSelect).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(item('B')).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('a label click handler that stops propagation does not toggle (UnitTestSideBar pattern)', () => {
-    const onNodeToggle = vi.fn();
+    const onExpandedChange = vi.fn();
     render(
-      <TreeView onNodeToggle={onNodeToggle}>
+      <TreeView onExpandedChange={onExpandedChange}>
         <TreeItem
           nodeId="p"
           label={
@@ -92,7 +92,7 @@ describe('TreeView', () => {
       </TreeView>,
     );
     fireEvent.click(screen.getByTestId('stop'));
-    expect(onNodeToggle).not.toHaveBeenCalled();
+    expect(onExpandedChange).not.toHaveBeenCalled();
   });
 
   test('per-item expand/collapse icons and labelClassName', () => {
@@ -116,8 +116,8 @@ describe('TreeView', () => {
   });
 
   test('keyboard: arrows move focus and expand/collapse, Enter selects and toggles', () => {
-    const onNodeSelect = vi.fn();
-    render(<Tree onNodeSelect={onNodeSelect} />);
+    const onValueChange = vi.fn();
+    render(<Tree onValueChange={onValueChange} />);
     const tree = screen.getByRole('tree');
     fireEvent.focus(tree);
     expect(item('Root')).toHaveFocus();
@@ -126,7 +126,7 @@ describe('TreeView', () => {
     fireEvent.keyDown(item('Root'), { key: 'ArrowDown' });
     expect(item('A')).toHaveFocus();
     fireEvent.keyDown(item('A'), { key: 'Enter' });
-    expect(onNodeSelect).toHaveBeenCalledWith(expect.anything(), 'a');
+    expect(onValueChange).toHaveBeenCalledWith('a', expect.objectContaining({ event: expect.anything() }));
     expect(item('A')).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(item('A'), { key: 'ArrowLeft' });
     expect(item('A')).toHaveAttribute('aria-expanded', 'false');

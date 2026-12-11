@@ -144,6 +144,24 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, NonCancelableChangeDetails with origin); codemod controlled-props"
         }
+      ],
+      "TreeView": [
+        {
+          "prop": "selected",
+          "reason": "D8 (5.0): renamed to value; codemod controlled-props"
+        },
+        {
+          "prop": "defaultSelected",
+          "reason": "D8 (5.0): renamed to defaultValue; codemod controlled-props"
+        },
+        {
+          "prop": "onNodeSelect",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails); codemod controlled-props"
+        },
+        {
+          "prop": "onNodeToggle",
+          "reason": "D8 (5.0): renamed to onExpandedChange(expanded, ChangeDetails); codemod controlled-props"
+        }
       ]
     }
   }
