@@ -1,0 +1,173 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/surfaces";
+@import "@styles/design-language";
+
+/**
+ * Card
+ * ---
+ */
+.card {
+  background: var(--fn-bg-surface);
+  box-shadow: 0 8px 24px rgba(var(--fn-shadow-rgb), 0.025), 0 4px 8px rgba(var(--fn-shadow-rgb), 0.05), 0 2px 2px rgba(var(--fn-shadow-rgb), 0.08);
+  margin-bottom: 24px;
+  border-radius: 8px;
+
+  &.hide-borders {
+    box-shadow: none;
+  }
+
+  // Design language (GST-25, GST-80): a white card, so what it holds is tinted (the quiet "Reply" pill, the reply
+  // actions); a standalone card takes the one card shadow and the page radius.
+  @include design-language {
+    @include card-ground;
+  }
+}
+
+.card:not(.hide-borders):not(.inside-surface-card):not(.minimalTheme):not(.compactCard) {
+  @include design-language {
+    border-radius: var(--dl-r-2xl);
+    box-shadow: var(--dl-sh-card);
+
+    // the status line follows the card's corners
+    > .cardContainer {
+      border-radius: inherit;
+    }
+  }
+}
+
+.cardContainer {
+  padding: 16px 32px 32px 32px;
+  border-radius: 8px;
+
+  &.bad {
+    box-shadow: inset 0 2px 0 var(--e500);
+  }
+
+  &.neutral {
+    box-shadow: inset 0 2px 0 var(--w500);
+  }
+
+  &.good {
+    box-shadow: inset 0 2px 0 var(--s500);
+  }
+
+  &.hide-borders {
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+  }
+}
+
+/**
+ * THEME: Compact (ADO chat — owner 2026-10-26)
+ * ---
+ */
+.compactCard {
+  &.card {
+    margin-bottom: $x1_5;
+  }
+}
+
+.compactContainer {
+  &.cardContainer {
+    padding: $card-padding;
+  }
+
+  .recommendation {
+    margin-bottom: $x1;
+    padding-top: $x0_5;
+  }
+
+  .messageContainer {
+    margin-bottom: $x1_5;
+  }
+
+  .withoutReplies {
+    margin-bottom: $x1_5;
+  }
+}
+
+
+// Inside a SurfaceCard (cards layouts): the SurfaceCard draws the surface; no own frame, no status line (D-AW-278-3).
+.card.inside-surface-card {
+  background: none;
+  box-shadow: none;
+  margin-bottom: 0;
+  border-radius: 0;
+}
+
+.cardContainer.inside-surface-card {
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  // Long unbroken text (a pasted URL) must wrap inside the card instead of being clipped by it.
+  overflow-wrap: anywhere;
+
+  // The last block's bottom margin (36px message without replies) would add a gap above the card's padding.
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+/**
+ * THEME: Minimal
+ * ---
+ */
+ .minimalTheme {
+  &.card {
+    background: var(--fn-bg-surface);
+    box-shadow: none !important;
+    border: 1px solid var(--fn-brd-gl) !important;
+  }
+  .cardContainer {
+    padding: 16px;
+  }
+  .bad,
+  .neutral,
+  .good {
+    box-shadow: unset;
+  }
+}
+
+/**
+ * Content
+ * ---
+ */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+
+/**
+ * Recommendation
+ */
+.recommendation {
+  display: flex;
+  align-items: center;
+  padding-top: 8px;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+/**
+ * Rating
+ */
+.rating {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/**
+ * Message
+ */
+.messageContainer {
+  margin-bottom: 20px;
+}
+
+.withoutReplies {
+  margin-bottom: 36px;
+}

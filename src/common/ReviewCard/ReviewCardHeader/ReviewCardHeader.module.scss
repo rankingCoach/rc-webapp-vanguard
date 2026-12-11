@@ -1,0 +1,162 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
+
+/**
+ * Compact (ADO chat, owner 2026-10-26): icon + name + stars on one row, wrapping the rating under the row when the
+ * width doesn't fit both; the chip + date sit on a slim second row.
+ * ---
+ */
+.headerCompact {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  margin-bottom: $x1_5;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.platformIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.name {
+  min-width: 0;
+}
+
+.ratingCompact {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  flex: 0 0 auto;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.header {
+  background: var(--fn-bg-surface);
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  margin-bottom: 16px;
+
+  @include media("<tablet") {
+    flex-direction: column;
+    margin-bottom: 24px;
+  }
+
+  .headerAvatar {
+    display: flex;
+    justify-content: center;
+
+    @include media("<tablet") {
+      justify-content: flex-start;
+      margin-bottom: 10px;
+      order: 2;
+    }
+  }
+
+  .sourceContainer {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding-left: 12px;
+    padding-right: 12px;
+
+    @include media("<tablet") {
+      padding: 0;
+      order: 3;
+    }
+
+    &.inside-surface-card {
+      min-width: 0;
+    }
+
+    // Inside a card a long directory name ellipsizes; the "From" label stays whole.
+    .from-prefix {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .directory-name {
+      min-width: 0;
+    }
+  }
+
+  .statusContainer {
+    display: flex;
+    align-items: flex-end;
+    flex-direction: column;
+
+    @include media("<tablet") {
+      order: 1;
+      justify-content: space-between;
+      flex-direction: row-reverse;
+      margin-bottom: 20px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ReputationReviewsDate {
+      margin-top: 4px;
+    }
+  }
+
+  // Design language below 1025 px (SWP-23, GST-80): one row as on desktop, the source logo, the author with "From …"
+  // and, at the right, the status tag over the date (today three stacked rows).
+  @include design-language {
+    @include media("<tablet") {
+      flex-direction: row;
+      align-items: center;
+      gap: $x1_5;
+      margin-bottom: $x2;
+
+      .headerAvatar {
+        order: 0;
+        flex: none;
+        margin-bottom: 0;
+      }
+
+      .sourceContainer {
+        order: 0;
+        min-width: 0;
+        padding: 0;
+      }
+
+      .statusContainer {
+        order: 0;
+        flex: none;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: $x0_5;
+        margin-bottom: 0;
+
+        .ReputationReviewsDate {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+}
+
+.logoTitle {
+  display: flex;
+  align-items: center;
+}

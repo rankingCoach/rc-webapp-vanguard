@@ -1,0 +1,9 @@
+@import "@styles/spacings";
+
+// pinned to the end of the reply's header row
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  margin-left: auto;
+}

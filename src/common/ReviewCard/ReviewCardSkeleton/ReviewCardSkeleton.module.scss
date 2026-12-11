@@ -1,0 +1,85 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+// Mirrors ReviewCard's `.card` + `.cardContainer` frame (background / shadow / radius / padding) so the loading
+// state occupies the same shape the loaded card will.
+.card {
+  background: var(--fn-bg-surface);
+  box-shadow: 0 8px 24px rgba(var(--fn-shadow-rgb), 0.025), 0 4px 8px rgba(var(--fn-shadow-rgb), 0.05),
+    0 2px 2px rgba(var(--fn-shadow-rgb), 0.08);
+  border-radius: 8px;
+}
+
+.container {
+  padding: 16px 32px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.avatar {
+  flex-shrink: 0;
+}
+
+.sourceCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.statusCol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+// Inside a SurfaceCard (cards layouts): the SurfaceCard draws the frame and the padding; the header mirrors
+// ReviewCardHeader's stacked order below tablet (status row, avatar, author).
+.card.inside-surface-card {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+
+  .container {
+    padding: 0;
+  }
+
+  .header {
+    @include media("<tablet") {
+      flex-direction: column;
+      gap: $x2;
+    }
+  }
+
+  .statusCol {
+    @include media("<tablet") {
+      order: -1;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: center;
+      align-self: stretch;
+    }
+  }
+
+  .sourceCol {
+    @include media("<tablet") {
+      flex: none;
+      align-self: stretch;
+    }
+  }
+}
