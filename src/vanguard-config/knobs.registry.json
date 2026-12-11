@@ -1087,6 +1087,37 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-notice-blur:"
       }
+    },
+    {
+      "id": "drawer.paperRadius",
+      "kind": "token",
+      "var": "--vgk-drawer-paper-radius",
+      "cobrand": "shape",
+      "classic": "0",
+      "default": "var(--dl-r-2xl)",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      }
+    },
+    {
+      "id": "drawer.paperShadow",
+      "kind": "token",
+      "var": "--vgk-drawer-paper-shadow",
+      "classic": "var(--Paper-shadow)",
+      "default": "var(--dl-sh-pop)",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      }
+    },
+    {
+      "id": "drawer.veil",
+      "kind": "token",
+      "var": "--vgk-drawer-veil",
+      "classic": "rgba(0, 0, 0, 0.5)",
+      "default": "var(--dl-veil)",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      }
     }
   ]
 }

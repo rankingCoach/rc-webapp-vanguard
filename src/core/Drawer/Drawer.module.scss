@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/design-language";
 
 .drawer {
   display: grid;
@@ -79,4 +80,37 @@ h3 {
   grid-row: 2;
   min-inline-size: 0;
   max-inline-size: 100%;
+}
+// Default look (knobs drawer.*, src/vanguard-config): the paper of this drawer (not the bare primitive) under the switch.
+// Unlayered like the ported paper CSS it overrides (:where, unlayered); the values come from the knobs, the classic
+// values are the fallbacks. Formerly rc-webapp's design-language-global.scss (P25, SWP-52).
+:global(.MuiDrawer-modal):has(> :global(.MuiDrawer-paper) > .drawer) > :global(.MuiBackdrop-root):not(:global(.MuiBackdrop-invisible)) {
+  @include design-language {
+    background-color: var(--vgk-drawer-veil, rgba(0, 0, 0, 0.5));
+  }
+}
+
+:global(.MuiDrawer-paper):has(> .drawer) {
+  @include design-language {
+    overflow: hidden;
+    box-shadow: var(--vgk-drawer-paper-shadow, var(--Paper-shadow));
+
+    &[data-anchor="right"] {
+      border-radius: var(--vgk-drawer-paper-radius, 0) 0 0 var(--vgk-drawer-paper-radius, 0);
+    }
+
+    &[data-anchor="left"] {
+      border-radius: 0 var(--vgk-drawer-paper-radius, 0) var(--vgk-drawer-paper-radius, 0) 0;
+    }
+
+    // below 768 px the whole screen, without a radius
+    @media (max-width: 767px) {
+      width: 100vw;
+      border-radius: 0;
+
+      > .drawer {
+        inline-size: 100vw;
+      }
+    }
+  }
 }
