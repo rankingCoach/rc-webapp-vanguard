@@ -3,6 +3,7 @@ import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorato
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { DrawerService } from '@vanguard/Drawer';
+import { DrawerRoot } from '@vanguard/Drawer/DrawerRoot/DrawerRoot';
 import { Text } from '@vanguard/Text/Text';
 import { useEffect } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
@@ -72,14 +73,18 @@ const DrawerContent = (props: DrawerContentProps) => {
   );
 };
 
-/** Opens the drawer on mount (the story runner closes drawers before each story). */
+/** Opens the drawer on mount; Vanguard's Storybook mounts no DrawerRoot globally, so the story does. */
 const OpenOnMount = (props: Omit<DrawerContentProps, 'onClose'>) => {
   const { withFooter, width } = props;
   useEffect(() => {
     const id = DrawerService.open(<DrawerContent withFooter={withFooter} width={width} />, { anchor: 'right' });
     return () => DrawerService.close(id);
   }, [withFooter, width]);
-  return <div style={{ minHeight: '100vh' }} />;
+  return (
+    <div style={{ minHeight: '100vh' }}>
+      <DrawerRoot />
+    </div>
+  );
 };
 
 const shellIsReady = async () => {
