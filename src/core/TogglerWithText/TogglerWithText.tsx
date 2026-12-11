@@ -43,9 +43,14 @@ const TogglerOption = (child: TogglerOption, active: boolean, activeTextColor: s
   return child.component;
 };
 
-export const TogglerWithText = (props: TogglerWithTextProps) => {
+type TogglerWithTextControlProps = TogglerWithTextProps & {
+  onLegacyChange?: (selection: string) => void;
+};
+
+export const TogglerWithTextControl = (props: TogglerWithTextControlProps) => {
   const {
     onValueChange,
+    onLegacyChange,
     left,
     right,
     testId,
@@ -61,12 +66,16 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
   const [state, setState] = useState<TogglerState>(togglerState);
 
   const handleOptionClick = (side: TogglerState, option: TogglerOption, event: React.MouseEvent) => {
-    const details = detailsFromEvent('item-press', event) as ChangeDetails<'item-press'>;
-    onValueChange?.(typeof option === 'string' ? option : option.value, details);
-    if (details.canceled) return;
+    const selection = typeof option === 'string' ? option : option.value;
+    if (onValueChange) {
+      const details = detailsFromEvent('item-press', event) as ChangeDetails<'item-press'>;
+      onValueChange(selection, details);
+      if (details.canceled) return;
+    }
 
     setState(side);
     setLeftActive?.(side === 'left');
+    onLegacyChange?.(selection);
   };
 
   return (
@@ -107,3 +116,5 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
     </ComponentContainer>
   );
 };
+
+export const TogglerWithText = (props: TogglerWithTextProps) => <TogglerWithTextControl {...props} />;

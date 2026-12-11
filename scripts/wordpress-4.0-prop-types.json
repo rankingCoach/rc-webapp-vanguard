@@ -1,0 +1,11 @@
+{
+  "baseline": {
+    "package": "@rankingcoach/vanguard",
+    "version": "4.0.0-release-ui-sdk.840",
+    "sha256": "c8c2663b4dcb78d5afb17ddb2c0f5cd8a30dbb59e22c052c62b2a266dd2cad95",
+    "entry": "dist-wordpress/types/index.d.ts"
+  },
+  "sourceTsconfig": "tsconfig.json",
+  "strictProps": true,
+  "allow": { "removed": {}, "wasAny": {} }
+}

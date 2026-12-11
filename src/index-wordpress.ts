@@ -65,8 +65,9 @@ export { Select } from './core/Select/Select.tsx';
 
 // Tabs
 export type { TabProps } from './core/Tabs/Tab/Tab.tsx';
-export type { TabConfig, TabsProps } from './core/Tabs/Tabs.tsx';
-export { Tabs } from './core/Tabs/Tabs.tsx';
+export type { TabConfig } from './core/Tabs/Tabs.tsx';
+export type { TabsProps } from './wordpress/Tabs.tsx';
+export { Tabs } from './wordpress/Tabs.tsx';
 
 // Icon
 export type { IconProps } from './core/Icon/Icon.tsx';
@@ -143,8 +144,9 @@ export type { SkeletonProps } from './core/Skeleton/Skeleton.tsx';
 export { Skeleton, SkeletonTypes } from './core/Skeleton/Skeleton.tsx';
 
 // TogglerWithText
-export type { TogglerOption, TogglerState, TogglerWithTextProps } from './core/TogglerWithText/TogglerWithText.tsx';
-export { TogglerWithText } from './core/TogglerWithText/TogglerWithText.tsx';
+export type { TogglerOption, TogglerState } from './core/TogglerWithText/TogglerWithText.tsx';
+export type { TogglerWithTextProps } from './wordpress/TogglerWithText.tsx';
+export { TogglerWithText } from './wordpress/TogglerWithText.tsx';
 
 // EditableCard
 export type { EditableCardProps, EditableCardTitleAIType } from './common/EditableCard/EditableCard.tsx';
