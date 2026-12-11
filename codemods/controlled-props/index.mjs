@@ -47,7 +47,7 @@ const firstParamName = (handler) => {
 
 // Bind just this AST. The transform needs lexical symbols, so no project config, libraries, or imports are loaded.
 const checkerFor = (sf) =>
-  ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], allowJs: true, jsx: ts.JsxEmit.Preserve }, {
+  ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], allowJs: true, jsx: ts.JsxEmit.Preserve, strictNullChecks: true }, {
     getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
     getDefaultLibFileName: () => '',
     writeFile: () => {},
@@ -80,7 +80,8 @@ const referencesTo = (node, binding, checker) => {
 /** `p.target.<key>` around a reference, or null. */
 const targetAccess = (ref, key) => {
   const a = ref.parent;
-  if (!ts.isPropertyAccessExpression(a) || a.expression !== ref || a.name.text !== 'target') return null;
+  if (!ts.isPropertyAccessExpression(a) || a.expression !== ref ||
+      (a.name.text !== 'target' && a.name.text !== 'currentTarget')) return null;
   const b = a.parent;
   if (!ts.isPropertyAccessExpression(b) || b.expression !== a || b.name.text !== key) return null;
   return b;
@@ -125,7 +126,7 @@ const isNoop = (body) =>
   (ts.isIdentifier(body) && body.text === 'undefined') ||
   ts.isVoidExpression(body);
 
-const rewriteInline = (fn, handler, sf, checker) => {
+const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
   if (handler.open && fn.parameters.length === 0 && isNoop(fn.body)) return { text: null, flags: [] };
   const taken = identifiersIn(fn);
   const bodyStart = fn.body.getStart(sf);
@@ -190,6 +191,10 @@ const rewriteInline = (fn, handler, sf, checker) => {
   if (detailFields.length) {
     if (!newParams.length) newParams.push(`_${preferred}`);
     newParams.push(`{ ${detailFields.join(', ')} }`);
+  }
+  if (scalarSlider && firstName) {
+    const statements = ts.isBlock(fn.body) ? body.slice(1, -1) : `return ${body};`;
+    body = `{ if (typeof ${firstName} !== 'number') return; ${statements} }`;
   }
   const asyncKw = fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) ? 'async ' : '';
   return { text: `${asyncKw}(${newParams.join(', ')}) => ${body}`, flags };
@@ -258,6 +263,77 @@ const sameNameShape = (expr, checker) => {
 
 const jsxExpression = (attribute) =>
   attribute?.initializer && ts.isJsxExpression(attribute.initializer) ? attribute.initializer.expression : undefined;
+
+const constituents = (type) => type.isUnion() ? type.types : [type];
+const nullish = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+
+const nullableBooleanValue = (expr, sf, checker) => {
+  const members = constituents(checker.getTypeAtLocation(expr));
+  if (!members.some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return undefined;
+
+  const value = ts.skipOuterExpressions(expr);
+  if (value.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(value) && value.text === 'undefined'))
+    return 'false';
+
+  const raw = expr.getText(sf);
+  const simple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) ||
+    ts.isElementAccessExpression(expr) || ts.isCallExpression(expr) || ts.isParenthesizedExpression(expr);
+  return `${simple ? raw : `(${raw})`} ?? false`;
+};
+
+const isNumeric = (type) => {
+  const members = constituents(type);
+  return members.some((part) => part.flags & ts.TypeFlags.NumberLike) &&
+    members.every((part) => part.flags & (ts.TypeFlags.NumberLike | nullish));
+};
+
+const reactStateInitialValue = (expr, checker) => {
+  const declaration = localDeclaration(expr, checker);
+  if (!declaration || !ts.isBindingElement(declaration) || !ts.isArrayBindingPattern(declaration.parent) ||
+      declaration.parent.elements[0] !== declaration) return undefined;
+  const variable = declaration.parent.parent;
+  const call = ts.isVariableDeclaration(variable) && variable.initializer;
+  if (!call || !ts.isCallExpression(call)) return undefined;
+  const callee = call.expression;
+  const imported = ts.isPropertyAccessExpression(callee) ? callee.expression : callee;
+  const symbol = checker.getSymbolAtLocation(imported);
+  const binding = symbol?.declarations?.[0];
+  const name = ts.isPropertyAccessExpression(callee) ? callee.name.text
+    : binding && ts.isImportSpecifier(binding) ? (binding.propertyName ?? binding.name).text : undefined;
+  if (name !== 'useState' || !binding) return undefined;
+  let statement = binding.parent;
+  while (statement && !ts.isImportDeclaration(statement)) statement = statement.parent;
+  if (!statement || !ts.isStringLiteral(statement.moduleSpecifier) || statement.moduleSpecifier.text !== 'react')
+    return undefined;
+  return call.typeArguments?.[0]
+    ? checker.getTypeFromTypeNode(call.typeArguments[0])
+    : call.arguments[0] && checker.getTypeAtLocation(call.arguments[0]);
+};
+
+const scalarSliderValue = (value, expr, checker) => {
+  if (value) {
+    const type = checker.getTypeAtLocation(value);
+    if (isNumeric(type)) return true;
+    if (ts.isArrayLiteralExpression(ts.skipOuterExpressions(value))) return false;
+    const initial = reactStateInitialValue(value, checker);
+    if (initial) return isNumeric(initial);
+  }
+  const callback = callbackAt(expr, checker);
+  const annotation = callback?.parameters[1]?.type;
+  return annotation ? isNumeric(checker.getTypeFromTypeNode(annotation)) : false;
+};
+
+const readsInvocationArguments = (expr, checker) => {
+  const callback = callbackAt(expr, checker);
+  if (!callback?.body || ts.isArrowFunction(callback)) return false;
+  const reads = (node) => {
+    if (ts.isFunctionLike(node) && !ts.isArrowFunction(node)) return undefined;
+    if (ts.isIdentifier(node) && node.text === 'arguments' &&
+        !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) return true;
+    return ts.forEachChild(node, reads);
+  };
+  return Boolean(reads(callback.body));
+};
 
 const literalSpreadProps = (attributes) => {
   const props = new Map();
@@ -330,7 +406,7 @@ const legacyEventPolicy = (args, signatures) => {
 };
 
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
-const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, eventPolicy }) => {
+const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, eventPolicy, scalarSlider }) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
   const first = freeName(firstParamName(handler), taken);
@@ -362,7 +438,11 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
   const statement = handler.open ? `if (!${first}) ${call};` : `return ${call};`;
   let text = handler.open ? `(${paramText}) => { ${statement} }` : `(${paramText}) => ${call}`;
-  if (eventPolicy?.required) text = `(${paramText}) => { if (${details}.event === undefined) return; ${statement} }`;
+  const guards = [
+    scalarSlider && handler.args.includes('next') ? `if (typeof ${first} !== 'number') return;` : '',
+    eventPolicy?.required ? `if (${details}.event === undefined) return;` : '',
+  ].filter(Boolean);
+  if (guards.length) text = `(${paramText}) => { ${guards.join(' ')} ${statement} }`;
   return { text: capture ? `((${CAPTURED_HANDLER}) => ${text})(${exprText})` : text, flags };
 };
 
@@ -423,6 +503,11 @@ export const createTransform =
           continue;
         }
         edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: to });
+        const expr = jsxExpression(attr);
+        if (expr && ((from === 'value' && to === 'checked') || (from === 'isOpen' && to === 'open'))) {
+          const value = nullableBooleanValue(expr, sf, (checker ??= checkerFor(sf)));
+          if (value !== undefined) edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: value });
+        }
         report.count(`prop ${component}.${from} → ${to}`);
       }
       for (const handler of rule.handlers) {
@@ -460,7 +545,8 @@ export const createTransform =
             continue;
           }
         }
-        let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf, checker) : { fallback: true };
+        const scalarSlider = component === 'Slider' && scalarSliderValue(jsxExpression(byName.get('value')), expr, checker);
+        let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf, checker, scalarSlider) : { fallback: true };
         let mode = 'inline';
         if (result.fallback) {
           const isSimple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr);
@@ -471,6 +557,10 @@ export const createTransform =
             const binding = ts.skipOuterExpressions(expr);
             const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
             const adapter = { ...handler, args: adapterArguments(handler.args, signatures) };
+            if (adapter.args.length < handler.args.length && readsInvocationArguments(expr, checker)) {
+              report.skip(file, line, 'callback-reads-arguments', where);
+              continue;
+            }
             const eventPolicy = /\.[cm]?tsx?$/.test(file) ? legacyEventPolicy(adapter.args, signatures) : undefined;
             let capture = !ts.isIdentifier(binding) && (handler.open || eventPolicy?.cast);
             if (ts.isIdentifier(binding)) {
@@ -487,6 +577,7 @@ export const createTransform =
               taken: identifiersIn(expr),
               capture,
               eventPolicy,
+              scalarSlider,
             });
             mode = 'adapter';
           }

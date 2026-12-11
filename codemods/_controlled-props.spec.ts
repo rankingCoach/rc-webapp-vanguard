@@ -39,7 +39,7 @@ describe('controlled-props: input → output', () => {
     [
       'Switch: value → checked, event.target.checked → checked',
       `${imp('Switch')}<Switch value={on} onChange={(e) => setOn(e.target.checked)} />`,
-      `${imp('Switch')}<Switch checked={on} onCheckedChange={(checked) => setOn(checked)} />`,
+      `${imp('Switch')}<Switch checked={on ?? false} onCheckedChange={(checked) => setOn(checked)} />`,
     ],
     [
       'CheckBox: handler reference gets an adapter',
@@ -84,12 +84,12 @@ describe('controlled-props: input → output', () => {
     [
       'Collapse: isOpen → open',
       `${imp('Collapse')}<Collapse isOpen={open}>x</Collapse>`,
-      `${imp('Collapse')}<Collapse open={open}>x</Collapse>`,
+      `${imp('Collapse')}<Collapse open={open ?? false}>x</Collapse>`,
     ],
     [
       'PopoverModal: isOpen → open, onClose runs on close only',
       `${imp('PopoverModal')}<PopoverModal isOpen={o} onClose={close} />`,
-      `${imp('PopoverModal')}<PopoverModal open={o} onOpenChange={(open) => { if (!open) close?.(); }} />`,
+      `${imp('PopoverModal')}<PopoverModal open={o ?? false} onOpenChange={(open) => { if (!open) close?.(); }} />`,
     ],
     [
       'PopoverModal: a possibly undefined onClose is called optionally (R1 finding 3)',
@@ -137,7 +137,7 @@ describe('controlled-props: input → output', () => {
     [
       'Slider: a handler named value gets a non-shadowing parameter name',
       `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onChange={value} />`,
-      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => { if (details.event === undefined) return; return value(details.event, nextValue); }} />`,
+      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => { if (typeof nextValue !== 'number') return; if (details.event === undefined) return; return value(details.event, nextValue); }} />`,
     ],
     [
       'PopoverModal: a handler declared as a function in the file is called directly',
@@ -361,7 +361,7 @@ change = (_value, event) => event.stopPropagation();
 
   it('migrates DropdownMenu open state and invokes its legacy toggle only for a close request', () => {
     const { output } = run(`${imp('DropdownMenu')}<DropdownMenu isOpen={visible} toggleIsOpen={toggle} />`);
-    expect(output).toBe(`${imp('DropdownMenu')}<DropdownMenu open={visible} onOpenChange={(open) => { if (!open) toggle?.(); }} />`);
+    expect(output).toBe(`${imp('DropdownMenu')}<DropdownMenu open={visible ?? false} onOpenChange={(open) => { if (!open) toggle?.(); }} />`);
   });
 
   it('ignores components not imported from Vanguard, and Modal/Drawer onClose (D8)', () => {
@@ -374,7 +374,7 @@ change = (_value, event) => event.stopPropagation();
   it('--only limits the components', () => {
     const input = `${imp('Collapse, DropdownMenu')}<Collapse isOpen={a} /><DropdownMenu isOpen={b} />`;
     expect(run(input, { only: ['Collapse'] }).output).toBe(
-      `${imp('Collapse, DropdownMenu')}<Collapse open={a} /><DropdownMenu isOpen={b} />`,
+      `${imp('Collapse, DropdownMenu')}<Collapse open={a ?? false} /><DropdownMenu isOpen={b} />`,
     );
   });
 });
