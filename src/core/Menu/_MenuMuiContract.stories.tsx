@@ -53,8 +53,9 @@ const Harness = (props: Partial<MenuProps>) => {
         testId={'contract-menu'}
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={(event, reason) => {
-          onCloseSpy(reason);
+        onOpenChange={(open, details) => {
+          if (open) return;
+          onCloseSpy(details.reason);
           setAnchorEl(null);
         }}
         items={items}
@@ -171,7 +172,7 @@ export const FocusMovesInAndReturnsToAnchor: Story = {
 
     await userEvent.keyboard('{Escape}');
     await waitClosed();
-    await expect(onCloseSpy).toHaveBeenCalledWith('escapeKeyDown');
+    await expect(onCloseSpy).toHaveBeenCalledWith('escape-key');
     await waitFor(() => expect(anchor).toHaveFocus(), SETTLE);
   },
 };
@@ -206,7 +207,7 @@ export const TabClosesMenu: Story = {
 
     await userEvent.tab();
     await waitClosed();
-    await expect(onCloseSpy).toHaveBeenCalledWith('tabKeyDown');
+    await expect(onCloseSpy).toHaveBeenCalledWith('focus-out');
     await waitFor(() => expect(anchor).toHaveFocus(), SETTLE);
   },
 };
@@ -226,7 +227,7 @@ export const BackdropClickClosesMenu: Story = {
     await userEvent.click(backdrop);
     // waitClosed also proves no leftover portal node
     await waitClosed();
-    await expect(onCloseSpy).toHaveBeenCalledWith('backdropClick');
+    await expect(onCloseSpy).toHaveBeenCalledWith('outside-press');
   },
 };
 
@@ -270,7 +271,9 @@ const ShiftingMenu = ({ impl }: { impl: 'own' | 'mui' }) => {
           testId={'shift-menu-own'}
           anchorEl={anchorEl}
           open={Boolean(anchorEl)}
-          onClose={close}
+          onOpenChange={(open) => {
+            if (!open) close();
+          }}
           items={items}
           anchorOrigin={ANCHOR_ORIGIN}
           transformOrigin={TRANSFORM_ORIGIN}
@@ -352,7 +355,11 @@ const TickingMenu = () => {
         testId={'tick-menu'}
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAnchorEl(null);
+          }
+        }}
         items={items}
       />
     </div>

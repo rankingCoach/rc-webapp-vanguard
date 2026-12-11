@@ -39,7 +39,7 @@ export interface VanguardLegacyMenuProps extends VanguardLegacyPopoverProps {
   components?: { Root?: React.ElementType; Backdrop?: React.ElementType };
   /** @deprecated Use slotProps.root/backdrop. */
   componentsProps?: Pick<NonNullable<ModalProps['slotProps']>, 'root' | 'backdrop'>;
-  /** @deprecated Filter escapeKeyDown in onClose. */
+  /** @deprecated Filter reason 'escape-key' in onOpenChange. */
   disableEscapeKeyDown?: boolean;
   /** @deprecated Use slotProps.list. */
   MenuListProps?: Partial<MenuListProps>;

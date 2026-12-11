@@ -92,11 +92,11 @@ test('[MUI out] explicit root slots and callback slot props are ignored with dev
 
 test('legacy disableEscapeKeyDown prevents the close callback without suppressing Tab close', () => {
   const onClose = vi.fn();
-  render(<Menu open anchorEl={anchor()} disableEscapeKeyDown onClose={onClose} items={[{ children: 'One' }]} />);
+  render(<Menu open anchorEl={anchor()} disableEscapeKeyDown onOpenChange={(open, details) => { if (!open) onClose(details.event, details.reason); }} items={[{ children: 'One' }]} />);
   const item = screen.getByRole('menuitem', { name: 'One' });
   fireEvent.keyDown(item, { key: 'Escape' });
   expect(onClose).not.toHaveBeenCalled();
   fireEvent.keyDown(item, { key: 'Tab' });
   expect(onClose).toHaveBeenCalledTimes(1);
-  expect(onClose.mock.calls[0][1]).toBe('tabKeyDown');
+  expect(onClose.mock.calls[0][1]).toBe('focus-out');
 });

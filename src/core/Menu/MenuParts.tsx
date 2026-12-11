@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type OpenChangeHandler } from '../../primitives/core/change-details';
 import { MenuPopup, MenuPopupProps } from '../../primitives/react/Menu/MenuPopup';
 import { RenderProp, renderPartElement } from '../../primitives/react/render-element';
 
@@ -9,11 +10,9 @@ import { RenderProp, renderPartElement } from '../../primitives/react/render-ele
  * Root + Popup + Item, so its DOM is unchanged (pinned by _Menu.parts.differential.spec).
  */
 
-/** Why the open state changes. Extendable object (gap 5 adds `cancel()` / `source` without a breaking change). */
-export interface MenuOpenChangeDetails {
-  reason: 'trigger-press' | 'escapeKeyDown' | 'backdropClick' | 'tabKeyDown' | (string & {});
-  event?: Event | React.SyntheticEvent;
-}
+/** Why the open state changes (5.0: ui-sdk vocabulary, `ChangeDetails` with native event, source and `cancel()`). */
+export type MenuOpenChangeReason = 'trigger-press' | 'escape-key' | 'outside-press' | 'focus-out';
+export type MenuOpenChangeDetails = ChangeDetails<MenuOpenChangeReason>;
 
 interface MenuRootContextValue {
   open: boolean;
@@ -35,8 +34,8 @@ export interface MenuRootProps {
   open?: boolean;
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean;
-  /** Called with the next open state and why it changes. */
-  onOpenChange?: (open: boolean, details: MenuOpenChangeDetails) => void;
+  /** Called with the next open state and why it changes; `details.cancel()` keeps an uncontrolled menu as it is. */
+  onOpenChange?: OpenChangeHandler<MenuOpenChangeDetails>;
   /** Anchor element; defaults to the Menu.Trigger. */
   anchorEl?: HTMLElement | null;
   children?: React.ReactNode;
@@ -49,8 +48,8 @@ export const MenuRoot = ({ open, defaultOpen = false, onOpenChange, anchorEl, ch
   const isOpen = open ?? uncontrolledOpen;
   const setOpen = useCallback(
     (next: boolean, details: MenuOpenChangeDetails) => {
-      if (open === undefined) setUncontrolledOpen(next);
       onOpenChange?.(next, details);
+      if (open === undefined && !details.canceled) setUncontrolledOpen(next);
     },
     [open, onOpenChange],
   );
@@ -80,7 +79,8 @@ export const MenuTrigger = ({ render, onClick, children, ...rest }: MenuTriggerP
     children,
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
-      if (!event.defaultPrevented) context.setOpen(!context.open, { reason: 'trigger-press', event });
+      if (!event.defaultPrevented)
+        context.setOpen(!context.open, detailsFromEvent('trigger-press', event) as MenuOpenChangeDetails);
     },
   };
   return renderPartElement('button', partProps, render, { open: context.open }, context.setTriggerEl);
@@ -96,7 +96,7 @@ export const MenuPopupPart = (props: MenuPopupPartProps) => {
       {...props}
       open={context.open}
       anchorEl={context.anchorEl}
-      onClose={(event, reason) => context.setOpen(false, { reason, event })}
+      onClose={(event, reason) => context.setOpen(false, detailsFromEvent(reason, event) as MenuOpenChangeDetails)}
     />
   );
 };
