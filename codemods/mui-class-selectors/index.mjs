@@ -7,25 +7,64 @@
 import { applyEdits, lineOf, parse, ts } from '../lib/common.mjs';
 import { SLOT_MAP, STATE_MAP, slotOf } from './map.mjs';
 
-const TOKEN = /\.(Mui[A-Za-z]*-[A-Za-z]+|Mui-[A-Za-z]+)(?![\w-])/g;
+const TOKEN = /\.(Mui[A-Za-z]*-[A-Za-z]+|Mui-[A-Za-z]+)(?![\w-])/y;
 const BARE = /(^|[\s'"`])(Mui[A-Za-z]*-[A-Za-z]+|Mui-[A-Za-z]+)(?![\w-])/g;
 const BOUNDARY = /[\s,>+~{}()]/;
+
+// Match class tokens only in selector syntax. Preserve the JS source text by interpreting its quote escapes
+// during the scan, then applying replacements at the original offsets.
+const classTokens = (segment, inLiteral, state = { inAttribute: false, quote: undefined }) => {
+  const tokens = [];
+  let escaped = false;
+  let compound = 0;
+  for (let i = 0; i < segment.length; i++) {
+    let char = segment[i];
+    if (inLiteral && char === '\\' && /[\\'"]/.test(segment[i + 1] ?? '')) char = segment[++i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (state.quote) {
+      if (char === state.quote) state.quote = undefined;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      state.quote = char;
+      continue;
+    }
+    if (char === '[') state.inAttribute = true;
+    if (char === ']') state.inAttribute = false;
+    if (state.inAttribute) continue;
+    if (char === '/' && segment[i + 1] === '*') {
+      const end = segment.indexOf('*/', i + 2);
+      if (end === -1) break;
+      i = end + 1;
+    } else if (BOUNDARY.test(char)) {
+      compound++;
+    } else if (char === '.') {
+      TOKEN.lastIndex = i;
+      const match = TOKEN.exec(segment);
+      if (match?.index === i) {
+        tokens.push({ start: i, end: i + match[0].length, cls: match[1], compound });
+        i += match[0].length - 1;
+      }
+    }
+  }
+  return tokens;
+};
 
 /**
  * Rewrites the selectors in `segment`; returns { text, rewrites: [{cls}], skips: [{cls, reason}] }.
  * `attrQuote`: the quote the emitted attribute values use (`'` inside a double-quoted JS string). Only the emitted
  * selectors use it; the rest of the segment, escaped quotes included, is left as it is.
  */
-export const rewriteSelectors = (segment, { attrQuote = '"' } = {}) => {
+export const rewriteSelectors = (segment, { attrQuote = '"', inLiteral = false, state } = {}) => {
   const emit = (selector) => (attrQuote === '"' ? selector : selector.replaceAll('"', attrQuote));
-  const matches = [...segment.matchAll(TOKEN)].map((m) => ({ start: m.index, end: m.index + m[0].length, cls: m[1] }));
-  const compoundOf = (pos) => {
-    let a = pos;
-    while (a > 0 && !BOUNDARY.test(segment[a - 1])) a -= 1;
-    let b = pos;
-    while (b < segment.length && !BOUNDARY.test(segment[b])) b += 1;
-    return [a, b];
-  };
+  const matches = classTokens(segment, inLiteral, state);
   const edits = [];
   const rewrites = [];
   const skips = [];
@@ -36,8 +75,7 @@ export const rewriteSelectors = (segment, { attrQuote = '"' } = {}) => {
       continue;
     }
     if (STATE_MAP[m.cls]) {
-      const [a, b] = compoundOf(m.start);
-      const parts = matches.filter((o) => o.start >= a && o.end <= b && SLOT_MAP[o.cls]).map((o) => slotOf(o.cls));
+      const parts = matches.filter((o) => o.compound === m.compound && SLOT_MAP[o.cls]).map((o) => slotOf(o.cls));
       const attr = parts.map((slot) => STATE_MAP[m.cls][slot]).find(Boolean);
       if (attr) {
         edits.push({ start: m.start, end: m.end, text: emit(attr) });
@@ -77,6 +115,7 @@ export const createTransform = () => (file, text, report) => {
   }
   const sf = parse(file, text);
   const edits = [];
+  const templateStates = new WeakMap();
   const visit = (node) => {
     if (
       ts.isStringLiteral(node) ||
@@ -87,12 +126,21 @@ export const createTransform = () => (file, text, report) => {
     ) {
       const start = node.getStart(sf);
       const raw = text.slice(start, node.getEnd());
-      if (raw.includes('Mui')) {
-        // The map writes attribute values in double quotes; inside a double-quoted string the emitted ones use single
-        // quotes (the slot names hold no apostrophe). The caller's own text, escaped quotes included, is not touched.
-        const result = rewriteSelectors(raw, { attrQuote: raw[0] === '"' ? "'" : '"' });
+      let state;
+      if (ts.isTemplateHead(node)) {
+        // An interpolation can split a quoted attribute value across template segments.
+        state = { inAttribute: false, quote: undefined };
+        templateStates.set(node.parent, state);
+      } else if (ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
+        state = templateStates.get(node.parent.parent);
+      }
+      if (state || raw.includes('Mui')) {
+        // The map writes double quotes. Inside a double-quoted JS string the emitted selectors use single quotes.
+        const contentEnd = raw.length - (ts.isTemplateHead(node) || ts.isTemplateMiddle(node) ? 2 : 1);
+        const content = raw.slice(1, contentEnd);
+        const result = rewriteSelectors(content, { attrQuote: raw[0] === '"' ? "'" : '"', inLiteral: true, state });
         record(report, file, text, start, result);
-        if (result.text !== raw) edits.push({ start, end: node.getEnd(), text: result.text });
+        if (result.text !== content) edits.push({ start: start + 1, end: start + contentEnd, text: result.text });
         for (const m of raw.matchAll(BARE)) report.skip(file, lineOf(text, start), 'bare-class-name-in-code', m[2]);
       }
     }
