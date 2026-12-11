@@ -1,0 +1,171 @@
+import { useAreRightsKnown, useGetRight, useIsRightDenied } from '@custom-hooks/use-account-rights';
+import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
+import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
+import { useFormatNumberWithCurrency } from '@custom-hooks/use-format-number-with-currency';
+import { renderHook, waitFor } from '@testing-library/react';
+import React from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  DEFAULT_VANGUARD_ENVIRONMENT,
+  useIsFeatureEnabled,
+  useVanguardEnvironment,
+  type VanguardEnvironment,
+  VanguardEnvironmentProvider,
+} from './VanguardEnvironment';
+
+const withEnvironment =
+  (value: Partial<VanguardEnvironment>) =>
+  ({ children }: { children?: React.ReactNode }) => (
+    <VanguardEnvironmentProvider value={value}>{children}</VanguardEnvironmentProvider>
+  );
+
+describe('VanguardEnvironment', () => {
+  it('has safe defaults without a provider', () => {
+    const { result } = renderHook(() => useVanguardEnvironment());
+    expect(result.current).toEqual(DEFAULT_VANGUARD_ENVIRONMENT);
+    expect(result.current.locale).toBe('de-DE');
+    expect(result.current.currency).toBe('EUR');
+    expect(result.current.rights).toBeNull();
+    expect(result.current.features('ANY.FLAG')).toBe(false);
+  });
+
+  it('fills what the provider leaves out and normalises the locale', () => {
+    const { result } = renderHook(() => useVanguardEnvironment(), { wrapper: withEnvironment({ locale: 'en_GB' }) });
+    expect(result.current.locale).toBe('en-GB');
+    expect(result.current.languageCode).toBe('en');
+    expect(result.current.currency).toBe('EUR');
+  });
+
+  it('lets an inner provider override single facts of the outer one', () => {
+    const Outer = withEnvironment({ locale: 'fr-FR', currency: 'CHF' });
+    const wrapper = ({ children }: { children?: React.ReactNode }) => (
+      <Outer>
+        <VanguardEnvironmentProvider value={{ currency: 'USD' }}>{children}</VanguardEnvironmentProvider>
+      </Outer>
+    );
+    const { result } = renderHook(() => useVanguardEnvironment(), { wrapper });
+    expect(result.current.locale).toBe('fr-FR');
+    expect(result.current.currency).toBe('USD');
+  });
+
+  it('answers feature flags from the provider', () => {
+    const features = (key: string) => key === 'AI.AGENT.DESIGNLANGUAGE';
+    const { result } = renderHook(
+      () => [useIsFeatureEnabled('AI.AGENT.DESIGNLANGUAGE'), useIsFeatureEnabled('OTHER')] as const,
+      { wrapper: withEnvironment({ features }) },
+    );
+    expect(result.current).toEqual([true, false]);
+  });
+});
+
+describe('account rights (rc-webapp use-account-rights semantics)', () => {
+  it('knows no rights without a provider: not granted, not denied, not known', () => {
+    const { result } = renderHook(() => [useGetRight('edit'), useIsRightDenied('edit'), useAreRightsKnown()]);
+    expect(result.current).toEqual([false, false, false]);
+  });
+
+  it('grants, denies and stays neutral on a missing key', () => {
+    const { result } = renderHook(
+      () => [
+        useGetRight('edit'),
+        useIsRightDenied('edit'),
+        useGetRight('delete'),
+        useIsRightDenied('delete'),
+        useIsRightDenied('missing'),
+        useAreRightsKnown(),
+      ],
+      { wrapper: withEnvironment({ rights: { edit: true, delete: false } }) },
+    );
+    expect(result.current).toEqual([true, false, false, true, false, true]);
+  });
+});
+
+describe('useFormatDateBasedOnLocale (rc-webapp signature, locale from the environment)', () => {
+  it('formats a Date in the environment locale', () => {
+    const { result } = renderHook(() => useFormatDateBasedOnLocale(), {
+      wrapper: withEnvironment({ locale: 'de_DE' }),
+    });
+    const date = new Date(2026, 11, 11, 14, 30);
+    expect(result.current(date, 'date')).toBe('11.12.2026');
+    expect(result.current(date, 'time')).toBe('14:30');
+  });
+
+  it('reads a date-only string as local midnight, like moment(value)', () => {
+    const { result } = renderHook(() => useFormatDateBasedOnLocale());
+    expect(result.current('2026-03-01', 'date')).toBe('01.03.2026');
+  });
+
+  it('reads a zone-less date-time as local time, and as UTC with parseUtcToLocal', () => {
+    const { result } = renderHook(() => useFormatDateBasedOnLocale());
+    expect(result.current('2026-03-01T10:15:00', 'time')).toBe('10:15');
+    expect(result.current('2026-03-01T10:15:00', 'time', true, 'UTC')).toBe('10:15');
+    expect(result.current('2026-03-01T10:15:00', 'time', true, 'Europe/Berlin')).toBe('11:15');
+    expect(result.current('2026-03-01T10:15:00Z', 'time', false, 'UTC')).toBe('10:15');
+  });
+
+  it('falls back to now for an invalid value, like rc-webapp', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 2, 9, 0));
+    const { result } = renderHook(() => useFormatDateBasedOnLocale());
+    expect(result.current('not a date', 'date')).toBe('02.01.2026');
+    expect(result.current(undefined, 'date')).toBe('02.01.2026');
+    vi.useRealTimers();
+  });
+});
+
+describe('number formatting from the environment', () => {
+  it('useFormatNumberInLocale writes German by default and the provider locale otherwise', () => {
+    const { result: de } = renderHook(() => useFormatNumberInLocale());
+    expect(de.current.format(1284)).toBe('1.284');
+    expect(de.current.locale).toBe('de-DE');
+    const { result: en } = renderHook(() => useFormatNumberInLocale(), {
+      wrapper: withEnvironment({ locale: 'en_GB' }),
+    });
+    expect(en.current.format(1284)).toBe('1,284');
+    expect(en.current.abbreviate(1284)).toBe('1.3K');
+  });
+
+  it('useFormatNumberWithCurrency() without arguments reads locale and currency from the environment', () => {
+    const { result } = renderHook(() => useFormatNumberWithCurrency(), {
+      wrapper: withEnvironment({ locale: 'en-US', currency: 'USD' }),
+    });
+    expect(result.current(12.5)).toBe(
+      new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(12.5),
+    );
+  });
+
+  it('useFormatNumberWithCurrency(locale, currency) keeps its explicit arguments over the environment', () => {
+    const explicit = renderHook(() => useFormatNumberWithCurrency('de-DE', 'EUR'), {
+      wrapper: withEnvironment({ locale: 'en-US', currency: 'USD' }),
+    });
+    const bare = renderHook(() => useFormatNumberWithCurrency('de-DE', 'EUR'));
+    expect(explicit.result.current(12.5)).toBe(bare.result.current(12.5));
+  });
+});
+
+describe('useDynamicImport asks the environment for assets Vanguard does not ship', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('resolves a missing asset through resolveAsset', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const resolveAsset = vi.fn(async (name: string) => `https://cdn.example/${name}`);
+    const { result } = renderHook(() => useDynamicImport('reputation/not-in-vanguard.svg'), {
+      wrapper: withEnvironment({ resolveAsset }),
+    });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(resolveAsset).toHaveBeenCalledWith('reputation/not-in-vanguard.svg');
+    expect(result.current.SvgIcon).toBe('https://cdn.example/reputation/not-in-vanguard.svg');
+    expect(result.current.error).toBeNull();
+  });
+
+  it('keeps the not-found error without resolveAsset', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { result } = renderHook(() => useDynamicImport('reputation/also-not-in-vanguard.svg'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.error?.message).toBe('Asset not found');
+    expect(error).toHaveBeenCalled();
+  });
+});

@@ -1,0 +1,24 @@
+// Ado mode = the Ado-centric app shell with the shader background under every page (`body.ado-mode`, set by
+// CustomerLayout).
+//
+// Page-level wrappers that paint their own flat surface include this mixin: unchanged outside ado mode, transparent
+// in it so the background shows through. Use it ONLY on page/section wrappers, never on cards, menus, popovers or
+// inputs, which must stay readable on the shader.
+//
+// The attribute selector (not `.ado-mode`) keeps the mixin valid in BOTH plain SCSS and CSS modules: modules hash
+// class selectors, attribute selectors pass through untouched.
+@mixin ado-mode-transparent-surface {
+  body[class~="ado-mode"] & {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+
+// Inner blocks that must stay opaque enough to cover what scrolls under them (pinned columns, highlighted cards)
+// but sat invisibly on a white section before: in ado mode they become translucent glass instead of white slabs.
+@mixin ado-mode-glass-surface($alpha: 0.6) {
+  body[class~="ado-mode"] & {
+    background: rgba(var(--fn-bg-surface-rgb), $alpha);
+    backdrop-filter: blur($x1_5);
+  }
+}
