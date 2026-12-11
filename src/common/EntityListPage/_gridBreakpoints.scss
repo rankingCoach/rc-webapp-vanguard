@@ -1,0 +1,9 @@
+// Responsive step-down breakpoints for the fixed-column entity grid, shared by
+// EntityListGrid and EntityListSkeleton so the skeleton occupies exactly the same
+// tracks as the real grid (no column-count jump when data replaces the skeleton).
+// These are grid-specific values: 700px is the point where narrow cards in a ≥3-column
+// grid become too small to be usable (fits between mobile:767 and phone:325 named
+// breakpoints); 500px is the single-column threshold below which a 2-column layout
+// can no longer fit reasonable card widths.
+$grid-fixed-col-2-max: 700px;
+$grid-fixed-col-1-max: 500px;

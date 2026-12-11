@@ -1,0 +1,177 @@
+@import "@styles/spacings";
+@import "@styles/ado-layers";
+@import "@styles/ado-surface";
+
+// From rc-webapp components/agent/AdoPageComposer/_ado-page-composer.scss (feature SCSS, not moved): the band's
+// stacking level and the page's bottom clearance above it.
+$ado-page-composer-z-index: 900;
+$ado-page-composer-clearance: 7 * $x1 + $x1 + $x3;
+$ado-page-composer-lift: var(--ado-page-composer-lift, 0px);
+
+$fade-duration: 0.16s;
+$rise-easing: cubic-bezier(0.16, 1, 0.3, 1);
+$pulse-duration: 1.6s;
+$ring-width: $x0_25;
+
+// The whole window, frosted, with the dark pool on it (`::before`). Hidden (`visibility`, no pointer) until shown; the
+// same transition runs both ways, so it fades out again when the drag leaves or the files are dropped.
+// An Ado surface: it is Ado who takes the files, so its shimmer buttons ("Choose files", "Upload") are in Ado's colour.
+.overlay {
+  @include ado-surface-ai-colors;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: $x3;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur($x0_5);
+  backdrop-filter: blur($x0_5);
+  outline: none;
+  transition:
+    opacity $fade-duration ease-out,
+    visibility 0s linear $fade-duration;
+
+  // The dark pool: an oval the size of the window, darkest in the middle, so the white text reads over any page.
+  &::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      rgba(var(--n900-rgb), 0.86) 0%,
+      rgba(var(--n900-rgb), 0.72) 50%,
+      rgba(var(--n900-rgb), 0.45) 75%,
+      rgba(var(--n900-rgb), 0.18) 100%
+    );
+    pointer-events: none;
+  }
+
+  &.shown {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity $fade-duration ease-out;
+  }
+}
+
+.aboveAdoWindows {
+  z-index: $file-drop-overlay-above-ado-windows-z-index;
+}
+
+.belowAdoWindows {
+  z-index: $file-drop-overlay-below-ado-windows-z-index;
+}
+
+// Above the page, its header and Vanguard's action bar (9); under the page composer's band and Ado beside it, which
+// stay a drop target of their own on top of it, and under the corner launcher, the drawers and the modals (1000 and
+// up). Its content ends above the band, so the composer never covers the actions.
+.belowAdoPageComposer {
+  z-index: $ado-page-composer-z-index - 50;
+  padding-bottom: calc(#{$ado-page-composer-clearance} + #{$ado-page-composer-lift});
+}
+
+// The badge or the staged files, the heading, the lines and the actions, centred in a column.
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $x1;
+  width: 100%;
+  max-width: 70 * $x1;
+  text-align: center;
+
+  // Each part rises into place, one after the other, whenever the overlay shows.
+  > * {
+    .shown & {
+      animation: rise-in 0.32s $rise-easing both;
+    }
+  }
+
+  > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+
+  > :nth-child(n + 3) {
+    animation-delay: 0.12s;
+  }
+}
+
+.badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 11 * $x1;
+  height: 11 * $x1;
+  margin-bottom: $x2;
+  border-radius: 50%;
+  background: rgba(var(--fn-fg-on-dark-rgb), 0.16);
+
+  .fileDragOver & {
+    animation: badge-bob $pulse-duration ease-in-out infinite;
+  }
+}
+
+// Two rings rippling out of the badge, half a beat apart, while files are held over the overlay: "let go here".
+.badgeRipple {
+  position: absolute;
+  inset: 0;
+  border: $ring-width solid rgba(var(--fn-fg-on-dark-rgb), 0.6);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+
+  .fileDragOver & {
+    animation: badge-ripple $pulse-duration ease-out infinite;
+  }
+
+  .fileDragOver &:nth-child(2) {
+    animation-delay: $pulse-duration * 0.5;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY($x1);
+  }
+}
+
+@keyframes badge-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(-1 * #{$x0_5}));
+  }
+}
+
+@keyframes badge-ripple {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .overlay.shown {
+    transition: none;
+  }
+
+  .content > *,
+  .fileDragOver .badge,
+  .fileDragOver .badgeRipple {
+    animation: none;
+  }
+}

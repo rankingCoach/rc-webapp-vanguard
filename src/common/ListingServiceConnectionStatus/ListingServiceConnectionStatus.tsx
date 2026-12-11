@@ -2,6 +2,8 @@ import { alignItemsCenter, dFlex, justifyContentBetween, pb2, pl2 } from '@globa
 import { classNames } from '@helpers/classNames';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import { Icon, IconSize } from '@vanguard/Icon/Icon';
+import { IconNames } from '@vanguard/Icon/IconNames';
 import { Link } from '@vanguard/Link/Link';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
@@ -15,10 +17,21 @@ export interface ListingServiceConnectionStatusProps {
   text?: string;
   replacements?: TextReplacements;
   hasBorderBottom?: boolean;
+  isLoading?: boolean;
+  isDisabled?: boolean;
 }
 
 export const ListingServiceConnectionStatus = (props: ListingServiceConnectionStatusProps) => {
-  const { picture, disconnectCallbackClick, fullName, text, replacements, hasBorderBottom = true } = props;
+  const {
+    picture,
+    disconnectCallbackClick,
+    fullName,
+    text,
+    replacements,
+    hasBorderBottom = true,
+    isLoading,
+    isDisabled,
+  } = props;
   return (
     <ComponentContainer data-slot={'listing-service-connection-status-container'}>
       <div
@@ -35,9 +48,16 @@ export const ListingServiceConnectionStatus = (props: ListingServiceConnectionSt
 
           <div data-slot={'listing-service-connection-status-details'} className={pl2}>
             <Text fontWeight={FontWeights.bold}>{fullName}</Text>
-            <Link type={TextTypes.text} onClick={disconnectCallbackClick}>
-              {'Disconnect and connect another account'}
-            </Link>
+            <div className={classNames(dFlex, alignItemsCenter)} style={{ gap: 4 }}>
+              {isLoading && (
+                <Icon spin={true} type={IconSize.small}>
+                  {IconNames.refresh}
+                </Icon>
+              )}
+              <Link type={TextTypes.text} onClick={isLoading || isDisabled ? undefined : disconnectCallbackClick}>
+                {'Disconnect and connect another account'}
+              </Link>
+            </div>
           </div>
         </div>
         {text && <Text replacements={replacements}>{text}</Text>}

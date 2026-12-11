@@ -1,0 +1,75 @@
+@import "@styles/spacings";
+@import "../gridBreakpoints";
+
+.gridWrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $x2;
+  align-items: start;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}
+
+// Mirror EntityListGrid's fixed-column layout so the skeleton occupies exactly the
+// same tracks as the real grid — no column-count jump when data replaces it.
+// Shares the step-down breakpoints with EntityListGrid via _gridBreakpoints.scss.
+.gridWrapperFixed {
+  grid-template-columns: repeat(var(--entity-grid-columns), minmax(0, 1fr));
+
+  @media (max-width: $grid-fixed-col-2-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $grid-fixed-col-1-max) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gridCard {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+  border: 1px solid var(--fn-divider-gl);
+  border-radius: $x1;
+  padding: $x2;
+}
+
+.gridCardActions {
+  display: flex;
+  gap: $x1;
+  margin-top: $x2;
+}
+
+.tableWrapper {
+  display: none;
+}
+
+.tableWrapperMd {
+  @media (min-width: 768px) {
+    display: block;
+  }
+}
+
+.tableWrapperLg {
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
+.entityListGridRow {
+  display: grid;
+  grid-template-columns: var(--entity-list-cols);
+  gap: $x2;
+}
+
+.row {
+  padding: $x1_5 $x0_5;
+  border-bottom: 1px solid var(--fn-divider-gl);
+}
+
+.headerRow {
+  padding: $x1 $x0_5;
+  border-bottom: 1px solid var(--fn-divider-gl);
+}

@@ -1,0 +1,88 @@
+@import "@styles/spacings";
+
+.card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: $x2;
+  background: var(--fn-bg-surface);
+}
+
+// Covers the picture still decoding beneath it; the scrim, name/link, badge and action are painted above it.
+.placeholder {
+  position: absolute;
+  inset: 0;
+}
+
+.media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+// The initials sit centred in the part above the overlaid name/link, so a narrow card never stacks them.
+.mediaFallback {
+  box-sizing: border-box;
+  padding-bottom: $x8;
+}
+
+.screenshot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+// Darkens the foot of the card so the overlaid name/link stay readable over any screenshot or fallback color.
+.scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  // Tall enough to keep a two-line name + link readable on a light photo.
+  background: linear-gradient(
+    to top,
+    rgba(var(--fn-bg-dark-rgb), 0.9) 0%,
+    rgba(var(--fn-bg-dark-rgb), 0.55) 30%,
+    rgba(var(--fn-bg-dark-rgb), 0.35) 50%,
+    rgba(var(--fn-bg-dark-rgb), 0) 70%
+  );
+}
+
+.badge {
+  position: absolute;
+  top: $x2;
+  right: $x2;
+}
+
+.details {
+  position: absolute;
+  right: $x5;
+  bottom: $x1_5;
+  left: $x2;
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+// Clears the corner action (`$x1_5` from the edge, `$x5` wide) so it never covers the name's ellipsis or the link icon.
+.detailsBesideCornerAction {
+  right: $x7;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.cornerAction {
+  position: absolute;
+  right: $x1_5;
+  bottom: $x1_5;
+}

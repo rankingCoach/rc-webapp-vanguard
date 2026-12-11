@@ -1,0 +1,40 @@
+@import "@styles/spacings";
+
+.screenSizeSelector {
+    gap: $x0_5;
+    padding: $x0_5;
+    background: var(--fn-bg-var);
+    border-radius: $x1_5;
+
+    :global {
+        // Reset MUI's grouped geometry (dividers, negative margins, squared inner corners)
+        // so each segment reads as a standalone pill on the track.
+        .MuiToggleButtonGroup-grouped {
+            margin: 0 !important;
+            border: none !important;
+            border-radius: $x1 !important;
+        }
+
+        .MuiToggleButton-root {
+            gap: $x0_5;
+            padding: $x1 $x1_5;
+            color: var(--fn-fg);
+            font-weight: 500;
+            text-transform: none;
+
+            &:hover {
+                background: var(--fn-bg-hov-n-gl);
+            }
+
+            &.Mui-selected {
+                background: var(--fn-bg);
+                color: var(--fn-fg-cta);
+                font-weight: 600;
+
+                &:hover {
+                    background: var(--fn-bg);
+                }
+            }
+        }
+    }
+}

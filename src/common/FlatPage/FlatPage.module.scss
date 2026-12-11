@@ -1,0 +1,34 @@
+@import "@styles/layout";
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.flat-page {
+  width: 100%;
+  max-width: $content-column-width;
+  margin: 0 auto;
+
+  // Design language (GST-22, GST-70, GST-73, GST-74): the page title (Vanguard's section header heading) is the page
+  // title step, 28 / 36 bold with a slight negative tracking. Only the first header of the page, not nested sections
+  // (a back button of P21 may come first: then the section after it).
+  > :is(:first-child, [data-flat-page-back]:first-child + *) > [class*="header_"] > [class*="sectionHeader_"] > h4:first-child {
+    @include design-language {
+      font-size: 28px;
+      line-height: 36px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+  }
+}
+
+// Same title-to-content gap as PageSection's own header row.
+.with-centered-title {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+.centered-title {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}

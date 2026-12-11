@@ -1,0 +1,6 @@
+@import "@styles/design-language";
+
+// Rendered only under the design language (see SectionMissing.tsx): the description joined into one paragraph
+.text {
+  @include empty-block-text;
+}

@@ -1,0 +1,60 @@
+import styles from './EmptyStateBlock.module.scss';
+import { classNames } from '@helpers/classNames';
+import { Render } from '@vanguard/Render/Render';
+import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
+import type { LucideIcon } from 'lucide-react';
+import React from 'react';
+
+export interface EmptyStateBlockProps {
+  /** The glyph in the disc (lucide, as the design language's set). */
+  icon: LucideIcon;
+  /** `neutral`: an empty list or search (the tint). `danger`: a failed load or a crash (the red tint). */
+  tone?: 'neutral' | 'danger';
+  /** A translation key, or a node the caller already translated. */
+  title?: React.ReactNode;
+  /** One sentence: a translation key, or a node the caller already translated. */
+  text?: React.ReactNode;
+  replacements?: TextReplacements;
+  /** The action(s) below the text, e.g. "Try again" as a muted button. */
+  actions?: React.ReactNode;
+  className?: string;
+  testId?: string;
+}
+
+/**
+ * The design language's one empty and error block (SWP-08 notes 3 and 6): a 64 px disc with the icon, the title, one
+ * sentence of at most 440 px, the action below. Render it only while the design language is on; with the switch off
+ * each list keeps its own picture.
+ */
+export const EmptyStateBlock = (props: EmptyStateBlockProps) => {
+  const { icon: IconComponent, tone = 'neutral', title, text, replacements, actions, className, testId } = props;
+
+  return (
+    <div data-testid={testId} data-slot={'empty-state-block'} className={classNames(styles.block, className)}>
+      <span data-testid={testId ? `${testId}-icon` : undefined} className={classNames(styles.disc, styles[tone])}>
+        <IconComponent size={24} strokeWidth={1.75} aria-hidden={true} />
+      </span>
+      <Render if={!!title}>
+        {typeof title === 'string' ? (
+          <Text className={styles.title} fontWeight={FontWeights.bold} textAlign="center" replacements={replacements}>
+            {title}
+          </Text>
+        ) : (
+          <div className={styles.title}>{title}</div>
+        )}
+      </Render>
+      <Render if={!!text}>
+        {typeof text === 'string' ? (
+          <Text className={styles.text} textAlign="center" replacements={replacements}>
+            {text}
+          </Text>
+        ) : (
+          <div className={styles.text}>{text}</div>
+        )}
+      </Render>
+      <Render if={!!actions}>
+        <div className={styles.actions}>{actions}</div>
+      </Render>
+    </div>
+  );
+};

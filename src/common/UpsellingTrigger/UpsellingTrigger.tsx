@@ -34,7 +34,7 @@ export const UpsellingTrigger = (props: UpsellingTriggerProps) => {
           <Button
             className={styles.upsellingButton}
             size={ButtonSizes.medium}
-            type={ButtonTypes.default}
+            type={ButtonTypes.secondary}
             iconRight={IconNames.caretLeft}
             onClick={onclick}
           >

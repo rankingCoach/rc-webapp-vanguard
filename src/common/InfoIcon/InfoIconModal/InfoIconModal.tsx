@@ -91,7 +91,13 @@ export const InfoIconModal = (props: InfoIconModalProps) => {
         <ModalHeader>
           {hasPuller && <div className={classNames(styles.infoIconModalPuller)} />}
           {typeof title === 'string' ? (
-            <Text fontWeight={FontWeights.bold} type={TextTypes.heading3} color={'--n700'} textAlign={'center'}>
+            <Text
+              fontWeight={FontWeights.bold}
+              type={TextTypes.heading3}
+              color={'--fn-fg'}
+              textAlign={'center'}
+              replacements={replacements}
+            >
               {title}
             </Text>
           ) : (
@@ -104,7 +110,7 @@ export const InfoIconModal = (props: InfoIconModalProps) => {
               replacements={replacements}
               fontWeight={FontWeights.regular}
               type={TextTypes.text}
-              color={'--n700'}
+              color={'--fn-fg'}
               textAlign={'center'}
             >
               {message}
