@@ -50,6 +50,8 @@ describe('co-brand theme variables win over knobs (R1-10 F2)', () => {
       expect.arrayContaining([
         ['button.radius', '--buttons-border-radius'],
         ['button.cornerShape', '--button-corner-shape'],
+        ['field.radius', '--buttons-border-radius'],
+        ['field.multilineRadius', '--buttons-border-radius'],
       ]),
     );
     for (const k of shadowing) expect(THEME_VARS.has(k.cobrandVar!), k.cobrandVar).toBe(true);

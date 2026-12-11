@@ -8,7 +8,7 @@ import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedCondi
 import { Label } from '@vanguard/Label/Label';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 
 import { detailsFromEvent, type ChangeDetails, type ValueChangeHandler } from '../../primitives/core/change-details';
 
@@ -61,6 +61,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
   } = props;
 
   const width = useWindowResize();
+  const nativeName = `${name}-${useId()}`;
   const [uncontrolledValue, setUncontrolledValue] = useState<ValueType | null | undefined>(() => defaultValue);
   const isControlled = value !== undefined;
   const selectedValue = isControlled ? value : uncontrolledValue;
@@ -151,7 +152,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
               testId={`radio-button${index}`}
               formConfig={formConfig.group}
               onChangeFn={(event) => handleOptionChange(radio, event)}
-              inputName={name}
+              inputName={nativeName}
               labelText={radio.labelText}
               value={radio.value}
               checked={selectedValue !== undefined && selectedValue === radio.value}
