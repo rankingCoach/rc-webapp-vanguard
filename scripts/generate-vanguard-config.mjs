@@ -174,6 +174,7 @@ const renderDarkDocs = (registry) => {
   const tokens = registry.knobs.filter((k) => k.kind === 'token');
   const pairs = tokens.filter((k) => k.dark !== undefined);
   const fixed = tokens.filter((k) => k.darkFixed !== undefined);
+  const hosts = tokens.filter((k) => k.hostReaders !== undefined);
   const sass = Object.entries(registry.darkFixedSass ?? {}).filter(([row]) => !row.startsWith('$'));
   const lines = [
     `<!-- ${HEADER} -->`,
@@ -194,6 +195,12 @@ const renderDarkDocs = (registry) => {
     '| Knob | Reason |',
     '| --- | --- |',
     ...fixed.map((k) => `| ${cell(k.id)} | ${k.darkFixed} |`),
+    '',
+    `## Host readers (${hosts.length})`,
+    '',
+    '| Knob | Read by |',
+    '| --- | --- |',
+    ...hosts.map((k) => `| ${cell(k.id)} | ${k.hostReaders} |`),
     '',
     `## Fixed by design: Sass rows (${sass.length})`,
     '',

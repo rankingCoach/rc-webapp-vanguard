@@ -1,6 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { color, serializeRGB } from '@csstools/css-color-parser';
+import {
+  type ComponentValue,
+  isFunctionNode,
+  isSimpleBlockNode,
+  isTokenNode,
+  parseListOfComponentValues,
+} from '@csstools/css-parser-algorithms';
+import { tokenize } from '@csstools/css-tokenizer';
 import postcss from 'postcss';
 import { describe, expect, test } from 'vitest';
 import { knobValue, readRegistry, renderAll } from '../../scripts/generate-vanguard-config.mjs';
@@ -21,6 +30,7 @@ type Knob = {
   dark?: string;
   channels?: boolean;
   darkFixed?: string;
+  hostReaders?: string;
 };
 type Registry = {
   switch: { attribute: string };
@@ -152,6 +162,10 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
     const dark = resolvedTokens(css, 'default', 'dark');
     const moved = Object.keys(light).filter((name) => light[name] !== dark[name]);
     expect(moved.sort()).toEqual(paired.map((k) => k.var).sort());
+    // paint, not spelling: #fff and white, rgba(…, 0.72) and rgb(… / 72%) are one colour (R1-22 F7)
+    const unchanged = paired.filter((k) => samePaint(light[k.var!], dark[k.var!])).map((k) => k.id);
+    expect(minus(unchanged, debt.samePaintPairs), 'pair paints the same in both schemes').toEqual([]);
+    expect(minus(debt.samePaintPairs, unchanged), 'fixed: delete it from samePaintPairs').toEqual([]);
     for (const k of paired) expect(dark[k.var!], k.id).toBe(k.dark);
   });
 
@@ -173,9 +187,57 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
   });
 });
 
-/** A fixed colour: hex, rgb()/hsl() with literal channels, white/black, or a bare channel list (`1, 4, 11`). */
-const COLOUR =
-  /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]|\b(?:white|black)\b|(?:^|,)\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:\)|$)/i;
+/**
+ * Colour literals are found with a real CSS colour parser (@csstools/css-color-parser, via jsdom's cssstyle): hex,
+ * rgb()/hsl()/hwb(), lab()/lch()/oklab()/oklch(), color(), named colours (R1-22 F8). A literal with alpha 0
+ * (`transparent`) paints nothing; system colours (CanvasText) and currentColor adapt, so the parser rejects them.
+ */
+const parseValue = (value: string): ComponentValue[] => parseListOfComponentValues(tokenize({ css: value }));
+/** The value's colour literals, inside functions and var() fallbacks too, each as canonical rgb()/rgba(). */
+const colourLiterals = (value: string): string[] => {
+  const out: string[] = [];
+  const visit = (nodes: ComponentValue[]) => {
+    for (const node of nodes) {
+      const parsed = isFunctionNode(node) || isTokenNode(node) ? color(node) : false;
+      if (parsed) {
+        if (parsed.alpha !== 0) out.push(serializeRGB(parsed).toString());
+      } else if (isFunctionNode(node) || isSimpleBlockNode(node)) visit(node.value);
+    }
+  };
+  visit(parseValue(value));
+  return out;
+};
+/** A raw channel list (`1, 4, 11`), read as `rgba(var(--x), a)`: no colour function, so the parser cannot see it. */
+const CHANNELS = /(?:^|,)\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(?:\)|$)/;
+/** The value with parsed colour literals blanked out (so `rgba(0, 0, 0, 0)` is not read as a channel list). */
+const withoutColourLiterals = (value: string): string => {
+  const render = (nodes: ComponentValue[]): string =>
+    nodes
+      .map((node) => {
+        if ((isFunctionNode(node) || isTokenNode(node)) && color(node)) return ' ';
+        return isFunctionNode(node) ? `${node.getName()}(${render(node.value)})` : node.toString();
+      })
+      .join('');
+  return render(parseValue(value));
+};
+const hasFixedColour = (value: string): boolean =>
+  colourLiterals(value).length > 0 || CHANNELS.test(withoutColourLiterals(value));
+/** The value with each colour literal canonical and channel lists unspaced: equal strings paint the same (R1-22 F7). */
+const canonicalPaint = (value: string): string => {
+  const render = (nodes: ComponentValue[]): string =>
+    nodes
+      .map((node) => {
+        const parsed = isFunctionNode(node) || isTokenNode(node) ? color(node) : false;
+        if (parsed) return serializeRGB(parsed).toString();
+        if (isFunctionNode(node)) return `${node.getName().toLowerCase()}(${render(node.value)})`;
+        return node.toString();
+      })
+      .join('');
+  return render(parseValue(value))
+    .replace(/\s+/g, ' ')
+    .replace(/\s*,\s*/g, ',')
+    .trim();
+};
 /**
  * The value with every `var(…)` call (name and fallback) replaced; with `only`, just the matching reads (`--vgk-…`
  * knob reads), keeping other calls and looking inside their fallbacks.
@@ -200,11 +262,13 @@ const withoutUrlsAndStrings = (value: string): string =>
 /** `fixed`: a colour literal paints as is; `fallback`: only a var() fallback carries it; null: no fixed colour. */
 const colourForm = (raw: string): 'fixed' | 'fallback' | null => {
   const value = withoutUrlsAndStrings(raw);
-  return COLOUR.test(dropVarCalls(value)) ? 'fixed' : COLOUR.test(value) ? 'fallback' : null;
+  return hasFixedColour(dropVarCalls(value)) ? 'fixed' : hasFixedColour(value) ? 'fallback' : null;
 };
 
 /** A knob name built at run time: the strict-namespace gate allows only registered --vgk-* names in source text. */
 const FAKE = `--${'vgk'}-x`;
+/** Same for --dl-* fixture names (the --dl-* read gate allows only registered or component-scoped names). */
+const DL = `--${'dl'}-`;
 
 describe('dark debt: fixed colours in the default look only shrink (dark-fixed-colour-debt.json)', () => {
   test('fixture: colour forms', () => {
@@ -262,20 +326,67 @@ const staleSassMarkers = (hits: string[], marked: Record<string, string>): strin
     .map(([row]) => row);
 
 const SWITCH_ON = `[${registry.switch.attribute}]`;
+/** Two values paint the same once colour spellings and channel spacing are normalised (R1-22 F7). */
+const samePaint = (a: string, b: string): boolean => canonicalPaint(a) === canonicalPaint(b);
+
 /**
- * The Sass rows (a multiset): declarations of switch-scoped rules (the default look) whose value holds a fixed colour outside a
- * knob read (`var(--vgk-…)` belongs to its knob row). Keyed by the SCSS file that wrote it (source map), not the entry.
+ * The debt keys of one declaration text in one source file (R1-22 F8): the text alone when the file writes it once;
+ * otherwise `<text> #n`, n counting its source lines in order, so a waiver names exactly one declaration and a second
+ * equal declaration gets a key of its own (an unsuffixed waiver then matches nothing and is red).
  */
-const sassDebt = (): string[] => {
+const sassRowKeys = (key: string, lines: number[]): string[] =>
+  lines.length === 1 ? [key] : [...lines].sort((a, b) => a - b).map((_, i) => `${key} #${i + 1}`);
+
+/** The custom properties a CSS value reads (`var(--x`, any case). */
+const varReads = (value: string): string[] =>
+  [...stripCssComments(value).matchAll(/[vV][aA][rR]\(\s*(--[\w-]+)/g)].map((m) => m[1]);
+/**
+ * Paired knobs nothing paints with (R1-22 F7): read neither by a compiled declaration or product code, nor through a
+ * generated token alias that is itself read, nor named by a `hostReaders` note (a public variable the host reads).
+ */
+const unreadPairsOf = (pairs: Knob[], compiledReads: Set<string>, generatedCss: string): string[] => {
+  const aliases = new Map<string, string[]>();
+  postcss.parse(generatedCss).walkDecls((decl) => {
+    if (decl.prop.startsWith('--'))
+      aliases.set(decl.prop, [...(aliases.get(decl.prop) ?? []), ...varReads(decl.value)]);
+  });
+  const used = new Set(compiledReads);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const name of [...used])
+      for (const read of aliases.get(name) ?? [])
+        if (!used.has(read)) {
+          used.add(read);
+          grew = true;
+        }
+  }
+  return pairs
+    .filter((k) => !used.has(k.var!) && !(k.hostReaders && REASON.test(k.hostReaders)))
+    .map((k) => k.id)
+    .sort();
+};
+
+/**
+ * One pass over every compiled stylesheet of src. `rows` (switch-scoped rules, the default look; a multiset):
+ * declarations whose value holds a fixed colour outside a knob read (`var(--vgk-…)` belongs to its knob row), keyed by
+ * the SCSS file that wrote it (source map), one key per declaration (sassRowKeys). `reads`: every custom property a
+ * compiled rule or product TypeScript (not stories/specs) reads.
+ */
+let compiledScan: { rows: string[]; reads: Set<string> } | undefined;
+const scanCompiled = (): { rows: string[]; reads: Set<string> } => {
+  if (compiledScan) return compiledScan;
   const entries = fs
     .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
     .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
     .map((f) => path.join('src', f));
-  const lines = new Map<string, Set<string>>();
+  const lines = new Map<string, Set<number>>();
+  const reads = new Set<string>();
   for (const entry of entries) {
     const { css, map } = compileScssFileWithMap(entry);
     const ast = postcss.parse(css, { from: path.join(repoRoot, entry), map: { prev: map, inline: false } });
     ast.walkDecls((decl) => {
+      // a token lives on the switch element only, so a read in any rule paints in the default look only
+      for (const name of varReads(decl.value)) reads.add(name);
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
       if (!rule || !rule.selector.includes(SWITCH_ON) || rule.selector.includes(`:not(${SWITCH_ON})`)) return;
       if (!colourForm(dropVarCalls(decl.value, /^--vgk-/))) return;
@@ -284,12 +395,19 @@ const sassDebt = (): string[] => {
         : false;
       const file = origin && origin.url ? path.relative(repoRoot, fileURLToPath(origin.url)) : entry;
       const key = `${file} :: ${decl.prop}: ${decl.value.replace(/\s+/g, ' ')}`;
-      lines.set(key, (lines.get(key) ?? new Set()).add(String(origin ? origin.line : decl.source?.start?.line)));
+      lines.set(key, (lines.get(key) ?? new Set()).add(origin ? origin.line : (decl.source?.start?.line ?? 0)));
     });
   }
-  // one row per source line: two equal declarations in one file are two rows, so fixing one shrinks the list
-  return [...lines].flatMap(([key, at]) => [...at].map(() => key)).sort();
+  // product TypeScript reads too (inline styles, chart colours resolved with getComputedStyle); stories and specs do not
+  for (const file of fs.readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })) {
+    if (!/\.tsx?$/.test(file) || /(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\.|generated/.test(file)) continue;
+    const text = fs.readFileSync(path.join(repoRoot, 'src', file), 'utf8');
+    for (const m of text.matchAll(/['"`(\s](--(?:dl|vgk)-[\w-]+)/g)) reads.add(m[1]);
+  }
+  compiledScan = { rows: [...lines].flatMap(([key, at]) => sassRowKeys(key, [...at])).sort(), reads };
+  return compiledScan;
 };
+const sassDebt = (): string[] => scanCompiled().rows;
 
 /** a minus b, as multisets. */
 const minus = (a: string[], b: string[]): string[] => {
@@ -450,5 +568,76 @@ describe('channel roles: raw triplets paired by scheme-scoped rules (host html[d
   test('proof row: dl.accentRgb is a channel pair (dark = the #358cff accent fallback, theme var first)', () => {
     const k = registry.knobs.find((x) => x.id === 'dl.accentRgb');
     expect(k).toMatchObject({ channels: true, dark: 'var(--p500-rgb, 53, 140, 255)' });
+  });
+});
+
+describe('R1-22 F7/F8: normalised colours, one declaration per waiver key, every paired knob read', () => {
+  test('fixture (F8): modern and named colour syntax is a fixed colour; transparent and system colours are not', () => {
+    for (const v of [
+      'oklch(50% 0.15 250)',
+      'oklab(0.5 0.1 -0.1)',
+      'lab(50 20 30)',
+      'lch(50 30 200)',
+      'color(display-p3 1 0 0)',
+      'hwb(0 0% 0%)',
+      'rebeccapurple',
+      'rgb(255 255 255 / 72%)',
+    ])
+      expect(colourForm(v), v).toBe('fixed');
+    expect(colourForm('var(--x, oklch(50% 0.15 250))')).toBe('fallback');
+    for (const v of ['transparent', 'rgba(0, 0, 0, 0)', 'CanvasText', 'currentColor', 'none', 'var(--x)'])
+      expect(colourForm(v), v).toBeNull();
+  });
+
+  test('fixture (F7): equivalent spellings paint the same; different colours do not', () => {
+    expect(samePaint('rgba(255, 255, 255, 0.72)', 'rgb(255 255 255 / 72%)')).toBe(true);
+    expect(samePaint('#fff', 'white')).toBe(true);
+    expect(samePaint('#ffffff', 'rgb(255, 255, 255)')).toBe(true);
+    expect(samePaint('var(--p500-rgb, 0, 106, 133)', 'var(--p500-rgb, 0,106,133)')).toBe(true);
+    expect(samePaint('rgba(255, 255, 255, 0.72)', 'rgba(24, 33, 47, 0.72)')).toBe(false);
+    expect(samePaint('var(--p500-rgb, 0, 106, 133)', 'var(--p500-rgb, 53, 140, 255)')).toBe(false);
+  });
+
+  test('fixture (F8): a waiver key names one declaration; a second equal declaration in the file gets its own key', () => {
+    expect(sassRowKeys('src/a.scss :: color: #fff', [12])).toEqual(['src/a.scss :: color: #fff']);
+    const keys = sassRowKeys('src/a.scss :: color: #fff', [40, 12]);
+    expect(keys).toEqual(['src/a.scss :: color: #fff #1', 'src/a.scss :: color: #fff #2']);
+    const WAIVED = 'waived on purpose: always-dark face, both schemes';
+    expect(staleSassMarkers(keys, { 'src/a.scss :: color: #fff': WAIVED })).toEqual(['src/a.scss :: color: #fff']);
+  });
+
+  test('fixture (F7): a pair is read when compiled CSS or product code reads it, directly or via a read token alias', () => {
+    const pairs = [
+      fixedKnob({ id: 'x.direct', var: `${DL}x-direct`, dark: '#000' }),
+      fixedKnob({ id: 'x.alias', var: `${DL}x-alias`, dark: '#000' }),
+      fixedKnob({ id: 'x.deadAlias', var: `${DL}x-dead-alias`, dark: '#000' }),
+      fixedKnob({ id: 'x.none', var: `${DL}x-none`, dark: '#000' }),
+      fixedKnob({
+        id: 'x.host',
+        var: `${DL}x-host`,
+        dark: '#000',
+        hostReaders: 'rc-webapp reads it as rgba(var(<this variable>), a)',
+      }),
+    ];
+    const generated = `@layer vanguard.defaults {\n  body[data-design-language] {\n    ${DL}y: var(${DL}x-alias);\n    ${DL}z: var(${DL}x-dead-alias);\n  }\n}\n`;
+    expect(unreadPairsOf(pairs, new Set([`${DL}x-direct`, `${DL}y`]), generated)).toEqual(['x.deadAlias', 'x.none']);
+  });
+});
+
+describe('R1-22 F7 gate: every dark pair is painted with (dark-fixed-colour-debt.json unreadPairs only shrinks)', () => {
+  test('a paired knob is read by compiled CSS or product code, directly or through a read alias, or names its host readers', () => {
+    const generated = renderAll(registry)['src/vanguard-config/vanguard-tokens.generated.css'] as string;
+    const unread = unreadPairsOf(paired, scanCompiled().reads, generated);
+    expect(
+      minus(unread, debt.unreadPairs),
+      'pair nobody reads: add a reader, `hostReaders: <note>`, or drop it',
+    ).toEqual([]);
+    expect(minus(debt.unreadPairs, unread), 'read now: delete it from unreadPairs').toEqual([]);
+  }, 120_000);
+
+  test('a hostReaders note is a sentence (it is printed in dark-scheme.generated.md)', () => {
+    expect(tokens.filter((k) => k.hostReaders !== undefined && !REASON.test(k.hostReaders)).map((k) => k.id)).toEqual(
+      [],
+    );
   });
 });

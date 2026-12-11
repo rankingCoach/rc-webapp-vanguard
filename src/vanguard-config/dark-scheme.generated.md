@@ -99,6 +99,11 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
 
+## Host readers (0)
+
+| Knob | Read by |
+| --- | --- |
+
 ## Fixed by design: Sass rows (0)
 
 | Row | Reason |
