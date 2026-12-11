@@ -1,0 +1,64 @@
+@import "../accent";
+
+// GST-33 `.hi-peak`: the dot's centre sits on left / top (half the 10 px dot below the box's bottom edge).
+.peak {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $x0_5;
+  transform: translate(-50%, calc(-100% + 5px));
+  pointer-events: none;
+}
+
+.pill {
+  @include accent-pill;
+}
+
+.label {
+  @include accent-pill-text;
+}
+
+.dot {
+  @include accent-peak-dot;
+}
+
+// The group ApexCharts draws the annotation's custom SVG in.
+.apexMarker {
+  pointer-events: none;
+}
+
+// The same marker inside an ApexCharts point annotation (use-chart-peak-apex-annotations.ts): a <foreignObject> whose
+// bottom edge lies 9 px below the point, so the stack ends with the dot's centre on the point (4 px room for its ring).
+.apexStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $x0_5;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding-bottom: $x0_5;
+  font-family: inherit;
+  pointer-events: none;
+}
+
+// near the chart's ends: the pill flush with the dot's outer edge (getChartPeakMarkerAlignment)
+.apexStackEnd {
+  align-items: flex-end;
+}
+
+.apexStackStart {
+  align-items: flex-start;
+}
+
+.apexLabel {
+  font-size: 11px;
+  line-height: $x2_5;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}

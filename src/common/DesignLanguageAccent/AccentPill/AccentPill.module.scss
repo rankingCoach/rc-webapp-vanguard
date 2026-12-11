@@ -1,0 +1,9 @@
+@import "../accent";
+
+.pill {
+  @include accent-pill;
+}
+
+.label {
+  @include accent-pill-text;
+}

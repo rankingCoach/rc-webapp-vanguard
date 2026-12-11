@@ -13,8 +13,8 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--i100);
-    border: 1px solid var(--i400);
+    background-color: var(--p100);
+    border: 1px solid var(--p300);
 
     .arrow {
       transform: translateX(5px);

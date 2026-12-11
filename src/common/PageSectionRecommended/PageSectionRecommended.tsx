@@ -19,7 +19,11 @@ export type RecommendationCardProps = {
   imageUrl?: LottieAnimationType | string;
   hasBadge?: boolean;
   badgeText?: string;
+  /** The tag's tone under rc-webapp's design language; not rendered by the classic ribbon. */
+  badgeTone?: 'recommendation' | 'attention';
   buttonText?: string;
+  /** Rounded (pill) CTA, as on the card-layout pages; the square button stays the default. */
+  buttonRounded?: boolean;
   onClick?: () => void;
   replacements?: TextReplacements;
 } & PageSectionLayoutProps;
@@ -33,18 +37,27 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
     imageUrl,
     description,
     buttonText,
+    buttonRounded,
     title,
     replacements,
     children,
+    badgeTone: _badgeTone,
     ...pageSectionProps
   } = props;
+  // An empty `imageUrl` has nothing to draw, so it gets no picture column: Vanguard's `lottieAnimation` (the listings
+  // promo's picture) is an empty string.
+  const hasPicture = !!imageUrl;
 
   return (
     <PageSection testId={testId} background={PageSectionBackground.frostedGlass} {...pageSectionProps}>
       {hasBadge && <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} />}
 
-      <div data-slot={'page-section-recommended'} className={classNames(styles.container, hasBadge ? mt4 : undefined)}>
-        {imageUrl !== undefined && (
+      <div data-slot={'page-section-recommended'} className={classNames(
+          styles.container,
+          hasBadge ? mt4 : undefined,
+          hasBadge && !hasPicture && styles.textClearOfBadge,
+        )}>
+        {hasPicture && (
           <div data-slot={'page-section-recommended-image'} className={classNames(justifyContentCenter, mr4)} style={{ maxWidth: 204, minWidth: 204 }}>
             {typeof imageUrl === 'string' ? <StyledSVG src={imageUrl} /> : <LottieAnimationLoader src={imageUrl} />}
           </div>
@@ -99,6 +112,7 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
               testId={`${testId}_Button`}
               type={ButtonTypes.primary}
               iconRight={IconNames.arrowRight}
+              rounded={buttonRounded}
               onClick={onClick}
               replacements={replacements}
             >

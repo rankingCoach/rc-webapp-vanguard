@@ -131,7 +131,7 @@ export const Icon = (props: IconProps) => {
     >
       <StyledSVG
         role={'figure'}
-        testid={testId ? `${testId}-svg` : ''}
+        testid={testId ? `${testId}-svg` : undefined}
         hovercolor={hoverColor}
         className={svgClassName}
         width={forceSize ? forceSize : height}

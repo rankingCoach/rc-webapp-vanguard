@@ -1,0 +1,46 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import "../landing-cards-section";
+
+.wrapper {
+  min-height: var(--landing-hero-min-height, 630px);
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+
+  .stage {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .racetrack {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    @include media('<mobile') {
+      display: none;
+    }
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $x5;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// Cards layout (after .wrapper, which it overrides): on mobile the hero is as tall as its content.
+.cardsSection {
+  @include landing-cards-section;
+
+  @include media('<mobile') {
+    min-height: auto;
+    padding-top: $x5;
+    padding-bottom: $x5;
+  }
+}

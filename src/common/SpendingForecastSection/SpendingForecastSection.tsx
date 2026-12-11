@@ -15,8 +15,7 @@ export interface SpendingForecastSectionProps {
 
 export const SpendingForecastSection = (props: SpendingForecastSectionProps) => {
   const { budgetSelected } = props;
-  //@todo: put the correct parameters to the useFormatNumberWithCurrency method, used null/null for building purposes
-  const formatNumberWithCurrency = useFormatNumberWithCurrency(null, null);
+  const formatNumberWithCurrency = useFormatNumberWithCurrency();
 
   return (
     <ComponentContainer>
