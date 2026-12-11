@@ -1909,6 +1909,7 @@
       "var": "--vgk-modal-header-title-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
@@ -2230,6 +2231,7 @@
       "var": "--vgk-modal-footer-secondary-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
@@ -2241,6 +2243,7 @@
       "var": "--vgk-modal-footer-secondary-hover-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
@@ -2312,6 +2315,7 @@
       "var": "--vgk-text-edit-drawer-title-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       },
@@ -2353,6 +2357,7 @@
       "var": "--vgk-text-edit-drawer-description-color",
       "classic": "#506586",
       "default": "#506586",
+      "dark": "#b9c5d8",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       },
@@ -2547,6 +2552,7 @@
       "var": "--vgk-text-edit-drawer-cancel-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       },
@@ -2569,6 +2575,7 @@
       "var": "--vgk-text-edit-drawer-cancel-hover-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       },
