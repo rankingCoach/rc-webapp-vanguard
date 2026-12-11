@@ -62,6 +62,13 @@ const FORBIDDEN_SOURCE_PATHS = [
   /^services\/navigation\.service$/,
 ];
 
+/**
+ * Vanguard's own ambient modules under src/stores (g1-foundations section 7): `rcWindow` is `window`, PublicWidgetData is
+ * the widget token singleton that core Modal reads. Neither is the consumer store: a Vanguard module may use them (a
+ * transitive edge is allowed), a common file may not import them itself (the direct edge rule still applies).
+ */
+const VANGUARD_AMBIENT_MODULES = ['stores/window.store', 'stores/public-widgets-data.store'];
+
 /** Packages that make a module a hidden store or router read when reached transitively. */
 const TRANSITIVE_PACKAGES = [
   /^react-redux$/,
@@ -82,17 +89,49 @@ const TRANSITIVE_PACKAGES = [
 
 const STORE_IDENTIFIERS = ['useSelector', 'useDispatch'];
 
-const ALIASES = {
-  '@vanguard': 'src/core',
-  '@common': 'src/common',
-  '@helpers': 'src/helpers',
-  '@custom-hooks': 'src/custom-hooks',
-  '@services': 'src/services',
-  '@stores': 'src/stores',
-  '@config': 'config',
-  '@styles': 'src/styles',
-  '@globalStyles': 'src/styles/general.module.tsx',
-  '@test-utils': 'src/test-utils',
+/**
+ * Path aliases = tsconfig.json `compilerOptions.paths` of the scanned root (the same table Vite and tsc use), so an alias
+ * the build knows is never invisible here (R1 review 8: `@redux-stores`). A root without a tsconfig (spec fixtures) uses
+ * DEFAULT_PATHS, which the spec holds equal to this repo's tsconfig.
+ */
+export const DEFAULT_PATHS = {
+  '@common/*': ['./src/common', './src/common/*'],
+  '@test-utils/test-utils': ['./test-utils/test-utils'],
+  '@test-utils/*': ['./src/test-utils', './src/test-utils/*'],
+  '@services/*': ['./src/services', './src/services/*'],
+  '@stores/*': ['./src/stores', './src/stores/*'],
+  '@redux-stores/*': ['./src/stores', './src/stores/*'],
+  '@helpers/*': ['./src/helpers', './src/helpers/*'],
+  '@vanguard/*': ['./src/core', './src/core/*'],
+  '@config/*': ['./config', './config/*'],
+  '@custom-hooks/*': ['./src/custom-hooks', './src/custom-hooks/*'],
+  '@styles/*': ['./src/styles', './src/styles/*'],
+  '@globalStyles.module.scss': ['./src/styles/general.module.scss'],
+  '@globalStyles': ['./src/styles/general.module.tsx'],
+};
+
+export const pathsOf = (root) => {
+  const file = path.join(root, 'tsconfig.json');
+  if (!fs.existsSync(file)) return DEFAULT_PATHS;
+  return ts.readConfigFile(file, ts.sys.readFile).config?.compilerOptions?.paths ?? DEFAULT_PATHS;
+};
+
+/** Candidate base paths (no extension) for an aliased specifier, or null when no alias matches (a package). */
+const aliasBases = (root, specifier) => {
+  const paths = pathsOf(root);
+  for (const key of Object.keys(paths).sort((x, y) => y.length - x.length)) {
+    if (key.endsWith('/*')) {
+      const prefix = key.slice(0, -2);
+      if (specifier === prefix) return paths[key].filter((t) => !t.includes('*')).map((t) => path.join(root, t));
+      if (specifier.startsWith(`${prefix}/`)) {
+        const rest = specifier.slice(prefix.length + 1);
+        return paths[key].filter((t) => t.includes('*')).map((t) => path.join(root, t.replace('*', rest)));
+      }
+    } else if (specifier === key) {
+      return paths[key].map((t) => path.join(root, t));
+    }
+  }
+  return null;
 };
 
 const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
@@ -156,27 +195,29 @@ export const importsOf = (source, fileName) => analyseImports(source, fileName).
 /** import()/require() calls whose target is not a literal: unknown reach. */
 export const dynamicImportsOf = (source, fileName) => analyseImports(source, fileName).dynamic;
 
-const EXTENSIONS = ['', '.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js'];
+/** Every JS/TS module extension Node, Vite and tsc accept. Files with any other extension are assets. */
+const CODE_EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'];
+const CODE_FILE = /\.(tsx?|mts|cts|jsx?|mjs|cjs)$/;
+const CANDIDATE_SUFFIXES = ['', ...CODE_EXTENSIONS, ...CODE_EXTENSIONS.map((extension) => `/index${extension}`)];
 
-/** Resolves a Vanguard-internal specifier to a source file, or null for packages and assets. */
+/**
+ * Where an internal specifier (relative, or matching a tsconfig alias) points:
+ * `{ file }` a code module; `{ asset: true }` a non-code file (scss, svg, json, `?url` …) or a file that exists with a
+ * non-code extension; `{ unresolved: true }` nothing found (fails closed). Packages (no alias, not relative) → null.
+ */
 const resolveInternal = (root, fromFile, specifier) => {
-  let base;
-  if (specifier.startsWith('.')) {
-    base = path.resolve(path.dirname(fromFile), specifier);
-  } else {
-    const alias = Object.keys(ALIASES)
-      .sort((a, b) => b.length - a.length)
-      .find((key) => specifier === key || specifier.startsWith(`${key}/`));
-    if (!alias) return null;
-    base = path.join(root, ALIASES[alias], specifier.slice(alias.length));
-  }
-  for (const extension of EXTENSIONS) {
-    const candidate = base + extension;
-    if (/\.(tsx?|m?js)$/.test(candidate) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
-      return candidate;
+  const bare = specifier.replace(/\?.*$/, '');
+  const bases = bare.startsWith('.') ? [path.resolve(path.dirname(fromFile), bare)] : aliasBases(root, bare);
+  if (!bases) return null;
+  for (const base of bases) {
+    for (const suffix of CANDIDATE_SUFFIXES) {
+      const candidate = base + suffix;
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return CODE_FILE.test(candidate) && !candidate.endsWith('.d.ts') ? { file: candidate } : { asset: true };
+      }
     }
   }
-  return null;
+  return path.extname(bare) && !CODE_FILE.test(bare) ? { asset: true } : { unresolved: true };
 };
 
 const sourcePathOf = (root, file) =>
@@ -184,11 +225,26 @@ const sourcePathOf = (root, file) =>
     .relative(path.join(root, 'src'), file)
     .split(path.sep)
     .join('/')
-    .replace(/(\/index)?\.(tsx?|m?js)$/, '');
+    .replace(/(\/index)?\.(tsx?|mts|cts|jsx?|mjs|cjs)$/, '');
 
 const isForbiddenSpecifier = (specifier) => FORBIDDEN_SPECIFIERS.some((pattern) => pattern.test(specifier));
 
-/** First forbidden package a module reaches through Vanguard-internal imports, or null. Memoised per root. */
+/**
+ * One rule for every import edge, direct or transitive: forbidden by name (FORBIDDEN_SPECIFIERS, TRANSITIVE_PACKAGES),
+ * by where it resolves (FORBIDDEN_SOURCE_PATHS, whatever alias or relative path led there) or unresolvable.
+ */
+const edgeViolation = (root, specifier, target) => {
+  if (isForbiddenSpecifier(specifier) || TRANSITIVE_PACKAGES.some((pattern) => pattern.test(specifier))) return specifier;
+  if (target?.unresolved) return `unresolved ${specifier}`;
+  if (target?.file && FORBIDDEN_SOURCE_PATHS.some((pattern) => pattern.test(sourcePathOf(root, target.file)))) return specifier;
+  return null;
+};
+
+const isCommonFile = (file) => file.includes(`${path.sep}src${path.sep}common${path.sep}`);
+// The story/spec harness (src/test-utils) builds a Redux store for the form binding: test tooling, not a read.
+const isHarness = (file) => file.includes(`${path.sep}test-utils${path.sep}`);
+
+/** First violating edge a module reaches through Vanguard-internal imports (common files excluded), or null. */
 const makeReach = (root) => {
   const memo = new Map();
   const reach = (file, seen) => {
@@ -197,14 +253,18 @@ const makeReach = (root) => {
     seen.add(file);
     let result = null;
     const { specifiers, dynamic } = analyseImports(fs.readFileSync(file, 'utf8'), file);
-    result = specifiers.find((specifier) => TRANSITIVE_PACKAGES.some((pattern) => pattern.test(specifier))) ?? null;
+    const targets = specifiers.map((specifier) => [specifier, resolveInternal(root, file, specifier)]);
+    for (const [specifier, target] of targets) {
+      if (target?.file && VANGUARD_AMBIENT_MODULES.includes(sourcePathOf(root, target.file))) continue;
+      result = edgeViolation(root, specifier, target);
+      if (result) break;
+    }
     // A helper that imports a non-literal target can reach anything (R1 review 7): fail closed.
     if (!result && dynamic.length) result = dynamic[0];
     if (!result) {
-      for (const specifier of specifiers) {
-        const next = resolveInternal(root, file, specifier);
-        if (next && !next.includes(`${path.sep}common${path.sep}`)) {
-          result = reach(next, seen);
+      for (const [, target] of targets) {
+        if (target?.file && !isCommonFile(target.file) && !isHarness(target.file)) {
+          result = reach(target.file, seen);
           if (result) break;
         }
       }
@@ -221,13 +281,15 @@ const listFiles = (dir) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...listFiles(full));
-    else if (/\.(tsx?|m?js)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) out.push(full);
+    else if (CODE_FILE.test(entry.name) && !entry.name.endsWith('.d.ts')) out.push(full);
   }
   return out;
 };
 
 /** Every boundary violation under <root>/src/common, sorted. */
-export const scanCommon = (root) => {
+export const scanCommon = (rootArg) => {
+  // Absolute, so the path tests below (src/common, test-utils) see a leading separator.
+  const root = path.resolve(rootArg);
   const reach = makeReach(root);
   const entries = new Set();
   for (const file of listFiles(path.join(root, 'src', 'common'))) {
@@ -235,19 +297,14 @@ export const scanCommon = (root) => {
     const source = fs.readFileSync(file, 'utf8');
     const { specifiers, dynamic } = analyseImports(source, file);
     for (const specifier of specifiers) {
-      const resolved = resolveInternal(root, file, specifier);
-      const relativeHit =
-        specifier.startsWith('.') &&
-        resolved &&
-        FORBIDDEN_SOURCE_PATHS.some((pattern) => pattern.test(sourcePathOf(root, resolved)));
-      if (isForbiddenSpecifier(specifier) || relativeHit) {
-        entries.add(`${rel} -> ${specifier}`);
+      const target = resolveInternal(root, file, specifier);
+      const violation = edgeViolation(root, specifier, target);
+      if (violation) {
+        entries.add(`${rel} -> ${violation}`);
         continue;
       }
-      // The story/spec harness (src/test-utils) builds a Redux store for the form binding: test tooling, not a read.
-      const harness = resolved?.includes(`${path.sep}test-utils${path.sep}`);
-      if (resolved && !harness && !resolved.includes(`${path.sep}common${path.sep}`)) {
-        const hit = reach(resolved);
+      if (target?.file && !isHarness(target.file) && !isCommonFile(target.file)) {
+        const hit = reach(target.file);
         if (hit) entries.add(`${rel} ~> ${hit} via ${specifier}`);
       }
     }
