@@ -8,13 +8,21 @@ import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
 import { TextReplacements } from '@vanguard/Text/Text';
 import React, { useEffect, useRef, useState } from 'react';
-import { type ChangeDetails, type CheckedChangeHandler, detailsFromEvent } from '../../primitives/core/change-details';
+import {
+  type CheckedChangeHandler,
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 
 import styles from './AvatarCheckbox.module.scss';
 
 export interface AvatarCheckboxProps {
-  /** 5.0 (replaces `onChange`): the next checked state and why (reason `press`); `details.cancel()` keeps it as it is. */
-  onCheckedChange?: CheckedChangeHandler<ChangeDetails<'press'>>;
+  /**
+   * 5.0 (replaces `onChange`): the next checked state and why (reason `press`). Not cancelable: the nested CheckBox and
+   * its form binding update before AvatarCheckbox reports the change.
+   */
+  onCheckedChange?: CheckedChangeHandler<NonCancelableChangeDetails<'press'>>;
   checked?: boolean;
   /**
    * Form config of the parent form
@@ -71,11 +79,8 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
     setChecked(checkedProps ?? false);
   }, [checkedProps]);
 
-  const press = (next: boolean, event: Event | { nativeEvent: Event }) => {
-    const details = detailsFromEvent('press', event) as ChangeDetails<'press'>;
-    onCheckedChange?.(next, details);
-    return !details.canceled;
-  };
+  const press = (next: boolean, event: Event | { nativeEvent: Event }) =>
+    onCheckedChange?.(next, withoutCancel(detailsFromEvent('press', event)) as NonCancelableChangeDetails<'press'>);
 
   return (
     <Form config={formConfig}>
@@ -95,7 +100,8 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
           if (disabled) {
             return;
           }
-          if (press(!checked, e)) setChecked(!checked);
+          setChecked(!checked);
+          press(!checked, e);
 
           e.preventDefault();
           e.stopPropagation();
@@ -111,7 +117,10 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
                 if (disabled) {
                   return;
                 }
-                setChecked((prev) => (press(!prev, e) ? !prev : prev));
+                setChecked((prev) => {
+                  press(!prev, e);
+                  return !prev;
+                });
               }}
             >
               <Avatar {...avatarProps} size={'medium-40'} greyScale={disabled && !checked} />
@@ -129,7 +138,8 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
                   formconfig={checkboxFormConfig}
                   _size={'small'}
                   onChange={(e) => {
-                    if (press(e.target.checked, e)) setChecked(e.target.checked);
+                    setChecked(e.target.checked);
+                    press(e.target.checked, e);
                     console.log('CHANGE TRIGGERED!!!', e.target.checked);
                     // e.preventDefault();
                   }}

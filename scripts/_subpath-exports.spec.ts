@@ -16,7 +16,8 @@ const plan: { dir: string; name: string }[] = subpathPlan(root);
 
 describe('subpath exports', () => {
   test('one explicit subpath per exported component directory, pointing at its forwarders', () => {
-    expect(plan.length).toBe(138);
+    // 138 component directories + `./config` (.vanguard config engine, 5.0)
+    expect(plan.length).toBe(139);
     for (const { name } of plan) {
       expect(pkg.exports[`./${name}`], name).toEqual({
         types: `./dist/subpaths/${name}.d.ts`,

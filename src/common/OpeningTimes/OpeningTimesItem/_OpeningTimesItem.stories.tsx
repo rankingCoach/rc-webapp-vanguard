@@ -9,10 +9,20 @@ export default {
 }),
 };
 
-export const OpeningTimesItemStory = (props: OpeningTimesItemProps) => {
+const monday: OpeningTimesItemProps = {
+  dayOfWeek: "monday",
+  open: true,
+  openAllDay: false,
+  intervals: [{ from: "09:00", to: "17:00" }],
+  alwaysOpen: false,
+  noHoursAvailable: false,
+  showAmPm: false,
+};
+
+export const OpeningTimesItemStory = (props: Partial<OpeningTimesItemProps>) => {
   return (
     <div style={{ width: "100%", height: "100%" }}>
-      <OpeningTimesItem {...props} />
+      <OpeningTimesItem {...monday} {...props} />
     </div>
   );
 };

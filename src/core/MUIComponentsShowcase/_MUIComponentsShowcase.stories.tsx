@@ -90,7 +90,7 @@ export const Showcase: React.FC = () => {
               <h3>Slider</h3>
               <Slider
                 value={sliderValue}
-                onChange={(_, value) => setSliderValue(value)}
+                onValueChange={(value) => setSliderValue(value)}
                 min={0}
                 max={100}
               />

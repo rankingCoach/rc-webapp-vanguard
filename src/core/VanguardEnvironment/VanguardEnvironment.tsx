@@ -23,8 +23,11 @@ export interface VanguardEnvironment {
   rightsLoading?: boolean;
   /** Feature flag lookup; unknown flags are off. */
   features: (key: string) => boolean;
-  /** Google Maps loader settings; apiKey undefined = the loader's own default. */
-  googleMaps: { apiKey?: string; languageCode?: string };
+  /**
+   * Google Maps loader settings; apiKey undefined = the loader's own default. `mapId`: the cloud map id for maps that
+   * use one (advanced markers); undefined = no map id (the component's style theme applies).
+   */
+  googleMaps: { apiKey?: string; languageCode?: string; mapId?: string };
   /** URL of an asset Vanguard does not ship (`useDynamicImport` asks it on a miss); undefined = not found. */
   resolveAsset?: (assetName: string) => Promise<string | undefined> | string | undefined;
 }
@@ -93,6 +96,10 @@ export const VanguardEnvironmentProvider = ({ value, children }: VanguardEnviron
 
 /** The current environment, defaults filled in; works without a provider. */
 export const useVanguardEnvironment = (): VanguardEnvironment => useContext(VanguardEnvironmentContext);
+
+/** Whether a VanguardEnvironmentProvider is mounted (a provider always holds a merged copy, never the defaults object). */
+export const useIsVanguardEnvironmentProvided = (): boolean =>
+  useVanguardEnvironment() !== DEFAULT_VANGUARD_ENVIRONMENT;
 
 /** Whether a feature flag is on (rc-webapp: `useGetFeatureByKey(key).available === true`). */
 export const useIsFeatureEnabled = (key: string): boolean => useVanguardEnvironment().features(key) === true;

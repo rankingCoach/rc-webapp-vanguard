@@ -1,0 +1,13 @@
+@import "@styles/spacings";
+
+// The layout of Vanguard's `Rating` with the value on the left, which this replaces.
+.starAverage {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: $x0_5;
+}
+
+.value {
+  padding: 0 $x0_5;
+  line-height: normal;
+}

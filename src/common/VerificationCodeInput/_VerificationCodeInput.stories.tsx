@@ -2,10 +2,12 @@ import { VerificationCodeInput, VerificationCodeInputProps } from "./Verificatio
 import React from "react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/VerificationCodeInput",
-  component: VerificationCodeInput,
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/VerificationCodeInput",
+    component: VerificationCodeInput,
+  }),
+};
 
 export const VerificationCodeInputStoryEmpty = (props: VerificationCodeInputProps) => {
   const values = props.values ?? [];

@@ -70,3 +70,6 @@ __pycache__/
 
 # Build metadata for gates (module graph), never packed
 .vg-build/
+
+# codemods: build output (node codemods/cli.mjs export-map, build-lib)
+/codemods/export-map.json

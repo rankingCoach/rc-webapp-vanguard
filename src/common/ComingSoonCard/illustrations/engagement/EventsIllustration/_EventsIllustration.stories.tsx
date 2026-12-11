@@ -2,13 +2,15 @@ import { EventsIllustration, EventsIllustrationProps } from "./EventsIllustratio
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/ComingSoonCard/EventsIllustration",
-  component: EventsIllustration,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/ComingSoonCard/EventsIllustration",
+    component: EventsIllustration,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

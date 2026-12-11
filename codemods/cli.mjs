@@ -84,6 +84,7 @@ export const main = async (argv) => {
   return 0;
 };
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// npm starts bins through a symlink (node_modules/.bin): compare real paths.
+if (process.argv[1] && fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(path.resolve(process.argv[1]))) {
   process.exitCode = await main(process.argv.slice(2));
 }

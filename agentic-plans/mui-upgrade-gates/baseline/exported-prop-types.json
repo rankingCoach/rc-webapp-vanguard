@@ -21,6 +21,32 @@
           "reason": "watchdog 2026-12-04: Moment|null → Date|null 3rd arg; 0 rc-webapp uses"
         }
       ]
+    },
+    "removedProps": {
+      "Menu": [
+        {
+          "prop": "onClose",
+          "reason": "D8 (5.0): renamed to onOpenChange(open, ChangeDetails); codemod controlled-props"
+        }
+      ],
+      "AvatarCheckbox": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onCheckedChange(checked, ChangeDetails); codemod controlled-props"
+        }
+      ],
+      "TimePicker": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { option }); codemod controlled-props"
+        }
+      ],
+      "Slider": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { activeThumb }); codemod controlled-props"
+        }
+      ]
     }
   }
 }

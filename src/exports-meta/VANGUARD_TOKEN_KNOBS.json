@@ -1,0 +1,7 @@
+{
+  "id": "helper:vanguard-token-knobs",
+  "kind": "helper",
+  "summary": "Map of .vanguard token knob ids to the CSS custom properties (--vgk-*) a project sets in .vanguard/tokens.css inside @layer vanguard.config.",
+  "keywords": ["config", "vanguard", "tokens", "css variables", "knobs", "theme"],
+  "tags": ["config", "theming"]
+}
