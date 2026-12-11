@@ -1,0 +1,70 @@
+@import '@styles/color-functions';
+@import "@styles/spacings";
+
+// What MediaOptionChips and MediaOptionTiles share: a labelled fieldset over a set of clickable surfaces,
+// each surface a `<label>` owning one visually-hidden radio. The two differ only in how the surfaces are
+// laid out (a wrapping pill row vs. equal columns with a drawing) and in their border-radius, so everything
+// else lives here rather than in two copies free to drift apart.
+
+// The fieldset, with the browser's own fieldset chrome stripped.
+@mixin media-option-group {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+// The legend.
+@mixin media-option-group-label {
+  padding: 0;
+  color: var(--fn-fg);
+}
+
+// One option's clickable surface. `position: relative` anchors the hidden radio to its own label: without
+// it every radio is positioned against whichever ancestor happens to be positioned — the modal panel —
+// which puts them all outside the scrollport that owns them, so focusing one scrolls nothing into view.
+// Set `border-radius` at the call site: a pill and a tile want different ones.
+@mixin media-option-surface {
+  position: relative;
+  border: $x0_125 solid var(--fn-brd-gl);
+  background: var(--fn-bg-surface);
+  color: var(--fn-fg-light);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    border-color: var(--p500);
+    color: var(--fn-fg);
+  }
+
+  // Keyboard focus lands on the hidden radio; the ring has to be drawn by the surface around it.
+  &:focus-within {
+    outline: $x0_25 solid rc_transparent(--p500, 0.35);
+    outline-offset: $x0_125;
+  }
+}
+
+@mixin media-option-surface-selected {
+  border-color: var(--p500);
+  background: rc_transparent(--p500, 0.1);
+  color: var(--p500);
+}
+
+// Visually hidden, not removed: the radio keeps its focus, arrow-key and screen-reader behaviour.
+@mixin media-option-hidden-radio {
+  position: absolute;
+  width: $x0_125;
+  height: $x0_125;
+  margin: -$x0_125;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}

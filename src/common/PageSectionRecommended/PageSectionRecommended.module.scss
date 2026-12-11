@@ -1,5 +1,69 @@
 @import '../../styles/spacings';
 @import '../../styles/media-mixins';
+@import '../../styles/design-language';
+
+// Design language (SWP-08 note 7): Vanguard's frosted section becomes a white card on the cloud (card surface, radius
+// 24, the card ground for what it holds). Set only while the attribute is on (PageSectionRecommended.tsx); the
+// attribute scope and the doubled class outrank Vanguard's frosted-glass and rounded-edge classes.
+.card-surface.card-surface {
+  @include design-language {
+    @include card-ground;
+    padding: $x4;
+    border-radius: $card-radius-page;
+    background: var(--fn-bg-surface, #ffffff);
+    box-shadow: var(--dl-sh-card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    @include media('<tablet') {
+      padding: $x3 $x2;
+    }
+  }
+}
+
+// Inside the caller's own card (a transparent section in a SurfaceCard): no fill, shadow, radius or blur of its own,
+// the card's padding (P36, SWP-35)
+.in-caller-surface.in-caller-surface {
+  @include design-language {
+    padding: $x4 !important;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    @include media('<tablet') {
+      padding: $x2 !important;
+    }
+  }
+}
+
+// A phone (P36): the picture 96 px above the text, the button as wide as the card, 16 px padding
+#{$design-language-selector} {
+  @include media('<tablet') {
+    .card-surface.card-surface {
+      padding: $x2;
+    }
+
+    .picture.picture {
+      min-width: 96px !important;
+      max-width: 96px !important;
+      margin: 0 0 $x2;
+    }
+
+    .container :global(button.material-ripple) {
+      width: 100%;
+    }
+  }
+}
+
+.tag-row {
+  margin-bottom: $x1_5;
+}
+
+.picture {
+  margin-right: $x4;
+}
 
 .container {
   display: flex;
