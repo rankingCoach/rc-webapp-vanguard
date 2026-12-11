@@ -40,15 +40,6 @@ export { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from './core/Butto
 // VanguardStoreProvider (Redux removal, Option A): the consumer store for the form binding
 export type { VanguardStoreProviderProps } from './core/VanguardStoreProvider/VanguardStoreProvider.tsx';
 export { useVanguardStore, VanguardStoreProvider } from './core/VanguardStoreProvider/VanguardStoreProvider.tsx';
-// .vanguard project config (5.0): `@rankingcoach/vanguard/config`
-export type {
-  VanguardBehaviourKnobs,
-  VanguardComponentDefaults,
-  VanguardKnobId,
-  VanguardPreset,
-  VanguardProjectConfig,
-} from './vanguard-config/vanguard-config.ts';
-export { defineVanguardConfig, VANGUARD_TOKEN_KNOBS } from './vanguard-config/vanguard-config.ts';
 export type { VanguardStore } from './core/_internal/store-contract.ts';
 
 // Form
