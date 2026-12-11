@@ -23,7 +23,7 @@ export const AgeRange: SliderStory = {
         <div style={{ marginBottom: "16px", fontSize: "14px", color: "#666" }}>
           Age Range: {range[0]} - {range[1]} years
         </div>
-        <Slider {...args} value={range} onChange={handleChange} />
+        <Slider {...args} value={range} onValueChange={(value) => handleChange(null, value)} />
       </div>
     );
   },

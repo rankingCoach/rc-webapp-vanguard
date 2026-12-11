@@ -186,37 +186,66 @@ const isFiveShape = (fn) => {
   return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
 };
 
-/** A handler named by an identifier declared in this file as a function (or `useCallback`) is always defined. */
+/**
+ * A handler named by an identifier whose nearest binding (lexical scope, walking out from the JSX attribute) is a
+ * function declaration, or a variable initialised with a function or `useCallback`, is always defined. A nearer
+ * parameter or destructured binding of the same name (an optional prop) is not.
+ */
 const isLocalFunction = (sf, expr) => {
   if (!ts.isIdentifier(expr)) return false;
   const name = expr.text;
-  let found = false;
   const isFn = (init) =>
     init &&
     (ts.isArrowFunction(init) ||
       ts.isFunctionExpression(init) ||
       (ts.isCallExpression(init) && ts.isIdentifier(init.expression) && init.expression.text === 'useCallback'));
-  const visit = (node) => {
-    if (found) return;
-    if (ts.isFunctionDeclaration(node) && node.name?.text === name) found = true;
-    else if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === name &&
-      isFn(node.initializer)
-    )
-      found = true;
-    else ts.forEachChild(node, visit);
+  const bindsName = (binding) => {
+    if (ts.isIdentifier(binding)) return binding.text === name;
+    return binding.elements.some((el) => !ts.isOmittedExpression(el) && bindsName(el.name));
   };
-  visit(sf);
-  return found;
+  /** 'fn' | 'other' | null for the declarations directly in this scope's statements. */
+  const inStatements = (statements) => {
+    for (const st of statements) {
+      if (ts.isFunctionDeclaration(st) && st.name?.text === name) return 'fn';
+      if (ts.isVariableStatement(st))
+        for (const d of st.declarationList.declarations)
+          if (bindsName(d.name)) return ts.isIdentifier(d.name) && isFn(d.initializer) ? 'fn' : 'other';
+      if ((ts.isClassDeclaration(st) || ts.isEnumDeclaration(st)) && st.name?.text === name) return 'other';
+      if (ts.isImportDeclaration(st) && st.importClause) {
+        const c = st.importClause;
+        if (c.name?.text === name) return 'other';
+        const nb = c.namedBindings;
+        if (nb && (ts.isNamespaceImport(nb) ? nb.name.text === name : nb.elements.some((e) => e.name.text === name)))
+          return 'other';
+      }
+    }
+    return null;
+  };
+  for (let node = expr.parent; node; node = node.parent) {
+    if (ts.isFunctionLike(node) && node.parameters?.some((p) => bindsName(p.name))) return false;
+    if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) && node.name?.text === name) return true;
+    const statements = ts.isBlock(node) || ts.isSourceFile(node) || ts.isModuleBlock(node) ? node.statements : null;
+    if (statements) {
+      const found = inStatements(statements);
+      if (found) return found === 'fn';
+    }
+    if (
+      (ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isForInStatement(node)) &&
+      node.initializer &&
+      ts.isVariableDeclarationList(node.initializer) &&
+      node.initializer.declarations.some((d) => bindsName(d.name))
+    )
+      return false;
+    if (ts.isCatchClause(node) && node.variableDeclaration && bindsName(node.variableDeclaration.name)) return false;
+  }
+  return false;
 };
 
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
-const buildAdapter = (exprText, isSimple, handler, defined = false) => {
+const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new Set()) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
-  const first = firstParamName(handler);
+  const first = freeName(firstParamName(handler), taken);
   const flags = [];
   let usesDetails = false;
   const argExprs = handler.args.map((kind) => {
@@ -327,7 +356,7 @@ export const createTransform =
             result = { text: null, flags: [] };
             mode = 'rename';
           } else {
-            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(sf, expr));
+            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(sf, expr), identifiersIn(expr));
             mode = 'adapter';
           }
         }

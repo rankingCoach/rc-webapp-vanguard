@@ -86,9 +86,28 @@ describe('TimePicker', { timeout: 20000 }, () => {
     expect(value).toBe('10:30');
     expect(details.option).toEqual({ key: 21, value: '10:30', title: '10:30', disabled: false });
     expect(details.reason).toBe('item-press');
-    expect(details.event).toBeDefined();
-    details.cancel();
-    expect(details.canceled).toBe(true);
+    expect(details.event).toBeInstanceOf(Event);
+    // not cancelable: Select and the form binding commit the pick before TimePicker hears of it
+    expect('cancel' in details).toBe(false);
+    expect('canceled' in details).toBe(false);
+  });
+
+  test('a form-driven update (InputBase hands Select a plain { target } object) is imperative, without an event', () => {
+    const onValueChange = vi.fn();
+    const formconfig = { _inputRef: { current: null }, stateValue: '09:00', getValue: () => '09:00' };
+    const ui = () => (
+      <TimePicker label="T" hourListType="half" formconfig={formconfig as never} onValueChange={onValueChange} />
+    );
+    const { rerender } = render(ui());
+    onValueChange.mockClear();
+    formconfig.stateValue = '10:30';
+    rerender(ui());
+    expect(onValueChange).toHaveBeenCalled();
+    const [value, details] = onValueChange.mock.calls[0];
+    expect(value).toBe('10:30');
+    expect(details.reason).toBe('imperative');
+    expect(details.event).toBeUndefined();
+    expect(details.source).toBe('programmatic');
   });
 
   test('freeSolo shows a value that is not in the list', () => {

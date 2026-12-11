@@ -338,7 +338,7 @@ export const PARTS = {
   },
   Menu: {
     rows: [
-      ['Root', 'none (state and context only)', '`open` / `defaultOpen`, `onOpenChange(open, { reason, event })`; reason: `trigger-press`, `escapeKeyDown`, `backdropClick`, `tabKeyDown`. `anchorEl` defaults to the Trigger. Item clicks do not close the menu by themselves: close it from your handler (controlled `open`).'],
+      ['Root', 'none (state and context only)', '`open` / `defaultOpen`, `onOpenChange(open, details)` (`ChangeDetails`: `reason`, native `event`, `source`, `cancel()`); reason: `trigger-press`, `escape-key`, `outside-press`, `focus-out`. `cancel()` keeps an uncontrolled menu as it is. `anchorEl` defaults to the Trigger. Item clicks do not close the menu by themselves: close it from your handler (controlled `open`).'],
       ['Trigger', '`<button>` (default), `menu-trigger`', 'Default `type="button"`, `aria-haspopup="menu"`, `aria-expanded`, `data-open`. `render` prop (element, or a function of `(props, { open })`). Your `onClick` runs first; `event.preventDefault()` there skips the toggle.'],
       ['Popup', '`menu-popup`, `menu-paper`, `menu-list`', 'Takes the popup props except `open` / `anchorEl` / `onClose`, which come from Menu.Root.'],
       ['Item', '`menu-option`', 'The `MenuItem` component.'],

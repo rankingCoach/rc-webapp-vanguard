@@ -1,0 +1,63 @@
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+/**
+ * Prop-type gate self-test (5.0 controlled-prop renames, watchdog 2026-12-11): a removed prop fails unless it is listed
+ * in allow.removedProps; a listed prop that is not removed is a stale entry. Small fake baseline/head .d.ts, run through
+ * the real script with PROP_TYPES_CONFIG / PROP_TYPES_BASELINE_ENTRY (no npm pack, no build).
+ */
+const script = path.join(__dirname, 'check-exported-prop-types.mjs');
+let dir: string;
+const dts = (props: string) =>
+  `import type React from 'react';\nexport declare const Comp: (props: { ${props} }) => React.ReactElement;\n`;
+const run = (head: string, removedProps: Record<string, { prop: string; reason: string }[]>) => {
+  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head));
+  const config = { baseline: { package: 'x', version: '0', sha256: 'x' }, allow: { removed: {}, wasAny: {}, removedProps } };
+  fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(config));
+  const r = spawnSync('node', [script, path.join(dir, 'head.d.ts')], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PROP_TYPES_CONFIG: path.join(dir, 'config.json'),
+      PROP_TYPES_BASELINE_ENTRY: path.join(dir, 'baseline.d.ts'),
+    },
+  });
+  return { code: r.status, out: `${r.stdout}${r.stderr}` };
+};
+
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-prop-types-'));
+  fs.writeFileSync(path.join(dir, 'baseline.d.ts'), dts('a?: string; onClose?: () => void'));
+});
+afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+describe('check-exported-prop-types: removed props', () => {
+  it('an unlisted removed optional prop fails (it is a consumer break: JSX rejects the old attribute)', () => {
+    const r = run('a?: string; onOpenChange?: (open: boolean) => void', {});
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED Comp: onClose: removed');
+  });
+
+  it('a removed prop listed in allow.removedProps passes and is reported as allowed', () => {
+    const r = run('a?: string; onOpenChange?: (open: boolean) => void', {
+      Comp: [{ prop: 'onClose', reason: 'D8: renamed to onOpenChange' }],
+    });
+    expect(r.out).toContain('allowed  Comp.onClose: removed');
+    expect(r.code).toBe(0);
+  });
+
+  it('a listed prop that is still there is a stale entry', () => {
+    const r = run('a?: string; onClose?: () => void', { Comp: [{ prop: 'onClose', reason: 'D8' }] });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Comp.onClose: stale allow-list entry (removed)');
+  });
+
+  it('an allowed removal does not hide another removal on the same component', () => {
+    const r = run('onOpenChange?: (open: boolean) => void', { Comp: [{ prop: 'onClose', reason: 'D8' }] });
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED Comp: a: removed');
+  });
+});

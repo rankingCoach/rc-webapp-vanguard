@@ -14,7 +14,7 @@ const LintParent453 = () => {
               min={0}
               max={100}
               externalControlled
-              onChange={(_, v) => v !== undefined && setValue(v)}
+              onValueChange={(v) => v !== undefined && setValue(v)}
             />
             <output>{value}</output>
           </>
@@ -73,7 +73,12 @@ const drag = (root: HTMLElement, fromX: number, toX: number) => {
   release(toX);
 };
 
-type OnChange = NonNullable<SliderProps['onChange']>;
+/** 4.x call shape (event | null, value, activeThumb), rebuilt from 5.0 onValueChange so the contract assertions stay as they were. */
+type OnChange = (event: Event | null, value: number, activeThumb: number) => void;
+const legacy =
+  (fn: OnChange): NonNullable<SliderProps['onValueChange']> =>
+  (value, details) =>
+    fn(details.event ?? null, value, details.activeThumb);
 type OnChangeCommitted = NonNullable<SliderProps['onChangeCommitted']>;
 
 const callsOf = (fn: Mock<OnChange>) =>
@@ -218,7 +223,7 @@ describe('Slider (MUI Slider contract)', () => {
     // undefined) from the formconfig effect, then with (null, value, value) - activeThumb receives the value.
     it('[bug-lock] calls onChange twice on mount with a null event', () => {
       // Baseline characterization: not a promised contract.
-      render(<Slider {...base} onChange={onChange} />);
+      render(<Slider {...base} onValueChange={legacy(onChange)} />);
 
       expect(callsOf(onChange)).toEqual([
         [null, undefined, undefined],
@@ -237,10 +242,10 @@ describe('Slider (MUI Slider contract)', () => {
     // CURRENT BEHAVIOUR (suspected bug): a value prop change is echoed back through onChange(null, value, value).
     it('[bug-lock] calls onChange(null, value, value) when the value prop changes', () => {
       // Baseline characterization: not a promised contract.
-      const { rerender } = render(<Slider {...base} onChange={onChange} />);
+      const { rerender } = render(<Slider {...base} onValueChange={legacy(onChange)} />);
       onChange.mockClear();
 
-      rerender(<Slider {...base} value={20} onChange={onChange} />);
+      rerender(<Slider {...base} value={20} onValueChange={legacy(onChange)} />);
 
       expect(callsOf(onChange)).toEqual([[null, 20, 20]]);
     });
@@ -248,7 +253,7 @@ describe('Slider (MUI Slider contract)', () => {
 
   describe('drag', () => {
     it('press jumps, move follows, release commits; onChange gets (value, activeThumb)', () => {
-      const { container } = render(<Slider {...base} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -265,7 +270,7 @@ describe('Slider (MUI Slider contract)', () => {
 
     it("[v5-quirk] drag callbacks receive pointer event types (v9)", () => {
       // Baseline characterization: not a promised contract.
-      const { container } = render(<Slider {...base} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -277,7 +282,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('passes a cloned event whose target is { value, name } (form-library integration)', () => {
-      const { container } = render(<Slider {...base} onChange={onChange} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -307,7 +312,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('rounds to step and clamps to [min, max]', () => {
-      const { container } = render(<Slider value={50} min={0} max={100} step={10} onChange={onChange} />);
+      const { container } = render(<Slider value={50} min={0} max={100} step={10} onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -323,7 +328,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('ignores non-left mouse buttons', () => {
-      const { container } = render(<Slider {...base} onChange={onChange} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -347,7 +352,7 @@ describe('Slider (MUI Slider contract)', () => {
   describe('touch drag (MUI v5 touch listeners; v9 uses pointer events)', () => {
     it('[v5-quirk] touchstart/touchmove/touchend change and commit the value', () => {
       // Baseline characterization: not a promised contract.
-      const { container } = render(<Slider {...base} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -374,7 +379,7 @@ describe('Slider (MUI Slider contract)', () => {
       ['ArrowLeft', { shiftKey: true }, 40],
       ['ArrowDown', { shiftKey: true }, 40],
     ])('%s %j moves by shiftStep (10) and commits', (key, modifiers, expected) => {
-      render(<Slider {...base} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      render(<Slider {...base} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       onChange.mockClear();
 
       fireEvent.keyDown(screen.getByRole('slider'), { key, ...modifiers });
@@ -385,7 +390,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('a native change on the range input (arrow keys in a browser) calls onChange with the new value', () => {
-      render(<Slider {...base} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      render(<Slider {...base} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       onChange.mockClear();
 
       fireEvent.change(screen.getByRole('slider'), { target: { value: '51' } });
@@ -395,7 +400,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('PageUp at max does not call onChange (value unchanged) but still commits', () => {
-      render(<Slider {...base} value={100} onChange={onChange} onChangeCommitted={onChangeCommitted} />);
+      render(<Slider {...base} value={100} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />);
       onChange.mockClear();
 
       fireEvent.keyDown(screen.getByRole('slider'), { key: 'PageUp' });
@@ -407,7 +412,7 @@ describe('Slider (MUI Slider contract)', () => {
 
   describe('disabled', () => {
     it('disables the input and ignores drag', () => {
-      const { container } = render(<Slider {...base} disabled onChange={onChange} />);
+      const { container } = render(<Slider {...base} disabled onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -427,7 +432,7 @@ describe('Slider (MUI Slider contract)', () => {
 
   describe('controlled / uncontrolled', () => {
     it('default: keeps the dragged value internally even if the parent never updates value', () => {
-      const { container } = render(<Slider {...base} onChange={onChange} />);
+      const { container } = render(<Slider {...base} onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
 
@@ -437,7 +442,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('externalControlled: onChange fires but the thumb stays until the parent changes value', () => {
-      const { container, rerender } = render(<Slider {...base} externalControlled onChange={onChange} />);
+      const { container, rerender } = render(<Slider {...base} externalControlled onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -446,14 +451,14 @@ describe('Slider (MUI Slider contract)', () => {
       expect(valuesOf(onChange)[0]).toEqual([80, 0]);
       expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('50');
 
-      rerender(<Slider {...base} value={80} externalControlled onChange={onChange} />);
+      rerender(<Slider {...base} value={80} externalControlled onValueChange={legacy(onChange)} />);
       expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('80');
     });
 
     // MUI compares against its (stale) controlled value, so every move to the same spot is reported again.
     it('[v5-quirk] externalControlled: a move to the already reported position fires onChange again', () => {
       // Baseline characterization: not a promised contract.
-      const { container } = render(<Slider {...base} externalControlled onChange={onChange} />);
+      const { container } = render(<Slider {...base} externalControlled onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -482,7 +487,7 @@ describe('Slider (MUI Slider contract)', () => {
   describe('range (array value)', () => {
     it('renders one slider per thumb and drags the closest thumb (activeThumb index)', () => {
       const { container } = render(
-        <Slider value={[20, 80]} min={0} max={100} onChange={onChange} onChangeCommitted={onChangeCommitted} />,
+        <Slider value={[20, 80]} min={0} max={100} onValueChange={legacy(onChange)} onChangeCommitted={onChangeCommitted} />,
       );
       const root = getRoot(container);
       stubLayout(root);
@@ -503,7 +508,7 @@ describe('Slider (MUI Slider contract)', () => {
     });
 
     it('swaps the active thumb when it is dragged past the other one', () => {
-      const { container } = render(<Slider value={[40, 60]} min={0} max={100} onChange={onChange} />);
+      const { container } = render(<Slider value={[40, 60]} min={0} max={100} onValueChange={legacy(onChange)} />);
       const root = getRoot(container);
       stubLayout(root);
       onChange.mockClear();
@@ -555,7 +560,7 @@ describe('Slider (MUI Slider contract)', () => {
     it('[bug-lock] on mount the value prop overrides formconfig.stateValue; a later stateValue change is displayed', () => {
       // Baseline characterization: not a promised contract.
       const formconfig = makeFormConfig({ stateValue: 30 });
-      const { rerender } = render(<Slider {...base} formconfig={formconfig} onChange={onChange} />);
+      const { rerender } = render(<Slider {...base} formconfig={formconfig} onValueChange={legacy(onChange)} />);
 
       expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('50');
       expect(callsOf(onChange)).toEqual([
@@ -564,7 +569,7 @@ describe('Slider (MUI Slider contract)', () => {
       ]);
 
       onChange.mockClear();
-      rerender(<Slider {...base} formconfig={{ ...formconfig, stateValue: 70 }} onChange={onChange} />);
+      rerender(<Slider {...base} formconfig={{ ...formconfig, stateValue: 70 }} onValueChange={legacy(onChange)} />);
 
       expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('70');
       expect(callsOf(onChange)).toEqual([[null, 70, 70]]);

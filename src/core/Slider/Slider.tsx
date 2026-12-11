@@ -6,10 +6,24 @@ import './Slider.scss';
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { MutableRefObject, useEffect, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '../../primitives/core/change-details';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { HIDDEN_INPUT_STYLE, useOwnSlider, valueToPercent } from './use-own-slider';
+
+/** 5.0: why the value changed, and which thumb moved. */
+export type SliderChangeDetails = ChangeDetails<'imperative' | 'track-press' | 'drag' | 'step-key' | 'input-change'> & {
+  activeThumb: number;
+};
+
+const sliderReason = (event: Event | null): SliderChangeDetails['reason'] => {
+  if (!event) return 'imperative';
+  if (/^(pointerdown|mousedown|touchstart)$/.test(event.type)) return 'track-press';
+  if (/^(pointermove|mousemove|touchmove)$/.test(event.type)) return 'drag';
+  if (event.type === 'keydown') return 'step-key';
+  return 'input-change';
+};
 
 /**
  * Props @todo Implement formConfig integration
@@ -22,7 +36,8 @@ export interface SliderProps {
   step?: number;
   marks?: { value: number; label: string }[];
   onChangeCommitted?: (event: React.SyntheticEvent | Event, value: number) => void;
-  onChange?: (event: Event | null, value: number, activeThumb: number) => void;
+  /** 5.0 (replaces `onChange(event, value, activeThumb)`); `details.cancel()` keeps the value. */
+  onValueChange?: ValueChangeHandler<number, SliderChangeDetails>;
   disabled?: boolean;
   valueLabelDisplay?: 'auto' | 'on' | 'off';
   type?: 'default' | 'simple' | 'primary';
@@ -48,7 +63,7 @@ export const Slider = (props: SliderProps) => {
     step = 1,
     marks,
     onChangeCommitted,
-    onChange,
+    onValueChange,
     disabled,
     valueLabelDisplay = 'off',
     type = 'default',
@@ -107,6 +122,13 @@ export const Slider = (props: SliderProps) => {
    * Handle On Change
    */
   const handleOnChange = (event: Event | null, value: number | number[], activeThumb: number) => {
+    // assign, not spread: spreading would copy the `canceled` getter as a fixed value
+    const details = Object.assign(detailsFromEvent(sliderReason(event), event ?? undefined), {
+      activeThumb,
+    }) as SliderChangeDetails;
+    onValueChange?.(value as number, details);
+    if (details.canceled) return;
+
     if (!externalControlled) {
       setControlledValue(value);
     }
@@ -115,9 +137,6 @@ export const Slider = (props: SliderProps) => {
       binding.writeScalar(value);
       binding.notifyChange();
     }
-
-    // Callback
-    onChange && onChange(event, value as number, activeThumb);
   };
 
   /**

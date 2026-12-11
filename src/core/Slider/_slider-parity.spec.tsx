@@ -53,16 +53,24 @@ const Host = (props: {
   const Comp = C(impl);
   const [value, setValue] = useState(p.value);
   box.set = setValue;
+  const onChange = (e: Event | null, v: number | number[], t: number) => {
+    calls.push(
+      `change:${e === null ? 'null' : e.type}:${JSON.stringify((e as { target?: { value?: unknown } } | null)?.target?.value ?? null)}:${JSON.stringify(v)}:${t}`,
+    );
+    if (mirror) setValue(v);
+  };
   return (
     <Comp
       {...p}
       value={value}
-      onChange={(e, v, t) => {
-        calls.push(
-          `change:${e === null ? 'null' : e.type}:${JSON.stringify((e as { target?: { value?: unknown } } | null)?.target?.value ?? null)}:${JSON.stringify(v)}:${t}`,
-        );
-        if (mirror) setValue(v);
-      }}
+      // 5.0: the own Slider reports onValueChange(value, details); the frozen MUI reference keeps onChange(e, value,
+      // thumb). Both feed the same 4.x-shaped trace.
+      {...(impl === 'own'
+        ? {
+            onValueChange: (v: number, d: { event?: Event; activeThumb: number }) =>
+              onChange(d.event ?? null, v, d.activeThumb),
+          }
+        : { onChange })}
       onChangeCommitted={(e, v) => calls.push(`commit:${(e as Event).type}:${JSON.stringify(v)}`)}
     />
   );

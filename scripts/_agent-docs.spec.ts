@@ -153,7 +153,7 @@ describe('agent docs: compound parts', () => {
 
   it('Menu lists exactly the onOpenChange reasons of MenuOpenChangeDetails, in order', () => {
     const src = readFileSync(join(root, 'src', 'core', 'Menu', 'MenuParts.tsx'), 'utf8');
-    const union = src.match(/reason:\s*([^;]+);/)?.[1] ?? '';
+    const union = src.match(/export type MenuOpenChangeReason =\s*([^;]+);/)?.[1] ?? '';
     const literals = [...union.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(literals.length).toBeGreaterThan(0);
     const row = page('Menu').match(/^\| `Menu\.Root` \|.*$/m)?.[0] ?? '';

@@ -18,7 +18,7 @@ export const AgeSlider = (props: AgeSliderProps) => {
   const { minAge, ageRange, maxAge, onSlideChange } = props;
   const [range, setRange] = useState<number[]>([ageRange[0], ageRange[1]]);
 
-  const handleChange = (event: Event, newValue: number | number[]) => {
+  const handleChange = (newValue: number | number[]) => {
     if (Array.isArray(newValue)) {
       onSlideChange && onSlideChange(newValue[0], newValue[1]);
       setRange(newValue);
@@ -40,7 +40,7 @@ export const AgeSlider = (props: AgeSliderProps) => {
   return (
     <ComponentContainer data-slot={'age-slider'} className={classNames(dFlex, dFlexRow, alignItemsCenter, justifyContentCenter, gap3)}>
       <Input className={styles.input} type={'text'} value={range[0]} onChange={handleMinAgeChange} required={true} />
-      <Slider onChange={handleChange} type={'primary'} value={range} min={minAge} max={maxAge} />
+      <Slider onValueChange={handleChange} type={'primary'} value={range} min={minAge} max={maxAge} />
       <Input
         className={styles.input}
         type={'text'}
