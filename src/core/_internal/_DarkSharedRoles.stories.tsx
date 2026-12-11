@@ -152,6 +152,42 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
 export const OverlaysLight = overlayStates('light');
 export const OverlaysDark = overlayStates('dark');
 
+// These shared fallbacks are exercised directly until their component readers land.
+const surfaceStates = (scheme: Scheme): StoryObj => ({
+  globals: { theme: scheme },
+  beforeEach: activateDesignLanguage,
+  render: () => (
+    <section data-testid="shared-surface" style={{ backgroundColor: 'var(--dl-surface)', color: 'var(--dl-fg)' }}>
+      Surface
+      <div
+        data-testid="variant-surface"
+        style={{ backgroundColor: 'var(--dl-surface-variant)', color: 'var(--dl-fg-muted)' }}
+      >
+        Variant surface
+      </div>
+      <span data-testid="danger-hover-base" style={{ backgroundColor: 'var(--dl-danger-action-hover-base)' }}>
+        Danger hover mix base
+      </span>
+    </section>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
+    const canvas = within(canvasElement);
+    const isDark = scheme === 'dark';
+    const surface = getComputedStyle(canvas.getByTestId('shared-surface'));
+    const variant = getComputedStyle(canvas.getByTestId('variant-surface'));
+    const danger = getComputedStyle(canvas.getByTestId('danger-hover-base'));
+    await expect(surface.backgroundColor).toBe(computedPaint('backgroundColor', isDark ? '#18212f' : '#ffffff'));
+    await expect(surface.color).toBe(computedPaint('color', isDark ? '#f6f9fc' : '#263349'));
+    await expect(variant.backgroundColor).toBe(computedPaint('backgroundColor', isDark ? '#01040b' : '#f2f5f9'));
+    await expect(variant.color).toBe(computedPaint('color', isDark ? '#b9c5d8' : '#506586'));
+    await expect(danger.backgroundColor).toBe(computedPaint('backgroundColor', isDark ? '#ffece6' : '#5c0a05'));
+  },
+});
+
+export const SurfacesLight = surfaceStates('light');
+export const SurfacesDark = surfaceStates('dark');
+
 const badgeColors = [
   {
     status: 'warning',
