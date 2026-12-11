@@ -115,9 +115,9 @@ const dayOfYearFromWeeks = (year: number, week: number, weekday: number) => {
 
 /** The moment tokens Vanguard formats with (guarded), and their date-fns equivalents for local display. */
 const DATE_FNS_TOKENS = {
-  YYYY: 'yyyy',
+  YYYY: 'uuuu',
   YY: 'yy',
-  yyyy: 'yyyy', // moment's era year: the same for AD
+  yyyy: 'yyyy', // moment's year of era
   MM: 'MM',
   MMM: 'MMM',
   MMMM: 'MMMM',
@@ -171,7 +171,10 @@ const hours12 = (h: number) => h % 12 || 12;
 const UTC_FORMATTERS: Record<FormatToken, (d: Date) => string> = {
   YYYY: (d) => zeroFill(d.getUTCFullYear(), 4),
   YY: (d) => zeroFill(d.getUTCFullYear() % 100, 2),
-  yyyy: (d) => zeroFill(d.getUTCFullYear(), 4),
+  yyyy: (d) => {
+    const year = d.getUTCFullYear();
+    return zeroFill(year > 0 ? year : 1 - year, 4);
+  },
   MM: (d) => zeroFill(d.getUTCMonth() + 1, 2),
   MMM: (d) => MONTHS_SHORT[d.getUTCMonth()],
   MMMM: (d) => MONTHS[d.getUTCMonth()],
@@ -202,7 +205,15 @@ const formatUtc = (date: Date, pattern: string): string =>
 export const formatLegacy = (date: Date, pattern?: string, utc = false, locale?: Locale): string => {
   if (!isValidDate(date)) return INVALID_DATE_STRING;
   if (utc) return pattern ? formatUtc(date, pattern) : `${formatUtc(date, 'YYYY-MM-DDTHH:mm:ss')}Z`;
-  return formatFns(date, toDateFnsPattern(pattern || 'YYYY-MM-DDTHH:mm:ssZ'), locale ? { locale } : undefined);
+  const options = locale ? { locale } : undefined;
+  const year = date.getFullYear();
+  if (year > 0 || !pattern) return formatFns(date, toDateFnsPattern(pattern || 'YYYY-MM-DDTHH:mm:ssZ'), options);
+
+  // Moment's YY uses a signed remainder, while date-fns yy uses the year of era.
+  return pattern
+    .split(/(?<!Y)YY(?!Y)/)
+    .map((part) => (part ? formatFns(date, toDateFnsPattern(part), options) : ''))
+    .join(zeroFill(year % 100, 2));
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
