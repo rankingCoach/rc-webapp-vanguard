@@ -62,6 +62,15 @@ export default defineConfig({
         },
       },
       {
+        test: {
+          name: 'codemods',
+          // node codemods; one spec checks emitted selectors with a real querySelector
+          environment: 'jsdom',
+          include: ['codemods/**/_*.spec.ts'],
+          exclude: [...configDefaults.exclude, ...staleCopies],
+        },
+      },
+      {
         extends: true,
         // Prebundle these dependencies before the first story: mid-run discovery reloads the browser runner.
         optimizeDeps: {
