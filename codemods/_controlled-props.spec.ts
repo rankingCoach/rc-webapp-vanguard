@@ -102,6 +102,11 @@ describe('controlled-props: input → output', () => {
       `${imp('Menu')}<Menu onOpenChange={async (open) => { if (!open) { await save(); } }} />`,
     ],
     [
+      'Menu: a no-op close handler is only renamed',
+      `${imp('Menu')}<Menu onClose={() => undefined} /><Menu onClose={() => {}} />`,
+      `${imp('Menu')}<Menu onOpenChange={() => undefined} /><Menu onOpenChange={() => {}} />`,
+    ],
+    [
       'Autocomplete: (e, v) with e unused',
       `${imp('Autocomplete')}<Autocomplete onChange={(_e, v) => pick(v)} />`,
       `${imp('Autocomplete')}<Autocomplete onValueChange={(v) => pick(v)} />`,

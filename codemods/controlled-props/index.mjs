@@ -104,7 +104,15 @@ const freeName = (preferred, taken) => {
 /**
  * Rewrites an inline arrow function. Returns `{ text, flags }`, or `{ manual }` when it cannot.
  */
+/** `() => undefined`, `() => null`, `() => void 0`, `() => {}`: nothing to run on close, so the handler is only renamed. */
+const isNoop = (body) =>
+  (ts.isBlock(body) && body.statements.length === 0) ||
+  body.kind === ts.SyntaxKind.NullKeyword ||
+  (ts.isIdentifier(body) && body.text === 'undefined') ||
+  ts.isVoidExpression(body);
+
 const rewriteInline = (fn, handler, sf) => {
+  if (handler.open && fn.parameters.length === 0 && isNoop(fn.body)) return { text: null, flags: [] };
   const taken = identifiersIn(fn);
   const bodyStart = fn.body.getStart(sf);
   const bodyText = fn.body.getText(sf);
