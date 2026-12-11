@@ -34,6 +34,9 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
   const [attempt, setAttempt] = useState(0);
   const [resync, setResync] = useState(0);
   const proposed = useRef<ReviewsTypesSelection | undefined>(undefined);
+  const containerRef = useRef<HTMLDivElement>(null);
+  // The remount replaces the inputs: keep keyboard focus on the same checkbox.
+  const focusedIndex = useRef<number | undefined>(undefined);
   const emit = (next: ReviewsTypesSelection) => {
     proposed.current = next;
     onChange?.(next);
@@ -49,12 +52,23 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         next.automaticallyReplyToNeutralReviews !== automaticallyReplyToNeutralReviews ||
         next.automaticallyReplyToBadReviews !== automaticallyReplyToBadReviews)
     ) {
+      const inputs = Array.from(containerRef.current?.querySelectorAll('input') ?? []);
+      const index = inputs.indexOf(document.activeElement as HTMLInputElement);
+      focusedIndex.current = index >= 0 ? index : undefined;
       setResync((previous) => previous + 1);
     }
   }, [attempt]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per remount
+  useEffect(() => {
+    if (focusedIndex.current !== undefined) {
+      containerRef.current?.querySelectorAll('input')[focusedIndex.current]?.focus();
+      focusedIndex.current = undefined;
+    }
+  }, [resync]);
+
   return (
-    <ComponentContainer key={resync} className={classNames(dFlex, alignItemsCenter, gap2)}>
+    <ComponentContainer key={resync} innerRef={containerRef} className={classNames(dFlex, alignItemsCenter, gap2)}>
       <CheckBox
         className="review-type"
         checked={

@@ -7,8 +7,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { ClosedRecommendationCard } from './ClosedRecommendationCard';
 import { RecommendationCard } from './RecommendationCard';
 
-const withRights = (rights: Record<string, boolean> | null, ui: React.ReactElement) => (
-  <VanguardEnvironmentProvider value={{ rights }}>{ui}</VanguardEnvironmentProvider>
+const withRights = (rights: Record<string, boolean> | null, ui: React.ReactElement, rightsLoading?: boolean) => (
+  <VanguardEnvironmentProvider value={{ rights, rightsLoading }}>{ui}</VanguardEnvironmentProvider>
 );
 
 describe('RecommendationCard component tests', () => {
@@ -47,7 +47,13 @@ describe('RecommendationCard component tests', () => {
     expect(screen.queryByText(/You don't have permission/)).toBeNull();
   });
 
-  test('provider with rights null (unknown): the CTA shows', async () => {
+  test('rights loading (app provider, rights null): the warning, as rc-webapp classic', async () => {
+    render(withRights(null, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} />, true));
+    expect(await screen.findByText(/You don't have permission/)).toBeInTheDocument();
+    expect(screen.queryByTestId('recommendation-card-cta')).toBeNull();
+  });
+
+  test('app provider with rights null and not loading: the CTA shows', async () => {
     render(
       withRights(null, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} ctaOnClick={() => {}} />),
     );
@@ -74,6 +80,12 @@ describe('RecommendationCard component tests', () => {
     expect(screen.getByText('Do it')).toBeInTheDocument();
     unmount();
     render(withRights({ manageReputation: false }, <ClosedRecommendationCard title={'T'} ctaText={'Do it'} />));
+    expect(screen.queryByText('Do it')).toBeNull();
+    expect(screen.getByText(/You don't have permission/)).toBeInTheDocument();
+  });
+
+  test('closed card while rights load: the warning', () => {
+    render(withRights(null, <ClosedRecommendationCard title={'T'} ctaText={'Do it'} />, true));
     expect(screen.queryByText('Do it')).toBeNull();
     expect(screen.getByText(/You don't have permission/)).toBeInTheDocument();
   });

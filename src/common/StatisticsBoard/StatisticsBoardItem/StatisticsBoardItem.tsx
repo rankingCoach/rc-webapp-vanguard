@@ -101,6 +101,24 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
     }
   };
 
+  // The nested link's click bubbles here first. With its own target it navigates once and stays out of the card's
+  // action; a plain click goes to `onLinkNavigate` (SPA), a modified one (new tab) keeps the native href. Without a
+  // target it bubbles on to the card, whose action it was before (e.g. `cardOnClick` with a "Reply" link).
+  const onLinkClick = (event: React.MouseEvent) => {
+    if (onLinkNavigate) {
+      event.stopPropagation();
+      const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+      if (!opensElsewhere) {
+        event.preventDefault();
+        onLinkNavigate();
+      }
+      return;
+    }
+    if (linkHref) {
+      event.stopPropagation();
+    }
+  };
+
   const onCardClick = () => {
     if (typeof cardOnClick === 'string') {
       window.location.href = cardOnClick ?? '#';
@@ -218,16 +236,14 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
         )}
 
         {linkText && !empty && (
-          // The card navigates too: the link's click must not bubble into it (one navigation per click).
-          <div className={styles.link} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.link} onClick={onLinkClick}>
             <Link
               testId={`${testId}_Link`}
               newTabIcon={true}
               iconName={IconNames.arrowRight}
               type={TextTypes.textHelp}
               className={styles.text}
-              href={onLinkNavigate ? undefined : linkHref}
-              onClick={onLinkNavigate}
+              href={linkHref}
             >
               {linkText}
             </Link>
