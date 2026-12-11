@@ -1,0 +1,31 @@
+@import "@styles/spacings";
+@import "@styles/surfaces";
+
+// Mirrors MediaCard.module.scss .card / .imageWrap / .content so the placeholder
+// sits on the same surface, radius and shadow as the real card.
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--fn-bg-surface);
+  border-radius: $card-radius;
+  box-shadow: $card-shadow;
+  overflow: hidden;
+}
+
+.cardFlat {
+  background: var(--fn-bg-var);
+  box-shadow: none;
+}
+
+.imageWrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--fn-bg-disabled);
+  overflow: hidden;
+}
+
+.content {
+  padding: $x2;
+}
