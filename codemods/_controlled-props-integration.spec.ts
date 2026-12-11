@@ -6,9 +6,14 @@ import { createReport, ts } from './lib/common.mjs';
 const file = path.resolve('codemods/adapter-fixture.tsx');
 const types = path.resolve('codemods/adapter-types.d.ts');
 const declarations = `
+declare module 'react' {
+  export function useState<T>(initial: T): [T, (next: T) => void];
+}
 declare namespace React { interface MouseEvent { readonly nativeEvent: globalThis.MouseEvent; } }
 declare module 'vanguard' {
   export function ToggleButtonGroup(props: { onValueChange: (value: string, details: { event?: MouseEvent | KeyboardEvent }) => void }): any;
+  export function Switch(props: { checked?: boolean | "loading" }): any;
+  export function Collapse(props: { open: boolean }): any;
   export function Slider(props: { value?: number | number[]; onValueChange: (value: number | number[] | undefined, details: { event?: Event; activeThumb?: number }) => void }): any;
 }
 `;
@@ -89,4 +94,79 @@ describe('controlled-props: close handler evaluation', () => {
     onOpenChange(false);
     expect(calls).toEqual(['factory', 'render', 'render']);
   });
+});
+
+describe('controlled-props: nullable legacy boolean names', () => {
+  it('coalesces an optional Switch and required Collapse, while keeping a definite boolean concise', () => {
+    const { output } = migrate(`
+      import { Switch, Collapse } from 'vanguard';
+      export function Demo(props: { enabled?: boolean; expanded: boolean | null; ready: boolean }) {
+        return <><Switch value={props.enabled} /><Collapse isOpen={props.expanded} /><Switch value={props.ready} /></>;
+      }
+    `);
+    expect(typeErrors(output)).toEqual([]);
+    expect(output).toContain('<Switch checked={props.enabled ?? false} />');
+    expect(output).toContain('<Collapse open={props.expanded ?? false} />');
+    expect(output).toContain('<Switch checked={props.ready} />');
+  });
+
+  it('uses the checked value directly when a legacy Switch handler reads currentTarget.checked', () => {
+    const { output } = migrate(`
+      import { Switch } from 'vanguard';
+      function Demo(record: { enabled?: boolean }) {
+        return <Switch value={record.enabled} onChange={(event) => save(event.currentTarget.checked)} />;
+      }
+    `);
+    expect(output).toContain('checked={record.enabled ?? false} onCheckedChange={(checked) => save(checked)}');
+  });
+
+  it('treats a literal missing Switch value as explicitly off', () => {
+    const { output } = migrate(`import { Switch } from 'vanguard'; <Switch value={undefined} />;`);
+    expect(typeErrors(output)).toEqual([]);
+    expect(output).toContain('<Switch checked={false}');
+  });
+});
+
+describe('controlled-props: Slider values', () => {
+  it('guards a scalar inline handler inferred from React useState like BudgetUsageSlider', () => {
+    const { output } = migrate(`
+      import { Slider } from 'vanguard';
+      import { useState } from 'react';
+      export function Demo({ initialValue = 0 }: { initialValue?: number }) {
+        const [innerValue, setInnerValue] = useState(initialValue);
+        return <Slider value={innerValue} onChange={(_event, value) => setInnerValue(value + 1)} />;
+      }
+    `);
+    expect(typeErrors(output)).toEqual([]);
+    expect(output).toContain("if (typeof value !== 'number') return");
+  });
+
+  it('guards a typed scalar handler reference without applying the guard to range callbacks', () => {
+    const input = `
+      import { Slider } from 'vanguard';
+      const track = (_event: Event | null, value: number) => value.toFixed();
+      <Slider value={50} onChange={track} />;
+    `;
+    const { output } = migrate(input);
+    expect(typeErrors(output)).toEqual([]);
+    expect(output).toContain("if (typeof value !== 'number') return");
+
+    const range = migrate(`
+      import { Slider } from 'vanguard';
+      <Slider value={[1, 2]} onChange={(_event, value) => record(value)} />;
+      declare function record(value: number | number[] | undefined): void;
+    `);
+    expect(typeErrors(range.output)).toEqual([]);
+    expect(range.output).not.toContain("typeof value");
+  });
+});
+
+it('flags an arity-changing adapter when the callback reads arguments', () => {
+  const { output, report } = migrate(`
+    import { ToggleButtonGroup } from 'vanguard';
+    function track() { record(arguments[1]); }
+    <ToggleButtonGroup onChange={track} />;
+  `);
+  expect(output).toContain('onChange={track}');
+  expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['callback-reads-arguments']);
 });

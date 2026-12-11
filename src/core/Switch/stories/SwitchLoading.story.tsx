@@ -16,6 +16,7 @@ export const SwitchLoading: SwitchStory = {
     return (
       <Switch
         {...args}
+        checked={args.checked ?? false}
         loading={loading}
         onCheckedChange={() => {
           setLoading(true);
