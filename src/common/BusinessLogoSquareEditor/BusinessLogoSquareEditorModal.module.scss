@@ -1,0 +1,26 @@
+@import "@styles/spacings";
+
+// The same quiet uppercase header the logo generator's dialog carries, so the two logo dialogs read
+// as one family.
+.modalTitle {
+  text-transform: uppercase;
+  letter-spacing: $x0_125;
+  color: var(--fn-fg-light);
+}
+
+// Vanguard's own `.modal-body` is `padding: 0 32px` — 32px on the sides and NOTHING at the bottom, so
+// the editor's Cancel/Confirm row sat flush on the panel's bottom edge. Matching the sides' 32px here
+// closes the box.
+//
+// Both overrides carry a `:global(.rc-modal…)` ancestor purely for specificity: a bare `.modalBody`
+// (0,1,0) only TIES the vendor's `.modal-body` and would be decided by stylesheet order, and the
+// fullscreen rule below is a (0,2,0) compound that a tie could never beat.
+:global(.rc-modal) .modalBody {
+  padding-bottom: $x4;
+}
+
+// Fullscreen replaces that zero with `padding-bottom: 150px` (200px under 1025px) — room for a docked
+// bottom bar this dialog does not have, which would read as a large empty band under the buttons.
+:global(.rc-modal.modal-fullscreen) .modalBody {
+  padding-bottom: $x4;
+}
