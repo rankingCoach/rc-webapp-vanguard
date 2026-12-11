@@ -93,6 +93,18 @@ const memberAccess = (ref, key) => {
   return ts.isPropertyAccessExpression(a) && a.expression === ref && a.name.text === key ? a : null;
 };
 
+/** The string literal on the other side of a strict equality comparison. */
+const comparedString = (ref) => {
+  let operand = ref;
+  while (ts.isParenthesizedExpression(operand.parent)) operand = operand.parent;
+  const comparison = operand.parent;
+  if (!ts.isBinaryExpression(comparison) || comparison.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken)
+    return undefined;
+  const other = comparison.left === operand ? comparison.right : comparison.left;
+  const literal = ts.skipOuterExpressions(other, ts.OuterExpressionKinds.Parentheses);
+  return ts.isStringLiteral(literal) ? literal : undefined;
+};
+
 /** Names bound or referenced as identifiers in `fn` (property names like `e.target.value` do not count). */
 const identifiersIn = (fn) => {
   const names = new Set();
@@ -148,7 +160,18 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
     const kind = handler.args[i];
     const refs = referencesTo(fn.body, param.name, checker);
     if (refs.length === 0) continue;
-    if (kind === null) return { manual: `uses-old-argument-${i + 1}-with-no-5.0-equivalent` };
+    if (kind === null) {
+      const selectOptionReason = i === 2 && !param.initializer ? handler.inlineSelectOptionReason : undefined;
+      const literals = selectOptionReason ? refs.map(comparedString) : [];
+      if (literals.length !== refs.length || literals.some((literal) => literal?.text !== 'selectOption'))
+        return { manual: `uses-old-argument-${i + 1}-with-no-5.0-equivalent` };
+      detailFields.push(name === 'reason' ? 'reason' : `reason: ${name}`);
+      bodyEdits.push(...literals.map((node) => {
+        const quote = sf.text[node.getStart(sf)];
+        return { node, name: () => `${quote}${selectOptionReason}${quote}` };
+      }));
+      continue;
+    }
     if (kind === 'next') {
       if (firstName && firstName !== name) return { fallback: true };
       firstName = name;

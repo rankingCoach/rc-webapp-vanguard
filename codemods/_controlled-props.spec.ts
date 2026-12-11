@@ -185,6 +185,28 @@ describe('controlled-props: input → output', () => {
       `${imp('Autocomplete')}<Autocomplete onValueChange={(v) => pick(v)} />`,
     ],
     [
+      'Autocomplete: a strict selectOption check comes from details.reason',
+      `${imp('Autocomplete')}<Autocomplete onChange={(_e, value, reason, _oldDetails) => {
+  if (!value) return clear();
+  if (reason === "selectOption" && "name" in value) pick(value);
+}} />`,
+      `${imp('Autocomplete')}<Autocomplete onValueChange={(value, { reason }) => {
+  if (!value) return clear();
+  if (reason === "item-press" && "name" in value) pick(value);
+}} />`,
+    ],
+    [
+      'Autocomplete: the reversed comparison is rewritten without renaming a shadowed reason',
+      `${imp('Autocomplete')}<Autocomplete onChange={(_e, value, cause) => {
+  list.map((cause) => cause === 'selectOption');
+  if (('selectOption') === (cause)) pick(value);
+}} />`,
+      `${imp('Autocomplete')}<Autocomplete onValueChange={(value, { reason: cause }) => {
+  list.map((cause) => cause === 'selectOption');
+  if (('item-press') === (cause)) pick(value);
+}} />`,
+    ],
+    [
       'ToggleButton: selected → pressed',
       `${imp('ToggleButton')}<ToggleButton value="a" selected={s} />`,
       `${imp('ToggleButton')}<ToggleButton value="a" pressed={s} />`,
@@ -334,6 +356,16 @@ describe('controlled-props: left untouched and listed', () => {
       'Autocomplete handler that uses the removed reason argument',
       `${imp('Autocomplete')}<Autocomplete onChange={(e, v, reason) => pick(v, reason)} />`,
       'uses-old-argument-3-with-no-5.0-equivalent',
+    ],
+    [
+      'Autocomplete handler that compares selectOption but also reads the raw reason',
+      `${imp('Autocomplete')}<Autocomplete onChange={(_e, v, reason) => { if (reason === 'selectOption') pick(v); report(reason); }} />`,
+      'uses-old-argument-3-with-no-5.0-equivalent',
+    ],
+    [
+      'Autocomplete handler that compares selectOption but consumes legacy details',
+      `${imp('Autocomplete')}<Autocomplete onChange={(_e, v, reason, details) => { if (reason === 'selectOption') pick(v, details.option); }} />`,
+      'uses-old-argument-4-with-no-5.0-equivalent',
     ],
     [
       'Autocomplete handler reference (adapter cannot pass the removed arguments)',

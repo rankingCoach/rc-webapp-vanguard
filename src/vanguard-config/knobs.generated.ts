@@ -422,6 +422,63 @@ export type VanguardKnobId =
   | 'charts.gridStroke'
   | 'charts.axisLabelColor'
   | 'charts.axisLabelSize'
+  | 'switch.checkedColor'
+  | 'switch.focusColor'
+  | 'switch.focusRing'
+  | 'checkBox.contentRadius'
+  | 'checkBox.largeSize'
+  | 'checkBox.accent'
+  | 'checkBox.checkedHoverColor'
+  | 'checkBox.borderWidth'
+  | 'checkBox.borderColor'
+  | 'checkBox.radius'
+  | 'checkBox.focusRing'
+  | 'checkBox.disabledBorderColor'
+  | 'slider.railFill'
+  | 'slider.trackFill'
+  | 'slider.trackHoverFill'
+  | 'slider.thumbBorderColor'
+  | 'slider.simpleTrackFill'
+  | 'slider.simpleThumbBorderColor'
+  | 'slider.primaryRailFill'
+  | 'slider.trackHeight'
+  | 'slider.trackRadius'
+  | 'slider.trackBorderWidth'
+  | 'slider.thumbSize'
+  | 'slider.thumbBorderWidth'
+  | 'slider.thumbFill'
+  | 'slider.thumbShadow'
+  | 'slider.focusRing'
+  | 'chip.radius'
+  | 'chip.outlinedBorder'
+  | 'chip.outlinedFill'
+  | 'chip.filledFill'
+  | 'chip.clickableFill'
+  | 'chip.clickableShadow'
+  | 'chip.clickableBlur'
+  | 'chip.clickableHoverFill'
+  | 'chip.focusRing'
+  | 'toggleButtonGroup.trackPadding'
+  | 'toggleButtonGroup.trackFill'
+  | 'toggleButtonGroup.trackShadow'
+  | 'toggleButtonGroup.trackBlur'
+  | 'toggleButtonGroup.labelColor'
+  | 'toggleButtonGroup.hoverFill'
+  | 'toggleButtonGroup.hoverColor'
+  | 'toggleButtonGroup.selectedFill'
+  | 'toggleButtonGroup.selectedColor'
+  | 'toggleButtonGroup.selectedWeight'
+  | 'toggleButtonGroup.focusRing'
+  | 'toggleButtonGroup.trackRadius'
+  | 'toggleButtonGroup.itemRadius'
+  | 'tabs.selectedFill'
+  | 'tabs.selectedColor'
+  | 'tabs.selectedBlend'
+  | 'tabs.trackFill'
+  | 'tabs.trackShadow'
+  | 'tabs.trackBlur'
+  | 'tabs.selectedWeight'
+  | 'tabs.selectedFocusColor'
   | 'colorPicker.swatchSize'
   | 'colorPicker.swatchInset'
   | 'colorPicker.swatchRadius'
@@ -848,6 +905,63 @@ export const VANGUARD_TOKEN_KNOBS = {
   'charts.gridStroke': '--vgk-charts-grid-stroke',
   'charts.axisLabelColor': '--vgk-charts-axis-label-color',
   'charts.axisLabelSize': '--vgk-charts-axis-label-size',
+  'switch.checkedColor': '--vgk-switch-checked-color',
+  'switch.focusColor': '--vgk-switch-focus-color',
+  'switch.focusRing': '--vgk-switch-focus-ring',
+  'checkBox.contentRadius': '--vgk-check-box-content-radius',
+  'checkBox.largeSize': '--vgk-check-box-large-size',
+  'checkBox.accent': '--vgk-check-box-accent',
+  'checkBox.checkedHoverColor': '--vgk-check-box-checked-hover-color',
+  'checkBox.borderWidth': '--vgk-check-box-border-width',
+  'checkBox.borderColor': '--vgk-check-box-border-color',
+  'checkBox.radius': '--vgk-check-box-radius',
+  'checkBox.focusRing': '--vgk-check-box-focus-ring',
+  'checkBox.disabledBorderColor': '--vgk-check-box-disabled-border-color',
+  'slider.railFill': '--vgk-slider-rail-fill',
+  'slider.trackFill': '--vgk-slider-track-fill',
+  'slider.trackHoverFill': '--vgk-slider-track-hover-fill',
+  'slider.thumbBorderColor': '--vgk-slider-thumb-border-color',
+  'slider.simpleTrackFill': '--vgk-slider-simple-track-fill',
+  'slider.simpleThumbBorderColor': '--vgk-slider-simple-thumb-border-color',
+  'slider.primaryRailFill': '--vgk-slider-primary-rail-fill',
+  'slider.trackHeight': '--vgk-slider-track-height',
+  'slider.trackRadius': '--vgk-slider-track-radius',
+  'slider.trackBorderWidth': '--vgk-slider-track-border-width',
+  'slider.thumbSize': '--vgk-slider-thumb-size',
+  'slider.thumbBorderWidth': '--vgk-slider-thumb-border-width',
+  'slider.thumbFill': '--vgk-slider-thumb-fill',
+  'slider.thumbShadow': '--vgk-slider-thumb-shadow',
+  'slider.focusRing': '--vgk-slider-focus-ring',
+  'chip.radius': '--vgk-chip-radius',
+  'chip.outlinedBorder': '--vgk-chip-outlined-border',
+  'chip.outlinedFill': '--vgk-chip-outlined-fill',
+  'chip.filledFill': '--vgk-chip-filled-fill',
+  'chip.clickableFill': '--vgk-chip-clickable-fill',
+  'chip.clickableShadow': '--vgk-chip-clickable-shadow',
+  'chip.clickableBlur': '--vgk-chip-clickable-blur',
+  'chip.clickableHoverFill': '--vgk-chip-clickable-hover-fill',
+  'chip.focusRing': '--vgk-chip-focus-ring',
+  'toggleButtonGroup.trackPadding': '--vgk-toggle-button-group-track-padding',
+  'toggleButtonGroup.trackFill': '--vgk-toggle-button-group-track-fill',
+  'toggleButtonGroup.trackShadow': '--vgk-toggle-button-group-track-shadow',
+  'toggleButtonGroup.trackBlur': '--vgk-toggle-button-group-track-blur',
+  'toggleButtonGroup.labelColor': '--vgk-toggle-button-group-label-color',
+  'toggleButtonGroup.hoverFill': '--vgk-toggle-button-group-hover-fill',
+  'toggleButtonGroup.hoverColor': '--vgk-toggle-button-group-hover-color',
+  'toggleButtonGroup.selectedFill': '--vgk-toggle-button-group-selected-fill',
+  'toggleButtonGroup.selectedColor': '--vgk-toggle-button-group-selected-color',
+  'toggleButtonGroup.selectedWeight': '--vgk-toggle-button-group-selected-weight',
+  'toggleButtonGroup.focusRing': '--vgk-toggle-button-group-focus-ring',
+  'toggleButtonGroup.trackRadius': '--vgk-toggle-button-group-track-radius',
+  'toggleButtonGroup.itemRadius': '--vgk-toggle-button-group-item-radius',
+  'tabs.selectedFill': '--vgk-tabs-selected-fill',
+  'tabs.selectedColor': '--vgk-tabs-selected-color',
+  'tabs.selectedBlend': '--vgk-tabs-selected-blend',
+  'tabs.trackFill': '--vgk-tabs-track-fill',
+  'tabs.trackShadow': '--vgk-tabs-track-shadow',
+  'tabs.trackBlur': '--vgk-tabs-track-blur',
+  'tabs.selectedWeight': '--vgk-tabs-selected-weight',
+  'tabs.selectedFocusColor': '--vgk-tabs-selected-focus-color',
   'colorPicker.swatchSize': '--vgk-color-picker-swatch-size',
   'colorPicker.swatchInset': '--vgk-color-picker-swatch-inset',
   'colorPicker.swatchRadius': '--vgk-color-picker-swatch-radius',

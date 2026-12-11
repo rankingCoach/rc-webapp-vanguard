@@ -4366,6 +4366,605 @@
       }
     },
     {
+      "id": "switch.checkedColor",
+      "kind": "token",
+      "var": "--vgk-switch-checked-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "cobrandVar": "--button-primary-background-color"
+    },
+    {
+      "id": "switch.focusColor",
+      "kind": "token",
+      "var": "--vgk-switch-focus-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "switch.focusRing",
+      "kind": "token",
+      "var": "--vgk-switch-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      }
+    },
+    {
+      "id": "checkBox.contentRadius",
+      "kind": "token",
+      "var": "--vgk-check-box-content-radius",
+      "classic": "6px",
+      "default": "5px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.largeSize",
+      "kind": "token",
+      "var": "--vgk-check-box-large-size",
+      "classic": "20px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.accent",
+      "kind": "token",
+      "var": "--vgk-check-box-accent",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "checkBox.checkedHoverColor",
+      "kind": "token",
+      "var": "--vgk-check-box-checked-hover-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "checkBox.borderWidth",
+      "kind": "token",
+      "var": "--vgk-check-box-border-width",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.borderColor",
+      "kind": "token",
+      "var": "--vgk-check-box-border-color",
+      "classic": "#b9c5d8",
+      "default": "#b9c5d8",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "checkBox.radius",
+      "kind": "token",
+      "var": "--vgk-check-box-radius",
+      "classic": "4px",
+      "default": "5px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.focusRing",
+      "kind": "token",
+      "var": "--vgk-check-box-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.disabledBorderColor",
+      "kind": "token",
+      "var": "--vgk-check-box-disabled-border-color",
+      "classic": "#b9c5d8",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "slider.railFill",
+      "kind": "token",
+      "var": "--vgk-slider-rail-fill",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "slider.trackFill",
+      "kind": "token",
+      "var": "--vgk-slider-track-fill",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "slider.trackHoverFill",
+      "kind": "token",
+      "var": "--vgk-slider-track-hover-fill",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "slider.thumbBorderColor",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-border-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "slider.simpleTrackFill",
+      "kind": "token",
+      "var": "--vgk-slider-simple-track-fill",
+      "classic": "transparent",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "slider.simpleThumbBorderColor",
+      "kind": "token",
+      "var": "--vgk-slider-simple-thumb-border-color",
+      "classic": "#b9c5d8",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "slider.primaryRailFill",
+      "kind": "token",
+      "var": "--vgk-slider-primary-rail-fill",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackHeight",
+      "kind": "token",
+      "var": "--vgk-slider-track-height",
+      "classic": "8px",
+      "default": "6px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackRadius",
+      "kind": "token",
+      "var": "--vgk-slider-track-radius",
+      "classic": "4px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackBorderWidth",
+      "kind": "token",
+      "var": "--vgk-slider-track-border-width",
+      "classic": "1px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbSize",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-size",
+      "classic": "32px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbBorderWidth",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-border-width",
+      "classic": "0px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbFill",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-fill",
+      "classic": "#ffffff",
+      "default": "#ffffff",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-surface"
+    },
+    {
+      "id": "slider.thumbShadow",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-shadow",
+      "classic": "none",
+      "default": "var(--dl-sh-ctl)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.focusRing",
+      "kind": "token",
+      "var": "--vgk-slider-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "chip.radius",
+      "kind": "token",
+      "var": "--vgk-chip-radius",
+      "classic": "16px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      }
+    },
+    {
+      "id": "chip.outlinedBorder",
+      "kind": "token",
+      "var": "--vgk-chip-outlined-border",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "chip.outlinedFill",
+      "kind": "token",
+      "var": "--vgk-chip-outlined-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      }
+    },
+    {
+      "id": "chip.filledFill",
+      "kind": "token",
+      "var": "--vgk-chip-filled-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "chip.clickableFill",
+      "kind": "token",
+      "var": "--vgk-chip-clickable-fill",
+      "classic": "transparent",
+      "default": "var(--dl-control-fill)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "cobrandVar": "--button-muted-background-color"
+    },
+    {
+      "id": "chip.clickableShadow",
+      "kind": "token",
+      "var": "--vgk-chip-clickable-shadow",
+      "classic": "none",
+      "default": "var(--dl-control-shadow)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      }
+    },
+    {
+      "id": "chip.clickableBlur",
+      "kind": "token",
+      "var": "--vgk-chip-clickable-blur",
+      "classic": "none",
+      "default": "var(--dl-control-blur)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      }
+    },
+    {
+      "id": "chip.clickableHoverFill",
+      "kind": "token",
+      "var": "--vgk-chip-clickable-hover-fill",
+      "classic": "transparent",
+      "default": "var(--dl-control-fill-hov)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "cobrandVar": "--button-muted-hover-background-color"
+    },
+    {
+      "id": "chip.focusRing",
+      "kind": "token",
+      "var": "--vgk-chip-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.trackPadding",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-track-padding",
+      "classic": "#{$x0_25}",
+      "default": "4px",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.trackFill",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-track-fill",
+      "classic": "transparent",
+      "default": "var(--dl-control-fill)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--button-muted-background-color"
+    },
+    {
+      "id": "toggleButtonGroup.trackShadow",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-track-shadow",
+      "classic": "none",
+      "default": "var(--dl-control-shadow)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.trackBlur",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-track-blur",
+      "classic": "none",
+      "default": "var(--dl-control-blur)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.labelColor",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-label-color",
+      "classic": "#506586",
+      "default": "#506586",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--fn-fg-light"
+    },
+    {
+      "id": "toggleButtonGroup.hoverFill",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-hover-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--button-default-hover-background-color"
+    },
+    {
+      "id": "toggleButtonGroup.hoverColor",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-hover-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--fn-fg"
+    },
+    {
+      "id": "toggleButtonGroup.selectedFill",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-selected-fill",
+      "classic": "transparent",
+      "default": "var(--dl-selected)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-on-dark-background-color"
+    },
+    {
+      "id": "toggleButtonGroup.selectedColor",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-selected-color",
+      "classic": "#263349",
+      "default": "var(--dl-selected-fg)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-on-dark-text-color"
+    },
+    {
+      "id": "toggleButtonGroup.selectedWeight",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-selected-weight",
+      "classic": "500",
+      "default": "600",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.focusRing",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
+      "id": "toggleButtonGroup.trackRadius",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-track-radius",
+      "classic": "#{$x0_5 + $x0_25}",
+      "default": "var(--dl-ctl-radius)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--buttons-border-radius"
+    },
+    {
+      "id": "toggleButtonGroup.itemRadius",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-item-radius",
+      "classic": "#{$x0_5}",
+      "default": "var(--dl-ctl-radius)",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "cobrandVar": "--buttons-border-radius"
+    },
+    {
+      "id": "tabs.selectedFill",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-fill",
+      "classic": "rgba(255, 255, 255, 0.6)",
+      "default": "var(--dl-selected)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-on-dark-background-color"
+    },
+    {
+      "id": "tabs.selectedColor",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-color",
+      "classic": "#263349",
+      "default": "var(--dl-selected-fg)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-on-dark-text-color"
+    },
+    {
+      "id": "tabs.selectedBlend",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-blend",
+      "classic": "plus-lighter",
+      "default": "normal",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-blend-mode"
+    },
+    {
+      "id": "tabs.trackFill",
+      "kind": "token",
+      "var": "--vgk-tabs-track-fill",
+      "classic": "transparent",
+      "default": "var(--dl-control-fill)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      }
+    },
+    {
+      "id": "tabs.trackShadow",
+      "kind": "token",
+      "var": "--vgk-tabs-track-shadow",
+      "classic": "none",
+      "default": "var(--dl-control-shadow)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      }
+    },
+    {
+      "id": "tabs.trackBlur",
+      "kind": "token",
+      "var": "--vgk-tabs-track-blur",
+      "classic": "none",
+      "default": "var(--dl-control-blur)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      }
+    },
+    {
+      "id": "tabs.selectedWeight",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-weight",
+      "classic": "500",
+      "default": "600",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      }
+    },
+    {
+      "id": "tabs.selectedFocusColor",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-focus-color",
+      "classic": "#0062ff",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color"
+    },
+    {
       "id": "colorPicker.swatchSize",
       "kind": "token",
       "var": "--vgk-color-picker-swatch-size",

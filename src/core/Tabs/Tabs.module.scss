@@ -1,5 +1,6 @@
 @import '@styles/color-functions';
 @import 'src/styles/spacings';
+@import '@styles/design-language';
 
 $floating-padding: $x0_25;
 // Floating theme: the selected tab is a muted inverted + onDark button (design decision), so the chip takes its
@@ -158,4 +159,32 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
 .scroll-button-hidden {
   visibility: hidden;
   opacity: 0;
+}
+
+.tabs-container.floating {
+  @include design-language {
+    --vanguard-tabs-selected-fill: var(--button-muted-inverted-on-dark-background-color, var(--vgk-tabs-selected-fill, rgba(255, 255, 255, 0.6)));
+    --vanguard-tabs-selected-ink: var(--button-muted-inverted-on-dark-text-color, var(--vgk-tabs-selected-color, #263349));
+    --vanguard-tabs-selected-blend: var(--button-muted-inverted-blend-mode, var(--vgk-tabs-selected-blend, plus-lighter));
+
+    background-color: var(--vgk-tabs-track-fill, transparent);
+    box-shadow: var(--vgk-tabs-track-shadow, none);
+    backdrop-filter: var(--vgk-tabs-track-blur, none);
+
+    .indicator,
+    .tab-list:not(:has(> .indicator)) [data-slot="tab"][aria-selected="true"]::before {
+      background-color: var(--vanguard-tabs-selected-fill);
+      mix-blend-mode: var(--vanguard-tabs-selected-blend);
+    }
+
+    [data-slot="tab"][aria-selected="true"] {
+      --vanguard-tabs-selected-weight: var(--vgk-tabs-selected-weight, 500);
+      color: var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink));
+      font-weight: var(--vanguard-tabs-selected-weight);
+
+      &:focus-visible {
+        outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-color, #0062ff));
+      }
+    }
+  }
 }
