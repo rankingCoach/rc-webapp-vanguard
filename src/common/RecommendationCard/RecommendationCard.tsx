@@ -1,85 +1,84 @@
-import { TextIcon } from '@common/TextIcon/TextIcon';
-import { dFlex, gap8, mb2, mt1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
-import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
-import { Button, ButtonSizes } from '@vanguard/Button/Button';
-import { IconSize } from '@vanguard/Icon/Icon';
+import { AiGlow } from '@vanguard/AiGlow/AiGlow';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { Render } from '@vanguard/Render/Render';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import { TextReplacements } from '@vanguard/Text/Text';
 import React, { useState } from 'react';
+import { ClosedRecommendationCard } from './ClosedRecommendationCard';
+import { OpenRecommendationCard } from './OpenRecommendationCard';
 
 import styles from './RecommendationCard.module.scss';
 
 export interface RecommendationCardProps {
-  title: string;
+  title: string | string[];
+  noBorder?: boolean;
   description: string;
   svgIcon?: any;
   details?: React.ReactNode;
   ctaIcon?: IconNames;
   ctaText?: string;
+  isClosed?: boolean;
   ctaOnClick?: () => void;
+  onClose?: () => void;
+  /** Render the card inside the Vanguard `AiGlow` — softened to the blurred halo only (the `.aiGlow` module class zeroes the glow's stroke and gradient-ring variables). */
+  useAiGlow?: boolean;
+  /** Token replacements (e.g. `%planName%`) applied by the `Text`/`Button` children after translating `title`, `description`, and `ctaText`. */
+  replacements?: TextReplacements;
+  /** Hide the close (X) button, making the card non-dismissible. */
+  hideCloseButton?: boolean;
+  /** Render the close (X) as a round muted Button instead of the plain icon. */
+  mutedCloseButton?: boolean;
 }
 
 export const RecommendationCard = (props: RecommendationCardProps) => {
-  const { title, description, details, svgIcon, ctaText, ctaIcon, ctaOnClick } = props;
+  const {
+    title,
+    description,
+    details,
+    svgIcon,
+    ctaText,
+    ctaIcon,
+    ctaOnClick,
+    noBorder = false,
+    isClosed: isClosedProp,
+    onClose,
+    useAiGlow = false,
+    replacements,
+    hideCloseButton = false,
+    mutedCloseButton = false,
+  } = props;
 
-  const [showDetails, setShowDetails] = useState(false);
+  const [isClosed, setIsClosed] = useState(isClosedProp ?? false);
 
-  const toggleDetails = () => {
-    setShowDetails((prev) => !prev);
+  const handleClose = () => {
+    setIsClosed(true);
+    onClose && onClose();
   };
 
-  return (
-    <div data-slot={'recommendation-card'} className={classNames(styles.recommendationCard)}>
-      {showDetails ? (
-        details
-      ) : (
-        <div data-slot={'recommendation-card-content'} className={classNames(dFlex, gap8)}>
-          <div>
-            <div data-slot={'recommendation-card-badge'} className={classNames(styles.recommendationBadge, mb2)}>
-              <TextIcon
-                iconSize={IconSize.small}
-                icon={IconNames.rec}
-                verticalAlign={'center'}
-                textType={TextTypes.textHelp}
-                fontWeight={FontWeights.medium}
-                textTight={true}
-                iconColor={'--a1-500'}
-              >
-                Recommended
-              </TextIcon>
-            </div>
-
-            <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold}>
-              {title}
-            </Text>
-            <Text color={'--fn-fg-light'} className={classNames(mt1, mb2)}>
-              {description}
-            </Text>
-
-            <AnimatedConditional condition={!!ctaText}>
-              <Button size={ButtonSizes.extraLarge} onClick={ctaOnClick} iconRight={ctaIcon}>
-                {ctaText}
-              </Button>
-            </AnimatedConditional>
-          </div>
-
-          <img data-slot={'recommendation-card-image'} src={svgIcon} className={classNames(styles.cardIllustration)} />
-        </div>
-      )}
-
-      <Render if={!!details}>
-        <div data-slot={'recommendation-card-toggle'} className={styles.learnMoreButton} onClick={toggleDetails}>
-          <TextIcon
-            icon={showDetails ? IconNames.visibilityOff : IconNames.visibility}
-            textColor="--n000"
-            iconColor="--n000"
-          >
-            {showDetails ? 'Close' : 'Learn more'}
-          </TextIcon>
-        </div>
-      </Render>
-    </div>
+  const card = isClosed ? (
+    <ClosedRecommendationCard
+      title={title}
+      ctaText={ctaText}
+      ctaIcon={ctaIcon}
+      ctaOnClick={ctaOnClick}
+      noBorder={noBorder}
+      details={details}
+      replacements={replacements}
+    />
+  ) : (
+    <OpenRecommendationCard
+      title={title}
+      description={description}
+      details={details}
+      svgIcon={svgIcon}
+      ctaText={ctaText}
+      ctaIcon={ctaIcon}
+      ctaOnClick={ctaOnClick}
+      noBorder={noBorder}
+      onClose={handleClose}
+      replacements={replacements}
+      hideCloseButton={hideCloseButton}
+      mutedCloseButton={mutedCloseButton}
+    />
   );
+
+  return useAiGlow ? <AiGlow className={styles.aiGlow}>{card}</AiGlow> : card;
 };
