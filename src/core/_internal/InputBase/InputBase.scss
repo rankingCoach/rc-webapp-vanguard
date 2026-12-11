@@ -564,7 +564,7 @@
       }
 
       &.Mui-focused {
-        background: var(--fn-bg-surface, #fff);
+        background: var(--fn-bg-surface, var(--dl-surface));
         box-shadow: var(--dl-ring);
         outline: 2px solid transparent;
 
@@ -574,10 +574,10 @@
       }
 
       &.Mui-error {
-        background: var(--fn-bg-surface, #fff);
+        background: var(--fn-bg-surface, var(--dl-surface));
         box-shadow:
-          0 0 0 var(--vgk-field-error-gap, 2px) #fff,
-          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, #f44034);
+          0 0 0 var(--vgk-field-error-gap, 2px) var(--fn-bg-surface, var(--dl-surface)),
+          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, var(--dl-err-soft-base));
       }
 
       &.Mui-disabled {
@@ -622,7 +622,7 @@
           pointer-events: none;
           font-size: var(--vgk-textarea-counter-font-size, 12px);
           line-height: var(--vgk-textarea-counter-line-height, 14px);
-          color: var(--fn-fg-light, #506586);
+          color: var(--fn-fg-light, var(--dl-fg-muted));
         }
 
         &:not(:has(.vanguard-input-info-text, .vanguard-input-helper-link-button)) .vanguard-input-bottom-container {
