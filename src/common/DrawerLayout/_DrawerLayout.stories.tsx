@@ -5,8 +5,8 @@ import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { DrawerService } from '@vanguard/Drawer';
 import { DrawerRoot } from '@vanguard/Drawer/DrawerRoot/DrawerRoot';
 import { Text } from '@vanguard/Text/Text';
-import { useEffect } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { useEffect, useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { DrawerLayout, type DrawerLayoutWidth } from './DrawerLayout';
 
 // Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
@@ -39,6 +39,9 @@ interface DrawerContentProps {
 /** A drawer content as a caller writes it: `DrawerService.open` hands it `onClose`. */
 const DrawerContent = (props: DrawerContentProps) => {
   const { withFooter, width, onClose } = props;
+  const [selectedSources, setSelectedSources] = useState(() =>
+    Object.fromEntries(SOURCES.map((source) => [source, source !== 'Yelp'])),
+  );
   return (
     <DrawerLayout
       testId={'story-drawer'}
@@ -63,8 +66,8 @@ const DrawerContent = (props: DrawerContentProps) => {
         <CheckBox
           key={source}
           label={source}
-          checked={source !== 'Yelp'}
-          onCheckedChange={() => undefined}
+          checked={selectedSources[source]}
+          onCheckedChange={(checked) => setSelectedSources((previous) => ({ ...previous, [source]: checked }))}
           translate={false}
         />
       ))}
@@ -113,6 +116,14 @@ export const DesignLanguageWithFooter: Story = {
     await expect(getComputedStyle(paper).borderTopLeftRadius).toBe('24px');
     await expect(drawer.getBoundingClientRect().width).toBe(576);
     await expect(drawer.parentElement).toHaveStyle({ padding: '0px', boxSizing: 'border-box' });
+
+    const yelp = within(drawer).getByText('Yelp');
+    const yelpCheckbox = yelp.closest('[data-slot="checkbox"]')?.querySelector('input');
+    await expect(yelpCheckbox).not.toBeChecked();
+    await userEvent.click(yelp);
+    await expect(yelpCheckbox).toBeChecked();
+    await userEvent.click(yelp);
+    await expect(yelpCheckbox).not.toBeChecked();
   },
 };
 
