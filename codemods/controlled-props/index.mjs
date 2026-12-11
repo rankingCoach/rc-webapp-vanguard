@@ -480,21 +480,44 @@ const nullish = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
 const unknownish = ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Instantiable;
 const mayInclude = (type, flags) => constituents(type).some((part) => part.flags & (flags | unknownish));
 
-const coalesceExpression = (expr, sf, checker, fallback) => {
-  const value = ts.skipOuterExpressions(expr);
+const nullishCoalescing = (expr) => {
+  const value = ts.skipOuterExpressions(expr, ts.OuterExpressionKinds.Parentheses);
+  return ts.isBinaryExpression(value) && value.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+    ? value : undefined;
+};
+
+// A coalescing expression can only return null or undefined through its right operand.
+const coalescingTail = (expr) => {
+  const binary = nullishCoalescing(expr);
+  return binary ? coalescingTail(binary.right) : expr;
+};
+
+const isNullishLiteral = (expr, checker) => {
+  const value = ts.skipOuterExpressions(expr, ts.OuterExpressionKinds.Parentheses);
   const isGlobalUndefined = ts.isIdentifier(value) && value.text === 'undefined' &&
     !checker.getSymbolAtLocation(value)?.declarations?.length;
-  if (value.kind === ts.SyntaxKind.NullKeyword || isGlobalUndefined) return fallback;
+  return value.kind === ts.SyntaxKind.NullKeyword || isGlobalUndefined ||
+    (ts.isVoidExpression(value) && ts.isNumericLiteral(value.expression));
+};
 
+const coalesceExpression = (expr, sf, checker, fallback, flags) => {
+  const binary = nullishCoalescing(expr);
+  if (binary && isNullishLiteral(binary.right, checker)) {
+    const tailType = checker.getTypeAtLocation(coalescingTail(binary.left));
+    if (!mayInclude(tailType, flags)) return binary.left.getText(sf);
+    return coalesceExpression(binary.left, sf, checker, fallback, flags);
+  }
+  if (isNullishLiteral(expr, checker)) return fallback;
   const raw = expr.getText(sf);
   const simple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) ||
-    ts.isElementAccessExpression(expr) || ts.isCallExpression(expr) || ts.isParenthesizedExpression(expr);
+    ts.isElementAccessExpression(expr) || ts.isCallExpression(expr) || ts.isParenthesizedExpression(expr) || binary;
   return `${simple ? raw : `(${raw})`} ?? ${fallback}`;
 };
 
 const coalesceNullish = (expr, sf, checker, fallback) =>
-  constituents(checker.getTypeAtLocation(expr)).some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))
-    ? coalesceExpression(expr, sf, checker, fallback) : undefined;
+  constituents(checker.getTypeAtLocation(coalescingTail(expr)))
+    .some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))
+    ? coalesceExpression(expr, sf, checker, fallback, nullish) : undefined;
 
 const radioOptionsExcludeNull = (expr, sf, checker, projectAt) => {
   if (!expr) return false;
@@ -795,14 +818,16 @@ export const createTransform =
         }
         const controlledValue = handler.keepValueControlled ? jsxExpression(byName.get('value')) : undefined;
         let replacement;
-        if (controlledValue && mayInclude(checker.getTypeAtLocation(controlledValue), ts.TypeFlags.Undefined | ts.TypeFlags.Void)) {
-          const project = projectAt(controlledValue, sf);
-          if (!project || mayInclude(project.checker.getTypeAtLocation(project.node), ts.TypeFlags.Undefined | ts.TypeFlags.Void)) {
+        const tail = controlledValue && coalescingTail(controlledValue);
+        const missingValue = ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+        if (tail && mayInclude(checker.getTypeAtLocation(tail), missingValue)) {
+          const project = projectAt(tail, sf);
+          if (!project || mayInclude(project.checker.getTypeAtLocation(project.node), missingValue)) {
             if (!radioOptionsExcludeNull(jsxExpression(byName.get('options')), sf, checker, projectAt)) {
               report.skip(file, line, 'radio-undefined-with-possible-null-option', where);
               continue;
             }
-            replacement = coalesceExpression(controlledValue, sf, checker, 'null');
+            replacement = coalesceExpression(controlledValue, sf, checker, 'null', missingValue);
           }
         }
         const scalarSlider = component === 'Slider' && scalarSliderValue(jsxExpression(byName.get('value')), expr, checker);

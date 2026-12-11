@@ -1,0 +1,28 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.subtopic-details-container {
+    display: flex;
+    flex-flow: column;
+    gap: $x4;
+    max-width: 400px;
+
+    .subtopic-header {
+        display: flex;
+        gap: $x4;
+        align-items: center;
+
+        @include media('<mobile') {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .subtopic-gauge {
+            zoom: 0.5;
+
+            @include media('<mobile') {
+                zoom: 0.8;
+            }
+        }
+    }
+}

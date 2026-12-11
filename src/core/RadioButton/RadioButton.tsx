@@ -30,17 +30,22 @@ type RadioButtonProps<ValueType = string> = {
   replacements?: TextReplacements;
 } & RadioData<ValueType>;
 
-export const RadioButton = <ValueType,>({ onChangeFn, ...props }: RadioButtonProps<ValueType>) => (
+export const RadioButton = <ValueType,>({
+  inputName: _inputName,
+  onChangeFn,
+  ...props
+}: RadioButtonProps<ValueType>) => (
   <RadioButtonControl {...props} onChangeFn={() => onChangeFn()} />
 );
 
-type RadioButtonControlProps<ValueType> = Omit<RadioButtonProps<ValueType>, 'onChangeFn'> & {
+type RadioButtonControlProps<ValueType> = Omit<RadioButtonProps<ValueType>, 'inputName' | 'onChangeFn'> & {
+  nativeGroupName?: string;
   onChangeFn: React.ChangeEventHandler<HTMLInputElement>;
 };
 
 export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<ValueType>) => {
   const {
-    inputName,
+    nativeGroupName,
     labelText,
     value,
     checked,
@@ -66,7 +71,9 @@ export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<Va
         <input
           data-testid={testId}
           className={'RadioButton-input'}
-          name={inputName}
+          name={nativeGroupName}
+          // Keep the native keyboard group independent of any enclosing form.
+          form={nativeGroupName === undefined ? undefined : ''}
           type={'radio'}
           value={value as any as string}
           checked={checked}
