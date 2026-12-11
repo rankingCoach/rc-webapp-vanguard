@@ -167,6 +167,16 @@
       }
     },
     {
+      "id": "flatPage.backLink",
+      "kind": "behaviour",
+      "classic": false,
+      "default": true,
+      "source": {
+        "file": "src/common/FlatPage/FlatPage.tsx",
+        "match": "useVanguardBehaviour('flatPage.backLink')"
+      }
+    },
+    {
       "id": "dl.accent",
       "kind": "token",
       "var": "--dl-accent",

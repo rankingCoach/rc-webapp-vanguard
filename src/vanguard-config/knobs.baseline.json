@@ -98,7 +98,8 @@
     "dl.warnSoft",
     "drawer.paperRadius",
     "drawer.paperShadow",
-    "drawer.veil"
+    "drawer.veil",
+    "flatPage.backLink"
   ],
   "removed": {}
 }

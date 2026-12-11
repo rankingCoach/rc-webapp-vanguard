@@ -17,6 +17,7 @@ export type VanguardKnobId =
   | 'button.textWrap'
   | 'button.rounded'
   | 'button.hoverIconGrow'
+  | 'flatPage.backLink'
   | 'dl.accent'
   | 'dl.accentRgb'
   | 'dl.accentStrong'
@@ -209,16 +210,17 @@ export interface VanguardComponentDefaults {
 /** Behaviour knobs (no prop exists for them). */
 export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
+  'flatPage.backLink': boolean;
 }
 
 /** The presets' TS part. `default` components are empty: the in-code defaults are the default skin. */
 export const VANGUARD_PRESETS = {
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true },
   },
   classic: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false },
   },
 } as const;

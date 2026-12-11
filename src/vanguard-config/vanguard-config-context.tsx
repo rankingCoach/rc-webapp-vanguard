@@ -2,9 +2,15 @@
 // (vite.config.wordpress.ts, plugin `vanguard-tokens-wordpress`): classic there unless the switch selects default.
 import './vanguard-tokens.generated.css';
 import { useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { VANGUARD_PRESET_SWITCH } from './knobs.generated';
-import { type VanguardBehaviourKnobs, type VanguardComponentDefaults, type VanguardPreset } from './vanguard-config';
-import { VanguardConfigContext } from './vanguard-config-context-value';
+import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS } from './knobs.generated';
+import {
+  type ResolvedVanguardConfig,
+  resolveVanguardConfig,
+  type VanguardBehaviourKnobs,
+  type VanguardComponentDefaults,
+  type VanguardPreset,
+} from './vanguard-config';
+import { NO_CONFIG, VanguardConfigContext } from './vanguard-config-context-value';
 
 /**
  * The DOM switch between the looks (registry `switch`, generated): element, attribute, and `presence` (null = the
@@ -21,6 +27,38 @@ export const VANGUARD_PRESET_ATTRIBUTE = VANGUARD_PRESET_SWITCH.attribute;
 export { VanguardConfigContext } from './vanguard-config-context-value';
 
 /**
+ * No config anywhere: knobs whose two presets differ follow the DOM switch like `useHasDesignLanguageAttribute`, so an
+ * app that only sets the switch (rc-webapp's flag) gets the default look's behaviour. Knobs equal in both presets never
+ * subscribe (zero cost). With a config the context decides (the provider drives or follows the switch itself).
+ */
+const SWITCH_PRESETS = {
+  classic: Object.freeze(resolveVanguardConfig({ preset: 'classic' })),
+  default: Object.freeze(resolveVanguardConfig({ preset: 'default' })),
+} as const;
+const SWITCHED_BEHAVIOUR = new Set(
+  Object.keys(VANGUARD_PRESETS.default.behaviour).filter(
+    (k) =>
+      VANGUARD_PRESETS.default.behaviour[k as keyof VanguardBehaviourKnobs] !==
+      VANGUARD_PRESETS.classic.behaviour[k as keyof VanguardBehaviourKnobs],
+  ),
+);
+const SWITCHED_COMPONENTS = new Set(
+  [...Object.keys(VANGUARD_PRESETS.default.components), ...Object.keys(VANGUARD_PRESETS.classic.components)].filter(
+    (c) =>
+      JSON.stringify((VANGUARD_PRESETS.default.components as Record<string, unknown>)[c]) !==
+      JSON.stringify((VANGUARD_PRESETS.classic.components as Record<string, unknown>)[c]),
+  ),
+);
+const useSwitchPresetWithoutConfig = (config: ResolvedVanguardConfig, switched: boolean): VanguardPreset | null => {
+  const follow = switched && config === NO_CONFIG;
+  return useSyncExternalStore(
+    follow ? subscribeSwitch : subscribeNothing,
+    follow ? readSwitch : readNothing,
+    readNothing,
+  );
+};
+
+/**
  * Component default-prop knobs. Returns `props` itself when nothing applies (no config, no entry for the component,
  * or every knobbed prop passed on the instance); otherwise a copy with only the missing (`undefined`) props filled.
  * A prop passed on the instance always wins. In-code defaults stay in the component as the last resort.
@@ -29,8 +67,10 @@ export const useComponentDefaults = <P extends object>(
   name: keyof VanguardComponentDefaults | (string & {}),
   props: P,
 ): P => {
+  const config = useContext(VanguardConfigContext);
+  const preset = useSwitchPresetWithoutConfig(config, SWITCHED_COMPONENTS.has(name));
   const defaults = (
-    useContext(VanguardConfigContext).components as Record<string, Record<string, unknown> | undefined>
+    (preset ? SWITCH_PRESETS[preset] : config).components as Record<string, Record<string, unknown> | undefined>
   )[name];
   if (!defaults) return props;
   const given = props as Record<string, unknown>;
@@ -45,8 +85,11 @@ export const useComponentDefaults = <P extends object>(
 };
 
 /** Behaviour knob value: preset ⊕ config, or the bundle's preset without a config. */
-export const useVanguardBehaviour = <K extends keyof VanguardBehaviourKnobs>(knob: K): VanguardBehaviourKnobs[K] =>
-  useContext(VanguardConfigContext).behaviour[knob];
+export const useVanguardBehaviour = <K extends keyof VanguardBehaviourKnobs>(knob: K): VanguardBehaviourKnobs[K] => {
+  const config = useContext(VanguardConfigContext);
+  const preset = useSwitchPresetWithoutConfig(config, SWITCHED_BEHAVIOUR.has(knob));
+  return (preset ? SWITCH_PRESETS[preset] : config).behaviour[knob];
+};
 
 /** The active preset: the config's, else the one the DOM switch selects, else the bundle's. */
 export const useVanguardPreset = (): VanguardPreset => useContext(VanguardConfigContext).preset;
