@@ -482,6 +482,19 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-warn-fg:"
+      },
+      "dark": "#ef8700"
+    },
+    {
+      "id": "dl.warnSoftBase",
+      "kind": "token",
+      "var": "--dl-warn-soft-base",
+      "classic": "unset",
+      "default": "#db7d0a",
+      "dark": "#ef8700",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-warn-soft-base:"
       }
     },
     {
@@ -489,7 +502,7 @@
       "kind": "token",
       "var": "--dl-warn-soft",
       "classic": "unset",
-      "default": "rgba(var(--w500-rgb, 219, 125, 10), 0.14)",
+      "default": "color-mix(in srgb, var(--w500, var(--dl-warn-soft-base)) 14%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-warn-soft:"
@@ -504,6 +517,19 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ok-fg:"
+      },
+      "dark": "#36c34f"
+    },
+    {
+      "id": "dl.okSoftBase",
+      "kind": "token",
+      "var": "--dl-ok-soft-base",
+      "classic": "unset",
+      "default": "#1ba138",
+      "dark": "#36c34f",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-ok-soft-base:"
       }
     },
     {
@@ -511,7 +537,7 @@
       "kind": "token",
       "var": "--dl-ok-soft",
       "classic": "unset",
-      "default": "rgba(var(--s500-rgb, 27, 161, 56), 0.12)",
+      "default": "color-mix(in srgb, var(--s500, var(--dl-ok-soft-base)) 12%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ok-soft:"
@@ -537,6 +563,19 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-err-fg:"
+      },
+      "dark": "#fe6b5e"
+    },
+    {
+      "id": "dl.errSoftBase",
+      "kind": "token",
+      "var": "--dl-err-soft-base",
+      "classic": "unset",
+      "default": "#f44034",
+      "dark": "#ff5242",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-err-soft-base:"
       }
     },
     {
@@ -544,7 +583,7 @@
       "kind": "token",
       "var": "--dl-err-soft",
       "classic": "unset",
-      "default": "rgba(var(--e500-rgb, 244, 64, 52), 0.12)",
+      "default": "color-mix(in srgb, var(--e500, var(--dl-err-soft-base)) 12%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-err-soft:"

@@ -72,16 +72,19 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
   // The warning tone (GEN `.cnt.warn`, `.tone-warn`): counts and tags of items in a warning state, never the highlight.
   // The theme has the fill (`--w500`) but no dark warning text.
-  --dl-warn-fg: #9a5806;
-  --dl-warn-soft: rgba(var(--w500-rgb, 219, 125, 10), 0.14);
+  --dl-warn-fg: light-dark(#9a5806, #ef8700);
+  --dl-warn-soft-base: light-dark(#db7d0a, #ef8700);
+  --dl-warn-soft: color-mix(in srgb, var(--w500, var(--dl-warn-soft-base)) 14%, transparent);
   // The success tone of tags (GEN `.tone-ok`); the theme has no dark success text either.
-  --dl-ok-fg: #137a2a;
-  --dl-ok-soft: rgba(var(--s500-rgb, 27, 161, 56), 0.12);
+  --dl-ok-fg: light-dark(#137a2a, #36c34f);
+  --dl-ok-soft-base: light-dark(#1ba138, #36c34f);
+  --dl-ok-soft: color-mix(in srgb, var(--s500, var(--dl-ok-soft-base)) 12%, transparent);
   // The neutral tag (GEN `.tone-neu`).
   --dl-neutral-soft: rgba(var(--n500-rgb, 80, 101, 134), 0.1);
   // The danger tone of tags and discs (GEN `.tone-err`); the theme has no dark error text.
-  --dl-err-fg: #c0271c;
-  --dl-err-soft: rgba(var(--e500-rgb, 244, 64, 52), 0.12);
+  --dl-err-fg: light-dark(#c0271c, #fe6b5e);
+  --dl-err-soft-base: light-dark(#f44034, #ff5242);
+  --dl-err-soft: color-mix(in srgb, var(--e500, var(--dl-err-soft-base)) 12%, transparent);
   // The accent tone of tags (GEN `.tone-info`): work in progress (publishing, fetching).
   --dl-accent-soft: rgba(var(--dl-accent-rgb), 0.1);
 
