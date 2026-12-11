@@ -31,13 +31,13 @@ export interface ScreenSizeSelectorProps {
 export const ScreenSizeSelector = (props: ScreenSizeSelectorProps) => {
   const { value, availableSizes, onChange } = props;
 
-  const handleChange = (_event: React.MouseEvent<HTMLElement>, next: PreviewScreenSize | null) => {
+  const handleChange = (next: PreviewScreenSize | null) => {
     // Exclusive groups emit null when the active button is re-clicked — keep the current size.
     if (next) onChange(next);
   };
 
   return (
-    <ToggleButtonGroup exclusive value={value} onChange={handleChange} className={styles.screenSizeSelector}>
+    <ToggleButtonGroup exclusive value={value} onValueChange={handleChange} className={styles.screenSizeSelector}>
       {availableSizes.map((size) => (
         <ToggleButton key={size} value={size}>
           <Icon color={value === size ? 'var(--fn-fg-cta)' : 'var(--fn-fg-light)'}>{SCREEN_SIZES[size].icon}</Icon>

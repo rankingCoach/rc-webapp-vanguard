@@ -19,7 +19,7 @@ const Composed = ({ exclusive, variant }: Shape) => {
       value={value}
       exclusive={exclusive}
       variant={variant}
-      onChange={(_e, v) => setValue(v)}
+      onValueChange={(v) => setValue(v)}
       aria-label="g"
     >
       <ToggleButtonGroup.Item value="a">{'A'}</ToggleButtonGroup.Item>
@@ -38,7 +38,7 @@ const Today = ({ exclusive, variant }: Shape) => {
       value={value}
       exclusive={exclusive}
       variant={variant}
-      onChange={(_e, v) => setValue(v)}
+      onValueChange={(v) => setValue(v)}
       aria-label="g"
     >
       <ToggleButton value="a">{'A'}</ToggleButton>

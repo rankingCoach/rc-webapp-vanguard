@@ -6,7 +6,7 @@ import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { Form, FormStatus } from '@vanguard/Form/Form';
 import { Slider } from '@vanguard/Slider/Slider';
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '../../../test-utils/test-utils';
 
 /**
@@ -65,4 +65,28 @@ describe('F3 field path: CheckBox and Slider', () => {
     expect(store.getState().f.volume).toBe(30);
     expect(calls.at(-1)?.currentConfig?.stateFieldName).toBe('volume');
   });
+
+  it('canceling a Slider keyboard change leaves its thumb and bound field at the previous value', () => {
+    const store = mkStore();
+    const calls: FormStatus<unknown>[] = [];
+    const onValueChange = vi.fn<NonNullable<React.ComponentProps<typeof Slider>['onValueChange']>>((_, details) => {
+      if (details.reason === 'step-key') details.cancel();
+    });
+    const onChangeCommitted = vi.fn();
+    render(
+      <Harness calls={calls}>
+        <Slider field="volume" value={10} min={0} max={100} onValueChange={onValueChange} onChangeCommitted={onChangeCommitted} />
+      </Harness>,
+      { customStore: store },
+    );
+    const before = calls.length;
+    const thumb = screen.getByRole('slider');
+    fireEvent.keyDown(thumb, { key: 'ArrowRight' });
+    expect(onValueChange.mock.calls.at(-1)?.[0]).toBe(11);
+    expect(thumb).toHaveAttribute('aria-valuenow', '10');
+    expect(store.getState().f.volume).toBe(10);
+    expect(calls).toHaveLength(before);
+    expect(onChangeCommitted).not.toHaveBeenCalled();
+  });
+
 });

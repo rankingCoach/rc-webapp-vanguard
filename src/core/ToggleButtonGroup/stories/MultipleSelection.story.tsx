@@ -9,7 +9,7 @@ import { Story, mockOnChange } from "./_ToggleButtonGroup.default";
 export const MultipleSelection: Story = {
   args: {
     value: ["bold"],
-    onChange: mockOnChange,
+    onValueChange: mockOnChange,
   },
   render: (args) => (
     <ToggleButtonGroup {...args}>

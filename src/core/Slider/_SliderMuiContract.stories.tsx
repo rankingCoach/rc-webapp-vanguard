@@ -52,7 +52,7 @@ const Harness = (props: Partial<SliderProps>) => {
         externalControlled
         onValueChange={(v, details) => {
           onChangeSpy(details.event?.type ?? null, v, details.activeThumb);
-          if (details.event) setValue(v);
+          if (details.event && v !== undefined) setValue(v);
         }}
         onChangeCommitted={(event, v) => onCommitSpy(event.type, v)}
       />

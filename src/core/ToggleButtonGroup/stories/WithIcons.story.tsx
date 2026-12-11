@@ -10,7 +10,7 @@ export const WithIcons: Story = {
   args: {
     value: "left",
     exclusive: true,
-    onChange: mockOnChange,
+    onValueChange: mockOnChange,
   },
   render: (args) => (
     <ToggleButtonGroup {...args}>

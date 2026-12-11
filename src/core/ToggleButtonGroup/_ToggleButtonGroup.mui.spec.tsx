@@ -9,7 +9,7 @@ import { render, screen } from '../../../test-utils/test-utils';
 const LintControlled147 = () => {
         const [value, setValue] = useState<string | null>('left');
         return (
-          <ToggleButtonGroup value={value} exclusive onChange={(_, v) => setValue(v)}>
+          <ToggleButtonGroup value={value} exclusive onValueChange={(v) => setValue(v)}>
             <Buttons />
           </ToggleButtonGroup>
         );
@@ -126,7 +126,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value="left" exclusive onChange={onChange}>
+        <ToggleButtonGroup value="left" exclusive onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -142,7 +142,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value="left" exclusive onChange={onChange}>
+        <ToggleButtonGroup value="left" exclusive onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -183,7 +183,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value={['left']} onChange={onChange}>
+        <ToggleButtonGroup value={['left']} onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -197,7 +197,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value={['left']} onChange={onChange}>
+        <ToggleButtonGroup value={['left']} onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -211,7 +211,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value={null} onChange={onChange}>
+        <ToggleButtonGroup value={null} onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -227,7 +227,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value="left" exclusive onChange={onChange}>
+        <ToggleButtonGroup value="left" exclusive onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );
@@ -253,7 +253,7 @@ describe('ToggleButtonGroup (MUI ToggleButtonGroup contract)', () => {
       const user = userEvent.setup({ pointerEventsCheck: 0 });
       const onChange = vi.fn();
       render(
-        <ToggleButtonGroup value="left" disabled onChange={onChange}>
+        <ToggleButtonGroup value="left" disabled onValueChange={(value, details) => onChange?.(details.event, value)}>
           <Buttons />
         </ToggleButtonGroup>,
       );

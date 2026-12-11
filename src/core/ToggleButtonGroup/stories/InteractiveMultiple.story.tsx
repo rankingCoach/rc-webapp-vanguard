@@ -10,10 +10,7 @@ export const InteractiveMultiple: Story = {
   render: () => {
     const [formats, setFormats] = useState<string[]>([]);
 
-    const handleFormat = (
-      event: React.MouseEvent<HTMLElement>,
-      newFormats: string[],
-    ) => {
+    const handleFormat = (newFormats: string[]) => {
       setFormats(newFormats);
     };
 
@@ -22,7 +19,7 @@ export const InteractiveMultiple: Story = {
         <h3>Text Formatting (Multiple)</h3>
         <ToggleButtonGroup
           value={formats}
-          onChange={handleFormat}
+          onValueChange={handleFormat}
         >
           <ToggleButton value="bold">
             <Icon>{IconNames.text}</Icon>

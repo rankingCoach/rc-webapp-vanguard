@@ -8,7 +8,7 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     value: "left",
-    onChange: mockOnChange,
+    onValueChange: mockOnChange,
   },
   render: (args) => (
     <ToggleButtonGroup {...args}>

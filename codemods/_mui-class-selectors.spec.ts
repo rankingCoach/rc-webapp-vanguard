@@ -140,6 +140,35 @@ describe('mui-class-selectors: input → output', () => {
     for (const selector of selectors) expect(() => document.querySelector(selector), selector).not.toThrow();
   });
 
+  it('preserves a class-like string inside a quoted attribute value used by querySelector (R1-9 F6)', () => {
+    const input = [
+      String.raw`document.querySelector(".MuiSlider-thumb [aria-label=\"hint .MuiSlider-thumb\"]");`,
+      `document.querySelector('.MuiSlider-thumb [aria-label="hint .MuiSlider-thumb"]');`,
+    ];
+    const parent = document.createElement('span');
+    const child = document.createElement('span');
+    parent.setAttribute('data-slot', 'slider-thumb');
+    child.setAttribute('aria-label', 'hint .MuiSlider-thumb');
+    parent.append(child);
+    const fixture = document.createElement('div');
+    fixture.append(parent);
+
+    for (const selector of input) {
+      const { output, report } = run('/x/a.tsx', selector);
+      expect(new Function('document', `return ${output}`)(fixture)).toBe(child);
+      expect(report.counts).toEqual({ '.MuiSlider-thumb': 1 });
+    }
+  });
+
+  it('preserves a quoted attribute value split by a template interpolation', () => {
+    const input = 'document.querySelector(`.MuiSlider-thumb [aria-label="hint ${prefix} ] .MuiSlider-thumb"]`);';
+    const fixture = document.createElement('div');
+    fixture.innerHTML = '<span data-slot="slider-thumb"><span aria-label="hint blue ] .MuiSlider-thumb"></span></span>';
+    const { output, report } = run('/x/a.tsx', input);
+    expect(new Function('document', 'prefix', `return ${output}`)(fixture, 'blue')).toBe(fixture.querySelector('[aria-label]'));
+    expect(report.counts).toEqual({ '.MuiSlider-thumb': 1 });
+  });
+
   it('rewriteSelectors keeps specificity: one attribute per class', () => {
     expect(rewriteSelectors('.MuiMenu-paper').text).toBe('[data-slot="menu-paper"]');
   });

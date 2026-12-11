@@ -97,7 +97,7 @@ The last column shows how each OLD callback argument is rebuilt from the new `(n
 Component-specific details fields this table introduces (wave 1 adds them to each component's details type):
 
 1. Select / TimePicker `details.option` (the chosen option object).
-2. Slider `details.activeThumb`.
+2. Slider `details.activeThumb` is the index of the thumb moved by an interaction. Imperative notifications have no thumb. The value is a number, a range, or `undefined` for an unset form value.
 3. DateRangePicker `details.origin` (`'MANUAL' | 'AUTOMATIC'`; `details.source` is taken by the shared contract).
 4. RichTextEditor `details.plainText`.
 
@@ -108,7 +108,7 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
    2. Other old arguments become destructured details: `(e, opt) => pick(opt)` → `(_value, { option: opt }) => pick(opt)`.
    3. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
 2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
-   1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. It is a plain call only when `h` is declared in the same file as a function, an arrow function or a `useCallback`.
+   1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
    2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
    3. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
 3. **Left for a person and listed:**

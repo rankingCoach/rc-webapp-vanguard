@@ -153,6 +153,7 @@ const producedChanged = new Set();
 const renderDetail = (d) =>
   d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.kind === 'removed' ? `${d.prop}: removed` : d.text;
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
+const variants = (t) => (t.isUnion() ? t.types : [t]);
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
 
 const findings = [];
@@ -177,9 +178,19 @@ for (const n of baselineNames) {
   const details = [];
   // A removed prop is a consumer break even when the props stay assignable (an optional prop removed keeps them
   // assignable, but JSX rejects the old attribute), so it is checked on its own.
-  for (const prop of checker.getPropertiesOfType(op)) {
-    if (prop.name !== 'key' && !checker.getPropertyOfType(np, prop.name)) details.push({ kind: 'removed', prop: prop.name });
+  const removed = new Set();
+  const headVariants = variants(np);
+  for (const oldVariant of variants(op)) {
+    // Match compatible variants by shape, including their discriminants, rather than by order in the union.
+    const compatibleVariants = headVariants.filter((headVariant) => checker.isTypeAssignableTo(oldVariant, headVariant));
+    const candidates = compatibleVariants.length ? compatibleVariants : headVariants;
+    for (const { name } of checker.getPropertiesOfType(oldVariant)) {
+      if (name !== 'key' && !candidates.some((headVariant) => checker.getPropertyOfType(headVariant, name))) {
+        removed.add(name);
+      }
+    }
   }
+  for (const prop of removed) details.push({ kind: 'removed', prop });
   const newIndex = extraIndex(np);
   if (newIndex.length && !extraIndex(op).length) {
     details.push({ text: `new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]` });

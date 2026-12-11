@@ -14,7 +14,7 @@ const LintParent453 = () => {
               min={0}
               max={100}
               externalControlled
-              onValueChange={(v) => v !== undefined && setValue(v)}
+              onValueChange={(v) => typeof v === 'number' && setValue(v)}
             />
             <output>{value}</output>
           </>
@@ -74,11 +74,12 @@ const drag = (root: HTMLElement, fromX: number, toX: number) => {
 };
 
 /** 4.x call shape (event | null, value, activeThumb), rebuilt from 5.0 onValueChange so the contract assertions stay as they were. */
-type OnChange = (event: Event | null, value: number, activeThumb: number) => void;
+type LegacyValue = Parameters<NonNullable<SliderProps['onValueChange']>>[0];
+type OnChange = (event: Event | null, value: LegacyValue, activeThumb: LegacyValue) => void;
 const legacy =
   (fn: OnChange): NonNullable<SliderProps['onValueChange']> =>
   (value, details) =>
-    fn(details.event ?? null, value, details.activeThumb);
+    fn(details.event ?? null, value, details.reason === 'imperative' ? value : details.activeThumb);
 type OnChangeCommitted = NonNullable<SliderProps['onChangeCommitted']>;
 
 const callsOf = (fn: Mock<OnChange>) =>

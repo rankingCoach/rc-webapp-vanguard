@@ -10,17 +10,16 @@ import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '.
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
-import { HIDDEN_INPUT_STYLE, useOwnSlider, valueToPercent } from './use-own-slider';
+import { HIDDEN_INPUT_STYLE, type SliderValue, useOwnSlider, valueToPercent } from './use-own-slider';
 
-/** 5.0: why the value changed, and which thumb moved. */
-export type SliderChangeDetails = ChangeDetails<'imperative' | 'track-press' | 'drag' | 'step-key' | 'input-change'> & {
-  activeThumb: number;
-};
+/** Why the value changed and the index of the thumb moved by an interaction. */
+export type SliderChangeDetails =
+  | (ChangeDetails<'imperative'> & { activeThumb?: undefined })
+  | (ChangeDetails<'track-press' | 'drag' | 'step-key' | 'input-change'> & { activeThumb: number });
 
-const sliderReason = (event: Event | null): SliderChangeDetails['reason'] => {
-  if (!event) return 'imperative';
-  if (/^(pointerdown|mousedown|touchstart)$/.test(event.type)) return 'track-press';
-  if (/^(pointermove|mousemove|touchmove)$/.test(event.type)) return 'drag';
+const sliderReason = (event: Event) => {
+  if (event.type === 'pointerdown' || event.type === 'touchstart') return 'track-press';
+  if (event.type === 'pointermove' || event.type === 'touchmove') return 'drag';
   if (event.type === 'keydown') return 'step-key';
   return 'input-change';
 };
@@ -36,8 +35,11 @@ export interface SliderProps {
   step?: number;
   marks?: { value: number; label: string }[];
   onChangeCommitted?: (event: React.SyntheticEvent | Event, value: number) => void;
-  /** 5.0 (replaces `onChange(event, value, activeThumb)`); `details.cancel()` keeps the value. */
-  onValueChange?: ValueChangeHandler<number, SliderChangeDetails>;
+  /**
+   * Reports a single value or a range. An unset form value is reported as undefined on synchronization.
+   * Cancel a user request to keep the thumb and bound field at their current values.
+   */
+  onValueChange?: ValueChangeHandler<SliderValue | undefined, SliderChangeDetails>;
   disabled?: boolean;
   valueLabelDisplay?: 'auto' | 'on' | 'off';
   type?: 'default' | 'simple' | 'primary';
@@ -81,7 +83,7 @@ export const Slider = (props: SliderProps) => {
   const binding = useFieldBinding(formconfig);
 
   let { targetRef } = props;
-  const [controlledValue, setControlledValue] = useState(value);
+  const [controlledValue, setControlledValue] = useState<SliderValue | undefined>(value);
 
   /**
    * FormConfig
@@ -100,43 +102,38 @@ export const Slider = (props: SliderProps) => {
   }, []);
 
   useEffect(() => {
-    if (binding.value !== undefined && binding.value !== null) {
-      setControlledValue(binding.value);
-    }
-
-    handleOnChange(null, binding.value, binding.value);
+    const formValue = binding.value ?? undefined;
+    if (formValue !== undefined || !externalControlled) setControlledValue(formValue);
+    onValueChange?.(formValue, detailsFromEvent('imperative') as ChangeDetails<'imperative'>);
   }, [binding.value]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the controlled value is synchronized when the value prop changes
   useEffect(() => {
-    if (formconfig) {
-      binding.callSetter(value);
-    } else {
-      setControlledValue(value);
-    }
-
-    handleOnChange(null, value, value as number);
+    if (formconfig) binding.callSetter(value);
+    if (!formconfig || !externalControlled) setControlledValue(value);
+    onValueChange?.(value, detailsFromEvent('imperative') as ChangeDetails<'imperative'>);
   }, [value]);
 
   /**
    * Handle On Change
    */
-  const handleOnChange = (event: Event | null, value: number | number[], activeThumb: number) => {
+  const handleOnChange = (event: Event, value: SliderValue, activeThumb: number) => {
     // assign, not spread: spreading would copy the `canceled` getter as a fixed value
-    const details = Object.assign(detailsFromEvent(sliderReason(event), event ?? undefined), {
+    const details = Object.assign(detailsFromEvent(sliderReason(event), event), {
       activeThumb,
     }) as SliderChangeDetails;
-    onValueChange?.(value as number, details);
-    if (details.canceled) return;
+    onValueChange?.(value, details);
+    if (details.canceled) return false;
 
     if (!externalControlled) {
       setControlledValue(value);
     }
 
-    if (boundViaField && event) {
+    if (boundViaField) {
       binding.writeScalar(value);
       binding.notifyChange();
     }
+    return true;
   };
 
   /**
@@ -166,9 +163,9 @@ interface OwnSliderProps {
   min: number;
   max: number;
   step: number | null;
-  value: number | number[];
+  value: SliderValue | undefined;
   marks?: { value: number; label: string }[];
-  onChange: (event: Event | null, value: number | number[], activeThumb: number) => void;
+  onChange: (event: Event, value: SliderValue, activeThumb: number) => boolean;
   onChangeCommitted?: (event: React.SyntheticEvent | Event, value: number) => void;
   disabled?: boolean;
   valueLabelDisplay: 'auto' | 'on' | 'off';
@@ -189,7 +186,7 @@ const OwnSlider = (props: OwnSliderProps) => {
     step,
     marks: marksProp ?? false,
     disabled,
-    onChange: onChange as never,
+    onChange,
     onChangeCommitted: onChangeCommitted as never,
     rootRef: props.rootRef as never,
   });

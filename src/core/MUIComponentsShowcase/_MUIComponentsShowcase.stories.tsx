@@ -90,7 +90,9 @@ export const Showcase: React.FC = () => {
               <h3>Slider</h3>
               <Slider
                 value={sliderValue}
-                onValueChange={(value) => setSliderValue(value)}
+                onValueChange={(value) => {
+                  if (typeof value === 'number') setSliderValue(value);
+                }}
                 min={0}
                 max={100}
               />

@@ -140,7 +140,11 @@ export const EntityListToolbar = (props: EntityListToolbarProps) => {
 
         <Render if={showGridToggle}>
           <div className={tableBreakpoint === 'lg' ? styles.viewToggleWrapLg : styles.viewToggleWrap}>
-            <ToggleButtonGroup value={displayMode} exclusive onChange={(_, mode) => mode && onDisplayModeChange(mode)}>
+            <ToggleButtonGroup
+              value={displayMode}
+              exclusive
+              onValueChange={(mode) => mode && onDisplayModeChange(mode)}
+            >
               <ToggleButton value="grid" aria-label={translationService.get('Grid view').value}>
                 <Icon type={IconSize.small} color={displayMode === 'grid' ? 'var(--fn-fg)' : 'var(--fn-fg-light)'}>
                   {IconNames.image}

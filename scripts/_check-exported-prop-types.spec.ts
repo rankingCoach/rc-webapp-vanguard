@@ -11,10 +11,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  */
 const script = path.join(__dirname, 'check-exported-prop-types.mjs');
 let dir: string;
-const dts = (props: string) =>
-  `import type React from 'react';\nexport declare const Comp: (props: { ${props} }) => React.ReactElement;\n`;
-const run = (head: string, removedProps: Record<string, { prop: string; reason: string }[]>) => {
-  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head));
+const dts = (props: string, fullType = false) =>
+  `import type React from 'react';\nexport declare const Comp: (props: ${fullType ? props : `{ ${props} }`}) => React.ReactElement;\n`;
+const run = (head: string, removedProps: Record<string, { prop: string; reason: string }[]>, fullType = false) => {
+  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head, fullType));
   const config = { baseline: { package: 'x', version: '0', sha256: 'x' }, allow: { removed: {}, wasAny: {}, removedProps } };
   fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(config));
   const r = spawnSync('node', [script, path.join(dir, 'head.d.ts')], {
@@ -47,6 +47,23 @@ describe('check-exported-prop-types: removed props', () => {
     });
     expect(r.out).toContain('allowed  Comp.onClose: removed');
     expect(r.code).toBe(0);
+  });
+
+  it.each([
+    "{ kind: 'a' } | { kind: 'b' }",
+    "{ kind: 'a' } | { kind: 'b'; legacy?: string }",
+  ])('reports an optional prop removed from one branch with head %s', (head) => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), dts("{ kind: 'a'; legacy?: string } | { kind: 'b' }", true));
+    const r = run(head, {}, true);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED Comp: legacy: removed');
+  });
+
+  it('accepts an allow-listed removal on a union branch while preserving both discriminants', () => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), dts("{ kind: 'b' } | { kind: 'a'; legacy?: string }", true));
+    const r = run("{ kind: 'a' } | { kind: 'b' }", { Comp: [{ prop: 'legacy', reason: 'D8' }] }, true);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('allowed  Comp.legacy: removed');
   });
 
   it('a listed prop that is still there is a stale entry', () => {
