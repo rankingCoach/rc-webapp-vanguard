@@ -9,6 +9,22 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 // Agent worktrees and evidence copies under .claude/ hold stale duplicates of the suites; never collect them.
 const staleCopies = ['.claude/**', '.kilocode/**', 'out/**', 'agentic-plans/**', 'storybook-static/**', 'dist/**', 'dist-wordpress/**'];
 
+/**
+ * jsdom only (spec project): drop `:has()` selectors from the sheets jsdom loads. nwsapi's `:has()` resolver re-queries
+ * with a rewritten selector that its throwing instance rejects (e.g. an `<input id="1">` under InputBase.scss's
+ * `a:has(.vanguard-input-helper-link-button)`), so user-event's pointer-events check threw. jsdom then behaves like a
+ * browser without `:has()`; product CSS and the builds are unchanged.
+ */
+const dropHasSelectorsForJsdom = {
+  postcssPlugin: 'vanguard-jsdom-drop-has-selectors',
+  Rule(rule: { selector: string; selectors: string[]; remove: () => void }) {
+    if (!rule.selector.includes(':has(')) return;
+    const kept = rule.selectors.filter((selector) => !selector.includes(':has('));
+    if (kept.length) rule.selectors = kept;
+    else rule.remove();
+  },
+};
+
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
@@ -92,6 +108,7 @@ export default defineConfig({
       },
       {
         extends: true,
+        css: { postcss: { plugins: [dropHasSelectorsForJsdom] } },
         test: {
           name: 'spec',
           environment: 'jsdom',
