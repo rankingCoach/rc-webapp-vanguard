@@ -3,6 +3,7 @@ import { useHover } from '@custom-hooks/use-hover';
 import { classNames } from '@helpers/classNames';
 import React, { RefObject, useCallback, useRef, useState } from 'react';
 import { Grow } from '../../primitives/react/Transitions/Grow';
+import { useComponentDefaults, useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 import { Icon, IconSize } from '../Icon/Icon';
 import { IconNames } from '../Icon/IconNames';
 import { FontWeights, Text, TextReplacements, TextTypes } from '../Text/Text';
@@ -192,7 +193,11 @@ export type ButtonProps = BaseButtonProps | MutedButtonProps;
  * Component
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const Button = (props: ButtonProps) => {
+export const Button = (inProps: ButtonProps) => {
+  // .vanguard default-prop knobs (components.Button); a prop passed here always wins
+  const props = useComponentDefaults('Button', inProps);
+  // .vanguard behaviour knob: the small/large icon swap on hover (iconLargeOnHover)
+  const hoverIconGrow = useVanguardBehaviour('button.hoverIconGrow');
   const {
     iconLeft,
     iconRight,
@@ -377,7 +382,7 @@ export const Button = (props: ButtonProps) => {
   };
 
   const isIconSizeDifferentOnHover = () => {
-    if (iconSize === 'large') {
+    if (iconSize === 'large' || !hoverIconGrow) {
       return false;
     }
     return iconLargeOnHover;

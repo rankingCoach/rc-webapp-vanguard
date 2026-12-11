@@ -1,0 +1,54 @@
+@import "@styles/spacings";
+@import "@styles/media-option-group";
+
+.group {
+  @include media-option-group;
+}
+
+.groupLabel {
+  @include media-option-group-label;
+}
+
+// Equal columns whatever the option count — two lockups, three shapes, same row height.
+.tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: $x1;
+}
+
+.tile {
+  @include media-option-surface;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $x0_5;
+  width: 100%;
+  min-width: 0;
+  padding: $x1_5 $x1;
+  border-radius: $x1;
+}
+
+.tileSelected {
+  @include media-option-surface-selected;
+}
+
+// The drawing sits in a fixed box so captions line up across tiles of differing glyph heights.
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: $x4;
+  color: currentColor;
+}
+
+// For picture glyphs (a rendered logo, not a line diagram) — see the `glyphHeight` prop.
+.glyphTall {
+  height: $x8;
+}
+
+.input {
+  @include media-option-hidden-radio;
+}

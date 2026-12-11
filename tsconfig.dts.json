@@ -15,7 +15,8 @@
     "src/helpers",
     "src/services",
     "src/stores",
-    "src/examples"
+    "src/examples",
+    "src/vanguard-config"
   ],
   "exclude": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx", "**/*.story.tsx",
     "**/*.mui-reference.ts", "**/*.mui-reference.tsx", "**/*.reference.ts", "**/*.reference.tsx",

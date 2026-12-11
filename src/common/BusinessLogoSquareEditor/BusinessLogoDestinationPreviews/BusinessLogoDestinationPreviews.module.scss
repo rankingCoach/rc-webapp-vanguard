@@ -1,0 +1,46 @@
+@import "@styles/spacings";
+
+// The row of tiles and the caption that explains it, side by side at the foot of the decisions column.
+// A hairline above separates it from the choices — it reports the outcome, it does not take input.
+.previews {
+  display: flex;
+  gap: $x2;
+  align-items: center;
+  padding-top: $x2;
+  border-top: 1px solid var(--fn-divider-gl);
+}
+
+.tiles {
+  display: flex;
+  flex: 0 0 auto;
+  gap: $x2;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $x0_5;
+  text-align: center;
+}
+
+// The destination's own surface. `overflow: hidden` is what makes the circular variant clip the square
+// inside it.
+.frame {
+  width: $x8;
+  overflow: hidden;
+  border: 1px solid var(--fn-brd-gl);
+  border-radius: $x0_5;
+  background: var(--fn-bg-surface);
+}
+
+.frameCircular {
+  border-radius: 50%;
+}
+
+// Why the circle exists, in one muted line beside the tiles.
+.caption {
+  flex: 1;
+  min-width: 0;
+  color: var(--fn-fg-light);
+}

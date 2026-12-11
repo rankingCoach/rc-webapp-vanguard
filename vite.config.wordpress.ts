@@ -55,6 +55,16 @@ export default defineConfig(
       },
     },
     plugins: [
+      // .vanguard config (5.0, D7.3): the WordPress bundle is classic unless data-vg-preset="default".
+      {
+        name: 'vanguard-tokens-wordpress',
+        enforce: 'pre',
+        resolveId(source, importer) {
+          if (importer && source === './vanguard-tokens.generated.css') {
+            return resolve(__dirname, 'src/vanguard-config/vanguard-tokens.wordpress.generated.css');
+          }
+        },
+      },
       // Plan §36.2 B.5: WordPress keeps the MUI fallback routes inline (its cleanup keeps no other chunks).
       inlineMuiFallbacks(),
       // Plugin to exclude all dynamic assets from WordPress build since they are not used

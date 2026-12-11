@@ -432,6 +432,15 @@ export { VanguardThemeProvider } from './core/VanguardThemeProvider';
 // VanguardStoreProvider (Redux removal, Option A): the consumer store for the form binding, no react-redux in Vanguard
 export type { VanguardStoreProviderProps } from './core/VanguardStoreProvider';
 export { useVanguardStore, VanguardStoreProvider } from './core/VanguardStoreProvider';
+// .vanguard project config (5.0): `@rankingcoach/vanguard/config`
+export type {
+  VanguardBehaviourKnobs,
+  VanguardComponentDefaults,
+  VanguardKnobId,
+  VanguardPreset,
+  VanguardProjectConfig,
+} from './vanguard-config/vanguard-config';
+export { defineVanguardConfig, VANGUARD_TOKEN_KNOBS } from './vanguard-config/vanguard-config';
 export type {
   VanguardAction,
   VanguardActionCreator,

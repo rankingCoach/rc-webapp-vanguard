@@ -5,6 +5,7 @@ import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/Vangu
 import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { PermissionNotice } from './PermissionNotice';
+import groundStyles from './PermissionNotice.stories.module.scss';
 
 export default {
   ...SbDecorator({
@@ -73,7 +74,9 @@ export const DesignLanguageInCard: Story = {
   render: () => (
     <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
       <SurfaceCard padded>
-        <PermissionNotice />
+        <div className={groundStyles.card}>
+          <PermissionNotice />
+        </div>
       </SurfaceCard>
     </div>
   ),
@@ -87,7 +90,7 @@ export const DesignLanguageInCard: Story = {
 export const DesignLanguageOnCloud: Story = {
   ...withDesignLanguage({ manageReputation: false }),
   render: () => (
-    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
+    <div className={groundStyles.cloud} style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
       <PermissionNotice />
     </div>
   ),
@@ -104,7 +107,9 @@ export const DesignLanguageCustomDescription: Story = {
   render: (args) => (
     <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
       <SurfaceCard padded>
-        <PermissionNotice {...args} />
+        <div className={groundStyles.card}>
+          <PermissionNotice {...args} />
+        </div>
       </SurfaceCard>
     </div>
   ),

@@ -39,5 +39,15 @@ describe('PermissionNotice', () => {
       const { container } = render(<PermissionNotice />);
       expect(container.querySelector('[data-slot="permission-notice"]')).toBeNull();
     });
+
+    it('renders nothing when a provider is mounted with rights null', () => {
+      document.body.setAttribute('data-design-language', '');
+      const { container } = render(
+        <VanguardEnvironmentProvider value={{ rights: null }}>
+          <PermissionNotice />
+        </VanguardEnvironmentProvider>,
+      );
+      expect(container.querySelector('[data-slot="permission-notice"]')).toBeNull();
+    });
   });
 });

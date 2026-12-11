@@ -1,6 +1,6 @@
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { TextIcon } from '@common/TextIcon/TextIcon';
-import { useAreRightsKnown, useAreRightsLoading, useGetRight } from '@custom-hooks/use-account-rights';
+import { useGetRight } from '@custom-hooks/use-account-rights';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -8,6 +8,7 @@ import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { useIsVanguardEnvironmentProvided } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
 import { RecommendationDetails } from './RecommendationDetails';
 
@@ -48,12 +49,10 @@ export const OpenRecommendationCard = (props: OpenRecommendationCardProps) => {
 
   const [showDetails, setShowDetails] = React.useState(false);
 
-  // Gated only when the host supplies rights or is loading them (the warning while loading, as rc-webapp classic);
-  // standalone (no provider, nothing loading) the CTA shows, as in Vanguard 4.0.
-  const areRightsKnown = useAreRightsKnown();
-  const areRightsLoading = useAreRightsLoading();
+  const isEnvironmentProvided = useIsVanguardEnvironmentProvided();
   const hasManageReputation = useGetRight('manageReputation');
-  const canManageReputation = areRightsKnown ? hasManageReputation : !areRightsLoading;
+  // No provider (WordPress): the 4.0 default, the CTA. With one, rights not known = denied, as rc-webapp.
+  const canManageReputation = isEnvironmentProvided ? hasManageReputation : true;
 
   const toggleDetails = () => {
     setShowDetails((prev) => !prev);

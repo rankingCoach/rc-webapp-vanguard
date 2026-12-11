@@ -1,0 +1,295 @@
+import '@testing-library/jest-dom/vitest';
+
+import styles from '@vanguard/Button/Button.module.scss';
+import { act, render } from '@test-utils/test-utils';
+import { Button, ButtonSizes } from '@vanguard/Button/Button';
+import { IconNames } from '@vanguard/Icon/IconNames';
+import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
+import React from 'react';
+import { afterEach, describe, expect, test } from 'vitest';
+import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
+import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
+import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS } from './knobs.generated';
+import { defineVanguardConfig, resolveVanguardConfig, type VanguardProjectConfig } from './vanguard-config';
+import {
+  readPresetSwitch,
+  subscribePresetSwitch,
+  useComponentDefaults,
+  useVanguardBehaviour,
+  useVanguardPreset,
+  VANGUARD_PRESET_ATTRIBUTE,
+  type VanguardPresetSwitch,
+  writePresetSwitch,
+} from './vanguard-config-context';
+
+/**
+ * .vanguard config engine (5.0, G3-CONFIG-ENGINE): resolution, the default-prop and behaviour hooks, the preset
+ * attribute, and the Button proof (no config = unchanged output; knobs apply; instance props win).
+ */
+afterEach(() => document.body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE));
+
+const seen: unknown[] = [];
+afterEach(() => {
+  seen.length = 0;
+});
+const DefaultsProbe = ({ props, name = 'Button' }: { props: Record<string, unknown>; name?: string }) => {
+  seen.push(useComponentDefaults(name, props));
+  return null;
+};
+const LegacyProbe = () => {
+  seen.push(useThemeDefaultProps({ size: undefined } as Record<string, unknown>, 'MuiButton'));
+  return null;
+};
+const PresetProbe = () => {
+  seen.push(useVanguardPreset());
+  return null;
+};
+const FlagProbe = () => {
+  seen.push(useHasDesignLanguageAttribute());
+  return null;
+};
+const BehaviourProbe = () => {
+  seen.push(useVanguardBehaviour('button.hoverIconGrow'));
+  return null;
+};
+
+describe('resolveVanguardConfig', () => {
+  test('no config: classic (the design-language switch absent = classic) with its full behaviour map', () => {
+    const r = resolveVanguardConfig();
+    expect(r.preset).toBe('classic');
+    expect(r.behaviour).toEqual(VANGUARD_PRESETS.classic.behaviour);
+    expect(r.components).toEqual({});
+  });
+
+  test('preset classic, then single knobs override it', () => {
+    const r = resolveVanguardConfig({
+      preset: 'classic',
+      behaviour: { 'button.hoverIconGrow': false },
+      components: { Button: { size: ButtonSizes.small } },
+    });
+    expect(r.preset).toBe('classic');
+    expect(r.behaviour['button.hoverIconGrow']).toBe(false);
+    expect(r.components.Button).toEqual({ ...VANGUARD_PRESETS.classic.components, size: 'small' });
+  });
+
+  test('defineVanguardConfig is a typed identity', () => {
+    const c: VanguardProjectConfig = { preset: 'classic' };
+    expect(defineVanguardConfig(c)).toBe(c);
+  });
+
+  test('at this stage every knob has default = classic: both presets are identical', () => {
+    expect(VANGUARD_PRESETS.classic).toEqual(VANGUARD_PRESETS.default);
+  });
+});
+
+describe('useComponentDefaults', () => {
+  test('without a provider config the same props object comes back (zero cost)', () => {
+    const props = { size: undefined, children: 'x' };
+    render(<DefaultsProbe props={props} />);
+    render(
+      <VanguardThemeProvider>
+        <DefaultsProbe props={props} />
+      </VanguardThemeProvider>,
+    );
+    expect(seen).toEqual([props, props]);
+    expect(seen.every((p) => p === props)).toBe(true);
+  });
+
+  test('a config without an entry for the component also returns the same object', () => {
+    const props = { label: 'L' };
+    render(
+      <VanguardThemeProvider config={{ components: { Button: { size: ButtonSizes.small } } }}>
+        <DefaultsProbe props={props} name="Input" />
+      </VanguardThemeProvider>,
+    );
+    expect(seen[0]).toBe(props);
+  });
+
+  test('fills only undefined props; a defined instance prop wins; keys passed as undefined are kept', () => {
+    const config = { components: { Button: { size: ButtonSizes.small, rounded: true } } };
+    render(
+      <VanguardThemeProvider config={config}>
+        <DefaultsProbe props={{ size: undefined, pressed: undefined }} />
+        <DefaultsProbe props={{ size: ButtonSizes.large, rounded: false }} />
+      </VanguardThemeProvider>,
+    );
+    expect(seen[0]).toEqual({ size: 'small', rounded: true, pressed: undefined });
+    expect(Object.hasOwn(seen[0] as object, 'pressed')).toBe(true);
+    expect(seen[1]).toEqual({ size: 'large', rounded: false });
+  });
+
+  test('the legacy useThemeDefaultProps seam maps Mui<Name> to the <Name> knobs', () => {
+    render(
+      <VanguardThemeProvider config={{ components: { Button: { size: ButtonSizes.small } } }}>
+        <LegacyProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen[0]).toEqual({ size: 'small' });
+  });
+});
+
+describe('useVanguardBehaviour', () => {
+  test('reads the preset value without config and the knob value with it', () => {
+    render(<BehaviourProbe />);
+    render(
+      <VanguardThemeProvider config={{ preset: 'classic', behaviour: { 'button.hoverIconGrow': false } }}>
+        <BehaviourProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen).toEqual([VANGUARD_PRESETS.classic.behaviour['button.hoverIconGrow'], false]);
+  });
+});
+
+/** D10: the preset and rc-webapp's `body[data-design-language]` are one switch, in both directions. */
+describe('preset switch = body[data-design-language]', () => {
+  const body = document.body;
+  const on = () => body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE);
+
+  test('the switch is the design-language body attribute, presence selects default', () => {
+    expect(VANGUARD_PRESET_SWITCH).toEqual({ element: 'body', attribute: 'data-design-language', presence: 'default' });
+  });
+
+  test('no config: the body is not touched', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    render(<VanguardThemeProvider>x</VanguardThemeProvider>);
+    expect(on()).toBe(true);
+    body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE);
+    render(<VanguardThemeProvider>y</VanguardThemeProvider>);
+    expect(on()).toBe(false);
+  });
+
+  test('preset -> attribute: default sets it, classic removes it, unmount restores the previous state', () => {
+    const dl = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(true);
+    dl.unmount();
+    expect(on()).toBe(false);
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    const classic = render(<VanguardThemeProvider config={{ preset: 'classic' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(false);
+    classic.unmount();
+    expect(on()).toBe(true);
+  });
+
+  test('attribute -> preset: an externally set attribute (the app flag) selects the preset, live', async () => {
+    render(
+      <VanguardThemeProvider config={{}}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(on()).toBe(false);
+    expect(seen.at(-1)).toBe('classic');
+    await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, true));
+    expect(seen.at(-1)).toBe('default');
+    await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false));
+    expect(seen.at(-1)).toBe('classic');
+  });
+
+  test('attribute set before mount is read on the first render', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    render(
+      <VanguardThemeProvider config={{}}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen[0]).toBe('default');
+  });
+
+  test("G1's useHasDesignLanguageAttribute agrees with the preset the provider sets", () => {
+    render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <FlagProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  test('read / write / subscribe helpers on the switch', async () => {
+    expect(readPresetSwitch()).toBe('classic');
+    const undo = writePresetSwitch('default');
+    expect(readPresetSwitch()).toBe('default');
+    undo();
+    expect(on()).toBe(false);
+    const calls: (string | null)[] = [];
+    const stop = subscribePresetSwitch(() => calls.push(readPresetSwitch()));
+    body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, true);
+    await Promise.resolve();
+    body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false);
+    await Promise.resolve();
+    stop();
+    expect(calls).toEqual(['default', 'classic']);
+  });
+
+  test('value mode still works for another switch (html, attribute value names the preset)', () => {
+    const sw: VanguardPresetSwitch = { element: 'html', attribute: 'data-vg-preset', presence: null };
+    expect(readPresetSwitch(sw)).toBeNull();
+    const undo = writePresetSwitch('classic', sw);
+    expect(document.documentElement.getAttribute('data-vg-preset')).toBe('classic');
+    expect(readPresetSwitch(sw)).toBe('classic');
+    undo();
+    expect(document.documentElement.hasAttribute('data-vg-preset')).toBe(false);
+  });
+});
+
+describe('Button through the engine', () => {
+  const button = (container: HTMLElement) => container.querySelector('button') as HTMLButtonElement;
+  const markup = (ui: React.ReactElement) => render(ui).container.innerHTML;
+
+  const samples: React.ReactElement[] = [
+    <Button key="a" testId="b">
+      Save
+    </Button>,
+    <Button key="b" testId="b" icon={IconNames.add} iconLargeOnHover>
+      Add
+    </Button>,
+    <Button key="c" testId="b" size={ButtonSizes.small} rounded textWrap="wrap">
+      Small
+    </Button>,
+  ];
+
+  test.each(samples.map((s, i) => [i, s]))(
+    'sample %i: same markup without config, with {} and with classic',
+    (_i, el) => {
+      const plain = markup(el as React.ReactElement);
+      expect(markup(<VanguardThemeProvider>{el}</VanguardThemeProvider>)).toBe(plain);
+      expect(markup(<VanguardThemeProvider config={{}}>{el}</VanguardThemeProvider>)).toBe(plain);
+      expect(markup(<VanguardThemeProvider config={{ preset: 'classic' }}>{el}</VanguardThemeProvider>)).toBe(plain);
+    },
+  );
+
+  test('a default-prop knob applies (components.Button.size)', () => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ components: { Button: { size: ButtonSizes.small } } }}>
+        <Button>Save</Button>
+      </VanguardThemeProvider>,
+    );
+    expect(button(container)).toHaveClass(styles.sizeSmall);
+    expect(button(container)).not.toHaveClass(styles.sizeMedium);
+  });
+
+  test('the instance prop wins over the knob', () => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ components: { Button: { size: ButtonSizes.small } } }}>
+        <Button size={ButtonSizes.large}>Save</Button>
+      </VanguardThemeProvider>,
+    );
+    expect(button(container)).toHaveClass(styles.sizeLarge);
+    expect(button(container)).not.toHaveClass(styles.sizeSmall);
+  });
+
+  test('behaviour knob button.hoverIconGrow: classic keeps the hover icon swap, false renders one plain icon', () => {
+    const el = (
+      <Button icon={IconNames.add} iconLargeOnHover>
+        Add
+      </Button>
+    );
+    const classic = render(<VanguardThemeProvider config={{ preset: 'classic' }}>{el}</VanguardThemeProvider>);
+    expect(classic.container.querySelector(`.${styles.iconOnHoverContainer}`)).not.toBeNull();
+    const off = render(
+      <VanguardThemeProvider config={{ preset: 'classic', behaviour: { 'button.hoverIconGrow': false } }}>
+        {el}
+      </VanguardThemeProvider>,
+    );
+    expect(off.container.querySelector(`.${styles.iconOnHoverContainer}`)).toBeNull();
+    expect(off.container.querySelector('button')).not.toBeNull();
+  });
+});
