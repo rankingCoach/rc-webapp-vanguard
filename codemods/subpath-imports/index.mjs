@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { subpathPlan } from '../../scripts/build-subpaths.mjs';
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
 
@@ -60,6 +61,30 @@ export const buildExportMap = (vanguardRoot) => {
   for (const [, name] of index.matchAll(/export\s+(?:const|function|class)\s+(\w+)/g))
     if (!map.has(name)) rootOnly.add(name);
   return { map, ambiguous, rootOnly };
+};
+
+/** The export map the build ships next to the codemods (`src/` is not in the package). */
+export const DEFAULT_EXPORT_MAP_JSON = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'export-map.json');
+
+/** Build step: writes the export map as JSON (`node codemods/cli.mjs export-map <vanguardRoot> --out <file>`). */
+export const writeExportMap = (vanguardRoot, file = DEFAULT_EXPORT_MAP_JSON) => {
+  const { map, ambiguous, rootOnly } = buildExportMap(vanguardRoot);
+  fs.writeFileSync(
+    file,
+    `${JSON.stringify({ map: Object.fromEntries(map), ambiguous: [...ambiguous], rootOnly: [...rootOnly] }, null, 2)}\n`,
+  );
+};
+
+/** From the source when `src/index.ts` is there (this repo), otherwise from the shipped JSON (a consumer install). */
+export const loadExportMap = (vanguardRoot, file = DEFAULT_EXPORT_MAP_JSON) => {
+  if (fs.existsSync(path.join(vanguardRoot, 'src/index.ts'))) return buildExportMap(vanguardRoot);
+  if (!fs.existsSync(file)) throw new Error(`no src/index.ts in ${vanguardRoot} and no export-map JSON at ${file}`);
+  const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return {
+    map: new Map(Object.entries(json.map)),
+    ambiguous: new Set(json.ambiguous),
+    rootOnly: new Set(json.rootOnly),
+  };
 };
 
 const isRoot = (spec, packageNames) => packageNames.includes(spec);

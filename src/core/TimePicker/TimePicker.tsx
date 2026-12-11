@@ -6,12 +6,16 @@ import { classNames } from '@helpers/classNames';
 import { formatHours, getHourFormat } from '@helpers/format-utils';
 import { generateHoursList, HourType } from '@helpers/hours-list';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { Select, SelectOnChange, SelectOptionProps } from '@vanguard/Select/Select';
+import { Select, SelectOptionProp, SelectOptionProps } from '@vanguard/Select/Select';
 import React, { useEffect, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '../../primitives/core/change-details';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Icon } from '../Icon/Icon';
 import { IconNames } from '../Icon/IconNames';
+
+/** 5.0: why the time changed (an option was picked) and which option. */
+export type TimePickerChangeDetails = ChangeDetails<'item-press'> & { option?: SelectOptionProp };
 
 export type TimePickerProps = {
   id?: string;
@@ -22,7 +26,8 @@ export type TimePickerProps = {
   min?: string;
   max?: string;
   containerClassName?: string;
-  onChange?: SelectOnChange;
+  /** 5.0 (replaces `onChange`): the picked time and `details.option`. */
+  onValueChange?: ValueChangeHandler<string, TimePickerChangeDetails>;
   testId?: string;
   formconfig?: FormConfigElement;
   /** F3: bind to the nearest <Form config>'s field of this name (no `formconfig` prop needed). */
@@ -49,7 +54,7 @@ export const isTimeOptionDisabled = (hour: string, min?: string, max?: string, s
 
 export const TimePicker = (props: TimePickerProps) => {
   const {
-    onChange,
+    onValueChange,
     label,
     value,
     hourListType,
@@ -104,7 +109,17 @@ export const TimePicker = (props: TimePickerProps) => {
         label={label}
         value={valueFormatted}
         valueAsDefaultValue={false}
-        onChange={onChange}
+        onChange={
+          onValueChange &&
+          ((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, option?: SelectOptionProp) =>
+            onValueChange(
+              e.target.value,
+              // assign, not spread: spreading would copy the `canceled` getter as a fixed value
+              Object.assign(detailsFromEvent('item-press', e as unknown as Event), {
+                option,
+              }) as TimePickerChangeDetails,
+            ))
+        }
         options={options}
         freeSolo={freeSolo}
         required={true}

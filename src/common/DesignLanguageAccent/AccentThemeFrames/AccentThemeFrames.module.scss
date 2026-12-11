@@ -1,0 +1,40 @@
+@import "@styles/spacings";
+@import "@styles/surfaces";
+
+.page {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $x3;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: $x4;
+  background: var(--dl-cloud-base, var(--fn-bg));
+}
+
+.page[data-width="390px"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: $x2;
+  padding: $x2;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+  padding: $card-padding;
+  border-radius: $card-radius;
+  background: var(--fn-bg-surface);
+  box-shadow: $card-shadow;
+}
+
+.themeName {
+  color: var(--fn-fg-light) !important;
+}
+
+.samples {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+}

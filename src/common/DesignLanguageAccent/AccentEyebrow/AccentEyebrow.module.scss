@@ -1,0 +1,15 @@
+@import "../accent";
+
+// GST-33 `.hi-eyebrow`
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dl-hi-strong);
+  white-space: nowrap;
+}
+
+.text {
+  @include accent-text(12px, $x2, 600);
+  white-space: nowrap;
+}

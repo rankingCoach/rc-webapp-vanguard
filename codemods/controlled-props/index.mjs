@@ -104,7 +104,15 @@ const freeName = (preferred, taken) => {
 /**
  * Rewrites an inline arrow function. Returns `{ text, flags }`, or `{ manual }` when it cannot.
  */
+/** `() => undefined`, `() => null`, `() => void 0`, `() => {}`: nothing to run on close, so the handler is only renamed. */
+const isNoop = (body) =>
+  (ts.isBlock(body) && body.statements.length === 0) ||
+  body.kind === ts.SyntaxKind.NullKeyword ||
+  (ts.isIdentifier(body) && body.text === 'undefined') ||
+  ts.isVoidExpression(body);
+
 const rewriteInline = (fn, handler, sf) => {
+  if (handler.open && fn.parameters.length === 0 && isNoop(fn.body)) return { text: null, flags: [] };
   const taken = identifiersIn(fn);
   const bodyStart = fn.body.getStart(sf);
   const bodyText = fn.body.getText(sf);
@@ -178,7 +186,34 @@ const isFiveShape = (fn) => {
   return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
 };
 
-const buildAdapter = (exprText, isSimple, handler) => {
+/** A handler named by an identifier declared in this file as a function (or `useCallback`) is always defined. */
+const isLocalFunction = (sf, expr) => {
+  if (!ts.isIdentifier(expr)) return false;
+  const name = expr.text;
+  let found = false;
+  const isFn = (init) =>
+    init &&
+    (ts.isArrowFunction(init) ||
+      ts.isFunctionExpression(init) ||
+      (ts.isCallExpression(init) && ts.isIdentifier(init.expression) && init.expression.text === 'useCallback'));
+  const visit = (node) => {
+    if (found) return;
+    if (ts.isFunctionDeclaration(node) && node.name?.text === name) found = true;
+    else if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.name.text === name &&
+      isFn(node.initializer)
+    )
+      found = true;
+    else ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+};
+
+/** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
+const buildAdapter = (exprText, isSimple, handler, defined = false) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
   const first = firstParamName(handler);
@@ -200,7 +235,7 @@ const buildAdapter = (exprText, isSimple, handler) => {
     throw new Error(`unknown arg kind ${kind}`);
   });
   const callee = isSimple ? exprText : `(${exprText})`;
-  const call = `${callee}(${argExprs.join(', ')})`;
+  const call = `${callee}${defined ? '' : '?.'}(${argExprs.join(', ')})`;
   const usesFirst = handler.open || argExprs.some((a) => a.includes(first));
   const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? ['details'] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
@@ -292,7 +327,7 @@ export const createTransform =
             result = { text: null, flags: [] };
             mode = 'rename';
           } else {
-            result = buildAdapter(expr.getText(sf), isSimple, handler);
+            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(sf, expr));
             mode = 'adapter';
           }
         }

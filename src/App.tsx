@@ -287,7 +287,7 @@ export const App = () => {
             <Menu
               anchorEl={menuAnchorEl}
               open={Boolean(menuAnchorEl)}
-              onClose={() => setMenuAnchorEl(null)}
+              onOpenChange={(open) => { if (!open) { setMenuAnchorEl(null); } }}
               items={menuItems}
             />
           </ComponentContainer>

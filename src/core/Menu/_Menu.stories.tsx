@@ -32,7 +32,9 @@ const ControlledMenu = (props: Partial<MenuProps>) => {
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={() => setAnchorEl(null)}
+        onOpenChange={(open) => {
+          if (!open) setAnchorEl(null);
+        }}
         items={baseItems}
         {...props}
       />
@@ -65,7 +67,7 @@ export const WithChildren: Story = {
     return (
       <>
         <Button onClick={(e) => setAnchorEl(e.currentTarget)}>Open Menu</Button>
-        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
+        <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onOpenChange={(open) => { if (!open) { setAnchorEl(null); } }}>
           <MenuItem>Custom Item 1</MenuItem>
           <MenuItem selected>Custom Item 2 (selected)</MenuItem>
           <MenuItem disabled>Custom Item 3 (disabled)</MenuItem>

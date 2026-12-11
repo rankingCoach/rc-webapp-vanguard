@@ -26,7 +26,7 @@ const muiRoot = () => document.querySelector('.MuiMenu-root:not([data-slot])');
 
 const renderMenu = (props: Record<string, unknown>, children?: React.ReactNode) => {
   const view = render(
-    <Menu open anchorEl={anchor()} onClose={() => undefined} {...props}>
+    <Menu open anchorEl={anchor()} onOpenChange={() => undefined} {...props}>
       {children}
     </Menu>,
   );
@@ -100,7 +100,7 @@ describe('Menu routing to the own core', () => {
   it('[MUI out] an MUI RTL context no longer routes; the own menu renders with the LTR default origins (was: keeps MUI)', () => {
     const view = render(
       <RtlProvider value>
-        <Menu open anchorEl={anchor()} onClose={() => undefined} items={[{ id: 'a', children: 'A' }]} />
+        <Menu open anchorEl={anchor()} onOpenChange={() => undefined} items={[{ id: 'a', children: 'A' }]} />
       </RtlProvider>,
     );
     expect(ownRoot()).not.toBeNull();
@@ -127,7 +127,7 @@ describe('own Menu focus equals MUI Menu', () => {
       </MuiMenu>,
     );
     const own = await focused(
-      <Menu open anchorEl={anchor()} onClose={() => undefined} disableAutoFocusItem>
+      <Menu open anchorEl={anchor()} onOpenChange={() => undefined} disableAutoFocusItem>
         <MenuItem id="a">{'A'}</MenuItem>
       </Menu>,
     );
@@ -141,7 +141,7 @@ describe('own Menu focus equals MUI Menu', () => {
         {[]}
       </MuiMenu>,
     );
-    const own = await focused(<Menu open anchorEl={anchor()} onClose={() => undefined} items={[]} />);
+    const own = await focused(<Menu open anchorEl={anchor()} onOpenChange={() => undefined} items={[]} />);
     expect(own.role).toBe(mui.role);
   });
 

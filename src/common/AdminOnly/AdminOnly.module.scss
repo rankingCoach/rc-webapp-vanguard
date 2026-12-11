@@ -1,0 +1,33 @@
+@import '@styles/color-functions';
+@import "@styles/spacings";
+@import "@styles/surfaces";
+
+// The frame that tells the admin the customer never sees what is inside: an amber tint with a dashed outline, the
+// usual "staff only" look, built on the warning palette (`--w*`, defined in every theme).
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  padding: $x1_5;
+  border-radius: $card-radius-compact;
+  background: rc_transparent(--w500, 0.06);
+  outline: $x0_125 dashed rc_transparent(--w500, 0.5);
+  outline-offset: -$x0_125;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $x0_5;
+  padding: $x0_25 $x1;
+  border-radius: $x2;
+  background: var(--w100);
+  cursor: help;
+}

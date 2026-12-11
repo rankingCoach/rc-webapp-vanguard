@@ -1,8 +1,10 @@
-import { PageSection, PageSectionBackground, PageSectionWithoutTitle } from '@vanguard/PageSection';
+import { PageSection, PageSectionBackground } from '@common/PageSection/PageSection';
 import { justifyContentCenter, mb2, mr4, mt3, mt4, pb2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonTypes, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
+import { PageSectionWithoutTitle } from '@vanguard/PageSection';
 import { LottieAnimationLoader, LottieAnimationType } from '@vanguard/LottieAnimationLoader/LottieAnimationLoader';
 import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
@@ -10,6 +12,10 @@ import React from 'react';
 
 import styles from './PageSectionRecommended.module.scss';
 import { RecommendationBadge } from './RecommendationBadge/RecommendationBadge';
+
+const PICTURE_WIDTH = 204;
+// the picture of the design language's card (SWP-08 note 7)
+const PICTURE_WIDTH_DESIGN_LANGUAGE = 132;
 
 type PageSectionLayoutProps = Partial<Omit<PageSectionWithoutTitle, 'title' | 'description' | 'replacements'>>;
 
@@ -19,7 +25,7 @@ export type RecommendationCardProps = {
   imageUrl?: LottieAnimationType | string;
   hasBadge?: boolean;
   badgeText?: string;
-  /** The tag's tone under rc-webapp's design language; not rendered by the classic ribbon. */
+  /** The tag's tone under the design language: a recommendation (default) or something that needs attention. */
   badgeTone?: 'recommendation' | 'attention';
   buttonText?: string;
   /** Rounded (pill) CTA, as on the card-layout pages; the square button stays the default. */
@@ -34,6 +40,7 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
     onClick,
     hasBadge = true,
     badgeText = 'Recommendation',
+    badgeTone,
     imageUrl,
     description,
     buttonText,
@@ -41,29 +48,48 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
     title,
     replacements,
     children,
-    badgeTone: _badgeTone,
     ...pageSectionProps
   } = props;
   // An empty `imageUrl` has nothing to draw, so it gets no picture column: Vanguard's `lottieAnimation` (the listings
   // promo's picture) is an empty string.
   const hasPicture = !!imageUrl;
+  // Design language (SWP-08 note 7): a white card in place of the frosted section, the ribbon a flat warning tag above
+  // the title, the button round. With the switch off the section renders as before.
+  const hasDesignLanguage = useHasDesignLanguageAttribute();
+  const pictureWidth = hasDesignLanguage ? PICTURE_WIDTH_DESIGN_LANGUAGE : PICTURE_WIDTH;
+  // A caller that sets a transparent background wraps the block in its own card (SurfaceCard): under the design
+  // language that card is the one surface, the block adds none of its own (P36, SWP-35)
+  const callerProvidesSurface = pageSectionProps.background === PageSectionBackground.transparent;
 
   return (
-    <PageSection testId={testId} background={PageSectionBackground.frostedGlass} {...pageSectionProps}>
-      {hasBadge && <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} />}
+    <PageSection
+      testId={testId}
+      background={PageSectionBackground.frostedGlass}
+      {...pageSectionProps}
+      className={classNames(
+        pageSectionProps.className,
+        hasDesignLanguage && (callerProvidesSurface ? styles.inCallerSurface : styles.cardSurface),
+      )}
+    >
+      {hasBadge && !hasDesignLanguage && <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} />}
 
       <div data-slot={'page-section-recommended'} className={classNames(
           styles.container,
-          hasBadge ? mt4 : undefined,
-          hasBadge && !hasPicture && styles.textClearOfBadge,
+          hasBadge && !hasDesignLanguage ? mt4 : undefined,
+          hasBadge && !hasPicture && !hasDesignLanguage && styles.textClearOfBadge,
         )}>
         {hasPicture && (
-          <div data-slot={'page-section-recommended-image'} className={classNames(justifyContentCenter, mr4)} style={{ maxWidth: 204, minWidth: 204 }}>
+          <div data-slot={'page-section-recommended-image'} className={classNames(justifyContentCenter, mr4, hasDesignLanguage && styles.picture)} style={{ maxWidth: pictureWidth, minWidth: pictureWidth }}>
             {typeof imageUrl === 'string' ? <StyledSVG src={imageUrl} /> : <LottieAnimationLoader src={imageUrl} />}
           </div>
         )}
 
         <div data-slot={'page-section-recommended-content'}>
+          {hasBadge && hasDesignLanguage && (
+            <div className={styles.tagRow}>
+              <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} variant={'tag'} tone={badgeTone} />
+            </div>
+          )}
           {title && (
             <div data-slot={'page-section-recommended-title'} className={classNames(mb2)}>
               {Array.isArray(title) ? (
@@ -112,7 +138,7 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
               testId={`${testId}_Button`}
               type={ButtonTypes.primary}
               iconRight={IconNames.arrowRight}
-              rounded={buttonRounded}
+              rounded={buttonRounded || hasDesignLanguage}
               onClick={onClick}
               replacements={replacements}
             >
