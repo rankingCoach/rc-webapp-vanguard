@@ -21,7 +21,7 @@ export const PageSectionLoading = (props: PageSectionLoadingProps) => {
     title,
     description,
     imgSize = 'large',
-    titleType = 'text',
+    titleType = 'text-intro',
     ...pageSectionProps
   } = props;
   const { SvgIcon, loading, error } = useDynamicImport('gifs/loading.gif');
