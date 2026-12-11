@@ -4,7 +4,7 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Text } from '@vanguard/Text/Text';
 import React from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { FlatPage } from './FlatPage';
 import { FlatPageSection } from './FlatPageSection';
 
@@ -84,6 +84,47 @@ export const WithoutHeaderAction: Story = {
     </FlatPage>
   ),
   play: ({ canvasElement }) => expectText(canvasElement, 'Notifications'),
+};
+
+// Vanguard's Storybook has no rcDesignLanguage toolbar yet: the story sets the body attribute itself.
+const withDesignLanguageAttribute = () => {
+  document.body.setAttribute('data-design-language', '');
+  return () => document.body.removeAttribute('data-design-language');
+};
+
+/** A sub-page with its back button above the title (P21, SWP-24, 25), as the booster sub-pages render it. */
+const renderWithBackLink = () => (
+  <FlatPage
+    title="Print materials"
+    description="Bridge the gap between your physical and digital presence."
+    backLink={{ label: 'Ask for reviews', onClick: fn(), testId: 'flat-page-back' }}
+  >
+    <PageSection roundedEdges={PageSectionRoundedEdges.both}>
+      <Text>{'Body content lives in a card.'}</Text>
+    </PageSection>
+  </FlatPage>
+);
+
+/** Design language on: a quiet text button with a chevron above the title, on its left edge. */
+export const WithBackLinkDesignLanguageOn: Story = {
+  globals: { rcDesignLanguage: 'on' },
+  beforeEach: withDesignLanguageAttribute,
+  render: renderWithBackLink,
+  play: async ({ canvasElement }) => {
+    const backButton = await within(canvasElement).findByTestId('flat-page-back');
+    await expect(backButton).toHaveTextContent('Ask for reviews');
+    await expect(getComputedStyle(backButton).height).toBe('32px');
+  },
+};
+
+/** Design language off: no back button, the page as today. */
+export const WithBackLinkDesignLanguageOff: Story = {
+  globals: { rcDesignLanguage: 'off' },
+  render: renderWithBackLink,
+  play: async ({ canvasElement }) => {
+    await expectText(canvasElement, 'Print materials');
+    await expect(within(canvasElement).queryByTestId('flat-page-back')).toBeNull();
+  },
 };
 
 export const PhoneViewport: Story = {

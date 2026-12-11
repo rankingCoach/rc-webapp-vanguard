@@ -1,0 +1,51 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Rendered only under the design language (see FlatPageBackLink.tsx), so the rules need no attribute scope.
+// GEN `.ui-btn.ghost.sm`: 32 px, 13 / 600, the link colour; hover the selected step. The chevron sits on the title's
+// left edge (the button's own padding is pulled back), the title follows 4 px below (SWP-24, 25 `.lead-in`).
+.row {
+  display: flex;
+  margin-bottom: -$x1;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: $x4;
+  margin-left: -$x1_5;
+  padding: 0 $x1_5;
+  border: 0;
+  border-radius: var(--dl-ctl-radius, 999px);
+  background: transparent;
+  color: var(--dl-accent, #006a85);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--dl-selected);
+    color: var(--dl-selected-fg);
+  }
+
+  &:active {
+    background: var(--dl-selected-press);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
+
+.icon {
+  flex: none;
+}
+
+// Vanguard's Text sets its size, weight and colour inline
+.label {
+  font-size: 13px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
+}

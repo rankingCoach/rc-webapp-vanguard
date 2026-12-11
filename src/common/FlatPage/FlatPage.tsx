@@ -1,11 +1,18 @@
 import styles from './FlatPage.module.scss';
 import { PageSection, PageSectionBackground, PageSectionRoundedEdges } from '@common/PageSection/PageSection';
 import { classNames } from '@helpers/classNames';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Header, HeaderTypes } from '@vanguard/Header/Header';
 import type { TextReplacements } from '@vanguard/Text/Text';
 import React from 'react';
+import { FlatPageBackLink, type FlatPageBackLinkProps } from './FlatPageBackLink/FlatPageBackLink';
 
 export type FlatPageProps = {
+  /**
+   * The back button of a sub-page above the title (P21, question S13): the parent page's name and route. Shown only
+   * under the design language; with the switch off the page has no back button, as today.
+   */
+  backLink?: FlatPageBackLinkProps;
   title?: string;
   description?: string;
   replacements?: TextReplacements;
@@ -22,12 +29,16 @@ export type FlatPageProps = {
  * Body surfaces come from cards inside (FlatPageSection groups them). Mirrors the AI Visibility page.
  */
 export const FlatPage = (props: FlatPageProps) => {
-  const { title, description, replacements, headerActionArea, children, testId, className, centeredTitle } = props;
+  const { title, description, replacements, headerActionArea, children, testId, className, centeredTitle, backLink } =
+    props;
+  const isDesignLanguage = useHasDesignLanguageAttribute();
+  const backButton = backLink && isDesignLanguage ? <FlatPageBackLink {...backLink} /> : null;
 
   // Vanguard's PageSection header row has no alignment option, so a centered title renders above the section instead.
   if (title && centeredTitle) {
     return (
       <div data-slot={'flat-page'} className={classNames(styles.flatPage, styles.withCenteredTitle, className)}>
+        {backButton}
         <div className={styles.centeredTitle}>
           <Header
             title={title}
@@ -52,6 +63,7 @@ export const FlatPage = (props: FlatPageProps) => {
 
   return (
     <div data-slot={'flat-page'} className={classNames(styles.flatPage, className)}>
+      {backButton}
       {title ? (
         <PageSection
           title={title}
