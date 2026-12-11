@@ -15,7 +15,7 @@ export interface SliderMark {
   label?: React.ReactNode;
 }
 export type SliderValue = number | number[];
-export type SliderChangeHandler = (event: Event, value: SliderValue, activeThumb: number) => void;
+export type SliderChangeHandler = (event: Event, value: SliderValue, activeThumb: number) => boolean | void;
 export type SliderCommitHandler = (event: React.SyntheticEvent | Event, value: SliderValue) => void;
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -143,7 +143,8 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
   const lastUsedThumbIndexRef = useRef(-1);
   const pointerDownHandledRef = useRef(false);
   const activePointerIdRef = useRef(-1);
-  const lastChangedValueRef = useRef<SliderValue | null>(null);
+  // During a pointer or touch gesture, remember the last accepted change. False marks a gesture with only rejections.
+  const gestureValue = useRef<SliderValue | false | undefined>(undefined);
   const previousIndexRef = useRef<number | undefined>(undefined);
   const sliderRef = useRef<HTMLElement | null>(null);
   const [focusedThumbIndex, setFocusedThumbIndex] = useState(-1);
@@ -159,13 +160,13 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
   // useEventCallback-style latest refs for the document listeners.
   const latest = useRef<Record<string, (...a: never[]) => void>>({});
 
-  const handleChange = (event: Event | React.SyntheticEvent, value: SliderValue, thumbIndex: number) => {
+  const requestChange = (event: Event | React.SyntheticEvent, value: SliderValue, thumbIndex: number) => {
+    if (!onChange || areValuesEqual(value, valueDerived)) return true;
     const nativeEvent = ('nativeEvent' in event ? event.nativeEvent : event) as Event;
     const Ctor = nativeEvent.constructor as new (type: string, init: Event) => Event;
     const clonedEvent = new Ctor(nativeEvent.type, nativeEvent);
     Object.defineProperty(clonedEvent, 'target', { writable: true, value: { value, name: undefined } });
-    lastChangedValueRef.current = value;
-    onChange?.(clonedEvent, value, thumbIndex);
+    return onChange(clonedEvent, value, thumbIndex) !== false;
   };
 
   const range = Array.isArray(valueDerived);
@@ -212,15 +213,13 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
       else newValue = newValue < value ? marksValues[marksIndex - 1] : marksValues[marksIndex + 1];
     }
     newValue = clamp(newValue, min, max);
-    if (range) {
-      const previousValue = newValue;
-      newValue = setValueIndex(values, newValue, index);
-      focusThumb(sliderRef, newValue.indexOf(previousValue));
-    }
+    const requestedValue = newValue;
+    if (range) newValue = setValueIndex(values, requestedValue, index);
+    if (!requestChange(event, newValue, index)) return;
+    if (Array.isArray(newValue)) focusThumb(sliderRef, newValue.indexOf(requestedValue));
     setValueState(newValue);
     setFocusedThumbIndex(index);
-    if (onChange && !areValuesEqual(newValue, valueDerived)) handleChange(event, newValue, index);
-    if (onChangeCommitted) onChangeCommitted(event, lastChangedValueRef.current ?? newValue);
+    onChangeCommitted?.(event, newValue);
   };
 
   const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -292,12 +291,25 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
       activeIndex = isDragging
         ? (previousIndexRef.current as number)
         : findClosest(values, newValue, lastUsedThumbIndexRef.current);
+      // Keep tracking the thumb selected at the start, even if its first proposed move is rejected.
+      if (!isDragging) previousIndexRef.current = activeIndex;
       const previousValue = newValue;
       out = setValueIndex(values, newValue, activeIndex);
       activeIndex = out.indexOf(previousValue);
-      previousIndexRef.current = activeIndex;
     }
     return { newValue: out, activeIndex };
+  };
+
+  const applyGestureValue = (event: Event | React.SyntheticEvent, value: SliderValue, thumbIndex: number) => {
+    if (!requestChange(event, value, thumbIndex)) {
+      gestureValue.current ??= false;
+      return false;
+    }
+    if (!areValuesEqual(value, valueDerived)) gestureValue.current = value;
+    previousIndexRef.current = thumbIndex;
+    lastUsedThumbIndexRef.current = thumbIndex;
+    setValueState(value);
+    return true;
   };
 
   const handleTouchMove = (nativeEvent: PointerEvent | TouchEvent) => {
@@ -311,11 +323,10 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
     }
     const v = getValueAtFinger(finger);
     if (!v) return;
-    focusThumb(sliderRef, v.activeIndex, setActive, false);
-    lastUsedThumbIndexRef.current = v.activeIndex;
-    setValueState(v.newValue);
-    if (!dragging && moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD) setDragging(true);
-    if (onChange && !areValuesEqual(v.newValue, valueDerived)) handleChange(nativeEvent, v.newValue, v.activeIndex);
+    if (applyGestureValue(nativeEvent, v.newValue, v.activeIndex)) {
+      focusThumb(sliderRef, v.activeIndex, setActive, false);
+      if (!dragging && moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD) setDragging(true);
+    }
   };
   const handleTouchEnd = (nativeEvent: PointerEvent | TouchEvent) => {
     if ('pointerId' in nativeEvent && nativeEvent.pointerId !== activePointerIdRef.current) return;
@@ -325,7 +336,7 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
     const v = getValueAtFinger(finger);
     setActive(-1);
     if (nativeEvent.type === 'touchend') setOpen(-1);
-    if (v && onChangeCommitted) onChangeCommitted(nativeEvent, lastChangedValueRef.current ?? v.newValue);
+    if (v && gestureValue.current !== false) onChangeCommitted?.(nativeEvent, gestureValue.current ?? v.newValue);
     if ('pointerType' in nativeEvent && sliderRef.current?.hasPointerCapture(nativeEvent.pointerId))
       sliderRef.current.releasePointerCapture(nativeEvent.pointerId);
     touchIdRef.current = undefined;
@@ -340,17 +351,15 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
       if (touch != null) touchIdRef.current = touch.identifier;
       return;
     }
+    gestureValue.current = undefined;
     const touch = nativeEvent.changedTouches[0];
     if (touch != null) touchIdRef.current = touch.identifier;
     const finger = trackFinger(nativeEvent, touchIdRef);
     if (finger !== false) {
       previousIndexRef.current = -1;
       const v = getValueAtFinger(finger);
-      if (v) {
+      if (v && applyGestureValue(nativeEvent, v.newValue, v.activeIndex)) {
         focusThumb(sliderRef, v.activeIndex, setActive, false);
-        lastUsedThumbIndexRef.current = v.activeIndex;
-        setValueState(v.newValue);
-        if (onChange && !areValuesEqual(v.newValue, valueDerived)) handleChange(nativeEvent, v.newValue, v.activeIndex);
       }
     }
     moveCountRef.current = 0;
@@ -392,16 +401,16 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
   const onRootPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType === 'touch') pointerDownHandledRef.current = true;
     if (disabled || event.defaultPrevented || event.button !== 0) return;
+    gestureValue.current = undefined;
     const finger = trackFinger(event, touchIdRef);
     if (finger !== false) {
       previousIndexRef.current = -1;
       const v = getValueAtFinger(finger);
-      if (v) {
+      if (v && applyGestureValue(event, v.newValue, v.activeIndex)) {
         const thumbInput = sliderRef.current?.querySelector(`input[type="range"][data-index="${v.activeIndex}"]`);
         const doc = sliderRef.current?.ownerDocument ?? document;
         const pressedOnFocusedThumb = thumbInput != null && thumbInput === doc.activeElement;
         setActive(v.activeIndex);
-        lastUsedThumbIndexRef.current = v.activeIndex;
         if (pressedOnFocusedThumb) event.preventDefault();
         else {
           cancelFocusFrame();
@@ -410,8 +419,6 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
             focusThumb(sliderRef, v.activeIndex, undefined, false);
           });
         }
-        setValueState(v.newValue);
-        if (onChange && !areValuesEqual(v.newValue, valueDerived)) handleChange(event, v.newValue, v.activeIndex);
       }
     }
     moveCountRef.current = 0;

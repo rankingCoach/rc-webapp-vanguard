@@ -139,7 +139,9 @@ export const BusinessLogoSquareEditor = (props: BusinessLogoSquareEditorProps) =
                 max={MAX_BUSINESS_LOGO_PAD_PERCENT}
                 step={1}
                 disabled={isConfirming}
-                onValueChange={(nextPadPercent) => setPadPercent(nextPadPercent)}
+                onValueChange={(nextPadPercent) => {
+                  if (typeof nextPadPercent === 'number') setPadPercent(nextPadPercent);
+                }}
               />
             ) : (
               <Slider
@@ -148,7 +150,9 @@ export const BusinessLogoSquareEditor = (props: BusinessLogoSquareEditorProps) =
                 max={MAX_BUSINESS_LOGO_CROP_ZOOM_PERCENT}
                 step={5}
                 disabled={isConfirming || !isCropperReady}
-                onValueChange={(nextCropZoomPercent) => setCropZoomPercent(nextCropZoomPercent)}
+                onValueChange={(nextCropZoomPercent) => {
+                  if (typeof nextCropZoomPercent === 'number') setCropZoomPercent(nextCropZoomPercent);
+                }}
               />
             )}
           </div>

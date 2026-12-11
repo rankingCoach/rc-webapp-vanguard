@@ -18,7 +18,7 @@ export const AgeSlider = (props: AgeSliderProps) => {
   const { minAge, ageRange, maxAge, onSlideChange } = props;
   const [range, setRange] = useState<number[]>([ageRange[0], ageRange[1]]);
 
-  const handleChange = (newValue: number | number[]) => {
+  const handleChange: NonNullable<React.ComponentProps<typeof Slider>['onValueChange']> = (newValue) => {
     if (Array.isArray(newValue)) {
       onSlideChange && onSlideChange(newValue[0], newValue[1]);
       setRange(newValue);
