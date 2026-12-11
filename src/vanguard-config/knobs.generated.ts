@@ -478,7 +478,10 @@ export type VanguardKnobId =
   | 'tabs.trackShadow'
   | 'tabs.trackBlur'
   | 'tabs.selectedWeight'
-  | 'tabs.selectedFocusColor';
+  | 'tabs.selectedFocusColor'
+  | 'radioButton.checkedColor'
+  | 'radioButton.checkedHoverColor'
+  | 'radioButton.focusRing';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -943,6 +946,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tabs.trackBlur': '--vgk-tabs-track-blur',
   'tabs.selectedWeight': '--vgk-tabs-selected-weight',
   'tabs.selectedFocusColor': '--vgk-tabs-selected-focus-color',
+  'radioButton.checkedColor': '--vgk-radio-button-checked-color',
+  'radioButton.checkedHoverColor': '--vgk-radio-button-checked-hover-color',
+  'radioButton.focusRing': '--vgk-radio-button-focus-ring',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

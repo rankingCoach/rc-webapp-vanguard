@@ -419,5 +419,8 @@
     --vgk-tabs-track-blur: var(--dl-control-blur);
     --vgk-tabs-selected-weight: 600;
     --vgk-tabs-selected-focus-color: var(--dl-accent);
+    --vgk-radio-button-checked-color: var(--dl-accent);
+    --vgk-radio-button-checked-hover-color: var(--dl-accent);
+    --vgk-radio-button-focus-ring: var(--dl-ring);
   }
 }
