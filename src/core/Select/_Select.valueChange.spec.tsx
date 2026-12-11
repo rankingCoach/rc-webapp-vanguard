@@ -76,6 +76,45 @@ it('reports a form value set by the host with noncancelable programmatic details
   );
 });
 
+it('reports a host form update to numeric option zero and displays that option', () => {
+  const zero = { key: 'zero', value: 0, title: 'Zero' };
+  const zeroOptions = [...options, zero];
+  const onValueChange = vi.fn();
+  const formconfig = { _inputRef: { current: null }, stateValue: 'banana' as string | number };
+  const { rerender } = render(
+    <Select options={zeroOptions} formconfig={formconfig} onValueChange={onValueChange} valueAsDefaultValue={false} />,
+  );
+  onValueChange.mockClear();
+
+  formconfig.stateValue = 0;
+  rerender(<Select options={zeroOptions} formconfig={formconfig} onValueChange={onValueChange} valueAsDefaultValue={false} />);
+
+  expect.soft(screen.getByRole('combobox')).toHaveTextContent('Zero');
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(0, {
+    reason: 'imperative',
+    source: 'programmatic',
+    event: undefined,
+    option: zero,
+  });
+});
+
+it('preserves the WordPress Select form echo for truthy values and skips numeric zero', () => {
+  const zero = { key: 'zero', value: 0, title: 'Zero' };
+  const zeroOptions = [...options, zero];
+  const onChange = vi.fn();
+  const formconfig = { _inputRef: { current: null }, stateValue: 'banana' as string | number };
+  const { rerender } = render(
+    <WordPressSelect options={zeroOptions} formconfig={formconfig} onChange={onChange} valueAsDefaultValue={false} />,
+  );
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({ target: { value: 'banana' } }, options[1]);
+  onChange.mockClear();
+
+  formconfig.stateValue = 0;
+  rerender(<WordPressSelect options={zeroOptions} formconfig={formconfig} onChange={onChange} valueAsDefaultValue={false} />);
+
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 it.each([
   { name: '5.0', Picker: Select },
   { name: '4.0 WordPress', Picker: WordPressSelect },

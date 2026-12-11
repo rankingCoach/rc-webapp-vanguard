@@ -75,7 +75,7 @@ export type SelectProps<T extends string = any> = {
     onValueChange?: (value: T | number, details: SelectValueChangeDetails<T>) => void;
   };
 
-type SelectControlProps = SelectProps & { onLegacyChange?: SelectOnChange };
+type SelectControlProps = SelectProps & { onLegacyChange?: SelectOnChange; boundValueSync?: 'include-zero' };
 export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: SelectControlProps) => {
   const {
     className,
@@ -240,4 +240,4 @@ export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: Selec
   );
 };
 
-export const Select = (props: SelectProps) => <SelectControl {...props} />;
+export const Select = (props: SelectProps) => <SelectControl {...props} boundValueSync="include-zero" />;
