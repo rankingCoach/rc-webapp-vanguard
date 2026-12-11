@@ -17,12 +17,13 @@
     "access": "public"
   },
   "bin": {
-    "vanguard": "./scripts/vanguard-cli.js"
+    "vanguard": "./scripts/vanguard-cli.js",
+    "vanguard-codemod": "./codemods/cli.mjs"
   },
   "scripts": {
     "dev": "vite --config vite.config.app.ts",
     "build": "node scripts/analyze-dynamic-imports.js && pnpm run build-lib && pnpm run build-wordpress",
-    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
+    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && node codemods/cli.mjs export-map . --out codemods/export-map.json && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
     "build-wordpress": "vite build --config vite.config.wordpress.ts && node scripts/vendor-mui-types.mjs dist-wordpress/types dist/types && node scripts/fix-dynamic-imports.js ; echo 'wp' > dist-wordpress/.version && node scripts/cleanup-wordpress-assets.js",
     "build-wordpress-no-clean": "vite build --config vite.config.wordpress.ts",
     "postinstall": "node scripts/clean-assets-based-on-vanguardrc.js",
@@ -644,13 +645,21 @@
     "dist",
     "scripts",
     "docs",
-    "skills"
+    "skills",
+    "codemods",
+    "!codemods/**/_*.spec.ts"
   ],
   "peerDependencies": {
     "imask": "7.6.1",
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0",
-    "react-imask": "7.6.1"
+    "react-imask": "7.6.1",
+    "typescript": ">=4.7 <7"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "license": "MIT",
   "homepage": "https://github.com/rankingCoach/rc-webapp-vanguard#readme",
