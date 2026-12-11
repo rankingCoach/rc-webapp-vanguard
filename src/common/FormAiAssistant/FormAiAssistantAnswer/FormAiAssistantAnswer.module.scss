@@ -1,0 +1,82 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// the answer: the text area of P34 on the flat tile, white (GEN `.ta` with a white fill), the counter inside at the
+// bottom right
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  padding: $x1_5 $x2;
+  border-radius: var(--dl-r-xl, 20px);
+  background: var(--fn-bg-surface, #ffffff);
+  box-shadow: var(--dl-sh-field);
+
+  &:focus-within {
+    box-shadow: var(--dl-ring);
+  }
+}
+
+.text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: $x9;
+  padding: 0;
+  border: 0;
+  resize: none;
+  field-sizing: content;
+  background: transparent;
+  color: var(--fn-fg, #263349);
+  font: inherit;
+  font-size: 14px;
+  line-height: 21px;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.counter {
+  align-self: flex-end;
+  font-variant-numeric: tabular-nums;
+
+  :global(.rc-text),
+  span {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    color: var(--fn-fg-light, #506586) !important;
+  }
+}
+
+.counterOver {
+  :global(.rc-text),
+  span {
+    color: var(--dl-err-fg, #c0271c) !important;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+}
+
+.keep {
+  display: inline-flex;
+}
+
+// the delete button: round, at the right
+.discard {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.actions .discard {
+  :global(button.material-ripple) {
+    width: $x4;
+    min-width: $x4;
+    --padding-x: 0;
+    border-radius: 50%;
+  }
+}

@@ -1,0 +1,22 @@
+@import "@styles/spacings";
+
+.anchor {
+  display: inline-flex;
+  flex: none;
+}
+
+// "Change tone" heads the six tones: a light caption, not an entry (MUI greys a disabled item to 38 %)
+.groupLabel {
+  opacity: 1 !important;
+  min-height: 0 !important;
+  padding-top: $x1 !important;
+  padding-bottom: $x0_5 !important;
+
+  :global(.rc-text),
+  span {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    color: var(--fn-fg-light, #506586) !important;
+  }
+}
