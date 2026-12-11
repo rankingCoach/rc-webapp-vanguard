@@ -1,27 +1,32 @@
-// Characterization of ListPage's Redux touch points before the move to Vanguard (w3-listpage-plan.md, step 0b):
-// what each filter control reads from and writes to the list slice today. Real store in the test only; no requests.
+// rc-webapp's characterization of ListPage's Redux touch points (w3-listpage-plan.md, step 0b), run against the
+// Vanguard views through the rc-webapp container. Same cases and assertions; only the harness differs.
 process.env.TZ = "Europe/Bucharest";
 
-import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@test-utils/test-utils";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeListPageTestStore } from "./list-page.test-store";
-import { ListPageRadioFilter } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
+import "@testing-library/jest-dom/vitest";
 import { ListPageCheckboxFilter } from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
-import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
 import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPageDateRangeFilter";
-import { ListPageRadioGroup } from "./ListPageRadioGroup/ListPageRadioGroup";
-import { ListPageCheckboxGroup } from "./ListPageCheckboxGroup/ListPageCheckboxGroup";
-import { ListPageSelector } from "./ListPageSelector/ListPageSelector";
-import { ListPageDateRangePicker } from "./ListPageDateRangePicker/ListPageDateRangePicker";
-import { ListPageSwitchGroup } from "./ListPageSwitchGroup/ListPageSwitchGroup";
-import { ListPageActions } from "./ListPageHeaderWithActions/ListPageActions/ListPageActions";
-import { ListPage } from "./ListPage";
+import { ListPageRadioFilter } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
+import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
 import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
+import {
+  makeListPageTestStore,
+  renderWithListStore as render,
+  withListPageRedux,
+} from "@test-utils/list-page-redux-container";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ListPage as ListPageView } from "./ListPage";
+import { ListPageCheckboxGroup as ListPageCheckboxGroupView } from "./ListPageCheckboxGroup/ListPageCheckboxGroup";
+import { ListPageDateRangePicker as ListPageDateRangePickerView } from "./ListPageDateRangePicker/ListPageDateRangePicker";
+import { ListPageActions as ListPageActionsView } from "./ListPageHeaderWithActions/ListPageActions/ListPageActions";
+import { ListPageRadioGroup as ListPageRadioGroupView } from "./ListPageRadioGroup/ListPageRadioGroup";
+import { ListPageSelector as ListPageSelectorView } from "./ListPageSelector/ListPageSelector";
+import { ListPageSwitchGroup as ListPageSwitchGroupView } from "./ListPageSwitchGroup/ListPageSwitchGroup";
 
 const dateRangePickerProps = vi.hoisted(() => ({ current: undefined as any }));
-vi.mock("vanguard", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("vanguard")>();
+vi.mock("@vanguard/DateRangePicker/DateRangePicker", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@vanguard/DateRangePicker/DateRangePicker")>();
   return {
     ...actual,
     DateRangePicker: (props: any) => {
@@ -30,6 +35,15 @@ vi.mock("vanguard", async (importOriginal) => {
     },
   };
 });
+
+// The views, bound to the list slice the way rc-webapp's container binds them; the cases below are rc-webapp's.
+const ListPageRadioGroup = withListPageRedux(ListPageRadioGroupView) as any;
+const ListPageCheckboxGroup = withListPageRedux(ListPageCheckboxGroupView) as any;
+const ListPageSelector = withListPageRedux(ListPageSelectorView) as any;
+const ListPageDateRangePicker = withListPageRedux(ListPageDateRangePickerView) as any;
+const ListPageSwitchGroup = withListPageRedux(ListPageSwitchGroupView) as any;
+const ListPageActions = withListPageRedux(ListPageActionsView as any) as any;
+const ListPage = withListPageRedux(ListPageView as any) as any;
 
 const makeListStore = makeListPageTestStore;
 
