@@ -11,8 +11,13 @@ const TOKEN = /\.(Mui[A-Za-z]*-[A-Za-z]+|Mui-[A-Za-z]+)(?![\w-])/g;
 const BARE = /(^|[\s'"`])(Mui[A-Za-z]*-[A-Za-z]+|Mui-[A-Za-z]+)(?![\w-])/g;
 const BOUNDARY = /[\s,>+~{}()]/;
 
-/** Rewrites the selectors in `segment`; returns { text, rewrites: [{cls}], skips: [{cls, reason}] }. */
-export const rewriteSelectors = (segment) => {
+/**
+ * Rewrites the selectors in `segment`; returns { text, rewrites: [{cls}], skips: [{cls, reason}] }.
+ * `attrQuote`: the quote the emitted attribute values use (`'` inside a double-quoted JS string). Only the emitted
+ * selectors use it; the rest of the segment, escaped quotes included, is left as it is.
+ */
+export const rewriteSelectors = (segment, { attrQuote = '"' } = {}) => {
+  const emit = (selector) => (attrQuote === '"' ? selector : selector.replaceAll('"', attrQuote));
   const matches = [...segment.matchAll(TOKEN)].map((m) => ({ start: m.index, end: m.index + m[0].length, cls: m[1] }));
   const compoundOf = (pos) => {
     let a = pos;
@@ -26,7 +31,7 @@ export const rewriteSelectors = (segment) => {
   const skips = [];
   for (const m of matches) {
     if (SLOT_MAP[m.cls]) {
-      edits.push({ start: m.start, end: m.end, text: SLOT_MAP[m.cls].to });
+      edits.push({ start: m.start, end: m.end, text: emit(SLOT_MAP[m.cls].to) });
       rewrites.push({ cls: m.cls });
       continue;
     }
@@ -35,7 +40,7 @@ export const rewriteSelectors = (segment) => {
       const parts = matches.filter((o) => o.start >= a && o.end <= b && SLOT_MAP[o.cls]).map((o) => slotOf(o.cls));
       const attr = parts.map((slot) => STATE_MAP[m.cls][slot]).find(Boolean);
       if (attr) {
-        edits.push({ start: m.start, end: m.end, text: attr });
+        edits.push({ start: m.start, end: m.end, text: emit(attr) });
         rewrites.push({ cls: m.cls });
       } else
         skips.push({
@@ -83,11 +88,10 @@ export const createTransform = () => (file, text, report) => {
       const start = node.getStart(sf);
       const raw = text.slice(start, node.getEnd());
       if (raw.includes('Mui')) {
-        const result = rewriteSelectors(raw);
+        // The map writes attribute values in double quotes; inside a double-quoted string the emitted ones use single
+        // quotes (the slot names hold no apostrophe). The caller's own text, escaped quotes included, is not touched.
+        const result = rewriteSelectors(raw, { attrQuote: raw[0] === '"' ? "'" : '"' });
         record(report, file, text, start, result);
-        // The map writes attribute values in double quotes; inside a double-quoted string they become single quotes
-        // (the string's own content holds no unescaped `"`, so every `"` between its quotes is one we wrote).
-        if (raw[0] === '"') result.text = `"${result.text.slice(1, -1).replaceAll('"', "'")}"`;
         if (result.text !== raw) edits.push({ start, end: node.getEnd(), text: result.text });
         for (const m of raw.matchAll(BARE)) report.skip(file, lineOf(text, start), 'bare-class-name-in-code', m[2]);
       }
