@@ -64,7 +64,7 @@ const DrawerContent = (props: DrawerContentProps) => {
           key={source}
           label={source}
           checked={source !== 'Yelp'}
-          onChange={() => undefined}
+          onCheckedChange={() => undefined}
           translate={false}
         />
       ))}

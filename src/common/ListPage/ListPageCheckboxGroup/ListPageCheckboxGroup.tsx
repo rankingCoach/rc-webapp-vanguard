@@ -75,8 +75,8 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
               key={index}
               className={mr3}
               checked={isChecked}
-              onChange={(e) => {
-                handleFilterChanges(option, e.currentTarget.checked);
+              onCheckedChange={(checked) => {
+                handleFilterChanges(option, checked);
               }}
               label={
                 <div className={classNames(dFlex, alignItemsCenter, gap1_5)}>

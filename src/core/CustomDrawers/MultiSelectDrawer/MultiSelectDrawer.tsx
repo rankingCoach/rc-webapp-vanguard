@@ -81,7 +81,7 @@ export const MultiSelectDrawer = (props: MultiSelectDrawerProps) => {
               label={option.label}
               checked={innerValue[option.value]}
               disabled={option.disabled}
-              onChange={({ target }) => handleSelectionChange(option.value, target.checked)}
+              onCheckedChange={(checked) => handleSelectionChange(option.value, checked)}
               translate={option.translate}
             />
             <Render if={!!option.status}>

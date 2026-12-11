@@ -5,7 +5,7 @@ import { CheckBox } from '../CheckBox';
 
 export type Story = StoryObj<typeof CheckBox>;
 
-export const createMockOnChange = () => fn();
+export const createMockOnCheckedChange = () => fn();
 
 export const waitForDebounce = (ms: number = 100) => new Promise((resolve) => setTimeout(resolve, ms));
 
