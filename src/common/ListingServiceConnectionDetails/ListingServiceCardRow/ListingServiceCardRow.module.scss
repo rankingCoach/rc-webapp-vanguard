@@ -1,0 +1,191 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
+
+// A platform card of the design language (SWP-05, phone SWP-21). Rendered only while the attribute is set; the rules
+// sit under it anyway, so a Vanguard class never outranks them. The SurfaceCard around it is the card ground: muted
+// buttons are tinted, the notice is the flat tile of part 0.
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+  height: 100%;
+}
+
+// Title block left, status or "Connect" right, "Disconnect" under the caption; side by side from 768 px up.
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title aside";
+  column-gap: $x2;
+  row-gap: $x1_5;
+  align-items: start;
+  // the SurfaceCard stretches its only child to the card's height: the rows stay at the top
+  align-content: start;
+
+  // the action takes the whole width under both, so a long label ("Disconnect Facebook") never truncates beside
+  // the status on a narrow card
+  &.with-action {
+    grid-template-areas:
+      "title aside"
+      "action action";
+  }
+
+  @include media("<=mobile") {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "aside";
+
+    &.with-action {
+      grid-template-areas:
+        "title"
+        "aside"
+        "action";
+    }
+  }
+}
+
+.title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.aside {
+  grid-area: aside;
+  justify-self: end;
+  min-width: 0;
+
+  @include media("<=mobile") {
+    justify-self: stretch;
+  }
+}
+
+// "Connected" over the page link, right aligned; on the phone both in one line under the caption.
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $x0_5;
+
+  @include media("<=mobile") {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $x1_75;
+  }
+}
+
+.badge {
+  display: flex;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $x0_5;
+
+  @include media("<=mobile") {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $x1_75;
+  }
+
+  // the view links: text links in the accent, 13 / 24 semibold, with the new-tab icon (Vanguard's Text sets its
+  // colour and weight inline)
+  a {
+    @include design-language {
+      color: var(--dl-accent-strong) !important;
+      text-decoration: none;
+
+      span:global(.rc-text) {
+        font-size: 13px !important;
+        line-height: 24px !important;
+        font-weight: 600 !important;
+        color: var(--dl-accent-strong) !important;
+      }
+
+      &:hover span:global(.rc-text) {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// "Disconnect" starts on the text edge (logo 48 + gap 12); on the phone on the card edge.
+.action {
+  grid-area: action;
+  padding-left: calc(#{$x6} + #{$x1_5});
+
+  @include media("<=mobile") {
+    padding-left: 0;
+  }
+}
+
+// The danger action of GST-71: tinted (the card ground's muted fill), red text, S (32 px); L (48 px) on the phone.
+.disconnect-button {
+  @include design-language {
+    --button-muted-text-color: var(--dl-err-fg);
+    --padding-y: #{$x1};
+    --padding-x: #{$x1_75};
+    --text-size: 13px;
+
+    @include media("<=mobile") {
+      --padding-y: #{$x2};
+      --padding-x: #{$x3};
+      --text-size: 15px;
+    }
+  }
+}
+
+// "Connect": the tinted pill, M (40 px); L (48 px) and the full width on the phone.
+.connect-button {
+  @include design-language {
+    --padding-y: #{$x1_5};
+    --padding-x: #{$x2_5};
+    --text-size: 14px;
+
+    @include media("<=mobile") {
+      width: 100%;
+      --padding-y: #{$x2};
+      --padding-x: #{$x3};
+      --text-size: 15px;
+    }
+  }
+}
+
+// The Instagram notice: part 0's flat tile over the card's width; its two links in the accent.
+.notice {
+  @include design-language {
+    width: 100%;
+
+    [data-testid="info-box-content"] {
+      max-width: none !important;
+      width: 100%;
+    }
+
+    // the board's tile type: title 14 / 20 bold, text 13 / 19 (Vanguard sets weight and colour inline)
+    [data-testid="info-box-title"] {
+      font-size: 14px !important;
+      line-height: 20px !important;
+      font-weight: 700 !important;
+    }
+
+    [data-testid="info-box-description"] {
+      font-size: 13px !important;
+      line-height: 19px !important;
+    }
+
+    // the links are an <a> around an <em> that Vanguard colours itself
+    [data-testid="info-box-description"] a,
+    [data-testid="info-box-description"] a em {
+      color: var(--dl-accent-strong) !important;
+      font-weight: 600 !important;
+      font-style: normal;
+    }
+  }
+}

@@ -1,0 +1,62 @@
+@import "@styles/media-mixins";
+@import "@styles/spacings";
+
+.listing-container {
+  display: flex;
+  border: $x0_125 solid var(--fn-brd-gl);
+  border-radius: $x1;
+  padding: $x3;
+  gap: $x2;
+  justify-content: space-between;
+  flex-direction: column;
+  max-width: 542px;
+
+  @include media('<tablet') {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .listing {
+    display: flex;
+    gap: $x2;
+    justify-content: space-between;
+    height: 100%;
+
+    @include media('<=wide') {
+      flex-direction: column;
+    }
+
+    .status {
+      display: flex;
+      flex-direction: column;
+      gap: $x2;
+      justify-content: space-between;
+      align-items: end;
+      width: max-content;
+
+      @include media('<=wide') {
+        align-items: start;
+      }
+
+      .view-page {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+        gap: $x1_5;
+      }
+    }
+
+    .info-box-container {
+      height: fit-content;
+    }
+  }
+}
+
+// Inside a SurfaceCard (cards layouts): the SurfaceCard brings the surface, the corners and the padding.
+.listing-container.inside-surface-card {
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  max-width: none;
+  height: 100%;
+}
