@@ -6,6 +6,7 @@ import "../src/vanguard-config/vanguard-tokens.generated.css";
 // D15: MUI-ported CSS, kept as the last stylesheet in <head> like the builds append it last to vanguard.css.
 import "../src/styles/mui-compat.scss";
 import { keepMuiCompatLast } from "../src/styles/keep-mui-compat-last";
+import { applyStoryColorScheme } from "./story-color-scheme";
 import React, { useEffect } from "react";
 import { ModalService } from "../src/core/Modal/ModalService";
 
@@ -74,10 +75,10 @@ const preview: Preview = {
   decorators: [
     (Story: any, context: any) => {
       const theme = context.globals.theme;
-      // Force light-dark() resolution regardless of the OS preference, and
-      // make the canvas background follow the same theme token.
+      // Force light-dark() resolution regardless of the OS preference (and the html attribute the RGB aliases
+      // follow), and make the canvas background follow the same theme token.
       useEffect(() => {
-        document.documentElement.style.colorScheme = theme;
+        applyStoryColorScheme(theme, document);
         document.body.style.background = "var(--fn-bg)";
       }, [theme]);
 
