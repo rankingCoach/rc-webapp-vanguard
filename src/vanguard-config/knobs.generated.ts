@@ -238,7 +238,28 @@ export type VanguardKnobId =
   | 'progressBar.indicatorColor'
   | 'progressBar.maxHeight'
   | 'progressBar.radius'
-  | 'progressBar.indicatorRadius';
+  | 'progressBar.indicatorRadius'
+  | 'skeleton.fill'
+  | 'skeleton.radius'
+  | 'skeleton.shadow'
+  | 'tagList.height'
+  | 'tagList.padding'
+  | 'tagList.gap'
+  | 'tagList.radius'
+  | 'tagList.fill'
+  | 'tagList.labelWeight'
+  | 'tagList.labelSize'
+  | 'tagList.labelLineHeight'
+  | 'tagList.primaryFill'
+  | 'tagList.primaryInk'
+  | 'statusBadge.gap'
+  | 'statusBadge.radius'
+  | 'statusBadge.padding'
+  | 'statusBadge.height'
+  | 'statusBadge.labelWeight'
+  | 'statusBadge.labelSize'
+  | 'statusBadge.labelLineHeight'
+  | 'statusBadge.dotSize';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -465,6 +486,27 @@ export const VANGUARD_TOKEN_KNOBS = {
   'progressBar.maxHeight': '--vgk-progress-bar-max-height',
   'progressBar.radius': '--vgk-progress-bar-radius',
   'progressBar.indicatorRadius': '--vgk-progress-bar-indicator-radius',
+  'skeleton.fill': '--vgk-skeleton-fill',
+  'skeleton.radius': '--vgk-skeleton-radius',
+  'skeleton.shadow': '--vgk-skeleton-shadow',
+  'tagList.height': '--vgk-tag-list-height',
+  'tagList.padding': '--vgk-tag-list-padding',
+  'tagList.gap': '--vgk-tag-list-gap',
+  'tagList.radius': '--vgk-tag-list-radius',
+  'tagList.fill': '--vgk-tag-list-fill',
+  'tagList.labelWeight': '--vgk-tag-list-label-weight',
+  'tagList.labelSize': '--vgk-tag-list-label-size',
+  'tagList.labelLineHeight': '--vgk-tag-list-label-line-height',
+  'tagList.primaryFill': '--vgk-tag-list-primary-fill',
+  'tagList.primaryInk': '--vgk-tag-list-primary-ink',
+  'statusBadge.gap': '--vgk-status-badge-gap',
+  'statusBadge.radius': '--vgk-status-badge-radius',
+  'statusBadge.padding': '--vgk-status-badge-padding',
+  'statusBadge.height': '--vgk-status-badge-height',
+  'statusBadge.labelWeight': '--vgk-status-badge-label-weight',
+  'statusBadge.labelSize': '--vgk-status-badge-label-size',
+  'statusBadge.labelLineHeight': '--vgk-status-badge-label-line-height',
+  'statusBadge.dotSize': '--vgk-status-badge-dot-size',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

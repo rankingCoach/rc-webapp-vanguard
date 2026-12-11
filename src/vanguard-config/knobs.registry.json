@@ -29,10 +29,10 @@
       "setBy": "src/core/Alert/Alert.scss"
     },
     "--dl-tag-fg": {
-      "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
+      "setBy": "src/core/StatusBadge/StatusBadge.module.scss"
     },
     "--dl-tag-fill": {
-      "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
+      "setBy": "src/core/StatusBadge/StatusBadge.module.scss"
     }
   },
   "components": {
@@ -2209,7 +2209,8 @@
       "default": "transparent",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "cobrandVar": "--button-muted-background-color"
     },
     {
       "id": "infoBox.dismissHoverFill",
@@ -2219,7 +2220,8 @@
       "default": "var(--dl-tint)",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "cobrandVar": "--button-muted-hover-background-color"
     },
     {
       "id": "infoBox.mobileButtonPaddingY",
@@ -2486,6 +2488,217 @@
       "default": "var(--dl-r-pill)",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
+      }
+    },
+    {
+      "id": "skeleton.fill",
+      "kind": "token",
+      "var": "--vgk-skeleton-fill",
+      "classic": "transparent",
+      "default": "var(--dl-skeleton-fill)",
+      "source": {
+        "file": "src/core/Skeleton/Skeleton.module.scss"
+      },
+      "cobrandVar": "--fn-bg-hov-n-gl"
+    },
+    {
+      "id": "skeleton.radius",
+      "kind": "token",
+      "var": "--vgk-skeleton-radius",
+      "classic": "4px",
+      "default": "var(--dl-r-sm)",
+      "source": {
+        "file": "src/core/Skeleton/Skeleton.module.scss"
+      }
+    },
+    {
+      "id": "skeleton.shadow",
+      "kind": "token",
+      "var": "--vgk-skeleton-shadow",
+      "classic": "none",
+      "default": "var(--dl-skeleton-shadow)",
+      "source": {
+        "file": "src/core/Skeleton/Skeleton.module.scss"
+      }
+    },
+    {
+      "id": "tagList.height",
+      "kind": "token",
+      "var": "--vgk-tag-list-height",
+      "classic": "0",
+      "default": "22px",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.padding",
+      "kind": "token",
+      "var": "--vgk-tag-list-padding",
+      "classic": "6px 16px",
+      "default": "0 9px",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.gap",
+      "kind": "token",
+      "var": "--vgk-tag-list-gap",
+      "classic": "8px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.radius",
+      "kind": "token",
+      "var": "--vgk-tag-list-radius",
+      "classic": "8px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.fill",
+      "kind": "token",
+      "var": "--vgk-tag-list-fill",
+      "classic": "transparent",
+      "default": "var(--dl-neutral-soft)",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.labelWeight",
+      "kind": "token",
+      "var": "--vgk-tag-list-label-weight",
+      "classic": "400",
+      "default": "600",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.labelSize",
+      "kind": "token",
+      "var": "--vgk-tag-list-label-size",
+      "classic": "16px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-tag-list-label-line-height",
+      "classic": "28px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.primaryFill",
+      "kind": "token",
+      "var": "--vgk-tag-list-primary-fill",
+      "classic": "transparent",
+      "default": "var(--dl-ok-soft)",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "tagList.primaryInk",
+      "kind": "token",
+      "var": "--vgk-tag-list-primary-ink",
+      "classic": "inherit",
+      "default": "var(--dl-ok-fg)",
+      "source": {
+        "file": "src/core/TagList/Tag/Tag.scss"
+      }
+    },
+    {
+      "id": "statusBadge.gap",
+      "kind": "token",
+      "var": "--vgk-status-badge-gap",
+      "classic": "4px",
+      "default": "6px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.radius",
+      "kind": "token",
+      "var": "--vgk-status-badge-radius",
+      "classic": "32px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.padding",
+      "kind": "token",
+      "var": "--vgk-status-badge-padding",
+      "classic": "2px 12px 2px 2px",
+      "default": "0 9px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.height",
+      "kind": "token",
+      "var": "--vgk-status-badge-height",
+      "classic": "0",
+      "default": "22px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.labelWeight",
+      "kind": "token",
+      "var": "--vgk-status-badge-label-weight",
+      "classic": "400",
+      "default": "600",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.labelSize",
+      "kind": "token",
+      "var": "--vgk-status-badge-label-size",
+      "classic": "12px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-status-badge-label-line-height",
+      "classic": "16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
+      }
+    },
+    {
+      "id": "statusBadge.dotSize",
+      "kind": "token",
+      "var": "--vgk-status-badge-dot-size",
+      "classic": "6px",
+      "default": "6px",
+      "source": {
+        "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
     }
   ]

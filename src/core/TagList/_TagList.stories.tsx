@@ -18,6 +18,9 @@ export default {
   }),
 };
 
+import { DesignLanguage as _DesignLanguage } from './stories/DesignLanguage.story';
+
+export const DesignLanguage: Story = { ..._DesignLanguage };
 export const Default: Story = { ..._Default };
 export const ChipVariant: Story = { ..._ChipVariant };
 export const ChipFilledVariant: Story = { ..._ChipFilledVariant };

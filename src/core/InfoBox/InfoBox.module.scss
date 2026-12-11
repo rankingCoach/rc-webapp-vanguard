@@ -145,8 +145,8 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
     }
 
     .first-line button[data-slot="button"] {
-      --muted-fill: var(--vgk-info-box-dismiss-fill, rgba(185, 197, 216, 0.25));
-      --muted-fill-hover: var(--vgk-info-box-dismiss-hover-fill, rgba(185, 197, 216, 0.16));
+      --muted-fill: var(--button-muted-background-color, var(--vgk-info-box-dismiss-fill, rgba(185, 197, 216, 0.25)));
+      --muted-fill-hover: var(--button-muted-hover-background-color, var(--vgk-info-box-dismiss-hover-fill, rgba(185, 197, 216, 0.16)));
       box-shadow: none;
       backdrop-filter: none;
     }
