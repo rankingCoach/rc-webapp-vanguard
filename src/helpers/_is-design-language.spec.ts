@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DESIGN_LANGUAGE_BODY_ATTRIBUTE,
   isDarkColorScheme,
@@ -23,6 +23,7 @@ describe('isDesignLanguageOn', () => {
 describe('isDarkColorScheme', () => {
   afterEach(() => {
     delete document.documentElement.dataset.colorScheme;
+    vi.unstubAllGlobals();
   });
 
   it('reads the stored choice on <html>', () => {
@@ -40,6 +41,29 @@ describe('isDarkColorScheme', () => {
       document.documentElement.dataset.colorScheme = 'dark';
       await Promise.resolve();
     });
+    expect(result.current).toBe(true);
+  });
+
+  it('follows OS theme changes in system mode only while enabled', () => {
+    const media = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal('matchMedia', (query: string) => {
+      expect(query).toBe('(prefers-color-scheme: dark)');
+      return media;
+    });
+    document.documentElement.dataset.colorScheme = 'system';
+    const { result, rerender } = renderHook(({ enabled }) => useIsDarkColorScheme(enabled), {
+      initialProps: { enabled: true },
+    });
+
+    expect(result.current).toBe(false);
+    act(() => {
+      media.matches = true;
+      media.dispatchEvent(new Event('change'));
+    });
+    expect(result.current).toBe(true);
+    rerender({ enabled: false });
+    expect(result.current).toBe(false);
+    rerender({ enabled: true });
     expect(result.current).toBe(true);
   });
 });

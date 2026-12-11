@@ -123,3 +123,42 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story =>
 export const FallbackSeriesLight = fallbackSeries('light');
 export const FallbackSeriesDark = fallbackSeries('dark');
 export const ThemedSeriesDark = fallbackSeries('dark', 'light-dark(#b90000, #8fe1e9)');
+
+export const RepaintsOnSchemeChange: Story = {
+  globals: { theme: 'light' },
+  beforeEach: designLanguage(undefined, 'light'),
+  render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chart = canvas.getByTestId('chart');
+    const { documentElement: html } = document;
+    const previousScheme = html.style.colorScheme;
+    const previousAttribute = html.getAttribute('data-color-scheme');
+
+    const assertPaint = async (channels: string[]) => {
+      await waitFor(() => {
+        expect(canvas.getByTestId('chart')).toBe(chart);
+        const bars = [...chart.querySelectorAll('.apexcharts-bar-area')].slice(0, 3);
+        expect(bars.map((bar) => getComputedStyle(bar).fill)).toEqual(channels.map((color) => `rgba(${color}, 0.85)`));
+        const dots = seriesColors.map((_, index) => canvas.getByTestId(`chart-legend-line-${index}`).firstElementChild!);
+        expect(dots.map((dot) => getComputedStyle(dot).backgroundColor)).toEqual(channels.map((color) => `rgb(${color})`));
+      });
+    };
+    const light = ['0, 106, 133', '123, 79, 214', '0, 172, 231'];
+    const dark = ['53, 140, 255', '147, 161, 255', '52, 223, 223'];
+
+    try {
+      await assertPaint(light);
+      html.style.colorScheme = 'dark';
+      html.setAttribute('data-color-scheme', 'dark');
+      await assertPaint(dark);
+      html.style.colorScheme = 'light';
+      html.setAttribute('data-color-scheme', 'light');
+      await assertPaint(light);
+    } finally {
+      html.style.colorScheme = previousScheme;
+      if (previousAttribute === null) html.removeAttribute('data-color-scheme');
+      else html.setAttribute('data-color-scheme', previousAttribute);
+    }
+  },
+};

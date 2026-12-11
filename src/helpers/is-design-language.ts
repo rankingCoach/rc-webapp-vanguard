@@ -40,9 +40,16 @@ const subscribeToColorScheme = (onChange: () => void): (() => void) => {
   };
 };
 
-/** The live dark/light state of the page; re-renders when the owner switches the scheme. */
-export const useIsDarkColorScheme = (): boolean =>
-  useSyncExternalStore(subscribeToColorScheme, isDarkColorScheme, () => false);
+const subscribeToNoSchemeChanges = () => () => undefined;
+const lightSchemeSnapshot = () => false;
+
+/** The live dark/light state of the page. A disabled subscription gives a stable light snapshot. */
+export const useIsDarkColorScheme = (enabled = true): boolean =>
+  useSyncExternalStore(
+    enabled ? subscribeToColorScheme : subscribeToNoSchemeChanges,
+    enabled ? isDarkColorScheme : lightSchemeSnapshot,
+    lightSchemeSnapshot,
+  );
 
 /** The design language decision: the flag AND ado mode, and never in dark mode. */
 export const isDesignLanguageOn = (
