@@ -1,0 +1,86 @@
+@import "@styles/spacings";
+@import "../../SurfaceCard/surface-card";
+
+.cardFallbackMd {
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.cardFallbackLg {
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+// Cards layout: the table's card, shown from the same breakpoint the table shows from (EntityListTable's
+// .tableWrapperMd / .tableWrapperLg) — below it the table is hidden and an empty card would be left behind.
+.tableCardMd,
+.tableCardLg {
+  @include surface-card;
+  display: none;
+  padding: var(--surface-card-padding, #{$x3});
+}
+
+.tableCardMd {
+  @media (min-width: 768px) {
+    display: block;
+  }
+}
+
+.tableCardLg {
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
+.sentinel {
+  height: 1px;
+}
+
+// The pending-item cards keep their place while the list refetches, so they render in their own grid
+// above the loading skeleton. That grid ends flush with its last card row, hence the row gap below it —
+// without it the pending cards and the first skeleton row would touch.
+.pendingItemCardsAboveSkeleton {
+  margin-bottom: $x2;
+}
+
+.loadingMore {
+  display: flex;
+  justify-content: center;
+  padding: $x2 0;
+}
+
+// "Load more" placeholder row in grid mode: one extra row of card skeletons, offset
+// from the loaded grid by the same gap so it reads as a continuation, not a new block.
+.loadingMoreGrid {
+  margin-top: $x2;
+  animation: loadingMoreFadeIn 0.2s ease both;
+}
+
+@keyframes loadingMoreFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// Mirror the table's grid track layout so the loading rows line up with the
+// data rows (same centered width) instead of spanning the full container.
+.loadingMoreRows {
+  display: grid;
+  grid-template-columns: var(--entity-list-cols);
+  justify-content: center;
+  column-gap: $x2;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 $x0_5;
+}
+
+.loadingMoreRow {
+  grid-column: 1 / -1;
+  padding: $x1_5 0;
+  border-bottom: 1px solid var(--fn-divider-gl);
+}

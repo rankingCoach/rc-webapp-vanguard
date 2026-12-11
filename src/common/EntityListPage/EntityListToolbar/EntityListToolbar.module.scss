@@ -1,0 +1,113 @@
+@import "@styles/spacings";
+
+.toolbar {
+  padding: $x2 0;
+  margin-bottom: $x2;
+  border-bottom: 1px solid var(--fn-divider-gl);
+}
+
+// Opt-in modifier (`EntityListPageProps.stickyToolbar`): keep the search + view controls in reach
+// while the list scrolls past them. Pins to the top of the scroll container the list sits in, which
+// the page has to supply — in plain page flow there is nothing here to pin against.
+.toolbarSticky {
+  position: sticky;
+  top: 0;
+  // Over the table's own sticky header (10) and its pinned actions column (15 / 20), which scroll up
+  // to meet this bar; under Vanguard's overlays.
+  z-index: 30;
+  // A pinned bar has to hide what travels under it. `--fn-bg` is the surface the section paints, the
+  // same one the table header uses.
+  background: var(--fn-bg);
+  // The base rule's `margin-bottom` would be a transparent strip below the pinned bar, with rows
+  // sliding visibly through it — so the bar ends at its own divider. What follows supplies its own
+  // spacing: the grid its `padding-top`, and the table its header row.
+  margin-bottom: 0;
+}
+
+// Cards layout: the bar sits on the page background above the cards, which bring their own surfaces.
+.toolbarWithoutDivider {
+  padding-top: 0;
+  border-bottom: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x2;
+  align-items: center;
+  width: 100%;
+}
+
+.searchWrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: $x1;
+
+  @media (min-width: 640px) {
+    flex: 1;
+    min-width: 240px;
+    max-width: 600px;
+  }
+}
+
+.sortControls {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+// The select sizes itself to its content, which left the longest option's text running under the
+// dropdown chevron. Wide enough for the sort labels the pages use plus the chevron beside them.
+.sortSelect {
+  min-width: 16 * $x1;
+}
+
+.viewToggleWrap {
+  display: none;
+
+  @media (min-width: 768px) {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+  }
+}
+
+.viewToggleWrapLg {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+  }
+}
+
+.searchInput {
+  width: 100%;
+}
+
+.searchAdornment {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 $x1;
+}
+
+.filtersPanel {
+  display: grid;
+  transition: grid-template-rows 0.2s ease-in-out;
+  grid-template-rows: 0fr;
+}
+
+.filtersPanelOpen {
+  grid-template-rows: 1fr;
+  margin-top: $x2;
+}
+
+.filtersInner {
+  overflow: hidden;
+}
+
+.filtersInnerPadding {
+  padding: $x0_25 0 $x1;
+}

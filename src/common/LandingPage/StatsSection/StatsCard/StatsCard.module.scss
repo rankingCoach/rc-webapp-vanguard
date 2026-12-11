@@ -1,0 +1,59 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.statsCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $x4;
+  // StatsSection's cards layout tightens it on mobile.
+  padding: var(--landing-stats-card-padding, #{$x5});
+  min-height: 360px;
+  border-radius: $x2;
+  overflow: hidden;
+  background: linear-gradient(158deg, var(--p400) 0%, var(--p700) 100%);
+
+  &.imageTop {
+    flex-direction: column-reverse;
+  }
+
+  &.imageBleed {
+    padding-bottom: 0;
+
+    .illustration {
+      margin-bottom: -$x3;
+    }
+
+    &.imageTop {
+      padding-top: 0;
+      padding-bottom: var(--landing-stats-card-padding, #{$x5});
+
+      .illustration {
+        margin-top: -$x3;
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  z-index: 1;
+}
+
+.illustration {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+
+  img {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+}

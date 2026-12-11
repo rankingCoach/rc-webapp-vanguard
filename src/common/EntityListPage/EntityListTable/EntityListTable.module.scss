@@ -1,0 +1,369 @@
+@import "@styles/spacings";
+
+// How far the sticky column carries its own background past its right edge. Nothing may
+// ever be visible to the right of the pinned column, and where its right edge lands is not
+// fully under this stylesheet's control: `scrollWidth` is the integer ceiling of a
+// fractional content width, and a pinned box is clamped to its containing block, so at some
+// scroll offsets the cell comes to rest short of the scrollport edge and the columns
+// scrolling underneath show through the difference. Deliberately generous — it costs
+// nothing: it is painted as a box-shadow, which adds no layout and no scrollable overflow,
+// and the wrapper's `overflow: auto` clips whatever hangs past the table's edge.
+$sticky-column-right-bleed: $x5;
+
+.tableWrapper {
+  display: none;
+}
+
+.tableWrapperMd {
+  @media (min-width: 768px) {
+    display: block;
+    overflow: auto;
+    max-height: 70vh;
+  }
+}
+
+.tableWrapperLg {
+  @media (min-width: 1024px) {
+    display: block;
+    overflow: auto;
+    max-height: 70vh;
+  }
+}
+
+// Opt-in modifier: drop the wrapper's vertical scroll so the page scrolls
+// naturally as a single surface. `overflow: auto` stays on for the horizontal
+// scrollbar that kicks in when columns overflow the wrapper width. Declared
+// AFTER the .tableWrapper{Md,Lg} rules so same-specificity source order wins.
+.tableWrapperNoMaxHeight {
+  max-height: none;
+}
+
+.tableInner {
+  display: grid;
+  grid-template-columns: var(--entity-list-cols);
+  // Two explicit rows: the header, then the body (rows or skeleton — only one of the
+  // two renders). They have to be explicit for `.stickyEdge` to span the whole table:
+  // `grid-row: 1 / -1` counts `-1` back from the end of the EXPLICIT row grid, so
+  // without these the span collapses to a single row.
+  grid-template-rows: auto auto;
+  justify-content: center;
+  column-gap: $x2;
+  width: max-content;
+  min-width: 100%;
+  // Side breathing room so rows (and the clickable hover band) aren't flush to the
+  // surface edge; header + rows share this container so columns stay aligned.
+  padding: 0 $x3;
+}
+
+// Opt-in modifier: expand the grid to fill the wrapper instead of centering at
+// content size. Use with at least one `1fr` column in the columns config.
+//
+// `min-content` rather than `100%`, together with the base rule's `min-width: 100%`:
+// where the wrapper is wide enough the grid is 100% of it and the flexible tracks
+// absorb the surplus (no horizontal scroll); where it is not, the box sizes to the
+// smallest the tracks allow and overflows the wrapper, which then scrolls. `100%`
+// would give the same tracks but leave the box at the scrollport width while the
+// tracks hang past it — and a pinned cell is clamped to the grid box, so at the end
+// of the scroll the actions column would come to rest well inside the right edge,
+// short of its own track.
+.tableInnerFullWidth {
+  justify-content: stretch;
+  width: min-content;
+}
+
+// Applied when the last column is the sticky actions column: that column supplies the
+// table's right inset itself, via `.stickyRight`'s `padding-right`. The grid must give
+// up its own `padding-right` for that to hold, because a pinned cell cannot travel past
+// its column track — with the grid's padding still there, the cell (and the divider drawn
+// on its left edge) sits flush against the wrapper edge while scrolling and then jumps
+// $x3 inward at the end of the scroll.
+.tableInnerStickyActionsColumn {
+  padding-right: 0;
+}
+
+.entityListGridRow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  column-gap: $x2;
+}
+
+.stickyHeader {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  // Explicit row: `.stickyEdge` is placed explicitly in the last column across both
+  // rows, and an explicitly-placed item blocks auto-placement — without this the header
+  // and body would be pushed down past it.
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--fn-bg);
+  border-bottom: 1px solid var(--fn-divider-gl);
+}
+
+.headerRow {
+  padding: $x1 0;
+}
+
+.headerCell {
+  color: var(--fn-fg-light);
+  display: flex;
+  align-items: center;
+}
+
+.headerCellAlignRight {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.headerCellAlignCenter {
+  justify-content: center;
+  text-align: center;
+}
+
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $x0_5;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+
+  &:hover {
+    color: var(--fn-fg);
+  }
+}
+
+.headerSortInactive {
+  opacity: 0.3;
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  column-gap: $x2;
+  padding: 0 0 $x1;
+}
+
+.searchInputWrap {
+  position: relative;
+}
+
+.searchInputCompact {
+  width: 100%;
+}
+
+.searchClearBtn {
+  position: absolute;
+  right: $x0_25;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--fn-fg-light);
+  padding: 0;
+  display: flex;
+  align-items: center;
+
+  &:hover {
+    color: var(--fn-fg);
+  }
+}
+
+.clearAllCell {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: $x3 + $x0_5;
+}
+
+.clearAllCellHidden {
+  visibility: hidden;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.row {
+  // Vertical padding only. Horizontal padding on a `subgrid` item is contributed to its
+  // outer tracks, so a row padded sideways no longer shares the header's column
+  // positions — and its last track ends short of the header's, which would put the
+  // sticky column (and the divider on its edge) at two different x-positions. The
+  // table's side inset lives on `.tableInner` instead.
+  padding: $x2 0;
+  align-items: center;
+  border-bottom: 1px solid var(--fn-divider-gl);
+}
+
+.rowClickable {
+  cursor: pointer;
+  border-radius: $x1;
+  transition: background 0.12s ease;
+
+  &:hover {
+    background: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
+  }
+
+  // Keep the sticky actions cell in sync with the row hover, otherwise its own
+  // opaque background shows as a darker box around the action menu on hover.
+  // Layer the same hover tint over the opaque base so the cell stays opaque
+  // (it must hide content scrolling underneath) while matching the row hover.
+  &:hover .stickyRight {
+    background:
+      linear-gradient(rgba(var(--fn-bg-hov-n-gl-rgb), 0.15), rgba(var(--fn-bg-hov-n-gl-rgb), 0.15)),
+      var(--fn-bg);
+    // The right-edge bleed has to follow the hover too, or it shows as an untinted strip
+    // along the pinned column. Two shadows at the same offset composite exactly like the
+    // background above: the semi-transparent tint paints over the opaque base.
+    box-shadow:
+      $sticky-column-right-bleed 0 0 rgba(var(--fn-bg-hov-n-gl-rgb), 0.15),
+      $sticky-column-right-bleed 0 0 var(--fn-bg);
+  }
+}
+
+.cellMuted {
+  color: var(--fn-fg-light);
+}
+
+.cellNum {
+  font-variant-numeric: tabular-nums;
+}
+
+.cellTruncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cellImage {
+  display: flex;
+  align-items: center;
+
+  img {
+    border-radius: $x0_5;
+    object-fit: cover;
+  }
+}
+
+.imageFallback {
+  border-radius: $x0_5;
+  background: var(--fn-bg-surface);
+}
+
+.alignRight {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+.alignCenter {
+  text-align: center;
+  justify-content: center;
+}
+
+.actionsCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $x1;
+}
+
+.stickyRight {
+  position: sticky;
+  right: 0;
+  z-index: 5;
+  background: var(--fn-bg);
+  // The table's right inset, and the only one the actions content ever gets: the grid
+  // gives up its `padding-right` (see `.tableInnerStickyActionsColumn`) so this padding
+  // is what holds the actions off the wrapper edge, identically at every scroll offset.
+  // Together with a 64px track and a 32px small icon button it reads $x2 on both sides —
+  // widen the column in the columns config to open up the left side.
+  padding-right: $x2;
+  // Fill the full row height so taller cells in other columns can't peek
+  // through above/below the action content while scrolling under it.
+  align-self: stretch;
+  // See `$sticky-column-right-bleed`. It has to be a shadow, not an absolutely-positioned
+  // strip: abspos descendants count towards scrollable overflow, so a strip widens
+  // `scrollWidth` by its own width and the gap reappears one step further out — measured,
+  // it moved `scrollWidth` from 1488 to 1489 and left the gap exactly as it was.
+  box-shadow: $sticky-column-right-bleed 0 0 var(--fn-bg);
+}
+
+.stickyRightHeader {
+  z-index: 15;
+}
+
+// The sticky column's divider, drawn ONCE for the whole table: an empty overlay in the
+// last column track spanning every row, pinned exactly like the cells are. Drawing it
+// per cell (a `box-shadow` on each `.stickyRight`) breaks it into segments — a cell only
+// covers its own grid area, so every row's $x2 vertical padding opens a gap in the line.
+.stickyEdge {
+  grid-column: -2 / -1;
+  grid-row: 1 / -1;
+  position: sticky;
+  right: 0;
+  // Above `.stickyRightHeader` (15) so the one stroke crosses the header too.
+  z-index: 20;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.stickyEdge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: $x0_125;
+  background: var(--fn-divider-gl);
+}
+
+// The shadow, entirely on the side away from the sticky column. A gradient band rather
+// than a `box-shadow`, for two reasons: an outer box-shadow is clipped out from under its
+// own border box, so on an overlay as wide as the column almost none of it would show;
+// and a band cannot bleed above or below the table the way a blurred shadow does.
+// The stops trace an ease-out curve — a plain two-stop gradient still carries half its
+// alpha at the band's midpoint, which reads as a hard strip glued to the divider.
+.stickyEdge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: $x2;
+  background: linear-gradient(
+    to left,
+    rgba(var(--fn-shadow-rgb), 0.15) 0%,
+    rgba(var(--fn-shadow-rgb), 0.1) 16%,
+    rgba(var(--fn-shadow-rgb), 0.06) 36%,
+    rgba(var(--fn-shadow-rgb), 0.03) 58%,
+    rgba(var(--fn-shadow-rgb), 0.01) 80%,
+    rgba(var(--fn-shadow-rgb), 0) 100%
+  );
+}
+
+// Horizontal scroll has reached its end, or there is no horizontal overflow at all: the
+// sticky column sits where it would sit anyway, so the divider has nothing left to
+// separate. Set by `useIsScrolledToHorizontalEnd`.
+.tableWrapper[data-scroll-x-at-end="true"] .stickyEdge {
+  opacity: 0;
+}
+
+.cellFlex {
+  display: flex;
+  align-items: center;
+}
+
+.indexCell {
+  color: var(--fn-fg-light);
+}

@@ -1,0 +1,21 @@
+@import "@styles/spacings";
+
+.compactSelect {
+  width: 100%;
+
+  :global(.MuiInputBase-root) {
+    min-height: 26px;
+  }
+
+  :global(.MuiSelect-select) {
+    padding: $x0_25 $x0_5;
+    padding-right: $x3;
+    font-size: 12px;
+    line-height: 1.2;
+    min-height: 0;
+  }
+
+  :global(.MuiOutlinedInput-notchedOutline) {
+    border-radius: $x0_5;
+  }
+}
