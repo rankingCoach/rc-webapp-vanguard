@@ -1,29 +1,33 @@
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
 import { alignItemsCenter, dFlex, gap2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React from 'react';
-import { useSelector } from 'react-redux';
+
+export interface ReviewsTypesSelection {
+  automaticallyReplyToGoodReviews: boolean;
+  automaticallyReplyToNeutralReviews: boolean;
+  automaticallyReplyToBadReviews: boolean;
+}
 
 export interface ReviewsTypesCheckboxGroupProps {
-  reducer?: any;
-  slice?: any;
+  value?: Partial<ReviewsTypesSelection>;
+  onChange?: (value: ReviewsTypesSelection) => void;
 }
 
 export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps) => {
-  const { reducer, slice } = props;
-
-  const dispatch = useAppDispatch();
-
-  const { setReviewsIntegration } = slice;
-  const { reviewsIntegration } = useSelector(reducer) as any;
+  const { value, onChange } = props;
 
   const {
     automaticallyReplyToGoodReviews = false,
     automaticallyReplyToBadReviews = false,
     automaticallyReplyToNeutralReviews = false,
-  } = reviewsIntegration ?? {};
+  } = value ?? {};
+  const current: ReviewsTypesSelection = {
+    automaticallyReplyToGoodReviews,
+    automaticallyReplyToNeutralReviews,
+    automaticallyReplyToBadReviews,
+  };
 
   return (
     <ComponentContainer className={classNames(dFlex, alignItemsCenter, gap2)}>
@@ -39,14 +43,12 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
           !(automaticallyReplyToGoodReviews && automaticallyReplyToBadReviews && automaticallyReplyToNeutralReviews)
         }
         onChange={(e) => {
-          dispatch(
-            setReviewsIntegration({
-              ...reviewsIntegration,
-              automaticallyReplyToGoodReviews: e.target.checked,
-              automaticallyReplyToNeutralReviews: e.target.checked,
-              automaticallyReplyToBadReviews: e.target.checked,
-            }),
-          );
+          onChange?.({
+            ...current,
+            automaticallyReplyToGoodReviews: e.target.checked,
+            automaticallyReplyToNeutralReviews: e.target.checked,
+            automaticallyReplyToBadReviews: e.target.checked,
+          });
         }}
         label={'All'}
       />
@@ -54,12 +56,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToGoodReviews}
         onChange={(e) => {
-          dispatch(
-            setReviewsIntegration({
-              ...reviewsIntegration,
-              automaticallyReplyToGoodReviews: e.target.checked,
-            }),
-          );
+          onChange?.({
+            ...current,
+            automaticallyReplyToGoodReviews: e.target.checked,
+          });
         }}
         label={'Positive'}
       />
@@ -67,12 +67,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToNeutralReviews}
         onChange={(e) => {
-          dispatch(
-            setReviewsIntegration({
-              ...reviewsIntegration,
-              automaticallyReplyToNeutralReviews: e.target.checked,
-            }),
-          );
+          onChange?.({
+            ...current,
+            automaticallyReplyToNeutralReviews: e.target.checked,
+          });
         }}
         label={'Neutral'}
       />
@@ -80,12 +78,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToBadReviews}
         onChange={(e) => {
-          dispatch(
-            setReviewsIntegration({
-              ...reviewsIntegration,
-              automaticallyReplyToBadReviews: e.target.checked,
-            }),
-          );
+          onChange?.({
+            ...current,
+            automaticallyReplyToBadReviews: e.target.checked,
+          });
         }}
         label={'Negative'}
       />

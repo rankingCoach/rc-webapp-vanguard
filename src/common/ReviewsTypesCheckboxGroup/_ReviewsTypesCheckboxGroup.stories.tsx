@@ -1,5 +1,9 @@
-import { ReviewsTypesCheckboxGroup, ReviewsTypesCheckboxGroupProps } from "./ReviewsTypesCheckboxGroup";
-import React from "react";
+import {
+  ReviewsTypesCheckboxGroup,
+  ReviewsTypesCheckboxGroupProps,
+  ReviewsTypesSelection,
+} from "./ReviewsTypesCheckboxGroup";
+import React, { useState } from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
 export default SbDecorator({
@@ -20,9 +24,10 @@ export const ReviewsTypesCheckboxGroupStory = (props: ReviewsTypesCheckboxGroupP
   /**
    * Here we can add story specific props
    * */
+  const [value, setValue] = useState<Partial<ReviewsTypesSelection>>(props.value ?? {});
   return (
     <div>
-      <ReviewsTypesCheckboxGroup {...props}>ImplementME</ReviewsTypesCheckboxGroup>
+      <ReviewsTypesCheckboxGroup {...props} value={value} onChange={setValue} />
     </div>
   );
 };
