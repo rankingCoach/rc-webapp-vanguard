@@ -172,7 +172,7 @@
 
   div.loading {
     @include design-language {
-      background-color: color-mix(in srgb, var(--fn-shadow, #fff) var(--vgk-loader-veil-opacity, 50%), transparent);
+      background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-loader-overlay-color)) var(--vgk-loader-veil-opacity, 50%), transparent);
       backdrop-filter: var(--vgk-loader-veil-backdrop, none);
       -webkit-backdrop-filter: var(--vgk-loader-veil-backdrop, none);
       animation: vanguard-loader-veil-in var(--vgk-loader-veil-fade-duration, 0s)

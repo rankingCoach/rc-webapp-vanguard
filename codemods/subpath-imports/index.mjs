@@ -6,7 +6,7 @@
  *   import { Select, type SelectProps } from '@rankingcoach/vanguard/Select';
  *   import { Text } from '@rankingcoach/vanguard/Text';
  *
- * The name → subpath map is not hand-written: it is `scripts/build-subpaths.mjs#subpathPlan` (the same plan
+ * The name → subpath map comes from `codemods/lib/subpath-plan.mjs` (the same plan
  * that writes `dist/subpaths/*`), checked against package.json `exports`. Names without a subpath (the
  * ambient-activity singletons, styles) stay on the root import and are reported. Named re-exports from the root and
  * named `vanguard/dist/…` imports move by the same name map. Namespace, default, side-effect, `export *` and
@@ -15,8 +15,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { subpathPlan } from '../../scripts/build-subpaths.mjs';
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
+import { subpathPlan } from '../lib/subpath-plan.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 

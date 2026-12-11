@@ -59,6 +59,28 @@ describe('codemods ship with a compiler and without src/', () => {
     fs.rmSync(dir, { recursive: true });
   });
 
+  it('runs installed subpath-imports from the shipped map with only its compiler dependency', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-installed-subpaths-'));
+    try {
+      const pkg = path.join(dir, 'node_modules', '@rankingcoach', 'vanguard');
+      fs.mkdirSync(path.join(pkg, 'node_modules'), { recursive: true });
+      fs.cpSync(path.join(root, 'codemods'), path.join(pkg, 'codemods'), { recursive: true });
+      fs.cpSync(path.join(root, 'scripts'), path.join(pkg, 'scripts'), { recursive: true });
+      fs.symlinkSync(fs.realpathSync(path.join(root, 'node_modules', 'typescript5')), path.join(pkg, 'node_modules', 'typescript5'));
+      writeExportMap(root, path.join(pkg, 'codemods', 'export-map.json'));
+      const fixture = path.join(dir, 'consumer.ts');
+      fs.writeFileSync(fixture, "import { Button } from '@rankingcoach/vanguard';\nexport const example = Button;\n");
+      const run = spawnSync(process.execPath, [path.join(pkg, 'codemods', 'cli.mjs'), 'subpath-imports', fixture, '--write'], {
+        cwd: dir,
+        encoding: 'utf8',
+      });
+      expect(run.status, run.stderr).toBe(0);
+      expect(fs.readFileSync(fixture, 'utf8')).toContain("from '@rankingcoach/vanguard/Button'");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('the vanguard-codemod bin runs when started through a symlink, as npm links bins', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-bin-'));
     const bin = path.join(dir, 'vanguard-codemod');

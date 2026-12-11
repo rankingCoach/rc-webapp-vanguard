@@ -45,7 +45,7 @@ const firstParamName = (handler) => {
   );
 };
 
-// Bind just this AST. The transform needs lexical symbols, so no project config, libraries, or imports are loaded.
+// Most rewrites only need lexical symbols. Use the consumer project for facts that depend on imports.
 const checkerFor = (sf) =>
   ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], allowJs: true, jsx: ts.JsxEmit.Preserve, strictNullChecks: true }, {
     getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
@@ -58,6 +58,25 @@ const checkerFor = (sf) =>
     fileExists: (name) => name === sf.fileName,
     readFile: (name) => (name === sf.fileName ? sf.text : undefined),
   }).getTypeChecker();
+
+const projectLookup = (tsconfig) => {
+  const config = tsconfig && ts.getParsedCommandLineOfConfigFile(tsconfig, { strictNullChecks: true }, {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: () => {},
+  });
+  // Capture the source before writes so dry runs and write runs analyze the same inputs.
+  const program = config && ts.createProgram(config.fileNames, config.options);
+  return (expr, sf) => {
+    const source = program?.getSourceFile(sf.fileName);
+    if (!source || source.text !== sf.text) return undefined;
+    const checker = program.getTypeChecker();
+    const start = expr.getStart(sf);
+    let node = ts.getTokenAtPosition(source, start);
+    while (node && (node.kind !== expr.kind || node.getStart(source) !== start || node.end !== expr.end))
+      node = node.parent;
+    return node && { node, checker };
+  };
+};
 
 /** Identifier references to this binding, including shorthand object values. */
 const referencesTo = (node, binding, checker) => {
@@ -91,6 +110,33 @@ const targetAccess = (ref, key) => {
 const memberAccess = (ref, key) => {
   const a = ref.parent;
   return ts.isPropertyAccessExpression(a) && a.expression === ref && a.name.text === key ? a : null;
+};
+
+const hasParameterDefault = (node) => {
+  if ((ts.isParameter(node) || ts.isBindingElement(node)) && node.initializer) return true;
+  return ts.isBindingPattern(node.name) && node.name.elements.some(
+    (element) => ts.isBindingElement(element) && hasParameterDefault(element),
+  );
+};
+
+/** Match only a target alias whose uses are direct checked reads in this invocation. */
+const checkedFromTargetBinding = (fn, param, handler, checker) => {
+  if (handler.target !== 'checked' || handler.args[0] !== 'event' ||
+      fn.parameters.length !== 1 || !ts.isObjectBindingPattern(param.name) || param.dotDotDotToken ||
+      param.name.elements.length !== 1) return [];
+  const [binding] = param.name.elements;
+  const key = propertyName(binding.propertyName ?? binding.name);
+  if (binding.dotDotDotToken || !['target', 'currentTarget'].includes(key) || !ts.isIdentifier(binding.name)) return [];
+  const accesses = [];
+  for (const ref of referencesTo(fn.body, binding.name, checker)) {
+    const access = memberAccess(ref, 'checked');
+    if (!access || access.questionDotToken || ts.isWriteAccess(access) || ts.isDeleteExpression(access.parent)) return [];
+    for (let parent = access.parent; parent !== fn; parent = parent.parent) {
+      if (ts.isFunctionLike(parent)) return [];
+    }
+    accesses.push(access);
+  }
+  return accesses;
 };
 
 /** The string literal on the other side of a strict equality comparison. */
@@ -148,7 +194,7 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
   let firstName = null;
   const detailFields = [];
   const params = fn.parameters;
-  if (params.some((p) => !ts.isIdentifier(p.name) || p.dotDotDotToken)) return { fallback: true };
+  if (params.some(hasParameterDefault)) return { manual: 'callback-parameter-default' };
   if (params.length > handler.args.length) return { manual: 'handler-has-more-params-than-the-old-callback' };
   const preferred = firstParamName(handler);
   const targetName = () => {
@@ -156,12 +202,18 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
     return firstName;
   };
   for (const [i, param] of params.entries()) {
+    if (!ts.isIdentifier(param.name) || param.dotDotDotToken) {
+      const accesses = checkedFromTargetBinding(fn, param, handler, checker);
+      if (!accesses.length) return { fallback: true };
+      for (const node of accesses) bodyEdits.push({ node, name: targetName });
+      continue;
+    }
     const name = param.name.text;
     const kind = handler.args[i];
     const refs = referencesTo(fn.body, param.name, checker);
     if (refs.length === 0) continue;
     if (kind === null) {
-      const selectOptionReason = i === 2 && !param.initializer ? handler.inlineSelectOptionReason : undefined;
+      const selectOptionReason = i === 2 ? handler.inlineSelectOptionReason : undefined;
       const literals = selectOptionReason ? refs.map(comparedString) : [];
       if (literals.length !== refs.length || literals.some((literal) => literal?.text !== 'selectOption'))
         return { manual: `uses-old-argument-${i + 1}-with-no-5.0-equivalent` };
@@ -274,7 +326,12 @@ const sameNameShape = (expr, checker) => {
   if (!ts.isIdentifier(parameter.name)) return 'unknown';
   if (/\bSyntheticEvent\b/.test(parameter.type?.getText() ?? '')) return 'legacy';
   if (!fn.body) return 'unknown';
-  const keys = referencesTo(fn.body, parameter.name, checker).map((ref) => {
+  const refs = [
+    ...referencesTo(fn.body, parameter.name, checker),
+    ...fn.parameters.filter(hasParameterDefault)
+      .flatMap((param) => referencesTo(param, parameter.name, checker).filter((ref) => ref !== parameter.name)),
+  ];
+  const keys = refs.map((ref) => {
     const access = ref.parent;
     if (ts.isPropertyAccessExpression(access) && access.expression === ref) return access.name.text;
     if (ts.isElementAccessExpression(access) && access.expression === ref && ts.isStringLiteral(access.argumentExpression))
@@ -291,11 +348,10 @@ const jsxExpression = (attribute) =>
 
 const constituents = (type) => type.isUnion() ? type.types : [type];
 const nullish = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
+const unknownish = ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Instantiable;
+const mayInclude = (type, flags) => constituents(type).some((part) => part.flags & (flags | unknownish));
 
-const coalesceNullish = (expr, sf, checker, fallback) => {
-  const members = constituents(checker.getTypeAtLocation(expr));
-  if (!members.some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return undefined;
-
+const coalesceExpression = (expr, sf, checker, fallback) => {
   const value = ts.skipOuterExpressions(expr);
   const isGlobalUndefined = ts.isIdentifier(value) && value.text === 'undefined' &&
     !checker.getSymbolAtLocation(value)?.declarations?.length;
@@ -305,6 +361,29 @@ const coalesceNullish = (expr, sf, checker, fallback) => {
   const simple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) ||
     ts.isElementAccessExpression(expr) || ts.isCallExpression(expr) || ts.isParenthesizedExpression(expr);
   return `${simple ? raw : `(${raw})`} ?? ${fallback}`;
+};
+
+const coalesceNullish = (expr, sf, checker, fallback) =>
+  constituents(checker.getTypeAtLocation(expr)).some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))
+    ? coalesceExpression(expr, sf, checker, fallback) : undefined;
+
+const radioOptionsExcludeNull = (expr, sf, checker, projectAt) => {
+  if (!expr) return false;
+  const options = ts.skipOuterExpressions(expr, ts.OuterExpressionKinds.Parentheses);
+  const locallyNonNull = (item) => {
+    if (!ts.isObjectLiteralExpression(item) ||
+        item.properties.some((prop) => ts.isSpreadAssignment(prop) || ts.isComputedPropertyName(prop.name))) return false;
+    const value = item.properties.findLast((prop) => propertyName(prop.name) === 'value');
+    return value && ts.isPropertyAssignment(value) &&
+      !mayInclude(checker.getTypeAtLocation(value.initializer), ts.TypeFlags.Null);
+  };
+  if (ts.isArrayLiteralExpression(options) && options.elements.every(locallyNonNull)) return true;
+  const project = projectAt(expr, sf);
+  if (!project) return false;
+  const projectChecker = project.checker;
+  const row = projectChecker.getIndexTypeOfType(projectChecker.getTypeAtLocation(project.node), ts.IndexKind.Number);
+  const val = row && projectChecker.getTypeOfPropertyOfType(row, 'value');
+  return val && !mayInclude(val, ts.TypeFlags.Null);
 };
 
 const isNumeric = (type) => {
@@ -357,7 +436,8 @@ const readsInvocationArguments = (expr, checker, signatures) => {
         !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) return true;
     return ts.forEachChild(node, reads);
   };
-  return callbacks.some((callback) => callback?.body && !ts.isArrowFunction(callback) && reads(callback.body));
+  return callbacks.some((callback) => callback?.body && !ts.isArrowFunction(callback) &&
+    (reads(callback.body) || callback.parameters.some((parameter) => reads(parameter))));
 };
 
 const literalSpreadProps = (attributes) => {
@@ -473,8 +553,9 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
 };
 
 export const createTransform =
-  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, checkSameName = false } = {}) =>
-  (file, text, outerReport) => {
+  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, checkSameName = false, tsconfig } = {}) => {
+  const projectAt = projectLookup(tsconfig);
+  return (file, text, outerReport) => {
     // Buffer this file's report lines: they reach the report only if the file's edits apply.
     const calls = [];
     const report = {
@@ -561,6 +642,10 @@ export const createTransform =
             if (!checkSameName) report.count(`already-5.0 ${where}`);
             continue;
           }
+          if (callbackAt(expr, checker)?.parameters.some(hasParameterDefault)) {
+            report.skip(file, line, 'callback-parameter-default', where);
+            continue;
+          }
           if (shape.startsWith('legacy') && (checkSameName || shape !== 'legacy')) {
             report.skip(file, line, 'legacy-same-name-callback', where);
             continue;
@@ -569,6 +654,18 @@ export const createTransform =
             if (shape === 'mutable' || !checkSameName || ts.isArrowFunction(expr) || ts.isFunctionExpression(expr))
               report.skip(file, line, 'ambiguous-same-name-callback', where);
             continue;
+          }
+        }
+        const controlledValue = handler.keepValueControlled ? jsxExpression(byName.get('value')) : undefined;
+        let replacement;
+        if (controlledValue && mayInclude(checker.getTypeAtLocation(controlledValue), ts.TypeFlags.Undefined | ts.TypeFlags.Void)) {
+          const project = projectAt(controlledValue, sf);
+          if (!project || mayInclude(project.checker.getTypeAtLocation(project.node), ts.TypeFlags.Undefined | ts.TypeFlags.Void)) {
+            if (!radioOptionsExcludeNull(jsxExpression(byName.get('options')), sf, checker, projectAt)) {
+              report.skip(file, line, 'radio-undefined-with-possible-null-option', where);
+              continue;
+            }
+            replacement = coalesceExpression(controlledValue, sf, checker, 'null');
           }
         }
         const scalarSlider = component === 'Slider' && scalarSliderValue(jsxExpression(byName.get('value')), expr, checker);
@@ -581,14 +678,26 @@ export const createTransform =
             mode = 'rename';
           } else {
             const binding = ts.skipOuterExpressions(expr);
-            const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
+            let signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
+            let recoveredZeroArity = false;
+            if (handler.args.length && !signatures.length) {
+              const project = projectAt(expr, sf);
+              if (project) {
+                const projectType = project.checker.getNonNullableType(project.checker.getTypeAtLocation(project.node));
+                const resolved = constituents(projectType).map((part) => part.getCallSignatures());
+                if (resolved.every((calls) => calls.length && adapterArguments(handler.args, calls).length === 0)) {
+                  signatures = resolved.flat();
+                  recoveredZeroArity = true;
+                }
+              }
+            }
             const adapter = { ...handler, args: adapterArguments(handler.args, signatures) };
             if (adapter.args.length < handler.args.length && readsInvocationArguments(expr, checker, signatures)) {
               report.skip(file, line, 'callback-reads-arguments', where);
               continue;
             }
             const eventPolicy = /\.[cm]?tsx?$/.test(file) ? legacyEventPolicy(adapter.args, signatures) : undefined;
-            let capture = !ts.isIdentifier(binding) && (handler.open || eventPolicy?.cast);
+            let capture = !ts.isIdentifier(binding) && (handler.open || eventPolicy?.cast || recoveredZeroArity);
             if (ts.isIdentifier(binding)) {
               // TypeScript versions without its write-access helper conservatively capture identifier adapters.
               if (!ts.isWriteAccess) capture = true;
@@ -614,13 +723,8 @@ export const createTransform =
         }
         if (handler.to !== handler.from)
           edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: handler.to });
-        const controlledValue = handler.keepValueControlled ? jsxExpression(byName.get('value')) : undefined;
-        if (controlledValue) {
-          const replacement = coalesceNullish(controlledValue, sf, checker, 'null');
-          if (replacement !== undefined && replacement !== controlledValue.getText(sf)) {
-            edits.push({ start: controlledValue.getStart(sf), end: controlledValue.getEnd(), text: replacement });
-          }
-        }
+        if (replacement !== undefined)
+          edits.push({ start: controlledValue.getStart(sf), end: controlledValue.getEnd(), text: replacement });
         if (result.text !== null && result.text !== expr.getText(sf))
           edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: result.text });
         report.count(`${handler.open ? 'open' : 'value'}-family ${where} → ${handler.to} (${mode})`);
@@ -647,3 +751,4 @@ export const createTransform =
       return text;
     }
   };
+};

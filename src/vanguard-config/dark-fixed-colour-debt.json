@@ -1,11 +1,6 @@
 {
   "$comment": "Dark-ready contract gate (c), seeded on release a00b040a from the dark-ready audit (5c61e129) as the scanner in _dark-contract.spec.ts finds it: `knobs` = token knobs whose default-look value holds a fixed colour (hex, rgb()/hsl(), white/black, channel list; fixed or in a var() fallback) and have no `dark` pair; `sass` = switch-scoped declarations with a fixed colour outside a --vgk-* knob read, one row per source line, keyed by the SCSS file that wrote it. Intentional transparency is not debt. Only shrinks: pair the knob (registry `dark`, generator emits light-dark()) or read a paired role, then delete the line.",
   "knobs": [
-    "alert.dangerIconColor",
-    "alert.successIconColor",
-    "alert.textColor",
-    "alert.warnIconColor",
-    "charts.axisLabelColor",
     "checkBox.borderColor",
     "dl.accent",
     "dl.accentRgb",
@@ -38,8 +33,6 @@
     "dl.shField",
     "dl.shellFg",
     "dl.shellMuted",
-    "infoBox.descriptionColor",
-    "infoBox.titleColor",
     "slider.thumbFill",
     "toggleButtonGroup.hoverColor",
     "toggleButtonGroup.labelColor"
@@ -59,9 +52,6 @@
     "src/common/ToggleChip/ToggleChip.module.scss :: color: var(--fn-fg-light, #506586)",
     "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss :: color: var(--fn-fg, #263349)",
     "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss :: color: var(--fn-fg-light, #506586)",
-    "src/core/Loader/Loader.scss :: background-color: color-mix(in srgb, var(--fn-shadow, #fff) var(--vgk-loader-veil-opacity, 50%), transparent)",
-    "src/core/Modal/ModalRoot/ModalRoot.scss :: background-color: color-mix(in srgb, var(--fn-shadow, #263349) var(--vgk-modal-veil, 40%), transparent)",
-    "src/core/Skeleton/Skeleton.module.scss :: --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), white 24%)",
     "src/core/StandardModals/ConfirmModal/ConfirmModal.scss :: background-color: color-mix(in srgb, var(--confirm-danger-fill) var(--vgk-confirm-modal-danger-hover-weight, 88%), var(--e900, #5c0a05))",
     "src/core/StatusBadge/StatusBadge.module.scss :: --dl-tag-fg: var(--fn-fg-light, #506586)",
     "src/core/TagList/Tag/Tag.scss :: color: var(--fn-fg-light, #506586)",

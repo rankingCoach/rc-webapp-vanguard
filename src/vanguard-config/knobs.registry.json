@@ -2822,6 +2822,7 @@
       "var": "--vgk-info-box-title-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -2833,6 +2834,7 @@
       "var": "--vgk-info-box-description-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
@@ -3036,6 +3038,7 @@
       "var": "--vgk-alert-text-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -3067,6 +3070,7 @@
       "var": "--vgk-alert-danger-icon-color",
       "classic": "#f44034",
       "default": "#f44034",
+      "dark": "#ff5242",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -3078,6 +3082,7 @@
       "var": "--vgk-alert-warn-icon-color",
       "classic": "#db7d0a",
       "default": "#db7d0a",
+      "dark": "#ef8700",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -3100,6 +3105,7 @@
       "var": "--vgk-alert-success-icon-color",
       "classic": "#1ba138",
       "default": "#1ba138",
+      "dark": "#36c34f",
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
@@ -4526,6 +4532,7 @@
       "var": "--vgk-charts-axis-label-color",
       "classic": "#506586",
       "default": "#506586",
+      "dark": "#b9c5d8",
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
