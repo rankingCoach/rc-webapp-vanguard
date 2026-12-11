@@ -26,7 +26,7 @@ type DropdownMenuCloseReason = 'escape-key' | 'focus-out' | 'item-press' | 'outs
 
 export type DropdownMenuOpenChangeDetails =
   | ChangeDetails<Exclude<DropdownMenuCloseReason, 'outside-press'>>
-  | (Omit<ChangeDetails<'outside-press'>, 'event'> & { event?: MouseEvent | TouchEvent });
+  | (Omit<ChangeDetails<'outside-press'>, 'event'> & { event?: MouseEvent | TouchEvent | KeyboardEvent });
 
 export interface DropdownMenuProps {
   anchorEl?: RefObject<any>; // Used to set Menu's position
@@ -73,12 +73,39 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
     return () => OverlayStackingService.unregister(id);
   }, [open]);
 
-  const activationKey = useRef<{ target: HTMLElement; event: KeyboardEvent } | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const activationKey = useRef<KeyboardEvent | null>(null);
+  const canRequestClose = open && Boolean(onOpenChange);
+
+  useEffect(() => {
+    const owner = rootRef.current?.ownerDocument;
+    if (!canRequestClose || !owner) return;
+
+    let clearKey: ReturnType<typeof setTimeout> | undefined;
+    const captureActivation = (event: KeyboardEvent) => {
+      if (!(event.type === 'keydown' && event.key === 'Enter') && !(event.type === 'keyup' && event.key === ' '))
+        return;
+      activationKey.current = event;
+      clearTimeout(clearKey);
+      // The button's click can run in the default action after event propagation.
+      clearKey = setTimeout(() => {
+        activationKey.current = null;
+      }, 0);
+    };
+    owner.addEventListener('keydown', captureActivation, true);
+    owner.addEventListener('keyup', captureActivation, true);
+    return () => {
+      owner.removeEventListener('keydown', captureActivation, true);
+      owner.removeEventListener('keyup', captureActivation, true);
+      clearTimeout(clearKey);
+      activationKey.current = null;
+    };
+  }, [canRequestClose]);
 
   const requestClose = (reason: DropdownMenuCloseReason, event: Event | { nativeEvent: Event }) => {
-    if (!open) return false;
+    if (!open || !onOpenChange) return false;
     const details = detailsFromEvent(reason, event) as DropdownMenuOpenChangeDetails;
-    onOpenChange?.(false, details);
+    onOpenChange(false, details);
     return !details.canceled;
   };
 
@@ -90,34 +117,37 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
     }
   };
 
-  // ButtonBase fires a synchronous click on Enter keydown or Space keyup. Keep that key as the request's source.
-  const rememberItemKey = (event: React.KeyboardEvent<HTMLElement>, key: string) => {
-    if (event.key !== key || event.target !== event.currentTarget) return;
-    const activation = { target: event.currentTarget, event: event.nativeEvent };
-    activationKey.current = activation;
-    queueMicrotask(() => {
-      if (activationKey.current === activation) activationKey.current = null;
-    });
+  const pressEvent = (event: MouseEvent | TouchEvent): Event => {
+    const key = activationKey.current;
+    if (
+      key &&
+      key.target === event.target &&
+      event instanceof MouseEvent &&
+      event.detail === 0 &&
+      !(event as PointerEvent).pointerType
+    ) {
+      activationKey.current = null;
+      return key;
+    }
+    return event;
   };
 
   const onItemClick = (event: React.MouseEvent<HTMLElement>, onClick?: () => void) => {
-    const activation = activationKey.current;
-    activationKey.current = null;
-    const cause = event.detail === 0 && activation?.target === event.currentTarget ? activation.event : event;
+    const cause = pressEvent(event.nativeEvent);
     onClick?.();
     if (hideOnItemClick) requestClose('item-press', cause);
   };
 
   const onClickAway = (event: MouseEvent | TouchEvent) => {
     if (anchorEl?.current?.contains(event.target as HTMLElement)) return;
-    if (requestClose('outside-press', event)) event.preventDefault();
+    if (requestClose('outside-press', pressEvent(event))) event.preventDefault();
   };
 
   /**
    * Return View
    */
   return (
-    <ComponentContainer data-slot="dropdown-menu" data-open={open ? '' : undefined}>
+    <ComponentContainer innerRef={rootRef} data-slot="dropdown-menu" data-open={open ? '' : undefined}>
       <OwnPopper
         style={{
           zIndex,
@@ -156,8 +186,6 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
                         key={index}
                         className={styles.item}
                         onClick={(event) => onItemClick(event, item.onClick)}
-                        onKeyDown={(event) => rememberItemKey(event, 'Enter')}
-                        onKeyUp={(event) => rememberItemKey(event, ' ')}
                         selected={item.selected}
                       >
                         {item.iconName && <Icon {...item.iconProps}>{item.iconName}</Icon>}
