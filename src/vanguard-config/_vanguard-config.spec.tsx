@@ -141,6 +141,39 @@ describe('useVanguardBehaviour', () => {
 });
 
 /** D10: the preset and rc-webapp's `body[data-design-language]` are one switch, in both directions. */
+describe('VanguardThemeProvider tree shape (R1-10 F4)', () => {
+  const Counter = () => {
+    const [count, setCount] = React.useState(0);
+    return (
+      <button type="button" data-testid="counter" onClick={() => setCount((c) => c + 1)}>
+        {count}
+      </button>
+    );
+  };
+
+  test('adding or removing the config keeps the children mounted (local state survives)', () => {
+    const { getByTestId, rerender } = render(
+      <VanguardThemeProvider>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    act(() => getByTestId('counter').click());
+    expect(getByTestId('counter')).toHaveTextContent('1');
+    rerender(
+      <VanguardThemeProvider config={{}}>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    expect(getByTestId('counter')).toHaveTextContent('1');
+    rerender(
+      <VanguardThemeProvider>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    expect(getByTestId('counter')).toHaveTextContent('1');
+  });
+});
+
 describe('preset switch = body[data-design-language]', () => {
   const body = document.body;
   const on = () => body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE);
