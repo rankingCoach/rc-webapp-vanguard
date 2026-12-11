@@ -4698,6 +4698,7 @@
       "var": "--vgk-check-box-border-color",
       "classic": "#b9c5d8",
       "default": "#b9c5d8",
+      "dark": "#869cc0",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
@@ -4866,6 +4867,7 @@
       "var": "--vgk-slider-thumb-fill",
       "classic": "#ffffff",
       "default": "#ffffff",
+      "dark": "#18212f",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -5032,6 +5034,7 @@
       "var": "--vgk-toggle-button-group-label-color",
       "classic": "#506586",
       "default": "#506586",
+      "dark": "#b9c5d8",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
@@ -5054,6 +5057,7 @@
       "var": "--vgk-toggle-button-group-hover-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
