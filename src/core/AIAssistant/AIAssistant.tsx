@@ -1,12 +1,11 @@
 import { mb2 } from '@globalStyles';
 import { uuidv4 } from '@helpers/generate-uid';
 import { AIAssistantPanel } from '@vanguard/AIAssistant/AIAssistentPanel/AIAssistantPanel';
-import { Button, ButtonTypes, ButtonSizes } from '@vanguard/Button/Button';
+import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Render } from '@vanguard/Render/Render';
 import React from 'react';
-
 import { useAiAssistantAdjustAndGenerate } from './useAiAssistant-GenerateAndAdjust';
 
 export type AIAssistantStatus = 'closed' | 'writing' | 'needsCommand' | 'open' | 'adjust';
@@ -111,7 +110,7 @@ export const AIAssistant = (props: AIAssistantProps) => {
    * ---
    */
   return (
-    <ComponentContainer id={id} testId={`${id}_TestID`} className={className}>
+    <ComponentContainer id={id} testId={`${id}_TestID`} className={className} data-slot="ai-assistant">
       <div className={mb2}>
         <Render if={panelStatus === 'closed' && value == ''}>
           <Button

@@ -4,7 +4,6 @@ import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-
 import { Popover } from './Popover';
 
 type Story = StoryObj<typeof Popover>;

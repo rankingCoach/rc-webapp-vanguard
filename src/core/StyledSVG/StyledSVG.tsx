@@ -39,6 +39,7 @@ export const StyledSVG = (props: StyledSVGProps) => {
   if (set(hovercolor)) vars['--vg-svg-hover-fill'] = String(hovercolor);
   return (
     <SVG
+      data-slot="styled-svg"
       {...(props as unknown as React.ComponentProps<typeof SVG>)}
       data-testid={testid}
       // @helpers/classNames is a plain join: only real tokens may reach it (no `false`, no empty entries).

@@ -21,7 +21,7 @@ export type ArrowStyle = Record<string, string>;
 export const Arrow = (props: ArrowProps) => {
   const { style, onClick, direction, className = '' } = props;
   return (
-    <a onClick={onClick} className={classNames(className, styles.ArrowContainer)}>
+    <a data-slot="slide-carousel-arrow" onClick={onClick} className={classNames(className, styles.ArrowContainer)}>
       <div
         className={styles.SlideCarouselArrow}
         style={{

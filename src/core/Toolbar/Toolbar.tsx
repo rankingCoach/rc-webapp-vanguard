@@ -18,7 +18,7 @@ const isModelled = (k: string) => OWN_PROPS.has(k) || k.startsWith('aria-') || /
 export const Toolbar = (inProps: Props) => {
   const props = dropIgnoredMuiProps('Toolbar', inProps as Record<string, unknown>, isModelled);
   return (
-    <ComponentContainer className={'Toolbar-container'}>
+    <ComponentContainer className={'Toolbar-container'} data-slot="toolbar-container">
       <OwnToolbar {...(props as React.ComponentProps<typeof OwnToolbar>)} />
     </ComponentContainer>
   );

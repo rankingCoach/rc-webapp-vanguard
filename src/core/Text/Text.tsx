@@ -2,6 +2,7 @@ import './Text.scss';
 
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
+import { dataFlag } from '@helpers/data-attributes';
 import { sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
 import { translationHelper } from '@helpers/translation-helper';
 import { translationService } from '@services/translation.service';
@@ -468,6 +469,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
           data-testid={testId}
           data-slot={'text'}
           data-type={type}
+          data-disabled={dataFlag(disabled)}
           className={getClasses()}
           style={getStyles()}
           {...getContentProp()}
@@ -487,6 +489,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
           data-testid={testId}
           data-slot={'text'}
           data-type={type}
+          data-disabled={dataFlag(disabled)}
           className={getClasses()}
           style={getStyles()}
           {...getContentProp()}
@@ -505,6 +508,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
         data-testid={testId}
         data-slot={'text'}
         data-type={type}
+        data-disabled={dataFlag(disabled)}
         className={classNames('paragraph', getClasses())}
         style={getStyles()}
         {...getContentProp()}

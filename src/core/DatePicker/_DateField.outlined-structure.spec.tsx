@@ -3,7 +3,7 @@ import moment from 'moment';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateFieldReference, type DateFieldFixtureProps } from './_DateField.mui-reference';
-import { DateField } from './DateField';
+import { DateFieldOwn as DateField } from './_date-picker-own-fixture.reference';
 
 /**
  * D2 parity of the outlined input's structure (V1 sweep A03): the own DateField renders the same direct children as

@@ -1,4 +1,5 @@
-import moment from 'moment';
+/** What the removed moment fallback returned for every locale in the shipped bundle (en default: Sunday). */
+const MOMENT_EN_FIRST_DAY_OF_WEEK = 0;
 
 export const useGetFirstDayOfWeekFrom0Locale = (stateLocale: string) => {
   const localeFormatted = stateLocale?.replace('_', '-') || '';
@@ -64,16 +65,9 @@ export const useGetFirstDayOfWeekFrom0Locale = (stateLocale: string) => {
       return commonLocaleFirstDays[`${languageKey}-${languageKey}`];
     }
 
-    // Use moment.js as another fallback if available
-    if (moment && typeof moment.localeData === 'function') {
-      try {
-        return moment.localeData(locale || undefined).firstDayOfWeek();
-      } catch (e) {
-        // Ignore moment errors
-      }
-    }
-
-    return 1; // Default to Monday if all else fails
+    // Before 4.1 this fell back to moment.localeData(locale).firstDayOfWeek(). Vanguard's bundled moment loaded no
+    // locale files, so every name resolved to its default en locale: 0 (Sunday). Kept as that value.
+    return MOMENT_EN_FIRST_DAY_OF_WEEK;
   } catch (e) {
     return 0; // Default to Sunday on error
   }

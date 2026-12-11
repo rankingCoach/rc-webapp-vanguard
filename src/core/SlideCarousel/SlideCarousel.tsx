@@ -158,7 +158,11 @@ export const SlideCarousel: React.FunctionComponent<SliderProps> = ({
   };
 
   return (
-    <ComponentContainer className={classNames(styles.SlideCarouselContainer, className)} innerRef={sliderRef}>
+    <ComponentContainer
+      data-slot="slide-carousel"
+      className={classNames(styles.SlideCarouselContainer, className)}
+      innerRef={sliderRef}
+    >
       <div
         className={classNames(
           styles.carouselMain,
@@ -173,12 +177,14 @@ export const SlideCarousel: React.FunctionComponent<SliderProps> = ({
 
           <div className={styles.slideCarouselViewport} ref={viewportRef}>
             <animated.div
+              data-slot="slide-carousel-track"
               {...gestureBinds()}
               className={styles.slideCarouselTrack}
               style={{ ...trackStyle, gap: `${slideGap}px` }}
             >
               {slides.map((child, index) => (
                 <div
+                  data-slot="slide-carousel-slide"
                   key={index}
                   className={classNames(styles.slideCarouselSlide, 'slider__slide')}
                   style={{ flex: `0 0 ${slideWidth}` }}

@@ -72,6 +72,7 @@ export const Skeleton = (props: SkeletonProps) => {
    */
   return (
     <ComponentContainer
+      data-slot="skeleton"
       testId={testId}
       className={classNames(styles.container, className ?? '')}
       style={{
@@ -82,7 +83,11 @@ export const Skeleton = (props: SkeletonProps) => {
         ...style,
       }}
     >
-      <animated.div className={styles.animated} style={noAnimation ? bgStyleNoAnimation : bgStyle}>
+      <animated.div
+        data-slot="skeleton-shimmer"
+        className={styles.animated}
+        style={noAnimation ? bgStyleNoAnimation : bgStyle}
+      >
         {children}
       </animated.div>
     </ComponentContainer>

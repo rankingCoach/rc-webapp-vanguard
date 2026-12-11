@@ -15,7 +15,7 @@ export const SuccessModal = (props: Props) => {
   const { close, title, message, ctaPositive } = props;
 
   return (
-    <ComponentContainer>
+    <ComponentContainer data-slot="success-modal">
       <Modal {...props} className="success-modal" width={'640px'}>
         <ModalHeader type={'success'}>
           <Text type={TextTypes.heading4} fontWeight={FontWeights.bold}>

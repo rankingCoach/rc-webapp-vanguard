@@ -26,7 +26,12 @@ export const PopoverPopper = (props: PopperProps) => {
       popperOptions: shape.popperOptions as never,
       disablePortal: restProps.disablePortal,
     }).supported;
-  const { ownerState: _ownerState, slots, component, ...ownProps } = restProps as PopperProps & {
+  const {
+    ownerState: _ownerState,
+    slots,
+    component,
+    ...ownProps
+  } = restProps as PopperProps & {
     ownerState?: unknown;
     component?: unknown;
   };

@@ -89,6 +89,7 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
         <div
           data-slot="toggler-with-text-left"
           data-active={dataFlag(state === 'left')}
+          data-selected={dataFlag(state === 'left')}
           data-testid={'left'}
           className={classNames(state == 'left' ? styles.active : null, styles.sliderOptionLeft)}
           style={state == 'left' ? { backgroundColor: `var(${activeBgColor})` } : {}}
@@ -99,6 +100,7 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
         <div
           data-slot="toggler-with-text-right"
           data-active={dataFlag(state === 'right')}
+          data-selected={dataFlag(state === 'right')}
           data-testid={'right'}
           className={classNames(state == 'right' ? styles.active : null, styles.sliderOptionRight)}
           style={state == 'right' ? { backgroundColor: `var(${activeBgColor})` } : {}}

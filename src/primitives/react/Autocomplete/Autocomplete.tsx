@@ -411,7 +411,14 @@ export function OwnAutocomplete(props: OwnAutocompleteProps) {
     other,
     ref,
   );
-  const [Listbox, listboxProps] = useSlot('listbox', 'ul', ownerState, utility('listbox'), {}, getListboxProps);
+  const [Listbox, listboxProps] = useSlot(
+    'listbox',
+    'ul',
+    ownerState,
+    utility('listbox'),
+    { 'data-slot': 'autocomplete-listbox' },
+    getListboxProps,
+  );
   const [PaperSlot, paperProps] = useSlot('paper', Paper, ownerState, cx(utility('paper'), vgType));
   const [Status, statusProps] = useSlot('status', 'div', ownerState, utility('status'), {
     role: 'status',
@@ -500,7 +507,7 @@ export function OwnAutocomplete(props: OwnAutocompleteProps) {
   const renderListOption = (option: any, index: number) => {
     const optionProps = getOptionProps({ option, index });
     return renderOption(
-      { ...optionProps, className: utility('option'), 'data-vg-core': '' },
+      { ...optionProps, className: utility('option'), 'data-vg-core': '', 'data-slot': 'autocomplete-option' },
       option,
       { selected: optionProps['aria-selected'], index, inputValue },
       ownerState,

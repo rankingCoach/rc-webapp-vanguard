@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { Render } from '@vanguard/Render/Render';
 import React, { ReactNode, useEffect, useRef } from 'react';
 
@@ -81,6 +82,7 @@ export const ListItem = <ObjectType,>(props: ListItemProps<ObjectType>) => {
   return (
     <li
       data-slot={'list-items-item'}
+      data-highlighted={dataFlag(item.highlighted)}
       ref={ref}
       onClick={() => {
         onClick && item?.element && onClick(item.element, idx ?? -1);

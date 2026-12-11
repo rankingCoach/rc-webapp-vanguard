@@ -47,7 +47,7 @@ export const SlideTransition: React.FC<SlideTransitionProps> = ({
   return (
     <>
       {transitions((style, item, _, i) => (
-        <animated.div key={i} style={{ ...style }}>
+        <animated.div data-slot="slide-transition-item" key={i} style={{ ...style }}>
           {children[item]}
         </animated.div>
       ))}

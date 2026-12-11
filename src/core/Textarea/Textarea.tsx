@@ -49,7 +49,7 @@ export const Textarea = (props: TextareaProps) => {
    * Return view
    */
   return (
-    <ComponentContainer style={{ width: '100%' }} className={className}>
+    <ComponentContainer data-slot="textarea" style={{ width: '100%' }} className={className}>
       <InputBase
         testId={testId}
         formFieldType={'Textarea'}

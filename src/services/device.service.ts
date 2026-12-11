@@ -11,7 +11,7 @@ class DeviceService {
   clientWidth: number;
 
   constructor() {
-    this.clientWidth = rcWindow.document.body.clientWidth;
+    this.clientWidth = typeof window === 'undefined' ? 0 : rcWindow.document.body.clientWidth;
   }
 
   isMobile() {

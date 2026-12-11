@@ -17,6 +17,11 @@ const normalize = (html: string) =>
     .replace(/ data-mui-internal-clone-element="true"/g, '')
     .replace(/ data-vg-core=""/g, '')
     .replace(/ data-slot="[^"]*"/g, '')
+    // Own UI SDK popup contract (arch stream gap 2), absent from MUI's output: exact names only.
+    .replace(/ data-side="(top|bottom|left|right)"/g, '')
+    .replace(/ ?--anchor-width: [0-9.]+px;/g, '')
+    .replace(/ ?--available-height: [0-9.]+px;/g, '')
+    .replace(/ data-open=""/g, '')
     .replace(/ ?\bcss-[a-z0-9]+(-[A-Za-z0-9]+)*/g, '')
     .replace(/ class=""/g, '');
 

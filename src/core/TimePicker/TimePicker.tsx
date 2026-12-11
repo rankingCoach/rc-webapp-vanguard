@@ -1,12 +1,12 @@
 import './TimePicker.scss';
 
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
+import { isValidDate, parseWithFormat } from '@helpers/_internal/legacy-date';
 import { classNames } from '@helpers/classNames';
 import { formatHours, getHourFormat } from '@helpers/format-utils';
 import { generateHoursList, HourType } from '@helpers/hours-list';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Select, SelectOnChange, SelectOptionProps } from '@vanguard/Select/Select';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
@@ -30,6 +30,21 @@ export type TimePickerProps = {
   /** F3: element index for array fields bound with `field`. */
   index?: number;
   freeSolo?: boolean;
+};
+
+/** An option is disabled when it lies before `min` or after `max` (both parsed in the option's hour format). */
+export const isTimeOptionDisabled = (hour: string, min?: string, max?: string, showAmPm = false): boolean => {
+  if (!(min || max)) return false;
+  const hrFormat = getHourFormat(showAmPm);
+  // as moment(x, format): undefined parses as the text 'undefined'; comparisons with an invalid side are false
+  const hourDate = parseWithFormat(hour, hrFormat);
+  const minDate = parseWithFormat(String(min), hrFormat);
+  const maxDate = parseWithFormat(String(max), hrFormat);
+  const comparable = (d: Date) => isValidDate(hourDate) && isValidDate(d);
+  return (
+    (comparable(minDate) && minDate.getTime() > hourDate.getTime()) ||
+    (comparable(maxDate) && maxDate.getTime() < hourDate.getTime())
+  );
 };
 
 export const TimePicker = (props: TimePickerProps) => {
@@ -65,14 +80,7 @@ export const TimePicker = (props: TimePickerProps) => {
   useEffect(() => {
     const hourList = generateHoursList(hourListType, showAmPm);
     const mappedOptions = hourList.map((hour, key) => {
-      let disabled = false;
-      if (min || max) {
-        const hrFormat = getHourFormat(showAmPm);
-        const hourMoment = moment(hour, hrFormat);
-        const minMoment = moment(min, hrFormat);
-        const maxMoment = moment(max, hrFormat);
-        disabled = minMoment.isAfter(hourMoment) || maxMoment.isBefore(hourMoment);
-      }
+      const disabled = isTimeOptionDisabled(hour, min, max, showAmPm);
       return { key: key, value: hour, title: hour, disabled: disabled };
     });
     setOptions(mappedOptions);
@@ -82,7 +90,11 @@ export const TimePicker = (props: TimePickerProps) => {
    * Return View
    */
   return (
-    <ComponentContainer className={classNames('TimePicker-container', containerClassName)} testId={testId}>
+    <ComponentContainer
+      className={classNames('TimePicker-container', containerClassName)}
+      testId={testId}
+      data-slot="time-picker"
+    >
       <Icon className={'TimePicker-icon'} color={'--n500'}>
         {IconNames.clock}
       </Icon>

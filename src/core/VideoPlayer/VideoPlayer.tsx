@@ -156,7 +156,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = (props) => {
   }, []);
 
   return (
-    <div className={'video-js'} style={{width: '100%', height: '100%'}} data-vjs-player data-testid="video-player">
+    <div data-slot="video-player" className={'video-js'} style={{width: '100%', height: '100%'}} data-vjs-player data-testid="video-player">
       <div ref={videoRef}/>
     </div>
   );

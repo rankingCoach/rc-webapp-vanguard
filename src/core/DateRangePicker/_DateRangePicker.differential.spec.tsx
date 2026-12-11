@@ -24,6 +24,11 @@ const normalize = (html: string) =>
     .replace(/<legend class="vg-notched-legend">/g, '<legend>')
     .replace(/ data-vg-core=""/g, '')
     .replace(/ data-slot="[^"]*"/g, '')
+    // Own UI SDK popup contract (arch stream gap 2), absent from MUI's output: exact names only.
+    .replace(/ data-side="(top|bottom|left|right)"/g, '')
+    .replace(/ ?--anchor-width: [0-9.]+px;/g, '')
+    .replace(/ ?--available-height: [0-9.]+px;/g, '')
+    .replace(/ data-open=""/g, '')
     .replace(/ (id|for|aria-labelledby|aria-controls|aria-describedby)="[^"]*"/g, ' $1="ID"')
     // The reference inputs' width is measured text (canvas stub noise in jsdom), not popper state.
     .replace(/width: \d+\.\d+px/g, 'width: <measured>px');

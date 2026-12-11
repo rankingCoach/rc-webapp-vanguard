@@ -150,7 +150,9 @@ const run = async (hook: Hook, props: Record<string, unknown>, steps: Step[]) =>
         view.rerender(<Harness hook={hook} props={current} log={log} />);
         break;
     }
-    trace.push({ html: view.container.innerHTML, log: log.splice(0) });
+    // Own UI SDK option state attributes (arch stream gap 2), absent from MUI's hook output: exact names only.
+    const html = view.container.innerHTML.replace(/ data-(selected|disabled|highlighted)=""/g, '');
+    trace.push({ html, log: log.splice(0) });
   }
   view.unmount();
   view.container.remove();

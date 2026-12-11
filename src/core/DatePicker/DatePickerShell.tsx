@@ -1,4 +1,4 @@
-import moment, { type Moment } from 'moment';
+import { formatLegacy, isValidDate, parseLegacy } from '@helpers/_internal/legacy-date';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
@@ -40,8 +40,8 @@ const clickAwayRestore = (event: Event) => (event.composedPath().some(isInteract
 const boundaryDate = (stamp?: number) => {
   if (!stamp) return undefined;
   const seconds = stamp.toString().length === 13 ? Math.floor(stamp / 1000) : stamp;
-  const date = moment.unix(seconds);
-  return date.isValid() ? date : undefined;
+  const date = new Date(seconds * 1000); // moment.unix(seconds)
+  return isValidDate(date) ? date : undefined;
 };
 
 export const DatePickerShell = ({
@@ -67,25 +67,25 @@ export const DatePickerShell = ({
   const resolved = useResolvedFormConfig(formconfig, field, index);
   const requiredField = resolved?.validation?.required ?? required;
   const format = getDatePatternFromLocale(locale);
-  // The frozen provider does not set an adapterLocale. The consumer locale selects the format separately.
-  const adapterLocale = moment.locale();
+  // No adapter locale (moment's default `en`, as Vanguard's bundled moment always ran). The consumer locale selects
+  // the field format only.
   const min = useMemo(() => boundaryDate(minDate), [minDate]);
   const max = useMemo(() => boundaryDate(maxDate), [maxDate]);
-  const accepted = useRef({ stamp: value, date: value === undefined ? null : moment(value) });
-  const pendingField = useRef<{ date: Moment | null } | undefined>(undefined);
+  const accepted = useRef({ stamp: value, date: value === undefined ? null : parseLegacy(value) });
+  const pendingField = useRef<{ date: Date | null } | undefined>(undefined);
   const pendingSectionEdit = useRef(false);
   // The shell's own last publication while it is an invalid date (a pending section edit, e.g. month "00"). Lifetime: set
   // by `publish`, consumed by the FIRST null/undefined/NaN value that arrives (the consumer's echo, whether synchronous,
   // after a timeout or after unrelated re-renders, which do not run the accept block), or replaced by the next
   // publication, or cleared by a valid incoming value. Written only in the accept block below (it already runs during
   // render and is idempotent under a double render: its condition is false the second time) and in `publish` (event).
-  const ownInvalidDraft = useRef<Moment | null>(null);
+  const ownInvalidDraft = useRef<Date | null>(null);
   const [, refreshField] = useState(0);
   if (pendingField.current || !Object.is(accepted.current.stamp, value)) {
     const pending = pendingField.current;
-    let date = value === undefined ? null : moment(value);
+    let date = value === undefined ? null : parseLegacy(value);
     if (Number.isNaN(value)) {
-      if (pending?.date && !pending.date.isValid()) date = pending.date;
+      if (pending?.date && !isValidDate(pending.date)) date = pending.date;
       else if (!pending && pendingSectionEdit.current) date = accepted.current.date;
     }
     // null/undefined/NaN while our own invalid draft is outstanding is the consumer's answer to it, not a parent clear:
@@ -201,9 +201,9 @@ export const DatePickerShell = ({
     return () => owner?.removeEventListener('mousedown', outsideDown);
   }, [closeOnCLickAway, dismiss, open]);
 
-  const publish = (next: Moment | null) => {
+  const publish = (next: Date | null) => {
     pendingField.current = { date: next };
-    ownInvalidDraft.current = next && !next.isValid() ? next : null;
+    ownInvalidDraft.current = next && !isValidDate(next) ? next : null;
     refreshField((version) => version + 1);
     onChange?.(next?.valueOf());
   };
@@ -223,7 +223,6 @@ export const DatePickerShell = ({
   const calendar = (
     <DateCalendar
       key={openCount}
-      locale={adapterLocale}
       value={date}
       minDate={min}
       maxDate={max}
@@ -241,7 +240,8 @@ export const DatePickerShell = ({
       )}
     </>
   ) : undefined;
-  const mobileLabel = date?.isValid() ? `Choose date, selected date is ${date.format('MMM D, YYYY')}` : 'Choose date';
+  const mobileLabel =
+    date && isValidDate(date) ? `Choose date, selected date is ${formatLegacy(date, 'MMM D, YYYY')}` : 'Choose date';
 
   return (
     <ClickAway
@@ -268,7 +268,6 @@ export const DatePickerShell = ({
           }}
         >
           <DateField
-            locale={adapterLocale}
             format={format}
             value={date}
             disabled={disabled}
@@ -369,7 +368,9 @@ export const DatePickerShell = ({
                   <div id={title} className={shellStyles.toolbarLabel}>
                     Select date
                   </div>
-                  <div className={shellStyles.toolbarDate}>{date?.isValid() ? date.format('ddd, MMM D') : '—'}</div>
+                  <div className={shellStyles.toolbarDate}>
+                    {date && isValidDate(date) ? formatLegacy(date, 'ddd, MMM D') : '—'}
+                  </div>
                   <ButtonBase
                     focusRipple
                     aria-label={keyboard ? 'go to calendar view' : 'go to text input view'}
@@ -380,11 +381,10 @@ export const DatePickerShell = ({
                 </div>
                 {keyboard ? (
                   <DateField
-                    locale={adapterLocale}
                     format={format}
                     value={date}
                     onChange={(next) => {
-                      if (next?.isValid() && next.valueOf() !== value) publish(next);
+                      if (next && isValidDate(next) && next.valueOf() !== value) publish(next);
                     }}
                   />
                 ) : (

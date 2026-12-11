@@ -1,0 +1,7 @@
+{
+  "id": "component:tooltip",
+  "kind": "component",
+  "summary": "Tooltip as compound parts (Tooltip.Root, Trigger, Popup, Arrow) over the same tooltip Popover renders; controlled by Root's open. For a ready-made hover tooltip use Popover.",
+  "keywords": ["tooltip", "parts", "compound", "trigger", "popup", "arrow", "render prop"],
+  "tags": ["overlays", "ui", "accessibility"]
+}

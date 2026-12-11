@@ -143,7 +143,11 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
   // MUI `<Box><FormControl fullWidth><Select>` on the own core (queue 2.5): the bare FormControl + Select shape of
   // SelectTextField; Select's own props land on the input root (`slotProps.input`).
   return (
-    <div className={classNames('vanguard-input', 'vanguard-searchable-select-input', 'MuiBox-root')}>
+    <div
+      className={classNames('vanguard-input', 'vanguard-searchable-select-input', 'MuiBox-root')}
+      data-slot="searchable-select"
+      data-open={isOpen ? '' : undefined}
+    >
       <SelectTextField
         bare
         select

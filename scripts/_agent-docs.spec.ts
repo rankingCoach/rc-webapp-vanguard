@@ -1,10 +1,10 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 // @ts-expect-error: plain .mjs generator without type declarations
-import { generate, parseEntryExports, scrapeSlots } from './generate-agent-docs.mjs';
+import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSource } from './generate-agent-docs.mjs';
 
 /**
  * docs/ is build output of scripts/generate-agent-docs.mjs (gitignored, shipped in the tarball). This spec generates it
@@ -68,6 +68,26 @@ describe('agent docs (docs/)', () => {
     }
   });
 
+  it('scrapeSlots reads data-slot in JSX and in object-key form (props objects passed to an element)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vg-slots-'));
+    try {
+      const file = join(dir, 'Fixture.tsx');
+      writeFileSync(
+        file,
+        [
+          "export const A = () => <div data-slot=\"fx-root\" data-open=\"\" />;",
+          "export const B = () => <div data-slot={'fx-braced'} />;",
+          "const props = { type: 'button', 'data-slot': 'fx-trigger' };",
+          'const other = { "data-slot": "fx-listbox", className: x };',
+          "const notASlot = { 'data-slot': slotName };",
+        ].join('\n'),
+      );
+      expect(scrapeSlots(file).slots).toEqual(['fx-braced', 'fx-listbox', 'fx-root', 'fx-trigger']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('contain no local paths, e-mail addresses or internal hostnames; examples stay short', () => {
     for (const f of listFiles(fresh)) {
       const text = readFileSync(join(fresh, f), 'utf8');
@@ -87,6 +107,90 @@ describe('agent docs (docs/)', () => {
       .filter((f) => /\.(tsx?|jsx?|s?css)$/.test(f))
       .filter((f) => /from\s+['"][^'"]*\/(docs|skills)\//.test(readFileSync(join(root, 'src', f), 'utf8')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('agent docs: compound parts', () => {
+  // The statics each component carries in code today (Object.assign / plain object in its export module).
+  const EXPECTED: Record<string, string[]> = {
+    Autocomplete: ['Root', 'Input', 'Listbox', 'Option'],
+    Menu: ['Root', 'Trigger', 'Popup', 'Item'],
+    Modal: ['Root', 'Header', 'Body', 'Footer'],
+    ToggleButtonGroup: ['Root', 'Item'],
+    Tooltip: ['Root', 'Trigger', 'Popup', 'Arrow'],
+  };
+  const page = (name: string) => readFileSync(join(fresh, 'components', `${name}.md`), 'utf8');
+  const partsOf = (md: string) => {
+    const section = md.split(/^## Parts$/m)[1]?.split(/^## /m)[0] ?? '';
+    return [...section.matchAll(/^\| `([A-Za-z]+)\.([A-Za-z]+)` \|/gm)].map((m) => [m[1], m[2]]);
+  };
+
+  it('a Parts table on exactly the components with statics, one row per static, in code order', () => {
+    const withParts = listFiles(join(fresh, 'components')).filter((f) => /^## Parts$/m.test(readFileSync(join(fresh, 'components', f), 'utf8')));
+    expect(withParts).toEqual(Object.keys(EXPECTED).map((n) => `${n}.md`));
+    for (const [name, parts] of Object.entries(EXPECTED)) {
+      expect(partsOf(page(name)), name).toEqual(parts.map((p) => [name, p]));
+      expect(staticsOfSource(readFileSync(join(root, sources[name]), 'utf8'), name), name).toEqual(parts);
+    }
+  });
+
+  it('the statics parser reads Object.assign(<any id>, {…}) and a plain object, nothing else', () => {
+    expect(staticsOfSource('export const M = Object.assign(Mono, { Root: R, Item });', 'M')).toEqual(['Root', 'Item']);
+    expect(staticsOfSource('export const T: X = { Root: R, Popup: P } as const;', 'T')).toEqual(['Root', 'Popup']);
+    expect(staticsOfSource('export const B = forwardRef(() => null);', 'B')).toBeNull();
+    expect(staticsOfSource('export const S = { a: 1 };', 'S')).toBeNull();
+    expect(staticsOfSource('const M = Object.assign(Mono, { Root: R });', 'M')).toBeNull();
+  });
+
+  it('drift guard: the build fails when the documented parts and the statics in code differ', () => {
+    expect(() => partsRows('Menu', ['Root', 'Trigger', 'Popup', 'Item'])).not.toThrow();
+    expect(() => partsRows('Menu', ['Root', 'Trigger', 'Popup', 'Item', 'List'])).toThrow(/Menu.*List/);
+    expect(() => partsRows('Menu', ['Root', 'Trigger', 'Popup'])).toThrow(/Menu.*Item/);
+    expect(() => partsRows('Select', ['Root', 'Value'])).toThrow(/Select/);
+    expect(() => partsRows('Modal', null)).toThrow(/Modal/);
+    expect(partsRows('Button', null)).toBeNull();
+  });
+
+  it('Menu lists exactly the onOpenChange reasons of MenuOpenChangeDetails, in order', () => {
+    const src = readFileSync(join(root, 'src', 'core', 'Menu', 'MenuParts.tsx'), 'utf8');
+    const union = src.match(/reason:\s*([^;]+);/)?.[1] ?? '';
+    const literals = [...union.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(literals.length).toBeGreaterThan(0);
+    const row = page('Menu').match(/^\| `Menu\.Root` \|.*$/m)?.[0] ?? '';
+    const listed = row.match(/reason: (.*?)\./)?.[1] ?? '';
+    expect([...listed.matchAll(/`([^`]+)`/g)].map((m) => m[1])).toEqual(literals);
+  });
+
+  it('Tooltip (parts only) is Kind: parts and listed with the components; llms.txt explains parts', () => {
+    expect(page('Tooltip')).toMatch(/^- Kind: parts$/m);
+    const llms = readFileSync(join(fresh, 'llms.txt'), 'utf8');
+    const components = llms.split('### Components')[1].split('### ')[0];
+    expect(components).toContain('[Tooltip](components/Tooltip.md)');
+    expect(llms).toMatch(/^## Compound parts$/m);
+    for (const name of Object.keys(EXPECTED)) expect(llms.split('## Compound parts')[1].split(/^## /m)[0], name).toContain(name);
+  });
+
+  it('says where the WordPress bundle exports the component without its parts', () => {
+    expect(page('Autocomplete')).toMatch(/^- WordPress bundle: yes \(without the parts\)$/m);
+    for (const name of ['Menu', 'Modal', 'ToggleButtonGroup', 'Tooltip']) expect(page(name), name).toMatch(/^- WordPress bundle: no$/m);
+  });
+
+  it('names only data-slot values that exist in src (either JSX or object-key form)', () => {
+    const real = new Set<string>();
+    for (const f of listFiles(join(root, 'src')).filter((x) => /\.tsx?$/.test(x) && !/\.(spec|stories)\./.test(x))) {
+      const text = readFileSync(join(root, 'src', f), 'utf8');
+      for (const m of text.matchAll(/['"]?data-slot['"]?\s*[=:]\s*\{?\s*['"`]([a-z0-9-]+)['"`]/g)) real.add(m[1]);
+    }
+    for (const name of Object.keys(EXPECTED)) {
+      const section = page(name).split(/^## Parts$/m)[1].split(/^## /m)[0];
+      for (const row of section.matchAll(/^\| `[A-Za-z.]+` \| (.*?) \|/gm)) {
+        for (const m of row[1].matchAll(/`([a-z][a-z0-9-]*)`/g)) expect(real.has(m[1]), `${name}: ${m[1]}`).toBe(true);
+      }
+    }
+  });
+
+  it('every documented part names a component that has a PARTS entry', () => {
+    expect(Object.keys(PARTS).sort()).toEqual(Object.keys(EXPECTED).sort());
   });
 });
 

@@ -1,6 +1,6 @@
 import { dateService } from '@services/date.service';
 import { translationService } from '@services/translation.service';
-import moment from 'moment';
+import { addHours } from 'date-fns';
 import React from 'react';
 
 export interface EventsIllustrationProps {}
@@ -158,7 +158,7 @@ export const EventsIllustration = (props: EventsIllustrationProps) => {
           letterSpacing="0em"
         >
           <tspan x="0" y="8.20388">
-            {dateService.dateAndTimeFormat(moment().add(3, 'hour').toDate())}
+            {dateService.dateAndTimeFormat(addHours(new Date(), 3))}
           </tspan>
         </text>
         <rect x="141.039" y="97.8467" width="43.6324" height="3.39703" rx="1.69851" fill="#040506" fillOpacity="0.2" />
@@ -453,7 +453,7 @@ export const EventsIllustration = (props: EventsIllustrationProps) => {
           letterSpacing="0em"
         >
           <tspan x="0" y="8.20388">
-            {dateService.dateAndTimeFormat(moment().add(3, 'hour').toDate())}
+            {dateService.dateAndTimeFormat(addHours(new Date(), 3))}
           </tspan>
         </text>
         <rect x="213.039" y="151.847" width="43.6324" height="3.39703" rx="1.69851" fill="#040506" fillOpacity="0.3" />

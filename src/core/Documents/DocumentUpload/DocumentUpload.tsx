@@ -87,7 +87,7 @@ export const DocumentUpload = (props: DocumentUploadProps) => {
   };
 
   return (
-    <ComponentContainer testId={testId} className={styles.container}>
+    <ComponentContainer data-slot="document-upload" testId={testId} className={styles.container}>
       <Text type={TextTypes.textHelp} fontWeight={FontWeights.medium}>
         {documentName}
       </Text>

@@ -2,7 +2,6 @@ import '@testing-library/jest-dom/vitest';
 
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { render } from '../../../../test-utils/test-utils';
 import { resetIgnoredMuiPropWarnings } from '../../_internal/warn-ignored-mui-props';
 import { PopoverPopper } from './PopoverPopper';

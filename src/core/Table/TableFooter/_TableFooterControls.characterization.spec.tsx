@@ -47,7 +47,8 @@ const renderCase = async ({ pagination, el }: (typeof cases)[number]) => {
   const { container, unmount } = render(<TableProvider.Provider value={ctx}>{el}</TableProvider.Provider>);
   const ctas = container.querySelectorAll('[data-slot="cta-with-icon"]').length;
   await waitFor(() => expect(container.querySelectorAll('[data-slot="icon"]').length).toBe(ctas));
-  const html = container.innerHTML;
+  // The fixture predates StyledSVG's slot; _StyledSVG.dataSlot.spec asserts that one attribute, so only it is stripped.
+  const html = container.innerHTML.replaceAll(' data-slot="styled-svg"', '');
   unmount();
   return html;
 };

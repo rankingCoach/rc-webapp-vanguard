@@ -18,6 +18,8 @@ const normalize = (html: string) =>
     .replace(/ class=""/g, '')
     .replace(/ data-vg-core=""/g, '')
     .replace(/ data-slot="[^"]*"/g, '')
+    // Own UI SDK state attribute (arch stream gap 2), absent from MUI's output: exact name only.
+    .replace(/ data-open=""/g, '')
     // The own z-index is inline (MUI: an sx emotion class); its computed value is checked by PopoverModal's specs.
     .replace(/ ?z-index: \d+;/g, '');
 

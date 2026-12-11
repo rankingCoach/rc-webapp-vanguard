@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDatePatternFromLocale } from '../../helpers/locale';
 import { DateFieldReference, type DateFieldFixtureProps } from './_DateField.mui-reference';
-import { DateField } from './DateField';
+import { DateFieldOwn as DateField } from './_date-picker-own-fixture.reference';
 import { clearDate, dateSection, serializedDateInput } from './date-picker-sections.test-helper';
 
 const date = (iso: string, locale = 'en') => moment(iso, moment.ISO_8601).locale(locale);

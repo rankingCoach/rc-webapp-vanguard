@@ -1,6 +1,7 @@
 import './RadioButton.scss';
 
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
 import React, { ReactNode } from 'react';
@@ -48,6 +49,9 @@ export const RadioButton = <ValueType,>(props: RadioButtonProps<ValueType>) => {
 
   return (
     <ComponentContainer
+      data-slot="radio-button"
+      data-checked={dataFlag(checked)}
+      data-disabled={dataFlag(disabled)}
       className={classNames('RadioButton', theme, checked ? 'checked' : '', disabled ? 'disabled' : '')}
     >
       <label className={classNames('RadioButton-label', labelClassName)}>

@@ -1,6 +1,6 @@
 import { createDatePickerRange } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import { TextReplacements } from '@vanguard/Text/Text';
-import moment from 'moment';
+import { subDays, subMonths } from 'date-fns';
 import { StaticRange } from 'react-date-range';
 
 export type StaticRangeWithDefault = StaticRange & {
@@ -18,8 +18,8 @@ export const useDateRangePickerStaticRanges = () => {
   return [
     createDatePickerRange({
       id: 'last-14-days',
-      startDate: moment().subtract(14, 'day').toDate(),
-      endDate: moment().toDate(),
+      startDate: subDays(new Date(), 14),
+      endDate: new Date(),
       label: 'Last %day_value% days',
       replacements: {
         day_value: 14,
@@ -28,8 +28,8 @@ export const useDateRangePickerStaticRanges = () => {
     }),
     createDatePickerRange({
       id: 'last-30-days',
-      startDate: moment().subtract(30, 'day').toDate(),
-      endDate: moment().toDate(),
+      startDate: subDays(new Date(), 30),
+      endDate: new Date(),
       label: 'Last %day_value% days',
       replacements: {
         day_value: 30,
@@ -37,8 +37,8 @@ export const useDateRangePickerStaticRanges = () => {
     }),
     createDatePickerRange({
       id: 'last-6-months',
-      startDate: moment().subtract(6, 'month').toDate(),
-      endDate: moment().toDate(),
+      startDate: subMonths(new Date(), 6),
+      endDate: new Date(),
       label: 'Last %month_value% months',
       replacements: {
         month_value: 6,
@@ -46,8 +46,8 @@ export const useDateRangePickerStaticRanges = () => {
     }),
     createDatePickerRange({
       id: 'last-12-months',
-      startDate: moment().subtract(12, 'month').toDate(),
-      endDate: moment().toDate(),
+      startDate: subMonths(new Date(), 12),
+      endDate: new Date(),
       label: 'Last %month_value% months',
       replacements: {
         month_value: 12,
@@ -55,8 +55,8 @@ export const useDateRangePickerStaticRanges = () => {
     }),
     createDatePickerRange({
       id: 'last-18-months',
-      startDate: moment().subtract(18, 'month').toDate(),
-      endDate: moment().toDate(),
+      startDate: subMonths(new Date(), 18),
+      endDate: new Date(),
       label: 'Last %month_value% months',
       replacements: {
         month_value: 18,

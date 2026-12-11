@@ -1,8 +1,8 @@
 import { InputAdornment } from '../../primitives/react/TextField/InputAdornment';
 import './DateRangeInput.scss';
 
+import { formatLegacy, isValidDate, parseLegacy } from '@helpers/_internal/legacy-date';
 import { InputBase, rcInputBaseProps } from '@vanguard/_internal/InputBase/InputBase';
-import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { Button, ButtonSizes, ButtonTypes } from '../Button/Button';
@@ -54,8 +54,8 @@ export const DateRangeInput = (props: Props) => {
       const startDate = e?.data?.selection?.startDate;
       const endDate = e?.data?.selection?.endDate;
       if (startDate && endDate) {
-        const startDateFormatted = moment(startDate).format('YYYY-MM-DD');
-        const endDateFormatted = moment(endDate).format('YYYY-MM-DD');
+        const startDateFormatted = formatLegacy(parseLegacy(startDate), 'YYYY-MM-DD');
+        const endDateFormatted = formatLegacy(parseLegacy(endDate), 'YYYY-MM-DD');
         let formattedValue = `${startDateFormatted}_${endDateFormatted}`;
         if (formatFn && typeof formatFn === 'function') {
           formattedValue = formatFn(formattedValue);
@@ -84,12 +84,12 @@ export const DateRangeInput = (props: Props) => {
         val = reverseFormatFn(val);
       }
       const valSplit = val.split('_');
-      const startDateMoment = moment(valSplit[0]);
-      const endDateMoment = moment(valSplit[1]);
+      const startDateParsed = parseLegacy(valSplit[0]);
+      const endDateParsed = parseLegacy(valSplit[1]);
 
-      if (startDateMoment.isValid() && endDateMoment.isValid()) {
-        initialValue.startDate = startDateMoment;
-        initialValue.endDate = endDateMoment;
+      if (isValidDate(startDateParsed) && isValidDate(endDateParsed)) {
+        initialValue.startDate = startDateParsed;
+        initialValue.endDate = endDateParsed;
       }
     }
 
@@ -107,7 +107,11 @@ export const DateRangeInput = (props: Props) => {
   delete inputProps.inputFormatter;
 
   return (
-    <ComponentContainer className={'DateRangeInput-container'}>
+    <ComponentContainer
+      className={'DateRangeInput-container'}
+      data-slot="date-range-input"
+      data-disabled={props.disabled ? '' : undefined}
+    >
       <InputBase
         inputRef={inputRef}
         formconfig={formconfig}

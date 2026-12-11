@@ -2,9 +2,9 @@ import './Snackbar.scss';
 
 import React from 'react';
 import { Snackbar as OwnSnackbar } from '../../primitives/react/Snackbar/Snackbar';
-import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import type { VanguardSnackbarProps as SnackbarProps } from '../_internal/mui-legacy-props';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
+import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
 type Props = {} & SnackbarProps;
@@ -42,7 +42,7 @@ export const Snackbar = (inProps: Props) => {
   ) as Props;
 
   return (
-    <ComponentContainer className={'Snackbar-container'}>
+    <ComponentContainer className={'Snackbar-container'} data-slot="snackbar-container">
       {/* Always hand an onClose (the auto-hide timer is only scheduled with one, as in MUI's useSnackbar). */}
       <OwnSnackbar
         {...props}

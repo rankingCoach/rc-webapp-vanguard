@@ -28,7 +28,7 @@ export const AcceptModal = (props: Props) => {
     hideHeaderCloseBtn = false,
   } = props;
   return (
-    <ComponentContainer className={'AcceptModal-container'}>
+    <ComponentContainer data-slot="accept-modal" className={'AcceptModal-container'}>
       <Modal className="accept-modal" width={'672px'}>
         <ModalHeader
           hideHeaderCloseBtn={hideHeaderCloseBtn}

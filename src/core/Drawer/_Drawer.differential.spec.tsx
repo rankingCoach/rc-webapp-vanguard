@@ -20,6 +20,8 @@ const normalize = (html: string) =>
     .replace(/ data-vg-core=""/g, '')
     .replace(/ data-slot="[^"]*"/g, '')
     .replace(/ data-anchor="(left|top|right|bottom)"/g, '')
+    // Own UI SDK state attribute (arch stream gap 2), absent from MUI's output: exact name only.
+    .replace(/ data-side="(left|top|right|bottom)"/g, '')
     .replace(/ data-docked=""/g, '')
     .replace(/ data-(open|disabled|selected|focus-visible|highlighted|checked|pressed|focused|filled)=""/g, '')
     .replace(/ vg-typography-vanguard/g, '')

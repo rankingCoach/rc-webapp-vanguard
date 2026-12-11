@@ -96,8 +96,12 @@ export const Drawer = (props: DrawerProps) => {
   const paperElevation = variant === 'temporary' ? 16 : 0;
   const paper = (
     <div
+      data-slot="drawer-paper"
       data-vg-core=""
       data-anchor={anchor}
+      // UI SDK state attributes; consumer slotProps.paper spreads after and still wins.
+      data-side={anchor}
+      data-open={variant === 'permanent' || open ? '' : undefined}
       data-docked={variant === 'temporary' ? undefined : ''}
       className={cx(
         'MuiPaper-root MuiPaper-elevation',

@@ -176,6 +176,7 @@ export const DonutChart = (props: DonutChartProps) => {
    */
   return (
     <ComponentContainer
+      data-slot="donut-chart"
       className={styles.donut}
       testId={testId ?? 'DonutChart'}
       style={{ height: showLegend ? 203 : '' }}

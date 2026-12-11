@@ -19,6 +19,11 @@ const describeTree = (el: Element): Node => ({
   attrs: el
     .getAttributeNames()
     .filter((n) => n !== 'class' && n !== 'style')
+    // Own UI SDK part/state attributes on the button (arch stream gap 2), absent from the MUI-era reference: exact
+    // name (and value for the slot) only; every other attribute, data-slot=text included, still compares.
+    .filter(
+      (n) => n !== 'data-disabled' && n !== 'data-pressed' && !(n === 'data-slot' && el.getAttribute(n) === 'button'),
+    )
     .sort()
     .map((n) => `${n}=${el.getAttribute(n)}`),
   style: el.getAttribute('style'),

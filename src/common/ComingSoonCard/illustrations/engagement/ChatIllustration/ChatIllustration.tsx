@@ -1,6 +1,6 @@
 import { dateService } from '@services/date.service';
 import { translationService } from '@services/translation.service';
-import moment from 'moment';
+import { subDays } from 'date-fns';
 import React from 'react';
 
 export interface ChatIllustrationProps {}
@@ -370,7 +370,7 @@ export const ChatIllustration = (props: ChatIllustrationProps) => {
           letterSpacing="0.0003em"
         >
           <tspan x="85.8696" y="4.71151">
-            {dateService.dayAndMonthFormat(moment().subtract(1, 'day').toDate())}
+            {dateService.dayAndMonthFormat(subDays(new Date(), 1))}
           </tspan>
         </text>
         <g clipPath="url(#clip11_21600_62154)">

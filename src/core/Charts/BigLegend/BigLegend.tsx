@@ -28,7 +28,12 @@ export const BigLegend = (props: BigLegendProps) => {
   const { bigLegendData, testId = 'BigLegendTestId', isLoading, style, ...bigLegendItemPropsToOverwrite } = props;
 
   return (
-    <ComponentContainer className={classNames(styles.bigLegendContainer)} style={style} testId={testId}>
+    <ComponentContainer
+      data-slot="big-legend"
+      className={classNames(styles.bigLegendContainer)}
+      style={style}
+      testId={testId}
+    >
       <Render if={isLoading}>
         <ChartsPlaceholder />
       </Render>

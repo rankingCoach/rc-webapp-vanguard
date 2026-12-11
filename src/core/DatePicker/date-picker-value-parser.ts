@@ -1,5 +1,5 @@
+import { isForeignMoment } from '@helpers/_internal/legacy-date';
 import { formatDate } from '@helpers/format-utils';
-import moment from 'moment';
 
 export const datePickerValueParser = (value: unknown): string | undefined => {
   switch (typeof value) {
@@ -12,7 +12,8 @@ export const datePickerValueParser = (value: unknown): string | undefined => {
         return undefined;
       }
 
-      if (moment.isMoment(value)) {
+      // a consumer moment (Vanguard ships no moment of its own)
+      if (isForeignMoment(value)) {
         return formatDate(value, false);
       }
 

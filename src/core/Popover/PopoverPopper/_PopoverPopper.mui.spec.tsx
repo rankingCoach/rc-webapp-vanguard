@@ -9,7 +9,6 @@ import '@testing-library/jest-dom/vitest';
 import { PopoverPopper } from '@vanguard/Popover/PopoverPopper/PopoverPopper';
 import React from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
-
 import { render, screen, waitFor } from '../../../../test-utils/test-utils';
 
 const anchors: HTMLElement[] = [];
@@ -22,7 +21,9 @@ const makeAnchor = () => {
 
 describe('PopoverPopper (MUI Popper) contract', () => {
   afterEach(() => {
-    anchors.splice(0).forEach((anchor) => { anchor.remove(); });
+    anchors.splice(0).forEach((anchor) => {
+      anchor.remove();
+    });
   });
 
   test('open: portals to body with role="tooltip" and class "vanguard-popover"', () => {

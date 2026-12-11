@@ -31,6 +31,7 @@ export const Backdrop = (props: BackdropProps) => {
         className={cx('MuiBackdrop-root', invisible ? 'MuiBackdrop-invisible' : '', className)}
         data-slot="backdrop"
         data-vg-core=""
+        data-open={open ? '' : undefined}
         style={zIndex !== undefined ? { zIndex } : undefined}
       >
         {children}

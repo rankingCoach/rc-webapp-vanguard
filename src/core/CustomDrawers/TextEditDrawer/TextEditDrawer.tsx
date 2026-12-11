@@ -37,7 +37,7 @@ export const TextEditDrawer = (props: TextEditDrawerProps) => {
   const isRestoreToDefaultButtonDisabled = useMemo(() => innerValue === defaultValue, [defaultValue, innerValue]);
 
   return (
-    <div className={styles.textEditDrawerContainer}>
+    <div data-slot="text-edit-drawer" className={styles.textEditDrawerContainer}>
       <Text className={styles.textEditDrawerTitle} fontWeight={FontWeights.bold} type={TextTypes.heading2}>
         {title}
       </Text>

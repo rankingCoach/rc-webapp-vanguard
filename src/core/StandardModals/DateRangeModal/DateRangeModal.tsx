@@ -20,7 +20,7 @@ export const DateRangeModal = (props: Props) => {
     setData(rangesByKey);
   };
   return (
-    <ComponentContainer className={'DateRangeModal-container'}>
+    <ComponentContainer data-slot="date-range-modal" className={'DateRangeModal-container'}>
       <Modal {...props}>
         <ModalBody>
           <DateRange inputRanges={[]} showDateDisplay={false} {...props} onChange={onDateRangeChange} />

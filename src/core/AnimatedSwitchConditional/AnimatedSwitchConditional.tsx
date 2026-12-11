@@ -82,10 +82,11 @@ export const AnimatedSwitchConditional = (props: Props) => {
   }
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div data-slot="animated-switch-conditional" style={{ position: 'relative' }}>
       {transition((style, item) =>
         item ? (
           <animated.div
+            data-slot="animated-switch-conditional-item"
             className={className}
             style={{
               ...style,

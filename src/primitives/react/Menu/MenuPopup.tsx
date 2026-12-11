@@ -1,6 +1,7 @@
 // Ported from @mui/material@9.5.0 Menu/Menu.js, Popover/Popover.js (MIT)
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { popoverPopupVars } from '../../core/popup-vars';
 import { OriginH, OriginV, popoverPosition } from '../../core/position';
 import { GROW_HIDDEN_TRANSFORM, growTransition } from '../../core/transition';
 import { cx } from '../class-names';
@@ -76,17 +77,21 @@ export const MenuPopup = (props: MenuPopupProps) => {
 
   // The last position written per paper node. The browser serialises style values (transform-origin as "0px 0px"), so
   // comparing with what was written, not with `paper.style`, is what lets idle re-renders skip the write.
-  const written = useRef<{ paper: HTMLElement | null; top: string; left: string; origin: string }>({
-    paper: null,
-    top: '',
-    left: '',
-    origin: '',
-  });
+  const written = useRef<{
+    paper: HTMLElement | null;
+    top: string;
+    left: string;
+    origin: string;
+    side: string;
+    anchorWidth: string;
+    availableHeight: string;
+  }>({ paper: null, top: '', left: '', origin: '', side: '', anchorWidth: '', availableHeight: '' });
   const position = useCallback(() => {
     const paper = paperRef.current;
     if (!paper || !anchorEl) return;
+    const anchorRect = anchorEl.getBoundingClientRect();
     const p = popoverPosition({
-      anchorRect: anchorEl.getBoundingClientRect(),
+      anchorRect,
       element: { width: paper.offsetWidth, height: paper.offsetHeight },
       anchorOrigin,
       transformOrigin,
@@ -94,11 +99,34 @@ export const MenuPopup = (props: MenuPopupProps) => {
       marginThreshold,
     });
     // Idle re-renders write nothing: only a changed position touches the paper's style.
-    const last = written.current.paper === paper ? written.current : { paper, top: '', left: '', origin: '' };
+    const last =
+      written.current.paper === paper
+        ? written.current
+        : { paper, top: '', left: '', origin: '', side: '', anchorWidth: '', availableHeight: '' };
     if (last.top !== p.top) paper.style.top = p.top;
     if (last.left !== p.left) paper.style.left = p.left;
     if (last.origin !== p.transformOrigin) paper.style.transformOrigin = p.transformOrigin;
-    written.current = { paper, top: p.top, left: p.left, origin: p.transformOrigin };
+    // UI SDK popup contract (values only; Vanguard's CSS does not read them): side, anchor width, room on that side.
+    const vars = popoverPopupVars(
+      anchorRect,
+      { top: Number.parseFloat(p.top) || 0, height: paper.offsetHeight },
+      window.innerHeight,
+      marginThreshold ?? 0,
+    );
+    if (last.side !== vars.side) paper.setAttribute('data-side', vars.side);
+    if (last.anchorWidth !== vars.anchorWidth) paper.style.setProperty('--anchor-width', vars.anchorWidth);
+    if (last.availableHeight !== vars.availableHeight) {
+      paper.style.setProperty('--available-height', vars.availableHeight);
+    }
+    written.current = {
+      paper,
+      top: p.top,
+      left: p.left,
+      origin: p.transformOrigin,
+      side: vars.side,
+      anchorWidth: vars.anchorWidth,
+      availableHeight: vars.availableHeight,
+    };
   }, [anchorEl, anchorOrigin, transformOrigin, marginThreshold]);
   // Callers pass anchorOrigin/transformOrigin as inline objects (Menu.tsx defaults), so `position` is a new function on
   // most renders. The effects read it through a ref: a re-render must not restart the Grow enter or re-add listeners.

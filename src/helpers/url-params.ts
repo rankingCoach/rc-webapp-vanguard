@@ -27,7 +27,7 @@ export const setLocalToUrl = (local: MutableRefObject<HTMLInputElement> | null, 
 };
 
 export const getQueryParam = (param: string): string => {
-  const searchParams = new URLSearchParams(window.location.search);
+  const searchParams = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
   return searchParams.get(param) || '';
 };
 

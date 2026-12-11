@@ -173,7 +173,7 @@ const LineChart = (props: LineChartProps) => {
    * ---
    */
   return (
-    <div data-testid={testId} className={classNames('lineChart-container')}>
+    <div data-slot="line-chart" data-testid={testId} className={classNames('lineChart-container')}>
       <Render if={isLoading}>
         <ChartsPlaceholder />
       </Render>

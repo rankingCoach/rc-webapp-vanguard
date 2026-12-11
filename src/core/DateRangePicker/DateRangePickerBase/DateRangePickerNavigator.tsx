@@ -6,12 +6,12 @@ import {
   justifyContentBetween,
   justifyContentCenter,
 } from '@globalStyles';
+import { formatLegacy, parseLegacy, weekdaysShortEn } from '@helpers/_internal/legacy-date';
 import { classNames } from '@helpers/classNames';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, Text } from '@vanguard/Text/Text';
-import moment from 'moment';
 import React from 'react';
 import { CalendarProps } from 'react-date-range';
 
@@ -21,11 +21,11 @@ export const DateRangePickerNavigator = (
   props: CalendarProps,
 ) => {
   const { showMonthArrow, locale, minDate, maxDate, showMonthAndYearPickers } = props;
-  const momentDate = moment(currFocusedDate);
-  const month = momentDate.format('MMMM');
-  const year = momentDate.year();
+  const focused = parseLegacy(currFocusedDate);
+  const month = formatLegacy(focused, 'MMMM');
+  const year = focused.getFullYear();
 
-  const weekArray = translationService.translateArray(moment.weekdaysShort(true));
+  const weekArray = translationService.translateArray(weekdaysShortEn());
 
   const iconStyles = { padding: 20, alignItemsCenter, justifyContentCenter, height: 40 };
   const daysStyles = { padding: 8, alignItemsCenter, justifyContentCenter, height: 40 };

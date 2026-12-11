@@ -1,4 +1,5 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { dataFlag } from '@helpers/data-attributes';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React from 'react';
 import SVG from 'react-inlinesvg';
@@ -49,7 +50,7 @@ export const CreditCard = (props: CreditCardProps) => {
   );
 
   return (
-    <ComponentContainer testId={testId}>
+    <ComponentContainer data-slot="credit-card" data-disabled={dataFlag(disabled)} testId={testId}>
       <SVG src={SvgIcon} width={width} height={height} />
     </ComponentContainer>
   );

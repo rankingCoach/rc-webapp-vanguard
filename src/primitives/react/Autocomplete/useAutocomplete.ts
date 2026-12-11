@@ -655,6 +655,7 @@ export function useAutocomplete<
     if (prev) {
       prev.classList.remove(`${unstable_classNamePrefix}-focused`);
       prev.classList.remove(`${unstable_classNamePrefix}-focusVisible`);
+      prev.removeAttribute('data-highlighted');
     }
     let listboxNode = listboxRef.current;
     if (listboxRef.current.getAttribute('role') !== 'listbox') {
@@ -675,6 +676,8 @@ export function useAutocomplete<
       return;
     }
     option.classList.add(`${unstable_classNamePrefix}-focused`);
+    // UI SDK state attribute: the data twin of the focused class (arch stream gap 2).
+    option.setAttribute('data-highlighted', '');
     if (reason === 'keyboard') {
       option.classList.add(`${unstable_classNamePrefix}-focusVisible`);
     }
@@ -1619,6 +1622,9 @@ export function useAutocomplete<
         'data-option-index': index,
         'aria-disabled': disabled,
         'aria-selected': selected,
+        // UI SDK state attributes (present-or-absent), next to the ARIA ones.
+        'data-selected': selected ? '' : undefined,
+        'data-disabled': disabled ? '' : undefined,
       };
     },
     id,

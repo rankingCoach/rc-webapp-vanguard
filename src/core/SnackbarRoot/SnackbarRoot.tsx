@@ -46,7 +46,7 @@ export const SnackbarRoot = (props: Props) => {
   }, []);
 
   return (
-    <section className={''}>
+    <section className={''} data-slot="snackbar-root">
       <Snackbar
         autoHideDuration={3000}
         TransitionComponent={SlideTransitionLeft}

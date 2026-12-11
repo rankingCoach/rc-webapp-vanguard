@@ -2,7 +2,6 @@ import '@testing-library/jest-dom/vitest';
 
 import React from 'react';
 import { expect, test } from 'vitest';
-
 import { fireEvent, render, screen, waitFor } from '../../../test-utils/test-utils';
 import { Popover } from './Popover';
 

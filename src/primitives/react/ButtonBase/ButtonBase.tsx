@@ -200,6 +200,8 @@ export const ButtonBase = (props: ButtonBaseProps) => {
       onTouchStart={touch('start', onTouchStart)}
       onTouchEnd={touch('stop', onTouchEnd)}
       onTouchMove={touch('stop', onTouchMove)}
+      // UI SDK state attribute (present-or-absent) next to Mui-disabled; a consumer data-disabled in `other` wins.
+      data-disabled={disabled ? '' : undefined}
       {...hostAttrs}
       {...other}
     >

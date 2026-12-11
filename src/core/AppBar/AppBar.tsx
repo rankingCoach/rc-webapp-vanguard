@@ -3,8 +3,8 @@ import './AppBar.scss';
 import type { AppBarProps } from '@mui/material/AppBar';
 import React from 'react';
 import { OwnAppBar } from '../../primitives/react/AppBar/AppBar';
-import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
+import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
 type Props = {} & AppBarProps;
@@ -35,7 +35,7 @@ export const AppBar = (inProps: Props) => {
   ) as Props;
 
   return (
-    <ComponentContainer className={'AppBar-container'}>
+    <ComponentContainer className={'AppBar-container'} data-slot="app-bar-container">
       <OwnAppBar {...(props as React.ComponentProps<typeof OwnAppBar>)} />
     </ComponentContainer>
   );

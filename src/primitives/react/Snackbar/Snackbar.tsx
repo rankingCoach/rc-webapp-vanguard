@@ -111,6 +111,7 @@ export const Snackbar = (props: SnackbarProps) => {
         // Own markers first: an explicit consumer data-slot wins, as on MUI (Codex review, handoff 17).
         data-slot="snackbar"
         data-vg-core=""
+        data-open={open ? '' : undefined}
         {...getRootProps({
           ...other,
           className: cx(

@@ -5,6 +5,10 @@
  * (React.ComponentProps<typeof X>, which covers forwardRef/memo and erases generics) must stay assignable to head's,
  * and head's props must not gain a non-string index signature (e.g. `data-${string}`: it makes a consumer's own props
  * interface unassignable). Removed exports and baseline `any` exports fail unless allow-listed (owner-ordered changes).
+ * `allow.changed` (A's spec 2026-12-04) allows one kind only: a per-prop "type not assignable" detail, matched
+ * exactly by { prop, before, after } (typeToString without truncation). A component's narrowing is allowed only when
+ * EVERY detail matches an entry; a removed prop, optional -> required, a new required prop, a new index signature and
+ * "props not assignable" have no allow path. An entry the comparison does not produce is stale (a finding).
  *
  * Baseline: the published package pinned in agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json,
  * fetched with `npm pack` into a cache and verified by tarball sha256 (frozen; never re-pointed silently).
@@ -86,15 +90,33 @@ let sf = program.getSourceFile(namesFile);
 const baselineNames = valueExports(sf, 'Old').filter((n) => /^[A-Z]/.test(n));
 const headNames = new Set(valueExports(sf, 'New'));
 
-// Pass 2: props aliases.
+const changedAllow = config.allow.changed ?? {};
+for (const [n, entries] of Object.entries(changedAllow)) {
+  const bad =
+    !Array.isArray(entries) ||
+    entries.some((e) => ['prop', 'before', 'after', 'reason'].some((k) => typeof e?.[k] !== 'string' || !e[k]));
+  if (bad) {
+    console.error(`allow.changed.${n}: expected [{ prop, before, after, reason }] with non-empty strings (setup error)`);
+    process.exit(2);
+  }
+}
+
+// Pass 2: props aliases. For a component with allow.changed entries also OA_/NA_: its props without the allowed ones,
+// so a fully matched component must still be assignable outside the allowed changes (A's review 2026-12-04).
 const lines = [
   "import type React from 'react';",
   "import * as Old from 'BASELINE';",
   "import * as New from 'HEAD';",
   "type CP<C> = 0 extends 1 & C ? 'ANY' : C extends React.JSXElementConstructor<any> ? React.ComponentProps<C> : 'NOT';",
+  // Distributive: a plain Omit over a union of props keeps only the common keys and erases the union.
+  'type DOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;',
 ];
 for (const n of baselineNames) {
   if (headNames.has(n)) lines.push(`export type O_${n} = CP<typeof Old.${n}>; export type N_${n} = CP<typeof New.${n}>;`);
+  if (headNames.has(n) && changedAllow[n]) {
+    const keys = [...new Set(changedAllow[n].map((e) => JSON.stringify(e.prop)))].join(' | ');
+    lines.push(`export type OA_${n} = DOmit<O_${n}, ${keys}>; export type NA_${n} = DOmit<N_${n}, ${keys}>;`);
+  }
 }
 const propsFile = path.join(work, 'props.ts');
 fs.writeFileSync(propsFile, lines.join('\n'));
@@ -111,6 +133,10 @@ if (setup.length) {
 }
 const alias = new Map();
 for (const st of sf.statements) if (ts.isTypeAliasDeclaration(st)) alias.set(st.name.text, checker.getTypeAtLocation(st.name));
+const typeText = (t) => checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation);
+const changedKey = (n, d) => JSON.stringify([n, d.prop, d.before, d.after]);
+const producedChanged = new Set();
+const renderDetail = (d) => (d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.text);
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
 
@@ -136,40 +162,55 @@ for (const n of baselineNames) {
   const details = [];
   const newIndex = extraIndex(np);
   if (newIndex.length && !extraIndex(op).length) {
-    details.push(`new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]`);
+    details.push({ text: `new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]` });
   }
   if (!checker.isTypeAssignableTo(op, np)) {
     for (const prop of checker.getPropertiesOfType(op)) {
       if (prop.name === 'key') continue; // JSX always accepts key
       const headProp = checker.getPropertyOfType(np, prop.name);
       if (!headProp) {
-        details.push(`${prop.name}: removed`);
+        details.push({ text: `${prop.name}: removed` });
         continue;
       }
       if (prop.flags & ts.SymbolFlags.Optional && !(headProp.flags & ts.SymbolFlags.Optional)) {
-        details.push(`${prop.name}: optional -> required`);
+        details.push({ text: `${prop.name}: optional -> required` });
       }
       const ot = checker.getTypeOfSymbol(prop);
       const nt = checker.getTypeOfSymbol(headProp);
       if (!checker.isTypeAssignableTo(ot, nt)) {
-        details.push(`${prop.name}: ${checker.typeToString(ot)} -> ${checker.typeToString(nt)}`);
+        details.push({ kind: 'type', prop: prop.name, before: typeText(ot), after: typeText(nt) });
       }
     }
     for (const prop of checker.getPropertiesOfType(np)) {
       if (!(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
-        details.push(`${prop.name}: new required prop`);
+        details.push({ text: `${prop.name}: new required prop` });
       }
     }
-    if (!details.length) details.push('props not assignable');
+    if (!details.length) details.push({ text: 'props not assignable' });
   }
-  if (details.length) findings.push(`${n}: ${details.join('; ')}`);
-  else compatible += 1;
+  const entries = changedAllow[n] ?? [];
+  const matches = (d) =>
+    d.kind === 'type' && entries.some((e) => e.prop === d.prop && e.before === d.before && e.after === d.after);
+  for (const d of details) if (matches(d)) producedChanged.add(changedKey(n, d));
+  const unmatched = details.filter((d) => !matches(d));
+  if (!details.length) compatible += 1;
+  else if (unmatched.length) findings.push(`${n}: ${unmatched.map(renderDetail).join('; ')}`);
+  else if (!checker.isTypeAssignableTo(alias.get(`OA_${n}`), alias.get(`NA_${n}`))) {
+    findings.push(`${n}: props not assignable outside the allowed changes`);
+  } else for (const d of details) allowed.push(`${n}.${renderDetail(d)}`);
 }
 const staleAllow = [
   ...Object.keys(config.allow.removed).filter((n) => headNames.has(n)),
   ...Object.keys(config.allow.wasAny).filter((n) => !baselineNames.includes(n)),
 ];
 for (const n of staleAllow) findings.push(`${n}: stale allow-list entry`);
+for (const [n, entries] of Object.entries(changedAllow)) {
+  for (const e of entries) {
+    if (!producedChanged.has(changedKey(n, e))) {
+      findings.push(`${n}.${e.prop}: stale allow-list entry (changed: ${e.before} -> ${e.after})`);
+    }
+  }
+}
 
 console.log(`baseline ${pkg}@${version} vs ${path.relative(ROOT, headEntry) || headEntry}`);
 console.log(`components compatible: ${compatible}; allowed (owner-ordered): ${allowed.length}; findings: ${findings.length}`);

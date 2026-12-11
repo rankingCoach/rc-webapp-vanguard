@@ -55,7 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <div className="card my-5">
+        <div data-slot="error-boundary" className="card my-5">
           <div className={classNames(dFlexColumn, justifyContentCenter, gap2, alignItemsCenter, p4)}>
             <Text type={TextTypes.heading2} fontWeight={FontWeights.bold}>
               {title}

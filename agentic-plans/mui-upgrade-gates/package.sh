@@ -47,11 +47,25 @@ node "$HERE/../../scripts/check-no-mui-runtime.mjs" "$unpacked/package" | tee "$
 # dist-wordpress/, built and packed, and none in dependencies/peerDependencies.
 node "$HERE/../../scripts/check-no-redux-runtime.mjs" "$ROOT" | tee "$PACKAGE_FIXTURE_OUT/no-redux-runtime.txt" || mui_out=1
 node "$HERE/../../scripts/check-no-redux-runtime.mjs" "$unpacked/package" | tee "$PACKAGE_FIXTURE_OUT/no-redux-runtime-pack.txt" || mui_out=1
-if [ "$mui_out" -ne 0 ]; then echo "MUI-out / Redux-out gate FAILED (eager-mui --assert-zero, no-mui-runtime or no-redux-runtime)" >&2; [ "$fixture" -ne 0 ] || fixture=1; fi
+# moment removal (owner 2026-12-04, date-fns only): no moment package imported, referenced or bundled by dist/ and
+# dist-wordpress/ (built and packed), none declared, and none installed in the package-fixture consumers (transitive).
+node "$HERE/../../scripts/check-no-moment-runtime.mjs" "$ROOT" | tee "$PACKAGE_FIXTURE_OUT/no-moment-runtime.txt" || mui_out=1
+node "$HERE/../../scripts/check-no-moment-runtime.mjs" "$unpacked/package" | tee "$PACKAGE_FIXTURE_OUT/no-moment-runtime-pack.txt" || mui_out=1
+node "$HERE/../../scripts/check-no-moment-runtime.mjs" --installed "$PACKAGE_FIXTURE_OUT"/{default,wp}-{declared,mui} | tee "$PACKAGE_FIXTURE_OUT/no-moment-installed.txt" || mui_out=1
+if [ "$mui_out" -ne 0 ]; then echo "MUI-out / Redux-out / moment-out gate FAILED (eager-mui --assert-zero, no-mui-runtime, no-redux-runtime or no-moment-runtime)" >&2; [ "$fixture" -ne 0 ] || fixture=1; fi
 # Consumer prop-type contract (watchdog 2026-11-29): packed default-entry d.ts vs the frozen .472 baseline; no exported
 # component's props may narrow or gain a non-string index signature (owner-ordered changes are allow-listed).
 if ! node "$HERE/../../scripts/check-exported-prop-types.mjs" "$unpacked/package/dist/types/index.d.ts" | tee "$PACKAGE_FIXTURE_OUT/exported-prop-types.txt"; then
   echo "Exported prop-type gate FAILED (scripts/check-exported-prop-types.mjs)" >&2; [ "$fixture" -ne 0 ] || fixture=1
+fi
+# Declaration completeness (watchdog 2026-12-06, B's TS4023): vite-plugin-dts drops a module's .d.ts on a TS error
+# and the build exits 0. Fail on any `error TS` in the build output (npm pack: stdout in pack.json, stderr in
+# pack-lifecycle.log) and on any source module without its .d.ts / dangling .d.ts import in the packed types.
+decl_logs=()
+for f in "$PACKAGE_FIXTURE_OUT/pack.json" "$PACKAGE_FIXTURE_OUT/pack-lifecycle.log"; do [ -f "$f" ] && decl_logs+=(--log "$f"); done
+[ ${#decl_logs[@]} -gt 0 ] || echo "declarations: no build log (PACKAGE_FIXTURE_TGZ given); checking the packed types only"
+if ! node "$HERE/../../scripts/check-declarations.mjs" "$unpacked/package" ${decl_logs[@]+"${decl_logs[@]}"} | tee "$PACKAGE_FIXTURE_OUT/declarations.txt"; then
+  echo "Declaration gate FAILED (scripts/check-declarations.mjs)" >&2; [ "$fixture" -ne 0 ] || fixture=1
 fi
 # CSS cascade order (watchdog 2026-12-04): packed dist/ and dist-wordpress/ vanguard.css keep the baseline rule order
 # (entry export order drives it; 6d1ba080 broke it). Allow-list: baseline/css-order-allow.json (final7's set).

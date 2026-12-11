@@ -178,7 +178,12 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
    * ---
    */
   return (
-    <ComponentContainer testId={testId} style={{ maxWidth: maxWidth, ...style }} className={className}>
+    <ComponentContainer
+      data-slot="big-legend-item"
+      testId={testId}
+      style={{ maxWidth: maxWidth, ...style }}
+      className={className}
+    >
       <div className={classNames(styles.container)}>
         {iconName && (
           <div className={styles.iconContainer}>

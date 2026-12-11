@@ -1,5 +1,6 @@
 import { useHover } from '@custom-hooks/use-hover';
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { Avatar, AvatarIcon, AvatarProps } from '@vanguard/Avatar/Avatar';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { Form } from '@vanguard/Form/Form';
@@ -72,6 +73,9 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
     <Form config={formConfig}>
       <div
         ref={ref}
+        data-slot="avatar-checkbox"
+        data-checked={dataFlag(checked)}
+        data-disabled={dataFlag(disabled)}
         data-testid={'avatar-checkbox-container'}
         className={classNames(
           styles.container,
@@ -93,6 +97,7 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
         <Popover message={popoverMessage} replacements={replacements}>
           <>
             <span
+              data-slot="avatar-checkbox-avatar"
               data-testid={'avatar-checkbox-test-id'}
               className={styles.avatar}
               onClick={() => {
@@ -108,7 +113,10 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
               <Avatar {...avatarProps} size={'medium-40'} greyScale={disabled && !checked} />
             </span>
             <Render if={!disabled} keepInDom={true}>
-              <span className={classNames(styles.checkbox, checked ? styles.checked : undefined)}>
+              <span
+                data-slot="avatar-checkbox-check"
+                className={classNames(styles.checkbox, checked ? styles.checked : undefined)}
+              >
                 <CheckBox
                   testId={'vanguard-checkbox-container-test-id'}
                   hovered={isHovered}

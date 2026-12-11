@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+/**
+ * Per-component entry points (arch stream step 2, review row 18), additive and build-config-free: after the library
+ * build, writes one forwarder pair per exported component directory of src/index.ts:
+ *   dist/subpaths/<Dir>.js    `export { … } from '../index-<chunk>.js'`  (the same chunks the root barrel imports)
+ *   dist/subpaths/<Dir>.d.ts  the directory's export statements of src/index.ts, pointed at dist/types
+ * package.json `exports` lists them explicitly as `./<Dir>` (no wildcard: D12 keeps wildcard subpaths removed). The
+ * root barrel, `./style.css` and `./dist/*` are untouched, so the root entry's chunks and CSS order do not change.
+ *
+ * Usage: node scripts/build-subpaths.mjs [root]                  write the forwarders (needs dist/index.js)
+ *        node scripts/build-subpaths.mjs --print-exports [root]  print the package.json exports entries
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
+const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+)/;
+
+/** Per exported component directory: its subpath name, value exports and the index.ts statements to mirror. */
+export const subpathPlan = (root) => {
+  const source = fs.readFileSync(path.join(root, 'src/index.ts'), 'utf8');
+  const plan = new Map();
+  for (const [, typeOnly, body, mod] of source.matchAll(STATEMENT)) {
+    const dir = COMPONENT_DIR.exec(mod)?.[1];
+    if (!dir) continue;
+    const entry = plan.get(dir) ?? { dir, name: dir.split('/')[1], values: [], statements: [] };
+    for (const raw of body.split(',').map((s) => s.trim()).filter(Boolean)) {
+      if (typeOnly || raw.startsWith('type ')) continue;
+      entry.values.push(raw.split(/\s+as\s+/).pop());
+    }
+    entry.statements.push({ typeOnly: Boolean(typeOnly), body: body.replace(/\s+/g, ' ').trim(), mod });
+    plan.set(dir, entry);
+  }
+  return [...plan.values()];
+};
+
+/** Root barrel: exported name → { chunk, imported } for every name it re-exports from a chunk. */
+export const barrelMap = (root) => {
+  const code = fs.readFileSync(path.join(root, 'dist/index.js'), 'utf8');
+  const local = new Map();
+  for (const [, specifiers, chunk] of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*"(\.\/[^"]+)";/g)) {
+    for (const spec of specifiers.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const [imported, as = imported] = spec.split(/\s+as\s+/);
+      local.set(as, { chunk, imported });
+    }
+  }
+  const exported = new Map();
+  for (const [, list] of code.matchAll(/export\s*\{([^}]*)\};?/g)) {
+    for (const spec of list.split(',').map((s) => s.trim()).filter(Boolean)) {
+      const [name, as = name] = spec.split(/\s+as\s+/);
+      if (local.has(name)) exported.set(as, local.get(name));
+    }
+  }
+  return exported;
+};
+
+const typesPath = (mod) => `../types/${mod.replace(/^\.\//, '').replace(/\.(tsx?|jsx?)$/, '')}`;
+
+export const writeSubpaths = (root) => {
+  const map = barrelMap(root);
+  const out = path.join(root, 'dist/subpaths');
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const plan = subpathPlan(root);
+  for (const { name, values, statements } of plan) {
+    const byChunk = new Map();
+    for (const value of values) {
+      const hit = map.get(value);
+      const from = hit ? `.${hit.chunk}` : '../index.js';
+      const spec = hit ? (hit.imported === value ? value : `${hit.imported} as ${value}`) : value;
+      byChunk.set(from, [...(byChunk.get(from) ?? []), spec]);
+    }
+    const js = [...byChunk].map(([from, specs]) => `export { ${specs.join(', ')} } from '${from}';`);
+    fs.writeFileSync(path.join(out, `${name}.js`), `${js.join('\n')}\n`);
+    const dts = statements.map(
+      ({ typeOnly, body, mod }) => `export ${typeOnly ? 'type ' : ''}{${body.replace(/^\{|\}$/g, '')}} from '${typesPath(mod)}';`,
+    );
+    fs.writeFileSync(path.join(out, `${name}.d.ts`), `${dts.join('\n')}\n`);
+  }
+  return plan.length;
+};
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const args = process.argv.slice(2);
+  const print = args[0] === '--print-exports';
+  const root = path.resolve((print ? args[1] : args[0]) ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+  if (print) {
+    const entries = Object.fromEntries(
+      subpathPlan(root).map(({ name }) => [
+        `./${name}`,
+        { types: `./dist/subpaths/${name}.d.ts`, import: `./dist/subpaths/${name}.js` },
+      ]),
+    );
+    console.log(JSON.stringify(entries, null, 2));
+  } else {
+    if (!fs.existsSync(path.join(root, 'dist/index.js'))) {
+      console.error(`missing dist/index.js under ${root}: build first`);
+      process.exit(2);
+    }
+    console.log(`dist/subpaths: ${writeSubpaths(root)} component entry points`);
+  }
+}

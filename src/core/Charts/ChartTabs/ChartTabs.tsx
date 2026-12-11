@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -49,10 +50,12 @@ export const ChartTabs = (props: ChartTabsProps) => {
   );
 
   return (
-    <ComponentContainer testId={testId} className={classNames(styles.tabs)}>
+    <ComponentContainer data-slot="chart-tabs" testId={testId} className={classNames(styles.tabs)}>
       {tabs.map((tab, index) => (
         <animated.div
           key={index}
+          data-slot="chart-tabs-tab"
+          data-selected={dataFlag(selectedTab === index)}
           data-testid={`ChartsTabs-btn-${tab.name}`}
           style={tabAnimations[index]}
           className={classNames(styles.tab, selectedTab === index && styles.selected)}

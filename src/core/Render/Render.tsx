@@ -12,14 +12,18 @@ export const Render = (props: RenderProps) => {
 
   if (keepInDom) {
     return (
-      <div style={{ display: !props.if ? 'none' : undefined }} className={props.className}>
+      <div data-slot="render" style={{ display: !props.if ? 'none' : undefined }} className={props.className}>
         {children}
       </div>
     );
   }
 
   if (props.if && props.className) {
-    return <span className={props.className}>{children}</span>;
+    return (
+      <span data-slot="render" className={props.className}>
+        {children}
+      </span>
+    );
   }
 
   if (props.if) {

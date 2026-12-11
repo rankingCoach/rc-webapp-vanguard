@@ -41,7 +41,7 @@ export const Input = (props: InputProps) => {
    * Return View
    */
   return (
-    <ComponentContainer className={className}>
+    <ComponentContainer data-slot="input" className={className}>
       <InputBase
         testId={testId}
         formFieldType={fieldType}

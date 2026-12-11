@@ -26,7 +26,6 @@ const KNOWN_UNDECLARED = [
   'lexical',
   'libphonenumber-js',
   'lottie-web',
-  'moment',
   'react-date-range',
   'react-spring',
   'rxjs',

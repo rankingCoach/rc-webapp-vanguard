@@ -1,5 +1,6 @@
 import { useHover } from '@custom-hooks/use-hover';
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -69,6 +70,9 @@ export const IconButton = (props: IconButtonProps) => {
   return (
     <Popover message={message}>
       <animated.div
+        data-slot="icon-button"
+        data-pressed={dataFlag(isActive)}
+        data-disabled={dataFlag(isDisabled)}
         ref={iconHoverRef}
         style={{ ...containerSpring, cursor: finalCursor }}
         className={classNames(styles.btn, isActive && styles.active)}

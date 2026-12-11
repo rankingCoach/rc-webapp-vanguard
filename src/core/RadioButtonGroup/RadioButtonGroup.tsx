@@ -104,7 +104,11 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
    * ---
    */
   return (
-    <ComponentContainer className={classNames('RadioButtonGroup-container')} testId={testId}>
+    <ComponentContainer
+      data-slot="radio-button-group"
+      className={classNames('RadioButtonGroup-container')}
+      testId={testId}
+    >
       <Render if={!!groupLabel}>
         <div className={classNames('RadioButtonGroup-title', getTitleClass())}>
           <Label value={groupLabel} replacements={replacements} fontWeight={groupLabelFontWeight} />

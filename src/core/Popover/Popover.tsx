@@ -134,7 +134,7 @@ export const Popover = (props: PopoverProps) => {
   function renderChildren() {
     if (wrapChildren) {
       return (
-        <span key={1} data-slot="popover-trigger">
+        <span key={1} data-slot="popover-trigger" data-open={popoverOpen ? '' : undefined}>
           {children}
         </span>
       );

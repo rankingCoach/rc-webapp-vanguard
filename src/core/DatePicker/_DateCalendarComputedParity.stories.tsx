@@ -4,7 +4,7 @@ import moment from 'moment';
 import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { DateCalendarReference } from './_DateCalendar.mui-reference';
-import { DateCalendar } from './DateCalendar';
+import { DateCalendarOwn } from './_date-picker-own-fixture.reference';
 
 type Options = {
   reduceAnimations: boolean;
@@ -24,7 +24,7 @@ const Stage = ({ reduceAnimations, ownFirst, withProvider }: Options) => {
     <div style={{ display: 'flex', gap: 24, width: 'max-content' }}>
       {(ownFirst ? ['own', 'mui'] : ['mui', 'own']).map((name) => (
         <div key={name} data-testid={name}>
-          {name === 'own' ? <DateCalendar {...options} /> : <DateCalendarReference {...options} />}
+          {name === 'own' ? <DateCalendarOwn {...options} /> : <DateCalendarReference {...options} />}
         </div>
       ))}
     </div>

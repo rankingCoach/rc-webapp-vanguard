@@ -5,14 +5,15 @@
  * Unit contract of the public API:
  * 1. `date` prop and the `date` onChange argument are UNIX SECONDS of local midnight.
  * 2. `time` prop and the `time` onChange argument are "HH:mm" (24h), also when showAmPm displays "hh:mm AM".
- * 3. The third onChange argument is a moment (date + time) or undefined when one part is missing.
+ * 3. The third onChange argument is a Date (date + time, local) or undefined when one part is missing. It was a moment
+ *    until 4.1 (moment removed; watchdog ruling 2026-12-04); the expected wall-clock strings are unchanged.
  * Title tags: `[bug-lock]` = baseline characterization, not a promised contract. Untagged = contract.
  */
 import '@testing-library/jest-dom/vitest';
 
 import userEvent from '@testing-library/user-event';
 import { OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
-import moment from 'moment';
+import { format } from 'date-fns';
 import React, { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -51,7 +52,7 @@ const callsOf = (spy: ReturnType<typeof vi.fn>) =>
   spy.mock.calls.map(([date, time, dateTime]) => [
     date,
     time,
-    dateTime === undefined ? undefined : moment.isMoment(dateTime) ? dateTime.format('YYYY-MM-DD HH:mm') : dateTime,
+    dateTime === undefined ? undefined : dateTime instanceof Date ? format(dateTime, 'yyyy-MM-dd HH:mm') : dateTime,
   ]);
 
 afterEach(() => {
@@ -108,7 +109,7 @@ describe('DateTimePicker contract: rendering', () => {
 });
 
 describe('DateTimePicker contract: onChange payload', () => {
-  test('on mount: (unix seconds of local midnight, "HH:mm", combined moment)', () => {
+  test('on mount: (unix seconds of local midnight, "HH:mm", combined Date)', () => {
     const onChange = vi.fn();
     render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />);
 
@@ -118,8 +119,8 @@ describe('DateTimePicker contract: onChange payload', () => {
     expect(String(date)).toHaveLength(10);
     expect(date).toBe(MARCH_15_2024_MIDNIGHT);
     expect(time).toBe('09:00');
-    expect(moment.isMoment(dateTime)).toBe(true);
-    expect(dateTime.format('YYYY-MM-DD HH:mm')).toBe('2024-03-15 09:00');
+    expect(dateTime).toBeInstanceOf(Date);
+    expect(format(dateTime, 'yyyy-MM-dd HH:mm')).toBe('2024-03-15 09:00');
   });
 
   test('on mount with only a date: dateTime is undefined', () => {
@@ -160,7 +161,7 @@ describe('DateTimePicker contract: onChange payload', () => {
     expect(callsOf(onChange)).toEqual([[unixSeconds(2024, 3, 20), undefined, undefined]]);
   });
 
-  test('picking a time emits the "HH:mm" string and the combined moment', async () => {
+  test('picking a time emits the "HH:mm" string and the combined Date', async () => {
     const onChange = vi.fn();
     render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />);
     onChange.mockClear();

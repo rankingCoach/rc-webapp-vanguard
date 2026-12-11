@@ -162,6 +162,10 @@ export { ListShowMore } from './core/List';
 export type { PopoverPosition, PopoverProps, PopoverTheme } from './core/Popover';
 export { Popover } from './core/Popover';
 
+// Tooltip: compound parts over the own tooltip primitive (Popover stays the ready-made tooltip)
+export type { TooltipArrowProps, TooltipPopupProps, TooltipRootProps, TooltipTriggerProps } from './core/Tooltip';
+export { Tooltip } from './core/Tooltip';
+
 // Render
 export type { RenderProps } from './core/Render';
 export { Render } from './core/Render';
@@ -213,7 +217,14 @@ export { StatusBadge } from './core/StatusBadge';
 export { StatusBadgeIcon } from './core/StatusBadge';
 
 // Autocomplete
-export type { AutocompleteOptionState, AutocompleteProps } from './core/Autocomplete';
+export type {
+  AutocompleteInputProps,
+  AutocompleteListboxProps,
+  AutocompleteOptionProps,
+  AutocompleteOptionState,
+  AutocompleteProps,
+  AutocompleteRootProps,
+} from './core/Autocomplete';
 export { Autocomplete } from './core/Autocomplete';
 
 // SVG

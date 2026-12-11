@@ -90,7 +90,7 @@ export const AreaChart = (props: AreaChartProps) => {
   ];
 
   return (
-    <ComponentContainer className={styles.container} testId={testId}>
+    <ComponentContainer data-slot="area-chart" className={styles.container} testId={testId}>
       <Render if={isLoading}>
         <ChartsPlaceholder />
       </Render>

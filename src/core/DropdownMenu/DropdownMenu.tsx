@@ -102,7 +102,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
    * Return View
    */
   return (
-    <ComponentContainer>
+    <ComponentContainer data-slot="dropdown-menu" data-open={isOpen ? '' : undefined}>
       <OwnPopper
         style={{
           zIndex,
@@ -131,7 +131,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
         {({ TransitionProps, placement }) => (
           <Fade {...TransitionProps} timeout={250}>
             <div>
-              <div className={classNames(styles.arrow)} ref={setArrowRef} />
+              <div className={classNames(styles.arrow)} ref={setArrowRef} data-slot="dropdown-menu-arrow" />
               <ClickAway onClickAway={onClickAway}>
                 <MenuList autoFocusItem={isOpen} className={styles.menu} onKeyDown={handleListKeyDown}>
                   {items.map((item, index) => {

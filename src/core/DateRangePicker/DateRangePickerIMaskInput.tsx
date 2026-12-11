@@ -1,7 +1,7 @@
+import { monthsShortEn } from '@helpers/_internal/legacy-date';
 import { translationService } from '@services/translation.service';
 import { DateRangePickerFormatter } from '@vanguard/DateRangePicker/DateRangePicker.formatter';
 import IMask from 'imask';
-import moment from 'moment';
 import React, { forwardRef, useRef } from 'react';
 import { IMaskInput } from 'react-imask';
 
@@ -14,7 +14,7 @@ interface TextMaskCustom {
 
 const DateRangePickerIMaskInputBase = (props: TextMaskCustom, ref: any) => {
   const { onChange, ...other } = props;
-  const dates = translationService.translateArray(moment.monthsShort());
+  const dates = translationService.translateArray(monthsShortEn());
   const enums = useRef([
     ...dates,
     ...dates.map((x) => capitalizeFirstLetter(x)),

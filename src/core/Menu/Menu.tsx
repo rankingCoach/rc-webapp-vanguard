@@ -6,9 +6,9 @@ import { mapLegacyModalAliases, mapLegacySlots } from '@vanguard/_internal/mui-s
 import { MenuItem, MenuItemProps } from '@vanguard/MenuItem/MenuItem';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useEffect, useRef, useState } from 'react';
-import { MenuPopup } from '../../primitives/react/Menu/MenuPopup';
-import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
+import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
+import { MenuPopupPart, MenuRoot, MenuTrigger } from './MenuParts';
 
 export type MenuItemConfig = MenuItemProps & {
   key?: React.Key;
@@ -57,7 +57,7 @@ const isModelledSlotKey = (key: string) =>
 const isModelledSlot = (slot: unknown) =>
   slot === undefined || (typeof slot === 'object' && slot !== null && Object.keys(slot).every(isModelledSlotKey));
 
-export const Menu = (inProps: MenuProps) => {
+const MenuMonolith = (inProps: MenuProps) => {
   // MUI's useThemeProps semantics without importing MUI (src/core/_internal/theme-default-props.ts, option 5.3).
   const { testId, items, children, width, height, maxWidth, maxHeight, disableEscapeKeyDown, ...rest } =
     useThemeDefaultProps(inProps as unknown as Record<string, unknown>, 'MuiMenu') as unknown as MenuProps;
@@ -128,28 +128,46 @@ export const Menu = (inProps: MenuProps) => {
 
   // Group B: the own core renders Menu (MenuPopup = ModalHost + Paper + Grow + MenuList), which covers every Menu call
   // in rc-webapp (anchorEl/open/onClose/items/anchorOrigin/transformOrigin/PaperProps/size, plan §31).
+  // Arch stream gap 1 (plan §41.4): the monolith is its own parts, Root + Popup + Item, with the same props as before.
   return (
-    <MenuPopup
+    <MenuRoot
       open={Boolean(rest.open)}
       anchorEl={(typeof rest.anchorEl === 'function' ? rest.anchorEl() : rest.anchorEl) as HTMLElement | null}
-      onClose={onCloseGuarded}
-      id={rest.id}
-      // MUI 9.5 Menu's own defaults (not Popover's): hang below the anchor, grow from the top-left corner.
-      anchorOrigin={(rest.anchorOrigin ?? { vertical: 'bottom', horizontal: 'left' }) as never}
-      transformOrigin={(rest.transformOrigin ?? { vertical: 'top', horizontal: 'left' }) as never}
-      autoFocus={rest.autoFocus !== false}
-      autoFocusItem={!rest.disableAutoFocusItem}
-      rootProps={{
-        'data-testid': testId,
-        ...(rest.ref ? { ref: rest.ref } : {}),
-        ...rootRest,
-        style: { ...(rootRest.style as React.CSSProperties | undefined), zIndex: menuZIndex },
-        className: [styles.menu, rootClass].filter(Boolean).join(' '),
+      onOpenChange={(next, details) => {
+        if (!next)
+          onCloseGuarded(details.event as object, details.reason as 'escapeKeyDown' | 'backdropClick' | 'tabKeyDown');
       }}
-      paperProps={ownPaper as never}
-      listProps={list as never}
     >
-      {children_}
-    </MenuPopup>
+      <MenuPopupPart
+        id={rest.id}
+        // MUI 9.5 Menu's own defaults (not Popover's): hang below the anchor, grow from the top-left corner.
+        anchorOrigin={(rest.anchorOrigin ?? { vertical: 'bottom', horizontal: 'left' }) as never}
+        transformOrigin={(rest.transformOrigin ?? { vertical: 'top', horizontal: 'left' }) as never}
+        autoFocus={rest.autoFocus !== false}
+        autoFocusItem={!rest.disableAutoFocusItem}
+        rootProps={{
+          'data-testid': testId,
+          ...(rest.ref ? { ref: rest.ref } : {}),
+          ...rootRest,
+          style: { ...(rootRest.style as React.CSSProperties | undefined), zIndex: menuZIndex },
+          className: [styles.menu, rootClass].filter(Boolean).join(' '),
+        }}
+        paperProps={ownPaper as never}
+        listProps={list as never}
+      >
+        {children_}
+      </MenuPopupPart>
+    </MenuRoot>
   );
 };
+
+/**
+ * `Menu`: the drop-in monolith (same props, same DOM) plus its compound parts as plain static members (UI SDK anatomy,
+ * plan §41.3, watchdog ruling (a)): `Menu.Root`, `Menu.Trigger`, `Menu.Popup`, `Menu.Item`.
+ */
+export const Menu = Object.assign(MenuMonolith, {
+  Root: MenuRoot,
+  Trigger: MenuTrigger,
+  Popup: MenuPopupPart,
+  Item: MenuItem,
+});

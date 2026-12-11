@@ -69,7 +69,7 @@ export const MultiSelectDrawer = (props: MultiSelectDrawerProps) => {
   );
 
   return (
-    <div className={styles.textEditDrawerContainer}>
+    <div data-slot="multi-select-drawer" className={styles.textEditDrawerContainer}>
       <Text className={styles.textEditDrawerTitle} fontWeight={FontWeights.bold} type={TextTypes.heading2}>
         {title}
       </Text>

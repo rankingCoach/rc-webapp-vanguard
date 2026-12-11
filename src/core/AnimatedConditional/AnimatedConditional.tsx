@@ -70,7 +70,7 @@ export const AnimatedConditional = (props: AnimatedConditionalProps) => {
   }
 
   return (
-    <animated.div data-testid={testId} className={className} style={styles}>
+    <animated.div data-slot="animated-conditional" data-testid={testId} className={className} style={styles}>
       {children}
     </animated.div>
   );

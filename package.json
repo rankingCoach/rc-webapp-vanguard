@@ -22,7 +22,7 @@
   "scripts": {
     "dev": "vite --config vite.config.app.ts",
     "build": "node scripts/analyze-dynamic-imports.js && pnpm run build-lib && pnpm run build-wordpress",
-    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
+    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
     "build-wordpress": "vite build --config vite.config.wordpress.ts && node scripts/vendor-mui-types.mjs dist-wordpress/types dist/types && node scripts/fix-dynamic-imports.js ; echo 'wp' > dist-wordpress/.version && node scripts/cleanup-wordpress-assets.js",
     "build-wordpress-no-clean": "vite build --config vite.config.wordpress.ts",
     "postinstall": "node scripts/clean-assets-based-on-vanguardrc.js",
@@ -79,6 +79,558 @@
       "require": "./dist/index.js"
     },
     "./style.css": "./dist/vanguard.css",
+    "./ComponentContainer": {
+      "types": "./dist/subpaths/ComponentContainer.d.ts",
+      "import": "./dist/subpaths/ComponentContainer.js"
+    },
+    "./Text": {
+      "types": "./dist/subpaths/Text.d.ts",
+      "import": "./dist/subpaths/Text.js"
+    },
+    "./TextHighlighted": {
+      "types": "./dist/subpaths/TextHighlighted.d.ts",
+      "import": "./dist/subpaths/TextHighlighted.js"
+    },
+    "./RelativeTime": {
+      "types": "./dist/subpaths/RelativeTime.d.ts",
+      "import": "./dist/subpaths/RelativeTime.js"
+    },
+    "./TextIcon": {
+      "types": "./dist/subpaths/TextIcon.d.ts",
+      "import": "./dist/subpaths/TextIcon.js"
+    },
+    "./Textarea": {
+      "types": "./dist/subpaths/Textarea.d.ts",
+      "import": "./dist/subpaths/Textarea.js"
+    },
+    "./Button": {
+      "types": "./dist/subpaths/Button.d.ts",
+      "import": "./dist/subpaths/Button.js"
+    },
+    "./Form": {
+      "types": "./dist/subpaths/Form.d.ts",
+      "import": "./dist/subpaths/Form.js"
+    },
+    "./CheckBox": {
+      "types": "./dist/subpaths/CheckBox.d.ts",
+      "import": "./dist/subpaths/CheckBox.js"
+    },
+    "./_internal": {
+      "types": "./dist/subpaths/_internal.d.ts",
+      "import": "./dist/subpaths/_internal.js"
+    },
+    "./IMaskInput": {
+      "types": "./dist/subpaths/IMaskInput.d.ts",
+      "import": "./dist/subpaths/IMaskInput.js"
+    },
+    "./Input": {
+      "types": "./dist/subpaths/Input.d.ts",
+      "import": "./dist/subpaths/Input.js"
+    },
+    "./Link": {
+      "types": "./dist/subpaths/Link.d.ts",
+      "import": "./dist/subpaths/Link.js"
+    },
+    "./Select": {
+      "types": "./dist/subpaths/Select.d.ts",
+      "import": "./dist/subpaths/Select.js"
+    },
+    "./Menu": {
+      "types": "./dist/subpaths/Menu.d.ts",
+      "import": "./dist/subpaths/Menu.js"
+    },
+    "./MenuItem": {
+      "types": "./dist/subpaths/MenuItem.d.ts",
+      "import": "./dist/subpaths/MenuItem.js"
+    },
+    "./Tabs": {
+      "types": "./dist/subpaths/Tabs.d.ts",
+      "import": "./dist/subpaths/Tabs.js"
+    },
+    "./Icon": {
+      "types": "./dist/subpaths/Icon.d.ts",
+      "import": "./dist/subpaths/Icon.js"
+    },
+    "./InfoIcon": {
+      "types": "./dist/subpaths/InfoIcon.d.ts",
+      "import": "./dist/subpaths/InfoIcon.js"
+    },
+    "./GeneratedWithAIPill": {
+      "types": "./dist/subpaths/GeneratedWithAIPill.d.ts",
+      "import": "./dist/subpaths/GeneratedWithAIPill.js"
+    },
+    "./Accordion": {
+      "types": "./dist/subpaths/Accordion.d.ts",
+      "import": "./dist/subpaths/Accordion.js"
+    },
+    "./PageSection": {
+      "types": "./dist/subpaths/PageSection.d.ts",
+      "import": "./dist/subpaths/PageSection.js"
+    },
+    "./PageSectionLoading": {
+      "types": "./dist/subpaths/PageSectionLoading.d.ts",
+      "import": "./dist/subpaths/PageSectionLoading.js"
+    },
+    "./AnimatedConditional": {
+      "types": "./dist/subpaths/AnimatedConditional.d.ts",
+      "import": "./dist/subpaths/AnimatedConditional.js"
+    },
+    "./FrostedGlass": {
+      "types": "./dist/subpaths/FrostedGlass.d.ts",
+      "import": "./dist/subpaths/FrostedGlass.js"
+    },
+    "./CustomModals": {
+      "types": "./dist/subpaths/CustomModals.d.ts",
+      "import": "./dist/subpaths/CustomModals.js"
+    },
+    "./Modal": {
+      "types": "./dist/subpaths/Modal.d.ts",
+      "import": "./dist/subpaths/Modal.js"
+    },
+    "./OverlayStacking": {
+      "types": "./dist/subpaths/OverlayStacking.d.ts",
+      "import": "./dist/subpaths/OverlayStacking.js"
+    },
+    "./TagList": {
+      "types": "./dist/subpaths/TagList.d.ts",
+      "import": "./dist/subpaths/TagList.js"
+    },
+    "./List": {
+      "types": "./dist/subpaths/List.d.ts",
+      "import": "./dist/subpaths/List.js"
+    },
+    "./Popover": {
+      "types": "./dist/subpaths/Popover.d.ts",
+      "import": "./dist/subpaths/Popover.js"
+    },
+    "./Tooltip": {
+      "types": "./dist/subpaths/Tooltip.d.ts",
+      "import": "./dist/subpaths/Tooltip.js"
+    },
+    "./Render": {
+      "types": "./dist/subpaths/Render.d.ts",
+      "import": "./dist/subpaths/Render.js"
+    },
+    "./Switch": {
+      "types": "./dist/subpaths/Switch.d.ts",
+      "import": "./dist/subpaths/Switch.js"
+    },
+    "./Skeleton": {
+      "types": "./dist/subpaths/Skeleton.d.ts",
+      "import": "./dist/subpaths/Skeleton.js"
+    },
+    "./CircularGauge": {
+      "types": "./dist/subpaths/CircularGauge.d.ts",
+      "import": "./dist/subpaths/CircularGauge.js"
+    },
+    "./AnimatedNumber": {
+      "types": "./dist/subpaths/AnimatedNumber.d.ts",
+      "import": "./dist/subpaths/AnimatedNumber.js"
+    },
+    "./TrendIndicator": {
+      "types": "./dist/subpaths/TrendIndicator.d.ts",
+      "import": "./dist/subpaths/TrendIndicator.js"
+    },
+    "./SegmentBar": {
+      "types": "./dist/subpaths/SegmentBar.d.ts",
+      "import": "./dist/subpaths/SegmentBar.js"
+    },
+    "./TogglerWithText": {
+      "types": "./dist/subpaths/TogglerWithText.d.ts",
+      "import": "./dist/subpaths/TogglerWithText.js"
+    },
+    "./EditableCard": {
+      "types": "./dist/subpaths/EditableCard.d.ts",
+      "import": "./dist/subpaths/EditableCard.js"
+    },
+    "./StatusBadge": {
+      "types": "./dist/subpaths/StatusBadge.d.ts",
+      "import": "./dist/subpaths/StatusBadge.js"
+    },
+    "./Autocomplete": {
+      "types": "./dist/subpaths/Autocomplete.d.ts",
+      "import": "./dist/subpaths/Autocomplete.js"
+    },
+    "./SvgImage": {
+      "types": "./dist/subpaths/SvgImage.d.ts",
+      "import": "./dist/subpaths/SvgImage.js"
+    },
+    "./AIOrb": {
+      "types": "./dist/subpaths/AIOrb.d.ts",
+      "import": "./dist/subpaths/AIOrb.js"
+    },
+    "./LottieAnimationLoader": {
+      "types": "./dist/subpaths/LottieAnimationLoader.d.ts",
+      "import": "./dist/subpaths/LottieAnimationLoader.js"
+    },
+    "./SlideTransition": {
+      "types": "./dist/subpaths/SlideTransition.d.ts",
+      "import": "./dist/subpaths/SlideTransition.js"
+    },
+    "./CardMotion": {
+      "types": "./dist/subpaths/CardMotion.d.ts",
+      "import": "./dist/subpaths/CardMotion.js"
+    },
+    "./OnboardingWelcomeAnimation": {
+      "types": "./dist/subpaths/OnboardingWelcomeAnimation.d.ts",
+      "import": "./dist/subpaths/OnboardingWelcomeAnimation.js"
+    },
+    "./StyledSVG": {
+      "types": "./dist/subpaths/StyledSVG.d.ts",
+      "import": "./dist/subpaths/StyledSVG.js"
+    },
+    "./AIBudgetEnd": {
+      "types": "./dist/subpaths/AIBudgetEnd.d.ts",
+      "import": "./dist/subpaths/AIBudgetEnd.js"
+    },
+    "./Avatar": {
+      "types": "./dist/subpaths/Avatar.d.ts",
+      "import": "./dist/subpaths/Avatar.js"
+    },
+    "./AiGlow": {
+      "types": "./dist/subpaths/AiGlow.d.ts",
+      "import": "./dist/subpaths/AiGlow.js"
+    },
+    "./ArcGauge": {
+      "types": "./dist/subpaths/ArcGauge.d.ts",
+      "import": "./dist/subpaths/ArcGauge.js"
+    },
+    "./BenchmarkGauge": {
+      "types": "./dist/subpaths/BenchmarkGauge.d.ts",
+      "import": "./dist/subpaths/BenchmarkGauge.js"
+    },
+    "./ActionBar": {
+      "types": "./dist/subpaths/ActionBar.d.ts",
+      "import": "./dist/subpaths/ActionBar.js"
+    },
+    "./ActionButton": {
+      "types": "./dist/subpaths/ActionButton.d.ts",
+      "import": "./dist/subpaths/ActionButton.js"
+    },
+    "./ActionCard": {
+      "types": "./dist/subpaths/ActionCard.d.ts",
+      "import": "./dist/subpaths/ActionCard.js"
+    },
+    "./AIAssistant": {
+      "types": "./dist/subpaths/AIAssistant.d.ts",
+      "import": "./dist/subpaths/AIAssistant.js"
+    },
+    "./Alert": {
+      "types": "./dist/subpaths/Alert.d.ts",
+      "import": "./dist/subpaths/Alert.js"
+    },
+    "./AnimatedSwitchConditional": {
+      "types": "./dist/subpaths/AnimatedSwitchConditional.d.ts",
+      "import": "./dist/subpaths/AnimatedSwitchConditional.js"
+    },
+    "./AppBar": {
+      "types": "./dist/subpaths/AppBar.d.ts",
+      "import": "./dist/subpaths/AppBar.js"
+    },
+    "./AssetPreloader": {
+      "types": "./dist/subpaths/AssetPreloader.d.ts",
+      "import": "./dist/subpaths/AssetPreloader.js"
+    },
+    "./AvatarCheckbox": {
+      "types": "./dist/subpaths/AvatarCheckbox.d.ts",
+      "import": "./dist/subpaths/AvatarCheckbox.js"
+    },
+    "./AvatarStack": {
+      "types": "./dist/subpaths/AvatarStack.d.ts",
+      "import": "./dist/subpaths/AvatarStack.js"
+    },
+    "./Charts": {
+      "types": "./dist/subpaths/Charts.d.ts",
+      "import": "./dist/subpaths/Charts.js"
+    },
+    "./ClipboardText": {
+      "types": "./dist/subpaths/ClipboardText.d.ts",
+      "import": "./dist/subpaths/ClipboardText.js"
+    },
+    "./Breadcrumbs": {
+      "types": "./dist/subpaths/Breadcrumbs.d.ts",
+      "import": "./dist/subpaths/Breadcrumbs.js"
+    },
+    "./Chip": {
+      "types": "./dist/subpaths/Chip.d.ts",
+      "import": "./dist/subpaths/Chip.js"
+    },
+    "./Collapse": {
+      "types": "./dist/subpaths/Collapse.d.ts",
+      "import": "./dist/subpaths/Collapse.js"
+    },
+    "./DataTable": {
+      "types": "./dist/subpaths/DataTable.d.ts",
+      "import": "./dist/subpaths/DataTable.js"
+    },
+    "./Fade": {
+      "types": "./dist/subpaths/Fade.d.ts",
+      "import": "./dist/subpaths/Fade.js"
+    },
+    "./FocusTrap": {
+      "types": "./dist/subpaths/FocusTrap.d.ts",
+      "import": "./dist/subpaths/FocusTrap.js"
+    },
+    "./Pagination": {
+      "types": "./dist/subpaths/Pagination.d.ts",
+      "import": "./dist/subpaths/Pagination.js"
+    },
+    "./TreeView": {
+      "types": "./dist/subpaths/TreeView.d.ts",
+      "import": "./dist/subpaths/TreeView.js"
+    },
+    "./VanguardThemeProvider": {
+      "types": "./dist/subpaths/VanguardThemeProvider.d.ts",
+      "import": "./dist/subpaths/VanguardThemeProvider.js"
+    },
+    "./VanguardStoreProvider": {
+      "types": "./dist/subpaths/VanguardStoreProvider.d.ts",
+      "import": "./dist/subpaths/VanguardStoreProvider.js"
+    },
+    "./ColorPicker": {
+      "types": "./dist/subpaths/ColorPicker.d.ts",
+      "import": "./dist/subpaths/ColorPicker.js"
+    },
+    "./CreditCard": {
+      "types": "./dist/subpaths/CreditCard.d.ts",
+      "import": "./dist/subpaths/CreditCard.js"
+    },
+    "./CustomDrawers": {
+      "types": "./dist/subpaths/CustomDrawers.d.ts",
+      "import": "./dist/subpaths/CustomDrawers.js"
+    },
+    "./DatePicker": {
+      "types": "./dist/subpaths/DatePicker.d.ts",
+      "import": "./dist/subpaths/DatePicker.js"
+    },
+    "./DateRangeInput": {
+      "types": "./dist/subpaths/DateRangeInput.d.ts",
+      "import": "./dist/subpaths/DateRangeInput.js"
+    },
+    "./DateRangePicker": {
+      "types": "./dist/subpaths/DateRangePicker.d.ts",
+      "import": "./dist/subpaths/DateRangePicker.js"
+    },
+    "./DateTimePicker": {
+      "types": "./dist/subpaths/DateTimePicker.d.ts",
+      "import": "./dist/subpaths/DateTimePicker.js"
+    },
+    "./Divider": {
+      "types": "./dist/subpaths/Divider.d.ts",
+      "import": "./dist/subpaths/Divider.js"
+    },
+    "./Documents": {
+      "types": "./dist/subpaths/Documents.d.ts",
+      "import": "./dist/subpaths/Documents.js"
+    },
+    "./DragAndDropFile": {
+      "types": "./dist/subpaths/DragAndDropFile.d.ts",
+      "import": "./dist/subpaths/DragAndDropFile.js"
+    },
+    "./Drawer": {
+      "types": "./dist/subpaths/Drawer.d.ts",
+      "import": "./dist/subpaths/Drawer.js"
+    },
+    "./DropdownMenu": {
+      "types": "./dist/subpaths/DropdownMenu.d.ts",
+      "import": "./dist/subpaths/DropdownMenu.js"
+    },
+    "./ExportXLS": {
+      "types": "./dist/subpaths/ExportXLS.d.ts",
+      "import": "./dist/subpaths/ExportXLS.js"
+    },
+    "./FadeCarouselAuto": {
+      "types": "./dist/subpaths/FadeCarouselAuto.d.ts",
+      "import": "./dist/subpaths/FadeCarouselAuto.js"
+    },
+    "./FadedCarousel": {
+      "types": "./dist/subpaths/FadedCarousel.d.ts",
+      "import": "./dist/subpaths/FadedCarousel.js"
+    },
+    "./FileSelect": {
+      "types": "./dist/subpaths/FileSelect.d.ts",
+      "import": "./dist/subpaths/FileSelect.js"
+    },
+    "./FlagAdornment": {
+      "types": "./dist/subpaths/FlagAdornment.d.ts",
+      "import": "./dist/subpaths/FlagAdornment.js"
+    },
+    "./Gallery": {
+      "types": "./dist/subpaths/Gallery.d.ts",
+      "import": "./dist/subpaths/Gallery.js"
+    },
+    "./GallerySummary": {
+      "types": "./dist/subpaths/GallerySummary.d.ts",
+      "import": "./dist/subpaths/GallerySummary.js"
+    },
+    "./GlobalStateComponent": {
+      "types": "./dist/subpaths/GlobalStateComponent.d.ts",
+      "import": "./dist/subpaths/GlobalStateComponent.js"
+    },
+    "./GoogleMaps": {
+      "types": "./dist/subpaths/GoogleMaps.d.ts",
+      "import": "./dist/subpaths/GoogleMaps.js"
+    },
+    "./IconButton": {
+      "types": "./dist/subpaths/IconButton.d.ts",
+      "import": "./dist/subpaths/IconButton.js"
+    },
+    "./IllustrationBlob": {
+      "types": "./dist/subpaths/IllustrationBlob.d.ts",
+      "import": "./dist/subpaths/IllustrationBlob.js"
+    },
+    "./ImgLoader": {
+      "types": "./dist/subpaths/ImgLoader.d.ts",
+      "import": "./dist/subpaths/ImgLoader.js"
+    },
+    "./ImgWithLoader": {
+      "types": "./dist/subpaths/ImgWithLoader.d.ts",
+      "import": "./dist/subpaths/ImgWithLoader.js"
+    },
+    "./InfoBox": {
+      "types": "./dist/subpaths/InfoBox.d.ts",
+      "import": "./dist/subpaths/InfoBox.js"
+    },
+    "./Label": {
+      "types": "./dist/subpaths/Label.d.ts",
+      "import": "./dist/subpaths/Label.js"
+    },
+    "./LineAlert": {
+      "types": "./dist/subpaths/LineAlert.d.ts",
+      "import": "./dist/subpaths/LineAlert.js"
+    },
+    "./LinkConditional": {
+      "types": "./dist/subpaths/LinkConditional.d.ts",
+      "import": "./dist/subpaths/LinkConditional.js"
+    },
+    "./ListItems": {
+      "types": "./dist/subpaths/ListItems.d.ts",
+      "import": "./dist/subpaths/ListItems.js"
+    },
+    "./ListLoader": {
+      "types": "./dist/subpaths/ListLoader.d.ts",
+      "import": "./dist/subpaths/ListLoader.js"
+    },
+    "./Loader": {
+      "types": "./dist/subpaths/Loader.d.ts",
+      "import": "./dist/subpaths/Loader.js"
+    },
+    "./Notification": {
+      "types": "./dist/subpaths/Notification.d.ts",
+      "import": "./dist/subpaths/Notification.js"
+    },
+    "./NotificationSource": {
+      "types": "./dist/subpaths/NotificationSource.d.ts",
+      "import": "./dist/subpaths/NotificationSource.js"
+    },
+    "./PhoneNumber": {
+      "types": "./dist/subpaths/PhoneNumber.d.ts",
+      "import": "./dist/subpaths/PhoneNumber.js"
+    },
+    "./PopoverModal": {
+      "types": "./dist/subpaths/PopoverModal.d.ts",
+      "import": "./dist/subpaths/PopoverModal.js"
+    },
+    "./ProgressBar": {
+      "types": "./dist/subpaths/ProgressBar.d.ts",
+      "import": "./dist/subpaths/ProgressBar.js"
+    },
+    "./ProgressCircle": {
+      "types": "./dist/subpaths/ProgressCircle.d.ts",
+      "import": "./dist/subpaths/ProgressCircle.js"
+    },
+    "./QuoteContainer": {
+      "types": "./dist/subpaths/QuoteContainer.d.ts",
+      "import": "./dist/subpaths/QuoteContainer.js"
+    },
+    "./RadioButton": {
+      "types": "./dist/subpaths/RadioButton.d.ts",
+      "import": "./dist/subpaths/RadioButton.js"
+    },
+    "./RadioButtonGroup": {
+      "types": "./dist/subpaths/RadioButtonGroup.d.ts",
+      "import": "./dist/subpaths/RadioButtonGroup.js"
+    },
+    "./Rating": {
+      "types": "./dist/subpaths/Rating.d.ts",
+      "import": "./dist/subpaths/Rating.js"
+    },
+    "./RcErrorBoundry": {
+      "types": "./dist/subpaths/RcErrorBoundry.d.ts",
+      "import": "./dist/subpaths/RcErrorBoundry.js"
+    },
+    "./RcNavLink": {
+      "types": "./dist/subpaths/RcNavLink.d.ts",
+      "import": "./dist/subpaths/RcNavLink.js"
+    },
+    "./RichTextEditor": {
+      "types": "./dist/subpaths/RichTextEditor.d.ts",
+      "import": "./dist/subpaths/RichTextEditor.js"
+    },
+    "./SearchableSelect": {
+      "types": "./dist/subpaths/SearchableSelect.d.ts",
+      "import": "./dist/subpaths/SearchableSelect.js"
+    },
+    "./Slider": {
+      "types": "./dist/subpaths/Slider.d.ts",
+      "import": "./dist/subpaths/Slider.js"
+    },
+    "./SlideCarousel": {
+      "types": "./dist/subpaths/SlideCarousel.d.ts",
+      "import": "./dist/subpaths/SlideCarousel.js"
+    },
+    "./SmallLoader": {
+      "types": "./dist/subpaths/SmallLoader.d.ts",
+      "import": "./dist/subpaths/SmallLoader.js"
+    },
+    "./Snackbar": {
+      "types": "./dist/subpaths/Snackbar.d.ts",
+      "import": "./dist/subpaths/Snackbar.js"
+    },
+    "./SnackbarRoot": {
+      "types": "./dist/subpaths/SnackbarRoot.d.ts",
+      "import": "./dist/subpaths/SnackbarRoot.js"
+    },
+    "./SocialMediaLink": {
+      "types": "./dist/subpaths/SocialMediaLink.d.ts",
+      "import": "./dist/subpaths/SocialMediaLink.js"
+    },
+    "./StandardModals": {
+      "types": "./dist/subpaths/StandardModals.d.ts",
+      "import": "./dist/subpaths/StandardModals.js"
+    },
+    "./StarRating": {
+      "types": "./dist/subpaths/StarRating.d.ts",
+      "import": "./dist/subpaths/StarRating.js"
+    },
+    "./Table": {
+      "types": "./dist/subpaths/Table.d.ts",
+      "import": "./dist/subpaths/Table.js"
+    },
+    "./TimePicker": {
+      "types": "./dist/subpaths/TimePicker.d.ts",
+      "import": "./dist/subpaths/TimePicker.js"
+    },
+    "./ToggleButton": {
+      "types": "./dist/subpaths/ToggleButton.d.ts",
+      "import": "./dist/subpaths/ToggleButton.js"
+    },
+    "./ToggleButtonGroup": {
+      "types": "./dist/subpaths/ToggleButtonGroup.d.ts",
+      "import": "./dist/subpaths/ToggleButtonGroup.js"
+    },
+    "./Toolbar": {
+      "types": "./dist/subpaths/Toolbar.d.ts",
+      "import": "./dist/subpaths/Toolbar.js"
+    },
+    "./VideoPlayer": {
+      "types": "./dist/subpaths/VideoPlayer.d.ts",
+      "import": "./dist/subpaths/VideoPlayer.js"
+    },
+    "./Header": {
+      "types": "./dist/subpaths/Header.d.ts",
+      "import": "./dist/subpaths/Header.js"
+    },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },

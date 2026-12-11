@@ -3,7 +3,6 @@ import '@testing-library/jest-dom/vitest';
 import { OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
-
 import { act, fireEvent, render, screen, waitFor } from '../../../test-utils/test-utils';
 import { Popover } from './Popover';
 

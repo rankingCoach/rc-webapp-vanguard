@@ -59,6 +59,15 @@ function MyComponent() {
 }
 ```
 
+### Per-component entry points
+Each exported component directory is also a subpath, next to the unchanged root entry:
+```typescript
+import { Button, ButtonSizes } from '@rankingcoach/vanguard/Button';
+```
+A subpath re-exports the root entry's own modules (`Button` from the subpath is the root's `Button`).
+Default bundle only: in the WordPress bundle (`"mode": "wordpress"`, where `dist` is replaced by `dist-wordpress`)
+the subpaths do not resolve; import from the root `@rankingcoach/vanguard` there.
+
 ### Enhanced Dynamic Import
 ```typescript
 import { useSelectiveDynamicImport } from 'vanguard';

@@ -30,7 +30,7 @@ export const ConfirmModal = (props: Props) => {
     hideHeaderCloseBtn = false,
   } = props;
   return (
-    <ComponentContainer className={'ConfirmModal-container'}>
+    <ComponentContainer data-slot="confirm-modal" className={'ConfirmModal-container'}>
       <Modal className="confirm-modal" width={'672px'}>
         <ModalHeader
           hideHeaderCloseBtn={hideHeaderCloseBtn}

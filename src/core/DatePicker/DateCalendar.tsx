@@ -1,6 +1,6 @@
 // Calendar behavior adapted from @mui/x-date-pickers@9.17.0 DateCalendar, DayCalendar,
 // PickersCalendarHeader, PickersSlideTransition and YearCalendar (MIT).
-import type { Moment } from 'moment';
+import type { Locale } from 'date-fns';
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
 import { Fade } from '../../primitives/react/Transitions/Fade';
@@ -14,11 +14,12 @@ type View = 'day' | 'year';
 type Direction = 'left' | 'right';
 
 export interface DateCalendarProps {
-  locale: string;
-  value?: Moment | null;
-  referenceDate?: Moment;
-  minDate?: Moment;
-  maxDate?: Moment;
+  /** date-fns locale for week start and names; none = moment's default `en`, as shipped (Shell passes none). */
+  locale?: Locale;
+  value?: Date | null;
+  referenceDate?: Date;
+  minDate?: Date;
+  maxDate?: Date;
   autoFocus?: boolean;
   disablePast?: boolean;
   disableFuture?: boolean;
@@ -28,9 +29,9 @@ export interface DateCalendarProps {
   showDaysOutsideCurrentMonth?: boolean;
   reduceAnimations?: boolean;
   yearButtonRole?: 'button' | 'radio';
-  onChange?: (value: Moment | null, selection: 'finish' | 'partial', view?: View) => void;
-  onMonthChange?: (value: Moment) => void;
-  onYearChange?: (value: Moment) => void;
+  onChange?: (value: Date | null, selection: 'finish' | 'partial', view?: View) => void;
+  onMonthChange?: (value: Date) => void;
+  onYearChange?: (value: Date) => void;
   onViewChange?: (view: View) => void;
 }
 
@@ -83,28 +84,28 @@ export const DateCalendar = ({
   const typography = useVanguardTypography();
   const adapter = useMemo(() => createCalendarAdapter(locale), [locale]);
   const [today] = useState(() => adapter.now());
-  const min = minDate ?? today.clone().year(1900).startOf('year');
-  const max = maxDate ?? today.clone().year(2099).endOf('year').startOf('day');
-  const lower = disablePast && today.isAfter(min, 'day') ? today : min;
-  const upper = disableFuture && today.isBefore(max, 'day') ? today : max;
-  const cannotSelect = (day: Moment) => day.isBefore(lower, 'day') || day.isAfter(upper, 'day');
+  const min = minDate ?? adapter.start(adapter.setYear(today, 1900), 'year');
+  const max = maxDate ?? adapter.start(adapter.end(adapter.setYear(today, 2099), 'year'), 'day');
+  const lower = disablePast && adapter.isAfter(today, min, 'day') ? today : min;
+  const upper = disableFuture && adapter.isBefore(today, max, 'day') ? today : max;
+  const cannotSelect = (day: Date) => adapter.isBefore(day, lower, 'day') || adapter.isAfter(day, upper, 'day');
 
-  const [uncontrolledValue, setUncontrolledValue] = useState<Moment | null>(null);
+  const [uncontrolledValue, setUncontrolledValue] = useState<Date | null>(null);
   const value = controlledValue === undefined ? uncontrolledValue : controlledValue;
   const [reference] = useState(() => {
-    if (value?.isValid()) return value.clone();
-    if (referenceDate) return referenceDate.clone();
-    if (today.isBefore(lower, 'day')) return adapter.start(lower, 'day');
-    if (today.isAfter(upper, 'day')) return adapter.start(upper, 'day');
+    if (value && adapter.isValid(value)) return new Date(value.getTime());
+    if (referenceDate) return new Date(referenceDate.getTime());
+    if (adapter.isBefore(today, lower, 'day')) return adapter.start(lower, 'day');
+    if (adapter.isAfter(today, upper, 'day')) return adapter.start(upper, 'day');
     return adapter.start(today, 'day');
   });
   const [month, setMonth] = useState(() => adapter.setDayOfMonth(reference, 1));
-  const [dayFocus, setDayFocus] = useState<Moment | null>(() => reference);
+  const [dayFocus, setDayFocus] = useState<Date | null>(() => reference);
   const [focusGrid, setFocusGrid] = useState(autoFocus);
-  const [yearFocus, setYearFocus] = useState(reference.year());
+  const [yearFocus, setYearFocus] = useState(reference.getFullYear());
   const [view, setView] = useState<View>('day');
   const [slide, setSlide] = useState<{
-    previous: Moment;
+    previous: Date;
     direction: Direction;
   } | null>(null);
   const [moving, setMoving] = useState(false);
@@ -115,27 +116,27 @@ export const DateCalendar = ({
   const prefersReducedMotion = reduceAnimations ?? reducedMotionQuery;
   const rtl = () => root.current?.closest('[dir]')?.getAttribute('dir') === 'rtl';
 
-  const moveTo = (target: Moment, reason: 'header' | 'cell' | 'value') => {
-    const differentMonth = !target.isSame(month, 'month');
+  const moveTo = (target: Date, reason: 'header' | 'cell' | 'value') => {
+    const differentMonth = !adapter.isSame(target, month, 'month');
     const nextMonth = differentMonth ? adapter.start(target, 'month') : month;
-    let targetDay: Moment | null = target;
+    let targetDay: Date | null = target;
     if (reason !== 'cell' && cannotSelect(target)) {
       const monthStart = adapter.start(target, 'month');
       const monthEnd = adapter.end(target, 'month');
-      const nearest = target.isBefore(lower, 'day') ? lower : upper;
-      targetDay = nearest.isBetween(monthStart, monthEnd, 'day', '[]') ? nearest : null;
+      const nearest = adapter.isBefore(target, lower, 'day') ? lower : upper;
+      targetDay = adapter.isBetweenInclusive(nearest, monthStart, monthEnd, 'day') ? nearest : null;
     }
     if (differentMonth) {
       if (reason !== 'cell' && !prefersReducedMotion) {
         setSlide({
           previous: month,
-          direction: target.isAfter(month, 'month') ? 'left' : 'right',
+          direction: adapter.isAfter(target, month, 'month') ? 'left' : 'right',
         });
         setMoving(false);
       }
       setMonth(nextMonth);
       onMonthChange?.(nextMonth);
-      if (nextMonth.year() !== month.year()) onYearChange?.(adapter.start(nextMonth, 'year'));
+      if (nextMonth.getFullYear() !== month.getFullYear()) onYearChange?.(adapter.start(nextMonth, 'year'));
     }
     setDayFocus((previous) => (previous && targetDay && adapter.isSameDay(previous, targetDay) ? previous : targetDay));
   };
@@ -144,7 +145,7 @@ export const DateCalendar = ({
   useEffect(() => {
     if (previousValue.current === value) return;
     previousValue.current = value;
-    if (value?.isValid()) moveTo(value, 'value');
+    if (value && adapter.isValid(value)) moveTo(value, 'value');
   });
 
   useLayoutEffect(() => {
@@ -174,16 +175,16 @@ export const DateCalendar = ({
     grid.scrollTop = button.offsetTop + (button.offsetHeight - grid.clientHeight) / 2;
   }, [view, focusGrid]);
 
-  const choose = (next: Moment, source: View) => {
+  const choose = (next: Date, source: View) => {
     if (controlledValue === undefined) setUncontrolledValue(next);
     onChange?.(next, source === 'year' ? 'partial' : 'finish', source === 'day' ? 'day' : undefined);
   };
 
-  const chooseDay = (day: Moment) => {
+  const chooseDay = (day: Date) => {
     if (!readOnly && !disabled && !cannotSelect(day)) choose(adapter.mergeDateAndTime(day, value ?? reference), 'day');
   };
 
-  const focusDay = (day: Moment) => {
+  const focusDay = (day: Date) => {
     if (disabled || cannotSelect(day)) return;
     if (dayFocus && adapter.isSameDay(dayFocus, day)) {
       setFocusGrid(true);
@@ -193,12 +194,12 @@ export const DateCalendar = ({
     setFocusGrid(true);
   };
 
-  const horizontalDay = (day: Moment, step: number) => {
+  const horizontalDay = (day: Date, step: number) => {
     const limit = adapter.addMonths(day, step);
     const edge = step === 1 ? adapter.end(limit, 'month') : adapter.start(limit, 'month');
     for (
       let next = adapter.addDays(day, step);
-      step === 1 ? !next.isAfter(edge, 'day') : !next.isBefore(edge, 'day');
+      step === 1 ? !adapter.isAfter(next, edge, 'day') : !adapter.isBefore(next, edge, 'day');
     ) {
       if (!cannotSelect(next)) return next;
       next = adapter.addDays(next, step);
@@ -206,7 +207,7 @@ export const DateCalendar = ({
     return day;
   };
 
-  const handleDayKey = (event: React.KeyboardEvent, day: Moment) => {
+  const handleDayKey = (event: React.KeyboardEvent, day: Date) => {
     const direction = rtl() ? -1 : 1;
     switch (event.key) {
       case 'ArrowLeft':
@@ -244,7 +245,7 @@ export const DateCalendar = ({
   };
 
   const showView = (next: View) => {
-    if (next === 'year') setYearFocus(value?.year() ?? reference.year());
+    if (next === 'year') setYearFocus(value ? value.getFullYear() : reference.getFullYear());
     setView(next);
     onViewChange?.(next);
   };
@@ -252,7 +253,11 @@ export const DateCalendar = ({
   const chooseYear = (year: number) => {
     if (readOnly || disabled) return;
     const proposed = adapter.setYear(value ?? reference, year);
-    const next = proposed.isBefore(lower, 'day') ? lower : proposed.isAfter(upper, 'day') ? upper : proposed;
+    const next = adapter.isBefore(proposed, lower, 'day')
+      ? lower
+      : adapter.isAfter(proposed, upper, 'day')
+        ? upper
+        : proposed;
     choose(next, 'year');
     showView('day');
     moveTo(next, 'cell');
@@ -282,19 +287,19 @@ export const DateCalendar = ({
         return;
     }
     event.preventDefault();
-    if (target >= lower.year() && target <= upper.year()) setYearFocus(target);
+    if (target >= lower.getFullYear() && target <= upper.getFullYear()) setYearFocus(target);
   };
 
-  const renderWeeks = (visibleMonth: Moment, className?: string) => (
+  const renderWeeks = (visibleMonth: Date, className?: string) => (
     <div
       role="rowgroup"
       className={cx('MuiDayCalendar-monthContainer', className)}
-      key={visibleMonth.format('YYYY-MM')}
+      key={adapter.format(visibleMonth, 'YYYY-MM')}
     >
       {adapter.getWeekArray(visibleMonth).map((week, weekIndex) => (
         <div role="row" className="MuiDayCalendar-weekContainer" aria-rowindex={weekIndex + 2} key={week[0].valueOf()}>
           {week.map((day, index) => {
-            const outside = !day.isSame(visibleMonth, 'month');
+            const outside = !adapter.isSame(day, visibleMonth, 'month');
             const unavailable = disabled || cannotSelect(day);
             const filler = outside && !showDaysOutsideCurrentMonth;
             if (filler) {
@@ -358,7 +363,10 @@ export const DateCalendar = ({
     moveTo(adapter.addMonths(month, offset), 'header');
   };
   const weeks = adapter.getWeekArray(month);
-  const years = Array.from({ length: Math.max(0, max.year() - min.year() + 1) }, (_, index) => min.year() + index);
+  const years = Array.from(
+    { length: Math.max(0, max.getFullYear() - min.getFullYear() + 1) },
+    (_, index) => min.getFullYear() + index,
+  );
 
   const heading = (
     <div id={headingId} className="MuiPickersCalendarHeader-label">
@@ -412,15 +420,15 @@ export const DateCalendar = ({
       ) : (
         <div role="radiogroup" ref={yearGrid} aria-labelledby={headingId} className="MuiYearCalendar-root">
           {years.map((year) => {
-            const selected = year === value?.year();
-            const yearDisabled = disabled || year < lower.year() || year > upper.year();
+            const selected = year === value?.getFullYear();
+            const yearDisabled = disabled || year < lower.getFullYear() || year > upper.getFullYear();
             return (
               <button
                 type="button"
                 role={yearButtonRole}
                 key={year}
                 aria-checked={selected}
-                aria-current={year === today.year() ? 'date' : undefined}
+                aria-current={year === today.getFullYear() ? 'date' : undefined}
                 disabled={yearDisabled}
                 tabIndex={year === yearFocus && !yearDisabled ? 0 : -1}
                 className={cx('MuiYearCalendar-button', yearDisabled && 'Mui-disabled', selected && 'Mui-selected')}
@@ -468,7 +476,7 @@ export const DateCalendar = ({
             heading
           ) : (
             <div className="MuiPickersFadeTransitionGroup-root">
-              <Fade key={month.format('YYYY-MM')} in appear={false}>
+              <Fade key={adapter.format(month, 'YYYY-MM')} in appear={false}>
                 {heading}
               </Fade>
             </div>
@@ -494,7 +502,7 @@ export const DateCalendar = ({
               onClick={navigateMonth(-1)}
               aria-label="Previous month"
               title="Previous month"
-              disabled={disabled || month.isSameOrBefore(lower, 'month')}
+              disabled={disabled || adapter.isSameOrBefore(month, lower, 'month')}
             >
               <CalendarIcon name={rtl() ? 'next' : 'previous'} />
             </ButtonBase>
@@ -504,7 +512,7 @@ export const DateCalendar = ({
               onClick={navigateMonth(1)}
               aria-label="Next month"
               title="Next month"
-              disabled={disabled || month.isSameOrAfter(upper, 'month')}
+              disabled={disabled || adapter.isSameOrAfter(month, upper, 'month')}
             >
               <CalendarIcon name={rtl() ? 'previous' : 'next'} />
             </ButtonBase>

@@ -1,6 +1,6 @@
 export { FullScreenModalContainer } from './FullScreenModalContainer/FullScreenModalContainer';
 export type { ModalBackdrop, ModalProps } from './Modal';
-export { Modal } from './Modal';
+export { Modal } from './Modal.parts';
 export { ModalBody } from './ModalBody/ModalBody';
 export { ModalProvider, useModalContext } from './ModalContext';
 export type { ModalFooterAction, ModalFooterProps, SubButtonProps } from './ModalFooter/ModalFooter';

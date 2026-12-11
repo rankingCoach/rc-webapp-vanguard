@@ -1,3 +1,4 @@
+import { formatLegacy, parseLegacy } from '@helpers/_internal/legacy-date';
 import { CHART_COLORS } from '@helpers/charts/colors';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { deviceService } from '@services/device.service';
@@ -5,7 +6,6 @@ import { translationService } from '@services/translation.service';
 import { LineChartBaseProps, lineChartBaseSeriesType } from '@vanguard/Charts/LineChart/LineChart';
 import { useGetTotalSeriesValues } from '@vanguard/Charts/LineChart/use-get-total-series-values';
 import { ApexOptions } from 'apexcharts';
-import moment from 'moment';
 import { useEffect, useState } from 'react';
 
 const XAXIS_MIN_TICKS = 8;
@@ -175,7 +175,7 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
               if (!timestamp || timestamp < 1000000000) return ''; // Skip invalid or Unix epoch start
               return opts.labelDateFormatter(new Date(timestamp));
             } else {
-              return moment(timestamp).format('DD MMM');
+              return formatLegacy(parseLegacy(timestamp), 'DD MMM');
             }
           },
         },

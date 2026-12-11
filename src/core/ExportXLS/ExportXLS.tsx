@@ -48,7 +48,7 @@ export const ExportXLS = (props: ExportXLSProps) => {
   };
 
   return (
-    <ComponentContainer className={styles.container}>
+    <ComponentContainer data-slot="export-xls" className={styles.container}>
       <Button
         onClick={exportHandler}
         iconLeft={IconNames.download}

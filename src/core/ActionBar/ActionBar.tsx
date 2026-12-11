@@ -1,3 +1,4 @@
+import { dataFlag } from '@helpers/data-attributes';
 import { calculateMarginForReactContainer } from '@vanguard/ActionBar/ActionBar.helpers';
 import { ActionBarTemplateType } from '@vanguard/ActionBar/ActionBarRoot/ActionBarRoot';
 import { ActionBarFooter } from '@vanguard/ActionBar/ActionBarTemplates/ActionBarFooter/ActionBarFooter';
@@ -84,6 +85,7 @@ export const ActionBar = (props: ActionBarProps) => {
   return (
     <ComponentContainer
       data-slot={'action-bar'}
+      data-open={dataFlag(show)}
       innerRef={actionBarRef}
       testId={'ActionBar_Container'}
       className={styles.container}

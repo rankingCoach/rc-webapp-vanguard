@@ -3,9 +3,8 @@ import moment from 'moment';
 import React, { useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { userEvent } from 'vitest/browser';
-
 import { DateFieldReference } from './_DateField.mui-reference';
-import { DateField } from './DateField';
+import { DateFieldOwn } from './_date-picker-own-fixture.reference';
 
 /**
  * Pointer hit targets of the date field against MUI X 9.17 (the field .472's DatePicker rendered), real Playwright
@@ -27,7 +26,7 @@ const Host = () => {
       {impl === 'reference' ? (
         <DateFieldReference locale="en" format="DD.MM.YYYY" label="Date" value={value} />
       ) : impl === 'own' ? (
-        <DateField locale="en" format="DD.MM.YYYY" label="Date" value={value} />
+        <DateFieldOwn locale="en" format="DD.MM.YYYY" label="Date" value={value} />
       ) : null}
     </div>
   );

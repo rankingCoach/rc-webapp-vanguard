@@ -1,6 +1,8 @@
 // Ported from @mui/material@9.5.0 Popper/BasePopper.js (MIT)
 import React, { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { dataFlag } from '../../../helpers/data-attributes';
 import type { Placement } from '../../core/anchored-placement';
+import { anchoredPopupVars } from '../../core/popup-vars';
 import { cx } from '../class-names';
 import { Portal } from '../Portal/Portal';
 import { AnchorLike, computeAnchored } from './compute-anchored';
@@ -88,6 +90,11 @@ const PopperTooltip = (props: OwnPopperProps & { TransitionProps?: AnyProps }) =
       else node.removeAttribute(name);
     }
     node.setAttribute('data-popper-placement', result.placement);
+    // UI SDK popup contract (values only; Vanguard's CSS does not read them): side, anchor width, room on that side.
+    const vars = anchoredPopupVars(ar, result.placement, window.innerHeight);
+    node.setAttribute('data-side', vars.side);
+    node.style.setProperty('--anchor-width', vars.anchorWidth);
+    node.style.setProperty('--available-height', vars.availableHeight);
     const arrowEl = options.input.arrow?.element as HTMLElement | undefined;
     if (arrowEl && result.arrow) {
       Object.assign(
@@ -243,6 +250,7 @@ export const OwnPopper = (props: OwnPopperProps) => {
       disablePortal={disablePortal}
       className={cx('MuiPopper-root', className)}
       data-slot="popper"
+      data-open={dataFlag(open)}
       TransitionProps={TransitionProps}
       style={{ position: 'fixed', top: 0, left: 0, display, ...style }}
     />

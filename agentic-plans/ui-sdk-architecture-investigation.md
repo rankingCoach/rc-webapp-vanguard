@@ -6172,3 +6172,121 @@ files; a root store would silently drop their writes). final9 is cut from the co
    exported, 0 dist hits) → moved to devDependencies too (watchdog, same cut); date-fns: bundled (index-protectedTokens),
    not imported by Vanguard code; dom-serializer, domhandler, htmlparser2: bundled (sanitize-html); type-fest: named by 2
    shipped .d.ts. Bundled packages need not be runtime dependencies; owner decision, not in this cut.
+
+## 41. Compound parts + `render` prop (arch stream gap 1, review rows 3, 4, 10): design, before any code
+
+Frame (owner): exported components stay drop-in (prop names and types unchanged), zero visual change, WordPress keeps
+working, additive only, 4.0.0 frozen. UI SDK's shape is copied for the NEW API only; the existing monolithic props
+are not replaced (review §4.1.1: replacing them would break drop-in).
+
+### 41.1 What gets parts, in this order
+1. **Menu**: pilot. It is already an internal composition: `MenuPopup` (slots `menu-popup`, `menu-paper`) →
+   `MenuList` (`menu-list`) → `MenuItem` → `MenuOption` (`menu-option`).
+2. **Tooltip**: `OwnPopper` + tooltip surface + arrow.
+3. **Modal**, **Drawer**: Modal: root + header/body/footer (no backdrop element, §41.7.1); Drawer: `ModalHost`, backdrop, paper.
+4. **Autocomplete**: input, listbox, option (slots exist since gap 2).
+5. **ToggleButtonGroup** / **ToggleButton**: group and item.
+6. **Tabs**: own implementation; tab list, tab, panel.
+7. Not now: **Select**. Its DOM is the MUI TextField frame, kept at MUI parity; parts there need their own design
+   note.
+
+### 41.2 Part names (UI SDK convention) and their DOM: the parts ARE the existing elements
+| Part | Element today | `data-slot` (unchanged) |
+|---|---|---|
+| `Menu.Root` | none: state and context only (open, anchor, onClose, focus source) | none |
+| `Menu.Trigger` | new, opt-in: the element that toggles and anchors the menu (not rendered by the monolith) | `menu-trigger` |
+| `Menu.Popup` | `MenuPopup` root (ModalHost) + paper | `menu-popup`, `menu-paper` |
+| `Menu.List` | `MenuList` | `menu-list` |
+| `Menu.Item` | `MenuItem` → `MenuOption` | `menu-option` |
+| `Menu.Separator`, `Menu.Group`, `Menu.GroupLabel` | only if a current Menu shape renders one; otherwise later | as UI SDK |
+
+1. Slots are the existing ones, so the DOM, classes and CSS hooks do not move. A part name (`Popup`) and its slot
+   (`menu-popup` / `menu-paper`) may differ. The mapping table ships in the agent docs.
+2. State stays the gap-2 data attributes (`data-open`, `data-side`, `data-selected`, `data-disabled`,
+   `data-highlighted`).
+
+### 41.3 How it is exposed
+1. Static members on the existing export: `Menu.Root`, `Menu.Popup`, … (UI SDK's `<Menu.Root>` shape). `Menu`
+   stays the same callable component with the same props.
+   - The prop-type gate compares `React.ComponentProps<typeof Menu>`, which statics do not change.
+   - The subpath `@rankingcoach/vanguard/Menu` (step 2) gets them for free.
+2. Alternative, if you prefer zero change to `typeof Menu`: a separate `MenuParts` export (`MenuParts.Root`, …).
+   Same code, different name. **Ruling needed: statics (recommended) or `MenuParts`.**
+3. Part props:
+   - Each part takes the props of the primitive it is today (`MenuPopup`'s anchorOrigin/transformOrigin, …).
+   - Root adds the controlled/uncontrolled pair `open`/`defaultOpen` + `onOpenChange(open, details)`, where
+     `details = { reason, event }`, mapped onto the existing `onClose(event, reason)`.
+   - UI SDK's `details.cancel()` and `source: "agent"` come with gap 5, not now.
+
+### 41.4 The monolith becomes a composition of its own parts, with byte-identical DOM
+1. `Menu` (monolith) is re-implemented as `Root(open, anchorEl, onClose) + Popup + List + Item*` from its current
+   props. All of the current logic moves unchanged into the parts or into Root: z-index ledger, legacy slot mapping,
+   ignored-prop warnings, `items`.
+2. Differential test, red-first in reverse (it must stay green through the refactor):
+   - A frozen copy of today's `Menu.tsx` becomes `_Menu.monolith.reference.tsx`.
+   - The current Menu specs (parity, right-origin, resize observer, reopen) run against both. A new
+     `_Menu.parts.differential.spec` compares, for the rc-webapp Menu shapes: normalized `innerHTML` at each step
+     (open, ArrowDown ×2, Enter, Escape, reopen), the focus trace, and the `onClose` reasons.
+   - Normalization: none needed; byte-identical is the bar.
+3. A composition-only spec covers what the monolith cannot do: `Menu.Trigger` toggles and anchors; `onOpenChange`
+   reasons; uncontrolled `defaultOpen`.
+4. Prop-type gate: 0 findings. CSS-order gate: unchanged (no new CSS module, or an appended one only).
+5. V1 sweep of the Menu family: 0 px.
+
+### 41.5 `render` prop (row 10)
+1. Every element-rendering part takes `render?: React.ReactElement | ((props, state) => React.ReactElement)`.
+   - The part's props, its ref and its data attributes are merged into the consumer's element.
+   - Classes are joined, part first.
+   - Event handlers chain consumer first; if the consumer calls `event.preventDefault()`, the part's own handler is
+     skipped (UI SDK's rule).
+   - Style objects merge, consumer last.
+   - No `asChild`.
+2. One shared helper, `primitives/react/render-element.ts` (`useRenderElement(defaultTag, props, state, ref)`),
+   with its own spec: merge order, ref merge, handler chain and preventDefault skip, data attributes kept.
+3. `children` as a function of state is added only where a state is useful: Item (`highlighted`, `selected`) and
+   Popup (`open`, `side`).
+
+### 41.6 Pilot deliverable (Menu), then one commit per component
+1. `render-element.ts` + spec.
+2. Menu parts, the monolith-as-composition with `_Menu.monolith.reference.tsx`, and the parts differential spec.
+3. A composition spec and one story per composed shape (no change to existing stories).
+4. Agent docs (`generate-agent-docs`): parts table + render-prop rule.
+5. Then Tooltip, Modal/Drawer, Autocomplete, ToggleButtonGroup, Tabs, in that order, each with the same three
+   proofs:
+   - differential = byte-identical;
+   - prop gate 0;
+   - sweep 0 px.
+6. Open questions for the watchdog:
+   - statics vs a `MenuParts` export (§41.3);
+   - whether `onOpenChange`'s `details` already carries `cancel()`.
+
+### 41.7 Per component: export, monolith, pinning test (watchdog's three questions)
+Slots below are the ones that exist today (measured on arch-a 5e1aa54c); parts reuse them, so no DOM changes.
+
+| Component | New export (statics, §41.3) | Parts → element / existing slot | Monolith | Test that pins identical DOM |
+|---|---|---|---|---|
+| **Menu** (pilot) | `Menu.Root`, `Menu.Trigger`, `Menu.Popup`, `Menu.List`, `Menu.Item` | Root: context only; Trigger: new opt-in `menu-trigger`; Popup: `menu-popup` + `menu-paper`; List: `menu-list`; Item: `menu-option` | **Re-implemented on its parts** | `_Menu.parts.differential.spec`: monolith vs `_Menu.monolith.reference.tsx` (frozen copy of today's Menu.tsx), byte-identical `innerHTML` + focus trace + onClose reasons per step, for the rc-webapp Menu shapes. Existing Menu specs run unchanged. |
+| **Tooltip** | `Tooltip.Root`, `Tooltip.Trigger`, `Tooltip.Popup`, `Tooltip.Arrow` (NEW export name `Tooltip`; today it is only the primitive under `Popover`) | Popup: `tooltip-popper` + `tooltip`; Arrow: `tooltip-arrow`; Trigger: the wrapped child | n/a: there is no exported monolith. **`Popover` is left as is** (own hover/interactive logic). | `_Tooltip.parts.differential.spec`: the parts composition vs the primitive `Tooltip` with the same props, byte-identical. |
+| **Modal** | `Modal.Root`, `Modal.Header`, `Modal.Body`, `Modal.Footer` (no `Modal.Backdrop`, see §41.7.1) | Root: `Modal` itself (`.rc-modal` + the content panel); Header/Body/Footer: the existing `ModalHeader`/`ModalBody`/`ModalFooter` (`modal-header`, `modal-body`, `modal-footer`) | **Left as is**: Modal animates with react-spring, which the owner ruled stays; rebuilding it would risk the transition. | Identity: `Modal.Header === ModalHeader` (etc.). `_Modal.parts.differential.spec`: Root + Header + Body + Footer vs the same tree written with today's exports, byte-identical. |
+| **Drawer** | `Drawer.Root`, `Drawer.Backdrop`, `Drawer.Popup` | Root: Drawer primitive; Popup: `drawer-paper`; Backdrop: `modal-backdrop` | **Re-implemented on its parts** (thin wrapper today) | `_Drawer.parts.differential.spec`: monolith vs `_Drawer.monolith.reference.tsx`, byte-identical across open / close / permanent / anchor × 4. The existing `_Drawer.differential.spec` (vs MUI) runs unchanged. |
+| **Autocomplete** | `Autocomplete.Root`, `Autocomplete.Input`, `Autocomplete.Listbox`, `Autocomplete.Option` | Listbox: `autocomplete-listbox`; Option: `autocomplete-option`; Root: the primitive `OwnAutocomplete` | **Left as is** (core Autocomplete carries formconfig, adornments and validation; it keeps using the primitive directly). | `_Autocomplete.parts.differential.spec`: the parts vs the primitive `OwnAutocomplete` with the same props, byte-identical incl. the keyboard trace (same steps as `_use-autocomplete-parity`). |
+| **ToggleButtonGroup** | `ToggleButtonGroup.Root`, `ToggleButtonGroup.Item` | Root = `ToggleButtonGroup` (`toggle-button-group`); Item = `ToggleButton` (`toggle-button`): they already are the parts | **Left as is**: the statics alias the existing components. | Identity spec (`ToggleButtonGroup.Item === ToggleButton`) + a composition render, byte-identical to the same tree written with today's exports. |
+| **Tabs** | `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel` | List: `tabs-list` (+ `tabs-scroller`); Tab: `tab`; Panel: `tab-panel`; Root: `tabs` | **Re-implemented on its parts** (config-driven today) | `_Tabs.parts.differential.spec`: monolith vs `_Tabs.monolith.reference.tsx`, byte-identical across select / keyboard / scroll buttons. The existing `_Tabs.spec` runs unchanged. |
+
+#### 41.7.1 Correction (2026-12-06): Modal has no backdrop part
+B found while writing the Modal statics (f27b5f32) that core `Modal` renders no backdrop element of its own: its
+`backdrop` prop (`'dimmed'` / `'immersive'`) only sets classes on the modal (`modal-backdrop-immersive`), and the
+page dimming for service-opened modals comes from `ModalRoot` (outside `Modal`). The row above first said "Root:
+ModalHost (`modal-backdrop` inside)" and listed `Modal.Backdrop`; both were wrong (ModalHost is the primitive under
+Menu/Drawer/Popover, not under core Modal). So: no `Modal.Backdrop` static; `Modal.Root` is `Modal` itself. Drawer's
+`Drawer.Backdrop` (its ModalHost backdrop, `modal-backdrop`) is unaffected.
+
+Summary:
+- Re-implemented on parts: Menu, Drawer, Tabs.
+- Left as is with aliasing statics: Modal, ToggleButtonGroup.
+- Parts added next to an unchanged component: Autocomplete (beside the primitive); Tooltip (new export, Popover unchanged).
+
+Every row also needs:
+- prop-type gate 0 findings (statics do not change `ComponentProps`);
+- CSS-order gate unchanged;
+- V1 sweep 0 px for the re-implemented ones.

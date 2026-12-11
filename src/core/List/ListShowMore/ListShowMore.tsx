@@ -26,7 +26,7 @@ export const ListShowMore = (props: ListShowMoreProps) => {
   }
 
   return (
-    <ComponentContainer>
+    <ComponentContainer data-slot="list-show-more">
       <OwnCollapse in={currentlyDisplayed > limit} timeout={1500}>
         <div>
           {listElements

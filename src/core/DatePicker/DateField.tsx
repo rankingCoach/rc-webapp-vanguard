@@ -1,5 +1,5 @@
 // Numeric section editor adapted from @mui/x-date-pickers@9.17.0 DateField/useField and PickersTextField (MIT).
-import type { Moment } from 'moment';
+import type { Locale } from 'date-fns';
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../primitives/react/class-names';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
@@ -16,12 +16,13 @@ import {
 import './DateField.scss';
 
 export interface DateFieldProps {
-  locale: string;
+  /** date-fns locale for section names; none = moment's default `en`, as shipped (Shell passes none). */
+  locale?: Locale;
   format?: string;
-  value?: Moment | null;
-  referenceDate?: Moment;
-  minDate?: Moment;
-  maxDate?: Moment;
+  value?: Date | null;
+  referenceDate?: Date;
+  minDate?: Date;
+  maxDate?: Date;
   disablePast?: boolean;
   disableFuture?: boolean;
   disabled?: boolean;
@@ -36,8 +37,8 @@ export interface DateFieldProps {
   /** DatePicker also publishes accepted section edits that do not produce a new field value. */
   onUnpublishedSectionEdit?: () => void;
   onSectionKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
-  onChange?: (value: Moment | null, context: { validationError: DateFieldError }) => void;
-  onError?: (error: DateFieldError, value: Moment | null) => void;
+  onChange?: (value: Date | null, context: { validationError: DateFieldError }) => void;
+  onError?: (error: DateFieldError, value: Date | null) => void;
 }
 
 type Selection = number | 'all' | null;
@@ -75,13 +76,15 @@ export const DateField = (props: DateFieldProps) => {
   const typography = useVanguardTypography();
   const adapter = useMemo(() => createCalendarAdapter(locale), [locale]);
   const model = useMemo(() => parseFieldFormat(format), [format]);
-  const [uncontrolledValue, setUncontrolledValue] = useState<Moment | null>(null);
+  const [uncontrolledValue, setUncontrolledValue] = useState<Date | null>(null);
   const value = controlledValue === undefined ? uncontrolledValue : controlledValue;
   const [parts, setParts] = useState(() => sectionValues(adapter, model, value));
   const [selection, setSelection] = useState<Selection>(null);
   const [selected, setSelected] = useState(false);
-  const lastValid = useRef(value?.isValid() ? value : (referenceDate ?? adapter.start(adapter.now(), 'day')));
-  const lastPublication = useRef<Moment | null | undefined>(undefined);
+  const lastValid = useRef(
+    value && adapter.isValid(value) ? value : (referenceDate ?? adapter.start(adapter.now(), 'day')),
+  );
+  const lastPublication = useRef<Date | null | undefined>(undefined);
   const previousLayout = useRef({ adapter, model });
   const editor = useRef<HTMLDivElement>(null);
   const characterQuery = useRef<{ index: number; prefix: string; expires: number } | null>(null);
@@ -89,11 +92,11 @@ export const DateField = (props: DateFieldProps) => {
   const serialized = serializeSections(model, parts);
   const editable = !disabled && !readOnly;
   const pickerSectionEditing = onUnpublishedSectionEdit !== undefined;
-  const error = validateFieldDate(value, adapter.now(), props);
+  const error = validateFieldDate(adapter, value, adapter.now(), props);
   const previousError = useRef<DateFieldError>(null);
 
   useLayoutEffect(() => {
-    if (value?.isValid()) lastValid.current = value;
+    if (value && adapter.isValid(value)) lastValid.current = value;
     const layoutChanged = previousLayout.current.adapter !== adapter || previousLayout.current.model !== model;
     previousLayout.current = { adapter, model };
     if (layoutChanged) characterQuery.current = null;
@@ -120,27 +123,28 @@ export const DateField = (props: DateFieldProps) => {
     if (target) selectContents(target);
   }, [parts, selected, selection]);
 
-  const same = (a: Moment | null | undefined, b: Moment | null) =>
+  const valid = (date: Date | null | undefined): date is Date => !!date && adapter.isValid(date);
+  const same = (a: Date | null | undefined, b: Date | null) =>
     a === b ||
-    Boolean(a?.isValid() && b?.isValid() && a.valueOf() === b.valueOf()) ||
-    Boolean(a && b && !a.isValid() && !b.isValid());
+    Boolean(valid(a) && valid(b) && a.valueOf() === b.valueOf()) ||
+    Boolean(a && b && !valid(a) && !valid(b));
   // `typed`: a section edit by the user. Inside the DatePicker, MUI X (.472) calls onChange on such an edit even when the
   // date is unchanged (re-typing the shown digit); parent-driven replacements stay de-duplicated.
-  const publish = (next: Moment | null, typed = false) => {
+  const publish = (next: Date | null, typed = false) => {
     // Skip only when the consumer already has this value: the parent's `value` AND, when the field published since,
     // its last publication. Inside the DatePicker the parent keeps its last valid date while an edit passes through an
     // invalid one (month "00"), so completing the section back to that date must still be published (V2 final4:
     // month "0","1" left the consumer at NaN with 15.01.2026 on screen).
     if (
-      !(typed && pickerSectionEditing && next?.isValid()) &&
+      !(typed && pickerSectionEditing && valid(next)) &&
       same(value, next) &&
       (lastPublication.current === undefined || same(lastPublication.current, next))
     )
       return;
     lastPublication.current = next;
-    if (next?.isValid()) lastValid.current = next;
+    if (valid(next)) lastValid.current = next;
     if (controlledValue === undefined) setUncontrolledValue(next);
-    onChange?.(next, { validationError: validateFieldDate(next, adapter.now(), props) });
+    onChange?.(next, { validationError: validateFieldDate(adapter, next, adapter.now(), props) });
   };
 
   const updatePart = (index: number, nextPart: string, advance = false) => {
@@ -150,10 +154,10 @@ export const DateField = (props: DateFieldProps) => {
     const date =
       complete || (value && draft.some(Boolean)) ? adapter.parse(serializeSections(model, draft), format) : null;
     // The picker keeps its last draft until the parent accepts a complete, valid edit.
-    if (!pickerSectionEditing || !date?.isValid()) setParts(draft);
-    if (date?.isValid()) {
+    if (!pickerSectionEditing || !valid(date)) setParts(draft);
+    if (valid(date)) {
       publish(complete ? adapter.mergeDateAndTime(date, lastValid.current) : date, true);
-    } else if (onUnpublishedSectionEdit && (value ? !value.isValid() : !complete)) {
+    } else if (onUnpublishedSectionEdit && (value ? !valid(value) : !complete)) {
       onUnpublishedSectionEdit();
     } else if (complete || value) {
       publish(date);
@@ -162,7 +166,7 @@ export const DateField = (props: DateFieldProps) => {
 
   const changeFullDate = (text: string) => {
     const date = adapter.parse(text.trim(), format);
-    const next = date.isValid() ? adapter.mergeDateAndTime(date, lastValid.current) : null;
+    const next = valid(date) ? adapter.mergeDateAndTime(date, lastValid.current) : null;
     setParts(sectionValues(adapter, model, next));
     publish(next);
   };

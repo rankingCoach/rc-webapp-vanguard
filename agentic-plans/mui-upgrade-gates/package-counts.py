@@ -4,7 +4,9 @@ import re
 import sys
 from pathlib import Path
 # +3 per consumer: smoke/dev-warnings.test.tsx (who decides NODE_ENV for Vanguard's dev warnings).
-EXPECTED = {'default-declared': 37, 'default-mui': 37, 'wp-declared': 47, 'wp-mui': 47}
+# +1 per consumer: smoke/entry-points.test.tsx (per-component subpaths; root intact on WordPress).
+# +1 per consumer: smoke/entry-points.test.tsx (compound parts: one object through root and subpath, M2).
+EXPECTED = {'default-declared': 39, 'default-mui': 39, 'wp-declared': 49, 'wp-mui': 49}
 
 def validate(root):
     counts = {}

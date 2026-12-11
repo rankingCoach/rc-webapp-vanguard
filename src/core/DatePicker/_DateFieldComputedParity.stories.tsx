@@ -4,7 +4,7 @@ import moment from 'moment';
 import React, { useState } from 'react';
 import { expect, fireEvent, waitFor, within } from 'storybook/test';
 import { DateFieldReference } from './_DateField.mui-reference';
-import { DateField } from './DateField';
+import { DateFieldOwn } from './_date-picker-own-fixture.reference';
 
 type Options = {
   empty?: boolean;
@@ -17,7 +17,7 @@ type Options = {
 
 const Field = ({ route, empty, disabled, readOnly }: Options & { route: 'own' | 'mui' }) => {
   const [value, setValue] = useState(() => (empty ? null : moment('2024-03-15T13:42:56.789').locale('ro')));
-  const Component = route === 'own' ? DateField : DateFieldReference;
+  const Component = route === 'own' ? DateFieldOwn : DateFieldReference;
   return (
     <Component
       locale="ro"

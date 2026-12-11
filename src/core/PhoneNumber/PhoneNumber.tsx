@@ -34,7 +34,11 @@ export const PhoneNumber = (props: PhoneNumberProps) => {
   } = props;
 
   return (
-    <ComponentContainer className={styles.phoneNumberComponent} testId={'phoneNumberComponent'}>
+    <ComponentContainer
+      data-slot="phone-number"
+      className={styles.phoneNumberComponent}
+      testId={'phoneNumberComponent'}
+    >
       <PhoneNumberPrefix
         label=""
         className={styles.phoneNumberPrefix}

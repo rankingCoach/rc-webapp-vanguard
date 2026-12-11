@@ -51,7 +51,8 @@ export const shortType = (t) => {
   return `${(bar > 20 ? cut.slice(0, bar) : cut).trim()} | …`;
 };
 
-const SLOT_RE = /data-slot=(?:\{\s*)?['"`]([a-z0-9-]+)['"`]/g;
+// JSX (`data-slot="x"`, `data-slot={'x'}`) and object-key form (`{ 'data-slot': 'x' }`, props built for an element).
+const SLOT_RE = /(?:data-slot=(?:\{\s*)?|['"]data-slot['"]\s*:\s*)['"`]([a-z0-9-]+)['"`]/g;
 const STATE_RE = /\b(data-(?!slot\b|testid\b)[a-z][a-z0-9-]*)=/g;
 
 /**
@@ -282,8 +283,144 @@ const MUI_NOTES = {
     'Outlined text and select fields: own core, including a custom `inputComponent`. Filled/standard variants, a native select, MUI `classes`/`slots`/`sx`/`inputProps` on the input, or function-valued slot props: MUI TextField route (pending rebuild).',
 };
 
+/**
+ * Static part names of `export const <name> = Object.assign(<any identifier>, { Root, … })` or of a plain
+ * `export const <name> = { Root: …, … }` (casts and parentheses unwrapped); null for anything else. The first key must
+ * be `Root`, so an ordinary exported object is not mistaken for parts.
+ */
+export const staticsOfSource = (text, name) => {
+  const ts = require('typescript5');
+  const sf = ts.createSourceFile('parts.tsx', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st) || !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
+    for (const d of st.declarationList.declarations) {
+      if (!ts.isIdentifier(d.name) || d.name.text !== name || !d.initializer) continue;
+      let init = d.initializer;
+      while (ts.isAsExpression(init) || ts.isSatisfiesExpression?.(init) || ts.isParenthesizedExpression(init)) init = init.expression;
+      const assign =
+        ts.isCallExpression(init) &&
+        ts.isPropertyAccessExpression(init.expression) &&
+        ts.isIdentifier(init.expression.expression) &&
+        init.expression.expression.text === 'Object' &&
+        init.expression.name.text === 'assign' &&
+        init.arguments.length === 2 &&
+        ts.isIdentifier(init.arguments[0]) &&
+        ts.isObjectLiteralExpression(init.arguments[1])
+          ? init.arguments[1]
+          : null;
+      const obj = assign ?? (ts.isObjectLiteralExpression(init) ? init : null);
+      if (!obj) return null;
+      const keys = obj.properties.map((p) =>
+        (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) && ts.isIdentifier(p.name) ? p.name.text : null,
+      );
+      return keys.length && !keys.includes(null) && keys[0] === 'Root' ? keys : null;
+    }
+  }
+  return null;
+};
+
+/**
+ * Hand-written docs of the compound parts (plan §41.7). Rows: [part, element / slot, notes], in the order of the
+ * statics in code. The build fails when a row set and the statics in code differ (partsRows), so the docs cannot drift.
+ */
+export const PARTS = {
+  Autocomplete: {
+    rows: [
+      ['Root', 'no element of its own: renders the bare own autocomplete', "The primitive's props (`options`, `value`, `onChange`, ...) without `renderInput` / `renderOption`, which the parts provide; other props pass through."],
+      ['Input', 'none: renders your text field', '`render(params)` renders the input (it replaces `renderInput`). Required.'],
+      ['Listbox', '`autocomplete-listbox`', "Its props go on the listbox and win over Root's `slotProps.listbox` (an object or an `(ownerState) => props` function)."],
+      ['Option', '`autocomplete-option`', '`render(props, option, state, ownerState)` renders one option (it replaces `renderOption`): spread `props` onto your element and pass `key` separately.'],
+    ],
+    after: [
+      'Input, Listbox and Option must be direct children of `<Autocomplete.Root>` (fragments are fine) and throw anywhere else; Root throws without an Input.',
+      '`Autocomplete` itself (formconfig, adornments, validation) is unchanged. The parts are the bare autocomplete: no `formconfig`.',
+    ],
+  },
+  Menu: {
+    rows: [
+      ['Root', 'none (state and context only)', '`open` / `defaultOpen`, `onOpenChange(open, { reason, event })`; reason: `trigger-press`, `escapeKeyDown`, `backdropClick`, `tabKeyDown`. `anchorEl` defaults to the Trigger. Item clicks do not close the menu by themselves: close it from your handler (controlled `open`).'],
+      ['Trigger', '`<button>` (default), `menu-trigger`', 'Default `type="button"`, `aria-haspopup="menu"`, `aria-expanded`, `data-open`. `render` prop (element, or a function of `(props, { open })`). Your `onClick` runs first; `event.preventDefault()` there skips the toggle.'],
+      ['Popup', '`menu-popup`, `menu-paper`, `menu-list`', 'Takes the popup props except `open` / `anchorEl` / `onClose`, which come from Menu.Root.'],
+      ['Item', '`menu-option`', 'The `MenuItem` component.'],
+    ],
+    after: ['Trigger and Popup throw outside `<Menu.Root>`; Menu.Item needs no Root. `Menu` itself is unchanged (same props, same DOM).'],
+  },
+  Modal: {
+    rows: [
+      ['Root', '`.rc-modal` and the content panel', '`Modal` itself (`Modal.Root === Modal`).'],
+      ['Header', '`modal-header`', '`ModalHeader` (`Modal.Header === ModalHeader`).'],
+      ['Body', '`modal-body`', '`ModalBody`.'],
+      ['Footer', '`modal-footer`', '`ModalFooter`.'],
+    ],
+    after: [
+      'Aliases only: either name works. There is no `Modal.Backdrop`: Modal renders no backdrop element of its own (its `backdrop` prop only sets classes; ModalRoot dims the page for modals opened through ModalService).',
+    ],
+  },
+  ToggleButtonGroup: {
+    rows: [
+      ['Root', '`toggle-button-group`', '`ToggleButtonGroup` itself.'],
+      ['Item', '`toggle-button`', '`ToggleButton` (`ToggleButtonGroup.Item === ToggleButton`).'],
+    ],
+    after: ['Aliases only: either name works.'],
+  },
+  Tooltip: {
+    rows: [
+      ['Root', 'no element of its own: reads its children and renders the tooltip', '`open`, `placement`, `classes`, `disableInteractive`, `describeChild`, `id`, `slotProps.popper` / `.transition`. Controlled only: `open` decides, there is no hover-driven open state.'],
+      ['Trigger', 'your element child as is; text gets a `<button type="button">`', '`render`: an element, or a function of `({ children }, { open })`. Its other props go to the trigger.'],
+      ['Popup', '`tooltip-popper` and `tooltip`', 'Its `className`, `style` and other props go on the tooltip surface; its children are the content.'],
+      ['Arrow', '`tooltip-arrow`', 'A direct child of Tooltip.Popup; its presence turns the arrow on.'],
+    ],
+    after: [
+      'Parts only: there is no `<Tooltip>` component; for a ready-made hover tooltip use `Popover`. Trigger and Popup must be direct children of `<Tooltip.Root>` (fragments are fine) and throw anywhere else; Root throws without a Trigger and a Popup.',
+    ],
+  },
+};
+
+/** The PARTS entry of `name`, checked against its statics in code; throws on any difference (docs drift). */
+export const partsRows = (name, statics) => {
+  const doc = Object.hasOwn(PARTS, name) ? PARTS[name] : null;
+  if (!doc && !statics) return null;
+  if (!doc) throw new Error(`[generate-agent-docs] ${name} has static parts (${statics.join(', ')}) but no PARTS entry: document them`);
+  const documented = doc.rows.map(([part]) => part);
+  if (!statics || documented.join() !== statics.join())
+    throw new Error(
+      `[generate-agent-docs] docs drift: PARTS.${name} documents ${documented.join(', ')}; the code has ${statics ? statics.join(', ') : 'no statics'}`,
+    );
+  return doc;
+};
+
+const partsSection = (name, doc) => [
+  '## Parts',
+  '',
+  `Compound parts as static members of \`${name}\` (see "Compound parts" in llms.txt).`,
+  '',
+  '| Part | Element / slot | Notes |',
+  '|---|---|---|',
+  ...doc.rows.map(([part, element, notes]) => `| \`${name}.${part}\` | ${esc(element)} | ${esc(notes)} |`),
+  '',
+  ...doc.after.flatMap((line) => [line, '']),
+];
+
+/** Statics of `name` as the WordPress entry exports it (following one barrel re-export), or null. */
+const wordpressStatics = (name) => {
+  const find = (file, depth) => {
+    const text = read(file);
+    const own = staticsOfSource(text, name);
+    if (own || depth > 2) return own;
+    for (const m of text.matchAll(/export\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+      const names = m[1].split(',').map((x) => x.trim().split(/\s+as\s+/).pop());
+      if (!names.includes(name) || !m[2].startsWith('.')) continue;
+      const target = fs.existsSync(path.resolve(path.dirname(file), m[2])) && /\.tsx?$/.test(m[2]) ? path.resolve(path.dirname(file), m[2]) : resolveSource(file, m[2]);
+      return target ? find(target, depth + 1) : null;
+    }
+    return null;
+  };
+  return find(path.join(ROOT, 'src', 'index-wordpress.ts'), 0);
+};
+
 const kindOf = (r) => {
   if (/^use[A-Z]/.test(r.name)) return 'hook';
+  if (r.statics && !(r.expandedProps && Object.keys(r.expandedProps).length)) return 'parts';
   if (/^[A-Z]/.test(r.name) && r.from.endsWith('.tsx') && r.expandedProps && Object.keys(r.expandedProps).length)
     return 'component';
   return 'helper';
@@ -326,11 +463,13 @@ export const buildPages = (records, wordpress) => {
     const lines = [`# ${r.name}`, ''];
     if (meta?.summary) lines.push(meta.summary, '');
     lines.push(`- Kind: ${kind}`, `- Import: \`import { ${r.name} } from '${PKG}';\``);
-    lines.push(`- WordPress bundle: ${wordpress.has(r.name) ? 'yes' : 'no'}`);
+    const parts = partsRows(r.name, r.statics ?? null);
+    const wpParts = parts && wordpress.has(r.name) && !wordpressStatics(r.name) ? ' (without the parts)' : '';
+    lines.push(`- WordPress bundle: ${wordpress.has(r.name) ? `yes${wpParts}` : 'no'}`);
     if (meta?.keywords?.length) lines.push(`- Keywords: ${meta.keywords.join(', ')}`);
     lines.push('');
-    if (kind === 'component') {
-      const note = Object.hasOwn(MUI_NOTES, r.name)
+    if (kind === 'component' || kind === 'parts') {
+      const note = kind === 'parts' ? null : Object.hasOwn(MUI_NOTES, r.name)
         ? MUI_NOTES[r.name]
         : usesMui(file)
           ? 'Internals pending rebuild: this component still renders MUI internally. Its DOM contract (data-slot parts) is not final yet; style it through the props and classes it documents.'
@@ -342,7 +481,9 @@ export const buildPages = (records, wordpress) => {
         lines.push(`Slots: ${slots.map((s) => `\`[data-slot="${s}"]\``).join(', ')}`);
         if (states.length) lines.push('', `State / variant attributes: ${states.map((s) => `\`${s}\``).join(', ')}`);
       } else lines.push('No slots yet.');
-      lines.push('', ...propsSection(r), '');
+      lines.push('');
+      if (parts) lines.push(...partsSection(r.name, parts));
+      if (kind === 'component') lines.push(...propsSection(r), '');
     } else if (r.props && kind === 'hook') {
       lines.push('## Parameters', '', `\`${esc(shortType(r.props))}\``, '');
       if (r.expandedProps && Object.keys(r.expandedProps).length) lines.push(...propsSection(r).slice(1), '');
@@ -382,6 +523,13 @@ Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 
 - Rebuilt components mark their parts with \`data-slot="<component>"\` / \`data-slot="<component>-<part>"\` (kebab-case) and expose state as attributes on the same element: booleans present-empty or absent (\`data-disabled\`, \`data-selected\`, \`data-open\`, \`data-pressed\`, \`data-checked\`, \`data-loading\`, ...), enums as values (\`data-size\`, \`data-variant\`, \`data-type\`, \`data-orientation\`). Style and test against these: \`[data-slot="switch"][data-checked]\`.
 - \`Mui*\` class names still present on some elements are a compatibility alias kept during the rebuild; they will go away. Never introduce new selectors on them.
 - Components whose page says "Internals pending rebuild" still render MUI internally and have no final slots yet.
+
+## Compound parts
+
+- Some components also expose their parts as static members (UI SDK anatomy): \`<Menu.Root><Menu.Trigger>Open</Menu.Trigger><Menu.Popup><Menu.Item>…</Menu.Item></Menu.Popup></Menu.Root>\`. The component itself is unchanged (same props, same DOM): use the parts only for a composition its props cannot express.
+- Parts reuse the component's existing elements and \`data-slot\`s; a part name (\`Popup\`) and its slot (\`menu-popup\`) may differ. Some parts are plain aliases of existing exports (\`Modal.Header === ModalHeader\`): either name works.
+- \`render\` prop (Menu.Trigger, Tooltip.Trigger): \`render={<a href="…" />}\` or \`render={(props, state) => …}\` renders the part as your element. Menu.Trigger merges its props, ref and data attributes into yours: classes joined (part first), style merged (yours last), your handlers run first and \`event.preventDefault()\` in yours skips the part's, the part's \`data-*\` attributes win, your other props win, both refs get the node; children are yours if given, else the part's. There is no \`asChild\`.
+- Components with parts (each page has a Parts table): Autocomplete, Menu, Modal, ToggleButtonGroup, Tooltip (parts only, no \`<Tooltip>\` component; \`Popover\` stays the ready-made tooltip). The parts ship in the root entry; the WordPress bundle's \`Autocomplete\` has none.
 
 ## Forms
 
@@ -451,7 +599,7 @@ export const buildLlms = (records, wordpress, special = [], noPage = []) => {
   for (const r of records) {
     const meta = loadMeta(r.name);
     const wp = wordpress.has(r.name) ? ' (WordPress)' : '';
-    groups[kindOf(r)].push(`- [${r.name}](components/${r.name}.md)${wp}${meta?.summary ? `: ${esc(meta.summary)}` : ''}`);
+    groups[kindOf(r) === 'parts' ? 'component' : kindOf(r)].push(`- [${r.name}](components/${r.name}.md)${wp}${meta?.summary ? `: ${esc(meta.summary)}` : ''}`);
   }
   for (const name of special) {
     const wp = wordpress.has(name) ? ' (WordPress)' : '';
@@ -471,6 +619,9 @@ export const generate = (outDir) => {
   const special = all.filter((n) => Object.hasOwn(SPECIAL_PAGES, n));
   const names = all.filter((n) => !special.includes(n));
   const records = main({ write: false, quiet: true, names }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const r of records) r.statics = staticsOfSource(read(path.join(ROOT, r.from)), r.name);
+  const lost = Object.keys(PARTS).filter((n) => !records.some((r) => r.name === n));
+  if (lost.length) throw new Error(`[generate-agent-docs] PARTS documents ${lost.join(', ')}, which src/index.ts does not export`);
   const wordpress = parseEntryExports(path.join(ROOT, 'src', 'index-wordpress.ts'));
   const pages = buildPages(records, wordpress);
   for (const name of special) pages.set(name, SPECIAL_PAGES[name].page(wordpress.has(name)));

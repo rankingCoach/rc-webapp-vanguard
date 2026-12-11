@@ -255,7 +255,12 @@ export const BarChart = (props: BarChartProps) => {
    * -------------------------------------------------------------------------------------------------------------------
    */
   return (
-    <ComponentContainer testId={testId} className={'barChart-container'} style={{ width: containerWidth }}>
+    <ComponentContainer
+      data-slot="bar-chart"
+      testId={testId}
+      className={'barChart-container'}
+      style={{ width: containerWidth }}
+    >
       <Render if={isLoading}>
         <ChartsPlaceholder />
       </Render>

@@ -84,7 +84,7 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
    * ---
    */
   return (
-    <ComponentContainer testId={testId} className={styles.container}>
+    <ComponentContainer data-slot="document-display" testId={testId} className={styles.container}>
       <Collapse in={!!documentName}>
         <Text type={TextTypes.textHelp} fontWeight={FontWeights.medium}>
           {props.documentName}

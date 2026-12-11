@@ -46,6 +46,7 @@ export const GoogleMapsAdvancedMarkerContent = ({
   if (icon) {
     return (
       <img
+        data-slot="google-maps-advanced-marker-content"
         src={icon}
         alt="marker"
         draggable={false}
@@ -62,6 +63,7 @@ export const GoogleMapsAdvancedMarkerContent = ({
   // Default Google Maps-style pin SVG
   return (
     <svg
+      data-slot="google-maps-advanced-marker-content"
       width={size.x}
       height={size.y}
       viewBox="0 0 24 35"

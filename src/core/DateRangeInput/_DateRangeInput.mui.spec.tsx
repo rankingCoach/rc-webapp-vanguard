@@ -12,7 +12,7 @@ import '@testing-library/jest-dom/vitest';
 import userEvent from '@testing-library/user-event';
 import { ModalService } from '@vanguard/Modal/ModalService';
 import { DateRangeModal } from '@vanguard/StandardModals/DateRangeModal/DateRangeModal';
-import moment from 'moment';
+import { format } from 'date-fns';
 import React, { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -119,7 +119,7 @@ describe('DateRangeInput contract: value', () => {
     await userEvent.type(getInput(container), '2023-01-01_2023-01-31');
     const { element } = await openModal();
 
-    expect(moment(element.props.initialValue.startDate).format('YYYY-MM-DD')).toBe('2023-01-01');
+    expect(format(element.props.initialValue.startDate, 'yyyy-MM-dd')).toBe('2023-01-01');
   });
 });
 
@@ -134,17 +134,17 @@ describe('DateRangeInput contract: modal hand-off', () => {
     expect(element.props.initialValue).toEqual({ startDate: null, endDate: null });
   });
 
-  test('current "YYYY-MM-DD_YYYY-MM-DD" value is parsed into moment start/end for the modal', async () => {
+  test('current "YYYY-MM-DD_YYYY-MM-DD" value is parsed into Date start/end for the modal (a moment until 4.1)', async () => {
     const { container } = render(<DateRangeInput formconfig={createFormConfig('2023-01-01_2023-01-31')} />);
     await waitFor(() => expect(getInput(container)).toHaveValue('2023-01-01_2023-01-31'));
 
     const { element } = await openModal();
 
     const { startDate, endDate } = element.props.initialValue;
-    expect(moment.isMoment(startDate)).toBe(true);
-    expect(moment.isMoment(endDate)).toBe(true);
-    expect(startDate.format('YYYY-MM-DD')).toBe('2023-01-01');
-    expect(endDate.format('YYYY-MM-DD')).toBe('2023-01-31');
+    expect(startDate).toBeInstanceOf(Date);
+    expect(endDate).toBeInstanceOf(Date);
+    expect(format(startDate, 'yyyy-MM-dd')).toBe('2023-01-01');
+    expect(format(endDate, 'yyyy-MM-dd')).toBe('2023-01-31');
   });
 
   test('an unparsable value gives an empty initial value', async () => {
@@ -171,8 +171,8 @@ describe('DateRangeInput contract: modal hand-off', () => {
     const { element } = await openModal();
 
     expect(reverseFormatFn).toHaveBeenCalledWith('2023-01-01 to 2023-01-31');
-    expect(element.props.initialValue.startDate.format('YYYY-MM-DD')).toBe('2023-01-01');
-    expect(element.props.initialValue.endDate.format('YYYY-MM-DD')).toBe('2023-01-31');
+    expect(format(element.props.initialValue.startDate, 'yyyy-MM-dd')).toBe('2023-01-01');
+    expect(format(element.props.initialValue.endDate, 'yyyy-MM-dd')).toBe('2023-01-31');
   });
 
   test('datePicker props are forwarded to the modal, inputFormatter/datePicker are not forwarded to the input', async () => {

@@ -1,3 +1,4 @@
+import { dataFlag } from '@helpers/data-attributes';
 import React from 'react';
 
 import styles from './Bullet.module.scss';
@@ -16,6 +17,8 @@ export const Bullet = (props: BulletProps) => {
   const { isActive, onClick, style } = props;
   return (
     <li
+      data-slot="slide-carousel-bullet"
+      data-selected={dataFlag(isActive)}
       onClick={onClick}
       className={styles.SlideCarouselBullet}
       style={{

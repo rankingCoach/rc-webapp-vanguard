@@ -1,6 +1,7 @@
+import { formatLegacy, isForeignMoment, MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
 import { StaticRangeWithDefault } from '@vanguard/DateRangePicker/DateRangePicker.config';
 import { TextReplacements } from '@vanguard/Text/Text';
-import moment, { Moment } from 'moment';
+import { addDays } from 'date-fns';
 import { DefinedRangeProps, Range } from 'react-date-range';
 
 export type CreateRange = {
@@ -14,11 +15,12 @@ export type CreateRange = {
   adjustStartDate?: boolean; // This is to make sure that the start date is always one day ahead (considers today)
 };
 
-export const formatDateForComparison = (date?: Date | Moment): string => {
+/** Accepts a Date or anything with `toDate()`; a consumer's own Moment formats itself (its locale and mode), as before. */
+export const formatDateForComparison = (date?: Date | MomentLike): string => {
   if (!date) {
     return '';
   }
-  return moment(date).format('DD-MMM-YY');
+  return isForeignMoment(date) ? date.format('DD-MMM-YY') : formatLegacy(parseLegacy(date), 'DD-MMM-YY');
 };
 
 export const areDatesEqual = (date?: Date, date2?: Date): boolean => {
@@ -33,7 +35,7 @@ export const areDatesEqual = (date?: Date, date2?: Date): boolean => {
  * */
 export const ensureIsRealDate = (date?: string | number | Date): Date | undefined => {
   if (typeof date === 'string' || typeof date === 'number') {
-    return moment(date).toDate();
+    return parseLegacy(date);
   }
 
   return date;
@@ -54,8 +56,8 @@ export const createDatePickerRange = (createInput: CreateRange): StaticRangeWith
         color: 'var(--p400)',
         startDate: startDate
           ? adjustStartDate
-            ? moment(startDate).add(1, 'day').toDate()
-            : moment(startDate).toDate()
+            ? addDays(parseLegacy(startDate), 1)
+            : parseLegacy(startDate)
           : startDate,
         endDate: endDate,
       };

@@ -3,7 +3,6 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-
 import { Popover, PopoverPosition, PopoverProps } from './Popover';
 
 /**

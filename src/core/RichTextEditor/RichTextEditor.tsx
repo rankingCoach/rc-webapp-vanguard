@@ -93,6 +93,7 @@ export const RichTextEditor = (props: RichTextEditorProps) => {
   return (
     <LexicalComposer initialConfig={RTE_INITIAL_CONFIG}>
       <ComponentContainer
+        data-slot="rich-text-editor"
         className={classNames(styles.container, 'vanguard-rich-text-editor-jump-reset notranslate')}
         testId={id}
         id={id}

@@ -11,6 +11,16 @@
     },
     "wasAny": {
       "StyledSVG": "untyped (any) in .472 via styled-components; typed since 817bf044; rc-webapp shapes pinned in package-fixture/fixtures/consumer-prop-compat.tsx"
+    },
+    "changed": {
+      "DateTimePicker": [
+        {
+          "prop": "onChange",
+          "before": "((date?: number | undefined, time?: string | undefined, dateTime?: Moment | null | undefined) => void) | undefined",
+          "after": "((date?: number | undefined, time?: string | undefined, dateTime?: Date | null | undefined) => void) | undefined",
+          "reason": "watchdog 2026-12-04: Moment|null → Date|null 3rd arg; 0 rc-webapp uses"
+        }
+      ]
     }
   }
 }

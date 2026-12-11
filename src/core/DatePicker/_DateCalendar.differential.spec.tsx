@@ -4,8 +4,7 @@ import moment, { type Moment } from 'moment';
 import React, { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateCalendarReference, type CalendarFixtureProps } from './_DateCalendar.mui-reference';
-import { DateCalendar } from './DateCalendar';
-import { createCalendarAdapter } from './calendar-adapter';
+import { DateCalendarOwn as DateCalendar, ownAdapterAsMoment } from './_date-picker-own-fixture.reference';
 
 type CalendarAdapter = Pick<
   AdapterMoment,
@@ -366,7 +365,7 @@ describe('DateCalendar own behaviour', () => {
   });
 });
 
-describe('Moment calendar adapter compared with frozen AdapterMoment', () => {
+describe('Calendar adapter (Date, seen through Moments) compared with frozen AdapterMoment', () => {
   it.each(['en', 'ro'])('preserves calendar days, duration and locale through DST and clamping in %s', (locale) => {
     const frozen = new AdapterMoment({ locale });
     const sample = (adapter: CalendarAdapter) => {
@@ -394,6 +393,6 @@ describe('Moment calendar adapter compared with frozen AdapterMoment', () => {
     if (process.env.TZ === 'UTC') expect([reference.springElapsed, reference.fallElapsed]).toEqual([24, 24]);
     if (process.env.TZ === 'Europe/Bucharest')
       expect([reference.springElapsed, reference.fallElapsed]).toEqual([23, 25]);
-    expect(sample(createCalendarAdapter(locale))).toEqual(reference);
+    expect(sample(ownAdapterAsMoment(locale) as unknown as CalendarAdapter)).toEqual(reference);
   });
 });

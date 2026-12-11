@@ -1,4 +1,10 @@
-import moment, { Moment } from 'moment';
+import {
+  formatLegacy,
+  isForeignMoment,
+  MomentLike,
+  parseLegacy,
+  parseWithFormat,
+} from '@helpers/_internal/legacy-date';
 
 export const formatHours = (value: string | unknown, showAmPm = false): string => {
   if (typeof value !== 'string') {
@@ -17,23 +23,24 @@ export const formatHours = (value: string | unknown, showAmPm = false): string =
     fromFormat = getHourFormat(true);
   }
   const toFormat = getHourFormat(showAmPm);
-  const valueMoment = moment(value, fromFormat);
-  //console.log("valueMoment", valueMoment);
-
-  return valueMoment.format(toFormat);
+  return formatLegacy(parseWithFormat(value, fromFormat), toFormat);
 };
 
 export const getHourFormat = (showAmPm = false) => {
   return showAmPm ? 'hh:mm A' : 'HH:mm';
 };
 
-export const formatDate = (value: string | Moment | unknown, showAmPm: boolean): string => {
+export const formatDate = (value: string | MomentLike | unknown, showAmPm: boolean): string => {
   return formatDateAndTime(value, showAmPm, false);
 };
 
-export const formatDateAndTime = (value: string | unknown | Moment, showAmPm = false, showHours?: boolean): string => {
+export const formatDateAndTime = (
+  value: string | unknown | MomentLike,
+  showAmPm = false,
+  showHours?: boolean,
+): string => {
   const format = `MM/DD/yyyy ${showHours ? 'h:mm a' : ''}`;
-  if (moment.isMoment(value)) {
+  if (isForeignMoment(value)) {
     return value.format(format);
   }
   if (typeof value !== 'string') {
@@ -43,5 +50,5 @@ export const formatDateAndTime = (value: string | unknown | Moment, showAmPm = f
   if (value.trim() === '') {
     return '';
   }
-  return moment(value).format(format);
+  return formatLegacy(parseLegacy(value), format);
 };

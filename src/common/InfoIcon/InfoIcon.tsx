@@ -76,7 +76,7 @@ export const InfoIcon = (props: InfoIconProps) => {
       message={message}
       hideUnderBreakpoint={breakpoints.desktop}
     >
-      <span data-testid={testId} className={styles.container}>
+      <span data-slot="info-icon" data-testid={testId} className={styles.container}>
         <Icon
           onClick={handleClick}
           color={'--n400'}

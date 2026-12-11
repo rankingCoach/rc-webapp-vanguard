@@ -91,7 +91,7 @@ export const GoogleMaps = (props: GoogleMapsProps) => {
    * Render view
    */
   return (
-      <ComponentContainer data-testid={testId} className={'GoogleMaps-container'}>
+      <ComponentContainer data-slot="google-maps" data-testid={testId} className={'GoogleMaps-container'}>
         <Render if={isJsApiLoaded}>
           <GoogleMap
               {...props}

@@ -1,6 +1,7 @@
 import './Star.scss';
 
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { dataFlag } from '@helpers/data-attributes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { StyledSVG } from '../../StyledSVG/StyledSVG';
@@ -83,6 +84,7 @@ export const Star = (props: Props) => {
   return (
     <div
       data-slot={'star'}
+      data-checked={dataFlag(value === 1)}
       style={{ display: visible ? '' : 'none', filter: isBlurred ? 'blur(3px)' : '' }}
       className="rating"
       onClick={handleClick}

@@ -58,7 +58,7 @@ export const List = (props: ListProps) => {
   } = props;
 
   return (
-    <ComponentContainer className={flexBasis ? styles.flexBasis : ''}>
+    <ComponentContainer data-slot="list" className={flexBasis ? styles.flexBasis : ''}>
       {typeof headerNote === 'string' ? (
         <Text
           className={classNames(mt1)}

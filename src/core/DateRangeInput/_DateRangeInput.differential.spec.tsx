@@ -18,6 +18,8 @@ const normalize = (html: string) =>
     .replace(/ class=""/g, '')
     .replace(/ data-vg-core=""/g, '')
     .replace(/ data-slot="input-adornment"/g, '')
+    // Own UI SDK root part (arch stream gap 2), absent from the MUI-era reference: exact name and value only.
+    .replace(/ data-slot="date-range-input"/g, '')
     .replace(/ (id|for|aria-labelledby|aria-describedby)="[^"]*"/g, ' $1="ID"');
 
 const withFrameContext = (html: string) =>

@@ -241,6 +241,7 @@ export const ModalHost = (props: ModalHostProps) => {
     <div
       data-slot="modal-backdrop"
       data-vg-core=""
+      data-open={open ? '' : undefined}
       // MUI Modal backdrop: class, the Fade style, then aria-hidden.
       className={cx(
         'MuiBackdrop-root',
@@ -261,6 +262,8 @@ export const ModalHost = (props: ModalHostProps) => {
       style={style}
       // MUI Modal: clsx(className, classes.root, hidden) after the root props.
       className={cx(className, 'MuiModal-root', !open && !exiting ? 'MuiModal-hidden' : '')}
+      // UI SDK state attribute (present-or-absent); a consumer data-open in `rest` still wins.
+      data-open={open ? '' : undefined}
       ref={rootRef}
       onKeyDown={handleKeyDown}
       onFocus={(event) => {

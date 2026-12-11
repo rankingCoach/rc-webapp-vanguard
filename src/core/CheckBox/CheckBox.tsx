@@ -183,6 +183,10 @@ export const CheckBox = (props: CheckBoxProps) => {
   return (
     <ComponentContainer
       innerRef={ref}
+      // UI SDK part + state attributes (present-or-absent); classes and DOM unchanged.
+      data-slot="checkbox"
+      data-checked={isChecked ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
       className={classNames(
         'vanguard-checkbox-container',
         isChecked ? 'vanguard-checkbox-checked' : '',

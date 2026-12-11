@@ -1,5 +1,6 @@
+import { formatLegacy, parseLegacy, parseWithFormat } from '@helpers/_internal/legacy-date';
 import { translationService } from '@services/translation.service';
-import moment from 'moment';
+import { isValid } from 'date-fns';
 
 export type DateRangePickerFormatterDayMonth = { day: number; month: number };
 export type DateRangePickerFormatterDayReturn = {
@@ -13,7 +14,7 @@ export class DateRangePickerFormatter {
   monthFormat: string = 'MMM';
 
   formatDate = (val?: string | Date) => {
-    return `${moment(val).format(this.dayFormat)} ${translationService.get(moment(val).format(this.monthFormat)).value}`;
+    return `${formatLegacy(parseLegacy(val), this.dayFormat)} ${translationService.get(formatLegacy(parseLegacy(val), this.monthFormat)).value}`;
   };
   dayPlaceholder: '_' = '_';
   monthPlaceholder: '_' = '_';
@@ -56,24 +57,24 @@ export class DateRangePickerFormatter {
     const startDateStringKey = `${startDateString.trim().split(' ')[0]} ${
       translationService.getTranslationKey(startDateString.trim().split(' ')[1]).key
     }`;
-    const startDate = moment(startDateStringKey, `${this.dayFormat} ${this.monthFormat}`);
+    const startDate = parseWithFormat(startDateStringKey, `${this.dayFormat} ${this.monthFormat}`);
 
     const endDateStringKey = `${endDateString.trim().split(' ')[0]} ${
       translationService.getTranslationKey(endDateString.trim().split(' ')[1]).key
     }`;
-    const endDate = moment(endDateStringKey, `${this.dayFormat} ${this.monthFormat}`);
+    const endDate = parseWithFormat(endDateStringKey, `${this.dayFormat} ${this.monthFormat}`);
 
-    if (startDate.isValid()) {
+    if (isValid(startDate)) {
       toRet.startDate = {
-        day: parseInt(startDate.format('D')),
-        month: parseInt(startDate.format('MM')),
+        day: parseInt(formatLegacy(startDate, 'D')),
+        month: parseInt(formatLegacy(startDate, 'MM')),
       };
     }
 
-    if (endDate.isValid()) {
+    if (isValid(endDate)) {
       toRet.endDate = {
-        day: parseInt(endDate.format('D')),
-        month: parseInt(endDate.format('MM')),
+        day: parseInt(formatLegacy(endDate, 'D')),
+        month: parseInt(formatLegacy(endDate, 'MM')),
       };
     }
 

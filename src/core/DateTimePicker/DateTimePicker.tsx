@@ -1,7 +1,8 @@
 import { DatePicker } from '@vanguard/DatePicker/DatePicker';
 import { SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
 import { TimePicker } from '@vanguard/TimePicker/TimePicker';
-import moment, { Moment } from 'moment';
+import { formatLegacy, isValidDate, parseWithFormat } from '@helpers/_internal/legacy-date';
+import { getUnixTime, startOfDay } from 'date-fns';
 import React, { ChangeEvent, MutableRefObject, useEffect, useState } from 'react';
 
 import styles from './DateTimePicker.module.scss';
@@ -9,7 +10,7 @@ import styles from './DateTimePicker.module.scss';
 export interface DateTimePickerProps {
   date?: number;
   time?: string;
-  onChange?: (date?: number, time?: string, dateTime?: Moment | null | undefined) => void;
+  onChange?: (date?: number, time?: string, dateTime?: Date | null | undefined) => void;
   minDate?: number;
   maxDate?: number;
   minTime?: string;
@@ -22,6 +23,15 @@ export interface DateTimePickerProps {
   showAmPm?: boolean;
   locale: string;
 }
+
+/** `date.clone().set({ hour, minute })` as moment: an invalid time (NaN parts) leaves the date's fields unchanged. */
+const withTimeOf = (date: Date, time?: Date): Date => {
+  const result = new Date(date.getTime());
+  if (!time || !isValidDate(time) || !isValidDate(result)) return result;
+  result.setHours(time.getHours()); // moment sets the hour, then the minute
+  result.setMinutes(time.getMinutes());
+  return result;
+};
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
   const {
@@ -41,31 +51,31 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
     locale,
   } = props;
 
-  const [innerDate, setInnerDate] = useState<Moment | undefined>(
-    date !== undefined ? moment.unix(date).startOf('day') : undefined,
+  const [innerDate, setInnerDate] = useState<Date | undefined>(
+    date !== undefined ? startOfDay(new Date(date * 1000)) : undefined,
   ); // "YYYY-MM-DD"
 
-  const [innerTime, setInnerTime] = useState<Moment | undefined>(
-    time !== undefined ? moment(time, 'HH:mm') : undefined,
+  const [innerTime, setInnerTime] = useState<Date | undefined>(
+    time !== undefined ? parseWithFormat(time, 'HH:mm') : undefined,
   ); // "HH:mm"
 
   useEffect(() => {
     if (onChange) {
-      const momentDate = innerDate?.clone().unix().valueOf();
-      const momentTime = innerTime?.clone().format('HH:mm');
+      const unixDate = innerDate ? getUnixTime(innerDate) : undefined;
+      const formattedTime = innerTime ? formatLegacy(innerTime, 'HH:mm') : undefined;
 
-      let dateTime: undefined | Moment = undefined;
-      if (momentDate && momentTime) {
-        dateTime = innerDate?.clone().set({ hour: innerTime?.hour(), minute: innerTime?.minute() });
+      let dateTime: undefined | Date = undefined;
+      if (unixDate && formattedTime && innerDate) {
+        dateTime = withTimeOf(innerDate, innerTime);
       }
 
-      onChange(momentDate, momentTime, dateTime);
+      onChange(unixDate, formattedTime, dateTime);
     }
   }, [innerDate, innerTime]);
 
   const handleDateChange = (newDate?: number) => {
     if (newDate) {
-      setInnerDate(moment(newDate).startOf('day'));
+      setInnerDate(startOfDay(new Date(newDate)));
     }
   };
 
@@ -76,9 +86,9 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
     const newTime = selectedOpt?.value;
     if (typeof newTime === 'string') {
       if (newTime.includes('AM') || newTime.includes('PM')) {
-        setInnerTime(moment(newTime, 'hh:mm A'));
+        setInnerTime(parseWithFormat(newTime, 'hh:mm A'));
       } else {
-        setInnerTime(moment(newTime, 'HH:mm'));
+        setInnerTime(parseWithFormat(newTime, 'HH:mm'));
       }
     }
   };
@@ -88,7 +98,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
    * ---
    */
   return (
-    <div ref={pickerRef} className={styles.container}>
+    <div data-slot="date-time-picker" ref={pickerRef} className={styles.container}>
       <DatePicker
         label={labelDate ?? 'Start date'}
         locale={locale}
@@ -100,7 +110,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
         required={true}
       />
       <TimePicker
-        value={innerTime?.format('HH:mm') ?? ''}
+        value={innerTime ? formatLegacy(innerTime, 'HH:mm') : ''}
         label={labelTime ?? 'Start time'}
         showAmPm={!!showAmPm}
         hourListType={'half'}

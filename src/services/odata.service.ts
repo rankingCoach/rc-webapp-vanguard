@@ -2,7 +2,8 @@
 
 import { ListPageCheckboxes } from '@common/ListPage/ListPage';
 import { LinkBetweenQueryParamAndReduxState } from '@custom-hooks/use-bind-query-param-to-redux-state';
-import moment from 'moment';
+import { formatLegacy, parseLegacy } from '@helpers/_internal/legacy-date';
+import { addDays, isValid } from 'date-fns';
 
 const findFilter = (
   checkBoxFilters: LinkBetweenQueryParamAndReduxState[] | { 0: Record<number, LinkBetweenQueryParamAndReduxState> },
@@ -134,10 +135,10 @@ export const convertToODataQuery = (input: InputData, checkBoxFilters?: ListPage
         }
         return [isParentKeyExcluded(parentKey, key, ' eq', value as any)];
       } else if (typeof value === 'string') {
-        const momentValue = moment(value);
-        if (momentValue.isValid()) {
+        const dateValue = parseLegacy(value);
+        if (isValid(dateValue)) {
           if (key === 'le') {
-            value = momentValue.add(1, 'day').format('YYYY-MM-DD');
+            value = formatLegacy(addDays(dateValue, 1), 'YYYY-MM-DD');
             key = 'lt';
           }
         }

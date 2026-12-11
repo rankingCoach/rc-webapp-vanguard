@@ -574,7 +574,11 @@ export const Autocomplete = (props: AutocompleteProps) => {
    * -------------------------------------------------------------------------------------------------------------------
    */
   return (
-    <ComponentContainer className={getContainerClasses()}>
+    <ComponentContainer
+      className={getContainerClasses()}
+      data-slot="autocomplete"
+      data-disabled={disabled ? '' : undefined}
+    >
       <AutocompleteImpl
         {...slotMapped}
         onInputChange={(event, inputValue, reason) => {

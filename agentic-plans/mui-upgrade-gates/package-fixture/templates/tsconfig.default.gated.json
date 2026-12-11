@@ -11,6 +11,10 @@
     "fixtures/components.tsx",
     "fixtures/consumer-prop-compat.tsx",
     "fixtures/subpath.tsx",
+    "fixtures/entry-points.tsx",
+    "fixtures/a-parts.tsx",
+    "fixtures/menu-parts.tsx",
+    "fixtures/alias-parts.tsx",
     "fixtures/d12-consumer-paths.d.ts",
     "fixtures/d12-consumer-paths.ts"
   ]

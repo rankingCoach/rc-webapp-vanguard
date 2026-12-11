@@ -2,6 +2,7 @@ import './Tag.scss';
 
 import { px1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -66,7 +67,7 @@ export const Tag = (props: TagProps) => {
   return (
     <ComponentContainer data-slot={'tag-container'} className={classNames('Tag-container', hidden ? 'hidden' : '')}>
       {applyPopover(
-        <div data-slot={'tag'} data-variant={variant} data-type={type} className={`${variant} ${type}`} style={active ? { opacity: '1' } : {}}>
+        <div data-slot={'tag'} data-selected={dataFlag(active)} data-variant={variant} data-type={type} className={`${variant} ${type}`} style={active ? { opacity: '1' } : {}}>
           <Text
             color={textColor ?? textColor}
             fontWeight={variant === 'chip-filled' ? FontWeights.medium : undefined}

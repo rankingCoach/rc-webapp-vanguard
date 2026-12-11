@@ -243,7 +243,7 @@ export const HSBChart = (props: HSBChartProps) => {
    * ---
    */
   return (
-    <ComponentContainer className={'hsb-chart-container'} testId={testId}>
+    <ComponentContainer data-slot="hsb-chart" className={'hsb-chart-container'} testId={testId}>
       <Render if={isLoading}>
         <ChartsPlaceholder />
       </Render>

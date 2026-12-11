@@ -37,7 +37,11 @@ export const DonutChartDirectories = (props: DonutChartDirectoriesProps) => {
    * Return view
    */
   return (
-    <ComponentContainer className={styles.directoriesStatus} testId={testId ?? 'DonutChartDirectories'}>
+    <ComponentContainer
+      data-slot="donut-chart-directories"
+      className={styles.directoriesStatus}
+      testId={testId ?? 'DonutChartDirectories'}
+    >
       <div className={styles.donut}>
         <DonutChart
           {...(props as DonutChartProps)}

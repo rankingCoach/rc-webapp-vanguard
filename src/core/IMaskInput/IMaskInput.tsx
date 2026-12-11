@@ -5,5 +5,5 @@ export type IMaskInputProps = Omit<React.ComponentProps<typeof IMaskInputBase>, 
   React.InputHTMLAttributes<HTMLInputElement>;
 
 export const IMaskInput = forwardRef<HTMLInputElement, IMaskInputProps>((props, ref) => {
-  return <IMaskInputBase {...(props as any)} inputRef={ref as any} />;
+  return <IMaskInputBase data-slot="imask-input" {...(props as any)} inputRef={ref as any} />;
 });

@@ -5,30 +5,30 @@ import './DateRangePicker.scss';
 import { useInsideClickCallback } from '@custom-hooks/use-inside-click-callback';
 import { useOutsideCallback } from '@custom-hooks/use-outside-callback';
 import { dFlex } from '@globalStyles';
+import { isValidDate, parseLegacy, parseWithFormat } from '@helpers/_internal/legacy-date';
 import { classNames } from '@helpers/classNames';
 import { dateIsBefore, dateIsSameDay } from '@helpers/date-helpers';
 import { uuidv4 } from '@helpers/generate-uid';
 import { translationService } from '@services/translation.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { DateRangePickerResp } from '@vanguard/DateRange/DateRange';
-import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
-import {
-  ensureIsRealDate,
-  formatDateForComparison,
-} from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import {
   StaticRangeWithDefault,
   useDateRangePickerStaticRanges,
 } from '@vanguard/DateRangePicker/DateRangePicker.config';
 import {
-  dateRangePickerFormatter,
   DateRangePickerFormatterDayMonth,
+  dateRangePickerFormatter,
 } from '@vanguard/DateRangePicker/DateRangePicker.formatter';
 import { DateRangePickerBase } from '@vanguard/DateRangePicker/DateRangePickerBase/DateRangePickerBase';
 import { DateRangePickerBaseInputAdornment } from '@vanguard/DateRangePicker/DateRangePickerBase/DateRangePickerBaseInputAdornment/DateRangePickerBaseInputAdornment';
 import { DateRangePickerIMaskInput } from '@vanguard/DateRangePicker/DateRangePickerIMaskInput';
+import {
+  ensureIsRealDate,
+  formatDateForComparison,
+} from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import { Input } from '@vanguard/Input/Input';
-import moment from 'moment';
+import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { StaticRange } from 'react-date-range';
 import { a, useSpring } from 'react-spring';
@@ -227,7 +227,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
   );
 
   useEffect(() => {
-    if (startDate && endDate && moment(startDate).isValid() && moment(endDate).isValid()) {
+    if (startDate && endDate && isValidDate(parseLegacy(startDate)) && isValidDate(parseLegacy(endDate))) {
       const {
         range,
         label,
@@ -523,7 +523,13 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
   const containerClassName = classNames(dFlex, disabled ? 'date-range-picker-disabled' : '');
 
   return (
-    <ComponentContainer className={className} testId={`${testId}-container`}>
+    <ComponentContainer
+      className={className}
+      testId={`${testId}-container`}
+      data-slot="date-range-picker"
+      data-open={popperIsOpen ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
+    >
       <div
         data-testid={`${testId}-references`}
         ref={parentRef}
@@ -557,12 +563,12 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
                   return false;
                 }
                 const year = leftAbsoluteData[what]?.getFullYear();
-                const newDate = moment(`${date.day} ${date.month} ${year}`, 'D M YYYY');
+                const newDate = parseWithFormat(`${date.day} ${date.month} ${year}`, 'D M YYYY');
                 const modified = {
                   ...leftAbsoluteData,
                 };
-                if (newDate.isValid()) {
-                  modified[what] = newDate.toDate();
+                if (isValidDate(newDate)) {
+                  modified[what] = newDate;
                   setLeftAbsoluteData(modified);
                 }
               };

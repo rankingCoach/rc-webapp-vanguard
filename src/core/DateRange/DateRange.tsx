@@ -4,7 +4,7 @@ import 'react-date-range/src/styles.scss';
 
 import { classNames } from '@helpers/classNames';
 import { datesAreDifferent } from '@helpers/date-helpers';
-import moment, { Moment } from 'moment';
+import { MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
 import React, { useEffect, useState } from 'react';
 import {
   CalendarProps,
@@ -19,8 +19,8 @@ import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 export type DateRangeView = 'all' | 'predefined' | 'calendar';
 
 export type DateRangeInitialProps = {
-  startDate?: Date | Moment | null;
-  endDate?: Date | Moment | null;
+  startDate?: Date | MomentLike | null;
+  endDate?: Date | MomentLike | null;
 };
 type Props = { initialValue?: DateRangeInitialProps } & Omit<DateRangePickerProps, 'onChange'> &
   DateRangeInitialProps & {
@@ -83,8 +83,8 @@ export const DateRange = (props: Props) => {
     const { startDate, endDate } = initialValue ?? {};
     const newVal: Selection = {
       selection: {
-        startDate: startDate ? moment(startDate).toDate() : undefined,
-        endDate: endDate ? moment(endDate).toDate() : undefined,
+        startDate: startDate ? parseLegacy(startDate) : undefined,
+        endDate: endDate ? parseLegacy(endDate) : undefined,
         key: 'selection',
       },
     };

@@ -488,6 +488,10 @@ export const Button = (props: ButtonProps) => {
         ref={btnRef}
         type={htmlType}
         data-testid={`${testId ? `${testId}_` : ''}button`}
+        // UI SDK part + state attributes (present-or-absent); classes and DOM unchanged.
+        data-slot="button"
+        data-disabled={disabled ? '' : undefined}
+        data-pressed={isMuted && pressed ? '' : undefined}
         disabled={!!disabled}
         className={classNames(
           'material-ripple',

@@ -1,1 +1,1 @@
-export { ToggleButtonGroup } from './ToggleButtonGroup';
+export { ToggleButtonGroup } from './ToggleButtonGroup.parts';

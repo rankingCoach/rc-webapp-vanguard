@@ -16,7 +16,6 @@ import userEvent from '@testing-library/user-event';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-
 import { act, fireEvent, render, screen, waitFor } from '../../../test-utils/test-utils';
 import { Popover } from './Popover';
 

@@ -93,6 +93,7 @@ export function CardMotion({
 
   return transitions((transitionStyle) => (
     <animated.div
+      data-slot="card-motion"
       className={presetConfig.kind === 'spring' ? className : undefined}
       onMouseEnter={hoverable || hoverAnimation ? () => setIsHovered(true) : undefined}
       onMouseLeave={hoverable || hoverAnimation ? () => setIsHovered(false) : undefined}
@@ -108,8 +109,13 @@ export function CardMotion({
       }}
     >
       {presetConfig.kind === 'glow-shell' ? (
-        <div className={className ? `${styles.glowShell} ${className}` : styles.glowShell} style={presetConfig.shellStyle} data-card-motion-index={index}>
-          <div className={styles.contentIn} style={presetConfig.contentStyle}>
+        <div
+          data-slot="card-motion-shell"
+          className={className ? `${styles.glowShell} ${className}` : styles.glowShell}
+          style={presetConfig.shellStyle}
+          data-card-motion-index={index}
+        >
+          <div data-slot="card-motion-content" className={styles.contentIn} style={presetConfig.contentStyle}>
             {children}
           </div>
         </div>

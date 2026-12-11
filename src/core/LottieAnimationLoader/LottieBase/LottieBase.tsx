@@ -31,7 +31,7 @@ export const LottieBase = (props: LottieBaseProps) => {
     animationContainerRef,
     animationLoaded,
     animationItem,
-  } = useLottie(lottieProps, style);
+  } = useLottie({ 'data-slot': 'lottie-base', ...lottieProps } as LottieOptions, style);
 
   /**
    * Make the hook variables/methods available through the provided 'lottieRef'

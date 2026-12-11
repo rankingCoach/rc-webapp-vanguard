@@ -12,6 +12,7 @@ import {
   pt2,
 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
+import { dataFlag } from '@helpers/data-attributes';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
@@ -138,6 +139,7 @@ export const InfoBox = (props: InfoBoxProps) => {
         testId={testId}
         className={classNames(styles.InfoBoxContainer, getInfoBoxPositionStyle(position), className)}
         data-slot={'info-box'}
+        data-open={dataFlag(open)}
         data-type={type ?? 'info'}
       >
         <div

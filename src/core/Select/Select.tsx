@@ -119,7 +119,13 @@ export const Select = (props: Props) => {
   };
 
   return (
-    <ComponentContainer className={classNames(className)} testId={testId} innerRef={selectInputRef}>
+    <ComponentContainer
+      className={classNames(className)}
+      testId={testId}
+      innerRef={selectInputRef}
+      data-slot="select"
+      data-disabled={props.disabled ? '' : undefined}
+    >
       <InputBase
         {...props}
         formFieldType={'Select'}

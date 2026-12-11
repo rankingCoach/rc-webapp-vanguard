@@ -5,11 +5,28 @@ import { act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import moment from 'moment/moment';
 import React, { useState } from 'react';
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { DateRangePicker, DateRangePickerProps, DateRangePickerReturn } from './DateRangePicker';
 
 afterEach(cleanupOverlaySpec);
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/**
+ * Pins "today" (only Date is faked; timers stay real for userEvent and waitFor). The default range is "Last 14 days":
+ * on calendar days 1-14 it starts in the previous month, the open calendar then moves back a month, and
+ * react-date-range reuses its day cells by index, so a day button picked too early can be the other month's day.
+ */
+const pinToday = (date: Date) => vi.useFakeTimers({ toFake: ['Date'], now: date });
+
+const MONTHS = Array.from({ length: 12 }, (_, m) => new Date(2026, m, 1).toLocaleString('en-US', { month: 'long' }));
+
+const leftInputOf = (testId: string): HTMLInputElement => {
+  const el = appScreen.getByTestId(`${testId}-datepicker-reference-input`);
+  return (el instanceof HTMLInputElement ? el : el.querySelector('input')) as HTMLInputElement;
+};
 
 const DateRangeRenderHarness = (onChangeCb: (args: any) => void, props: DateRangePickerProps) => {
     const [, setData] = useState<DateRangePickerReturn | undefined>();
@@ -117,6 +134,7 @@ describe('DateRangePicker component tests', () => {
       //console.log(data);
     });
 
+    pinToday(new Date(2026, 11, 20));
     render(<DTRender testId={testId} />);
 
     let firstDayNr: number | null = null;
@@ -130,6 +148,40 @@ describe('DateRangePicker component tests', () => {
 
     expect(firstDayNr).toBe(8);
     expect(secondDayNr).toBe(15);
+  });
+  //
+  // Day 4: the default range starts in the previous month. After the calendar has settled, the click must select the
+  // day the user sees (month in the header, day on the button).
+  test('click selects the shown day when the default range starts last month', { timeout: 10_000 }, async () => {
+    const testId = 'daterangepicker-test-id';
+    const changes: DateRangePickerReturn[] = [];
+    const { component: DTRender } = useRenderer(testId, (data: DateRangePickerReturn) => {
+      changes.push(data);
+    });
+
+    pinToday(new Date(2026, 11, 4));
+    render(<DTRender testId={testId} />);
+
+    const user = userEvent.setup();
+    await user.click(appScreen.getByTestId(`${testId}-left-reference-container`));
+    // Settled: the left input shows the default range (it is filled once the calendar has opened).
+    await waitFor(() => expect(leftInputOf(testId).value).toMatch(/\d/));
+    const shown = await waitFor(() => {
+      const tooltip = appScreen.getByRole('tooltip');
+      const header = String(tooltip.textContent).match(new RegExp(`(${MONTHS.join('|')})\\s*(\\d{4})`));
+      expect(header).not.toBeNull();
+      const days = Array.from(tooltip.querySelectorAll<HTMLButtonElement>('button.rdrDay:not(.rdrDayPassive)'));
+      const matches = days.filter((button) => button.textContent === '8');
+      expect(matches).toHaveLength(1);
+      return { button: matches[0], month: MONTHS.indexOf(header![1]), year: Number(header![2]) };
+    });
+    changes.length = 0;
+    await user.click(shown.button);
+
+    await waitFor(() => {
+      const start = changes.at(-1)?.startDate;
+      expect(start && [start.getFullYear(), start.getMonth(), start.getDate()]).toEqual([shown.year, shown.month, 8]);
+    });
   });
   //
   test('check default value', async () => {

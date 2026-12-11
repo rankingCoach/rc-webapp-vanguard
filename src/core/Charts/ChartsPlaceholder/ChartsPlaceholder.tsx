@@ -12,7 +12,7 @@ export const ChartsPlaceholder = (props: ChartsPlaceholderProps) => {
   const { testId = 'ChartsPlaceholder_Container' } = props;
 
   return (
-    <ComponentContainer className={styles.container} testId={testId}>
+    <ComponentContainer data-slot="charts-placeholder" className={styles.container} testId={testId}>
       <Skeleton type={SkeletonTypes.fill} />
     </ComponentContainer>
   );
