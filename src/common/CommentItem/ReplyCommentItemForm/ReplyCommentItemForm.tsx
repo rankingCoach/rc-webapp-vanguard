@@ -100,18 +100,6 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
   }, [text]);
 
   /**
-   * Submit
-   */
-  const handleReplySubmit = async () => {
-    if (text === "") {
-      console.error("Text is empty, cannot submit review reply");
-      return;
-    }
-
-    return onReply?.(text, { comment, from: { name: customerName, id: pageExternalId } });
-  };
-
-  /**
    * AI Assistant Reply Generation
    */
   const generateCallback = async () => {
@@ -181,9 +169,11 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
           <div className={classNames(dFlex, justifyContentBetween, mt2)}>
             <Button size={ButtonSizes.extraLarge}
               isLoading={isAddingReply}
-              disabled={disableReplyButton || isAddingReply}
+              disabled={disableReplyButton || isAddingReply || !onReply}
               onClick={async () => {
-                await handleReplySubmit();
+                if (!onReply || !text || isAddingReply) return;
+
+                await onReply(text, { comment, from: { name: customerName, id: pageExternalId } });
                 actionFinished && actionFinished();
 
                 setText("");
