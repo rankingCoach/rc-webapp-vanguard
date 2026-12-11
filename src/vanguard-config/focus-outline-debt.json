@@ -1,5 +1,5 @@
 {
-  "$comment": "R1-17 F2 debt, regenerated for R1-18 F1 on release 07358294: keyboard-focus rules (compiled SCSS, both looks, plus plain src CSS) that remove the outline (`outline: none|0` as the whole value) with no forced-colors outline. Mouse-only rules (:focus:not(:focus-visible), :not(.focus-visible)) are not debt. Only shrinks: fix a rule (transparent outline, or an outline in @media (forced-colors: active)) and delete its line.",
+  "$comment": "R1-17 F2 debt, regenerated for R1-19 F4 on release 5095049d: keyboard-focus rules (compiled SCSS, both looks, plus plain src CSS) that remove the outline (`outline: none|0` as the whole value) and leave keyboard focus unpainted. Not debt: mouse-only parts (:focus:not(:focus-visible), :not(.focus-visible)); a `:focus` reset whose same selector + `-visible` paints an outline later in the cascade; a part listed exactly in a forced-colors rule with a painted outline. Only shrinks: fix a rule (transparent outline, or an outline in @media (forced-colors: active)) and delete its line.",
   "rules": [
     "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss :: body[data-design-language] .recommendationTag:focus-visible",
     "src/common/EditableCard/EditableCard.module.scss :: body[data-design-language] .edit-icon-button.edit-icon-button:focus-visible",
@@ -19,11 +19,6 @@
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus",
     "src/common/VerificationPinInput/VerificationPinInput.module.scss :: .input:focus-visible",
     "src/common/VerificationPinInput/VerificationPinInputIMask/VerificationPinInputIMask.module.scss :: .mask:focus-visible",
-    "src/core/Button/Button.module.scss :: .button.button-default:focus",
-    "src/core/Button/Button.module.scss :: .button.button-muted:focus",
-    "src/core/Button/Button.module.scss :: .button.button-primary:focus",
-    "src/core/Button/Button.module.scss :: .button.button-secondary:focus",
-    "src/core/Button/Button.module.scss :: .button.button-shimmer:focus",
     "src/core/DateRangePicker/DateRangePicker.scss :: .date-range-picker-dropdown .rdrDay:focus",
     "src/core/DateRangePicker/DateRangePicker.scss :: .date-range-picker-dropdown .rdrInputRangeInput:focus, .date-range-picker-dropdown .rdrInputRangeInput:hover",
     "src/core/GoogleMaps/GoogleMaps.scss :: .GoogleMaps-container .gm-ui-hover-effect:focus",

@@ -76,7 +76,8 @@ describe('controls a behaviour knob can show in classic keep a visible focus sty
 /**
  * R1-17 F2: every focus rule in src that removes the outline, in both looks (under the switch too), stays visible
  * under forced colors: forced colors drop box-shadow, so the rule uses a transparent outline instead of
- * `outline: none`, or the same selector gets an outline in `@media (forced-colors: active)`. Rules from before this
+ * `outline: none`, the same selector gets an outline in `@media (forced-colors: active)`, or (for a `:focus` reset)
+ * the same selector's later `:focus-visible` rule paints an outline. Rules from before this
  * gate are frozen in `focus-outline-debt.json`; that list only shrinks (a fixed rule must leave it).
  */
 /** `outline: none|0` as the whole value: `0.125rem` is a width, not a removal (R1-18 F1a). */
@@ -100,16 +101,39 @@ const selectorParts = (selector: string): string[] => {
   parts.push(selector.slice(start));
   return parts.map((p) => p.trim()).filter(Boolean);
 };
-/** The keyboard-focus rules of one stylesheet's CSS that remove the outline with no forced-colors outline. */
+/** A painted outline: a line style, not `none`/`0` (the width may be a `var()`). */
+const VISIBLE_OUTLINE = /outline:\s*(?!none\b|0\s*(!important\s*)?(;|$))[^;]*\b(solid|dashed|dotted|double|auto)\b/;
+const normalizeSelector = (sel: string): string => sel.replace(/\s+/g, ' ').trim();
+/**
+ * The keyboard-focus rules of one stylesheet's CSS that remove the outline and leave keyboard focus unpainted.
+ * A selector part is covered when it is mouse-only (R1-18 F1c); when it ends in `:focus` and the same selector with
+ * `:focus-visible` paints an outline later in the cascade (equal specificity, R1-19 F4a); or when a forced-colors
+ * rule lists that exact selector with a painted outline (R1-19 F4b). The rule is debt if any part is uncovered.
+ */
 const focusRemovals = (css: string, file: string): string[] => {
-  const forcedBlocks = [...css.matchAll(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
+  const forcedOutlined = new Set(
+    [...css.matchAll(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/g)].flatMap(([, block]) =>
+      [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+        .filter(([, , body]) => VISIBLE_OUTLINE.test(body))
+        .flatMap(([, sel]) => selectorParts(sel).map(normalizeSelector)),
+    ),
+  );
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    at: m.index ?? 0,
+    parts: selectorParts(m[1]).map(normalizeSelector),
+    body: m[2],
+    selector: m[1],
+  }));
+  const restoredLater = (part: string, at: number): boolean =>
+    part.endsWith(':focus') &&
+    rules.some((r) => r.at > at && r.parts.includes(`${part}-visible`) && VISIBLE_OUTLINE.test(r.body));
   const found: string[] = [];
-  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const { at, parts, body, selector } of rules) {
     if (!/:focus/.test(selector) || !OUTLINE_REMOVAL.test(body.trim())) continue;
-    if (selectorParts(selector).every((part) => MOUSE_ONLY_FOCUS.test(part))) continue;
-    const sel = selector.trim();
-    if (forcedBlocks.some((b) => b.includes(sel) && /outline:\s*[\d.]+(px|rem|em)\s+solid/.test(b))) continue;
-    found.push(`${file} :: ${sel.replace(/\s+/g, ' ')}`);
+    const covered = (part: string) =>
+      MOUSE_ONLY_FOCUS.test(part) || restoredLater(part, at) || forcedOutlined.has(part);
+    if (parts.every(covered)) continue;
+    found.push(`${file} :: ${normalizeSelector(selector)}`);
   }
   return found;
 };
@@ -139,6 +163,28 @@ describe('focus rules that remove the outline stay forced-colors safe, both look
       '.a:focus:not(:focus-visible) { outline: none; } .b:focus:not(.focus-visible) { outline: 0; }' +
       '.c:focus:not(:focus-visible), .c:focus-visible { outline: none; }';
     expect(focusRemovals(css, 'x')).toEqual(['x :: .c:focus:not(:focus-visible), .c:focus-visible']);
+  });
+
+  test('fixture: a :focus reset restored by a later same-selector :focus-visible outline is not debt (R1-19 F4a)', () => {
+    const restored = '.a:focus { outline: none; } .a:focus-visible { outline: var(--w, 2px) solid red; }';
+    expect(focusRemovals(restored, 'x')).toEqual([]);
+    const restoreBefore = '.b:focus-visible { outline: 2px solid red; } .b:focus { outline: none; }';
+    expect(focusRemovals(restoreBefore, 'x')).toEqual(['x :: .b:focus']);
+    const otherSelector = '.c:focus { outline: none; } .d:focus-visible { outline: 2px solid red; }';
+    expect(focusRemovals(otherSelector, 'x')).toEqual(['x :: .c:focus']);
+    const restoredToNone = '.e:focus { outline: none; } .e:focus-visible { outline: none; }';
+    expect(focusRemovals(restoredToNone, 'x')).toEqual(['x :: .e:focus', 'x :: .e:focus-visible']);
+  });
+
+  test('fixture: only a forced-colors outline on the same selector covers a removal (R1-19 F4b)', () => {
+    const unrelated =
+      '.action:focus-visible { outline: none; }\n@media (forced-colors: active) {\n' +
+      '  .action:focus-visible:hover { color: red; }\n  .other { outline: 1px solid CanvasText; }\n}';
+    expect(focusRemovals(unrelated, 'x')).toEqual(['x :: .action:focus-visible']);
+    const same =
+      '.action:focus-visible { outline: none; }\n@media (forced-colors: active) {\n' +
+      '  .other, .action:focus-visible { outline: 2px solid CanvasText; }\n}';
+    expect(focusRemovals(same, 'x')).toEqual([]);
   });
 
   test('every stylesheet: no new outline removal without a forced-colors outline; the debt list only shrinks', () => {
