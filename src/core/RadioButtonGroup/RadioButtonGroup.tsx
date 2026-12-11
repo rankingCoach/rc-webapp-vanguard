@@ -152,7 +152,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
               testId={`radio-button${index}`}
               formConfig={formConfig.group}
               onChangeFn={(event) => handleOptionChange(radio, event)}
-              inputName={nativeName}
+              nativeGroupName={nativeName}
               labelText={radio.labelText}
               value={radio.value}
               checked={selectedValue !== undefined && selectedValue === radio.value}
