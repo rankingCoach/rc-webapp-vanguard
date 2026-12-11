@@ -1,5 +1,7 @@
 @import '@styles/color-functions';
 @import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
 
 .permission-notice-container {
     max-width: 500px;
@@ -8,4 +10,35 @@
 .info-box {
     background-color: rc_transparent(--w100, 0.5);
     border-radius: $x1_5;
+}
+
+// Design language (P37): rendered only under the attribute (PermissionNotice.tsx); the notice tokens of the ground
+// (glass on the cloud, the tint in a card)
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: $x1_5;
+    box-sizing: border-box;
+    max-width: 500px;
+    padding: $x1_5 $x2;
+    border-radius: var(--dl-notice-radius);
+    background: var(--dl-notice-fill);
+    box-shadow: var(--dl-notice-shadow);
+    backdrop-filter: var(--dl-notice-blur);
+    -webkit-backdrop-filter: var(--dl-notice-blur);
+    text-align: left;
+}
+
+.icon {
+    flex: none;
+    // centred on the first 21 px line
+    margin-top: 1.5px;
+    color: var(--fn-fg-light, #506586);
+}
+
+.text {
+    font-size: 14px !important;
+    line-height: 21px !important;
+    color: var(--fn-fg, #263349) !important;
+    text-align: left !important;
 }
