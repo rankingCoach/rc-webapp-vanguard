@@ -88,5 +88,8 @@
     --dl-notice-radius: var(--dl-r-2xl);
     --dl-notice-shadow: var(--dl-sh-field);
     --dl-notice-blur: none;
+    --vgk-drawer-paper-radius: var(--dl-r-2xl);
+    --vgk-drawer-paper-shadow: var(--dl-sh-pop);
+    --vgk-drawer-veil: var(--dl-veil);
   }
 }

@@ -100,7 +100,10 @@ export type VanguardKnobId =
   | 'dl.noticeFill'
   | 'dl.noticeRadius'
   | 'dl.noticeShadow'
-  | 'dl.noticeBlur';
+  | 'dl.noticeBlur'
+  | 'drawer.paperRadius'
+  | 'drawer.paperShadow'
+  | 'drawer.veil';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -193,6 +196,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.noticeRadius': '--dl-notice-radius',
   'dl.noticeShadow': '--dl-notice-shadow',
   'dl.noticeBlur': '--dl-notice-blur',
+  'drawer.paperRadius': '--vgk-drawer-paper-radius',
+  'drawer.paperShadow': '--vgk-drawer-paper-shadow',
+  'drawer.veil': '--vgk-drawer-veil',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

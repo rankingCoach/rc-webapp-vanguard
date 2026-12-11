@@ -95,7 +95,10 @@
     "dl.tintPress",
     "dl.veil",
     "dl.warnFg",
-    "dl.warnSoft"
+    "dl.warnSoft",
+    "drawer.paperRadius",
+    "drawer.paperShadow",
+    "drawer.veil"
   ],
   "removed": {}
 }
