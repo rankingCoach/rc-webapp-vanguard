@@ -285,6 +285,7 @@
       "var": "--dl-tint",
       "classic": "unset",
       "default": "rgba(80, 101, 134, 0.08)",
+      "dark": "rgba(185, 197, 216, 0.08)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint:"
@@ -296,6 +297,7 @@
       "var": "--dl-tint-hov",
       "classic": "unset",
       "default": "rgba(80, 101, 134, 0.14)",
+      "dark": "rgba(185, 197, 216, 0.14)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint-hov:"
@@ -307,6 +309,7 @@
       "var": "--dl-tint-press",
       "classic": "unset",
       "default": "rgba(80, 101, 134, 0.2)",
+      "dark": "rgba(185, 197, 216, 0.2)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint-press:"
@@ -786,11 +789,23 @@
       }
     },
     {
+      "id": "dl.ringGap",
+      "kind": "token",
+      "var": "--dl-ring-gap",
+      "classic": "unset",
+      "default": "#ffffff",
+      "dark": "#f6f9fc",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-ring-gap:"
+      }
+    },
+    {
       "id": "dl.ring",
       "kind": "token",
       "var": "--dl-ring",
       "classic": "unset",
-      "default": "0 0 0 2px #ffffff, 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18)",
+      "default": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring:"

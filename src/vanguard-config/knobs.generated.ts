@@ -73,6 +73,7 @@ export type VanguardKnobId =
   | 'dl.veil'
   | 'dl.loaderVeil'
   | 'dl.shDark'
+  | 'dl.ringGap'
   | 'dl.ring'
   | 'dl.ringDark'
   | 'dl.rXs'
@@ -562,6 +563,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.veil': '--dl-veil',
   'dl.loaderVeil': '--dl-loader-veil',
   'dl.shDark': '--dl-sh-dark',
+  'dl.ringGap': '--dl-ring-gap',
   'dl.ring': '--dl-ring',
   'dl.ringDark': '--dl-ring-dark',
   'dl.rXs': '--dl-r-xs',
