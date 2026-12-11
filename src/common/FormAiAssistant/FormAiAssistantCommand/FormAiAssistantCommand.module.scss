@@ -16,6 +16,7 @@
   padding: 0 $x2;
   border: 0;
   border-radius: var(--dl-ctl-radius, 999px);
+  @include dl-control-radius;
   background: var(--fn-bg-surface, #ffffff);
   box-shadow: var(--dl-sh-field);
   color: var(--fn-fg, #263349);

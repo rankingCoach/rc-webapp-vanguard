@@ -323,12 +323,27 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   }
 }
 
+// A control's shape in the default look: the reseller's shape variables stay outermost, so a project override of
+// --dl-ctl-radius / --dl-ctl-corner applies only where the theme sets none (R1-12 F4). Next to the plain read, which
+// keeps the classic CSS as it is.
+@mixin dl-control-radius($fallback: 999px) {
+  @include design-language {
+    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, #{$fallback}));
+  }
+}
+
+@mixin dl-control-corner($fallback: round) {
+  @include design-language {
+    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner, #{$fallback}));
+  }
+}
+
 // The single-line control shape on the current ground: chips, pills, toolbar buttons RC draws itself (GEN .ui-chip).
 @mixin control-chip {
   @include design-language {
     border: 0;
-    border-radius: var(--dl-ctl-radius);
-    corner-shape: var(--dl-ctl-corner);
+    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
+    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner));
     background: var(--dl-control-fill);
     box-shadow: var(--dl-control-shadow);
     backdrop-filter: var(--dl-control-blur);

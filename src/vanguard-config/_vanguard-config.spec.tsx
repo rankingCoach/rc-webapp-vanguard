@@ -302,6 +302,14 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(false);
   });
 
+  test('a host write of the same value under the last driver is kept on unmount (R1-12 F6)', () => {
+    const driver = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(true);
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    driver.unmount();
+    expect(on()).toBe(true);
+  });
+
   test('a host write under a driving provider: context follows the attribute, so CSS and context agree (R1-10 F1)', async () => {
     render(
       <VanguardThemeProvider config={{ preset: 'default' }}>

@@ -138,12 +138,21 @@ const restoreSwitch = (el: HTMLElement, sw: VanguardPresetSwitch, value: string 
 };
 
 /** Drivers per switch, most recent last; the state before the first one, restored when the last one leaves. */
-const drivers = new Map<string, { stack: { preset: VanguardPreset }[]; before: string | null; wrote: string | null }>();
+type SwitchShare = {
+  stack: { preset: VanguardPreset }[];
+  before: string | null;
+  wrote: string | null;
+  /** Someone else wrote the attribute since our last write, even the same value (R1-12 F6). */
+  hostWrote: boolean;
+  observer: MutationObserver | null;
+};
+const drivers = new Map<string, SwitchShare>();
 
 /**
  * Takes a share of the DOM switch for `preset` (R1-10 F1). The switch is one per document: the most recent driver
  * sets it; when a driver leaves, the newest remaining one applies again; when the last leaves, the state before the
- * first comes back, unless someone else (the host) wrote the attribute since our last write. Returns the release.
+ * first comes back, unless someone else (the host) wrote the attribute since our last write. Host writes are seen by
+ * a MutationObserver (a same-value write counts); our own writes' records are taken and dropped. Returns the release.
  */
 export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSwitch = SWITCH): (() => void) => {
   const el = switchElement(sw);
@@ -151,14 +160,34 @@ export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSw
   const key = `${sw.element}|${sw.attribute}`;
   let entry = drivers.get(key);
   if (!entry) {
-    entry = { stack: [], before: snapshotSwitch(el, sw), wrote: null };
+    const created: SwitchShare = {
+      stack: [],
+      before: snapshotSwitch(el, sw),
+      wrote: null,
+      hostWrote: false,
+      observer: null,
+    };
+    if (typeof MutationObserver !== 'undefined') {
+      created.observer = new MutationObserver(() => {
+        created.hostWrote = true;
+      });
+      created.observer.observe(el, { attributes: true, attributeFilter: [sw.attribute] });
+    }
+    entry = created;
     drivers.set(key, entry);
   }
   const own = entry;
+  const hostWrote = () => {
+    if (own.observer?.takeRecords().length) own.hostWrote = true;
+    return own.hostWrote || snapshotSwitch(el, sw) !== own.wrote;
+  };
   const apply = (p: VanguardPreset) => {
+    hostWrote();
     if (sw.presence) el.toggleAttribute(sw.attribute, p === sw.presence);
     else el.setAttribute(sw.attribute, p);
+    own.observer?.takeRecords();
     own.wrote = snapshotSwitch(el, sw);
+    own.hostWrote = false;
   };
   const me = { preset };
   own.stack.push(me);
@@ -167,13 +196,14 @@ export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSw
     const at = own.stack.indexOf(me);
     if (at < 0) return;
     own.stack.splice(at, 1);
-    const hostWrote = snapshotSwitch(el, sw) !== own.wrote;
+    const host = hostWrote();
     if (own.stack.length > 0) {
-      if (!hostWrote) apply(own.stack[own.stack.length - 1].preset);
+      if (!host) apply(own.stack[own.stack.length - 1].preset);
       return;
     }
+    own.observer?.disconnect();
     drivers.delete(key);
-    if (!hostWrote) restoreSwitch(el, sw, own.before);
+    if (!host) restoreSwitch(el, sw, own.before);
   };
 };
 

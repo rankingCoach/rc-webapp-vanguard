@@ -1,5 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { compileScssFile } from './_spec-scss';
+import { compileScssFile, repoRoot } from './_spec-scss';
+import registry from './knobs.registry.json';
 
 /** Knob reach on the compiled CSS: a registered knob covers every variant of the value it names (R1-10 F8). */
 describe('Button focus-ring knobs reach every focus outline', () => {
@@ -15,5 +18,47 @@ describe('Button focus-ring knobs reach every focus outline', () => {
   test('every outline offset reads --vgk-button-focus-ring-offset', () => {
     expect(offsets.length).toBeGreaterThan(2);
     expect(offsets.filter((v) => v !== 'var(--vgk-button-focus-ring-offset, 2px)')).toEqual([]);
+  });
+});
+
+/**
+ * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the --dl-* tokens are unset. Every
+ * focus rule of such a component that suppresses the outline must leave a visible ring with no --dl-* set: its
+ * box-shadow / outline resolves to a value through fallbacks alone.
+ */
+describe('controls a behaviour knob can show in classic keep a visible focus style (R1-13 F4)', () => {
+  const SWITCH = 'body[data-design-language]';
+  const behaviourDirs = (registry.knobs as { kind: string; source: { file: string } }[])
+    .filter((k) => k.kind === 'behaviour')
+    .map((k) => path.dirname(k.source.file))
+    .filter((dir) => !dir.endsWith('/Button'));
+  const resolvesWithoutTokens = (value: string): boolean => {
+    let v = value;
+    for (;;) {
+      const next = v
+        .replace(/var\(\s*--[\w-]+\s*\)/g, '')
+        .replace(/var\(\s*--[\w-]+\s*,\s*([^()]*(?:\([^()]*\))?[^()]*)\)/g, '$1');
+      if (next === v) break;
+      v = next;
+    }
+    return v.trim() !== '' && v.trim() !== 'none' && !/var\(/.test(v);
+  };
+
+  test.each(behaviourDirs.map((d) => [d]))('%s', (dir) => {
+    const files = fs
+      .readdirSync(path.join(repoRoot, dir), { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
+      .map((f) => path.join(dir, f));
+    const problems: string[] = [];
+    for (const file of files) {
+      const css = compileScssFile(file);
+      for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/:focus(-visible)?\b/.test(selector) || selector.trim().startsWith(SWITCH)) continue;
+        if (!/outline:\s*(none|0)\b/.test(body)) continue;
+        const ring = /box-shadow:\s*([^;]+);/.exec(body)?.[1];
+        if (!ring || !resolvesWithoutTokens(ring)) problems.push(`${file}: ${selector.trim()} → ${ring ?? 'no ring'}`);
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });
