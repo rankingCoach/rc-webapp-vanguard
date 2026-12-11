@@ -24,14 +24,14 @@ export const AgeSlider = (props: AgeSliderProps) => {
       setRange(newValue);
     }
   };
-  const handleMinAgeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newMinAge: number = parseInt(event.target.value);
+  const handleMinAgeChange = (value: string) => {
+    const newMinAge: number = parseInt(value);
     if (newMinAge < range[1]) {
       setRange([newMinAge, range[1]]);
     }
   };
-  const handleMaxAgeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const newMaxAge: number = parseInt(event.target.value);
+  const handleMaxAgeChange = (value: string) => {
+    const newMaxAge: number = parseInt(value);
 
     if (newMaxAge > range[0]) {
       setRange([range[0], newMaxAge]);
@@ -39,13 +39,13 @@ export const AgeSlider = (props: AgeSliderProps) => {
   };
   return (
     <ComponentContainer data-slot={'age-slider'} className={classNames(dFlex, dFlexRow, alignItemsCenter, justifyContentCenter, gap3)}>
-      <Input className={styles.input} type={'text'} value={range[0]} onChange={handleMinAgeChange} required={true} />
+      <Input className={styles.input} type={'text'} value={range[0]} onValueChange={handleMinAgeChange} required={true} />
       <Slider onValueChange={handleChange} type={'primary'} value={range} min={minAge} max={maxAge} />
       <Input
         className={styles.input}
         type={'text'}
         value={range[1] === maxAge ? `${maxAge}+` : range[1]}
-        onChange={handleMaxAgeChange}
+        onValueChange={handleMaxAgeChange}
         required={true}
       />
     </ComponentContainer>

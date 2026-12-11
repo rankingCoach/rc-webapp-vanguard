@@ -20,6 +20,14 @@ import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
 import React, { CSSProperties, MutableRefObject, ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ChangeDetails,
+  type ChangeSource,
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  type ValueChangeHandler,
+  withoutCancel,
+} from '../../../primitives/core/change-details';
 import { type FieldBinding, useFieldBinding } from '../../../primitives/react/form/use-field-binding';
 import { Skeleton } from '../../../primitives/react/Skeleton/Skeleton';
 import { useResolvedFormConfig } from '../../Form/use-resolved-form-config';
@@ -321,6 +329,11 @@ export type rcInputBaseProps = {
   InputFormConfigProps &
   InputHelperLinkProps;
 
+export type InputBaseValueChangeHandler = ValueChangeHandler<
+  string,
+  NonCancelableChangeDetails<'input-change' | 'imperative'>
+>;
+
 const SmallSelectChevron = ({ className }: { className?: string }) => (
   <Icon className={classNames(className, 'vanguard-input-select-chevron')} color={'var(--fn-fg-light)'}>
     {IconNames.caretDown}
@@ -332,7 +345,7 @@ const SmallSelectChevron = ({ className }: { className?: string }) => (
  * Component: InputBase
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const InputBase = (props: rcInputBaseProps) => {
+export const InputBaseControl = (props: rcInputBaseProps & { onValueChange?: InputBaseValueChangeHandler }) => {
   const {
     id,
     className,
@@ -375,6 +388,7 @@ export const InputBase = (props: rcInputBaseProps) => {
     onInput,
     onClick,
     onChange,
+    onValueChange,
     onStepUpNumericClick,
     onStepDownNumericClick,
     testId,
@@ -402,6 +416,7 @@ export const InputBase = (props: rcInputBaseProps) => {
   const formconfig = useResolvedFormConfig(formconfigProp, field, fieldIndex);
   // F1 + item 2: the form-binding seam is the one place this input reads and writes its form state.
   const binding = useFieldBinding(formconfig);
+  const inputSource = useRef<ChangeSource | undefined>(undefined);
 
   const isSmall = size === 'small';
 
@@ -550,12 +565,16 @@ export const InputBase = (props: rcInputBaseProps) => {
       if (formFieldType !== 'Autocomplete') {
         if (binding.value && inputElement) {
           inputElement.value = binding.value;
-          if (triggerChangeOnStateFieldChange && onChange) {
-            onChange({
+          if (triggerChangeOnStateFieldChange) {
+            onChange?.({
               target: {
                 value: binding.value,
               },
             } as any);
+            onValueChange?.(
+              inputElement.value,
+              withoutCancel(detailsFromEvent('imperative') as ChangeDetails<'imperative'>),
+            );
           }
         }
       }
@@ -879,6 +898,14 @@ export const InputBase = (props: rcInputBaseProps) => {
 
   const onChangeFn = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     onChange && onChange(e);
+    if (onValueChange) {
+      const details = detailsFromEvent('input-change', e.nativeEvent) as ChangeDetails<'input-change'>;
+      if (inputSource.current && (details.source === 'virtual' || details.source === 'programmatic')) {
+        details.source = inputSource.current;
+      }
+      inputSource.current = undefined;
+      onValueChange(String(e.target?.value ?? e.currentTarget?.value ?? ''), withoutCancel(details));
+    }
 
     let valueInChangeFn: any;
 
@@ -985,6 +1012,27 @@ export const InputBase = (props: rcInputBaseProps) => {
         formFieldType === 'ColorPicker' ? 'vanguard-input-type-colorpicker' : '',
       )}
       onClick={(e) => onClickFn(e)}
+      onKeyDownCapture={
+        onValueChange
+          ? () => {
+              inputSource.current = 'keyboard';
+            }
+          : undefined
+      }
+      onPointerDownCapture={
+        onValueChange
+          ? (event) => {
+              inputSource.current = detailsFromEvent('input-change', event).source;
+            }
+          : undefined
+      }
+      onBlurCapture={
+        onValueChange
+          ? () => {
+              inputSource.current = undefined;
+            }
+          : undefined
+      }
     >
       <div className={'vanguard-input-backdrop'} ref={backDropRef}>
         <div className={'vanguard-input-highlights'} ref={highlightsRef} dangerouslySetInnerHTML={backdrop} />
@@ -1053,3 +1101,5 @@ export const InputBase = (props: rcInputBaseProps) => {
     </div>,
   );
 };
+
+export const InputBase: (props: rcInputBaseProps) => ReturnType<typeof InputBaseControl> = InputBaseControl;

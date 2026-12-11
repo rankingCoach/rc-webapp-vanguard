@@ -127,7 +127,7 @@ export const EntityListTable = <TItem,>(props: EntityListTableProps<TItem>) => {
                         label={false}
                         placeholder={placeholder}
                         value={currentValue}
-                        onChange={(e) => onColumnSearchChange(col.key, e.target.value)}
+                        onValueChange={(value) => onColumnSearchChange(col.key, value)}
                       />
                       <Render if={!!currentValue}>
                         <button

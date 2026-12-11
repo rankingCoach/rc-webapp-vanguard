@@ -569,7 +569,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               }
             }}
             onBlur={() => setIsLeftFocused(false)}
-            onChange={(e) => {
+            onValueChange={(value) => {
               if (disabled) return;
 
               const setDate = (what: 'startDate' | 'endDate', date: DateRangePickerFormatterDayMonth | null) => {
@@ -586,7 +586,6 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
                   setLeftAbsoluteData(modified);
                 }
               };
-              const value = e?.target?.value ?? '';
               const { startDate, endDate } = dateRangePickerFormatter.formatStringToDates(value);
               setDate('startDate', startDate);
               setDate('endDate', endDate);
@@ -637,7 +636,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
               }
             }}
             onBlur={() => setIsRightFocused(false)}
-            onChange={(e) => {
+            onValueChange={() => {
               // Not handled - input is readOnly
             }}
             inputRef={rightRef}

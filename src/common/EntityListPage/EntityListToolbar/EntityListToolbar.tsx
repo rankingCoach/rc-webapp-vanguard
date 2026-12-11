@@ -84,7 +84,7 @@ export const EntityListToolbar = (props: EntityListToolbarProps) => {
                 label={false}
                 placeholder={searchPlaceholder}
                 value={globalSearch}
-                onChange={(e) => onGlobalSearchChange(e.target.value)}
+                onValueChange={(value) => onGlobalSearchChange(value)}
                 adornment={
                   <span className={styles.searchAdornment}>
                     <Icon type={IconSize.small} color={'var(--fn-fg-light)'}>

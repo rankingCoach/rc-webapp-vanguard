@@ -8,7 +8,7 @@ export const INPUT_STORY_DISABLED_CONTROLS = [
   'onKeyUp',
   'onKeyDown',
   'onInput',
-  'onChange',
+  'onValueChange',
   'formconfig',
   'inputRef',
   'inputClassName',

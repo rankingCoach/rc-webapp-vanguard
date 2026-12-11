@@ -114,8 +114,8 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
               required={true}
               endAdornment={getEndAdornmentForPassword()}
               value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
+              onValueChange={(value) => {
+                setPassword(value);
               }}
             />
             <Input
@@ -127,8 +127,8 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
               required={true}
               endAdornment={getEndAdornmentForConfirmPassword()}
               value={confirmPassword}
-              onChange={(event) => {
-                setConfirmPassword(event.target.value);
+              onValueChange={(value) => {
+                setConfirmPassword(value);
               }}
             />
           </Form>

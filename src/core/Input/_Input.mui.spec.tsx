@@ -44,8 +44,8 @@ describe('Input', () => {
 
   test('type=number makes InputBase treat the field as InputNumber (blocks "e")', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
-    const { container } = render(<Input type="number" onChange={onChange} />);
+    const onValueChange = vi.fn();
+    const { container } = render(<Input type="number" onValueChange={onValueChange} />);
     const input = getInput(container);
     expect(input.type).toBe('number');
     await user.type(input, 'e1');
@@ -57,13 +57,13 @@ describe('Input', () => {
     expect(container.querySelector('textarea')).toBeNull();
   });
 
-  test('controlled value + onChange event shape', async () => {
+  test('controlled value + onValueChange', async () => {
     const user = userEvent.setup();
     const seen: string[] = [];
-    const onChange = vi.fn((e: React.ChangeEvent<HTMLInputElement>) => seen.push(e.target.value));
-    const { container } = render(<Input value="" onChange={onChange} />);
+    const onValueChange = vi.fn((value: string) => seen.push(value));
+    const { container } = render(<Input value="" onValueChange={onValueChange} />);
     await user.type(getInput(container), 'x');
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(seen).toEqual(['x']);
     // controlled: stays at prop value
     expect(getInput(container).value).toBe('');

@@ -55,9 +55,7 @@ export const SearchInput = <TSuggestion extends SearchInputSuggestion = SearchIn
   const [isDropdownVisible, setDropdownVisible] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  const handleInputChange = (event: { target: { value: any } }): void => {
-    const value = event.target.value;
-
+  const handleInputChange = (value: string): void => {
     setSearchTerm(value);
     onSearchChange(value);
 
@@ -112,7 +110,7 @@ export const SearchInput = <TSuggestion extends SearchInputSuggestion = SearchIn
             setDropdownVisible(true);
           }}
           onBlur={handleInputBlur}
-          onChange={handleInputChange}
+          onValueChange={handleInputChange}
           onKeyDown={(e) => {
             if (e.code === 'Enter' && searchTerm.trim().length >= 1) {
               searchBusinessCallback(searchTerm.trim());
