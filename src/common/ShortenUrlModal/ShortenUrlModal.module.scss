@@ -1,0 +1,15 @@
+@import "@styles/spacings";
+
+// Design language (SWP-51 note 12): the sentence 14 / 21 light over the field, 16 px apart
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.sentence :global(.rc-text) {
+  font-size: 14px !important;
+  line-height: 21px !important;
+  text-align: left !important;
+  color: var(--fn-fg-light, #506586) !important;
+}

@@ -1,6 +1,10 @@
-import { PageSectionRecommended, type RecommendationCardProps } from "./PageSectionRecommended";
-import React from "react";
+import type { StoryObj } from "@storybook/react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import React from "react";
+import { expect, within } from "storybook/test";
+import { PageSectionRecommended, type RecommendationCardProps } from "./PageSectionRecommended";
+
+type Story = StoryObj<typeof PageSectionRecommended>;
 
 export default {
   ...SbDecorator({
@@ -36,4 +40,103 @@ export const RecommendationCardStory = (props: RecommendationCardProps) => {
       <PageSectionRecommended {...props} />
     </div>
   );
+};
+
+/**
+ * Design language on: the body attribute rc-webapp's CustomerLayout sets (rc-webapp's stories use the
+ * `rcDesignLanguage` toolbar global, which Vanguard's Storybook does not have).
+ */
+const designLanguageOn = () => {
+  document.body.setAttribute("data-design-language", "");
+  return () => document.body.removeAttribute("data-design-language");
+};
+
+// The board widths of the accent pass (GST-33): SWP-35 at 1440 px, the phone at 390 px.
+const boardViewports = {
+  viewport: {
+    options: {
+      boardDesktop: { name: "Board desktop 1440", styles: { width: "1440px", height: "1000px" }, type: "desktop" },
+      boardPhone: { name: "Board phone 390", styles: { width: "390px", height: "844px" }, type: "mobile" },
+    },
+  },
+};
+
+/** A page that needs a connection (SWP-08 "Not connected"; the fine-tuning page without a Google Business Profile). */
+const renderNotConnected = () => (
+  <div style={{ padding: 32, maxWidth: 1200 }}>
+    <PageSectionRecommended
+      badgeText={"Needs your attention"}
+      badgeTone={"attention"}
+      title={"Adjust your business profile down to the last detail!"}
+      description={[
+        "In Profile fine tuning you will be able to add your business attributes and services.",
+        "However, in order to access this feature, you need a Google Business Profile.",
+      ]}
+      buttonText={"Connect Google Business Profile"}
+      onClick={() => undefined}
+    />
+  </div>
+);
+
+/** A recommendation (SWP-35): the default badge of an offer the product recommends. */
+const renderRecommendation = () => (
+  <div style={{ padding: 16, maxWidth: 1200 }}>
+    <PageSectionRecommended
+      title={"Adjust your business profile down to the last detail!"}
+      description={["In Profile fine tuning you will be able to add your business attributes and services."]}
+      buttonText={"Connect Google Business Profile"}
+      onClick={() => undefined}
+    />
+  </div>
+);
+
+/** Design language on: a white card, the ribbon a flat warning tag above the title, the round main action. */
+export const DesignLanguageOn: Story = {
+  beforeEach: designLanguageOn,
+  render: renderNotConnected,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("Needs your attention")).toBeInTheDocument();
+    await expect(canvas.queryByText("Recommended")).toBeNull();
+    await expect(canvas.getByTestId("PageSectionRecommended_Button")).toBeInTheDocument();
+  },
+};
+
+/** Design language off: the frosted section with the tilted green ribbon, as today. */
+export const DesignLanguageOff: Story = {
+  render: renderNotConnected,
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText("Needs your attention")).toBeInTheDocument();
+  },
+};
+
+/** The accent (SWP-35, GST-33): a recommendation is the accent pill "Recommended" above the title (1440 px). */
+export const DesignLanguageRecommended: Story = {
+  beforeEach: designLanguageOn,
+  parameters: boardViewports,
+  globals: { viewport: { value: "boardDesktop", isRotated: false } },
+  render: renderRecommendation,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId("PageSectionRecommended_Badge")).toHaveTextContent("Recommended");
+  },
+};
+
+/** The same recommendation on a phone (390 px). */
+export const DesignLanguageRecommendedOnAPhone: Story = {
+  beforeEach: designLanguageOn,
+  parameters: boardViewports,
+  globals: { viewport: { value: "boardPhone", isRotated: false } },
+  render: renderRecommendation,
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByTestId("PageSectionRecommended_Badge")).toBeVisible();
+  },
+};
+
+/** The same recommendation with the switch off: today's green ribbon "Recommendation". */
+export const DesignLanguageOffRecommended: Story = {
+  render: renderRecommendation,
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByText("Recommendation")).toBeInTheDocument();
+  },
 };
