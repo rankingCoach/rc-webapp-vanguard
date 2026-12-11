@@ -5,13 +5,14 @@ import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContai
 import { Text } from '@vanguard/Text/Text';
 import React, { Dispatch, SetStateAction, useState } from 'react';
 
+import { detailsFromEvent, type ChangeDetails, type ValueChangeHandler } from '../../primitives/core/change-details';
 import styles from './TogglerWithText.module.scss';
 
 export interface TogglerWithTextProps {
   left: TogglerOption;
   right: TogglerOption;
   togglerState: TogglerState;
-  onChange?: (selection: string) => void;
+  onValueChange?: ValueChangeHandler<string, ChangeDetails<'item-press'>>;
   testId?: string;
   activeBgColor?: string;
   bgColor?: string;
@@ -44,7 +45,7 @@ const TogglerOption = (child: TogglerOption, active: boolean, activeTextColor: s
 
 export const TogglerWithText = (props: TogglerWithTextProps) => {
   const {
-    onChange,
+    onValueChange,
     left,
     right,
     testId,
@@ -59,19 +60,13 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
   } = props;
   const [state, setState] = useState<TogglerState>(togglerState);
 
-  const onClick = (value: TogglerState, componentValue: TogglerOption, setLeftActive: any) => {
-    setState(value);
-    if (setLeftActive) {
-      setLeftActive(value == 'left');
-    }
-    onChange && onChange(getValueFromOption(componentValue));
-  };
+  const handleOptionClick = (side: TogglerState, option: TogglerOption, event: React.MouseEvent) => {
+    const details = detailsFromEvent('item-press', event) as ChangeDetails<'item-press'>;
+    onValueChange?.(typeof option === 'string' ? option : option.value, details);
+    if (details.canceled) return;
 
-  const getValueFromOption = (togglerOption: TogglerOption): string => {
-    if (typeof togglerOption === 'string') {
-      return togglerOption;
-    }
-    return togglerOption.value;
+    setState(side);
+    setLeftActive?.(side === 'left');
   };
 
   return (
@@ -93,7 +88,7 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
           data-testid={'left'}
           className={classNames(state == 'left' ? styles.active : null, styles.sliderOptionLeft)}
           style={state == 'left' ? { backgroundColor: `var(${activeBgColor})` } : {}}
-          onClick={() => onClick('left', left, setLeftActive)}
+          onClick={(event) => handleOptionClick('left', left, event)}
         >
           {TogglerOption(left, state === 'left', activeTextColor, textColor)}
         </div>
@@ -104,7 +99,7 @@ export const TogglerWithText = (props: TogglerWithTextProps) => {
           data-testid={'right'}
           className={classNames(state == 'right' ? styles.active : null, styles.sliderOptionRight)}
           style={state == 'right' ? { backgroundColor: `var(${activeBgColor})` } : {}}
-          onClick={() => onClick('right', right, setLeftActive)}
+          onClick={(event) => handleOptionClick('right', right, event)}
         >
           {TogglerOption(right, state === 'right', activeTextColor, textColor)}
         </div>
