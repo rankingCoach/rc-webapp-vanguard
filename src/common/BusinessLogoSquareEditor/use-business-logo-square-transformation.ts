@@ -1,9 +1,9 @@
 import { RefObject, useRef, useState } from 'react';
-import type { ReactCropperElement } from 'react-cropper';
 import {
   BUSINESS_LOGO_ASPECT_RATIO_ADJUSTMENTS,
   BUSINESS_LOGO_PAD_BACKGROUND_WHITE,
   BusinessLogoAspectRatioAdjustment,
+  type BusinessLogoCropRectangle,
   BusinessLogoCroppedSourceArea,
   BusinessLogoSquareTransformation,
   clampBusinessLogoPadPercent,
@@ -21,6 +21,16 @@ export const MIN_BUSINESS_LOGO_CROP_ZOOM_PERCENT = 100;
  */
 export const MAX_BUSINESS_LOGO_CROP_ZOOM_PERCENT = 300;
 
+/** The part of the cropper image the editor uses to read and update crop geometry. */
+export interface BusinessLogoCropperImage extends HTMLImageElement {
+  cropper?: {
+    getData(round?: boolean): BusinessLogoCropRectangle;
+    getImageData(): { width: number; naturalWidth: number; naturalHeight: number };
+    getContainerData(): { width: number; height: number };
+    zoomTo(ratio: number, pivot: { x: number; y: number }): void;
+  };
+}
+
 export interface BusinessLogoSquareTransformationState {
   aspectRatioAdjustment: BusinessLogoAspectRatioAdjustment;
   /** Also drops `isCropperReady`, because the cropper unmounts when the choice moves to padding. */
@@ -31,7 +41,7 @@ export interface BusinessLogoSquareTransformationState {
   padPercent: number;
   setPadPercent: (padPercent: number) => void;
   /** Goes on the `<Cropper>` the stage renders; the confirm handler reads the rectangle off it. */
-  cropperImageRef: RefObject<ReactCropperElement | null>;
+  cropperImageRef: RefObject<BusinessLogoCropperImage | null>;
   /** The cropper reports its own readiness — before that there is no rectangle to read. */
   markCropperReady: () => void;
   /** True once the mounted cropper has initialised. Padding needs no cropper, so there it stays false. */
@@ -68,7 +78,7 @@ export interface BusinessLogoSquareTransformationState {
  * `DEFAULT_BUSINESS_LOGO_PAD_PERCENT` — so the source's proportions decide nothing here.
  */
 export const useBusinessLogoSquareTransformation = (): BusinessLogoSquareTransformationState => {
-  const cropperImageRef = useRef<ReactCropperElement>(null);
+  const cropperImageRef = useRef<BusinessLogoCropperImage>(null);
   // cropperjs's zoom unit is canvasWidth / naturalWidth. This is that ratio at exactly "the image
   // covers the square" — captured when the cropper reports ready, because it opens at cover
   // (`viewMode: 3`). Every percent below is relative to it.
