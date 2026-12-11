@@ -2,13 +2,15 @@ import { ComingSoonCard, ComingSoonCardProps } from "./ComingSoonCard";
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/ComingSoonCard",
-  component: ComingSoonCard,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/ComingSoonCard",
+    component: ComingSoonCard,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

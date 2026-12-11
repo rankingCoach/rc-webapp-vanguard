@@ -2,13 +2,15 @@ import { InfoIconModal, InfoIconModalProps } from "./InfoIconModal";
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/InfoIcon/InfoIconModal",
-  component: InfoIconModal,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/InfoIcon/InfoIconModal",
+    component: InfoIconModal,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

@@ -1,0 +1,58 @@
+@import "@styles/spacings";
+
+// Always a square, whatever width it is given — the output is 1:1, so the preview is too. The clipping
+// is what makes the crop variant show only its rectangle.
+.square {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  overflow: hidden;
+  background: var(--business-logo-pad-background, transparent);
+}
+
+// Two crossed gradients rather than an asset: scales with the box, costs no image request.
+.squareTransparent {
+  background-color: var(--fn-bg-surface);
+  background-image:
+    linear-gradient(45deg, var(--fn-bg-disabled) 25%, transparent 25%, transparent 75%, var(--fn-bg-disabled) 75%),
+    linear-gradient(45deg, var(--fn-bg-disabled) 25%, transparent 25%, transparent 75%, var(--fn-bg-disabled) 75%);
+  background-position:
+    0 0,
+    $x0_5 $x0_5;
+  background-size: $x1 $x1;
+}
+
+.image {
+  display: block;
+}
+
+// `contain` IS the padding: whatever the source's proportions, all of it stays inside the square and the
+// bars are the box's background. The inset is `padPercent`, as a share of the square's width — the same
+// resolution the canvas renderer uses.
+//
+// `box-sizing` is NOT inherited here: this app sets no universal `border-box` (see `src/styles/reset.scss`;
+// the only one is `.row > *` in `_bootstrap-grid.scss`), so without it `width: 100%` would be the CONTENT
+// width and the inset would be ADDED on top — pushing the logo down-right by the inset and clipping the
+// opposite edges against `.square`'s `overflow: hidden`, while the canvas renderer centres it.
+.imageContained {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: var(--business-logo-pad-inset, 0);
+  object-fit: contain;
+}
+
+// The centred 1:1 cover — the crop a cropper opens on, and the stand-in until it reports a rectangle.
+.imageCovered {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// The live crop: width/height/left/top come in as percentages of this box (see
+// `buildCroppedSourceAreaImageStyle`), which scale and offset the image so the box frames exactly the
+// rectangle the customer dragged to.
+.imageAtCropRectangle {
+  position: absolute;
+  max-width: none;
+}
