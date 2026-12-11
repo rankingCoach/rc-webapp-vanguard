@@ -704,11 +704,22 @@
       }
     },
     {
+      "id": "dl.warnThemeColor",
+      "kind": "token",
+      "var": "--dl-warn-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--w500-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-warn-theme-color:"
+      }
+    },
+    {
       "id": "dl.warnSoft",
       "kind": "token",
       "var": "--dl-warn-soft",
       "classic": "unset",
-      "default": "color-mix(in srgb, var(--w500, var(--dl-warn-soft-base)) 14%, transparent)",
+      "default": "color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-warn-soft:"
@@ -747,11 +758,22 @@
       }
     },
     {
+      "id": "dl.okThemeColor",
+      "kind": "token",
+      "var": "--dl-ok-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--s500-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-ok-theme-color:"
+      }
+    },
+    {
       "id": "dl.okSoft",
       "kind": "token",
       "var": "--dl-ok-soft",
       "classic": "unset",
-      "default": "color-mix(in srgb, var(--s500, var(--dl-ok-soft-base)) 12%, transparent)",
+      "default": "color-mix(in srgb, var(--dl-ok-theme-color, var(--s500, var(--dl-ok-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ok-soft:"
@@ -766,11 +788,22 @@
       ]
     },
     {
+      "id": "dl.neutralThemeColor",
+      "kind": "token",
+      "var": "--dl-neutral-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--n500-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-neutral-theme-color:"
+      }
+    },
+    {
       "id": "dl.neutralSoft",
       "kind": "token",
       "var": "--dl-neutral-soft",
       "classic": "unset",
-      "default": "color-mix(in srgb, var(--n500, var(--dl-fg-muted)) 10%, transparent)",
+      "default": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 10%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-neutral-soft:"
@@ -801,14 +834,36 @@
       }
     },
     {
+      "id": "dl.errThemeColor",
+      "kind": "token",
+      "var": "--dl-err-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--e500-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-err-theme-color:"
+      }
+    },
+    {
       "id": "dl.errSoft",
       "kind": "token",
       "var": "--dl-err-soft",
       "classic": "unset",
-      "default": "color-mix(in srgb, var(--e500, var(--dl-err-soft-base)) 12%, transparent)",
+      "default": "color-mix(in srgb, var(--dl-err-theme-color, var(--e500, var(--dl-err-soft-base))) 12%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-err-soft:"
+      }
+    },
+    {
+      "id": "dl.accentThemeColor",
+      "kind": "token",
+      "var": "--dl-accent-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--p500-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-accent-theme-color:"
       }
     },
     {
@@ -816,7 +871,7 @@
       "kind": "token",
       "var": "--dl-accent-soft",
       "classic": "unset",
-      "default": "color-mix(in srgb, var(--dl-accent) 10%, transparent)",
+      "default": "color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 10%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-soft:"
@@ -1039,11 +1094,22 @@
       }
     },
     {
+      "id": "dl.shadowThemeColor",
+      "kind": "token",
+      "var": "--dl-shadow-theme-color",
+      "classic": "unset",
+      "default": "rgb(var(--fn-shadow-rgb))",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-shadow-theme-color:"
+      }
+    },
+    {
       "id": "dl.shCard",
       "kind": "token",
       "var": "--dl-sh-card",
       "classic": "unset",
-      "default": "0 4px 12px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 5%, transparent)",
+      "default": "0 4px 12px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-card:"
@@ -1063,7 +1129,7 @@
       "kind": "token",
       "var": "--dl-sh-ctl",
       "classic": "unset",
-      "default": "0 1px 2px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 6%, transparent)",
+      "default": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl:"
@@ -1074,7 +1140,7 @@
       "kind": "token",
       "var": "--dl-sh-ctl-hov",
       "classic": "unset",
-      "default": "0 2px 4px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 9%, transparent)",
+      "default": "0 2px 4px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 9%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl-hov:"
@@ -1085,7 +1151,7 @@
       "kind": "token",
       "var": "--dl-sh-field",
       "classic": "unset",
-      "default": "0 1px 2px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 4.5%, transparent)",
+      "default": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4.5%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-field:"
@@ -1108,7 +1174,7 @@
       "kind": "token",
       "var": "--dl-sh-pop",
       "classic": "unset",
-      "default": "0 12px 40px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 7%, transparent)",
+      "default": "0 12px 40px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 7%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-pop:"
@@ -1131,7 +1197,7 @@
       "kind": "token",
       "var": "--dl-sh-cta",
       "classic": "unset",
-      "default": "0 1px 2px color-mix(in srgb, var(--dl-accent) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent) 22%, transparent)",
+      "default": "0 1px 2px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-cta:"
@@ -1224,7 +1290,7 @@
       "kind": "token",
       "var": "--dl-ring",
       "classic": "unset",
-      "default": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent) 18%, transparent)",
+      "default": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring:"

@@ -57,14 +57,19 @@ export type VanguardKnobId =
   | 'dl.hiStrong'
   | 'dl.warnFg'
   | 'dl.warnSoftBase'
+  | 'dl.warnThemeColor'
   | 'dl.warnSoft'
   | 'dl.okFg'
   | 'dl.okSoftBase'
+  | 'dl.okThemeColor'
   | 'dl.okSoft'
+  | 'dl.neutralThemeColor'
   | 'dl.neutralSoft'
   | 'dl.errFg'
   | 'dl.errSoftBase'
+  | 'dl.errThemeColor'
   | 'dl.errSoft'
+  | 'dl.accentThemeColor'
   | 'dl.accentSoft'
   | 'dl.scoreBad'
   | 'dl.scoreBadFg'
@@ -84,6 +89,7 @@ export type VanguardKnobId =
   | 'dl.dataThird'
   | 'dl.dataThirdRgb'
   | 'dl.shadowColor'
+  | 'dl.shadowThemeColor'
   | 'dl.shCard'
   | 'dl.shCtl'
   | 'dl.shCtlHov'
@@ -573,14 +579,19 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.hiStrong': '--dl-hi-strong',
   'dl.warnFg': '--dl-warn-fg',
   'dl.warnSoftBase': '--dl-warn-soft-base',
+  'dl.warnThemeColor': '--dl-warn-theme-color',
   'dl.warnSoft': '--dl-warn-soft',
   'dl.okFg': '--dl-ok-fg',
   'dl.okSoftBase': '--dl-ok-soft-base',
+  'dl.okThemeColor': '--dl-ok-theme-color',
   'dl.okSoft': '--dl-ok-soft',
+  'dl.neutralThemeColor': '--dl-neutral-theme-color',
   'dl.neutralSoft': '--dl-neutral-soft',
   'dl.errFg': '--dl-err-fg',
   'dl.errSoftBase': '--dl-err-soft-base',
+  'dl.errThemeColor': '--dl-err-theme-color',
   'dl.errSoft': '--dl-err-soft',
+  'dl.accentThemeColor': '--dl-accent-theme-color',
   'dl.accentSoft': '--dl-accent-soft',
   'dl.scoreBad': '--dl-score-bad',
   'dl.scoreBadFg': '--dl-score-bad-fg',
@@ -600,6 +611,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.dataThird': '--dl-data-third',
   'dl.dataThirdRgb': '--dl-data-third-rgb',
   'dl.shadowColor': '--dl-shadow-color',
+  'dl.shadowThemeColor': '--dl-shadow-theme-color',
   'dl.shCard': '--dl-sh-card',
   'dl.shCtl': '--dl-sh-ctl',
   'dl.shCtlHov': '--dl-sh-ctl-hov',

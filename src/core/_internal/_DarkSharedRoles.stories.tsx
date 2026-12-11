@@ -62,16 +62,23 @@ const controlStates = (scheme: Scheme): StoryObj => ({
     const gap = scheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(246, 249, 252)';
     await expect(getComputedStyle(swatch).boxShadow).toContain(gap + ' 0px 0px 0px 2px');
 
-    const before = document.body.style.getPropertyValue('--p500');
-    document.body.style.setProperty('--p500', '#005577');
+    const { style } = document.body;
+    const accentProperties = ['--p500', '--p500-rgb'];
+    const previous = accentProperties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    style.setProperty('--p500', '#005577');
     try {
       await expect(getComputedStyle(swatch).boxShadow).toContain('rgb(0, 85, 119) 0px 0px 0px 4px');
-      const halo = computedPaint('boxShadow', '0 0 0 7px color-mix(in srgb, #005577 18%, transparent)');
-      await expect(getComputedStyle(swatch).boxShadow).toContain(halo);
       await expect(computedPaint('color', 'rgb(var(--dl-accent-rgb))')).toBe('rgb(0, 98, 255)');
+      style.setProperty('--p500-rgb', 'initial');
+      const halo = (base: string) => computedPaint('boxShadow', `0 0 0 7px color-mix(in srgb, ${base} 18%, transparent)`);
+      await expect(getComputedStyle(swatch).boxShadow).toContain(halo('#005577'));
+      style.setProperty('--p500-rgb', '220, 10, 20');
+      await expect(getComputedStyle(swatch).boxShadow).toContain(halo('#dc0a14'));
     } finally {
-      if (before) document.body.style.setProperty('--p500', before);
-      else document.body.style.removeProperty('--p500');
+      for (const [name, value, priority] of previous) {
+        if (value) style.setProperty(name, value, priority);
+        else style.removeProperty(name);
+      }
     }
   },
 });
@@ -114,7 +121,7 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
     await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
     const canvas = within(canvasElement);
     const isDark = scheme === 'dark';
-    const themeProperties = ['--p100', '--p200', '--p700', '--fn-divider-gl', '--fn-shadow'];
+    const themeProperties = ['--p100', '--p200', '--p700', '--fn-divider-gl', '--fn-shadow', '--fn-shadow-rgb'];
     const { style } = document.body;
     const previous = themeProperties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
     // Exercise the palette a consumer gets when the host does not supply these keys.
@@ -137,6 +144,8 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow(isDark ? '#ffffff' : '#01040b'));
       style.setProperty('--fn-shadow', '#123456');
       await expect(getComputedStyle(disc).boxShadow).toBe(shadow('#123456'));
+      style.setProperty('--fn-shadow-rgb', '220, 10, 20');
+      await expect(getComputedStyle(disc).boxShadow).toBe(shadow('#dc0a14'));
 
       const loaderBase = isDark ? '#18212f' : 'white';
       await expect(getComputedStyle(canvas.getByTestId('loader-veil')).backgroundColor).toBe(
@@ -205,7 +214,7 @@ const badgeColors = [
   {
     status: 'warning',
     label: 'Warning',
-    host: { fill: '--w100', ink: '--w900', base: '--w500' },
+    host: { fill: '--w100', ink: '--w900', base: '--w500', rgb: '--w500-rgb' },
     opacity: 14,
     light: { ink: '#9a5806', base: '#db7d0a' },
     dark: { ink: '#ef8700', base: '#ef8700' },
@@ -213,7 +222,7 @@ const badgeColors = [
   {
     status: 'success',
     label: 'Success',
-    host: { fill: '--s100', ink: '--s900', base: '--s500' },
+    host: { fill: '--s100', ink: '--s900', base: '--s500', rgb: '--s500-rgb' },
     opacity: 12,
     light: { ink: '#137a2a', base: '#1ba138' },
     dark: { ink: '#36c34f', base: '#36c34f' },
@@ -221,7 +230,7 @@ const badgeColors = [
   {
     status: 'limitExcedeed',
     label: 'Error',
-    host: { fill: '--e100', ink: '--e900', base: '--e500' },
+    host: { fill: '--e100', ink: '--e900', base: '--e500', rgb: '--e500-rgb' },
     opacity: 12,
     light: { ink: '#c0271c', base: '#f44034' },
     dark: { ink: '#fe6b5e', base: '#ff5242' },
@@ -258,6 +267,8 @@ const statusStates = (scheme: Scheme): StoryObj => ({
         await expect(getComputedStyle(badge).backgroundColor).toBe(fill(palette.base));
         style.setProperty(host.base, '#21778b');
         await expect(getComputedStyle(badge).backgroundColor).toBe(fill('#21778b'));
+        style.setProperty(host.rgb, '220, 10, 20');
+        await expect(getComputedStyle(badge).backgroundColor).toBe(fill('#dc0a14'));
       } finally {
         for (const [name, value, priority] of previous) {
           if (value) style.setProperty(name, value, priority);
@@ -402,6 +413,8 @@ const shellStates = (scheme: Scheme): StoryObj => ({
       await expect(getComputedStyle(muted).color).toBe(color('#556677'));
       await expect(getComputedStyle(chip).color).toBe(color('#445566'));
       await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#667788'));
+      style.setProperty('--n500-rgb', '220, 10, 20');
+      await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#dc0a14'));
     } finally {
       for (const [name, value, priority] of previous) {
         if (value) style.setProperty(name, value, priority);
@@ -465,8 +478,9 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
       '--ado-highlight-strong': '#047689',
       '--fn-shadow': '#123456',
     };
-    const previous = Object.keys(overrides).map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
-    for (const name of Object.keys(overrides)) style.setProperty(name, 'initial');
+    const properties = [...Object.keys(overrides), '--fn-shadow-rgb'];
+    const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    for (const name of properties) style.setProperty(name, 'initial');
 
     try {
       const pill = canvas.getByTestId('highlight-pill');
@@ -502,6 +516,12 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
       await expectHighlight('#11c7e6', '#00272f', '#e1f8fe', '#047689');
       const themedShadow = shadowPaint('#123456', hoverStops);
       await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(themedShadow));
+      style.setProperty('--fn-shadow-rgb', '220, 10, 20');
+      const resellerHover = shadowPaint('#dc0a14', hoverStops);
+      await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(resellerHover));
+      await expect(getComputedStyle(card).boxShadow).toBe(shadowPaint('#dc0a14', [['0 4px 12px', 5]]));
+      await expect(getComputedStyle(segment).boxShadow).toBe(shadowPaint('#dc0a14', [['0 1px 2px', 5], ['0 4px 14px', 6]]));
+      await expect(getComputedStyle(field).boxShadow).toBe(shadowPaint('#dc0a14', [['0 1px 2px', 4], ['0 3px 10px', 4.5]]));
     } finally {
       for (const [name, value, priority] of previous) {
         if (value) style.setProperty(name, value, priority);

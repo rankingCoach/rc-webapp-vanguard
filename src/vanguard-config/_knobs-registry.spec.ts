@@ -221,10 +221,28 @@ describe('knob registry', () => {
       '@import "design-language";\nbody[data-design-language] {\n  @include design-language-tokens;\n  @include cloud-ground;\n}\n',
       { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
     ).css;
-    const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]);
+    const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()] as const);
     const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
-    expect(knobbed.length).toBe(111);
+    expect(knobbed.length).toBe(117);
+
+    // The computed colour alias is invalid when the RGB token is absent, so the subsequent fallback can pair by scheme.
+    const declarations = new Map(declared);
+    const resellerReads = [
+      ['accent', '--p500-rgb', ['--dl-accent-soft', '--dl-sh-cta', '--dl-ring']],
+      ['warn', '--w500-rgb', ['--dl-warn-soft']],
+      ['ok', '--s500-rgb', ['--dl-ok-soft']],
+      ['neutral', '--n500-rgb', ['--dl-neutral-soft']],
+      ['err', '--e500-rgb', ['--dl-err-soft']],
+      ['shadow', '--fn-shadow-rgb', ['--dl-sh-card', '--dl-sh-ctl', '--dl-sh-ctl-hov', '--dl-sh-field', '--dl-sh-pop']],
+    ] as const;
+    for (const [prefix, theme, paintRoles] of resellerReads) {
+      const alias = `--dl-${prefix}-theme-color`;
+      expect(declarations.get(alias)).toBe(`rgb(var(${theme}))`);
+      for (const name of paintRoles) {
+        expect(declarations.get(name), name).toContain(`color-mix(in srgb, var(${alias}, var(`);
+      }
+    }
   });
 
   test('the switch is the design-language attribute of src/helpers/is-design-language.ts and _design-language.scss', () => {
@@ -289,7 +307,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 111 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 117 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -297,7 +315,7 @@ describe('switch selectors', () => {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(111);
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(117);
       expect(css).not.toContain('vanguard.preset {');
     }
   });
