@@ -2,13 +2,15 @@ import { VerificationPinInputIMask, VerificationPinInputIMaskProps } from "./Ver
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/VerificationPinInput/VerificationPinInputIMask",
-  component: VerificationPinInputIMask,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/VerificationPinInput/VerificationPinInputIMask",
+    component: VerificationPinInputIMask,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

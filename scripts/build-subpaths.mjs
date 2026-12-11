@@ -15,7 +15,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
-const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+)/;
+// `./vanguard-config/…` is the one non-component entry: `@rankingcoach/vanguard/config` (.vanguard, 5.0).
+const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+|vanguard-config(?=\/))/;
+const subpathName = (dir) => (dir === 'vanguard-config' ? 'config' : dir.split('/')[1]);
 
 /** Per exported component directory: its subpath name, value exports and the index.ts statements to mirror. */
 export const subpathPlan = (root) => {
@@ -24,7 +26,7 @@ export const subpathPlan = (root) => {
   for (const [, typeOnly, body, mod] of source.matchAll(STATEMENT)) {
     const dir = COMPONENT_DIR.exec(mod)?.[1];
     if (!dir) continue;
-    const entry = plan.get(dir) ?? { dir, name: dir.split('/')[1], values: [], statements: [] };
+    const entry = plan.get(dir) ?? { dir, name: subpathName(dir), values: [], statements: [] };
     for (const raw of body.split(',').map((s) => s.trim()).filter(Boolean)) {
       if (typeOnly || raw.startsWith('type ')) continue;
       entry.values.push(raw.split(/\s+as\s+/).pop());

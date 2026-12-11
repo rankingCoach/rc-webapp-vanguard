@@ -97,5 +97,9 @@ export const VanguardEnvironmentProvider = ({ value, children }: VanguardEnviron
 /** The current environment, defaults filled in; works without a provider. */
 export const useVanguardEnvironment = (): VanguardEnvironment => useContext(VanguardEnvironmentContext);
 
+/** Whether a VanguardEnvironmentProvider is mounted (a provider always holds a merged copy, never the defaults object). */
+export const useIsVanguardEnvironmentProvided = (): boolean =>
+  useVanguardEnvironment() !== DEFAULT_VANGUARD_ENVIRONMENT;
+
 /** Whether a feature flag is on (rc-webapp: `useGetFeatureByKey(key).available === true`). */
 export const useIsFeatureEnabled = (key: string): boolean => useVanguardEnvironment().features(key) === true;

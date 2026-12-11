@@ -6,13 +6,15 @@ import { alignItemsCenter, dFlex, dFlexRow, pb3, pl3, pt3 } from "@globalStyles"
 import { Icon, IconSize } from "@vanguard/Icon/Icon";
 import { IconNames } from "@vanguard/Icon/IconNames";
 
-export default SbDecorator({
-  title: "BuildingBlocks/VerificationPinInput",
-  component: VerificationPinInput,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/VerificationPinInput",
+    component: VerificationPinInput,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories
