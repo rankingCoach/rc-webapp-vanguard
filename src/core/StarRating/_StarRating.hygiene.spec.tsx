@@ -10,7 +10,7 @@ describe('StarRating timer hygiene', () => {
   afterEach(() => vi.useRealTimers());
 
   it('leaves no pending timer after a rating change and unmount', () => {
-    const { container, unmount } = render(<StarRating size={16} value={2} readonly={false} onChange={() => {}} />);
+    const { container, unmount } = render(<StarRating size={16} value={2} readonly={false} onValueChange={() => {}} />);
     const star = container.querySelector('[data-slot="star"]') as HTMLElement;
     act(() => {
       fireEvent.click(star, { clientX: 1 });
@@ -21,7 +21,7 @@ describe('StarRating timer hygiene', () => {
   });
 
   it('keeps one pending re-enable timer across repeated changes', () => {
-    const { container } = render(<StarRating size={16} value={2} readonly={false} onChange={() => {}} />);
+    const { container } = render(<StarRating size={16} value={2} readonly={false} onValueChange={() => {}} />);
     const star = container.querySelector('[data-slot="star"]') as HTMLElement;
     const before = vi.getTimerCount();
     for (let i = 0; i < 3; i++) {

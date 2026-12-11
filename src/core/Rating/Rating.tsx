@@ -1,13 +1,15 @@
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import type { StarValueChangedEventHandler } from '@vanguard/StarRating/Star/Star.types';
 import { StarRating, StarRatingProps } from '@vanguard/StarRating/StarRating';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
 import styles from './Rating.module.scss';
 
-export interface RatingProps extends StarRatingProps {
+export interface RatingProps extends Omit<StarRatingProps, 'onValueChange'> {
+  onChange?: StarValueChangedEventHandler;
   className?: string;
   type?: 'stars' | 'emoji';
   valueColor?: string;

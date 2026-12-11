@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { StarRating, StarRatingProps } from "@vanguard/StarRating/StarRating";
-import { StoryObj } from "@storybook/react/*";
+import { StarRating } from "@vanguard/StarRating/StarRating";
+import { StoryObj } from "@storybook/react";
 import { expect, fireEvent, within } from "storybook/test";
 import { SbDecorator } from "@test-utils/get-storybook-decorator.tsx";
 
@@ -45,11 +45,7 @@ export const StarRatingEnabledStory: Story = {
   render: function Render(args) {
     const [value, setValue] = useState(args.value);
 
-    function onChange({ value }: { value: number }) {
-      setValue(value);
-    }
-
-    return <StarRating {...args} onChange={onChange} value={value} />;
+    return <StarRating {...args} onValueChange={setValue} value={value} />;
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
