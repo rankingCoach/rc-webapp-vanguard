@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { subpathPlan } from './build-subpaths.mjs';
 import { commonExports, commonSubpathPlan } from './common-subpaths.mjs';
 
-const GENERATED = /^\.\/(common\/|[A-Z]|config$)/;
+const GENERATED = /^\.\/(common\/|[A-Z]|config$|helpers$|hooks$)/;
 
 export const syncSubpaths = (root) => {
   const pkgFile = path.join(root, 'package.json');

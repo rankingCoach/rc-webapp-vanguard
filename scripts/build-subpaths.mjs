@@ -17,9 +17,12 @@ import sass from 'sass';
 import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
-// `./vanguard-config/…` is the one non-component entry: `@rankingcoach/vanguard/config` (.vanguard, 5.0).
-const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+|vanguard-config(?=\/))/;
-const subpathName = (dir) => (dir === 'vanguard-config' ? 'config' : dir.split('/')[1]);
+// Non-component entries: `./vanguard-config/…` → `@rankingcoach/vanguard/config` (.vanguard, 5.0); root helpers →
+// `./helpers` and root hooks → `./hooks` (W3 spike: names rc-webapp imports from the root). The ambient-activity hook
+// stays root-only (one module instance, g1-export-wiring item 4).
+const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+|vanguard-config(?=\/)|helpers(?=\/)|custom-hooks(?=\/)(?!\/use-ambient-active))/;
+const GROUP_NAMES = { 'vanguard-config': 'config', helpers: 'helpers', 'custom-hooks': 'hooks' };
+const subpathName = (dir) => GROUP_NAMES[dir] ?? dir.split('/')[1];
 
 /** Per exported component directory: its subpath name, value exports and the index.ts statements to mirror. */
 export const subpathPlan = (root) => {

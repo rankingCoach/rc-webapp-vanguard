@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseEntryExports } from './generate-agent-docs.mjs';
 import { documentedExports, missingDerivedNoticeLines, missingPackageEntries } from './check-package-contents.mjs';
@@ -27,11 +30,20 @@ describe('package contents gate (agent docs, Track 2)', () => {
     expect(documentedExports('src/index.ts').size).toBeGreaterThanOrEqual(298);
   });
 
-  it('exempts constants defined inline in the entry (no source to document, e.g. the lottieAnimation dummy)', () => {
-    const names = documentedExports('src/index.ts');
-    expect(parseEntryExports('src/index.ts').has('lottieAnimation')).toBe(true);
-    expect(names.has('lottieAnimation')).toBe(false);
-    expect(names.has('Button')).toBe(true);
+  // The lottieAnimation dummy moved to src/helpers/lottie-animation.ts (./helpers subpath, W3 spike), so the entry has
+  // no inline constant left; the exemption is checked on an entry that has one.
+  it('exempts constants defined inline in the entry (no source to document, e.g. a dummy value)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-entry-'));
+    const entry = path.join(dir, 'index.ts');
+    fs.writeFileSync(entry, "export const lottieAnimation = '';\nexport { Button } from './core/Button/Button';\n");
+    try {
+      const names = documentedExports(entry);
+      expect(parseEntryExports(entry).has('lottieAnimation')).toBe(true);
+      expect(names.has('lottieAnimation')).toBe(false);
+      expect(names.has('Button')).toBe(true);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('requires the "Portions derived from" section with MUI and Popper notices (watchdog licence point)', () => {

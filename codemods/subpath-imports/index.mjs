@@ -7,9 +7,10 @@
  *   import { Text } from '@rankingcoach/vanguard/Text';
  *
  * The name → subpath map is not hand-written: it is `scripts/build-subpaths.mjs#subpathPlan` (the same plan
- * that writes `dist/subpaths/*`), checked against package.json `exports`. Names without a subpath (hooks,
- * helpers, styles) stay on the root import and are reported. Namespace, default, side-effect, re-export and
- * dynamic imports of the root are reported and left untouched.
+ * that writes `dist/subpaths/*`), checked against package.json `exports`. Names without a subpath (the
+ * ambient-activity singletons, styles) stay on the root import and are reported. Named re-exports from the root and
+ * named `vanguard/dist/…` imports move by the same name map. Namespace, default, side-effect, `export *` and
+ * dynamic imports of the root are reported and left untouched (manual: migration guide).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,11 +107,15 @@ export const createTransform =
         const spec = node.moduleSpecifier.text;
         const line = lineOf(text, node.getStart(sf));
         if (isRoot(spec, packageNames)) handleImport(node, line);
-        else if (packageNames.some((p) => spec.startsWith(`${p}/dist/`)))
-          report.skip(file, line, 'deep-dist-import', spec);
+        else if (packageNames.some((p) => spec.startsWith(`${p}/dist/`))) handleDeepImport(node, line, spec);
       } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-        if (isRoot(node.moduleSpecifier.text, packageNames))
-          report.skip(file, lineOf(text, node.getStart(sf)), 're-export-from-root');
+        if (isRoot(node.moduleSpecifier.text, packageNames)) {
+          const line = lineOf(text, node.getStart(sf));
+          // `export { A } from root` moves like an import; `export * from root` cannot (the names are unknown).
+          if (node.exportClause && ts.isNamedExports(node.exportClause))
+            rewriteNamed(node, line, node.exportClause.elements, node.isTypeOnly ? 'export type' : 'export');
+          else report.skip(file, line, 're-export-from-root');
+        }
       } else if (
         ts.isCallExpression(node) &&
         node.expression.kind === ts.SyntaxKind.ImportKeyword &&
@@ -129,11 +134,25 @@ export const createTransform =
       if (clause.name) return report.skip(file, line, 'default-import');
       if (!clause.namedBindings || ts.isNamespaceImport(clause.namedBindings))
         return report.skip(file, line, 'namespace-import');
+      rewriteNamed(node, line, clause.namedBindings.elements, clause.isTypeOnly ? 'import type' : 'import');
+    };
+
+    // `vanguard/dist/types/…` (W3 spike): its names move by the same name map; with none mappable it stays a skip.
+    const handleDeepImport = (node, line, spec) => {
+      const clause = node.importClause;
+      const elements = clause && !clause.name && clause.namedBindings && ts.isNamedImports(clause.namedBindings)
+        ? clause.namedBindings.elements
+        : [];
+      const mappable = elements.some((el) => exportMap.map.has((el.propertyName ?? el.name).text));
+      if (!mappable) return report.skip(file, line, 'deep-dist-import', spec);
+      rewriteNamed(node, line, elements, clause.isTypeOnly ? 'import type' : 'import', 'deep-dist-import');
+    };
+
+    const rewriteNamed = (node, line, elements, kw, residualReason) => {
       const quote = text[node.moduleSpecifier.getStart(sf)];
-      const declTypeOnly = clause.isTypeOnly;
       const groups = new Map();
       const residual = [];
-      for (const el of clause.namedBindings.elements) {
+      for (const el of elements) {
         const imported = (el.propertyName ?? el.name).text;
         const specText = el.getText(sf);
         const sub = exportMap.map.get(imported);
@@ -143,13 +162,12 @@ export const createTransform =
           report.skip(
             file,
             line,
-            exportMap.ambiguous.has(imported) ? 'name-in-several-subpaths' : 'name-without-subpath',
+            residualReason ?? (exportMap.ambiguous.has(imported) ? 'name-in-several-subpaths' : 'name-without-subpath'),
             imported,
           );
         }
       }
       if (groups.size === 0) return;
-      const kw = declTypeOnly ? 'import type' : 'import';
       const out = [...groups].map(([sub, specs]) => `${kw} { ${specs.join(', ')} } from ${quote}${to}/${sub}${quote};`);
       if (residual.length)
         out.push(`${kw} { ${residual.join(', ')} } from ${quote}${node.moduleSpecifier.text}${quote};`);
@@ -160,7 +178,7 @@ export const createTransform =
         [...groups.values()].reduce((n, s) => n + s.length, 0),
       );
       report.count('subpath-imports-emitted', groups.size);
-      if (declTypeOnly) report.count('type-only-statements');
+      if (kw.endsWith(' type')) report.count('type-only-statements');
     };
 
     visit(sf);
