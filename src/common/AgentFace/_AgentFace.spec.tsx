@@ -1,3 +1,4 @@
+import './agent-face-spec-env';
 import styles from './AgentFace.module.scss';
 import {
   AMBIENT_IDLE_AFTER_MS,

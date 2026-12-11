@@ -1,3 +1,4 @@
+import './agent-face-spec-env';
 import { describe, expect, it } from 'vitest';
 import { cubicBezierAt, interpolateTangent } from './useAnimationLoop';
 
