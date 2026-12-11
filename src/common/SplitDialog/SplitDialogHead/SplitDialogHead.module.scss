@@ -1,0 +1,52 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+  flex: none;
+  height: $x8;
+  padding: 0 $x2 0 $x4;
+}
+
+.start {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.title {
+  margin: 0;
+
+  :global(.rc-text) {
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 700 !important;
+    color: var(--heading-color, var(--fn-fg, #263349)) !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.close {
+  @include tinted-icon-button($x5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  color: var(--fn-fg, #263349);
+  cursor: pointer;
+}
+
+// Phones: 16 px from the sides, below the status bar
+@media (max-width: 767px) {
+  .head {
+    height: calc(#{$x8} + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) $x1 0 $x2;
+  }
+}

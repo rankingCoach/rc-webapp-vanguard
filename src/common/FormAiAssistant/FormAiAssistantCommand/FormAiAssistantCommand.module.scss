@@ -1,0 +1,51 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+// the command field (GEN `.ui-field.glass.focus` on the flat tile): white, 40 px, the one focus ring
+.field {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  height: $x5;
+  padding: 0 $x2;
+  border: 0;
+  border-radius: var(--dl-ctl-radius, 999px);
+  background: var(--fn-bg-surface, #ffffff);
+  box-shadow: var(--dl-sh-field);
+  color: var(--fn-fg, #263349);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+
+  &::placeholder {
+    color: var(--fn-fg-lightest, #869cc0);
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
+
+// the main action M: 40 px (stronger than the tile's rule for the buttons S)
+.submit {
+  display: inline-flex;
+  flex: none;
+}
+
+.row .submit {
+  :global(button.material-ripple) {
+    --padding-y: 0;
+    --padding-x: 1.125rem;
+    --text-size: 0.875rem;
+    min-height: $x5;
+    height: $x5;
+  }
+}

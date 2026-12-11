@@ -1,0 +1,58 @@
+@import "@styles/spacings";
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+
+  & + & {
+    margin-top: $x4;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $x2;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+
+  :global(.rc-text) {
+    font-size: 16px !important;
+    line-height: 24px !important;
+    font-weight: 700 !important;
+    color: var(--heading-color, var(--fn-fg, #263349)) !important;
+  }
+}
+
+.description :global(.rc-text) {
+  font-size: 13px !important;
+  line-height: 19px !important;
+  font-weight: 400 !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  flex: none;
+}
+
+// Phones: the heading's actions in one row under it
+@media (max-width: 767px) {
+  .head {
+    flex-direction: column;
+    gap: $x1;
+  }
+}

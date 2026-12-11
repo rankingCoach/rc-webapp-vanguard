@@ -130,19 +130,35 @@ const isPaintedOnTop = (element: HTMLElement): boolean => {
 
 /**
  * Vanguard's Storybook has no msw (rc-webapp delays this request with a handler): the story holds the picture's `src`
- * back for the delay, then hands the image the same inline picture.
+ * back for the delay, then hands the image the same inline picture. React may assign `src` as a property or as an
+ * attribute, so both paths are held.
  */
 const withSlowScreenshot = () => {
+  const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
   const setAttribute = HTMLImageElement.prototype.setAttribute;
   const timeoutIds: ReturnType<typeof setTimeout>[] = [];
+  const holdSlowScreenshot = (image: HTMLImageElement) => {
+    timeoutIds.push(setTimeout(() => srcDescriptor.set!.call(image, screenshotDataUri), SLOW_SCREENSHOT_DELAY_MS));
+  };
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...srcDescriptor,
+    set(value: string) {
+      if (value === SLOW_SCREENSHOT_URL) {
+        holdSlowScreenshot(this);
+        return;
+      }
+      srcDescriptor.set!.call(this, value);
+    },
+  });
   HTMLImageElement.prototype.setAttribute = function (name: string, value: string) {
     if (name === 'src' && value === SLOW_SCREENSHOT_URL) {
-      timeoutIds.push(setTimeout(() => setAttribute.call(this, name, screenshotDataUri), SLOW_SCREENSHOT_DELAY_MS));
+      holdSlowScreenshot(this);
       return;
     }
     setAttribute.call(this, name, value);
   };
   return () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'src', srcDescriptor);
     HTMLImageElement.prototype.setAttribute = setAttribute;
     timeoutIds.forEach(clearTimeout);
   };
