@@ -5095,7 +5095,8 @@
       "default": "var(--dl-r-xl)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "cobrandVar": "--buttons-border-radius"
     },
     {
       "id": "field.labelPatchOpacity",
