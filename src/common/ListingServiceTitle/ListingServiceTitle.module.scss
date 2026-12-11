@@ -1,0 +1,101 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+.container {
+  display: flex;
+  gap: 8px;
+
+  @include media('<=mobile') {
+    width: unset;
+    flex-direction: column;
+  }
+}
+
+.avatar {
+  align-self: flex-start;
+  display: flex;
+  align-items: flex-end;
+
+  .smallAvatar{
+    margin-left: -16px;
+  }
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  overflow: hidden;
+
+  // Inline content, not a flex row: a flex item whose text wraps takes the row's full width, which pushed the info icon
+  // to the far end. In the text flow the icon follows the title's last word.
+  .title {
+    // Start-aligned as before: the table layout centres its text below desktop, which never moved the flex title row.
+    text-align: start;
+
+    // Both middle-aligned, so the icon is centred on the title's line whatever the surrounding font size.
+    .titleHeading {
+      vertical-align: middle;
+      word-break: break-word;
+      hyphens: auto;
+    }
+
+    .titleInfoIcon {
+      display: inline-flex;
+      vertical-align: middle;
+      margin-left: $x0_5;
+    }
+  }
+
+  .connectInfo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.disconnectBtn {
+  width: fit-content;
+}
+
+// The title block of the design language's platform card (SWP-05, SWP-21; ListingServiceCardRow): the logo stays
+// beside the name at every width, left aligned; name 16 / 24 bold, caption 13 / 18 in the light text colour with the
+// account name in the text colour.
+.container.insideSurfaceCard {
+  @include design-language {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: $x1_5;
+
+    .smallAvatar {
+      margin-left: -$x1_75;
+      border-radius: 50%;
+      box-shadow: 0 0 0 $x0_25 var(--fn-bg-surface, #ffffff);
+    }
+
+    .info {
+      gap: $x0_25;
+      min-width: 0;
+    }
+
+    .titleHeading {
+      font-size: 16px !important;
+      line-height: 24px !important;
+      font-weight: 700 !important;
+    }
+
+    .info > :not(.title) span:global(.rc-text),
+    .info > span:global(.rc-text) {
+      font-size: 13px !important;
+      line-height: 18px !important;
+    }
+
+    .connectInfo em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--fn-fg, #263349);
+    }
+  }
+}

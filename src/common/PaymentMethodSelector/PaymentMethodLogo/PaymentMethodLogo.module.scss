@@ -1,0 +1,8 @@
+@import "@styles/spacings";
+
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $x0_5;
+}
