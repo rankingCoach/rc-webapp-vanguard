@@ -387,6 +387,10 @@
       "types": "./dist/subpaths/VanguardStoreProvider.d.ts",
       "import": "./dist/subpaths/VanguardStoreProvider.js"
     },
+    "./config": {
+      "types": "./dist/subpaths/config.d.ts",
+      "import": "./dist/subpaths/config.js"
+    },
     "./ColorPicker": {
       "types": "./dist/subpaths/ColorPicker.d.ts",
       "import": "./dist/subpaths/ColorPicker.js"

@@ -502,6 +502,8 @@ export const notComponents: Record<
   AvatarIconMap: 'enum',
   actionBarService: 'service',
   useVanguardStore: 'hook',
+  defineVanguardConfig: 'helper',
+  VANGUARD_TOKEN_KNOBS: 'constant',
   CreditCardType: 'enum',
   areDatesEqual: 'helper',
   createDatePickerRange: 'helper',
