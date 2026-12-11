@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { compileScssFile, repoRoot } from './_spec-scss';
+import focusDebt from './focus-outline-debt.json';
 import registry from './knobs.registry.json';
 
 /** Knob reach on the compiled CSS: a registered knob covers every variant of the value it names (R1-10 F8). */
@@ -64,9 +65,42 @@ describe('controls a behaviour knob can show in classic keep a visible focus sty
         const forced = [...css.matchAll(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/g)].some(
           (m) => m[1].includes(selector.trim()) && /outline:\s*[\d.]+(px|rem|em)\s+solid/.test(m[1]),
         );
-        if (removed && !forced) problems.push(`${file}: ${selector.trim()} drops the outline with no forced-colors outline`);
+        if (removed && !forced)
+          problems.push(`${file}: ${selector.trim()} drops the outline with no forced-colors outline`);
       }
     }
     expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * R1-17 F2: every focus rule in src that removes the outline, in both looks (under the switch too), stays visible
+ * under forced colors: forced colors drop box-shadow, so the rule uses a transparent outline instead of
+ * `outline: none`, or the same selector gets an outline in `@media (forced-colors: active)`. Rules from before this
+ * gate are frozen in `focus-outline-debt.json`; that list only shrinks (a fixed rule must leave it).
+ */
+describe('focus rules that remove the outline stay forced-colors safe, both looks (R1-17 F2)', () => {
+  const entries = fs
+    .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
+    .map((f) => path.join('src', f));
+  const unsafe = (file: string): string[] => {
+    const css = compileScssFile(file);
+    const forcedBlocks = [...css.matchAll(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/g)].map((m) => m[1]);
+    const found: string[] = [];
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/:focus/.test(selector) || !/outline:\s*(none|0)\b/.test(body)) continue;
+      const sel = selector.trim();
+      if (forcedBlocks.some((b) => b.includes(sel) && /outline:\s*[\d.]+(px|rem|em)\s+solid/.test(b))) continue;
+      found.push(`${file} :: ${sel.replace(/\s+/g, ' ')}`);
+    }
+    return found;
+  };
+
+  test('every stylesheet: no new outline removal without a forced-colors outline; the debt list only shrinks', () => {
+    const hits = entries.flatMap(unsafe);
+    const debt = new Set(focusDebt.rules);
+    expect(hits.filter((h) => !debt.has(h))).toEqual([]);
+    expect([...debt].filter((d) => !hits.includes(d))).toEqual([]);
   });
 });
