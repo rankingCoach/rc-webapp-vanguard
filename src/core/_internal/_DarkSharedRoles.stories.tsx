@@ -222,4 +222,52 @@ const statusStates = (scheme: Scheme): StoryObj => ({
 export const StatusLight = statusStates('light');
 export const StatusDark = statusStates('dark');
 
+const scoreColors = [
+  { level: 'bad', dotColor: 'var(--dl-score-bad)', light: '#f44034', dark: '#ff5242' },
+  { level: 'unstable', dotColor: 'var(--dl-score-unstable)', light: '#e14d12', dark: '#f76d21' },
+  { level: 'stable', dotColor: 'var(--dl-score-stable)', light: '#db7d0a', dark: '#ffcf5e' },
+  { level: 'good', dotColor: 'var(--dl-score-good)', light: '#259a87', dark: '#6accb8' },
+  { level: 'excellent', dotColor: 'var(--dl-score-excellent)', light: '#1ba138', dark: '#36c34f' },
+] as const;
+
+// Mirrors the host's score pill role reads, with the dark-aware ground it needs before the dark preset is enabled.
+const scoreStates = (scheme: Scheme): StoryObj => ({
+  globals: { theme: scheme },
+  beforeEach: activateDesignLanguage,
+  render: () => (
+    <ul>
+      {scoreColors.map(({ level, dotColor }) => (
+        <li key={level} style={{ backgroundColor: 'var(--fn-bg-surface)' }}>
+          <span
+            data-testid={`score-dot-${level}`}
+            aria-hidden="true"
+            style={{
+              display: 'inline-block',
+              width: 8,
+              height: 8,
+              marginInlineEnd: 8,
+              borderRadius: '50%',
+              backgroundColor: dotColor,
+            }}
+          />
+          {level}
+        </li>
+      ))}
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
+    const canvas = within(canvasElement);
+
+    for (const { level, [scheme]: dot } of scoreColors) {
+      await expect(getComputedStyle(canvas.getByTestId(`score-dot-${level}`)).backgroundColor).toBe(
+        computedPaint('backgroundColor', dot),
+      );
+    }
+  },
+});
+
+export const ScoresLight = scoreStates('light');
+export const ScoresDark = scoreStates('dark');
+
 export default { title: 'Vanguard/Configuration/Shared palette' };
