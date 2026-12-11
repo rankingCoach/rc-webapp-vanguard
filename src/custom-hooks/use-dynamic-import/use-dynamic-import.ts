@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
+import { useEffect, useRef, useState } from 'react';
 import { of } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
 
@@ -53,6 +54,11 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
     SvgIcon: '',
   });
 
+  // Assets Vanguard does not ship come from the host (VanguardEnvironment.resolveAsset), asked only on a miss.
+  const { resolveAsset } = useVanguardEnvironment();
+  const resolveAssetRef = useRef(resolveAsset);
+  resolveAssetRef.current = resolveAsset;
+
   useEffect(() => {
     if (!opts.shouldRequest) return;
 
@@ -71,6 +77,7 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
     }
 
     getAssetUrl(resolvedAssetName)
+      .then((path) => path ?? resolveAssetRef.current?.(resolvedAssetName))
       .then((path) => {
         if (cancelled) return;
         if (!path) {

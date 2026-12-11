@@ -1,0 +1,7 @@
+// Ado surface = a root that renders Ado itself: the agent chat window (Agent), the Ado dashboard page and the Ado page
+// composer. Its AI accents take Ado's own colour: every AiGlow and shimmer button inside derives from `--ado-base`
+// (html/theming/default-theme.scss) instead of the theme's AI colour. AI features outside Ado keep `--ai-base-color`.
+// An AiGlow that passes its own `baseColor` (the composer's over-limit red) still wins over this.
+@mixin ado-surface-ai-colors {
+  --ai-base-color: var(--ado-base);
+}
