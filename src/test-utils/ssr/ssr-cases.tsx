@@ -172,6 +172,7 @@ export const ssrCases: Record<string, SsrCase> = {
   TreeView: withChild(),
   VanguardThemeProvider: withChild(),
   VanguardStoreProvider: withChild(),
+  VanguardEnvironmentProvider: props({ value: { locale: 'en-US' } }, 'x'),
   ColorPicker: props({ value: '#000000', onChange: noop }),
   CreditCard: { el: (C, mod) => <C type={mod.CreditCardType.Visa} /> },
   MultiSelectDrawer: props({
@@ -465,6 +466,20 @@ export const notComponents: Record<
   'hook' | 'helper' | 'enum' | 'constant' | 'service' | 'class' | 'namespace'
 > = {
   VanguardStyle: 'namespace',
+  DEFAULT_VANGUARD_ENVIRONMENT: 'constant',
+  useVanguardEnvironment: 'hook',
+  useIsVanguardEnvironmentProvided: 'hook',
+  useIsFeatureEnabled: 'hook',
+  AMBIENT_IDLE_AFTER_MS: 'constant',
+  AMBIENT_SCROLL_SETTLE_MS: 'constant',
+  installAmbientActivity: 'service',
+  isAmbientActive: 'service',
+  isAmbientScrolling: 'service',
+  onAmbientActive: 'service',
+  reportAmbientRunningTurn: 'service',
+  subscribeAmbientActivity: 'service',
+  useAmbientActive: 'hook',
+  useReportAmbientRunningTurn: 'hook',
   lottieAnimation: 'constant',
   FontWeights: 'enum',
   TextTypes: 'enum',

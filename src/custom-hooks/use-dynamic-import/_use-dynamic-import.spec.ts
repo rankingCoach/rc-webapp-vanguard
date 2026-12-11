@@ -159,6 +159,33 @@ describe('useDynamicImport', () => {
       );
     });
 
+    // R1 review 8 finding 4: the render that carries the new name/resolver (the first commit) has no previous URL.
+    it.each([
+      ['resolver', { name: HOST_ASSET, theme: 'b' as const }],
+      ['asset name', { name: '__other-host-asset__.svg', theme: 'a' as const }],
+    ])('never renders the previous URL once the %s changed', async (_label, next) => {
+      const resolvers = { a: (n: string) => `/theme-a/${n}`, b: (n: string) => `/theme-b/${n}` };
+      let theme: 'a' | 'b' = 'a';
+      const wrapper = ({ children }: { children?: ReactNode }) =>
+        createElement(VanguardEnvironmentProvider, { value: { resolveAsset: resolvers[theme] } }, children);
+      const rendered: string[] = [];
+      const { result, rerender } = renderHook(
+        ({ name }: { name: string }) => {
+          const value = useDynamicImport(name);
+          rendered.push(value.SvgIcon);
+          return value;
+        },
+        { wrapper, initialProps: { name: HOST_ASSET } },
+      );
+      await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-a/${HOST_ASSET}`));
+      const before = rendered.length;
+      theme = next.theme;
+      rerender({ name: next.name });
+      expect(rendered[before]).toBe('');
+      await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-${next.theme}/${next.name}`));
+      expect(rendered.slice(before)).not.toContain(`/theme-a/${HOST_ASSET}`);
+    });
+
     it('still prefers a bundled asset over the resolver', async () => {
       const { result } = renderHook(() => useDynamicImport(REAL_ASSET), { wrapper: withResolver((n) => `/host/${n}`) });
       await waitFor(() => expect(result.current.loading).toBe(false));

@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { commonExports, commonSubpathPlan } from './common-subpaths.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 // `./vanguard-config/…` is the one non-component entry: `@rankingcoach/vanguard/config` (.vanguard, 5.0).
@@ -80,6 +81,42 @@ export const writeSubpaths = (root) => {
     );
     fs.writeFileSync(path.join(out, `${name}.d.ts`), `${dts.join('\n')}\n`);
   }
+  return plan.length + writeCommonSubpaths(root);
+};
+
+/**
+ * 5.0 `./common/<Name>`: dist/subpaths/common/<Name>.{js,d.ts} re-export the folder's entry modules (the emitted files
+ * named in dist/.entry-files.json, written by vite.config.lib.ts); a scss-only folder ships its CSS module source.
+ */
+export const writeCommonSubpaths = (root) => {
+  const files = JSON.parse(fs.readFileSync(path.join(root, 'dist/.entry-files.json'), 'utf8'));
+  const out = path.join(root, 'dist/subpaths/common');
+  fs.mkdirSync(out, { recursive: true });
+  const plan = commonSubpathPlan(root);
+  for (const { name, entries, scss } of plan) {
+    if (scss) {
+      fs.mkdirSync(path.join(out, name), { recursive: true });
+      fs.copyFileSync(path.join(root, scss), path.join(out, name, path.basename(scss)));
+      continue;
+    }
+    const js = [];
+    const dts = [];
+    for (const entry of entries) {
+      const mod = entry.replace(/^src\//, '');
+      const file = files[mod];
+      if (!file) throw new Error(`no emitted file for ${entry} in dist/.entry-files.json`);
+      const hasDefault = /^export default /m.test(fs.readFileSync(path.join(root, entry), 'utf8'));
+      const types = `../../types/${mod.replace(/\.(tsx?|mts|cts)$/, '')}`;
+      js.push(`export * from '../../${file}';`);
+      dts.push(`export * from '${types}';`);
+      if (hasDefault) {
+        js.push(`export { default } from '../../${file}';`);
+        dts.push(`export { default } from '${types}';`);
+      }
+    }
+    fs.writeFileSync(path.join(out, `${name}.js`), `${js.join('\n')}\n`);
+    fs.writeFileSync(path.join(out, `${name}.d.ts`), `${dts.join('\n')}\n`);
+  }
   return plan.length;
 };
 
@@ -88,12 +125,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const print = args[0] === '--print-exports';
   const root = path.resolve((print ? args[1] : args[0]) ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
   if (print) {
-    const entries = Object.fromEntries(
-      subpathPlan(root).map(({ name }) => [
-        `./${name}`,
-        { types: `./dist/subpaths/${name}.d.ts`, import: `./dist/subpaths/${name}.js` },
-      ]),
-    );
+    const entries = {
+      ...Object.fromEntries(
+        subpathPlan(root).map(({ name }) => [
+          `./${name}`,
+          { types: `./dist/subpaths/${name}.d.ts`, import: `./dist/subpaths/${name}.js` },
+        ]),
+      ),
+      ...commonExports(root),
+    };
     console.log(JSON.stringify(entries, null, 2));
   } else {
     if (!fs.existsSync(path.join(root, 'dist/index.js'))) {

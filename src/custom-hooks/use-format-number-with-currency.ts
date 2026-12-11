@@ -10,7 +10,10 @@ import { useFormattingEnvironment } from '@vanguard/VanguardEnvironment/missing-
 export function useFormatNumberWithCurrency(
   ...args: [] | [locale: string | null | undefined, currencyISO: string | null | undefined]
 ): (value?: number, config?: NumberCurrencyFormat, returnCurrency?: boolean) => string {
-  const environment = useFormattingEnvironment('useFormatNumberWithCurrency');
+  const environment = useFormattingEnvironment(
+    'useFormatNumberWithCurrency',
+    args.length === 0 ? ['locale', 'currency'] : [],
+  );
   const [locale, currencyISO] = args.length === 0 ? [environment.locale, environment.currency] : args;
 
   const formattedLocale = locale ? (locale.includes('_') ? locale.replace('_', '-') : locale) : undefined;

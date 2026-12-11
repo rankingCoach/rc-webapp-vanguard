@@ -47,38 +47,39 @@ export type SVGObject = {
   SvgIcon: string | '';
 };
 
-export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = { shouldRequest: true }): SVGObject => {
-  const [state, setState] = useState<SVGObject>({
-    error: null,
-    loading: true,
-    SvgIcon: '',
-  });
+const PENDING: SVGObject = { error: null, loading: true, SvgIcon: '' };
 
+const resolvedNameOf = (assetName: string) =>
+  assetName.includes('assets/ads')
+    ? // Adjust asset name for ads to avoid errors
+      assetName.replace('assets/ads', 'assets/ads_')
+    : assetName;
+
+/** What a result was resolved for: a state for another name or resolver is never shown (R1 review 8 finding 4). */
+type Resolved = { assetName: string; resolveAsset: unknown; value: SVGObject };
+
+export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = { shouldRequest: true }): SVGObject => {
   // Assets Vanguard does not ship come from the host (VanguardEnvironment.resolveAsset), asked only on a miss and
   // again when the resolver changes; their URLs stay out of the module-wide cache.
   const { resolveAsset } = useVanguardEnvironment();
+  const [resolved, setResolved] = useState<Resolved | null>(null);
 
   useEffect(() => {
     if (!opts.shouldRequest) return;
 
     let cancelled = false;
     let subscription: { unsubscribe(): void } | undefined;
+    const settle = (value: SVGObject) => {
+      if (!cancelled) setResolved({ assetName, resolveAsset, value });
+    };
 
-    const resolvedAssetName = assetName.includes('assets/ads')
-      ? // Adjust asset name for ads to avoid errors
-        assetName.replace('assets/ads', 'assets/ads_')
-      : assetName;
+    const resolvedAssetName = resolvedNameOf(assetName);
 
     const cachedSvgIcon = cache.get(resolvedAssetName);
     if (cachedSvgIcon) {
-      setState({ error: null, loading: false, SvgIcon: cachedSvgIcon });
+      settle({ error: null, loading: false, SvgIcon: cachedSvgIcon });
       return;
     }
-
-    // A new lookup (other name, changed resolver) reports no URL until it resolves: never the previous URL as loaded.
-    setState((previous) =>
-      previous.loading && !previous.SvgIcon && !previous.error ? previous : { error: null, loading: true, SvgIcon: '' },
-    );
 
     let isBundled = false;
     getAssetUrl(resolvedAssetName)
@@ -90,13 +91,13 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
         if (cancelled) return;
         if (!path) {
           console.error(`useDynamicImport: Asset not found: ${resolvedAssetName}`);
-          setState({ error: new Error('Asset not found'), loading: false, SvgIcon: '' });
+          settle({ error: new Error('Asset not found'), loading: false, SvgIcon: '' });
           return;
         }
 
         // A host URL is used as given: it stays out of the module-wide observable map (rotating signed URLs).
         if (!isBundled) {
-          setState({ error: null, loading: false, SvgIcon: path });
+          settle({ error: null, loading: false, SvgIcon: path });
           return;
         }
 
@@ -104,18 +105,18 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
           next: (svgUrl: string) => {
             //console.log("SVG URL FETCHED:", svgUrl);
             cache.set(resolvedAssetName, svgUrl);
-            if (!cancelled) setState({ error: null, loading: false, SvgIcon: svgUrl });
+            settle({ error: null, loading: false, SvgIcon: svgUrl });
           },
           error: (err: unknown) => {
             console.error(`useDynamicImport: Failed to load asset: ${resolvedAssetName}`, err);
-            if (!cancelled) setState({ error: new Error('Failed to load asset'), loading: false, SvgIcon: '' });
+            settle({ error: new Error('Failed to load asset'), loading: false, SvgIcon: '' });
           },
         });
       })
       .catch((err) => {
         if (cancelled) return;
         console.error(`useDynamicImport: Failed to get asset URL: ${resolvedAssetName}`, err);
-        setState({ error: new Error('Failed to load asset'), loading: false, SvgIcon: '' });
+        settle({ error: new Error('Failed to load asset'), loading: false, SvgIcon: '' });
       });
 
     return () => {
@@ -124,5 +125,7 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
     };
   }, [assetName, opts.shouldRequest, resolveAsset]);
 
-  return state;
+  // Derived during render: until the lookup for this name and resolver settles, the result is pending.
+  if (resolved && resolved.assetName === assetName && resolved.resolveAsset === resolveAsset) return resolved.value;
+  return PENDING;
 };

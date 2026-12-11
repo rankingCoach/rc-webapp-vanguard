@@ -3,6 +3,9 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM build script, no declarations
 import { barrelMap, subpathPlan } from './build-subpaths.mjs';
+// @ts-expect-error plain ESM script, no declarations
+import { commonExports, commonSubpathPlan } from './common-subpaths.mjs';
+import counts from './entry-counts.json' with { type: 'json' };
 
 /**
  * Entry points (arch stream step 2, review row 18), additive: one explicit subpath per exported component directory
@@ -16,8 +19,8 @@ const plan: { dir: string; name: string }[] = subpathPlan(root);
 
 describe('subpath exports', () => {
   test('one explicit subpath per exported component directory, pointing at its forwarders', () => {
-    // 138 component directories + `./config` (.vanguard config engine, 5.0)
-    expect(plan.length).toBe(139);
+    // root component directories + `./config` (.vanguard config engine, 5.0); the count lives in entry-counts.json
+    expect(plan.length).toBe(counts.rootSubpaths);
     for (const { name } of plan) {
       expect(pkg.exports[`./${name}`], name).toEqual({
         types: `./dist/subpaths/${name}.d.ts`,
@@ -37,7 +40,8 @@ describe('subpath exports', () => {
     const wildcards = Object.keys(pkg.exports).filter((k) => k.includes('*'));
     expect(wildcards).toEqual(['./dist/*']);
     const subpaths = Object.keys(pkg.exports).filter((k) => !['.', './style.css', './dist/*', './package.json'].includes(k));
-    expect(subpaths.sort()).toEqual(plan.map((p) => `./${p.name}`).sort());
+    expect(subpaths.sort()).toEqual([...plan.map((p) => `./${p.name}`), ...Object.keys(commonExports(root))].sort());
+    for (const [key, value] of Object.entries(commonExports(root))) expect(pkg.exports[key], key).toEqual(value);
   });
 
   const built = fs.existsSync(path.join(root, 'dist/index.js')) && fs.existsSync(path.join(root, 'dist/subpaths'));
@@ -60,6 +64,25 @@ describe('subpath exports', () => {
         expect(found.get(value), `${name}.${value}`).toBe(hit ? `.${hit.chunk}#${hit.imported}` : `../index.js#${value}`);
       }
       expect(fs.existsSync(path.join(root, `dist/subpaths/${name}.d.ts`)), `${name}.d.ts`).toBe(true);
+    }
+  });
+
+  // 5.0 `./common/<Name>`: every forwarder line points at an emitted file and at its declaration.
+  test.skipIf(!built)('each built common forwarder re-exports existing files and declarations', () => {
+    for (const { name, scss } of commonSubpathPlan(root) as { name: string; scss: string | null }[]) {
+      if (scss) {
+        expect(fs.existsSync(path.join(root, `dist/subpaths/common/${name}/${path.basename(scss)}`)), name).toBe(true);
+        continue;
+      }
+      for (const ext of ['js', 'd.ts']) {
+        const file = path.join(root, `dist/subpaths/common/${name}.${ext}`);
+        const targets = [...fs.readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)].map(([, from]) => from);
+        expect(targets.length, `${name}.${ext}`).toBeGreaterThan(0);
+        for (const from of targets) {
+          const target = path.resolve(path.dirname(file), ext === 'js' ? from : `${from}.d.ts`);
+          expect(fs.existsSync(target), `${name}.${ext} -> ${from}`).toBe(true);
+        }
+      }
     }
   });
 

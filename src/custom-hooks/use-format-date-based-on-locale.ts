@@ -86,7 +86,7 @@ export const useFormatDateBasedOnLocale = (): ((
   parseUtcToLocal?: boolean,
   timeZone?: string,
 ) => string) => {
-  const environment = useFormattingEnvironment('useFormatDateBasedOnLocale');
+  const environment = useFormattingEnvironment('useFormatDateBasedOnLocale', ['locale']);
 
   return (value, type = 'date', parseUtcToLocal = false, timeZone) => {
     let dateToFormat: Date | undefined;
