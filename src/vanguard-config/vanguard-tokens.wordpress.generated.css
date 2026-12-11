@@ -409,6 +409,7 @@
     --vgk-check-box-large-size: 18px;
     --vgk-check-box-accent: var(--dl-accent);
     --vgk-check-box-checked-hover-color: var(--dl-accent);
+    --vgk-check-box-border-color: light-dark(#b9c5d8, #869cc0);
     --vgk-check-box-radius: 5px;
     --vgk-check-box-focus-ring: var(--dl-ring);
     --vgk-check-box-disabled-border-color: var(--dl-line);
@@ -424,6 +425,7 @@
     --vgk-slider-track-border-width: 0px;
     --vgk-slider-thumb-size: 20px;
     --vgk-slider-thumb-border-width: 2px;
+    --vgk-slider-thumb-fill: light-dark(#ffffff, #18212f);
     --vgk-slider-thumb-shadow: var(--dl-sh-ctl);
     --vgk-slider-focus-ring: var(--dl-ring);
     --vgk-chip-radius: var(--dl-r-pill);
@@ -438,7 +440,9 @@
     --vgk-toggle-button-group-track-fill: var(--dl-control-fill);
     --vgk-toggle-button-group-track-shadow: var(--dl-control-shadow);
     --vgk-toggle-button-group-track-blur: var(--dl-control-blur);
+    --vgk-toggle-button-group-label-color: light-dark(#506586, #b9c5d8);
     --vgk-toggle-button-group-hover-fill: var(--dl-tint);
+    --vgk-toggle-button-group-hover-color: light-dark(#263349, #f6f9fc);
     --vgk-toggle-button-group-selected-fill: var(--dl-selected);
     --vgk-toggle-button-group-selected-color: var(--dl-selected-fg);
     --vgk-toggle-button-group-selected-weight: 600;
