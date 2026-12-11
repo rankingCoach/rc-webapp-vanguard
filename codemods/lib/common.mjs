@@ -7,9 +7,30 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-// typescript@7 has no JS compiler API; typescript5 is the repo's devDependency alias of TS 5 (as in
-// scripts/codemod-button-sizes.js).
-export const ts = require('typescript5');
+
+/** First candidate module that has the JS compiler API (`createSourceFile`); typescript@7 (tsgo) has none. */
+export const pickTypeScript = (candidates) => {
+  for (const load of candidates) {
+    try {
+      const mod = load();
+      if (typeof mod?.createSourceFile === 'function') return mod;
+    } catch {
+      // not installed here: try the next one
+    }
+  }
+  throw new Error(
+    'Vanguard codemods need the TypeScript compiler API (typescript 4.7 to 6.x; typescript@7 has none). ' +
+      'Run with `npx -p typescript@5 -p @rankingcoach/vanguard vanguard-codemod ...` or add typescript@5 as a devDependency.',
+  );
+};
+
+// In this repo: `typescript5`, the devDependency alias of TS 5 (typescript itself is 7 here). In a consumer:
+// the consumer's own `typescript`, resolved from the working directory, then any `typescript` next to the package.
+export const ts = pickTypeScript([
+  () => require('typescript5'),
+  () => createRequire(path.join(process.cwd(), 'package.json'))('typescript'),
+  () => require('typescript'),
+]);
 
 /** Module specifiers that resolve to the Vanguard package: root and per-component subpaths. */
 export const DEFAULT_PACKAGE_NAMES = ['vanguard', '@rankingcoach/vanguard'];
