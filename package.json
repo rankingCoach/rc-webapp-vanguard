@@ -793,6 +793,10 @@
       "types": "./dist/subpaths/common/ExpandableItem.d.ts",
       "import": "./dist/subpaths/common/ExpandableItem.js"
     },
+    "./common/FBAndIGConnectModal": {
+      "types": "./dist/subpaths/common/FBAndIGConnectModal.d.ts",
+      "import": "./dist/subpaths/common/FBAndIGConnectModal.js"
+    },
     "./common/FeatureBox": {
       "types": "./dist/subpaths/common/FeatureBox.d.ts",
       "import": "./dist/subpaths/common/FeatureBox.js"
