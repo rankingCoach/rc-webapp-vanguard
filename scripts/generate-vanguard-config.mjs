@@ -96,6 +96,14 @@ const renderTs = (registry) => {
   lines.push('export const VANGUARD_TOKEN_KNOBS = {');
   for (const k of tokens) lines.push(`  ${lit(k.id)}: ${lit(k.var)},`);
   lines.push('} as const;', '');
+  lines.push('/** Intentional default-look overrides of classic theme values, with their compiled read sites. */');
+  lines.push('export const VANGUARD_THEME_OVERRIDES = {');
+  for (const k of tokens.filter((token) => token.overridesTheme?.length)) {
+    lines.push(`  ${lit(k.id)}: [`);
+    for (const override of k.overridesTheme) lines.push(`    ${JSON.stringify(override)},`);
+    lines.push('  ],');
+  }
+  lines.push('} as const;', '');
   lines.push('/** Default-prop knobs per component. Instance props always win. */');
   lines.push('export interface VanguardComponentDefaults {');
   for (const c of used) {
