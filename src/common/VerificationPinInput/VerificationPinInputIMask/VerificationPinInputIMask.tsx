@@ -26,6 +26,7 @@ const VerificationPinInputIMaskBase = (props: VerificationPinInputIMaskProps, re
       lazy={false}
       eager={true}
       inputRef={ref}
+      onPointerEnter={() => {}}
       autoCapitalize={'true'}
       /*definitions={{
             "0": /[0-9,a-z,A-Z]/,
