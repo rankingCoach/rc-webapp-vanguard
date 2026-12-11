@@ -1,0 +1,11 @@
+@import '@styles/color-functions';
+@import '@styles/spacings';
+
+.permission-notice-container {
+    max-width: 500px;
+}
+
+.info-box {
+    background-color: rc_transparent(--w100, 0.5);
+    border-radius: $x1_5;
+}
