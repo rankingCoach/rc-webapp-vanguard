@@ -1,15 +1,8 @@
 import React from 'react';
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@test-utils/test-utils';
-import userEvent from '@testing-library/user-event';
+import { fireClickEvent, render, screen } from '@test-utils/test-utils';
 import { describe, expect, test } from 'vitest';
 import { VerificationCodeInput } from './VerificationCodeInput';
-
-const fireClickEvent = async (target: HTMLElement) => {
-  // jsdom (nwsapi) cannot parse the `:has()` rule in InputBase.scss during the pointer-events check.
-  const user = userEvent.setup({ pointerEventsCheck: 0 });
-  await user.click(target);
-};
 
 describe('VerificationCodeInput component tests', () => {
   test('should render no values', async () => {
