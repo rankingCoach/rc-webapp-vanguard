@@ -23,7 +23,7 @@
   "scripts": {
     "dev": "vite --config vite.config.app.ts",
     "build": "node scripts/analyze-dynamic-imports.js && pnpm run build-lib && pnpm run build-wordpress",
-    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && node codemods/cli.mjs export-map . --out codemods/export-map.json && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
+    "build-lib": "VANGUARD_ROOT_CSS_ONLY=1 vite build --config vite.config.lib.ts && vite build --config vite.config.lib.ts && node scripts/order-css.mjs && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && node codemods/cli.mjs export-map . --out codemods/export-map.json && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
     "subpaths:sync": "node scripts/sync-subpaths.mjs",
     "build-wordpress": "vite build --config vite.config.wordpress.ts && node scripts/vendor-mui-types.mjs dist-wordpress/types dist/types && node scripts/fix-dynamic-imports.js ; echo 'wp' > dist-wordpress/.version && node scripts/cleanup-wordpress-assets.js",
     "build-wordpress-no-clean": "vite build --config vite.config.wordpress.ts",
