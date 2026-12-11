@@ -1,0 +1,330 @@
+/**
+ * Codemod `controlled-props` (5.0 gap G2): 4.x controlled props and callbacks → the ui-sdk names of 5.0, per
+ * ./rules.mjs. Old names are removed in 5.0 (owner D8), so every site must move; what the codemod cannot
+ * prove it leaves untouched and lists.
+ *
+ * Per JSX element of a component imported from Vanguard (root or subpath, any local alias):
+ *   1. prop renames (`isOpen` → `open`, Switch `value` → `checked`, …);
+ *   2. callbacks:
+ *      - inline arrow functions are rewritten in place: `(e) => set(e.target.value)` → `(value) => set(value)`;
+ *        extra old arguments come from the new details (`(e, opt) => …` → `(value, { option: opt }) => …`);
+ *      - any other expression gets an adapter that calls it with the old arguments:
+ *        `onChange={h}` → `onValueChange={(value, details) => h(details.event, value)}`;
+ *      - open-family close callbacks run only on close: `onClose={h}` → `onOpenChange={(open, details) => { if (!open) h(…); }}`.
+ *   Left untouched and listed: elements with `{...spread}` props, callbacks whose old argument has no 5.0
+ *   equivalent but is used, both old and new prop present, non-expression values.
+ *   Changed but flagged: the handler reads the old React event beyond `event.target.<value|checked>` (5.0 hands
+ *   the native DOM event), or reads a MUI reason string (5.0 reports ui-sdk reasons).
+ */
+import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
+import { EXCLUDED, RULES_BY_COMPONENT } from './rules.mjs';
+
+/** Local JSX tag name → exported Vanguard name, for imports from the root or a subpath. */
+const vanguardImports = (sf, packageNames) => {
+  const locals = new Map();
+  for (const stmt of sf.statements) {
+    if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+    const spec = stmt.moduleSpecifier.text;
+    if (!packageNames.some((p) => spec === p || (spec.startsWith(`${p}/`) && !spec.startsWith(`${p}/dist/`)))) continue;
+    const bindings = stmt.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings) || stmt.importClause.isTypeOnly) continue;
+    for (const el of bindings.elements) {
+      if (el.isTypeOnly) continue;
+      locals.set(el.name.text, (el.propertyName ?? el.name).text);
+    }
+  }
+  return locals;
+};
+
+const firstParamName = (handler) => {
+  if (handler.open) return 'open';
+  return (
+    { onCheckedChange: 'checked', onPressedChange: 'pressed', onPageChange: 'page', onExpandedChange: 'expanded' }[
+      handler.to
+    ] ?? 'value'
+  );
+};
+
+/** Identifier references to `name` inside `node` (not property names, not declarations of other bindings). */
+const referencesTo = (node, name) => {
+  const refs = [];
+  const visit = (n) => {
+    if (ts.isIdentifier(n) && n.text === name) {
+      const p = n.parent;
+      const isPropName =
+        (ts.isPropertyAccessExpression(p) && p.name === n) ||
+        (ts.isPropertyAssignment(p) && p.name === n) ||
+        (ts.isJsxAttribute(p) && p.name === n);
+      if (!isPropName) refs.push(n);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(node);
+  return refs;
+};
+
+/** `p.target.<key>` around a reference, or null. */
+const targetAccess = (ref, key) => {
+  const a = ref.parent;
+  if (!ts.isPropertyAccessExpression(a) || a.expression !== ref || a.name.text !== 'target') return null;
+  const b = a.parent;
+  if (!ts.isPropertyAccessExpression(b) || b.expression !== a || b.name.text !== key) return null;
+  return b;
+};
+
+/** `p.<key>` around a reference, or null. */
+const memberAccess = (ref, key) => {
+  const a = ref.parent;
+  return ts.isPropertyAccessExpression(a) && a.expression === ref && a.name.text === key ? a : null;
+};
+
+/** Names bound or referenced as identifiers in `fn` (property names like `e.target.value` do not count). */
+const identifiersIn = (fn) => {
+  const names = new Set();
+  const visit = (n) => {
+    if (ts.isIdentifier(n)) {
+      const p = n.parent;
+      const isPropName =
+        (ts.isPropertyAccessExpression(p) && p.name === n) || (ts.isPropertyAssignment(p) && p.name === n);
+      if (!isPropName) names.add(n.text);
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(fn);
+  return names;
+};
+
+const freeName = (preferred, taken) => {
+  for (const candidate of [preferred, `next${preferred[0].toUpperCase()}${preferred.slice(1)}`, `${preferred}5`]) {
+    if (!taken.has(candidate)) return candidate;
+  }
+  return `${preferred}_5`;
+};
+
+/**
+ * Rewrites an inline arrow function. Returns `{ text, flags }`, or `{ manual }` when it cannot.
+ */
+const rewriteInline = (fn, handler, sf) => {
+  const taken = identifiersIn(fn);
+  const bodyStart = fn.body.getStart(sf);
+  const bodyText = fn.body.getText(sf);
+  const bodyEdits = [];
+  const flags = [];
+  let firstName = null;
+  const detailFields = [];
+  const params = fn.parameters;
+  if (params.some((p) => !ts.isIdentifier(p.name) || p.dotDotDotToken)) return { fallback: true };
+  if (params.length > handler.args.length) return { manual: 'handler-has-more-params-than-the-old-callback' };
+  const preferred = firstParamName(handler);
+  const targetName = () => {
+    firstName ??= freeName(preferred, taken);
+    return firstName;
+  };
+  for (const [i, param] of params.entries()) {
+    const name = param.name.text;
+    const kind = handler.args[i];
+    const refs = referencesTo(fn.body, name);
+    if (refs.length === 0) continue;
+    if (kind === null) return { manual: `uses-old-argument-${i + 1}-with-no-5.0-equivalent` };
+    if (kind === 'next') {
+      if (firstName && firstName !== name) return { fallback: true };
+      firstName = name;
+    } else if (kind === 'event') {
+      const rest = [];
+      for (const ref of refs) {
+        const access = handler.target ? targetAccess(ref, handler.target) : null;
+        if (access) bodyEdits.push({ node: access, name: () => targetName() });
+        else rest.push(ref);
+      }
+      if (rest.length) {
+        detailFields.push(name === 'event' ? 'event' : `event: ${name}`);
+        flags.push('native-event');
+      }
+    } else if (kind.startsWith('details.')) {
+      const key = kind.slice('details.'.length);
+      detailFields.push(name === key ? key : `${key}: ${name}`);
+      if (key === 'reason') flags.push('reason-vocabulary');
+    } else if (kind.startsWith('wrap:')) {
+      const key = kind.slice('wrap:'.length);
+      for (const ref of refs) {
+        const access = memberAccess(ref, key);
+        if (!access) return { manual: 'wrapped-argument-used-as-a-whole' };
+        bodyEdits.push({ node: access, name: () => targetName() });
+      }
+    }
+  }
+  const edits = bodyEdits.map(({ node, name }) => ({
+    start: node.getStart(sf) - bodyStart,
+    end: node.getEnd() - bodyStart,
+    text: name(),
+  }));
+  let body = applyEdits(bodyText, edits);
+  const newParams = [];
+  if (handler.open) {
+    newParams.push(freeName('open', taken));
+    if (ts.isBlock(fn.body)) body = `{ if (!${newParams[0]}) ${body} }`;
+    else body = `{ if (!${newParams[0]}) { ${body}; } }`;
+  } else if (firstName) newParams.push(firstName);
+  if (detailFields.length) {
+    if (!newParams.length) newParams.push(`_${preferred}`);
+    newParams.push(`{ ${detailFields.join(', ')} }`);
+  }
+  const asyncKw = fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) ? 'async ' : '';
+  return { text: `${asyncKw}(${newParams.join(', ')}) => ${body}`, flags };
+};
+
+const isFiveShape = (fn) => {
+  const second = fn.parameters[1];
+  return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
+};
+
+const buildAdapter = (exprText, isSimple, handler) => {
+  if (handler.args.some((a) => a === null))
+    return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
+  const first = firstParamName(handler);
+  const flags = [];
+  let usesDetails = false;
+  const argExprs = handler.args.map((kind) => {
+    if (kind === 'next') return first;
+    if (kind === 'event') {
+      usesDetails = true;
+      flags.push('native-event');
+      return 'details.event';
+    }
+    if (kind.startsWith('details.')) {
+      usesDetails = true;
+      if (kind === 'details.reason') flags.push('reason-vocabulary');
+      return kind;
+    }
+    if (kind.startsWith('wrap:')) return `{ ${kind.slice('wrap:'.length)}: ${first} }`;
+    throw new Error(`unknown arg kind ${kind}`);
+  });
+  const callee = isSimple ? exprText : `(${exprText})`;
+  const call = `${callee}(${argExprs.join(', ')})`;
+  const usesFirst = handler.open || argExprs.some((a) => a.includes(first));
+  const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? ['details'] : [])];
+  const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
+  const text = handler.open ? `(${paramText}) => { if (!${first}) ${call}; }` : `(${paramText}) => ${call}`;
+  return { text, flags };
+};
+
+export const createTransform =
+  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null } = {}) =>
+  (file, text, outerReport) => {
+    // Buffer this file's report lines: they reach the report only if the file's edits apply.
+    const calls = [];
+    const report = {
+      count: (...a) => calls.push(['count', a]),
+      skip: (...a) => calls.push(['skip', a]),
+      flag: (...a) => calls.push(['flag', a]),
+    };
+    const commit = () => {
+      for (const [m, a] of calls) outerReport[m](...a);
+    };
+    if (!packageNames.some((p) => text.includes(p))) return text;
+    const sf = parse(file, text);
+    const locals = vanguardImports(sf, packageNames);
+    if (!locals.size) return text;
+    const edits = [];
+
+    const handleElement = (el) => {
+      if (!ts.isIdentifier(el.tagName)) return;
+      const component = locals.get(el.tagName.text);
+      if (!component || (only && !only.includes(component))) return;
+      const rule = RULES_BY_COMPONENT.get(component);
+      const line = lineOf(text, el.getStart(sf));
+      const attrs = el.attributes.properties;
+      const byName = new Map(attrs.filter(ts.isJsxAttribute).map((a) => [a.name.getText(sf), a]));
+      if (!rule) {
+        for (const prop of EXCLUDED[component] ?? [])
+          if (byName.has(prop)) report.count(`excluded:${component}.${prop}`);
+        return;
+      }
+      const relevant = [...Object.keys(rule.props), ...rule.handlers.map((h) => h.from)].filter((p) => byName.has(p));
+      if (attrs.some(ts.isJsxSpreadAttribute)) {
+        report.skip(
+          file,
+          line,
+          'spread-props',
+          `${component}${relevant.length ? `: ${relevant.join(', ')} visible` : ''}`,
+        );
+        return;
+      }
+      for (const [from, to] of Object.entries(rule.props)) {
+        const attr = byName.get(from);
+        if (!attr) continue;
+        if (byName.has(to)) {
+          report.skip(file, line, 'old-and-new-prop-both-set', `${component}.${from}/${to}`);
+          continue;
+        }
+        edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: to });
+        report.count(`prop ${component}.${from} → ${to}`);
+      }
+      for (const handler of rule.handlers) {
+        const attr = byName.get(handler.from);
+        if (!attr) continue;
+        const where = `${component}.${handler.from}`;
+        if (handler.manual) {
+          report.skip(file, line, 'manual-by-rule', `${where}: ${handler.manual}`);
+          continue;
+        }
+        const rival = rule.handlers.find((h) => h !== handler && h.to === handler.to && byName.has(h.from));
+        if ((handler.to !== handler.from && byName.has(handler.to)) || rival) {
+          report.skip(file, line, 'old-and-new-prop-both-set', `${where}/${handler.to}`);
+          continue;
+        }
+        const expr = attr.initializer && ts.isJsxExpression(attr.initializer) ? attr.initializer.expression : null;
+        if (!expr) {
+          report.skip(file, line, 'callback-not-an-expression', where);
+          continue;
+        }
+        // Same name in 4.x and 5.0 (Tabs onValueChange): a handler already in the 5.0 shape (second parameter
+        // `details` or destructured, as this codemod writes it) is left as it is, so a second run changes nothing.
+        if (handler.from === handler.to && ts.isArrowFunction(expr) && isFiveShape(expr)) {
+          report.count(`already-5.0 ${where}`);
+          continue;
+        }
+        let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf) : { fallback: true };
+        let mode = 'inline';
+        if (result.fallback) {
+          const isSimple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr);
+          if (handler.args.length === 1 && handler.args[0] === 'next' && !handler.open) {
+            result = { text: null, flags: [] };
+            mode = 'rename';
+          } else {
+            result = buildAdapter(expr.getText(sf), isSimple, handler);
+            mode = 'adapter';
+          }
+        }
+        if (result.manual) {
+          report.skip(file, line, result.manual, where);
+          continue;
+        }
+        if (handler.to !== handler.from)
+          edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: handler.to });
+        if (result.text !== null && result.text !== expr.getText(sf))
+          edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: result.text });
+        report.count(`${handler.open ? 'open' : 'value'}-family ${where} → ${handler.to} (${mode})`);
+        for (const f of new Set(result.flags)) report.flag(file, line, f, where);
+      }
+    };
+
+    const visit = (node) => {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) handleElement(node);
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+    if (!edits.length) {
+      commit();
+      return text;
+    }
+    try {
+      const next = applyEdits(text, edits);
+      commit();
+      return next;
+    } catch {
+      // nested JSX inside a rewritten callback: leave the whole file to a person
+      outerReport.skip(file, 1, 'overlapping-edits-file-left-untouched');
+      return text;
+    }
+  };

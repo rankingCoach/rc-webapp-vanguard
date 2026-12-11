@@ -1,0 +1,229 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { createTransform } from './controlled-props/index.mjs';
+import { RULES } from './controlled-props/rules.mjs';
+import { renderRulesTable } from './controlled-props/table.mjs';
+import { createReport } from './lib/common.mjs';
+
+type Site = { reason: string; detail: string };
+const run = (input: string, options = {}) => {
+  const report = createReport('controlled-props');
+  const output = createTransform(options)('/x/file.tsx', input, report);
+  return { output, report };
+};
+const imp = (names: string, from = 'vanguard') => `import { ${names} } from '${from}';\n`;
+
+describe('controlled-props: input → output', () => {
+  const cases: [string, string, string][] = [
+    [
+      'Input: inline handler reading e.target.value gets the value',
+      `${imp('Input')}<Input value={a} onChange={(e) => setA(e.target.value)} />`,
+      `${imp('Input')}<Input value={a} onValueChange={(value) => setA(value)} />`,
+    ],
+    [
+      'Input: picks a free name when `value` is taken in the handler',
+      `${imp('Input')}<Input onChange={(e) => set({ value, next: e.target.value })} />`,
+      `${imp('Input')}<Input onValueChange={(nextValue) => set({ value, next: nextValue })} />`,
+    ],
+    [
+      'Select: extra old argument comes from details',
+      `${imp('Select')}<Select onChange={(e, opt) => pick(opt)} />`,
+      `${imp('Select')}<Select onValueChange={(_value, { option: opt }) => pick(opt)} />`,
+    ],
+    [
+      'Select: aliased import from a subpath',
+      `${imp('Select as VSelect', '@rankingcoach/vanguard/Select')}<VSelect onChange={(e) => go(e.target.value)} />`,
+      `${imp('Select as VSelect', '@rankingcoach/vanguard/Select')}<VSelect onValueChange={(value) => go(value)} />`,
+    ],
+    [
+      'Switch: value → checked, event.target.checked → checked',
+      `${imp('Switch')}<Switch value={on} onChange={(e) => setOn(e.target.checked)} />`,
+      `${imp('Switch')}<Switch checked={on} onCheckedChange={(checked) => setOn(checked)} />`,
+    ],
+    [
+      'CheckBox: handler reference gets an adapter',
+      `${imp('CheckBox')}<CheckBox checked={c} onChange={handle} />`,
+      `${imp('CheckBox')}<CheckBox checked={c} onCheckedChange={(_checked, details) => handle(details.event)} />`,
+    ],
+    [
+      'Slider: positional (event, value, thumb)',
+      `${imp('Slider')}<Slider onChange={(_, v) => set(v as number)} />`,
+      `${imp('Slider')}<Slider onValueChange={(v) => set(v as number)} />`,
+    ],
+    [
+      'Slider: adapter passes the thumb from details',
+      `${imp('Slider')}<Slider onChange={this.onSlide} />`,
+      `${imp('Slider')}<Slider onValueChange={(value, details) => this.onSlide(details.event, value, details.activeThumb)} />`,
+    ],
+    [
+      'StarRating: wrapped { value } argument',
+      `${imp('StarRating')}<StarRating value={r} onChange={(e) => setR(e.value)} />`,
+      `${imp('StarRating')}<StarRating value={r} onValueChange={(value) => setR(value)} />`,
+    ],
+    [
+      'StarRating: adapter wraps the value',
+      `${imp('StarRating')}<StarRating onChange={rate} />`,
+      `${imp('StarRating')}<StarRating onValueChange={(value) => rate({ value: value })} />`,
+    ],
+    [
+      'DatePicker: same arguments → plain rename',
+      `${imp('DatePicker')}<DatePicker value={d} onChange={setD} />`,
+      `${imp('DatePicker')}<DatePicker value={d} onValueChange={setD} />`,
+    ],
+    [
+      'Pagination: onChange → onPageChange',
+      `${imp('Pagination')}<Pagination page={p} onChange={(_e, page) => setP(page)} />`,
+      `${imp('Pagination')}<Pagination page={p} onPageChange={(page) => setP(page)} />`,
+    ],
+    [
+      'Tabs: 4.x onValueChange(value, event) keeps its name, event comes from details',
+      `${imp('Tabs')}<Tabs onValueChange={(v) => setTab(v)} />`,
+      `${imp('Tabs')}<Tabs onValueChange={(v) => setTab(v)} />`,
+    ],
+    [
+      'Collapse: isOpen → open',
+      `${imp('Collapse')}<Collapse isOpen={open}>x</Collapse>`,
+      `${imp('Collapse')}<Collapse open={open}>x</Collapse>`,
+    ],
+    [
+      'PopoverModal: isOpen → open, onClose runs on close only',
+      `${imp('PopoverModal')}<PopoverModal isOpen={o} onClose={close} />`,
+      `${imp('PopoverModal')}<PopoverModal open={o} onOpenChange={(open) => { if (!open) close(); }} />`,
+    ],
+    [
+      'Menu: inline close handler is wrapped',
+      `${imp('Menu')}<Menu open={o} onClose={() => setAnchor(null)} />`,
+      `${imp('Menu')}<Menu open={o} onOpenChange={(open) => { if (!open) { setAnchor(null); } }} />`,
+    ],
+    [
+      'Menu: block body and async are kept',
+      `${imp('Menu')}<Menu onClose={async () => { await save(); }} />`,
+      `${imp('Menu')}<Menu onOpenChange={async (open) => { if (!open) { await save(); } }} />`,
+    ],
+    [
+      'Autocomplete: (e, v) with e unused',
+      `${imp('Autocomplete')}<Autocomplete onChange={(_e, v) => pick(v)} />`,
+      `${imp('Autocomplete')}<Autocomplete onValueChange={(v) => pick(v)} />`,
+    ],
+    [
+      'ToggleButton: selected → pressed',
+      `${imp('ToggleButton')}<ToggleButton value="a" selected={s} />`,
+      `${imp('ToggleButton')}<ToggleButton value="a" pressed={s} />`,
+    ],
+    [
+      'TreeView: selected → value, onNodeSelect → onValueChange',
+      `${imp('TreeView')}<TreeView selected={id} onNodeSelect={(e, nodeId) => setId(nodeId)} />`,
+      `${imp('TreeView')}<TreeView value={id} onValueChange={(nodeId) => setId(nodeId)} />`,
+    ],
+  ];
+  it.each(cases)('%s', (_, input, expected) => {
+    expect(run(input).output).toBe(expected);
+  });
+
+  it('is idempotent on its own output', () => {
+    for (const [, input] of cases) {
+      const once = run(input).output;
+      expect(run(once).output).toBe(once);
+    }
+  });
+});
+
+describe('controlled-props: flagged (changed, needs a look)', () => {
+  it('handler that reads the old React event beyond target.value gets details.event and a flag', () => {
+    const { output, report } = run(
+      `${imp('Input')}<Input onChange={(e) => { e.stopPropagation(); setA(e.target.value); }} />`,
+    );
+    expect(output).toBe(
+      `${imp('Input')}<Input onValueChange={(value, { event: e }) => { e.stopPropagation(); setA(value); }} />`,
+    );
+    expect(report.flagged.map((f: Site) => f.reason)).toEqual(['native-event']);
+  });
+
+  it('Menu handler that reads the reason is flagged: 5.0 reports ui-sdk reasons', () => {
+    const { output, report } = run(`${imp('Menu')}<Menu onClose={(e, reason) => log(reason)} />`);
+    expect(output).toBe(`${imp('Menu')}<Menu onOpenChange={(open, { reason }) => { if (!open) { log(reason); } }} />`);
+    expect(report.flagged.map((f: Site) => f.reason)).toEqual(['reason-vocabulary']);
+  });
+
+  it('Tabs: a second run leaves 5.0-shaped onValueChange handlers alone', () => {
+    for (const input of [
+      `${imp('Tabs')}<Tabs onChange={h} />`,
+      `${imp('Tabs')}<Tabs onChange={(e, v) => { e.preventDefault(); setTab(v); }} />`,
+    ]) {
+      const once = run(input).output;
+      expect(once).not.toBe(input);
+      expect(run(once).output).toBe(once);
+    }
+  });
+
+  it('Tabs 4.x onValueChange that reads its event', () => {
+    const { output, report } = run(`${imp('Tabs')}<Tabs onValueChange={(v, ev) => track(v, ev)} />`);
+    expect(output).toBe(`${imp('Tabs')}<Tabs onValueChange={(v, { event: ev }) => track(v, ev)} />`);
+    expect(report.flagged.map((f: Site) => f.reason)).toEqual(['native-event']);
+  });
+});
+
+describe('controlled-props: left untouched and listed', () => {
+  const untouched: [string, string, string][] = [
+    ['spread props', `${imp('Select')}<Select {...rest} onChange={h} />`, 'spread-props'],
+    [
+      'Autocomplete handler that uses the removed reason argument',
+      `${imp('Autocomplete')}<Autocomplete onChange={(e, v, reason) => pick(v, reason)} />`,
+      'uses-old-argument-3-with-no-5.0-equivalent',
+    ],
+    [
+      'Autocomplete handler reference (adapter cannot pass the removed arguments)',
+      `${imp('Autocomplete')}<Autocomplete onChange={onPick} />`,
+      'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent',
+    ],
+    [
+      'Tabs with both onChange and onValueChange',
+      `${imp('Tabs')}<Tabs onChange={a} onValueChange={b} />`,
+      'old-and-new-prop-both-set',
+    ],
+    [
+      'ToggleButton onChange (manual by rule)',
+      `${imp('ToggleButton')}<ToggleButton value="a" onChange={h} />`,
+      'manual-by-rule',
+    ],
+    [
+      'DateTimePicker onChange (manual by rule)',
+      `${imp('DateTimePicker')}<DateTimePicker onChange={h} />`,
+      'manual-by-rule',
+    ],
+    ['string-valued callback', `${imp('Input')}<Input onChange="x" />`, 'callback-not-an-expression'],
+  ];
+  it.each(untouched)('%s', (_, input, reason) => {
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(new Set(report.skipped.map((s: Site) => s.reason))).toEqual(new Set([reason]));
+  });
+
+  it('ignores components not imported from Vanguard, and Modal/Drawer onClose (D8)', () => {
+    const input = `import { Select } from './my-select';\n${imp('Modal, Drawer')}<Select onChange={h} /><Modal onClose={c} /><Drawer open onClose={c} />`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.counts).toEqual({ 'excluded:Modal.onClose': 1, 'excluded:Drawer.onClose': 1 });
+  });
+
+  it('--only limits the components', () => {
+    const input = `${imp('Collapse, DropdownMenu')}<Collapse isOpen={a} /><DropdownMenu isOpen={b} />`;
+    expect(run(input, { only: ['Collapse'] }).output).toBe(
+      `${imp('Collapse, DropdownMenu')}<Collapse open={a} /><DropdownMenu isOpen={b} />`,
+    );
+  });
+});
+
+describe('controlled-props: contract doc', () => {
+  it('codemods/parity-contracts.md carries the rules table exactly', () => {
+    const doc = fs.readFileSync(path.join(__dirname, 'parity-contracts.md'), 'utf8');
+    const between = /<!-- rules-table:start -->\n([\s\S]*?)\n<!-- rules-table:end -->/.exec(doc)?.[1];
+    expect(between).toBe(renderRulesTable());
+  });
+
+  it('every rule names a component Vanguard exports', () => {
+    const index = fs.readFileSync(path.join(__dirname, '../src/index.ts'), 'utf8');
+    for (const { component } of RULES) expect(new RegExp(`\\b${component}\\b`).test(index), component).toBe(true);
+  });
+});
