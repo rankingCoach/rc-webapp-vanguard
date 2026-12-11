@@ -115,6 +115,16 @@
           "reason": "D8 (5.0): renamed to onValueChange(dateTime, NonCancelableChangeDetails with date and time); codemod controlled-props"
         }
       ],
+      "PopoverModal": [
+        {
+          "prop": "isOpen",
+          "reason": "D8 (5.0): renamed to open; codemod controlled-props"
+        },
+        {
+          "prop": "onClose",
+          "reason": "D8 (5.0): renamed to onOpenChange(open, ChangeDetails<'outside-press'>); codemod controlled-props"
+        }
+      ],
       "TogglerWithText": [
         {
           "prop": "onChange",

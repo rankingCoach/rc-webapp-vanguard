@@ -4,7 +4,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 
 import { fireEvent, render } from '../../../test-utils/test-utils';
-import { PopoverModal } from './PopoverModal';
+import type { ChangeDetails } from '../../primitives/core/change-details';
+import { PopoverModal, type PopoverModalProps } from './PopoverModal';
 
 const LEGACY_STATIC_BASE = 1030; // Z_INDEX_TO_APPEAR_ABOVE_ALL_ELEMENTS inside PopoverModal
 
@@ -12,7 +13,7 @@ const renderOpenPopoverModal = (zIndex?: number) => {
   const anchorEl = document.createElement('button');
   document.body.appendChild(anchorEl);
   return render(
-    <PopoverModal isOpen={true} anchorEl={anchorEl} content={<span>{'content'}</span>} zIndex={zIndex} />,
+    <PopoverModal open={true} anchorEl={anchorEl} content={<span>{'content'}</span>} zIndex={zIndex} />,
   );
 };
 
@@ -57,14 +58,14 @@ describe('PopoverModal dim backdrop', () => {
   });
 
   const renderDimmed = (
-    props: { renderInPortal?: boolean; onClose?: () => void; disableBackdropClick?: boolean },
+    props: Pick<PopoverModalProps, 'renderInPortal' | 'onOpenChange' | 'disableBackdropClick'>,
     onParentMouseDown?: () => void,
   ) => {
     const anchorEl = document.createElement('button');
     document.body.appendChild(anchorEl);
     const utils = render(
       <div data-testid="mount-point" onMouseDown={onParentMouseDown}>
-        <PopoverModal isOpen={true} anchorEl={anchorEl} dimRestOfPage content={<span>{'content'}</span>} {...props} />
+        <PopoverModal open={true} anchorEl={anchorEl} dimRestOfPage content={<span>{'content'}</span>} {...props} />
       </div>,
     );
     const backdrop = document.querySelector('[data-testid="popover-modal-backdrop"]') as HTMLElement;
@@ -102,23 +103,50 @@ describe('PopoverModal dim backdrop', () => {
 
   // React portals still bubble through the React tree, so the stopPropagation must keep shielding the host.
   test('closes on backdrop mousedown without propagating to the React parent', () => {
-    const onClose = vi.fn();
+    const onOpenChange = vi.fn();
     const onParentMouseDown = vi.fn();
-    const { backdrop } = renderDimmed({ renderInPortal: true, onClose }, onParentMouseDown);
+    const { backdrop } = renderDimmed({ renderInPortal: true, onOpenChange }, onParentMouseDown);
 
     fireEvent.mouseDown(backdrop);
 
-    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
     expect(onParentMouseDown).not.toHaveBeenCalled();
   });
 
+  test.each([false, true])('cancels the backdrop request and keeps the anchor when open=%s', (open) => {
+    const onOpenChange = vi.fn((_open: boolean, details: ChangeDetails<'outside-press'>) => details.cancel());
+    const anchorEl = document.createElement('button');
+    document.body.appendChild(anchorEl);
+    const props = { open, onOpenChange };
+    const view = render(<PopoverModal {...props} anchorEl={anchorEl} dimRestOfPage content={<span>card</span>} />);
+    try {
+      const backdrop = view.getByTestId('popover-modal-backdrop');
+      const event = new MouseEvent('mousedown', { bubbles: true });
+
+      fireEvent(backdrop, event);
+
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, expect.objectContaining({
+        reason: 'outside-press', source: 'mouse', event, canceled: true,
+      }));
+      expect(view.getByText('card')).toBeInTheDocument();
+      expect(backdrop).toBeInTheDocument();
+
+      onOpenChange.mockImplementation(() => {});
+      fireEvent.mouseDown(backdrop);
+      expect(view.queryByText('card')).toBeNull();
+    } finally {
+      view.unmount();
+      anchorEl.remove();
+    }
+  });
+
   test('ignores backdrop mousedown with `disableBackdropClick`', () => {
-    const onClose = vi.fn();
-    const { backdrop } = renderDimmed({ renderInPortal: true, onClose, disableBackdropClick: true });
+    const onOpenChange = vi.fn();
+    const { backdrop } = renderDimmed({ renderInPortal: true, onOpenChange, disableBackdropClick: true });
 
     fireEvent.mouseDown(backdrop);
 
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   test('releases both backdrop and card slots on unmount', () => {
