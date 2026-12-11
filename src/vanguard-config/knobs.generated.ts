@@ -47,9 +47,13 @@ export type VanguardKnobId =
   | 'dl.selectedPress'
   | 'dl.lineFallback'
   | 'dl.line'
+  | 'dl.hiFallback'
   | 'dl.hi'
+  | 'dl.hiOnFallback'
   | 'dl.hiOn'
+  | 'dl.hiSoftFallback'
   | 'dl.hiSoft'
+  | 'dl.hiStrongFallback'
   | 'dl.hiStrong'
   | 'dl.warnFg'
   | 'dl.warnSoftBase'
@@ -78,6 +82,7 @@ export type VanguardKnobId =
   | 'dl.dataAltStrong'
   | 'dl.dataThird'
   | 'dl.dataThirdRgb'
+  | 'dl.shadowColor'
   | 'dl.shCard'
   | 'dl.shCtl'
   | 'dl.shCtlHov'
@@ -557,9 +562,13 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.selectedPress': '--dl-selected-press',
   'dl.lineFallback': '--dl-line-fallback',
   'dl.line': '--dl-line',
+  'dl.hiFallback': '--dl-hi-fallback',
   'dl.hi': '--dl-hi',
+  'dl.hiOnFallback': '--dl-hi-on-fallback',
   'dl.hiOn': '--dl-hi-on',
+  'dl.hiSoftFallback': '--dl-hi-soft-fallback',
   'dl.hiSoft': '--dl-hi-soft',
+  'dl.hiStrongFallback': '--dl-hi-strong-fallback',
   'dl.hiStrong': '--dl-hi-strong',
   'dl.warnFg': '--dl-warn-fg',
   'dl.warnSoftBase': '--dl-warn-soft-base',
@@ -588,6 +597,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.dataAltStrong': '--dl-data-alt-strong',
   'dl.dataThird': '--dl-data-third',
   'dl.dataThirdRgb': '--dl-data-third-rgb',
+  'dl.shadowColor': '--dl-shadow-color',
   'dl.shCard': '--dl-sh-card',
   'dl.shCtl': '--dl-sh-ctl',
   'dl.shCtlHov': '--dl-sh-ctl-hov',

@@ -5,17 +5,9 @@
     "dl.dataAltRgb",
     "dl.dataThird",
     "dl.dataThirdRgb",
-    "dl.hi",
-    "dl.hiOn",
-    "dl.hiSoft",
-    "dl.hiStrong",
     "dl.onDarkSec",
     "dl.ringDark",
-    "dl.shCard",
-    "dl.shCtl",
-    "dl.shCtlHov",
-    "dl.shDark",
-    "dl.shField"
+    "dl.shDark"
   ],
   "sass": []
 }

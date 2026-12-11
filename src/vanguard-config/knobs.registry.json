@@ -527,14 +527,38 @@
       }
     },
     {
+      "id": "dl.hiFallback",
+      "kind": "token",
+      "var": "--dl-hi-fallback",
+      "classic": "unset",
+      "default": "#ffb800",
+      "dark": "#ffcf5e",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-hi-fallback:"
+      }
+    },
+    {
       "id": "dl.hi",
       "kind": "token",
       "var": "--dl-hi",
       "classic": "unset",
-      "default": "var(--ado-highlight, #ffb800)",
+      "default": "var(--ado-highlight, var(--dl-hi-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi:"
+      }
+    },
+    {
+      "id": "dl.hiOnFallback",
+      "kind": "token",
+      "var": "--dl-hi-on-fallback",
+      "classic": "unset",
+      "default": "#2b1d00",
+      "dark": "#090d17",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-hi-on-fallback:"
       }
     },
     {
@@ -542,10 +566,22 @@
       "kind": "token",
       "var": "--dl-hi-on",
       "classic": "unset",
-      "default": "var(--ado-highlight-on, #2b1d00)",
+      "default": "var(--ado-highlight-on, var(--dl-hi-on-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-on:"
+      }
+    },
+    {
+      "id": "dl.hiSoftFallback",
+      "kind": "token",
+      "var": "--dl-hi-soft-fallback",
+      "classic": "unset",
+      "default": "#fff1cc",
+      "dark": "#464438",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-hi-soft-fallback:"
       }
     },
     {
@@ -553,10 +589,22 @@
       "kind": "token",
       "var": "--dl-hi-soft",
       "classic": "unset",
-      "default": "var(--ado-highlight-soft, #fff1cc)",
+      "default": "var(--ado-highlight-soft, var(--dl-hi-soft-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-soft:"
+      }
+    },
+    {
+      "id": "dl.hiStrongFallback",
+      "kind": "token",
+      "var": "--dl-hi-strong-fallback",
+      "classic": "unset",
+      "default": "#8c6500",
+      "dark": "#ffe7ab",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-hi-strong-fallback:"
       }
     },
     {
@@ -564,7 +612,7 @@
       "kind": "token",
       "var": "--dl-hi-strong",
       "classic": "unset",
-      "default": "var(--ado-highlight-strong, #8c6500)",
+      "default": "var(--ado-highlight-strong, var(--dl-hi-strong-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-hi-strong:"
@@ -886,11 +934,23 @@
       }
     },
     {
+      "id": "dl.shadowColor",
+      "kind": "token",
+      "var": "--dl-shadow-color",
+      "classic": "unset",
+      "default": "#01040b",
+      "dark": "#ffffff",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-shadow-color:"
+      }
+    },
+    {
       "id": "dl.shCard",
       "kind": "token",
       "var": "--dl-sh-card",
       "classic": "unset",
-      "default": "0 4px 12px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05)",
+      "default": "0 4px 12px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 5%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-card:"
@@ -901,7 +961,7 @@
       "kind": "token",
       "var": "--dl-sh-ctl",
       "classic": "unset",
-      "default": "0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05), 0 4px 14px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06)",
+      "default": "0 1px 2px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 6%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl:"
@@ -912,7 +972,7 @@
       "kind": "token",
       "var": "--dl-sh-ctl-hov",
       "classic": "unset",
-      "default": "0 2px 4px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06), 0 10px 24px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.09)",
+      "default": "0 2px 4px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 9%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl-hov:"
@@ -923,7 +983,7 @@
       "kind": "token",
       "var": "--dl-sh-field",
       "classic": "unset",
-      "default": "0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.04), 0 3px 10px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.045)",
+      "default": "0 1px 2px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 4.5%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-field:"

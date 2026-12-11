@@ -1,11 +1,19 @@
 import { ConnectionChip } from '@common/ConnectionChip/ConnectionChip';
+import { DashboardCard } from '@common/DashboardCard/DashboardCard';
+import { AccentPill } from '@common/DesignLanguageAccent/AccentPill/AccentPill';
 import { AccentThemeFrames } from '@common/DesignLanguageAccent/AccentThemeFrames/AccentThemeFrames';
+import { AdoIconTile } from '@common/DesignLanguageAccent/AdoIconTile/AdoIconTile';
+import { EngagementBoxCard } from '@common/EngagementBoxCard/EngagementBoxCard';
+import { FormAiAssistantAnswer } from '@common/FormAiAssistant/FormAiAssistantAnswer/FormAiAssistantAnswer';
+import { useFormAiAssistant } from '@common/FormAiAssistant/use-form-ai-assistant';
 import { HoverableCard } from '@common/HoverableCard/HoverableCard';
+import { SplitDialogSegment } from '@common/SplitDialog/SplitDialogSegment/SplitDialogSegment';
 import { ToggleChip } from '@common/ToggleChip/ToggleChip';
 import { WaitRing } from '@common/WaitRing/WaitRing';
 import type { StoryObj } from '@storybook/react';
 import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { Drawer } from '@vanguard/Drawer/Drawer';
+import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
@@ -405,5 +413,105 @@ const shellStates = (scheme: Scheme): StoryObj => ({
 
 export const ShellLight = shellStates('light');
 export const ShellDark = shellStates('dark');
+
+const HighlightAndShadowConsumers = () => {
+  const assistant = useFormAiAssistant({
+    value: '',
+    setValue: () => undefined,
+    generateCallback: async () => 'Answer',
+    adjustCallback: async (value) => value,
+  });
+
+  return (
+    <div style={{ maxWidth: 480 }}>
+      <EngagementBoxCard
+        name="Engagement"
+        total={1}
+        iconName={IconNames.check}
+        description="A card with a list"
+        linkText="Open list"
+        onLinkClick={() => undefined}
+        testId="hover-shadow"
+      />
+      <DashboardCard title="Shared highlight">
+        <AccentPill kind="recommended" testId="highlight-pill" />
+        <AdoIconTile testId="highlight-tile" />
+        <SplitDialogSegment
+          options={[{ value: 'primary', label: 'Primary' }]}
+          value="primary"
+          ariaLabel="Preview segment"
+          testIdPrefix="shadow-segment"
+          onChange={() => undefined}
+        />
+        <FormAiAssistantAnswer assistant={assistant} testIdPrefix="shadow-field" />
+      </DashboardCard>
+    </div>
+  );
+};
+
+const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
+  globals: { theme: scheme },
+  beforeEach: activateDesignLanguage,
+  render: () => <HighlightAndShadowConsumers />,
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
+    const canvas = within(canvasElement);
+    const isDark = scheme === 'dark';
+    const { style } = document.body;
+    const overrides = {
+      '--ado-highlight': '#11c7e6',
+      '--ado-highlight-on': '#00272f',
+      '--ado-highlight-soft': '#e1f8fe',
+      '--ado-highlight-strong': '#047689',
+      '--fn-shadow': '#123456',
+    };
+    const previous = Object.keys(overrides).map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    for (const name of Object.keys(overrides)) style.setProperty(name, 'initial');
+
+    try {
+      const pill = canvas.getByTestId('highlight-pill');
+      const tile = canvas.getByTestId('highlight-tile');
+      const expectHighlight = async (fill: string, onFill: string, soft: string, strong: string) => {
+        await expect(getComputedStyle(pill).backgroundColor).toBe(computedPaint('backgroundColor', fill));
+        await expect(getComputedStyle(pill).color).toBe(computedPaint('color', onFill));
+        await expect(getComputedStyle(tile).backgroundColor).toBe(computedPaint('backgroundColor', soft));
+        await expect(getComputedStyle(tile).color).toBe(computedPaint('color', strong));
+      };
+      await expectHighlight(...(isDark
+        ? ['#ffcf5e', '#090d17', '#464438', '#ffe7ab'] as const
+        : ['#ffb800', '#2b1d00', '#fff1cc', '#8c6500'] as const));
+
+      const card = canvas.getByText('Shared highlight').closest('[data-slot="dashboard-card"]')!;
+      const field = canvas.getByTestId('shadow-field-answer').closest('[data-slot="form-ai-assistant-answer"]')!;
+      const segment = canvas.getByRole('group', { name: 'Preview segment' });
+      const hoverCard = canvas.getByTestId('hover-shadow');
+      const shadowPaint = (base: string, stops: ReadonlyArray<readonly [string, number]>) => computedPaint(
+        'boxShadow',
+        stops.map(([geometry, opacity]) => `${geometry} color-mix(in srgb, ${base} ${opacity}%, transparent)`).join(', '),
+      );
+      const base = isDark ? '#ffffff' : '#01040b';
+      await expect(getComputedStyle(card).boxShadow).toBe(shadowPaint(base, [['0 4px 12px', 5]]));
+      await expect(getComputedStyle(field).boxShadow).toBe(shadowPaint(base, [['0 1px 2px', 4], ['0 3px 10px', 4.5]]));
+      await expect(getComputedStyle(segment).boxShadow).toBe(shadowPaint(base, [['0 1px 2px', 5], ['0 4px 14px', 6]]));
+      await userEvent.hover(hoverCard);
+      const hoverStops = [['0 2px 4px', 6], ['0 10px 24px', 9]] as const;
+      const hoverShadow = shadowPaint(base, hoverStops);
+      await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(hoverShadow));
+
+      for (const [name, value] of Object.entries(overrides)) style.setProperty(name, value);
+      await expectHighlight('#11c7e6', '#00272f', '#e1f8fe', '#047689');
+      const themedShadow = shadowPaint('#123456', hoverStops);
+      await waitFor(() => expect(getComputedStyle(hoverCard).boxShadow).toBe(themedShadow));
+    } finally {
+      for (const [name, value, priority] of previous) {
+        if (value) style.setProperty(name, value, priority);
+        else style.removeProperty(name);
+      }
+    }
+  },
+});
+
+export const HighlightsAndShadowsLight = highlightAndShadowStates('light');
+export const HighlightsAndShadowsDark = highlightAndShadowStates('dark');
 
 export default { title: 'Vanguard/Configuration/Shared palette' };
