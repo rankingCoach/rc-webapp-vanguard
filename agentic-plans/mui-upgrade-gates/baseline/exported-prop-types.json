@@ -13,6 +13,14 @@
       "StyledSVG": "untyped (any) in .472 via styled-components; typed since 817bf044; rc-webapp shapes pinned in package-fixture/fixtures/consumer-prop-compat.tsx"
     },
     "changed": {
+      "Slider": [
+        {
+          "prop": "onChangeCommitted",
+          "before": "((event: Event | SyntheticEvent<Element, Event>, value: number) => void) | undefined",
+          "after": "SliderCommitHandler | undefined",
+          "reason": "5.0 (R1-12 F9): a range commit reports a number array"
+        }
+      ],
       "Tabs": [
         {
           "prop": "onValueChange",

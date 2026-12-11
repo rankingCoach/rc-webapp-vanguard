@@ -114,7 +114,11 @@ export const RULES = [
   },
   // open family
   { component: 'Collapse', props: { isOpen: 'open' }, handlers: [] },
-  { component: 'DropdownMenu', props: { isOpen: 'open' }, handlers: [] },
+  {
+    component: 'DropdownMenu',
+    props: { isOpen: 'open' },
+    handlers: [{ from: 'toggleIsOpen', to: 'onOpenChange', args: [], open: true }],
+  },
   {
     component: 'PopoverModal',
     props: { isOpen: 'open' },
