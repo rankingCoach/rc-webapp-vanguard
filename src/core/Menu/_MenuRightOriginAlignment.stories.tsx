@@ -35,7 +35,6 @@ const ActionsRow = ({ impl }: { impl: 'own' | 'mui' }) => {
   const shared = {
     anchorEl: anchorRef.current,
     open,
-    onClose: () => setOpen(false),
     anchorOrigin: ANCHOR_ORIGIN,
     transformOrigin: TRANSFORM_ORIGIN,
   };
@@ -55,9 +54,13 @@ const ActionsRow = ({ impl }: { impl: 'own' | 'mui' }) => {
           {'Actions'}
         </Button>
         {impl === 'own' ? (
-          <Menu testId={'own-menu'} {...shared} items={items} />
+          <Menu testId={'own-menu'} {...shared} onOpenChange={(next) => setOpen(next)} items={items} />
         ) : (
-          <MuiMenu {...shared} slotProps={{ paper: { 'data-testid': 'mui-paper' } as never }}>
+          <MuiMenu
+            {...shared}
+            onClose={() => setOpen(false)}
+            slotProps={{ paper: { 'data-testid': 'mui-paper' } as never }}
+          >
             {items.map(({ key, ...item }) => (
               <MenuItem key={key} {...item} />
             ))}

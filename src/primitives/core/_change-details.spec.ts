@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   type ChangeDetails,
   createChangeDetails,
+  detailsFromEvent,
   LEGACY_REASON_TO_CHANGE_REASON,
   type ValueChangeHandler,
 } from './change-details';
@@ -48,5 +49,18 @@ describe('change-details (5.0 contract)', () => {
       clear: 'clear-press',
       timeout: 'timeout',
     });
+  });
+  it('detailsFromEvent: maps a legacy reason, unwraps a React event to the native one, infers source', () => {
+    const native = new KeyboardEvent('keydown', { key: 'Escape' });
+    const fromReact = detailsFromEvent('escapeKeyDown', { nativeEvent: native } as unknown as Event);
+    expect(fromReact.reason).toBe('escape-key');
+    expect(fromReact.event).toBe(native);
+    expect(fromReact.source).toBe('keyboard');
+    const click = new MouseEvent('click');
+    const press = detailsFromEvent('press', click);
+    expect(press.reason).toBe('press');
+    expect(press.event).toBe(click);
+    expect(press.source).toBe('mouse');
+    expect(detailsFromEvent('imperative').source).toBe('programmatic');
   });
 });

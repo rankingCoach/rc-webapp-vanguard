@@ -128,3 +128,25 @@ export const createChangeDetails = <Reason extends string>(
   };
   return details as unknown as ChangeDetails<Reason>;
 };
+
+const sourceOf = (event: Event | undefined): ChangeSource => {
+  if (!event) return 'programmatic';
+  const pointerType = (event as PointerEvent).pointerType;
+  if (pointerType === 'mouse' || pointerType === 'touch' || pointerType === 'pen') return pointerType;
+  if (typeof KeyboardEvent !== 'undefined' && event instanceof KeyboardEvent) return 'keyboard';
+  if (typeof MouseEvent !== 'undefined' && event instanceof MouseEvent) return 'mouse';
+  return 'virtual';
+};
+
+/**
+ * Details for a change a component reports from an event it handled: a MUI-era reason is mapped to the 5.0 vocabulary,
+ * a React synthetic event is unwrapped to its native event (ui-sdk reports the DOM event), the source is inferred.
+ */
+export const detailsFromEvent = <Reason extends string>(
+  reason: Reason,
+  event?: Event | { nativeEvent: Event },
+): ChangeDetails<string> => {
+  const native = event && 'nativeEvent' in event ? event.nativeEvent : (event as Event | undefined);
+  const mapped = LEGACY_REASON_TO_CHANGE_REASON[reason] ?? reason;
+  return createChangeDetails(mapped, { event: native as never, source: sourceOf(native) });
+};

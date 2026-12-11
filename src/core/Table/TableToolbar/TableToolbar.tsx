@@ -137,7 +137,11 @@ export const TableToolbar = (props: TableToolbarProps) => {
               testId={`${testId}-toolbar-columns-menu`}
               anchorEl={columnsAnchor}
               open={columnsAnchor !== null}
-              onClose={() => setColumnsAnchor(null)}
+              onOpenChange={(open) => {
+                if (!open) {
+                  setColumnsAnchor(null);
+                }
+              }}
             >
               {columns.map((column) => {
                 const visible = !hiddenColumns.includes(column.alias);
