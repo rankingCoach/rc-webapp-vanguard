@@ -218,14 +218,16 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
         )}
 
         {linkText && !empty && (
-          <div className={styles.link}>
+          // The card navigates too: the link's click must not bubble into it (one navigation per click).
+          <div className={styles.link} onClick={(e) => e.stopPropagation()}>
             <Link
               testId={`${testId}_Link`}
               newTabIcon={true}
               iconName={IconNames.arrowRight}
               type={TextTypes.textHelp}
               className={styles.text}
-              onClick={navigateLink}
+              href={onLinkNavigate ? undefined : linkHref}
+              onClick={onLinkNavigate}
             >
               {linkText}
             </Link>
