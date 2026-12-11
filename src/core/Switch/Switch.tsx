@@ -64,11 +64,20 @@ export const Switch = ({ checked, defaultChecked = false, onCheckedChange, ...pr
     if (checked === undefined && !details.canceled) setUncontrolledChecked(next);
   };
 
+  const preventReadOnlyClick: MouseEventHandler<HTMLInputElement> = (event) => {
+    event.preventDefault();
+    const input = event.currentTarget;
+    const activatedChecked = input.checked;
+    // Let native cancellation restore checked. Record the click's tentative state with React before it queues a second restore.
+    input.checked = activatedChecked;
+  };
+
   return (
     <SwitchControl
       {...props}
       checked={checked === undefined ? uncontrolledChecked : checked === true}
       onInputChange={onInputChange}
+      onInputClickCapture={props.readOnly ? preventReadOnlyClick : undefined}
       onInputKeyUp={onInputKeyUp}
     />
   );
@@ -78,6 +87,7 @@ type SwitchControlProps = Omit<SwitchProps, 'checked' | 'defaultChecked' | 'onCh
   checked: boolean;
   onInputChange?: ChangeEventHandler<HTMLInputElement>;
   onInputClick?: MouseEventHandler<HTMLInputElement>;
+  onInputClickCapture?: MouseEventHandler<HTMLInputElement>;
   onInputKeyUp?: KeyboardEventHandler<HTMLInputElement>;
 };
 
@@ -87,6 +97,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
     checked,
     onInputChange,
     onInputClick,
+    onInputClickCapture,
     onInputKeyUp,
     size = 'small',
     children,
@@ -136,6 +147,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
         {!loading ? (
           <input
             onClick={onInputClick}
+            onClickCapture={onInputClickCapture}
             data-slot={'switch-input'}
             className={`vanguard-switch-input vanguard-switch-${size}`}
             type="checkbox"
