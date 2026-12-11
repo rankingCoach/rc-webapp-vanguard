@@ -81,7 +81,11 @@ export const DrawerRoot = (props: DrawerRootProps) => {
   return (
     <div data-testid="drawer-root" id="drawer-root">
       <Drawer open={isDrawerOpen} {...drawerProps} zIndex={resolvedZIndex} onClose={handleDrawerClose}>
-        <div className={styles.drawerRootContentWrapper} style={{ padding }}>
+        <div
+          data-slot="drawer-root-content"
+          className={styles.drawerRootContentWrapper}
+          style={{ padding: `var(--vanguard-drawer-root-inset, ${typeof padding === 'number' ? `${padding}px` : padding})` }}
+        >
           {children}
         </div>
       </Drawer>

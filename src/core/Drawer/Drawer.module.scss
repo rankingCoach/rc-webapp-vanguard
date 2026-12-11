@@ -114,3 +114,65 @@ h3 {
     }
   }
 }
+
+.closeButton {
+  @include design-language {
+    &:empty {
+      display: var(--vgk-drawer-empty-close-display, flex);
+    }
+
+    &:not(:empty) {
+      position: absolute;
+      top: var(--vgk-drawer-close-top, auto);
+      right: var(--vgk-drawer-close-right, auto);
+      z-index: 2;
+      width: auto;
+      padding: 0;
+    }
+
+    button[data-slot="button"] {
+      box-sizing: border-box;
+      width: var(--vgk-drawer-close-size, auto);
+      min-width: var(--vgk-drawer-close-size, auto);
+      height: var(--vgk-drawer-close-size, auto);
+      padding: 0;
+      border-radius: var(--buttons-border-radius, var(--vgk-drawer-close-radius, 4px));
+      background: var(--vgk-drawer-close-fill, transparent);
+      // The muted button normally paints a separate tinted layer. Here the close button owns the fill.
+      --muted-fill: transparent;
+      --muted-fill-hover: transparent;
+
+      &:hover:not(:disabled) {
+        background: var(--vgk-drawer-close-hover-fill, transparent);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--vgk-drawer-close-focus-ring, 0 0 0 2px var(--dl-accent, #006a85));
+      }
+
+      svg {
+        width: var(--vgk-drawer-close-icon-size, 16px);
+        height: var(--vgk-drawer-close-icon-size, 16px);
+      }
+    }
+  }
+}
+
+.drawer:has([data-slot="drawer-layout"]) {
+  @include design-language {
+    row-gap: var(--vgk-drawer-layout-gap, #{$x1});
+
+    > .headerContainer {
+      display: var(--vgk-drawer-layout-header-display, block);
+    }
+  }
+}
+
+.drawerContent > [data-slot="drawer-root-content"]:has(> :is([data-slot="drawer-layout"], [data-slot="text-edit-drawer"])) {
+  @include design-language {
+    --vanguard-drawer-root-inset: var(--vgk-drawer-managed-content-padding, 40px 48px);
+    box-sizing: border-box;
+    height: 100%;
+  }
+}

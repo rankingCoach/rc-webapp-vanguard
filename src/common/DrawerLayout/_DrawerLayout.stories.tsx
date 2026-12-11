@@ -112,6 +112,7 @@ export const DesignLanguageWithFooter: Story = {
     const { drawer, paper } = await shellIsReady();
     await expect(getComputedStyle(paper).borderTopLeftRadius).toBe('24px');
     await expect(drawer.getBoundingClientRect().width).toBe(576);
+    await expect(drawer.parentElement).toHaveStyle({ padding: '0px', boxSizing: 'border-box' });
   },
 };
 

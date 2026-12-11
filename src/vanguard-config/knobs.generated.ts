@@ -107,6 +107,18 @@ export type VanguardKnobId =
   | 'drawer.paperRadius'
   | 'drawer.paperShadow'
   | 'drawer.veil'
+  | 'drawer.emptyCloseDisplay'
+  | 'drawer.closeTop'
+  | 'drawer.closeRight'
+  | 'drawer.closeSize'
+  | 'drawer.closeRadius'
+  | 'drawer.closeFill'
+  | 'drawer.closeHoverFill'
+  | 'drawer.closeFocusRing'
+  | 'drawer.closeIconSize'
+  | 'drawer.layoutGap'
+  | 'drawer.layoutHeaderDisplay'
+  | 'drawer.managedContentPadding'
   | 'modal.veil'
   | 'modal.border'
   | 'modal.radius'
@@ -117,7 +129,45 @@ export type VanguardKnobId =
   | 'modal.titleAlignment'
   | 'modal.titleGap'
   | 'modal.closeTop'
-  | 'modal.closeRight';
+  | 'modal.closeRight'
+  | 'textEditDrawer.minHeight'
+  | 'textEditDrawer.maxWidth'
+  | 'textEditDrawer.titlePadding'
+  | 'textEditDrawer.titleFontSize'
+  | 'textEditDrawer.titleLineHeight'
+  | 'textEditDrawer.titleColor'
+  | 'textEditDrawer.descriptionPadding'
+  | 'textEditDrawer.descriptionFontSize'
+  | 'textEditDrawer.descriptionLineHeight'
+  | 'textEditDrawer.descriptionColor'
+  | 'textEditDrawer.bodyGap'
+  | 'textEditDrawer.bodyPadding'
+  | 'textEditDrawer.restorePaddingY'
+  | 'textEditDrawer.restorePaddingX'
+  | 'textEditDrawer.restoreFontSize'
+  | 'textEditDrawer.restoreMinHeight'
+  | 'textEditDrawer.footerPosition'
+  | 'textEditDrawer.footerDirection'
+  | 'textEditDrawer.footerJustify'
+  | 'textEditDrawer.footerGap'
+  | 'textEditDrawer.footerPadding'
+  | 'textEditDrawer.footerBorder'
+  | 'textEditDrawer.footerFill'
+  | 'textEditDrawer.actionPaddingY'
+  | 'textEditDrawer.actionPaddingX'
+  | 'textEditDrawer.actionFontSize'
+  | 'textEditDrawer.actionMinHeight'
+  | 'textEditDrawer.cancelFill'
+  | 'textEditDrawer.cancelColor'
+  | 'textEditDrawer.cancelHoverFill'
+  | 'textEditDrawer.cancelHoverColor'
+  | 'textEditDrawer.mobileWidth'
+  | 'textEditDrawer.mobileTitlePadding'
+  | 'textEditDrawer.mobileDescriptionPadding'
+  | 'textEditDrawer.mobileBodyPadding'
+  | 'textEditDrawer.mobileFooterPadding'
+  | 'textEditDrawer.mobileActionPaddingY'
+  | 'textEditDrawer.mobileActionMinHeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -213,6 +263,18 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.paperRadius': '--vgk-drawer-paper-radius',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
+  'drawer.emptyCloseDisplay': '--vgk-drawer-empty-close-display',
+  'drawer.closeTop': '--vgk-drawer-close-top',
+  'drawer.closeRight': '--vgk-drawer-close-right',
+  'drawer.closeSize': '--vgk-drawer-close-size',
+  'drawer.closeRadius': '--vgk-drawer-close-radius',
+  'drawer.closeFill': '--vgk-drawer-close-fill',
+  'drawer.closeHoverFill': '--vgk-drawer-close-hover-fill',
+  'drawer.closeFocusRing': '--vgk-drawer-close-focus-ring',
+  'drawer.closeIconSize': '--vgk-drawer-close-icon-size',
+  'drawer.layoutGap': '--vgk-drawer-layout-gap',
+  'drawer.layoutHeaderDisplay': '--vgk-drawer-layout-header-display',
+  'drawer.managedContentPadding': '--vgk-drawer-managed-content-padding',
   'modal.veil': '--vgk-modal-veil',
   'modal.border': '--vgk-modal-border',
   'modal.radius': '--vgk-modal-radius',
@@ -224,6 +286,44 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.titleGap': '--vgk-modal-title-gap',
   'modal.closeTop': '--vgk-modal-close-top',
   'modal.closeRight': '--vgk-modal-close-right',
+  'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
+  'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
+  'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
+  'textEditDrawer.titleFontSize': '--vgk-text-edit-drawer-title-font-size',
+  'textEditDrawer.titleLineHeight': '--vgk-text-edit-drawer-title-line-height',
+  'textEditDrawer.titleColor': '--vgk-text-edit-drawer-title-color',
+  'textEditDrawer.descriptionPadding': '--vgk-text-edit-drawer-description-padding',
+  'textEditDrawer.descriptionFontSize': '--vgk-text-edit-drawer-description-font-size',
+  'textEditDrawer.descriptionLineHeight': '--vgk-text-edit-drawer-description-line-height',
+  'textEditDrawer.descriptionColor': '--vgk-text-edit-drawer-description-color',
+  'textEditDrawer.bodyGap': '--vgk-text-edit-drawer-body-gap',
+  'textEditDrawer.bodyPadding': '--vgk-text-edit-drawer-body-padding',
+  'textEditDrawer.restorePaddingY': '--vgk-text-edit-drawer-restore-padding-y',
+  'textEditDrawer.restorePaddingX': '--vgk-text-edit-drawer-restore-padding-x',
+  'textEditDrawer.restoreFontSize': '--vgk-text-edit-drawer-restore-font-size',
+  'textEditDrawer.restoreMinHeight': '--vgk-text-edit-drawer-restore-min-height',
+  'textEditDrawer.footerPosition': '--vgk-text-edit-drawer-footer-position',
+  'textEditDrawer.footerDirection': '--vgk-text-edit-drawer-footer-direction',
+  'textEditDrawer.footerJustify': '--vgk-text-edit-drawer-footer-justify',
+  'textEditDrawer.footerGap': '--vgk-text-edit-drawer-footer-gap',
+  'textEditDrawer.footerPadding': '--vgk-text-edit-drawer-footer-padding',
+  'textEditDrawer.footerBorder': '--vgk-text-edit-drawer-footer-border',
+  'textEditDrawer.footerFill': '--vgk-text-edit-drawer-footer-fill',
+  'textEditDrawer.actionPaddingY': '--vgk-text-edit-drawer-action-padding-y',
+  'textEditDrawer.actionPaddingX': '--vgk-text-edit-drawer-action-padding-x',
+  'textEditDrawer.actionFontSize': '--vgk-text-edit-drawer-action-font-size',
+  'textEditDrawer.actionMinHeight': '--vgk-text-edit-drawer-action-min-height',
+  'textEditDrawer.cancelFill': '--vgk-text-edit-drawer-cancel-fill',
+  'textEditDrawer.cancelColor': '--vgk-text-edit-drawer-cancel-color',
+  'textEditDrawer.cancelHoverFill': '--vgk-text-edit-drawer-cancel-hover-fill',
+  'textEditDrawer.cancelHoverColor': '--vgk-text-edit-drawer-cancel-hover-color',
+  'textEditDrawer.mobileWidth': '--vgk-text-edit-drawer-mobile-width',
+  'textEditDrawer.mobileTitlePadding': '--vgk-text-edit-drawer-mobile-title-padding',
+  'textEditDrawer.mobileDescriptionPadding': '--vgk-text-edit-drawer-mobile-description-padding',
+  'textEditDrawer.mobileBodyPadding': '--vgk-text-edit-drawer-mobile-body-padding',
+  'textEditDrawer.mobileFooterPadding': '--vgk-text-edit-drawer-mobile-footer-padding',
+  'textEditDrawer.mobileActionPaddingY': '--vgk-text-edit-drawer-mobile-action-padding-y',
+  'textEditDrawer.mobileActionMinHeight': '--vgk-text-edit-drawer-mobile-action-min-height',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
