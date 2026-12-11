@@ -1,7 +1,8 @@
-import styles from './ListingServiceConnectionPlaceholder.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
 import React from 'react';
+
+import styles from './ListingServiceConnectionPlaceholder.module.scss';
 
 export interface ListingServiceConnectionPlaceholderProps {}
 
