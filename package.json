@@ -793,6 +793,10 @@
       "types": "./dist/subpaths/common/HoverableCard.d.ts",
       "import": "./dist/subpaths/common/HoverableCard.js"
     },
+    "./common/IconBadge": {
+      "types": "./dist/subpaths/common/IconBadge.d.ts",
+      "import": "./dist/subpaths/common/IconBadge.js"
+    },
     "./common/IncentiveBox": {
       "types": "./dist/subpaths/common/IncentiveBox.d.ts",
       "import": "./dist/subpaths/common/IncentiveBox.js"
