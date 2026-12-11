@@ -1,0 +1,67 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.display-none-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: $x1;
+
+    @include media ('<=mobile') {
+        display: none;
+    }
+}
+
+.category {
+    padding-bottom: $x2;
+    font-style: italic;
+}
+
+.actions-container {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: $x2;
+
+    @include media ('<=tablet') {
+        align-items: center;
+    }
+
+    @include media ('<=mobile') {
+        width: 100%;
+    }
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: $x2;
+    align-items: center;
+
+    @include media ('<=tablet') {
+        flex-direction: row-reverse;
+        align-items: start;
+    }
+
+    @include media ('<=mobile') {
+        flex-direction: column-reverse;
+        align-items: start;
+        width: 100%;
+    }
+}
+
+.white-background {
+    background-color: var(--n000);
+}
+
+.component-container {
+    background-color: var(--n100);
+    position: relative;
+    height: 4 * $x9;
+    width: 100%;
+    overflow: hidden;
+
+    @include media ('<=mobile') {
+        width: 100%;
+        height: 100%;
+    }
+}

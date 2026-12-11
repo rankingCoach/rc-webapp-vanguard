@@ -1,0 +1,10 @@
+@import "@styles/spacings";
+@import '@styles/media-mixins';
+
+.container {
+  display: flex;
+  flex-direction: row;
+  gap: $x1;
+  align-items: center;
+  max-width: 2 * $x8;
+}

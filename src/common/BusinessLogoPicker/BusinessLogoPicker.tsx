@@ -1,6 +1,6 @@
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -179,7 +179,9 @@ export const BusinessLogoPicker = <Logo extends BusinessLogoPickerLogo>(props: B
                       key={logo.fileId}
                       type={'button'}
                       className={styles.tile}
-                      aria-label={translationService.get('Use this logo').value}
+                      aria-label={
+                        translationService.get('Use this logo', undefined, undefined, hostWritingStyle()).value
+                      }
                       onClick={() => onLogoChosen(logo)}
                     >
                       {/* The file name is what tells one tile from another, for a screen reader and on a
