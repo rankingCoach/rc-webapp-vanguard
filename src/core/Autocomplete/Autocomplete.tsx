@@ -351,7 +351,7 @@ export const AutocompleteControl = (props: AutocompleteControlProps) => {
         : changeReasons[legacyReason as AutocompleteChangeReason];
     const details = Object.assign(detailsFromEvent(reason, event), legacyDetails) as AutocompleteValueChangeDetails;
     onValueChange(nextValue, details);
-    return controlled || !details.canceled;
+    return !details.canceled;
   };
 
   const onAutocompleteChangeFn = (

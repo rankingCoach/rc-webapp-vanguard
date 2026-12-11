@@ -69,3 +69,40 @@ it('keeps the typed text, list and form value when a selection is canceled', asy
   expect(onInputChange).not.toHaveBeenCalled();
   expect(setStateValue).not.toHaveBeenCalled();
 });
+
+it('keeps the typed text, list and form value when a controlled selection is canceled', async () => {
+  const onValueChange = vi.fn((_value, details) => details.cancel());
+  const onInputChange = vi.fn();
+  const setStateValue = vi.fn();
+  const formconfig = { _inputRef: { current: null }, stateValue: 'Apple', setStateValue };
+  render(
+    <Autocomplete
+      controlled
+      value="Apple"
+      options={fruits}
+      onValueChange={onValueChange}
+      onInputChange={onInputChange}
+      formconfig={formconfig}
+      highlightOptions={false}
+    />,
+  );
+  const input = screen.getByRole('combobox');
+  await userEvent.type(input, 'Ban', { initialSelectionStart: 0, initialSelectionEnd: 5 });
+  const option = await screen.findByRole('option', { name: 'Banana' });
+  expect(input).toHaveValue('Ban');
+  expect(input).toHaveAttribute('aria-expanded', 'true');
+  onInputChange.mockClear();
+  setStateValue.mockClear();
+
+  await userEvent.click(option);
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'Banana',
+    expect.objectContaining({ canceled: true, option: 'Banana' }),
+  );
+  expect(input).toHaveValue('Ban');
+  expect(input).toHaveAttribute('aria-expanded', 'true');
+  expect(option).toBeVisible();
+  expect(onInputChange).not.toHaveBeenCalled();
+  expect(setStateValue).not.toHaveBeenCalled();
+});
