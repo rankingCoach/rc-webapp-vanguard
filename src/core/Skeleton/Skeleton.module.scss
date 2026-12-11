@@ -21,7 +21,7 @@
 .container {
   @include design-language {
     --fn-skeleton-base: var(--fn-bg-hov-n-gl, var(--vgk-skeleton-fill, transparent));
-    --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), white 24%);
+    --fn-skeleton-shimmer: color-mix(in srgb, var(--fn-skeleton-base), var(--dl-skeleton-highlight) 24%);
     --vanguard-skeleton-radius: var(--vgk-skeleton-radius, 4px);
     box-shadow: var(--vgk-skeleton-shadow, none);
   }
