@@ -35,8 +35,9 @@
   }
 
   // a classic project can show the link (knob flatPage.backLink), where --dl-ring is unset: a ring of its own (R1-13 F4)
+  // a transparent outline, not none: forced colors drop the box-shadow and paint this outline instead (R1-15 F2)
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: var(--dl-ring, 0 0 0 2px var(--p500, #006a85));
   }
 }

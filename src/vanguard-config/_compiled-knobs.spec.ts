@@ -24,7 +24,8 @@ describe('Button focus-ring knobs reach every focus outline', () => {
 /**
  * R1-13 F4: a behaviour knob can turn a default-look control on in classic, where the --dl-* tokens are unset. Every
  * focus rule of such a component that suppresses the outline must leave a visible ring with no --dl-* set: its
- * box-shadow / outline resolves to a value through fallbacks alone.
+ * box-shadow / outline resolves to a value through fallbacks alone, and stays visible under forced colors (a transparent
+ * outline instead of `outline: none`, or a forced-colors outline) (R1-15 F2).
  */
 describe('controls a behaviour knob can show in classic keep a visible focus style (R1-13 F4)', () => {
   const SWITCH = 'body[data-design-language]';
@@ -54,9 +55,16 @@ describe('controls a behaviour knob can show in classic keep a visible focus sty
       const css = compileScssFile(file);
       for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         if (!/:focus(-visible)?\b/.test(selector) || selector.trim().startsWith(SWITCH)) continue;
-        if (!/outline:\s*(none|0)\b/.test(body)) continue;
+        const removed = /outline:\s*(none|0)\b/.test(body);
+        const transparent = /outline:\s*[\d.]+(px|rem|em)\s+solid\s+transparent\b/.test(body);
+        if (!removed && !transparent) continue;
         const ring = /box-shadow:\s*([^;]+);/.exec(body)?.[1];
         if (!ring || !resolvesWithoutTokens(ring)) problems.push(`${file}: ${selector.trim()} → ${ring ?? 'no ring'}`);
+        // forced colors drop box-shadow (R1-15 F2): a transparent outline shows there; `outline: none` needs a twin
+        const forced = [...css.matchAll(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/g)].some(
+          (m) => m[1].includes(selector.trim()) && /outline:\s*[\d.]+(px|rem|em)\s+solid/.test(m[1]),
+        );
+        if (removed && !forced) problems.push(`${file}: ${selector.trim()} drops the outline with no forced-colors outline`);
       }
     }
     expect(problems).toEqual([]);
