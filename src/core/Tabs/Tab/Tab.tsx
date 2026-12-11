@@ -1,6 +1,7 @@
 import { dataFlag } from '@helpers/data-attributes';
 import { alignItemsCenter, dFlex, gap1, ml1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ValueOfAvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -106,12 +107,20 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     tabGrow,
   } = tabConfig || {};
   const isFloating = theme === 'floating';
+  const designLanguage = useHasDesignLanguageAttribute();
   // Floating: the selected tab is a muted inverted + onDark button, the others plain muted buttons
   const floatingLabelColor = selected
     ? 'var(--button-muted-inverted-on-dark-text-color, #263349)'
     : 'var(--button-muted-text-color, #263349)';
   const defaultLabelColor = selected ? 'var(--fn-fg-cta)' : 'var(--fn-fg)';
   const labelColor = isFloating ? floatingLabelColor : defaultLabelColor;
+  const selectedLabelStyle = isFloating && selected && designLanguage ? {
+    style: {
+      display: 'block',
+      color: 'var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink, #263349))',
+      fontWeight: 'var(--vanguard-tabs-selected-weight, 400)',
+    },
+  } : {};
 
   const renderLabel = () => {
     if (!tabIcons) {
@@ -121,6 +130,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           className={classNames(styles.tabLabel)}
           color={labelColor}
           fontWeight={selected && !isFloating ? FontWeights.bold : FontWeights.regular}
+          {...selectedLabelStyle}
         >
           {label}
         </Text>
@@ -139,7 +149,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           ))}
           {typeof label === 'string' ? (
             <div>
-              <Text className={classNames(ml1)} color={labelColor}>
+              <Text className={classNames(ml1)} color={labelColor} {...selectedLabelStyle}>
                 {label}
               </Text>
               <Render if={hasError}>
@@ -164,7 +174,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       return (
         <div data-testid={testId} className={classNames(dFlex, alignItemsCenter, gap1)}>
           <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={tabIcons[0]} />
-          {typeof label === 'string' ? <Text color={labelColor}>{label}</Text> : label}
+          {typeof label === 'string' ? <Text color={labelColor} {...selectedLabelStyle}>{label}</Text> : label}
           <Render if={hasError}>
             <Icon fillColor={'var(--e100)'} hasCircle={true} color={'var(--e500)'}>
               {IconNames.exclamation}

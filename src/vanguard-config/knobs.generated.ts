@@ -448,7 +448,37 @@ export type VanguardKnobId =
   | 'slider.thumbBorderWidth'
   | 'slider.thumbFill'
   | 'slider.thumbShadow'
-  | 'slider.focusRing';
+  | 'slider.focusRing'
+  | 'chip.radius'
+  | 'chip.outlinedBorder'
+  | 'chip.outlinedFill'
+  | 'chip.filledFill'
+  | 'chip.clickableFill'
+  | 'chip.clickableShadow'
+  | 'chip.clickableBlur'
+  | 'chip.clickableHoverFill'
+  | 'chip.focusRing'
+  | 'toggleButtonGroup.trackPadding'
+  | 'toggleButtonGroup.trackFill'
+  | 'toggleButtonGroup.trackShadow'
+  | 'toggleButtonGroup.trackBlur'
+  | 'toggleButtonGroup.labelColor'
+  | 'toggleButtonGroup.hoverFill'
+  | 'toggleButtonGroup.hoverColor'
+  | 'toggleButtonGroup.selectedFill'
+  | 'toggleButtonGroup.selectedColor'
+  | 'toggleButtonGroup.selectedWeight'
+  | 'toggleButtonGroup.focusRing'
+  | 'toggleButtonGroup.trackRadius'
+  | 'toggleButtonGroup.itemRadius'
+  | 'tabs.selectedFill'
+  | 'tabs.selectedColor'
+  | 'tabs.selectedBlend'
+  | 'tabs.trackFill'
+  | 'tabs.trackShadow'
+  | 'tabs.trackBlur'
+  | 'tabs.selectedWeight'
+  | 'tabs.selectedFocusColor';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -883,6 +913,36 @@ export const VANGUARD_TOKEN_KNOBS = {
   'slider.thumbFill': '--vgk-slider-thumb-fill',
   'slider.thumbShadow': '--vgk-slider-thumb-shadow',
   'slider.focusRing': '--vgk-slider-focus-ring',
+  'chip.radius': '--vgk-chip-radius',
+  'chip.outlinedBorder': '--vgk-chip-outlined-border',
+  'chip.outlinedFill': '--vgk-chip-outlined-fill',
+  'chip.filledFill': '--vgk-chip-filled-fill',
+  'chip.clickableFill': '--vgk-chip-clickable-fill',
+  'chip.clickableShadow': '--vgk-chip-clickable-shadow',
+  'chip.clickableBlur': '--vgk-chip-clickable-blur',
+  'chip.clickableHoverFill': '--vgk-chip-clickable-hover-fill',
+  'chip.focusRing': '--vgk-chip-focus-ring',
+  'toggleButtonGroup.trackPadding': '--vgk-toggle-button-group-track-padding',
+  'toggleButtonGroup.trackFill': '--vgk-toggle-button-group-track-fill',
+  'toggleButtonGroup.trackShadow': '--vgk-toggle-button-group-track-shadow',
+  'toggleButtonGroup.trackBlur': '--vgk-toggle-button-group-track-blur',
+  'toggleButtonGroup.labelColor': '--vgk-toggle-button-group-label-color',
+  'toggleButtonGroup.hoverFill': '--vgk-toggle-button-group-hover-fill',
+  'toggleButtonGroup.hoverColor': '--vgk-toggle-button-group-hover-color',
+  'toggleButtonGroup.selectedFill': '--vgk-toggle-button-group-selected-fill',
+  'toggleButtonGroup.selectedColor': '--vgk-toggle-button-group-selected-color',
+  'toggleButtonGroup.selectedWeight': '--vgk-toggle-button-group-selected-weight',
+  'toggleButtonGroup.focusRing': '--vgk-toggle-button-group-focus-ring',
+  'toggleButtonGroup.trackRadius': '--vgk-toggle-button-group-track-radius',
+  'toggleButtonGroup.itemRadius': '--vgk-toggle-button-group-item-radius',
+  'tabs.selectedFill': '--vgk-tabs-selected-fill',
+  'tabs.selectedColor': '--vgk-tabs-selected-color',
+  'tabs.selectedBlend': '--vgk-tabs-selected-blend',
+  'tabs.trackFill': '--vgk-tabs-track-fill',
+  'tabs.trackShadow': '--vgk-tabs-track-shadow',
+  'tabs.trackBlur': '--vgk-tabs-track-blur',
+  'tabs.selectedWeight': '--vgk-tabs-selected-weight',
+  'tabs.selectedFocusColor': '--vgk-tabs-selected-focus-color',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
