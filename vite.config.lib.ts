@@ -2,6 +2,8 @@ import { moduleGraph } from './config/module-graph';
 import { muiCompatLast } from './config/mui-compat-last';
 import { withBundledUseClientFilter } from './config/rollup-onwarn';
 import { thirdPartyNotices } from './config/third-party-notices';
+// @ts-expect-error plain ESM script, no declarations
+import { commonEntries } from './scripts/common-subpaths.mjs';
 import { defineConfig, build, Connect, Plugin, UserConfig, mergeConfig } from "vite";
 import fs from "fs";
 import react from "@vitejs/plugin-react";
@@ -249,8 +251,11 @@ export const LibraryOnlyConfig: UserConfig = {
   // The asset folder is consumed through the import.meta.glob URL modules (use-dynamic-import); copying it as a
   // public dir shipped every image a second time as an unused raw file.
   publicDir: false,
-  plugins: [lexicalProductionVariant(), deterministicChunkNumbering()],
+  plugins: [lexicalProductionVariant(), deterministicChunkNumbering(), entryFileManifest()],
   build: {
+    // 5.0 `./common/<Name>` subpaths: every src/common entry module is a lib entry too (most are not in the root
+    // graph); scripts/build-subpaths.mjs writes the dist/subpaths/common forwarders from dist/.entry-files.json.
+    lib: { entry: { index: 'src/index.ts', ...commonEntries(__dirname) } },
     rollupOptions: {
       // React subpaths (react-dom/server, react-dom/client, react/jsx-dev-runtime) come from the consumer's React.
       external: [/^react\//, /^react-dom\//],
@@ -308,6 +313,21 @@ function deterministicChunkNumbering() {
           item.code = item.code.replace(specifier, (match, file: string) => (rename.has(file) ? `./${rename.get(file)}` : match));
         }
       }
+    },
+  };
+}
+
+// Entry module (path under src/) → emitted file, after every rename: what the subpath forwarders import.
+function entryFileManifest() {
+  return {
+    name: 'vanguard-entry-file-manifest',
+    writeBundle(options: { dir?: string }, bundle: Record<string, { type: string; fileName: string; isEntry?: boolean; facadeModuleId?: string | null }>) {
+      const src = path.join(__dirname, 'src') + path.sep;
+      const entries = Object.values(bundle)
+        .filter((item) => item.type === 'chunk' && item.isEntry && item.facadeModuleId?.startsWith(src))
+        .map((item) => [item.facadeModuleId!.slice(src.length).split(path.sep).join('/'), item.fileName])
+        .sort(([a], [b]) => a.localeCompare(b));
+      fs.writeFileSync(path.join(options.dir ?? 'dist', '.entry-files.json'), `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`);
     },
   };
 }

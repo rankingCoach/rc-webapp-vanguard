@@ -820,3 +820,29 @@ export { hexToRgb, hexToRgba } from './helpers/hex-to-rgba';
 // Examples
 export type { SelectiveImportExampleProps } from './examples/SelectiveImportExample';
 export { SelectiveImportExample } from './examples/SelectiveImportExample';
+
+// Ambient environment (5.0): the host's locale, currency, rights, feature flags, Google Maps keys and asset resolver
+export type {
+  VanguardEnvironment,
+  VanguardEnvironmentProviderProps,
+} from './core/VanguardEnvironment/VanguardEnvironment';
+export {
+  DEFAULT_VANGUARD_ENVIRONMENT,
+  useIsFeatureEnabled,
+  useIsVanguardEnvironmentProvided,
+  useVanguardEnvironment,
+  VanguardEnvironmentProvider,
+} from './core/VanguardEnvironment/VanguardEnvironment';
+
+// Ambient activity: one module instance for AgentFace and the host (exported from the root only, never per subpath)
+export {
+  AMBIENT_IDLE_AFTER_MS,
+  AMBIENT_SCROLL_SETTLE_MS,
+  installAmbientActivity,
+  isAmbientActive,
+  isAmbientScrolling,
+  onAmbientActive,
+  reportAmbientRunningTurn,
+  subscribeAmbientActivity,
+} from './services/ambient-activity.service';
+export { useAmbientActive, useReportAmbientRunningTurn } from './custom-hooks/use-ambient-active';

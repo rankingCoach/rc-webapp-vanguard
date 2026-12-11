@@ -636,6 +636,351 @@
       "types": "./dist/subpaths/Header.d.ts",
       "import": "./dist/subpaths/Header.js"
     },
+    "./VanguardEnvironment": {
+      "types": "./dist/subpaths/VanguardEnvironment.d.ts",
+      "import": "./dist/subpaths/VanguardEnvironment.js"
+    },
+    "./common/AdminOnly": {
+      "types": "./dist/subpaths/common/AdminOnly.d.ts",
+      "import": "./dist/subpaths/common/AdminOnly.js"
+    },
+    "./common/AgentFace": {
+      "types": "./dist/subpaths/common/AgentFace.d.ts",
+      "import": "./dist/subpaths/common/AgentFace.js"
+    },
+    "./common/AgeSlider": {
+      "types": "./dist/subpaths/common/AgeSlider.d.ts",
+      "import": "./dist/subpaths/common/AgeSlider.js"
+    },
+    "./common/AIBudgetEnd": {
+      "types": "./dist/subpaths/common/AIBudgetEnd.d.ts",
+      "import": "./dist/subpaths/common/AIBudgetEnd.js"
+    },
+    "./common/BundleBadge": {
+      "types": "./dist/subpaths/common/BundleBadge.d.ts",
+      "import": "./dist/subpaths/common/BundleBadge.js"
+    },
+    "./common/BusinessListItemWithConnections": {
+      "types": "./dist/subpaths/common/BusinessListItemWithConnections.d.ts",
+      "import": "./dist/subpaths/common/BusinessListItemWithConnections.js"
+    },
+    "./common/BusinessLogoPicker": {
+      "types": "./dist/subpaths/common/BusinessLogoPicker.d.ts",
+      "import": "./dist/subpaths/common/BusinessLogoPicker.js"
+    },
+    "./common/BusinessLogoSquareEditor": {
+      "types": "./dist/subpaths/common/BusinessLogoSquareEditor.d.ts",
+      "import": "./dist/subpaths/common/BusinessLogoSquareEditor.js"
+    },
+    "./common/CampaignUpsellingTrigger": {
+      "types": "./dist/subpaths/common/CampaignUpsellingTrigger.d.ts",
+      "import": "./dist/subpaths/common/CampaignUpsellingTrigger.js"
+    },
+    "./common/CardSection": {
+      "types": "./dist/subpaths/common/CardSection.d.ts",
+      "import": "./dist/subpaths/common/CardSection.js"
+    },
+    "./common/ChangePasswordModal": {
+      "types": "./dist/subpaths/common/ChangePasswordModal.d.ts",
+      "import": "./dist/subpaths/common/ChangePasswordModal.js"
+    },
+    "./common/ChartLegendLine": {
+      "types": "./dist/subpaths/common/ChartLegendLine.d.ts",
+      "import": "./dist/subpaths/common/ChartLegendLine.js"
+    },
+    "./common/ComingSoonCard": {
+      "types": "./dist/subpaths/common/ComingSoonCard.d.ts",
+      "import": "./dist/subpaths/common/ComingSoonCard.js"
+    },
+    "./common/CompetitorsMap": {
+      "types": "./dist/subpaths/common/CompetitorsMap.d.ts",
+      "import": "./dist/subpaths/common/CompetitorsMap.js"
+    },
+    "./common/DashboardCard": {
+      "types": "./dist/subpaths/common/DashboardCard.d.ts",
+      "import": "./dist/subpaths/common/DashboardCard.js"
+    },
+    "./common/DesignLanguageAccent": {
+      "types": "./dist/subpaths/common/DesignLanguageAccent.d.ts",
+      "import": "./dist/subpaths/common/DesignLanguageAccent.js"
+    },
+    "./common/DiscountBadge": {
+      "types": "./dist/subpaths/common/DiscountBadge.d.ts",
+      "import": "./dist/subpaths/common/DiscountBadge.js"
+    },
+    "./common/Discrepancy": {
+      "types": "./dist/subpaths/common/Discrepancy.d.ts",
+      "import": "./dist/subpaths/common/Discrepancy.js"
+    },
+    "./common/DrawerLayout": {
+      "types": "./dist/subpaths/common/DrawerLayout.d.ts",
+      "import": "./dist/subpaths/common/DrawerLayout.js"
+    },
+    "./common/EditableCard": {
+      "types": "./dist/subpaths/common/EditableCard.d.ts",
+      "import": "./dist/subpaths/common/EditableCard.js"
+    },
+    "./common/EditModalFullscreenOnMobileOnly": {
+      "types": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.d.ts",
+      "import": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.js"
+    },
+    "./common/EmptyStateBlock": {
+      "types": "./dist/subpaths/common/EmptyStateBlock.d.ts",
+      "import": "./dist/subpaths/common/EmptyStateBlock.js"
+    },
+    "./common/EntityListPage": {
+      "types": "./dist/subpaths/common/EntityListPage.d.ts",
+      "import": "./dist/subpaths/common/EntityListPage.js"
+    },
+    "./common/ErrorText": {
+      "types": "./dist/subpaths/common/ErrorText.d.ts",
+      "import": "./dist/subpaths/common/ErrorText.js"
+    },
+    "./common/ExpandableItem": {
+      "types": "./dist/subpaths/common/ExpandableItem.d.ts",
+      "import": "./dist/subpaths/common/ExpandableItem.js"
+    },
+    "./common/FeatureBox": {
+      "types": "./dist/subpaths/common/FeatureBox.d.ts",
+      "import": "./dist/subpaths/common/FeatureBox.js"
+    },
+    "./common/FeaturesAndBenefitsBox": {
+      "types": "./dist/subpaths/common/FeaturesAndBenefitsBox.d.ts",
+      "import": "./dist/subpaths/common/FeaturesAndBenefitsBox.js"
+    },
+    "./common/FileDrop": {
+      "types": "./dist/subpaths/common/FileDrop.d.ts",
+      "import": "./dist/subpaths/common/FileDrop.js"
+    },
+    "./common/FlatPage": {
+      "types": "./dist/subpaths/common/FlatPage.d.ts",
+      "import": "./dist/subpaths/common/FlatPage.js"
+    },
+    "./common/FormAiAssistant": {
+      "types": "./dist/subpaths/common/FormAiAssistant.d.ts",
+      "import": "./dist/subpaths/common/FormAiAssistant.js"
+    },
+    "./common/GeneratedWithAIPill": {
+      "types": "./dist/subpaths/common/GeneratedWithAIPill.d.ts",
+      "import": "./dist/subpaths/common/GeneratedWithAIPill.js"
+    },
+    "./common/GooglePartnerBadge": {
+      "types": "./dist/subpaths/common/GooglePartnerBadge.d.ts",
+      "import": "./dist/subpaths/common/GooglePartnerBadge.js"
+    },
+    "./common/HoverableCard": {
+      "types": "./dist/subpaths/common/HoverableCard.d.ts",
+      "import": "./dist/subpaths/common/HoverableCard.js"
+    },
+    "./common/IncentiveBox": {
+      "types": "./dist/subpaths/common/IncentiveBox.d.ts",
+      "import": "./dist/subpaths/common/IncentiveBox.js"
+    },
+    "./common/InfoIcon": {
+      "types": "./dist/subpaths/common/InfoIcon.d.ts",
+      "import": "./dist/subpaths/common/InfoIcon.js"
+    },
+    "./common/InfoText": {
+      "types": "./dist/subpaths/common/InfoText.d.ts",
+      "import": "./dist/subpaths/common/InfoText.js"
+    },
+    "./common/InvoiceAddress": {
+      "types": "./dist/subpaths/common/InvoiceAddress.d.ts",
+      "import": "./dist/subpaths/common/InvoiceAddress.js"
+    },
+    "./common/LandingPage": {
+      "types": "./dist/subpaths/common/LandingPage.d.ts",
+      "import": "./dist/subpaths/common/LandingPage.js"
+    },
+    "./common/LanguageSelect": {
+      "types": "./dist/subpaths/common/LanguageSelect.d.ts",
+      "import": "./dist/subpaths/common/LanguageSelect.js"
+    },
+    "./common/LineChart": {
+      "types": "./dist/subpaths/common/LineChart.d.ts",
+      "import": "./dist/subpaths/common/LineChart.js"
+    },
+    "./common/ListingServiceConnectionStatus": {
+      "types": "./dist/subpaths/common/ListingServiceConnectionStatus.d.ts",
+      "import": "./dist/subpaths/common/ListingServiceConnectionStatus.js"
+    },
+    "./common/ListingServiceTitle": {
+      "types": "./dist/subpaths/common/ListingServiceTitle.d.ts",
+      "import": "./dist/subpaths/common/ListingServiceTitle.js"
+    },
+    "./common/ListPage": {
+      "types": "./dist/subpaths/common/ListPage.d.ts",
+      "import": "./dist/subpaths/common/ListPage.js"
+    },
+    "./common/LiteralModalHeader/LiteralModalHeader.module.scss": "./dist/subpaths/common/LiteralModalHeader/LiteralModalHeader.module.scss",
+    "./common/LiteralSelectOption": {
+      "types": "./dist/subpaths/common/LiteralSelectOption.d.ts",
+      "import": "./dist/subpaths/common/LiteralSelectOption.js"
+    },
+    "./common/LocationCard": {
+      "types": "./dist/subpaths/common/LocationCard.d.ts",
+      "import": "./dist/subpaths/common/LocationCard.js"
+    },
+    "./common/LocationCategoriesList": {
+      "types": "./dist/subpaths/common/LocationCategoriesList.d.ts",
+      "import": "./dist/subpaths/common/LocationCategoriesList.js"
+    },
+    "./common/LocationServiceAreasList": {
+      "types": "./dist/subpaths/common/LocationServiceAreasList.d.ts",
+      "import": "./dist/subpaths/common/LocationServiceAreasList.js"
+    },
+    "./common/MediaOptionTiles": {
+      "types": "./dist/subpaths/common/MediaOptionTiles.d.ts",
+      "import": "./dist/subpaths/common/MediaOptionTiles.js"
+    },
+    "./common/OnboardingWelcomeAnimation": {
+      "types": "./dist/subpaths/common/OnboardingWelcomeAnimation.d.ts",
+      "import": "./dist/subpaths/common/OnboardingWelcomeAnimation.js"
+    },
+    "./common/OpeningTimes": {
+      "types": "./dist/subpaths/common/OpeningTimes.d.ts",
+      "import": "./dist/subpaths/common/OpeningTimes.js"
+    },
+    "./common/OpportunityCard": {
+      "types": "./dist/subpaths/common/OpportunityCard.d.ts",
+      "import": "./dist/subpaths/common/OpportunityCard.js"
+    },
+    "./common/OrderSummary": {
+      "types": "./dist/subpaths/common/OrderSummary.d.ts",
+      "import": "./dist/subpaths/common/OrderSummary.js"
+    },
+    "./common/PageContainer": {
+      "types": "./dist/subpaths/common/PageContainer.d.ts",
+      "import": "./dist/subpaths/common/PageContainer.js"
+    },
+    "./common/PageSection": {
+      "types": "./dist/subpaths/common/PageSection.d.ts",
+      "import": "./dist/subpaths/common/PageSection.js"
+    },
+    "./common/PageSectionLoading": {
+      "types": "./dist/subpaths/common/PageSectionLoading.d.ts",
+      "import": "./dist/subpaths/common/PageSectionLoading.js"
+    },
+    "./common/PageSectionRecommended": {
+      "types": "./dist/subpaths/common/PageSectionRecommended.d.ts",
+      "import": "./dist/subpaths/common/PageSectionRecommended.js"
+    },
+    "./common/PaymentMethod": {
+      "types": "./dist/subpaths/common/PaymentMethod.d.ts",
+      "import": "./dist/subpaths/common/PaymentMethod.js"
+    },
+    "./common/PaymentMethodSelector": {
+      "types": "./dist/subpaths/common/PaymentMethodSelector.d.ts",
+      "import": "./dist/subpaths/common/PaymentMethodSelector.js"
+    },
+    "./common/PerformanceCard": {
+      "types": "./dist/subpaths/common/PerformanceCard.d.ts",
+      "import": "./dist/subpaths/common/PerformanceCard.js"
+    },
+    "./common/PermissionNotice": {
+      "types": "./dist/subpaths/common/PermissionNotice.d.ts",
+      "import": "./dist/subpaths/common/PermissionNotice.js"
+    },
+    "./common/Portal": {
+      "types": "./dist/subpaths/common/Portal.d.ts",
+      "import": "./dist/subpaths/common/Portal.js"
+    },
+    "./common/QrCodeSvg": {
+      "types": "./dist/subpaths/common/QrCodeSvg.d.ts",
+      "import": "./dist/subpaths/common/QrCodeSvg.js"
+    },
+    "./common/RecommendationCard": {
+      "types": "./dist/subpaths/common/RecommendationCard.d.ts",
+      "import": "./dist/subpaths/common/RecommendationCard.js"
+    },
+    "./common/ResellerLogo": {
+      "types": "./dist/subpaths/common/ResellerLogo.d.ts",
+      "import": "./dist/subpaths/common/ResellerLogo.js"
+    },
+    "./common/ReviewsTypesCheckboxGroup": {
+      "types": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.d.ts",
+      "import": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.js"
+    },
+    "./common/SearchInput": {
+      "types": "./dist/subpaths/common/SearchInput.d.ts",
+      "import": "./dist/subpaths/common/SearchInput.js"
+    },
+    "./common/SectionMissing": {
+      "types": "./dist/subpaths/common/SectionMissing.d.ts",
+      "import": "./dist/subpaths/common/SectionMissing.js"
+    },
+    "./common/SelectionPill": {
+      "types": "./dist/subpaths/common/SelectionPill.d.ts",
+      "import": "./dist/subpaths/common/SelectionPill.js"
+    },
+    "./common/ShortenUrlModal": {
+      "types": "./dist/subpaths/common/ShortenUrlModal.d.ts",
+      "import": "./dist/subpaths/common/ShortenUrlModal.js"
+    },
+    "./common/SpendingForecastSection": {
+      "types": "./dist/subpaths/common/SpendingForecastSection.d.ts",
+      "import": "./dist/subpaths/common/SpendingForecastSection.js"
+    },
+    "./common/SplitDialog": {
+      "types": "./dist/subpaths/common/SplitDialog.d.ts",
+      "import": "./dist/subpaths/common/SplitDialog.js"
+    },
+    "./common/StarAverage": {
+      "types": "./dist/subpaths/common/StarAverage.d.ts",
+      "import": "./dist/subpaths/common/StarAverage.js"
+    },
+    "./common/StatisticsBoard": {
+      "types": "./dist/subpaths/common/StatisticsBoard.d.ts",
+      "import": "./dist/subpaths/common/StatisticsBoard.js"
+    },
+    "./common/SurfaceCard": {
+      "types": "./dist/subpaths/common/SurfaceCard.d.ts",
+      "import": "./dist/subpaths/common/SurfaceCard.js"
+    },
+    "./common/TabCount": {
+      "types": "./dist/subpaths/common/TabCount.d.ts",
+      "import": "./dist/subpaths/common/TabCount.js"
+    },
+    "./common/TextIcon": {
+      "types": "./dist/subpaths/common/TextIcon.d.ts",
+      "import": "./dist/subpaths/common/TextIcon.js"
+    },
+    "./common/ToggleChip": {
+      "types": "./dist/subpaths/common/ToggleChip.d.ts",
+      "import": "./dist/subpaths/common/ToggleChip.js"
+    },
+    "./common/Tutorial": {
+      "types": "./dist/subpaths/common/Tutorial.d.ts",
+      "import": "./dist/subpaths/common/Tutorial.js"
+    },
+    "./common/upselling-triggers": {
+      "types": "./dist/subpaths/common/upselling-triggers.d.ts",
+      "import": "./dist/subpaths/common/upselling-triggers.js"
+    },
+    "./common/UpsellingTrigger": {
+      "types": "./dist/subpaths/common/UpsellingTrigger.d.ts",
+      "import": "./dist/subpaths/common/UpsellingTrigger.js"
+    },
+    "./common/VerificationCodeInput": {
+      "types": "./dist/subpaths/common/VerificationCodeInput.d.ts",
+      "import": "./dist/subpaths/common/VerificationCodeInput.js"
+    },
+    "./common/VerificationPinInput": {
+      "types": "./dist/subpaths/common/VerificationPinInput.d.ts",
+      "import": "./dist/subpaths/common/VerificationPinInput.js"
+    },
+    "./common/WaitRing": {
+      "types": "./dist/subpaths/common/WaitRing.d.ts",
+      "import": "./dist/subpaths/common/WaitRing.js"
+    },
+    "./common/WebsitePreview": {
+      "types": "./dist/subpaths/common/WebsitePreview.d.ts",
+      "import": "./dist/subpaths/common/WebsitePreview.js"
+    },
+    "./common/WebsiteScreenshotCard": {
+      "types": "./dist/subpaths/common/WebsiteScreenshotCard.d.ts",
+      "import": "./dist/subpaths/common/WebsiteScreenshotCard.js"
+    },
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },

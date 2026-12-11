@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * 5.0 export wiring for `common` (G1 plan, applied after G3's config-engine merge; this file touches no G3 file):
  * 1. every src/common/<Name> component directory gets the subpath `@rankingcoach/vanguard/common/<Name>`;
@@ -26,22 +25,77 @@ const dirsOf = (dir) =>
         .map((entry) => entry.name)
     : [];
 
-/** The component file of src/common/<Name>: <Name>.tsx/.ts or an index, else null (not a component directory). */
-const entryOf = (root, name) => {
+/** The component file of src/common/<dir>: <Name>.tsx/.ts or an index, else null. */
+const componentFileOf = (root, dir) => {
+  const name = path.basename(dir);
   for (const file of [`${name}.tsx`, `${name}.ts`, ...ENTRY_FILES]) {
-    if (fs.existsSync(path.join(root, 'src/common', name, file))) return `src/common/${name}/${file}`;
+    if (fs.existsSync(path.join(root, dir, file))) return `${dir}/${file}`;
   }
   return null;
 };
 
-/** One `./common/<Name>` subpath per src/common component directory, sorted by name. */
+const PUBLIC_MODULE = /^[^_].*\.(tsx?|mts|cts)$/;
+const NOT_PUBLIC = /\.(spec|stories|d)\.|\.stories\.|\.module\./;
+
+/**
+ * The entry modules of a src/common folder: its component file; else (a multi-module folder such as FileDrop or
+ * upselling-triggers) every public top-level module plus, per public subfolder, the same rule again.
+ */
+const entriesOfDir = (root, dir) => {
+  const component = componentFileOf(root, dir);
+  if (component) return [component];
+  const files = fs
+    .readdirSync(path.join(root, dir), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && PUBLIC_MODULE.test(entry.name) && !NOT_PUBLIC.test(entry.name))
+    .map((entry) => `${dir}/${entry.name}`);
+  const nested = dirsOf(path.join(root, dir))
+    .filter((sub) => !sub.startsWith('_'))
+    .flatMap((sub) => entriesOfDir(root, `${dir}/${sub}`));
+  return [...files, ...nested].sort();
+};
+const entriesOf = (root, name) => entriesOfDir(root, `src/common/${name}`);
+
+/** A folder with no module but one CSS module (LiteralModalHeader): shipped as that scss file. */
+const scssOnlyOf = (root, name) => {
+  const files = fs.readdirSync(path.join(root, 'src/common', name)).filter((file) => file.endsWith('.module.scss'));
+  return files.length === 1 ? `src/common/${name}/${files[0]}` : null;
+};
+
+/**
+ * One subpath per src/common directory, sorted by name: `./common/<Name>` for its entry modules, or
+ * `./common/<Name>/<file>.module.scss` for a scss-only folder.
+ */
 export const commonSubpathPlan = (root) => {
   const core = new Set(dirsOf(path.join(root, 'src/core')));
   return dirsOf(path.join(root, 'src/common'))
-    .map((name) => ({ name, subpath: `./common/${name}`, entry: entryOf(root, name), clashesWithCore: core.has(name) }))
-    .filter((item) => item.entry)
+    .map((name) => {
+      const entries = entriesOf(root, name);
+      const scss = entries.length ? null : scssOnlyOf(root, name);
+      const subpath = scss ? `./common/${name}/${path.basename(scss)}` : `./common/${name}`;
+      return { name, subpath, entries, scss, clashesWithCore: core.has(name) };
+    })
+    .filter((item) => item.entries.length || item.scss)
     .sort((a, b) => a.name.localeCompare(b.name));
 };
+
+/** package.json `exports` entries for the common subpaths. */
+export const commonExports = (root) =>
+  Object.fromEntries(
+    commonSubpathPlan(root).map(({ name, subpath, scss }) => [
+      subpath,
+      scss
+        ? `./dist/subpaths/common/${name}/${path.basename(scss)}`
+        : { types: `./dist/subpaths/common/${name}.d.ts`, import: `./dist/subpaths/common/${name}.js` },
+    ]),
+  );
+
+/** vite lib `entry` additions: one per entry module, keyed by its src path without extension. */
+export const commonEntries = (root) =>
+  Object.fromEntries(
+    commonSubpathPlan(root)
+      .flatMap((item) => item.entries)
+      .map((file) => [file.replace(/^src\//, '').replace(/\.(tsx?|mts|cts)$/, ''), file]),
+  );
 
 /** Clashing common directories that src/index.ts still re-exports (must be none). */
 export const rootIndexClashes = (root) => {
@@ -72,15 +126,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   if (flag === '--pin-wordpress') {
     console.log(JSON.stringify(exportStatements(fs.readFileSync(arg, 'utf8')), null, 2));
   } else if (flag === '--print-exports') {
-    const entries = Object.fromEntries(
-      commonSubpathPlan(root).map(({ name, subpath }) => [
-        subpath,
-        { types: `./dist/subpaths/common/${name}.d.ts`, import: `./dist/subpaths/common/${name}.js` },
-      ]),
-    );
-    console.log(JSON.stringify(entries, null, 2));
+    console.log(JSON.stringify(commonExports(root), null, 2));
   } else if (flag === '--print-entries') {
-    console.log(JSON.stringify(Object.fromEntries(commonSubpathPlan(root).map(({ name, entry }) => [`common/${name}`, entry])), null, 2));
+    console.log(JSON.stringify(commonEntries(root), null, 2));
   } else {
     console.error('usage: common-subpaths.mjs --print-exports|--print-entries [root] | --pin-wordpress <file>');
     process.exit(2);
