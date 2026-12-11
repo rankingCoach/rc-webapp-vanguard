@@ -137,7 +137,7 @@ describe('controlled-props: input → output', () => {
     [
       'Slider: a handler named value gets a non-shadowing parameter name',
       `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onChange={value} />`,
-      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => value(details.event, nextValue)} />`,
+      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => { if (details.event === undefined) return; return value(details.event, nextValue); }} />`,
     ],
     [
       'PopoverModal: a handler declared as a function in the file is called directly',
@@ -199,7 +199,7 @@ function Demo({ toggle }: Props) { return <CheckBox onCheckedChange={() => toggl
     const input = `${imp('ToggleButtonGroup')}const track = (event: Event) => {};
 <ToggleButtonGroup onChange={track} />;`;
     expect(run(input).output).toBe(`${imp('ToggleButtonGroup')}const track = (event: Event) => {};
-<ToggleButtonGroup onValueChange={(_value, details) => track(details.event)} />;`);
+<ToggleButtonGroup onValueChange={(_value, details) => { if (details.event === undefined) return; return track(details.event); }} />;`);
   });
 
   it('preserves all mapped arguments for a rest-parameter handler', () => {

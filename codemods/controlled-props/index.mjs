@@ -301,20 +301,41 @@ const isLocalFunction = (checker, expr) => {
   return Boolean(init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)));
 };
 
-const adapterArguments = (expr, args, checker) => {
-  const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
+const adapterArguments = (args, signatures) => {
   if (!signatures.length || signatures.some((sig) => sig.getDeclaration()?.parameters?.some((p) => p.dotDotDotToken)))
     return args;
   const maxParameters = Math.max(...signatures.map((sig) => sig.getParameters().length));
   return args.slice(0, maxParameters);
 };
 
+const legacyEventPolicy = (args, signatures) => {
+  const index = args.indexOf('event');
+  if (index === -1 || signatures.length !== 1) return undefined;
+  const parameter = signatures[0].getParameters()[index]?.valueDeclaration;
+  if (!parameter || !ts.isParameter(parameter) || !parameter.type || parameter.dotDotDotToken) return undefined;
+  const type = parameter.type;
+  const members = ts.isUnionTypeNode(type) ? type.types : [type];
+  const acceptsNull = members.some((part) => ts.isLiteralTypeNode(part) && part.literal.kind === ts.SyntaxKind.NullKeyword);
+  const acceptsUndefined = Boolean(parameter.questionToken || parameter.initializer) ||
+    members.some((part) => [
+      ts.SyntaxKind.UndefinedKeyword, ts.SyntaxKind.VoidKeyword, ts.SyntaxKind.AnyKeyword, ts.SyntaxKind.UnknownKeyword,
+    ].includes(part.kind));
+  return {
+    required: !acceptsUndefined && !acceptsNull,
+    nullFallback: !acceptsUndefined && acceptsNull,
+    // Preserve the annotation for consumers of the native event. The report still flags React-specific behavior.
+    cast: members.some((part) => !['Event', 'null', 'undefined', 'void', 'any', 'unknown'].includes(part.getText())),
+    index,
+  };
+};
+
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
-const buildAdapter = (exprText, isSimple, handler, defined, taken, capture) => {
+const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, eventPolicy }) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
   const first = freeName(firstParamName(handler), taken);
   const details = freeName('details', taken);
+  const callee = capture ? CAPTURED_HANDLER : isSimple ? exprText : `(${exprText})`;
   const flags = [];
   let usesDetails = false;
   const argExprs = handler.args.map((kind) => {
@@ -322,7 +343,10 @@ const buildAdapter = (exprText, isSimple, handler, defined, taken, capture) => {
     if (kind === 'event') {
       usesDetails = true;
       flags.push('native-event');
-      return `${details}.event`;
+      const event = `${details}.event${eventPolicy?.nullFallback ? ' ?? null' : ''}`;
+      return eventPolicy?.cast
+        ? `(${event}) as unknown as Parameters<NonNullable<typeof ${callee}>>[${eventPolicy.index}]`
+        : event;
     }
     if (kind.startsWith('details.')) {
       usesDetails = true;
@@ -332,12 +356,13 @@ const buildAdapter = (exprText, isSimple, handler, defined, taken, capture) => {
     if (kind.startsWith('wrap:')) return `{ ${kind.slice('wrap:'.length)}: ${first} }`;
     throw new Error(`unknown arg kind ${kind}`);
   });
-  const callee = capture ? CAPTURED_HANDLER : isSimple ? exprText : `(${exprText})`;
   const call = `${callee}${defined && !capture ? '' : '?.'}(${argExprs.join(', ')})`;
   const usesFirst = handler.open || handler.args.some((kind) => kind === 'next' || kind.startsWith('wrap:'));
   const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? [details] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
-  const text = handler.open ? `(${paramText}) => { if (!${first}) ${call}; }` : `(${paramText}) => ${call}`;
+  const statement = handler.open ? `if (!${first}) ${call};` : `return ${call};`;
+  let text = handler.open ? `(${paramText}) => { ${statement} }` : `(${paramText}) => ${call}`;
+  if (eventPolicy?.required) text = `(${paramText}) => { if (${details}.event === undefined) return; ${statement} }`;
   return { text: capture ? `((${CAPTURED_HANDLER}) => ${text})(${exprText})` : text, flags };
 };
 
@@ -444,7 +469,10 @@ export const createTransform =
             mode = 'rename';
           } else {
             const binding = ts.skipOuterExpressions(expr);
-            let capture = false;
+            const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
+            const adapter = { ...handler, args: adapterArguments(handler.args, signatures) };
+            const eventPolicy = /\.[cm]?tsx?$/.test(file) ? legacyEventPolicy(adapter.args, signatures) : undefined;
+            let capture = !ts.isIdentifier(binding) && (handler.open || eventPolicy?.cast);
             if (ts.isIdentifier(binding)) {
               // TypeScript versions without its write-access helper conservatively capture identifier adapters.
               if (!ts.isWriteAccess) capture = true;
@@ -453,10 +481,13 @@ export const createTransform =
                 capture = writes.has(checker.getSymbolAtLocation(binding));
               }
             }
-            const adapter = { ...handler, args: adapterArguments(expr, handler.args, checker) };
-            result = buildAdapter(
-              expr.getText(sf), isSimple, adapter, isLocalFunction(checker, expr), identifiersIn(expr), capture,
-            );
+            if (eventPolicy?.cast && !ts.isIdentifier(expr)) capture = true;
+            result = buildAdapter(expr.getText(sf), isSimple, adapter, {
+              defined: isLocalFunction(checker, expr),
+              taken: identifiersIn(expr),
+              capture,
+              eventPolicy,
+            });
             mode = 'adapter';
           }
         }
