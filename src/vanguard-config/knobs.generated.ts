@@ -319,7 +319,31 @@ export type VanguardKnobId =
   | 'button.mutedBackdropBlur'
   | 'button.primaryShadow'
   | 'menu.paperRadius'
-  | 'menu.paperShadow';
+  | 'menu.paperShadow'
+  | 'actionBar.bottomInset'
+  | 'actionBar.maxWidth'
+  | 'actionBar.gutter'
+  | 'actionBar.padding'
+  | 'actionBar.radius'
+  | 'actionBar.surface'
+  | 'actionBar.shadow'
+  | 'actionBar.phoneInset'
+  | 'actionBar.messageGap'
+  | 'actionBar.buttonPaddingY'
+  | 'actionBar.buttonPaddingX'
+  | 'actionBar.buttonLabelSize'
+  | 'actionBar.buttonRadius'
+  | 'actionBar.buttonHeight'
+  | 'actionBar.phoneMessageGap'
+  | 'actionBar.phoneButtonPaddingY'
+  | 'actionBar.phoneButtonHeight'
+  | 'actionBar.iconGap'
+  | 'actionBar.iconSize'
+  | 'actionBar.titleWeight'
+  | 'actionBar.titleSize'
+  | 'actionBar.titleLineHeight'
+  | 'actionBar.descriptionSize'
+  | 'actionBar.descriptionLineHeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -626,6 +650,30 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.primaryShadow': '--vgk-button-primary-shadow',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
+  'actionBar.bottomInset': '--vgk-action-bar-bottom-inset',
+  'actionBar.maxWidth': '--vgk-action-bar-max-width',
+  'actionBar.gutter': '--vgk-action-bar-gutter',
+  'actionBar.padding': '--vgk-action-bar-padding',
+  'actionBar.radius': '--vgk-action-bar-radius',
+  'actionBar.surface': '--vgk-action-bar-surface',
+  'actionBar.shadow': '--vgk-action-bar-shadow',
+  'actionBar.phoneInset': '--vgk-action-bar-phone-inset',
+  'actionBar.messageGap': '--vgk-action-bar-message-gap',
+  'actionBar.buttonPaddingY': '--vgk-action-bar-button-padding-y',
+  'actionBar.buttonPaddingX': '--vgk-action-bar-button-padding-x',
+  'actionBar.buttonLabelSize': '--vgk-action-bar-button-label-size',
+  'actionBar.buttonRadius': '--vgk-action-bar-button-radius',
+  'actionBar.buttonHeight': '--vgk-action-bar-button-height',
+  'actionBar.phoneMessageGap': '--vgk-action-bar-phone-message-gap',
+  'actionBar.phoneButtonPaddingY': '--vgk-action-bar-phone-button-padding-y',
+  'actionBar.phoneButtonHeight': '--vgk-action-bar-phone-button-height',
+  'actionBar.iconGap': '--vgk-action-bar-icon-gap',
+  'actionBar.iconSize': '--vgk-action-bar-icon-size',
+  'actionBar.titleWeight': '--vgk-action-bar-title-weight',
+  'actionBar.titleSize': '--vgk-action-bar-title-size',
+  'actionBar.titleLineHeight': '--vgk-action-bar-title-line-height',
+  'actionBar.descriptionSize': '--vgk-action-bar-description-size',
+  'actionBar.descriptionLineHeight': '--vgk-action-bar-description-line-height',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

@@ -1,3 +1,4 @@
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -24,16 +25,20 @@ export type ActionBarMessageProps = {
  */
 export const ActionBarMessage = (props: ActionBarMessageProps) => {
   const { type, title, description, button } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
+  const titleStyle = designLanguage
+    ? { style: { display: 'block', fontWeight: 'var(--vanguard-action-bar-title-weight, 500)' } }
+    : {};
   return (
     <ComponentContainer data-slot={'action-bar-message'} testId={'ActionBarMessage_Container'} className={styles.container}>
       <div data-slot={'action-bar-message-info'} className={styles.infoBox}>
         <div>
-          <ActionBarMessageIcon type={type} />
+          <ActionBarMessageIcon type={type} hasCircle={!designLanguage} />
         </div>
 
         <div>
           <Render if={!!title}>
-            <Text type={TextTypes.text} fontWeight={FontWeights.medium}>
+            <Text type={TextTypes.text} fontWeight={FontWeights.medium} {...titleStyle}>
               {title}
             </Text>
           </Render>
@@ -63,12 +68,11 @@ export const ActionBarMessage = (props: ActionBarMessageProps) => {
 /**
  * Icon Component
  */
-const ActionBarMessageIcon = (props: Pick<ActionBarMessageProps, 'type'>) => {
-  const { type } = props;
+const ActionBarMessageIcon = ({ type, hasCircle }: Pick<ActionBarMessageProps, 'type'> & { hasCircle: boolean }) => {
 
   if (type === 'info') {
     return (
-      <Icon type={IconSize.small} hasCircle={true} fillColor={'--p100'} color={'--p500'}>
+      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--p100'} color={'--p500'}>
         {IconNames.info}
       </Icon>
     );
@@ -76,7 +80,7 @@ const ActionBarMessageIcon = (props: Pick<ActionBarMessageProps, 'type'>) => {
 
   if (type === 'success') {
     return (
-      <Icon type={IconSize.small} hasCircle={true} fillColor={'--s100'} color={'--s500'}>
+      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--s100'} color={'--s500'}>
         {IconNames.check}
       </Icon>
     );
@@ -92,7 +96,7 @@ const ActionBarMessageIcon = (props: Pick<ActionBarMessageProps, 'type'>) => {
 
   if (type === 'error') {
     return (
-      <Icon type={IconSize.small} hasCircle={true} fillColor={'--e100'} color={'--e500'}>
+      <Icon type={IconSize.small} hasCircle={hasCircle} fillColor={'--e100'} color={'--e500'}>
         {IconNames.exclamation}
       </Icon>
     );
