@@ -1,0 +1,119 @@
+@import "@styles/spacings";
+@import '@styles/media-mixins';
+
+.search-container {
+  position: relative;
+  max-width: 584px;
+  margin: $x2_5 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.search-input {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: $x1;
+
+  border: $x0_125 solid var(--fn-brd-gl);
+  border-radius: $x3;
+  padding-left: $x3;
+  padding-right: $x0_5;
+  background-color: var(--fn-bg-surface);
+
+  &.input-disabled {
+    background-color: rgba(var(--fn-bg-disabled-rgb), 0.05);
+  }
+
+  &.dropdown-open {
+    border-bottom: none;
+    border-radius: $x3 $x3 0px 0px;
+    fieldset {
+      border-radius: 0px;
+      border-bottom: $x0_25 solid var(--fn-fg-cta) !important;
+    }
+  }
+
+  fieldset {
+    border: none !important;
+  }
+
+  .adornment {
+    cursor: pointer;
+  }
+}
+
+.suggestions-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--fn-bg-surface);
+  border: 1px solid var(--fn-brd-gl);
+  box-shadow: 0 $x0_5 6px rgba(var(--fn-shadow-rgb), 0.1);
+  z-index: 1000;
+  max-height: 500px;
+  overflow-y: auto;
+  border-top: none;
+  border-radius: 0px 0px $x2 $x2;
+  padding-top: $x1;
+  padding-bottom: $x2;
+}
+
+.suggestions-dropdown-content {
+  padding: $x1_5 $x2;
+
+  @include media('<tablet') {
+    padding: $x1_5 $x1;
+  }
+}
+
+.search-option {
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: start;
+  gap: $x1;
+  padding-left: $x2;
+}
+
+.search-option:hover {
+  background-color: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
+  border-radius: $x1;
+}
+
+.suggestion-item {
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+
+  .suggestion-item-details {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: $x1;
+  }
+}
+
+.suggestion-item:hover {
+  background-color: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
+  border-radius: $x1;
+}
+
+.avatar {
+  display: flex;
+  animation: fadeIn 2s;
+  margin-left: $x1;
+  .avatar-icon {
+    margin-left: -$x1;
+    padding-top: $x1;
+  }
+}
