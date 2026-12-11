@@ -1,0 +1,411 @@
+@import '@styles/color-functions';
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+.container {
+  @include media('>=tablet') {
+    max-width: 440px;
+    position: absolute;
+    // Keep sticky rows inside the sidebar's layer, below the map popup overlay.
+    z-index: 0;
+    left: $x3;
+    top: $x2;
+    bottom: $x2;
+    background: var(--fn-bg);
+    height: calc(100% - ($x6 - $x1));
+
+    padding: $x3 $x4;
+    overflow: hidden;
+    word-break: break-word;
+    box-shadow: 0 $x2 $x8 rc_transparent(--fn-shadow, 0.03), 0px $x1_5 $x2_5 rc_transparent(--fn-shadow, 0.05), 0px $x1 $x1 rc_transparent(--fn-shadow, 0.08);
+    border-radius: $x1;
+  }
+}
+
+// Below the map in normal flow, at every width: no float offsets, shadow or width cap.
+.container.stacked {
+  position: relative;
+  inset: auto;
+  max-width: none;
+  height: auto;
+  padding: $x2 0 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: $x1;
+}
+
+
+.headline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x1;
+}
+
+.itemsList {
+  max-height: 100%;
+  overflow-y: hidden;
+  position: relative;
+
+  // A DEFINITE height (not max-height) so vanguard's inner ListItems scroll
+  // container is bounded and becomes the single scroller — otherwise it grows to
+  // full content height, the outer overflow scrolls instead, and the sticky
+  // own-business row (which binds to the inner container) never engages.
+  @include media('<tablet') {
+    height: 400px;
+    padding-bottom: $x7 + $x8;
+    overflow-y: hidden;
+  }
+}
+
+// A definite height (same reason as above) so ListItems stays the single scroller below the map.
+.itemsList.stacked {
+  height: 40 * $x1;
+  max-height: none;
+  padding-bottom: 0;
+}
+
+// The chat markdown pads every `ul` (specificity 0,2,1); the extra ancestors win it for the row list.
+.container .sidebar .itemsList ul {
+  padding: 0;
+}
+
+.own {
+  /* Auto layout */
+  --size: 8px;
+  --R: calc(var(--size) * 1.28);
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px;
+  height: 94px;
+  background: color-mix(in srgb, var(--p500) 10%, var(--fn-bg));
+}
+
+.own-stuck-top {
+  /* Auto layout */
+  --size: 8px;
+  --R: calc(var(--size) * 1.28);
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px;
+  height: 94px;
+  background: color-mix(in srgb, var(--p500) 10%, var(--fn-bg));
+  -webkit-mask: radial-gradient(var(--R) at 50% calc(100% - calc(1.8 * var(--size))), #000 99%, #0000 101%) calc(50% - 2 * var(--size)) 0/calc(4*var(--size)) 100%,
+  radial-gradient(var(--R) at 50% calc(100% + calc(.8 * var(--size))), #0000 99%, #000 101%) 50% calc(100% - var(--size))/calc(4*var(--size)) 100% repeat-x;
+}
+
+.own-stuck-bottom {
+  /* Auto layout */
+  --size: 8px;
+  --R: calc(var(--size) * 1.28);
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 12px;
+  height: 94px;
+  background: color-mix(in srgb, var(--p500) 10%, var(--fn-bg));
+  -webkit-mask: radial-gradient(var(--R) at 50% calc(1.8 * var(--size)), #000 99%, #0000 101%) calc(50% - 2 * var(--size)) 0/calc(4*var(--size)) 100%,
+  radial-gradient(var(--R) at 50% calc(-.8 * var(--size)), #0000 99%, #000 101%) 50% var(--size)/calc(4*var(--size)) 100% repeat-x;
+}
+
+// Keep the own-business highlight OPAQUE on hover. Vanguard's `hoverable` row
+// applies a TRANSLUCENT hover background-color, which on the STICKY own row lets
+// the scrolling rows behind bleed through. Re-assert an opaque (slightly stronger)
+// tint; the `.sidebar` prefix wins the specificity tie with `.hoverable:hover`.
+.sidebar {
+  .own:hover,
+  .own-stuck-top:hover,
+  .own-stuck-bottom:hover {
+    background: color-mix(in srgb, var(--p500) 14%, var(--fn-bg));
+  }
+}
+
+// The rank never wraps: the sidebar allows breaking long words, which split "#100" into "#10" / "0". Three-digit
+// ranks widen the box past its 48px minimum.
+.left_content {
+  box-sizing: border-box;
+  min-width: $x6;
+  height: $x6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: $x2_5;
+  font-weight: 700;
+  line-height: $x3 + $x0_5;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+// A pill radius: a circle for one- and two-digit ranks, a rounded pill when a three-digit rank widens it.
+.left_content_circle {
+  padding: 0 $x0_5;
+  background-color: rc_transparent(--fn-bg-disabled, 0.05);
+  border-radius: $x3;
+}
+
+// Card rows (dashboard card): every competitor row a light grey card with the same content as elsewhere, darker on
+// hover, blue when clicked. The own business row keeps its own style (blue tint, wave edge when stuck). Vanguard's
+// ListItems gives no class per row, so the rows are its `li`s; the doubled class outranks Vanguard's row, hover and
+// clicked rules, and the clicked row is matched by the readable prefix of Vanguard's "clicked_" module class.
+.card-rows.card-rows {
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: $x1;
+  }
+
+  // Flex items shrink by default; the sticky own row has overflow: auto (so no minimum height) and would collapse.
+  li {
+    flex-shrink: 0;
+  }
+
+  // Flex items honor z-index without a position, and Vanguard gives every row z-index 2: the rows after the sticky own
+  // row tie with it and win by DOM order, so they scroll OVER it and show through. Lift the own row above them.
+  .own,
+  .own-stuck-top,
+  .own-stuck-bottom {
+    z-index: 3;
+  }
+
+  li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
+    border-radius: $x1_5;
+    background-color: rc_transparent(--n300, 0.15);
+
+    &:hover {
+      border-radius: $x1_5;
+      background-color: rc_transparent(--n300, 0.3);
+    }
+
+    &[class*="clicked_"] {
+      background-color: var(--i100);
+
+      &:hover {
+        background-color: rc_transparent(--i500, 0.15);
+      }
+    }
+  }
+}
+
+// Design language (SWP-17 note 10): the floating list is a white card (16px corners, the pop shadow), the competitor
+// rows flat tiles of the second level, the own row and the clicked row the light accent step. No wave edge on the own
+// row. The stacked layout (below the map) keeps its transparent ground.
+.container:not(.stacked) {
+  @include design-language {
+    @include media('>=tablet') {
+      background: var(--fn-bg-surface, #ffffff);
+      border-radius: var(--dl-r-lg);
+      box-shadow: var(--dl-sh-pop);
+    }
+  }
+}
+
+.sidebar {
+  @include design-language {
+    .own,
+    .own-stuck-top,
+    .own-stuck-bottom,
+    .own:hover,
+    .own-stuck-top:hover,
+    .own-stuck-bottom:hover {
+      border-radius: var(--dl-r-md);
+      background: var(--dl-selected);
+      -webkit-mask: none;
+      mask: none;
+    }
+  }
+}
+
+.card-rows.card-rows {
+  @include design-language {
+    li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
+      border-radius: var(--dl-r-md);
+      background-color: var(--fn-bg-var, #f2f5f9);
+
+      &:hover {
+        border-radius: var(--dl-r-md);
+        background-color: var(--dl-tint-hov);
+      }
+
+      &[class*="clicked_"],
+      &[class*="clicked_"]:hover {
+        background-color: var(--dl-selected);
+      }
+    }
+  }
+}
+
+// Row slots of `_helpers/map-competitor-items.tsx`.
+.titleLine,
+.contentLine {
+  display: flex;
+}
+
+.lastLine {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+}
+
+// Stacked only: the own row grows with a wrapped name; the padding keeps its text above the stuck row's wave.
+.itemsList.stacked {
+  .own,
+  .own-stuck-top,
+  .own-stuck-bottom {
+    height: auto;
+    min-height: 94px;
+    padding-block: $x2;
+  }
+}
+
+// Stacked only: one row, the text column takes the room between the left slot and the thumbnail and never runs
+// under it (Vanguard's slots are hash-named, so they are found by the content this file puts in them).
+.itemsList.stacked li {
+  flex-wrap: nowrap;
+
+  > div:has(.titleLine) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+  }
+
+  > div:has(.rightContent) {
+    flex: none;
+    max-width: none;
+    height: auto;
+    margin-left: $x1;
+  }
+
+  .contentLine {
+    flex-wrap: wrap;
+  }
+
+  .lastLine {
+    min-width: 0;
+  }
+}
+
+// Stacked only: a square cover-cropped thumbnail. Floating keeps Vanguard's natural-ratio image (max 70px wide).
+.itemsList.stacked .rightContent {
+  width: $x6;
+  height: $x6;
+  border-radius: $x1;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// The own row's "You" tag: only on phones under the design language (below); everywhere else the row is as before.
+.ownTag {
+  display: none;
+}
+
+// Design language, phones (SWP-96 note 3): without the map the list is a row list as high as its rows, no fixed height
+// and no inner scroller (the own row no longer needs to stick). One row each: rank, the text column (name, rating,
+// category on one line) and a 48 px square picture at the right, which never runs over the text. The own row grows with
+// a wrapped name, has the selected fill and says "You" instead of its picture.
+.itemsList:not(.stacked) {
+  @include design-language {
+    @include media('<tablet') {
+      height: auto;
+      max-height: none;
+      padding-bottom: 0;
+      overflow: visible;
+
+      ul {
+        max-height: none;
+        overflow: visible;
+      }
+
+      li {
+        flex-wrap: nowrap;
+
+        > div:has(.titleLine) {
+          flex: 1 1 0;
+          min-width: 0;
+          max-width: none;
+        }
+
+        > div:has(.rightContent) {
+          flex: none;
+          max-width: none;
+          height: auto;
+          margin-left: $x1;
+        }
+      }
+
+      .contentLine {
+        flex-wrap: wrap;
+      }
+
+      .lastLine {
+        min-width: 0;
+      }
+
+      .rightContent {
+        width: $x6;
+        height: $x6;
+        border-radius: $x1;
+        overflow: hidden;
+
+        img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .own,
+      .own-stuck-top,
+      .own-stuck-bottom {
+        position: static;
+        height: auto;
+        min-height: $x8 + $x1;
+        padding-block: $x1_5;
+
+        .rightContent {
+          width: auto;
+          height: auto;
+          overflow: visible;
+        }
+
+        .rightContent img {
+          display: none;
+        }
+
+        .ownTag {
+          display: inline-flex;
+        }
+      }
+    }
+  }
+}
+
+.ownTag {
+  align-items: center;
+  height: $x2_5;
+  padding: 0 $x1;
+  border-radius: var(--dl-r-pill, 999px);
+  background: var(--fn-bg-surface, #ffffff);
+  color: var(--dl-selected-fg);
+  white-space: nowrap;
+}
