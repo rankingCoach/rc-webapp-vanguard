@@ -17,7 +17,7 @@ export const RichTextEditorWithXSSAttackStory: Story = {
         <PageSection roundedEdges={PageSectionRoundedEdges.both} title={'Rich Text Editor - XSS Attack'}>
           <RichTextEditor
             defaultValue={props.defaultValue}
-            onChange={setContent}
+            onValueChange={setContent}
             placeholder={props.placeholder}
           />
 

@@ -8,7 +8,7 @@ import { TreeItem } from './TreeItem';
 describe('TreeView data-slot contract', () => {
   it('slots the consumer tree and item parts and tracks selected/disabled classes', () => {
     const tree = (selected: string | null, disabled: boolean, expanded: string[]) => (
-      <TreeView className={'mine'} selected={selected} expanded={expanded}>
+      <TreeView className={'mine'} value={selected} expanded={expanded}>
         <TreeItem nodeId={'root'} label={'Root'} className={'item-mine'} disabled={disabled}>
           <TreeItem nodeId={'child'} label={'Child'} />
         </TreeItem>

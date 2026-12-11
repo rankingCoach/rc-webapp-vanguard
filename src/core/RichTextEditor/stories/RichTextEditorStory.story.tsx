@@ -21,7 +21,7 @@ export const RichTextEditorStory: Story = {
         <PageSection roundedEdges={PageSectionRoundedEdges.both} title={'Rich Text Editor'}>
           <RichTextEditor
             defaultValue={content}
-            onChange={setContent}
+            onValueChange={setContent}
             placeholder={props.placeholder}
             useAiAssistant={true}
             aiAdjustCallback={storyAiAdjust}

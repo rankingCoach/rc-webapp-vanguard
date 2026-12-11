@@ -51,7 +51,8 @@ export const SnackbarRoot = (props: Props) => {
         autoHideDuration={3000}
         TransitionComponent={SlideTransitionLeft}
         anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-        onClose={() => {
+        onOpenChange={(open) => {
+          if (open) return;
           setIsOpen(false);
           onClose && onClose();
         }}

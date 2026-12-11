@@ -22,13 +22,19 @@ import {
   OnChangeContentPlugin,
   OnFocusOnBlurPlugin,
 } from 'lexical-toolkit';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+
+import { detailsFromEvent, type NonCancelableChangeDetails, withoutCancel } from '../../primitives/core/change-details';
 
 import { RTE_INITIAL_CONFIG } from './RichTextEditor.config';
 import styles from './RichTextEditor.module.scss';
 import { RteAiAssistant } from './RteAiAssistant/RteAiAssistant';
 import { RteLinkEditor } from './RteLinkEditor/RteLinkEditor';
 import { RteToolbar } from './RteToolbar/RteToolbar';
+
+export type RichTextEditorValueChangeDetails = NonCancelableChangeDetails<'input-change' | 'imperative'> & {
+  plainText: string;
+};
 
 type RichTextEditorBaseProps = {
   id?: string;
@@ -40,7 +46,7 @@ type RichTextEditorBaseProps = {
   keywords?: string[];
   /** Handed to `aiAdjustCallback` for the `includeKeywords` option. */
   keywordsToInclude?: AIAssistantKeyword[];
-  onChange?: (html: string, plainText: string) => void;
+  onValueChange?: (html: string, details: RichTextEditorValueChangeDetails) => void;
   onFocus?: () => void;
   onBlur?: () => void;
 };
@@ -68,7 +74,7 @@ export const RichTextEditor = (props: RichTextEditorProps) => {
     id = 'RichTextEditor',
     defaultValue,
     value,
-    onChange,
+    onValueChange,
     onFocus,
     onBlur,
     placeholder,
@@ -82,6 +88,23 @@ export const RichTextEditor = (props: RichTextEditorProps) => {
 
   const [floatingAnchor, setFloatingAnchor] = useState<HTMLElement | undefined>();
   const [isLinkEditMode, setIsLinkEditMode] = useState(false);
+  const changeEvent = useRef<Event | undefined>(undefined);
+  const rememberChangeEvent = useCallback((event: Event) => {
+    changeEvent.current = event;
+    // Lexical can publish in a microtask queued by a handler that runs after capture.
+    queueMicrotask(() => {
+      queueMicrotask(() => {
+        if (changeEvent.current === event) changeEvent.current = undefined;
+      });
+    });
+  }, []);
+  const captureChangeEvent = (event: React.SyntheticEvent) => rememberChangeEvent(event.nativeEvent);
+
+  useEffect(() => {
+    if (!floatingAnchor) return;
+    floatingAnchor.addEventListener('beforeinput', rememberChangeEvent, true);
+    return () => floatingAnchor.removeEventListener('beforeinput', rememberChangeEvent, true);
+  }, [floatingAnchor, rememberChangeEvent]);
 
   const [toolbarPortalElem, setToolbarPortalElem] = useState<HTMLElement | undefined>(toolbarPortalElemProp);
   useEffect(() => setToolbarPortalElem(toolbarPortalElemProp), [toolbarPortalElemProp]);
@@ -102,7 +125,16 @@ export const RichTextEditor = (props: RichTextEditorProps) => {
           {/** Default Portal position of <RichTextEditorToolbar />, if no "toolbarPortalElem" prop */}
         </div>
 
-        <div className={styles.editorWrapper} ref={(el) => !floatingAnchor && el && setFloatingAnchor(el)}>
+        <div
+          className={styles.editorWrapper}
+          ref={(el) => !floatingAnchor && el && setFloatingAnchor(el)}
+          onKeyDownCapture={captureChangeEvent}
+          onClickCapture={captureChangeEvent}
+          onInputCapture={captureChangeEvent}
+          onCutCapture={captureChangeEvent}
+          onPasteCapture={captureChangeEvent}
+          onDropCapture={captureChangeEvent}
+        >
           <RichTextPlugin
             ErrorBoundary={LexicalErrorBoundary as any}
             contentEditable={
@@ -150,7 +182,10 @@ export const RichTextEditor = (props: RichTextEditorProps) => {
           <OnFocusOnBlurPlugin onFocus={onFocus} onBlur={onBlur} />
           <OnChangeContentPlugin
             onHtmlChange={(html, plainText) => {
-              onChange && onChange(html, plainText);
+              const event = changeEvent.current;
+              changeEvent.current = undefined;
+              const details = withoutCancel(detailsFromEvent(event ? 'input-change' : 'imperative', event));
+              onValueChange?.(html, { ...details, plainText } as RichTextEditorValueChangeDetails);
             }}
           />
 

@@ -423,7 +423,7 @@ export type { PaginationProps } from './core/Pagination';
 export { Pagination } from './core/Pagination';
 
 // TreeView
-export type { TreeItemProps, TreeViewProps } from './core/TreeView';
+export type { TreeItemProps, TreeViewExpandedChangeDetails, TreeViewProps, TreeViewValueChangeDetails } from './core/TreeView';
 export { TreeItem, TreeView } from './core/TreeView';
 
 // VanguardThemeProvider
@@ -699,7 +699,7 @@ export type { LinkComponentProps } from './core/RcNavLink';
 export { RcNavLink } from './core/RcNavLink';
 
 // RichTextEditor
-export type { RichTextEditorAiProps, RichTextEditorProps } from './core/RichTextEditor';
+export type { RichTextEditorAiProps, RichTextEditorProps, RichTextEditorValueChangeDetails } from './core/RichTextEditor';
 export { RichTextEditor } from './core/RichTextEditor';
 export type { SanitizeHtmlOptions } from './helpers/sanitize-html';
 export { sanitizeHtml } from './helpers/sanitize-html';

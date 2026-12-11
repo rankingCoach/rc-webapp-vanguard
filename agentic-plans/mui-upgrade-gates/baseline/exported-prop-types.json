@@ -115,6 +115,22 @@
           "reason": "D8 (5.0): renamed to onValueChange(dateTime, NonCancelableChangeDetails with date and time); codemod controlled-props"
         }
       ],
+      "Snackbar": [
+        {
+          "prop": "onClose",
+          "reason": "D8 (5.0): renamed to onOpenChange(open, NonCancelableChangeDetails); codemod controlled-props"
+        }
+      ],
+      "PopoverModal": [
+        {
+          "prop": "isOpen",
+          "reason": "D8 (5.0): renamed to open; codemod controlled-props"
+        },
+        {
+          "prop": "onClose",
+          "reason": "D8 (5.0): renamed to onOpenChange(open, ChangeDetails<'outside-press'>); codemod controlled-props"
+        }
+      ],
       "TogglerWithText": [
         {
           "prop": "onChange",
@@ -143,6 +159,30 @@
         {
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, NonCancelableChangeDetails with origin); codemod controlled-props"
+        }
+      ],
+      "TreeView": [
+        {
+          "prop": "selected",
+          "reason": "D8 (5.0): renamed to value; codemod controlled-props"
+        },
+        {
+          "prop": "defaultSelected",
+          "reason": "D8 (5.0): renamed to defaultValue; codemod controlled-props"
+        },
+        {
+          "prop": "onNodeSelect",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails); codemod controlled-props"
+        },
+        {
+          "prop": "onNodeToggle",
+          "reason": "D8 (5.0): renamed to onExpandedChange(expanded, ChangeDetails); codemod controlled-props"
+        }
+      ],
+      "RichTextEditor": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(html, NonCancelableChangeDetails with plainText); codemod controlled-props"
         }
       ]
     }

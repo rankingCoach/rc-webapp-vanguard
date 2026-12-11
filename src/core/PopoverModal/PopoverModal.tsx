@@ -2,6 +2,7 @@ import styles from './PopoverModal.module.scss';
 import { uuidv4 } from '@helpers/generate-uid';
 import { OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useEffect, useRef, useState } from 'react';
+import { detailsFromEvent, type ChangeDetails, type OpenChangeHandler } from '../../primitives/core/change-details';
 import { Backdrop } from '../../primitives/react/Backdrop/Backdrop';
 import { OwnPopper } from '../../primitives/react/Popper/Popper';
 import { Portal } from '../../primitives/react/Portal/Portal';
@@ -15,12 +16,12 @@ const Z_INDEX_TO_APPEAR_ABOVE_ALL_ELEMENTS = 1030;
 export interface PopoverModalProps {
   content: React.ReactNode;
   placement?: 'top' | 'top-start' | 'top-end' | 'auto' | 'bottom' | 'bottom-start' | 'bottom-end';
-  isOpen: boolean;
+  open?: boolean;
   centerPopover?: boolean;
   openOnHover?: boolean;
   dimRestOfPage?: boolean;
   anchorEl?: HTMLDivElement | HTMLElement | null;
-  onClose?: () => void;
+  onOpenChange?: OpenChangeHandler<ChangeDetails<'outside-press'>>;
   disableBackdropClick?: boolean;
   zIndex?: number;
   renderInPortal?: boolean;
@@ -29,10 +30,10 @@ export interface PopoverModalProps {
 export const PopoverModal = (props: PopoverModalProps) => {
   const {
     content,
-    isOpen,
+    open: openProp = false,
     openOnHover,
     dimRestOfPage = false,
-    onClose,
+    onOpenChange,
     disableBackdropClick = false,
     zIndex = 0, // default zIndex value
     centerPopover,
@@ -76,7 +77,7 @@ export const PopoverModal = (props: PopoverModalProps) => {
   // If any is wired or called, remove its coverage exclusion and add public behavior tests.
   /* v8 ignore start */
   const handleMouseEnter = (event: React.MouseEvent<HTMLElement>) => {
-    if (openOnHover && !isOpen) {
+    if (openOnHover && !openProp) {
       setAnchorEl(event.currentTarget);
     }
   };
@@ -85,7 +86,7 @@ export const PopoverModal = (props: PopoverModalProps) => {
 
   /* v8 ignore start */
   const handleMouseLeave = () => {
-    if (openOnHover && !isOpen) {
+    if (openOnHover && !openProp) {
       setAnchorEl(null);
     }
   };
@@ -94,23 +95,18 @@ export const PopoverModal = (props: PopoverModalProps) => {
 
   /* v8 ignore start */
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    if (!openOnHover && !isOpen) {
+    if (!openOnHover && !openProp) {
       setAnchorEl(anchorEl ? null : event.currentTarget);
     }
   };
 
   /* v8 ignore stop */
 
-  const handleClose = () => {
-    setAnchorEl(null);
-    if (onClose) {
-      onClose();
-    }
-  };
-
   const handleBackdropMouseDown = (event: React.MouseEvent) => {
     if (!disableBackdropClick) {
-      handleClose();
+      const details = detailsFromEvent('outside-press', event) as ChangeDetails<'outside-press'>;
+      onOpenChange?.(false, details);
+      if (!details.canceled) setAnchorEl(null);
     }
     event.stopPropagation();
   };
@@ -147,7 +143,7 @@ export const PopoverModal = (props: PopoverModalProps) => {
       ]
     : [];
 
-  const open = isOpen || Boolean(anchorEl);
+  const open = openProp || Boolean(anchorEl);
 
   useEffect(() => {
     if (!open) {

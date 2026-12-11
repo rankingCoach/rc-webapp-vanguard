@@ -165,7 +165,7 @@ export const Showcase: React.FC = () => {
               <Button onClick={() => setSnackbarOpen(true)}>Show Snackbar</Button>
               <Snackbar
                 open={snackbarOpen}
-                onClose={() => setSnackbarOpen(false)}
+                onOpenChange={(open) => { if (!open) { setSnackbarOpen(false); } }}
                 message="This is a snackbar notification"
                 autoHideDuration={3000}
               />
@@ -194,8 +194,8 @@ export const Showcase: React.FC = () => {
               <Button targetRef={popoverModalRef} onClick={() => setPopoverModalOpen(true)}>Open Popover Modal</Button>
               <PopoverModal
                 anchorEl={popoverModalRef.current}
-                isOpen={popoverModalOpen}
-                onClose={() => setPopoverModalOpen(false)}
+                open={popoverModalOpen}
+                onOpenChange={(open) => { if (!open) { setPopoverModalOpen(false); } }}
                 content={<div>This is the content of the popover modal.</div>}
               />
             </div>
