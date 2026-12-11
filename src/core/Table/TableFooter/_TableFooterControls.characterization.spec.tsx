@@ -63,5 +63,7 @@ describe('Table footer controls: markup is unchanged by the shared renderer', ()
     const expected = JSON.parse(readFileSync(fixturePath, 'utf8')) as Record<string, string>;
     expect(Object.keys(actual)).toEqual(Object.keys(expected));
     for (const k of Object.keys(expected)) expect(actual[k], k).toBe(expected[k]);
+    // 5.0: an icon without a test id renders no data-testid/testid attribute (4.0 rendered them empty).
+    for (const k of Object.keys(actual)) expect(actual[k], k).not.toMatch(/ (data-)?testid=""/);
   }, 60_000);
 });

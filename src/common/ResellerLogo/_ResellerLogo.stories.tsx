@@ -3,13 +3,15 @@ import { mapStorybookActionToProps } from '@test-utils/map-storybook-action-to-p
 import React from 'react';
 import { ResellerLogo, ResellerLogoProps } from './ResellerLogo';
 
-export default SbDecorator({
-  title: 'vanguard/ResellerLogo',
-  component: ResellerLogo,
-  extra: {
-    ...disableControls(['']),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: 'vanguard/ResellerLogo',
+    component: ResellerLogo,
+    extra: {
+      ...disableControls(['']),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

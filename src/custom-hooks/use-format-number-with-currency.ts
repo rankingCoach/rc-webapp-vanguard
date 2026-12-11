@@ -1,5 +1,5 @@
 import { formatNumberWithCurrency, NumberCurrencyFormat } from '@helpers/format-number-with-currency';
-import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
+import { useFormattingEnvironment } from '@vanguard/VanguardEnvironment/missing-environment-warning';
 
 /**
  * Formats amounts in a locale and currency.
@@ -10,7 +10,7 @@ import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEn
 export function useFormatNumberWithCurrency(
   ...args: [] | [locale: string | null | undefined, currencyISO: string | null | undefined]
 ): (value?: number, config?: NumberCurrencyFormat, returnCurrency?: boolean) => string {
-  const environment = useVanguardEnvironment();
+  const environment = useFormattingEnvironment('useFormatNumberWithCurrency');
   const [locale, currencyISO] = args.length === 0 ? [environment.locale, environment.currency] : args;
 
   const formattedLocale = locale ? (locale.includes('_') ? locale.replace('_', '-') : locale) : undefined;

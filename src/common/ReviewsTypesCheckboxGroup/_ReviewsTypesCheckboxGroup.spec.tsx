@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@test-utils/test-utils';
+import { fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
@@ -50,5 +51,18 @@ describe('ReviewsTypesCheckboxGroup component tests', () => {
     render(<Host />);
     await userEvent.click(screen.getByText('Positive'));
     expect(screen.getByText('Positive').closest('[data-slot="checkbox"]')).toHaveAttribute('data-checked');
+  });
+
+  test('keyboard focus stays on the checkbox after a declined change', async () => {
+    const onChange = vi.fn();
+    render(<ReviewsTypesCheckboxGroup value={{}} onChange={onChange} />);
+    const input = () =>
+      screen.getByText('Positive').closest('[data-slot="checkbox"]')?.querySelector('input') as HTMLInputElement;
+    input().focus();
+    // the label path (one change; a pointer click on the label does not move focus here)
+    fireEvent.click(screen.getByText('Positive'));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(input().closest('[data-slot="checkbox"]')).not.toHaveAttribute('data-checked');
+    expect(document.activeElement).toBe(input());
   });
 });

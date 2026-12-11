@@ -1,0 +1,7 @@
+@import "@styles/spacings";
+
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
