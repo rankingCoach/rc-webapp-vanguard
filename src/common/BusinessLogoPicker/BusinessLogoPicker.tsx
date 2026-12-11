@@ -14,6 +14,15 @@ import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import styles from './BusinessLogoPicker.module.scss';
 
+/**
+ * The host's writing style, read where Vanguard's `Text` reads it (`window.translationsWritingStyle`). rc-webapp's
+ * `translationService.get` defaulted to it; Vanguard's needs it passed.
+ */
+const hostWritingStyle = (): 'personal' | 'impersonal' =>
+  (typeof window === 'undefined'
+    ? undefined
+    : (window as { translationsWritingStyle?: 'personal' | 'impersonal' }).translationsWritingStyle) ?? 'personal';
+
 /** How many logos the grid opens with — a logo collection holds a handful, not a photo library. */
 export const BUSINESS_LOGO_PICKER_PAGE_SIZE = 24;
 
@@ -179,7 +188,9 @@ export const BusinessLogoPicker = <Logo extends BusinessLogoPickerLogo>(props: B
                       key={logo.fileId}
                       type={'button'}
                       className={styles.tile}
-                      aria-label={translationService.get('Use this logo').value}
+                      aria-label={
+                        translationService.get('Use this logo', undefined, undefined, hostWritingStyle()).value
+                      }
                       onClick={() => onLogoChosen(logo)}
                     >
                       {/* The file name is what tells one tile from another, for a screen reader and on a
