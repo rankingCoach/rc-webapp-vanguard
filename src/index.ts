@@ -423,7 +423,7 @@ export type { PaginationProps } from './core/Pagination';
 export { Pagination } from './core/Pagination';
 
 // TreeView
-export type { TreeItemProps, TreeViewProps } from './core/TreeView';
+export type { TreeItemProps, TreeViewExpandedChangeDetails, TreeViewProps, TreeViewValueChangeDetails } from './core/TreeView';
 export { TreeItem, TreeView } from './core/TreeView';
 
 // VanguardThemeProvider

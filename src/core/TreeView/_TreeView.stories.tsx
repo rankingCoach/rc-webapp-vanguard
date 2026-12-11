@@ -49,9 +49,9 @@ const ControlledTree = () => {
       <TreeView
         aria-label="controlled pages"
         expanded={expanded}
-        onNodeToggle={(_event, nodeIds) => setExpanded(nodeIds)}
-        selected={selected}
-        onNodeSelect={(_event, nodeId) => setSelected(nodeId)}
+        onExpandedChange={(nodeIds) => setExpanded(nodeIds)}
+        value={selected}
+        onValueChange={(nodeId) => setSelected(nodeId)}
         showIndentGuide
         dense
       >

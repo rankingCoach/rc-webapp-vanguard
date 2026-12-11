@@ -3,8 +3,12 @@ import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 
+import { type ChangeDetails, detailsFromEvent } from '../../primitives/core/change-details';
 import { TreeViewContext, TreeViewContextValue } from './TreeView.context';
 import styles from './TreeView.module.scss';
+
+export type TreeViewValueChangeDetails = ChangeDetails<'item-press'>;
+export type TreeViewExpandedChangeDetails = ChangeDetails<'item-press' | 'list-navigation'>;
 
 export interface TreeViewProps {
   children?: React.ReactNode;
@@ -13,13 +17,13 @@ export interface TreeViewProps {
   /** Initially expanded node ids (uncontrolled). */
   defaultExpanded?: string[];
   /** Called with the full next list of expanded ids whenever a node is expanded or collapsed. */
-  onNodeToggle?: (event: React.SyntheticEvent, nodeIds: string[]) => void;
+  onExpandedChange?: (nodeIds: string[], details: TreeViewExpandedChangeDetails) => void;
   /** Controlled selected node id ('' or null = nothing selected). */
-  selected?: string | null;
+  value?: string | null;
   /** Initially selected node id (uncontrolled). */
-  defaultSelected?: string | null;
+  defaultValue?: string | null;
   /** Called when a node is selected by click, Enter or Space. */
-  onNodeSelect?: (event: React.SyntheticEvent, nodeId: string) => void;
+  onValueChange?: (nodeId: string, details: TreeViewValueChangeDetails) => void;
   /** Icon of a collapsed parent node. Default: caret-right. */
   defaultExpandIcon?: React.ReactNode;
   /** Icon of an expanded parent node. Default: caret-down. */
@@ -43,10 +47,10 @@ export const TreeView = (props: TreeViewProps) => {
     children,
     expanded: expandedProp,
     defaultExpanded = [],
-    onNodeToggle,
-    selected: selectedProp,
-    defaultSelected = null,
-    onNodeSelect,
+    onExpandedChange,
+    value: valueProp,
+    defaultValue = null,
+    onValueChange,
     defaultExpandIcon = <Icon>{IconNames.caretRight}</Icon>,
     defaultCollapseIcon = <Icon>{IconNames.caretDown}</Icon>,
     defaultEndIcon,
@@ -60,18 +64,19 @@ export const TreeView = (props: TreeViewProps) => {
 
   const rootRef = useRef<HTMLUListElement>(null);
   const [expandedState, setExpandedState] = useState<string[]>(defaultExpanded);
-  const [selectedState, setSelectedState] = useState<string | null>(defaultSelected);
+  const [selectedState, setSelectedState] = useState<string | null>(defaultValue);
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
   const expanded = expandedProp ?? expandedState;
-  const selected = selectedProp !== undefined ? selectedProp : selectedState;
+  const selected = valueProp !== undefined ? valueProp : selectedState;
 
   const setExpanded = useCallback(
-    (event: React.SyntheticEvent, next: string[]) => {
-      if (expandedProp === undefined) setExpandedState(next);
-      onNodeToggle?.(event, next);
+    (event: React.SyntheticEvent, next: string[], reason: TreeViewExpandedChangeDetails['reason']) => {
+      const details = detailsFromEvent(reason, event) as TreeViewExpandedChangeDetails;
+      onExpandedChange?.(next, details);
+      if (!details.canceled && expandedProp === undefined) setExpandedState(next);
     },
-    [expandedProp, onNodeToggle],
+    [expandedProp, onExpandedChange],
   );
 
   const focusNode = useCallback((nodeId: string) => {
@@ -89,16 +94,18 @@ export const TreeView = (props: TreeViewProps) => {
         setExpanded(
           event,
           expanded.includes(nodeId) ? expanded.filter((id) => id !== nodeId) : [nodeId, ...expanded],
+          'item-press',
         ),
       expand: (event, nodeId) => {
-        if (!expanded.includes(nodeId)) setExpanded(event, [nodeId, ...expanded]);
+        if (!expanded.includes(nodeId)) setExpanded(event, [nodeId, ...expanded], 'list-navigation');
       },
       collapse: (event, nodeId) => {
-        if (expanded.includes(nodeId)) setExpanded(event, expanded.filter((id) => id !== nodeId));
+        if (expanded.includes(nodeId)) setExpanded(event, expanded.filter((id) => id !== nodeId), 'list-navigation');
       },
       select: (event, nodeId) => {
-        if (selectedProp === undefined) setSelectedState(nodeId);
-        onNodeSelect?.(event, nodeId);
+        const details = detailsFromEvent('item-press', event) as TreeViewValueChangeDetails;
+        onValueChange?.(nodeId, details);
+        if (!details.canceled && valueProp === undefined) setSelectedState(nodeId);
       },
       focus: focusNode,
       defaultExpandIcon,
@@ -110,8 +117,8 @@ export const TreeView = (props: TreeViewProps) => {
       selected,
       focusedId,
       setExpanded,
-      selectedProp,
-      onNodeSelect,
+      valueProp,
+      onValueChange,
       focusNode,
       defaultExpandIcon,
       defaultCollapseIcon,
