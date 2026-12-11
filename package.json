@@ -721,6 +721,10 @@
       "types": "./dist/subpaths/common/Discrepancy.d.ts",
       "import": "./dist/subpaths/common/Discrepancy.js"
     },
+    "./common/DotsChart": {
+      "types": "./dist/subpaths/common/DotsChart.d.ts",
+      "import": "./dist/subpaths/common/DotsChart.js"
+    },
     "./common/DrawerLayout": {
       "types": "./dist/subpaths/common/DrawerLayout.d.ts",
       "import": "./dist/subpaths/common/DrawerLayout.js"
