@@ -753,6 +753,10 @@
       "types": "./dist/subpaths/common/EditableCard.d.ts",
       "import": "./dist/subpaths/common/EditableCard.js"
     },
+    "./common/EditGallery": {
+      "types": "./dist/subpaths/common/EditGallery.d.ts",
+      "import": "./dist/subpaths/common/EditGallery.js"
+    },
     "./common/EditModalFullscreenOnMobileOnly": {
       "types": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.d.ts",
       "import": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.js"
