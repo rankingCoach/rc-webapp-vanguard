@@ -4,8 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { ModalProvider } from '@vanguard/Modal/ModalContext';
 import { ModalRoot } from '@vanguard/Modal/ModalRoot/ModalRoot';
 import React from 'react';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { InfoIcon } from './InfoIcon';
+
+const GlyphStandIn = (props: { color?: string; hovercolor?: string }) => (
+  <span data-testid={'info-icon-glyph'} data-color={props.color} data-hover-color={props.hovercolor} />
+);
 
 describe('should render info-icon', () => {
   test('should render', async () => {
@@ -14,23 +18,29 @@ describe('should render info-icon', () => {
         <InfoIcon message={'message'} title={'text'} />
       </div>,
     );
+
+    expect(await within(screen.getByTestId('info-icon-test-id')).findByTestId('info-icon')).toBeTruthy();
   });
 
-  // Ported as-is from rc-webapp, where it never ran: it expects --n400, but rc-webapp's InfoIcon draws the glyph in
-  // --fn-fg-lightest, and the literal 'icon' class does not exist under hashed CSS modules. Reported to the watchdog.
-  test.skip('should render info icon color', async () => {
+  // rc-webapp draws the glyph in --fn-fg-lightest, hover --fn-fg-light (rc-webapp InfoIcon.tsx:91-92; Vanguard
+  // InfoIcon.tsx:86-87). The old expectation --n400 was 4.0's (4.0 InfoIcon.tsx:82); not WordPress-reachable, so no knob.
+  test('should render info icon color', async () => {
+    // jsdom cannot inline the SVG file; a stand-in exposes the colours Icon hands to the glyph. The test setup has
+    // already loaded Icon, so the module graph is reloaded with the stand-in.
+    vi.resetModules();
+    vi.doMock('@vanguard/StyledSVG/StyledSVG', () => ({ StyledSVG: GlyphStandIn }));
+    const { InfoIcon: InfoIconWithGlyphStandIn } = await import('./InfoIcon');
+
     render(
       <div data-testid={'info-icon-test-id'}>
-        <InfoIcon message={'message'} title={'text'} />
+        <InfoIconWithGlyphStandIn message={'message'} title={'text'} />
       </div>,
     );
 
-    const infoIcon = screen.getByTestId('info-icon-test-id');
-
-    const color = 'var(--n400)';
-
-    const icon = infoIcon.getElementsByClassName('icon');
-    expect(icon[0].firstChild).toHaveStyle(`color: ${color}`);
+    const glyph = await within(screen.getByTestId('info-icon-test-id')).findByTestId('info-icon-glyph');
+    expect(glyph.getAttribute('data-color')).toBe('var(--fn-fg-lightest)');
+    expect(glyph.getAttribute('data-hover-color')).toBe('var(--fn-fg-light)');
+    vi.doUnmock('@vanguard/StyledSVG/StyledSVG');
   });
 
   test('should render modal on icon click', async () => {

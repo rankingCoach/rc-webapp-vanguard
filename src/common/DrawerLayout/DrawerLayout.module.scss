@@ -1,0 +1,148 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// The drawer shell (sweep P25, SWP-52): the paper's own surface, a column as high as the paper; the body grows and the
+// footer stays pinned at the bottom of the paper's scroller (Vanguard's `drawer_` grid scrolls).
+.drawer {
+  @include card-ground;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  max-width: 100vw;
+  background: var(--fn-bg-surface, #ffffff);
+  color: var(--fn-fg, #263349);
+}
+
+.small {
+  width: 448px;
+}
+
+.medium {
+  width: 576px;
+}
+
+.large {
+  width: 720px;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  padding: $x3 $x3 $x1;
+}
+
+// room for the X at the right of the title
+.headWithClose {
+  padding-right: $x3 + $x5;
+  min-height: $x4 + $x3;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  color: var(--heading-color, var(--fn-fg, #263349));
+
+  // Vanguard's Text writes an inline `font-weight: normal`
+  :global(.rc-text) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+  }
+}
+
+.description :global(.rc-text) {
+  font-size: 14px !important;
+  line-height: 21px !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+.close {
+  position: absolute;
+  top: $x2;
+  right: $x2;
+
+  :global(button) {
+    @include tinted-icon-button;
+  }
+
+  :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  padding: $x1 $x3 $x3;
+}
+
+// Pinned: the drawer's own surface with the hairline above, the actions at the right, 40 px
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $x1;
+  padding: $x2 $x3;
+  border-top: 1px solid var(--dl-line, var(--fn-divider-gl));
+  background: var(--fn-bg-surface, #ffffff);
+
+  :global(button.material-ripple) {
+    --padding-y: 0.75rem;
+    --padding-x: 1rem;
+    --text-size: 0.875rem;
+    min-height: $x5;
+  }
+}
+
+// Phones: the paper is the whole screen; head 16 px from the edges, footer buttons 48 px in one row, the main action
+// (the last) growing
+@media (max-width: 767px) {
+  .drawer {
+    width: 100vw;
+  }
+
+  .head {
+    padding: calc(#{$x2} + env(safe-area-inset-top, 0px)) $x2 $x1;
+  }
+
+  .headWithClose {
+    padding-right: $x2 + $x5;
+  }
+
+  .close {
+    top: calc(#{$x2} + env(safe-area-inset-top, 0px));
+  }
+
+  .body {
+    padding: $x1 $x2 $x3;
+  }
+
+  .footer {
+    padding: $x1_5 $x2 calc(#{$x1_5} + env(safe-area-inset-bottom, 0px));
+
+    > :last-child {
+      flex: 1 1 auto;
+
+      :global(button.material-ripple) {
+        width: 100%;
+      }
+    }
+
+    :global(button.material-ripple) {
+      --padding-y: 1rem;
+      min-height: $x6;
+    }
+  }
+}

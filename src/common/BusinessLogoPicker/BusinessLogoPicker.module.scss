@@ -1,0 +1,151 @@
+@import '@styles/color-functions';
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/media-option-group";
+
+// The same quiet uppercase header the other logo dialogs carry.
+.modalTitle {
+  text-transform: uppercase;
+  letter-spacing: $x0_125;
+  color: var(--fn-fg-light);
+}
+
+// Vanguard's `.modal-body` is `padding: 0 32px` — no bottom padding, so the last tile row sat flush on
+// the panel's edge. The `:global(.rc-modal)` ancestor is for specificity: a bare class only ties the
+// vendor rule and would be decided by stylesheet order. Same fix as the editor dialog's body.
+:global(.rc-modal) .modalBody {
+  padding-bottom: $x4;
+}
+
+// Fullscreen replaces that zero with `padding-bottom: 150px` (200px under 1025px) — room for a docked
+// bottom bar this dialog does not have, which would read as a large empty band under the last tile row.
+:global(.rc-modal.modal-fullscreen) .modalBody {
+  padding-bottom: $x4;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+// The expectation-setter, ruled off from the grid: what the dialog is, then the choices. The rule lives on
+// this wrapper rather than on the `Text` itself, whose rendered span is inline and would only underline the
+// sentence instead of the dialog's width.
+.intro {
+  padding-bottom: $x2;
+  border-bottom: $x0_125 solid var(--fn-divider-gl);
+}
+
+// The one thing in the dialog that scrolls — the intro above it and the footer below it stay put. Without
+// the cap, two dozen logos are eight tile rows: the panel is centered, so it grew off the TOP of the screen
+// and took the header, the ✕ and the footer actions out of reach. Capped against the viewport as well as at
+// `70 * $x1`, which cuts a tile row in half and is what shows there is more below. `dvh` because on mobile
+// `100vh` counts the retracted URL bar the customer cannot see.
+//
+// The inner padding is room for a focused tile's ring, which `overflow-y: auto` would otherwise clip at the
+// edges; the matching negative margin puts the grid back in line with the rules above and below.
+.gridScroll {
+  max-height: min(70 * $x1, calc(100vh - 30 * $x1));
+  max-height: min(70 * $x1, calc(100dvh - 30 * $x1));
+  margin: -$x0_5;
+  padding: $x0_5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fn-divider-gl) transparent;
+}
+
+// Three tiles per row in the 720px panel (`24 * $x1` minimum against a 656px content box), two below tablet
+// where the dialog goes fullscreen and a phone would otherwise get one tile the width of the screen.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24 * $x1, 1fr));
+  gap: $x2;
+
+  @include media("<tablet") {
+    grid-template-columns: repeat(auto-fill, minmax(17 * $x1, 1fr));
+    gap: $x1_5;
+  }
+}
+
+// Square tiles so a wide and a tall logo sit on the same baseline — the grid is a chooser, not a preview
+// of the final crop, which the editor does next.
+//
+// The surface is `media-option-surface`, the same one the logo generator's option tiles wear, so a choice
+// looks and behaves identically wherever the customer meets one: the tinted card at rest, a primary border
+// on hover, the primary ring on keyboard focus. Nothing picker-specific on top of it.
+.tile {
+  @include media-option-surface;
+
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: $x2_5;
+  // No global border-box reset exists (`MediaCard.imageContain` sets its own for the same reason), so the
+  // inset would otherwise be added ON TOP of the grid cell's width and every tile would overflow its column.
+  box-sizing: border-box;
+  border-radius: $x1;
+
+  @include media("<tablet") {
+    padding: $x1_5;
+  }
+}
+
+// `contain`, never `cover`: a logo cropped in the chooser would misrepresent what is being picked.
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+// Matches the tile frame so the grid does not reflow when the real logos arrive.
+.skeletonTile {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: $x1;
+}
+
+// The empty and the failed collection: a centered block in the room the grid would have taken, rather
+// than a line of text against the left edge of an otherwise empty dialog.
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $x2;
+  padding: $x5 $x2;
+  text-align: center;
+}
+
+// The tinted disc behind the empty-state glyph. Its colour is set on the `Icon` itself rather than
+// inherited from here — `Icon` paints from its own `color` prop, not from `currentColor`.
+.stateIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $x8;
+  height: $x8;
+  border-radius: 50%;
+  background: rc_transparent(--p500, 0.1);
+}
+
+// Capped so the sentence breaks into two readable lines instead of running the full 656px.
+.stateMessage {
+  max-width: 44 * $x1;
+}
+
+// Under the grid, ruled off from it: the generator on the left (it leaves this dialog), "Show more logos"
+// pushed to the right (it stays). Either one may be absent, so the right-hand action carries its own
+// `margin-left: auto` instead of the row relying on `space-between`.
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+  padding-top: $x2;
+  border-top: $x0_125 solid var(--fn-divider-gl);
+}
+
+.showMoreAction {
+  margin-left: auto;
+}

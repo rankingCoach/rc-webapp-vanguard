@@ -90,6 +90,26 @@ describe('openRejectedFilesSnackbar', () => {
     expect(openErrorSnackbar).toHaveBeenCalledWith("2 files weren't added. Only JPG, PNG up to 2 MB are supported.");
   });
 
+  it('reads an English plural exported only as the `_other` entry', () => {
+    (window as any).TranslationsData = {
+      "%count% file wasn't added._other": "%count% files weren't added.",
+    };
+    onTestFinished(() => {
+      delete (window as any).TranslationsData;
+    });
+    const openErrorSnackbar = vi.spyOn(snackbarService, 'openErrorSnackbar').mockImplementation(() => {});
+
+    openRejectedFilesSnackbar(
+      [
+        { file: buildFile('IMG_2231.HEIC', 'image/heic'), reason: 'unsupportedType' },
+        { file: buildFile('scan.png', 'image/png'), reason: 'tooLarge' },
+      ],
+      CHAT_FILE_CONDITIONS,
+    );
+
+    expect(openErrorSnackbar).toHaveBeenCalledWith("2 files weren't added. Only JPG, PNG up to 2 MB are supported.");
+  });
+
   it('leaves the size out for a target without a limit', () => {
     const openErrorSnackbar = vi.spyOn(snackbarService, 'openErrorSnackbar').mockImplementation(() => {});
 

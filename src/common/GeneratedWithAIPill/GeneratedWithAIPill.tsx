@@ -10,17 +10,23 @@ import styles from './GeneratedWithAIPill.module.scss';
 export type GeneratedWithAIPillProps = {
   text?: string;
   contain?: boolean;
+  /** rc-webapp's base pill: drops the 4.0 `height: fit-content`, so the pill stretches with its parent. Default false. */
+  fillHeight?: boolean;
   testId?: string;
 };
 
 export const GeneratedWithAIPill = (props: GeneratedWithAIPillProps) => {
-  const { text, testId, contain } = props;
+  const { text, testId, contain, fillHeight } = props;
 
   return (
     <ComponentContainer
       data-slot={'generated-with-ai-pill'}
       testId={testId}
-      className={classNames(styles.aiPill, contain ? styles.aiPillContain : undefined)}
+      className={classNames(
+        styles.aiPill,
+        fillHeight ? styles.aiPillFillHeight : undefined,
+        contain ? styles.aiPillContain : undefined,
+      )}
     >
       <Icon color="var(--a1-500)">{IconNames.ai}</Icon>
       <Text type={TextTypes.textHelp} color="var(--a1-500)">
