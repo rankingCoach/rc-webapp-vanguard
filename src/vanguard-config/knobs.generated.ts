@@ -32,9 +32,13 @@ export type VanguardKnobId =
   | 'dl.tintPress'
   | 'dl.onDarkSec'
   | 'dl.onDarkSecHov'
+  | 'dl.selectionSurface'
   | 'dl.selected'
+  | 'dl.selectionInk'
   | 'dl.selectedFg'
+  | 'dl.selectionPressed'
   | 'dl.selectedPress'
+  | 'dl.lineFallback'
   | 'dl.line'
   | 'dl.hi'
   | 'dl.hiOn'
@@ -68,10 +72,14 @@ export type VanguardKnobId =
   | 'dl.shCtl'
   | 'dl.shCtlHov'
   | 'dl.shField'
+  | 'dl.popShadowColor'
   | 'dl.shPop'
   | 'dl.shCta'
+  | 'dl.overlayColor'
   | 'dl.veil'
+  | 'dl.loaderOverlayColor'
   | 'dl.loaderVeil'
+  | 'dl.skeletonHighlight'
   | 'dl.shDark'
   | 'dl.ringGap'
   | 'dl.ring'
@@ -522,9 +530,13 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.tintPress': '--dl-tint-press',
   'dl.onDarkSec': '--dl-on-dark-sec',
   'dl.onDarkSecHov': '--dl-on-dark-sec-hov',
+  'dl.selectionSurface': '--dl-selection-surface',
   'dl.selected': '--dl-selected',
+  'dl.selectionInk': '--dl-selection-ink',
   'dl.selectedFg': '--dl-selected-fg',
+  'dl.selectionPressed': '--dl-selection-pressed',
   'dl.selectedPress': '--dl-selected-press',
+  'dl.lineFallback': '--dl-line-fallback',
   'dl.line': '--dl-line',
   'dl.hi': '--dl-hi',
   'dl.hiOn': '--dl-hi-on',
@@ -558,10 +570,14 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.shCtl': '--dl-sh-ctl',
   'dl.shCtlHov': '--dl-sh-ctl-hov',
   'dl.shField': '--dl-sh-field',
+  'dl.popShadowColor': '--dl-pop-shadow-color',
   'dl.shPop': '--dl-sh-pop',
   'dl.shCta': '--dl-sh-cta',
+  'dl.overlayColor': '--dl-overlay-color',
   'dl.veil': '--dl-veil',
+  'dl.loaderOverlayColor': '--dl-loader-overlay-color',
   'dl.loaderVeil': '--dl-loader-veil',
+  'dl.skeletonHighlight': '--dl-skeleton-highlight',
   'dl.shDark': '--dl-sh-dark',
   'dl.ringGap': '--dl-ring-gap',
   'dl.ring': '--dl-ring',

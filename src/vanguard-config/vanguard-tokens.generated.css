@@ -15,10 +15,14 @@
     --dl-tint-press: light-dark(rgba(80, 101, 134, 0.2), rgba(185, 197, 216, 0.2));
     --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
     --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
-    --dl-selected: var(--p100, #ddf0f5);
-    --dl-selected-fg: var(--p700, #00495d);
-    --dl-selected-press: var(--p200, #c8e6ee);
-    --dl-line: var(--fn-divider-gl, #e6eaf0);
+    --dl-selection-surface: light-dark(#ddf0f5, #263349);
+    --dl-selected: var(--p100, var(--dl-selection-surface));
+    --dl-selection-ink: light-dark(#00495d, #6db3ff);
+    --dl-selected-fg: var(--p700, var(--dl-selection-ink));
+    --dl-selection-pressed: light-dark(#c8e6ee, #00369e);
+    --dl-selected-press: var(--p200, var(--dl-selection-pressed));
+    --dl-line-fallback: light-dark(#e6eaf0, #263349);
+    --dl-line: var(--fn-divider-gl, var(--dl-line-fallback));
     --dl-hi: var(--ado-highlight, #ffb800);
     --dl-hi-on: var(--ado-highlight-on, #2b1d00);
     --dl-hi-soft: var(--ado-highlight-soft, #fff1cc);
@@ -51,10 +55,14 @@
     --dl-sh-ctl: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05), 0 4px 14px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06);
     --dl-sh-ctl-hov: 0 2px 4px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06), 0 10px 24px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.09);
     --dl-sh-field: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.04), 0 3px 10px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.045);
-    --dl-sh-pop: 0 12px 40px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.16), 0 2px 6px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.07);
+    --dl-pop-shadow-color: light-dark(#01040b, #ffffff);
+    --dl-sh-pop: 0 12px 40px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 7%, transparent);
     --dl-sh-cta: 0 1px 2px rgba(var(--dl-accent-rgb), 0.22), 0 4px 12px rgba(var(--dl-accent-rgb), 0.22);
-    --dl-veil: rgba(38, 51, 73, 0.38);
-    --dl-loader-veil: rgba(255, 255, 255, 0.45);
+    --dl-overlay-color: light-dark(#263349, #090d17);
+    --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 38%, transparent);
+    --dl-loader-overlay-color: light-dark(#ffffff, #18212f);
+    --dl-loader-veil: color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent);
+    --dl-skeleton-highlight: light-dark(#ffffff, #b9c5d8);
     --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
     --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
