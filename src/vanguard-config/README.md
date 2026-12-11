@@ -75,6 +75,9 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
    props (e.g. Button `shape`) resolve into the knob's prop before the hook.
 6. Behaviour: `useVanguardBehaviour('<id>')` replaces a `useHasDesignLanguageAttribute()` branch; registry `classic`
    = off, `default` = on. Without config it follows the body attribute, so callers see no change.
+   The knob can turn the default-look control on in classic, where every `--dl-*` is unset: each value it shows needs
+   a classic fallback, and a focus rule that drops the outline keeps a ring, e.g.
+   `box-shadow: var(--dl-ring, 0 0 0 2px var(--p500, #006a85))` (gate `_compiled-knobs.spec.ts`, R1-13 F4).
 7. `node scripts/generate-vanguard-config.mjs && node scripts/generate-vanguard-config.mjs --baseline`.
 8. Specs: `vitest run --project spec src/vanguard-config <comp dir>` (registry, compiled-CSS, co-brand gates) plus a
    component spec: no config = classic; attribute on = default; project override applies; instance prop wins.
