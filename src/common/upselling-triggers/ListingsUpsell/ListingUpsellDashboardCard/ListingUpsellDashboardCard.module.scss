@@ -1,0 +1,47 @@
+@import '@styles/color-functions';
+@import '@styles/media-mixins';
+@import '@styles/spacings';
+
+.container {
+  padding: $x3;
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+
+  background: linear-gradient(
+                  147deg,
+                  var(--fn-bg) 0%,
+                  var(--fn-bg) 55%,
+                  rc_transparent(--sc-charts-03, 0.1) 80%,
+                  rc_transparent(--sc-charts-03, 0.1) 100%
+  ),
+  var(--fn-bg);
+}
+
+.row {
+  display: flex;
+  gap: $x2;
+  align-items: center;
+  justify-content: center;
+}
+
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+
+  .text {
+    margin-bottom: $x2;
+  }
+}
+
+.right {
+  margin-top: $x2;
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  width: 100%;
+}

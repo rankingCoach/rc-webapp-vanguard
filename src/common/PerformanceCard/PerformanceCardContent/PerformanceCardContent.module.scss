@@ -1,0 +1,34 @@
+@import "@styles/spacings";
+
+// Rendered only under the design language (designLanguageLook).
+.card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: $x3 $x3 $x2;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 37 * $x1) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: $x3;
+
+  // Below this width the links, the chart and the figure no longer fit side by side (as the panel card).
+  @container (max-width: #{$x1 * 70}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.chart {
+  min-width: 0;
+}
+
+// the clicks figure, and under it the accent pill "Best result" on the link with the most clicks (GST-33)
+.total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x1;
+  min-width: 12 * $x1;
+}
