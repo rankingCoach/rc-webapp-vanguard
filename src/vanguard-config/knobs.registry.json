@@ -1,0 +1,102 @@
+{
+  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file; prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `default` = the value of the default (shadcn-like) skin; equal to `classic` until the skin flip.",
+  "components": {
+    "Button": { "propsType": "ButtonProps", "module": "../core/Button/Button" }
+  },
+  "knobs": [
+    {
+      "id": "button.radius",
+      "kind": "token",
+      "var": "--vgk-button-radius",
+      "cobrand": "shape",
+      "classic": "var(--buttons-border-radius, #{$x0_5})",
+      "default": "var(--buttons-border-radius, #{$x0_5})",
+      "source": { "file": "src/core/Button/Button.module.scss" }
+    },
+    {
+      "id": "button.cornerShape",
+      "kind": "token",
+      "var": "--vgk-button-corner-shape",
+      "cobrand": "shape",
+      "classic": "var(--button-corner-shape, superellipse(1.3))",
+      "default": "var(--button-corner-shape, superellipse(1.3))",
+      "source": { "file": "src/core/Button/Button.module.scss" }
+    },
+    {
+      "id": "button.letterSpacing",
+      "kind": "token",
+      "var": "--vgk-button-letter-spacing",
+      "classic": "0.04em",
+      "default": "0.04em",
+      "source": { "file": "src/core/Button/Button.module.scss" }
+    },
+    {
+      "id": "button.focusRingWidth",
+      "kind": "token",
+      "var": "--vgk-button-focus-ring-width",
+      "classic": "2px",
+      "default": "2px",
+      "source": { "file": "src/core/Button/_button-props.scss" }
+    },
+    {
+      "id": "button.focusRingOffset",
+      "kind": "token",
+      "var": "--vgk-button-focus-ring-offset",
+      "classic": "2px",
+      "default": "2px",
+      "source": { "file": "src/core/Button/_button-props.scss" }
+    },
+    {
+      "id": "button.type",
+      "kind": "prop",
+      "component": "Button",
+      "prop": "type",
+      "classic": "primary",
+      "default": "primary",
+      "source": { "file": "src/core/Button/Button.tsx", "match": "type = ButtonTypes.primary," }
+    },
+    {
+      "id": "button.size",
+      "kind": "prop",
+      "component": "Button",
+      "prop": "size",
+      "classic": "medium",
+      "default": "medium",
+      "source": { "file": "src/core/Button/Button.tsx", "match": "size = ButtonSizes.medium," }
+    },
+    {
+      "id": "button.iconPosition",
+      "kind": "prop",
+      "component": "Button",
+      "prop": "iconPosition",
+      "classic": "left",
+      "default": "left",
+      "source": { "file": "src/core/Button/Button.tsx", "match": "iconPosition = 'left'" }
+    },
+    {
+      "id": "button.textWrap",
+      "kind": "prop",
+      "component": "Button",
+      "prop": "textWrap",
+      "classic": "no-wrap",
+      "default": "no-wrap",
+      "source": { "file": "src/core/Button/Button.tsx", "match": "textWrap = 'no-wrap'," }
+    },
+    {
+      "id": "button.rounded",
+      "kind": "prop",
+      "component": "Button",
+      "prop": "rounded",
+      "classic": false,
+      "default": false,
+      "source": { "file": "src/core/Button/Button.tsx", "match": "rounded = false" }
+    },
+    {
+      "id": "button.hoverIconGrow",
+      "kind": "behaviour",
+      "classic": true,
+      "default": true,
+      "source": { "file": "src/core/Button/Button.tsx", "match": "useVanguardBehaviour('button.hoverIconGrow')" }
+    }
+  ]
+}

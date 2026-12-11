@@ -1,7 +1,10 @@
+import { useComponentDefaults } from '../../vanguard-config/vanguard-config-context';
+
 /**
- * Theme `components.Mui*.defaultProps` used to be read from the bundled MUI/emotion theme context. MUI and emotion are
- * no longer shipped (owner decision 2026-11-29). In the published package a consumer's own MUI ThemeProvider never
- * reached Vanguard's bundled context anyway, and Vanguard's own theme set no component defaults, so props pass through
- * unchanged. Kept as a hook so the callers stay as they are.
+ * Legacy seam: theme `components.Mui*.defaultProps` used to be read from the bundled MUI/emotion theme context (MUI and
+ * emotion are no longer shipped, owner decision 2026-11-29). Since 5.0 it reads the `.vanguard` default-prop knobs:
+ * `'MuiAppBar'` → `components.AppBar`. With no knob for the component the props pass through unchanged (same object).
+ * New code calls `useComponentDefaults(name, props)` directly.
  */
-export const useThemeDefaultProps = <P extends Record<string, unknown>>(props: P, _name: string): P => props;
+export const useThemeDefaultProps = <P extends Record<string, unknown>>(props: P, name: string): P =>
+  useComponentDefaults(name.replace(/^Mui/, ''), props);
