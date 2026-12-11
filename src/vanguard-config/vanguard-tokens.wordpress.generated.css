@@ -63,7 +63,8 @@
     --dl-data-alt: light-dark(#7b4fd6, #93a1ff);
     --dl-data-alt-rgb: 123, 79, 214;
     --dl-data-alt-strong: light-dark(#5b35b5, #93a1ff);
-    --dl-data-third: var(--ado-glow-accent, #00ace7);
+    --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
+    --dl-data-third: var(--ado-glow-accent, var(--dl-data-third-fallback));
     --dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
     --dl-shadow-color: light-dark(#01040b, #ffffff);
     --dl-sh-card: 0 4px 12px color-mix(in srgb, var(--fn-shadow, var(--dl-shadow-color)) 5%, transparent);
@@ -492,10 +493,14 @@
   }
   :root[data-color-scheme='dark'] body[data-design-language] {
     --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
+    --dl-data-alt-rgb: 147, 161, 255;
+    --dl-data-third-rgb: var(--ado-glow-accent-rgb, 52, 223, 223);
   }
   @media (prefers-color-scheme: dark) {
     :root[data-color-scheme='system'] body[data-design-language] {
       --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
+      --dl-data-alt-rgb: 147, 161, 255;
+      --dl-data-third-rgb: var(--ado-glow-accent-rgb, 52, 223, 223);
     }
   }
 }

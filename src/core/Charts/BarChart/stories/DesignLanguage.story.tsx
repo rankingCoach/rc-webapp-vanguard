@@ -10,7 +10,9 @@ const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark') 
   const previous = body.getAttribute('data-design-language');
   const styles = documentElement.style;
   const previousScheme = styles.colorScheme;
-  const colorNames = fallbackScheme ? [...seriesColors, '--p500', '--ado-glow-accent'] : seriesColors;
+  const colorNames = fallbackScheme
+    ? [...seriesColors, '--p500', '--ado-glow-accent', '--ado-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
+    : seriesColors;
   const previousColors = colorNames.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
   body.setAttribute('data-design-language', '');
   for (const name of colorNames) styles.setProperty(name, 'initial');
@@ -49,6 +51,8 @@ const render = () => (
     <span data-testid="series-2" style={{ color: 'var(--dl-data-alt)' }} />
     <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
     <span data-testid="alternate-ink" style={{ color: 'var(--dl-data-alt-strong)' }} />
+    <span data-testid="alternate-channels" style={{ color: 'rgb(var(--vanguard-chart-02-rgb))' }} />
+    <span data-testid="third-channels" style={{ color: 'rgb(var(--vanguard-chart-03-rgb))' }} />
     <span data-testid="grid" style={{ color: 'var(--dl-line)' }} />
   </div>
 );
@@ -99,7 +103,7 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story =>
     const chart = canvas.getByTestId('chart');
     const dark = scheme === 'dark';
     const expected = dark
-      ? [themeColor ? '143, 225, 233' : '53, 140, 255', '147, 161, 255', '0, 172, 231']
+      ? [themeColor ? '143, 225, 233' : '53, 140, 255', '147, 161, 255', '52, 223, 223']
       : ['0, 106, 133', '123, 79, 214', '0, 172, 231'];
     await waitFor(() => {
       const bars = [...chart.querySelectorAll('.apexcharts-bar-area')].slice(0, 3);
@@ -107,7 +111,12 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story =>
       const dots = seriesColors.map((_, index) => canvas.getByTestId(`chart-legend-line-${index}`).firstElementChild!);
       expect(dots.map((dot) => getComputedStyle(dot).backgroundColor)).toEqual(expected.map((channels) => `rgb(${channels})`));
       expect(getComputedStyle(canvas.getByTestId('alternate-ink')).color).toBe(dark ? 'rgb(147, 161, 255)' : 'rgb(91, 53, 181)');
+      expect(document.documentElement.getAttribute('data-color-scheme')).toBe(scheme);
+      expect(getComputedStyle(canvas.getByTestId('alternate-channels')).color).toBe(`rgb(${expected[1]})`);
+      expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe(`rgb(${expected[2]})`);
     });
+    document.documentElement.style.setProperty('--ado-glow-accent-rgb', '51, 102, 153');
+    await expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe('rgb(51, 102, 153)');
   },
 });
 

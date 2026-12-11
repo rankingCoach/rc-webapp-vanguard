@@ -29,7 +29,7 @@ $dl-data-alt: #7b4fd6;
 $dl-data-alt-rgb: 123, 79, 214;
 // text in the hue on white (8 : 1)
 $dl-data-alt-strong: #5b35b5;
-$dl-data-third: var(--ado-glow-accent, #00ace7);
+$dl-data-third: var(--ado-glow-accent, var(--dl-data-third-fallback));
 $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
 // Applies the content only while the design language is on: `.x { @include design-language { … } }`.
@@ -118,6 +118,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-data-alt: light-dark(#{$dl-data-alt}, #93a1ff);
   --dl-data-alt-rgb: #{$dl-data-alt-rgb};
   --dl-data-alt-strong: light-dark(#{$dl-data-alt-strong}, #93a1ff);
+  --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
   --dl-data-third: #{$dl-data-third};
   --dl-data-third-rgb: #{$dl-data-third-rgb};
 

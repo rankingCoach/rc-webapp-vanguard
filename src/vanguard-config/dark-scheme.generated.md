@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (76)
+## Pairs (79)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,10 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.scoreExcellent` | `--dl-score-excellent` | `#1ba138` | `#36c34f` | light-dark() |
 | `dl.scoreExcellentFg` | `--dl-score-excellent-fg` | `#137a2a` | `#36c34f` | light-dark() |
 | `dl.dataAlt` | `--dl-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
+| `dl.dataAltRgb` | `--dl-data-alt-rgb` | `123, 79, 214` | `147, 161, 255` | scheme-scoped channels |
 | `dl.dataAltStrong` | `--dl-data-alt-strong` | `#5b35b5` | `#93a1ff` | light-dark() |
+| `dl.dataThirdFallback` | `--dl-data-third-fallback` | `#00ace7` | `#34dfdf` | light-dark() |
+| `dl.dataThirdRgb` | `--dl-data-third-rgb` | `var(--ado-glow-accent-rgb, 0, 172, 231)` | `var(--ado-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
 | `dl.shadowColor` | `--dl-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.popShadowColor` | `--dl-pop-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.overlayColor` | `--dl-overlay-color` | `#263349` | `#090d17` | light-dark() |
@@ -86,11 +89,15 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelColor` | `--vgk-toggle-button-group-label-color` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverColor` | `--vgk-toggle-button-group-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (1)
+## Fixed by design: knobs (5)
 
 | Knob | Reason |
 | --- | --- |
+| `dl.onDarkSec` | The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text. |
 | `dl.onDarkSecHov` | white overlay on the local ADO dark face, which stays dark in both schemes |
+| `dl.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
+| `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
+| `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
 
 ## Fixed by design: Sass rows (0)
 

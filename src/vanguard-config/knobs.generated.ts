@@ -80,6 +80,7 @@ export type VanguardKnobId =
   | 'dl.dataAlt'
   | 'dl.dataAltRgb'
   | 'dl.dataAltStrong'
+  | 'dl.dataThirdFallback'
   | 'dl.dataThird'
   | 'dl.dataThirdRgb'
   | 'dl.shadowColor'
@@ -595,6 +596,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.dataAlt': '--dl-data-alt',
   'dl.dataAltRgb': '--dl-data-alt-rgb',
   'dl.dataAltStrong': '--dl-data-alt-strong',
+  'dl.dataThirdFallback': '--dl-data-third-fallback',
   'dl.dataThird': '--dl-data-third',
   'dl.dataThirdRgb': '--dl-data-third-rgb',
   'dl.shadowColor': '--dl-shadow-color',

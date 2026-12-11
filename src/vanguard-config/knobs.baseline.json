@@ -129,6 +129,7 @@
     "dl.dataAltRgb",
     "dl.dataAltStrong",
     "dl.dataThird",
+    "dl.dataThirdFallback",
     "dl.dataThirdRgb",
     "dl.errFg",
     "dl.errSoft",

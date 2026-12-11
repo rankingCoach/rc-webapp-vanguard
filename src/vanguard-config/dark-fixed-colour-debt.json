@@ -1,13 +1,5 @@
 {
   "$comment": "Dark-ready contract gate (c), seeded on release a00b040a from the dark-ready audit (5c61e129) as the scanner in _dark-contract.spec.ts finds it: `knobs` = token knobs whose default-look value holds a fixed colour (hex, rgb()/hsl(), white/black, channel list; fixed or in a var() fallback) and have no `dark` pair; `sass` = switch-scoped declarations with a fixed colour outside a --vgk-* knob read, one row per source line, keyed by the SCSS file that wrote it. Intentional transparency is not debt. Only shrinks: pair the knob (registry `dark`: light-dark(); raw channel lists add `channels: true`: scheme-scoped rules), read a paired role, or mark a row that keeps one colour in both schemes on purpose (knob `darkFixed: <reason>`, registry `darkFixedSass` row -> reason; listed in dark-scheme.generated.md), then delete the line.",
-  "knobs": [
-    "dl.adoStrong",
-    "dl.dataAltRgb",
-    "dl.dataThird",
-    "dl.dataThirdRgb",
-    "dl.onDarkSec",
-    "dl.ringDark",
-    "dl.shDark"
-  ],
+  "knobs": [],
   "sass": []
 }
