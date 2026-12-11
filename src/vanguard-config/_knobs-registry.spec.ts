@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
 import { BASELINE, LAYERS, readRegistry, renderAll, switchSelectors } from '../../scripts/generate-vanguard-config.mjs';
+import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '../helpers/is-design-language';
 
 /**
  * .vanguard knob registry gates (5.0, G3-CONFIG-ENGINE). Nothing visual or behavioural may change without a knob:
@@ -24,6 +26,7 @@ const root = path.resolve(__dirname, '../..');
 type Registry = {
   switch: { element: 'html' | 'body'; attribute: string; presence: 'default' | 'classic' | null };
   namespaces: Record<string, { strict: boolean; named: boolean } | string>;
+  componentScoped: Record<string, { setBy: string } | string>;
   components: Record<string, { propsType: string; module: string }>;
   knobs: Knob[];
 };
@@ -33,6 +36,11 @@ const namespaces = Object.entries(registry.namespaces).filter(
 );
 const namespaceOf = (name: string) => namespaces.find(([prefix]) => name.startsWith(prefix));
 const knobs = registry.knobs;
+/** `classic: "unset"`: a token the classic look never declares (the design language's --dl-*). */
+const UNSET = 'unset';
+const scoped = Object.entries(registry.componentScoped).filter(
+  (e): e is [string, { setBy: string }] => !e[0].startsWith('$'),
+);
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 const kebab = (s: string) => s.replace(/\./g, '-').replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const GENERATED =
@@ -54,9 +62,9 @@ describe('knob registry', () => {
   });
 
   test.each(knobs.map((k) => [k.id, k] as const))('%s: complete (kind, classic, default, source)', (_id, k) => {
-    expect(k.id).toMatch(/^[a-z][a-zA-Z]*\.[a-z][a-zA-Z]*$/);
+    expect(k.id).toMatch(/^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/);
     expect(['token', 'prop', 'behaviour']).toContain(k.kind);
-    expect(k.classic, 'classic (the 4.x value)').not.toBeUndefined();
+    expect(k.classic, 'classic (the 4.x value, or unset)').not.toBeUndefined();
     expect(k.default, 'default (the default-skin value)').not.toBeUndefined();
     expect(k.classic).not.toBeNull();
     expect(k.default).not.toBeNull();
@@ -65,13 +73,18 @@ describe('knob registry', () => {
   });
 
   test.each(knobs.filter((k) => k.kind === 'token').map((k) => [k.id, k] as const))(
-    '%s: token reads var(<knob>, <classic>) in its source, in a registered namespace',
+    '%s: token anchored in its source (var(<knob>, <classic>), or its declaration when classic is unset)',
     (_id, k) => {
       const ns = namespaceOf(k.var!);
       expect(ns, `${k.var} must start with one of ${namespaces.map(([p]) => p)}`).toBeDefined();
       // named namespaces (--vgk-) derive the name from the id; others (--dl-) keep the existing name
       if (ns![1].named) expect(k.var).toBe(`${ns![0]}${kebab(k.id)}`);
-      expect(read(k.source.file)).toContain(`var(${k.var}, ${k.classic})`);
+      if (k.classic === UNSET) {
+        expect(ns![1].named, 'only existing names (--dl-*) may be unset in classic').toBe(false);
+        expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
+      } else {
+        expect(read(k.source.file)).toContain(`var(${k.var}, ${k.classic})`);
+      }
       if (k.default !== k.classic) expect(String(k.default), 'default must be plain CSS').not.toMatch(/#\{|\$/);
       if (k.cobrand) expect(['brand', 'shape']).toContain(k.cobrand);
     },
@@ -109,10 +122,59 @@ describe('knob registry', () => {
     expect(unregistered).toEqual([]);
   });
 
-  test('every token knob is read somewhere (no dead knob)', () => {
+  // Unset-classic tokens (--dl-*) are the look's vocabulary: read by component DL branches as they are ported, and by
+  // consumers through the same body attribute. Every other token must be read with its classic fallback.
+  test('every token knob with a classic value is read somewhere (no dead knob)', () => {
     const all = sourceFiles('src').map(read).join('\n');
-    const dead = knobs.filter((k) => k.kind === 'token' && !all.includes(`var(${k.var},`)).map((k) => k.id);
+    const dead = knobs
+      .filter((k) => k.kind === 'token' && k.classic !== UNSET && !all.includes(`var(${k.var},`))
+      .map((k) => k.id);
     expect(dead).toEqual([]);
+  });
+
+  test('every var(--dl-*) read in src is a registered knob with a default value, or component-scoped and set in src', () => {
+    const registered = new Map(knobs.filter((k) => k.kind === 'token').map((k) => [k.var!, k]));
+    const allowed = new Map(scoped);
+    const problems: string[] = [];
+    const used = new Set<string>();
+    for (const file of sourceFiles('src')) {
+      for (const [, name] of read(file).matchAll(/var\(\s*(--dl-[a-z0-9-]+)/g)) {
+        used.add(name);
+        const knob = registered.get(name);
+        if (knob) {
+          if (knob.default === UNSET) problems.push(`${name} (${file}): registered without a default value`);
+          continue;
+        }
+        const entry = allowed.get(name);
+        if (!entry) problems.push(`${name} (${file}): neither a knob nor component-scoped`);
+        else if (!entry.setBy.startsWith('src/') || !read(entry.setBy).includes(`${name}:`))
+          problems.push(`${name} (${file}): component-scoped, but ${entry.setBy} (not in src or not setting it)`);
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(used.size).toBeGreaterThan(0);
+  });
+
+  test('component-scoped --dl-* variables are not also knobs', () => {
+    const vars = new Set(knobs.map((k) => k.var));
+    expect(scoped.map(([name]) => name).filter((name) => vars.has(name))).toEqual([]);
+  });
+
+  test('--dl-* knob values equal the design-language mixins they were ported from (src/styles/_design-language.scss)', () => {
+    const css = compileString(
+      '@import "design-language";\nbody[data-design-language] {\n  @include design-language-tokens;\n  @include cloud-ground;\n}\n',
+      { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
+    ).css;
+    const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]);
+    const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, k.default]);
+    expect(knobbed).toEqual(declared);
+    expect(knobbed.length).toBe(84);
+  });
+
+  test('the switch is the design-language attribute of src/helpers/is-design-language.ts and _design-language.scss', () => {
+    expect(registry.switch.attribute).toBe(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
+    const selector = switchSelectors(registry.switch, false).defaults;
+    expect(read('src/styles/_design-language.scss')).toContain(`$design-language-selector: "${selector}";`);
   });
 
   test('generated files are current (node scripts/generate-vanguard-config.mjs)', () => {
@@ -150,59 +212,38 @@ describe('knob registry', () => {
   });
 });
 
-/** The engine must take the team's switch and token names (D9) without code changes: registry edits only. */
-describe('generator, driven by the design-language switch and --dl-* tokens', () => {
-  const withDl = (): Registry => ({
-    ...structuredClone(registry),
-    switch: { element: 'body', attribute: 'data-design-language', presence: 'default' },
-    knobs: [
-      ...structuredClone(registry.knobs),
-      {
-        id: 'button.controlRadius',
-        kind: 'token',
-        var: '--dl-ctl-radius',
-        classic: 'var(--buttons-border-radius, #{$x0_5})',
-        default: 'var(--buttons-border-radius, 999px)',
-        source: { file: 'src/core/Button/Button.module.scss' },
-      },
-    ],
-  });
-
-  test('selectors: body[data-design-language] turns the default look on, in both bundles', () => {
-    const sw = withDl().switch;
-    expect(switchSelectors(sw, false)).toEqual({ scope: 'body', defaults: 'body[data-design-language]' });
-    expect(switchSelectors(sw, true)).toEqual({ scope: 'body', defaults: 'body[data-design-language]' });
-    expect(switchSelectors({ ...sw, presence: 'classic' }, false).defaults).toBe('body:not([data-design-language])');
-  });
-
-  test('a --dl-* token knob keeps its name and is declared only under the switch, in the defaults layer', () => {
-    const out = renderAll(withDl()) as Record<string, string>;
-    for (const rel of [
-      'src/vanguard-config/vanguard-tokens.generated.css',
-      'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
-    ]) {
-      const css = out[rel];
-      expect(css).toContain(
-        '@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-ctl-radius: var(--buttons-border-radius, 999px);',
-      );
-      expect(css).not.toContain('vanguard.preset {');
-    }
-    expect(out['src/vanguard-config/knobs.generated.ts']).toContain(
-      "element: 'body', attribute: 'data-design-language', presence: 'default'",
+describe('switch selectors', () => {
+  test('presence mode (the design language): body[data-design-language] turns the default look on, both bundles', () => {
+    expect(switchSelectors(registry.switch, false)).toEqual({ scope: 'body', defaults: 'body[data-design-language]' });
+    expect(switchSelectors(registry.switch, true)).toEqual({ scope: 'body', defaults: 'body[data-design-language]' });
+    expect(switchSelectors({ ...registry.switch, presence: 'classic' }, false).defaults).toBe(
+      'body:not([data-design-language])',
     );
-    expect(out['src/vanguard-config/knobs.generated.ts']).toContain("'button.controlRadius': '--dl-ctl-radius'");
   });
 
-  test('value mode (today): library default unless classic; WordPress classic unless default', () => {
-    expect(switchSelectors(registry.switch, false)).toEqual({
+  test('value mode: library default unless classic; WordPress classic unless default', () => {
+    const sw = { element: 'html', attribute: 'data-vg-preset', presence: null } as const;
+    expect(switchSelectors(sw, false)).toEqual({
       scope: ':root',
       defaults: ':root',
       classicReset: ":root[data-vg-preset='classic']",
     });
-    expect(switchSelectors(registry.switch, true)).toEqual({
+    expect(switchSelectors(sw, true)).toEqual({
       scope: ':root',
       defaults: ":root[data-vg-preset='default']",
       classicReset: null,
     });
+  });
+
+  test('generated token CSS: the 84 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
+    for (const rel of [
+      'src/vanguard-config/vanguard-tokens.generated.css',
+      'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
+    ]) {
+      const css = read(rel);
+      expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
+      expect(css.match(/^ {4}--dl-/gm)?.length).toBe(84);
+      expect(css).not.toContain('vanguard.preset {');
+    }
   });
 });

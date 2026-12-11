@@ -3,12 +3,17 @@
  * `VanguardThemeProvider config={…}`. Pure module (no React, no DOM): it is the `@rankingcoach/vanguard/config` entry.
  * Token knobs live in plain CSS (`.vanguard/tokens.css`, `@layer vanguard.config`); see docs/config.md.
  */
-import { VANGUARD_PRESETS, type VanguardBehaviourKnobs, type VanguardComponentDefaults } from './knobs.generated';
+import {
+  VANGUARD_PRESET_SWITCH,
+  VANGUARD_PRESETS,
+  type VanguardBehaviourKnobs,
+  type VanguardComponentDefaults,
+} from './knobs.generated';
 
 export type { VanguardBehaviourKnobs, VanguardComponentDefaults, VanguardKnobId } from './knobs.generated';
 export { VANGUARD_TOKEN_KNOBS } from './knobs.generated';
 
-/** Master knob. `classic`: the Vanguard 4 look and behaviour. `default`: the 5.0 default skin. */
+/** Master knob. `classic`: the Vanguard 4 look and behaviour. `default`: the 5.0 default look (the design language). */
 export type VanguardPreset = keyof typeof VANGUARD_PRESETS;
 
 export interface VanguardProjectConfig {
@@ -29,9 +34,16 @@ export interface ResolvedVanguardConfig {
   behaviour: VanguardBehaviourKnobs;
 }
 
-/** Preset when no config names one: classic in the WordPress bundle (D7.3), default elsewhere. */
-export const defaultPreset = (): VanguardPreset =>
-  (import.meta.env.WORDPRESS_BUILD as boolean) ? 'classic' : 'default';
+/**
+ * Preset when neither a config nor the DOM switch names one, so it agrees with the token CSS. Presence switch (the
+ * design language): the absent attribute's preset, classic. Value switch: classic in the WordPress bundle (D7.3),
+ * default elsewhere.
+ */
+export const defaultPreset = (): VanguardPreset => {
+  const presence = (VANGUARD_PRESET_SWITCH as { presence: VanguardPreset | null }).presence;
+  if (presence) return presence === 'default' ? 'classic' : 'default';
+  return (import.meta.env.WORDPRESS_BUILD as boolean) ? 'classic' : 'default';
+};
 
 const mergeComponents = (base: VanguardComponentDefaults, over: VanguardComponentDefaults | undefined) => {
   if (!over) return base;

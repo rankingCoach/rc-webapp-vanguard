@@ -1,7 +1,7 @@
 # `.vanguard` config engine (5.0)
 
-Vanguard 5.0 has two looks: **classic** (the Vanguard 4 look and behaviour) and **default** (the 5.0 look; per D9 the
-team's design language is expected to become it). A project chooses between them, and tunes single knobs, with an
+Vanguard 5.0 has two looks: **classic** (the Vanguard 4 look and behaviour) and **default** (the 5.0 look: the design
+language, ported per D10). A project chooses between them, and tunes single knobs, with an
 optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
 unchanged and is not part of this engine.
 
@@ -27,6 +27,11 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
    4.x text. Unset = classic, computed on the element itself as before. The default look sets the token on the switch
    element in `@layer vanguard.defaults`. Names: `--vgk-<component>-<thing>` (strict: every `--vgk-*` in `src` must be
    registered), or an existing name from a registered namespace such as the design language's `--dl-*`, kept as is.
+   The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
+   `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
+   declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.
+   Variables a component sets for its own subtree (e.g. `--dl-tag-fill`) are not knobs: they are listed in
+   `componentScoped` with the `src` file that sets them; every `var(--dl-*)` in `src` must be one or the other.
 2. **prop**: a component's default prop. The component calls `useComponentDefaults('<Name>', props)`; the in-code
    default stays as the last resort and must equal the knob's `default` column. A prop passed on the instance always
    wins.
@@ -56,11 +61,16 @@ layers, replaces each `var(--vgk-…, X)` by `X` and requires the result to equa
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider
 both read it (`VANGUARD_PRESET_SWITCH`).
 
-1. Today, value mode: `<html data-vg-preset="classic|default">`. Absent: the bundle default (library: default look;
-   WordPress: classic, D7.3).
-2. Presence mode, e.g. the design language: `{ "element": "body", "attribute": "data-design-language", "presence":
-   "default" }`: attribute present = default look, absent = classic. Switching to it is a registry edit plus a
+1. Today (D10), presence mode on the design language's attribute: `{ "element": "body", "attribute":
+   "data-design-language", "presence": "default" }`: attribute present = default look, absent = classic, in both
+   bundles. rc-webapp's flag sets it; `DESIGN_LANGUAGE_BODY_ATTRIBUTE` (`src/helpers/is-design-language.ts`) and
+   `$design-language-selector` (`src/styles/_design-language.scss`) are gated to be the same switch.
+2. Value mode also works: e.g. `{ "element": "html", "attribute": "data-vg-preset", "presence": null }`, the value names
+   the preset, absent = the bundle default (library: default look; WordPress: classic, D7.3). A registry edit plus a
    regenerate; no code change.
+
+Component code that branches on the look: markup with `useHasDesignLanguageAttribute()` from
+`src/helpers/is-design-language.ts`, styles with `@include design-language { … }` from `src/styles/_design-language.scss`.
 
 The provider either drives or follows the switch:
 
@@ -93,7 +103,7 @@ html/react/.vanguard/
 import { defineVanguardConfig } from '@rankingcoach/vanguard/config';
 
 export default defineVanguardConfig({
-  preset: 'classic', // omit to follow the app's switch (e.g. its design-language flag)
+  preset: 'classic', // omit to follow the app's switch (its design-language flag on <body>)
   components: { Button: { size: 'large' } },
   behaviour: { 'button.hoverIconGrow': false },
 });
@@ -103,7 +113,7 @@ export default defineVanguardConfig({
 /* .vanguard/tokens.css: the first line is required */
 @layer vanguard.defaults, vanguard.preset, vanguard.config;
 @layer vanguard.config {
-  :root {
+  body {
     --vgk-button-radius: 6px;
   }
 }

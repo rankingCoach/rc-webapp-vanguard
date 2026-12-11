@@ -3,7 +3,7 @@
 import type { ButtonProps } from '../core/Button/Button';
 
 /** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */
-export const VANGUARD_PRESET_SWITCH = { element: 'html', attribute: 'data-vg-preset', presence: null } as const;
+export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'default' } as const;
 
 export type VanguardKnobId =
   | 'button.radius'
@@ -16,7 +16,91 @@ export type VanguardKnobId =
   | 'button.iconPosition'
   | 'button.textWrap'
   | 'button.rounded'
-  | 'button.hoverIconGrow';
+  | 'button.hoverIconGrow'
+  | 'dl.accent'
+  | 'dl.accentRgb'
+  | 'dl.accentStrong'
+  | 'dl.ctlRadius'
+  | 'dl.ctlCorner'
+  | 'dl.glass'
+  | 'dl.glassHov'
+  | 'dl.tint'
+  | 'dl.tintHov'
+  | 'dl.tintPress'
+  | 'dl.onDarkSec'
+  | 'dl.onDarkSecHov'
+  | 'dl.selected'
+  | 'dl.selectedFg'
+  | 'dl.selectedPress'
+  | 'dl.line'
+  | 'dl.hi'
+  | 'dl.hiOn'
+  | 'dl.hiSoft'
+  | 'dl.hiStrong'
+  | 'dl.warnFg'
+  | 'dl.warnSoft'
+  | 'dl.okFg'
+  | 'dl.okSoft'
+  | 'dl.neutralSoft'
+  | 'dl.errFg'
+  | 'dl.errSoft'
+  | 'dl.accentSoft'
+  | 'dl.scoreBad'
+  | 'dl.scoreBadFg'
+  | 'dl.scoreUnstable'
+  | 'dl.scoreUnstableFg'
+  | 'dl.scoreStable'
+  | 'dl.scoreStableFg'
+  | 'dl.scoreGood'
+  | 'dl.scoreGoodFg'
+  | 'dl.scoreExcellent'
+  | 'dl.scoreExcellentFg'
+  | 'dl.data'
+  | 'dl.dataAlt'
+  | 'dl.dataAltRgb'
+  | 'dl.dataAltStrong'
+  | 'dl.dataThird'
+  | 'dl.dataThirdRgb'
+  | 'dl.shCard'
+  | 'dl.shCtl'
+  | 'dl.shCtlHov'
+  | 'dl.shField'
+  | 'dl.shPop'
+  | 'dl.shCta'
+  | 'dl.veil'
+  | 'dl.loaderVeil'
+  | 'dl.shDark'
+  | 'dl.ring'
+  | 'dl.ringDark'
+  | 'dl.rXs'
+  | 'dl.rSm'
+  | 'dl.rMd'
+  | 'dl.rLg'
+  | 'dl.rXl'
+  | 'dl.r2xl'
+  | 'dl.rPill'
+  | 'dl.shellFg'
+  | 'dl.shellMuted'
+  | 'dl.shellSelectedBg'
+  | 'dl.shellSelectedFg'
+  | 'dl.shellSelectedBar'
+  | 'dl.shellSelectedRing'
+  | 'dl.shellItemRadius'
+  | 'dl.adoStrong'
+  | 'dl.cloudBase'
+  | 'dl.controlFill'
+  | 'dl.controlFillHov'
+  | 'dl.controlShadow'
+  | 'dl.controlShadowHov'
+  | 'dl.fieldShadow'
+  | 'dl.controlBlur'
+  | 'dl.controlFg'
+  | 'dl.skeletonFill'
+  | 'dl.skeletonShadow'
+  | 'dl.noticeFill'
+  | 'dl.noticeRadius'
+  | 'dl.noticeShadow'
+  | 'dl.noticeBlur';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -25,6 +109,90 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.letterSpacing': '--vgk-button-letter-spacing',
   'button.focusRingWidth': '--vgk-button-focus-ring-width',
   'button.focusRingOffset': '--vgk-button-focus-ring-offset',
+  'dl.accent': '--dl-accent',
+  'dl.accentRgb': '--dl-accent-rgb',
+  'dl.accentStrong': '--dl-accent-strong',
+  'dl.ctlRadius': '--dl-ctl-radius',
+  'dl.ctlCorner': '--dl-ctl-corner',
+  'dl.glass': '--dl-glass',
+  'dl.glassHov': '--dl-glass-hov',
+  'dl.tint': '--dl-tint',
+  'dl.tintHov': '--dl-tint-hov',
+  'dl.tintPress': '--dl-tint-press',
+  'dl.onDarkSec': '--dl-on-dark-sec',
+  'dl.onDarkSecHov': '--dl-on-dark-sec-hov',
+  'dl.selected': '--dl-selected',
+  'dl.selectedFg': '--dl-selected-fg',
+  'dl.selectedPress': '--dl-selected-press',
+  'dl.line': '--dl-line',
+  'dl.hi': '--dl-hi',
+  'dl.hiOn': '--dl-hi-on',
+  'dl.hiSoft': '--dl-hi-soft',
+  'dl.hiStrong': '--dl-hi-strong',
+  'dl.warnFg': '--dl-warn-fg',
+  'dl.warnSoft': '--dl-warn-soft',
+  'dl.okFg': '--dl-ok-fg',
+  'dl.okSoft': '--dl-ok-soft',
+  'dl.neutralSoft': '--dl-neutral-soft',
+  'dl.errFg': '--dl-err-fg',
+  'dl.errSoft': '--dl-err-soft',
+  'dl.accentSoft': '--dl-accent-soft',
+  'dl.scoreBad': '--dl-score-bad',
+  'dl.scoreBadFg': '--dl-score-bad-fg',
+  'dl.scoreUnstable': '--dl-score-unstable',
+  'dl.scoreUnstableFg': '--dl-score-unstable-fg',
+  'dl.scoreStable': '--dl-score-stable',
+  'dl.scoreStableFg': '--dl-score-stable-fg',
+  'dl.scoreGood': '--dl-score-good',
+  'dl.scoreGoodFg': '--dl-score-good-fg',
+  'dl.scoreExcellent': '--dl-score-excellent',
+  'dl.scoreExcellentFg': '--dl-score-excellent-fg',
+  'dl.data': '--dl-data',
+  'dl.dataAlt': '--dl-data-alt',
+  'dl.dataAltRgb': '--dl-data-alt-rgb',
+  'dl.dataAltStrong': '--dl-data-alt-strong',
+  'dl.dataThird': '--dl-data-third',
+  'dl.dataThirdRgb': '--dl-data-third-rgb',
+  'dl.shCard': '--dl-sh-card',
+  'dl.shCtl': '--dl-sh-ctl',
+  'dl.shCtlHov': '--dl-sh-ctl-hov',
+  'dl.shField': '--dl-sh-field',
+  'dl.shPop': '--dl-sh-pop',
+  'dl.shCta': '--dl-sh-cta',
+  'dl.veil': '--dl-veil',
+  'dl.loaderVeil': '--dl-loader-veil',
+  'dl.shDark': '--dl-sh-dark',
+  'dl.ring': '--dl-ring',
+  'dl.ringDark': '--dl-ring-dark',
+  'dl.rXs': '--dl-r-xs',
+  'dl.rSm': '--dl-r-sm',
+  'dl.rMd': '--dl-r-md',
+  'dl.rLg': '--dl-r-lg',
+  'dl.rXl': '--dl-r-xl',
+  'dl.r2xl': '--dl-r-2xl',
+  'dl.rPill': '--dl-r-pill',
+  'dl.shellFg': '--dl-shell-fg',
+  'dl.shellMuted': '--dl-shell-muted',
+  'dl.shellSelectedBg': '--dl-shell-selected-bg',
+  'dl.shellSelectedFg': '--dl-shell-selected-fg',
+  'dl.shellSelectedBar': '--dl-shell-selected-bar',
+  'dl.shellSelectedRing': '--dl-shell-selected-ring',
+  'dl.shellItemRadius': '--dl-shell-item-radius',
+  'dl.adoStrong': '--dl-ado-strong',
+  'dl.cloudBase': '--dl-cloud-base',
+  'dl.controlFill': '--dl-control-fill',
+  'dl.controlFillHov': '--dl-control-fill-hov',
+  'dl.controlShadow': '--dl-control-shadow',
+  'dl.controlShadowHov': '--dl-control-shadow-hov',
+  'dl.fieldShadow': '--dl-field-shadow',
+  'dl.controlBlur': '--dl-control-blur',
+  'dl.controlFg': '--dl-control-fg',
+  'dl.skeletonFill': '--dl-skeleton-fill',
+  'dl.skeletonShadow': '--dl-skeleton-shadow',
+  'dl.noticeFill': '--dl-notice-fill',
+  'dl.noticeRadius': '--dl-notice-radius',
+  'dl.noticeShadow': '--dl-notice-shadow',
+  'dl.noticeBlur': '--dl-notice-blur',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

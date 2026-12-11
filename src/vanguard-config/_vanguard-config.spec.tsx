@@ -8,7 +8,8 @@ import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardT
 import React from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
-import { VANGUARD_PRESETS } from './knobs.generated';
+import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
+import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS } from './knobs.generated';
 import { defineVanguardConfig, resolveVanguardConfig, type VanguardProjectConfig } from './vanguard-config';
 import {
   readPresetSwitch,
@@ -25,7 +26,7 @@ import {
  * .vanguard config engine (5.0, G3-CONFIG-ENGINE): resolution, the default-prop and behaviour hooks, the preset
  * attribute, and the Button proof (no config = unchanged output; knobs apply; instance props win).
  */
-afterEach(() => document.documentElement.removeAttribute(VANGUARD_PRESET_ATTRIBUTE));
+afterEach(() => document.body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE));
 
 const seen: unknown[] = [];
 afterEach(() => {
@@ -43,16 +44,20 @@ const PresetProbe = () => {
   seen.push(useVanguardPreset());
   return null;
 };
+const FlagProbe = () => {
+  seen.push(useHasDesignLanguageAttribute());
+  return null;
+};
 const BehaviourProbe = () => {
   seen.push(useVanguardBehaviour('button.hoverIconGrow'));
   return null;
 };
 
 describe('resolveVanguardConfig', () => {
-  test('no config: the library bundle preset (default) with its full behaviour map', () => {
+  test('no config: classic (the design-language switch absent = classic) with its full behaviour map', () => {
     const r = resolveVanguardConfig();
-    expect(r.preset).toBe('default');
-    expect(r.behaviour).toEqual(VANGUARD_PRESETS.default.behaviour);
+    expect(r.preset).toBe('classic');
+    expect(r.behaviour).toEqual(VANGUARD_PRESETS.classic.behaviour);
     expect(r.components).toEqual({});
   });
 
@@ -131,91 +136,97 @@ describe('useVanguardBehaviour', () => {
         <BehaviourProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen).toEqual([VANGUARD_PRESETS.default.behaviour['button.hoverIconGrow'], false]);
+    expect(seen).toEqual([VANGUARD_PRESETS.classic.behaviour['button.hoverIconGrow'], false]);
   });
 });
 
-describe('preset attribute', () => {
-  const html = document.documentElement;
+/** D10: the preset and rc-webapp's `body[data-design-language]` are one switch, in both directions. */
+describe('preset switch = body[data-design-language]', () => {
+  const body = document.body;
+  const on = () => body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE);
 
-  test('no config: <html> is not touched', () => {
+  test('the switch is the design-language body attribute, presence selects default', () => {
+    expect(VANGUARD_PRESET_SWITCH).toEqual({ element: 'body', attribute: 'data-design-language', presence: 'default' });
+  });
+
+  test('no config: the body is not touched', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
     render(<VanguardThemeProvider>x</VanguardThemeProvider>);
-    expect(html.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
+    expect(on()).toBe(true);
+    body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE);
+    render(<VanguardThemeProvider>y</VanguardThemeProvider>);
+    expect(on()).toBe(false);
   });
 
-  test('config sets data-vg-preset while mounted and restores the previous value on unmount', () => {
-    html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default');
-    const view = render(<VanguardThemeProvider config={{ preset: 'classic' }}>x</VanguardThemeProvider>);
-    expect(html.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('classic');
-    view.unmount();
-    expect(html.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('default');
+  test('preset -> attribute: default sets it, classic removes it, unmount restores the previous state', () => {
+    const dl = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(true);
+    dl.unmount();
+    expect(on()).toBe(false);
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    const classic = render(<VanguardThemeProvider config={{ preset: 'classic' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(false);
+    classic.unmount();
+    expect(on()).toBe(true);
   });
 
-  test('a config without preset writes nothing and resolves the bundle default', () => {
+  test('attribute -> preset: an externally set attribute (the app flag) selects the preset, live', async () => {
     render(
       <VanguardThemeProvider config={{}}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
-    expect(html.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
-    expect(seen.at(-1)).toBe('default');
-  });
-
-  test('a config without preset follows the switch when something else sets it (external driver)', async () => {
-    render(
-      <VanguardThemeProvider config={{ behaviour: {} }}>
-        <PresetProbe />
-      </VanguardThemeProvider>,
-    );
-    await act(async () => html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'classic'));
+    expect(on()).toBe(false);
     expect(seen.at(-1)).toBe('classic');
-    await act(async () => html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default'));
+    await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, true));
     expect(seen.at(-1)).toBe('default');
-    await act(async () => html.removeAttribute(VANGUARD_PRESET_ATTRIBUTE));
-    expect(seen.at(-1)).toBe('default');
+    await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false));
+    expect(seen.at(-1)).toBe('classic');
   });
 
-  test('an external switch already set before mount is read on the first render', () => {
-    html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'classic');
+  test('attribute set before mount is read on the first render', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
     render(
       <VanguardThemeProvider config={{}}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen[0]).toBe('classic');
-  });
-});
-
-describe('presence-mode switch (the design language: body[data-design-language] present = default look)', () => {
-  const DL: VanguardPresetSwitch = { element: 'body', attribute: 'data-design-language', presence: 'default' };
-  afterEach(() => document.body.removeAttribute(DL.attribute));
-
-  test('reads: attribute present = default, absent = classic', () => {
-    expect(readPresetSwitch(DL)).toBe('classic');
-    document.body.setAttribute(DL.attribute, '');
-    expect(readPresetSwitch(DL)).toBe('default');
+    expect(seen[0]).toBe('default');
   });
 
-  test('writes and undoes: classic removes the attribute, default adds it, undo restores', () => {
-    document.body.setAttribute(DL.attribute, '');
-    const undo = writePresetSwitch('classic', DL);
-    expect(document.body.hasAttribute(DL.attribute)).toBe(false);
+  test("G1's useHasDesignLanguageAttribute agrees with the preset the provider sets", () => {
+    render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <FlagProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  test('read / write / subscribe helpers on the switch', async () => {
+    expect(readPresetSwitch()).toBe('classic');
+    const undo = writePresetSwitch('default');
+    expect(readPresetSwitch()).toBe('default');
     undo();
-    expect(document.body.hasAttribute(DL.attribute)).toBe(true);
-    const undo2 = writePresetSwitch('default', DL);
-    expect(document.body.hasAttribute(DL.attribute)).toBe(true);
-    undo2();
-  });
-
-  test('notices an external flip (the app toggling the flag)', async () => {
+    expect(on()).toBe(false);
     const calls: (string | null)[] = [];
-    const stop = subscribePresetSwitch(() => calls.push(readPresetSwitch(DL)), DL);
-    document.body.toggleAttribute(DL.attribute, true);
+    const stop = subscribePresetSwitch(() => calls.push(readPresetSwitch()));
+    body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, true);
     await Promise.resolve();
-    document.body.toggleAttribute(DL.attribute, false);
+    body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false);
     await Promise.resolve();
     stop();
     expect(calls).toEqual(['default', 'classic']);
+  });
+
+  test('value mode still works for another switch (html, attribute value names the preset)', () => {
+    const sw: VanguardPresetSwitch = { element: 'html', attribute: 'data-vg-preset', presence: null };
+    expect(readPresetSwitch(sw)).toBeNull();
+    const undo = writePresetSwitch('classic', sw);
+    expect(document.documentElement.getAttribute('data-vg-preset')).toBe('classic');
+    expect(readPresetSwitch(sw)).toBe('classic');
+    undo();
+    expect(document.documentElement.hasAttribute('data-vg-preset')).toBe(false);
   });
 });
 
