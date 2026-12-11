@@ -1,11 +1,11 @@
 import React from "react";
 import { Input } from "../Input";
 import { within, expect, userEvent } from "storybook/test";
-import { Story, createMockOnChange, createMockOnFocus, createMockOnBlur } from "./_Input.default";
+import { Story, createMockOnValueChange, createMockOnFocus, createMockOnBlur } from "./_Input.default";
 
 export const WithEvents: Story = {
   args: {
-    onChange: createMockOnChange(),
+    onValueChange: createMockOnValueChange(),
     onFocus: createMockOnFocus(),
     onBlur: createMockOnBlur(),
     testId: "events-input",

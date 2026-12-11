@@ -15,8 +15,8 @@ describe('jsdom and :has() rules', () => {
     render(
       <div>
         {/* A numeric id is what sends nwsapi's `:has()` resolver into the rejected re-query. */}
-        <Input testId="digit-0" id="0" label="" value="1" onChange={() => {}} />
-        <Input testId="digit-1" id="1" label="" value="2" onChange={() => {}} onFocus={onFocus} />
+        <Input testId="digit-0" id="0" label="" value="1" onValueChange={() => {}} />
+        <Input testId="digit-1" id="1" label="" value="2" onValueChange={() => {}} onFocus={onFocus} />
       </div>,
     );
     const input = screen.getByTestId('digit-1').getElementsByTagName('input')[0];

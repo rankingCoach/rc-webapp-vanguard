@@ -100,7 +100,7 @@ export const TableToolbar = (props: TableToolbarProps) => {
             labelType={'hidden'}
             placeholder={searchOptions(options).placeholder ?? 'Search'}
             value={searchText}
-            onChange={(event) => onSearchTextChange(event.target.value)}
+            onValueChange={(value) => onSearchTextChange(value)}
             adornment={
               <Icon type={IconSize.small} color={'--n500'}>
                 {IconNames.search}

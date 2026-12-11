@@ -95,8 +95,8 @@ export const RteLinkEditor = (props: RteLinkEditorProps) => {
             value={editedLinkUrl}
             className={flexGrow1}
             placeholder={'https://www.google.com/'}
-            onChange={(event) => {
-              setEditedLinkUrl(event.target.value);
+            onValueChange={(value) => {
+              setEditedLinkUrl(value);
             }}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {

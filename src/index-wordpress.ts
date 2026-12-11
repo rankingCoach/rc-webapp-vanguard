@@ -51,8 +51,8 @@ export type { FormElementChildChange, FormElementProps } from './core/Form/FormE
 export { FormElement } from './core/Form/FormElement/FormElement.tsx';
 
 // Input
-export type { InputProps } from './core/Input/Input.tsx';
-export { Input } from './core/Input/Input.tsx';
+export type { InputProps } from './wordpress/Input.tsx';
+export { Input } from './wordpress/Input.tsx';
 
 // Link
 export type { LinkProps } from './core/Link/Link.tsx';
