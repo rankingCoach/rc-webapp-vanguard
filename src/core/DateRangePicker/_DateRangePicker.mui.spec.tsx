@@ -20,7 +20,7 @@ import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '../../../test-utils/test-utils';
 import { DateRangePickerMuiReference } from './_DateRangePicker.mui-reference';
-import { DateRangePicker, DateRangePickerProps } from './DateRangePicker';
+import { DateRangePicker, DateRangePickerProps, type DateRangePickerReturn } from './DateRangePicker';
 import { createDatePickerRange } from './date-range-picker-utils/date-range-picker-utils';
 
 // Each test opens the MUI calendar popper and drives real transitions (~1s isolated). In a full parallel
@@ -49,11 +49,20 @@ const getPopper = () => screen.getByRole('tooltip');
 // Vanguard class names on the dropdown (DateRangePicker.tsx), not MUI ones
 const isPresetDropdown = () => !!getPopper().querySelector('.date-range-picker-dropdown-predefined');
 
-const renderPicker = (props: Partial<DateRangePickerProps> = {}) =>
+const renderPicker = ({
+  onChange,
+  ...props
+}: Partial<DateRangePickerProps> & {
+  onChange?: (dates: DateRangePickerReturn, origin: 'MANUAL' | 'AUTOMATIC') => void;
+} = {}) =>
   render(
     <div>
       <button type={'button'}>{'outside'}</button>
-      <DateRangePicker testId={TEST_ID} {...props} />
+      <DateRangePicker
+        testId={TEST_ID}
+        {...props}
+        onValueChange={onChange ? (dates, details) => onChange(dates, details.origin) : undefined}
+      />
     </div>,
   );
 
@@ -523,7 +532,13 @@ describe('DateRangePicker contract: date view', () => {
   test('ranges without dates + later startDate/endDate props: switches to the date view with the passed range', async () => {
     const onChange = vi.fn();
     const ranges = [createDatePickerRange({ id: 'all', label: 'Everything' })];
-    const { rerender } = render(<DateRangePicker testId={TEST_ID} ranges={ranges} onChange={onChange} />);
+    const { rerender } = render(
+      <DateRangePicker
+        testId={TEST_ID}
+        ranges={ranges}
+        onValueChange={(value, details) => onChange?.(value, details.origin)}
+      />,
+    );
     await flush();
     expect(getRightInput()).toHaveValue('Everything');
     onChange.mockClear();
@@ -532,7 +547,7 @@ describe('DateRangePicker contract: date view', () => {
       <DateRangePicker
         testId={TEST_ID}
         ranges={ranges}
-        onChange={onChange}
+        onValueChange={(value, details) => onChange?.(value, details.origin)}
         startDate={new Date(2024, 1, 1)}
         endDate={new Date(2024, 1, 10)}
       />,

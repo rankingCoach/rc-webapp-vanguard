@@ -1,3 +1,9 @@
+import {
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  type ValueChangeHandler,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 import { OwnPopper as Popper } from '../../primitives/react/Popper/Popper';
 import { Fade } from '../../primitives/react/Transitions/Fade';
 import './DateRangePicker.scss';
@@ -39,6 +45,11 @@ import { a, useSpring } from 'react-spring';
  * */
 export type DateRangePickerState = 'date-range-picker' | 'static-range-picker';
 export type DateRangePickerReturn = { startDate?: Date; endDate?: Date };
+type DateRangePickerChangeOrigin = 'MANUAL' | 'AUTOMATIC';
+export type DateRangePickerChangeDetails = NonCancelableChangeDetails<'item-press' | 'imperative'> & {
+  origin: DateRangePickerChangeOrigin;
+};
+
 type OnDateRangeSelectedFull = (startDate: Date, endDate: Date) => void;
 type OnDateRangeSelectedEmpty = (startDate: undefined, endDate: undefined) => void;
 type OnDateRangeSelected = OnDateRangeSelectedEmpty | OnDateRangeSelectedFull;
@@ -57,7 +68,7 @@ export interface DateRangePickerProps {
   /**
    * Notifier parent component of changes in min/max dates that happen
    * */
-  onChange?: (dates: DateRangePickerReturn, source: 'MANUAL' | 'AUTOMATIC') => void;
+  onValueChange?: ValueChangeHandler<DateRangePickerReturn, DateRangePickerChangeDetails>;
   /**
    * Notifier parent component when the view state changes between calendar and static ranges
    * */
@@ -81,7 +92,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
   const {
     maxDate,
     minDate,
-    onChange,
+    onValueChange,
     onStateChange,
     onDateRangeSelected,
     ranges,
@@ -91,6 +102,11 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
     className,
     disabled,
   } = props;
+
+  const publishRange = (dates: DateRangePickerReturn, origin: DateRangePickerChangeOrigin, event?: Event) => {
+    const input = withoutCancel(detailsFromEvent(event ? 'item-press' : 'imperative', event));
+    onValueChange?.(dates, { ...input, origin } as DateRangePickerChangeDetails);
+  };
 
   const [, render] = useReducer((p) => !p, false);
 
@@ -245,7 +261,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
           endDate: endDate,
         });
         // defaultSet = true;
-        onChange && onChange({ startDate, endDate }, 'AUTOMATIC');
+        publishRange({ startDate, endDate }, 'AUTOMATIC');
       }
       if (!range) {
         if (!rightAbsoluteData.endDate && !rightAbsoluteData.startDate) {
@@ -342,7 +358,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
         endDate: endDate,
       });
       defaultSet = true;
-      onChange && onChange({ startDate, endDate }, 'AUTOMATIC');
+      publishRange({ startDate, endDate }, 'AUTOMATIC');
     }
     // no selected data? put today as a default
     if (!leftAbsoluteData.endDate && !leftAbsoluteData.startDate && !defaultSet) {
@@ -353,7 +369,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
         startDate: startDate,
         endDate: endDate,
       });
-      onChange && onChange({ startDate, endDate }, 'AUTOMATIC');
+      publishRange({ startDate, endDate }, 'AUTOMATIC');
       setDateRangePickerValue(dateRangePickerFormatter.formatDateRangePickerInput(startDate, endDate));
     }
   }, [staticRangesInternal]);
@@ -438,7 +454,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
     });
   };
 
-  const pickerChange = (e: DateRangePickerResp, pos: 'left' | 'right') => {
+  const pickerChange = (e: DateRangePickerResp, pos: 'left' | 'right', event?: Event) => {
     // Return early if disabled
     if (disabled) {
       return;
@@ -479,9 +495,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
     /**
      * Notify any listeners something was changed
      * */
-    if (onChange) {
-      onChange({ startDate, endDate }, 'MANUAL');
-    }
+    publishRange({ startDate, endDate }, 'MANUAL', event);
   };
 
   const handleDateCLick = (startDate: Date | undefined, endDate: Date | undefined) => {
@@ -666,7 +680,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
             >
               <div ref={popoverRef} className={'date-range-picker-dropdown-content'}>
                 <DateRangePickerBase
-                  onChange={(e) => pickerChange(e, 'left')}
+                  onNativeChange={(e, event) => pickerChange(e, 'left', event)}
                   view={'calendar'}
                   date={leftAbsoluteData}
                   condition={selectedState === 'static-range-picker'}
@@ -683,7 +697,7 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
                   }}
                 />
                 <DateRangePickerBase
-                  onChange={(e) => pickerChange(e, 'right')}
+                  onNativeChange={(e, event) => pickerChange(e, 'right', event)}
                   initialDate={rightAbsoluteData}
                   view={'predefined'}
                   staticRanges={staticRangesInternal}

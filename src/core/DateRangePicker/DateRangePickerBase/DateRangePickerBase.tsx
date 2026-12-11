@@ -1,13 +1,12 @@
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { DateRange, DateRangePickerResp, DateRangeView } from '@vanguard/DateRange/DateRange';
-import { ensureIsRealDate } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import { StaticRangeWithDefault } from '@vanguard/DateRangePicker/DateRangePicker.config';
 import { DateRangePickerNavigator } from '@vanguard/DateRangePicker/DateRangePickerBase/DateRangePickerNavigator';
+import { ensureIsRealDate } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import React, { useEffect, useMemo, useState } from 'react';
 import { InputRange, StaticRange } from 'react-date-range';
-
 import { MOMENT_DAY_OF_WEEK_START } from '../../../app-loaders/load-component/moment.config';
 
 export interface DateRangePickerBaseProps {
@@ -17,6 +16,7 @@ export interface DateRangePickerBaseProps {
   initialDate?: { startDate: Date | undefined; endDate: Date | undefined };
   date?: { startDate: Date | undefined; endDate: Date | undefined };
   onChange?: (e: DateRangePickerResp) => void;
+  onNativeChange?: (e: DateRangePickerResp, event?: Event) => void;
   onSelectionComplete?: (e: DateRangePickerResp) => void;
   minDate?: Date;
   maxDate?: Date;
@@ -25,7 +25,17 @@ export interface DateRangePickerBaseProps {
 }
 
 export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
-  const { condition, view, staticRanges, onChange, initialDate, onSelectionComplete, date, onDateClick } = props;
+  const {
+    condition,
+    view,
+    staticRanges,
+    onChange,
+    onNativeChange,
+    initialDate,
+    onSelectionComplete,
+    date,
+    onDateClick,
+  } = props;
   const [selectionCount, setSelectionCount] = useState(0);
   const { maxDate, minDate } = props;
   const [value, setValue] = useState<{ startDate: Date | undefined; endDate: Date | undefined }>({
@@ -90,6 +100,15 @@ export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
     setSelectionCount((prev) => prev + 1);
   };
 
+  const handleChange = (e: DateRangePickerResp, event?: Event) => {
+    const { startDate, endDate } = e.selection;
+    setValue({ startDate, endDate });
+    onDateClick?.(startDate, endDate, 'range');
+    const change = { selection: { startDate, endDate } };
+    onChange?.(change);
+    onNativeChange?.(change, event);
+  };
+
   return (
     <AnimatedConditional animation={'none'} condition={condition}>
       <DateRange
@@ -138,22 +157,8 @@ export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
             </div>
           );
         }}
-        onChange={(e) => {
-          const { startDate, endDate } = e.selection;
-          setValue({
-            startDate,
-            endDate,
-          });
-          onDateClick && onDateClick(startDate, endDate, 'range');
-          onChange &&
-            onChange({
-              selection: {
-                startDate: startDate,
-                endDate: endDate,
-              },
-            });
-          // save the absolute data
-        }}
+        onChange={onNativeChange ? undefined : handleChange}
+        onNativeChange={onNativeChange ? handleChange : undefined}
       />
     </AnimatedConditional>
   );

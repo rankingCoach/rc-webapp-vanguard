@@ -14,5 +14,5 @@ export const GoogleInsightsDateRangeForm = (props: PresenceInsightsDateRangeFilt
   const { onChange } = props;
   const { ranges, minDate, maxDate } = useRef(props).current;
 
-  return <DateRangePicker onChange={onChange} ranges={ranges} minDate={minDate} maxDate={maxDate} />;
+  return <DateRangePicker onValueChange={(value) => onChange?.(value)} ranges={ranges} minDate={minDate} maxDate={maxDate} />;
 };

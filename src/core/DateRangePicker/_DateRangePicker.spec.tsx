@@ -34,7 +34,7 @@ const DateRangeRenderHarness = (onChangeCb: (args: any) => void, props: DateRang
       <div>
         <DateRangePicker
           {...props}
-          onChange={(data) => {
+          onValueChange={(data) => {
             typeof onChangeCb === 'function' && onChangeCb(data);
             setData(data);
           }}
