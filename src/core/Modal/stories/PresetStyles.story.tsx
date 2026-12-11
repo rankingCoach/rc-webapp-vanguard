@@ -73,6 +73,9 @@ export const PresetStyles: Story = {
         await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
         veil.style.setProperty("--fn-shadow", "#102030");
         await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+        veil.style.setProperty("--fn-shadow", "initial");
+        expectedVeil.style.backgroundColor = "color-mix(in srgb, #263349 38%, transparent)";
+        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
       } finally {
         veil.style.removeProperty("--fn-shadow");
         expectedVeil.remove();

@@ -1,0 +1,87 @@
+import React from "react";
+import { StoryObj } from "@storybook/react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { TextTypes } from "../Text/Text";
+import { Modal } from "./Modal";
+import { ModalFooter } from "./ModalFooter/ModalFooter";
+import { ModalHeader } from "./Modalheader/ModalHeader";
+
+export default { title: "Vanguard/Modal/Appearance preset", component: Modal };
+
+export const AppearancePreset: StoryObj<typeof Modal> = {
+  args: { children: null },
+  render: () => (
+    <Modal fullscreen={false} onClose={() => {}} testId="appearance-dialog">
+      <ModalHeader
+        type="danger"
+        title="Remove item"
+        titleTextType={TextTypes.heading2}
+        closeFn={() => {}}
+        hideCloseButtonOnMobile={false}
+      />
+      <ModalFooter negative={{ text: "Cancel", cta: () => {} }} positive={{ text: "Remove", cta: () => {} }} />
+    </Modal>
+  ),
+  play: async ({ canvasElement }) => {
+    const dialog = within(canvasElement).getByTestId("appearance-dialog");
+    const title = within(dialog).getByRole("heading", { name: "Remove item" });
+    const disc = dialog.querySelector<HTMLElement>('[data-slot="modal-header-icon"]')!;
+    const legacy = within(dialog).getByTestId("modal-close-header-cta_button");
+    const managed = within(dialog).getByTestId("modal-close-cta_button");
+    const negative = within(dialog).getByRole("button", { name: "Cancel" });
+    const glyph = await waitFor(() => {
+      const svg = disc.querySelector("svg");
+      if (!svg) throw new Error("Modal header icon has not loaded");
+      return svg;
+    });
+    const ring = glyph.closest<HTMLElement>('[data-slot="icon"]')!;
+    const attribute = "data-design-language";
+    const previous = document.body.getAttribute(attribute);
+    document.body.removeAttribute(attribute);
+
+    try {
+      await expect(getComputedStyle(title).fontSize).not.toBe("20px");
+      await expect(getComputedStyle(ring).borderTopWidth).toBe("2px");
+      await expect(legacy.offsetWidth).toBe(40);
+
+      document.body.setAttribute(attribute, "");
+      await expect(getComputedStyle(title).fontSize).toBe("20px");
+      await expect(getComputedStyle(title).lineHeight).toBe("28px");
+      await expect(getComputedStyle(title).fontWeight).toBe("700");
+      await expect(getComputedStyle(disc).display).toBe("grid");
+      await expect(disc.offsetWidth).toBe(40);
+      await waitFor(() => expect(getComputedStyle(ring).borderTopWidth).toBe("0px"));
+      await expect(getComputedStyle(glyph).width).toBe("20px");
+      dialog.style.setProperty("--e500", "#102030");
+      await expect(getComputedStyle(glyph.querySelector("path")!).fill).toBe("rgb(16, 32, 48)");
+      await expect(getComputedStyle(disc).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+      await waitFor(() => expect([legacy.offsetWidth, managed.offsetWidth]).toEqual([32, 32]));
+      await expect(getComputedStyle(managed.querySelector("svg")!).width).toBe("18px");
+      await expect(getComputedStyle(legacy).borderTopWidth).toBe("0px");
+
+      dialog.style.setProperty("--button-default-background-color", "initial");
+      const expectedTint = document.createElement("span");
+      expectedTint.hidden = true;
+      expectedTint.style.backgroundColor = "var(--dl-tint)";
+      dialog.append(expectedTint);
+      try {
+        await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe(getComputedStyle(expectedTint).backgroundColor));
+        dialog.style.setProperty("--button-default-background-color", "#123456");
+        await waitFor(() => expect(getComputedStyle(negative).backgroundColor).toBe("rgb(18, 52, 86)"));
+      } finally {
+        expectedTint.remove();
+      }
+
+      await userEvent.tab();
+      legacy.focus();
+      await expect(legacy).toHaveFocus();
+      await expect(getComputedStyle(legacy).outlineStyle).toBe("solid");
+      await expect(getComputedStyle(legacy).boxShadow).not.toBe("none");
+    } finally {
+      dialog.style.removeProperty("--e500");
+      dialog.style.removeProperty("--button-default-background-color");
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  },
+};

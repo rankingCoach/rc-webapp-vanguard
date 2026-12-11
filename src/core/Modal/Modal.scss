@@ -305,6 +305,46 @@
   }
 }
 
+.modal-header .modal-header-close-btn,
+.rc-modal .modal-content > .modal-close-btn button[data-slot="button"] {
+  @include design-language {
+    width: var(--vgk-modal-close-button-size, 40px);
+    min-width: var(--vgk-modal-close-button-size, 40px);
+    height: var(--vgk-modal-close-button-size, 40px);
+    padding: var(--vgk-modal-close-button-padding, 0.75rem);
+    border-radius: var(--vgk-modal-close-button-radius, 50%);
+    border-width: var(--vgk-modal-close-button-border-width, 1px);
+
+    svg {
+      width: var(--vgk-modal-close-glyph-size, 24px);
+      height: var(--vgk-modal-close-glyph-size, 24px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      box-shadow: var(--vgk-modal-close-focus-ring, 0 0 0 2px currentColor);
+    }
+  }
+}
+
+.modal-header .modal-header-close-btn {
+  @include design-language {
+    background-color: var(--button-default-background-color, var(--vgk-modal-header-close-fill, transparent));
+
+    &:is(:hover, :active):not(:disabled):not(.disabled) {
+      background-color: var(--button-default-hover-background-color, var(--vgk-modal-header-close-hover-fill, transparent));
+      border-width: var(--vgk-modal-close-button-border-width, 1px);
+    }
+  }
+}
+
+.rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
+  @include design-language {
+    --muted-fill: var(--button-muted-background-color, var(--vgk-modal-close-fill, rgba(185, 197, 216, 0.25)));
+    --muted-fill-hover: var(--button-muted-hover-background-color, var(--vgk-modal-close-hover-fill, rgba(185, 197, 216, 0.16)));
+  }
+}
+
 // Opt-in fullscreen ↔ floating presentation, migrated from rc-webapp's AgentModal.
 // No sizing, positioning or transitions change for existing modal consumers.
 .rc-modal.modal-compact-enabled {

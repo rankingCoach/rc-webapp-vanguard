@@ -2,6 +2,13 @@
 @import '../../../styles/media-mixins';
 @import '@styles/design-language';
 
+$modal-header-icon-tones: (
+  danger: (var(--vgk-modal-header-danger-disc, transparent), var(--e500, var(--vgk-modal-header-danger-ink, currentColor))),
+  warn: (var(--vgk-modal-header-warn-disc, transparent), var(--w500, var(--vgk-modal-header-warn-ink, currentColor))),
+  success: (var(--vgk-modal-header-success-disc, transparent), var(--s500, var(--vgk-modal-header-success-ink, currentColor))),
+  info: (var(--vgk-modal-header-info-disc, transparent), var(--p500, var(--vgk-modal-header-info-ink, currentColor)))
+);
+
 .modal-header {
   position: relative;
 
@@ -14,6 +21,13 @@
 
   @include design-language {
     text-align: var(--vgk-modal-header-text-align, center);
+
+    @each $type, $tone in $modal-header-icon-tones {
+      &[data-type="#{$type}"] .modal-header-icon-container {
+        background: nth($tone, 1);
+        color: nth($tone, 2);
+      }
+    }
   }
 
   /**
@@ -32,12 +46,45 @@
       > .rc-text:empty {
         --modal-header-title-display: var(--vgk-modal-empty-title-display, block);
       }
+
+      > .rc-text {
+        text-align: var(--vgk-modal-header-text-align, center);
+      }
+
+      > .rc-text:is(.heading-2, .heading-3, .heading-4, .heading-5):not(:empty),
+      > .rc-text:empty + .rc-text {
+        --modal-header-title-weight: var(--vgk-modal-header-title-weight, bold);
+        font-size: var(--vgk-modal-header-title-size, 1rem);
+        line-height: var(--vgk-modal-header-title-line-height, 1.75rem);
+        font-weight: var(--modal-header-title-weight);
+        color: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-color, #263349)));
+      }
     }
 
     .modal-header-icon-container {
       display: flex;
       justify-content: center;
       width: 100%;
+
+      @include design-language {
+        display: var(--vgk-modal-header-disc-display, flex);
+        place-items: var(--vgk-modal-header-disc-placement, normal);
+        flex: var(--vgk-modal-header-disc-flex, 0 1 auto);
+        width: var(--vgk-modal-header-disc-width, 100%);
+        height: var(--vgk-modal-header-disc-height, auto);
+        border-radius: var(--vgk-modal-header-disc-radius, 0);
+
+        svg {
+          width: var(--vgk-modal-header-glyph-size, 16px);
+          height: var(--vgk-modal-header-glyph-size, 16px);
+          color: inherit;
+        }
+
+        svg,
+        svg path {
+          fill: var(--vgk-modal-header-glyph-fill, currentColor);
+        }
+      }
     }
   }
 

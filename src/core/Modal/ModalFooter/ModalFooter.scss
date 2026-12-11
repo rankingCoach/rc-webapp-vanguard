@@ -113,6 +113,31 @@
         min-height: var(--vgk-modal-footer-button-min-height, auto);
       }
 
+      .modal-footer-default-secondary-action:not(:disabled):not(.disabled) {
+        background-color: var(--button-default-background-color, var(--vgk-modal-footer-secondary-fill, transparent));
+        border-color: var(--vgk-modal-footer-secondary-border-color, transparent);
+        color: var(--button-default-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-color, #263349)));
+
+        [data-slot="text"] {
+          color: inherit;
+        }
+
+        svg {
+          color: inherit;
+        }
+
+        svg path {
+          fill: currentColor;
+        }
+
+        &:hover,
+        &:active {
+          background-color: var(--button-default-hover-background-color, var(--vgk-modal-footer-secondary-hover-fill, transparent));
+          border-color: var(--vgk-modal-footer-secondary-hover-border-color, transparent);
+          color: var(--button-default-hover-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-hover-color, #263349)));
+        }
+      }
+
       @media (max-width: 767px) {
         .modal-footer-group {
           flex-direction: var(--vgk-modal-footer-phone-group-direction, row);
