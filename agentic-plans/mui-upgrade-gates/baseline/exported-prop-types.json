@@ -162,6 +162,12 @@
           "prop": "onNodeToggle",
           "reason": "D8 (5.0): renamed to onExpandedChange(expanded, ChangeDetails); codemod controlled-props"
         }
+      ],
+      "RichTextEditor": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(html, NonCancelableChangeDetails with plainText); codemod controlled-props"
+        }
       ]
     }
   }

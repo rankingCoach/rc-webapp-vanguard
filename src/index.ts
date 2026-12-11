@@ -699,7 +699,7 @@ export type { LinkComponentProps } from './core/RcNavLink';
 export { RcNavLink } from './core/RcNavLink';
 
 // RichTextEditor
-export type { RichTextEditorAiProps, RichTextEditorProps } from './core/RichTextEditor';
+export type { RichTextEditorAiProps, RichTextEditorProps, RichTextEditorValueChangeDetails } from './core/RichTextEditor';
 export { RichTextEditor } from './core/RichTextEditor';
 export type { SanitizeHtmlOptions } from './helpers/sanitize-html';
 export { sanitizeHtml } from './helpers/sanitize-html';
