@@ -5151,8 +5151,8 @@
       "id": "slider.primaryRailFill",
       "kind": "token",
       "var": "--vgk-slider-primary-rail-fill",
-      "classic": "transparent",
-      "default": "var(--dl-line)",
+      "classic": "var(--vanguard-slider-primary-rail-theme-fill)",
+      "default": "initial",
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
@@ -5161,8 +5161,7 @@
           "var": "--fn-bg-var",
           "file": "src/core/Slider/Slider.scss",
           "selector": "body[data-design-language] .vng-slider-container.vng-slider-primary",
-          "property": "--vanguard-slider-rail-fill",
-          "restore": null
+          "property": "--vanguard-slider-rail-fill"
         }
       ]
     },
