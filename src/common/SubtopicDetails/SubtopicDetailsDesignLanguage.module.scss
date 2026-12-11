@@ -1,0 +1,113 @@
+@import "@styles/spacings";
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: $x2;
+}
+
+// The gauge at 96 px: Vanguard's ArcGauge draws a fixed 240 x 120 arc (a clip path in px, no size prop), so the arc is
+// scaled to 40 % inside a 96 x 48 box; its word is set at 30 px so it reads at 12 px after the scale
+.gauge {
+  flex: none;
+  width: 96px;
+  height: 48px;
+  overflow: hidden;
+
+  > * {
+    transform: scale(0.4);
+    transform-origin: top left;
+  }
+
+  :global(.rc-text) {
+    font-size: 30px !important;
+    line-height: 36px !important;
+  }
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+.topicLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x0_5;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fn-fg-light, var(--dl-fg-muted));
+
+  :global(.rc-text) {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  }
+}
+
+.name {
+  font-size: 20px !important;
+  line-height: 28px !important;
+  font-weight: 700 !important;
+  color: var(--heading-color, var(--fn-fg, var(--dl-fg))) !important;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
+
+.overline {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+}
+
+.quote {
+  padding-left: $x1_5;
+  border-left: 3px solid var(--dl-line, var(--fn-divider-gl));
+  font-size: 14px !important;
+  line-height: 21px !important;
+  font-style: italic;
+  color: var(--fn-fg, var(--dl-fg)) !important;
+}
+
+// The flat information tile with the bulb
+.recommendation {
+  display: flex;
+  gap: $x1_5;
+  padding: $x1_5 $x2;
+  border-radius: $x1_5;
+  background: var(--fn-bg-var, var(--dl-surface-variant));
+}
+
+.bulb {
+  flex: none;
+  margin-top: 1px;
+  color: var(--dl-accent, var(--p500));
+}
+
+.recommendationText {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_25;
+}
+
+.recommendationTitle {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: var(--fn-fg, var(--dl-fg)) !important;
+}
+
+.recommendationBody {
+  font-size: 14px !important;
+  line-height: 21px !important;
+  color: var(--fn-fg, var(--dl-fg)) !important;
+}
