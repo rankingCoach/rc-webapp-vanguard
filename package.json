@@ -1001,6 +1001,10 @@
       "types": "./dist/subpaths/common/SplitDialog.d.ts",
       "import": "./dist/subpaths/common/SplitDialog.js"
     },
+    "./common/StackedImagesPreview": {
+      "types": "./dist/subpaths/common/StackedImagesPreview.d.ts",
+      "import": "./dist/subpaths/common/StackedImagesPreview.js"
+    },
     "./common/StarAverage": {
       "types": "./dist/subpaths/common/StarAverage.d.ts",
       "import": "./dist/subpaths/common/StarAverage.js"
