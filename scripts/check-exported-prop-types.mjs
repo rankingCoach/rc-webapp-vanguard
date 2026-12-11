@@ -15,6 +15,8 @@
  *
  * Usage: node scripts/check-exported-prop-types.mjs [headTypesEntry]
  *   default head: <repo>/dist/types/index.d.ts (built). Exit 1 on any finding, 2 on setup errors.
+ *   The WordPress gate supplies its own pinned entry and checks existing prop types in both directions. It includes
+ *   exported props types and resolves the source entry with the project's path aliases (no build required).
  */
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -27,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const ts = require(path.join(ROOT, 'node_modules/typescript5'));
-// PROP_TYPES_CONFIG / PROP_TYPES_BASELINE_ENTRY: the script's self-test only (fake baseline, no npm pack).
+// PROP_TYPES_CONFIG selects the gate; PROP_TYPES_BASELINE_ENTRY supplies fake declarations for self-tests.
 const config = JSON.parse(
   fs.readFileSync(
     process.env.PROP_TYPES_CONFIG ?? path.join(ROOT, 'agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'),
@@ -40,9 +42,9 @@ if (!fs.existsSync(headEntry)) {
   process.exit(2);
 }
 
-const { package: pkg, version, sha256 } = config.baseline;
+const { package: pkg, version, sha256, entry = 'dist/types/index.d.ts' } = config.baseline;
 const cache = path.join(os.tmpdir(), 'vanguard-prop-type-baseline', sha256);
-const baselineEntry = process.env.PROP_TYPES_BASELINE_ENTRY ?? path.join(cache, 'package/dist/types/index.d.ts');
+const baselineEntry = process.env.PROP_TYPES_BASELINE_ENTRY ?? path.join(cache, 'package', entry);
 if (!fs.existsSync(baselineEntry)) {
   fs.mkdirSync(cache, { recursive: true });
   const out = execFileSync(
@@ -59,16 +61,35 @@ if (!fs.existsSync(baselineEntry)) {
   execFileSync('tar', ['-xzf', tgz, '-C', cache]);
 }
 
+const sourceConfigPath = config.sourceTsconfig && path.resolve(ROOT, config.sourceTsconfig);
+const sourceOptions = sourceConfigPath
+  ? ts.getParsedCommandLineOfConfigFile(sourceConfigPath, {}, {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+        throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+      },
+    }).options
+  : {};
+const sourcePaths = Object.fromEntries(
+  Object.entries(sourceOptions.paths ?? {}).map(([alias, targets]) => [
+    alias,
+    targets.map((target) => path.resolve(sourceOptions.baseUrl ?? path.dirname(sourceConfigPath), target)),
+  ]),
+);
 const options = {
+  ...sourceOptions,
   target: ts.ScriptTarget.ES2022,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
   jsx: ts.JsxEmit.ReactJSX,
   strict: true,
+  strictFunctionTypes: true,
+  strictNullChecks: true,
   skipLibCheck: true,
   noEmit: true,
   baseUrl: '/',
   paths: {
+    ...sourcePaths,
     BASELINE: [baselineEntry],
     HEAD: [headEntry],
     '*': [path.join(ROOT, 'node_modules/@types/*'), path.join(ROOT, 'node_modules/*')],
@@ -82,17 +103,33 @@ const namesFile = path.join(work, 'names.ts');
 fs.writeFileSync(namesFile, "import * as Old from 'BASELINE';\nimport * as New from 'HEAD';\nexport { Old, New };\n");
 let program = ts.createProgram([namesFile], options);
 let checker = program.getTypeChecker();
-const valueExports = (sf, name) => {
+const moduleExports = (sf, name) => {
   const imp = sf.statements.find((s) => ts.isImportDeclaration(s) && s.importClause.namedBindings.name.text === name);
   const mod = checker.getAliasedSymbol(checker.getSymbolAtLocation(imp.importClause.namedBindings.name));
-  return checker
-    .getExportsOfModule(mod)
-    .filter((s) => ((s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s).flags & ts.SymbolFlags.Value) !== 0)
-    .map((s) => s.name);
+  return new Map(
+    checker.getExportsOfModule(mod).map((symbol) => [
+      symbol.name,
+      symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol,
+    ]),
+  );
+};
+const isValue = (symbol) => !!(symbol?.flags & ts.SymbolFlags.Value);
+const isPropsType = (name, symbol) => config.strictProps && /Props$/.test(name) && !!(symbol?.flags & ts.SymbolFlags.Type);
+const typeReference = (namespace, name, symbol) => {
+  const arity = symbol.declarations?.find((declaration) => declaration.typeParameters?.length)?.typeParameters.length;
+  return `${namespace}.${name}${arity ? `<${Array(arity).fill('any').join(', ')}>` : ''}`;
 };
 let sf = program.getSourceFile(namesFile);
-const baselineNames = valueExports(sf, 'Old').filter((n) => /^[A-Z]/.test(n));
-const headNames = new Set(valueExports(sf, 'New'));
+const baselineExports = moduleExports(sf, 'Old');
+const headExports = moduleExports(sf, 'New');
+const baselineNames = [...baselineExports]
+  .filter(([name, symbol]) => (isValue(symbol) && (config.strictProps || /^[A-Z]/.test(name))) || isPropsType(name, symbol))
+  .map(([name]) => name);
+const headNames = new Set(
+  [...headExports]
+    .filter(([name, symbol]) => isValue(symbol) || (!isValue(baselineExports.get(name)) && isPropsType(name, symbol)))
+    .map(([name]) => name),
+);
 
 const changedAllow = config.allow.changed ?? {};
 // allow.removedProps (5.0, D8: renamed props are removed, no aliases): { Component: [{ prop, reason }] }.
@@ -124,7 +161,12 @@ const lines = [
   'type DOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;',
 ];
 for (const n of baselineNames) {
-  if (headNames.has(n)) lines.push(`export type O_${n} = CP<typeof Old.${n}>; export type N_${n} = CP<typeof New.${n}>;`);
+  if (headNames.has(n)) {
+    const oldSymbol = baselineExports.get(n);
+    const typeOf = (namespace, symbol) =>
+      isValue(oldSymbol) ? `CP<typeof ${namespace}.${n}>` : typeReference(namespace, n, symbol);
+    lines.push(`export type O_${n} = ${typeOf('Old', oldSymbol)}; export type N_${n} = ${typeOf('New', headExports.get(n))};`);
+  }
   if (headNames.has(n) && (changedAllow[n] || removedPropsAllow[n])) {
     const props = [...(changedAllow[n] ?? []), ...(removedPropsAllow[n] ?? [])].map((e) => JSON.stringify(e.prop));
     const keys = [...new Set(props)].join(' | ');
@@ -137,7 +179,7 @@ program = ts.createProgram([propsFile], options);
 checker = program.getTypeChecker();
 sf = program.getSourceFile(propsFile);
 const setup = ts
-  .getPreEmitDiagnostics(program)
+  .getPreEmitDiagnostics(program, sf)
   .filter((d) => d.file && d.file.fileName === propsFile)
   .map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '));
 if (setup.length) {
@@ -154,6 +196,8 @@ const renderDetail = (d) =>
   d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.kind === 'removed' ? `${d.prop}: removed` : d.text;
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
 const variants = (t) => (t.isUnion() ? t.types : [t]);
+// The checker encodes symbol-keyed members as __@name@id. They are never named JSX props.
+const isNamedProp = (name) => name !== 'key' && !/^__@.+@\d+$/.test(name);
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
 
 const findings = [];
@@ -185,7 +229,7 @@ for (const n of baselineNames) {
     const compatibleVariants = headVariants.filter((headVariant) => checker.isTypeAssignableTo(oldVariant, headVariant));
     const candidates = compatibleVariants.length ? compatibleVariants : headVariants;
     for (const { name } of checker.getPropertiesOfType(oldVariant)) {
-      if (name !== 'key' && !candidates.some((headVariant) => checker.getPropertyOfType(headVariant, name))) {
+      if (isNamedProp(name) && !candidates.some((headVariant) => checker.getPropertyOfType(headVariant, name))) {
         removed.add(name);
       }
     }
@@ -195,26 +239,35 @@ for (const n of baselineNames) {
   if (newIndex.length && !extraIndex(op).length) {
     details.push({ text: `new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]` });
   }
-  if (!checker.isTypeAssignableTo(op, np)) {
+  const propsAssignable = checker.isTypeAssignableTo(op, np);
+  if (!propsAssignable || config.strictProps) {
     for (const prop of checker.getPropertiesOfType(op)) {
-      if (prop.name === 'key') continue; // JSX always accepts key
+      if (!isNamedProp(prop.name)) continue;
       const headProp = checker.getPropertyOfType(np, prop.name);
       if (!headProp) continue; // listed above
-      if (prop.flags & ts.SymbolFlags.Optional && !(headProp.flags & ts.SymbolFlags.Optional)) {
-        details.push({ text: `${prop.name}: optional -> required` });
-      }
+      const oldOptional = !!(prop.flags & ts.SymbolFlags.Optional);
+      const newOptional = !!(headProp.flags & ts.SymbolFlags.Optional);
+      if (oldOptional && !newOptional) details.push({ text: `${prop.name}: optional -> required` });
+      if (config.strictProps && !oldOptional && newOptional) details.push({ text: `${prop.name}: required -> optional` });
       const ot = checker.getTypeOfSymbol(prop);
       const nt = checker.getTypeOfSymbol(headProp);
-      if (!checker.isTypeAssignableTo(ot, nt)) {
+      const anyChanged = !!(ot.flags & ts.SymbolFlags.Any) !== !!(nt.flags & ts.SymbolFlags.Any);
+      if (
+        !checker.isTypeAssignableTo(ot, nt) ||
+        (config.strictProps && (anyChanged || !checker.isTypeAssignableTo(nt, ot)))
+      ) {
         details.push({ kind: 'type', prop: prop.name, before: typeText(ot), after: typeText(nt) });
       }
     }
     for (const prop of checker.getPropertiesOfType(np)) {
-      if (!(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
+      if (isNamedProp(prop.name) && !(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
         details.push({ text: `${prop.name}: new required prop` });
       }
     }
-    if (!details.length) details.push({ text: 'props not assignable' });
+    if (!details.length && !propsAssignable) details.push({ text: 'props not assignable' });
+    else if (!details.length && config.strictProps && !checker.isTypeAssignableTo(np, op)) {
+      details.push({ text: 'props not mutually assignable' });
+    }
   }
   const entries = changedAllow[n] ?? [];
   const removedEntries = removedPropsAllow[n] ?? [];

@@ -57,6 +57,7 @@ const TABS_OWN_KEYS = [
   'tabs',
   'value',
   'onChange',
+  'onLegacyChange',
   'className',
   'testId',
   'keepInactiveTabsInDom',
@@ -133,7 +134,11 @@ const pickForwardedTabProps = (tab: TabProps): Partial<TabProps> => {
 
 const resolveValue = (tab: TabProps, index: number) => tab.value ?? index;
 
-export const Tabs = (props: TabsProps) => {
+type TabsControlProps = TabsProps & {
+  onLegacyChange?: (nextValue: any, event: React.SyntheticEvent) => void;
+};
+
+export const TabsControl = (props: TabsControlProps) => {
   const {
     tabs,
     value,
@@ -143,6 +148,7 @@ export const Tabs = (props: TabsProps) => {
     tabConfig,
     selectionFollowsFocus = false,
     onValueChange,
+    onLegacyChange,
     ariaLabel,
     wrapperClassName,
     tabListClassName,
@@ -201,6 +207,11 @@ export const Tabs = (props: TabsProps) => {
 
   const keyboardNavigation = useRef(false);
   const selectValue = (nextValue: any, event: React.SyntheticEvent, reason: TabsChangeDetails['reason']) => {
+    if (onLegacyChange) {
+      setInternalValue(nextValue);
+      onLegacyChange(nextValue, event);
+      return;
+    }
     const details = detailsFromEvent(reason, event) as TabsChangeDetails;
     if (reason === 'trigger-focus' && keyboardNavigation.current) details.source = 'keyboard';
     onValueChange?.(nextValue, details);
@@ -385,3 +396,5 @@ export const Tabs = (props: TabsProps) => {
     </ComponentContainer>
   );
 };
+
+export const Tabs = (props: TabsProps) => <TabsControl {...props} />;

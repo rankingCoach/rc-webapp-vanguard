@@ -11,11 +11,21 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
  */
 const script = path.join(__dirname, 'check-exported-prop-types.mjs');
 let dir: string;
-const dts = (props: string, fullType = false) =>
-  `import type React from 'react';\nexport declare const Comp: (props: ${fullType ? props : `{ ${props} }`}) => React.ReactElement;\n`;
-const run = (head: string, removedProps: Record<string, { prop: string; reason: string }[]>, fullType = false) => {
-  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head, fullType));
-  const config = { baseline: { package: 'x', version: '0', sha256: 'x' }, allow: { removed: {}, wasAny: {}, removedProps } };
+const dts = (props: string, fullType = false, name = 'Comp') =>
+  `import type React from 'react';\nexport declare const ${name}: (props: ${fullType ? props : `{ ${props} }`}) => React.ReactElement;\n`;
+const run = (
+  head: string,
+  removedProps: Record<string, { prop: string; reason: string }[]>,
+  fullType = false,
+  strictProps = false,
+  name = 'Comp',
+) => {
+  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head, fullType, name));
+  const config = {
+    baseline: { package: 'x', version: '0', sha256: 'x' },
+    allow: { removed: {}, wasAny: {}, removedProps },
+    strictProps,
+  };
   fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(config));
   const r = spawnSync('node', [script, path.join(dir, 'head.d.ts')], {
     encoding: 'utf8',
@@ -77,4 +87,22 @@ describe('check-exported-prop-types: removed props', () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain('NARROWED Comp: a: removed');
   });
+});
+
+it('checks lower-case components and widened props in strict mode', () => {
+  fs.writeFileSync(path.join(dir, 'baseline.d.ts'), dts('legacy?: string; width?: number', false, 'widget'));
+  const r = run('width?: number | string', {}, false, true, 'widget');
+  expect(r.code).toBe(1);
+  expect(r.out).toContain('widget: legacy: removed');
+  expect(r.out).toContain('width: number | undefined -> string | number | undefined');
+});
+
+it('rejects a retyped prop confined to one branch of a union in strict mode', () => {
+  fs.writeFileSync(
+    path.join(dir, 'baseline.d.ts'),
+    dts("{ kind: 'first'; width?: number } | { kind: 'second' }", true),
+  );
+  const r = run("{ kind: 'first'; width?: number | string } | { kind: 'second' }", {}, true, true);
+  expect(r.code).toBe(1);
+  expect(r.out).toContain('NARROWED Comp:');
 });
