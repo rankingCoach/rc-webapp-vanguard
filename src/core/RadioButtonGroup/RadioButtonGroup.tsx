@@ -17,9 +17,9 @@ import { Form } from '../Form/Form';
 import { RadioButtonControl, type RadioData } from '../RadioButton/RadioButton';
 
 export interface RadioButtonGroupProps<ValueType = string> {
-  /** `undefined` leaves the group uncontrolled. `null` controls it with no option selected. */
+  /** `undefined` leaves the group uncontrolled. `null` selects a null-valued option if present. */
   value?: ValueType | null;
-  /** Initial selection when uncontrolled. Omit it or pass `null` to start empty. */
+  /** Initial selection when uncontrolled. Omit it to start empty. */
   defaultValue?: ValueType | null;
   options: Array<RadioData<ValueType>>;
   groupLabel?: string;
@@ -48,7 +48,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
     name,
     onValueChange,
     value,
-    defaultValue = null,
+    defaultValue,
     direction,
     capitalizeOptions,
     testId,
@@ -61,7 +61,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
   } = props;
 
   const width = useWindowResize();
-  const [uncontrolledValue, setUncontrolledValue] = useState<ValueType | null>(() => defaultValue);
+  const [uncontrolledValue, setUncontrolledValue] = useState<ValueType | null | undefined>(() => defaultValue);
   const isControlled = value !== undefined;
   const selectedValue = isControlled ? value : uncontrolledValue;
 
@@ -154,7 +154,7 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
               inputName={name}
               labelText={radio.labelText}
               value={radio.value}
-              checked={selectedValue != null && selectedValue === radio.value}
+              checked={selectedValue !== undefined && selectedValue === radio.value}
               disabled={radio.disabled}
               labelClassName={radio.labelClassName}
               theme={theme}

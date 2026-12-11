@@ -59,6 +59,33 @@ describe('RadioButtonGroup value changes', () => {
     expect(monthly()).toBeChecked();
   });
 
+  it('selects a null-valued option when the controlled host echoes it', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const props = { name: 'period', options: [...options, { labelText: 'Any', value: null }], onValueChange };
+    const { rerender } = render(<RadioButtonGroup {...props} value="year" />);
+    const anyOption = screen.getByTestId('radio-button3');
+
+    await user.click(screen.getByText('Any'));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null, expect.objectContaining({ canceled: false }));
+    expect(annual()).toBeChecked();
+    expect(anyOption).not.toBeChecked();
+
+    rerender(<RadioButtonGroup {...props} value={null} />);
+    expect(annual()).not.toBeChecked();
+    expect(anyOption).toBeChecked();
+  });
+
+  it('starts empty with a null-valued option unless a default is supplied', () => {
+    const props = { name: 'period', options: [...options, { labelText: 'Any', value: null }] };
+    const { unmount } = render(<RadioButtonGroup {...props} />);
+    expect(screen.getByTestId('radio-button3')).not.toBeChecked();
+
+    unmount();
+    render(<RadioButtonGroup {...props} defaultValue={null} />);
+    expect(screen.getByTestId('radio-button3')).toBeChecked();
+  });
+
   it('lets an explicit undefined value start uncontrolled without a selection', async () => {
     const user = userEvent.setup();
     render(<RadioButtonGroup name="period" options={options} value={undefined} />);
