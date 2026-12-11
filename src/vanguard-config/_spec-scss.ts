@@ -5,20 +5,29 @@ import { compileString } from 'sass';
 
 /** Spec helper: compiles one SCSS file of src as the build does (the @styles alias, src/styles on the load path). */
 export const repoRoot = path.resolve(__dirname, '../..');
+const scssOptions = (file: string) => ({
+  url: pathToFileURL(path.join(repoRoot, file)),
+  loadPaths: [path.join(repoRoot, 'src/styles'), repoRoot],
+  importers: [
+    {
+      findFileUrl: (url: string) =>
+        url.startsWith('@styles/')
+          ? pathToFileURL(path.join(repoRoot, 'src/styles', url.slice('@styles/'.length)))
+          : null,
+    },
+  ],
+  logger: { warn: () => {} },
+});
 export const compileScssFile = (file: string): string =>
-  compileString(fs.readFileSync(path.join(repoRoot, file), 'utf8'), {
-    url: pathToFileURL(path.join(repoRoot, file)),
-    loadPaths: [path.join(repoRoot, 'src/styles'), repoRoot],
-    importers: [
-      {
-        findFileUrl: (url) =>
-          url.startsWith('@styles/')
-            ? pathToFileURL(path.join(repoRoot, 'src/styles', url.slice('@styles/'.length)))
-            : null,
-      },
-    ],
-    logger: { warn: () => {} },
-  }).css;
+  compileString(fs.readFileSync(path.join(repoRoot, file), 'utf8'), scssOptions(file)).css;
+/** Same compile with a source map, to trace a compiled declaration back to the SCSS line that wrote it. */
+export const compileScssFileWithMap = (file: string) => {
+  const out = compileString(fs.readFileSync(path.join(repoRoot, file), 'utf8'), {
+    ...scssOptions(file),
+    sourceMap: true,
+  });
+  return { css: out.css, map: out.sourceMap! };
+};
 
 /** Removes CSS comments, string-aware: a quoted `/*` or `*\/` opens or closes nothing (R1-17 F5). */
 export const stripCssComments = (css: string): string => {

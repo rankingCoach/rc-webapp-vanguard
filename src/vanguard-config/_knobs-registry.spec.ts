@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
-import { BASELINE, LAYERS, readRegistry, renderAll, switchSelectors } from '../../scripts/generate-vanguard-config.mjs';
+import {
+  BASELINE,
+  knobValue,
+  LAYERS,
+  readRegistry,
+  renderAll,
+  switchSelectors,
+} from '../../scripts/generate-vanguard-config.mjs';
 import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '../helpers/is-design-language';
 import { compileScssFile, stripCssComments } from './_spec-scss';
 
@@ -20,6 +27,7 @@ type Knob = {
   prop?: string;
   classic: unknown;
   default: unknown;
+  dark?: string;
   source: { file: string; match?: string };
 };
 
@@ -214,7 +222,7 @@ describe('knob registry', () => {
       { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
     ).css;
     const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()]);
-    const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, k.default]);
+    const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
     expect(knobbed.length).toBe(84);
   });

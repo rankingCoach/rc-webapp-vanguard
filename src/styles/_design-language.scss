@@ -47,8 +47,9 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-ctl-radius: var(--buttons-border-radius, 999px);
   --dl-ctl-corner: var(--button-corner-shape, round);
 
-  --dl-glass: rgba(255, 255, 255, 0.72);
-  --dl-glass-hov: rgba(255, 255, 255, 0.94);
+  // scheme pairs (dark-ready contract): light-dark() follows the inherited color-scheme, like the host's --fn-* tokens
+  --dl-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(24, 33, 47, 0.72));
+  --dl-glass-hov: light-dark(rgba(255, 255, 255, 0.94), rgba(24, 33, 47, 0.94));
   --dl-tint: rgba(80, 101, 134, 0.08);
   --dl-tint-hov: rgba(80, 101, 134, 0.14);
   --dl-tint-press: rgba(80, 101, 134, 0.2);

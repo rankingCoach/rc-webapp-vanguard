@@ -92,6 +92,14 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
     and the same for `dist-wordpress/vanguard.css`; both "identical", 0 `error TS` in the logs.
 11. Report: delete the host sheet rows you ported (rc-webapp follow-up), list rows left.
 
+## Dark-ready pairs (default look only)
+
+A token knob with a `dark` field is a scheme pair: the generator emits `light-dark(<default>, <dark>)` under the switch,
+resolved by the inherited `color-scheme` like the host's `--fn-*` tokens. `default` stays the light value (light look
+unchanged), classic never reads it, and a paired knob emits even when its default equals classic. `dark` is a plain
+colour literal (no `var()`: the reseller variable stays outermost at the read). `_dark-contract.spec.ts` resolves all
+four look × scheme combos and gates `dark-fixed-colour-debt.json` (only shrinks). Recipe: `design/dark-ready-audit.md`.
+
 ## The DOM switch
 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider

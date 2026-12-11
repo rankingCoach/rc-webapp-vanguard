@@ -261,6 +261,7 @@
       "var": "--dl-glass",
       "classic": "unset",
       "default": "rgba(255, 255, 255, 0.72)",
+      "dark": "rgba(24, 33, 47, 0.72)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-glass:"
@@ -272,6 +273,7 @@
       "var": "--dl-glass-hov",
       "classic": "unset",
       "default": "rgba(255, 255, 255, 0.94)",
+      "dark": "rgba(24, 33, 47, 0.94)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-glass-hov:"
