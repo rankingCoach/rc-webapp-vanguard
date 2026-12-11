@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
+import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
+import { createElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { useDynamicImport } from './use-dynamic-import';
 
 // A real asset that the module-level `import.meta.glob('./assets/**/*.*')`
@@ -104,5 +105,43 @@ describe('useDynamicImport', () => {
 
     expect(a.result.current.SvgIcon).toBe(b.result.current.SvgIcon);
     expect(a.result.current.SvgIcon.length).toBeGreaterThan(0);
+  });
+
+  // R1 finding 4: host-resolved URLs belong to their environment, not to the module-wide cache.
+  describe('host assets (VanguardEnvironment.resolveAsset)', () => {
+    const HOST_ASSET = '__host-only-asset__.svg';
+    const withResolver =
+      (resolveAsset: (name: string) => string) =>
+      ({ children }: { children?: ReactNode }) =>
+        createElement(VanguardEnvironmentProvider, { value: { resolveAsset } }, children);
+
+    it('gives two providers with different resolvers their own URL for the same name', async () => {
+      const a = renderHook(() => useDynamicImport(HOST_ASSET), { wrapper: withResolver((n) => `/theme-a/${n}`) });
+      await waitFor(() => expect(a.result.current.SvgIcon).toBe(`/theme-a/${HOST_ASSET}`));
+      const b = renderHook(() => useDynamicImport(HOST_ASSET), { wrapper: withResolver((n) => `/theme-b/${n}`) });
+      await waitFor(() => expect(b.result.current.SvgIcon).toBe(`/theme-b/${HOST_ASSET}`));
+    });
+
+    it('follows a resolver that changes in a mounted root', async () => {
+      let theme = 'a';
+      const resolvers = { a: (n: string) => `/theme-a/${n}`, b: (n: string) => `/theme-b/${n}` };
+      const wrapper = ({ children }: { children?: ReactNode }) =>
+        createElement(
+          VanguardEnvironmentProvider,
+          { value: { resolveAsset: resolvers[theme as 'a' | 'b'] } },
+          children,
+        );
+      const { result, rerender } = renderHook(() => useDynamicImport(HOST_ASSET), { wrapper });
+      await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-a/${HOST_ASSET}`));
+      theme = 'b';
+      rerender();
+      await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-b/${HOST_ASSET}`));
+    });
+
+    it('still prefers a bundled asset over the resolver', async () => {
+      const { result } = renderHook(() => useDynamicImport(REAL_ASSET), { wrapper: withResolver((n) => `/host/${n}`) });
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(result.current.SvgIcon).not.toBe(`/host/${REAL_ASSET}`);
+    });
   });
 });
