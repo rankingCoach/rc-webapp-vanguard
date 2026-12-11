@@ -150,3 +150,13 @@ export const detailsFromEvent = <Reason extends string>(
   const mapped = LEGACY_REASON_TO_CHANGE_REASON[reason] ?? reason;
   return createChangeDetails(mapped, { event: native as never, source: sourceOf(native) });
 };
+
+/** Details of a component that cannot stop a change (it commits before reporting): no `cancel` / `canceled`. */
+export type NonCancelableChangeDetails<Reason extends string = string> = Reason extends unknown
+  ? Omit<ChangeDetails<Reason>, 'cancel' | 'canceled'>
+  : never;
+
+export const withoutCancel = <Reason extends string>(
+  details: ChangeDetails<Reason>,
+): NonCancelableChangeDetails<Reason> =>
+  ({ reason: details.reason, event: details.event, source: details.source }) as NonCancelableChangeDetails<Reason>;

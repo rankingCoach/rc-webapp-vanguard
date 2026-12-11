@@ -3,6 +3,7 @@ import {
   type ChangeDetails,
   createChangeDetails,
   detailsFromEvent,
+  withoutCancel,
   LEGACY_REASON_TO_CHANGE_REASON,
   type ValueChangeHandler,
 } from './change-details';
@@ -62,5 +63,12 @@ describe('change-details (5.0 contract)', () => {
     expect(press.event).toBe(click);
     expect(press.source).toBe('mouse');
     expect(detailsFromEvent('imperative').source).toBe('programmatic');
+  });
+  it('withoutCancel: details of a component that cannot stop the change carry no cancel / canceled', () => {
+    const click = new MouseEvent('click');
+    const details = withoutCancel(detailsFromEvent('press', click));
+    expect(details).toEqual({ reason: 'press', event: click, source: 'mouse' });
+    expect('cancel' in details).toBe(false);
+    expect('canceled' in details).toBe(false);
   });
 });
