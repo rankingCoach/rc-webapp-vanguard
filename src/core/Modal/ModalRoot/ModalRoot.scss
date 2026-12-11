@@ -1,4 +1,5 @@
 @import "@styles/color-functions";
+@import "@styles/design-language";
 @import "@styles/spacings";
 /**
  * A div that stores all the modals
@@ -32,6 +33,12 @@
 .modalRoot.modalRoot-compact {
   background-color: transparent;
   pointer-events: none;
+}
+
+.modalRoot:not(.modalRoot-compact):not(:has(.modal-backdrop-immersive)) {
+  @include design-language {
+    background-color: var(--vgk-modal-veil, rc_transparent(--fn-shadow, 0.4));
+  }
 }
 
 // Large expanded stacks share one tab row instead of accumulating rear strips.
