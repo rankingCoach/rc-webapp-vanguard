@@ -137,7 +137,7 @@ describe('controlled-props: input → output', () => {
     [
       'Slider: a handler named value gets a non-shadowing parameter name',
       `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onChange={value} />`,
-      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => value(details.event, nextValue, details.activeThumb)} />`,
+      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => value(details.event, nextValue)} />`,
     ],
     [
       'PopoverModal: a handler declared as a function in the file is called directly',
@@ -184,6 +184,29 @@ describe('controlled-props: input → output', () => {
       const once = run(input).output;
       expect(run(once).output).toBe(once);
     }
+  });
+});
+
+describe('controlled-props: adapter arity', () => {
+  it('passes no arguments to a zero-argument prop after migration', () => {
+    const input = `${imp('CheckBox')}interface Props { toggle: () => void }
+function Demo({ toggle }: Props) { return <CheckBox onChange={toggle} />; }`;
+    expect(run(input).output).toBe(`${imp('CheckBox')}interface Props { toggle: () => void }
+function Demo({ toggle }: Props) { return <CheckBox onCheckedChange={() => toggle?.()} />; }`);
+  });
+
+  it('keeps only the event for a handler with one declared parameter', () => {
+    const input = `${imp('ToggleButtonGroup')}const track = (event: Event) => {};
+<ToggleButtonGroup onChange={track} />;`;
+    expect(run(input).output).toBe(`${imp('ToggleButtonGroup')}const track = (event: Event) => {};
+<ToggleButtonGroup onValueChange={(_value, details) => track(details.event)} />;`);
+  });
+
+  it('preserves all mapped arguments for a rest-parameter handler', () => {
+    const input = `${imp('ToggleButtonGroup')}const track = (...args: unknown[]) => {};
+<ToggleButtonGroup onChange={track} />;`;
+    expect(run(input).output).toBe(`${imp('ToggleButtonGroup')}const track = (...args: unknown[]) => {};
+<ToggleButtonGroup onValueChange={(value, details) => track(details.event, value)} />;`);
   });
 });
 

@@ -301,6 +301,14 @@ const isLocalFunction = (checker, expr) => {
   return Boolean(init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)));
 };
 
+const adapterArguments = (expr, args, checker) => {
+  const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
+  if (!signatures.length || signatures.some((sig) => sig.getDeclaration()?.parameters?.some((p) => p.dotDotDotToken)))
+    return args;
+  const maxParameters = Math.max(...signatures.map((sig) => sig.getParameters().length));
+  return args.slice(0, maxParameters);
+};
+
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
 const buildAdapter = (exprText, isSimple, handler, defined, taken, capture) => {
   if (handler.args.some((a) => a === null))
@@ -445,8 +453,9 @@ export const createTransform =
                 capture = writes.has(checker.getSymbolAtLocation(binding));
               }
             }
+            const adapter = { ...handler, args: adapterArguments(expr, handler.args, checker) };
             result = buildAdapter(
-              expr.getText(sf), isSimple, handler, isLocalFunction(checker, expr), identifiersIn(expr), capture,
+              expr.getText(sf), isSimple, adapter, isLocalFunction(checker, expr), identifiersIn(expr), capture,
             );
             mode = 'adapter';
           }
