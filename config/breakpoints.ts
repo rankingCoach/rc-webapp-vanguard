@@ -7,7 +7,9 @@
  *    - To get width while resizing the window use "useWindowResize" html/react/src/custom-hooks/use-window.resize.ts
  */
 export const breakpoints = {
+  phone: 425,
   mobile: 767,
   tablet: 1025,
   desktop: 1200,
+  wide: 1440,
 };

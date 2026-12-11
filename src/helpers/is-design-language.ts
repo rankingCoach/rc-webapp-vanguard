@@ -1,0 +1,66 @@
+import { useSyncExternalStore } from 'react';
+
+/**
+ * The DOM-only part of rc-webapp's src/helpers/is-design-language.ts (names and behaviour unchanged), for components
+ * moved into Vanguard `common`. The decision itself (feature flag AI.AGENT.DESIGNLANGUAGE and ado mode, then
+ * `setDesignLanguageBodyAttributes`) reads the store and the agents package and stays in rc-webapp: Vanguard only
+ * follows the body attribute rc-webapp sets.
+ */
+
+/** The body attribute every rule of rc-webapp's design-language-global.scss is scoped under. */
+export const DESIGN_LANGUAGE_BODY_ATTRIBUTE = 'data-design-language';
+
+const DARK_SCHEME_MEDIA_QUERY = '(prefers-color-scheme: dark)';
+
+/**
+ * True when the page renders dark: the owner chose Dark, or System on a dark OS (rc-webapp writes the choice to
+ * `<html data-color-scheme>`).
+ */
+export const isDarkColorScheme = (): boolean => {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+  const colorScheme = document.documentElement.dataset.colorScheme;
+  if (colorScheme === 'dark') {
+    return true;
+  }
+  return colorScheme === 'system' && window.matchMedia?.(DARK_SCHEME_MEDIA_QUERY).matches === true;
+};
+
+const subscribeToColorScheme = (onChange: () => void): (() => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-scheme'] });
+  const darkSchemeMediaQuery = window.matchMedia?.(DARK_SCHEME_MEDIA_QUERY);
+  darkSchemeMediaQuery?.addEventListener?.('change', onChange);
+  return () => {
+    observer.disconnect();
+    darkSchemeMediaQuery?.removeEventListener?.('change', onChange);
+  };
+};
+
+/** The live dark/light state of the page; re-renders when the owner switches the scheme. */
+export const useIsDarkColorScheme = (): boolean =>
+  useSyncExternalStore(subscribeToColorScheme, isDarkColorScheme, () => false);
+
+/** The design language decision: the flag AND ado mode, and never in dark mode. */
+export const isDesignLanguageOn = (
+  hasDesignLanguageFlag: boolean,
+  adoMode: boolean,
+  darkColorScheme: boolean,
+): boolean => hasDesignLanguageFlag && adoMode && !darkColorScheme;
+
+const isDesignLanguageAttributeSet = (): boolean =>
+  typeof document !== 'undefined' && document.body?.hasAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === true;
+
+const subscribeToDesignLanguageAttribute = (onChange: () => void): (() => void) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.body, { attributes: true, attributeFilter: [DESIGN_LANGUAGE_BODY_ATTRIBUTE] });
+  return () => observer.disconnect();
+};
+
+/**
+ * Whether the design language is on for the page: the body attribute rc-webapp's CustomerLayout sets. Components that
+ * change markup for the design language (not only styles) read this, so the one attribute switches everything.
+ */
+export const useHasDesignLanguageAttribute = (): boolean =>
+  useSyncExternalStore(subscribeToDesignLanguageAttribute, isDesignLanguageAttributeSet, () => false);

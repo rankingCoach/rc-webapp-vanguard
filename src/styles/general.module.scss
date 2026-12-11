@@ -28,20 +28,23 @@
 @include sizes;
 @include spacingVerticalHorizontal;
 
-// Generate responsive classes
+// Generate responsive classes. `wide` exists for include-media (`media("<=wide")`) only: no `*-wide-*` utility classes,
+// so adding it to $breakpoints left vanguard.css unchanged.
 @each $breakpoint, $breakpointValue in $breakpoints {
-  @include media("<#{$breakpointValue}") {
-    @include alignClasses($breakpoint);
-    @include cols($breakpoint);
-    @include display($breakpoint);
-    @include flexDirection($breakpoint);
-    @include flexOpts($breakpoint);
-    @include offset($breakpoint);
-    @include positions($breakpoint);
-    @include spacing($breakpoint);
-    @include spacingWithPosition($breakpoint);
-    @include sizes($breakpoint);
-    @include spacingVerticalHorizontal($breakpoint);
+  @if $breakpoint != wide {
+    @include media("<#{$breakpointValue}") {
+      @include alignClasses($breakpoint);
+      @include cols($breakpoint);
+      @include display($breakpoint);
+      @include flexDirection($breakpoint);
+      @include flexOpts($breakpoint);
+      @include offset($breakpoint);
+      @include positions($breakpoint);
+      @include spacing($breakpoint);
+      @include spacingWithPosition($breakpoint);
+      @include sizes($breakpoint);
+      @include spacingVerticalHorizontal($breakpoint);
+    }
   }
 }
 

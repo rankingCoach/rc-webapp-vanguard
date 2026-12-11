@@ -1,0 +1,37 @@
+@import "spacings";
+
+// Vanguard Button radius (`--buttons-border-radius`, 4px in the RC theme = Vanguard's default $x0_5). Used as
+// the concentric inner radius of media flush inside a card; reseller pill-button themes keep their own.
+$button-radius: $x0_5;
+
+// ONE card padding and ONE compact padding (small nested tiles, rows). Never a third.
+$card-padding: $x2;
+$card-padding-compact: $x1;
+
+// Owner-set radii (2026-10-14): card 16px, compact tile 12px. Components reference the names and never
+// do math on spacing tokens.
+$card-radius: $x2;
+$card-radius-compact: $x1_5;
+
+// Concentric card radius (owner, 2026-10-14): a card whose corner is hugged by a rounded inset (a thumbnail tile at
+// the compact padding) = inset radius + padding = 20px. Computed once here; cards without such an inset keep $card-radius.
+$card-radius-around-thumbnail: $card-radius-compact + $card-padding-compact;
+
+// THE card shadow (owner 2026-10-14): top-level chat cards sit elevated on `--fn-bg-surface`; nested tiles and
+// canvas-internal cards stay flat.
+// `--fn-shadow-rgb` flips with the theme. Under the design language `--dl-sh-card` (the KI-Sichtbarkeit shadow,
+// src/styles/_design-language.scss) replaces it; without the attribute the variable is unset and today's value applies.
+$card-shadow: var(
+  --dl-sh-card,
+  0 $x0_25 $x0_25 rgba(var(--fn-shadow-rgb), 0.08),
+  0 $x0_5 $x1 rgba(var(--fn-shadow-rgb), 0.05),
+  0 $x1 $x3 rgba(var(--fn-shadow-rgb), 0.03)
+);
+
+// Muted icon buttons floating over a photo or card edge: soft halo so they stay legible on light and dark media.
+$floating-button-shadow:
+  0 0 $x0_5 0 rgba(var(--fn-shadow-rgb), 0.08),
+  0 0 $x2 $x0_5 rgba(var(--fn-shadow-rgb), 0.05);
+
+// The widest a chat widget grows: the chat column's capture width (66 * $x1 = 528px). Narrower containers shrink it.
+$chat-widget-max-width: 66 * $x1;
