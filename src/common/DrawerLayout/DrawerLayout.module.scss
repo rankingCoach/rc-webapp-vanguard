@@ -4,7 +4,7 @@
 // The drawer shell (sweep P25, SWP-52): the paper's own surface, a column as high as the paper; the body grows and the
 // footer stays pinned at the bottom of the paper's scroller (Vanguard's `drawer_` grid scrolls).
 .drawer {
-  @include card-ground;
+  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

@@ -7,7 +7,7 @@
 }
 
 .disc {
-  @include empty-block-disc(neutral);
+  @include empty-block-disc(neutral, $switch-scoped: false);
 }
 
 .danger {
@@ -15,11 +15,11 @@
 }
 
 .title {
-  @include empty-block-title;
+  @include empty-block-title($switch-scoped: false);
 }
 
 .text {
-  @include empty-block-text;
+  @include empty-block-text($switch-scoped: false);
 }
 
 .actions {

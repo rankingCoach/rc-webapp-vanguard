@@ -99,7 +99,7 @@
     --dl-control-shadow-hov: var(--dl-sh-ctl-hov);
     --dl-field-shadow: var(--dl-sh-field);
     --dl-control-blur: none;
-    --dl-control-fg: var(--fn-fg, #263349);
+    --dl-control-fg: var(--fn-fg, var(--dl-fg));
     --dl-skeleton-fill: var(--dl-glass);
     --dl-skeleton-shadow: var(--dl-sh-field);
     --dl-notice-fill: var(--dl-glass);

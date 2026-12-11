@@ -208,18 +208,25 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 // Controls placed straight on the cloud: glass (GEN rule 3). The glass takes no backdrop blur: behind it is only the
 // soft cloud, which a blur leaves unchanged, while every blurred control re-blurs on each scroll step and each frame of
 // the animated cloud (scroll jank on the Ado dashboard). The 72 % white fill alone gives the same look.
-@mixin cloud-ground {
+// Unscoped callers keep their classic color declarations and override them
+// under the look switch.
+@mixin cloud-ground($switch-scoped: true) {
+  $foreground: var(--fn-fg, var(--dl-fg));
+  @if not $switch-scoped {
+    $foreground: var(--fn-fg, #263349);
+  }
+
   --dl-control-fill: var(--dl-glass);
   --dl-control-fill-hov: var(--dl-glass-hov);
   --dl-control-shadow: var(--dl-sh-ctl);
   --dl-control-shadow-hov: var(--dl-sh-ctl-hov);
   --dl-field-shadow: var(--dl-sh-field);
   --dl-control-blur: none;
-  --dl-control-fg: var(--fn-fg, #263349);
+  --dl-control-fg: #{$foreground};
   --button-muted-background-color: var(--dl-glass);
   --button-muted-hover-background-color: var(--dl-glass-hov);
   --button-muted-blend-mode: normal;
-  --button-muted-text-color: var(--fn-fg, #263349);
+  --button-muted-text-color: #{$foreground};
   // skeletons (SWP-08): glass with the field shadow on the cloud
   --dl-skeleton-fill: var(--dl-glass);
   --dl-skeleton-shadow: var(--dl-sh-field);
@@ -230,30 +237,50 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-notice-shadow: var(--dl-sh-field);
   --dl-notice-blur: none;
   @include agents-ground-aliases;
+  @if not $switch-scoped {
+    @include design-language {
+      --dl-control-fg: var(--fn-fg, var(--dl-fg));
+      --button-muted-text-color: var(--fn-fg, var(--dl-fg));
+    }
+  }
 }
 
 // Controls inside a white surface (card, dialog, menu, pane): flat tinted, no shadow (GEN rule 4).
-@mixin card-ground {
+@mixin card-ground($switch-scoped: true) {
+  $foreground: var(--fn-fg, var(--dl-fg));
+  $notice: var(--fn-bg-var, var(--dl-surface-variant));
+  @if not $switch-scoped {
+    $foreground: var(--fn-fg, #263349);
+    $notice: var(--fn-bg-var, #f2f5f9);
+  }
+
   --dl-control-fill: var(--dl-tint);
   --dl-control-fill-hov: var(--dl-tint-hov);
   --dl-control-shadow: none;
   --dl-control-shadow-hov: none;
   --dl-field-shadow: none;
   --dl-control-blur: none;
-  --dl-control-fg: var(--fn-fg, #263349);
+  --dl-control-fg: #{$foreground};
   --button-muted-background-color: var(--dl-tint);
   --button-muted-hover-background-color: var(--dl-tint-hov);
   --button-muted-blend-mode: normal;
-  --button-muted-text-color: var(--fn-fg, #263349);
+  --button-muted-text-color: #{$foreground};
   // skeletons: the hover tint, flat
   --dl-skeleton-fill: var(--dl-tint-hov);
   --dl-skeleton-shadow: none;
   // notices: a flat tile on the variant ground
-  --dl-notice-fill: var(--fn-bg-var, #f2f5f9);
+  --dl-notice-fill: #{$notice};
   --dl-notice-radius: var(--dl-r-md);
   --dl-notice-shadow: none;
   --dl-notice-blur: none;
   @include agents-ground-aliases;
+  @if not $switch-scoped {
+    @include design-language {
+      --dl-control-fg: var(--fn-fg, var(--dl-fg));
+      --button-muted-text-color: var(--fn-fg, var(--dl-fg));
+      --dl-notice-fill: var(--fn-bg-var, var(--dl-surface-variant));
+    }
+  }
 }
 
 // A native data table inside a card (sweep P28; SWP-42 and the Agentic Ads lists): light head cells without a fill,
@@ -433,7 +460,9 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 }
 
 // $tone: neutral (the tint) or danger (the red tint with the icon in the red text tone)
-@mixin empty-block-disc($tone: neutral) {
+// Some consumers emit these rules outside the switch. Keep their classic
+// fallback and put the scheme pair on a switch-scoped override.
+@mixin empty-block-disc($tone: neutral, $switch-scoped: true) {
   display: grid;
   place-items: center;
   flex: none;
@@ -446,23 +475,47 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
     color: var(--dl-err-fg);
   } @else {
     background: var(--dl-tint);
-    color: var(--fn-fg-light, #506586);
+    @if $switch-scoped {
+      color: var(--fn-fg-light, var(--dl-fg-muted));
+    } @else {
+      color: var(--fn-fg-light, #506586);
+
+      @include design-language {
+        color: var(--fn-fg-light, var(--dl-fg-muted));
+      }
+    }
   }
 }
 
-@mixin empty-block-title {
+@mixin empty-block-title($switch-scoped: true) {
   max-width: 440px;
   font-size: 18px !important;
   line-height: 24px !important;
   font-weight: 700 !important;
-  color: var(--fn-fg, #263349);
+  @if $switch-scoped {
+    color: var(--fn-fg, var(--dl-fg));
+  } @else {
+    color: var(--fn-fg, #263349);
+
+    @include design-language {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
 }
 
-@mixin empty-block-text {
+@mixin empty-block-text($switch-scoped: true) {
   max-width: 440px;
   font-size: 14px !important;
   line-height: 21px !important;
-  color: var(--fn-fg-light, #506586) !important;
+  @if $switch-scoped {
+    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  } @else {
+    color: var(--fn-fg-light, #506586) !important;
+
+    @include design-language {
+      color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    }
+  }
 }
 
 // The selected state of chips, segments, tabs and menu items (GEN rule 8).

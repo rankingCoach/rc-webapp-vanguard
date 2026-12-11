@@ -2,7 +2,7 @@
 @import "@styles/design-language";
 
 .footer {
-  @include card-ground;
+  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   position: sticky;
   bottom: 0;

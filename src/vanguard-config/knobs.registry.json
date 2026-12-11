@@ -1288,7 +1288,7 @@
       "kind": "token",
       "var": "--dl-control-fg",
       "classic": "unset",
-      "default": "var(--fn-fg, #263349)",
+      "default": "var(--fn-fg, var(--dl-fg))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-control-fg:"

@@ -5,7 +5,7 @@
 // ModalFooter through their stable global class names (`SplitView-left-component`, `SplitView-right-component`,
 // `modal-body`, `modal-footer`, `right-btn`); the frame renders only while the design language is on.
 .frame {
-  @include card-ground;
+  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

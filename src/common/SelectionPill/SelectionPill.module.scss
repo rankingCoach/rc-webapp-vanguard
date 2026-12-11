@@ -19,7 +19,7 @@
 }
 
 .pill {
-  @include card-ground;
+  @include card-ground($switch-scoped: false);
   pointer-events: auto;
   box-sizing: border-box;
   display: flex;

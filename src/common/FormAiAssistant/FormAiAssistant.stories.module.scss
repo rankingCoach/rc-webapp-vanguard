@@ -3,7 +3,7 @@
 
 // The stories' form pane: a white surface with the card ground, as the split dialog's form pane
 .pane {
-  @include card-ground;
+  @include card-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

@@ -4,7 +4,7 @@
 // The tile (GEN `.asst`): the variant ground, radius 12, padding 12, 10 px between its rows. Its buttons stand on the
 // flat tile: white glass with the control shadow (the cloud ground's muted fill), the main actions primary.
 .tile {
-  @include cloud-ground;
+  @include cloud-ground($switch-scoped: false);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
