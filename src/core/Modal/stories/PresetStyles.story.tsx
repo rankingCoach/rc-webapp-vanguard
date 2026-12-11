@@ -67,7 +67,7 @@ export const PresetStyles: Story = {
       await expect(getComputedStyle(panel).boxShadow).not.toBe(classicShadow);
       await expect(getComputedStyle(veil).backgroundColor).toBe("rgba(38, 51, 73, 0.38)");
       await expect(getComputedStyle(veil).backgroundColor).not.toBe(classicVeil);
-      await expect(headerStyle().padding).toBe("24px 24px 0px");
+      await expect(headerStyle().padding).toBe("24px 64px 0px 24px");
       await expect(bodyStyle().padding).toBe("0px 24px");
       await expect(titleStyle().alignItems).toBe("flex-start");
       await expect(titleStyle().gap).toBe("12px");

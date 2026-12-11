@@ -1,4 +1,5 @@
 @import "@styles/color-functions";
+@import "@styles/design-language";
 @import "@styles/spacings";
 @import "@styles/media-mixins";
 
@@ -76,5 +77,64 @@
       margin: 0 auto;
       max-width: 984px;
     }
+  }
+}
+
+.rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
+  @include design-language {
+    > .modal-content,
+    > .modal-content-wrapper > .modal-content {
+      &:not(:has(.SplitView-left-component)) > .modal-footer {
+        --modal-footer-default-padding: var(--vgk-modal-footer-padding, 16px 32px 32px 32px);
+      }
+    }
+  }
+}
+
+.modal-footer {
+  @include design-language {
+    border-top: var(--vgk-modal-footer-border, none);
+    box-shadow: var(--vgk-modal-footer-shadow, none);
+
+    > .modal-footer-buttons {
+      justify-content: var(--vgk-modal-footer-justify, flex-end);
+      gap: var(--vgk-modal-footer-gap, 16px);
+
+      .modal-footer-group {
+        gap: var(--vgk-modal-footer-gap, 16px);
+      }
+
+      button[data-slot="button"] {
+        --padding-y: var(--vgk-modal-footer-button-padding-y, 1rem);
+        --padding-x: var(--vgk-modal-footer-button-padding-x, 1.25rem);
+        --text-size: var(--vgk-modal-footer-button-text-size, 1rem);
+        --border-radius: var(--buttons-border-radius, var(--vgk-modal-footer-button-radius, 0.25rem));
+        min-height: var(--vgk-modal-footer-button-min-height, auto);
+      }
+
+      @media (max-width: 767px) {
+        .modal-footer-group {
+          flex-direction: var(--vgk-modal-footer-phone-group-direction, row);
+        }
+
+        > :has(> button[data-slot="button"]),
+        .modal-footer-group,
+        .modal-footer-group > *,
+        button[data-slot="button"] {
+          width: var(--vgk-modal-footer-phone-width, auto);
+        }
+
+        button[data-slot="button"] {
+          --padding-y: var(--vgk-modal-footer-phone-button-padding-y, 0.75rem);
+          min-height: var(--vgk-modal-footer-phone-button-min-height, auto);
+        }
+      }
+    }
+  }
+}
+
+.modal-fullscreen .modal-footer {
+  @include design-language {
+    box-shadow: var(--vgk-modal-footer-shadow, inset 0 1px 0 var(--fn-divider-gl));
   }
 }

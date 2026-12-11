@@ -4,7 +4,7 @@ import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
-import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React, { useCallback } from 'react';
 
 import { IconNames } from '../../Icon/IconNames';
@@ -58,8 +58,8 @@ export const ModalHeader = (props: ModalHeaderProps) => {
       switch (type) {
         case 'danger':
           return {
-            color: '--e500',
-            containerStyle: { borderTop: '2px solid var(--e500)', borderRadius: 8 },
+            color: 'var(--e500)',
+            borderRadius: 8,
             icon: (
               <Icon type={IconSize.small} color={'--e500'} hasCircle={true}>
                 {IconNames.exclamation}
@@ -68,8 +68,8 @@ export const ModalHeader = (props: ModalHeaderProps) => {
           };
         case 'warn':
           return {
-            color: '--w500',
-            containerStyle: { borderTop: '2px solid var(--w500)', borderRadius: 8 },
+            color: 'var(--w500)',
+            borderRadius: 8,
             icon: (
               <Icon type={IconSize.large} color={'--w500'} hasCircle={false}>
                 {IconNames.warning}
@@ -78,8 +78,8 @@ export const ModalHeader = (props: ModalHeaderProps) => {
           };
         case 'success':
           return {
-            color: '--s500',
-            containerStyle: { borderTop: '2px solid var(--s500)', borderRadius: 8 },
+            color: 'var(--s500)',
+            borderRadius: 8,
             icon: (
               <Icon type={IconSize.small} color={'--s500'} hasCircle={true}>
                 {IconNames.check}
@@ -88,8 +88,8 @@ export const ModalHeader = (props: ModalHeaderProps) => {
           };
         case 'info':
           return {
-            color: '--p500',
-            containerStyle: { borderTop: '2px solid var(--p500)', borderRadius: 8 },
+            color: 'var(--p500)',
+            borderRadius: 8,
             icon: (
               <Icon type={IconSize.small} color={'--p500'} hasCircle={true}>
                 {IconNames.info}
@@ -99,7 +99,6 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         default:
           return {
             color: 'transparent',
-            containerStyle: { borderTop: '2px solid transparent' },
             icon: null,
           };
       }
@@ -107,19 +106,25 @@ export const ModalHeader = (props: ModalHeaderProps) => {
     [type],
   );
 
+  const { color, borderRadius, icon } = getHeaderData(type);
+
   return (
     <div
       key={type}
       data-slot={'modal-header'}
       data-type={type}
       className={classNames('modal-header', className)}
-      style={getHeaderData(type).containerStyle}
+      style={{ borderTop: `var(--vgk-modal-header-border-width, 2px) solid ${color}`, borderRadius }}
     >
       <div data-slot={'modal-header-title'} className={'modal-header-title-container'}>
         <AnimatedConditional condition={type !== 'default' && !hideTypeIcon}>
-          <div data-slot={'modal-header-icon'} className={'modal-header-icon-container'}>{getHeaderData(type).icon}</div>
+          <div data-slot={'modal-header-icon'} className={'modal-header-icon-container'}>{icon}</div>
         </AnimatedConditional>
-        <Text type={titleTextType} fontWeight={FontWeights.bold} replacements={replacements}>
+        <Text
+          type={titleTextType}
+          replacements={replacements}
+          style={{ fontWeight: 'bold', display: 'var(--modal-header-title-display, block)' }}
+        >
           {title}
         </Text>
         {children}

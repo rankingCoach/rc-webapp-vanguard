@@ -167,7 +167,14 @@ export type VanguardKnobId =
   | 'textEditDrawer.mobileBodyPadding'
   | 'textEditDrawer.mobileFooterPadding'
   | 'textEditDrawer.mobileActionPaddingY'
-  | 'textEditDrawer.mobileActionMinHeight';
+  | 'textEditDrawer.mobileActionMinHeight'
+  | 'modal.headerBorderWidth'
+  | 'modal.headerTextAlign'
+  | 'modal.headerCloseInset'
+  | 'modal.emptyTitleDisplay'
+  | 'modal.mobileInset'
+  | 'modal.mobilePanelWidth'
+  | 'modal.mobilePanelMargin';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -324,6 +331,13 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.mobileFooterPadding': '--vgk-text-edit-drawer-mobile-footer-padding',
   'textEditDrawer.mobileActionPaddingY': '--vgk-text-edit-drawer-mobile-action-padding-y',
   'textEditDrawer.mobileActionMinHeight': '--vgk-text-edit-drawer-mobile-action-min-height',
+  'modal.headerBorderWidth': '--vgk-modal-header-border-width',
+  'modal.headerTextAlign': '--vgk-modal-header-text-align',
+  'modal.headerCloseInset': '--vgk-modal-header-close-inset',
+  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
+  'modal.mobileInset': '--vgk-modal-mobile-inset',
+  'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
+  'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

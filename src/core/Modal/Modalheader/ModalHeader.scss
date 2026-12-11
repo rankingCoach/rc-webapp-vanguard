@@ -12,6 +12,10 @@
   text-align: center;
   padding: 32px 18px 0 18px;
 
+  @include design-language {
+    text-align: var(--vgk-modal-header-text-align, center);
+  }
+
   /**
    * TITLE & ICON
    */
@@ -24,6 +28,10 @@
     @include design-language {
       align-items: var(--vgk-modal-title-alignment, normal);
       gap: var(--vgk-modal-title-gap, 16px);
+
+      > .rc-text:empty {
+        --modal-header-title-display: var(--vgk-modal-empty-title-display, block);
+      }
     }
 
     .modal-header-icon-container {

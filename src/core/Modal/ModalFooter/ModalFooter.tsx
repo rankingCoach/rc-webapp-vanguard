@@ -89,7 +89,7 @@ export const ModalFooter = (props: ModalFooterProps) => {
   return (
     <ComponentContainer
       data-slot={'modal-footer'}
-      style={{ padding: padding ?? '16px 32px 32px 32px' }}
+      style={{ padding: padding ?? 'var(--modal-footer-default-padding, 16px 32px 32px 32px)' }}
       className={classNames('modal-footer', showTopBorder ? 'modal-footer-border' : '', className)}
     >
       {children ? (

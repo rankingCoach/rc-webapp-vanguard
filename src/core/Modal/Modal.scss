@@ -2,6 +2,10 @@
 @import '@styles/design-language';
 @import '../../styles/spacings';
 @import '../../styles/media-mixins';
+
+@mixin modal-header-close-inset {
+  padding-right: var(--vgk-modal-header-close-inset, 18px);
+}
 /**
  * Variables
  */
@@ -176,6 +180,10 @@
 
         > .modal-header {
           padding: var(--vgk-modal-header-padding, 32px 18px 0 18px);
+
+          &:is(:has(.modal-header-close-btn), .modal-content:has(> .modal-close-btn) > .modal-header) {
+            @include modal-header-close-inset;
+          }
         }
 
         > .modal-body {
@@ -189,6 +197,28 @@
       > .modal-content-wrapper > .modal-content {
         border-bottom-left-radius: var(--vgk-modal-docked-radius, 0);
         border-bottom-right-radius: var(--vgk-modal-docked-radius, 0);
+      }
+    }
+  }
+}
+
+.modal-header:has(.modal-header-close-btn),
+.modal-content:has(> .modal-close-btn) > .modal-header {
+  @include design-language {
+    @include modal-header-close-inset;
+  }
+}
+
+.rc-modal:not(.modal-fullscreen, .modal-position-bottom, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
+  @include design-language {
+    @media (max-width: 767px) {
+      padding: var(--vgk-modal-mobile-inset, 100px 16px);
+
+      > .modal-content,
+      > .modal-content-wrapper {
+        width: var(--vgk-modal-mobile-panel-width, auto);
+        margin-top: var(--vgk-modal-mobile-panel-margin, 0);
+        margin-bottom: var(--vgk-modal-mobile-panel-margin, 0);
       }
     }
   }

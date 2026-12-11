@@ -1765,6 +1765,76 @@
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
       }
+    },
+    {
+      "id": "modal.headerBorderWidth",
+      "kind": "token",
+      "var": "--vgk-modal-header-border-width",
+      "classic": "2px",
+      "default": "0",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.tsx"
+      }
+    },
+    {
+      "id": "modal.headerTextAlign",
+      "kind": "token",
+      "var": "--vgk-modal-header-text-align",
+      "classic": "center",
+      "default": "left",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerCloseInset",
+      "kind": "token",
+      "var": "--vgk-modal-header-close-inset",
+      "classic": "18px",
+      "default": "64px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.emptyTitleDisplay",
+      "kind": "token",
+      "var": "--vgk-modal-empty-title-display",
+      "classic": "block",
+      "default": "none",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.mobileInset",
+      "kind": "token",
+      "var": "--vgk-modal-mobile-inset",
+      "classic": "100px 16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.mobilePanelWidth",
+      "kind": "token",
+      "var": "--vgk-modal-mobile-panel-width",
+      "classic": "auto",
+      "default": "100%",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.mobilePanelMargin",
+      "kind": "token",
+      "var": "--vgk-modal-mobile-panel-margin",
+      "classic": "0",
+      "default": "auto",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
     }
   ]
 }
