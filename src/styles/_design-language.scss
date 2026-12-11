@@ -50,9 +50,9 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   // scheme pairs (dark-ready contract): light-dark() follows the inherited color-scheme, like the host's --fn-* tokens
   --dl-glass: light-dark(rgba(255, 255, 255, 0.72), rgba(24, 33, 47, 0.72));
   --dl-glass-hov: light-dark(rgba(255, 255, 255, 0.94), rgba(24, 33, 47, 0.94));
-  --dl-tint: rgba(80, 101, 134, 0.08);
-  --dl-tint-hov: rgba(80, 101, 134, 0.14);
-  --dl-tint-press: rgba(80, 101, 134, 0.2);
+  --dl-tint: light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08));
+  --dl-tint-hov: light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14));
+  --dl-tint-press: light-dark(rgba(80, 101, 134, 0.2), rgba(185, 197, 216, 0.2));
   --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
   --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
   --dl-selected: var(--p100, #ddf0f5);
@@ -116,7 +116,8 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   // the ADO dark surface (the mobile app card, the ADO tile): a soft petrol drop (GEN `--sh-dark`)
   --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
-  --dl-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18);
+  --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
+  --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18);
   --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
 
   --dl-r-xs: 6px;
