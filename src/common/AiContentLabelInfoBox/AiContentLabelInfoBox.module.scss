@@ -1,0 +1,19 @@
+@import "@styles/design-language";
+
+// Vanguard's InfoBox draws only a border, so on a tinted page (the planner's review step) the page showed through.
+// The box takes the surface background instead, as on the white pages it sits on elsewhere.
+.infoBox [data-testid="info-box-content"] {
+  background: var(--fn-bg-surface);
+}
+
+// Design language (GST-25, GST-14B notice): no bordered box; a strip in the control fill of its ground, glass on the
+// cloud and tinted inside a card or drawer, radius 12.
+.infoBox.infoBox [data-testid="info-box-content"] {
+  @include design-language {
+    border-color: transparent;
+    border-radius: var(--dl-r-md);
+    background: var(--dl-control-fill);
+    box-shadow: var(--dl-field-shadow);
+    backdrop-filter: var(--dl-control-blur);
+  }
+}
