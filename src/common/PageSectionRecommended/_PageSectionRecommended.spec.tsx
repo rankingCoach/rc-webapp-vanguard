@@ -63,6 +63,11 @@ describe('PageSectionRecommended rc-webapp parity', () => {
 describe('PageSectionRecommended design language', () => {
   afterEach(() => document.body.removeAttribute('data-design-language'));
 
+  const button = () => {
+    const element = appScreen.getByTestId('PageSectionRecommended_Button');
+    return element.tagName === 'BUTTON' ? element : (element.querySelector('button') as HTMLElement);
+  };
+
   const props = {
     title: 'Adjust your business profile',
     description: ['In Profile fine tuning you will be able to add your business attributes and services.'],
@@ -74,6 +79,7 @@ describe('PageSectionRecommended design language', () => {
     const section = await appScreen.findByTestId('PageSectionRecommended');
     expect(section.className).not.toMatch(/cardSurface/);
     expect(appScreen.getByText('Recommendation')).toBeInTheDocument();
+    expect(button().className).not.toMatch(/shapeRound/);
   });
 
   test('attribute present: card surface, the accent pill in the tag row', async () => {
@@ -83,12 +89,18 @@ describe('PageSectionRecommended design language', () => {
     expect(section.className).toMatch(/cardSurface/);
     expect(appScreen.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
     expect(appScreen.queryByText('Recommendation')).toBeNull();
+    expect(button().className).toMatch(/shapeRound/);
   });
 
   test('attribute present, attention tone: the warning tag with the caller text', async () => {
     document.body.setAttribute('data-design-language', '');
     render(<PageSectionRecommended {...props} badgeText="Needs your attention" badgeTone="attention" />);
-    expect(await appScreen.findByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Needs your attention');
+    const badge = await appScreen.findByTestId('PageSectionRecommended_Badge');
+    expect(badge).toHaveTextContent('Needs your attention');
+    // the flat tag (span with the alert icon), neither the ribbon nor the accent pill
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.className).toMatch(/_tag_/);
+    expect(badge.querySelector('svg')).not.toBeNull();
   });
 
   test('attribute present, transparent background: no surface of its own', async () => {
