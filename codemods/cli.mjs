@@ -23,14 +23,41 @@ import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, runOnFiles, ts, walk
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+const usage = (command) => {
+  const common = '[--write] [--json <file>] [--quiet]';
+  const commands = {
+    'subpath-imports': `<dir|file> ${common} [--package <name>] [--to <prefix>] [--vanguard <root>]`,
+    'controlled-props': `<dir|file> ${common} [--package <name>] [--only <component>]`,
+    'mui-class-selectors': `<dir|file> ${common}`,
+    'export-map': '[<vanguardRoot>] [--out <file>]',
+  };
+  const args = Object.hasOwn(commands, command)
+    ? `${command} ${commands[command]}`
+    : `<${Object.keys(commands).join('|')}> [options]`;
+  return `Usage: vanguard-codemod ${args} [--help]`;
+};
+
 const parseArgs = (argv) => {
   const opts = { _: [], package: [], only: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
-    if (a === '--write' || a === '--quiet') opts[a.slice(2)] = true;
-    else if (['--json', '--to', '--vanguard', '--out'].includes(a)) opts[a.slice(2)] = argv[++i];
-    else if (a === '--package' || a === '--only') opts[a.slice(2)].push(argv[++i]);
-    else opts._.push(a);
+    if (a === '--write' || a === '--quiet' || a === '--help') {
+      opts[a.slice(2)] = true;
+    } else if (['--json', '--to', '--vanguard', '--out', '--package', '--only'].includes(a)) {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('-')) {
+        opts.error = `Missing value for ${a}`;
+        break;
+      }
+      if (a === '--package' || a === '--only') opts[a.slice(2)].push(value);
+      else opts[a.slice(2)] = value;
+      i += 1;
+    } else if (a.startsWith('-')) {
+      opts.error = `Unknown option: ${a}`;
+      break;
+    } else {
+      opts._.push(a);
+    }
   }
   return opts;
 };
@@ -38,6 +65,14 @@ const parseArgs = (argv) => {
 export const main = async (argv) => {
   const opts = parseArgs(argv);
   const [codemod, target] = opts._;
+  if (opts.error) {
+    console.error(`${opts.error}\n${usage(codemod)}`);
+    return 1;
+  }
+  if (opts.help) {
+    console.log(usage(codemod));
+    return 0;
+  }
   const root = target && path.resolve(target);
   const packageNames = opts.package.length ? opts.package : DEFAULT_PACKAGE_NAMES;
   let transform;
@@ -64,9 +99,7 @@ export const main = async (argv) => {
     transform = createTransform();
     exts = ['.scss', '.css', '.sass', '.less', '.ts', '.tsx'];
   } else {
-    console.error(
-      'usage: node codemods/cli.mjs <subpath-imports|controlled-props|mui-class-selectors> <dir> [--write]',
-    );
+    console.error(usage());
     return 1;
   }
   if (!target || !fs.existsSync(target)) {

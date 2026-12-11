@@ -138,7 +138,7 @@
       --vanguard-tag-label-weight: var(--vgk-tag-list-label-weight, 400);
       font-size: var(--vgk-tag-list-label-size, 16px);
       line-height: var(--vgk-tag-list-label-line-height, 28px);
-      color: var(--fn-fg-light, #506586);
+      color: var(--fn-fg-light, var(--dl-fg-muted));
     }
 
     &.tag-primary {
