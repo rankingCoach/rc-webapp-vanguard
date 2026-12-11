@@ -11,8 +11,8 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
   render: ({ close }) => (
     <>
       <Loader loading testId="loading-overlay" />
-      <LoadingModal close={close} fullscreen={false} testId="gif-dialog" maxWidth="650px" title="Working" />
-      <LoadingModal close={close} fullscreen={false} testId="orb-dialog" loadingAnimation="ai" />
+      <LoadingModal close={close} fullscreen={false} testId="gif-dialog" title="Working" />
+      <LoadingModal close={close} fullscreen={false} testId="orb-dialog" loadingAnimation="ai" maxWidth="320px" />
     </>
   ),
   play: async ({ canvasElement }) => {
@@ -29,6 +29,7 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
     const title = within(dialog).getByText("Working");
     const message = within(dialog).getByText("Loading...");
     const ai = canvas.getByTestId("orb-dialog");
+    const aiPanel = ai.querySelector<HTMLElement>(".modal-content")!;
     const orb = ai.querySelector<HTMLElement>('[data-slot="ai-orb"]')!;
     const attribute = "data-design-language";
     const previous = document.body.getAttribute(attribute);
@@ -37,7 +38,8 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
     try {
       await expect(getComputedStyle(disc).width).toBe("200px");
       await expect(getComputedStyle(overlayRing).width).toBe("160px");
-      await expect(getComputedStyle(panel).maxWidth).toBe("650px");
+      await expect(panel.style.maxWidth).toBe("");
+      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
       await expect(getComputedStyle(gif).display).not.toBe("none");
       await expect(getComputedStyle(orb).display).not.toBe("none");
 
@@ -52,6 +54,8 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(getComputedStyle(veil).position).toBe("fixed");
       await expect(getComputedStyle(veil).pointerEvents).toBe("auto");
       await waitFor(() => expect(panel.getBoundingClientRect().width).toBe(360));
+      await expect(getComputedStyle(aiPanel).maxWidth).toBe("320px");
+      await expect(aiPanel.getBoundingClientRect().width).toBe(320);
       await expect(getComputedStyle(body).padding).toBe("32px 24px");
       await expect(getComputedStyle(body).gap).toBe("12px");
       await expect(getComputedStyle(gif).display).toBe("none");

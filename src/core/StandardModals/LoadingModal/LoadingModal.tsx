@@ -34,7 +34,7 @@ export const LoadingModal = (props: Props) => {
     <Modal
       width={'672px'}
       {...props}
-      maxWidth={designLanguage ? 'var(--vgk-loading-modal-max-width, 100vw)' : props.maxWidth}
+      maxWidth={props.maxWidth ?? (designLanguage ? 'var(--vgk-loading-modal-max-width, 100vw)' : undefined)}
     >
       {headerTitle && <ModalHeader title={headerTitle} />}
 
