@@ -241,6 +241,8 @@
     --vgk-info-box-title-weight: 600;
     --vgk-info-box-title-font-size: 14px;
     --vgk-info-box-title-line-height: 21px;
+    --vgk-info-box-title-color: light-dark(#263349, #f6f9fc);
+    --vgk-info-box-description-color: light-dark(#263349, #f6f9fc);
     --vgk-info-box-description-font-size: 14px;
     --vgk-info-box-description-line-height: 21px;
     --vgk-info-box-actions-inset: 0;
@@ -259,9 +261,13 @@
     --vgk-alert-icon-size: 18px;
     --vgk-alert-icon-offset: 1.5px;
     --vgk-alert-text-weight: 400;
+    --vgk-alert-text-color: light-dark(#263349, #f6f9fc);
     --vgk-alert-font-size: 14px;
     --vgk-alert-line-height: 21px;
+    --vgk-alert-danger-icon-color: light-dark(#f44034, #ff5242);
+    --vgk-alert-warn-icon-color: light-dark(#db7d0a, #ef8700);
     --vgk-alert-info-icon-color: var(--dl-accent);
+    --vgk-alert-success-icon-color: light-dark(#1ba138, #36c34f);
     --vgk-alert-fill: var(--dl-notice-fill);
     --vgk-progress-bar-track-color: var(--dl-line);
     --vgk-progress-bar-indicator-color: var(--dl-accent);
@@ -394,6 +400,7 @@
     --vgk-charts-series-three-soft: rgba(var(--vanguard-chart-03-rgb), 0.1);
     --vgk-charts-series-three-half: rgba(var(--vanguard-chart-03-rgb), 0.5);
     --vgk-charts-grid-stroke: var(--dl-line);
+    --vgk-charts-axis-label-color: light-dark(#506586, #b9c5d8);
     --vgk-charts-axis-label-size: 11px;
     --vgk-switch-checked-color: var(--dl-accent);
     --vgk-switch-focus-color: var(--dl-accent);
