@@ -23,7 +23,8 @@
   "scripts": {
     "dev": "vite --config vite.config.app.ts",
     "build": "node scripts/analyze-dynamic-imports.js && pnpm run build-lib && pnpm run build-wordpress",
-    "build-lib": "vite build --config vite.config.lib.ts && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && node codemods/cli.mjs export-map . --out codemods/export-map.json && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
+    "build-lib": "VANGUARD_ROOT_CSS_ONLY=1 vite build --config vite.config.lib.ts && vite build --config vite.config.lib.ts && node scripts/order-css.mjs && node scripts/vendor-mui-types.mjs dist/types && node scripts/fix-dynamic-imports.js && node scripts/build-subpaths.mjs && node codemods/cli.mjs export-map . --out codemods/export-map.json && echo 'default' > dist/.version && node scripts/generate-agent-docs.mjs",
+    "subpaths:sync": "node scripts/sync-subpaths.mjs",
     "build-wordpress": "vite build --config vite.config.wordpress.ts && node scripts/vendor-mui-types.mjs dist-wordpress/types dist/types && node scripts/fix-dynamic-imports.js ; echo 'wp' > dist-wordpress/.version && node scripts/cleanup-wordpress-assets.js",
     "build-wordpress-no-clean": "vite build --config vite.config.wordpress.ts",
     "postinstall": "node scripts/clean-assets-based-on-vanguardrc.js",
@@ -692,6 +693,10 @@
       "types": "./dist/subpaths/common/ComingSoonCard.d.ts",
       "import": "./dist/subpaths/common/ComingSoonCard.js"
     },
+    "./common/CommentItem": {
+      "types": "./dist/subpaths/common/CommentItem.d.ts",
+      "import": "./dist/subpaths/common/CommentItem.js"
+    },
     "./common/CompetitorsMap": {
       "types": "./dist/subpaths/common/CompetitorsMap.d.ts",
       "import": "./dist/subpaths/common/CompetitorsMap.js"
@@ -800,6 +805,10 @@
       "types": "./dist/subpaths/common/LineChart.d.ts",
       "import": "./dist/subpaths/common/LineChart.js"
     },
+    "./common/ListingServiceConnectionDetails": {
+      "types": "./dist/subpaths/common/ListingServiceConnectionDetails.d.ts",
+      "import": "./dist/subpaths/common/ListingServiceConnectionDetails.js"
+    },
     "./common/ListingServiceConnectionStatus": {
       "types": "./dist/subpaths/common/ListingServiceConnectionStatus.d.ts",
       "import": "./dist/subpaths/common/ListingServiceConnectionStatus.js"
@@ -812,7 +821,6 @@
       "types": "./dist/subpaths/common/ListPage.d.ts",
       "import": "./dist/subpaths/common/ListPage.js"
     },
-    "./common/LiteralModalHeader/LiteralModalHeader.module.scss": "./dist/subpaths/common/LiteralModalHeader/LiteralModalHeader.module.scss",
     "./common/LiteralSelectOption": {
       "types": "./dist/subpaths/common/LiteralSelectOption.d.ts",
       "import": "./dist/subpaths/common/LiteralSelectOption.js"
@@ -884,6 +892,10 @@
     "./common/Portal": {
       "types": "./dist/subpaths/common/Portal.d.ts",
       "import": "./dist/subpaths/common/Portal.js"
+    },
+    "./common/PublishingBoardStatusDonut": {
+      "types": "./dist/subpaths/common/PublishingBoardStatusDonut.d.ts",
+      "import": "./dist/subpaths/common/PublishingBoardStatusDonut.js"
     },
     "./common/QrCodeSvg": {
       "types": "./dist/subpaths/common/QrCodeSvg.d.ts",
@@ -981,6 +993,9 @@
       "types": "./dist/subpaths/common/WebsiteScreenshotCard.d.ts",
       "import": "./dist/subpaths/common/WebsiteScreenshotCard.js"
     },
+    "./common/LiteralModalHeader/LiteralModalHeader.module.scss": "./dist/subpaths/common/LiteralModalHeader/LiteralModalHeader.module.scss",
+    "./common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss",
+    "./common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss",
     "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },

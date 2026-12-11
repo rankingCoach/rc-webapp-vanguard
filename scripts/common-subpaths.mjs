@@ -78,16 +78,43 @@ export const commonSubpathPlan = (root) => {
     .sort((a, b) => a.name.localeCompare(b.name));
 };
 
-/** package.json `exports` entries for the common subpaths. */
-export const commonExports = (root) =>
-  Object.fromEntries(
-    commonSubpathPlan(root).map(({ name, subpath, scss }) => [
-      subpath,
-      scss
-        ? `./dist/subpaths/common/${name}/${path.basename(scss)}`
-        : { types: `./dist/subpaths/common/${name}.d.ts`, import: `./dist/subpaths/common/${name}.js` },
-    ]),
-  );
+/**
+ * Folders whose CSS modules rc-webapp imports by file (its own markup uses the classes): every `*.module.scss` below
+ * them gets a subpath, like a scss-only folder's file.
+ */
+export const CSS_MODULE_DIRS = ['upselling-triggers/ListingsUpsell'];
+
+const scssBelow = (root, dir) =>
+  fs
+    .readdirSync(path.join(root, dir), { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.module.scss'))
+    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+
+/** Every shipped CSS module: `{ subpath: './common/<path>', file: 'src/common/<path>' }`, sorted. */
+export const scssSubpaths = (root) =>
+  [
+    ...commonSubpathPlan(root)
+      .map((item) => item.scss)
+      .filter(Boolean),
+    ...CSS_MODULE_DIRS.flatMap((dir) => scssBelow(root, `src/common/${dir}`)),
+  ]
+    .sort()
+    .map((file) => ({ subpath: `./${file.replace(/^src\//, '')}`, file }));
+
+/** package.json `exports` entries for the common subpaths (component folders, then CSS modules). */
+export const commonExports = (root) => ({
+  ...Object.fromEntries(
+    commonSubpathPlan(root)
+      .filter((item) => !item.scss)
+      .map(({ name, subpath }) => [
+        subpath,
+        { types: `./dist/subpaths/common/${name}.d.ts`, import: `./dist/subpaths/common/${name}.js` },
+      ]),
+  ),
+  ...Object.fromEntries(
+    scssSubpaths(root).map(({ subpath, file }) => [subpath, `./dist/subpaths/${file.replace(/^src\//, '')}`]),
+  ),
+});
 
 /** vite lib `entry` additions: one per entry module, keyed by its src path without extension. */
 export const commonEntries = (root) =>

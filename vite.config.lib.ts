@@ -33,6 +33,7 @@ for (const key in aliases.typescript) {
 // Load Vanguard configuration to determine build options
 const vanguardConfig = new VanguardConfig();
 const userConfig = vanguardConfig.loadConfig();
+const ROOT_CSS_ONLY = process.env.VANGUARD_ROOT_CSS_ONLY === '1';
 const buildOptions = userConfig.buildOptions || {};
 
 // TODO!!!: Uncomment TanStackRouter when working on React Single-app
@@ -255,7 +256,10 @@ export const LibraryOnlyConfig: UserConfig = {
   build: {
     // 5.0 `./common/<Name>` subpaths: every src/common entry module is a lib entry too (most are not in the root
     // graph); scripts/build-subpaths.mjs writes the dist/subpaths/common forwarders from dist/.entry-files.json.
-    lib: { entry: { index: 'src/index.ts', ...commonEntries(__dirname) } },
+    // VANGUARD_ROOT_CSS_ONLY: the root entry alone into dist-root-css, whose vanguard.css is the byte-stable root part
+    // of the shipped stylesheet (scripts/order-css.mjs appends the common CSS after it; watchdog, D7).
+    lib: { entry: ROOT_CSS_ONLY ? { index: 'src/index.ts' } : { index: 'src/index.ts', ...commonEntries(__dirname) } },
+    ...(ROOT_CSS_ONLY ? { outDir: 'dist-root-css' } : {}),
     rollupOptions: {
       // React subpaths (react-dom/server, react-dom/client, react/jsx-dev-runtime) come from the consumer's React.
       external: [/^react\//, /^react-dom\//],
@@ -332,4 +336,13 @@ function entryFileManifest() {
   };
 }
 
-export default defineConfig(mergeConfig(BaseViteConfig, LibraryOnlyConfig));
+const libraryConfig = mergeConfig(BaseViteConfig, LibraryOnlyConfig);
+// The root-CSS pass needs only the stylesheet: no declarations, no type check, no entry manifest.
+const SKIPPED_IN_ROOT_CSS_PASS = new Set(['vite:dts', 'vanguard-entry-file-manifest']);
+if (ROOT_CSS_ONLY) {
+  libraryConfig.plugins = (libraryConfig.plugins ?? [])
+    .flat(Number.POSITIVE_INFINITY)
+    .filter((plugin: { name?: string } | null | false) => !(plugin && plugin.name && SKIPPED_IN_ROOT_CSS_PASS.has(plugin.name)));
+}
+
+export default defineConfig(libraryConfig);

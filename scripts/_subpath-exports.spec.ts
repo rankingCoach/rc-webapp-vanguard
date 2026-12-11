@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM build script, no declarations
 import { barrelMap, subpathPlan } from './build-subpaths.mjs';
 // @ts-expect-error plain ESM script, no declarations
-import { commonExports, commonSubpathPlan } from './common-subpaths.mjs';
+import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
 import counts from './entry-counts.json' with { type: 'json' };
 
 /**
@@ -70,10 +70,7 @@ describe('subpath exports', () => {
   // 5.0 `./common/<Name>`: every forwarder line points at an emitted file and at its declaration.
   test.skipIf(!built)('each built common forwarder re-exports existing files and declarations', () => {
     for (const { name, scss } of commonSubpathPlan(root) as { name: string; scss: string | null }[]) {
-      if (scss) {
-        expect(fs.existsSync(path.join(root, `dist/subpaths/common/${name}/${path.basename(scss)}`)), name).toBe(true);
-        continue;
-      }
+      if (scss) continue;
       for (const ext of ['js', 'd.ts']) {
         const file = path.join(root, `dist/subpaths/common/${name}.${ext}`);
         const targets = [...fs.readFileSync(file, 'utf8').matchAll(/from '([^']+)'/g)].map(([, from]) => from);
@@ -83,6 +80,14 @@ describe('subpath exports', () => {
           expect(fs.existsSync(target), `${name}.${ext} -> ${from}`).toBe(true);
         }
       }
+    }
+  });
+
+  test.skipIf(!built)('each shipped CSS module is compiled (no Vanguard `@styles` import left)', () => {
+    for (const { file } of scssSubpaths(root) as { file: string }[]) {
+      const shipped = path.join(root, 'dist/subpaths', file.replace(/^src\//, ''));
+      expect(fs.existsSync(shipped), file).toBe(true);
+      expect(fs.readFileSync(shipped, 'utf8'), file).not.toMatch(/@(import|use)\b/);
     }
   });
 
