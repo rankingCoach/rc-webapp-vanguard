@@ -1,3 +1,5 @@
+@import '@styles/design-language';
+
 .chip {
   font-family: inherit;
 
@@ -13,5 +15,37 @@
 
   :global(.MuiChip-deleteIcon) {
     color: var(--fn-fg-light);
+  }
+}
+
+.chip {
+  @include design-language {
+    border-radius: var(--vgk-chip-radius, 16px);
+
+    &[data-variant="outlined"] {
+      border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border, transparent));
+      background-color: var(--vgk-chip-outlined-fill, transparent);
+    }
+
+    &[data-variant="filled"] {
+      background-color: var(--fn-bg-var, var(--vgk-chip-filled-fill, transparent));
+    }
+
+    &:global(.MuiChip-clickable):not([data-disabled]) {
+      background-color: var(--button-muted-background-color, var(--vgk-chip-clickable-fill, transparent));
+      box-shadow: var(--vgk-chip-clickable-shadow, none);
+      backdrop-filter: var(--vgk-chip-clickable-blur, none);
+
+      &:hover {
+        background-color: var(--button-muted-hover-background-color, var(--vgk-chip-clickable-hover-fill, transparent));
+      }
+
+      &:focus-visible,
+      &:global(.Mui-focusVisible) {
+        box-shadow: var(--vgk-chip-focus-ring, none);
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+      }
+    }
   }
 }

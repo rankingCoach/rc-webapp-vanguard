@@ -1,4 +1,5 @@
 @import "@styles/spacings";
+@import "@styles/design-language";
 
 .ToggleButtonGroup-container{
 }
@@ -111,6 +112,46 @@
 
     &.ToggleButton-icon-only {
       padding: $x1_5;
+    }
+  }
+}
+
+.ToggleButtonGroup-segmented .MuiToggleButtonGroup-root {
+  @include design-language {
+    padding: var(--vgk-toggle-button-group-track-padding, #{$x0_25});
+    background-color: var(--button-muted-background-color, var(--vgk-toggle-button-group-track-fill, transparent));
+    box-shadow: var(--vgk-toggle-button-group-track-shadow, none);
+    backdrop-filter: var(--vgk-toggle-button-group-track-blur, none);
+
+    .MuiToggleButton-root:not(.Mui-disabled) {
+      color: var(--fn-fg-light, var(--vgk-toggle-button-group-label-color, #506586));
+
+      &:hover:not(.Mui-selected) {
+        background-color: var(--button-default-hover-background-color, var(--vgk-toggle-button-group-hover-fill, transparent));
+        color: var(--fn-fg, var(--vgk-toggle-button-group-hover-color, #263349));
+      }
+
+      &.Mui-selected,
+      &.Mui-selected:hover:not(.Mui-disabled) {
+        background: var(--button-muted-inverted-on-dark-background-color, var(--vgk-toggle-button-group-selected-fill, transparent));
+        color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-color, #263349));
+        font-weight: var(--vgk-toggle-button-group-selected-weight, 500);
+      }
+
+      &.Mui-focusVisible {
+        box-shadow: var(--vgk-toggle-button-group-focus-ring, none);
+        outline-color: var(--button-muted-focus-outline-color, transparent);
+      }
+    }
+  }
+}
+
+.ToggleButtonGroup-segmented:not(.ToggleButtonGroup-segmented-rounded) .MuiToggleButtonGroup-root {
+  @include design-language {
+    border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-track-radius, #{$x0_5 + $x0_25}));
+
+    .MuiToggleButton-root {
+      border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-item-radius, #{$x0_5}));
     }
   }
 }

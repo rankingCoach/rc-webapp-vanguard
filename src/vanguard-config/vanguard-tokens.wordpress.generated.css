@@ -392,5 +392,32 @@
     --vgk-slider-thumb-border-width: 2px;
     --vgk-slider-thumb-shadow: var(--dl-sh-ctl);
     --vgk-slider-focus-ring: var(--dl-ring);
+    --vgk-chip-radius: var(--dl-r-pill);
+    --vgk-chip-outlined-fill: var(--dl-tint);
+    --vgk-chip-filled-fill: var(--dl-tint);
+    --vgk-chip-clickable-fill: var(--dl-control-fill);
+    --vgk-chip-clickable-shadow: var(--dl-control-shadow);
+    --vgk-chip-clickable-blur: var(--dl-control-blur);
+    --vgk-chip-clickable-hover-fill: var(--dl-control-fill-hov);
+    --vgk-chip-focus-ring: var(--dl-ring);
+    --vgk-toggle-button-group-track-padding: 4px;
+    --vgk-toggle-button-group-track-fill: var(--dl-control-fill);
+    --vgk-toggle-button-group-track-shadow: var(--dl-control-shadow);
+    --vgk-toggle-button-group-track-blur: var(--dl-control-blur);
+    --vgk-toggle-button-group-hover-fill: var(--dl-tint);
+    --vgk-toggle-button-group-selected-fill: var(--dl-selected);
+    --vgk-toggle-button-group-selected-color: var(--dl-selected-fg);
+    --vgk-toggle-button-group-selected-weight: 600;
+    --vgk-toggle-button-group-focus-ring: var(--dl-ring);
+    --vgk-toggle-button-group-track-radius: var(--dl-ctl-radius);
+    --vgk-toggle-button-group-item-radius: var(--dl-ctl-radius);
+    --vgk-tabs-selected-fill: var(--dl-selected);
+    --vgk-tabs-selected-color: var(--dl-selected-fg);
+    --vgk-tabs-selected-blend: normal;
+    --vgk-tabs-track-fill: var(--dl-control-fill);
+    --vgk-tabs-track-shadow: var(--dl-control-shadow);
+    --vgk-tabs-track-blur: var(--dl-control-blur);
+    --vgk-tabs-selected-weight: 600;
+    --vgk-tabs-selected-focus-color: var(--dl-accent);
   }
 }
