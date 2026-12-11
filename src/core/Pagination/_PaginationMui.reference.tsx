@@ -7,7 +7,11 @@ import { Pagination as MuiPagination } from '@mui/material';
 import React from 'react';
 import type { PaginationProps } from './Pagination';
 
-export const PaginationMui = (props: PaginationProps) => {
+type PaginationMuiProps = Omit<PaginationProps, 'onPageChange'> & {
+  onChange?: (event: React.ChangeEvent<unknown>, page: number) => void;
+};
+
+export const PaginationMui = (props: PaginationMuiProps) => {
   const {
     count,
     page,

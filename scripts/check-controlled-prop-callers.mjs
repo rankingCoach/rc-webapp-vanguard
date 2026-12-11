@@ -63,7 +63,7 @@ export const findOldNameSites = (srcRoot, components) => {
       skip: (...a) => events.push(['skip', a]),
       flag: (...a) => events.push(['flag', a]),
     };
-    const next = createTransform({ packageNames, only: components })(file, text, report);
+    const next = createTransform({ packageNames, only: components, includeSameName: false })(file, text, report);
     const old = events.filter(([kind, a]) => isOldNameSite(kind, a));
     if (next !== text || old.length)
       sites.push({

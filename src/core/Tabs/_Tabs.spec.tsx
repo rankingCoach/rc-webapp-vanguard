@@ -1,10 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 
-import { fireEvent, render, waitFor } from '@test-utils/test-utils';
+import { act, fireEvent, render, waitFor } from '@test-utils/test-utils';
 import React from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { Tabs } from './Tabs';
+import { Tabs, type TabsChangeHandler } from './Tabs';
 
 describe('TabList component tests', () => {
   beforeAll(() => {
@@ -59,21 +59,47 @@ describe('TabList component tests', () => {
     expect(() => render(<Tabs tabs={[]} />)).not.toThrow();
   });
 
-  test('onChange fires on click, including the already-selected tab', () => {
-    const onChange = vi.fn();
+  test('onValueChange fires on click, including the already-selected tab', () => {
+    const onValueChange = vi.fn();
     const stringTabs = [
       { label: 'Alpha', value: 'alpha' },
       { label: 'Beta', value: 'beta' },
     ];
-    const { getByRole } = render(<Tabs tabs={stringTabs} value="alpha" onChange={onChange} />);
+    const { getByRole } = render(<Tabs tabs={stringTabs} value="alpha" onValueChange={onValueChange} />);
 
     fireEvent.click(getByRole('tab', { name: 'Alpha' }));
-    expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange.mock.calls[0][1]).toBe('alpha');
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0][0]).toBe('alpha');
 
     fireEvent.click(getByRole('tab', { name: 'Beta' }));
-    expect(onChange).toHaveBeenCalledTimes(2);
-    expect(onChange.mock.calls[1][1]).toBe('beta');
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(onValueChange.mock.calls[1][0]).toBe('beta');
+  });
+
+  test.each(['click', 'keyboard focus'] as const)('cancel keeps the uncontrolled selection and panel on %s', (activation) => {
+    const onValueChange = vi.fn<TabsChangeHandler>((_value, details) => details.cancel());
+    const { getByRole, queryByRole } = render(<Tabs tabs={tabs} selectionFollowsFocus onValueChange={onValueChange} />);
+    const initial = getByRole('tab', { name: 'General keywords' });
+    const next = getByRole('tab', { name: 'Negative keywords' });
+    if (activation === 'click') {
+      fireEvent.click(next);
+    } else {
+      act(() => initial.focus());
+      fireEvent.keyDown(initial, { key: 'ArrowRight' });
+      expect(next).toHaveFocus();
+    }
+
+    expect(initial).toHaveAttribute('aria-selected', 'true');
+    expect(next).toHaveAttribute('aria-selected', 'false');
+    expect(getByRole('tabpanel', { name: 'General keywords' })).toBeVisible();
+    expect(queryByRole('tabpanel', { name: 'Negative keywords' })).toBeNull();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+      1, expect.objectContaining({
+        canceled: true,
+        reason: activation === 'click' ? 'item-press' : 'trigger-focus',
+        event: activation === 'click' ? expect.any(MouseEvent) : expect.any(FocusEvent),
+      }),
+    );
   });
 
   test('disabled tab is hidden from the bar', () => {

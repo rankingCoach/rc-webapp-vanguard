@@ -20,7 +20,7 @@ const ExternalSelectionHarness = () => {
       <button type="button" onClick={() => setValue(manyTabs[11].value)}>
         Select last
       </button>
-      <Tabs tabs={manyTabs} value={value} onChange={(_e, next) => setValue(next)} />
+      <Tabs tabs={manyTabs} value={value} onValueChange={(next) => setValue(next)} />
     </div>
   );
 };
@@ -53,7 +53,7 @@ const LabelChangeHarness = () => {
       <Tabs
         tabs={labels.map((label) => ({ label }))}
         value={value}
-        onChange={(_e, next) => setValue(next)}
+        onValueChange={(next) => setValue(next)}
         tabConfig={{ theme: 'underline' }}
       />
     </div>
@@ -89,7 +89,7 @@ const ResizeHarness = () => {
         Shrink
       </button>
       <div style={{ width }}>
-        <Tabs tabs={tabs} value={value} onChange={(_e, next) => setValue(next)} />
+        <Tabs tabs={tabs} value={value} onValueChange={(next) => setValue(next)} />
       </div>
     </div>
   );

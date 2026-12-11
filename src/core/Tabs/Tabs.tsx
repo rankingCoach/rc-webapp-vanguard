@@ -9,6 +9,7 @@ import { useTabsScroll } from '@vanguard/Tabs/hooks/use-tabs-scroll';
 import { omitProps, Tab, TabProps } from '@vanguard/Tabs/Tab/Tab';
 import { TabPanel } from '@vanguard/Tabs/TabPanel/TabPanel';
 import React, { useId, useRef, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '../../primitives/core/change-details';
 
 import styles from './Tabs.module.scss';
 
@@ -32,8 +33,10 @@ export type TabConfig = {
   tabTextTransform?: 'none' | 'capitalize' | 'uppercase' | 'lowercase';
 };
 
-/** Change handler of `Tabs`. `value` is the clicked tab's `value` (or its index when the tab has no value). */
-export type TabsChangeHandler = (event: React.SyntheticEvent, value: any) => void;
+type TabsChangeDetails = ChangeDetails<'item-press' | 'trigger-focus'>;
+
+/** Reports the selected tab's value, or its index when it has no value. */
+export type TabsChangeHandler = ValueChangeHandler<any, TabsChangeDetails>;
 
 /** Keys of {@link TabConfig}; each can also be passed as a flat prop on `Tabs`. */
 const TAB_CONFIG_KEYS: (keyof TabConfig)[] = [
@@ -52,7 +55,6 @@ const TABS_OWN_KEYS = [
   ...TAB_CONFIG_KEYS,
   'tabs',
   'value',
-  'onChange',
   'className',
   'testId',
   'keepInactiveTabsInDom',
@@ -81,8 +83,6 @@ export interface TabsProps extends TabConfig, Omit<React.HTMLAttributes<HTMLDivE
    * When `undefined` the component keeps its own selection state, starting at `0`.
    */
   value?: any;
-  /** Called on every tab click, including clicks on the already-selected tab. */
-  onChange?: TabsChangeHandler;
   /** Class name applied to the tab-bar root element (not the outer wrapper). */
   className?: string;
   /** Base test id: each tab label gets `data-testid="${testId}-${index}"` (index in the `tabs` array). */
@@ -96,8 +96,11 @@ export interface TabsProps extends TabConfig, Omit<React.HTMLAttributes<HTMLDivE
   tabConfig?: TabConfig;
   /** When true, moving focus with the keyboard also selects the focused tab (automatic activation). */
   selectionFollowsFocus?: boolean;
-  /** Convenience callback fired together with `onChange`, with the value first. */
-  onValueChange?: (value: any, event: React.SyntheticEvent) => void;
+  /**
+   * Reports tab clicks, including clicks on the selected tab, and automatic selection on focus.
+   * Cancel to keep the current uncontrolled selection.
+   */
+  onValueChange?: TabsChangeHandler;
   /** Accessible name of the tablist. Same as passing `aria-label`. */
   ariaLabel?: string;
   /** Class name applied to the outer element wrapping the bar and the panels. */
@@ -132,7 +135,6 @@ export const Tabs = (props: TabsProps) => {
   const {
     tabs,
     value,
-    onChange,
     className,
     keepInactiveTabsInDom,
     testId,
@@ -191,16 +193,16 @@ export const Tabs = (props: TabsProps) => {
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const indicator = useTabsIndicator({ listRef, indicatorRef, enabled: isFloating, currentValue, layoutKey });
 
-  const selectValue = (nextValue: any, event: React.SyntheticEvent) => {
-    setInternalValue(nextValue);
-    onChange?.(event, nextValue);
-    onValueChange?.(nextValue, event);
+  const selectValue = (nextValue: any, event: React.SyntheticEvent, reason: TabsChangeDetails['reason']) => {
+    const details = detailsFromEvent(reason, event) as TabsChangeDetails;
+    onValueChange?.(nextValue, details);
+    if (!details.canceled || value != null) setInternalValue(nextValue);
   };
 
   const handleKeyDown = useTabsKeyboard({ listRef });
 
   // selectionFollowsFocus (MUI parity): select a tab when it receives keyboard focus (arrow keys, Home/End or
-  // tabbing into the bar). Focus caused by a pointer press is skipped so a click does not fire onChange twice.
+  // tabbing into the bar). Focus caused by a pointer press is skipped so a click does not fire onValueChange twice.
   const pointerFocusRef = useRef(false);
   const markPointerFocus = (): void => {
     pointerFocusRef.current = true;
@@ -326,14 +328,14 @@ export const Tabs = (props: TabsProps) => {
                   hasIndicator={indicator !== null}
                   onClick={(event: React.MouseEvent<HTMLDivElement>) => {
                     pointerFocusRef.current = false;
-                    selectValue(tabValue, event);
+                    selectValue(tabValue, event, 'item-press');
                     tab.onClick?.(event);
                   }}
                   onFocus={(event: React.FocusEvent<HTMLDivElement>) => {
                     const fromPointer = pointerFocusRef.current;
                     pointerFocusRef.current = false;
                     if (selectionFollowsFocus && !selected && !fromPointer) {
-                      selectValue(tabValue, event);
+                      selectValue(tabValue, event, 'trigger-focus');
                     }
                     tab.onFocus?.(event);
                   }}

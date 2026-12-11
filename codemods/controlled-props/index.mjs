@@ -244,7 +244,7 @@ const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new 
 };
 
 export const createTransform =
-  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null } = {}) =>
+  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, includeSameName = true } = {}) =>
   (file, text, outerReport) => {
     // Buffer this file's report lines: they reach the report only if the file's edits apply.
     const calls = [];
@@ -276,7 +276,8 @@ export const createTransform =
           if (byName.has(prop)) report.count(`excluded:${component}.${prop}`);
         return;
       }
-      const relevant = [...Object.keys(rule.props), ...rule.handlers.map((h) => h.from)].filter((p) => byName.has(p));
+      const handlers = includeSameName ? rule.handlers : rule.handlers.filter(({ from, to }) => from !== to);
+      const relevant = [...Object.keys(rule.props), ...handlers.map((h) => h.from)].filter((p) => byName.has(p));
       if (attrs.some(ts.isJsxSpreadAttribute)) {
         report.skip(
           file,
@@ -296,7 +297,7 @@ export const createTransform =
         edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: to });
         report.count(`prop ${component}.${from} → ${to}`);
       }
-      for (const handler of rule.handlers) {
+      for (const handler of handlers) {
         const attr = byName.get(handler.from);
         if (!attr) continue;
         const where = `${component}.${handler.from}`;

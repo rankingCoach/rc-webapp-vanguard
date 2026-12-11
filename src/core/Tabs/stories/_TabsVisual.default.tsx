@@ -50,7 +50,7 @@ export const makeTabs = (labels: string[], withPanels = false): TabProps[] =>
 
 export const sampleLabels = ['Overview', 'Reviews', 'Settings'];
 
-export type VisualHarnessProps = Omit<TabsProps, 'value' | 'onChange'> & {
+export type VisualHarnessProps = Omit<TabsProps, 'value' | 'onValueChange'> & {
   /** Initial value for the controlled state; defaults to the first tab's value. */
   initialValue?: any;
   /** Optional width (px or CSS string) of a wrapping element. */
@@ -59,7 +59,7 @@ export type VisualHarnessProps = Omit<TabsProps, 'value' | 'onChange'> & {
 
 export const VisualHarness = ({ initialValue, width, ...tabsProps }: VisualHarnessProps) => {
   const [value, setValue] = useState<any>(initialValue ?? tabsProps.tabs?.[0]?.value);
-  const tabs = <Tabs {...tabsProps} value={value} onChange={(_e, next) => setValue(next)} />;
+  const tabs = <Tabs {...tabsProps} value={value} onValueChange={setValue} />;
   return width === undefined ? tabs : <div style={{ width }}>{tabs}</div>;
 };
 

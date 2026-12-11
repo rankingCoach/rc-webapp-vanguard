@@ -2,7 +2,7 @@ import { ToggleButton } from '@vanguard/ToggleButton/ToggleButton';
 import { ToggleButtonGroup } from '@vanguard/ToggleButtonGroup/ToggleButtonGroup';
 import React, { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '../../../test-utils/test-utils';
+import { act, fireEvent, render, screen } from '../../../test-utils/test-utils';
 import type { ButtonBaseActions, TouchRippleActions } from '../../primitives/react/ButtonBase/ButtonBase';
 
 /**
@@ -13,7 +13,7 @@ import type { ButtonBaseActions, TouchRippleActions } from '../../primitives/rea
 const muiEraShapes = (
   <>
     {/* rc-webapp call-site shapes (15 files): value, onChange, exclusive, size, disabled, orientation, variant,
-        rounded, segmentedSize, className, aria-label, data-testid; buttons: value, selected, onChange, key */}
+        rounded, segmentedSize, className, aria-label, data-testid; buttons: value, pressed, onPressedChange, key */}
     <ToggleButtonGroup
       value={['a']}
       exclusive={false}
@@ -33,7 +33,7 @@ const muiEraShapes = (
       sx={{ width: 1 }}
       ref={createRef<HTMLDivElement>()}
     >
-      <ToggleButton key="a" value="a" selected onChange={() => undefined} aria-label="a" className="b" data-testid="b">
+      <ToggleButton key="a" value="a" pressed onPressedChange={() => undefined} aria-label="a" className="b" data-testid="b">
         {'A'}
       </ToggleButton>
     </ToggleButtonGroup>
@@ -79,6 +79,28 @@ describe('ToggleButton(Group) API parity', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(muiEraShapes);
     expect(screen.getAllByRole('group').length).toBe(3);
+  });
+
+  it('a controlled button reports its next pressed state without cancel and overrides the group handler', () => {
+    const onPressedChange = vi.fn();
+    const onValueChange = vi.fn();
+    render(
+      <ToggleButtonGroup value="a" exclusive onValueChange={onValueChange}>
+        <ToggleButton value="a" pressed onPressedChange={onPressedChange}>A</ToggleButton>
+        <ToggleButton value="b">B</ToggleButton>
+      </ToggleButtonGroup>,
+    );
+    const button = screen.getByRole('button', { name: 'A' });
+    fireEvent.click(button);
+    expect(onPressedChange).toHaveBeenCalledExactlyOnceWith(
+      false, expect.objectContaining({ reason: 'press', event: expect.any(MouseEvent), source: 'mouse' }),
+    );
+    expect(onPressedChange.mock.calls[0][1]).not.toHaveProperty('cancel');
+    expect(onPressedChange.mock.calls[0][1]).not.toHaveProperty('canceled');
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'B' }));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('b', expect.objectContaining({ reason: 'item-press' }));
   });
 
   it('classes keys are applied (button, size, colour, group root/grouped/position)', () => {
@@ -127,7 +149,7 @@ describe('ToggleButton(Group) API parity', () => {
       </ToggleButton>,
     );
     rerender(
-      <ToggleButton value="a" ref={cb} selected>
+      <ToggleButton value="a" ref={cb} pressed>
         {'A'}
       </ToggleButton>,
     );

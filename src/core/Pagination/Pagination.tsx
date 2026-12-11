@@ -2,6 +2,7 @@
 
 import styles from './Pagination.module.scss';
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type PageChangeHandler } from '../../primitives/core/change-details';
 import { ButtonBase } from '../../primitives/react/ButtonBase/ButtonBase';
 // Own-core MUI markup: internal `cx` (clsx semantics, as MUI emits), not the public classNames helper (track h).
 import { cx } from '../../primitives/react/class-names';
@@ -14,8 +15,8 @@ export interface PaginationProps {
   page?: number;
   /** Initial page, 1-based (uncontrolled). Default 1. */
   defaultPage?: number;
-  /** Called with the new 1-based page. */
-  onChange?: (event: React.ChangeEvent<unknown>, page: number) => void;
+  /** Reports the requested 1-based page. Cancel to keep the current uncontrolled page. */
+  onPageChange?: PageChangeHandler<PaginationChangeDetails>;
   /** Default 'circular'. */
   shape?: 'circular' | 'rounded';
   /** Default 'medium'. */
@@ -33,13 +34,21 @@ export interface PaginationProps {
   testId?: string;
 }
 
-type ItemType = 'page' | 'first' | 'last' | 'previous' | 'next' | 'start-ellipsis' | 'end-ellipsis';
+const PAGE_CHANGE_REASONS = {
+  page: 'item-press',
+  first: 'first-press',
+  last: 'last-press',
+  previous: 'previous-press',
+  next: 'next-press',
+} as const;
+type PageItemType = keyof typeof PAGE_CHANGE_REASONS;
+type PaginationChangeDetails = ChangeDetails<(typeof PAGE_CHANGE_REASONS)[PageItemType]>;
+type ItemType = PageItemType | 'start-ellipsis' | 'end-ellipsis';
 interface Item {
   type: ItemType;
   page: number | null;
   selected: boolean;
   disabled: boolean;
-  onClick: (event: React.MouseEvent) => void;
 }
 
 /** MUI's internal navigation icons (svg-icons/*.js). */
@@ -75,7 +84,7 @@ export const Pagination = (props: PaginationProps) => {
     count = 1,
     page: pageProp,
     defaultPage = 1,
-    onChange,
+    onPageChange,
     shape = 'circular',
     size = 'medium',
     disabled = false,
@@ -94,11 +103,6 @@ export const Pagination = (props: PaginationProps) => {
   const navRef = useRef<HTMLElement>(null);
   const pendingFocus = useRef<{ page: number | null; trigger: Element } | null>(null);
 
-  // usePagination
-  const handleClick = (event: React.MouseEvent, value: number | null) => {
-    if (!pageProp) setInnerPage(value as number);
-    onChange?.(event as unknown as React.ChangeEvent<unknown>, value as number);
-  };
   const startPages = range(1, Math.min(boundaryCount, count));
   const endPages = range(Math.max(count - boundaryCount + 1, boundaryCount + 1), count);
   const siblingsStart = Math.max(
@@ -132,7 +136,7 @@ export const Pagination = (props: PaginationProps) => {
     type === 'first' ? 1 : type === 'previous' ? page - 1 : type === 'next' ? page + 1 : type === 'last' ? count : null;
   const items: Item[] = itemList.map((item) =>
     typeof item === 'number'
-      ? { type: 'page', page: item, selected: item === page, disabled, onClick: (e) => handleClick(e, item) }
+      ? { type: 'page', page: item, selected: item === page, disabled }
       : {
           type: item,
           page: buttonPage(item),
@@ -140,7 +144,6 @@ export const Pagination = (props: PaginationProps) => {
           disabled:
             disabled ||
             (!item.includes('ellipsis') && (item === 'next' || item === 'last' ? page >= count : page <= 1)),
-          onClick: (e) => handleClick(e, buttonPage(item)),
         },
   );
 
@@ -148,12 +151,18 @@ export const Pagination = (props: PaginationProps) => {
   const selectedPage = items.find((i) => i.selected)?.page;
   const handleItemClick = (item: Item, event: React.MouseEvent) => {
     pendingFocus.current = null;
+    if (item.type === 'start-ellipsis' || item.type === 'end-ellipsis' || item.page === null) return;
     const willBecomeDisabled =
       ((item.type === 'first' || item.type === 'previous') && item.page === 1) ||
       ((item.type === 'next' || item.type === 'last') && item.page === count);
     if (willBecomeDisabled && event.currentTarget.ownerDocument.activeElement === event.currentTarget)
       pendingFocus.current = { page: item.page, trigger: event.currentTarget };
-    item.onClick(event);
+    const details = detailsFromEvent(PAGE_CHANGE_REASONS[item.type], event) as PaginationChangeDetails;
+    onPageChange?.(item.page, details);
+    if (pageProp === undefined) {
+      if (details.canceled) pendingFocus.current = null;
+      else setInnerPage(item.page);
+    }
   };
   useLayoutEffect(() => {
     const pending = pendingFocus.current;

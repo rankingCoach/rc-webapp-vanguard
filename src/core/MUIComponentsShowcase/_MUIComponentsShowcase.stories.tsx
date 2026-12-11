@@ -127,7 +127,7 @@ export const Showcase: React.FC = () => {
                   { label: 'Tab 3', component: <div>Content for Tab 3</div> },
                 ]}
                 value={selectedTab}
-                onChange={(_, value) => setSelectedTab(value)}
+                onValueChange={(value) => setSelectedTab(value)}
               />
             </div>
             <div>

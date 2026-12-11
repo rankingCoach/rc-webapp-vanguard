@@ -50,6 +50,19 @@ describe('controlled-prop caller gate', () => {
       ]);
     });
 
+    it('checks only removed names when a component also has a same-name signature migration', () => {
+      write(
+        'common/Demo.tsx',
+        "import { Tabs } from '@vanguard/Tabs/Tabs';\nexport const Demo = () => <Tabs onValueChange={handleValue} />;\n",
+      );
+      expect(findOldNameSites(src, ['Tabs'])).toEqual([]);
+      write(
+        'common/Demo.tsx',
+        "import { Tabs } from '@vanguard/Tabs/Tabs';\nexport const Demo = () => <Tabs onChange={handleOld} onValueChange={handleValue} />;\n",
+      );
+      expect(findOldNameSites(src, ['Tabs'])).toHaveLength(1);
+    });
+
     it('passes the new names, and ignores a same-named component from elsewhere', () => {
       write(
         'common/Editor/Editor.tsx',

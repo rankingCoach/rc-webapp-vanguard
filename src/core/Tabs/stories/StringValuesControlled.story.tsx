@@ -2,11 +2,12 @@ import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { TabProps } from '../Tab/Tab';
+import type { TabsChangeHandler } from '../Tabs';
 import { Story, TabsHarness } from './_Tabs.default';
 
 type Key = 'a' | 'b' | 'c';
 
-// Type-compat proof (C01/C02): generic TabProps<T> and a narrowly-typed onChange value
+// Type-compat proof (C01/C02): generic TabProps<T> and a narrowly-typed onValueChange value
 const typedTabs: TabProps<Key>[] = [
   { label: 'A', value: 'a', component: <p>Content A</p> },
   { label: 'B', value: 'b', component: <p>Content B</p> },
@@ -15,11 +16,11 @@ const typedTabs: TabProps<Key>[] = [
 
 export const StringValuesControlled: Story = {
   args: {
-    onChange: fn(),
+    onValueChange: fn(),
   },
   render: (args) => {
-    const onChange = (e: React.SyntheticEvent, v: Key) => args.onChange?.(e, v);
-    return <TabsHarness tabs={typedTabs} initialValue="b" onChange={onChange} />;
+    const onValueChange = (v: Key, details: Parameters<TabsChangeHandler>[1]) => args.onValueChange?.(v, details);
+    return <TabsHarness tabs={typedTabs} initialValue="b" onValueChange={onValueChange} />;
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -31,7 +32,7 @@ export const StringValuesControlled: Story = {
 
     await userEvent.click(canvas.getByRole('tab', { name: 'C' }));
 
-    await expect(args.onChange).toHaveBeenCalledWith(expect.anything(), 'c');
+    await expect(args.onValueChange).toHaveBeenCalledWith('c', expect.objectContaining({ event: expect.anything() }));
     await expect(canvas.getByRole('tab', { name: 'C' })).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('tab', { name: 'B' })).toHaveAttribute('aria-selected', 'false');
     await expect(canvas.getAllByRole('tab').filter((t) => t.getAttribute('aria-selected') === 'true')).toHaveLength(1);

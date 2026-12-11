@@ -43,7 +43,7 @@ const TabsDemo = ({
       <Tabs
         tabs={tabs}
         value={activeTab}
-        onChange={(_, v) => setActiveTab(v)}
+        onValueChange={(v) => setActiveTab(v)}
         tabConfig={tabConfig}
         testId="story-tabs"
       />

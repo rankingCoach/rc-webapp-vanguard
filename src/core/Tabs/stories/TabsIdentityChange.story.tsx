@@ -24,7 +24,7 @@ const ReorderHarness = () => {
       <Tabs
         tabs={reversed ? [...base].reverse() : base}
         value={value}
-        onChange={(_e, next) => setValue(next)}
+        onValueChange={(next) => setValue(next)}
         tabConfig={{ tabNoMinWidth: true }}
       />
     </div>
@@ -60,7 +60,7 @@ const SwapHarness = () => {
       <button type="button" onClick={() => setStep((current) => current + 1)}>
         Next step
       </button>
-      <Tabs tabs={tabs} value={value} onChange={(_e, next) => setValue(next)} tabConfig={{ theme: 'underline' }} />
+      <Tabs tabs={tabs} value={value} onValueChange={(next) => setValue(next)} tabConfig={{ theme: 'underline' }} />
     </div>
   );
 };
@@ -96,7 +96,7 @@ const OtherTabResizeHarness = () => {
       <button type="button" onClick={() => setBadge(true)}>
         Add badge
       </button>
-      <Tabs tabs={tabs} value={value} onChange={(_e, next) => setValue(next)} />
+      <Tabs tabs={tabs} value={value} onValueChange={(next) => setValue(next)} />
     </div>
   );
 };

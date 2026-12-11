@@ -12,13 +12,13 @@ export const scrollerOf = (tablist: HTMLElement): HTMLElement | null => tablist.
 export const resolvedVar = (name: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-export type TabsHarnessProps = Omit<TabsProps, 'value' | 'onChange'> & {
+export type TabsHarnessProps = Omit<TabsProps, 'value' | 'onValueChange'> & {
   /** Initial value for the controlled state. Ignored when `uncontrolled` is set. */
   initialValue?: any;
   /** When true, no `value` prop is passed to Tabs. */
   uncontrolled?: boolean;
-  /** Spy forwarded to Tabs `onChange` */
-  onChange?: TabsProps['onChange'];
+  /** Spy forwarded to Tabs `onValueChange` */
+  onValueChange?: TabsProps['onValueChange'];
   /** Optional width (px or CSS string) for a wrapping element */
   width?: number | string;
 };
@@ -26,21 +26,21 @@ export type TabsHarnessProps = Omit<TabsProps, 'value' | 'onChange'> & {
 export const TabsHarness = ({
   initialValue,
   uncontrolled = false,
-  onChange,
+  onValueChange,
   width,
   ...tabsProps
 }: TabsHarnessProps) => {
   const [value, setValue] = useState<any>(initialValue);
 
-  const handleChange: TabsProps['onChange'] = (event, next) => {
+  const handleChange: TabsProps['onValueChange'] = (next, details) => {
     setValue(next);
-    onChange?.(event, next);
+    onValueChange?.(next, details);
   };
 
   const tabs = uncontrolled ? (
-    <Tabs {...tabsProps} onChange={onChange} />
+    <Tabs {...tabsProps} onValueChange={onValueChange} />
   ) : (
-    <Tabs {...tabsProps} value={value} onChange={handleChange} />
+    <Tabs {...tabsProps} value={value} onValueChange={handleChange} />
   );
 
   return width === undefined ? tabs : <div style={{ width }}>{tabs}</div>;

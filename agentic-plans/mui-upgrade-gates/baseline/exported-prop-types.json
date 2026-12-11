@@ -13,6 +13,14 @@
       "StyledSVG": "untyped (any) in .472 via styled-components; typed since 817bf044; rc-webapp shapes pinned in package-fixture/fixtures/consumer-prop-compat.tsx"
     },
     "changed": {
+      "Tabs": [
+        {
+          "prop": "onValueChange",
+          "before": "((value: any, event: SyntheticEvent<Element, Event>) => void) | undefined",
+          "after": "TabsChangeHandler | undefined",
+          "reason": "D8 (5.0): the second argument is ChangeDetails; codemod controlled-props"
+        }
+      ],
       "DateTimePicker": [
         {
           "prop": "onChange",
@@ -45,6 +53,28 @@
         {
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { activeThumb }); codemod controlled-props"
+        }
+      ],
+      "ToggleButton": [
+        {
+          "prop": "selected",
+          "reason": "D8 (5.0): renamed to pressed; codemod controlled-props"
+        },
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): replaced by onPressedChange(pressed, NonCancelableChangeDetails); manual controlled-props migration"
+        }
+      ],
+      "Tabs": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): replaced by onValueChange(value, ChangeDetails); codemod controlled-props"
+        }
+      ],
+      "Pagination": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onPageChange(page, ChangeDetails); codemod controlled-props"
         }
       ],
       "ToggleButtonGroup": [
