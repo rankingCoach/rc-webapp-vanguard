@@ -7,6 +7,13 @@
   color: var(--a1-500);
   gap: 5px;
   padding: 2px 12px;
+  height: fit-content;
+}
+
+// rc-webapp's base pill: no intrinsic height (it stretches in a stretching flex/grid parent). Before `.ai-pill-contain`,
+// which sets fit-content again.
+.ai-pill-fill-height {
+  height: auto;
 }
 
 .ai-pill-contain {
