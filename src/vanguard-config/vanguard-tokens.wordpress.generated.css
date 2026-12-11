@@ -133,7 +133,7 @@
     --vgk-modal-footer-phone-button-padding-y: 1rem;
     --vgk-modal-footer-phone-button-min-height: 48px;
     --vgk-modal-body-legacy-inset: 0 24px;
-    --vgk-modal-fullscreen-surface: #ffffff;
+    --vgk-modal-fullscreen-surface: light-dark(#ffffff, #18212f);
     --vgk-modal-fullscreen-header-padding: calc(24px + env(safe-area-inset-top, 0px)) 16px 0;
     --vgk-modal-fullscreen-body-padding: 0 16px 160px;
     --vgk-modal-fullscreen-footer-padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
@@ -192,7 +192,7 @@
     --vgk-text-edit-drawer-footer-gap: 8px;
     --vgk-text-edit-drawer-footer-padding: 16px 24px;
     --vgk-text-edit-drawer-footer-border: 1px solid var(--dl-line);
-    --vgk-text-edit-drawer-footer-fill: #ffffff;
+    --vgk-text-edit-drawer-footer-fill: light-dark(#ffffff, #18212f);
     --vgk-text-edit-drawer-action-padding-y: 0.75rem;
     --vgk-text-edit-drawer-action-padding-x: 1rem;
     --vgk-text-edit-drawer-action-font-size: 0.875rem;
@@ -283,6 +283,7 @@
     --vgk-action-bar-gutter: 16px;
     --vgk-action-bar-padding: 14px 16px 14px 20px;
     --vgk-action-bar-radius: var(--dl-r-2xl);
+    --vgk-action-bar-surface: light-dark(#ffffff, #18212f);
     --vgk-action-bar-shadow: var(--dl-sh-pop);
     --vgk-action-bar-phone-inset: 16px;
     --vgk-action-bar-message-gap: 16px;
@@ -307,7 +308,7 @@
     --vgk-loader-veil-fade-delay: 0.15s;
     --vgk-loader-disc-size: 64px;
     --vgk-loader-disc-radius: 50%;
-    --vgk-loader-disc-surface: #ffffff;
+    --vgk-loader-disc-surface: light-dark(#ffffff, #18212f);
     --vgk-loader-disc-shadow: var(--dl-sh-pop);
     --vgk-loader-ring-offset: 18px;
     --vgk-loader-ring-size: 28px;

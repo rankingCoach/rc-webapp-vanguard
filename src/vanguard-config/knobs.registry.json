@@ -1617,6 +1617,7 @@
       "var": "--vgk-modal-fullscreen-surface",
       "classic": "transparent",
       "default": "#ffffff",
+      "dark": "#18212f",
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
@@ -2333,9 +2334,11 @@
       "var": "--vgk-text-edit-drawer-footer-fill",
       "classic": "transparent",
       "default": "#ffffff",
+      "dark": "#18212f",
       "source": {
         "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
-      }
+      },
+      "cobrandVar": "--fn-bg-surface"
     },
     {
       "id": "textEditDrawer.actionPaddingY",
@@ -3384,6 +3387,7 @@
       "var": "--vgk-action-bar-surface",
       "classic": "#ffffff",
       "default": "#ffffff",
+      "dark": "#18212f",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
       },
@@ -3636,6 +3640,7 @@
       "var": "--vgk-loader-disc-surface",
       "classic": "transparent",
       "default": "#ffffff",
+      "dark": "#18212f",
       "source": {
         "file": "src/core/Loader/Loader.scss"
       },
