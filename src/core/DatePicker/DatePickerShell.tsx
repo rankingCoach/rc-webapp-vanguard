@@ -116,6 +116,7 @@ export const DatePickerShell = ({
   const mobilePaperRef = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const originalStamp = useRef<number | undefined>(undefined);
+  const cancelSpaceTarget = useRef<HTMLElement | null>(null);
   const focusRestore = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // MUI X returns focus to the section that opened the picker (pick, Escape, OK/Cancel/backdrop on mobile). A click on
   // the field's padding can open it before a date section receives focus: then the active section stands in.
@@ -167,6 +168,7 @@ export const DatePickerShell = ({
     (restoreTo?: HTMLElement | null) => {
       if (!live.current) return;
       live.current = false;
+      cancelSpaceTarget.current = null;
       OverlayStackingService.unregister(claim);
       setZIndex(OVERLAY_BASE_Z_INDEX);
       if (desktop) {
@@ -231,8 +233,20 @@ export const DatePickerShell = ({
     }
     dismiss();
   };
-  const cancelOnKey = (event: React.KeyboardEvent<HTMLElement>, key: 'Enter' | ' ') => {
-    if (event.key !== key) return;
+  const cancelOnKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) cancelSpaceTarget.current = event.currentTarget;
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      cancel(event.nativeEvent);
+    }
+  };
+  const cancelOnKeyUp = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== ' ') return;
+    const target = cancelSpaceTarget.current;
+    cancelSpaceTarget.current = null;
+    if (target !== event.currentTarget) return;
     event.preventDefault();
     cancel(event.nativeEvent);
   };
@@ -411,8 +425,11 @@ export const DatePickerShell = ({
                   <ButtonBase
                     focusRipple
                     onClick={(event) => cancel(event.nativeEvent)}
-                    onKeyDown={(event) => cancelOnKey(event, 'Enter')}
-                    onKeyUp={(event) => cancelOnKey(event, ' ')}
+                    onKeyDown={cancelOnKeyDown}
+                    onKeyUp={cancelOnKeyUp}
+                    onBlur={() => {
+                      cancelSpaceTarget.current = null;
+                    }}
                   >
                     Cancel
                   </ButtonBase>
