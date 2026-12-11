@@ -37,6 +37,12 @@ export interface UseAutocompleteProps<
   groupBy?: (option: Value) => string;
   filterOptions?: (options: Value[], state: FilterOptionsState<Value>) => Value[];
   onChange?: (event: any, value: any, reason: string, details?: { option: Value | string }) => void;
+  onBeforeValueChange?: (
+    event: React.SyntheticEvent | undefined,
+    value: any,
+    reason: string,
+    details?: { option: Value | string },
+  ) => boolean;
   onInputChange?: (event: any, value: string, reason: string) => void;
   onHighlightChange?: (event: any, option: Value | null, reason: string) => void;
   onOpen?: (event: any) => void;
@@ -421,6 +427,7 @@ export function useAutocomplete<
     inputValue: inputValueProp,
     isOptionEqualToValue: isOptionEqualToValueProp,
     multiple = false,
+    onBeforeValueChange,
     onChange,
     onClose,
     onHighlightChange,
@@ -961,18 +968,21 @@ export function useAutocomplete<
       onClose(event, reason);
     }
   };
-  const handleValue = (event: any, newValue: any, reason: any, details?: any) => {
-    if (multiple) {
-      if (value.length === newValue.length && value.every((val: any, i: any) => val === newValue[i])) {
-        return;
-      }
-    } else if (value === newValue) {
-      return;
-    }
-    if (onChange) {
-      onChange(event, newValue, reason, details);
-    }
+  const hasValueChanged = (newValue: any) =>
+    multiple
+      ? value.length !== newValue.length || !value.every((item: any, index: number) => item === newValue[index])
+      : value !== newValue;
+  const allowsValueChange = (event: any, newValue: any, reason: string, details?: { option: any }) =>
+    !hasValueChanged(newValue) || onBeforeValueChange?.(event, newValue, reason, details) !== false;
+  const commitValue = (event: any, newValue: any, reason: string, details?: { option: any }) => {
+    if (!hasValueChanged(newValue)) return;
+    onChange?.(event, newValue, reason, details);
     setValueState(newValue);
+  };
+  const handleValue = (event: any, newValue: any, reason: string, details?: { option: any }) => {
+    if (!allowsValueChange(event, newValue, reason, details)) return false;
+    commitValue(event, newValue, reason, details);
+    return true;
   };
   // State stores mapped values; change details expose the raw option when it can be resolved.
   const getRemovalDetails = (valueToRemove: any) => {
@@ -1001,14 +1011,15 @@ export function useAutocomplete<
         reason = 'removeOption';
       }
     }
+    const details = { option };
+    if (!allowsValueChange(event, newValue, reason, details)) return;
+
     // Remember the selected option if it comes from the available options and is not being removed.
     if (origin === 'options' && reason !== 'removeOption') {
       rememberSelectedOption(option, optionValue);
     }
     resetInputValue(event, newValue, reason);
-    handleValue(event, newValue, reason, {
-      option,
-    });
+    commitValue(event, newValue, reason, details);
     if (!disableCloseOnSelect && (!event || (!event.ctrlKey && !event.metaKey))) {
       handleClose(event, reason);
     }
@@ -1077,12 +1088,14 @@ export function useAutocomplete<
     focusItem(nextItem);
   };
   const handleClear = (event: any) => {
+    const next = multiple ? [] : null;
+    if (!allowsValueChange(event, next, 'clear')) return;
     inputValueEditedRef.current = true;
     setInputValueState('');
     if (onInputChange) {
       onInputChange(event, '', 'clear');
     }
-    handleValue(event, multiple ? [] : null, 'clear');
+    commitValue(event, next, 'clear');
   };
   const handleKeyDown = (other: any) => (event: any) => {
     if (other.onKeyDown) {
@@ -1271,8 +1284,8 @@ export function useAutocomplete<
             const index = focusedItem === -1 ? value.length - 1 : focusedItem;
             const newValue = value.slice();
             newValue.splice(index, 1);
-            handleValue(event, newValue, 'removeOption', getRemovalDetails(value[index]));
-            if (focusedItem !== -1) {
+            const changed = handleValue(event, newValue, 'removeOption', getRemovalDetails(value[index]));
+            if (changed && focusedItem !== -1) {
               // Suppress the spurious Backspace VoiceOver synthesises on the
               // input after focus returns to it. Clear it shortly after
               // deletion so a later real Backspace is not ignored if the
@@ -1358,6 +1371,9 @@ export function useAutocomplete<
   };
   const handleInputChange = (event: any) => {
     const newValue = event.target.value;
+    // In single-select text mode, deleting the last character also clears the selected value.
+    const clearsSelection = newValue === '' && !disableClearable && !multiple && !renderValue;
+    if (clearsSelection && !allowsValueChange(event, null, 'clear')) return;
     const valueChanged = inputValue !== newValue;
     if (valueChanged) {
       inputValueEditedRef.current = true;
@@ -1367,15 +1383,8 @@ export function useAutocomplete<
         onInputChange(event, newValue, 'input');
       }
     }
-    if (newValue === '') {
-      // For normal single-select, clearing the input clears the value.
-      // For renderValue (chip-style single), only Backspace/Delete clear the value.
-      if (!disableClearable && !multiple && !renderValue) {
-        handleValue(event, null, 'clear');
-      }
-    } else {
-      handleOpen(event);
-    }
+    if (clearsSelection) commitValue(event, null, 'clear');
+    if (newValue !== '') handleOpen(event);
     // Called after handleOpen so it overrides handleOpen's setInputPristine(true)
     // when the first keystroke also opens the popup.
     if (valueChanged) {

@@ -177,7 +177,7 @@ export const PopperPlacementContract: Story = {
 };
 
 export const KeyboardFocusContract: Story = {
-  args: { testId: 'contract-ac', label: 'Fruit', options: FRUITS, value: null, onChange: fn() },
+  args: { testId: 'contract-ac', label: 'Fruit', options: FRUITS, value: null, onValueChange: fn() },
   render: (args) => (
     <Wrapper>
       <Autocomplete {...args} />
@@ -192,9 +192,10 @@ export const KeyboardFocusContract: Story = {
     const activeId = input.getAttribute('aria-activedescendant');
     await expect(activeId ? document.getElementById(activeId)?.textContent : null).toBe('banana');
     await userEvent.keyboard('{Enter}');
-    await expect(args.onChange).toHaveBeenCalledWith(expect.anything(), 'banana', 'selectOption', {
-      option: 'banana',
-    });
+    await expect(args.onValueChange).toHaveBeenCalledWith(
+      'banana',
+      expect.objectContaining({ reason: 'item-press', source: 'keyboard', event: expect.anything(), option: 'banana' }),
+    );
     await expect(input.value).toBe('banana');
     await expect(input).toHaveFocus();
   },

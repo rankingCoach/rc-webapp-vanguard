@@ -8,10 +8,10 @@ import React from 'react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { act, render } from '../../../test-utils/test-utils';
 import { AutocompleteMuiReference } from './_Autocomplete.mui-reference';
-import { Autocomplete, AutocompleteProps } from './Autocomplete';
+import { Autocomplete, AutocompleteProps } from '../../wordpress/Autocomplete';
 
 /**
- * Differential parity, jsdom (queue 2.5b): Vanguard Autocomplete on the own core vs the frozen MUI 9.5
+ * Differential parity, jsdom (queue 2.5b): the 4.0 WordPress compatibility wrapper vs the frozen MUI 9.5
  * implementation, same props and interactions → same document (root, input, adornments, popper, listbox, options,
  * chips) and the same callbacks. Canonical form: emotion classes, own-core markers and attribute/style/class order
  * normalised (no observable meaning); values and structure must match.

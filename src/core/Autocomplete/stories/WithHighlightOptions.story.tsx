@@ -13,7 +13,7 @@ export const WithHighlightOptions: Story = {
     options: testOptions,
     optionKey: "title",
     highlightOptions: true,
-    onChange: (event, value) => console.log("Selected:", value),
+    onValueChange: (value) => console.log("Selected:", value),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -83,8 +83,8 @@ export type { InfoBoxProps } from './core/InfoBox/InfoBox.tsx';
 export { InfoBox } from './core/InfoBox/InfoBox.tsx';
 
 // Autocomplete
-export type { AutocompleteProps } from './core/Autocomplete/Autocomplete.tsx';
-export { Autocomplete } from './core/Autocomplete/Autocomplete.tsx';
+export type { AutocompleteProps } from './wordpress/Autocomplete.tsx';
+export { Autocomplete } from './wordpress/Autocomplete.tsx';
 
 // LottieAnimationLoader
 export type {

@@ -147,9 +147,9 @@ describe('AutocompleteWithAnchor MUI contract', () => {
   });
 
   test('clicks inside the popper (input, options) do not count as click-away', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     const user = userEvent.setup();
-    renderAnchored({ autocompleteProps: { options: OPTIONS, testId: 'anchored-ac', onChange } });
+    renderAnchored({ autocompleteProps: { options: OPTIONS, testId: 'anchored-ac', onValueChange } });
     await user.click(screen.getByTestId('anchor'));
     const input = screen.getByRole('combobox');
     await user.click(input);
@@ -157,7 +157,10 @@ describe('AutocompleteWithAnchor MUI contract', () => {
     // ClickAwayListener uses React-tree based detection, so this still counts as "inside".
     await user.click(await screen.findByRole('option', { name: 'Option 2' }));
 
-    expect(onChange).toHaveBeenCalledWith(expect.anything(), 'Option 2', 'selectOption', { option: 'Option 2' });
+    expect(onValueChange).toHaveBeenCalledWith(
+      'Option 2',
+      expect.objectContaining({ event: expect.anything(), reason: 'item-press', option: 'Option 2' }),
+    );
     expect(getPopper()).not.toBeNull();
   });
 

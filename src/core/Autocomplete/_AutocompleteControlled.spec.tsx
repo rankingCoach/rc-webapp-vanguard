@@ -33,7 +33,7 @@ const ControlledMulti = (props: Partial<AutocompleteProps> & { onValue?: (value:
       value={value}
       getOptionLabel={label}
       isOptionEqualToValue={sameId}
-      onChange={(_event, next) => {
+      onValueChange={(next) => {
         setValue(next as Account[]);
         onValue?.(next as Account[]);
       }}
@@ -72,7 +72,7 @@ describe('Autocomplete: controlled value + MUI-style option callbacks', () => {
 
   test('controlled value={null} stays empty after a selection the parent ignores', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
       <Autocomplete
         testId={'ac'}
@@ -80,14 +80,17 @@ describe('Autocomplete: controlled value + MUI-style option callbacks', () => {
         options={ACCOUNTS}
         value={null}
         getOptionLabel={label}
-        onChange={onChange}
+        onValueChange={onValueChange}
         blurOnSelect
         clearOnBlur
       />,
     );
     await user.click(getInput());
     await user.click(screen.getByRole('option', { name: 'Alpha GmbH' }));
-    expect(onChange).toHaveBeenCalledWith(expect.anything(), ACCOUNTS[0], 'selectOption', { option: ACCOUNTS[0] });
+    expect(onValueChange).toHaveBeenCalledWith(
+      ACCOUNTS[0],
+      expect.objectContaining({ event: expect.anything(), reason: 'item-press', option: ACCOUNTS[0] }),
+    );
     expect(getInput().value).toBe('');
   });
 

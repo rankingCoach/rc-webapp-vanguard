@@ -22,7 +22,7 @@ type KnownKeys<T> = keyof { [K in keyof T as string extends K ? never : number e
 /** The primitive's props without its render callbacks (the parts provide them); undeclared MUI props pass through. */
 export type AutocompleteRootProps = Pick<
   OwnAutocompleteProps,
-  Exclude<KnownKeys<OwnAutocompleteProps>, 'renderInput' | 'renderOption'>
+  Exclude<KnownKeys<OwnAutocompleteProps>, 'onBeforeValueChange' | 'renderInput' | 'renderOption'>
 > & {
   /** One `Autocomplete.Input`; optionally `Autocomplete.Listbox` and `Autocomplete.Option` (fragments are fine). */
   children: React.ReactNode;

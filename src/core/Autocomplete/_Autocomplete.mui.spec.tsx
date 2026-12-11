@@ -23,7 +23,8 @@ import React, { createRef } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { act, fireEvent, render, screen, waitFor, within } from '../../../test-utils/test-utils';
-import { Autocomplete, AutocompleteProps } from './Autocomplete';
+// The WordPress entry retains this contract, including all four legacy onChange arguments.
+import { Autocomplete, AutocompleteProps } from '../../wordpress/Autocomplete';
 
 const FRUITS = ['apple', 'banana', 'cherry'];
 

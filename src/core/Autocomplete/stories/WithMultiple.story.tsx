@@ -8,7 +8,7 @@ export const WithMultiple: Story = {
     optionKey: "title",
     multiple: true,
     splitCommaTag: true,
-    onChange: fn(),
+    onValueChange: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -32,9 +32,9 @@ export const WithMultiple: Story = {
     await expect(canvas.getByText("Plum")).toBeInTheDocument();
     await expect(canvas.getByText("Cherry")).toBeInTheDocument();
 
-    // onChange last call has all 3 values
-    const calls = (args.onChange as ReturnType<typeof fn>).mock.calls;
-    const lastValue = calls[calls.length - 1][1];
+    // onValueChange last call has all 3 values
+    const calls = (args.onValueChange as ReturnType<typeof fn>).mock.calls;
+    const lastValue = calls[calls.length - 1][0];
     await expect(Array.isArray(lastValue)).toBe(true);
     await expect(lastValue.length).toBe(3);
 

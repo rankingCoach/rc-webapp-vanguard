@@ -184,6 +184,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(html, NonCancelableChangeDetails with plainText); codemod controlled-props"
         }
+      ],
+      "Autocomplete": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails); codemod controlled-props"
+        }
       ]
     }
   }

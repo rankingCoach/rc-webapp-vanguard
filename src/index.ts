@@ -224,6 +224,7 @@ export type {
   AutocompleteOptionState,
   AutocompleteProps,
   AutocompleteRootProps,
+  AutocompleteValueChangeDetails,
 } from './core/Autocomplete';
 export { Autocomplete } from './core/Autocomplete';
 

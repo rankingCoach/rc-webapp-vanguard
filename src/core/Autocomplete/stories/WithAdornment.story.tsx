@@ -14,7 +14,7 @@ export const WithAdornment: Story = {
     optionKey: "title",
     value: countriesList[1],
     adornment: adornmentIcons,
-    onChange: (event, value) => console.log("Selected:", value),
+    onValueChange: (value) => console.log("Selected:", value),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

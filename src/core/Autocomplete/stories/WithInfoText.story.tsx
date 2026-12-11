@@ -13,7 +13,7 @@ export const WithInfoText: Story = {
     options: testOptions,
     optionKey: "title",
     infoText: "Choose your favorite fruit from the list",
-    onChange: (event, value) => console.log("Selected:", value),
+    onValueChange: (value) => console.log("Selected:", value),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
