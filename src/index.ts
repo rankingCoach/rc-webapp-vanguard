@@ -814,6 +814,8 @@ export type { UseFormStoreOptions, UseFormStoreResult } from './custom-hooks/use
 export { useFormStore } from './custom-hooks/use-form-store.ts';
 export type { UseMediaQueryOptions } from './custom-hooks/use-media-query';
 export { useMediaQuery } from './custom-hooks/use-media-query';
+// Locale + currency from the VanguardEnvironment, or explicit arguments (W3: rc-webapp call sites move to it)
+export { useFormatNumberWithCurrency } from './custom-hooks/use-format-number-with-currency';
 export { classNames } from './helpers/classNames';
 export { hexToRgb, hexToRgba } from './helpers/hex-to-rgba';
 

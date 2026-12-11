@@ -470,6 +470,7 @@ export const notComponents: Record<
   useVanguardEnvironment: 'hook',
   useIsVanguardEnvironmentProvided: 'hook',
   useIsFeatureEnabled: 'hook',
+  useFormatNumberWithCurrency: 'hook',
   AMBIENT_IDLE_AFTER_MS: 'constant',
   AMBIENT_SCROLL_SETTLE_MS: 'constant',
   installAmbientActivity: 'service',

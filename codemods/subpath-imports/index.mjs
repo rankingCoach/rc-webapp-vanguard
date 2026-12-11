@@ -35,21 +35,67 @@ const specifierNames = (body) =>
       return { name, typeOnly };
     });
 
+const CODE_SUFFIXES = ['.ts', '.tsx', '/index.ts', '/index.tsx'];
+const resolveModule = (base) => {
+  for (const suffix of ['', ...CODE_SUFFIXES]) {
+    const file = base + suffix;
+    if (/\.tsx?$/.test(file) && fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+  }
+  return null;
+};
+const escapeRe = (s) => s.replace(/[$]/g, '\\$');
+const RE_EXPORT = /export\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]+)['"]/g;
+const STAR_EXPORT = /export\s+\*\s+from\s*['"](\.[^'"]+)['"]/g;
+
+/**
+ * The file that declares `name`, following relative re-exports (`export { a as b } from`, `export * from`) from
+ * `file`; null when the chain leaves relative paths or ends without a declaration (R1 review 16 F2: no guessing).
+ */
+const originOf = (file, name, seen = new Set()) => {
+  if (!file || seen.has(`${file}#${name}`)) return null;
+  seen.add(`${file}#${name}`);
+  const source = fs.readFileSync(file, 'utf8');
+  const declared = new RegExp(
+    `export\\s+(?:declare\\s+)?(?:default\\s+)?(?:abstract\\s+)?(?:type|interface|const|let|var|function|class|enum)\\s+${escapeRe(name)}\\b`,
+  );
+  if (declared.test(source)) return file;
+  for (const [, body, spec] of source.matchAll(RE_EXPORT)) {
+    for (const raw of body.split(',').map((x) => x.trim().replace(/^type\s+/, '')).filter(Boolean)) {
+      const [local, exported = local] = raw.split(/\s+as\s+/).map((x) => x.trim());
+      if (exported === name) return originOf(resolveModule(path.resolve(path.dirname(file), spec)), local, seen);
+    }
+  }
+  for (const [, spec] of source.matchAll(STAR_EXPORT)) {
+    const hit = originOf(resolveModule(path.resolve(path.dirname(file), spec)), name, seen);
+    if (hit) return hit;
+  }
+  return null;
+};
+
 /**
  * Exported name → subpath, from the Vanguard source tree at `vanguardRoot`.
- * Returns `{ map: Map<name, subpath>, ambiguous: Set<name>, rootOnly: Set<name> }`.
+ * Returns `{ map: Map<name, subpath>, ambiguous: Set<name>, rootOnly: Set<name>, deep: Map<'<src path>#<name>', subpath> }`;
+ * `deep` keys a `vanguard/dist/types/<src path>` import by the file that declares the name (R1 review 16 F2).
  */
 export const buildExportMap = (vanguardRoot) => {
   const pkg = JSON.parse(fs.readFileSync(path.join(vanguardRoot, 'package.json'), 'utf8'));
   const exported = new Set(Object.keys(pkg.exports ?? {}));
   const map = new Map();
   const ambiguous = new Set();
+  const deep = new Map();
+  const src = path.join(vanguardRoot, 'src');
   for (const { name: sub, statements } of subpathPlan(vanguardRoot)) {
     if (!exported.has(`./${sub}`)) continue;
-    for (const { body } of statements) {
+    for (const { body, mod } of statements) {
       for (const { name } of specifierNames(body)) {
         if (map.has(name) && map.get(name) !== sub) ambiguous.add(name);
         else map.set(name, sub);
+      }
+      for (const raw of body.split(',').map((x) => x.trim().replace(/^type\s+/, '')).filter(Boolean)) {
+        const [local, as = local] = raw.split(/\s+as\s+/).map((x) => x.trim());
+        if (local !== as) continue; // a renamed export is not the name the deep file declares
+        const origin = originOf(resolveModule(path.resolve(src, mod)), local);
+        if (origin) deep.set(`${path.relative(src, origin).split(path.sep).join('/').replace(/(\/index)?\.tsx?$/, '')}#${local}`, sub);
       }
     }
   }
@@ -61,7 +107,7 @@ export const buildExportMap = (vanguardRoot) => {
   }
   for (const [, name] of index.matchAll(/export\s+(?:const|function|class)\s+(\w+)/g))
     if (!map.has(name)) rootOnly.add(name);
-  return { map, ambiguous, rootOnly };
+  return { map, ambiguous, rootOnly, deep };
 };
 
 /** The export map the build ships next to the codemods (`src/` is not in the package). */
@@ -69,11 +115,9 @@ export const DEFAULT_EXPORT_MAP_JSON = path.join(path.dirname(fileURLToPath(impo
 
 /** Build step: writes the export map as JSON (`node codemods/cli.mjs export-map <vanguardRoot> --out <file>`). */
 export const writeExportMap = (vanguardRoot, file = DEFAULT_EXPORT_MAP_JSON) => {
-  const { map, ambiguous, rootOnly } = buildExportMap(vanguardRoot);
-  fs.writeFileSync(
-    file,
-    `${JSON.stringify({ map: Object.fromEntries(map), ambiguous: [...ambiguous], rootOnly: [...rootOnly] }, null, 2)}\n`,
-  );
+  const { map, ambiguous, rootOnly, deep } = buildExportMap(vanguardRoot);
+  const json = { map: Object.fromEntries(map), ambiguous: [...ambiguous], rootOnly: [...rootOnly], deep: Object.fromEntries(deep) };
+  fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`);
 };
 
 /** From the source when `src/index.ts` is there (this repo), otherwise from the shipped JSON (a consumer install). */
@@ -85,6 +129,7 @@ export const loadExportMap = (vanguardRoot, file = DEFAULT_EXPORT_MAP_JSON) => {
     map: new Map(Object.entries(json.map)),
     ambiguous: new Set(json.ambiguous),
     rootOnly: new Set(json.rootOnly),
+    deep: new Map(Object.entries(json.deep ?? {})),
   };
 };
 
@@ -137,25 +182,28 @@ export const createTransform =
       rewriteNamed(node, line, clause.namedBindings.elements, clause.isTypeOnly ? 'import type' : 'import');
     };
 
-    // `vanguard/dist/types/…` (W3 spike): its names move by the same name map; with none mappable it stays a skip.
+    // `vanguard/dist/types/<src path>` (W3 spike): a name moves only when the subpath exports it from that very file
+    // (R1 review 16 F2: keyed by source path + name); anything else stays and is reported for a person.
     const handleDeepImport = (node, line, spec) => {
       const clause = node.importClause;
-      const elements = clause && !clause.name && clause.namedBindings && ts.isNamedImports(clause.namedBindings)
-        ? clause.namedBindings.elements
-        : [];
-      const mappable = elements.some((el) => exportMap.map.has((el.propertyName ?? el.name).text));
-      if (!mappable) return report.skip(file, line, 'deep-dist-import', spec);
-      rewriteNamed(node, line, elements, clause.isTypeOnly ? 'import type' : 'import', 'deep-dist-import');
+      const elements =
+        clause && !clause.name && clause.namedBindings && ts.isNamedImports(clause.namedBindings)
+          ? clause.namedBindings.elements
+          : [];
+      const srcPath = spec.replace(/^.*?\/dist\/types\//, '').replace(/(\/index)?(\.d)?(\.tsx?|\.js)?$/, '');
+      const subOf = (el) => exportMap.deep?.get(`${srcPath}#${(el.propertyName ?? el.name).text}`);
+      if (!spec.includes('/dist/types/') || !elements.some(subOf)) return report.skip(file, line, 'deep-dist-import', spec);
+      rewriteNamed(node, line, elements, clause.isTypeOnly ? 'import type' : 'import', 'deep-dist-import', subOf);
     };
 
-    const rewriteNamed = (node, line, elements, kw, residualReason) => {
+    const rewriteNamed = (node, line, elements, kw, residualReason, subOf = (el) => exportMap.map.get((el.propertyName ?? el.name).text)) => {
       const quote = text[node.moduleSpecifier.getStart(sf)];
       const groups = new Map();
       const residual = [];
       for (const el of elements) {
         const imported = (el.propertyName ?? el.name).text;
         const specText = el.getText(sf);
-        const sub = exportMap.map.get(imported);
+        const sub = subOf(el);
         if (sub) groups.set(sub, [...(groups.get(sub) ?? []), specText]);
         else {
           residual.push(specText);
