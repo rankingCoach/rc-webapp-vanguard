@@ -1,5 +1,5 @@
 import { GeneratedWithAIPill } from '@common/GeneratedWithAIPill/GeneratedWithAIPill';
-import { InfoIcon } from '@common/InfoIcon/InfoIcon';
+import { InfoIcon, InfoIconProps } from '@common/InfoIcon/InfoIcon';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -18,41 +18,72 @@ export type EditableCardTitleAIType = {
 };
 
 export interface EditableCardProps {
-  className?: string;
   title: string;
+  className?: string;
+  titleTextType?: TextTypes;
   titleWeight?: FontWeights;
   titleAiInfo?: EditableCardTitleAIType;
+  /** Renders an info icon directly after the title — the place to park explanatory copy that would otherwise
+   *  sit as a paragraph in the card body. Mirrors DashboardCard's `infoIconProps`. */
+  titleInfoIconProps?: InfoIconProps;
   editCallback: () => void;
   hideEditButton?: boolean;
+  editButtonIcon?: IconNames;
+  editButtonText?: string;
+  /** `classic` (default): a default button with a small pencil. `muted`: a muted icon button, round and tinted when
+   *  it has no text. */
+  editButtonVariant?: 'classic' | 'muted';
+  /** Classic header: title and actions spread apart only below desktop. */
   editButtonFloatRight?: boolean;
+  /** `classic` (default): see `editButtonFloatRight`. `spread`: title and actions always spread apart. */
+  headerLayout?: 'classic' | 'spread';
   popoverMessage?: string;
   children: React.ReactNode;
   testId?: string;
   translate?: boolean;
-  hoverable?: boolean;
-  padding?: boolean;
   actionBtns?: React.ReactNode;
   shouldHaveOnClickEventOnContainer?: boolean; // In some cases we do not want to have the onClick event on the whole container, for eg: on FineTuningServicesCard where there are several inner edit buttons inside card body
+  border?: boolean;
+  /** Hover effect plus 24 px padding (8 px below tablet). */
+  hoverable?: boolean;
+  /** 24 px padding (8 px on mobile). */
+  padding?: boolean;
+  /** 24 px padding (8 px below tablet) and an 8 px radius on every card. */
+  responsivePadding?: boolean;
+  /** Hover effect whenever the card is editable (container click and a visible edit button). */
+  hoverWhenEditable?: boolean;
 }
 
 export const EditableCard = (props: EditableCardProps) => {
   const {
-    className,
     title,
+    className,
+    titleTextType = TextTypes.textIntro,
     titleWeight = FontWeights.medium,
     titleAiInfo,
+    titleInfoIconProps,
     editCallback,
-    editButtonFloatRight = false,
     hideEditButton,
+    editButtonIcon = IconNames.edit,
+    editButtonText,
+    editButtonVariant = 'classic',
+    editButtonFloatRight = false,
+    headerLayout = 'classic',
     popoverMessage,
     children,
     testId,
     translate = true,
-    hoverable = false,
-    padding = false,
     actionBtns,
     shouldHaveOnClickEventOnContainer = true,
+    border,
+    hoverable = false,
+    padding = false,
+    responsivePadding = false,
+    hoverWhenEditable = false,
   } = props;
+
+  const isEditable = shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton;
+  const editButtonOnClick = shouldHaveOnClickEventOnContainer ? undefined : editCallback;
 
   /**
    *  the wrap button function has 2 main responsabilities
@@ -75,18 +106,30 @@ export const EditableCard = (props: EditableCardProps) => {
       testId={testId}
       className={classNames(
         styles.container,
+        border ? styles.bordered : undefined,
+        responsivePadding ? styles.responsivePadding : undefined,
         hoverable ? styles.hoverable : undefined,
+        hoverWhenEditable && shouldHaveOnClickEventOnContainer && !hideEditButton ? styles.hoverEffect : undefined,
         padding ? styles.padding : undefined,
-        shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton ? styles.editable : undefined,
+        isEditable ? styles.editable : undefined,
         className,
       )}
-      onClick={shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton ? editCallback : undefined}
+      onClick={isEditable ? editCallback : undefined}
     >
-      <div data-slot={'editable-card-header'} className={classNames(styles.header, editButtonFloatRight ? styles.editButtonFloatRight : undefined)}>
+      <div
+        data-slot={'editable-card-header'}
+        className={classNames(
+          styles.header,
+          editButtonFloatRight ? styles.editButtonFloatRight : undefined,
+          headerLayout === 'spread' ? styles.headerSpread : undefined,
+        )}
+      >
         <div>
-          <Text testId={'title'} type={TextTypes.textIntro} fontWeight={titleWeight} translate={translate}>
+          <Text testId={'title'} type={titleTextType} fontWeight={titleWeight} translate={translate}>
             {title}
           </Text>
+
+          {titleInfoIconProps && <InfoIcon size={IconSize.small} {...titleInfoIconProps} />}
 
           {titleAiInfo?.show && (
             <>
@@ -107,21 +150,39 @@ export const EditableCard = (props: EditableCardProps) => {
         <div data-slot={'editable-card-actions'} className={styles.actionBtns}>
           {actionBtns}
           {WrapButton(
-            <Button
-              testId={'cta'}
-              size={ButtonSizes.medium}
-              iconLeft={IconNames.edit}
-              iconSize={IconSize.small}
-              iconColor={'--n500'}
-              onClick={shouldHaveOnClickEventOnContainer ? undefined : editCallback}
-              type={ButtonTypes.default}
-            />,
+            editButtonVariant === 'muted' ? (
+              <Button
+                testId={'cta'}
+                size={ButtonSizes.medium}
+                icon={editButtonIcon}
+                onClick={editButtonOnClick}
+                type={ButtonTypes.muted}
+                // a labelled edit button keeps its width; the icon-only pencil turns round and tinted
+                className={editButtonText ? undefined : styles.editIconButton}
+              >
+                {editButtonText}
+              </Button>
+            ) : (
+              <Button
+                testId={'cta'}
+                size={ButtonSizes.medium}
+                iconLeft={editButtonIcon}
+                iconSize={IconSize.small}
+                iconColor={'--n500'}
+                onClick={editButtonOnClick}
+                type={ButtonTypes.default}
+              >
+                {editButtonText}
+              </Button>
+            ),
             hideEditButton,
           )}
         </div>
       </div>
 
-      <div data-slot={'editable-card-content'} className={styles.content}>{children}</div>
+      <div data-slot={'editable-card-content'} className={styles.content}>
+        {children}
+      </div>
     </ComponentContainer>
   );
 };
