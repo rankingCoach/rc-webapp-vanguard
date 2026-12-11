@@ -1,5 +1,5 @@
 import styles from '../ListPageHeaderWithActions.module.scss';
-import { ListPageProps, NO_LIST_PAGE_STATE } from '@common/ListPage/ListPage';
+import { ListPageProps, type ListPageQuickFilterProps, NO_LIST_PAGE_STATE } from '@common/ListPage/ListPage';
 import { ListPageCheckboxGroup } from '@common/ListPage/ListPageCheckboxGroup/ListPageCheckboxGroup';
 import { ListPageDateRangePicker } from '@common/ListPage/ListPageDateRangePicker/ListPageDateRangePicker';
 import { ListPageCheckboxFilter } from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
@@ -36,6 +36,16 @@ export type ListPageActionsProps<T> = ListPageProps<T> & {
 
 /** Below 768 px (`<=mobile`): the quick filter shows and the filter row stays one line under the design language (P11). */
 const LIST_PAGE_PHONE_MEDIA_QUERY = `(max-width:${breakpoints.mobile}px)`;
+
+type QuickFilterSlotProps = ListPageQuickFilterProps & {
+  renderQuickFilter: (props: ListPageQuickFilterProps) => React.ReactNode;
+};
+
+/** The quick filter in a component of its own: its hooks come and go with it, not with ListPageActions' (R1-12 F2). */
+const QuickFilterSlot = (props: QuickFilterSlotProps) => {
+  const { renderQuickFilter, ...quickFilterProps } = props;
+  return renderQuickFilter(quickFilterProps);
+};
 
 export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
   const {
@@ -218,7 +228,12 @@ export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
       <div className={styles.headerBottom}>
         {showsQuickFilter && renderQuickFilter && applyFilters && (
           <div className={styles.quickFilter} data-testid={'list-page-quick-filter'}>
-            {renderQuickFilter({ listState: reducerValue, listActions, applyFilters })}
+            <QuickFilterSlot
+              renderQuickFilter={renderQuickFilter}
+              listState={reducerValue}
+              listActions={listActions}
+              applyFilters={applyFilters}
+            />
           </div>
         )}
         <Render if={headerFiltersDisplayMode === 'checkbox'}>

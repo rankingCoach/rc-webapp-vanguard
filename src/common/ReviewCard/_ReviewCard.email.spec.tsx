@@ -24,7 +24,7 @@ describe('ReviewCard email rendering', () => {
 
   it('keeps reply edit/delete controls in the ordinary conversation', () => {
     const markup = renderToStaticMarkup(
-      <ReviewCard item={review} canReply={false} renderDeleteReply={() => <div />} />,
+      <ReviewCard item={review} canReply={false} renderReplyForm={renderReplyForm} renderDeleteReply={() => <div />} />,
     );
     expect(markup).toContain('Edit');
     expect(markup).toContain('Delete');

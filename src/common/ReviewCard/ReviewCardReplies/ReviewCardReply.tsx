@@ -21,7 +21,7 @@ import { ReviewReplyActionButton } from './ReviewReplyActionButton/ReviewReplyAc
 
 export type ReviewCardReplyProps = {
   reply: ReviewCardReplyItem;
-  onEditButtonCallback: () => void;
+  onEditButtonCallback?: () => void;
   onDeleteButtonCallback?: () => void;
   isEmailRender?: boolean;
   actionsWrapper?: React.ComponentType<React.PropsWithChildren>;
@@ -68,7 +68,7 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
   }, [reply, formatDateBasedOnLocale]);
 
   const showActions = !isEmailRender && (!isEnvironmentProvided || (replyFeatureEnabled && canManageReputation));
-  const canEditReply = showActions && !!canEdit;
+  const canEditReply = showActions && !!canEdit && !!onEditButtonCallback;
   const canDeleteReply = showActions && !!canDelete && !!onDeleteButtonCallback;
 
   if (compact) {

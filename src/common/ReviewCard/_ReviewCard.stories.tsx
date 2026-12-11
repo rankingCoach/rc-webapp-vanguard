@@ -20,6 +20,7 @@ export default {
   component: ReviewCard,
   args: {
     canReply: false,
+    renderReplyForm: () => <button type="button">Update reply</button>,
     renderDeleteReply: () => <ConfirmModal title="Delete reply?" close={() => {}} />,
   },
 };
