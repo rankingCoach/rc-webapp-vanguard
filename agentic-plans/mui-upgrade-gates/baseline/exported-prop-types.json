@@ -96,6 +96,16 @@
           "prop": "isOpen",
           "reason": "D8 (5.0): renamed to open; codemod controlled-props"
         }
+      ],
+      "DropdownMenu": [
+        {
+          "prop": "isOpen",
+          "reason": "D8 (5.0): renamed to open; codemod controlled-props"
+        },
+        {
+          "prop": "toggleIsOpen",
+          "reason": "D8 (5.0): renamed to onOpenChange(open, ChangeDetails); codemod controlled-props"
+        }
       ]
     }
   }

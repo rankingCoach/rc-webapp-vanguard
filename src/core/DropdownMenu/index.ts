@@ -1,2 +1,2 @@
-export type { DropdownMenuItemProps, DropdownMenuProps } from './DropdownMenu';
+export type { DropdownMenuItemProps, DropdownMenuOpenChangeDetails, DropdownMenuProps } from './DropdownMenu';
 export { DropdownMenu } from './DropdownMenu';

@@ -95,8 +95,8 @@ export const RteToolbar = (props: RteToolbarProps) => {
               </ToolbarItem>
               <DropdownMenu
                 anchorEl={formatRef}
-                isOpen={formatOpen}
-                toggleIsOpen={() => setFormatOpen(!formatOpen)}
+                open={formatOpen}
+                onOpenChange={setFormatOpen}
                 items={[
                   {
                     selected: actions.blockFormatting.value == 'paragraph',

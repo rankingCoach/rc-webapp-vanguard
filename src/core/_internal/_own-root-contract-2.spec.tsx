@@ -44,14 +44,14 @@ describe('own-root slots and state, batch 5', () => {
     expect(range.container.querySelector('[data-slot="date-range-input"]')).not.toBeNull();
   });
 
-  it('DropdownMenu: root slot, data-open follows isOpen, the arrow names its part', () => {
+  it('DropdownMenu: root slot, data-open follows open, the arrow names its part', () => {
     const anchor = document.createElement('button');
     document.body.appendChild(anchor);
     const view = render(
       <DropdownMenu
         anchorEl={{ current: anchor }}
-        isOpen
-        toggleIsOpen={() => undefined}
+        open
+        onOpenChange={() => undefined}
         items={[{ text: 'One' } as never]}
       />,
     );
@@ -61,8 +61,8 @@ describe('own-root slots and state, batch 5', () => {
     view.rerender(
       <DropdownMenu
         anchorEl={{ current: anchor }}
-        isOpen={false}
-        toggleIsOpen={() => undefined}
+        open={false}
+        onOpenChange={() => undefined}
         items={[{ text: 'One' } as never]}
       />,
     );
