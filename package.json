@@ -669,6 +669,10 @@
       "types": "./dist/subpaths/common/AiVisibilityCategoriesCard.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityCategoriesCard.js"
     },
+    "./common/AutomatedRepliesTutorial": {
+      "types": "./dist/subpaths/common/AutomatedRepliesTutorial.d.ts",
+      "import": "./dist/subpaths/common/AutomatedRepliesTutorial.js"
+    },
     "./common/BundleBadge": {
       "types": "./dist/subpaths/common/BundleBadge.d.ts",
       "import": "./dist/subpaths/common/BundleBadge.js"
