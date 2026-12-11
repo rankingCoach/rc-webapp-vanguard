@@ -206,7 +206,7 @@
 .container:not(.stacked) {
   @include design-language {
     @include media('>=tablet') {
-      background: var(--fn-bg-surface, #ffffff);
+      background: var(--fn-bg-surface, var(--dl-surface));
       border-radius: var(--dl-r-lg);
       box-shadow: var(--dl-sh-pop);
     }
@@ -233,7 +233,7 @@
   @include design-language {
     li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
       border-radius: var(--dl-r-md);
-      background-color: var(--fn-bg-var, #f2f5f9);
+      background-color: var(--fn-bg-var, var(--dl-surface-variant));
 
       &:hover {
         border-radius: var(--dl-r-md);

@@ -25,13 +25,6 @@
     "dl.shellMuted"
   ],
   "sass": [
-    "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss :: background-color: var(--fn-bg-var, #f2f5f9)",
-    "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss :: background: var(--fn-bg-surface, #ffffff)",
-    "src/common/HoverableCard/HoverableCard.module.scss :: background: var(--fn-bg-surface, #ffffff)",
-    "src/common/HoverableCard/HoverableCard.module.scss :: background: var(--fn-bg-surface, #ffffff)",
-    "src/common/HoverableCard/HoverableCard.module.scss :: color: var(--fn-fg, #263349)",
-    "src/common/HoverableCard/HoverableCard.module.scss :: color: var(--fn-fg-light, #506586)",
-    "src/common/HoverableCard/HoverableCard.module.scss :: color: var(--fn-fg-light, #506586)",
     "src/common/InfoIcon/InfoIcon.module.scss :: fill: var(--fn-fg-light, #506586)",
     "src/common/ListingServiceTitle/ListingServiceTitle.module.scss :: box-shadow: 0 0 0 0.125rem var(--fn-bg-surface, #ffffff)",
     "src/common/ListingServiceTitle/ListingServiceTitle.module.scss :: color: var(--fn-fg, #263349)",
