@@ -649,6 +649,10 @@
       "types": "./dist/subpaths/VanguardEnvironment.d.ts",
       "import": "./dist/subpaths/VanguardEnvironment.js"
     },
+    "./common/AccountInsightItem": {
+      "types": "./dist/subpaths/common/AccountInsightItem.d.ts",
+      "import": "./dist/subpaths/common/AccountInsightItem.js"
+    },
     "./common/AdminOnly": {
       "types": "./dist/subpaths/common/AdminOnly.d.ts",
       "import": "./dist/subpaths/common/AdminOnly.js"
