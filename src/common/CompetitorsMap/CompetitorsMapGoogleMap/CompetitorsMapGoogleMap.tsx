@@ -188,7 +188,7 @@ export const CompetitorsMapGoogleMap = (props: CompetitorsMapProps) => {
           mapTypeIds: [],
         },
       }}
-      mapId={googleMaps?.mapId}
+      mapId={googleMaps?.mapId ?? 'DEMO_MAP_ID'}
     >
       {competitors.map((item, index) =>
         hasCompetitorCoordinates(item) ? (

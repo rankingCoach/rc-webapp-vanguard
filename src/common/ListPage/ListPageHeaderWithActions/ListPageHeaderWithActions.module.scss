@@ -1,42 +1,38 @@
-@import "@styles/color-functions";
 @import "@styles/spacings";
 @import "@styles/media-mixins";
+@import "@styles/design-language";
+
+
+
 
 .container {
   z-index: 5;
   display: flex;
   flex-direction: column;
   gap: $x3;
-  padding: $x6 $x8 $x3 $x8;
-
-  @include media("<desktop") {
-    padding-left: $x4;
-    padding-right: $x4;
-  }
-  @include media("<tablet") {
-    padding-left: $x3;
-    padding-right: $x3;
-  }
-
 
   .filter-slot {
     display: inline-flex;
     align-items: center;
-    gap: $x2
-  }
-
-  &.noPaddingTop {
-    padding-top: 0;
+    gap: $x2;
   }
 
   &.line {
-    border-bottom: $x0_125 solid var(--fn-divider-gl);
+    border-bottom: 1px solid var(--fn-divider-gl);
   }
+}
+
+.customSection {
+  margin-bottom: $x3;
 }
 
 .actionBtns {
   display: flex;
   gap: $x1;
+}
+
+.mt2 {
+  margin-top: $x2;
 }
 
 .headerBottom {
@@ -51,6 +47,29 @@
   @include media("<mobile") {
     flex-flow: column-reverse;
   }
+
+  // Design language below 768 px (P11, GST-80): one line, "Filter" at the left and the date range filling the rest;
+  // the quick filter takes its own line above them. Parts that do not fit (a slot, a sort select) wrap below.
+  @include design-language {
+    @include media("<=mobile") {
+      flex-flow: row wrap;
+      justify-content: flex-start;
+      column-gap: $x1;
+      row-gap: $x1_5;
+
+      .filter-slot {
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        gap: $x1;
+      }
+    }
+  }
+}
+
+// The quick filter's own line (rendered only under the design language below 768 px).
+.quick-filter {
+  flex: 1 0 100%;
+  min-width: 0;
 }
 
 .checkboxesContainer {
@@ -59,7 +78,7 @@
   padding: $x2 0;
 
   &.line {
-    border-top: $x0_125 solid var(--fn-divider-gl);
+    border-top: 1px solid var(--fn-divider-gl);
   }
 
   @include media("<tablet") {
@@ -67,8 +86,3 @@
   }
 }
 
-.shadow {
-  -webkit-box-shadow: -($x0_5 + $x0_125) $x3 $x2_5 -($x1_5 - $x0_125) rc_transparent(--fn-shadow, 0.16);
-  -moz-box-shadow: -($x0_5 + $x0_125) $x3 $x2_5 -($x1_5 - $x0_125) rc_transparent(--fn-shadow, 0.16);
-  box-shadow: -($x0_5 + $x0_125) $x3 $x2_5 -($x1_5 - $x0_125) rc_transparent(--fn-shadow, 0.16);
-}

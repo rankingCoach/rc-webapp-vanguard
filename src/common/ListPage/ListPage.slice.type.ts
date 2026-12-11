@@ -1,6 +1,6 @@
 export type ListPageSliceType<PossibleFilters extends string> = {
   // possibleFilters?: PossibleFilters[];
-  summary: Record<`${PossibleFilters}Count`, number | undefined>;
+  summary: Record<`${PossibleFilters}Count`, number | null | undefined>;
   // checkBoxFilters: ListPageCheckboxes[];
 
   itemsRequestLoading: boolean;

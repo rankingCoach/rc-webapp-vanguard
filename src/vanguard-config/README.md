@@ -97,6 +97,8 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
    beat `@layer vanguard.config`, so a project cannot tune a `--dl-*` token there until rc-webapp drops its copy.
 7. Default-look rules that override ported MUI CSS (unlayered `:where()`) are unlayered too, scoped by the switch
    (`@include design-language`); their values come from knobs, so the project still tunes them through tokens.
+8. Known: switching the provider's `store` prop between undefined and a store still remounts the children (the store
+   wrapper is added or removed); `config` keeps the tree stable (R1-10 F4).
 
 ## In a consumer
 

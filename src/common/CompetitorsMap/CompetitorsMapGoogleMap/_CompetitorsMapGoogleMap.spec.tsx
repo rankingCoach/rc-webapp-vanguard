@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { panToOffset } from '@vanguard/GoogleMaps';
+import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
@@ -10,13 +11,14 @@ import {
 import { CompetitorsMapSlice } from '../CompetitorsMap.slice';
 import { CompetitorsMapGoogleMap } from './CompetitorsMapGoogleMap';
 
-const { listeners, remove, map, mapOptions, googleMapApi } = vi.hoisted(() => {
+const { listeners, remove, map, mapOptions, mapIdReceived, googleMapApi } = vi.hoisted(() => {
   const listeners: Record<string, () => void> = {};
   const remove = vi.fn();
   return {
     listeners,
     remove,
     mapOptions: vi.fn(),
+    mapIdReceived: vi.fn(),
     googleMapApi: { isLoaded: true, languageCode: 'en', loadError: undefined as Error | undefined },
     map: {
       fitBounds: vi.fn(),
@@ -33,7 +35,12 @@ vi.mock('@vanguard/GoogleMaps', async (importOriginal) => {
   const { useEffect } = await import('react');
   return {
     ...(await importOriginal<typeof import('@vanguard/GoogleMaps')>()),
-    GoogleMaps: ({ onLoad, options }: { onLoad: (map: unknown) => void; options: google.maps.MapOptions }) => {
+    GoogleMaps: ({
+      onLoad,
+      options,
+      mapId,
+    }: { onLoad: (map: unknown) => void; options: google.maps.MapOptions; mapId?: string }) => {
+      mapIdReceived(mapId);
       mapOptions(options);
       useEffect(() => onLoad(map), [onLoad]);
       return null;
@@ -79,6 +86,21 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
   googleMapApi.loadError = undefined;
+});
+
+it.each([
+  { googleMaps: undefined, expected: 'DEMO_MAP_ID' },
+  { googleMaps: { apiKey: 'key-1' }, expected: 'DEMO_MAP_ID' },
+  { googleMaps: { mapId: 'host-map-id' }, expected: 'host-map-id' },
+])('passes the correct map id for $googleMaps', ({ googleMaps, expected }) => {
+  const view = (
+    <Provider store={createCompetitorsMapTestStore()}>
+      <CompetitorsMapGoogleMap competitors={[]} isCompetitorsLoading={false} rankedBy="Online reputation" />
+    </Provider>
+  );
+
+  render(googleMaps ? <VanguardEnvironmentProvider value={{ googleMaps }}>{view}</VanguardEnvironmentProvider> : view);
+  expect(mapIdReceived).toHaveBeenLastCalledWith(expected);
 });
 
 it('keeps capture busy until fitted map tiles are loaded and the map is idle', () => {

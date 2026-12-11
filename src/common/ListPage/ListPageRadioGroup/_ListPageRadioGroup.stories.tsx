@@ -1,10 +1,10 @@
-import { ListPageRadioGroup } from './ListPageRadioGroup';
-import React from 'react';
-import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
-import { StoryObj } from '@storybook/react';
-import { fn, within } from 'storybook/test';
-import { ListPageRadioFilter } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
 import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
+import { ListPageRadioFilter } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
+import { StoryObj } from '@storybook/react';
+import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import React, { useState } from 'react';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { ListPageRadioGroup, ListPageRadioGroupProps } from './ListPageRadioGroup';
 
 export default {
   ...SbDecorator({
@@ -54,25 +54,24 @@ const mockFilter = new ListPageRadioFilter({
   ],
 });
 
-// Mock reducer and slice for the story
-const mockReducer = () => ({
+// The list state and actions a container would hand the group
+const mockListState = {
   filters: {
     sort: 'name',
   },
-});
+};
 
-const mockSlice = {
-  setByPath: fn((params) => {
-    console.log('setByPath called with', params);
-    return { type: 'mock/setByPath', payload: params };
-  }),
+const mockListActions = {
+  setFilter: fn(),
+  setFilters: fn(),
+  setFiltersModified: fn(),
 };
 
 export const ListPageRadioGroupStory: Story = {
   args: {
     filter: mockFilter,
-    reducer: mockReducer,
-    slice: mockSlice,
+    listState: mockListState,
+    listActions: mockListActions,
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

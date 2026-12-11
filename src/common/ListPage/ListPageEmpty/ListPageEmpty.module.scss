@@ -1,5 +1,7 @@
-@import "src/styles/spacings";
+@import "@styles/spacings";
+@import "@styles/media-mixins";
 
+// Centred with room on the sides: on a phone the section has no padding of its own and the text ran to its left edge.
 .container {
   display: flex;
   align-items: center;
@@ -7,10 +9,19 @@
   flex-direction: column;
   text-align: center;
   gap: $x1 + $x0_25;
+  padding-inline: $x2;
 }
 
 .img {
   margin-left: $x9 + $x1_75;
 }
 
+// In the cards layout the card is narrower than the panel: the image never exceeds it, and on mobile it loses the
+// offset that would push it past the card edge.
+.img-in-card {
+  max-width: 100%;
 
+  @include media("<mobile") {
+    margin-left: 0;
+  }
+}
