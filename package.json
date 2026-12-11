@@ -733,6 +733,10 @@
       "types": "./dist/subpaths/common/CommentItem.d.ts",
       "import": "./dist/subpaths/common/CommentItem.js"
     },
+    "./common/CompetitorBusinessPicture": {
+      "types": "./dist/subpaths/common/CompetitorBusinessPicture.d.ts",
+      "import": "./dist/subpaths/common/CompetitorBusinessPicture.js"
+    },
     "./common/CompetitorsMap": {
       "types": "./dist/subpaths/common/CompetitorsMap.d.ts",
       "import": "./dist/subpaths/common/CompetitorsMap.js"
