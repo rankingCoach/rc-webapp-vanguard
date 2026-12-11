@@ -19,6 +19,7 @@
     "src/vanguard-config"
   ],
   "exclude": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx", "**/*.story.tsx",
+    "**/_spec-*.*",
     "**/*.mui-reference.ts", "**/*.mui-reference.tsx", "**/*.reference.ts", "**/*.reference.tsx",
     "**/stories/**", "src/custom-hooks/use-dynamic-import/assets/**",
     // Redux removal (Option A): app-shell / Storybook Redux modules are not part of the published types.

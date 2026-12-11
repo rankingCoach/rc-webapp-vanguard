@@ -1115,7 +1115,9 @@
     "docs",
     "skills",
     "codemods",
-    "!codemods/**/_*.spec.ts"
+    "!**/*.{spec,test,story,stories}.*",
+    "!**/_spec-*.*",
+    "!scripts/packed-declarations.baseline.json"
   ],
   "peerDependencies": {
     "imask": "7.6.1",
