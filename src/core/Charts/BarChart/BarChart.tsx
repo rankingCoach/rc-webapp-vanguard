@@ -2,6 +2,8 @@ import './BarChart.scss';
 
 import { CHART_COLORS } from '@helpers/charts/colors';
 import { resolveCssVariables } from '@helpers/resolve-css-variables';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { resolveChartSeriesColor } from '../chart-series-colors';
 import { translateLabels } from '@helpers/charts/translate-labels';
 import { BigLegendItem } from '@vanguard/Charts/BigLegend/BigLegendItem/BigLegendItem';
 import { ChartsPlaceholder } from '@vanguard/Charts/ChartsPlaceholder/ChartsPlaceholder';
@@ -81,9 +83,13 @@ export const BarChart = (props: BarChartProps) => {
     customTooltipFormatter,
   } = props;
 
-  // Resolve CSS variables to actual color values for ApexCharts compatibility
-  const resolvedColors = React.useMemo(() => resolveCssVariables(colors), [colors]);
-  const resolvedLegendFillColors = React.useMemo(() => resolveCssVariables(legendFillColors), [legendFillColors]);
+  // Resolve CSS variables to actual color values for ApexCharts compatibility.
+  const designLanguage = useHasDesignLanguageAttribute();
+  const resolveColors = designLanguage
+    ? (values: string[]) => values.map(resolveChartSeriesColor)
+    : resolveCssVariables;
+  const resolvedColors = resolveColors(colors);
+  const resolvedLegendFillColors = resolveColors(legendFillColors);
 
   /**
    * Format data

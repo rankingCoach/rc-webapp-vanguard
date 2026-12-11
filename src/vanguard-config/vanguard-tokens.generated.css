@@ -339,5 +339,19 @@
     --vgk-loading-modal-empty-title-display: none;
     --vgk-loading-modal-message-size: 14px;
     --vgk-loading-modal-message-line-height: 21px;
+    --vgk-charts-series-one-color: var(--dl-accent);
+    --vgk-charts-series-one-rgb: var(--dl-accent-rgb);
+    --vgk-charts-series-one-soft: rgba(var(--vanguard-chart-01-rgb), 0.1);
+    --vgk-charts-series-one-half: rgba(var(--vanguard-chart-01-rgb), 0.5);
+    --vgk-charts-series-two-color: var(--dl-data-alt);
+    --vgk-charts-series-two-rgb: var(--dl-data-alt-rgb);
+    --vgk-charts-series-two-soft: rgba(var(--vanguard-chart-02-rgb), 0.1);
+    --vgk-charts-series-two-half: rgba(var(--vanguard-chart-02-rgb), 0.5);
+    --vgk-charts-series-three-color: var(--dl-data-third);
+    --vgk-charts-series-three-rgb: var(--dl-data-third-rgb);
+    --vgk-charts-series-three-soft: rgba(var(--vanguard-chart-03-rgb), 0.1);
+    --vgk-charts-series-three-half: rgba(var(--vanguard-chart-03-rgb), 0.5);
+    --vgk-charts-grid-stroke: var(--dl-line);
+    --vgk-charts-axis-label-size: 11px;
   }
 }

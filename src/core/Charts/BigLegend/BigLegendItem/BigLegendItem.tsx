@@ -1,3 +1,5 @@
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { withChartSeriesFallback } from '../../chart-series-colors';
 import { useFormatNumberWithCurrency } from '@custom-hooks/use-format-number-with-currency';
 import { dFlex, dFlexRow } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
@@ -90,6 +92,7 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
     locale,
     currencyISO,
   } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
 
   /**
    * State
@@ -190,7 +193,7 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
             <Icon
               hasCircle={true}
               color={'--n000'}
-              fillColor={iconFillColor}
+              fillColor={designLanguage ? withChartSeriesFallback(iconFillColor) : iconFillColor}
               type={iconSize}
               circleSize={32}
               className={classNames(styles.icon)}

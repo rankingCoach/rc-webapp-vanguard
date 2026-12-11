@@ -383,7 +383,22 @@ export type VanguardKnobId =
   | 'loadingModal.emptyTitleDisplay'
   | 'loadingModal.messageSize'
   | 'loadingModal.messageLineHeight'
-  | 'loadingModal.messageColor';
+  | 'loadingModal.messageColor'
+  | 'charts.seriesOneColor'
+  | 'charts.seriesOneRgb'
+  | 'charts.seriesOneSoft'
+  | 'charts.seriesOneHalf'
+  | 'charts.seriesTwoColor'
+  | 'charts.seriesTwoRgb'
+  | 'charts.seriesTwoSoft'
+  | 'charts.seriesTwoHalf'
+  | 'charts.seriesThreeColor'
+  | 'charts.seriesThreeRgb'
+  | 'charts.seriesThreeSoft'
+  | 'charts.seriesThreeHalf'
+  | 'charts.gridStroke'
+  | 'charts.axisLabelColor'
+  | 'charts.axisLabelSize';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -754,6 +769,21 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loadingModal.messageSize': '--vgk-loading-modal-message-size',
   'loadingModal.messageLineHeight': '--vgk-loading-modal-message-line-height',
   'loadingModal.messageColor': '--vgk-loading-modal-message-color',
+  'charts.seriesOneColor': '--vgk-charts-series-one-color',
+  'charts.seriesOneRgb': '--vgk-charts-series-one-rgb',
+  'charts.seriesOneSoft': '--vgk-charts-series-one-soft',
+  'charts.seriesOneHalf': '--vgk-charts-series-one-half',
+  'charts.seriesTwoColor': '--vgk-charts-series-two-color',
+  'charts.seriesTwoRgb': '--vgk-charts-series-two-rgb',
+  'charts.seriesTwoSoft': '--vgk-charts-series-two-soft',
+  'charts.seriesTwoHalf': '--vgk-charts-series-two-half',
+  'charts.seriesThreeColor': '--vgk-charts-series-three-color',
+  'charts.seriesThreeRgb': '--vgk-charts-series-three-rgb',
+  'charts.seriesThreeSoft': '--vgk-charts-series-three-soft',
+  'charts.seriesThreeHalf': '--vgk-charts-series-three-half',
+  'charts.gridStroke': '--vgk-charts-grid-stroke',
+  'charts.axisLabelColor': '--vgk-charts-axis-label-color',
+  'charts.axisLabelSize': '--vgk-charts-axis-label-size',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

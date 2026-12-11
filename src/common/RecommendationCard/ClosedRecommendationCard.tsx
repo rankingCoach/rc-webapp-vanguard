@@ -1,3 +1,4 @@
+import { withChartSeriesFallback } from '@vanguard/Charts/chart-series-colors';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { useGetRight } from '@custom-hooks/use-account-rights';
 import { classNames } from '@helpers/classNames';
@@ -104,7 +105,7 @@ export const ClosedRecommendationCard = (props: ClosedRecommendationCardProps) =
               <div className={styles.closedFlexContainer}>
                 {/* Recommendation icon */}
                 <div className={styles.iconContainer}>
-                  <Icon type={IconSize.small} color={'--a1-500'} hasCircle={true} fillColor={'--sc-charts-01-op10'}>
+                  <Icon type={IconSize.small} color={'--a1-500'} hasCircle={true} fillColor={withChartSeriesFallback('--sc-charts-01-op10')}>
                     {IconNames.rec}
                   </Icon>
                 </div>

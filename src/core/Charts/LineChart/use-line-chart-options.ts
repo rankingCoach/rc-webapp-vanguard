@@ -1,5 +1,7 @@
 import { formatLegacy, parseLegacy } from '@helpers/_internal/legacy-date';
 import { CHART_COLORS } from '@helpers/charts/colors';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { withChartSeriesFallback } from '../chart-series-colors';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { deviceService } from '@services/device.service';
 import { translationService } from '@services/translation.service';
@@ -25,6 +27,7 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
     options,
   } = opts;
 
+  const designLanguage = useHasDesignLanguageAttribute();
   const getTotalSeriesValues = useGetTotalSeriesValues(series, previousSeries);
 
   const getBigNumbersConverted = (numbersArray: number[] | string[]) => {
@@ -44,7 +47,7 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
    */
   const getColors = (colors: string[]): string[] | undefined => {
     return colors.map((color) => {
-      return parseCssVariable(color);
+      return parseCssVariable(designLanguage ? withChartSeriesFallback(color) : color);
     });
   };
 
@@ -211,6 +214,9 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
         width: 2,
       },
       ...options,
+      ...(designLanguage && options?.colors && {
+        colors: options.colors.map((color) => typeof color === 'string' ? withChartSeriesFallback(color) : color),
+      }),
     };
   };
   const [lineChartOptions, setLineChartOptions] = useState<ApexOptions>(getApexChartOptions(series));
@@ -219,7 +225,7 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
   useEffect(() => {
     setLineChartOptions(getApexChartOptions(series));
     setRenderKey((prev) => prev + 1);
-  }, [series]);
+  }, [series, designLanguage]);
 
   return { lineChartOptions, renderKey };
 };

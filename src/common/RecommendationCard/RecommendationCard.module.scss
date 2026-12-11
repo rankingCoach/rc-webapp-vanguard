@@ -1,5 +1,6 @@
 @import "@styles/color-functions";
 @import "@styles/spacings";
+@import "@styles/design-language";
 @import '@styles/media-mixins';
 
 /* Common styles for both open and closed states */
@@ -37,6 +38,10 @@
 
 .recommendationBadge {
   background-color: var(--sc-charts-01-op10);
+
+  @include design-language {
+    background-color: var(--sc-charts-01-op10, var(--vanguard-chart-01-op10));
+  }
   border-radius: 100px;
   width: fit-content;
   padding: $x1 $x1_5 $x1 $x1;

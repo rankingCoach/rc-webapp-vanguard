@@ -3970,6 +3970,165 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "cobrandVar": "--fn-fg-light"
+    },
+    {
+      "id": "charts.seriesOneColor",
+      "kind": "token",
+      "var": "--vgk-charts-series-one-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-01"
+    },
+    {
+      "id": "charts.seriesOneRgb",
+      "kind": "token",
+      "var": "--vgk-charts-series-one-rgb",
+      "classic": "0, 106, 133",
+      "default": "var(--dl-accent-rgb)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
+    },
+    {
+      "id": "charts.seriesOneSoft",
+      "kind": "token",
+      "var": "--vgk-charts-series-one-soft",
+      "classic": "rgba(0, 106, 133, 0.1)",
+      "default": "rgba(var(--vanguard-chart-01-rgb), 0.1)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-01-op10"
+    },
+    {
+      "id": "charts.seriesOneHalf",
+      "kind": "token",
+      "var": "--vgk-charts-series-one-half",
+      "classic": "rgba(0, 106, 133, 0.5)",
+      "default": "rgba(var(--vanguard-chart-01-rgb), 0.5)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-01-op50"
+    },
+    {
+      "id": "charts.seriesTwoColor",
+      "kind": "token",
+      "var": "--vgk-charts-series-two-color",
+      "classic": "#7b4fd6",
+      "default": "var(--dl-data-alt)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-02"
+    },
+    {
+      "id": "charts.seriesTwoRgb",
+      "kind": "token",
+      "var": "--vgk-charts-series-two-rgb",
+      "classic": "123, 79, 214",
+      "default": "var(--dl-data-alt-rgb)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
+    },
+    {
+      "id": "charts.seriesTwoSoft",
+      "kind": "token",
+      "var": "--vgk-charts-series-two-soft",
+      "classic": "rgba(123, 79, 214, 0.1)",
+      "default": "rgba(var(--vanguard-chart-02-rgb), 0.1)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-02-op10"
+    },
+    {
+      "id": "charts.seriesTwoHalf",
+      "kind": "token",
+      "var": "--vgk-charts-series-two-half",
+      "classic": "rgba(123, 79, 214, 0.5)",
+      "default": "rgba(var(--vanguard-chart-02-rgb), 0.5)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-02-op50"
+    },
+    {
+      "id": "charts.seriesThreeColor",
+      "kind": "token",
+      "var": "--vgk-charts-series-three-color",
+      "classic": "#00ace7",
+      "default": "var(--dl-data-third)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-03"
+    },
+    {
+      "id": "charts.seriesThreeRgb",
+      "kind": "token",
+      "var": "--vgk-charts-series-three-rgb",
+      "classic": "0, 172, 231",
+      "default": "var(--dl-data-third-rgb)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
+    },
+    {
+      "id": "charts.seriesThreeSoft",
+      "kind": "token",
+      "var": "--vgk-charts-series-three-soft",
+      "classic": "rgba(0, 172, 231, 0.1)",
+      "default": "rgba(var(--vanguard-chart-03-rgb), 0.1)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--sc-charts-03-op10"
+    },
+    {
+      "id": "charts.seriesThreeHalf",
+      "kind": "token",
+      "var": "--vgk-charts-series-three-half",
+      "classic": "rgba(0, 172, 231, 0.5)",
+      "default": "rgba(var(--vanguard-chart-03-rgb), 0.5)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
+    },
+    {
+      "id": "charts.gridStroke",
+      "kind": "token",
+      "var": "--vgk-charts-grid-stroke",
+      "classic": "currentColor",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
+    },
+    {
+      "id": "charts.axisLabelColor",
+      "kind": "token",
+      "var": "--vgk-charts-axis-label-color",
+      "classic": "#506586",
+      "default": "#506586",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "cobrandVar": "--fn-fg-light"
+    },
+    {
+      "id": "charts.axisLabelSize",
+      "kind": "token",
+      "var": "--vgk-charts-axis-label-size",
+      "classic": "12px",
+      "default": "11px",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      }
     }
   ]
 }
