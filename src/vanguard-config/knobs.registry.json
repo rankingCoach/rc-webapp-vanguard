@@ -338,14 +338,38 @@
       }
     },
     {
+      "id": "dl.selectionSurface",
+      "kind": "token",
+      "var": "--dl-selection-surface",
+      "classic": "unset",
+      "default": "#ddf0f5",
+      "dark": "#263349",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-selection-surface:"
+      }
+    },
+    {
       "id": "dl.selected",
       "kind": "token",
       "var": "--dl-selected",
       "classic": "unset",
-      "default": "var(--p100, #ddf0f5)",
+      "default": "var(--p100, var(--dl-selection-surface))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected:"
+      }
+    },
+    {
+      "id": "dl.selectionInk",
+      "kind": "token",
+      "var": "--dl-selection-ink",
+      "classic": "unset",
+      "default": "#00495d",
+      "dark": "#6db3ff",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-selection-ink:"
       }
     },
     {
@@ -353,10 +377,22 @@
       "kind": "token",
       "var": "--dl-selected-fg",
       "classic": "unset",
-      "default": "var(--p700, #00495d)",
+      "default": "var(--p700, var(--dl-selection-ink))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected-fg:"
+      }
+    },
+    {
+      "id": "dl.selectionPressed",
+      "kind": "token",
+      "var": "--dl-selection-pressed",
+      "classic": "unset",
+      "default": "#c8e6ee",
+      "dark": "#00369e",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-selection-pressed:"
       }
     },
     {
@@ -364,10 +400,22 @@
       "kind": "token",
       "var": "--dl-selected-press",
       "classic": "unset",
-      "default": "var(--p200, #c8e6ee)",
+      "default": "var(--p200, var(--dl-selection-pressed))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected-press:"
+      }
+    },
+    {
+      "id": "dl.lineFallback",
+      "kind": "token",
+      "var": "--dl-line-fallback",
+      "classic": "unset",
+      "default": "#e6eaf0",
+      "dark": "#263349",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-line-fallback:"
       }
     },
     {
@@ -375,7 +423,7 @@
       "kind": "token",
       "var": "--dl-line",
       "classic": "unset",
-      "default": "var(--fn-divider-gl, #e6eaf0)",
+      "default": "var(--fn-divider-gl, var(--dl-line-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-line:"
@@ -734,11 +782,23 @@
       }
     },
     {
+      "id": "dl.popShadowColor",
+      "kind": "token",
+      "var": "--dl-pop-shadow-color",
+      "classic": "unset",
+      "default": "#01040b",
+      "dark": "#ffffff",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-pop-shadow-color:"
+      }
+    },
+    {
       "id": "dl.shPop",
       "kind": "token",
       "var": "--dl-sh-pop",
       "classic": "unset",
-      "default": "0 12px 40px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.16), 0 2px 6px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.07)",
+      "default": "0 12px 40px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 7%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-pop:"
@@ -756,14 +816,38 @@
       }
     },
     {
+      "id": "dl.overlayColor",
+      "kind": "token",
+      "var": "--dl-overlay-color",
+      "classic": "unset",
+      "default": "#263349",
+      "dark": "#090d17",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-overlay-color:"
+      }
+    },
+    {
       "id": "dl.veil",
       "kind": "token",
       "var": "--dl-veil",
       "classic": "unset",
-      "default": "rgba(38, 51, 73, 0.38)",
+      "default": "color-mix(in srgb, var(--dl-overlay-color) 38%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-veil:"
+      }
+    },
+    {
+      "id": "dl.loaderOverlayColor",
+      "kind": "token",
+      "var": "--dl-loader-overlay-color",
+      "classic": "unset",
+      "default": "#ffffff",
+      "dark": "#18212f",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-loader-overlay-color:"
       }
     },
     {
@@ -771,10 +855,22 @@
       "kind": "token",
       "var": "--dl-loader-veil",
       "classic": "unset",
-      "default": "rgba(255, 255, 255, 0.45)",
+      "default": "color-mix(in srgb, var(--dl-loader-overlay-color) 45%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-loader-veil:"
+      }
+    },
+    {
+      "id": "dl.skeletonHighlight",
+      "kind": "token",
+      "var": "--dl-skeleton-highlight",
+      "classic": "unset",
+      "default": "#ffffff",
+      "dark": "#b9c5d8",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-skeleton-highlight:"
       }
     },
     {
