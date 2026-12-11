@@ -117,7 +117,10 @@ const declarations = (style: string | null | undefined) =>
     .filter(Boolean)
     .sort();
 const snapshot = (el: HTMLElement) => ({
-  style: declarations(el.getAttribute('style')),
+  // The own Popper also publishes two sizing inputs that MUI doesn't expose. They have their own assertions below.
+  style: declarations(el.getAttribute('style')).filter(
+    (declaration) => !declaration.startsWith('--anchor-width:') && !declaration.startsWith('--available-height:'),
+  ),
   placement: el.getAttribute('data-popper-placement'),
   arrow: declarations(el.querySelector<HTMLElement>('[data-arrow]')?.getAttribute('style')),
 });
@@ -193,6 +196,14 @@ export const StylesMatchMuiPopper: Story = {
           return node;
         });
         await new Promise((r) => requestAnimationFrame(() => r(null)));
+        if (which === 'own') {
+          const anchor = document.querySelector<HTMLElement>(`[data-pair="own-${k.name}"] > button`)!;
+          await expect(el.style.getPropertyValue('--anchor-width'), k.name).toBe(`${anchor.offsetWidth}px`);
+          const availableHeight = el.style.getPropertyValue('--available-height');
+          await expect(availableHeight, k.name).toMatch(/^\d+(?:\.\d+)?px$/);
+          await expect(Number.parseFloat(availableHeight), k.name).toBeGreaterThan(0);
+          await expect(Number.parseFloat(availableHeight), k.name).toBeLessThanOrEqual(innerHeight);
+        }
         out[k.name] = snapshot(el);
       }
       return out;
