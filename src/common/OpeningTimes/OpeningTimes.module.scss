@@ -1,4 +1,21 @@
+@import "@styles/spacings";
+
 .flex {
   flex: 1;
 }
 
+.rightAligned {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.simplifiedItem {
+  display: flex;
+  gap: $bit;
+}
+
+.dayRange {
+  display: flex;
+  flex-direction: row;
+}

@@ -46,7 +46,7 @@ export const CreditCardComponent = (data: CreditCardDataProps | PayPalDataProps 
           XXXX XXXX XXXX {cardNumber.slice(-4)}
         </Text>
         <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--n500'}>
+          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
             Expires on
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false}>
@@ -66,19 +66,19 @@ export const SepaComponent = (data: CreditCardDataProps | PayPalDataProps | Sepa
       <SVG src={LogoPaymentSepa} width={58} height={38} />
       <div>
         <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--n500'}>
+          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
             Country
           </Text>
           <Text fontWeight={FontWeights.bold}>{country}</Text>
         </div>
         <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--n500'}>
+          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
             Account owner
           </Text>
           <Text fontWeight={FontWeights.bold}>{accountOwner}</Text>
         </div>
         <div>
-          <Text className={classNames(mr1)} color={'--n500'}>
+          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
             Account number or IBAN
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false} textWrap={'no-wrap'}>
@@ -94,7 +94,7 @@ export const PayPalComponent = () => {
   return (
     <div className={styles.paymentContainer}>
       <SVG src={LogoPaymentPayPal} width={84} height={36} />
-      <Text color={'--n500'} className={classNames(dFlex, alignItemsCenter)}>
+      <Text color={'--fn-fg-light'} className={classNames(dFlex, alignItemsCenter)}>
         You are using PayPal
       </Text>
     </div>

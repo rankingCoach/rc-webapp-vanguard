@@ -1,0 +1,29 @@
+@import "../accent";
+
+// GST-33 `.hi-tile` (40 px, radius --r-md), `.hi-tile.sm` (32 px, --r-sm), `.hi-tile.lg` (48 px, --r-md)
+.tile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: var(--dl-hi-soft);
+  color: var(--dl-hi-strong);
+  flex: none;
+}
+
+.small {
+  width: $x4;
+  height: $x4;
+  border-radius: var(--dl-r-sm);
+}
+
+.medium {
+  width: $x5;
+  height: $x5;
+  border-radius: var(--dl-r-md);
+}
+
+.large {
+  width: $x6;
+  height: $x6;
+  border-radius: var(--dl-r-md);
+}
