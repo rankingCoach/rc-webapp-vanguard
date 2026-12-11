@@ -39,8 +39,8 @@ const lit = (value) => JSON.stringify(value).replace(/"/g, "'");
  */
 export const knobValue = (k) => (k.dark === undefined ? k.default : `light-dark(${k.default}, ${k.dark})`);
 
-/** Knobs whose default skin differs from classic: the only ones that emit anything. */
-const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic));
+/** Knobs whose default skin differs from classic, or that pair a dark value: the only ones that emit anything. */
+const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic) || k.dark !== undefined);
 
 const renderTs = (registry) => {
   const { knobs, components } = registry;
