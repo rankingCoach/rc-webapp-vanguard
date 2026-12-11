@@ -1,0 +1,6 @@
+@import "@styles/spacings";
+
+// Cards layout: the cards round like the Social dashboard cards (24px).
+.cardsLayout {
+  --surface-card-radius: #{$x3};
+}

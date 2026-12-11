@@ -1,0 +1,17 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+// Cards layout: the padding of a section rendered with `noDefaultPadding`. PageSection's own padding (24px vertical,
+// the content column's 32px / 24px sides) above the mobile breakpoint; on mobile flush with the shell's side padding,
+// like the FlatPage cards pages, and a shorter vertical rhythm.
+@mixin landing-cards-section {
+  padding: $x3 $x4;
+
+  @include media("<tablet") {
+    padding: $x3;
+  }
+
+  @include media("<mobile") {
+    padding: $x2 0;
+  }
+}
