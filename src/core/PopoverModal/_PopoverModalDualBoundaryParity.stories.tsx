@@ -129,6 +129,8 @@ const paired =
   (order: [Renderer, Renderer]): Story['play'] =>
   async ({ canvasElement }) => {
     const doc = canvasElement.ownerDocument;
+    // Keep both first-paint samples on the same font metrics.
+    await doc.fonts.ready;
     const canvas = within(canvasElement);
     const scroller = canvas.getByTestId('calendar-scroll');
     const geometry = [];
