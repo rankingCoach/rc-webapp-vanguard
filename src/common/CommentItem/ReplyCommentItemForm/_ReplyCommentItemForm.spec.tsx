@@ -36,14 +36,30 @@ describe('ReplyCommentItemForm', () => {
   });
 
   test('sends only with text and not while a reply is being added', () => {
-    const { rerender } = render(<ReplyCommentItemForm comment={comment} onAdjustReply={adjust} />);
+    const onReply = vi.fn().mockResolvedValue(undefined);
+    const { rerender } = render(<ReplyCommentItemForm comment={comment} onAdjustReply={adjust} onReply={onReply} />);
     expect(sendReply()).toBeDisabled();
 
     fireEvent.change(screen.getByPlaceholderText('Your reply message'), { target: { value: 'Hi' } });
     expect(sendReply()).toBeEnabled();
 
-    rerender(<ReplyCommentItemForm comment={comment} pending={{ isAddingReply: true }} onAdjustReply={adjust} />);
+    rerender(
+      <ReplyCommentItemForm comment={comment} pending={{ isAddingReply: true }} onAdjustReply={adjust} onReply={onReply} />,
+    );
     expect(sendReply()).toBeDisabled();
+  });
+
+  test('keeps an unsent draft when there is no reply handler', async () => {
+    const actionFinished = vi.fn();
+    render(<ReplyCommentItemForm comment={comment} actionFinished={actionFinished} onAdjustReply={adjust} />);
+
+    const draft = screen.getByPlaceholderText('Your reply message');
+    fireEvent.change(draft, { target: { value: 'Keep my draft' } });
+    expect(sendReply()).toBeDisabled();
+    fireEvent.click(sendReply());
+
+    expect(actionFinished).not.toHaveBeenCalled();
+    expect(draft).toHaveValue('Keep my draft');
   });
 
   test('cancel clears the text and closes', () => {
