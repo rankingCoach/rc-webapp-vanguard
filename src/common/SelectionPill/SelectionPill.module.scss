@@ -27,13 +27,9 @@
   gap: $x1;
   max-width: 100%;
   padding: $x1 $x1 $x1 $x2_5;
-  border-radius: var(--dl-r-pill, 999px);
+  border-radius: var(--dl-r-pill);
   background: var(--fn-bg-surface, #ffffff);
-  box-shadow: var(
-    --dl-sh-pop,
-    0 12px 40px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.16),
-    0 2px 6px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.07)
-  );
+  box-shadow: var(--dl-sh-pop);
 
   @include media("<mobile") {
     flex-wrap: wrap;
