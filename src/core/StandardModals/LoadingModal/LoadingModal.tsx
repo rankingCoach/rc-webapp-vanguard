@@ -7,13 +7,13 @@ import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { Render } from '@vanguard/Render/Render';
 import React from 'react';
 
-import { Modal } from '../../Modal/Modal';
+import { Modal, ModalProps } from '../../Modal/Modal';
 import { ModalBody } from '../../Modal/ModalBody/ModalBody';
 import { StandardModalProps } from '../../Modal/ModalRoot/ModalRoot';
 import { Text, TextTypes } from '../../Text/Text';
 import styles from './LoadingModal.module.scss';
 
-type Props = StandardModalProps<null> & {
+type Props = StandardModalProps<null> & ModalProps & {
   headerTitle?: string;
   loadingAnimation?: 'default' | 'rocket' | 'ai';
 };

@@ -339,5 +339,20 @@
     --vgk-loading-modal-empty-title-display: none;
     --vgk-loading-modal-message-size: 14px;
     --vgk-loading-modal-message-line-height: 21px;
+    --vgk-standard-modal-max-width: min(480px, calc(100vw - 32px));
+    --vgk-standard-modal-message-size: 14px;
+    --vgk-standard-modal-message-line-height: 21px;
+    --vgk-standard-modal-message-align: left;
+    --vgk-error-modal-max-width: min(480px, calc(100vw - 32px));
+    --vgk-error-modal-message-weight: 400;
+    --vgk-error-modal-content-align: flex-start;
+    --vgk-error-modal-image-display: none;
+    --vgk-error-modal-message-size: 14px;
+    --vgk-error-modal-message-line-height: 21px;
+    --vgk-error-modal-message-align: left;
+    --vgk-error-modal-code-margin: 8px;
+    --vgk-error-modal-code-size: 12px;
+    --vgk-error-modal-code-line-height: 16px;
+    --vgk-edit-modal-body-child-inset: 0;
   }
 }

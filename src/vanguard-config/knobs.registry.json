@@ -3970,6 +3970,241 @@
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
       "cobrandVar": "--fn-fg-light"
+    },
+    {
+      "id": "standardModal.maxWidth",
+      "kind": "token",
+      "var": "--vgk-standard-modal-max-width",
+      "classic": "100vw",
+      "default": "min(480px, calc(100vw - 32px))",
+      "source": {
+        "file": "src/core/StandardModals/standard-modal-card.ts"
+      }
+    },
+    {
+      "id": "standardModal.messageSize",
+      "kind": "token",
+      "var": "--vgk-standard-modal-message-size",
+      "classic": "1rem",
+      "default": "14px",
+      "source": {
+        "file": "src/core/StandardModals/StandardModal.scss"
+      }
+    },
+    {
+      "id": "standardModal.messageLineHeight",
+      "kind": "token",
+      "var": "--vgk-standard-modal-message-line-height",
+      "classic": "1.75rem",
+      "default": "21px",
+      "source": {
+        "file": "src/core/StandardModals/StandardModal.scss"
+      }
+    },
+    {
+      "id": "standardModal.messageColor",
+      "kind": "token",
+      "var": "--vgk-standard-modal-message-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/StandardModals/StandardModal.scss"
+      },
+      "cobrandVar": "--fn-fg"
+    },
+    {
+      "id": "standardModal.messageAlign",
+      "kind": "token",
+      "var": "--vgk-standard-modal-message-align",
+      "classic": "center",
+      "default": "left",
+      "source": {
+        "file": "src/core/StandardModals/StandardModal.scss"
+      }
+    },
+    {
+      "id": "confirmModal.dangerFill",
+      "kind": "token",
+      "var": "--vgk-confirm-modal-danger-fill",
+      "classic": "#f44034",
+      "default": "#f44034",
+      "source": {
+        "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
+      },
+      "cobrandVar": "--e500"
+    },
+    {
+      "id": "confirmModal.dangerLabel",
+      "kind": "token",
+      "var": "--vgk-confirm-modal-danger-label",
+      "classic": "#ffffff",
+      "default": "#ffffff",
+      "source": {
+        "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
+      },
+      "cobrandVar": "--fn-fg-on-dark"
+    },
+    {
+      "id": "confirmModal.dangerShadow",
+      "kind": "token",
+      "var": "--vgk-confirm-modal-danger-shadow",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
+      }
+    },
+    {
+      "id": "confirmModal.dangerHoverWeight",
+      "kind": "token",
+      "var": "--vgk-confirm-modal-danger-hover-weight",
+      "classic": "88%",
+      "default": "88%",
+      "source": {
+        "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
+      }
+    },
+    {
+      "id": "errorModal.maxWidth",
+      "kind": "token",
+      "var": "--vgk-error-modal-max-width",
+      "classic": "100vw",
+      "default": "min(480px, calc(100vw - 32px))",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.tsx"
+      }
+    },
+    {
+      "id": "errorModal.messageWeight",
+      "kind": "token",
+      "var": "--vgk-error-modal-message-weight",
+      "classic": "500",
+      "default": "400",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.tsx"
+      }
+    },
+    {
+      "id": "errorModal.contentAlign",
+      "kind": "token",
+      "var": "--vgk-error-modal-content-align",
+      "classic": "center",
+      "default": "flex-start",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.imageDisplay",
+      "kind": "token",
+      "var": "--vgk-error-modal-image-display",
+      "classic": "inline",
+      "default": "none",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.messageSize",
+      "kind": "token",
+      "var": "--vgk-error-modal-message-size",
+      "classic": "1.25rem",
+      "default": "14px",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.messageLineHeight",
+      "kind": "token",
+      "var": "--vgk-error-modal-message-line-height",
+      "classic": "1.75rem",
+      "default": "21px",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.messageColor",
+      "kind": "token",
+      "var": "--vgk-error-modal-message-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      },
+      "cobrandVar": "--fn-fg"
+    },
+    {
+      "id": "errorModal.messageAlign",
+      "kind": "token",
+      "var": "--vgk-error-modal-message-align",
+      "classic": "center",
+      "default": "left",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.codeMargin",
+      "kind": "token",
+      "var": "--vgk-error-modal-code-margin",
+      "classic": "1rem",
+      "default": "8px",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.codeSize",
+      "kind": "token",
+      "var": "--vgk-error-modal-code-size",
+      "classic": "0.75rem",
+      "default": "12px",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.codeLineHeight",
+      "kind": "token",
+      "var": "--vgk-error-modal-code-line-height",
+      "classic": "1rem",
+      "default": "16px",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      }
+    },
+    {
+      "id": "errorModal.codeColor",
+      "kind": "token",
+      "var": "--vgk-error-modal-code-color",
+      "classic": "#869cc0",
+      "default": "#869cc0",
+      "source": {
+        "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
+      },
+      "cobrandVar": "--fn-fg-lightest"
+    },
+    {
+      "id": "editModal.bodyChildInset",
+      "kind": "token",
+      "var": "--vgk-edit-modal-body-child-inset",
+      "classic": "16px 32px",
+      "default": "0",
+      "source": {
+        "file": "src/core/CustomModals/EditModal/EditModal.module.scss"
+      }
+    },
+    {
+      "id": "confirmModal.dangerSolid",
+      "kind": "behaviour",
+      "classic": false,
+      "default": true,
+      "source": {
+        "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.tsx",
+        "match": "useVanguardBehaviour('confirmModal.dangerSolid')"
+      }
     }
   ]
 }
