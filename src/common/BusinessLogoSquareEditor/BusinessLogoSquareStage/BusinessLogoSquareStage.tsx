@@ -1,8 +1,9 @@
-import React, { RefObject, useState } from 'react';
-import { Cropper, ReactCropperElement } from 'react-cropper';
+import React, { type RefObject, useState } from 'react';
+import { Cropper } from 'react-cropper';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import { classNames } from '@helpers/classNames';
 import { BusinessLogoSquarePreview } from '../BusinessLogoSquarePreview/BusinessLogoSquarePreview';
+import type { BusinessLogoCropperImage } from '../use-business-logo-square-transformation';
 import styles from './BusinessLogoSquareStage.module.scss';
 import 'cropperjs/dist/cropper.css';
 
@@ -11,7 +12,7 @@ export interface BusinessLogoSquareStageProps {
   isPaddingShorterSide: boolean;
   padBackgroundColor: string;
   padPercent: number;
-  cropperImageRef: RefObject<ReactCropperElement | null>;
+  cropperImageRef: RefObject<BusinessLogoCropperImage | null>;
   onCropperReady: () => void;
   /** The cropper's own zoom event (wheel / pinch) — the hook keeps the zoom slider in step with it. */
   onCropperZoom: (event: CustomEvent<{ ratio: number }>) => void;
@@ -35,7 +36,7 @@ export interface BusinessLogoSquareStageProps {
  * The two dynamic values (a runtime colour and a runtime inset) travel as CSS custom properties, which
  * is the only way a stylesheet can take them; everything else is in the module.
  */
-export const BusinessLogoSquareStage = (props: BusinessLogoSquareStageProps) => {
+export const BusinessLogoSquareStage = (props: BusinessLogoSquareStageProps): React.JSX.Element => {
   const {
     previewImageSrc,
     isPaddingShorterSide,
