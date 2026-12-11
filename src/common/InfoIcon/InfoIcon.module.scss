@@ -31,7 +31,7 @@
     }
 
     svg path {
-      fill: var(--fn-fg-light, #506586) !important;
+      fill: var(--fn-fg-light, var(--dl-fg-muted)) !important;
     }
   }
 }

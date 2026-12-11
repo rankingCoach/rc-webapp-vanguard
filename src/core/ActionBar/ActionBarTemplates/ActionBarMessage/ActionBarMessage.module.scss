@@ -82,13 +82,13 @@
       --vanguard-action-bar-title-weight: var(--vgk-action-bar-title-weight, 500);
       font-size: var(--vgk-action-bar-title-size, 16px);
       line-height: var(--vgk-action-bar-title-line-height, 28px);
-      color: var(--fn-fg, #263349);
+      color: var(--fn-fg, var(--dl-fg));
     }
 
     .description [data-slot="text"] {
       font-size: var(--vgk-action-bar-description-size, 14px);
       line-height: var(--vgk-action-bar-description-line-height, 24px);
-      color: var(--fn-fg-light, #506586);
+      color: var(--fn-fg-light, var(--dl-fg-muted));
     }
 
     @media (max-width: 767px) {
