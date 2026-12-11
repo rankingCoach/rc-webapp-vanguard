@@ -47,22 +47,24 @@
       "kind": "token",
       "var": "--vgk-button-radius",
       "cobrand": "shape",
-      "classic": "var(--buttons-border-radius, #{$x0_5})",
-      "default": "var(--buttons-border-radius, #{$x0_5})",
+      "classic": "#{$x0_5}",
+      "default": "#{$x0_5}",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "cobrandVar": "--buttons-border-radius"
     },
     {
       "id": "button.cornerShape",
       "kind": "token",
       "var": "--vgk-button-corner-shape",
       "cobrand": "shape",
-      "classic": "var(--button-corner-shape, superellipse(1.3))",
-      "default": "var(--button-corner-shape, superellipse(1.3))",
+      "classic": "superellipse(1.3)",
+      "default": "superellipse(1.3)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "cobrandVar": "--button-corner-shape"
     },
     {
       "id": "button.letterSpacing",

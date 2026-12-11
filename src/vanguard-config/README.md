@@ -89,6 +89,14 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
    that layer the lowest.
 3. No `!important` in the layers (it inverts layer order).
 4. Vanguard's component rules and its existing `:root` variables (`--x*`, `--shadow-*`) stay unlayered.
+5. A knob that shadows a 4.0 co-brand theme variable sits inside it: `var(--buttons-border-radius, var(--vgk-button-radius, 4px))`.
+   The reseller's value wins in every preset; the knob applies only where the theme sets nothing. Registry field
+   `cobrandVar`; gate `_cobrand-precedence.spec.ts` (theme variable list: `cobrand-vars.json`). Today:
+   `button.radius` (`--buttons-border-radius`), `button.cornerShape` (`--button-corner-shape`).
+6. Known limit (rc-webapp): while rc-webapp still emits its own unlayered copy of the `--dl-*` tokens on `body`, those
+   beat `@layer vanguard.config`, so a project cannot tune a `--dl-*` token there until rc-webapp drops its copy.
+7. Default-look rules that override ported MUI CSS (unlayered `:where()`) are unlayered too, scoped by the switch
+   (`@include design-language`); their values come from knobs, so the project still tunes them through tokens.
 
 ## In a consumer
 
@@ -114,7 +122,7 @@ export default defineVanguardConfig({
 @layer vanguard.defaults, vanguard.preset, vanguard.config;
 @layer vanguard.config {
   body {
-    --vgk-button-radius: 6px;
+    --vgk-button-radius: 6px; /* where the reseller theme sets no --buttons-border-radius */
   }
 }
 ```
