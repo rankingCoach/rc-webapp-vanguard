@@ -705,6 +705,10 @@
       "types": "./dist/subpaths/common/CompetitorsMap.d.ts",
       "import": "./dist/subpaths/common/CompetitorsMap.js"
     },
+    "./common/ConnectionChip": {
+      "types": "./dist/subpaths/common/ConnectionChip.d.ts",
+      "import": "./dist/subpaths/common/ConnectionChip.js"
+    },
     "./common/DashboardCard": {
       "types": "./dist/subpaths/common/DashboardCard.d.ts",
       "import": "./dist/subpaths/common/DashboardCard.js"
