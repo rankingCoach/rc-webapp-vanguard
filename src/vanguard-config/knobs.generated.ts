@@ -421,7 +421,34 @@ export type VanguardKnobId =
   | 'charts.seriesThreeHalf'
   | 'charts.gridStroke'
   | 'charts.axisLabelColor'
-  | 'charts.axisLabelSize';
+  | 'charts.axisLabelSize'
+  | 'switch.checkedColor'
+  | 'switch.focusColor'
+  | 'switch.focusRing'
+  | 'checkBox.contentRadius'
+  | 'checkBox.largeSize'
+  | 'checkBox.accent'
+  | 'checkBox.checkedHoverColor'
+  | 'checkBox.borderWidth'
+  | 'checkBox.borderColor'
+  | 'checkBox.radius'
+  | 'checkBox.focusRing'
+  | 'checkBox.disabledBorderColor'
+  | 'slider.railFill'
+  | 'slider.trackFill'
+  | 'slider.trackHoverFill'
+  | 'slider.thumbBorderColor'
+  | 'slider.simpleTrackFill'
+  | 'slider.simpleThumbBorderColor'
+  | 'slider.primaryRailFill'
+  | 'slider.trackHeight'
+  | 'slider.trackRadius'
+  | 'slider.trackBorderWidth'
+  | 'slider.thumbSize'
+  | 'slider.thumbBorderWidth'
+  | 'slider.thumbFill'
+  | 'slider.thumbShadow'
+  | 'slider.focusRing';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -829,6 +856,33 @@ export const VANGUARD_TOKEN_KNOBS = {
   'charts.gridStroke': '--vgk-charts-grid-stroke',
   'charts.axisLabelColor': '--vgk-charts-axis-label-color',
   'charts.axisLabelSize': '--vgk-charts-axis-label-size',
+  'switch.checkedColor': '--vgk-switch-checked-color',
+  'switch.focusColor': '--vgk-switch-focus-color',
+  'switch.focusRing': '--vgk-switch-focus-ring',
+  'checkBox.contentRadius': '--vgk-check-box-content-radius',
+  'checkBox.largeSize': '--vgk-check-box-large-size',
+  'checkBox.accent': '--vgk-check-box-accent',
+  'checkBox.checkedHoverColor': '--vgk-check-box-checked-hover-color',
+  'checkBox.borderWidth': '--vgk-check-box-border-width',
+  'checkBox.borderColor': '--vgk-check-box-border-color',
+  'checkBox.radius': '--vgk-check-box-radius',
+  'checkBox.focusRing': '--vgk-check-box-focus-ring',
+  'checkBox.disabledBorderColor': '--vgk-check-box-disabled-border-color',
+  'slider.railFill': '--vgk-slider-rail-fill',
+  'slider.trackFill': '--vgk-slider-track-fill',
+  'slider.trackHoverFill': '--vgk-slider-track-hover-fill',
+  'slider.thumbBorderColor': '--vgk-slider-thumb-border-color',
+  'slider.simpleTrackFill': '--vgk-slider-simple-track-fill',
+  'slider.simpleThumbBorderColor': '--vgk-slider-simple-thumb-border-color',
+  'slider.primaryRailFill': '--vgk-slider-primary-rail-fill',
+  'slider.trackHeight': '--vgk-slider-track-height',
+  'slider.trackRadius': '--vgk-slider-track-radius',
+  'slider.trackBorderWidth': '--vgk-slider-track-border-width',
+  'slider.thumbSize': '--vgk-slider-thumb-size',
+  'slider.thumbBorderWidth': '--vgk-slider-thumb-border-width',
+  'slider.thumbFill': '--vgk-slider-thumb-fill',
+  'slider.thumbShadow': '--vgk-slider-thumb-shadow',
+  'slider.focusRing': '--vgk-slider-focus-ring',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
