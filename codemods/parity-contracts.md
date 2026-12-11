@@ -107,17 +107,17 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
 
 A potentially nullish value on a renamed controlled boolean prop is coalesced to `false`. This preserves the 4.x off state when data is missing.
 
-RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selection and `null` for a controlled empty selection. When migrating `setRadioValueFn`, the codemod coalesces a potentially missing legacy `value` to `null` to retain control.
+RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selection. An explicit `null` selects a null-valued option if one exists. When migrating `setRadioValueFn`, the codemod preserves explicit `null` and coalesces a possibly undefined `value` only when it can verify that the options exclude `null`. It leaves an ambiguous element for manual review.
 
 1. **Inline arrow function:** rewritten in place.
-   1. `e.target.value` / `e.target.checked` (including `currentTarget`) → the new first parameter.
+   1. `e.target.value` / `e.target.checked` (including `currentTarget`) → the new first parameter. A destructured `target` or `currentTarget` on a checked control is supported when every use directly reads `checked` in the same invocation.
    2. Other old arguments become destructured details: `(e, opt) => pick(opt)` → `(_value, { option: opt }) => pick(opt)`.
    3. Autocomplete: strict comparisons of the third parameter to the literal `selectOption` compare `details.reason` to `item-press`. The rule requires every reference to that parameter to fit this pattern.
    4. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
 2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
    1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. If that binding is reassigned in the file, the adapter captures the callback when the JSX is evaluated. Close adapters also capture non-identifier expressions such as a factory call or a getter at that point. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
    2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
-   3. When the TypeScript checker resolves the callback signature, the adapter passes only its declared positional arguments. Rest-parameter handlers receive all mapped arguments.
+   3. When the TypeScript checker resolves the callback signature, the adapter passes only its declared positional arguments. Rest-parameter handlers receive all mapped arguments. The CLI uses the nearest `tsconfig.json` to resolve additional zero-argument signatures, including imported and inferred members. A member identified this way is captured during JSX evaluation.
    4. Scalar Slider adapters guard against a non-numeric notification when the value or old callback is known to be scalar.
    5. For a known required event argument, the adapter calls the handler only when a native event is available. If the callback accepts `null` but excludes `undefined`, an absent event becomes `null`. Typed event adapters keep the native-event review flag when the legacy annotation requires an assertion.
    6. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
@@ -128,6 +128,7 @@ RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selecti
    4. ToggleButton `onChange`.
    5. Legacy handlers that inspect `arguments` when their declared arity would otherwise cause the adapter to trim arguments.
    6. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
+   7. Inline callback rewrites with parameter defaults, including defaults inside destructuring. A default may use an old argument or have an observable side effect.
 4. **Changed but flagged:**
    1. `native-event`: the handler reads the event beyond `target.value` / `target.checked`.
    2. `reason-vocabulary`: the handler reads the close reason, which is now a ui-sdk reason string.
