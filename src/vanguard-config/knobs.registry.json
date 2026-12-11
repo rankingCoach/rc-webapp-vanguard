@@ -203,10 +203,22 @@
       "kind": "token",
       "var": "--dl-accent",
       "classic": "unset",
-      "default": "var(--p500, #006a85)",
+      "default": "var(--p500, var(--dl-accent-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent:"
+      }
+    },
+    {
+      "id": "dl.accentFallback",
+      "kind": "token",
+      "var": "--dl-accent-fallback",
+      "classic": "unset",
+      "default": "#006a85",
+      "dark": "#358cff",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-accent-fallback:"
       }
     },
     {
@@ -654,7 +666,7 @@
       "kind": "token",
       "var": "--dl-accent-soft",
       "classic": "unset",
-      "default": "rgba(var(--dl-accent-rgb), 0.1)",
+      "default": "color-mix(in srgb, var(--dl-accent) 10%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-soft:"
@@ -800,7 +812,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-alt:"
-      }
+      },
+      "dark": "#93a1ff"
     },
     {
       "id": "dl.dataAltRgb",
@@ -822,7 +835,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-data-alt-strong:"
-      }
+      },
+      "dark": "#93a1ff"
     },
     {
       "id": "dl.dataThird",
@@ -918,7 +932,7 @@
       "kind": "token",
       "var": "--dl-sh-cta",
       "classic": "unset",
-      "default": "0 1px 2px rgba(var(--dl-accent-rgb), 0.22), 0 4px 12px rgba(var(--dl-accent-rgb), 0.22)",
+      "default": "0 1px 2px color-mix(in srgb, var(--dl-accent) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent) 22%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-cta:"
@@ -1010,7 +1024,7 @@
       "kind": "token",
       "var": "--dl-ring",
       "classic": "unset",
-      "default": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18)",
+      "default": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent) 18%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring:"

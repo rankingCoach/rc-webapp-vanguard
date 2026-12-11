@@ -21,6 +21,7 @@ export type VanguardKnobId =
   | 'flatPage.backLink'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
+  | 'dl.accentFallback'
   | 'dl.fg'
   | 'dl.fgMuted'
   | 'dl.surfaceVariant'
@@ -527,6 +528,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.focusRingWidth': '--vgk-button-focus-ring-width',
   'button.focusRingOffset': '--vgk-button-focus-ring-offset',
   'dl.accent': '--dl-accent',
+  'dl.accentFallback': '--dl-accent-fallback',
   'dl.fg': '--dl-fg',
   'dl.fgMuted': '--dl-fg-muted',
   'dl.surfaceVariant': '--dl-surface-variant',

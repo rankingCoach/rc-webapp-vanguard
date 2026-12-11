@@ -5,17 +5,22 @@ import type { Story } from './_BarChart.default';
 
 const seriesColors = ['--sc-charts-01', '--sc-charts-02', '--sc-charts-03'];
 
-const designLanguage = (themeColor?: string) => () => {
+const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark') => () => {
   const { body, documentElement } = document;
   const previous = body.getAttribute('data-design-language');
   const styles = documentElement.style;
-  const previousColors = seriesColors.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
+  const previousScheme = styles.colorScheme;
+  const colorNames = fallbackScheme ? [...seriesColors, '--p500', '--ado-glow-accent'] : seriesColors;
+  const previousColors = colorNames.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
   body.setAttribute('data-design-language', '');
-  for (const name of seriesColors) styles.setProperty(name, 'initial');
+  for (const name of colorNames) styles.setProperty(name, 'initial');
   if (themeColor) styles.setProperty(seriesColors[0], themeColor);
+  // Set the scheme before BarChart resolves colors for ApexCharts during render.
+  if (fallbackScheme) styles.colorScheme = fallbackScheme;
   return () => {
     if (previous === null) body.removeAttribute('data-design-language');
     else body.setAttribute('data-design-language', previous);
+    styles.colorScheme = previousScheme;
     for (const [name, value, priority] of previousColors) {
       if (value) styles.setProperty(name, value, priority);
       else styles.removeProperty(name);
@@ -43,6 +48,7 @@ const render = () => (
     <span data-testid="series-1" style={{ color: 'var(--dl-accent)' }} />
     <span data-testid="series-2" style={{ color: 'var(--dl-data-alt)' }} />
     <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
+    <span data-testid="alternate-ink" style={{ color: 'var(--dl-data-alt-strong)' }} />
     <span data-testid="grid" style={{ color: 'var(--dl-line)' }} />
   </div>
 );
@@ -83,3 +89,28 @@ export const ThemedSeriesAndAxes: Story = {
     });
   },
 };
+
+const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story => ({
+  globals: { theme: scheme },
+  beforeEach: designLanguage(themeColor, scheme),
+  render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chart = canvas.getByTestId('chart');
+    const dark = scheme === 'dark';
+    const expected = dark
+      ? [themeColor ? '143, 225, 233' : '53, 140, 255', '147, 161, 255', '0, 172, 231']
+      : ['0, 106, 133', '123, 79, 214', '0, 172, 231'];
+    await waitFor(() => {
+      const bars = [...chart.querySelectorAll('.apexcharts-bar-area')].slice(0, 3);
+      expect(bars.map((bar) => getComputedStyle(bar).fill)).toEqual(expected.map((channels) => `rgba(${channels}, 0.85)`));
+      const dots = seriesColors.map((_, index) => canvas.getByTestId(`chart-legend-line-${index}`).firstElementChild!);
+      expect(dots.map((dot) => getComputedStyle(dot).backgroundColor)).toEqual(expected.map((channels) => `rgb(${channels})`));
+      expect(getComputedStyle(canvas.getByTestId('alternate-ink')).color).toBe(dark ? 'rgb(147, 161, 255)' : 'rgb(91, 53, 181)');
+    });
+  },
+});
+
+export const FallbackSeriesLight = fallbackSeries('light');
+export const FallbackSeriesDark = fallbackSeries('dark');
+export const ThemedSeriesDark = fallbackSeries('dark', 'light-dark(#b90000, #8fe1e9)');

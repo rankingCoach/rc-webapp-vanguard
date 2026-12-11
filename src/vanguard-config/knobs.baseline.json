@@ -107,6 +107,7 @@
     "confirmModal.dangerShadow",
     "confirmModal.dangerSolid",
     "dl.accent",
+    "dl.accentFallback",
     "dl.accentRgb",
     "dl.accentSoft",
     "dl.accentStrong",
