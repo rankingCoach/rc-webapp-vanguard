@@ -1,0 +1,22 @@
+@import "@styles/spacings";
+
+.runTime {
+  display: inline-flex;
+  // On a narrow row the moment moves under its label as a whole instead of both parts wrapping side by side.
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 $x0_5;
+  min-width: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: $x0_125;
+  height: $x0_125;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  margin: -$x0_125;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
