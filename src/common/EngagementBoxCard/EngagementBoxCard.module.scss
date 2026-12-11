@@ -1,0 +1,109 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Design language (GST-55): the count's icon tile, tinted in the accent with the accent glyph.
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: $x5;
+  height: $x5;
+  border-radius: var(--dl-r-md);
+  background: rgba(var(--dl-accent-rgb), 0.1);
+}
+
+// Design language (GST-55): the whole card opens its list. The list link's hit area stretches over the card (the
+// link stays the one focusable element); the create button sits above that area and keeps its own click.
+.card.opens-list {
+  @include design-language {
+    position: relative;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease;
+
+    &:hover {
+      box-shadow: var(--dl-sh-ctl-hov);
+    }
+
+    &:has(.link :focus-visible) {
+      box-shadow: var(--dl-ring);
+    }
+
+    .link :is(a, [role="link"]) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+
+      &:focus-visible {
+        outline: none;
+      }
+    }
+
+    .cta {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+// The SurfaceCard brings the padding, shadow and radius (the page's --surface-card-radius).
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+
+  // As on the former statistics tile, the list link appears on hover; it also appears when it has keyboard focus.
+  &:hover .link,
+  &:focus-within .link {
+    opacity: 1;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+// Circled posts/events icon before the count.
+.total {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+// The link keeps its own width instead of stretching across the card; hidden until the card is hovered.
+.link {
+  display: flex;
+  opacity: 0;
+  transition: opacity 250ms ease-in-out;
+}
+
+// The button keeps its own width at the start of the card, below the description.
+.cta {
+  display: flex;
+}
+
+// Loading shapes: sizes come from these classes because the skeletons get no width or height props.
+.placeholder-name {
+  width: $x9 + $x3;
+  height: $x2;
+}
+
+.placeholder-total {
+  width: $x6;
+  height: $x5;
+}
+
+.placeholder-description {
+  width: 60%;
+  height: $x1;
+}
+
+.placeholder-button {
+  width: $x9 * 2;
+  height: $x5;
+}
