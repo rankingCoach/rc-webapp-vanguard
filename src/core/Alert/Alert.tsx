@@ -3,7 +3,7 @@ import './Alert.scss';
 import React from 'react';
 
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
-import { FontWeights, Text } from '../Text/Text';
+import { Text } from '../Text/Text';
 
 export interface AlertProps {
   type: 'danger' | 'info' | 'warn' | 'success';
@@ -31,7 +31,13 @@ export const Alert = (props: AlertProps) => {
   return (
     <ComponentContainer className={'Alert-container'} data-slot={'alert-container'}>
       <div className={`rc-alert rc-alert-${type}`} data-slot={'alert'} data-type={type}>
-        <Text color={colorBasedOnType(type)} fontWeight={FontWeights.bold}>
+        <Text
+          style={{
+            display: 'block',
+            color: `var(--vanguard-alert-text-color, var(${colorBasedOnType(type)}))`,
+            fontWeight: 'var(--vanguard-alert-text-weight, bold)',
+          }}
+        >
           {children}
         </Text>
       </div>

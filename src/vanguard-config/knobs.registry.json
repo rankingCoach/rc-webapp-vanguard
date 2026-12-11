@@ -23,10 +23,10 @@
       "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
     },
     "--dl-alert-icon": {
-      "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
+      "setBy": "src/core/Alert/Alert.scss"
     },
     "--dl-alert-tone": {
-      "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
+      "setBy": "src/core/Alert/Alert.scss"
     },
     "--dl-tag-fg": {
       "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
@@ -2036,6 +2036,243 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.tsx",
         "match": "useVanguardBehaviour('infoBox.toneGlyphOnly')"
+      }
+    },
+    {
+      "id": "alert.gap",
+      "kind": "token",
+      "var": "--vgk-alert-gap",
+      "classic": "normal",
+      "default": "12px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.minHeight",
+      "kind": "token",
+      "var": "--vgk-alert-min-height",
+      "classic": "0",
+      "default": "48px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.padding",
+      "kind": "token",
+      "var": "--vgk-alert-padding",
+      "classic": "0.75rem 1.25rem",
+      "default": "12px 16px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.border",
+      "kind": "token",
+      "var": "--vgk-alert-border",
+      "classic": "1px solid transparent",
+      "default": "0",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.radius",
+      "kind": "token",
+      "var": "--vgk-alert-radius",
+      "classic": "0.125rem",
+      "default": "var(--dl-notice-radius)",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.shadow",
+      "kind": "token",
+      "var": "--vgk-alert-shadow",
+      "classic": "none",
+      "default": "var(--dl-notice-shadow)",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.blur",
+      "kind": "token",
+      "var": "--vgk-alert-blur",
+      "classic": "none",
+      "default": "var(--dl-notice-blur)",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.iconSize",
+      "kind": "token",
+      "var": "--vgk-alert-icon-size",
+      "classic": "0",
+      "default": "18px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.iconOffset",
+      "kind": "token",
+      "var": "--vgk-alert-icon-offset",
+      "classic": "0",
+      "default": "1.5px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.textWeight",
+      "kind": "token",
+      "var": "--vgk-alert-text-weight",
+      "classic": "bold",
+      "default": "400",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.textColor",
+      "kind": "token",
+      "var": "--vgk-alert-text-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      },
+      "cobrandVar": "--fn-fg"
+    },
+    {
+      "id": "alert.fontSize",
+      "kind": "token",
+      "var": "--vgk-alert-font-size",
+      "classic": "#{$x2}",
+      "default": "14px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.lineHeight",
+      "kind": "token",
+      "var": "--vgk-alert-line-height",
+      "classic": "calc(#{$x4} - #{$x0_5})",
+      "default": "21px",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "alert.dangerIconColor",
+      "kind": "token",
+      "var": "--vgk-alert-danger-icon-color",
+      "classic": "#f44034",
+      "default": "#f44034",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      },
+      "cobrandVar": "--e500"
+    },
+    {
+      "id": "alert.warnIconColor",
+      "kind": "token",
+      "var": "--vgk-alert-warn-icon-color",
+      "classic": "#db7d0a",
+      "default": "#db7d0a",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      },
+      "cobrandVar": "--w500"
+    },
+    {
+      "id": "alert.infoIconColor",
+      "kind": "token",
+      "var": "--vgk-alert-info-icon-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      },
+      "cobrandVar": "--p500"
+    },
+    {
+      "id": "alert.successIconColor",
+      "kind": "token",
+      "var": "--vgk-alert-success-icon-color",
+      "classic": "#1ba138",
+      "default": "#1ba138",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      },
+      "cobrandVar": "--s500"
+    },
+    {
+      "id": "alert.fill",
+      "kind": "token",
+      "var": "--vgk-alert-fill",
+      "classic": "transparent",
+      "default": "var(--dl-notice-fill)",
+      "source": {
+        "file": "src/core/Alert/Alert.scss"
+      }
+    },
+    {
+      "id": "progressBar.trackColor",
+      "kind": "token",
+      "var": "--vgk-progress-bar-track-color",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/ProgressBar/ProgressBar.module.scss"
+      },
+      "cobrandVar": "--n200"
+    },
+    {
+      "id": "progressBar.indicatorColor",
+      "kind": "token",
+      "var": "--vgk-progress-bar-indicator-color",
+      "classic": "transparent",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/ProgressBar/ProgressBar.module.scss"
+      },
+      "cobrandVar": "--i500"
+    },
+    {
+      "id": "progressBar.maxHeight",
+      "kind": "token",
+      "var": "--vgk-progress-bar-max-height",
+      "classic": "none",
+      "default": "6px",
+      "source": {
+        "file": "src/core/ProgressBar/ProgressBar.module.scss"
+      }
+    },
+    {
+      "id": "progressBar.radius",
+      "kind": "token",
+      "var": "--vgk-progress-bar-radius",
+      "classic": "88px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/ProgressBar/ProgressBar.module.scss"
+      }
+    },
+    {
+      "id": "progressBar.indicatorRadius",
+      "kind": "token",
+      "var": "--vgk-progress-bar-indicator-radius",
+      "classic": "0",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/ProgressBar/ProgressBar.module.scss"
       }
     }
   ]
