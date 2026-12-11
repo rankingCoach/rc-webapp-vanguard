@@ -1,9 +1,12 @@
 import './BarChart.scss';
 
 import { CHART_COLORS } from '@helpers/charts/colors';
+import { computeDataMax, computeIntegerYAxis } from '@helpers/charts/integer-axis';
+import { BAR_CORNER_RADIUS } from '@helpers/charts/stacked-column-tops';
 import { resolveCssVariables } from '@helpers/resolve-css-variables';
 import { translationService } from '@services/translation.service';
-import { BigLegendItem } from '@vanguard/Charts/BigLegend/BigLegendItem/BigLegendItem';
+import { roundStackedColumnTops } from '@vanguard/Charts/BarChart/round-stacked-column-tops';
+import { BigLegendItem, BigLegendItemProps } from '@vanguard/Charts/BigLegend/BigLegendItem/BigLegendItem';
 import { ChartsPlaceholder } from '@vanguard/Charts/ChartsPlaceholder/ChartsPlaceholder';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
@@ -49,6 +52,14 @@ export interface BarChartProps {
   showYaxis?: boolean;
   showGrid?: boolean;
   customTooltipFormatter?: (category: string, value: number, dataPointIndex: number) => string | React.ReactNode;
+  /** One stacked bar per category (forces `distributed` off); the default tooltip is titled with the category. */
+  isStacked?: boolean;
+  /** Y axis from 0 with whole-number ticks only, scaled to the tallest bar (column sum when stacked). */
+  integerYAxis?: boolean;
+  /** Thins dense x labels (higher keeps more, e.g. 8 keeps 11 of 31); labels are never rotated. */
+  xaxisTickAmount?: number;
+  /** Spread last onto the BigLegend header, e.g. `currentNumber` replaces the default series total. */
+  bigLegendProps?: Partial<BigLegendItemProps>;
 }
 
 /**
@@ -79,6 +90,10 @@ export const BarChart = (props: BarChartProps) => {
     showYaxis = true,
     showGrid = true,
     customTooltipFormatter,
+    isStacked = false,
+    integerYAxis = false,
+    xaxisTickAmount,
+    bigLegendProps,
   } = props;
 
   // Resolve CSS variables to actual color values for ApexCharts compatibility
@@ -121,20 +136,31 @@ export const BarChart = (props: BarChartProps) => {
    * Options
    * -------------------------------------------------------------------------------------------------------------------
    */
+  const isDistributed = isStacked ? false : distributed;
+  const integerAxis = integerYAxis
+    ? computeIntegerYAxis(
+        computeDataMax(
+          series.map((s) => s.data),
+          isStacked,
+        ),
+      )
+    : null;
+
   const options: ApexOptions = {
     colors: resolvedColors,
     chart: {
-      stacked: false,
+      stacked: isStacked,
       toolbar: {
         show: false,
       },
+      ...(isStacked ? { events: { mounted: roundStackedColumnTops, updated: roundStackedColumnTops } } : {}),
     },
     plotOptions: {
       bar: {
-        distributed: distributed,
+        distributed: isDistributed,
         horizontal: false,
         columnWidth: columnWidth,
-        borderRadius: 8,
+        borderRadius: isStacked ? 0 : BAR_CORNER_RADIUS,
         barHeight: '80%',
       },
     },
@@ -144,11 +170,13 @@ export const BarChart = (props: BarChartProps) => {
         show: false,
       },
       categories: getCategories(categories),
+      ...(xaxisTickAmount !== undefined ? { tickAmount: xaxisTickAmount } : {}),
       labels: {
         show: true,
         style: {
           fontSize: '12px',
         },
+        ...(xaxisTickAmount !== undefined ? { rotate: 0 } : {}),
       },
       tooltip: {
         enabled: false,
@@ -160,6 +188,7 @@ export const BarChart = (props: BarChartProps) => {
         show: true,
       },
       opposite: true,
+      ...(integerAxis ? { ...integerAxis, decimalsInFloat: 0 } : {}),
       labels: {
         show: true,
         style: {
@@ -170,10 +199,12 @@ export const BarChart = (props: BarChartProps) => {
         ...(yAxisDataFormatter
           ? {
               formatter: function (val, index) {
-                return yAxisDataFormatter(val, index);
+                return yAxisDataFormatter(integerAxis ? Math.round(val) : val, index);
               },
             }
-          : {}),
+          : integerAxis
+            ? { formatter: (val: number) => String(Math.round(val)) }
+            : {}),
       },
     },
     legend: {
@@ -242,9 +273,12 @@ export const BarChart = (props: BarChartProps) => {
 
         let dataList: string = '';
         series.forEach((element: BarChartSeries[], index: number) => {
+          if (w.globals.collapsedSeriesIndices.includes(index)) {
+            return;
+          }
           dataList += `<div class="tooltip-row">
             <div class="tooltip-color" style="background-color: ${
-              distributed
+              isDistributed
                 ? w.config.colors
                   ? w.config.colors[dataPointIndex]
                   : w.globals.colors[dataPointIndex]
@@ -256,7 +290,8 @@ export const BarChart = (props: BarChartProps) => {
             <span class="tooltip-number">${element[dataPointIndex]}${showPercentage ? '%' : ''}</span>
         </div>`;
         });
-        return `<div class="tooltip">${dataList}</div>`;
+        const titleHtml = isStacked ? `<p class="tooltip-title">${w.config.xaxis.categories[dataPointIndex]}</p>` : '';
+        return `<div class="tooltip">${titleHtml}${dataList}</div>`;
       },
     },
   };
@@ -278,6 +313,7 @@ export const BarChart = (props: BarChartProps) => {
             currentNumber={getTotalSeriesValues(series)}
             topTitle={chartTitle}
             replacements={replacements}
+            {...bigLegendProps}
           />
         </div>
       </Render>
