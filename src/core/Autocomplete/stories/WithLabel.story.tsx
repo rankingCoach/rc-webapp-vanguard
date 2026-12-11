@@ -15,7 +15,7 @@ export const WithLabel: Story = {
     placeholder: "Select a fruit...",
     options: testOptions,
     optionKey: "title",
-    onChange: (event, value) => console.log("Selected:", value),
+    onValueChange: (value) => console.log("Selected:", value),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

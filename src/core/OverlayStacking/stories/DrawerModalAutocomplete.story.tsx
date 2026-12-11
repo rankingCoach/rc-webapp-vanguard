@@ -92,7 +92,7 @@ export const DrawerModalAutocomplete: Story = {
               options={fruitOptions}
               optionKey="title"
               testId="fruit-autocomplete"
-              onChange={() => {}}
+              onValueChange={() => {}}
             />
           </div>
         </Modal>,

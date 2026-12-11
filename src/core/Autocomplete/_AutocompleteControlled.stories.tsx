@@ -32,7 +32,7 @@ const MultiWithCheckboxes = () => {
         value={value}
         getOptionLabel={(purpose: Purpose) => purpose.name}
         isOptionEqualToValue={(option: Purpose, selected: Purpose) => option.name === selected.name}
-        onChange={(_event, next) => setValue(next as Purpose[])}
+        onValueChange={(next) => setValue(next as Purpose[])}
       />
     </div>
   );
@@ -69,7 +69,7 @@ const CustomRows = () => {
             </div>
           </li>
         )}
-        onChange={(_event, next) => setValue(next as Purpose | null)}
+        onValueChange={(next) => setValue(next as Purpose | null)}
       />
     </div>
   );

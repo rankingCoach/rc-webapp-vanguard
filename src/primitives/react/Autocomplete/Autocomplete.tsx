@@ -286,6 +286,7 @@ export function OwnAutocomplete(props: OwnAutocompleteProps) {
     loadingText = 'Loading…',
     multiple = false,
     noOptionsText = 'No options',
+    onBeforeValueChange,
     onChange,
     onClose,
     onHighlightChange,

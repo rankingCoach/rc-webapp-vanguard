@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@test-utils/test-utils';
 import { expect, it, vi } from 'vitest';
 
-import { Tabs, TogglerWithText } from '../index-wordpress';
+import { Autocomplete, Tabs, TogglerWithText } from '../index-wordpress';
 
 vi.mock("@vanguard/LottieAnimationLoader/LottieAnimationLoader", () => ({ LottieAnimationLoader: () => null }));
 
@@ -59,4 +59,19 @@ it('calls WordPress TogglerWithText.onChange with the legacy one-argument select
   expect(onChange).toHaveBeenCalledExactlyOnceWith('Second');
   expect(setLeftActive.mock.invocationCallOrder[0]).toBeLessThan(onChange.mock.invocationCallOrder[0]);
   expect(screen.getByTestId('right')).toHaveAttribute('data-selected');
+});
+
+it('keeps the 4.0 WordPress Autocomplete event, reason and raw option', async () => {
+  const onChange = vi.fn();
+  render(<Autocomplete options={['Apple', 'Banana']} onChange={onChange} />);
+  fireEvent.mouseDown(screen.getByRole('combobox'));
+  const banana = await screen.findByRole('option', { name: 'Banana' });
+  const click = new MouseEvent('click', { bubbles: true });
+  fireEvent(banana, click);
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ nativeEvent: click }),
+    'Banana',
+    'selectOption',
+    { option: 'Banana' },
+  );
 });

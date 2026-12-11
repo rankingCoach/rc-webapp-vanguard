@@ -1,4 +1,4 @@
-export type { AutocompleteOptionState, AutocompleteProps } from './Autocomplete';
+export type { AutocompleteOptionState, AutocompleteProps, AutocompleteValueChangeDetails } from './Autocomplete';
 export type {
   AutocompleteInputProps,
   AutocompleteListboxProps,

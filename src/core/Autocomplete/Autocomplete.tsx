@@ -25,6 +25,7 @@ import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayS
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
 import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent } from '../../primitives/core/change-details';
 import { OwnAutocomplete } from '../../primitives/react/Autocomplete/Autocomplete';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
@@ -41,13 +42,26 @@ export interface AutocompleteOptionState {
   index: number;
 }
 
+const changeReasons = {
+  selectOption: 'item-press',
+  createOption: 'input-commit',
+  clear: 'clear-press',
+  blur: 'focus-out',
+  removeOption: 'remove-press',
+} as const satisfies Record<AutocompleteChangeReason, string>;
+
+export type AutocompleteValueChangeDetails = ChangeDetails<
+  (typeof changeReasons)[AutocompleteChangeReason] | 'input-change'
+> & { option?: any };
+export type LegacyAutocompleteChangeHandler = NonNullable<MUIAutocompleteProps<any, any, any, any, any>['onChange']>;
+
 /**
  * Autocomplete Props
  */
 export type AutocompleteProps = {
   /**
    * When true, `value` is the single source of truth (MUI controlled mode): the input/chips always show `value`
-   * and a selection only changes through `onChange`. Default false keeps the legacy uncontrolled behaviour.
+   * and a selection only changes through `onValueChange`. Default false keeps the legacy uncontrolled behaviour.
    */
   controlled?: boolean;
   /** Text of an option (input value, highlight, chip label). Overrides the `optionKey` lookup. */
@@ -68,6 +82,7 @@ export type AutocompleteProps = {
   inputAriaLabel?: string;
   className?: string;
   testId?: string;
+  onValueChange?: (value: any, details: AutocompleteValueChangeDetails) => void;
   optionKey?: string; //If the option is an object, then use this key to get option's value
   noOptionsText?: string | React.ReactNode; //Works only, if restrictToOptions is true
   splitCommaTag?: boolean;
@@ -90,7 +105,6 @@ export type AutocompleteProps = {
     | 'options'
     | 'multiple'
     | 'filterOptions'
-    | 'onChange'
     | 'onKeyUp'
     | 'onKeyDown'
     | 'autoHighlight'
@@ -115,7 +129,9 @@ export type AutocompleteProps = {
 /**
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const Autocomplete = (props: AutocompleteProps) => {
+type AutocompleteControlProps = AutocompleteProps & { onLegacyChange?: LegacyAutocompleteChangeHandler };
+
+export const AutocompleteControl = (props: AutocompleteControlProps) => {
   const {
     className,
     id,
@@ -141,7 +157,8 @@ export const Autocomplete = (props: AutocompleteProps) => {
     popoverMessage,
     onKeyUp,
     onKeyDown,
-    onChange,
+    onLegacyChange,
+    onValueChange,
     autoComplete = true,
     testId,
     replacements,
@@ -321,6 +338,22 @@ export const Autocomplete = (props: AutocompleteProps) => {
    * Events: Autocomplete
    * --------------------
    */
+  const allowsAutocompleteValueChange = (
+    event: React.SyntheticEvent | undefined,
+    nextValue: any,
+    legacyReason: string,
+    legacyDetails?: { option: any },
+  ) => {
+    if (!onValueChange) return true;
+    const reason =
+      legacyReason === 'clear' && event?.type === 'change'
+        ? 'input-change'
+        : changeReasons[legacyReason as AutocompleteChangeReason];
+    const details = Object.assign(detailsFromEvent(reason, event), legacyDetails) as AutocompleteValueChangeDetails;
+    onValueChange(nextValue, details);
+    return controlled || !details.canceled;
+  };
+
   const onAutocompleteChangeFn = (
     e: React.SyntheticEvent,
     nextVal: string[] | string | ({ key: string | number; value: string } & Record<string, any>),
@@ -342,13 +375,7 @@ export const Autocomplete = (props: AutocompleteProps) => {
     // Store value
     binding.writeScalar(nextVal);
 
-    // Callback
-    if (onChange) {
-      if (!reason) {
-        reason = 'blur';
-      }
-      onChange(e, nextVal, reason, details);
-    }
+    onLegacyChange?.(e, nextVal, reason ?? 'blur', details);
   };
 
   /**
@@ -372,11 +399,8 @@ export const Autocomplete = (props: AutocompleteProps) => {
         ) ?? [];
 
       // If Enter pressed (input) --> trigger a value changed on Autocomplete itself
-      if (Array.isArray(val)) {
-        onAutocompleteChangeFn(e, [...val, ...mapped], 'selectOption');
-      } else {
-        onAutocompleteChangeFn(e, [...mapped], 'selectOption');
-      }
+      const next = Array.isArray(val) ? [...val, ...mapped] : mapped;
+      if (allowsAutocompleteValueChange(e, next, 'selectOption')) onAutocompleteChangeFn(e, next, 'selectOption');
 
       // Stop the Event if we have split something
       if (keys?.length > 0) {
@@ -602,6 +626,7 @@ export const Autocomplete = (props: AutocompleteProps) => {
         renderOption={renderOption}
         isOptionEqualToValue={isOptionEqualToValue}
         getOptionLabel={getOptionLabel}
+        onBeforeValueChange={onValueChange ? allowsAutocompleteValueChange : undefined}
         onChange={onAutocompleteChangeFn}
         clearIcon={<Icon color={'--n400'}>{IconNames.close}</Icon>}
         popupIcon={<Icon color={'--n400'}>{IconNames.caretDown}</Icon>}
@@ -658,3 +683,5 @@ export const Autocomplete = (props: AutocompleteProps) => {
     </ComponentContainer>
   );
 };
+
+export const Autocomplete = (props: AutocompleteProps) => <AutocompleteControl {...props} />;
