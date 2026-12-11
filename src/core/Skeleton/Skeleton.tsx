@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames.ts';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { CSSProperties } from 'react';
 import { animated, useSpring } from 'react-spring';
@@ -37,6 +38,10 @@ export const Skeleton = (props: SkeletonProps) => {
     noAnimation,
     borderRadius = 4,
   } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
+  const defaultRadius = designLanguage && props.borderRadius === undefined
+    ? 'var(--vanguard-skeleton-radius, 4px)'
+    : borderRadius;
 
   /**
    * Spring animation
@@ -79,7 +84,7 @@ export const Skeleton = (props: SkeletonProps) => {
         backgroundColor: 'var(--fn-skeleton-base)',
         width: type === SkeletonTypes.fill ? '100%' : width,
         height: type === SkeletonTypes.fill ? '100%' : height,
-        borderRadius: type === SkeletonTypes.circle ? '50%' : borderRadius,
+        borderRadius: type === SkeletonTypes.circle ? '50%' : defaultRadius,
         ...style,
       }}
     >

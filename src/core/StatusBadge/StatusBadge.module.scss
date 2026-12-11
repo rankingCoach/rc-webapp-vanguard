@@ -1,5 +1,6 @@
 @import './status-badge-ado-colors';
 @import '@styles/spacings';
+@import '@styles/design-language';
 
 .status-badge {
   display: flex;
@@ -127,4 +128,55 @@
 
 .ml1 {
   margin-left: 8px;
+}
+
+$status-badge-tones: (
+  success: (var(--dl-ok-soft), var(--dl-ok-fg)),
+  warning: (var(--dl-warn-soft), var(--dl-warn-fg)),
+  danger: (var(--dl-err-soft), var(--dl-err-fg)),
+  neutral: (var(--dl-neutral-soft), var(--fn-fg-light, #506586)),
+  accent: (var(--dl-accent-soft), var(--dl-accent-strong)),
+);
+
+.status-badge {
+  @include design-language {
+    box-sizing: border-box;
+    gap: var(--vgk-status-badge-gap, 4px);
+    border-radius: var(--vgk-status-badge-radius, 32px);
+    padding: var(--vgk-status-badge-padding, 2px 12px 2px 2px);
+
+    &.compact:not(.status-badge-no-icon):not(.status-badge-none-icon) {
+      padding: var(--vgk-status-badge-padding, 2px 12px 2px 2px);
+    }
+
+    &:not(.compact) {
+      min-height: var(--vgk-status-badge-height, 0);
+    }
+
+    [data-slot="text"] {
+      --vanguard-status-badge-weight: var(--vgk-status-badge-label-weight, 400);
+      font-size: var(--vgk-status-badge-label-size, 12px);
+      line-height: var(--vgk-status-badge-label-line-height, 16px);
+    }
+
+    @each $name, $tone in $status-badge-tones {
+      &[data-tone="#{$name}"] {
+        --dl-tag-fill: #{nth($tone, 1)};
+        --dl-tag-fg: #{nth($tone, 2)};
+      }
+    }
+
+    &[data-tone] {
+      border: 0;
+
+      &:not(.status-badge-no-icon, .status-badge-none-icon)::before {
+        content: '';
+        flex: none;
+        width: var(--vgk-status-badge-dot-size, 6px);
+        height: var(--vgk-status-badge-dot-size, 6px);
+        border-radius: 50%;
+        background: currentColor;
+      }
+    }
+  }
 }
