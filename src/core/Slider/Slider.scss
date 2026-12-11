@@ -340,8 +340,9 @@
     }
 
     &.vng-slider-primary {
-      --vanguard-slider-primary-rail-theme-fill: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
-      --vanguard-slider-rail-fill: var(--vanguard-slider-primary-rail-theme-fill, var(--vgk-slider-primary-rail-fill, transparent));
+      --vanguard-slider-primary-rail-theme-tint: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
+      --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-line, transparent));
+      --vanguard-slider-rail-fill: var(--vgk-slider-primary-rail-fill, var(--vanguard-slider-primary-rail-theme-fill));
     }
 
     .MuiSlider-root[data-slot="slider"] {

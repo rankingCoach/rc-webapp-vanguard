@@ -1098,7 +1098,7 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-shadow","file":"src/core/ActionBar/ActionBar.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"},
   ],
   'slider.primaryRailFill': [
-    {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language] .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill","restore":null},
+    {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language] .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill"},
   ],
   'field.fill': [
     {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
