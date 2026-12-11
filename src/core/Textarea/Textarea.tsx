@@ -39,11 +39,18 @@ export type TextareaProps = Omit<LegacyTextareaProps, 'value' | 'onChange'> & {
 };
 
 export const Textarea = ({ value, ...props }: TextareaProps) => (
-  <TextareaControl {...props} value={value === null ? '' : value} onChange={undefined} />
+  <TextareaControl
+    {...props}
+    value={value === null ? '' : value}
+    onChange={undefined}
+    boundValueSync={value === null && !props.valueAsDefaultValue ? 'skip' : undefined}
+  />
 );
 
 /** @internal The WordPress adapter uses the same field and the 4.0 event path. */
-export const TextareaControl = (props: LegacyTextareaProps & { onValueChange?: InputBaseValueChangeHandler }) => {
+export const TextareaControl = (
+  props: LegacyTextareaProps & { onValueChange?: InputBaseValueChangeHandler; boundValueSync?: 'skip' },
+) => {
   const {
     className,
     counter = true,

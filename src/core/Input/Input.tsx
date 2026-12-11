@@ -41,11 +41,18 @@ export type InputProps = Omit<LegacyInputProps, 'value' | 'onChange'> & {
 };
 
 export const Input = ({ value, ...props }: InputProps) => (
-  <InputControl {...props} value={value === null ? '' : value} onChange={undefined} />
+  <InputControl
+    {...props}
+    value={value === null ? '' : value}
+    onChange={undefined}
+    boundValueSync={value === null && !props.valueAsDefaultValue ? 'skip' : undefined}
+  />
 );
 
 /** @internal The WordPress adapter uses the same field and the 4.0 event path. */
-export const InputControl = (props: LegacyInputProps & { onValueChange?: InputBaseValueChangeHandler }) => {
+export const InputControl = (
+  props: LegacyInputProps & { onValueChange?: InputBaseValueChangeHandler; boundValueSync?: 'skip' },
+) => {
   const { className, inputClassName, type = 'text', testId } = props;
 
   const fieldType: FormFieldType = useMemo(() => (type === 'number' ? 'InputNumber' : 'Input'), [type]);

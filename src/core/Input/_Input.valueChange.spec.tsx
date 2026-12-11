@@ -74,6 +74,26 @@ describe('Input onValueChange', () => {
       ['from-form', { reason: 'imperative', source: 'programmatic', event: undefined }],
     ]);
   });
+
+  it('keeps an explicit null empty and suppresses an opted-in form echo', () => {
+    const formconfig: FormConfigElement = { _inputRef: { current: null }, stateValue: 'Apple' };
+    const onValueChange = vi.fn<Handler>();
+    const { container } = render(
+      <Input
+        label="Name"
+        value={null}
+        formconfig={formconfig}
+        counter
+        maxLength={40}
+        triggerChangeOnStateFieldChange
+        onValueChange={onValueChange}
+      />,
+    );
+
+    expect.soft(input().value).toBe('');
+    expect.soft(container.querySelector('.vanguard-input-counter')?.textContent).toBe('0/40');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });
 
 describe('WordPress Input', () => {

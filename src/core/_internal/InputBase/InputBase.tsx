@@ -350,6 +350,7 @@ export const InputBaseControl = (
   props: rcInputBaseProps & {
     onValueChange?: InputBaseValueChangeHandler;
     onBeforeSelectValueChange?: SelectValueChangeRequest;
+    boundValueSync?: 'skip' | 'include-zero';
   },
 ) => {
   const {
@@ -396,6 +397,7 @@ export const InputBaseControl = (
     onChange,
     onValueChange,
     onBeforeSelectValueChange,
+    boundValueSync,
     onStepUpNumericClick,
     onStepDownNumericClick,
     testId,
@@ -566,37 +568,37 @@ export const InputBaseControl = (
   // Set State Value
   // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
-    if (formconfig) {
-      binding.hasError = hasError;
-      const inputElement = binding.inputRef?.current;
-      if (formFieldType !== 'Autocomplete') {
-        if (binding.value && inputElement) {
-          inputElement.value = binding.value;
-          if (triggerChangeOnStateFieldChange) {
-            onChange?.({
-              target: {
-                value: binding.value,
-              },
-            } as any);
-            onValueChange?.(
-              inputElement.value,
-              withoutCancel(detailsFromEvent('imperative') as ChangeDetails<'imperative'>),
-            );
-          }
-        }
-      }
-      if (binding.value) {
-        setLength(binding.value.length);
+    if (!formconfig) return;
+    binding.hasError = hasError;
+
+    if (boundValueSync === 'skip') {
+      setLength(0);
+      return;
+    }
+
+    const boundValue = binding.value;
+    if (!boundValue && !(boundValueSync === 'include-zero' && boundValue === 0)) return;
+
+    const inputElement = binding.inputRef?.current;
+    if (formFieldType !== 'Autocomplete' && inputElement) {
+      inputElement.value = boundValue;
+      if (triggerChangeOnStateFieldChange) {
+        onChange?.({ target: { value: boundValue } } as any);
+        onValueChange?.(
+          inputElement.value,
+          withoutCancel(detailsFromEvent('imperative') as ChangeDetails<'imperative'>),
+        );
       }
     }
-  }, [binding.value]);
+    if (boundValue) setLength(boundValue.length);
+  }, [binding.value, boundValueSync]);
 
   useEffect(() => {
-    updateBackdrop(binding.value);
+    updateBackdrop(boundValueSync === 'skip' ? '' : binding.value);
     // Re-sync geometry and scroll position after programmatic value changes;
     // the ResizeObserver picks up any later autosize adjustment
     resizeBackdrop();
-  }, [binding.value, prohibitedWords]);
+  }, [binding.value, boundValueSync, prohibitedWords]);
   // Is Valid
   const doValidate = (): boolean => binding.validate();
 

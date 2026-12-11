@@ -132,6 +132,18 @@ describe('Textarea', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  test('keeps an explicit null empty even when the form binding contains text', () => {
+    const formconfig = { _inputRef: { current: null }, stateValue: 'https://example.com' };
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <Textarea value={null} formconfig={formconfig} triggerChangeOnStateFieldChange onValueChange={onValueChange} />,
+    );
+
+    expect.soft(visibleTextarea(container).value).toBe('');
+    expect.soft(container.querySelector('.vanguard-input-highlights')?.textContent).toBe('');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   test('disabled / required / placeholder reach the textarea', () => {
     const { container } = render(<Textarea disabled required placeholder="Write" />);
     const ta = visibleTextarea(container);
