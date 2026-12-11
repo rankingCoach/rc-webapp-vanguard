@@ -32,6 +32,7 @@ describe('subpath-imports: export map', () => {
     ['FormConfigElement', 'hooks'],
     ['FormFieldType', 'hooks'],
     ['SVGObject', 'hooks'],
+    ['useFormatNumberWithCurrency', 'hooks'], // W3 export gap
   ])('maps %s to ./%s', (name, sub) => {
     expect(exportMap.map.get(name)).toBe(sub);
   });
@@ -93,6 +94,24 @@ describe('subpath-imports: transform (input → output)', () => {
   ];
   it.each(cases)('%s', (_, input, expected) => {
     expect(run(input).output).toBe(expected);
+  });
+
+  // R1 review 16 F2: a deep dist import is keyed by its source path + name, never by the name alone.
+  it('leaves a deep dist name that the subpath does not export from that source file (manual)', () => {
+    const input = `import { SliderProps } from "vanguard/dist/types/core/SlideCarousel/SlideCarousel";`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((s: { reason: string }) => s.reason)).toEqual(['deep-dist-import']);
+  });
+
+  it('moves only the deep dist names declared in that file, the rest stays manual', () => {
+    const { output, report } = run(
+      `import { SplitViewElement, SliderProps } from "vanguard/dist/types/core/Modal/ModalSplitView/ModalSplitView";`,
+    );
+    expect(output).toBe(
+      `import { SplitViewElement } from "@rankingcoach/vanguard/Modal";\nimport { SliderProps } from "vanguard/dist/types/core/Modal/ModalSplitView/ModalSplitView";`,
+    );
+    expect(report.skipped.map((s: { reason: string }) => s.reason)).toEqual(['deep-dist-import']);
   });
 
   it('honours --to', () => {

@@ -80,12 +80,12 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
             !automaticallyReplyToNeutralReviews) &&
           !(automaticallyReplyToGoodReviews && automaticallyReplyToBadReviews && automaticallyReplyToNeutralReviews)
         }
-        onChange={(e) => {
+        onCheckedChange={(checked) => {
           emit({
             ...current,
-            automaticallyReplyToGoodReviews: e.target.checked,
-            automaticallyReplyToNeutralReviews: e.target.checked,
-            automaticallyReplyToBadReviews: e.target.checked,
+            automaticallyReplyToGoodReviews: checked,
+            automaticallyReplyToNeutralReviews: checked,
+            automaticallyReplyToBadReviews: checked,
           });
         }}
         label={'All'}
@@ -93,10 +93,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
       <CheckBox
         className="review-type"
         checked={automaticallyReplyToGoodReviews}
-        onChange={(e) => {
+        onCheckedChange={(checked) => {
           emit({
             ...current,
-            automaticallyReplyToGoodReviews: e.target.checked,
+            automaticallyReplyToGoodReviews: checked,
           });
         }}
         label={'Positive'}
@@ -104,10 +104,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
       <CheckBox
         className="review-type"
         checked={automaticallyReplyToNeutralReviews}
-        onChange={(e) => {
+        onCheckedChange={(checked) => {
           emit({
             ...current,
-            automaticallyReplyToNeutralReviews: e.target.checked,
+            automaticallyReplyToNeutralReviews: checked,
           });
         }}
         label={'Neutral'}
@@ -115,10 +115,10 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
       <CheckBox
         className="review-type"
         checked={automaticallyReplyToBadReviews}
-        onChange={(e) => {
+        onCheckedChange={(checked) => {
           emit({
             ...current,
-            automaticallyReplyToBadReviews: e.target.checked,
+            automaticallyReplyToBadReviews: checked,
           });
         }}
         label={'Negative'}

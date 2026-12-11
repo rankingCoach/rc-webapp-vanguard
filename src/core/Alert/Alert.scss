@@ -1,3 +1,4 @@
+@import "@styles/design-language";
 .Alert-container {
   .rc-alert {
     position: relative;
@@ -28,6 +29,55 @@
       color: var(--s500);
       background-color: var(--s100);
       border-color: var(--s500);
+    }
+  }
+}
+
+$alert-tones: (
+  "danger": (var(--e500, var(--vgk-alert-danger-icon-color, #f44034)), "%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E"),
+  "warn": (var(--w500, var(--vgk-alert-warn-icon-color, #db7d0a)), "%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E"),
+  "info": (var(--p500, var(--vgk-alert-info-icon-color, #006a85)), "%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E"),
+  "success": (var(--s500, var(--vgk-alert-success-icon-color, #1ba138)), "%3Cpath d='M20 6 9 17l-5-5'/%3E"),
+);
+.Alert-container .rc-alert {
+  @include design-language {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--vgk-alert-gap, normal);
+    min-height: var(--vgk-alert-min-height, 0);
+    box-sizing: border-box;
+    padding: var(--vgk-alert-padding, 0.75rem 1.25rem);
+    border: var(--vgk-alert-border, 1px solid transparent);
+    border-radius: var(--vgk-alert-radius, 0.125rem);
+    box-shadow: var(--vgk-alert-shadow, none);
+    backdrop-filter: var(--vgk-alert-blur, none);
+    -webkit-backdrop-filter: var(--vgk-alert-blur, none);
+
+    &::before {
+      content: '';
+      flex: none;
+      width: var(--vgk-alert-icon-size, 0);
+      height: var(--vgk-alert-icon-size, 0);
+      margin-top: var(--vgk-alert-icon-offset, 0);
+      background-color: var(--dl-alert-tone);
+      mask: var(--dl-alert-icon) center / contain no-repeat;
+      -webkit-mask: var(--dl-alert-icon) center / contain no-repeat;
+    }
+
+    [data-slot="text"] {
+      --vanguard-alert-text-weight: var(--vgk-alert-text-weight, bold);
+      --vanguard-alert-text-color: var(--fn-fg, var(--vgk-alert-text-color, #263349));
+      font-size: var(--vgk-alert-font-size, #{$x2});
+      line-height: var(--vgk-alert-line-height, calc(#{$x4} - #{$x0_5}));
+    }
+
+    @each $type, $tone in $alert-tones {
+      &.rc-alert-#{$type} {
+        --dl-alert-tone: #{nth($tone, 1)};
+        --dl-alert-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E#{nth($tone, 2)}%3C/svg%3E");
+        border: var(--vgk-alert-border, 1px solid transparent);
+        background-color: var(--vgk-alert-fill, transparent);
+      }
     }
   }
 }

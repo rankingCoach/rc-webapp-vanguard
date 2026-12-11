@@ -4,7 +4,7 @@ import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
 import { BASELINE, LAYERS, readRegistry, renderAll, switchSelectors } from '../../scripts/generate-vanguard-config.mjs';
 import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '../helpers/is-design-language';
-import { compileScssFile } from './_spec-scss';
+import { compileScssFile, stripCssComments } from './_spec-scss';
 
 /**
  * .vanguard knob registry gates (5.0, G3-CONFIG-ENGINE). Nothing visual or behavioural may change without a knob:
@@ -57,8 +57,7 @@ const sourceFiles = (dir: string): string[] =>
 /** A read of a --dl-* token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
 const DL_READ = /[vV][aA][rR]\(\s*(--dl-[\w-]+)/g;
 /** The --dl-* names a stylesheet text reads; CSS comments are removed first, also inside var() (R1-15 F3). */
-const dlReads = (text: string): string[] =>
-  [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(DL_READ)].map((m) => m[1]);
+const dlReads = (text: string): string[] => [...stripCssComments(text).matchAll(DL_READ)].map((m) => m[1]);
 
 describe('knob registry', () => {
   test('ids and CSS variables are unique', () => {
@@ -186,6 +185,12 @@ describe('knob registry', () => {
     expect(entries.length).toBeGreaterThan(300);
   });
 
+  test('a quoted /* or */ in plain CSS opens no comment: the read between them is seen (R1-17 F5)', () => {
+    expect(dlReads('.a { content: \'/*\'; } .b { color: var(--dl-r1-a); } .c { content: "*/"; }')).toEqual([
+      '--dl-r1-a',
+    ]);
+  });
+
   test('a comment inside var() hides no read (R1-15 F3)', () => {
     expect(dlReads('.a { color: VAR(/* note */ --dl-r1-a, red); top: var( /**/--dl-r1-b); }')).toEqual([
       '--dl-r1-a',
@@ -231,9 +236,7 @@ describe('knob registry', () => {
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
     ]) {
-      const css = read(rel)
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .trim();
+      const css = stripCssComments(read(rel)).trim();
       expect(css.startsWith(LAYERS), rel).toBe(true);
       expect(css).not.toContain('!important');
     }

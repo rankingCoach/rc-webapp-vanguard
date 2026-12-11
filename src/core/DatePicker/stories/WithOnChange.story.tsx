@@ -5,7 +5,7 @@ import { Story, testLocales, createMockOnChange } from "./_DatePicker.default";
 export const WithOnChange: Story = {
   args: {
     locale: testLocales.en,
-    onChange: createMockOnChange(),
+    onValueChange: createMockOnChange(),
     label: "With Change Handler",
   },
   render: (args) => (

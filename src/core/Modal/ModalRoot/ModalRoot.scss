@@ -37,7 +37,7 @@
 
 .modalRoot:not(.modalRoot-compact):not(:has(.modal-backdrop-immersive)) {
   @include design-language {
-    background-color: var(--vgk-modal-veil, rc_transparent(--fn-shadow, 0.4));
+    background-color: color-mix(in srgb, var(--fn-shadow) var(--vgk-modal-veil, 40%), transparent);
   }
 }
 

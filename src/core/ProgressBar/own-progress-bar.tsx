@@ -3,6 +3,7 @@
 
 import styles from './ProgressBar.module.scss';
 import { parseCssVariable } from '@helpers/css-variables-parser';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { CSSProperties } from 'react';
 import { cx } from '../../primitives/react/class-names';
@@ -17,6 +18,7 @@ import type { ProgressBarProps } from './ProgressBar';
  * indeterminate with a dev warning (ProgressBar.tsx); ProgressBarMui.tsx is the test-only MUI reference.
  */
 export const OwnProgressBar = (props: ProgressBarProps & { variant: 'determinate' | 'indeterminate' }) => {
+  const hasDesignLanguage = useHasDesignLanguageAttribute();
   const { progressValue, width = '100%', className, variant, isBlurred } = props;
   let { bgColor, color, height = '12px' } = props;
   color = parseCssVariable(color);
@@ -39,11 +41,12 @@ export const OwnProgressBar = (props: ProgressBarProps & { variant: 'determinate
   // properties; no rc-webapp or Vanguard consumer sets them through className (checked).
   const rootStyle: CSSProperties = {
     ...(isBlurred ? { filter: 'blur(15px)' } : {}),
-    backgroundColor: bgColor ? bgColor : 'var(--n200)',
+    backgroundColor: bgColor || (hasDesignLanguage ? 'var(--vanguard-progress-track)' : 'var(--n200)'),
     height,
     width,
   };
-  const barColor = !isBlurred ? (color ? color : 'var(--i500)') : 'var(--n500)';
+  const defaultBarColor = hasDesignLanguage ? 'var(--vanguard-progress-indicator)' : 'var(--i500)';
+  const barColor = isBlurred ? 'var(--n500)' : color || defaultBarColor;
   return (
     <ComponentContainer className={styles.progressBar}>
       <span

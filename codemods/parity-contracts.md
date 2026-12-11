@@ -103,22 +103,27 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
 
 ## 5. Handler adapter shape
 
+A potentially nullish value on a renamed controlled boolean prop is coalesced to `false`. This preserves the 4.x off state when data is missing.
+
 1. **Inline arrow function:** rewritten in place.
-   1. `e.target.value` / `e.target.checked` → the new first parameter.
+   1. `e.target.value` / `e.target.checked` (including `currentTarget`) → the new first parameter.
    2. Other old arguments become destructured details: `(e, opt) => pick(opt)` → `(_value, { option: opt }) => pick(opt)`.
    3. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
 2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
-   1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. If that binding is reassigned in the file, the adapter captures the callback when the JSX is evaluated. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
+   1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. If that binding is reassigned in the file, the adapter captures the callback when the JSX is evaluated. Close adapters also capture non-identifier expressions such as a factory call or a getter at that point. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
    2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
    3. When the TypeScript checker resolves the callback signature, the adapter passes only its declared positional arguments. Rest-parameter handlers receive all mapped arguments.
-   4. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
+   4. Scalar Slider adapters guard against a non-numeric notification when the value or old callback is known to be scalar.
+   5. For a known required event argument, the adapter calls the handler only when a native event is available. If the callback accepts `null` but excludes `undefined`, an absent event becomes `null`. Typed event adapters keep the native-event review flag when the legacy annotation requires an assertion.
+   6. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
 3. **Left for a person and listed:**
    1. Elements with `{...spread}` props.
    2. Handlers that use an argument with no 5.0 equivalent (Autocomplete `reason` / MUI details).
    3. Both the old and the new prop set.
    4. ToggleButton `onChange`.
    5. DateTimePicker `onChange` (its value shape is not decided).
-   6. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
+   6. Legacy handlers that inspect `arguments` when their declared arity would otherwise cause the adapter to trim arguments.
+   7. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
 4. **Changed but flagged:**
    1. `native-event`: the handler reads the event beyond `target.value` / `target.checked`.
    2. `reason-vocabulary`: the handler reads the close reason, which is now a ui-sdk reason string.

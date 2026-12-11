@@ -99,7 +99,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
         label={labelDate ?? 'Start date'}
         locale={locale}
         disablePast={disablePast}
-        onChange={handleDateChange}
+        onValueChange={handleDateChange}
         value={innerDate?.valueOf()}
         minDate={minDate}
         maxDate={maxDate}

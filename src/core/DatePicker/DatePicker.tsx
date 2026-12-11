@@ -1,4 +1,7 @@
 import type { FormConfigElement } from '@custom-hooks/useFormConfig';
+import type { NonCancelableChangeDetails, ValueChangeHandler } from '../../primitives/core/change-details';
+
+export type DatePickerValueChangeDetails = NonCancelableChangeDetails<'input-change' | 'item-press' | 'close-press'>;
 
 export interface DatePickerProps {
   value?: number;
@@ -13,7 +16,7 @@ export interface DatePickerProps {
   /** F3: element index for array fields bound with `field`. */
   index?: number;
   closeOnCLickAway?: boolean;
-  onChange?: (value: number | null | undefined) => void;
+  onValueChange?: ValueChangeHandler<number | null | undefined, DatePickerValueChangeDetails>;
   locale: string;
 }
 

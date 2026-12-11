@@ -8,8 +8,8 @@ import React, { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ModalHost } from '../../primitives/react/Modal/ModalHost';
 import { OverlayStackingService } from '../OverlayStacking/OverlayStackingService';
-import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
-import { DatePicker, type DatePickerProps } from './DatePicker';
+import { DatePicker as FrozenDatePicker, type LegacyDatePickerProps as DatePickerProps } from './_DatePicker.mui-reference';
+import { DatePickerOwnLegacy as DatePicker } from './_date-picker-own-fixture.reference';
 import { dateSection, editDateSection, pasteDate, serializedDateInput } from './date-picker-sections.test-helper';
 
 const fine = '.MuiPickersPopper-root';

@@ -11,7 +11,7 @@ import { DatePicker } from './DatePicker';
 
 const Echo = ({ external }: { external?: number }) => {
   const [value, setValue] = useState<number | undefined>(undefined);
-  return <DatePicker locale="en_US" value={external ?? value} onChange={(next) => setValue(next ?? undefined)} />;
+  return <DatePicker locale="en_US" value={external ?? value} onValueChange={(next) => setValue(next ?? undefined)} />;
 };
 
 test('controlled invalid echo retains edited sections and genuine external dates restore', () => {
@@ -36,7 +36,7 @@ test('controlled impossible section date retains February 31 and validation', ()
 
 test('v9 publishes valid intermediate years while year digits are entered', () => {
   const change = vi.fn();
-  const { container } = render(<DatePicker locale="en_US" onChange={change} />);
+  const { container } = render(<DatePicker locale="en_US" onValueChange={(next) => change(next)} />);
   const input = serializedDateInput(container);
   for (const [index, value] of [
     [0, '0'],
@@ -64,7 +64,7 @@ test('v9 publishes valid intermediate years while year digits are entered', () =
 
 test('v9 Delete of an unselected complete field publishes public undefined', () => {
   const change = vi.fn();
-  const { container } = render(<DatePicker locale="en_US" value={moment('2024-03-20').valueOf()} onChange={change} />);
+  const { container } = render(<DatePicker locale="en_US" value={moment('2024-03-20').valueOf()} onValueChange={(next) => change(next)} />);
   const section = dateSection(serializedDateInput(container), 2);
   fireEvent.focus(section);
   fireEvent.keyDown(section, { key: 'Delete' });
@@ -99,7 +99,7 @@ test('mobile genuine editor has the date name, rejects typing and opens with Ent
   try {
     const change = vi.fn();
     const { container } = render(
-      <DatePicker locale="en_US" value={moment('2024-03-15').valueOf()} onChange={change} />,
+      <DatePicker locale="en_US" value={moment('2024-03-15').valueOf()} onValueChange={(next) => change(next)} />,
     );
     const group = screen.getByRole('group', { name: 'Choose date, selected date is Mar 15, 2024' });
     const input = serializedDateInput(container);

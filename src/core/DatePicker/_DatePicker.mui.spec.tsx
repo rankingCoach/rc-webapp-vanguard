@@ -75,7 +75,7 @@ const ControlledDatePicker = ({
   initialValue,
   spy,
   ...rest
-}: Omit<DatePickerProps, 'onChange' | 'value' | 'locale'> & {
+}: Omit<DatePickerProps, 'onValueChange' | 'value' | 'locale'> & {
   locale?: string;
   initialValue?: number;
   spy: (value: number | null | undefined) => void;
@@ -86,7 +86,7 @@ const ControlledDatePicker = ({
       locale={'en_US'}
       {...rest}
       value={value ?? undefined}
-      onChange={(next) => {
+      onValueChange={(next) => {
         spy(next);
         setValue(next);
       }}
@@ -286,7 +286,7 @@ describe('DatePicker contract: value', () => {
     // CURRENT BEHAVIOUR (suspected bug): the component keeps an `internalValue` state, but MUI's renderInput params
     // override it, so picking a day without feeding `value` back changes nothing on screen.
     const onChange = vi.fn();
-    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onChange={onChange} />);
+    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onValueChange={(next) => onChange(next)} />);
 
     await openCalendar(container);
     await userEvent.click(getDay(20));
@@ -512,7 +512,7 @@ describe('DatePicker contract: open / close', () => {
 
   test('Escape closes the calendar without emitting onChange', async () => {
     const onChange = vi.fn();
-    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onChange={onChange} />);
+    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onValueChange={(next) => onChange(next)} />);
 
     await openCalendar(container);
     await userEvent.keyboard('{Escape}');
@@ -533,7 +533,7 @@ describe('DatePicker contract: open / close', () => {
 
   test('month arrows navigate without emitting onChange or closing', async () => {
     const onChange = vi.fn();
-    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onChange={onChange} />);
+    const { container } = render(<DatePicker locale={'en_US'} value={MARCH_15_2024} onValueChange={(next) => onChange(next)} />);
     await openCalendar(container);
 
     await userEvent.click(screen.getByRole('button', { name: 'Next month' }));
@@ -657,7 +657,7 @@ describe('DatePicker contract: minDate / maxDate / disablePast', () => {
   test('clicking a disabled day does not emit onChange and keeps the calendar open', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <DatePicker locale={'en_US'} value={MARCH_15_2024} maxDate={seconds(2024, 3, 20)} onChange={onChange} />,
+      <DatePicker locale={'en_US'} value={MARCH_15_2024} maxDate={seconds(2024, 3, 20)} onValueChange={(next) => onChange(next)} />,
     );
     await openCalendar(container);
 
@@ -885,7 +885,7 @@ describe('DatePicker contract: closeOnCLickAway', () => {
 
   test('true: picking a day still selects and closes', async () => {
     const onChange = vi.fn();
-    const { container } = renderWithOutside({ closeOnCLickAway: true, onChange });
+    const { container } = renderWithOutside({ closeOnCLickAway: true, onValueChange: (next) => onChange(next) });
     await openCalendar(container);
 
     await userEvent.click(getDay(20));

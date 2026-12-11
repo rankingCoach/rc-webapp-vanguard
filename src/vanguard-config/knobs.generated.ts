@@ -130,6 +130,27 @@ export type VanguardKnobId =
   | 'modal.titleGap'
   | 'modal.closeTop'
   | 'modal.closeRight'
+  | 'modal.headerBorderWidth'
+  | 'modal.headerTextAlign'
+  | 'modal.headerCloseInset'
+  | 'modal.emptyTitleDisplay'
+  | 'modal.mobileInset'
+  | 'modal.mobilePanelWidth'
+  | 'modal.mobilePanelMargin'
+  | 'modal.footerPadding'
+  | 'modal.footerBorder'
+  | 'modal.footerShadow'
+  | 'modal.footerJustify'
+  | 'modal.footerGap'
+  | 'modal.footerButtonPaddingY'
+  | 'modal.footerButtonPaddingX'
+  | 'modal.footerButtonTextSize'
+  | 'modal.footerButtonRadius'
+  | 'modal.footerButtonMinHeight'
+  | 'modal.footerPhoneGroupDirection'
+  | 'modal.footerPhoneWidth'
+  | 'modal.footerPhoneButtonPaddingY'
+  | 'modal.footerPhoneButtonMinHeight'
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
@@ -168,27 +189,56 @@ export type VanguardKnobId =
   | 'textEditDrawer.mobileFooterPadding'
   | 'textEditDrawer.mobileActionPaddingY'
   | 'textEditDrawer.mobileActionMinHeight'
-  | 'modal.headerBorderWidth'
-  | 'modal.headerTextAlign'
-  | 'modal.headerCloseInset'
-  | 'modal.emptyTitleDisplay'
-  | 'modal.mobileInset'
-  | 'modal.mobilePanelWidth'
-  | 'modal.mobilePanelMargin'
-  | 'modal.footerPadding'
-  | 'modal.footerBorder'
-  | 'modal.footerShadow'
-  | 'modal.footerJustify'
-  | 'modal.footerGap'
-  | 'modal.footerButtonPaddingY'
-  | 'modal.footerButtonPaddingX'
-  | 'modal.footerButtonTextSize'
-  | 'modal.footerButtonRadius'
-  | 'modal.footerButtonMinHeight'
-  | 'modal.footerPhoneGroupDirection'
-  | 'modal.footerPhoneWidth'
-  | 'modal.footerPhoneButtonPaddingY'
-  | 'modal.footerPhoneButtonMinHeight';
+  | 'infoBox.minHeight'
+  | 'infoBox.padding'
+  | 'infoBox.border'
+  | 'infoBox.radius'
+  | 'infoBox.fill'
+  | 'infoBox.shadow'
+  | 'infoBox.blur'
+  | 'infoBox.contentGap'
+  | 'infoBox.firstLineHeight'
+  | 'infoBox.iconSize'
+  | 'infoBox.bodyColumnGap'
+  | 'infoBox.bodyRowGap'
+  | 'infoBox.titleSpacing'
+  | 'infoBox.titleWeight'
+  | 'infoBox.titleFontSize'
+  | 'infoBox.titleLineHeight'
+  | 'infoBox.titleColor'
+  | 'infoBox.descriptionColor'
+  | 'infoBox.descriptionFontSize'
+  | 'infoBox.descriptionLineHeight'
+  | 'infoBox.actionsInset'
+  | 'infoBox.actionsGap'
+  | 'infoBox.dismissFill'
+  | 'infoBox.dismissHoverFill'
+  | 'infoBox.mobileButtonPaddingY'
+  | 'infoBox.mobileButtonHeight'
+  | 'infoBox.toneGlyphOnly'
+  | 'alert.gap'
+  | 'alert.minHeight'
+  | 'alert.padding'
+  | 'alert.border'
+  | 'alert.radius'
+  | 'alert.shadow'
+  | 'alert.blur'
+  | 'alert.iconSize'
+  | 'alert.iconOffset'
+  | 'alert.textWeight'
+  | 'alert.textColor'
+  | 'alert.fontSize'
+  | 'alert.lineHeight'
+  | 'alert.dangerIconColor'
+  | 'alert.warnIconColor'
+  | 'alert.infoIconColor'
+  | 'alert.successIconColor'
+  | 'alert.fill'
+  | 'progressBar.trackColor'
+  | 'progressBar.indicatorColor'
+  | 'progressBar.maxHeight'
+  | 'progressBar.radius'
+  | 'progressBar.indicatorRadius';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -307,6 +357,27 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.titleGap': '--vgk-modal-title-gap',
   'modal.closeTop': '--vgk-modal-close-top',
   'modal.closeRight': '--vgk-modal-close-right',
+  'modal.headerBorderWidth': '--vgk-modal-header-border-width',
+  'modal.headerTextAlign': '--vgk-modal-header-text-align',
+  'modal.headerCloseInset': '--vgk-modal-header-close-inset',
+  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
+  'modal.mobileInset': '--vgk-modal-mobile-inset',
+  'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
+  'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
+  'modal.footerPadding': '--vgk-modal-footer-padding',
+  'modal.footerBorder': '--vgk-modal-footer-border',
+  'modal.footerShadow': '--vgk-modal-footer-shadow',
+  'modal.footerJustify': '--vgk-modal-footer-justify',
+  'modal.footerGap': '--vgk-modal-footer-gap',
+  'modal.footerButtonPaddingY': '--vgk-modal-footer-button-padding-y',
+  'modal.footerButtonPaddingX': '--vgk-modal-footer-button-padding-x',
+  'modal.footerButtonTextSize': '--vgk-modal-footer-button-text-size',
+  'modal.footerButtonRadius': '--vgk-modal-footer-button-radius',
+  'modal.footerButtonMinHeight': '--vgk-modal-footer-button-min-height',
+  'modal.footerPhoneGroupDirection': '--vgk-modal-footer-phone-group-direction',
+  'modal.footerPhoneWidth': '--vgk-modal-footer-phone-width',
+  'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
+  'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
@@ -345,27 +416,55 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.mobileFooterPadding': '--vgk-text-edit-drawer-mobile-footer-padding',
   'textEditDrawer.mobileActionPaddingY': '--vgk-text-edit-drawer-mobile-action-padding-y',
   'textEditDrawer.mobileActionMinHeight': '--vgk-text-edit-drawer-mobile-action-min-height',
-  'modal.headerBorderWidth': '--vgk-modal-header-border-width',
-  'modal.headerTextAlign': '--vgk-modal-header-text-align',
-  'modal.headerCloseInset': '--vgk-modal-header-close-inset',
-  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
-  'modal.mobileInset': '--vgk-modal-mobile-inset',
-  'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
-  'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
-  'modal.footerPadding': '--vgk-modal-footer-padding',
-  'modal.footerBorder': '--vgk-modal-footer-border',
-  'modal.footerShadow': '--vgk-modal-footer-shadow',
-  'modal.footerJustify': '--vgk-modal-footer-justify',
-  'modal.footerGap': '--vgk-modal-footer-gap',
-  'modal.footerButtonPaddingY': '--vgk-modal-footer-button-padding-y',
-  'modal.footerButtonPaddingX': '--vgk-modal-footer-button-padding-x',
-  'modal.footerButtonTextSize': '--vgk-modal-footer-button-text-size',
-  'modal.footerButtonRadius': '--vgk-modal-footer-button-radius',
-  'modal.footerButtonMinHeight': '--vgk-modal-footer-button-min-height',
-  'modal.footerPhoneGroupDirection': '--vgk-modal-footer-phone-group-direction',
-  'modal.footerPhoneWidth': '--vgk-modal-footer-phone-width',
-  'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
-  'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
+  'infoBox.minHeight': '--vgk-info-box-min-height',
+  'infoBox.padding': '--vgk-info-box-padding',
+  'infoBox.border': '--vgk-info-box-border',
+  'infoBox.radius': '--vgk-info-box-radius',
+  'infoBox.fill': '--vgk-info-box-fill',
+  'infoBox.shadow': '--vgk-info-box-shadow',
+  'infoBox.blur': '--vgk-info-box-blur',
+  'infoBox.contentGap': '--vgk-info-box-content-gap',
+  'infoBox.firstLineHeight': '--vgk-info-box-first-line-height',
+  'infoBox.iconSize': '--vgk-info-box-icon-size',
+  'infoBox.bodyColumnGap': '--vgk-info-box-body-column-gap',
+  'infoBox.bodyRowGap': '--vgk-info-box-body-row-gap',
+  'infoBox.titleSpacing': '--vgk-info-box-title-spacing',
+  'infoBox.titleWeight': '--vgk-info-box-title-weight',
+  'infoBox.titleFontSize': '--vgk-info-box-title-font-size',
+  'infoBox.titleLineHeight': '--vgk-info-box-title-line-height',
+  'infoBox.titleColor': '--vgk-info-box-title-color',
+  'infoBox.descriptionColor': '--vgk-info-box-description-color',
+  'infoBox.descriptionFontSize': '--vgk-info-box-description-font-size',
+  'infoBox.descriptionLineHeight': '--vgk-info-box-description-line-height',
+  'infoBox.actionsInset': '--vgk-info-box-actions-inset',
+  'infoBox.actionsGap': '--vgk-info-box-actions-gap',
+  'infoBox.dismissFill': '--vgk-info-box-dismiss-fill',
+  'infoBox.dismissHoverFill': '--vgk-info-box-dismiss-hover-fill',
+  'infoBox.mobileButtonPaddingY': '--vgk-info-box-mobile-button-padding-y',
+  'infoBox.mobileButtonHeight': '--vgk-info-box-mobile-button-height',
+  'alert.gap': '--vgk-alert-gap',
+  'alert.minHeight': '--vgk-alert-min-height',
+  'alert.padding': '--vgk-alert-padding',
+  'alert.border': '--vgk-alert-border',
+  'alert.radius': '--vgk-alert-radius',
+  'alert.shadow': '--vgk-alert-shadow',
+  'alert.blur': '--vgk-alert-blur',
+  'alert.iconSize': '--vgk-alert-icon-size',
+  'alert.iconOffset': '--vgk-alert-icon-offset',
+  'alert.textWeight': '--vgk-alert-text-weight',
+  'alert.textColor': '--vgk-alert-text-color',
+  'alert.fontSize': '--vgk-alert-font-size',
+  'alert.lineHeight': '--vgk-alert-line-height',
+  'alert.dangerIconColor': '--vgk-alert-danger-icon-color',
+  'alert.warnIconColor': '--vgk-alert-warn-icon-color',
+  'alert.infoIconColor': '--vgk-alert-info-icon-color',
+  'alert.successIconColor': '--vgk-alert-success-icon-color',
+  'alert.fill': '--vgk-alert-fill',
+  'progressBar.trackColor': '--vgk-progress-bar-track-color',
+  'progressBar.indicatorColor': '--vgk-progress-bar-indicator-color',
+  'progressBar.maxHeight': '--vgk-progress-bar-max-height',
+  'progressBar.radius': '--vgk-progress-bar-radius',
+  'progressBar.indicatorRadius': '--vgk-progress-bar-indicator-radius',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
@@ -378,16 +477,17 @@ export interface VanguardComponentDefaults {
 export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
   'flatPage.backLink': boolean;
+  'infoBox.toneGlyphOnly': boolean;
 }
 
 /** The presets' TS part. `default` components are empty: the in-code defaults are the default skin. */
 export const VANGUARD_PRESETS = {
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'infoBox.toneGlyphOnly': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'infoBox.toneGlyphOnly': false },
   },
 } as const;

@@ -10,12 +10,12 @@ import { DatePicker } from './DatePicker';
 
 const LintEcho35 = ({ external }: { external?: number }) => {
     const [value, setValue] = useState<number | undefined>(undefined);
-    return <DatePicker locale="en_US" value={external ?? value} onChange={(next) => setValue(next ?? undefined)} />;
+    return <DatePicker locale="en_US" value={external ?? value} onValueChange={(next) => setValue(next ?? undefined)} />;
   };
 
 const LintEcho50 = () => {
     const [value, setValue] = useState<number | undefined>(MARCH);
-    return <DatePicker locale="en_US" value={value} onChange={(next) => setValue(next ?? undefined)} />;
+    return <DatePicker locale="en_US" value={value} onValueChange={(next) => setValue(next ?? undefined)} />;
   };
 
 
@@ -24,21 +24,21 @@ const MARCH = moment('2024-03-15').valueOf();
 test('a parent rejecting an invalid full date restores its accepted valid value', () => {
   const change = vi.fn();
   const accepted = moment('2024-02-15').valueOf();
-  const { container, rerender } = render(<DatePicker locale="en_US" value={accepted} onChange={change} />);
+  const { container, rerender } = render(<DatePicker locale="en_US" value={accepted} onValueChange={(next) => change(next)} />);
   const input = serializedDateInput(container);
   editDateSection(input, 1, '31');
   expect(change.mock.calls.some(([value]) => Number.isNaN(value))).toBe(true);
-  rerender(<DatePicker locale="en_US" value={accepted} onChange={change} />);
+  rerender(<DatePicker locale="en_US" value={accepted} onValueChange={(next) => change(next)} />);
   expect(input).toHaveValue('02/15/2024');
 });
 
 test('a parent rejecting clear keeps its accepted date', () => {
   const change = vi.fn();
-  const { container, rerender } = render(<DatePicker locale="en_US" value={MARCH} onChange={change} />);
+  const { container, rerender } = render(<DatePicker locale="en_US" value={MARCH} onValueChange={(next) => change(next)} />);
   const input = serializedDateInput(container);
   clearDate(input);
   expect(change).toHaveBeenCalledWith(undefined);
-  rerender(<DatePicker locale="en_US" value={MARCH} onChange={change} />);
+  rerender(<DatePicker locale="en_US" value={MARCH} onValueChange={(next) => change(next)} />);
   expect(input).toHaveValue('03/15/2024');
 });
 

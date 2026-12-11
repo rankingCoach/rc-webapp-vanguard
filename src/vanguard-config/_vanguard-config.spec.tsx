@@ -11,6 +11,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
 import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
 import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS } from './knobs.generated';
+import registry from './knobs.registry.json';
 import { defineVanguardConfig, resolveVanguardConfig, type VanguardProjectConfig } from './vanguard-config';
 import {
   readPresetSwitch,
@@ -83,10 +84,15 @@ describe('resolveVanguardConfig', () => {
   test('the TS presets differ exactly in the knobs whose default differs from classic', () => {
     expect(VANGUARD_PRESETS.default.components).toEqual({});
     expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
-    expect({ ...VANGUARD_PRESETS.classic.behaviour, 'flatPage.backLink': true }).toEqual(
-      VANGUARD_PRESETS.default.behaviour,
+    const behaviourKnobs = registry.knobs.filter((k) => k.kind === 'behaviour');
+    expect(VANGUARD_PRESETS.classic.behaviour).toEqual(
+      Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.classic])),
+    );
+    expect(VANGUARD_PRESETS.default.behaviour).toEqual(
+      Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.default])),
     );
     expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
+    expect(VANGUARD_PRESETS.default.behaviour['flatPage.backLink']).toBe(true);
   });
 });
 

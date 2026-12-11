@@ -147,7 +147,8 @@ h3 {
       }
 
       &:focus-visible {
-        outline: none;
+        // Forced colors removes the shadow and paints this outline.
+        outline: 2px solid transparent;
         box-shadow: var(--vgk-drawer-close-focus-ring, 0 0 0 2px var(--dl-accent, #006a85));
       }
 

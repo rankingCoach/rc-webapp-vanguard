@@ -16,13 +16,16 @@ import { Slider, SliderProps } from './Slider';
 type Impl = 'mui' | 'own';
 const OWN_ONLY = new Set(['data-vg-core', 'data-slot', 'data-disabled', 'data-dragging']);
 type Node = { tag: string; classes: string[]; attrs: string[]; style: string | null; text?: string; children: Node[] };
-const describeTree = (el: Element): Node => ({
+const focusClass = 'Mui-focusVisible';
+type FocusRing = { old: Element; current: Element };
+const describeTree = (el: Element, focusRing?: FocusRing): Node => ({
   tag: el.tagName,
   classes: [
     ...new Set(
       (el.getAttribute('class') ?? '')
         .split(/\s+/)
-        .filter((c) => c && !/^css-/.test(c) && c !== 'vg-typography-vanguard'),
+        .filter((c) => c && !/^css-/.test(c) && c !== 'vg-typography-vanguard' && !(el === focusRing?.old && c === focusClass))
+        .concat(el === focusRing?.current ? [focusClass] : []),
     ),
   ],
   attrs: el
@@ -32,7 +35,7 @@ const describeTree = (el: Element): Node => ({
     .map((n) => `${n}=${el.getAttribute(n)}`),
   style: el.getAttribute('style'),
   ...(el.children.length === 0 && el.textContent ? { text: el.textContent } : {}),
-  children: [...el.children].map(describeTree),
+  children: [...el.children].map((child) => describeTree(child, focusRing)),
 });
 const C = (impl: Impl) => (impl === 'mui' ? SliderMui : Slider);
 const MARKS = [
@@ -213,7 +216,14 @@ describe('Slider parity: MUI 9.5 path vs own', () => {
         act(() => {
           vi.advanceTimersByTime(50);
         });
-      trace.push({ step, calls: [...calls], active: activeOf(), dom: describeTree(host) });
+      let focusRing: FocusRing | undefined;
+      if (impl === 'mui' && Array.isArray(p.value) && ('input' in step || 'key' in step)) {
+        // The frozen reference leaves its ring on the original slot after a crossing.
+        const old = host.querySelector(`.MuiSlider-thumb.${focusClass}`);
+        const current = host.ownerDocument.activeElement?.closest('.MuiSlider-thumb');
+        if (old && current && current !== old && host.contains(current)) focusRing = { old, current };
+      }
+      trace.push({ step, calls: [...calls], active: activeOf(), dom: describeTree(host, focusRing) });
     }
     view.unmount();
     return trace;

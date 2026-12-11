@@ -219,7 +219,7 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
     if (!requestChange(event, newValue, activeIndex)) return;
     if (range) focusThumb(sliderRef, activeIndex);
     setValueState(newValue);
-    setFocusedThumbIndex(index);
+    setFocusedThumbIndex(activeIndex);
     onChangeCommitted?.(event, newValue);
   };
 

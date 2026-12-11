@@ -6,7 +6,23 @@ import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { CheckBoxIcon } from '@vanguard/CheckBox/CheckBoxIcon/CheckBoxIcon';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import React, { ChangeEvent, MutableRefObject, ReactNode, useEffect, useRef, useState } from 'react';
+import React, {
+  type ChangeEvent,
+  type KeyboardEvent,
+  type MouseEventHandler,
+  type MutableRefObject,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  type ChangeDetails,
+  type CheckedChangeHandler,
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Text, TextReplacements } from '../Text/Text';
@@ -18,7 +34,10 @@ import { Text, TextReplacements } from '../Text/Text';
 export interface CheckBoxProps {
   label?: string | ReactNode;
 
+  /** Omit to use the form binding or uncontrolled state. */
   checked?: boolean;
+  /** Initial uncontrolled state. */
+  defaultChecked?: boolean;
   hovered?: boolean;
   disabled?: boolean; // @todo implement Disabled state
   intermediate?: boolean; //if true, then icon is a '-' sign
@@ -32,7 +51,8 @@ export interface CheckBoxProps {
   field?: string;
   /** F3: element index for array fields bound with `field`. */
   index?: number;
-  onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
+  /** Reports a press. Canceling prevents the internal state and form updates. */
+  onCheckedChange?: CheckedChangeHandler<ChangeDetails<'press'>>;
   testId?: string;
   /**
    * @internal
@@ -59,16 +79,38 @@ export interface CheckBoxProps {
  * Component
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const CheckBox = (props: CheckBoxProps) => {
+export const CheckBox = (props: CheckBoxProps) => <CheckBoxControl {...props} />;
+
+/** Props of the WordPress 4.0 export. */
+export interface WordPressCheckBoxProps extends Omit<CheckBoxProps, 'defaultChecked' | 'onCheckedChange'> {
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+}
+
+export const WordPressCheckBox = ({ onChange, ...props }: WordPressCheckBoxProps) => (
+  <CheckBoxControl {...props} legacy onLegacyChange={onChange} />
+);
+
+/** @internal The WordPress and AvatarCheckbox adapters share this control. */
+export const CheckBoxControl = (
+  props: CheckBoxProps & {
+    legacy?: boolean;
+    onLegacyChange?: WordPressCheckBoxProps['onChange'];
+    onCheckedCommit?: CheckedChangeHandler<NonCancelableChangeDetails<'press'>>;
+  },
+) => {
   const {
     formconfig: formconfigProp,
     field,
     index: fieldIndex,
     label,
-    checked = false,
+    checked,
+    defaultChecked = false,
     hovered,
     intermediate = false,
-    onChange,
+    onCheckedChange,
+    onCheckedCommit,
+    legacy = false,
+    onLegacyChange,
     className,
     inputRef,
     labelClassName,
@@ -90,7 +132,12 @@ export const CheckBox = (props: CheckBoxProps) => {
   // F3: bound via `field` (not a legacy formconfig prop) -> also report to the Form (the legacy quirk stays legacy-only).
   const boundViaField = !formconfigProp && Boolean(formconfig);
   const ref = useRef(null);
-  const [isChecked, setIsChecked] = useState<boolean>(checked);
+  const [localChecked, setLocalChecked] = useState(legacy ? (checked ?? false) : defaultChecked);
+  const boundChecked = binding.value;
+  const uncontrolledChecked = boundChecked == null ? localChecked : Boolean(boundChecked);
+  const isChecked = legacy ? localChecked : checked === undefined ? uncontrolledChecked : Boolean(checked);
+  const forwardedClick = useRef<MouseEvent | null>(null);
+  const spaceReleased = useRef(false);
   const [isHovered, setIsHovered] = useState<boolean | undefined>(hovered);
   const checkIsHovered = useHover(ref);
 
@@ -106,7 +153,8 @@ export const CheckBox = (props: CheckBoxProps) => {
   /**
    * FormConfig
    */
-  const [checkboxRef, setCheckboxRef] = useState(binding.inputRef ?? inputRef ?? useRef(null));
+  const localInputRef = useRef<HTMLInputElement>(null);
+  const [checkboxRef, setCheckboxRef] = useState(binding.inputRef ?? inputRef ?? localInputRef);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
@@ -117,14 +165,14 @@ export const CheckBox = (props: CheckBoxProps) => {
   }, []);
 
   useEffect(() => {
-    if (binding.value !== undefined && binding.value !== null) {
-      setIsChecked(binding.value);
+    if (legacy && boundChecked != null) {
+      setLocalChecked(boundChecked);
     }
-  }, [binding.value]);
+  }, [boundChecked, legacy]);
 
   useEffect(() => {
-    setIsChecked(checked);
-  }, [checked]);
+    if (legacy) setLocalChecked(checked ?? false);
+  }, [checked, legacy]);
 
   /**
    * UI: Get Label
@@ -156,24 +204,57 @@ export const CheckBox = (props: CheckBoxProps) => {
   /**
    * Function: On Click (listens both for checkbox and label)
    */
-  const onClick = () => {
-    if (checkboxRef && checkboxRef.current) {
-      checkboxRef.current.click(); //simulate click on the Input tag
+  const onClick: MouseEventHandler<Element> = (event) => {
+    const input = checkboxRef.current;
+    if (!input) return;
+    if (legacy) {
+      input.click();
+      return;
     }
+    if (event.target === input) return;
+
+    // The label and glyph forward a click to the input. Keep the initiating pointer source for its change callback.
+    forwardedClick.current = event.nativeEvent;
+    try {
+      input.click();
+    } finally {
+      forwardedClick.current = null;
+    }
+  };
+
+  const onKeyUp = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== ' ' || event.defaultPrevented) return;
+    spaceReleased.current = true;
+    setTimeout(() => {
+      spaceReleased.current = false;
+    }, 0);
   };
 
   /**
    * Function: Toggle Checkbox
    */
-  const toggleCheckbox = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsChecked((prev) => !prev);
+  const toggleCheckbox = (event: ChangeEvent<HTMLInputElement>) => {
+    if (legacy) {
+      setLocalChecked((prev) => !prev);
+      binding.writeScalar(!isChecked);
+      if (boundViaField) binding.notifyChange();
+      onLegacyChange?.(event);
+      return;
+    }
 
-    // Dispatch value to formConfig
-    binding.writeScalar(!isChecked);
+    const next = event.target.checked;
+    const nativeClick = event.nativeEvent as MouseEvent;
+    const details = detailsFromEvent('press', forwardedClick.current ?? nativeClick) as ChangeDetails<'press'>;
+    details.event = nativeClick;
+    if (!forwardedClick.current && spaceReleased.current && nativeClick.detail === 0) details.source = 'keyboard';
+    spaceReleased.current = false;
+
+    onCheckedChange?.(next, details);
+    if (details.canceled) return;
+    if (checked === undefined) setLocalChecked(next);
+    binding.writeScalar(next);
     if (boundViaField) binding.notifyChange();
-
-    // Callback
-    onChange && onChange(e);
+    onCheckedCommit?.(next, withoutCancel(details));
   };
 
   /**
@@ -209,6 +290,7 @@ export const CheckBox = (props: CheckBoxProps) => {
           type="checkbox"
           checked={isChecked}
           disabled={disabled}
+          onKeyUp={legacy ? undefined : onKeyUp}
           className={classNames(
             'vanguard-checkbox-input',
 

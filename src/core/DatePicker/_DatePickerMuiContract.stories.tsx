@@ -48,7 +48,7 @@ const Stage = (props: Partial<DatePickerProps>) => {
         {'outside'}
       </button>
       <div data-testid={'field'} style={{ width: 256 }}>
-        <DatePicker locale={'en_US'} label={'Pick a date'} {...props} value={value ?? undefined} onChange={setValue} />
+        <DatePicker locale={'en_US'} label={'Pick a date'} {...props} value={value ?? undefined} onValueChange={setValue} />
       </div>
     </div>
   );

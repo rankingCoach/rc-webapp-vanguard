@@ -84,6 +84,8 @@ describe('Slider onValueChange (5.0 contract)', () => {
     expect(onChangeCommitted).toHaveBeenCalledExactlyOnceWith(expect.anything(), [45, 50]);
     expect(upperThumb).toHaveAttribute('aria-valuenow', '50');
     expect(upperThumb).toHaveFocus();
+    expect(lowerThumb.closest('[data-slot="slider-thumb"]')).not.toHaveClass('Mui-focusVisible');
+    expect(upperThumb.closest('[data-slot="slider-thumb"]')).toHaveClass('Mui-focusVisible');
   });
 
   it('native touch fallback reports touch details and suppresses a rejected commit', () => {
