@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterAll, describe, expect, test } from 'vitest';
+// @ts-expect-error plain ESM script, no declarations
+import { scanCommon } from './common-boundary.mjs';
+
+/**
+ * The `common` boundary (5.0, D3): Vanguard `src/common/**` imports nothing from a store, the generated SDK or swagger
+ * models, a router, moment or rc-webapp, directly or through a Vanguard module that hides such a read. Today's
+ * violations are the baseline (scripts/common-boundary-baseline.json): a new one fails, and a baseline entry that no
+ * longer violates fails too, so the baseline only shrinks. Remove the line in the commit that fixes it.
+ */
+const root = path.resolve(__dirname, '..');
+const baselineFile = path.join(__dirname, 'common-boundary-baseline.json');
+
+const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-common-boundary-'));
+const write = (rel: string, content: string) => {
+  const file = path.join(fixtureRoot, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+};
+afterAll(() => fs.rmSync(fixtureRoot, { recursive: true, force: true }));
+
+describe('common boundary scanner', () => {
+  write('src/helpers/clean.ts', "export const clean = 1;\n");
+  write('src/helpers/hidden.ts', "import { useSelector } from 'react-redux';\nexport const hidden = useSelector;\n");
+  write('src/custom-hooks/deep.ts', "import { hidden } from '@helpers/hidden';\nexport const deep = hidden;\n");
+  write('src/stores/window.store.ts', 'export const rcWindow = {};\n');
+  write(
+    'src/common/Bad/Bad.tsx',
+    [
+      "import { connect } from 'react-redux';",
+      "import { createSlice } from '@reduxjs/toolkit';",
+      "import moment from 'moment/moment';",
+      "import { Link } from '@tanstack/react-router';",
+      "import type { Review } from '@models/swagger/App/Review';",
+      "import { reputationStore } from '@stores/swagger/client/ReputationStore';",
+      "import { rcWindow } from '../../stores/window.store';",
+      "import { useAppDispatch } from '@custom-hooks/use-app-dispatch';",
+      "import { MainRootState } from '@src/app/main.store';",
+      "import { deep } from '@custom-hooks/deep';",
+      "import { clean } from '@helpers/clean';",
+      "const lazy = () => import('react-router-dom');",
+      'export const Bad = () => useDispatch();',
+    ].join('\n'),
+  );
+  write('src/common/Good/Good.tsx', "import { clean } from '@helpers/clean';\nexport const Good = () => clean;\n");
+
+  const found: string[] = scanCommon(fixtureRoot);
+
+  test.each([
+    'src/common/Bad/Bad.tsx -> react-redux',
+    'src/common/Bad/Bad.tsx -> @reduxjs/toolkit',
+    'src/common/Bad/Bad.tsx -> moment/moment',
+    'src/common/Bad/Bad.tsx -> @tanstack/react-router',
+    'src/common/Bad/Bad.tsx -> @models/swagger/App/Review',
+    'src/common/Bad/Bad.tsx -> @stores/swagger/client/ReputationStore',
+    'src/common/Bad/Bad.tsx -> ../../stores/window.store',
+    'src/common/Bad/Bad.tsx -> @custom-hooks/use-app-dispatch',
+    'src/common/Bad/Bad.tsx -> @src/app/main.store',
+    'src/common/Bad/Bad.tsx -> react-router-dom',
+    'src/common/Bad/Bad.tsx uses useDispatch',
+    'src/common/Bad/Bad.tsx ~> react-redux via @custom-hooks/deep',
+  ])('finds %s', (entry) => {
+    expect(found).toContain(entry);
+  });
+
+  test('passes clean files and clean helpers', () => {
+    expect(found.filter((entry) => entry.includes('Good'))).toEqual([]);
+    expect(found.filter((entry) => entry.includes('@helpers/clean'))).toEqual([]);
+  });
+});
+
+describe('src/common against the baseline', () => {
+  const current: string[] = scanCommon(root);
+  const baseline: string[] = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+
+  test('no new violation', () => {
+    expect(current.filter((entry) => !baseline.includes(entry))).toEqual([]);
+  });
+
+  test('every baseline entry still violates (remove fixed ones)', () => {
+    expect(baseline.filter((entry) => !current.includes(entry))).toEqual([]);
+  });
+
+  test('the baseline is sorted and has no duplicates', () => {
+    expect(baseline).toEqual([...new Set(baseline)].sort());
+  });
+});
