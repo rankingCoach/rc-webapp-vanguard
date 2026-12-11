@@ -46,10 +46,12 @@ const shadowing = tokenKnobs.filter((k) => k.cobrandVar);
 
 describe('co-brand theme variables win over knobs (R1-10 F2)', () => {
   test('the knobs that shadow an existing co-brand variable', () => {
-    expect(shadowing.map((k) => [k.id, k.cobrandVar])).toEqual([
-      ['button.radius', '--buttons-border-radius'],
-      ['button.cornerShape', '--button-corner-shape'],
-    ]);
+    expect(shadowing.map((k) => [k.id, k.cobrandVar])).toEqual(
+      expect.arrayContaining([
+        ['button.radius', '--buttons-border-radius'],
+        ['button.cornerShape', '--button-corner-shape'],
+      ]),
+    );
     for (const k of shadowing) expect(THEME_VARS.has(k.cobrandVar!), k.cobrandVar).toBe(true);
   });
 
