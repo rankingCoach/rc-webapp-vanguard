@@ -1208,7 +1208,8 @@
       "default": "var(--dl-tint)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "cobrandVar": "--button-muted-background-color"
     },
     {
       "id": "drawer.closeHoverFill",
@@ -1218,7 +1219,8 @@
       "default": "var(--dl-tint-hov)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "cobrandVar": "--button-muted-hover-background-color"
     },
     {
       "id": "drawer.closeFocusRing",
@@ -1790,7 +1792,7 @@
       "id": "infoBox.border",
       "kind": "token",
       "var": "--vgk-info-box-border",
-      "classic": "#{$x0_125} solid var(--fn-divider-gl)",
+      "classic": "#{$x0_125}",
       "default": "0",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"

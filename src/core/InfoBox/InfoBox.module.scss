@@ -83,7 +83,7 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
     box-sizing: border-box;
     min-height: var(--vgk-info-box-min-height, 0);
     padding: var(--vgk-info-box-padding, #{$x1} #{$x1} #{$x1} #{$x1_5});
-    border: var(--vgk-info-box-border, #{$x0_125} solid var(--fn-divider-gl));
+    border: var(--vgk-info-box-border, #{$x0_125}) solid var(--fn-divider-gl);
     border-radius: var(--vgk-info-box-radius, #{$x2});
     background: var(--vgk-info-box-fill, transparent);
     box-shadow: var(--vgk-info-box-shadow, none);
