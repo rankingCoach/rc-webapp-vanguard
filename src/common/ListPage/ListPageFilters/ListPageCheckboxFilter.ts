@@ -1,5 +1,4 @@
-import { TextReplacements } from '@vanguard/Text/Text';
-
+import type { TextReplacements } from '@vanguard/Text';
 import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export type ListPageCheckboxFilterOption<T> = {
@@ -20,8 +19,8 @@ export type ListPageCheckboxFilterOption<T> = {
 
 export class ListPageCheckboxFilter<T> implements ListPageFilter {
   // Common properties
-  name: string;
-  queryParam: string;
+  name!: string;
+  queryParam!: string;
   disabled?: boolean | ((filters: any) => boolean);
   serialize?: (filters: any) => any;
   hidden?: boolean;
@@ -29,7 +28,7 @@ export class ListPageCheckboxFilter<T> implements ListPageFilter {
   serializeToQuery?: boolean | ((filters: any) => boolean) = true;
 
   // Checkbox filter specific properties
-  options: ListPageCheckboxFilterOption<T>[];
+  options!: ListPageCheckboxFilterOption<T>[];
   /**
    * Selecting querySerializationType modifies how a selection is transformed from query param to filter.
    *

@@ -1,4 +1,4 @@
-import { createDatePickerRange } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
+import { createDatePickerRange } from '@vanguard/DateRangePicker';
 import { subDays, subMonths } from 'date-fns';
 
 export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
@@ -44,7 +44,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   }),
   createDatePickerRange({
     startDate: undefined, //moment().subtract(5, "year").toDate(),
-    endDate: undefined, //moment().toDate(),
+    endDate: undefined, //new Date(),
     label: 'Full timeline',
     isSelected: (range) => {
       return !range.startDate || !range.endDate;

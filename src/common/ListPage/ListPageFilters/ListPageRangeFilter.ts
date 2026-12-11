@@ -2,8 +2,8 @@ import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export class ListPageRangeFilter<T> implements ListPageFilter {
   // Common properties
-  name: string;
-  queryParam: string;
+  name!: string;
+  queryParam!: string;
 
   // Range filter specific properties
   min?: T;

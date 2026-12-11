@@ -1,36 +1,27 @@
-import React, { useEffect, useState } from 'react';
 import styles from './ListPageSelector.module.scss';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { useSelector } from 'react-redux';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
-import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select';
+import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
+import { useEffect, useState } from 'react';
 
-export interface ListPageSelectorProps {
+export interface ListPageSelectorProps extends ListPageListBinding {
   filter?: ListPageSelectorFilter<any>;
-  reducer?: any;
-  slice?: any;
 }
 
 export const ListPageSelector = (props: ListPageSelectorProps) => {
-  const { filter, reducer, slice } = props;
-  const { setByPath } = slice;
-  const dispatch = useAppDispatch();
-  const reducerValue = useSelector(reducer) as any;
+  const { filter, listState, listActions } = props;
+  const reducerValue = (listState ?? {}) as any;
 
   const [value, setValue] = useState<string>('');
 
-  const handleSelectorChange: SelectOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectorChange: SelectOnChange = (event) => {
     if (!filter) return;
     const newVal = event.target.value;
     setValue(newVal);
-    dispatch(
-      setByPath({
-        path: `filters.${filter.queryParam}`,
-        value: newVal,
-      }),
-    );
+    listActions?.setFilter(filter.queryParam, newVal);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     if (!filter) return;
 
@@ -38,12 +29,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
     if (!storeValue && filter.options.length > 0) {
       const defaultVal = filter.options[0].value;
       setValue(defaultVal);
-      dispatch(
-        setByPath({
-          path: `filters.${filter.queryParam}`,
-          value: defaultVal,
-        }),
-      );
+      listActions?.setFilter(filter.queryParam, defaultVal);
     } else {
       setValue(storeValue);
     }

@@ -7,11 +7,11 @@ export type ListPageSelectorFilterOption<T> = {
 
 export class ListPageSelectorFilter<T> implements ListPageFilter {
   // Common properties
-  name: string;
-  queryParam: string;
+  name!: string;
+  queryParam!: string;
 
   // Selector filter specific properties
-  options: ListPageSelectorFilterOption<T>[];
+  options!: ListPageSelectorFilterOption<T>[];
 
   // Filter type
   type = ListPageFilterType.Selector;

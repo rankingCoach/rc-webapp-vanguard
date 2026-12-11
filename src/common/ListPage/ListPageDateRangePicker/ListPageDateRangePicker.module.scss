@@ -1,2 +1,29 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
 
+// Design language below 768 px (P11): the date range shares the filter row with "Filter" and takes the rest of it.
+.date-range {
+  @include design-language {
+    @include media("<=mobile") {
+      flex: 1 1 180px;
+      min-width: 0;
 
+      > * {
+        width: 100%;
+        min-width: 0;
+      }
+
+      // Vanguard's picker sizes its range field inline (185 px): the field takes the rest of the row instead.
+      [data-testid$="-references"] {
+        width: 100%;
+      }
+
+      [data-testid$="-right-reference-container"] {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+      }
+    }
+  }
+}

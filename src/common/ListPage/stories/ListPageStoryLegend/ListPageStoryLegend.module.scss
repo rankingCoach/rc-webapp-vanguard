@@ -1,0 +1,85 @@
+@import '@styles/spacings';
+@import '@styles/design-language';
+
+
+.legendContainer {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: $x2_5 0 0 $x1;
+}
+
+.legend-small {
+  padding: 0;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.postDot,
+.eventDot,
+.boostDot,
+.draftDot,
+.scheduledDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.postDot {
+  background: var(--post600);
+  border: 4px solid var(--post100);
+}
+
+.eventDot {
+  background: var(--event600);
+  border: 4px solid var(--event100);
+}
+
+.boostDot {
+  background: var(--boost600);
+  border: 4px solid var(--boost100);
+}
+
+// Design language (GST-57): small dots in the series colour, drafts as an accent ring; 12 px labels.
+.legendContainer {
+  @include design-language {
+    gap: $x2;
+
+    span {
+      font-size: 12px;
+      color: var(--fn-fg-light);
+    }
+  }
+}
+
+.postDot,
+.eventDot,
+.boostDot,
+.draftDot {
+  @include design-language {
+    width: 10px;
+    height: 10px;
+    border: 0;
+  }
+}
+
+.draftDot {
+  @include design-language {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px rgba(var(--dl-accent-rgb), 0.5);
+  }
+}
+
+.draftDot {
+  background: repeating-linear-gradient(
+                  135deg,
+                  rgba(var(--post100-rgb), 0.4),
+                  rgba(var(--post100-rgb), 0.4), 4px,
+                  rgba(var(--post600-rgb), 0.3) 4px,
+                  rgba(var(--post600-rgb), 0.3) 8px
+  );
+}

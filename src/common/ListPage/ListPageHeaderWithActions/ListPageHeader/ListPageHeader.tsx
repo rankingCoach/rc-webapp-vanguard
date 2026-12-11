@@ -1,66 +1,46 @@
-import React from 'react';
 import styles from '../ListPageHeaderWithActions.module.scss';
-import { ListPageProps } from '@common/ListPage/ListPage';
-import { classNames } from '@helpers/classNames';
-import { mb3 } from '@globalStyles';
-import { useSelector } from 'react-redux';
-import { PageSection, PageSectionRoundedEdges, PageSectionBackground } from '@vanguard/PageSection';
-import { HeaderTypes } from '@vanguard/Header';
-import { Button, ButtonSizes } from '@vanguard/Button';
-import { Render } from '@vanguard/Render';
-import { AnimatedConditional } from '@vanguard/AnimatedConditional';
+import { FlatPage } from '@common/FlatPage/FlatPage';
+import { ListPageProps, NO_LIST_PAGE_STATE } from '@common/ListPage/ListPage';
+import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
+import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
+import { Render } from '@vanguard/Render/Render';
+import React from 'react';
 
 export type ListPageHeaderProps<T> = ListPageProps<T> & {
   testId?: string;
+  children?: React.ReactNode;
 };
 
-export const ListPageHeader = <T, >(props: ListPageHeaderProps<T>) => {
+/** Flat page title for a list page; `children` is the card body rendered under it. */
+export const ListPageHeader = <T,>(props: ListPageHeaderProps<T>) => {
   const {
     testId,
     title,
     subTitle,
     action,
-    reducer,
+    listState,
     headerAdditionalInformation,
     headerCustomSection,
-    headerHideShadow = false,
-    headerFiltersBackground,
     replacements,
+    children,
   } = props;
 
-  const reducerValue = useSelector(reducer) as any;
+  const reducerValue = listState ?? NO_LIST_PAGE_STATE;
   const initialLoad = !!(reducerValue?.initialLoad ?? false);
 
-  /**
-   * No Title
-   */
-  if (!title) {
-    return null;
-  }
-
-  /**
-   * Return view
-   * ---
-   */
   return (
-    <PageSection
+    <FlatPage
       testId={testId ?? 'ListPage_Header'}
-      className={classNames(
-        styles.container,
-        headerHideShadow || headerFiltersBackground === PageSectionBackground.functionalBg ? undefined : styles.shadow,
-      )}
-      noDefaultPadding={true}
-      roundedEdges={PageSectionRoundedEdges.top}
-      title={title}
-      headerType={HeaderTypes.pageHeader}
-      replacements={replacements}
+      title={title || undefined}
       description={subTitle}
+      replacements={replacements}
       headerActionArea={
         action ? (
           <Button
             size={ButtonSizes.extraLarge}
-            icon={action?.iconLeft}
-            iconPosition={'left'}
+            type={action.type === 'secondary' ? ButtonTypes.muted : undefined}
+            testId={action.testId}
+            iconLeft={action?.iconLeft}
             onClick={action?.cta}
             isLoading={action?.loading}
             disabled={action?.disabled}
@@ -74,9 +54,10 @@ export const ListPageHeader = <T, >(props: ListPageHeaderProps<T>) => {
     >
       <Render if={!initialLoad}>
         <AnimatedConditional condition={!!headerCustomSection}>
-          <div className={classNames(mb3)}>{headerCustomSection}</div>
+          <div className={styles.customSection}>{headerCustomSection}</div>
         </AnimatedConditional>
       </Render>
-    </PageSection>
+      {children}
+    </FlatPage>
   );
 };

@@ -1,0 +1,31 @@
+@import "@styles/spacings";
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: $x4;
+}
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.avatar-texts {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
+
+.text-lines {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
