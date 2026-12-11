@@ -292,7 +292,7 @@ export const DesignLanguageTitle: Story = {
     const frame = await frameIsReady();
     const heading = within(frame).getByRole('heading', { level: 2 });
     await expect(frame.closest('.rc-modal')?.getAttribute('aria-labelledby')).toBe(heading.id);
-    await expect(within(frame).getByTestId('story-split-dialog-footer')).toBeVisible();
+    await waitFor(() => expect(within(frame).getByTestId('story-split-dialog-footer')).toBeVisible());
   },
 };
 
