@@ -137,13 +137,13 @@ h3 {
       height: var(--vgk-drawer-close-size, auto);
       padding: 0;
       border-radius: var(--buttons-border-radius, var(--vgk-drawer-close-radius, 4px));
-      background: var(--vgk-drawer-close-fill, transparent);
+      background: var(--button-muted-background-color, var(--vgk-drawer-close-fill, transparent));
       // The muted button normally paints a separate tinted layer. Here the close button owns the fill.
       --muted-fill: transparent;
       --muted-fill-hover: transparent;
 
       &:hover:not(:disabled) {
-        background: var(--vgk-drawer-close-hover-fill, transparent);
+        background: var(--button-muted-hover-background-color, var(--vgk-drawer-close-hover-fill, transparent));
       }
 
       &:focus-visible {
