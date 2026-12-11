@@ -6,12 +6,12 @@ import { useVanguardTypography } from '../../primitives/react/typography-context
 import { createCalendarAdapter } from './calendar-adapter';
 import {
   boundaries,
+  type DateFieldError,
   describeSectionValue,
   parseFieldFormat,
   sectionValues,
   serializeSections,
   validateFieldDate,
-  type DateFieldError,
 } from './date-field-sections';
 import './DateField.scss';
 
@@ -35,7 +35,9 @@ export interface DateFieldProps {
   /** Mirror picker validation on the hidden serialization input. */
   reportInputValidation?: boolean;
   /** DatePicker also publishes accepted section edits that do not produce a new field value. */
-  onUnpublishedSectionEdit?: () => void;
+  onUnpublishedSectionEdit?: (event: Event) => void;
+  /** The picker shell also needs the original DOM event; the field callback retains its validation context. */
+  onNativeChange?: (value: Date | null, event: Event) => void;
   onSectionKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
   onChange?: (value: Date | null, context: { validationError: DateFieldError }) => void;
   onError?: (error: DateFieldError, value: Date | null) => void;
@@ -69,6 +71,7 @@ export const DateField = (props: DateFieldProps) => {
     groupLabel,
     reportInputValidation = false,
     onUnpublishedSectionEdit,
+    onNativeChange,
     onSectionKeyDown,
     onChange,
     onError,
@@ -130,7 +133,7 @@ export const DateField = (props: DateFieldProps) => {
     Boolean(a && b && !valid(a) && !valid(b));
   // `typed`: a section edit by the user. Inside the DatePicker, MUI X (.472) calls onChange on such an edit even when the
   // date is unchanged (re-typing the shown digit); parent-driven replacements stay de-duplicated.
-  const publish = (next: Date | null, typed = false) => {
+  const publish = (next: Date | null, event: Event, typed = false) => {
     // Skip only when the consumer already has this value: the parent's `value` AND, when the field published since,
     // its last publication. Inside the DatePicker the parent keeps its last valid date while an edit passes through an
     // invalid one (month "00"), so completing the section back to that date must still be published (V2 final4:
@@ -145,9 +148,10 @@ export const DateField = (props: DateFieldProps) => {
     if (valid(next)) lastValid.current = next;
     if (controlledValue === undefined) setUncontrolledValue(next);
     onChange?.(next, { validationError: validateFieldDate(adapter, next, adapter.now(), props) });
+    onNativeChange?.(next, event);
   };
 
-  const updatePart = (index: number, nextPart: string, advance = false) => {
+  const updatePart = (index: number, nextPart: string, event: Event, advance = false) => {
     const draft = parts.map((part, position) => (position === index ? nextPart : part));
     if (advance && index < model.length - 1) setSelection(index + 1);
     const complete = draft.every(Boolean);
@@ -156,35 +160,35 @@ export const DateField = (props: DateFieldProps) => {
     // The picker keeps its last draft until the parent accepts a complete, valid edit.
     if (!pickerSectionEditing || !valid(date)) setParts(draft);
     if (valid(date)) {
-      publish(complete ? adapter.mergeDateAndTime(date, lastValid.current) : date, true);
+      publish(complete ? adapter.mergeDateAndTime(date, lastValid.current) : date, event, true);
     } else if (onUnpublishedSectionEdit && (value ? !valid(value) : !complete)) {
-      onUnpublishedSectionEdit();
+      onUnpublishedSectionEdit(event);
     } else if (complete || value) {
-      publish(date);
+      publish(date, event);
     }
   };
 
-  const changeFullDate = (text: string) => {
+  const changeFullDate = (text: string, event: Event) => {
     const date = adapter.parse(text.trim(), format);
     const next = valid(date) ? adapter.mergeDateAndTime(date, lastValid.current) : null;
     setParts(sectionValues(adapter, model, next));
-    publish(next);
+    publish(next, event);
   };
 
   // `keepAll`: an input event that empties the select-all editor (cut, delete of the selection) keeps every section
   // selected in MUI X; Backspace/Delete keys go back to the first section.
-  const clear = (keepAll = false) => {
+  const clear = (event: Event, keepAll = false) => {
     characterQuery.current = null;
     setParts(sectionValues(adapter, model, null));
     if (!keepAll) setSelection(0);
-    publish(null);
+    publish(null, event);
   };
 
-  const clearPart = (index: number) => {
+  const clearPart = (index: number, event: Event) => {
     if (!parts[index]) return;
     characterQuery.current = null;
     setParts((previous) => previous.map((part, position) => (position === index ? '' : part)));
-    publish(null);
+    publish(null, event);
   };
 
   const handleKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -211,7 +215,7 @@ export const DateField = (props: DateFieldProps) => {
       const range = max - min + 1;
       const stepped = min + ((((current + amount - min) % range) + range) % range);
       const next = edge === 'min' ? min : edge === 'max' ? max : stepped;
-      updatePart(index, String(next).padStart(section.token.length, '0'));
+      updatePart(index, String(next).padStart(section.token.length, '0'), event.nativeEvent);
     };
     switch (event.key) {
       case 'ArrowLeft':
@@ -243,8 +247,8 @@ export const DateField = (props: DateFieldProps) => {
         if (event.target instanceof HTMLElement) selectContents(event.target);
         break;
       case 'Delete':
-        if (selection === 'all' || selection === null) clear();
-        else clearPart(index);
+        if (selection === 'all' || selection === null) clear(event.nativeEvent);
+        else clearPart(index, event.nativeEvent);
         break;
       default:
         return;
@@ -262,7 +266,7 @@ export const DateField = (props: DateFieldProps) => {
       return;
     }
     if (!text) {
-      if (parts[index]) clearPart(index);
+      if (parts[index]) clearPart(index, event.nativeEvent);
       else if (selected) selectContents(event.currentTarget);
       return;
     }
@@ -282,7 +286,7 @@ export const DateField = (props: DateFieldProps) => {
     // MUI X: a section typed to its full length is applied and advances even below its minimum (month "00").
     const full = digits.length === section.token.length;
     if (Number(digits) >= min || !advance || full)
-      updatePart(index, digits.padStart(section.token.length, '0'), advance);
+      updatePart(index, digits.padStart(section.token.length, '0'), event.nativeEvent, advance);
     // Inside the DatePicker a key that leaves the date unchanged (re-typing the shown digit) re-renders nothing, so the
     // reset text above stays unselected and the next key would insert at the caret. MUI X keeps the section selected.
     if (!advance && selected) selectContents(event.currentTarget);
@@ -293,8 +297,8 @@ export const DateField = (props: DateFieldProps) => {
     if (!editable) return;
     const text = event.clipboardData.getData('text');
     characterQuery.current = null;
-    if (index === 'all' || !/^[a-zA-Z0-9]+$/.test(text)) changeFullDate(text);
-    else if (/^\d+$/.test(text)) updatePart(index, text, true);
+    if (index === 'all' || !/^[a-zA-Z0-9]+$/.test(text)) changeFullDate(text, event.nativeEvent);
+    else if (/^\d+$/.test(text)) updatePart(index, text, event.nativeEvent, true);
   };
 
   const showFocus = selected || focused;
@@ -440,8 +444,8 @@ export const DateField = (props: DateFieldProps) => {
               ? (event) => {
                   const text = event.currentTarget.textContent ?? '';
                   event.currentTarget.textContent = serialized || format;
-                  if (text) changeFullDate(text);
-                  else clear(true);
+                  if (text) changeFullDate(text, event.nativeEvent);
+                  else clear(event.nativeEvent, true);
                 }
               : undefined
           }
@@ -510,7 +514,7 @@ export const DateField = (props: DateFieldProps) => {
           required={required}
           readOnly={readOnly}
           value={serialized}
-          onChange={(event) => changeFullDate(event.currentTarget.value)}
+          onChange={(event) => changeFullDate(event.currentTarget.value, event.nativeEvent)}
           onFocus={() => {
             if (editable) {
               setSelection(0);

@@ -241,7 +241,7 @@ export const AllElementsShowcase: Story = {
                 label="Date Picker"
                 value={datePickerValue}
                 formconfig={formConfig.datePickerValue}
-                onChange={datePickerChange}
+                onValueChange={datePickerChange}
                 locale="en-US"
               />
             </div>

@@ -3,9 +3,9 @@
 import type { Locale } from 'date-fns';
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
-import { Fade } from '../../primitives/react/Transitions/Fade';
 import { ButtonBase } from '../../primitives/react/ButtonBase/ButtonBase';
 import { cx } from '../../primitives/react/class-names';
+import { Fade } from '../../primitives/react/Transitions/Fade';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
 import { createCalendarAdapter } from './calendar-adapter';
 import './DateCalendar.scss';
@@ -30,6 +30,8 @@ export interface DateCalendarProps {
   reduceAnimations?: boolean;
   yearButtonRole?: 'button' | 'radio';
   onChange?: (value: Date | null, selection: 'finish' | 'partial', view?: View) => void;
+  /** The picker shell's selection path, including the native event that committed the day or year. */
+  onSelectionChange?: (value: Date, selection: 'finish' | 'partial', event: Event) => void;
   onMonthChange?: (value: Date) => void;
   onYearChange?: (value: Date) => void;
   onViewChange?: (view: View) => void;
@@ -77,6 +79,7 @@ export const DateCalendar = ({
   reduceAnimations,
   yearButtonRole = 'radio',
   onChange,
+  onSelectionChange,
   onMonthChange,
   onYearChange,
   onViewChange,
@@ -175,13 +178,16 @@ export const DateCalendar = ({
     grid.scrollTop = button.offsetTop + (button.offsetHeight - grid.clientHeight) / 2;
   }, [view, focusGrid]);
 
-  const choose = (next: Date, source: View) => {
+  const choose = (next: Date, source: View, event: Event) => {
     if (controlledValue === undefined) setUncontrolledValue(next);
-    onChange?.(next, source === 'year' ? 'partial' : 'finish', source === 'day' ? 'day' : undefined);
+    const selection = source === 'year' ? 'partial' : 'finish';
+    onChange?.(next, selection, source === 'day' ? 'day' : undefined);
+    onSelectionChange?.(next, selection, event);
   };
 
-  const chooseDay = (day: Date) => {
-    if (!readOnly && !disabled && !cannotSelect(day)) choose(adapter.mergeDateAndTime(day, value ?? reference), 'day');
+  const chooseDay = (day: Date, event: Event) => {
+    if (!readOnly && !disabled && !cannotSelect(day))
+      choose(adapter.mergeDateAndTime(day, value ?? reference), 'day', event);
   };
 
   const focusDay = (day: Date) => {
@@ -236,7 +242,7 @@ export const DateCalendar = ({
         break;
       case 'Enter':
       case ' ':
-        chooseDay(day);
+        chooseDay(day, event.nativeEvent);
         break;
       default:
         return;
@@ -250,7 +256,7 @@ export const DateCalendar = ({
     onViewChange?.(next);
   };
 
-  const chooseYear = (year: number) => {
+  const chooseYear = (year: number, event: Event) => {
     if (readOnly || disabled) return;
     const proposed = adapter.setYear(value ?? reference, year);
     const next = adapter.isBefore(proposed, lower, 'day')
@@ -258,7 +264,7 @@ export const DateCalendar = ({
       : adapter.isAfter(proposed, upper, 'day')
         ? upper
         : proposed;
-    choose(next, 'year');
+    choose(next, 'year', event);
     showView('day');
     moveTo(next, 'cell');
   };
@@ -281,7 +287,7 @@ export const DateCalendar = ({
         break;
       case 'Enter':
       case ' ':
-        chooseYear(year);
+        chooseYear(year, event.nativeEvent);
         break;
       default:
         return;
@@ -340,7 +346,7 @@ export const DateCalendar = ({
                   'MuiPickersDay-root',
                 )}
                 onClick={(event) => {
-                  chooseDay(day);
+                  chooseDay(day, event.nativeEvent);
                   if (outside) event.currentTarget.focus();
                 }}
                 onFocus={() => focusDay(day)}
@@ -436,7 +442,7 @@ export const DateCalendar = ({
                   setYearFocus(year);
                   setFocusGrid(true);
                 }}
-                onClick={() => chooseYear(year)}
+                onClick={(event) => chooseYear(year, event.nativeEvent)}
                 onKeyDown={(event) => handleYearKey(event, year)}
               >
                 {year}

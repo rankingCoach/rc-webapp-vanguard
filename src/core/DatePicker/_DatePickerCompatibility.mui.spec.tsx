@@ -23,7 +23,7 @@ const ControlledHarness107 = ({ onChange }: { onChange: ReturnType<typeof vi.fn<
       <DatePicker
         locale="en_US"
         value={value ?? undefined}
-        onChange={(next) => {
+        onValueChange={(next) => {
           onChange(next);
           setValue(next);
         }}
@@ -36,7 +36,7 @@ const LintControlled66 = () => {
     const [value, setValue] = React.useState<number | null | undefined>(moment('2024-03-15').valueOf());
     return (
       <>
-        <DatePicker locale="en_US" value={value ?? undefined} onChange={setValue} />
+        <DatePicker locale="en_US" value={value ?? undefined} onValueChange={setValue} />
         <button onClick={() => setValue(moment('2024-03-22').valueOf())}>External date</button>
         <button onClick={() => setValue(moment('2024-03-20').valueOf())}>Restore typed date</button>
       </>
@@ -48,7 +48,7 @@ const LintControlled87 = () => {
     const [locale, setLocale] = React.useState('en_US');
     return (
       <>
-        <DatePicker locale={locale} value={value ?? undefined} onChange={setValue} />
+        <DatePicker locale={locale} value={value ?? undefined} onValueChange={setValue} />
         <button onClick={() => setLocale('de_DE')}>Change locale</button>
       </>
     );
@@ -56,7 +56,7 @@ const LintControlled87 = () => {
 
 const LintControlled53 = () => {
     const [value, setValue] = React.useState<number | null | undefined>(moment('2024-03-15').valueOf());
-    return <DatePicker locale="en_US" value={value ?? undefined} onChange={setValue} />;
+    return <DatePicker locale="en_US" value={value ?? undefined} onValueChange={setValue} />;
   };
 
 
@@ -75,7 +75,7 @@ test('mobile keyboard respects the locale format when toggled back from calendar
   });
   const onChange = vi.fn();
   const { container } = render(
-    <DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onChange={onChange} />,
+    <DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onValueChange={(next) => onChange(next)} />,
   );
   await userEvent.click(container.querySelector('[role="group"]')!);
   const dialog = within(await screen.findByRole('dialog'));

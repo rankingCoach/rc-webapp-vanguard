@@ -4,7 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import { userEvent } from 'vitest/browser';
 
 import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
-import { DatePicker } from './DatePicker';
+import { DatePickerOwnLegacy as DatePicker } from './_date-picker-own-fixture.reference';
 
 /**
  * Open/close/focus transitions of the own DatePicker against the frozen .472 wrapper (MUI X 9.17), real Playwright

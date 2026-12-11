@@ -4,8 +4,8 @@ import { act, fireEvent, render, within } from '@testing-library/react';
 import React, { useState } from 'react';
 import { afterEach, expect, it } from 'vitest';
 
-import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
-import { DatePicker, type DatePickerProps } from './DatePicker';
+import { DatePicker as FrozenDatePicker, type LegacyDatePickerProps as DatePickerProps } from './_DatePicker.mui-reference';
+import { DatePickerOwnLegacy as DatePicker } from './_date-picker-own-fixture.reference';
 
 /**
  * Sequential keystrokes in a FILLED section of the DatePicker (V2 final4 cell `reject13`), against the frozen .472

@@ -18,7 +18,7 @@ const ControlledHarness51 = ({ change }: { change: ReturnType<typeof vi.fn<(...a
       <DatePicker
         locale="en_US"
         value={value ?? undefined}
-        onChange={(next) => {
+        onValueChange={(next) => {
           change(next);
           setValue(next);
         }}
@@ -35,13 +35,13 @@ afterEach(() => {
 test('custom field obtains format and controlled value from picker context', () => {
   const change = vi.fn();
   const { container, rerender } = render(
-    <DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onChange={change} />,
+    <DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onValueChange={(next) => change(next)} />,
   );
   const input = serializedDateInput(container);
   expect(input).toHaveValue('15.03.2024');
   pasteDate(input, '20.03.2024');
   expect(change).toHaveBeenLastCalledWith(moment('2024-03-20').valueOf());
-  rerender(<DatePicker locale="en_US" value={moment('2024-03-22').valueOf()} onChange={change} />);
+  rerender(<DatePicker locale="en_US" value={moment('2024-03-22').valueOf()} onValueChange={(next) => change(next)} />);
   expect(input).toHaveValue('03/22/2024');
 });
 
@@ -54,7 +54,7 @@ test('mobile layout obtains selected value and change action from picker context
     removeEventListener() {},
   });
   const change = vi.fn();
-  const { container } = render(<DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onChange={change} />);
+  const { container } = render(<DatePicker locale="de_DE" value={moment('2024-03-15').valueOf()} onValueChange={(next) => change(next)} />);
   await userEvent.click(container.querySelector('[role="group"]')!);
   const dialog = within(await screen.findByRole('dialog'));
   await userEvent.click(dialog.getByRole('button', { name: 'go to text input view' }));

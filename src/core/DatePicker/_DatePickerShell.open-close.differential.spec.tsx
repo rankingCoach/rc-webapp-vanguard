@@ -6,8 +6,8 @@ import { render } from '@test-utils/test-utils';
 import React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
-import { DatePicker, type DatePickerProps } from './DatePicker';
+import { DatePicker as FrozenDatePicker, type LegacyDatePickerProps as DatePickerProps } from './_DatePicker.mui-reference';
+import { DatePickerOwnLegacy as DatePicker } from './_date-picker-own-fixture.reference';
 
 /**
  * Desktop open/close transitions against the frozen MUI X 9.17 DatePicker (V2 behaviour verdict, production builds):

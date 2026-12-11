@@ -1,8 +1,8 @@
 import { formatLegacy, isValidDate, parseLegacy } from '@helpers/_internal/legacy-date';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
 import { getDatePatternFromLocale } from '../../helpers/locale';
+import { detailsFromEvent, withoutCancel } from '../../primitives/core/change-details';
 import { ButtonBase } from '../../primitives/react/ButtonBase/ButtonBase';
 import { ClickAway } from '../../primitives/react/ClickAway/ClickAway';
 import { ModalHost } from '../../primitives/react/Modal/ModalHost';
@@ -11,6 +11,8 @@ import { Fade } from '../../primitives/react/Transitions/Fade';
 import { Grow } from '../../primitives/react/Transitions/Grow';
 import { translationService } from '../../services/translation.service';
 import '../_internal/InputBase/InputBase.scss';
+import styles from './DatePicker.module.scss';
+import shellStyles from './DatePickerShell.module.scss';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Icon } from '../Icon/Icon';
@@ -19,9 +21,7 @@ import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '../OverlayStacking
 import { Text } from '../Text/Text';
 import { DateCalendar } from './DateCalendar';
 import { DateField } from './DateField';
-import type { DatePickerProps } from './DatePicker';
-import styles from './DatePicker.module.scss';
-import shellStyles from './DatePickerShell.module.scss';
+import type { DatePickerProps, DatePickerValueChangeDetails } from './DatePicker';
 
 const mobileZIndex = 1300;
 const calendarTargets =
@@ -47,7 +47,7 @@ const boundaryDate = (stamp?: number) => {
 export const DatePickerShell = ({
   value: publicValue,
   locale,
-  onChange,
+  onValueChange,
   label,
   required,
   formconfig,
@@ -201,23 +201,40 @@ export const DatePickerShell = ({
     return () => owner?.removeEventListener('mousedown', outsideDown);
   }, [closeOnCLickAway, dismiss, open]);
 
-  const publish = (next: Date | null) => {
+  const publish = (next: Date | null, event: Event, reason: 'input-change' | 'item-press' = 'input-change') => {
     pendingField.current = { date: next };
     ownInvalidDraft.current = next && !isValidDate(next) ? next : null;
     refreshField((version) => version + 1);
-    onChange?.(next?.valueOf());
+    onValueChange?.(next?.valueOf(), withoutCancel(detailsFromEvent(reason, event)) as DatePickerValueChangeDetails);
   };
-  const publishSectionEdit = useCallback(() => {
-    pendingSectionEdit.current = true;
-    onChange?.(NaN);
-  }, [onChange]);
-  const choose: NonNullable<React.ComponentProps<typeof DateCalendar>['onChange']> = (next, selection) => {
-    if (!Object.is(next?.valueOf(), value)) publish(next);
+  const publishSectionEdit = useCallback(
+    (event: Event) => {
+      pendingSectionEdit.current = true;
+      onValueChange?.(NaN, withoutCancel(detailsFromEvent('input-change', event)) as DatePickerValueChangeDetails);
+    },
+    [onValueChange],
+  );
+  const choose: NonNullable<React.ComponentProps<typeof DateCalendar>['onSelectionChange']> = (
+    next,
+    selection,
+    event,
+  ) => {
+    if (!Object.is(next.valueOf(), value)) publish(next, event, 'item-press');
     if (desktop && selection === 'finish') dismiss();
   };
-  const cancel = () => {
-    if (!Object.is(value, originalStamp.current)) onChange?.(originalStamp.current);
+  const cancel = (event: Event) => {
+    if (!Object.is(value, originalStamp.current)) {
+      onValueChange?.(
+        originalStamp.current,
+        withoutCancel(detailsFromEvent('close-press', event)) as DatePickerValueChangeDetails,
+      );
+    }
     dismiss();
+  };
+  const cancelOnKey = (event: React.KeyboardEvent<HTMLElement>, key: 'Enter' | ' ') => {
+    if (event.key !== key) return;
+    event.preventDefault();
+    cancel(event.nativeEvent);
   };
 
   const calendar = (
@@ -229,7 +246,7 @@ export const DatePickerShell = ({
       disablePast={disablePast}
       autoFocus
       yearButtonRole="button"
-      onChange={choose}
+      onSelectionChange={choose}
     />
   );
   const pickerLabel = label ? (
@@ -282,7 +299,7 @@ export const DatePickerShell = ({
             reportInputValidation
             onUnpublishedSectionEdit={desktop ? publishSectionEdit : undefined}
             onSectionKeyDown={onFieldKeyDown}
-            onChange={publish}
+            onNativeChange={publish}
           />
           {resolved?.hasError && (
             <Text testId="vanguard-input-error-text" color="--e500" aria-live="polite" aria-atomic="true">
@@ -383,15 +400,20 @@ export const DatePickerShell = ({
                   <DateField
                     format={format}
                     value={date}
-                    onChange={(next) => {
-                      if (next && isValidDate(next) && next.valueOf() !== value) publish(next);
+                    onNativeChange={(next, event) => {
+                      if (next && isValidDate(next) && next.valueOf() !== value) publish(next, event);
                     }}
                   />
                 ) : (
                   calendar
                 )}
                 <div className={`MuiDialogActions-root ${shellStyles.actions}`}>
-                  <ButtonBase focusRipple onClick={cancel}>
+                  <ButtonBase
+                    focusRipple
+                    onClick={(event) => cancel(event.nativeEvent)}
+                    onKeyDown={(event) => cancelOnKey(event, 'Enter')}
+                    onKeyUp={(event) => cancelOnKey(event, ' ')}
+                  >
                     Cancel
                   </ButtonBase>
                   <ButtonBase focusRipple onClick={() => dismiss()}>
