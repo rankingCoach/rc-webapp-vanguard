@@ -323,7 +323,9 @@ export const RcCropper = (props: RcCropperProps) => {
               valueLabelDisplay={'auto'}
               type={'simple'}
               size={'small'}
-              onValueChange={(value, details) => handleZoom(details.event, value)}
+              onValueChange={(value, details) => {
+                if (typeof value === 'number') handleZoom(details.event, value);
+              }}
             />
             <Icon color={'--n000'}>{IconNames.add}</Icon>
           </div>

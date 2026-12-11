@@ -1,0 +1,58 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Design language (GST-25, GST-80): the owner's reply is a tinted block under the reply line, without the left rule;
+// it starts at the text edge after the reply icon (32 px icon + 8 px gap).
+.replyMessage.replyMessage {
+  @include design-language {
+    border-left: 0;
+    border-radius: var(--dl-r-md);
+    background: var(--dl-tint);
+    margin: $x1 0 $x1 $x5;
+    padding: $x1_5 $x2;
+  }
+}
+
+.replyMessageCompact.replyMessageCompact {
+  @include design-language {
+    margin-left: 0;
+    padding: $x1 $x1_5;
+  }
+}
+
+.reply {
+  margin-top: 4px;
+}
+
+.replyAuthor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.replyMessage {
+  padding: 10px 0 24px 24px;
+  border-left: 2px solid var(--fn-divider-gl);
+  margin: 4px 0 4px 15px;
+}
+
+/**
+ * Compact (ADO chat, owner 2026-10-26): a small icon, the label/date and the Edit/Delete icon buttons share the
+ * header row (the actions pinned to its end); the message keeps a hairline but far less padding above/below.
+ * ---
+ */
+.replyAuthorCompact {
+  flex-wrap: wrap;
+}
+
+.compactActions {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  margin-left: auto;
+}
+
+.replyMessageCompact {
+  padding: $x0_5 0 $x1 $x2;
+  margin: $x0_5 0 $x0_5 $x1_5;
+}

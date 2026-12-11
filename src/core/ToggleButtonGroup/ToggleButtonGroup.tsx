@@ -2,6 +2,12 @@ import './ToggleButtonGroup.scss';
 
 import { classNames } from '@helpers/classNames';
 import React, { useCallback, useMemo, useRef } from 'react';
+import {
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  type ValueChangeHandler,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 import { rovingFocusKeyDown } from '../../primitives/core/roving-focus';
 import { nextExclusiveValue, nextMultipleValue } from '../../primitives/core/selection';
 import { SxCompat, sxToStyle } from '../../primitives/react/sx-compat';
@@ -15,7 +21,11 @@ import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 /** Same props as before (formerly MUI ToggleButtonGroupProps), now on Vanguard's own core. */
 type Props = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'color'> & {
   value?: any;
-  onChange?: (event: React.MouseEvent<HTMLElement>, value: any) => void;
+  /**
+   * 5.0 (replaces `onChange(event, value)`): the next value and why (reason `item-press`). Controlled only: the
+   * group shows `value`, so there is nothing to cancel and the details carry no `cancel`.
+   */
+  onValueChange?: ValueChangeHandler<any, NonCancelableChangeDetails<'item-press'>>;
   exclusive?: boolean;
   orientation?: 'horizontal' | 'vertical';
   size?: 'small' | 'medium' | 'large';
@@ -68,7 +78,7 @@ export const ToggleButtonGroup = (props: Props) => {
     children,
     className,
     value,
-    onChange,
+    onValueChange,
     exclusive = false,
     orientation = 'horizontal',
     size = 'medium',
@@ -87,10 +97,13 @@ export const ToggleButtonGroup = (props: Props) => {
 
   const handleChange = useCallback(
     (event: React.MouseEvent<HTMLElement>, buttonValue: any) => {
-      if (!onChange) return;
-      onChange(event, exclusive ? nextExclusiveValue(value, buttonValue) : nextMultipleValue(value, buttonValue));
+      if (!onValueChange) return;
+      onValueChange(
+        exclusive ? nextExclusiveValue(value, buttonValue) : nextMultipleValue(value, buttonValue),
+        withoutCancel(detailsFromEvent('item-press', event)) as NonCancelableChangeDetails<'item-press'>,
+      );
     },
-    [onChange, exclusive, value],
+    [onValueChange, exclusive, value],
   );
 
   const groupedClassName = classNames(

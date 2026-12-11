@@ -9,7 +9,7 @@ export const Vertical: Story = {
     orientation: "vertical",
     value: "option1",
     exclusive: true,
-    onChange: mockOnChange,
+    onValueChange: mockOnChange,
   },
   render: (args) => (
     <ToggleButtonGroup {...args}>

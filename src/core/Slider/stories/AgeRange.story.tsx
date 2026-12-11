@@ -14,16 +14,14 @@ export const AgeRange: SliderStory = {
   render: (args) => {
     const [range, setRange] = useState(args.value as number[]);
 
-    const handleChange = (_: Event | null, newValue: number | number[]) => {
-      setRange(newValue as number[]);
-    };
-
     return (
       <div style={{ padding: "20px", width: "400px" }}>
         <div style={{ marginBottom: "16px", fontSize: "14px", color: "#666" }}>
           Age Range: {range[0]} - {range[1]} years
         </div>
-        <Slider {...args} value={range} onValueChange={(value) => handleChange(null, value)} />
+        <Slider {...args} value={range} onValueChange={(value) => {
+          if (Array.isArray(value)) setRange(value);
+        }} />
       </div>
     );
   },

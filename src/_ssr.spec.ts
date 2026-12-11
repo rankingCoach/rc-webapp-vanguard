@@ -16,6 +16,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import counts from '../scripts/entry-counts.json' with { type: 'json' };
 import { notComponents, ssrCases, ssrSlots } from './test-utils/ssr/ssr-cases';
 
 type SsrClass = 'a' | 'b' | 'c' | 'd' | 'not-component' | 'no-case';
@@ -33,8 +34,8 @@ type Row = {
 
 const ENTRIES = { index: 'src/index.ts', wp: 'src/index-wordpress.ts' } as const;
 /** Distinct value-export names across both entries: every one is a component with a case or a listed non-component. */
-// 307 + defineVanguardConfig, VANGUARD_TOKEN_KNOBS (.vanguard config engine, 5.0)
-const EXPORT_NAMES = 309;
+// Root export names; the count lives in scripts/entry-counts.json (5.0: + config engine, environment, ambient activity)
+const EXPORT_NAMES = counts.rootExportNames;
 type EntryKey = keyof typeof ENTRIES;
 
 /**

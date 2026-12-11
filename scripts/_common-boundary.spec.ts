@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM script, no declarations
-import { scanCommon } from './common-boundary.mjs';
+import { DEFAULT_PATHS, pathsOf, scanCommon } from './common-boundary.mjs';
 
 /**
  * The `common` boundary (5.0, D3): Vanguard `src/common/**` imports nothing from a store, the generated SDK or swagger
@@ -137,6 +137,34 @@ describe('common boundary scanner: parsed imports (R1 review 7 finding 1)', () =
   });
 });
 
+describe('common boundary scanner: resolution model (R1 review 8 finding 1)', () => {
+  write('src/stores/redux-base.store.ts', 'export const baseStore = 1;\n');
+  write('src/services/navigation.service.ts', 'export const navigationService = { go: () => {} };\n');
+  write('src/helpers/store-barrel.ts', "export { baseStore } from '@redux-stores/redux-base.store';\n");
+  write('src/helpers/navigation.ts', "export { navigationService } from '@services/navigation.service';\n");
+  write(
+    'src/common/Reexports/Reexports.tsx',
+    [
+      "import { baseStore } from '@helpers/store-barrel';",
+      "import { navigationService } from '@helpers/navigation';",
+      "import { gone } from '@helpers/does-not-exist';",
+      'export const Reexports = { baseStore, navigationService, gone };',
+    ].join('\n'),
+  );
+  write('src/common/Mts/loader.mts', "export const load = () => import('@stores/redux-base.store');\n");
+
+  const found: string[] = scanCommon(fixtureRoot);
+
+  test.each([
+    'src/common/Reexports/Reexports.tsx ~> @redux-stores/redux-base.store via @helpers/store-barrel',
+    'src/common/Reexports/Reexports.tsx ~> @services/navigation.service via @helpers/navigation',
+    'src/common/Reexports/Reexports.tsx -> unresolved @helpers/does-not-exist',
+    'src/common/Mts/loader.mts -> @stores/redux-base.store',
+  ])('finds %s', (entry) => {
+    expect(found).toContain(entry);
+  });
+});
+
 describe('src/common against the baseline', () => {
   const current: string[] = scanCommon(root);
   const baseline: string[] = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
@@ -147,6 +175,10 @@ describe('src/common against the baseline', () => {
 
   test('every baseline entry still violates (remove fixed ones)', () => {
     expect(baseline.filter((entry) => !current.includes(entry))).toEqual([]);
+  });
+
+  test('the fixture alias table is the tsconfig paths table', () => {
+    expect(DEFAULT_PATHS).toEqual(pathsOf(root));
   });
 
   test('the baseline is sorted and has no duplicates', () => {

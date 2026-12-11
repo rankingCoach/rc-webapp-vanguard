@@ -130,7 +130,7 @@ describe('CommentItem', () => {
 
   test('fills the reply with the generated text', async () => {
     const onGenerateReply = vi.fn(() => Promise.resolve('Thanks a lot!'));
-    renderItem({ onGenerateReply });
+    renderItem({ onGenerateReply, onReply: vi.fn().mockResolvedValue(undefined) });
 
     fireEvent.click(button('Reply'));
     await act(async () => fireEvent.click(button('Generate reply')));

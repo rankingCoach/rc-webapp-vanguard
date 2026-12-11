@@ -80,13 +80,13 @@ describe('Menu parts', () => {
       fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
       vi.advanceTimersByTime(400);
     });
-    const backdrop = document.querySelector('[data-slot="menu-popup"] > [aria-hidden="true"]');
-    if (backdrop)
-      act(() => {
-        fireEvent.click(backdrop);
-        vi.advanceTimersByTime(400);
-      });
-    expect(reasons[0]).toBe('escape-key');
+    const backdrop = popup()?.querySelector('[data-slot="modal-backdrop"]');
+    expect(backdrop).toBeTruthy();
+    act(() => {
+      fireEvent.click(backdrop!);
+      vi.advanceTimersByTime(400);
+    });
+    expect(reasons).toEqual(['escape-key', 'outside-press']);
     expect(popup()).not.toBeNull();
     expect(trigger.getAttribute('data-open')).toBe('');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');

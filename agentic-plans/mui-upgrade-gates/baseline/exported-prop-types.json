@@ -46,6 +46,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { activeThumb }); codemod controlled-props"
         }
+      ],
+      "ToggleButtonGroup": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, NonCancelableChangeDetails<'item-press'>); codemod controlled-props"
+        }
       ]
     }
   }

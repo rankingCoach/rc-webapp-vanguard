@@ -45,17 +45,31 @@ const firstParamName = (handler) => {
   );
 };
 
-/** Identifier references to `name` inside `node` (not property names, not declarations of other bindings). */
-const referencesTo = (node, name) => {
+// Bind just this AST. The transform needs lexical symbols, so no project config, libraries, or imports are loaded.
+const checkerFor = (sf) =>
+  ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], allowJs: true, jsx: ts.JsxEmit.Preserve }, {
+    getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
+    getDefaultLibFileName: () => '',
+    writeFile: () => {},
+    getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: (name) => name === sf.fileName,
+    readFile: (name) => (name === sf.fileName ? sf.text : undefined),
+  }).getTypeChecker();
+
+/** Identifier references to this binding, including shorthand object values. */
+const referencesTo = (node, binding, checker) => {
+  const symbol = checker.getSymbolAtLocation(binding);
   const refs = [];
+  if (!symbol) return refs;
   const visit = (n) => {
-    if (ts.isIdentifier(n) && n.text === name) {
-      const p = n.parent;
-      const isPropName =
-        (ts.isPropertyAccessExpression(p) && p.name === n) ||
-        (ts.isPropertyAssignment(p) && p.name === n) ||
-        (ts.isJsxAttribute(p) && p.name === n);
-      if (!isPropName) refs.push(n);
+    if (ts.isIdentifier(n) && n.text === binding.text) {
+      const resolved = ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n
+        ? checker.getShorthandAssignmentValueSymbol(n.parent)
+        : checker.getSymbolAtLocation(n);
+      if (resolved === symbol) refs.push(n);
     }
     ts.forEachChild(n, visit);
   };
@@ -111,7 +125,7 @@ const isNoop = (body) =>
   (ts.isIdentifier(body) && body.text === 'undefined') ||
   ts.isVoidExpression(body);
 
-const rewriteInline = (fn, handler, sf) => {
+const rewriteInline = (fn, handler, sf, checker) => {
   if (handler.open && fn.parameters.length === 0 && isNoop(fn.body)) return { text: null, flags: [] };
   const taken = identifiersIn(fn);
   const bodyStart = fn.body.getStart(sf);
@@ -131,7 +145,7 @@ const rewriteInline = (fn, handler, sf) => {
   for (const [i, param] of params.entries()) {
     const name = param.name.text;
     const kind = handler.args[i];
-    const refs = referencesTo(fn.body, name);
+    const refs = referencesTo(fn.body, param.name, checker);
     if (refs.length === 0) continue;
     if (kind === null) return { manual: `uses-old-argument-${i + 1}-with-no-5.0-equivalent` };
     if (kind === 'next') {
@@ -186,59 +200,15 @@ const isFiveShape = (fn) => {
   return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
 };
 
-/**
- * A handler named by an identifier whose nearest binding (lexical scope, walking out from the JSX attribute) is a
- * function declaration, or a variable initialised with a function or `useCallback`, is always defined. A nearer
- * parameter or destructured binding of the same name (an optional prop) is not.
- */
-const isLocalFunction = (sf, expr) => {
+/** Only declarations that resolve to an initialized local function can use a direct call. */
+const isLocalFunction = (checker, expr) => {
   if (!ts.isIdentifier(expr)) return false;
-  const name = expr.text;
-  const isFn = (init) =>
-    init &&
-    (ts.isArrowFunction(init) ||
-      ts.isFunctionExpression(init) ||
-      (ts.isCallExpression(init) && ts.isIdentifier(init.expression) && init.expression.text === 'useCallback'));
-  const bindsName = (binding) => {
-    if (ts.isIdentifier(binding)) return binding.text === name;
-    return binding.elements.some((el) => !ts.isOmittedExpression(el) && bindsName(el.name));
-  };
-  /** 'fn' | 'other' | null for the declarations directly in this scope's statements. */
-  const inStatements = (statements) => {
-    for (const st of statements) {
-      if (ts.isFunctionDeclaration(st) && st.name?.text === name) return 'fn';
-      if (ts.isVariableStatement(st))
-        for (const d of st.declarationList.declarations)
-          if (bindsName(d.name)) return ts.isIdentifier(d.name) && isFn(d.initializer) ? 'fn' : 'other';
-      if ((ts.isClassDeclaration(st) || ts.isEnumDeclaration(st)) && st.name?.text === name) return 'other';
-      if (ts.isImportDeclaration(st) && st.importClause) {
-        const c = st.importClause;
-        if (c.name?.text === name) return 'other';
-        const nb = c.namedBindings;
-        if (nb && (ts.isNamespaceImport(nb) ? nb.name.text === name : nb.elements.some((e) => e.name.text === name)))
-          return 'other';
-      }
-    }
-    return null;
-  };
-  for (let node = expr.parent; node; node = node.parent) {
-    if (ts.isFunctionLike(node) && node.parameters?.some((p) => bindsName(p.name))) return false;
-    if ((ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)) && node.name?.text === name) return true;
-    const statements = ts.isBlock(node) || ts.isSourceFile(node) || ts.isModuleBlock(node) ? node.statements : null;
-    if (statements) {
-      const found = inStatements(statements);
-      if (found) return found === 'fn';
-    }
-    if (
-      (ts.isForStatement(node) || ts.isForOfStatement(node) || ts.isForInStatement(node)) &&
-      node.initializer &&
-      ts.isVariableDeclarationList(node.initializer) &&
-      node.initializer.declarations.some((d) => bindsName(d.name))
-    )
-      return false;
-    if (ts.isCatchClause(node) && node.variableDeclaration && bindsName(node.variableDeclaration.name)) return false;
-  }
-  return false;
+  const declaration = checker.getSymbolAtLocation(expr)?.valueDeclaration;
+  if (!declaration) return false;
+  if (ts.isFunctionDeclaration(declaration) || ts.isFunctionExpression(declaration)) return Boolean(declaration.body);
+  if (!ts.isVariableDeclaration(declaration) || !(declaration.parent.flags & ts.NodeFlags.Const)) return false;
+  const init = declaration.initializer;
+  return Boolean(init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)));
 };
 
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
@@ -246,6 +216,7 @@ const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new 
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
   const first = freeName(firstParamName(handler), taken);
+  const details = freeName('details', taken);
   const flags = [];
   let usesDetails = false;
   const argExprs = handler.args.map((kind) => {
@@ -253,20 +224,20 @@ const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new 
     if (kind === 'event') {
       usesDetails = true;
       flags.push('native-event');
-      return 'details.event';
+      return `${details}.event`;
     }
     if (kind.startsWith('details.')) {
       usesDetails = true;
       if (kind === 'details.reason') flags.push('reason-vocabulary');
-      return kind;
+      return details + kind.slice('details'.length);
     }
     if (kind.startsWith('wrap:')) return `{ ${kind.slice('wrap:'.length)}: ${first} }`;
     throw new Error(`unknown arg kind ${kind}`);
   });
   const callee = isSimple ? exprText : `(${exprText})`;
   const call = `${callee}${defined ? '' : '?.'}(${argExprs.join(', ')})`;
-  const usesFirst = handler.open || argExprs.some((a) => a.includes(first));
-  const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? ['details'] : [])];
+  const usesFirst = handler.open || handler.args.some((kind) => kind === 'next' || kind.startsWith('wrap:'));
+  const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? [details] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
   const text = handler.open ? `(${paramText}) => { if (!${first}) ${call}; }` : `(${paramText}) => ${call}`;
   return { text, flags };
@@ -290,6 +261,7 @@ export const createTransform =
     const locals = vanguardImports(sf, packageNames);
     if (!locals.size) return text;
     const edits = [];
+    let checker;
 
     const handleElement = (el) => {
       if (!ts.isIdentifier(el.tagName)) return;
@@ -348,7 +320,8 @@ export const createTransform =
           report.count(`already-5.0 ${where}`);
           continue;
         }
-        let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf) : { fallback: true };
+        checker ??= checkerFor(sf);
+        let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf, checker) : { fallback: true };
         let mode = 'inline';
         if (result.fallback) {
           const isSimple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr);
@@ -356,7 +329,7 @@ export const createTransform =
             result = { text: null, flags: [] };
             mode = 'rename';
           } else {
-            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(sf, expr), identifiersIn(expr));
+            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(checker, expr), identifiersIn(expr));
             mode = 'adapter';
           }
         }

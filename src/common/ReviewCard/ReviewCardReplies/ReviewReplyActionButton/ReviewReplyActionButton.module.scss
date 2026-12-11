@@ -1,0 +1,44 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Design language (GST-25): a quiet round icon button, 32 px, tinted on hover, with the one focus ring.
+.button.button {
+  @include design-language {
+    width: $x4;
+    height: $x4;
+    border-radius: 50%;
+
+    &:hover {
+      background: var(--dl-tint);
+    }
+
+    &:focus-visible {
+      outline: none;
+      background: var(--dl-tint);
+      box-shadow: var(--dl-ring);
+    }
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $x3;
+  height: $x3;
+  padding: 0;
+  border: none;
+  border-radius: $x0_5;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--fn-bg-hov-p-gl);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fn-fg-cta);
+    outline-offset: 1px;
+  }
+}

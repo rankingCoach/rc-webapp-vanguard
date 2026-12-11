@@ -251,6 +251,25 @@ describe('formatting without a VanguardEnvironmentProvider', () => {
     expect(messages[0]).toContain(DEFAULT_VANGUARD_ENVIRONMENT.locale);
   });
 
+  // R1 review 8 finding 6: warn only about a default that is used, and keep the one warning for that case.
+  it('does not warn for explicit arguments, and names only the defaults the hook used', () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    resetMissingEnvironmentWarning();
+    const warn = vi.spyOn(globalThis.console, 'warn').mockImplementation(() => undefined);
+    try {
+      renderHook(() => useFormatNumberWithCurrency('en-US', 'USD'));
+      expect(warn).not.toHaveBeenCalled();
+      renderHook(() => useFormatNumberInLocale());
+      expect(warn).toHaveBeenCalledTimes(1);
+      const message = String(warn.mock.calls[0][0]);
+      expect(message).toContain(`locale ${DEFAULT_VANGUARD_ENVIRONMENT.locale}`);
+      expect(message).not.toContain(DEFAULT_VANGUARD_ENVIRONMENT.currency);
+    } finally {
+      warn.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('stays silent under a provider, in production and in tests', () => {
     expect(run('development', withEnvironment({ locale: 'en_US' }))).toEqual([]);
     expect(run('production')).toEqual([]);

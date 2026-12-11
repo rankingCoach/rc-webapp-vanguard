@@ -102,6 +102,34 @@ describe('controlled-props: input → output', () => {
       `${imp('PopoverModal')}function close() {}\nfunction Demo({ close }: { close?: () => void }) { return <PopoverModal onOpenChange={(open) => { if (!open) close?.(); }} />; }`,
     ],
     [
+      'PopoverModal: an optional binding shadows a function inside a switch (R1-9 F3)',
+      `${imp('PopoverModal')}function close() {}\nfunction Demo({ cb }: { cb?: () => void }) {
+        switch (1) { default: const close = cb; return <PopoverModal onClose={close} />; }
+      }`,
+      `${imp('PopoverModal')}function close() {}\nfunction Demo({ cb }: { cb?: () => void }) {
+        switch (1) { default: const close = cb; return <PopoverModal onOpenChange={(open) => { if (!open) close?.(); }} />; }
+      }`,
+    ],
+    [
+      'PopoverModal: a nested var binding shadows a function throughout the containing function',
+      `${imp('PopoverModal')}function close() {}\nfunction Demo(cb?: () => void) {
+        if (cb) { var close = cb; } return <PopoverModal onClose={close} />;
+      }`,
+      `${imp('PopoverModal')}function close() {}\nfunction Demo(cb?: () => void) {
+        if (cb) { var close = cb; } return <PopoverModal onOpenChange={(open) => { if (!open) close?.(); }} />;
+      }`,
+    ],
+    [
+      'Input: a shadowed event parameter keeps its own target access',
+      `${imp('Input')}<Input onChange={(e) => { set(e.target.value); list.map((e) => e.target.value); }} />`,
+      `${imp('Input')}<Input onValueChange={(value) => { set(value); list.map((e) => e.target.value); }} />`,
+    ],
+    [
+      'Menu: a handler named details stays separate from the change details',
+      `${imp('Menu')}<Menu onClose={details} />`,
+      `${imp('Menu')}<Menu onOpenChange={(open, nextDetails) => { if (!open) details?.(nextDetails.event, nextDetails.reason); }} />`,
+    ],
+    [
       'PopoverModal: a handler named open gets a parameter name that does not shadow it (R1-5 F1)',
       `${imp('PopoverModal')}function open() {}\n<PopoverModal onClose={open} />`,
       `${imp('PopoverModal')}function open() {}\n<PopoverModal onOpenChange={(nextOpen) => { if (!nextOpen) open(); }} />`,

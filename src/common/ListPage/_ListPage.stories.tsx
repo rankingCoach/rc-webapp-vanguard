@@ -616,7 +616,7 @@ const StoryQuickFilter = (props: ListPageQuickFilterProps) => {
       exclusive
       data-testid="story-quick-filter"
       value={isPublishedOnly ? 'published' : 'all'}
-      onChange={(_event, value) => {
+      onValueChange={(value) => {
         if (!value) {
           return;
         }

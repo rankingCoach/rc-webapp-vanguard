@@ -46,9 +46,9 @@ export type ReasonVocabulary = {
   /** Arrow, Page Up/Down, Home or End stepped a slider. */
   'step-key': KeyboardEvent;
   /** A press on a slider's track moved the nearest thumb there. */
-  'track-press': PointerEvent;
+  'track-press': PointerEvent | TouchEvent;
   /** A slider thumb was dragged. */
-  drag: PointerEvent;
+  drag: PointerEvent | TouchEvent;
   /** A pagination's Previous / Next / First / Last part was pressed. */
   'previous-press': MouseEvent | KeyboardEvent;
   'next-press': MouseEvent | KeyboardEvent;
@@ -133,6 +133,7 @@ const sourceOf = (event: Event | undefined): ChangeSource => {
   if (!event) return 'programmatic';
   const pointerType = (event as PointerEvent).pointerType;
   if (pointerType === 'mouse' || pointerType === 'touch' || pointerType === 'pen') return pointerType;
+  if (typeof TouchEvent !== 'undefined' && event instanceof TouchEvent) return 'touch';
   if (typeof KeyboardEvent !== 'undefined' && event instanceof KeyboardEvent) return 'keyboard';
   if (typeof MouseEvent !== 'undefined' && event instanceof MouseEvent) return 'mouse';
   return 'virtual';

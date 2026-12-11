@@ -53,11 +53,13 @@ const Host = (props: {
   const Comp = C(impl);
   const [value, setValue] = useState(p.value);
   box.set = setValue;
-  const onChange = (e: Event | null, v: number | number[], t: number) => {
+  type OnValueChange = NonNullable<SliderProps['onValueChange']>;
+  type LegacyValue = Parameters<OnValueChange>[0];
+  const onChange = (e: Event | null, v: LegacyValue, t: LegacyValue) => {
     calls.push(
       `change:${e === null ? 'null' : e.type}:${JSON.stringify((e as { target?: { value?: unknown } } | null)?.target?.value ?? null)}:${JSON.stringify(v)}:${t}`,
     );
-    if (mirror) setValue(v);
+    if (mirror && v !== undefined) setValue(v);
   };
   return (
     <Comp
@@ -67,8 +69,8 @@ const Host = (props: {
       // thumb). Both feed the same 4.x-shaped trace.
       {...(impl === 'own'
         ? {
-            onValueChange: (v: number, d: { event?: Event; activeThumb: number }) =>
-              onChange(d.event ?? null, v, d.activeThumb),
+            onValueChange: ((v, d) =>
+              onChange(d.event ?? null, v, d.reason === 'imperative' ? v : d.activeThumb)) satisfies OnValueChange,
           }
         : { onChange })}
       onChangeCommitted={(e, v) => calls.push(`commit:${(e as Event).type}:${JSON.stringify(v)}`)}
