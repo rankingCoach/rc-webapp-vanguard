@@ -1,0 +1,37 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+// Rendered under the design language only (see InsightsPhoneRows.tsx); shown below 768 px, the table above.
+.list {
+  display: none;
+  flex-direction: column;
+
+  @include media("<tablet") {
+    display: flex;
+  }
+}
+
+// "Show more" / "Show less": a tinted button, the whole width, 48 px (SWP-56 phone: actions full width)
+.toggle.toggle {
+  box-sizing: border-box;
+  width: 100%;
+  height: $x6;
+  margin-top: $x1;
+  border-radius: var(--dl-r-pill);
+  background: var(--dl-tint);
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: var(--dl-tint-hov);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+
+  :global(.rc-text) {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+}
