@@ -5,7 +5,7 @@ $discountBadge: $x2_5 * 6;
 .badge {
   transform: rotate(15deg);
   border: $x0_25 solid var(--fn-bg);
-  background: #E1144D;
+  background: var(--a3500);
   border-radius: 50%;
   width: $discountBadge;
   height: $discountBadge;

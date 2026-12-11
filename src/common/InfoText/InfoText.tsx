@@ -19,10 +19,16 @@ export const InfoText = (props: InfoTextProps) => {
   return (
     <ComponentContainer data-slot={'info-text-container'}>
       <div data-slot={'info-text'} className={styles.container} onClick={onClick ? onClick : () => {}}>
-        <Icon color={'--i500'} hasCircle={true} fillColor={'--i100'} type={size} className={styles.icon}>
+        <Icon
+          color={'--fn-fg-lightest'}
+          hasCircle={true}
+          fillColor={'rgba(var(--n300-rgb), 0.15)'}
+          type={size}
+          className={styles.icon}
+        >
           {IconNames.info}
         </Icon>
-        <Text type={TextTypes.text} color={'--i500'} translate={true} replacements={replacements}>
+        <Text type={TextTypes.text} color={'--fn-fg-light'} translate={true} replacements={replacements}>
           {title}
         </Text>
       </div>
