@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { compileScssFile as compileFile } from './_spec-scss';
+import { compileScssFile as compileFile, repoRoot } from './_spec-scss';
 import cobrand from './cobrand-vars.json';
 import registry from './knobs.registry.json';
 
@@ -78,4 +80,62 @@ describe('co-brand theme variables win over knobs (R1-10 F2)', () => {
       }
     },
   );
+});
+
+/**
+ * R1-12 F4: a --dl-* token that aliases a reseller shape variable (registry `cobrandVar` on a dl.* knob) can be
+ * replaced by a project override, so every default-look read puts the reseller variable outermost:
+ * `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))`. A read outside the switch (classic CSS, unchanged) must
+ * have a switch-scoped twin for the same selector that does.
+ */
+const SWITCH = 'body[data-design-language]';
+const dlShadowing = (registry.knobs as Knob[]).filter((k) => k.var?.startsWith('--dl-') && k.cobrandVar);
+const scssEntries = fs
+  .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+  .filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'))
+  .map((f) => path.join('src', f));
+
+describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () => {
+  test('the --dl-* tokens that alias a reseller shape variable', () => {
+    expect(dlShadowing.map((k) => [k.id, k.cobrandVar])).toEqual([
+      ['dl.ctlRadius', '--buttons-border-radius'],
+      ['dl.ctlCorner', '--button-corner-shape'],
+    ]);
+  });
+
+  test('every read puts the reseller variable outermost under the switch; reads outside it have such a twin', () => {
+    const problems: string[] = [];
+    let reads = 0;
+    for (const file of scssEntries) {
+      const css = compileFile(file);
+      const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }));
+      for (const k of dlShadowing) {
+        const wrapped = `var(${k.cobrandVar}, var(${k.var}`;
+        for (const { selector, body } of blocks) {
+          if (!new RegExp(`var\\(\\s*${k.var}\\b`, 'i').test(body.replaceAll(wrapped, ''))) continue;
+          reads += 1;
+          const scoped = selector.split(',').every((s) => s.trim().startsWith(SWITCH));
+          if (scoped) {
+            problems.push(`${file}: ${selector} reads ${k.var} without ${k.cobrandVar} outermost`);
+            continue;
+          }
+          const twin = blocks.find(
+            (b) =>
+              b.body.includes(wrapped) &&
+              selector.split(',').every((s) => b.selector.includes(`${SWITCH} ${s.trim()}`)),
+          );
+          if (!twin) problems.push(`${file}: ${selector} reads ${k.var} outside the switch without a wrapped twin`);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+    expect(reads).toBeGreaterThan(0);
+  });
+
+  test('resolved: reseller 60px wins over a project 6px; without the reseller the project value applies', () => {
+    const value = 'var(--buttons-border-radius, var(--dl-ctl-radius, 999px))';
+    expect(resolveVars(value, { '--buttons-border-radius': '60px', '--dl-ctl-radius': '6px' })).toBe('60px');
+    expect(resolveVars(value, { '--dl-ctl-radius': '6px' })).toBe('6px');
+    expect(resolveVars(value, {})).toBe('999px');
+  });
 });

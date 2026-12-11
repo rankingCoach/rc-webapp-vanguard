@@ -122,6 +122,10 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
    The reseller's value wins in every preset; the knob applies only where the theme sets nothing. Registry field
    `cobrandVar`; gate `_cobrand-precedence.spec.ts` (theme variable list: `cobrand-vars.json`). Today:
    `button.radius` (`--buttons-border-radius`), `button.cornerShape` (`--button-corner-shape`).
+   The same holds for the `--dl-*` tokens that alias a reseller shape variable (`dl.ctlRadius`, `dl.ctlCorner`, registry
+   `cobrandVar`): a project may override the token, but every default-look read is
+   `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))` (mixins `dl-control-radius` / `dl-control-corner`),
+   so the reseller's value still wins (R1-12 F4; D7.2 decided: faithful port, reseller wins).
 6. Known limit (rc-webapp): while rc-webapp still emits its own unlayered copy of the `--dl-*` tokens on `body`, those
    beat `@layer vanguard.config`, so a project cannot tune a `--dl-*` token there until rc-webapp drops its copy.
 7. Default-look rules that override ported MUI CSS (unlayered `:where()`) are unlayered too, scoped by the switch

@@ -19,6 +19,7 @@
   padding: 0 $x1_5;
   border: 0;
   border-radius: var(--dl-ctl-radius, 999px);
+  @include dl-control-radius;
   background: transparent;
   color: var(--dl-accent, #006a85);
   cursor: pointer;

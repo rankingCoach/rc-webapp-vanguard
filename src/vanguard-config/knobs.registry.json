@@ -234,7 +234,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ctl-radius:"
-      }
+      },
+      "cobrandVar": "--buttons-border-radius"
     },
     {
       "id": "dl.ctlCorner",
@@ -245,7 +246,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ctl-corner:"
-      }
+      },
+      "cobrandVar": "--button-corner-shape"
     },
     {
       "id": "dl.glass",
