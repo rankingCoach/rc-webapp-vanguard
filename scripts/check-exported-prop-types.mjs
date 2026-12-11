@@ -27,8 +27,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const ts = require(path.join(ROOT, 'node_modules/typescript5'));
+// PROP_TYPES_CONFIG / PROP_TYPES_BASELINE_ENTRY: the script's self-test only (fake baseline, no npm pack).
 const config = JSON.parse(
-  fs.readFileSync(path.join(ROOT, 'agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'), 'utf8'),
+  fs.readFileSync(
+    process.env.PROP_TYPES_CONFIG ?? path.join(ROOT, 'agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'),
+    'utf8',
+  ),
 );
 const headEntry = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist/types/index.d.ts'));
 if (!fs.existsSync(headEntry)) {
@@ -38,7 +42,7 @@ if (!fs.existsSync(headEntry)) {
 
 const { package: pkg, version, sha256 } = config.baseline;
 const cache = path.join(os.tmpdir(), 'vanguard-prop-type-baseline', sha256);
-const baselineEntry = path.join(cache, 'package/dist/types/index.d.ts');
+const baselineEntry = process.env.PROP_TYPES_BASELINE_ENTRY ?? path.join(cache, 'package/dist/types/index.d.ts');
 if (!fs.existsSync(baselineEntry)) {
   fs.mkdirSync(cache, { recursive: true });
   const out = execFileSync(
@@ -91,6 +95,14 @@ const baselineNames = valueExports(sf, 'Old').filter((n) => /^[A-Z]/.test(n));
 const headNames = new Set(valueExports(sf, 'New'));
 
 const changedAllow = config.allow.changed ?? {};
+// allow.removedProps (5.0, D8: renamed props are removed, no aliases): { Component: [{ prop, reason }] }.
+const removedPropsAllow = config.allow.removedProps ?? {};
+for (const [n, entries] of Object.entries(removedPropsAllow)) {
+  if (!Array.isArray(entries) || entries.some((e) => ['prop', 'reason'].some((k) => typeof e?.[k] !== 'string' || !e[k]))) {
+    console.error(`allow.removedProps.${n}: expected [{ prop, reason }] with non-empty strings (setup error)`);
+    process.exit(2);
+  }
+}
 for (const [n, entries] of Object.entries(changedAllow)) {
   const bad =
     !Array.isArray(entries) ||
@@ -113,8 +125,9 @@ const lines = [
 ];
 for (const n of baselineNames) {
   if (headNames.has(n)) lines.push(`export type O_${n} = CP<typeof Old.${n}>; export type N_${n} = CP<typeof New.${n}>;`);
-  if (headNames.has(n) && changedAllow[n]) {
-    const keys = [...new Set(changedAllow[n].map((e) => JSON.stringify(e.prop)))].join(' | ');
+  if (headNames.has(n) && (changedAllow[n] || removedPropsAllow[n])) {
+    const props = [...(changedAllow[n] ?? []), ...(removedPropsAllow[n] ?? [])].map((e) => JSON.stringify(e.prop));
+    const keys = [...new Set(props)].join(' | ');
     lines.push(`export type OA_${n} = DOmit<O_${n}, ${keys}>; export type NA_${n} = DOmit<N_${n}, ${keys}>;`);
   }
 }
@@ -135,8 +148,10 @@ const alias = new Map();
 for (const st of sf.statements) if (ts.isTypeAliasDeclaration(st)) alias.set(st.name.text, checker.getTypeAtLocation(st.name));
 const typeText = (t) => checker.typeToString(t, undefined, ts.TypeFormatFlags.NoTruncation);
 const changedKey = (n, d) => JSON.stringify([n, d.prop, d.before, d.after]);
+const producedRemoved = new Set();
 const producedChanged = new Set();
-const renderDetail = (d) => (d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.text);
+const renderDetail = (d) =>
+  d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.kind === 'removed' ? `${d.prop}: removed` : d.text;
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
 
@@ -160,6 +175,11 @@ for (const n of baselineNames) {
     continue;
   }
   const details = [];
+  // A removed prop is a consumer break even when the props stay assignable (an optional prop removed keeps them
+  // assignable, but JSX rejects the old attribute), so it is checked on its own.
+  for (const prop of checker.getPropertiesOfType(op)) {
+    if (prop.name !== 'key' && !checker.getPropertyOfType(np, prop.name)) details.push({ kind: 'removed', prop: prop.name });
+  }
   const newIndex = extraIndex(np);
   if (newIndex.length && !extraIndex(op).length) {
     details.push({ text: `new index signature [${newIndex.map((i) => checker.typeToString(i.keyType)).join(', ')}]` });
@@ -168,10 +188,7 @@ for (const n of baselineNames) {
     for (const prop of checker.getPropertiesOfType(op)) {
       if (prop.name === 'key') continue; // JSX always accepts key
       const headProp = checker.getPropertyOfType(np, prop.name);
-      if (!headProp) {
-        details.push({ text: `${prop.name}: removed` });
-        continue;
-      }
+      if (!headProp) continue; // listed above
       if (prop.flags & ts.SymbolFlags.Optional && !(headProp.flags & ts.SymbolFlags.Optional)) {
         details.push({ text: `${prop.name}: optional -> required` });
       }
@@ -189,9 +206,14 @@ for (const n of baselineNames) {
     if (!details.length) details.push({ text: 'props not assignable' });
   }
   const entries = changedAllow[n] ?? [];
+  const removedEntries = removedPropsAllow[n] ?? [];
   const matches = (d) =>
-    d.kind === 'type' && entries.some((e) => e.prop === d.prop && e.before === d.before && e.after === d.after);
-  for (const d of details) if (matches(d)) producedChanged.add(changedKey(n, d));
+    (d.kind === 'type' && entries.some((e) => e.prop === d.prop && e.before === d.before && e.after === d.after)) ||
+    (d.kind === 'removed' && removedEntries.some((e) => e.prop === d.prop));
+  for (const d of details) {
+    if (d.kind === 'type' && matches(d)) producedChanged.add(changedKey(n, d));
+    if (d.kind === 'removed' && matches(d)) producedRemoved.add(JSON.stringify([n, d.prop]));
+  }
   const unmatched = details.filter((d) => !matches(d));
   if (!details.length) compatible += 1;
   else if (unmatched.length) findings.push(`${n}: ${unmatched.map(renderDetail).join('; ')}`);
@@ -204,6 +226,11 @@ const staleAllow = [
   ...Object.keys(config.allow.wasAny).filter((n) => !baselineNames.includes(n)),
 ];
 for (const n of staleAllow) findings.push(`${n}: stale allow-list entry`);
+for (const [n, entries] of Object.entries(removedPropsAllow)) {
+  for (const e of entries) {
+    if (!producedRemoved.has(JSON.stringify([n, e.prop]))) findings.push(`${n}.${e.prop}: stale allow-list entry (removed)`);
+  }
+}
 for (const [n, entries] of Object.entries(changedAllow)) {
   for (const e of entries) {
     if (!producedChanged.has(changedKey(n, e))) {
