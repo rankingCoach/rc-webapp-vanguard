@@ -32,6 +32,7 @@ describe('subpath-imports: export map', () => {
     ['FormConfigElement', 'hooks'],
     ['FormFieldType', 'hooks'],
     ['SVGObject', 'hooks'],
+    ['useFormatNumberWithCurrency', 'hooks'], // W3 export gap
   ])('maps %s to ./%s', (name, sub) => {
     expect(exportMap.map.get(name)).toBe(sub);
   });
