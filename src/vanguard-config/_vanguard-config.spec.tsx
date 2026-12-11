@@ -6,6 +6,7 @@ import { Button, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
 import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
@@ -141,6 +142,61 @@ describe('useVanguardBehaviour', () => {
 });
 
 /** D10: the preset and rc-webapp's `body[data-design-language]` are one switch, in both directions. */
+const Counter = () => {
+  const [count, setCount] = React.useState(0);
+  return (
+    <button type="button" data-testid="counter" onClick={() => setCount((c) => c + 1)}>
+      {count}
+    </button>
+  );
+};
+
+const FlagText = () => <span>{String(useHasDesignLanguageAttribute())}</span>;
+
+describe('server render of body-hook branches (R1-10 F5)', () => {
+  test('a default-preset config renders the design-language branch on the server; no config stays classic', () => {
+    expect(
+      renderToString(
+        <VanguardThemeProvider config={{ preset: 'default' }}>
+          <FlagText />
+        </VanguardThemeProvider>,
+      ),
+    ).toContain('true');
+    expect(
+      renderToString(
+        <VanguardThemeProvider config={{ preset: 'classic' }}>
+          <FlagText />
+        </VanguardThemeProvider>,
+      ),
+    ).toContain('false');
+    expect(renderToString(<FlagText />)).toContain('false');
+  });
+});
+
+describe('VanguardThemeProvider tree shape (R1-10 F4)', () => {
+  test('adding or removing the config keeps the children mounted (local state survives)', () => {
+    const { getByTestId, rerender } = render(
+      <VanguardThemeProvider>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    act(() => getByTestId('counter').click());
+    expect(getByTestId('counter')).toHaveTextContent('1');
+    rerender(
+      <VanguardThemeProvider config={{}}>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    expect(getByTestId('counter')).toHaveTextContent('1');
+    rerender(
+      <VanguardThemeProvider>
+        <Counter />
+      </VanguardThemeProvider>,
+    );
+    expect(getByTestId('counter')).toHaveTextContent('1');
+  });
+});
+
 describe('preset switch = body[data-design-language]', () => {
   const body = document.body;
   const on = () => body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE);
@@ -168,6 +224,56 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(false);
     classic.unmount();
     expect(on()).toBe(true);
+  });
+
+  test('two driving providers share the attribute: it stays until the last one unmounts (R1-10 F1)', () => {
+    const a = render(<VanguardThemeProvider config={{ preset: 'default' }}>a</VanguardThemeProvider>);
+    const b = render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(on()).toBe(true);
+    a.unmount();
+    expect(on()).toBe(true);
+    seen.length = 0;
+    b.rerender(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe('default');
+    b.unmount();
+    expect(on()).toBe(false);
+  });
+
+  test('the most recent driver wins; when it unmounts the remaining driver applies again (R1-10 F1)', () => {
+    const outer = render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    const inner = render(<VanguardThemeProvider config={{ preset: 'classic' }}>i</VanguardThemeProvider>);
+    expect(on()).toBe(false);
+    inner.unmount();
+    expect(on()).toBe(true);
+    outer.unmount();
+    expect(on()).toBe(false);
+  });
+
+  test('a host write under a driving provider: context follows the attribute, so CSS and context agree (R1-10 F1)', async () => {
+    render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe('default');
+    await act(async () => {
+      body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE);
+      await Promise.resolve();
+    });
+    expect(on()).toBe(false);
+    expect(seen.at(-1)).toBe('classic');
   });
 
   test('attribute -> preset: an externally set attribute (the app flag) selects the preset, live', async () => {
@@ -274,6 +380,20 @@ describe('Button through the engine', () => {
     );
     expect(button(container)).toHaveClass(styles.sizeLarge);
     expect(button(container)).not.toHaveClass(styles.sizeSmall);
+  });
+
+  test('an explicit legacy shape wins over the rounded knob (R1-10 F7)', () => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ components: { Button: { rounded: true } } }}>
+        <Button shape="default">Save</Button>
+        <Button shape="round">Go</Button>
+        <Button>Plain</Button>
+      </VanguardThemeProvider>,
+    );
+    const [explicitDefault, explicitRound, plain] = container.querySelectorAll('button');
+    expect(explicitDefault).not.toHaveClass(styles.shapeRound);
+    expect(explicitRound).toHaveClass(styles.shapeRound);
+    expect(plain).toHaveClass(styles.shapeRound);
   });
 
   test('behaviour knob button.hoverIconGrow: classic keeps the hover icon swap, false renders one plain icon', () => {

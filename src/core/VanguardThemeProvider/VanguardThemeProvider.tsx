@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useContext, useMemo } from 'react';
 import { VanguardTypographyContext } from '../../primitives/react/typography-context';
 import { resolveVanguardConfig, type VanguardProjectConfig } from '../../vanguard-config/vanguard-config';
 import { useVanguardPresetSwitch, VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
@@ -14,8 +14,8 @@ export interface VanguardThemeProviderProps {
   store?: VanguardStore | null;
   /**
    * The project's `.vanguard` config (`defineVanguardConfig` from `@rankingcoach/vanguard/config`): preset, component
-   * default props and behaviour knobs. With `preset` it sets the DOM switch the token CSS reads (`<html data-vg-preset>`
-   * today); without, it follows that switch as the app sets it. Omitted: the DOM is untouched and nothing changes.
+   * default props and behaviour knobs. With `preset` it sets the DOM switch the token CSS reads (`body[data-design-language]`);
+   * without, it follows that switch as the app sets it. Omitted: the DOM is untouched and the outer config (if any) applies.
    */
   config?: VanguardProjectConfig;
 }
@@ -35,13 +35,12 @@ export const VanguardThemeProvider = (props: VanguardThemeProviderProps) => {
     [config, active],
   );
 
-  const typography = (
-    <VanguardTypographyContext.Provider value="vanguard">{props.children}</VanguardTypographyContext.Provider>
-  );
-  const content = resolved ? (
-    <VanguardConfigContext.Provider value={resolved}>{typography}</VanguardConfigContext.Provider>
-  ) : (
-    typography
+  // Always the same element tree: adding or removing `config` must not remount the children (R1-10 F4).
+  const inherited = useContext(VanguardConfigContext);
+  const content = (
+    <VanguardConfigContext.Provider value={resolved ?? inherited}>
+      <VanguardTypographyContext.Provider value="vanguard">{props.children}</VanguardTypographyContext.Provider>
+    </VanguardConfigContext.Provider>
   );
   return props.store === undefined ? (
     content

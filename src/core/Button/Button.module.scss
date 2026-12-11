@@ -107,7 +107,7 @@
    --label-height: #{$x2};
    --text-size: #{$x1_5};
    --letter-spacing: var(--vgk-button-letter-spacing, 0.04em);
-   --border-radius: var(--vgk-button-radius, var(--buttons-border-radius, #{$x0_5}));
+   --border-radius: var(--buttons-border-radius, var(--vgk-button-radius, #{$x0_5}));
  
    position: relative;
    display: inline-flex;
@@ -124,7 +124,7 @@
    border-radius: var(--border-radius);
    // Squircle corners (Chromium 139+); other browsers ignore it and keep the plain border-radius.
    // --button-corner-shape is optional in the theme: themes with a large --buttons-border-radius set it to round.
-   corner-shape: var(--vgk-button-corner-shape, var(--button-corner-shape, superellipse(1.3)));
+   corner-shape: var(--button-corner-shape, var(--vgk-button-corner-shape, superellipse(1.3)));
    height: calc(2 * var(--padding-y) + var(--label-height));
    padding: var(--padding-y) var(--padding-x);
  
@@ -368,8 +368,8 @@
      }
 
      &:focus-visible {
-       outline: 2px solid var(--muted-ring);
-       outline-offset: 2px;
+       outline: var(--vgk-button-focus-ring-width, 2px) solid var(--muted-ring);
+       outline-offset: var(--vgk-button-focus-ring-offset, 2px);
      }
 
      &:disabled {

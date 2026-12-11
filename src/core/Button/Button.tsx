@@ -195,7 +195,13 @@ export type ButtonProps = BaseButtonProps | MutedButtonProps;
  */
 export const Button = (inProps: ButtonProps) => {
   // .vanguard default-prop knobs (components.Button); a prop passed here always wins
-  const props = useComponentDefaults('Button', inProps);
+  // A legacy `shape` is an explicit `rounded`: resolve it before the knobs fill the missing props (R1-10 F7).
+  const props = useComponentDefaults(
+    'Button',
+    inProps.shape !== undefined && inProps.rounded === undefined
+      ? { ...inProps, rounded: inProps.shape === 'round' }
+      : inProps,
+  );
   // .vanguard behaviour knob: the small/large icon swap on hover (iconLargeOnHover)
   const hoverIconGrow = useVanguardBehaviour('button.hoverIconGrow');
   const {
