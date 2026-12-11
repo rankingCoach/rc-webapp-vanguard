@@ -1,9 +1,4 @@
 [
-  "src/common/ComingSoonCard/_ComingSoonCard.stories.tsx",
-  "src/common/ComingSoonCard/illustrations/engagement/ChatIllustration/_ChatIllustration.stories.tsx",
-  "src/common/ComingSoonCard/illustrations/engagement/EventsIllustration/_EventsIllustration.stories.tsx",
-  "src/common/InfoIcon/InfoIconModal/_InfoIconModal.stories.tsx",
-  "src/common/InfoIcon/_InfoIcon.stories.tsx",
   "src/common/ListPage/ListPageCheckboxGroup/_ListPageCheckboxGroup.stories.tsx",
   "src/common/ListPage/ListPageDateRangePicker/_ListPageDateRangePicker.stories.tsx",
   "src/common/ListPage/ListPageEmpty/_ListPageEmpty.stories.tsx",
