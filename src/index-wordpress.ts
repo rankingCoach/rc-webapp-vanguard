@@ -59,9 +59,10 @@ export type { LinkProps } from './core/Link/Link.tsx';
 export { Link } from './core/Link/Link.tsx';
 
 // Select
-export type { SelectOnChange, SelectOptionProp, SelectOptionProps, SelectProps } from './core/Select/Select.tsx';
+export type { SelectOnChange, SelectOptionProp, SelectOptionProps } from './core/Select/Select.tsx';
+export type { SelectProps } from './wordpress/Select.tsx';
 export type { SelectOptionsComponentProps } from './core/Select/Select.tsx';
-export { Select } from './core/Select/Select.tsx';
+export { Select } from './wordpress/Select.tsx';
 
 // Tabs
 export type { TabProps } from './core/Tabs/Tab/Tab.tsx';

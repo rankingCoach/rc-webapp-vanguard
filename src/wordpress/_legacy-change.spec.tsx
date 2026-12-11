@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@test-utils/test-utils';
 import { expect, it, vi } from 'vitest';
 
-import { Autocomplete, Tabs, TogglerWithText } from '../index-wordpress';
+import { Autocomplete, Select, Tabs, TogglerWithText } from '../index-wordpress';
 
 vi.mock("@vanguard/LottieAnimationLoader/LottieAnimationLoader", () => ({ LottieAnimationLoader: () => null }));
 
@@ -73,5 +73,19 @@ it('keeps the 4.0 WordPress Autocomplete event, reason and raw option', async ()
     'Banana',
     'selectOption',
     { option: 'Banana' },
+  );
+});
+
+it('keeps the 4.0 WordPress Select event target and selected option', async () => {
+  const onChange = vi.fn();
+  const option = { key: 0, value: 'apple', title: 'Apple' };
+  render(<Select id="fruit" options={[option]} onChange={onChange} />);
+  fireEvent.mouseDown(screen.getByRole('combobox'));
+  const apple = await screen.findByRole('option', { name: 'Apple' });
+  fireEvent.click(apple);
+
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ type: 'click', target: expect.objectContaining({ value: 'apple' }) }),
+    option,
   );
 });

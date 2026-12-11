@@ -62,7 +62,7 @@ export type { InputProps } from './core/Input';
 export { Input } from './core/Input';
 export type { LinkProps } from './core/Link';
 export { Link } from './core/Link';
-export type { SelectOnChange, SelectOptionProp, SelectOptionProps, SelectProps } from './core/Select';
+export type { SelectOnChange, SelectOptionProp, SelectOptionProps, SelectProps, SelectValueChangeDetails } from './core/Select';
 export type { SelectOptionsComponentProps } from './core/Select';
 export { Select } from './core/Select';
 

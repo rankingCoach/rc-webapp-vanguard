@@ -18,6 +18,7 @@
  *   null             no 5.0 equivalent: a handler that uses it is left for a person
  * `target`: the property of the old event's target that equals the new first argument (`value`, `checked`).
  * `open: true`: an open-family close callback; the new handler runs only when `open` turns false.
+ * `keepValueControlled`: an explicit old `value` remains controlled by coalescing a missing value to `null`.
  */
 export const RULES = [
   // value family
@@ -87,6 +88,11 @@ export const RULES = [
     ],
   },
   { component: 'Pagination', props: {}, handlers: [{ from: 'onChange', to: 'onPageChange', args: ['event', 'next'] }] },
+  {
+    component: 'RadioButtonGroup',
+    props: {},
+    handlers: [{ from: 'setRadioValueFn', to: 'onValueChange', args: ['next'], keepValueControlled: true }],
+  },
   { component: 'StarRating', props: {}, handlers: [{ from: 'onChange', to: 'onValueChange', args: ['wrap:value'] }] },
   { component: 'DatePicker', props: {}, handlers: [{ from: 'onChange', to: 'onValueChange', args: ['next'] }] },
   {

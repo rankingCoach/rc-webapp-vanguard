@@ -105,7 +105,7 @@ export const MenuPortalStackingAndGeometry: Story = {
 };
 
 export const KeyboardSelection: Story = {
-  args: { id: 'mc-kbd', label: 'Fruit', options, onChange: fn() },
+  args: { id: 'mc-kbd', label: 'Fruit', options, onValueChange: fn() },
   play: async ({ canvasElement, args }) => {
     const combo = within(canvasElement).getByRole('combobox');
     combo.focus();
@@ -118,8 +118,11 @@ export const KeyboardSelection: Story = {
     await expect(document.activeElement).toBe(items[2]);
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(body().queryByRole('listbox')).toBeNull(), SETTLE);
-    await expect(args.onChange).toHaveBeenCalledTimes(1);
-    await expect((args.onChange as any).mock.calls[0][1]).toEqual(options[2]);
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await expect(args.onValueChange).toHaveBeenLastCalledWith(
+      options[2].value,
+      expect.objectContaining({ option: options[2], reason: 'item-press', source: 'keyboard' }),
+    );
     await expect(combo.textContent).toBe('Cherry');
   },
 };

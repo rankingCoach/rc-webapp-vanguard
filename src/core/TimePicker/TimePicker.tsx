@@ -8,12 +8,7 @@ import { generateHoursList, HourType } from '@helpers/hours-list';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Select, SelectOptionProp, SelectOptionProps } from '@vanguard/Select/Select';
 import React, { useEffect, useState } from 'react';
-import {
-  detailsFromEvent,
-  type NonCancelableChangeDetails,
-  type ValueChangeHandler,
-  withoutCancel,
-} from '../../primitives/core/change-details';
+import type { NonCancelableChangeDetails, ValueChangeHandler } from '../../primitives/core/change-details';
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 import { Icon } from '../Icon/Icon';
@@ -21,8 +16,8 @@ import { IconNames } from '../Icon/IconNames';
 
 /** 5.0: why the time changed (an option was picked) and which option. */
 /**
- * 5.0: why the time changed and which option. `item-press` carries the option click's event; `imperative` is a form-driven
- * update (no event). Not cancelable: Select and the form binding commit the pick before TimePicker reports it.
+ * 5.0: why the time changed and which option. `item-press` carries the selection event; `imperative` is a form-driven
+ * update (no event). The TimePicker callback remains noncancelable.
  */
 export type TimePickerChangeDetails = NonCancelableChangeDetails<'item-press' | 'imperative'> & {
   option?: SelectOptionProp;
@@ -120,13 +115,14 @@ export const TimePicker = (props: TimePickerProps) => {
         label={label}
         value={valueFormatted}
         valueAsDefaultValue={false}
-        onChange={
+        onValueChange={
           onValueChange &&
-          ((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, option?: SelectOptionProp) =>
-            onValueChange(e.target.value, {
-              // a real option click hands a (cloned) Event; InputBase's form sync hands a plain { target } object
-              ...withoutCancel(e instanceof Event ? detailsFromEvent('item-press', e) : detailsFromEvent('imperative')),
-              option,
+          ((time, details) =>
+            onValueChange(String(time), {
+              reason: details.reason === 'imperative' ? 'imperative' : 'item-press',
+              event: details.event,
+              source: details.source,
+              option: details.option,
             } as TimePickerChangeDetails))
         }
         options={options}

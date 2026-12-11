@@ -269,19 +269,19 @@ const jsxExpression = (attribute) =>
 const constituents = (type) => type.isUnion() ? type.types : [type];
 const nullish = ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void;
 
-const nullableBooleanValue = (expr, sf, checker) => {
+const coalesceNullish = (expr, sf, checker, fallback) => {
   const members = constituents(checker.getTypeAtLocation(expr));
   if (!members.some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return undefined;
 
   const value = ts.skipOuterExpressions(expr);
   const isGlobalUndefined = ts.isIdentifier(value) && value.text === 'undefined' &&
     !checker.getSymbolAtLocation(value)?.declarations?.length;
-  if (value.kind === ts.SyntaxKind.NullKeyword || isGlobalUndefined) return 'false';
+  if (value.kind === ts.SyntaxKind.NullKeyword || isGlobalUndefined) return fallback;
 
   const raw = expr.getText(sf);
   const simple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) ||
     ts.isElementAccessExpression(expr) || ts.isCallExpression(expr) || ts.isParenthesizedExpression(expr);
-  return `${simple ? raw : `(${raw})`} ?? false`;
+  return `${simple ? raw : `(${raw})`} ?? ${fallback}`;
 };
 
 const isNumeric = (type) => {
@@ -508,7 +508,7 @@ export const createTransform =
         edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: to });
         const expr = jsxExpression(attr);
         if (expr && ((from === 'value' && to === 'checked') || (from === 'isOpen' && to === 'open'))) {
-          const value = nullableBooleanValue(expr, sf, (checker ??= checkerFor(sf)));
+          const value = coalesceNullish(expr, sf, (checker ??= checkerFor(sf)), 'false');
           if (value !== undefined) edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: value });
         }
         report.count(`prop ${component}.${from} → ${to}`);
@@ -591,6 +591,13 @@ export const createTransform =
         }
         if (handler.to !== handler.from)
           edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: handler.to });
+        const controlledValue = handler.keepValueControlled ? jsxExpression(byName.get('value')) : undefined;
+        if (controlledValue) {
+          const replacement = coalesceNullish(controlledValue, sf, checker, 'null');
+          if (replacement !== undefined && replacement !== controlledValue.getText(sf)) {
+            edits.push({ start: controlledValue.getStart(sf), end: controlledValue.getEnd(), text: replacement });
+          }
+        }
         if (result.text !== null && result.text !== expr.getText(sf))
           edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: result.text });
         report.count(`${handler.open ? 'open' : 'value'}-family ${where} → ${handler.to} (${mode})`);
