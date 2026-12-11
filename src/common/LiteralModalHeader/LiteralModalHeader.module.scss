@@ -1,0 +1,3 @@
+.literalTitle :global(.modal-header-title-container) > :global(.rc-text):empty {
+  display: none !important;
+}
