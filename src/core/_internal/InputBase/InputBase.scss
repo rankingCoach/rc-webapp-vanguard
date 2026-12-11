@@ -2,6 +2,7 @@
 // src/styles/mui-compat.scss, appended last to vanguard.css (D15), so it wins ties against this skin like emotion did.
 @import "@styles/spacings";
 @import "@styles/media-mixins";
+@import "@styles/design-language";
 
 .vanguard-input {
   /**
@@ -539,6 +540,93 @@
       top: calc(50% - #{$x1});
       right: $x1;
       transition: transform 150ms ease;
+    }
+  }
+}
+
+.vanguard-input {
+  @include design-language {
+    &:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root {
+      border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
+      // Resolve the ground tokens on the field. Dialogs and dark surfaces publish their own fills and shadow.
+      background: var(--vgk-field-fill, var(--dl-control-fill));
+      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+      transition:
+        background-color var(--vgk-field-transition-duration, 200ms) ease,
+        box-shadow var(--vgk-field-transition-duration, 200ms) ease;
+
+      fieldset {
+        border-color: transparent;
+      }
+
+      &:hover:not(.Mui-disabled):not(.Mui-focused) {
+        background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+      }
+
+      &.Mui-focused {
+        background: var(--fn-bg-surface, #fff);
+        box-shadow: var(--dl-ring);
+        outline: 2px solid transparent;
+
+        @media (forced-colors: active) {
+          outline-color: Highlight;
+        }
+      }
+
+      &.Mui-error {
+        background: var(--fn-bg-surface, #fff);
+        box-shadow:
+          0 0 0 var(--vgk-field-error-gap, 2px) #fff,
+          0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, #f44034);
+      }
+
+      &.Mui-disabled {
+        box-shadow: none;
+
+        fieldset {
+          background: none;
+        }
+      }
+
+      &.MuiInputBase-multiline {
+        border-radius: var(--vgk-field-multiline-radius, 4px);
+      }
+    }
+
+    &:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
+      background-color: color-mix(in srgb, var(--fn-bg) var(--vgk-field-label-patch-opacity, 100%), transparent);
+    }
+  }
+}
+
+[data-slot="textarea"] {
+  @include design-language {
+    .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)
+      .MuiFormControl-root:has(> .MuiInputBase-multiline):has(.vanguard-input-counter):not(:has(.Mui-error)) {
+      position: relative;
+
+      > .MuiInputBase-multiline {
+        padding-bottom: var(--vgk-textarea-counter-clearance, 0px);
+      }
+
+      > .MuiFormHelperText-root {
+        position: absolute;
+        inset-inline-end: var(--vgk-textarea-counter-inline-inset, 0px);
+        inset-block-end: var(--vgk-textarea-counter-block-inset, 0px);
+        margin: 0;
+        pointer-events: none;
+
+        a,
+        button {
+          pointer-events: auto;
+        }
+
+        .vanguard-input-counter {
+          font-size: var(--vgk-textarea-counter-font-size, 12px);
+          line-height: var(--vgk-textarea-counter-line-height, 14px);
+          color: var(--fn-fg-light, #506586);
+        }
+      }
     }
   }
 }
