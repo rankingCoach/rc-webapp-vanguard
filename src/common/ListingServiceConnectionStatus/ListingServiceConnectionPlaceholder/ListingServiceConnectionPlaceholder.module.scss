@@ -1,0 +1,13 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.title {
+  display: flex;
+  gap: $x2;
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: $x1_75;
+  }
+}
