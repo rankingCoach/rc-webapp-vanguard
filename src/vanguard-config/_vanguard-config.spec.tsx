@@ -203,6 +203,56 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(true);
   });
 
+  test('two driving providers share the attribute: it stays until the last one unmounts (R1-10 F1)', () => {
+    const a = render(<VanguardThemeProvider config={{ preset: 'default' }}>a</VanguardThemeProvider>);
+    const b = render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(on()).toBe(true);
+    a.unmount();
+    expect(on()).toBe(true);
+    seen.length = 0;
+    b.rerender(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe('default');
+    b.unmount();
+    expect(on()).toBe(false);
+  });
+
+  test('the most recent driver wins; when it unmounts the remaining driver applies again (R1-10 F1)', () => {
+    const outer = render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    const inner = render(<VanguardThemeProvider config={{ preset: 'classic' }}>i</VanguardThemeProvider>);
+    expect(on()).toBe(false);
+    inner.unmount();
+    expect(on()).toBe(true);
+    outer.unmount();
+    expect(on()).toBe(false);
+  });
+
+  test('a host write under a driving provider: context follows the attribute, so CSS and context agree (R1-10 F1)', async () => {
+    render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe('default');
+    await act(async () => {
+      body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE);
+      await Promise.resolve();
+    });
+    expect(on()).toBe(false);
+    expect(seen.at(-1)).toBe('classic');
+  });
+
   test('attribute -> preset: an externally set attribute (the app flag) selects the preset, live', async () => {
     render(
       <VanguardThemeProvider config={{}}>

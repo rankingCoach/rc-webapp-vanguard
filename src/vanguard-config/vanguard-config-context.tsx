@@ -1,7 +1,7 @@
 // Cascade layers + the presets' token part. The WordPress build swaps this import for the .wordpress variant
 // (vite.config.wordpress.ts, plugin `vanguard-tokens-wordpress`): classic there unless the switch selects default.
 import './vanguard-tokens.generated.css';
-import { createContext, useContext, useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { VANGUARD_PRESET_SWITCH } from './knobs.generated';
 import {
   type ResolvedVanguardConfig,
@@ -95,6 +95,53 @@ export const writePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSwit
   };
 };
 
+/** The switch's state as one value (presence mode: present or not; value mode: the attribute value or null). */
+const snapshotSwitch = (el: HTMLElement, sw: VanguardPresetSwitch): string | null => el.getAttribute(sw.attribute);
+const restoreSwitch = (el: HTMLElement, sw: VanguardPresetSwitch, value: string | null) => {
+  if (value === null) el.removeAttribute(sw.attribute);
+  else el.setAttribute(sw.attribute, value);
+};
+
+/** Drivers per switch, most recent last; the state before the first one, restored when the last one leaves. */
+const drivers = new Map<string, { stack: { preset: VanguardPreset }[]; before: string | null; wrote: string | null }>();
+
+/**
+ * Takes a share of the DOM switch for `preset` (R1-10 F1). The switch is one per document: the most recent driver
+ * sets it; when a driver leaves, the newest remaining one applies again; when the last leaves, the state before the
+ * first comes back, unless someone else (the host) wrote the attribute since our last write. Returns the release.
+ */
+export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSwitch = SWITCH): (() => void) => {
+  const el = switchElement(sw);
+  if (!el) return () => {};
+  const key = `${sw.element}|${sw.attribute}`;
+  let entry = drivers.get(key);
+  if (!entry) {
+    entry = { stack: [], before: snapshotSwitch(el, sw), wrote: null };
+    drivers.set(key, entry);
+  }
+  const own = entry;
+  const apply = (p: VanguardPreset) => {
+    if (sw.presence) el.toggleAttribute(sw.attribute, p === sw.presence);
+    else el.setAttribute(sw.attribute, p);
+    own.wrote = snapshotSwitch(el, sw);
+  };
+  const me = { preset };
+  own.stack.push(me);
+  apply(preset);
+  return () => {
+    const at = own.stack.indexOf(me);
+    if (at < 0) return;
+    own.stack.splice(at, 1);
+    const hostWrote = snapshotSwitch(el, sw) !== own.wrote;
+    if (own.stack.length > 0) {
+      if (!hostWrote) apply(own.stack[own.stack.length - 1].preset);
+      return;
+    }
+    drivers.delete(key);
+    if (!hostWrote) restoreSwitch(el, sw, own.before);
+  };
+};
+
 /** Calls `onChange` whenever someone else flips the switch (e.g. the app's design-language flag on `<body>`). */
 export const subscribePresetSwitch = (onChange: () => void, sw: VanguardPresetSwitch = SWITCH): (() => void) => {
   const el = switchElement(sw);
@@ -110,16 +157,29 @@ const subscribeNothing = () => () => {};
 const readNothing = () => null;
 
 /**
- * Provider side of the switch. `drive` (the config names a preset): the provider points the switch at it while mounted
- * (before paint) and undoes that on unmount. `follow` (a config without preset): the provider follows the switch as
- * someone else sets it. Neither (no config): the DOM is neither read nor written. Returns the preset in force, or null.
+ * Provider side of the switch. `drive` (the config names a preset): the provider takes a share of the switch while
+ * mounted (before paint, `acquirePresetSwitch`) and reports what the switch then says. `follow` (a config without
+ * preset): the provider follows the switch as someone else sets it. Neither (no config): the DOM is neither read nor written. Returns the preset in force, or null.
  */
 export const useVanguardPresetSwitch = (drive: VanguardPreset | undefined, follow: boolean): VanguardPreset | null => {
-  useClientLayoutEffect(() => (drive ? writePresetSwitch(drive) : undefined), [drive]);
+  // the share is taken before paint; until then (first render, server) the driven preset is the answer
+  const [owning, setOwning] = useState(false);
+  useClientLayoutEffect(() => {
+    if (!drive) return undefined;
+    const release = acquirePresetSwitch(drive);
+    setOwning(true);
+    return () => {
+      release();
+      setOwning(false);
+    };
+  }, [drive]);
+  // a driver reads the attribute back too: whoever wrote last (another driver, the host) is what CSS shows (R1-10 F1)
+  const read = follow || drive !== undefined;
   const external = useSyncExternalStore(
-    follow ? subscribeSwitch : subscribeNothing,
-    follow ? readSwitch : readNothing,
+    read ? subscribeSwitch : subscribeNothing,
+    read ? readSwitch : readNothing,
     readNothing,
   );
-  return drive ?? external;
+  if (drive && !owning) return drive;
+  return external ?? drive ?? null;
 };
