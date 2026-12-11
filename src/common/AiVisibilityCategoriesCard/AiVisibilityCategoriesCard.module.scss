@@ -1,0 +1,80 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.card {
+  border-radius: $x3;
+  background-color: var(--fn-bg);
+  padding: $x3;
+  box-shadow: 0 4px 12px rgba(var(--fn-shadow-rgb), 0.05);
+  // design language: --dl-sh-card, radius 24, and its controls on the card ground (tinted)
+  @include card-surface;
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  margin-bottom: $x1;
+}
+
+.headerLeft {
+  display: flex;
+  gap: $x2;
+  align-items: center;
+}
+
+.titleWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+}
+
+.scoreSection {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: $x2;
+}
+
+.scoreAndDescription {
+  display: flex;
+  align-items: baseline;
+  flex-direction: column;
+  gap: $x0_5;
+}
+
+.scoreValue {
+  display: flex;
+  align-items: baseline;
+  gap: $x1;
+}
+
+.tag {
+  padding: $x0_5 $x1;
+  border-radius: $x0_5;
+}
+
+.recommendationTag {
+  background-color: var(--a1100);
+  padding: $x1;
+  border-radius: $x3;
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  cursor: pointer;
+  border: none;
+
+  // design language (GST-24 note 3): a tinted pill on the card ground with the accent glyph, the one focus ring
+  @include control-chip;
+  @include focus-ring;
+  @include design-language {
+    --ai-visibility-recommendation-icon-color: var(--dl-accent);
+    padding: $x0_5 $x1_5;
+  }
+}
