@@ -14,33 +14,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sass from 'sass';
+import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
 import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
 
-const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
-// Non-component entries: `./vanguard-config/…` → `@rankingcoach/vanguard/config` (.vanguard, 5.0); root helpers →
-// `./helpers` and root hooks → `./hooks` (W3 spike: names rc-webapp imports from the root). The ambient-activity hook
-// stays root-only (one module instance, g1-export-wiring item 4).
-const COMPONENT_DIR = /^\.\/((?:core|common)\/[^/]+|vanguard-config(?=\/)|helpers(?=\/)|custom-hooks(?=\/)(?!\/use-ambient-active))/;
-const GROUP_NAMES = { 'vanguard-config': 'config', helpers: 'helpers', 'custom-hooks': 'hooks' };
-const subpathName = (dir) => GROUP_NAMES[dir] ?? dir.split('/')[1];
-
-/** Per exported component directory: its subpath name, value exports and the index.ts statements to mirror. */
-export const subpathPlan = (root) => {
-  const source = fs.readFileSync(path.join(root, 'src/index.ts'), 'utf8');
-  const plan = new Map();
-  for (const [, typeOnly, body, mod] of source.matchAll(STATEMENT)) {
-    const dir = COMPONENT_DIR.exec(mod)?.[1];
-    if (!dir) continue;
-    const entry = plan.get(dir) ?? { dir, name: subpathName(dir), values: [], statements: [] };
-    for (const raw of body.split(',').map((s) => s.trim()).filter(Boolean)) {
-      if (typeOnly || raw.startsWith('type ')) continue;
-      entry.values.push(raw.split(/\s+as\s+/).pop());
-    }
-    entry.statements.push({ typeOnly: Boolean(typeOnly), body: body.replace(/\s+/g, ' ').trim(), mod });
-    plan.set(dir, entry);
-  }
-  return [...plan.values()];
-};
+export { subpathPlan };
 
 /** Root barrel: exported name → { chunk, imported } for every name it re-exports from a chunk. */
 export const barrelMap = (root) => {
