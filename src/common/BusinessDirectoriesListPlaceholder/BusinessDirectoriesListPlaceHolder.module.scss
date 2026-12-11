@@ -1,0 +1,117 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+
+.placeholder-container {
+  .card {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 33px;
+    width: 50%;
+    background: var(--fn-bg-surface);
+    box-shadow: 0 8px 24px rgba(var(--fn-shadow-rgb), 0.025), 0 4px 8px rgba(var(--fn-shadow-rgb), 0.05), 0 2px 2px rgba(var(--fn-shadow-rgb), 0.08);
+    border-radius: 16px;
+
+    @include media('<=tablet') {
+      width: 100%;
+    }
+  }
+
+  .bigCard {
+    gap: 0;
+  }
+}
+// Card layout (listings page): the shapes of the loaded filter chips, group labels and directory cards.
+.cards-layout {
+  // Same card radius as the loaded list.
+  --surface-card-radius: #{$x3};
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.chip {
+  width: $x9 + $x3;
+  height: $x4;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.group-label {
+  width: $x9 * 2;
+  height: $x2;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x2;
+
+  @include media('<tablet') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card-in-card {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  min-width: 0;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: $x6;
+  height: $x6;
+}
+
+.title-line {
+  width: $x9 * 2;
+  max-width: 100%;
+  height: $x2;
+}
+
+.status-tag {
+  flex-shrink: 0;
+  width: $x9;
+  height: $x3;
+}
+
+.body-line {
+  width: 80%;
+  height: $x1;
+}
+
+.short-body-line {
+  width: 50%;
+  height: $x1;
+}
+
+.surface-card {
+  --surface-card-padding: #{$x2};
+  min-width: 0;
+}
