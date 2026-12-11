@@ -54,3 +54,32 @@ export const TrackThumbAndFocus: Story = {
     });
   },
 };
+
+export const PrimaryRailProjectFill: Story = {
+  beforeEach: () => {
+    document.body.setAttribute('data-design-language', '');
+    return () => document.body.removeAttribute('data-design-language');
+  },
+  render: (args) => (
+    <div style={{ width: 250, '--fn-bg-hov-n-gl': '#14283c', '--fn-bg-var': '#79848f' } as CSSProperties}>
+      <div data-testid="original-primary-rail"><Slider {...args} type="primary" /></div>
+      <div data-testid="configured-primary-rail" style={{ '--vgk-slider-primary-rail-fill': 'var(--fn-bg-var)' } as CSSProperties}>
+        <Slider {...args} type="primary" />
+      </div>
+      <div data-testid="primary-rail-without-tint" style={{ '--fn-bg-hov-n-gl': 'initial' } as CSSProperties}>
+        <Slider {...args} type="primary" />
+        <span data-testid="primary-line-fill" style={{ backgroundColor: 'var(--dl-line, transparent)' }} />
+      </div>
+      <span data-testid="original-primary-fill" style={{ backgroundColor: 'color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)' }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rail = (testId: string) => canvas.getByTestId(testId).querySelector<HTMLElement>('[data-slot="slider-rail"]')!;
+    const original = getComputedStyle(canvas.getByTestId('original-primary-fill')).backgroundColor;
+    const line = getComputedStyle(canvas.getByTestId('primary-line-fill')).backgroundColor;
+    await expect(rail('original-primary-rail')).toHaveStyle({ backgroundColor: original });
+    await expect(rail('configured-primary-rail')).toHaveStyle({ backgroundColor: 'rgb(121, 132, 143)' });
+    await expect(rail('primary-rail-without-tint')).toHaveStyle({ backgroundColor: line });
+  },
+};

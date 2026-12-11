@@ -433,7 +433,7 @@
     --vgk-slider-thumb-border-color: var(--dl-accent);
     --vgk-slider-simple-track-fill: var(--dl-accent);
     --vgk-slider-simple-thumb-border-color: var(--dl-accent);
-    --vgk-slider-primary-rail-fill: var(--dl-line);
+    --vgk-slider-primary-rail-fill: initial;
     --vgk-slider-track-height: 6px;
     --vgk-slider-track-radius: var(--dl-r-pill);
     --vgk-slider-track-border-width: 0px;
