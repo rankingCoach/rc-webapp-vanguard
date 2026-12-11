@@ -66,6 +66,26 @@ describe('Slider onValueChange (5.0 contract)', () => {
     ]);
   });
 
+  it('keyboard crossing reports the sorted thumb index and commits the range (R1-12 F9)', () => {
+    type OnCommit = NonNullable<SliderProps['onChangeCommitted']>;
+    expectTypeOf<Parameters<OnCommit>[1]>().toEqualTypeOf<number | number[]>();
+    const onValueChange = vi.fn<NonNullable<SliderProps['onValueChange']>>();
+    const onChangeCommitted = vi.fn<OnCommit>();
+    render(
+      <Slider value={[40, 45]} min={0} max={100} onValueChange={onValueChange} onChangeCommitted={onChangeCommitted} />,
+    );
+    const [lowerThumb, upperThumb] = screen.getAllByRole('slider');
+    act(() => lowerThumb.focus());
+    fireEvent.keyDown(lowerThumb, { key: 'ArrowRight', shiftKey: true });
+
+    expect(onValueChange.mock.calls.at(-1)).toEqual([
+      [45, 50], expect.objectContaining({ reason: 'step-key', activeThumb: 1 }),
+    ]);
+    expect(onChangeCommitted).toHaveBeenCalledExactlyOnceWith(expect.anything(), [45, 50]);
+    expect(upperThumb).toHaveAttribute('aria-valuenow', '50');
+    expect(upperThumb).toHaveFocus();
+  });
+
   it('native touch fallback reports touch details and suppresses a rejected commit', () => {
     type TouchDetails = Extract<SliderChangeDetails, { reason: 'track-press' }>;
     expectTypeOf<TouchDetails['event']>().toEqualTypeOf<PointerEvent | TouchEvent | undefined>();

@@ -47,7 +47,7 @@ const Host = (props: {
   p: SliderProps;
   mirror: boolean;
   calls: string[];
-  box: { set: (v: number | number[]) => void };
+  box: { set: (v: number | number[]) => void; inputIndex?: number };
 }) => {
   const { impl, p, mirror, calls, box } = props;
   const Comp = C(impl);
@@ -69,8 +69,11 @@ const Host = (props: {
       // thumb). Both feed the same 4.x-shaped trace.
       {...(impl === 'own'
         ? {
-            onValueChange: ((v, d) =>
-              onChange(d.event ?? null, v, d.reason === 'imperative' ? v : d.activeThumb)) satisfies OnValueChange,
+            onValueChange: ((v, d) => {
+              // 4.x reported the original slot of a keyboard or input change before range thumbs were sorted.
+              const legacyThumb = d.reason === 'imperative' ? v : box.inputIndex ?? d.activeThumb;
+              onChange(d.event ?? null, v, legacyThumb);
+            }) satisfies OnValueChange,
           }
         : { onChange })}
       onChangeCommitted={(e, v) => calls.push(`commit:${(e as Event).type}:${JSON.stringify(v)}`)}
@@ -172,7 +175,7 @@ describe('Slider parity: MUI 9.5 path vs own', () => {
   };
   const run = (impl: Impl, p: SliderProps, steps: Step[], mirror = false) => {
     const calls: string[] = [];
-    const box: { set: (v: number | number[]) => void } = { set: () => {} };
+    const box: React.ComponentProps<typeof Host>['box'] = { set: () => {} };
     const view = render(
       <div data-host="">
         <Host impl={impl} p={p} mirror={mirror} calls={calls} box={box} />
@@ -195,8 +198,12 @@ describe('Slider parity: MUI 9.5 path vs own', () => {
         fireEvent.touchMove(document, { changedTouches: [{ identifier: 3, clientX: x(step.touchMove), clientY: 20 }] });
       else if ('touchEnd' in step)
         fireEvent.touchEnd(document, { changedTouches: [{ identifier: 3, clientX: x(step.touchEnd), clientY: 20 }] });
-      else if ('input' in step) fireEvent.change(input(step.index), { target: { value: String(step.input) } });
-      else if ('key' in step) fireEvent.keyDown(input(step.index), { key: step.key, shiftKey: !!step.shift });
+      else if ('input' in step || 'key' in step) {
+        box.inputIndex = step.index ?? 0;
+        if ('input' in step) fireEvent.change(input(step.index), { target: { value: String(step.input) } });
+        else fireEvent.keyDown(input(step.index), { key: step.key, shiftKey: !!step.shift });
+        box.inputIndex = undefined;
+      }
       else if ('focus' in step) act(() => input(step.focus).focus());
       else if ('blur' in step) act(() => input(step.blur).blur());
       else if ('hover' in step) fireEvent.mouseOver(thumb(step.hover));

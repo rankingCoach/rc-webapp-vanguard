@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createTransform } from './controlled-props/index.mjs';
 import { RULES } from './controlled-props/rules.mjs';
 import { renderRulesTable } from './controlled-props/table.mjs';
-import { createReport } from './lib/common.mjs';
+import { createReport, ts } from './lib/common.mjs';
 
 type Site = { reason: string; detail: string };
 const run = (input: string, options = {}) => {
@@ -187,6 +187,51 @@ describe('controlled-props: input → output', () => {
   });
 });
 
+describe('controlled-props: handler evaluation (R1-12 F8)', () => {
+  it.each([
+    ['let binding', 'let close = a;', 'close = b;'],
+    ['reassigned parameter', '', 'close = b;'],
+    ['destructuring assignment to a parameter', '', '[close] = [b];'],
+  ])('keeps the original handler from a %s', (_, declaration, assignment) => {
+    const input = `${imp('PopoverModal')}
+      const a = () => record('original');
+      const b = () => record('replacement');
+      export function Demo(close = a) {
+        ${declaration && `{ ${declaration}`}
+        const element = <PopoverModal onClose={close} />;
+        ${assignment}
+        return element;
+        ${declaration && '}'}
+      }
+    `;
+    const { output } = run(input);
+    const { outputText } = ts.transpileModule(output, {
+      compilerOptions: { jsx: ts.JsxEmit.React, jsxFactory: 'createElement', module: ts.ModuleKind.CommonJS },
+      fileName: 'fixture.tsx',
+    });
+    const exports = {} as { Demo: () => { onOpenChange: (open: boolean) => void } };
+    const calls: string[] = [];
+    new Function('require', 'exports', 'createElement', 'record', outputText)(
+      () => ({ PopoverModal: 'popover' }),
+      exports,
+      (_component: string, props: unknown) => props,
+      (name: string) => calls.push(name),
+    );
+    const handler = exports.Demo().onOpenChange;
+    handler(true);
+    expect(calls).toEqual([]);
+    handler(false);
+    expect(calls).toEqual(['original']);
+  });
+});
+
+it('does not rewrap a captured Tabs handler on a second migration', () => {
+  const input = `${imp('Tabs')}let select = first; const tab = <Tabs onChange={select} />; select = second;`;
+  const { output } = run(input);
+  expect(output).toContain('capturedHandler');
+  expect(run(output).output).toBe(output);
+});
+
 describe('controlled-props: flagged (changed, needs a look)', () => {
   it('handler that reads the old React event beyond target.value gets details.event and a flag', () => {
     const { output, report } = run(
@@ -280,6 +325,20 @@ describe('controlled-props: left untouched and listed', () => {
     const { output, report } = run(input);
     expect(output).toBe(input);
     expect(report.skipped.map((site: Site) => site.reason)).toEqual(['ambiguous-same-name-callback']);
+  });
+
+  it('flags a reassigned Tabs callback even if its initializer looks current', () => {
+    const input = `${imp('Tabs')}let change: (value: string, event: React.SyntheticEvent) => void = () => {};
+change = (_value, event) => event.stopPropagation();
+<Tabs onValueChange={change} />;`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: Site) => site.reason)).toEqual(['ambiguous-same-name-callback']);
+  });
+
+  it('migrates DropdownMenu open state and invokes its legacy toggle only for a close request', () => {
+    const { output } = run(`${imp('DropdownMenu')}<DropdownMenu isOpen={visible} toggleIsOpen={toggle} />`);
+    expect(output).toBe(`${imp('DropdownMenu')}<DropdownMenu open={visible} onOpenChange={(open) => { if (!open) toggle?.(); }} />`);
   });
 
   it('ignores components not imported from Vanguard, and Modal/Drawer onClose (D8)', () => {

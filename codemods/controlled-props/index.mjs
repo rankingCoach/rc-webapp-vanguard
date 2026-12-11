@@ -195,31 +195,49 @@ const rewriteInline = (fn, handler, sf, checker) => {
   return { text: `${asyncKw}(${newParams.join(', ')}) => ${body}`, flags };
 };
 
+const CAPTURED_HANDLER = 'capturedHandler';
 const CHANGE_DETAIL_KEYS = new Set(['reason', 'event', 'source', 'cancel', 'canceled']);
 
 const propertyName = (node) =>
   node && (ts.isIdentifier(node) || ts.isStringLiteral(node)) ? node.text : undefined;
 
+const isConstVariable = (declaration) =>
+  declaration && ts.isVariableDeclaration(declaration) && Boolean(declaration.parent.flags & ts.NodeFlags.Const);
+
+const localDeclaration = (expr, checker) => {
+  const value = ts.skipOuterExpressions(expr);
+  return ts.isIdentifier(value) ? checker.getSymbolAtLocation(value)?.valueDeclaration : undefined;
+};
+
 const callbackAt = (expr, checker) => {
   const value = ts.skipOuterExpressions(expr);
   if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return value;
-  if (!ts.isIdentifier(value)) return undefined;
-  const declaration = checker.getSymbolAtLocation(value)?.valueDeclaration;
+  if (ts.isCallExpression(value) && value.arguments.length === 1 && ts.isParenthesizedExpression(value.expression)) {
+    const factory = value.expression.expression;
+    if (ts.isArrowFunction(factory) && factory.parameters.length === 1 &&
+        propertyName(factory.parameters[0].name) === CAPTURED_HANDLER && ts.isArrowFunction(factory.body))
+      return factory.body;
+  }
+  const declaration = localDeclaration(value, checker);
   if (declaration && ts.isFunctionDeclaration(declaration)) return declaration;
-  const init = declaration && ts.isVariableDeclaration(declaration) && declaration.initializer;
+  const init = isConstVariable(declaration) && declaration.initializer;
   return init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) ? init : undefined;
 };
 
 /** The retained Tabs callback name needs evidence from the second argument, independent of its spelling. */
 const sameNameShape = (expr, checker) => {
+  const declaration = localDeclaration(expr, checker);
+  if (declaration && ts.isVariableDeclaration(declaration) && !isConstVariable(declaration)) return 'mutable';
   const fn = callbackAt(expr, checker);
   if (!fn) return 'unknown';
   const parameter = fn.parameters[1];
   if (!parameter) return fn.parameters.some((p) => p.dotDotDotToken) ? 'unknown' : 'current';
   if (ts.isObjectBindingPattern(parameter.name)) {
-    const keys = parameter.name.elements.map((binding) =>
-      binding.dotDotDotToken ? undefined : propertyName(binding.propertyName ?? binding.name),
-    );
+    const bindings = parameter.name.elements;
+    const keys = bindings
+      .filter((binding) => !binding.dotDotDotToken)
+      .map((binding) => propertyName(binding.propertyName ?? binding.name));
+    if (keys.length === 0 && bindings.length > 0) return 'unknown';
     if (keys.some((key) => key && !CHANGE_DETAIL_KEYS.has(key))) return 'legacy-destructuring';
     return keys.every((key) => CHANGE_DETAIL_KEYS.has(key)) ? 'current' : 'unknown';
   }
@@ -258,19 +276,33 @@ const literalSpreadProps = (attributes) => {
   return props;
 };
 
+const writtenBindings = (sf, checker) => {
+  const bindings = new Set();
+  const visit = (node) => {
+    if (ts.isIdentifier(node) && ts.isWriteAccess(node)) {
+      const symbol = ts.isShorthandPropertyAssignment(node.parent)
+        ? checker.getShorthandAssignmentValueSymbol(node.parent)
+        : checker.getSymbolAtLocation(node);
+      if (symbol) bindings.add(symbol);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return bindings;
+};
+
 /** Only declarations that resolve to an initialized local function can use a direct call. */
 const isLocalFunction = (checker, expr) => {
-  if (!ts.isIdentifier(expr)) return false;
-  const declaration = checker.getSymbolAtLocation(expr)?.valueDeclaration;
+  const declaration = localDeclaration(expr, checker);
   if (!declaration) return false;
   if (ts.isFunctionDeclaration(declaration) || ts.isFunctionExpression(declaration)) return Boolean(declaration.body);
-  if (!ts.isVariableDeclaration(declaration) || !(declaration.parent.flags & ts.NodeFlags.Const)) return false;
+  if (!isConstVariable(declaration)) return false;
   const init = declaration.initializer;
   return Boolean(init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)));
 };
 
 /** `defined`: the handler is known to be a function; otherwise it may be an optional prop and is called with `?.`. */
-const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new Set()) => {
+const buildAdapter = (exprText, isSimple, handler, defined, taken, capture) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
   const first = freeName(firstParamName(handler), taken);
@@ -292,13 +324,13 @@ const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new 
     if (kind.startsWith('wrap:')) return `{ ${kind.slice('wrap:'.length)}: ${first} }`;
     throw new Error(`unknown arg kind ${kind}`);
   });
-  const callee = isSimple ? exprText : `(${exprText})`;
-  const call = `${callee}${defined ? '' : '?.'}(${argExprs.join(', ')})`;
+  const callee = capture ? CAPTURED_HANDLER : isSimple ? exprText : `(${exprText})`;
+  const call = `${callee}${defined && !capture ? '' : '?.'}(${argExprs.join(', ')})`;
   const usesFirst = handler.open || handler.args.some((kind) => kind === 'next' || kind.startsWith('wrap:'));
   const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? [details] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
   const text = handler.open ? `(${paramText}) => { if (!${first}) ${call}; }` : `(${paramText}) => ${call}`;
-  return { text, flags };
+  return { text: capture ? `((${CAPTURED_HANDLER}) => ${text})(${exprText})` : text, flags };
 };
 
 export const createTransform =
@@ -320,6 +352,7 @@ export const createTransform =
     if (!locals.size) return text;
     const edits = [];
     let checker;
+    let writes;
 
     const handleElement = (el) => {
       if (!ts.isIdentifier(el.tagName)) return;
@@ -343,7 +376,7 @@ export const createTransform =
           for (const expr of [jsxExpression(byName.get(from)), spread.get(from)]) {
             if (!expr) continue;
             const shape = sameNameShape(expr, (checker ??= checkerFor(sf)));
-            if (shape.startsWith('legacy') || (!checkSameName && shape === 'unknown')) relevant.push(from);
+            if (shape.startsWith('legacy') || shape === 'mutable' || (!checkSameName && shape === 'unknown')) relevant.push(from);
           }
         }
         report.skip(file, line, 'spread-props', `${component}${relevant.length ? `: ${relevant.join(', ')} visible` : ''}`);
@@ -388,8 +421,8 @@ export const createTransform =
             report.skip(file, line, 'legacy-same-name-callback', where);
             continue;
           }
-          if (shape === 'unknown') {
-            if (!checkSameName || ts.isArrowFunction(expr) || ts.isFunctionExpression(expr))
+          if (shape === 'unknown' || shape === 'mutable') {
+            if (shape === 'mutable' || !checkSameName || ts.isArrowFunction(expr) || ts.isFunctionExpression(expr))
               report.skip(file, line, 'ambiguous-same-name-callback', where);
             continue;
           }
@@ -402,7 +435,19 @@ export const createTransform =
             result = { text: null, flags: [] };
             mode = 'rename';
           } else {
-            result = buildAdapter(expr.getText(sf), isSimple, handler, isLocalFunction(checker, expr), identifiersIn(expr));
+            const binding = ts.skipOuterExpressions(expr);
+            let capture = false;
+            if (ts.isIdentifier(binding)) {
+              // TypeScript versions without its write-access helper conservatively capture identifier adapters.
+              if (!ts.isWriteAccess) capture = true;
+              else {
+                writes ??= writtenBindings(sf, checker);
+                capture = writes.has(checker.getSymbolAtLocation(binding));
+              }
+            }
+            result = buildAdapter(
+              expr.getText(sf), isSimple, handler, isLocalFunction(checker, expr), identifiersIn(expr), capture,
+            );
             mode = 'adapter';
           }
         }

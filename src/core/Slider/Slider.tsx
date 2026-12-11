@@ -10,7 +10,7 @@ import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '.
 import { useFieldBinding } from '../../primitives/react/form/use-field-binding';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
 import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
-import { HIDDEN_INPUT_STYLE, type SliderValue, useOwnSlider, valueToPercent } from './use-own-slider';
+import { HIDDEN_INPUT_STYLE, type SliderCommitHandler, type SliderValue, useOwnSlider, valueToPercent } from './use-own-slider';
 
 /** Why the value changed and the index of the thumb moved by an interaction. */
 export type SliderChangeDetails =
@@ -34,7 +34,7 @@ export interface SliderProps {
   max: number;
   step?: number;
   marks?: { value: number; label: string }[];
-  onChangeCommitted?: (event: React.SyntheticEvent | Event, value: number) => void;
+  onChangeCommitted?: SliderCommitHandler;
   /**
    * Reports a single value or a range. An unset form value is reported as undefined on synchronization.
    * Cancel a user request to keep the thumb and bound field at their current values.
@@ -166,7 +166,7 @@ interface OwnSliderProps {
   value: SliderValue | undefined;
   marks?: { value: number; label: string }[];
   onChange: (event: Event, value: SliderValue, activeThumb: number) => boolean;
-  onChangeCommitted?: (event: React.SyntheticEvent | Event, value: number) => void;
+  onChangeCommitted?: SliderCommitHandler;
   disabled?: boolean;
   valueLabelDisplay: 'auto' | 'on' | 'off';
 }
@@ -187,7 +187,7 @@ const OwnSlider = (props: OwnSliderProps) => {
     marks: marksProp ?? false,
     disabled,
     onChange,
-    onChangeCommitted: onChangeCommitted as never,
+    onChangeCommitted,
     rootRef: props.rootRef as never,
   });
   const marked = s.marks.length > 0 && s.marks.some((m) => m.label);

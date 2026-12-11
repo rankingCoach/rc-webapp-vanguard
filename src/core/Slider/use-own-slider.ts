@@ -215,8 +215,9 @@ export const useOwnSlider = (params: UseOwnSliderParams) => {
     newValue = clamp(newValue, min, max);
     const requestedValue = newValue;
     if (range) newValue = setValueIndex(values, requestedValue, index);
-    if (!requestChange(event, newValue, index)) return;
-    if (Array.isArray(newValue)) focusThumb(sliderRef, newValue.indexOf(requestedValue));
+    const activeIndex = Array.isArray(newValue) ? newValue.indexOf(requestedValue) : index;
+    if (!requestChange(event, newValue, activeIndex)) return;
+    if (range) focusThumb(sliderRef, activeIndex);
     setValueState(newValue);
     setFocusedThumbIndex(index);
     onChangeCommitted?.(event, newValue);

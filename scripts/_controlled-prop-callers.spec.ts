@@ -89,6 +89,19 @@ describe('controlled-prop caller gate', () => {
       ]);
     });
 
+    it('reports a mutable same-name handler and accepts known change details with rest destructuring', () => {
+      write('core/Tabs/index.ts', 'export const Tabs = (props: unknown) => null;');
+      write('common/Mutable.tsx', `import { Tabs } from '@vanguard/Tabs';
+        let change: (value: string, event: React.SyntheticEvent) => void = () => {};
+        change = (_, event) => event.stopPropagation();
+        export const Demo = () => <Tabs onValueChange={change} />;`);
+      write('common/Current.tsx', `import { Tabs } from '@vanguard/Tabs';
+        export const Demo = () => <Tabs onValueChange={(_, { reason, ...details }) => record(reason, details.source)} />;`);
+      expect(findOldNameSites(src, ['Tabs']).map((site: { file: string }) => site.file)).toEqual([
+        path.join('common', 'Mutable.tsx'),
+      ]);
+    });
+
     it('passes the new names, and ignores a same-named component from elsewhere', () => {
       write(
         'common/Editor/Editor.tsx',
