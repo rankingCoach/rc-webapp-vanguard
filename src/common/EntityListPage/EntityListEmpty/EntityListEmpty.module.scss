@@ -1,0 +1,69 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: $x8 $x2;
+
+  // Design language: the one empty block (SWP-08 note 3, src/styles/_design-language.scss `empty-block`)
+  @include design-language {
+    @include empty-block;
+  }
+}
+
+// Tinted circle behind the consumer-supplied icon so the empty state reads as a
+// designed block rather than a bare line of text. The tint is `--fn-divider-gl`
+// (n200 light / n800 dark), NOT `--fn-bg-disabled` — that one is n400, a mid
+// slate, and every caller here passes a Vanguard `Icon`, which paints itself
+// `var(--n900)` unless handed a `color` prop. The two together read as a dark
+// glyph on a dark-gray disc. `color` below only reaches icons that honour
+// `currentColor`; a Vanguard `Icon` needs its `color` prop set by the caller.
+.iconCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: $x3;
+  border-radius: 50%;
+  background: var(--fn-divider-gl);
+  color: var(--fn-fg-light);
+
+  @include design-language {
+    @include empty-block-disc(neutral);
+    margin-bottom: 0;
+  }
+}
+
+.title {
+  margin-bottom: $x1;
+
+  @include design-language {
+    @include empty-block-title;
+    margin-bottom: 0;
+  }
+}
+
+.description {
+  max-width: 360px;
+  color: var(--fn-fg-light);
+
+  @include design-language {
+    @include empty-block-text;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $x1;
+  margin-top: $x3;
+
+  @include design-language {
+    margin-top: $x0_5;
+  }
+}
