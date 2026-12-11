@@ -237,7 +237,10 @@
  
    &.button-primary {
      @include buttonProps(primary);
-     @include design-language-focus-color(var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor)));
+
+     &:where(:not(.inverted)) {
+       @include design-language-focus-color(var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor)));
+     }
 
      &:not(.inverted):not(:disabled):not(.disabled) {
        @include design-language {
@@ -261,7 +264,11 @@
  
    &.button-shimmer {
      @include buttonProps($name: shimmer);
-     @include design-language-focus-color(var(--button-shimmer-focus-outline-color, var(--vgk-button-shimmer-focus-color, currentColor)));
+
+     &:where(:not(.inverted)) {
+       @include design-language-focus-color(var(--button-shimmer-focus-outline-color, var(--vgk-button-shimmer-focus-color, currentColor)));
+     }
+
      border-radius: calc(var(--border-radius) * 3);
  
      &:not(:disabled) {

@@ -52,6 +52,43 @@ export const FocusAccent: Story = {
   },
 };
 
+const invertedFocus = (type: ButtonTypes.primary | ButtonTypes.shimmer): Story => ({
+  render: () => (
+    <div style={{
+      [`--button-${type}-focus-outline-color`]: '#123456',
+      [`--button-${type}-inverted-focus-outline-color`]: '#e0f0ff',
+    } as CSSProperties}>
+      <Button type={type} inverted translate={false}>Inverted {type}</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    const button = within(canvasElement).getByRole('button', { name: `Inverted ${type}` });
+    const transition = button.style.transition;
+    button.style.transition = 'none';
+    document.body.removeAttribute(attribute);
+
+    try {
+      await userEvent.tab();
+      await expect(button).toHaveFocus();
+      await expect(button.matches(':focus-visible')).toBe(true);
+      await expect(getComputedStyle(button).outlineColor).toBe('rgb(224, 240, 255)');
+
+      document.body.setAttribute(attribute, '');
+      await expect(button).toHaveFocus();
+      await expect(getComputedStyle(button).outlineColor).toBe('rgb(224, 240, 255)');
+    } finally {
+      button.style.transition = transition;
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  },
+});
+
+export const InvertedPrimaryFocus: Story = invertedFocus(ButtonTypes.primary);
+export const InvertedShimmerFocus: Story = invertedFocus(ButtonTypes.shimmer);
+
 export const SurfaceEffects: Story = {
   beforeEach: enableDesignLanguage,
   render: () => (
