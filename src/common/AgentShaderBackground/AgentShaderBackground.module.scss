@@ -1,0 +1,67 @@
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+// Fade mode: the shader's wrapper is sized by the component (heightVh or the
+// per-frame resolveHeightPx). Width follows the container — no hardcoded
+// min-width, so on compact/mobile layouts we don't render offscreen pixels at
+// devicePixelRatio cost for a purely decorative background.
+.fadeRoot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+
+  // Bottom fade: solid `--ado-chat-background` at the very bottom dissolving into
+  // transparent over the bottom quarter of the element. The first 10% stays fully
+  // solid and the alpha steps are eased (held high low-down, dropping faster
+  // toward the top) so the transition is slower at the bottom.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 25%;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(var(--ado-chat-background-rgb), 1) 0%,
+      rgba(var(--ado-chat-background-rgb), 1) 10%,
+      rgba(var(--ado-chat-background-rgb), 0.82) 28%,
+      rgba(var(--ado-chat-background-rgb), 0.55) 50%,
+      rgba(var(--ado-chat-background-rgb), 0.28) 72%,
+      rgba(var(--ado-chat-background-rgb), 0.1) 88%,
+      rgba(var(--ado-chat-background-rgb), 0) 100%
+    );
+  }
+}
+
+// Soft fade-out into the conversation bg. Reads `--ado-shader-fade-bg-rgb`
+// from any ancestor (set on AdoAi's chat panel alongside
+// `--color-conversation-bg`), with the light conversation-bg as the fallback.
+// Callers can also override via the component's `fadeBgRgb` prop, which is
+// applied as an inline `--ado-shader-fade-bg-rgb` on the wrapper.
+.fadeOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgb(var(--ado-shader-fade-bg-rgb, 245, 249, 255)) 0%,
+    rgba(var(--ado-shader-fade-bg-rgb, 245, 249, 255), 0) 45%
+  );
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
