@@ -1,10 +1,15 @@
 
 import React from "react";
-import {  waitFor } from "@testing-library/react";
-import { render, appScreen } from "@test-utils/test-utils";
+import { describe, test } from "vitest";
+import {
+  makeListPageTestStore,
+  renderWithListStore as render,
+  withListPageRedux,
+} from "@test-utils/list-page-redux-container";
 
-import { ListPageDateRangePicker } from "./ListPageDateRangePicker";
-import { makeListPageTestStore } from "../list-page.test-store";
+import { ListPageDateRangePicker as ListPageDateRangePickerView } from "./ListPageDateRangePicker";
+
+const ListPageDateRangePicker = withListPageRedux(ListPageDateRangePickerView as any) as any;
 
 describe("ListPageDateRangePicker component tests", () => {
 

@@ -1,6 +1,6 @@
 import React from "react";
-import { waitFor } from "@testing-library/react";
-import { render, appScreen } from "@test-utils/test-utils";
+import { render } from "@testing-library/react";
+import { describe, test } from "vitest";
 
 import { ListPageHeader } from "./ListPageHeader";
 

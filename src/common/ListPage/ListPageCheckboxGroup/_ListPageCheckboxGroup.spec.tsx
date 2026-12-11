@@ -1,10 +1,15 @@
 
 import React from "react";
-import {  waitFor } from "@testing-library/react";
-import { render, appScreen } from "@test-utils/test-utils";
+import { describe, test } from "vitest";
+import {
+  makeListPageTestStore,
+  renderWithListStore as render,
+  withListPageRedux,
+} from "@test-utils/list-page-redux-container";
 
-import { ListPageCheckboxGroup } from "./ListPageCheckboxGroup";
-import { makeListPageTestStore } from "../list-page.test-store";
+import { ListPageCheckboxGroup as ListPageCheckboxGroupView } from "./ListPageCheckboxGroup";
+
+const ListPageCheckboxGroup = withListPageRedux(ListPageCheckboxGroupView as any) as any;
 import { ListPageCheckboxFilter } from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
 
 describe("ListPageCheckboxGroup component tests", () => {
