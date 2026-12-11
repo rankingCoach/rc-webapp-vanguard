@@ -1,5 +1,9 @@
 import { devWarn } from '../_internal/dev-build';
-import { DEFAULT_VANGUARD_ENVIRONMENT, useVanguardEnvironment, type VanguardEnvironment } from './VanguardEnvironment';
+import {
+  useIsVanguardEnvironmentProvided,
+  useVanguardEnvironment,
+  type VanguardEnvironment,
+} from './VanguardEnvironment';
 
 let hasWarned = false;
 
@@ -9,17 +13,22 @@ export const resetMissingEnvironmentWarning = (): void => {
 };
 
 /**
- * The environment for the formatting hooks. Without a VanguardEnvironmentProvider (the context still holds the
- * defaults object itself; a provider always holds a merged copy) a development build warns once that it formats with
- * the de/EUR defaults. Silent in production (consumer's `NODE_ENV`, see dev-build.ts) and under `NODE_ENV=test`, so
- * specs that render without a provider stay quiet.
+ * The environment for the formatting hooks. Without a VanguardEnvironmentProvider a development build warns once that
+ * the hook formats with the defaults, naming only the defaults it uses (`defaultsUsed`); a call that uses none (explicit
+ * arguments) neither warns nor spends the one warning (R1 review 8 finding 6). Silent in production (consumer's
+ * `NODE_ENV`, see dev-build.ts) and under `NODE_ENV=test`, so specs that render without a provider stay quiet.
  */
-export const useFormattingEnvironment = (hookName: string): VanguardEnvironment => {
+export const useFormattingEnvironment = (
+  hookName: string,
+  defaultsUsed: ReadonlyArray<'locale' | 'currency'>,
+): VanguardEnvironment => {
   const environment = useVanguardEnvironment();
-  if (environment === DEFAULT_VANGUARD_ENVIRONMENT && !hasWarned && process.env.NODE_ENV !== 'test') {
+  const provided = useIsVanguardEnvironmentProvided();
+  if (!provided && defaultsUsed.length > 0 && !hasWarned && process.env.NODE_ENV !== 'test') {
     hasWarned = true;
+    const defaults = defaultsUsed.map((key) => `${key} ${environment[key]}`).join(', ');
     devWarn(
-      `Vanguard: ${hookName} ran without a VanguardEnvironmentProvider and formats with the defaults (locale ${environment.locale}, currency ${environment.currency}). Mount VanguardEnvironmentProvider at the app root and in every separate React root.`,
+      `Vanguard: ${hookName} ran without a VanguardEnvironmentProvider and formats with the defaults (${defaults}). Mount VanguardEnvironmentProvider at the app root and in every separate React root.`,
     );
   }
   return environment;

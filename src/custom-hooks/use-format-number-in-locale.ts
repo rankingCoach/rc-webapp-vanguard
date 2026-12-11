@@ -12,7 +12,7 @@ export const useFormatNumberInLocale = (): {
   change: (current: number, previous?: number) => string | undefined;
   locale: string;
 } => {
-  const { locale } = useFormattingEnvironment('useFormatNumberInLocale');
+  const { locale } = useFormattingEnvironment('useFormatNumberInLocale', ['locale']);
 
   return {
     abbreviate: (value) => abbreviateNumberInLocale(value, locale),
