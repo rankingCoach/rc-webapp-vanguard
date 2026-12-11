@@ -1,0 +1,33 @@
+@import "@styles/spacings";
+
+.line {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+// One row (status left, actions right) where it fits; in a narrow canvas the actions move below the status instead
+// of pushing the row out of the pane.
+.compact {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+  padding: $x1 $x2;
+  border-bottom: 1px solid var(--fn-divider-gl);
+  background: var(--fn-bg-surface);
+}
