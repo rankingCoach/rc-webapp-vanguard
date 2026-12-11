@@ -28,6 +28,7 @@ import {
   type ValueChangeHandler,
   withoutCancel,
 } from '../../../primitives/core/change-details';
+import type { SelectValueChangeRequest } from '../../../primitives/react/TextField/SelectTextField';
 import { type FieldBinding, useFieldBinding } from '../../../primitives/react/form/use-field-binding';
 import { Skeleton } from '../../../primitives/react/Skeleton/Skeleton';
 import { useResolvedFormConfig } from '../../Form/use-resolved-form-config';
@@ -345,7 +346,12 @@ const SmallSelectChevron = ({ className }: { className?: string }) => (
  * Component: InputBase
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const InputBaseControl = (props: rcInputBaseProps & { onValueChange?: InputBaseValueChangeHandler }) => {
+export const InputBaseControl = (
+  props: rcInputBaseProps & {
+    onValueChange?: InputBaseValueChangeHandler;
+    onBeforeSelectValueChange?: SelectValueChangeRequest;
+  },
+) => {
   const {
     id,
     className,
@@ -389,6 +395,7 @@ export const InputBaseControl = (props: rcInputBaseProps & { onValueChange?: Inp
     onClick,
     onChange,
     onValueChange,
+    onBeforeSelectValueChange,
     onStepUpNumericClick,
     onStepDownNumericClick,
     testId,
@@ -843,6 +850,7 @@ export const InputBaseControl = (props: rcInputBaseProps & { onValueChange?: Inp
       select,
       SelectProps: {
         renderValue: selectRenderValue,
+        ...(onBeforeSelectValueChange ? { onBeforeValueChange: onBeforeSelectValueChange } : {}),
         onOpen: onSelectMenuOpen,
         onClose: onSelectMenuClose,
         ...(isSmall ? { IconComponent: SmallSelectChevron } : {}),

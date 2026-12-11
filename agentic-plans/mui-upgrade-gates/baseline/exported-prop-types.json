@@ -196,6 +196,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails); codemod controlled-props"
         }
+      ],
+      "Select": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails with option); codemod controlled-props"
+        }
       ]
     }
   }

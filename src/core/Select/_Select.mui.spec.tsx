@@ -12,7 +12,9 @@ import React from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { fireEvent, render, screen, waitFor, within } from '../../../test-utils/test-utils';
-import { Select, SelectOptionProp, SelectOptionsComponentProps } from './Select';
+// The WordPress entry retains this contract, including the legacy change event.
+import { Select } from '../../wordpress/Select';
+import { SelectOptionProp, SelectOptionsComponentProps } from './Select';
 
 const LintCustom277 = (p: SelectOptionsComponentProps) => <i data-testid="in-render">{`${p.title}|${p.value}`}</i>;
 

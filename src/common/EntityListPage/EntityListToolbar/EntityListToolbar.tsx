@@ -119,8 +119,8 @@ export const EntityListToolbar = (props: EntityListToolbarProps) => {
               options={sortSelectOptions}
               // Suppresses the "Optional" label suffix; the sort selector always carries a value.
               required
-              onChange={(event) => {
-                const newKey = String(event.target.value);
+              onValueChange={(value) => {
+                const newKey = String(value);
                 if (newKey) onSortChange({ ...sort, key: newKey });
               }}
             />

@@ -80,8 +80,8 @@ export const Pager = ({
               value={String(pageSize ?? '')}
               options={pageSizeSelectOptions}
               translateOptions={false}
-              onChange={(event) => {
-                const next = Number(event.target.value);
+              onValueChange={(value) => {
+                const next = Number(value);
                 if (Number.isFinite(next) && next > 0) onPageSizeChange?.(next);
               }}
             />

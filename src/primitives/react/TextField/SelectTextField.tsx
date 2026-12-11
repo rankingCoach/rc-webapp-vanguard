@@ -14,6 +14,12 @@ type AnyProps = Record<string, any>;
 const SELECTED_MOUSE_UP_DELAY = 400;
 const UNSELECTED_MOUSE_UP_DELAY = 200;
 
+export type SelectValueChangeRequest = (
+  value: unknown,
+  event: Event,
+  reason: 'item-press' | 'list-navigation' | 'input-change',
+) => boolean;
+
 /** Props as MUI v9 TextField receives them after Vanguard's legacy-slot mapping (MuiTextField.tsx). */
 export interface SelectTextFieldProps extends AnyProps {
   id?: string;
@@ -128,6 +134,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     renderValue,
     onOpen,
     onClose,
+    onBeforeValueChange,
     IconComponent = ArrowDropDown,
     MenuProps = {},
     displayEmpty = false,
@@ -266,15 +273,23 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
 
   const childrenArray = React.Children.toArray(children) as React.ReactElement<AnyProps>[];
 
-  const handleValueChange = (event: React.SyntheticEvent, child: React.ReactElement<AnyProps>, newValue: unknown) => {
+  const handleValueChange = (
+    event: React.SyntheticEvent,
+    child: React.ReactElement<AnyProps>,
+    newValue: unknown,
+    reason: 'item-press' | 'list-navigation',
+    activationEvent?: Event,
+  ) => {
+    const nativeEvent = event.nativeEvent ?? (event as unknown as Event);
+    if (onBeforeValueChange?.(newValue, activationEvent ?? nativeEvent, reason) === false) return false;
     if (!isControlled) setValueState(newValue);
     if (onChange) {
-      const nativeEvent = (event as React.SyntheticEvent).nativeEvent ?? (event as unknown as Event);
       const Ctor = nativeEvent.constructor as new (type: string, init: Event) => Event;
       const cloned = new Ctor(nativeEvent.type, nativeEvent);
       Object.defineProperty(cloned, 'target', { writable: true, value: { value: newValue, name } });
       onChange(cloned, child);
     }
+    return true;
   };
 
   const scheduleMouseUpSelection = () => {
@@ -355,7 +370,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     const index = typeahead.current.type(event.key, options, selectedIndex);
     if (index !== -1) {
       const matched = options[index];
-      if (!areEqualValues(value, matched.value)) handleValueChange(event, matched.child, matched.value);
+      if (!areEqualValues(value, matched.value)) handleValueChange(event, matched.child, matched.value, 'list-navigation');
       return true;
     }
     if (event.key !== ' ') resetTypeahead();
@@ -412,7 +427,16 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         else displaySingle = child.props.children;
       }
     }
+    let activationEvent: Event | undefined;
+    const rememberActivation = (event: Event) => {
+      activationEvent = event;
+      queueMicrotask(() => {
+        if (activationEvent === event) activationEvent = undefined;
+      });
+    };
     const onItemClick = (event: React.MouseEvent<HTMLElement>) => {
+      const press = event.detail === 0 ? activationEvent : undefined;
+      activationEvent = undefined;
       didPointerDownOnItem.current = false;
       if (!event.currentTarget.hasAttribute('tabindex')) return;
       let newValue: unknown;
@@ -426,7 +450,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         newValue = child.props.value;
       }
       child.props.onClick?.(event);
-      if (value !== newValue) handleValueChange(event, child, newValue);
+      if (value !== newValue && !handleValueChange(event, child, newValue, 'item-press', press)) return;
       if (!multiple) update(false, event);
     };
     return React.cloneElement(child, {
@@ -449,6 +473,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         const blockSelected = !selection.current.allowSelectedMouseUp && selected;
         const blockUnselected = !selection.current.allowUnselectedMouseUp && !selected;
         if (blockSelected || blockUnselected) return;
+        if (onBeforeValueChange) rememberActivation(event.nativeEvent);
         event.currentTarget.click();
       },
       onKeyUp: (event: React.KeyboardEvent) => {
@@ -457,7 +482,11 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
       },
       onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
         child.props.onKeyDown?.(event);
-        if (event.key === ' ' && event.target === event.currentTarget && !event.defaultPrevented) {
+        if (event.target !== event.currentTarget || event.defaultPrevented) return;
+        if (onBeforeValueChange && (event.key === 'Enter' || event.key === ' ')) {
+          rememberActivation(event.nativeEvent);
+        }
+        if (event.key === ' ') {
           event.preventDefault();
           if (!event.repeat) event.currentTarget.click();
         }
@@ -672,7 +701,8 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         aria-hidden
         onChange={(event) => {
           const child = childrenArray.find((c) => c.props.value === event.target.value);
-          if (child === undefined) return;
+          if (child === undefined || onBeforeValueChange?.(child.props.value, event.nativeEvent, 'input-change') === false)
+            return;
           if (!isControlled) setValueState(child.props.value);
           onChange?.(event, child);
         }}
