@@ -28,6 +28,7 @@ export type VanguardKnobId =
   | 'dl.surface'
   | 'dl.dangerActionHoverBase'
   | 'dl.accentRgb'
+  | 'dl.accentStrongFallback'
   | 'dl.accentStrong'
   | 'dl.ctlRadius'
   | 'dl.ctlCorner'
@@ -101,6 +102,7 @@ export type VanguardKnobId =
   | 'dl.r2xl'
   | 'dl.rPill'
   | 'dl.shellFg'
+  | 'dl.shellMutedFallback'
   | 'dl.shellMuted'
   | 'dl.shellSelectedBg'
   | 'dl.shellSelectedFg'
@@ -108,6 +110,7 @@ export type VanguardKnobId =
   | 'dl.shellSelectedRing'
   | 'dl.shellItemRadius'
   | 'dl.adoStrong'
+  | 'dl.cloudBaseFallback'
   | 'dl.cloudBase'
   | 'dl.controlFill'
   | 'dl.controlFillHov'
@@ -535,6 +538,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.surface': '--dl-surface',
   'dl.dangerActionHoverBase': '--dl-danger-action-hover-base',
   'dl.accentRgb': '--dl-accent-rgb',
+  'dl.accentStrongFallback': '--dl-accent-strong-fallback',
   'dl.accentStrong': '--dl-accent-strong',
   'dl.ctlRadius': '--dl-ctl-radius',
   'dl.ctlCorner': '--dl-ctl-corner',
@@ -608,6 +612,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.r2xl': '--dl-r-2xl',
   'dl.rPill': '--dl-r-pill',
   'dl.shellFg': '--dl-shell-fg',
+  'dl.shellMutedFallback': '--dl-shell-muted-fallback',
   'dl.shellMuted': '--dl-shell-muted',
   'dl.shellSelectedBg': '--dl-shell-selected-bg',
   'dl.shellSelectedFg': '--dl-shell-selected-fg',
@@ -615,6 +620,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.shellSelectedRing': '--dl-shell-selected-ring',
   'dl.shellItemRadius': '--dl-shell-item-radius',
   'dl.adoStrong': '--dl-ado-strong',
+  'dl.cloudBaseFallback': '--dl-cloud-base-fallback',
   'dl.cloudBase': '--dl-cloud-base',
   'dl.controlFill': '--dl-control-fill',
   'dl.controlFillHov': '--dl-control-fill-hov',

@@ -1,3 +1,5 @@
+import { ConnectionChip } from '@common/ConnectionChip/ConnectionChip';
+import { AccentThemeFrames } from '@common/DesignLanguageAccent/AccentThemeFrames/AccentThemeFrames';
 import { HoverableCard } from '@common/HoverableCard/HoverableCard';
 import { ToggleChip } from '@common/ToggleChip/ToggleChip';
 import { WaitRing } from '@common/WaitRing/WaitRing';
@@ -339,5 +341,69 @@ const scoreStates = (scheme: Scheme): StoryObj => ({
 
 export const ScoresLight = scoreStates('light');
 export const ScoresDark = scoreStates('dark');
+
+const shellStates = (scheme: Scheme): StoryObj => ({
+  globals: { theme: scheme },
+  beforeEach: activateDesignLanguage,
+  render: () => (
+    <AccentThemeFrames width="390px">
+      <span data-testid="shell-text" style={{ color: 'var(--dl-shell-fg)' }}>Shell text</span>
+      <span data-testid="shell-muted" style={{ color: 'var(--dl-shell-muted)' }}>Muted shell text</span>
+      <ConnectionChip testId="accent-chip" tone="accent" text="Primary account" translate={false} />
+      <StatusBadge status="neutral" text="Idle" translate={false} />
+    </AccentThemeFrames>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
+    const canvas = within(canvasElement);
+    const frame = canvas.getByTestId('accent-theme-rc');
+    const page = frame.parentElement!;
+    const sample = within(frame);
+    const isDark = scheme === 'dark';
+    const { style } = document.body;
+    const properties = [
+      '--shell-fg', '--shell-muted', '--fn-fg-light', '--fn-fg-lightest', '--p700', '--cloud-base',
+      '--n500', '--n500-rgb', '--fn-bg',
+    ];
+    const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+    for (const name of properties) style.setProperty(name, 'initial');
+
+    try {
+      const color = (value: string) => computedPaint('color', value);
+      const shellText = sample.getByTestId('shell-text');
+      const muted = sample.getByTestId('shell-muted');
+      const chip = sample.getByTestId('accent-chip');
+      const badge = sample.getByText('Idle').closest('[data-slot="status-badge"]')!;
+      await expect(getComputedStyle(shellText).color).toBe(color(isDark ? '#b9c5d8' : '#506586'));
+      await expect(getComputedStyle(muted).color).toBe(color(isDark ? '#b9c5d8' : '#869cc0'));
+      await expect(getComputedStyle(chip).color).toBe(color(isDark ? '#6db3ff' : '#00495d'));
+      await expect(getComputedStyle(page).backgroundColor).toBe(
+        computedPaint('backgroundColor', isDark ? '#090d17' : '#f5fcff'),
+      );
+      const neutralFill = (base: string) => computedPaint(
+        'backgroundColor',
+        `color-mix(in srgb, ${base} 10%, transparent)`,
+      );
+      await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill(isDark ? '#b9c5d8' : '#506586'));
+
+      style.setProperty('--shell-fg', '#123456');
+      style.setProperty('--fn-fg-lightest', '#556677');
+      style.setProperty('--p700', '#445566');
+      style.setProperty('--n500', '#667788');
+      await expect(getComputedStyle(shellText).color).toBe(color('#123456'));
+      await expect(getComputedStyle(muted).color).toBe(color('#556677'));
+      await expect(getComputedStyle(chip).color).toBe(color('#445566'));
+      await expect(getComputedStyle(badge).backgroundColor).toBe(neutralFill('#667788'));
+    } finally {
+      for (const [name, value, priority] of previous) {
+        if (value) style.setProperty(name, value, priority);
+        else style.removeProperty(name);
+      }
+    }
+  },
+});
+
+export const ShellLight = shellStates('light');
+export const ShellDark = shellStates('dark');
 
 export default { title: 'Vanguard/Configuration/Shared palette' };
