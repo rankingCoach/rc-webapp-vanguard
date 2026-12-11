@@ -589,7 +589,7 @@
       }
 
       &.MuiInputBase-multiline {
-        border-radius: var(--vgk-field-multiline-radius, 4px);
+        border-radius: var(--buttons-border-radius, var(--vgk-field-multiline-radius, 4px));
       }
     }
 
@@ -610,21 +610,23 @@
       }
 
       > .MuiFormHelperText-root {
-        position: absolute;
-        inset-inline-end: var(--vgk-textarea-counter-inline-inset, 0px);
-        inset-block-end: var(--vgk-textarea-counter-block-inset, 0px);
+        position: relative;
         margin: 0;
-        pointer-events: none;
-
-        a,
-        button {
-          pointer-events: auto;
-        }
 
         .vanguard-input-counter {
+          position: absolute;
+          inset-inline-end: var(--vgk-textarea-counter-inline-inset, 0px);
+          // The helper starts below the input box. Place the counter above that shared edge.
+          inset-block-end: calc(100% + var(--vgk-textarea-counter-block-inset, 0px));
+          margin: 0;
+          pointer-events: none;
           font-size: var(--vgk-textarea-counter-font-size, 12px);
           line-height: var(--vgk-textarea-counter-line-height, 14px);
           color: var(--fn-fg-light, #506586);
+        }
+
+        &:not(:has(.vanguard-input-info-text, .vanguard-input-helper-link-button)) .vanguard-input-bottom-container {
+          padding: 0;
         }
       }
     }
