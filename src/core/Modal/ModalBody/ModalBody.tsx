@@ -14,6 +14,8 @@ interface Props {
 
 export const ModalBody = (props: Props) => {
   const { padding, className, bgColor, innerRef, mode } = props;
+  const usesLegacyInset = padding === 24 ||
+    (typeof padding === 'string' && /^24px(?:\s+24px){0,3}$/i.test(padding.trim()));
   let extraProps = {};
 
   if (mode === 'fill') {
@@ -32,7 +34,7 @@ export const ModalBody = (props: Props) => {
       data-mode={mode}
       className={classNames('modal-body', className)}
       style={{
-        padding: padding !== undefined ? padding : '',
+        padding: usesLegacyInset ? 'var(--modal-body-legacy-padding, 24px)' : padding ?? '',
         backgroundColor: bgColor ?? '',
         ...extraProps,
       }}

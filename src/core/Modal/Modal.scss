@@ -168,6 +168,18 @@
 }
 
 
+.modal-body {
+  @include design-language {
+    --modal-body-legacy-padding: initial;
+  }
+}
+
+.modal-footer {
+  @include design-language {
+    --modal-footer-fullscreen-padding: initial;
+  }
+}
+
 // The standard dialog panel, including the variant with an outer-content wrapper.
 .rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
   @include design-language {
@@ -188,6 +200,7 @@
 
         > .modal-body {
           padding: var(--vgk-modal-body-padding, 0 32px);
+          --modal-body-legacy-padding: var(--vgk-modal-body-legacy-inset, 24px);
         }
       }
     }
@@ -197,6 +210,66 @@
       > .modal-content-wrapper > .modal-content {
         border-bottom-left-radius: var(--vgk-modal-docked-radius, 0);
         border-bottom-right-radius: var(--vgk-modal-docked-radius, 0);
+      }
+    }
+  }
+}
+
+.rc-modal.modal-fullscreen:not(
+  .modal-backdrop-immersive,
+  .modal-compact-enabled,
+  .modal-stacked,
+  .success-modal,
+  :is([data-slot="confirm-modal"], [data-slot="accept-modal"]) *
+) {
+  @include design-language {
+    > .modal-content,
+    > .modal-content-wrapper > .modal-content {
+      &:not(:has(.SplitView-left-component)) {
+        background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-surface, transparent));
+
+        > .modal-header {
+          padding: var(--vgk-modal-fullscreen-header-padding, 32px 18px 0 18px);
+
+          &:is(:has(.modal-header-close-btn), .modal-content:has(> .modal-close-btn) > .modal-header) {
+            @include modal-header-close-inset;
+          }
+        }
+
+        > .modal-body {
+          padding: var(--vgk-modal-fullscreen-body-padding, 0 24px 150px);
+          --modal-body-legacy-padding: var(--vgk-modal-fullscreen-body-padding, 24px);
+        }
+
+        > .modal-footer {
+          padding: var(--vgk-modal-fullscreen-footer-padding, 22px 32px);
+          --modal-footer-fullscreen-padding: var(--vgk-modal-fullscreen-footer-padding, 16px 32px 32px 32px);
+          background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-surface, transparent));
+          border-top: var(--vgk-modal-fullscreen-footer-border-width, 0) solid
+            var(--vgk-modal-fullscreen-footer-border-color, transparent);
+          backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, blur(5px));
+          -webkit-backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, blur(5px));
+
+          > .modal-footer-buttons {
+            flex-direction: var(--vgk-modal-fullscreen-footer-direction, row);
+
+            .modal-footer-group {
+              flex-direction: var(--vgk-modal-fullscreen-footer-direction, row);
+            }
+
+            > :has(> button[data-slot="button"]),
+            .modal-footer-group,
+            .modal-footer-group > *,
+            button[data-slot="button"] {
+              width: var(--vgk-modal-fullscreen-footer-action-width, auto);
+            }
+
+            button[data-slot="button"] {
+              --padding-y: var(--vgk-modal-fullscreen-footer-action-padding-y, 1rem);
+              min-height: var(--vgk-modal-fullscreen-footer-action-min-height, auto);
+            }
+          }
+        }
       }
     }
   }

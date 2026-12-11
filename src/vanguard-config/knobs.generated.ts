@@ -151,6 +151,18 @@ export type VanguardKnobId =
   | 'modal.footerPhoneWidth'
   | 'modal.footerPhoneButtonPaddingY'
   | 'modal.footerPhoneButtonMinHeight'
+  | 'modal.bodyLegacyInset'
+  | 'modal.fullscreenSurface'
+  | 'modal.fullscreenHeaderPadding'
+  | 'modal.fullscreenBodyPadding'
+  | 'modal.fullscreenFooterPadding'
+  | 'modal.fullscreenFooterBorderWidth'
+  | 'modal.fullscreenFooterBorderColor'
+  | 'modal.fullscreenFooterBackdrop'
+  | 'modal.fullscreenFooterDirection'
+  | 'modal.fullscreenFooterActionWidth'
+  | 'modal.fullscreenFooterActionPaddingY'
+  | 'modal.fullscreenFooterActionMinHeight'
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
@@ -399,6 +411,18 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.footerPhoneWidth': '--vgk-modal-footer-phone-width',
   'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
   'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
+  'modal.bodyLegacyInset': '--vgk-modal-body-legacy-inset',
+  'modal.fullscreenSurface': '--vgk-modal-fullscreen-surface',
+  'modal.fullscreenHeaderPadding': '--vgk-modal-fullscreen-header-padding',
+  'modal.fullscreenBodyPadding': '--vgk-modal-fullscreen-body-padding',
+  'modal.fullscreenFooterPadding': '--vgk-modal-fullscreen-footer-padding',
+  'modal.fullscreenFooterBorderWidth': '--vgk-modal-fullscreen-footer-border-width',
+  'modal.fullscreenFooterBorderColor': '--vgk-modal-fullscreen-footer-border-color',
+  'modal.fullscreenFooterBackdrop': '--vgk-modal-fullscreen-footer-backdrop',
+  'modal.fullscreenFooterDirection': '--vgk-modal-fullscreen-footer-direction',
+  'modal.fullscreenFooterActionWidth': '--vgk-modal-fullscreen-footer-action-width',
+  'modal.fullscreenFooterActionPaddingY': '--vgk-modal-fullscreen-footer-action-padding-y',
+  'modal.fullscreenFooterActionMinHeight': '--vgk-modal-fullscreen-footer-action-min-height',
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
