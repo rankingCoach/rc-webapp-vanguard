@@ -1,0 +1,25 @@
+@import '@styles/media-mixins';
+@import '@styles/spacings';
+
+.statusDonut {
+  margin-right: auto;
+
+  @include media('<=desktop') {
+    margin-right: unset;
+  }
+}
+
+// Card layout: the donut with the status tags as its legend beside it; the legend wraps under it on narrow cards.
+.statusDonutInCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x3;
+}
+
+.donutLegend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x1;
+}
