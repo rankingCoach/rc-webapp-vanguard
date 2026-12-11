@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC_BASE = path.resolve(__dirname, "../src");
 // import { visualizer } from "rollup-plugin-visualizer";
 
-import { commonStoryFiles } from "./common-stories.ts";
+import { indexableCommonStoryFiles } from "./common-stories.ts";
 import { createMockAliases } from "./create-mock-alias.ts";
 // import visualizer from "rollup-plugin-visualizer";
 import { createMissingAssetsPlugin } from "./vite-plugin-missing-assets.ts";
@@ -38,7 +38,7 @@ const config: StorybookConfig = {
     "../src/core/**/_*.stories.@(js|jsx|mjs|ts|tsx)",
     // Every common story except the ones the CSF indexer rejects (see ./common-stories.ts); ported stories appear
     // without a config edit. Replaces the explicit list of 26527b31/022083c3.
-    ...commonStoryFiles(path.resolve(__dirname, "..")).map((file) => `../${file}`),
+    ...indexableCommonStoryFiles(path.resolve(__dirname, "..")).map((file) => `../${file}`),
   ],
 
   addons: [

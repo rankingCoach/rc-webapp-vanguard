@@ -9,6 +9,7 @@
   "src/common/ListPage/ListPageEmpty/_ListPageEmpty.stories.tsx",
   "src/common/OpeningTimes/_OpeningTimes.stories.tsx",
   "src/common/PaymentMethod/_PaymentMethod.stories.tsx",
+  "src/common/ResellerLogo/_ResellerLogo.stories.tsx",
   "src/common/ReviewsTypesCheckboxGroup/_ReviewsTypesCheckboxGroup.stories.tsx",
   "src/common/SpendingForecastSection/_SpendingForecastSection.stories.tsx",
   "src/common/VerificationCodeInput/_VerificationCodeInput.stories.tsx",
