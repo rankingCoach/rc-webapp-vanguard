@@ -319,7 +319,47 @@ export type VanguardKnobId =
   | 'button.mutedBackdropBlur'
   | 'button.primaryShadow'
   | 'menu.paperRadius'
-  | 'menu.paperShadow';
+  | 'menu.paperShadow'
+  | 'loader.veilOpacity'
+  | 'loader.veilBackdrop'
+  | 'loader.veilFadeDuration'
+  | 'loader.veilFadeDelay'
+  | 'loader.discSize'
+  | 'loader.discRadius'
+  | 'loader.discSurface'
+  | 'loader.discShadow'
+  | 'loader.ringOffset'
+  | 'loader.ringSize'
+  | 'loader.ringWidth'
+  | 'loader.ringTrack'
+  | 'loader.ringAccent'
+  | 'loader.ringRadius'
+  | 'loader.ringShadowOffset'
+  | 'loader.reducedMotionDuration'
+  | 'loadingModal.maxWidth'
+  | 'loadingModal.bodyPadding'
+  | 'loadingModal.bodyGap'
+  | 'loadingModal.bodyAlign'
+  | 'loadingModal.indicatorMinWidth'
+  | 'loadingModal.indicatorMinHeight'
+  | 'loadingModal.indicatorMargin'
+  | 'loadingModal.ringSize'
+  | 'loadingModal.ringWidth'
+  | 'loadingModal.ringTrack'
+  | 'loadingModal.ringAccent'
+  | 'loadingModal.ringRadius'
+  | 'loadingModal.ringDuration'
+  | 'loadingModal.imageDisplay'
+  | 'loadingModal.reducedMotionDuration'
+  | 'loadingModal.titleColor'
+  | 'loadingModal.titleWeight'
+  | 'loadingModal.titleMarginTop'
+  | 'loadingModal.titleSize'
+  | 'loadingModal.titleLineHeight'
+  | 'loadingModal.emptyTitleDisplay'
+  | 'loadingModal.messageSize'
+  | 'loadingModal.messageLineHeight'
+  | 'loadingModal.messageColor';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -626,6 +666,46 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.primaryShadow': '--vgk-button-primary-shadow',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
+  'loader.veilOpacity': '--vgk-loader-veil-opacity',
+  'loader.veilBackdrop': '--vgk-loader-veil-backdrop',
+  'loader.veilFadeDuration': '--vgk-loader-veil-fade-duration',
+  'loader.veilFadeDelay': '--vgk-loader-veil-fade-delay',
+  'loader.discSize': '--vgk-loader-disc-size',
+  'loader.discRadius': '--vgk-loader-disc-radius',
+  'loader.discSurface': '--vgk-loader-disc-surface',
+  'loader.discShadow': '--vgk-loader-disc-shadow',
+  'loader.ringOffset': '--vgk-loader-ring-offset',
+  'loader.ringSize': '--vgk-loader-ring-size',
+  'loader.ringWidth': '--vgk-loader-ring-width',
+  'loader.ringTrack': '--vgk-loader-ring-track',
+  'loader.ringAccent': '--vgk-loader-ring-accent',
+  'loader.ringRadius': '--vgk-loader-ring-radius',
+  'loader.ringShadowOffset': '--vgk-loader-ring-shadow-offset',
+  'loader.reducedMotionDuration': '--vgk-loader-reduced-motion-duration',
+  'loadingModal.maxWidth': '--vgk-loading-modal-max-width',
+  'loadingModal.bodyPadding': '--vgk-loading-modal-body-padding',
+  'loadingModal.bodyGap': '--vgk-loading-modal-body-gap',
+  'loadingModal.bodyAlign': '--vgk-loading-modal-body-align',
+  'loadingModal.indicatorMinWidth': '--vgk-loading-modal-indicator-min-width',
+  'loadingModal.indicatorMinHeight': '--vgk-loading-modal-indicator-min-height',
+  'loadingModal.indicatorMargin': '--vgk-loading-modal-indicator-margin',
+  'loadingModal.ringSize': '--vgk-loading-modal-ring-size',
+  'loadingModal.ringWidth': '--vgk-loading-modal-ring-width',
+  'loadingModal.ringTrack': '--vgk-loading-modal-ring-track',
+  'loadingModal.ringAccent': '--vgk-loading-modal-ring-accent',
+  'loadingModal.ringRadius': '--vgk-loading-modal-ring-radius',
+  'loadingModal.ringDuration': '--vgk-loading-modal-ring-duration',
+  'loadingModal.imageDisplay': '--vgk-loading-modal-image-display',
+  'loadingModal.reducedMotionDuration': '--vgk-loading-modal-reduced-motion-duration',
+  'loadingModal.titleColor': '--vgk-loading-modal-title-color',
+  'loadingModal.titleWeight': '--vgk-loading-modal-title-weight',
+  'loadingModal.titleMarginTop': '--vgk-loading-modal-title-margin-top',
+  'loadingModal.titleSize': '--vgk-loading-modal-title-size',
+  'loadingModal.titleLineHeight': '--vgk-loading-modal-title-line-height',
+  'loadingModal.emptyTitleDisplay': '--vgk-loading-modal-empty-title-display',
+  'loadingModal.messageSize': '--vgk-loading-modal-message-size',
+  'loadingModal.messageLineHeight': '--vgk-loading-modal-message-line-height',
+  'loadingModal.messageColor': '--vgk-loading-modal-message-color',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

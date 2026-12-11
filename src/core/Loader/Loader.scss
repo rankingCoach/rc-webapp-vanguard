@@ -1,4 +1,5 @@
 @import "@styles/color-functions";
+@import "@styles/design-language";
 
 .Loader-container{
   *.hidden {
@@ -168,4 +169,43 @@
     -o-animation: uil-ring-anim 1s linear infinite;
     animation: uil-ring-anim 1s linear infinite;
   }
+
+  div.loading {
+    @include design-language {
+      background-color: color-mix(in srgb, var(--fn-shadow, #fff) var(--vgk-loader-veil-opacity, 50%), transparent);
+      backdrop-filter: var(--vgk-loader-veil-backdrop, none);
+      -webkit-backdrop-filter: var(--vgk-loader-veil-backdrop, none);
+      animation: vanguard-loader-veil-in var(--vgk-loader-veil-fade-duration, 0s)
+        var(--vgk-loader-veil-fade-delay, 0s) both;
+
+      .uil-ring-css {
+        width: var(--vgk-loader-disc-size, 200px);
+        height: var(--vgk-loader-disc-size, 200px);
+        border-radius: var(--vgk-loader-disc-radius, 0);
+        background: var(--fn-bg-surface, var(--vgk-loader-disc-surface, transparent));
+        box-shadow: var(--vgk-loader-disc-shadow, none);
+
+        > div {
+          box-sizing: border-box;
+          top: var(--vgk-loader-ring-offset, 20px);
+          left: var(--vgk-loader-ring-offset, 20px);
+          width: var(--vgk-loader-ring-size, 160px);
+          height: var(--vgk-loader-ring-size, 160px);
+          border: var(--vgk-loader-ring-width, 0) solid var(--vgk-loader-ring-track, transparent);
+          border-top-color: var(--vgk-loader-ring-accent, currentColor);
+          border-radius: var(--vgk-loader-ring-radius, 80px);
+          box-shadow: 0 var(--vgk-loader-ring-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark);
+
+          @media (prefers-reduced-motion: reduce) {
+            animation-duration: var(--vgk-loader-reduced-motion-duration, 1s);
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes vanguard-loader-veil-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

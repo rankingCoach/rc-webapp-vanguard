@@ -1,3 +1,5 @@
+@import '@styles/design-language';
+
 .loading-img {
   max-height: 256px;
   max-width: 256px;
@@ -22,4 +24,66 @@
   min-width: 200px;
   text-align: center;
   margin-bottom: 36px;
+}
+
+.modal {
+  @include design-language {
+    gap: var(--vgk-loading-modal-body-gap, 0);
+    text-align: var(--vgk-loading-modal-body-align, start);
+  }
+}
+
+.modal > .imgContainer {
+  @include design-language {
+    min-width: var(--vgk-loading-modal-indicator-min-width, 200px);
+    min-height: var(--vgk-loading-modal-indicator-min-height, 200px);
+    margin: var(--vgk-loading-modal-indicator-margin, 0 0 36px);
+
+    &.ring {
+      box-sizing: border-box;
+      width: var(--vgk-loading-modal-ring-size, auto);
+      height: var(--vgk-loading-modal-ring-size, auto);
+      border: var(--vgk-loading-modal-ring-width, 0) solid var(--vgk-loading-modal-ring-track, transparent);
+      border-top-color: var(--vgk-loading-modal-ring-accent, currentColor);
+      border-radius: var(--vgk-loading-modal-ring-radius, 0);
+      animation: loading-modal-ring var(--vgk-loading-modal-ring-duration, 0s) linear infinite;
+
+      > img {
+        display: var(--vgk-loading-modal-image-display, inline);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        animation-duration: var(--vgk-loading-modal-reduced-motion-duration, 0s);
+      }
+    }
+  }
+}
+
+.modal > .title {
+  @include design-language {
+    --loading-modal-title-color: var(--fn-fg, var(--vgk-loading-modal-title-color, #263349));
+    --loading-modal-title-weight: var(--vgk-loading-modal-title-weight, normal);
+    margin: 0;
+    margin-top: var(--vgk-loading-modal-title-margin-top, 0);
+    font-size: var(--vgk-loading-modal-title-size, 1.25rem);
+    line-height: var(--vgk-loading-modal-title-line-height, 1.75rem);
+
+    &:empty {
+      --loading-modal-title-display: var(--vgk-loading-modal-empty-title-display, block);
+    }
+  }
+}
+
+.modal > .message {
+  @include design-language {
+    margin: 0;
+    font-size: var(--vgk-loading-modal-message-size, 1rem);
+    line-height: var(--vgk-loading-modal-message-line-height, 1.75rem);
+    color: var(--fn-fg-light, var(--vgk-loading-modal-message-color, #506586));
+  }
+}
+
+@keyframes loading-modal-ring {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

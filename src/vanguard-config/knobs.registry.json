@@ -3319,6 +3319,409 @@
       "source": {
         "file": "src/core/Menu/Menu.module.scss"
       }
+    },
+    {
+      "id": "loader.veilOpacity",
+      "kind": "token",
+      "var": "--vgk-loader-veil-opacity",
+      "classic": "50%",
+      "default": "45%",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.veilBackdrop",
+      "kind": "token",
+      "var": "--vgk-loader-veil-backdrop",
+      "classic": "none",
+      "default": "blur(2px)",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.veilFadeDuration",
+      "kind": "token",
+      "var": "--vgk-loader-veil-fade-duration",
+      "classic": "0s",
+      "default": "0.2s",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.veilFadeDelay",
+      "kind": "token",
+      "var": "--vgk-loader-veil-fade-delay",
+      "classic": "0s",
+      "default": "0.15s",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.discSize",
+      "kind": "token",
+      "var": "--vgk-loader-disc-size",
+      "classic": "200px",
+      "default": "64px",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.discRadius",
+      "kind": "token",
+      "var": "--vgk-loader-disc-radius",
+      "classic": "0",
+      "default": "50%",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.discSurface",
+      "kind": "token",
+      "var": "--vgk-loader-disc-surface",
+      "classic": "transparent",
+      "default": "#ffffff",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      },
+      "cobrandVar": "--fn-bg-surface"
+    },
+    {
+      "id": "loader.discShadow",
+      "kind": "token",
+      "var": "--vgk-loader-disc-shadow",
+      "classic": "none",
+      "default": "var(--dl-sh-pop)",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringOffset",
+      "kind": "token",
+      "var": "--vgk-loader-ring-offset",
+      "classic": "20px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringSize",
+      "kind": "token",
+      "var": "--vgk-loader-ring-size",
+      "classic": "160px",
+      "default": "28px",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringWidth",
+      "kind": "token",
+      "var": "--vgk-loader-ring-width",
+      "classic": "0",
+      "default": "3px",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringTrack",
+      "kind": "token",
+      "var": "--vgk-loader-ring-track",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringAccent",
+      "kind": "token",
+      "var": "--vgk-loader-ring-accent",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringRadius",
+      "kind": "token",
+      "var": "--vgk-loader-ring-radius",
+      "classic": "80px",
+      "default": "50%",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.ringShadowOffset",
+      "kind": "token",
+      "var": "--vgk-loader-ring-shadow-offset",
+      "classic": "6px",
+      "default": "0",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loader.reducedMotionDuration",
+      "kind": "token",
+      "var": "--vgk-loader-reduced-motion-duration",
+      "classic": "1s",
+      "default": "2s",
+      "source": {
+        "file": "src/core/Loader/Loader.scss"
+      }
+    },
+    {
+      "id": "loadingModal.maxWidth",
+      "kind": "token",
+      "var": "--vgk-loading-modal-max-width",
+      "classic": "100vw",
+      "default": "min(360px, calc(100vw - 32px))",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.tsx"
+      }
+    },
+    {
+      "id": "loadingModal.bodyPadding",
+      "kind": "token",
+      "var": "--vgk-loading-modal-body-padding",
+      "classic": "32px",
+      "default": "32px 24px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.tsx"
+      }
+    },
+    {
+      "id": "loadingModal.bodyGap",
+      "kind": "token",
+      "var": "--vgk-loading-modal-body-gap",
+      "classic": "0",
+      "default": "12px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.bodyAlign",
+      "kind": "token",
+      "var": "--vgk-loading-modal-body-align",
+      "classic": "start",
+      "default": "center",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.indicatorMinWidth",
+      "kind": "token",
+      "var": "--vgk-loading-modal-indicator-min-width",
+      "classic": "200px",
+      "default": "0",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.indicatorMinHeight",
+      "kind": "token",
+      "var": "--vgk-loading-modal-indicator-min-height",
+      "classic": "200px",
+      "default": "0",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.indicatorMargin",
+      "kind": "token",
+      "var": "--vgk-loading-modal-indicator-margin",
+      "classic": "0 0 36px",
+      "default": "0",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringSize",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-size",
+      "classic": "auto",
+      "default": "40px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringWidth",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-width",
+      "classic": "0",
+      "default": "4px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringTrack",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-track",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringAccent",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-accent",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringRadius",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-radius",
+      "classic": "0",
+      "default": "50%",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.ringDuration",
+      "kind": "token",
+      "var": "--vgk-loading-modal-ring-duration",
+      "classic": "0s",
+      "default": "1s",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.imageDisplay",
+      "kind": "token",
+      "var": "--vgk-loading-modal-image-display",
+      "classic": "inline",
+      "default": "none",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.reducedMotionDuration",
+      "kind": "token",
+      "var": "--vgk-loading-modal-reduced-motion-duration",
+      "classic": "0s",
+      "default": "2s",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.titleColor",
+      "kind": "token",
+      "var": "--vgk-loading-modal-title-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      },
+      "cobrandVar": "--fn-fg"
+    },
+    {
+      "id": "loadingModal.titleWeight",
+      "kind": "token",
+      "var": "--vgk-loading-modal-title-weight",
+      "classic": "normal",
+      "default": "600",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.titleMarginTop",
+      "kind": "token",
+      "var": "--vgk-loading-modal-title-margin-top",
+      "classic": "0",
+      "default": "8px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.titleSize",
+      "kind": "token",
+      "var": "--vgk-loading-modal-title-size",
+      "classic": "1.25rem",
+      "default": "16px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.titleLineHeight",
+      "kind": "token",
+      "var": "--vgk-loading-modal-title-line-height",
+      "classic": "1.75rem",
+      "default": "24px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.emptyTitleDisplay",
+      "kind": "token",
+      "var": "--vgk-loading-modal-empty-title-display",
+      "classic": "block",
+      "default": "none",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.messageSize",
+      "kind": "token",
+      "var": "--vgk-loading-modal-message-size",
+      "classic": "1rem",
+      "default": "14px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.messageLineHeight",
+      "kind": "token",
+      "var": "--vgk-loading-modal-message-line-height",
+      "classic": "1.75rem",
+      "default": "21px",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      }
+    },
+    {
+      "id": "loadingModal.messageColor",
+      "kind": "token",
+      "var": "--vgk-loading-modal-message-color",
+      "classic": "#506586",
+      "default": "#506586",
+      "source": {
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+      },
+      "cobrandVar": "--fn-fg-light"
     }
   ]
 }
