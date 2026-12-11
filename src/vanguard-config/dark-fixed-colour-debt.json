@@ -6,7 +6,6 @@
     "dl.accentStrong",
     "dl.adoStrong",
     "dl.cloudBase",
-    "dl.controlFg",
     "dl.dataAlt",
     "dl.dataAltRgb",
     "dl.dataAltStrong",
@@ -49,12 +48,6 @@
     "src/core/_internal/InputBase/InputBase.scss :: background: var(--fn-bg-surface, #fff)",
     "src/core/_internal/InputBase/InputBase.scss :: background: var(--fn-bg-surface, #fff)",
     "src/core/_internal/InputBase/InputBase.scss :: box-shadow: 0 0 0 var(--vgk-field-error-gap, 2px) #fff, 0 0 0 var(--vgk-field-error-spread, 4px) var(--e500, #f44034)",
-    "src/core/_internal/InputBase/InputBase.scss :: color: var(--fn-fg-light, #506586)",
-    "src/styles/_design-language.scss :: --button-muted-text-color: var(--fn-fg, #263349)",
-    "src/styles/_design-language.scss :: --dl-control-fg: var(--fn-fg, #263349)",
-    "src/styles/_design-language.scss :: --dl-notice-fill: var(--fn-bg-var, #f2f5f9)",
-    "src/styles/_design-language.scss :: color: var(--fn-fg, #263349)",
-    "src/styles/_design-language.scss :: color: var(--fn-fg-light, #506586)",
-    "src/styles/_design-language.scss :: color: var(--fn-fg-light, #506586)"
+    "src/core/_internal/InputBase/InputBase.scss :: color: var(--fn-fg-light, #506586)"
   ]
 }
