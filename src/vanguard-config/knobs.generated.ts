@@ -163,6 +163,43 @@ export type VanguardKnobId =
   | 'modal.fullscreenFooterActionWidth'
   | 'modal.fullscreenFooterActionPaddingY'
   | 'modal.fullscreenFooterActionMinHeight'
+  | 'modal.headerTitleWeight'
+  | 'modal.headerTitleSize'
+  | 'modal.headerTitleLineHeight'
+  | 'modal.headerTitleColor'
+  | 'modal.headerDiscDisplay'
+  | 'modal.headerDiscPlacement'
+  | 'modal.headerDiscFlex'
+  | 'modal.headerDiscWidth'
+  | 'modal.headerDiscHeight'
+  | 'modal.headerDiscRadius'
+  | 'modal.headerGlyphSize'
+  | 'modal.headerGlyphFill'
+  | 'modal.headerDangerDisc'
+  | 'modal.headerDangerInk'
+  | 'modal.headerWarnDisc'
+  | 'modal.headerWarnInk'
+  | 'modal.headerSuccessDisc'
+  | 'modal.headerSuccessInk'
+  | 'modal.headerInfoDisc'
+  | 'modal.headerInfoInk'
+  | 'modal.closeButtonSize'
+  | 'modal.closeButtonPadding'
+  | 'modal.closeButtonRadius'
+  | 'modal.closeButtonBorderWidth'
+  | 'modal.closeGlyphSize'
+  | 'modal.closeFocusRing'
+  | 'modal.headerCloseFill'
+  | 'modal.headerCloseHoverFill'
+  | 'modal.closeFill'
+  | 'modal.closeHoverFill'
+  | 'modal.footerSecondaryFill'
+  | 'modal.footerSecondaryHoverFill'
+  | 'modal.footerSecondaryBorderColor'
+  | 'modal.footerSecondaryHoverBorderColor'
+  | 'modal.footerSecondaryColor'
+  | 'modal.footerSecondaryHoverColor'
+  | 'modal.headerIconCircle'
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
@@ -423,6 +460,42 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.fullscreenFooterActionWidth': '--vgk-modal-fullscreen-footer-action-width',
   'modal.fullscreenFooterActionPaddingY': '--vgk-modal-fullscreen-footer-action-padding-y',
   'modal.fullscreenFooterActionMinHeight': '--vgk-modal-fullscreen-footer-action-min-height',
+  'modal.headerTitleWeight': '--vgk-modal-header-title-weight',
+  'modal.headerTitleSize': '--vgk-modal-header-title-size',
+  'modal.headerTitleLineHeight': '--vgk-modal-header-title-line-height',
+  'modal.headerTitleColor': '--vgk-modal-header-title-color',
+  'modal.headerDiscDisplay': '--vgk-modal-header-disc-display',
+  'modal.headerDiscPlacement': '--vgk-modal-header-disc-placement',
+  'modal.headerDiscFlex': '--vgk-modal-header-disc-flex',
+  'modal.headerDiscWidth': '--vgk-modal-header-disc-width',
+  'modal.headerDiscHeight': '--vgk-modal-header-disc-height',
+  'modal.headerDiscRadius': '--vgk-modal-header-disc-radius',
+  'modal.headerGlyphSize': '--vgk-modal-header-glyph-size',
+  'modal.headerGlyphFill': '--vgk-modal-header-glyph-fill',
+  'modal.headerDangerDisc': '--vgk-modal-header-danger-disc',
+  'modal.headerDangerInk': '--vgk-modal-header-danger-ink',
+  'modal.headerWarnDisc': '--vgk-modal-header-warn-disc',
+  'modal.headerWarnInk': '--vgk-modal-header-warn-ink',
+  'modal.headerSuccessDisc': '--vgk-modal-header-success-disc',
+  'modal.headerSuccessInk': '--vgk-modal-header-success-ink',
+  'modal.headerInfoDisc': '--vgk-modal-header-info-disc',
+  'modal.headerInfoInk': '--vgk-modal-header-info-ink',
+  'modal.closeButtonSize': '--vgk-modal-close-button-size',
+  'modal.closeButtonPadding': '--vgk-modal-close-button-padding',
+  'modal.closeButtonRadius': '--vgk-modal-close-button-radius',
+  'modal.closeButtonBorderWidth': '--vgk-modal-close-button-border-width',
+  'modal.closeGlyphSize': '--vgk-modal-close-glyph-size',
+  'modal.closeFocusRing': '--vgk-modal-close-focus-ring',
+  'modal.headerCloseFill': '--vgk-modal-header-close-fill',
+  'modal.headerCloseHoverFill': '--vgk-modal-header-close-hover-fill',
+  'modal.closeFill': '--vgk-modal-close-fill',
+  'modal.closeHoverFill': '--vgk-modal-close-hover-fill',
+  'modal.footerSecondaryFill': '--vgk-modal-footer-secondary-fill',
+  'modal.footerSecondaryHoverFill': '--vgk-modal-footer-secondary-hover-fill',
+  'modal.footerSecondaryBorderColor': '--vgk-modal-footer-secondary-border-color',
+  'modal.footerSecondaryHoverBorderColor': '--vgk-modal-footer-secondary-hover-border-color',
+  'modal.footerSecondaryColor': '--vgk-modal-footer-secondary-color',
+  'modal.footerSecondaryHoverColor': '--vgk-modal-footer-secondary-hover-color',
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
@@ -543,6 +616,7 @@ export interface VanguardComponentDefaults {
 export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
   'flatPage.backLink': boolean;
+  'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
 }
 
@@ -550,10 +624,10 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'infoBox.toneGlyphOnly': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'infoBox.toneGlyphOnly': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false },
   },
 } as const;

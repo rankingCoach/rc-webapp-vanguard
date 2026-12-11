@@ -80,6 +80,8 @@ export const ModalFooter = (props: ModalFooterProps) => {
   const positiveIconPlacement = positive?.iconPlacement ?? 'right';
   const negativeIconPlacement = negative?.iconPlacement ?? 'left';
   const tertiaryIconPlacement = neutral?.iconPlacement ?? 'left';
+  const negativeType = negative?.type ?? ButtonTypes.default;
+  const neutralType = neutral?.type ?? ButtonTypes.muted;
   /**
    * Return View
    */
@@ -104,13 +106,13 @@ export const ModalFooter = (props: ModalFooterProps) => {
         <div data-slot={'modal-footer-buttons'} data-position={buttonsPosition ?? 'end'} className={classNames('modal-footer-buttons', position)}>
           <AnimatedConditional animation={'none'} condition={hasNegative}>
             <Button
-              {...getRowButtonTypeAndSize(negative?.type ?? ButtonTypes.default)}
+              {...getRowButtonTypeAndSize(negativeType)}
               testId={'modal-negative-cta'}
               iconLeft={negativeIconPlacement === 'left' ? negative?.icon : undefined}
               iconRight={negativeIconPlacement === 'right' ? negative?.icon : undefined}
               disabled={negative?.disabled}
               isLoading={negative?.isLoading}
-              className="right-btn"
+              className={classNames('right-btn', negativeType === ButtonTypes.default ? 'modal-footer-default-secondary-action' : '')}
               onClick={() => {
                 negative?.cta();
               }}
@@ -124,13 +126,13 @@ export const ModalFooter = (props: ModalFooterProps) => {
             <Render if={hasNeutral}>
               <Popover position={'right'} message={neutral?.popoverMessage}>
                 <Button
-                  {...getRowButtonTypeAndSize(neutral?.type ?? ButtonTypes.muted)}
+                  {...getRowButtonTypeAndSize(neutralType)}
                   testId={'modal-negative-cta'}
                   iconLeft={tertiaryIconPlacement === 'left' ? neutral?.icon : undefined}
                   iconRight={tertiaryIconPlacement === 'right' ? neutral?.icon : undefined}
                   disabled={neutral?.disabled}
                   isLoading={neutral?.isLoading}
-                  className="center-btn"
+                  className={classNames('center-btn', neutralType === ButtonTypes.default ? 'modal-footer-default-secondary-action' : '')}
                   onClick={() => {
                     neutral?.cta();
                   }}

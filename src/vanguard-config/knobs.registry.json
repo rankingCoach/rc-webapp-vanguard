@@ -1715,6 +1715,389 @@
       }
     },
     {
+      "id": "modal.headerTitleWeight",
+      "kind": "token",
+      "var": "--vgk-modal-header-title-weight",
+      "classic": "bold",
+      "default": "700",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerTitleSize",
+      "kind": "token",
+      "var": "--vgk-modal-header-title-size",
+      "classic": "1rem",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerTitleLineHeight",
+      "kind": "token",
+      "var": "--vgk-modal-header-title-line-height",
+      "classic": "1.75rem",
+      "default": "28px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerTitleColor",
+      "kind": "token",
+      "var": "--vgk-modal-header-title-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      },
+      "cobrandVar": "--heading-color"
+    },
+    {
+      "id": "modal.headerDiscDisplay",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-display",
+      "classic": "flex",
+      "default": "grid",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDiscPlacement",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-placement",
+      "classic": "normal",
+      "default": "center",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDiscFlex",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-flex",
+      "classic": "0 1 auto",
+      "default": "none",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDiscWidth",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-width",
+      "classic": "100%",
+      "default": "40px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDiscHeight",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-height",
+      "classic": "auto",
+      "default": "40px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDiscRadius",
+      "kind": "token",
+      "var": "--vgk-modal-header-disc-radius",
+      "classic": "0",
+      "default": "50%",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerGlyphSize",
+      "kind": "token",
+      "var": "--vgk-modal-header-glyph-size",
+      "classic": "16px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerGlyphFill",
+      "kind": "token",
+      "var": "--vgk-modal-header-glyph-fill",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDangerDisc",
+      "kind": "token",
+      "var": "--vgk-modal-header-danger-disc",
+      "classic": "transparent",
+      "default": "var(--dl-err-soft)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerDangerInk",
+      "kind": "token",
+      "var": "--vgk-modal-header-danger-ink",
+      "classic": "currentColor",
+      "default": "var(--dl-err-fg)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      },
+      "cobrandVar": "--e500"
+    },
+    {
+      "id": "modal.headerWarnDisc",
+      "kind": "token",
+      "var": "--vgk-modal-header-warn-disc",
+      "classic": "transparent",
+      "default": "var(--dl-warn-soft)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerWarnInk",
+      "kind": "token",
+      "var": "--vgk-modal-header-warn-ink",
+      "classic": "currentColor",
+      "default": "var(--dl-warn-fg)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      },
+      "cobrandVar": "--w500"
+    },
+    {
+      "id": "modal.headerSuccessDisc",
+      "kind": "token",
+      "var": "--vgk-modal-header-success-disc",
+      "classic": "transparent",
+      "default": "var(--dl-ok-soft)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerSuccessInk",
+      "kind": "token",
+      "var": "--vgk-modal-header-success-ink",
+      "classic": "currentColor",
+      "default": "var(--dl-ok-fg)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      },
+      "cobrandVar": "--s500"
+    },
+    {
+      "id": "modal.headerInfoDisc",
+      "kind": "token",
+      "var": "--vgk-modal-header-info-disc",
+      "classic": "transparent",
+      "default": "var(--dl-accent-soft)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.headerInfoInk",
+      "kind": "token",
+      "var": "--vgk-modal-header-info-ink",
+      "classic": "currentColor",
+      "default": "var(--dl-accent-strong)",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      },
+      "cobrandVar": "--p500"
+    },
+    {
+      "id": "modal.closeButtonSize",
+      "kind": "token",
+      "var": "--vgk-modal-close-button-size",
+      "classic": "40px",
+      "default": "32px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeButtonPadding",
+      "kind": "token",
+      "var": "--vgk-modal-close-button-padding",
+      "classic": "0.75rem",
+      "default": "0",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeButtonRadius",
+      "kind": "token",
+      "var": "--vgk-modal-close-button-radius",
+      "classic": "50%",
+      "default": "50%",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeButtonBorderWidth",
+      "kind": "token",
+      "var": "--vgk-modal-close-button-border-width",
+      "classic": "1px",
+      "default": "0",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeGlyphSize",
+      "kind": "token",
+      "var": "--vgk-modal-close-glyph-size",
+      "classic": "24px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeFocusRing",
+      "kind": "token",
+      "var": "--vgk-modal-close-focus-ring",
+      "classic": "0 0 0 2px currentColor",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.headerCloseFill",
+      "kind": "token",
+      "var": "--vgk-modal-header-close-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "cobrandVar": "--button-default-background-color"
+    },
+    {
+      "id": "modal.headerCloseHoverFill",
+      "kind": "token",
+      "var": "--vgk-modal-header-close-hover-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint-hov)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "cobrandVar": "--button-default-hover-background-color"
+    },
+    {
+      "id": "modal.closeFill",
+      "kind": "token",
+      "var": "--vgk-modal-close-fill",
+      "classic": "rgba(185, 197, 216, 0.25)",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "cobrandVar": "--button-muted-background-color"
+    },
+    {
+      "id": "modal.closeHoverFill",
+      "kind": "token",
+      "var": "--vgk-modal-close-hover-fill",
+      "classic": "rgba(185, 197, 216, 0.16)",
+      "default": "var(--dl-tint-hov)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "cobrandVar": "--button-muted-hover-background-color"
+    },
+    {
+      "id": "modal.footerSecondaryFill",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      },
+      "cobrandVar": "--button-default-background-color"
+    },
+    {
+      "id": "modal.footerSecondaryHoverFill",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-hover-fill",
+      "classic": "transparent",
+      "default": "var(--dl-tint-hov)",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      },
+      "cobrandVar": "--button-default-hover-background-color"
+    },
+    {
+      "id": "modal.footerSecondaryBorderColor",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-border-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      }
+    },
+    {
+      "id": "modal.footerSecondaryHoverBorderColor",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-hover-border-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      }
+    },
+    {
+      "id": "modal.footerSecondaryColor",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      },
+      "cobrandVar": "--button-default-text-color"
+    },
+    {
+      "id": "modal.footerSecondaryHoverColor",
+      "kind": "token",
+      "var": "--vgk-modal-footer-secondary-hover-color",
+      "classic": "#263349",
+      "default": "#263349",
+      "source": {
+        "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
+      },
+      "cobrandVar": "--button-default-hover-text-color"
+    },
+    {
+      "id": "modal.headerIconCircle",
+      "kind": "behaviour",
+      "classic": true,
+      "default": false,
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.tsx",
+        "match": "useVanguardBehaviour('modal.headerIconCircle')"
+      }
+    },
+    {
       "id": "textEditDrawer.minHeight",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-min-height",

@@ -5,6 +5,7 @@ import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedCondi
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import { useVanguardBehaviour } from '../../../vanguard-config/vanguard-config-context';
 import React, { useCallback } from 'react';
 
 import { IconNames } from '../../Icon/IconNames';
@@ -53,6 +54,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
     replacements,
   } = props;
 
+  const showIconCircle = useVanguardBehaviour('modal.headerIconCircle');
   const getHeaderData = useCallback(
     (type?: ModalType) => {
       switch (type) {
@@ -61,7 +63,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
             color: 'var(--e500)',
             borderRadius: 8,
             icon: (
-              <Icon type={IconSize.small} color={'--e500'} hasCircle={true}>
+              <Icon type={IconSize.small} color={'--e500'} hasCircle={showIconCircle}>
                 {IconNames.exclamation}
               </Icon>
             ),
@@ -81,7 +83,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
             color: 'var(--s500)',
             borderRadius: 8,
             icon: (
-              <Icon type={IconSize.small} color={'--s500'} hasCircle={true}>
+              <Icon type={IconSize.small} color={'--s500'} hasCircle={showIconCircle}>
                 {IconNames.check}
               </Icon>
             ),
@@ -91,7 +93,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
             color: 'var(--p500)',
             borderRadius: 8,
             icon: (
-              <Icon type={IconSize.small} color={'--p500'} hasCircle={true}>
+              <Icon type={IconSize.small} color={'--p500'} hasCircle={showIconCircle}>
                 {IconNames.info}
               </Icon>
             ),
@@ -103,7 +105,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
           };
       }
     },
-    [type],
+    [showIconCircle],
   );
 
   const { color, borderRadius, icon } = getHeaderData(type);
@@ -123,7 +125,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         <Text
           type={titleTextType}
           replacements={replacements}
-          style={{ fontWeight: 'bold', display: 'var(--modal-header-title-display, block)' }}
+          style={{ fontWeight: 'var(--modal-header-title-weight, bold)', display: 'var(--modal-header-title-display, block)' }}
         >
           {title}
         </Text>
