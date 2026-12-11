@@ -42,7 +42,7 @@ export const TextEditDrawer = (props: TextEditDrawerProps) => {
         {title}
       </Text>
       <Render if={!!description}>
-        <Text>{description}</Text>
+        <Text className={styles.textEditDrawerDescription}>{description}</Text>
       </Render>
       <div className={styles.textBoxContainer}>
         <Render if={!!defaultValue} className={styles.restoreButtonContainer}>
@@ -72,7 +72,7 @@ export const TextEditDrawer = (props: TextEditDrawerProps) => {
         >
           Save
         </Button>
-        <Button size={ButtonSizes.extraLarge} type={ButtonTypes.default} onClick={onClose}>
+        <Button className={styles.cancelButton} size={ButtonSizes.extraLarge} type={ButtonTypes.default} onClick={onClose}>
           Cancel
         </Button>
       </div>
