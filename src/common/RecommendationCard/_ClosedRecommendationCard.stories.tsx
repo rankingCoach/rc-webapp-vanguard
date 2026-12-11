@@ -1,5 +1,6 @@
 import React from "react";
 import { Meta, StoryObj } from "@storybook/react";
+import { expect } from "storybook/test";
 import { ClosedRecommendationCard } from "./ClosedRecommendationCard";
 import { IconNames } from "@vanguard/Icon/IconNames";
 
@@ -81,11 +82,11 @@ export const AnimationTest: Story = {
   },
   play: async ({ canvasElement }) => {
     // This function will be executed after the story renders
-    await expect(canvasElement.querySelector('.animatedContainer')).not.toBeNull();
-    await expect(canvasElement.querySelector('.animatedItem')).not.toBeNull();
+    await expect(canvasElement.querySelector('[class*="animatedContainer"]')).not.toBeNull();
+    await expect(canvasElement.querySelector('[class*="animatedItem"]')).not.toBeNull();
     
     // Verify that the animation styles are applied
-    const animatedItem = canvasElement.querySelector('.animatedItem');
+    const animatedItem = canvasElement.querySelector('[class*="animatedItem"]');
     if (animatedItem) {
       const computedStyle = window.getComputedStyle(animatedItem);
       await expect(computedStyle.willChange).toContain('opacity');

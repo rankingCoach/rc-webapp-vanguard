@@ -2,10 +2,12 @@ import { PaymentMethod, PaymentMethodProps, PaymentType } from "./PaymentMethod"
 import React from "react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/PaymentMethod",
-  component: PaymentMethod,
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/PaymentMethod",
+    component: PaymentMethod,
+  }),
+};
 
 export const PaymentMethodCreditCardVisaStory = (props: PaymentMethodProps) => {
   var type = props.type ?? PaymentType.CreditCard;

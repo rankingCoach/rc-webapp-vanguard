@@ -1,0 +1,12 @@
+@import "@styles/design-language";
+
+// Vanguard's Storybook has no design-language global layer: the host's grounds (rc-webapp design-language-global.scss)
+.cloud {
+  @include design-language-tokens;
+  @include cloud-ground;
+}
+
+.card {
+  @include design-language-tokens;
+  @include card-ground;
+}
