@@ -93,7 +93,9 @@ export const FormAiAssistantAdjustMenu = (props: FormAiAssistantAdjustMenuProps)
       <Menu
         anchorEl={anchorRef.current}
         open={isOpen}
-        onClose={() => setIsOpen(false)}
+        onOpenChange={(open) => {
+          if (!open) setIsOpen(false);
+        }}
         anchorOrigin={MENU_ANCHOR_ORIGIN}
         transformOrigin={MENU_TRANSFORM_ORIGIN}
         items={items}
