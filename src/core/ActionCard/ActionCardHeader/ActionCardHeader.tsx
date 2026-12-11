@@ -4,9 +4,8 @@ import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { DropdownMenu, DropdownMenuItemProps } from '@vanguard/DropdownMenu/DropdownMenu';
 import { IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 
-import { useToggle } from '../../../custom-hooks/useToggle';
 import { ActionCardActionProps } from '../ActionCardActions/ActionCardAction/ActionCardAction';
 import styles from './ActionCardHeader.module.scss';
 
@@ -20,7 +19,7 @@ export interface ActionCardHeaderProps {
 export const ActionCardHeader = (props: ActionCardHeaderProps) => {
   const { children, disabled, actions } = props;
   const { dropdownItems = [] } = props;
-  const [menuIsOpen, toggleMenuIsOpen] = useToggle(false);
+  const [menuIsOpen, setMenuIsOpen] = useState(false);
   const menuAnchorEl = useRef(null);
 
   const secondaryActions = actions?.filter((a) => a.type === 'secondary');
@@ -53,13 +52,13 @@ export const ActionCardHeader = (props: ActionCardHeaderProps) => {
             if (disabled) {
               return false;
             }
-            toggleMenuIsOpen();
+            setMenuIsOpen((open) => !open);
           }}
         />
         <DropdownMenu
           anchorEl={menuAnchorEl}
-          isOpen={menuIsOpen}
-          toggleIsOpen={toggleMenuIsOpen}
+          open={menuIsOpen}
+          onOpenChange={setMenuIsOpen}
           placement={'bottom-end'}
           items={dropdownItems}
         />

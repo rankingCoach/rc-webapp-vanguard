@@ -63,8 +63,8 @@ const PopoverModalOwner = () => {
             </div>
             <DropdownMenu
               anchorEl={menuAnchorRef}
-              isOpen={isMenuOpen}
-              toggleIsOpen={() => setIsMenuOpen((v) => !v)}
+              open={isMenuOpen}
+              onOpenChange={setIsMenuOpen}
               items={[{ title: 'Daily' }, { title: MENU_ITEM_LABEL }, { title: 'Monthly' }]}
             />
             <Button testId="popover-nested-modal-trigger" onClick={openNestedModal}>

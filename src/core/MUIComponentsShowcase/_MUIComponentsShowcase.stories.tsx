@@ -181,8 +181,8 @@ export const Showcase: React.FC = () => {
               <Button targetRef={dropdownRef} onClick={() => setDropdownOpen(!dropdownOpen)}>Menu</Button>
               <DropdownMenu
                 anchorEl={dropdownRef}
-                isOpen={dropdownOpen}
-                toggleIsOpen={() => setDropdownOpen(!dropdownOpen)}
+                open={dropdownOpen}
+                onOpenChange={setDropdownOpen}
                 items={[
                   { title: 'Item 1', onClick: () => {} },
                   { title: 'Item 2', onClick: () => {} },

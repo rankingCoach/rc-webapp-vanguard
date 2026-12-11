@@ -21,7 +21,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '../../../test-utils/test-utils';
 import styles from './DropdownMenu.module.scss';
 
-type HarnessProps = Partial<Omit<DropdownMenuProps, 'toggleIsOpen' | 'isOpen'>> & {
+type HarnessProps = Partial<Omit<DropdownMenuProps, 'onOpenChange' | 'open'>> & {
   initialOpen?: boolean;
   onToggle?: () => void;
   withAnchor?: boolean;
@@ -42,8 +42,11 @@ const Harness = ({ initialOpen = false, onToggle, withAnchor = true, items, ...r
       <button>{'outside'}</button>
       <DropdownMenu
         anchorEl={withAnchor ? anchorRef : undefined}
-        isOpen={isOpen}
-        toggleIsOpen={toggle}
+        open={isOpen}
+        onOpenChange={(open) => {
+          onToggle?.();
+          setIsOpen(open);
+        }}
         items={items ?? [{ title: 'One' }, { title: 'Two' }]}
         {...rest}
       />
@@ -190,8 +193,8 @@ describe('DropdownMenu (MUI Popper + MenuList) contract', () => {
     });
   });
 
-  describe('close triggers (toggleIsOpen)', () => {
-    test('Escape calls toggleIsOpen and the menu unmounts after the Fade', async () => {
+  describe('close triggers (onOpenChange)', () => {
+    test('Escape calls onOpenChange and the menu unmounts after the Fade', async () => {
       const user = userEvent.setup();
       const onToggle = vi.fn();
       render(<Harness onToggle={onToggle} />);
@@ -204,7 +207,7 @@ describe('DropdownMenu (MUI Popper + MenuList) contract', () => {
       await waitForMenuGone();
     });
 
-    test('Tab calls toggleIsOpen with default prevented', async () => {
+    test('Tab calls onOpenChange with default prevented', async () => {
       const user = userEvent.setup();
       const onToggle = vi.fn();
       render(<Harness onToggle={onToggle} />);
@@ -221,7 +224,7 @@ describe('DropdownMenu (MUI Popper + MenuList) contract', () => {
       expect(tabEvent.defaultPrevented).toBe(true);
     });
 
-    test('click away (outside anchor and menu) calls toggleIsOpen', async () => {
+    test('click away (outside anchor and menu) calls onOpenChange', async () => {
       const user = userEvent.setup();
       const onToggle = vi.fn();
       render(<Harness onToggle={onToggle} />);
@@ -273,7 +276,7 @@ describe('DropdownMenu (MUI Popper + MenuList) contract', () => {
   });
 
   describe('item activation', () => {
-    test('click -> item.onClick then toggleIsOpen (hideOnItemClick default true)', async () => {
+    test('click -> item.onClick then onOpenChange (hideOnItemClick default true)', async () => {
       const user = userEvent.setup();
       const onToggle = vi.fn();
       const onOne = vi.fn();

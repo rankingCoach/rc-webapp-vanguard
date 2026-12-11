@@ -24,8 +24,8 @@ export const WithPlacementBottomEnd: Story = {
         </Button>
         <DropdownMenu
           anchorEl={menuAnchorEl}
-          isOpen={menuIsOpen}
-          toggleIsOpen={toggleMenuIsOpen}
+          open={menuIsOpen}
+          onOpenChange={(open) => { if (!open) toggleMenuIsOpen?.(); }}
           items={defaultItems}
           placement="bottom-end"
         />

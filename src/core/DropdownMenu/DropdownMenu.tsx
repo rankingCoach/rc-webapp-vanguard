@@ -7,6 +7,7 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import { Text } from '@vanguard/Text/Text';
 import React, { RefObject, useEffect, useRef, useState } from 'react';
+import { type ChangeDetails, detailsFromEvent, type OpenChangeHandler } from '../../primitives/core/change-details';
 import { ClickAway } from '../../primitives/react/ClickAway/ClickAway';
 import { MenuList } from '../../primitives/react/Menu/MenuList';
 import { MenuOption } from '../../primitives/react/Menu/MenuOption';
@@ -21,10 +22,17 @@ export interface DropdownMenuItemProps {
   onClick?: () => void;
 }
 
+type DropdownMenuCloseReason = 'escape-key' | 'focus-out' | 'item-press' | 'outside-press';
+
+export type DropdownMenuOpenChangeDetails =
+  | ChangeDetails<Exclude<DropdownMenuCloseReason, 'outside-press'>>
+  | (Omit<ChangeDetails<'outside-press'>, 'event'> & { event?: MouseEvent | TouchEvent });
+
 export interface DropdownMenuProps {
   anchorEl?: RefObject<any>; // Used to set Menu's position
-  isOpen: boolean;
-  toggleIsOpen: () => void;
+  open: boolean;
+  /** Reports a request to close. The caller owns `open`; canceling preserves the native Tab or outside-press action. */
+  onOpenChange?: OpenChangeHandler<DropdownMenuOpenChangeDetails>;
   items: DropdownMenuItemProps[];
   hideOnItemClick?: boolean;
   placement?:
@@ -46,7 +54,7 @@ export interface DropdownMenuProps {
 }
 
 export const DropdownMenu = (props: DropdownMenuProps) => {
-  const { anchorEl, isOpen, toggleIsOpen, items, hideOnItemClick = true, placement = 'bottom' } = props;
+  const { anchorEl, open, onOpenChange, items, hideOnItemClick = true, placement = 'bottom' } = props;
   const [arrowRef, setArrowRef] = useState<null | HTMLDivElement>(null);
 
   // Register with the shared stacking ledger on open so we sit above all modals
@@ -56,59 +64,66 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
   const [zIndex, setZIndex] = useState(OVERLAY_BASE_Z_INDEX);
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!open) {
       setZIndex(OVERLAY_BASE_Z_INDEX);
       return;
     }
     const id = popoverIdRef.current;
     setZIndex(OverlayStackingService.register(id, 'popover'));
     return () => OverlayStackingService.unregister(id);
-  }, [isOpen]);
+  }, [open]);
 
-  /**
-   * Function: handle List Key Down
-   */
-  function handleListKeyDown(event: React.KeyboardEvent) {
-    if (event.key === 'Tab') {
+  const activationKey = useRef<{ target: HTMLElement; event: KeyboardEvent } | null>(null);
+
+  const requestClose = (reason: DropdownMenuCloseReason, event: Event | { nativeEvent: Event }) => {
+    if (!open) return false;
+    const details = detailsFromEvent(reason, event) as DropdownMenuOpenChangeDetails;
+    onOpenChange?.(false, details);
+    return !details.canceled;
+  };
+
+  const handleListKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Tab' && requestClose('focus-out', event)) {
       event.preventDefault();
-      toggleIsOpen();
     } else if (event.key === 'Escape') {
-      toggleIsOpen();
-    }
-  }
-
-  /**
-   * Event: on Menu Item Clicked
-   */
-  const onItemClick = (onClick?: () => void) => {
-    onClick && onClick();
-    if (hideOnItemClick) {
-      toggleIsOpen();
+      requestClose('escape-key', event);
     }
   };
 
-  /**
-   * Event: on Click Away
-   */
-  const onClickAway = (event: Event | React.SyntheticEvent) => {
-    if (anchorEl && anchorEl.current && anchorEl.current.contains(event.target as HTMLElement)) {
-      return;
-    }
-    event.preventDefault();
-    toggleIsOpen();
+  // ButtonBase fires a synchronous click on Enter keydown or Space keyup. Keep that key as the request's source.
+  const rememberItemKey = (event: React.KeyboardEvent<HTMLElement>, key: string) => {
+    if (event.key !== key || event.target !== event.currentTarget) return;
+    const activation = { target: event.currentTarget, event: event.nativeEvent };
+    activationKey.current = activation;
+    queueMicrotask(() => {
+      if (activationKey.current === activation) activationKey.current = null;
+    });
+  };
+
+  const onItemClick = (event: React.MouseEvent<HTMLElement>, onClick?: () => void) => {
+    const activation = activationKey.current;
+    activationKey.current = null;
+    const cause = event.detail === 0 && activation?.target === event.currentTarget ? activation.event : event;
+    onClick?.();
+    if (hideOnItemClick) requestClose('item-press', cause);
+  };
+
+  const onClickAway = (event: MouseEvent | TouchEvent) => {
+    if (anchorEl?.current?.contains(event.target as HTMLElement)) return;
+    if (requestClose('outside-press', event)) event.preventDefault();
   };
 
   /**
    * Return View
    */
   return (
-    <ComponentContainer data-slot="dropdown-menu" data-open={isOpen ? '' : undefined}>
+    <ComponentContainer data-slot="dropdown-menu" data-open={open ? '' : undefined}>
       <OwnPopper
         style={{
           zIndex,
         }}
         role={undefined}
-        open={isOpen}
+        open={open}
         anchorEl={anchorEl && anchorEl.current}
         placement={placement}
         modifiers={[
@@ -133,14 +148,16 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
             <div>
               <div className={classNames(styles.arrow)} ref={setArrowRef} data-slot="dropdown-menu-arrow" />
               <ClickAway onClickAway={onClickAway}>
-                <MenuList autoFocusItem={isOpen} className={styles.menu} onKeyDown={handleListKeyDown}>
+                <MenuList autoFocusItem={open} className={styles.menu} onKeyDown={handleListKeyDown}>
                   {items.map((item, index) => {
                     return (
                       <MenuOption
                         role="menuitem"
                         key={index}
                         className={styles.item}
-                        onClick={() => onItemClick(item.onClick)}
+                        onClick={(event) => onItemClick(event, item.onClick)}
+                        onKeyDown={(event) => rememberItemKey(event, 'Enter')}
+                        onKeyUp={(event) => rememberItemKey(event, ' ')}
                         selected={item.selected}
                       >
                         {item.iconName && <Icon {...item.iconProps}>{item.iconName}</Icon>}

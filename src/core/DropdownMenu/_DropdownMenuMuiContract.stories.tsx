@@ -36,8 +36,8 @@ const Harness = (props: Partial<DropdownMenuProps>) => {
       <button data-testid={'outside'}>{'outside'}</button>
       <DropdownMenu
         anchorEl={anchorRef}
-        isOpen={isOpen}
-        toggleIsOpen={() => setIsOpen((v) => !v)}
+        open={isOpen}
+        onOpenChange={setIsOpen}
         items={[{ title: 'Change image', onClick: onItemSpy }, { title: 'Remove' }]}
         {...props}
       />
