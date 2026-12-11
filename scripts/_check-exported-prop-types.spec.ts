@@ -13,14 +13,12 @@ const script = path.join(__dirname, 'check-exported-prop-types.mjs');
 let dir: string;
 const dts = (props: string, fullType = false, name = 'Comp') =>
   `import type React from 'react';\nexport declare const ${name}: (props: ${fullType ? props : `{ ${props} }`}) => React.ReactElement;\n`;
-const run = (
-  head: string,
-  removedProps: Record<string, { prop: string; reason: string }[]>,
-  fullType = false,
-  strictProps = false,
-  name = 'Comp',
-) => {
-  fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head, fullType, name));
+type RemovedProps = Record<string, { prop: string; reason: string }[]>;
+const run = (head: string, removedProps: RemovedProps, fullType = false, strictProps = false, name = 'Comp') =>
+  runDeclarations(dts(head, fullType, name), removedProps, strictProps);
+
+const runDeclarations = (head: string, removedProps: RemovedProps = {}, strictProps = true) => {
+  fs.writeFileSync(path.join(dir, 'head.d.ts'), head);
   const config = {
     baseline: { package: 'x', version: '0', sha256: 'x' },
     allow: { removed: {}, wasAny: {}, removedProps },
@@ -105,4 +103,73 @@ it('rejects a retyped prop confined to one branch of a union in strict mode', ()
   const r = run("{ kind: 'first'; width?: number | string } | { kind: 'second' }", {}, true, true);
   expect(r.code).toBe(1);
   expect(r.out).toContain('NARROWED Comp:');
+});
+
+describe('WordPress prop type fidelity', () => {
+  it('rejects widening a generic array property to any[]', () => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), 'export interface FixtureProps<T extends string> { options?: T[] }');
+    const r = runDeclarations('export interface FixtureProps<T extends string> { options?: any[] }');
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED FixtureProps: options:');
+  });
+
+  it('rejects moving a component prop to the wrong generic parameter', () => {
+    const component = (item: string) =>
+      "import type React from 'react'; export declare function Fixture<T, U>(props: { options?: " +
+      item +
+      "[]; selected?: U }): React.ReactElement;";
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), component('T'));
+    const r = runDeclarations(component('U'));
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('NARROWED Fixture: options:');
+  });
+
+  it('rejects changing the default generic argument', () => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), 'export type FixtureProps<T = string> = { options?: T[] };');
+    const r = runDeclarations('export type FixtureProps<U = number> = { options?: U[] };');
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('generic parameters');
+  });
+
+  it('rejects a changed private generic constraint even when props do not reference the parameter', () => {
+    fs.writeFileSync(
+      path.join(dir, 'baseline.d.ts'),
+      'type Constraint = { id: string }; export type FixtureProps<T extends Constraint> = { label?: string };',
+    );
+    const r = runDeclarations(
+      'type Constraint = { id: string | number }; export type FixtureProps<U extends Constraint> = { label?: string };',
+    );
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('generic parameters');
+  });
+
+  it('accepts a structurally equivalent private constraint and renamed type parameter', () => {
+    fs.writeFileSync(
+      path.join(dir, 'baseline.d.ts'),
+      'type Constraint = { id: string }; export interface FixtureProps<T extends Constraint> { options?: T[] }',
+    );
+    const r = runDeclarations(
+      'interface Equivalent { id: string }; export interface FixtureProps<U extends Equivalent> { options?: U[]; hint?: string }',
+    );
+    expect(r.code, r.out).toBe(0);
+  });
+
+  it.each([
+    ['removed', 'export interface FixtureProps { label?: string }', '__@audit@42: removed'],
+    ['retyped', 'export interface FixtureProps { label?: string; "__@audit@42"?: any }', '__@audit@42:'],
+  ])('reports a %s literal string-keyed prop that resembles a compiler symbol', (_change, head, detail) => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), 'export interface FixtureProps { label?: string; "__@audit@42"?: string }');
+    const r = runDeclarations(head);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED FixtureProps: ' + detail);
+  });
+
+  it('ignores a real unique symbol key when it is removed', () => {
+    fs.writeFileSync(
+      path.join(dir, 'baseline.d.ts'),
+      'declare const audit: unique symbol; export interface FixtureProps { label?: string; [audit]?: boolean }',
+    );
+    const r = runDeclarations('declare const audit: unique symbol; export interface FixtureProps { label?: string }');
+    expect(r.code, r.out).toBe(0);
+  });
 });
