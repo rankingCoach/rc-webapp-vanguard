@@ -805,6 +805,10 @@
       "types": "./dist/subpaths/common/InfoText.d.ts",
       "import": "./dist/subpaths/common/InfoText.js"
     },
+    "./common/InsightsPhoneRows": {
+      "types": "./dist/subpaths/common/InsightsPhoneRows.d.ts",
+      "import": "./dist/subpaths/common/InsightsPhoneRows.js"
+    },
     "./common/InvoiceAddress": {
       "types": "./dist/subpaths/common/InvoiceAddress.d.ts",
       "import": "./dist/subpaths/common/InvoiceAddress.js"
