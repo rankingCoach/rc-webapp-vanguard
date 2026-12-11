@@ -1038,6 +1038,39 @@ describe('DatePicker contract: mobile variant (pointer not fine)', () => {
     expect(readInputValue(container)).toBe('03/15/2024');
   });
 
+  test.each(['another button', 'Cancel before blur'])('ignores a Space release when the press began on %s', async (pressTarget) => {
+    const { container, spy } = renderMobile();
+    const dialog = await openDialog(container);
+    await pickMobileDay(dialog, 20);
+
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    const ok = within(dialog).getByRole('button', { name: 'OK' });
+    const target = pressTarget === 'another button' ? ok : cancel;
+    act(() => target.focus());
+    fireEvent.keyDown(target, { key: ' ' });
+    act(() => ok.focus());
+    act(() => cancel.focus());
+    fireEvent.keyUp(cancel, { key: ' ' });
+
+    expect(dialog).toBeVisible();
+    expect(spy.mock.calls).toEqual([[MARCH_20_2024]]);
+    expect(readInputValue(container)).toBe('03/20/2024');
+  });
+
+  test('a matched Space press on Cancel restores the opening value', async () => {
+    const { container, spy } = renderMobile();
+    const dialog = await openDialog(container);
+    await pickMobileDay(dialog, 20);
+
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' });
+    act(() => cancel.focus());
+    await userEvent.keyboard(' ');
+
+    await expectCalendarClosed();
+    expect(spy.mock.calls).toEqual([[MARCH_20_2024], [MARCH_15_2024]]);
+    expect(readInputValue(container)).toBe('03/15/2024');
+  });
+
   test('[v5-quirk] Escape closes and keeps the picked date (no restore)', async () => {
     // Baseline characterization: not a promised contract.
     const { container, spy } = renderMobile();
