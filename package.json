@@ -665,6 +665,10 @@
       "types": "./dist/subpaths/common/AgentFace.d.ts",
       "import": "./dist/subpaths/common/AgentFace.js"
     },
+    "./common/AgentIncentiveBanner": {
+      "types": "./dist/subpaths/common/AgentIncentiveBanner.d.ts",
+      "import": "./dist/subpaths/common/AgentIncentiveBanner.js"
+    },
     "./common/AgentShaderBackground": {
       "types": "./dist/subpaths/common/AgentShaderBackground.d.ts",
       "import": "./dist/subpaths/common/AgentShaderBackground.js"
