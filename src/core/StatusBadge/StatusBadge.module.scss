@@ -134,7 +134,7 @@ $status-badge-tones: (
   success: (var(--dl-ok-soft), var(--dl-ok-fg)),
   warning: (var(--dl-warn-soft), var(--dl-warn-fg)),
   danger: (var(--dl-err-soft), var(--dl-err-fg)),
-  neutral: (var(--dl-neutral-soft), var(--fn-fg-light, #506586)),
+  neutral: (var(--dl-neutral-soft), var(--fn-fg-light, var(--dl-fg-muted))),
   accent: (var(--dl-accent-soft), var(--dl-accent-strong)),
 );
 
