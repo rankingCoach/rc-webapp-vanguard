@@ -184,9 +184,12 @@
       }
     }
 
-    &.modal-position-bottom > .modal-content {
-      border-bottom-left-radius: var(--vgk-modal-docked-radius, 0);
-      border-bottom-right-radius: var(--vgk-modal-docked-radius, 0);
+    &.modal-position-bottom {
+      > .modal-content,
+      > .modal-content-wrapper > .modal-content {
+        border-bottom-left-radius: var(--vgk-modal-docked-radius, 0);
+        border-bottom-right-radius: var(--vgk-modal-docked-radius, 0);
+      }
     }
   }
 }

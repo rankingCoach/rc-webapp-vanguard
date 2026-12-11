@@ -9,15 +9,15 @@ import { Story, closeAllModals } from "./_Modal.default";
 export const PresetStyles: Story = {
   args: {},
   render: () => {
-    const open = (bottom: boolean) => {
+    const open = (bottom: boolean, wrapped: boolean) => {
       ModalService.open(
         <Modal
           fullscreen={false}
           modalPosition={bottom ? "bottom" : "center"}
-          outerContent={bottom ? undefined : <span />}
+          outerContent={wrapped ? <span /> : undefined}
           onClose={() => {}}
           hideCloseButtonOnMobile={false}
-          testId={bottom ? "preset-bottom-modal" : "preset-modal"}
+          testId={bottom ? (wrapped ? "preset-wrapped-bottom-modal" : "preset-bottom-modal") : "preset-modal"}
         >
           <ModalHeader title="Dialog title" closeFn={() => {}} hideCloseButtonOnMobile={false} />
           <ModalBody>Dialog body</ModalBody>
@@ -27,8 +27,9 @@ export const PresetStyles: Story = {
 
     return (
       <>
-        <button onClick={() => open(false)}>Open wrapped dialog</button>
-        <button onClick={() => open(true)}>Open bottom dialog</button>
+        <button onClick={() => open(false, true)}>Open wrapped dialog</button>
+        <button onClick={() => open(true, false)}>Open bottom dialog</button>
+        <button onClick={() => open(true, true)}>Open wrapped bottom dialog</button>
       </>
     );
   },
@@ -81,6 +82,15 @@ export const PresetStyles: Story = {
       const bottomModal = await screen.findByTestId("preset-bottom-modal");
       const bottomPanel = bottomModal.querySelector<HTMLElement>(".modal-content")!;
       await expect(getComputedStyle(bottomPanel).borderRadius).toBe("24px 24px 0px 0px");
+
+      await closeAllModals();
+      document.body.removeAttribute(attribute);
+      await userEvent.click(canvas.getByRole("button", { name: "Open wrapped bottom dialog" }));
+      const wrappedBottomModal = await screen.findByTestId("preset-wrapped-bottom-modal");
+      const wrappedPanel = wrappedBottomModal.querySelector<HTMLElement>(".modal-content-wrapper > .modal-content")!;
+      await expect(getComputedStyle(wrappedPanel).borderRadius).toBe("8px 8px 0px 0px");
+      document.body.setAttribute(attribute, "");
+      await expect(getComputedStyle(wrappedPanel).borderRadius).toBe("24px 24px 0px 0px");
     } finally {
       if (previous === null) document.body.removeAttribute(attribute);
       else document.body.setAttribute(attribute, previous);
