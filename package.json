@@ -645,6 +645,10 @@
       "types": "./dist/subpaths/common/AdminOnly.d.ts",
       "import": "./dist/subpaths/common/AdminOnly.js"
     },
+    "./common/AdoGlyph": {
+      "types": "./dist/subpaths/common/AdoGlyph.d.ts",
+      "import": "./dist/subpaths/common/AdoGlyph.js"
+    },
     "./common/AgentFace": {
       "types": "./dist/subpaths/common/AgentFace.d.ts",
       "import": "./dist/subpaths/common/AgentFace.js"
