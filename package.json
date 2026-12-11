@@ -921,6 +921,10 @@
       "types": "./dist/subpaths/common/Portal.d.ts",
       "import": "./dist/subpaths/common/Portal.js"
     },
+    "./common/PresenceDashboardPlaceholders": {
+      "types": "./dist/subpaths/common/PresenceDashboardPlaceholders.d.ts",
+      "import": "./dist/subpaths/common/PresenceDashboardPlaceholders.js"
+    },
     "./common/PresenceInsightsBodyPlaceholder": {
       "types": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.d.ts",
       "import": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.js"
