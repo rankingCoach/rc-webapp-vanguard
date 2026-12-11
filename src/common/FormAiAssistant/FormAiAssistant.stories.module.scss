@@ -1,0 +1,29 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// The stories' form pane: a white surface with the card ground, as the split dialog's form pane
+.pane {
+  @include card-ground;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  width: 100%;
+  max-width: 576px;
+  padding: $x3 $x5;
+  background: var(--fn-bg-surface, #ffffff);
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x1;
+  min-height: $x4;
+}
+
+.label {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}

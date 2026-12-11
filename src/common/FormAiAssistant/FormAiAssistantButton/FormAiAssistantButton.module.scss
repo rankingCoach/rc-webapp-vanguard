@@ -1,0 +1,18 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// The small tinted button of the board (GEN `.ui-btn.tint.sm`): 32 px, 13 / 600, the icon 6 px from the label. The
+// fill comes from the white surface's card ground (Vanguard muted = tinted there).
+.button {
+  display: inline-flex;
+  flex: none;
+
+  :global(button.material-ripple) {
+    --padding-y: 0;
+    --padding-x: 0.875rem;
+    --text-size: 0.8125rem;
+    min-height: $x4;
+    height: $x4;
+    font-weight: 600;
+  }
+}

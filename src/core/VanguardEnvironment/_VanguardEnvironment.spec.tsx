@@ -1,4 +1,9 @@
-import { useAreRightsKnown, useGetRight, useIsRightDenied } from '@custom-hooks/use-account-rights';
+import {
+  useAreRightsKnown,
+  useAreRightsLoading,
+  useGetRight,
+  useIsRightDenied,
+} from '@custom-hooks/use-account-rights';
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
 import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
@@ -79,6 +84,20 @@ describe('account rights (rc-webapp use-account-rights semantics)', () => {
     );
     expect(result.current).toEqual([true, false, false, true, false, true]);
   });
+
+  it('rightsLoading: false by default, the host value when given, inherited by nested providers', () => {
+    expect(renderHook(() => useAreRightsLoading()).result.current).toBe(false);
+    const loading = withEnvironment({ rights: null, rightsLoading: true });
+    expect(renderHook(() => [useAreRightsLoading(), useAreRightsKnown()], { wrapper: loading }).result.current).toEqual(
+      [true, false],
+    );
+    const nested = ({ children }: { children?: React.ReactNode }) => (
+      <VanguardEnvironmentProvider value={{ rightsLoading: true }}>
+        <VanguardEnvironmentProvider value={{ locale: 'en-US' }}>{children}</VanguardEnvironmentProvider>
+      </VanguardEnvironmentProvider>
+    );
+    expect(renderHook(() => useAreRightsLoading(), { wrapper: nested }).result.current).toBe(true);
+  });
 });
 
 describe('useFormatDateBasedOnLocale (rc-webapp signature, locale from the environment)', () => {
@@ -111,6 +130,36 @@ describe('useFormatDateBasedOnLocale (rc-webapp signature, locale from the envir
     expect(result.current('not a date', 'date')).toBe('02.01.2026');
     expect(result.current(undefined, 'date')).toBe('02.01.2026');
     vi.useRealTimers();
+  });
+
+  // R1 finding 8: moment rejects out-of-range ISO parts instead of rolling them over (table read from moment 2.x).
+  it.each([
+    '2026-02-30',
+    '2026-02-29',
+    '2026-04-31',
+    '2026-13-01',
+    '2026-00-10',
+    '2026-01-00',
+    '2026-01-01T24:00:01',
+    '2026-01-01T23:60',
+    '2026-01-01T23:59:60',
+    '2026-01-01T25:00',
+  ])('falls back to now for the out-of-range ISO value %s, like moment', (value) => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 5, 15, 9, 0));
+      const { result } = renderHook(() => useFormatDateBasedOnLocale());
+      expect(result.current(value, 'date')).toBe('15.06.2026');
+      expect(result.current(value, 'date', true)).toBe('15.06.2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts what moment accepts: a leap day and 24:00 as the next midnight', () => {
+    const { result } = renderHook(() => useFormatDateBasedOnLocale());
+    expect(result.current('2024-02-29', 'date')).toBe('29.02.2024');
+    expect(result.current('2026-01-01T24:00:00', 'date')).toBe('02.01.2026');
   });
 });
 

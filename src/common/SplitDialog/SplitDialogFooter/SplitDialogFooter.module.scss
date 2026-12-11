@@ -1,0 +1,89 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.footer {
+  @include card-ground;
+  box-sizing: border-box;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x1;
+  width: 100%;
+  padding: $x2_5 $x5;
+  border-top: 1px solid var(--dl-line, var(--fn-divider-gl));
+  background: var(--fn-bg-surface, #ffffff);
+
+  :global(button.material-ripple) {
+    --padding-y: 0.75rem;
+    --padding-x: 1.125rem;
+    --text-size: 0.875rem;
+    min-height: $x5;
+  }
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.start:empty {
+  display: none;
+}
+
+.end {
+  margin-left: auto;
+}
+
+// Phones: 48 px buttons in one row, the main action (the last) growing
+@media (max-width: 767px) {
+  .footer {
+    padding: $x1_5 $x2 calc(#{$x1_5} + env(safe-area-inset-bottom, 0px));
+  }
+
+  .end {
+    flex: 1 1 auto;
+
+    > :last-child {
+      flex: 1 1 auto;
+
+      :global(button.material-ripple) {
+        width: 100%;
+      }
+    }
+  }
+
+  .footer :global(button.material-ripple) {
+    --padding-y: 1rem;
+    min-height: $x6;
+  }
+
+  // The main action alone on the first row, the other buttons in halves under it (a way out alone takes the row)
+  .footer.mainOnTop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: $x1;
+
+    .start,
+    .end {
+      display: contents;
+    }
+
+    .end > :last-child {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+
+    &:has(.end > :only-child) .start > * {
+      grid-column: 1 / -1;
+    }
+
+    :global(button.material-ripple) {
+      width: 100%;
+    }
+  }
+}

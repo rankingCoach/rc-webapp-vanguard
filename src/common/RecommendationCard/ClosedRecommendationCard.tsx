@@ -1,5 +1,5 @@
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
-import { useGetRight } from '@custom-hooks/use-account-rights';
+import { useAreRightsKnown, useAreRightsLoading, useGetRight } from '@custom-hooks/use-account-rights';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -29,7 +29,12 @@ export const ClosedRecommendationCard = (props: ClosedRecommendationCardProps) =
 
   const [showDetails, setShowDetails] = React.useState(false);
 
-  const canManageReputation = useGetRight('manageReputation');
+  // Gated only when the host supplies rights or is loading them (the warning while loading, as rc-webapp classic);
+  // standalone (no provider, nothing loading) the CTA shows, as in Vanguard 4.0.
+  const areRightsKnown = useAreRightsKnown();
+  const areRightsLoading = useAreRightsLoading();
+  const hasManageReputation = useGetRight('manageReputation');
+  const canManageReputation = areRightsKnown ? hasManageReputation : !areRightsLoading;
 
   const toggleDetails = () => {
     setShowDetails((prev) => !prev);

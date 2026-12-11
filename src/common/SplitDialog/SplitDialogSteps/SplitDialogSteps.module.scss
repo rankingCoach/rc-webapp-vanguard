@@ -1,0 +1,99 @@
+@import "@styles/spacings";
+
+.steps {
+  min-width: 0;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: $x1_5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  flex: none;
+  color: var(--fn-fg-light, #506586);
+
+  // the 24 px line between two steps, 12 px from each
+  & + &::before {
+    content: "";
+    width: $x3;
+    height: 1px;
+    margin-right: $x0_5;
+    background: var(--dl-line, var(--fn-divider-gl));
+  }
+}
+
+.disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: $x3;
+  height: $x3;
+  border-radius: 50%;
+  background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+  color: var(--fn-fg-light, #506586);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.label :global(.rc-text) {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  color: inherit !important;
+  white-space: nowrap;
+}
+
+.current {
+  color: var(--fn-fg, #263349);
+
+  .disc {
+    background: var(--dl-accent, #006a85);
+    color: #ffffff;
+  }
+
+  .label :global(.rc-text) {
+    font-weight: 600 !important;
+  }
+}
+
+.done .disc {
+  color: var(--dl-accent-strong, #00495d);
+}
+
+.phoneLine {
+  display: none;
+  margin: 0;
+
+  :global(.rc-text),
+  > span {
+    display: inline !important;
+    font-size: 13px !important;
+    line-height: 18px !important;
+    font-weight: 600 !important;
+    color: var(--fn-fg, #263349) !important;
+  }
+}
+
+// Phones: one line instead of the track
+@media (max-width: 767px) {
+  .track {
+    display: none;
+  }
+
+  .phoneLine {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

@@ -1,0 +1,60 @@
+@import "@styles/spacings";
+@import "@styles/surfaces";
+
+// A nested tile on the drawer / page surface (`--fn-bg-surface`): no border, the selected tile carries the inset ring.
+.option {
+  border-radius: $card-radius;
+  background: var(--fn-bg-var);
+}
+
+.selected {
+  box-shadow: inset 0 0 0 $x0_25 var(--fn-fg-cta);
+}
+
+// The padding sits on the label, so a collapsed tile selects its method from edge to edge.
+.header {
+  display: flex;
+  align-items: center;
+  gap: $x1_5;
+  margin: 0;
+  padding: $card-padding;
+  cursor: pointer;
+}
+
+.selected .header {
+  cursor: default;
+}
+
+// Drawn like Vanguard's RadioButton circle (`--fn-brd-gl` ring, `--fn-bg-cta` when checked).
+.radio {
+  appearance: none;
+  flex-shrink: 0;
+  width: $x2_5;
+  height: $x2_5;
+  margin: 0;
+  border: $x0_25 solid var(--fn-brd-gl);
+  border-radius: 50%;
+  background: var(--fn-bg-surface);
+  cursor: pointer;
+  transition: border 0.1s ease-out;
+
+  &:checked {
+    border: $x0_25 * 3 solid var(--fn-bg-cta);
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: $x0_25 solid var(--fn-fg-cta);
+    outline-offset: $x0_25;
+  }
+}
+
+// Grows between the radio and the logos, and wraps instead of pushing the logos out on narrow screens.
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.content {
+  padding: 0 $card-padding $card-padding;
+}
