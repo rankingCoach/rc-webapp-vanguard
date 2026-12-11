@@ -74,3 +74,9 @@ class TranslationService {
 }
 
 export const translationService = new TranslationService();
+
+/**
+ * The host's writing style (`window.translationsWritingStyle`, which `Text` reads too); 'personal' when unset. For
+ * direct `translationService.get` calls that should follow the host like rc-webapp's service did by default.
+ */
+export const hostWritingStyle = (): 'personal' | 'impersonal' => rcWindow.translationsWritingStyle ?? 'personal';

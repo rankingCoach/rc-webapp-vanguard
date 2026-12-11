@@ -3,7 +3,7 @@ import { render } from '@test-utils/test-utils';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { BUSINESS_LOGO_PICKER_PAGE_SIZE, BusinessLogoPicker, type BusinessLogoPickerProps } from './BusinessLogoPicker';
 
 type TestLogo = { fileId: string; fileName?: string; previewToken?: string };
@@ -105,5 +105,40 @@ describe('BusinessLogoPicker', () => {
     renderPicker({ logos: [buildLogo('alpha'), buildLogo('beta')] });
 
     expect(screen.queryByTestId('showMoreLogos')).toBeNull();
+  });
+});
+
+describe('BusinessLogoPicker writing style', () => {
+  const hostWindow = window as unknown as {
+    TranslationsData?: Record<string, string>;
+    translationsWritingStyle?: 'personal' | 'impersonal';
+  };
+
+  afterEach(() => {
+    delete hostWindow.TranslationsData;
+    delete hostWindow.translationsWritingStyle;
+  });
+
+  test('names the tiles in the personal wording by default', () => {
+    hostWindow.TranslationsData = {
+      'Use this logo': 'Nimm dieses Logo',
+      'Use this logo_impersonal': 'Dieses Logo nehmen',
+    };
+
+    renderPicker({ logos: [buildLogo('alpha')] });
+
+    expect(screen.getByRole('button', { name: 'Nimm dieses Logo' })).toBeInTheDocument();
+  });
+
+  test("names the tiles in the host's impersonal wording", () => {
+    hostWindow.TranslationsData = {
+      'Use this logo': 'Nimm dieses Logo',
+      'Use this logo_impersonal': 'Dieses Logo nehmen',
+    };
+    hostWindow.translationsWritingStyle = 'impersonal';
+
+    renderPicker({ logos: [buildLogo('alpha')] });
+
+    expect(screen.getByRole('button', { name: 'Dieses Logo nehmen' })).toBeInTheDocument();
   });
 });

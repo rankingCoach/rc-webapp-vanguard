@@ -2,10 +2,12 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import React from 'react';
 import { OrderSummary, OrderSummaryProps } from './OrderSummary';
 
-export default SbDecorator({
-  title: 'BuildingBlocks/OrderSummary',
-  component: OrderSummary,
-});
+export default {
+  ...SbDecorator({
+    title: 'BuildingBlocks/OrderSummary',
+    component: OrderSummary,
+  }),
+};
 
 export const OrderSummaryStory = (props: OrderSummaryProps) => {
   var orderItems = props.orderItems ?? [

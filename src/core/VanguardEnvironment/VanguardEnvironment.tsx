@@ -23,8 +23,11 @@ export interface VanguardEnvironment {
   rightsLoading?: boolean;
   /** Feature flag lookup; unknown flags are off. */
   features: (key: string) => boolean;
-  /** Google Maps loader settings; apiKey undefined = the loader's own default. */
-  googleMaps: { apiKey?: string; languageCode?: string };
+  /**
+   * Google Maps loader settings; apiKey undefined = the loader's own default. `mapId`: the cloud map id for maps that
+   * use one (advanced markers); undefined = no map id (the component's style theme applies).
+   */
+  googleMaps: { apiKey?: string; languageCode?: string; mapId?: string };
   /** URL of an asset Vanguard does not ship (`useDynamicImport` asks it on a miss); undefined = not found. */
   resolveAsset?: (assetName: string) => Promise<string | undefined> | string | undefined;
 }

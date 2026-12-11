@@ -1,5 +1,5 @@
 import { DateFormatType, formatDateBasedOnLocale } from '@helpers/format-date-based-on-locale';
-import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
+import { useFormattingEnvironment } from '@vanguard/VanguardEnvironment/missing-environment-warning';
 
 // ISO 8601 date, optional time, optional zone: the forms moment parses without a format string.
 const ISO_DATE =
@@ -86,7 +86,7 @@ export const useFormatDateBasedOnLocale = (): ((
   parseUtcToLocal?: boolean,
   timeZone?: string,
 ) => string) => {
-  const environment = useVanguardEnvironment();
+  const environment = useFormattingEnvironment('useFormatDateBasedOnLocale');
 
   return (value, type = 'date', parseUtcToLocal = false, timeZone) => {
     let dateToFormat: Date | undefined;
