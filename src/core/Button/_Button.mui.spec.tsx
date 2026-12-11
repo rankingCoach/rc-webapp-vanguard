@@ -459,7 +459,7 @@ describe('Button (native button + MUI Grow contract)', () => {
       render(<Button icon={IconNames.save}>{'NoId'}</Button>);
 
       const svg = await screen.findByRole('figure');
-      expect(svg.getAttribute('data-testid')).toBe('');
+      expect(svg.hasAttribute('data-testid')).toBe(false);
     });
 
     it('deprecated color/hoverColor colour the label and icon, swapping on hover', async () => {

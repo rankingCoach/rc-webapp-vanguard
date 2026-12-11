@@ -117,8 +117,7 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
           fill="none"
           color={caretColor}
           className="vg-styled-svg vg-styled-svg--size vg-styled-svg--fill vg-styled-svg--hover-fill"
-          data-testid=""
-          {...{ hovercolor: caretColor, testid: '' }}
+          {...{ hovercolor: caretColor }}
           style={
             {
               '--vg-svg-size': '16px',

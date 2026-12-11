@@ -16,8 +16,8 @@ describe('EntityListPage', () => {
   it.each([
     ['cards', false],
     ['cards', true],
-    ['table', false],
-    ['table', true],
+    ['panel', false],
+    ['panel', true],
   ] as const)('slots the root in the %s layout (disablePageSection %s)', (layout, disablePageSection) => {
     const { container } = render(
       <StoryHost
