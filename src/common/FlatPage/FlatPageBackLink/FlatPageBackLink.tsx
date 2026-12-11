@@ -5,7 +5,11 @@ import { ChevronLeft } from 'lucide-react';
 export interface FlatPageBackLinkProps {
   /** A translation key: the name of the page it leads back to. */
   label: string;
-  /** Leads back: rc-webapp passes `navigationService.goTo(<route>)` here (routes stay in the app). */
+  /** The page it leads back to; Vanguard has no router, so `onNavigate` performs the navigation. */
+  to?: string;
+  /** Called with `to` on click (rc-webapp: `navigationService.goTo`). */
+  onNavigate?: (to: string) => void;
+  /** Instead of `to`: a sub-view of the same route (the boost campaign page clears its query parameter). */
   onClick?: () => void;
   testId?: string;
 }
@@ -15,12 +19,19 @@ export interface FlatPageBackLinkProps {
  * title, on the title's left edge. Rendered by FlatPage only under the design language.
  */
 export const FlatPageBackLink = (props: FlatPageBackLinkProps) => {
-  const { label, onClick, testId } = props;
+  const { label, to, onNavigate, onClick, testId } = props;
+  const goBack = () => {
+    if (onClick) {
+      onClick();
+    } else if (to) {
+      onNavigate?.(to);
+    }
+  };
 
   return (
     // FlatPage's title rule finds the title after this row by the data attribute
     <div className={styles.row} data-flat-page-back={''}>
-      <button type="button" data-testid={testId} className={styles.button} onClick={onClick}>
+      <button type="button" data-testid={testId} className={styles.button} onClick={goBack}>
         <ChevronLeft className={styles.icon} size={16} strokeWidth={2} aria-hidden={true} />
         <Text className={styles.label}>{label}</Text>
       </button>
