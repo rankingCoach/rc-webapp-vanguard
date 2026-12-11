@@ -10,9 +10,6 @@ import { Render } from '@vanguard/Render/Render';
 import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React, { useEffect, useState } from 'react';
 
-/** rc-webapp's `APIKEYS.googleMapsMapId`; Vanguard's `config/apiKeys` has no map id yet (G3). */
-const LOCATION_CARD_GOOGLE_MAPS_MAP_ID = 'DEMO_MAP_ID';
-
 export interface LocationCardGoogleMapsProps {
   lat: string;
   lng: string;
@@ -79,7 +76,7 @@ export const LocationCardGoogleMaps = (props: LocationCardGoogleMapsProps) => {
     <Render if={isGoogleMapVisible}>
       <GoogleMaps
         apiKey={apiKey}
-        mapId={LOCATION_CARD_GOOGLE_MAPS_MAP_ID}
+        mapId={googleMaps?.mapId}
         isJsApiLoaded={jsApiLoaderResponse.isLoaded}
         languageCode={languageCode}
         zoom={30}
