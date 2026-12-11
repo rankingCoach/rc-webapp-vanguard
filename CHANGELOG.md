@@ -31,6 +31,10 @@ ToggleButtonGroup `ref`).
 builds.
 * **menu:** the menu paper re-positions when it grows while open.
 
+### [3.0.2](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.1...v3.0.2) (2026-12-04)
+
+### [3.0.1](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v3.0.1) (2026-12-04)
+
 ## [3.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v2.11.0...v3.0.0) (2026-12-03)
 
 
