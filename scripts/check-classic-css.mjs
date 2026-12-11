@@ -3,7 +3,9 @@
  * Classic = before, for the built stylesheet (.vanguard config engine, 5.0). Takes a built vanguard.css from before the
  * knobs and one from after, removes the generated token layer (the `@layer vanguard.*` statement and blocks) from the
  * new one, and replaces every `var(--vgk-…, <fallback>)` by its fallback: what the browser computes when no knob is
- * set (classic). The result must be byte-identical to the old stylesheet.
+ * set (classic). Rules that only match under the switch (every selector starts with `body[data-design-language]`, the
+ * default look's unlayered rules: ported MUI CSS is unlayered and would beat a layer) are dropped from both sides, with
+ * the @media they leave empty: the classic look never matches them. The result must be byte-identical to the old one.
  *
  * Usage: node scripts/check-classic-css.mjs <before/vanguard.css> <after/vanguard.css>
  */
@@ -51,7 +53,70 @@ export const stripTokenLayers = (css) => {
   }
 };
 
-export const classicView = (css) => unwrapKnobs(stripTokenLayers(css));
+const registry = JSON.parse(
+  fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/vanguard-config/knobs.registry.json'), 'utf8'),
+);
+/** The switch selector of presence mode: the default look's rules start with it. */
+export const SWITCH_SELECTOR = `${registry.switch.element}[${registry.switch.attribute}]`;
+
+/** Splits a selector list at top-level commas (not inside :is()/:has()). */
+const selectors = (prelude) => {
+  const parts = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < prelude.length; i += 1) {
+    if (prelude[i] === '(') depth += 1;
+    else if (prelude[i] === ')') depth -= 1;
+    else if (prelude[i] === ',' && depth === 0) {
+      parts.push(prelude.slice(from, i));
+      from = i + 1;
+    }
+  }
+  parts.push(prelude.slice(from));
+  return parts.map((p) => p.trim());
+};
+
+/** Drops the rules whose every selector starts with the switch selector, then the @media blocks left empty. */
+export const stripDefaultOnlyRules = (css, switchSelector = SWITCH_SELECTOR) => {
+  let out = '';
+  let i = 0;
+  let start = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '{') {
+      const prelude = css.slice(start, i);
+      const isRule = !prelude.trim().startsWith('@');
+      if (isRule && selectors(prelude).every((s) => s.startsWith(switchSelector))) {
+        let depth = 0;
+        let j = i;
+        for (; j < css.length; j += 1) {
+          if (css[j] === '{') depth += 1;
+          else if (css[j] === '}' && --depth === 0) break;
+        }
+        i = j + 1;
+        start = i;
+        continue;
+      }
+      out += css.slice(start, i + 1);
+      start = i + 1;
+    } else if (ch === '}' || ch === ';') {
+      out += css.slice(start, i + 1);
+      start = i + 1;
+    } else if (ch === '"' || ch === "'") {
+      const end = css.indexOf(ch, i + 1);
+      i = end < 0 ? css.length : end;
+    }
+    i += 1;
+  }
+  out += css.slice(start);
+  for (;;) {
+    const next = out.replace(/@media[^{};]*\{\s*\}/g, '');
+    if (next === out) return out;
+    out = next;
+  }
+};
+
+export const classicView = (css) => stripDefaultOnlyRules(unwrapKnobs(stripTokenLayers(css)));
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const [before, after] = process.argv.slice(2);
@@ -59,7 +124,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error('usage: check-classic-css.mjs <before.css> <after.css>');
     process.exit(2);
   }
-  const old = fs.readFileSync(before, 'utf8');
+  const old = stripDefaultOnlyRules(fs.readFileSync(before, 'utf8'));
   const now = fs.readFileSync(after, 'utf8');
   const view = classicView(now);
   const knobs = (now.match(/var\(\s*--vgk-/g) ?? []).length;
