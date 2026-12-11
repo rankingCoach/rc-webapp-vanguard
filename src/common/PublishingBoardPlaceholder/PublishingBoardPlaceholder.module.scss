@@ -1,0 +1,208 @@
+@import "@styles/media-mixins";
+@import "@styles/spacings";
+
+.text {
+  display: flex;
+  flex-direction: column;
+  margin-left: $x1 + $x0_125;
+  margin-right: $x3 + $x1_75;
+  gap: $x2;
+
+  @include media('<=desktop') {
+    margin: 0;
+    align-items: center;
+  }
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  margin-left: $x1 + $x0_125;
+  margin-right: $x8;
+
+  @include media('<=desktop') {
+    margin: 0;
+    align-items: center;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+
+  @include media('<=desktop') {
+    align-items: center;
+  }
+}
+
+.directory-container {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: $x8;
+
+  @include media('<=desktop') {
+    flex-direction: column;
+    gap: $x5;
+    align-items: center;
+  }
+}
+
+.directory {
+  display: flex;
+
+  @include media('<=desktop') {
+    flex-direction: column;
+    gap: $x5;
+    align-items: center;
+  }
+}
+
+.business-directory {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: $x5;
+
+  @include media('<=desktop') {
+    flex-direction: column;
+    gap: $x5;
+    align-items: center;
+  }
+}
+
+.donut {
+  display: flex;
+  align-items: center;
+
+  @include media('<=desktop') {
+    flex-direction: column;
+  }
+
+  .donut-badge {
+    display: flex;
+    flex-direction: column;
+
+    @include media('<=desktop') {
+      align-items: center;
+    }
+
+    .badge {
+      margin-bottom: $x1;
+    }
+  }
+}
+// Dashboard card layout: the shapes of the loaded cards (sizes in $x spacing; the skeletons take them from these
+// classes because no width, height or radius props are passed).
+.cards {
+  // Same card radius as the loaded board.
+  --surface-card-radius: #{$x3};
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $x2;
+}
+
+// The loaded card's grid: title | status tag, the body and the CTA row below; on desktop title | body | status tag,
+// the CTA row below.
+.card {
+  --surface-card-padding: #{$x2};
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $x2 $x3;
+  align-items: start;
+
+  @include media('>=desktop') {
+    grid-template-columns: minmax(27.5 * $x1, 2fr) minmax(0, 3fr) auto;
+  }
+}
+
+.card-body {
+  display: contents;
+
+  > * {
+    grid-column: 1 / -1;
+  }
+
+  > .status-tag {
+    grid-row: 1;
+    grid-column: -2 / -1;
+  }
+
+  @include media('>=desktop') {
+    > * {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: $x2;
+  min-width: 0;
+}
+
+.card-title-lines {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  min-width: 0;
+}
+
+.card-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: $x6;
+  height: $x6;
+}
+
+.title-line {
+  width: $x9 * 3;
+  max-width: 100%;
+  height: $x2;
+}
+
+.subtitle-line {
+  width: $x8 * 3;
+  max-width: 100%;
+  height: $x1;
+}
+
+.body-line {
+  width: 60%;
+  height: $x1;
+}
+
+.status-tag {
+  flex-shrink: 0;
+  width: $x9 + $x3;
+  height: $x3;
+}
+
+.primary-button {
+  width: $x9 * 2;
+  height: $x5;
+}
+
+.donut-in-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x3;
+}
+
+.donut-circle {
+  width: $x9 * 2 + $x3;
+  height: $x9 * 2 + $x3;
+}
+
+.donut-tags {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
