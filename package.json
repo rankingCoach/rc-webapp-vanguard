@@ -825,6 +825,10 @@
       "types": "./dist/subpaths/common/FormAiAssistant.d.ts",
       "import": "./dist/subpaths/common/FormAiAssistant.js"
     },
+    "./common/FotoPreview": {
+      "types": "./dist/subpaths/common/FotoPreview.d.ts",
+      "import": "./dist/subpaths/common/FotoPreview.js"
+    },
     "./common/GaPitchCard": {
       "types": "./dist/subpaths/common/GaPitchCard.d.ts",
       "import": "./dist/subpaths/common/GaPitchCard.js"
