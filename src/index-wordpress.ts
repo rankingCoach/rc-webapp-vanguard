@@ -135,8 +135,8 @@ export type { RenderProps } from './core/Render/Render.tsx';
 export { Render } from './core/Render/Render.tsx';
 
 // Switch
-export type { SwitchProps } from './core/Switch/Switch.tsx';
-export { Switch } from './core/Switch/Switch.tsx';
+export type { SwitchProps } from './wordpress/Switch.tsx';
+export { Switch } from './wordpress/Switch.tsx';
 
 // Skeleton
 export type { SkeletonProps } from './core/Skeleton/Skeleton.tsx';

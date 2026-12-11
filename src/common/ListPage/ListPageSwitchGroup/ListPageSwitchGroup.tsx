@@ -61,9 +61,9 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
               // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
               className={mr3}
-              value={value}
-              onChange={(e) => {
-                handleFilterChanges(option, e.currentTarget.checked);
+              checked={value ?? false}
+              onCheckedChange={(checked) => {
+                handleFilterChanges(option, checked);
               }}
             >
               <div className={classNames(dFlex, alignItemsCenter, gap1_5, pl1)}>

@@ -4,11 +4,11 @@ import { SwitchStory } from './_Switch.default';
 
 export const SwitchChecked: SwitchStory = {
   args: {
-    value: true,
+    checked: true,
     children: 'Switch is on',
     size: 'small',
     testId: 'switch-checked',
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

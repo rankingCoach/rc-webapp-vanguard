@@ -7,9 +7,9 @@ import { disableControls } from '@test-utils/get-storybook-decorator';
 
 export const SwitchSizes: SwitchStory = {
   args: {
-    value: false,
+    checked: false,
     children: 'Switch label',
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
   argTypes: {
     ...disableControls(['size']),

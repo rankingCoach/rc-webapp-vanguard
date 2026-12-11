@@ -6,7 +6,7 @@ export type SwitchStory = StoryObj<typeof Switch>;
 
 export const SWITCH_EXCLUDED_CONTROLS_DEFAULT = [
   'labelClassName',
-  'onChange',
+  'onCheckedChange',
   'labelReplacements',
   'className',
   'testId',
@@ -17,7 +17,7 @@ export const SWITCH_EXCLUDED_CONTROLS_DEFAULT = [
 ];
 
 export const switchArgTypes = {
-  value: {
+  checked: {
     control: 'boolean',
     defaultValue: false,
   },

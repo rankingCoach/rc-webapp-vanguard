@@ -177,7 +177,7 @@ export const buildCampaignColumns = (ctx: CampaignColumnsCtx): ColumnDef<Marketi
       align: 'center',
       render: (c) => {
         const isOn = featuredOverrides[c.id] ?? c.isFeatured;
-        return <Switch value={isOn} onChange={(e) => onToggleFeatured(c, e.target.checked)} />;
+        return <Switch checked={isOn} onCheckedChange={(checked) => onToggleFeatured(c, checked)} />;
       },
     },
     {

@@ -92,7 +92,7 @@ export const CampaignCard = ({ item, ctx }: { item: MarketingCampaign; ctx: Camp
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Switch value={isFeatured} onChange={(e) => onToggleFeatured(item, e.target.checked)} />
+              <Switch checked={isFeatured} onCheckedChange={(checked) => onToggleFeatured(item, checked)} />
               <Text translate={false} type={TextTypes.textHelp}>
                 Featured
               </Text>

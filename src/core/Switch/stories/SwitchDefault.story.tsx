@@ -4,11 +4,11 @@ import { SwitchStory } from './_Switch.default';
 
 export const SwitchDefault: SwitchStory = {
   args: {
-    value: false,
+    checked: false,
     children: 'Switch example',
     size: 'small',
     testId: 'switch-default',
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -19,6 +19,6 @@ export const SwitchDefault: SwitchStory = {
     await expect(input).not.toBeDisabled();
 
     await userEvent.click(input);
-    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.onCheckedChange).toHaveBeenCalledTimes(1);
   },
 };
