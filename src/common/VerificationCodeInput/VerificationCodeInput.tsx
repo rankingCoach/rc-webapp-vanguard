@@ -1,7 +1,7 @@
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Input } from '@vanguard/Input/Input';
-import React, { ChangeEvent, FocusEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
+import React, { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import styles from './VerificationCodeInput.module.scss';
 
@@ -39,15 +39,14 @@ export const VerificationCodeInput = (props: VerificationCodeInputProps) => {
     }
   }, [values]);
 
-  const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const index = parseInt(e.currentTarget.id);
+  const handleValueChange = (index: number, inputValue: string, input: HTMLInputElement) => {
+    const value = onlyNumeric ? inputValue.replace(/[^\d]/gi, '') : inputValue;
     if (onlyNumeric) {
-      e.currentTarget.value = e.currentTarget.value.replace(/[^\d]/gi, '');
+      input.value = value;
     }
-    if (e.currentTarget.value === '' || !e.currentTarget.validity.valid) {
+    if (value === '' || !input.validity.valid) {
       return;
     }
-    const value = e.currentTarget.value;
     if (value.length > 1) {
       const split = value.split('');
       split.forEach((item: string, i: number) => {
@@ -119,7 +118,9 @@ export const VerificationCodeInput = (props: VerificationCodeInputProps) => {
               data-id={index}
               value={value}
               id={`${index}`}
-              onChange={onChange}
+              onValueChange={(next, { event }) => {
+                if (event?.target instanceof HTMLInputElement) handleValueChange(index, next, event.target);
+              }}
               onKeyDown={onKeyDown}
               onFocus={onFocus}
             />

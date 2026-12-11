@@ -1,6 +1,7 @@
 @import '@styles/color-functions';
 @import 'src/styles/spacings';
 @import 'src/styles/media-mixins';
+@import '@styles/design-language';
 
 .container {
   z-index: 9;
@@ -16,4 +17,42 @@
 
   transform: translateY(100%); // hidden outside of the screen by default
   transition: transform 500ms ease-in-out;
+}
+
+// CustomerLayout publishes live column measurements on the document element.
+// These defaults let an ActionBar outside that layout use the entire viewport.
+@layer vanguard.defaults {
+  :global(:where(html):has(> body[data-design-language])) {
+    --dl-content-left: 0px;
+    --dl-content-width: 100vw;
+  }
+}
+
+.container {
+  @include design-language {
+    --vanguard-action-bar-inset: var(--vgk-action-bar-bottom-inset, 0px);
+    --dl-action-bar-width: min(
+      var(--vgk-action-bar-max-width, 100vw),
+      calc(var(--dl-content-width) - 2 * var(--vgk-action-bar-gutter, 0px))
+    );
+    bottom: var(--vanguard-action-bar-inset);
+    left: calc(var(--dl-content-left) + (var(--dl-content-width) - var(--dl-action-bar-width)) / 2);
+    width: var(--dl-action-bar-width);
+    box-sizing: border-box;
+    padding: var(--vgk-action-bar-padding, 16px 24px);
+    border-radius: var(--vgk-action-bar-radius, 8px 8px 0 0);
+    background: var(--fn-bg-surface, var(--vgk-action-bar-surface, #ffffff));
+    box-shadow: var(--vgk-action-bar-shadow, none);
+    transform: translateY(0);
+
+    &:not([data-open]) {
+      transform: translateY(calc(100% + var(--vanguard-action-bar-inset)));
+    }
+
+    @media (max-width: 767px) {
+      --vanguard-action-bar-inset: var(--vgk-action-bar-phone-inset, 0px);
+      --dl-action-bar-width: calc(100vw - 2 * var(--vanguard-action-bar-inset));
+      left: var(--vanguard-action-bar-inset);
+    }
+  }
 }

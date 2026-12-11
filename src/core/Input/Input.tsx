@@ -1,7 +1,8 @@
 import { FormFieldType } from '@custom-hooks/useFormConfig';
 import {
   InputAdornmentProps,
-  InputBase,
+  InputBaseControl,
+  type InputBaseValueChangeHandler,
   InputCounterProps,
   InputEventsProps,
   InputFormConfigProps,
@@ -13,7 +14,7 @@ import type { VanguardTextFieldProps } from '@vanguard/_internal/mui-legacy-prop
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { useMemo } from 'react';
 
-export type InputProps = {
+export type LegacyInputProps = {
   className?: string;
   inputClassName?: string;
   testId?: string;
@@ -32,7 +33,19 @@ export type InputProps = {
   InputFormConfigProps &
   InputAdornmentProps;
 
-export const Input = (props: InputProps) => {
+export type InputProps = Omit<LegacyInputProps, 'value' | 'onChange'> & {
+  /** Omit to use an uncontrolled input. `null` represents an empty value. */
+  value?: InputValueProps['value'] | null;
+  /** Reports the text after the native field or custom control has applied the edit. */
+  onValueChange?: InputBaseValueChangeHandler;
+};
+
+export const Input = ({ value, ...props }: InputProps) => (
+  <InputControl {...props} value={value === null ? '' : value} onChange={undefined} />
+);
+
+/** @internal The WordPress adapter uses the same field and the 4.0 event path. */
+export const InputControl = (props: LegacyInputProps & { onValueChange?: InputBaseValueChangeHandler }) => {
   const { className, inputClassName, type = 'text', testId } = props;
 
   const fieldType: FormFieldType = useMemo(() => (type === 'number' ? 'InputNumber' : 'Input'), [type]);
@@ -42,7 +55,7 @@ export const Input = (props: InputProps) => {
    */
   return (
     <ComponentContainer data-slot="input" className={className}>
-      <InputBase
+      <InputBaseControl
         testId={testId}
         formFieldType={fieldType}
         type={type}

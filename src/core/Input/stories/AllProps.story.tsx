@@ -1,7 +1,7 @@
 import React from "react";
 import { Input } from "../Input";
 import { within, expect } from "storybook/test";
-import { Story, testLabels, testValues, testPlaceholders, createMockOnChange } from "./_Input.default";
+import { Story, testLabels, testValues, testPlaceholders, createMockOnValueChange } from "./_Input.default";
 
 export const AllProps: Story = {
   args: {
@@ -38,7 +38,7 @@ export const AllProps: Story = {
     onKeyUp: () => {},
     onKeyDown: () => {},
     onInput: () => {},
-    onChange: createMockOnChange(),
+    onValueChange: createMockOnValueChange(),
     onClick: () => {},
     onStepUpNumericClick: () => {},
     onStepDownNumericClick: () => {},

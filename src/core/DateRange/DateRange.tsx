@@ -58,15 +58,42 @@ export const DateRange = (props: Props) => {
     if (!observesNativeChange || !root) return;
     // react-date-range publishes synchronously from its day/preset handlers without forwarding the event.
     const eventTypes = ['mousedown', 'mouseup', 'click', 'keydown', 'keyup'];
+    let activationKey: KeyboardEvent | undefined;
+    let clearActivation: ReturnType<typeof setTimeout> | undefined;
+    let clearSelectionEvent: ReturnType<typeof setTimeout> | undefined;
     const capture = (event: Event) => {
-      selectionEvent.current = event;
-      queueMicrotask(() => {
-        if (selectionEvent.current === event) selectionEvent.current = undefined;
-      });
+      if (
+        event instanceof KeyboardEvent &&
+        ((event.type === 'keydown' && event.key === 'Enter') || (event.type === 'keyup' && event.key === ' '))
+      ) {
+        activationKey = event;
+        clearTimeout(clearActivation);
+        // Native button activation dispatches click after the key's event propagation.
+        clearActivation = setTimeout(() => {
+          activationKey = undefined;
+        }, 0);
+      }
+
+      const keyboardClick =
+        event.type === 'click' &&
+        event instanceof MouseEvent &&
+        event.detail === 0 &&
+        !(event as PointerEvent).pointerType &&
+        activationKey?.target === event.target;
+      selectionEvent.current = keyboardClick ? activationKey : event;
+      if (event.type === 'click') activationKey = undefined;
+
+      clearTimeout(clearSelectionEvent);
+      // A browser can run microtasks between native capture and React's delegated handler.
+      clearSelectionEvent = setTimeout(() => {
+        selectionEvent.current = undefined;
+      }, 0);
     };
     for (const type of eventTypes) root.addEventListener(type, capture, true);
     return () => {
       for (const type of eventTypes) root.removeEventListener(type, capture, true);
+      clearTimeout(clearActivation);
+      clearTimeout(clearSelectionEvent);
       selectionEvent.current = undefined;
     };
   }, [observesNativeChange]);

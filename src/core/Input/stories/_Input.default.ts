@@ -5,7 +5,7 @@ import { Input } from '../Input';
 
 export type Story = StoryObj<typeof Input>;
 
-export const createMockOnChange = () => fn();
+export const createMockOnValueChange = () => fn();
 export const createMockOnFocus = () => fn();
 export const createMockOnBlur = () => fn();
 

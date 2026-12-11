@@ -28,8 +28,8 @@ const options: PaymentMethodSelectorProps['options'] = [
     type: PaymentType.Sepa,
     content: (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <Input label={'IBAN'} value={''} required={true} onChange={fn()} />
-        <Input label={'Account holder name'} value={'Jane Doe'} required={true} onChange={fn()} />
+        <Input label={'IBAN'} value={''} required={true} onValueChange={fn()} />
+        <Input label={'Account holder name'} value={'Jane Doe'} required={true} onValueChange={fn()} />
         <Button onClick={fn()}>Save</Button>
       </div>
     ),

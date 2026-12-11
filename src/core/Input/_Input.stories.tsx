@@ -9,6 +9,7 @@ import { WithPlaceholder as _WithPlaceholder } from "./stories/WithPlaceholder.s
 import { Disabled as _Disabled } from "./stories/Disabled.story";
 import { Required as _Required } from "./stories/Required.story";
 import { WithValue as _WithValue } from "./stories/WithValue.story";
+import { ValueChange as _ValueChange } from "./stories/ValueChange.story";
 import { WithTypeNumber as _WithTypeNumber } from "./stories/WithTypeNumber.story";
 import { NumberInvalidChars as _NumberInvalidChars } from "./stories/NumberInvalidChars.story";
 import { NumberPasteBlock as _NumberPasteBlock } from "./stories/NumberPasteBlock.story";
@@ -75,6 +76,7 @@ export const WithPlaceholder: Story = { ..._WithPlaceholder };
 export const Disabled: Story = { ..._Disabled };
 export const Required: Story = { ..._Required };
 export const WithValue: Story = { ..._WithValue };
+export const ValueChange: Story = { ..._ValueChange };
 export const WithTypeNumber: Story = { ..._WithTypeNumber };
 export const NumberInvalidChars: Story = { ..._NumberInvalidChars };
 export const NumberPasteBlock: Story = { ..._NumberPasteBlock };

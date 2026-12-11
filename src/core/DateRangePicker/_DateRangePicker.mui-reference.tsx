@@ -27,7 +27,7 @@ import {
   ensureIsRealDate,
   formatDateForComparison,
 } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
-import { Input } from '@vanguard/Input/Input';
+import { Input } from '../../wordpress/Input';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import moment from 'moment';
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react';
