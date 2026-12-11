@@ -150,8 +150,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--inverted-ring);
-    outline-offset: 2px;
+    outline: var(--vgk-button-focus-ring-width, 2px) solid var(--inverted-ring);
+    outline-offset: var(--vgk-button-focus-ring-offset, 2px);
   }
 
   &.disabled,

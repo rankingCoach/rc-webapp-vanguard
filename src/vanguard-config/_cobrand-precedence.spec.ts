@@ -1,10 +1,7 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
 import cobrand from './cobrand-vars.json';
 import registry from './knobs.registry.json';
+import { compileScssFile as compileFile } from './_spec-scss';
 
 /**
  * R1-10 F2: a 4.0 co-brand (reseller) theme variable always wins over a knob, in classic and in the default preset.
@@ -12,22 +9,9 @@ import registry from './knobs.registry.json';
  * @layer vanguard.config. Both are plain custom properties, so the winner is decided by the reading expression alone:
  * the theme variable must be the outer var(). Proven on the compiled declaration, resolved like the browser does.
  */
-const root = path.resolve(__dirname, '../..');
 type Knob = { id: string; kind: string; var?: string; classic: unknown; default: unknown; cobrandVar?: string; source: { file: string } };
 const knobs = registry.knobs as Knob[];
 const THEME_VARS = new Set(cobrand.vars);
-
-const compileFile = (file: string) =>
-  compileString(fs.readFileSync(path.join(root, file), 'utf8'), {
-    url: pathToFileURL(path.join(root, file)),
-    loadPaths: [path.join(root, 'src/styles')],
-    importers: [
-      {
-        findFileUrl: (url) => (url.startsWith('@styles/') ? pathToFileURL(path.join(root, 'src/styles', url.slice(8))) : null),
-      },
-    ],
-    logger: { warn: () => {} },
-  }).css;
 
 /** Resolves var() the way the computed value does, for the given custom properties. */
 const resolveVars = (expr: string, env: Record<string, string>): string => {
