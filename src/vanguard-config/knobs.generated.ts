@@ -45,11 +45,14 @@ export type VanguardKnobId =
   | 'dl.hiSoft'
   | 'dl.hiStrong'
   | 'dl.warnFg'
+  | 'dl.warnSoftBase'
   | 'dl.warnSoft'
   | 'dl.okFg'
+  | 'dl.okSoftBase'
   | 'dl.okSoft'
   | 'dl.neutralSoft'
   | 'dl.errFg'
+  | 'dl.errSoftBase'
   | 'dl.errSoft'
   | 'dl.accentSoft'
   | 'dl.scoreBad'
@@ -543,11 +546,14 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.hiSoft': '--dl-hi-soft',
   'dl.hiStrong': '--dl-hi-strong',
   'dl.warnFg': '--dl-warn-fg',
+  'dl.warnSoftBase': '--dl-warn-soft-base',
   'dl.warnSoft': '--dl-warn-soft',
   'dl.okFg': '--dl-ok-fg',
+  'dl.okSoftBase': '--dl-ok-soft-base',
   'dl.okSoft': '--dl-ok-soft',
   'dl.neutralSoft': '--dl-neutral-soft',
   'dl.errFg': '--dl-err-fg',
+  'dl.errSoftBase': '--dl-err-soft-base',
   'dl.errSoft': '--dl-err-soft',
   'dl.accentSoft': '--dl-accent-soft',
   'dl.scoreBad': '--dl-score-bad',

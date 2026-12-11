@@ -4,6 +4,7 @@ import { WaitRing } from '@common/WaitRing/WaitRing';
 import type { StoryObj } from '@storybook/react';
 import { ColorPicker } from '@vanguard/ColorPicker/ColorPicker';
 import { Drawer } from '@vanguard/Drawer/Drawer';
+import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from 'vitest/browser';
@@ -83,7 +84,7 @@ const OverlayConsumers = () => {
   );
 };
 
-const computedPaint = (property: 'backgroundColor' | 'boxShadow', value: string) => {
+const computedPaint = (property: 'backgroundColor' | 'boxShadow' | 'color', value: string) => {
   const probe = document.createElement('span');
   probe.style[property] = value;
   document.body.appendChild(probe);
@@ -150,5 +151,75 @@ const overlayStates = (scheme: Scheme): StoryObj => ({
 
 export const OverlaysLight = overlayStates('light');
 export const OverlaysDark = overlayStates('dark');
+
+const badgeColors = [
+  {
+    status: 'warning',
+    label: 'Warning',
+    host: { fill: '--w100', ink: '--w900', base: '--w500' },
+    opacity: 14,
+    light: { ink: '#9a5806', base: '#db7d0a' },
+    dark: { ink: '#ef8700', base: '#ef8700' },
+  },
+  {
+    status: 'success',
+    label: 'Success',
+    host: { fill: '--s100', ink: '--s900', base: '--s500' },
+    opacity: 12,
+    light: { ink: '#137a2a', base: '#1ba138' },
+    dark: { ink: '#36c34f', base: '#36c34f' },
+  },
+  {
+    status: 'limitExcedeed',
+    label: 'Error',
+    host: { fill: '--e100', ink: '--e900', base: '--e500' },
+    opacity: 12,
+    light: { ink: '#c0271c', base: '#f44034' },
+    dark: { ink: '#fe6b5e', base: '#ff5242' },
+  },
+] as const;
+
+const statusStates = (scheme: Scheme): StoryObj => ({
+  globals: { theme: scheme },
+  beforeEach: activateDesignLanguage,
+  render: () => (
+    <div style={{ backgroundColor: 'var(--fn-bg-surface)', padding: 16 }}>
+      {badgeColors.map(({ status, label }) => <StatusBadge key={status} status={status} text={label} translate={false} />)}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
+    const canvas = within(canvasElement);
+    const { style } = document.body;
+
+    for (const { label, host, opacity, [scheme]: palette } of badgeColors) {
+      // Remove the badge's stronger theme keys so its foreground and background read the shared status roles.
+      const properties = Object.values(host);
+      const previous = properties.map((name) => [name, style.getPropertyValue(name), style.getPropertyPriority(name)] as const);
+      for (const name of properties) style.setProperty(name, 'initial');
+
+      try {
+        const labelElement = canvas.getByText(label);
+        const badge = labelElement.closest('[data-slot="status-badge"]')!;
+        await expect(getComputedStyle(labelElement).color).toBe(computedPaint('color', palette.ink));
+        const fill = (base: string) => computedPaint(
+          'backgroundColor',
+          `color-mix(in srgb, ${base} ${opacity}%, transparent)`,
+        );
+        await expect(getComputedStyle(badge).backgroundColor).toBe(fill(palette.base));
+        style.setProperty(host.base, '#21778b');
+        await expect(getComputedStyle(badge).backgroundColor).toBe(fill('#21778b'));
+      } finally {
+        for (const [name, value, priority] of previous) {
+          if (value) style.setProperty(name, value, priority);
+          else style.removeProperty(name);
+        }
+      }
+    }
+  },
+});
+
+export const StatusLight = statusStates('light');
+export const StatusDark = statusStates('dark');
 
 export default { title: 'Vanguard/Configuration/Shared palette' };
