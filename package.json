@@ -909,6 +909,10 @@
       "types": "./dist/subpaths/common/Portal.d.ts",
       "import": "./dist/subpaths/common/Portal.js"
     },
+    "./common/PresenceInsightsBodyPlaceholder": {
+      "types": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.d.ts",
+      "import": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.js"
+    },
     "./common/PublishingBoardPlaceholder": {
       "types": "./dist/subpaths/common/PublishingBoardPlaceholder.d.ts",
       "import": "./dist/subpaths/common/PublishingBoardPlaceholder.js"
