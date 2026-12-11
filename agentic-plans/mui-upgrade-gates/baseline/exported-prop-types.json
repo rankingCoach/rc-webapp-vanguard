@@ -28,14 +28,6 @@
           "after": "TabsChangeHandler | undefined",
           "reason": "D8 (5.0): the second argument is ChangeDetails; codemod controlled-props"
         }
-      ],
-      "DateTimePicker": [
-        {
-          "prop": "onChange",
-          "before": "((date?: number | undefined, time?: string | undefined, dateTime?: Moment | null | undefined) => void) | undefined",
-          "after": "((date?: number | undefined, time?: string | undefined, dateTime?: Date | null | undefined) => void) | undefined",
-          "reason": "watchdog 2026-12-04: Moment|null → Date|null 3rd arg; 0 rc-webapp uses"
-        }
       ]
     },
     "removedProps": {
@@ -115,6 +107,12 @@
         {
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onCheckedChange(checked, ChangeDetails<'press'>); codemod controlled-props"
+        }
+      ],
+      "DateTimePicker": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(dateTime, NonCancelableChangeDetails with date and time); codemod controlled-props"
         }
       ],
       "StarRating": [

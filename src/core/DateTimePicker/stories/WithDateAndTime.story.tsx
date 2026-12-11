@@ -1,12 +1,12 @@
 import { within, expect } from "storybook/test";
-import { Story, testLocales, testDates, testTimes, createMockOnChange } from "./_DateTimePicker.default";
+import { Story, testLocales, testDates, testTimes, createMockOnValueChange } from "./_DateTimePicker.default";
 
 export const WithDateAndTime: Story = {
   args: {
     locale: testLocales.en,
     date: testDates.today,
     time: testTimes.morning,
-    onChange: createMockOnChange(),
+    onValueChange: createMockOnValueChange(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

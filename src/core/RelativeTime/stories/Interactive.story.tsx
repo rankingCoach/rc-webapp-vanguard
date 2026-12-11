@@ -6,20 +6,12 @@ import { Story } from './_RelativeTime.default';
 
 export const Interactive: Story = {
   render: () => {
-    const [dateTime, setDateTime] = useState<Date | undefined>();
-
-    const handleChange = (date?: number, time?: string, momentDateTime?: any) => {
-      if (momentDateTime) {
-        setDateTime(momentDateTime.toDate());
-      } else {
-        setDateTime(undefined);
-      }
-    };
+    const [dateTime, setDateTime] = useState<Date | null>(null);
 
     return (
       <div style={{ padding: 20, maxWidth: 400, display: 'flex', gap: 10, flexDirection: 'column' }}>
         <Text type={TextTypes.heading3}>RelativeTime Interactive Demo</Text>
-        <DateTimePicker locale="en-US" onChange={handleChange} />
+        <DateTimePicker locale="en-US" onValueChange={setDateTime} />
         <Text>
           <strong>Selected DateTime:</strong> {dateTime ? dateTime.toISOString() : 'None'}
         </Text>
