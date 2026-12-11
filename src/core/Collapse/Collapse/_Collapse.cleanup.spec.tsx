@@ -11,21 +11,21 @@ describe('Collapse cleanup and contract', () => {
 
   it('unmounting while entering or exiting leaves no pending timer', () => {
     const base = vi.getTimerCount();
-    const view = render(<Collapse isOpen={false}>x</Collapse>);
-    view.rerender(<Collapse isOpen={true}>x</Collapse>);
+    const view = render(<Collapse open={false}>x</Collapse>);
+    view.rerender(<Collapse open={true}>x</Collapse>);
     expect(vi.getTimerCount()).toBeGreaterThan(base);
     view.unmount();
     expect(vi.getTimerCount()).toBe(base);
 
-    const v2 = render(<Collapse isOpen={true}>x</Collapse>);
-    v2.rerender(<Collapse isOpen={false}>x</Collapse>);
+    const v2 = render(<Collapse open={true}>x</Collapse>);
+    v2.rerender(<Collapse open={false}>x</Collapse>);
     v2.unmount();
     expect(vi.getTimerCount()).toBe(base);
   });
 
   it('root is the own-core collapse with slot, orientation and open state', () => {
     const { container, rerender } = render(
-      <Collapse isOpen={false} orientation={'horizontal'} className={'mine'}>
+      <Collapse open={false} orientation={'horizontal'} className={'mine'}>
         x
       </Collapse>,
     );
@@ -36,7 +36,7 @@ describe('Collapse cleanup and contract', () => {
     expect(root.hasAttribute('data-open')).toBe(false);
     expect(root.classList.contains('mine')).toBe(true);
     rerender(
-      <Collapse isOpen={true} orientation={'horizontal'}>
+      <Collapse open={true} orientation={'horizontal'}>
         x
       </Collapse>,
     );

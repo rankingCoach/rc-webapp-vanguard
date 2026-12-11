@@ -3,17 +3,17 @@ import React from 'react';
 import { OwnCollapse } from './own-collapse';
 
 type Props = {
-  isOpen: boolean;
+  open: boolean;
   orientation?: 'vertical' | 'horizontal';
   children: React.ReactNode;
   className?: string;
 };
 
 export const Collapse = (props: Props) => {
-  const { isOpen, children, className, orientation } = props;
+  const { open, children, className, orientation } = props;
 
   return (
-    <OwnCollapse in={isOpen} className={className} orientation={orientation}>
+    <OwnCollapse in={open} className={className} orientation={orientation}>
       {children}
     </OwnCollapse>
   );

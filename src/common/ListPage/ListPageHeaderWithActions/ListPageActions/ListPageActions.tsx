@@ -264,7 +264,7 @@ export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
         <Render if={!!headerActionsCustomSection}>{headerActionsCustomSection}</Render>
       </div>
 
-      <Collapse isOpen={showFilters ?? false} className={styles.collapsedContainer}>
+      <Collapse open={showFilters ?? false} className={styles.collapsedContainer}>
         <div className={classNames(styles.checkboxesContainer, styles.line)}>
           {filtersCheckboxGroup()}
           <div className={styles.actionBtns}>

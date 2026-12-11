@@ -139,7 +139,7 @@ export const ssrCases: Record<string, SsrCase> = {
   ClipboardText: props({ text: 'a' }),
   Breadcrumbs: withChild(),
   Chip: props({ label: 'a' }),
-  Collapse: props({ isOpen: true }, 'x'),
+  Collapse: props({ open: true }, 'x'),
   // Data table
   DataTable: withChild(),
   DataTableBody: withChild(),

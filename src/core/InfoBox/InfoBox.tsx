@@ -134,7 +134,7 @@ export const InfoBox = (props: InfoBoxProps) => {
   const infoBoxData = getInfoBoxData();
 
   return (
-    <Collapse isOpen={open}>
+    <Collapse open={open}>
       <ComponentContainer
         testId={testId}
         className={classNames(styles.InfoBoxContainer, getInfoBoxPositionStyle(position), className)}
@@ -174,7 +174,7 @@ export const InfoBox = (props: InfoBoxProps) => {
               </Text>
             </AnimatedConditional>
 
-            <Collapse isOpen={!!description}>
+            <Collapse open={!!description}>
               <div className={classNames(!!title ? mt1 : undefined)}>
                 <InfoBoxBody description={description} replacements={replacements} links={links} />
               </div>

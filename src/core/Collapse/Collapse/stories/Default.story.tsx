@@ -5,7 +5,7 @@ import { Story, testData } from "./_Collapse.default";
 
 export const Default: Story = {
   args: {
-    isOpen: true,
+    open: true,
     children: testData.children,
   },
   play: async ({ canvasElement }) => {

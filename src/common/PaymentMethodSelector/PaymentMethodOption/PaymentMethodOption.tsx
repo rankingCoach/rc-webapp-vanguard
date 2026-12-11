@@ -49,7 +49,7 @@ export const PaymentMethodOption = (props: PaymentMethodOptionProps) => {
         </Text>
         <PaymentMethodLogo type={type} />
       </label>
-      <Collapse isOpen={selected}>
+      <Collapse open={selected}>
         <Render if={selected}>
           <div className={styles.content}>{children}</div>
         </Render>

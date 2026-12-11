@@ -5,7 +5,7 @@ import { Story, testData } from "./_Collapse.default";
 
 export const Horizontal: Story = {
   args: {
-    isOpen: true,
+    open: true,
     orientation: "horizontal",
     children: testData.children,
   },

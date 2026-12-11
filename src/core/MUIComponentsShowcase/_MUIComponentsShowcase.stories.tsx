@@ -271,7 +271,7 @@ export const Showcase: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
               <h3>Collapse</h3>
-              <Collapse isOpen={true}>
+              <Collapse open={true}>
                 <div style={{ padding: '10px', background: '#f0f0f0' }}>
                   <div>Collapsible content</div>
                 </div>
