@@ -1,6 +1,7 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { mb2, mb5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { AIOrb, AIOrbSize, AIOrbStatus } from '@vanguard/AIOrb/AIOrb';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { Render } from '@vanguard/Render/Render';
@@ -19,6 +20,7 @@ type Props = StandardModalProps<null> & {
 
 export const LoadingModal = (props: Props) => {
   const { title, message = 'Loading...', loadingAnimation = 'default', headerTitle } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
 
   let svgIconSrc = '';
   if (loadingAnimation === 'default') {
@@ -27,17 +29,24 @@ export const LoadingModal = (props: Props) => {
     svgIconSrc = 'gifs/rocket.gif';
   }
 
-  const { SvgIcon, loading, error } = useDynamicImport(svgIconSrc);
+  const { SvgIcon } = useDynamicImport(svgIconSrc);
   return (
-    <Modal width={'672px'} {...props}>
+    <Modal
+      width={'672px'}
+      {...props}
+      maxWidth={designLanguage ? 'var(--vgk-loading-modal-max-width, 100vw)' : props.maxWidth}
+    >
       {headerTitle && <ModalHeader title={headerTitle} />}
 
-      <ModalBody className={classNames(styles.modal)}>
-        <div className={classNames(styles.imgContainer)}>
+      <ModalBody
+        className={styles.modal}
+        padding={designLanguage ? 'var(--vgk-loading-modal-body-padding, 32px)' : undefined}
+      >
+        <div className={classNames(styles.imgContainer, loadingAnimation !== 'ai' ? styles.ring : '')}>
           <Render if={loadingAnimation !== 'ai'}>
             <img
               className={classNames(styles.loadingImg, mb5, loadingAnimation === 'rocket' && styles.rocket)}
-              src={SvgIcon}
+              src={SvgIcon || undefined}
               alt="loading..."
             />
           </Render>
@@ -46,10 +55,18 @@ export const LoadingModal = (props: Props) => {
           </Render>
         </div>
 
-        <Text className={classNames(mb2)} type={TextTypes.textIntro} color={'--fn-fg-cta'}>
+        <Text
+          className={classNames(mb2, styles.title)}
+          type={TextTypes.textIntro}
+          style={{
+            color: 'var(--loading-modal-title-color, var(--fn-fg-cta))',
+            fontWeight: 'var(--loading-modal-title-weight, normal)',
+            display: 'var(--loading-modal-title-display, block)',
+          }}
+        >
           {title}
         </Text>
-        <Text type={TextTypes.text}>{message ? message : 'Loading...'}</Text>
+        <Text className={styles.message} type={TextTypes.text}>{message ? message : 'Loading...'}</Text>
       </ModalBody>
     </Modal>
   );
