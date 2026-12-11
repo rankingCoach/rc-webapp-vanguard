@@ -1,12 +1,12 @@
 import { StoryObj } from '@storybook/react';
-import { SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
+import { SelectOptionProp } from '@vanguard/Select/Select';
 import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
-import { TimePicker } from '../TimePicker';
+import { TimePicker, TimePickerProps } from '../TimePicker';
 
 export type Story = StoryObj<typeof TimePicker>;
 
-export const createMockOnChange = () => fn() as SelectOnChange;
+export const createMockOnChange = () => fn() as NonNullable<TimePickerProps['onValueChange']>;
 
 export const testDefaultValue = async (canvasElement: HTMLElement, args: any, expectVisible: boolean) => {
   const canvas = within(canvasElement);
@@ -42,6 +42,9 @@ export const testOnChange = async (
   const option = await screen.findByText(opts.clickOn);
   await user.click(option);
 
-  // Verify that onChange was called with the expected selected value
-  await expect(args.onChange).toHaveBeenCalledWith(expect.anything(), opts.expectedSelectedValue);
+  // Verify that onValueChange was called with the expected value and option
+  await expect(args.onValueChange).toHaveBeenCalledWith(
+    opts.expectedSelectedValue.value,
+    expect.objectContaining({ reason: 'item-press', option: opts.expectedSelectedValue }),
+  );
 };

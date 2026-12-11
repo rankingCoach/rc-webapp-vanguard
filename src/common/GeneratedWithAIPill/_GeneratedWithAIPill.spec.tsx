@@ -12,3 +12,18 @@ describe('GeneratedWithAIPill contain', () => {
     expect(contained?.classList.length).toBe((plain?.classList.length ?? 0) + 1);
   });
 });
+
+describe('GeneratedWithAIPill fillHeight', () => {
+  const pillClasses = (element: React.ReactElement) =>
+    Array.from(render(element).container.querySelector('[data-slot="generated-with-ai-pill"]')?.classList ?? []);
+
+  it('keeps the 4.0 base pill (fit-content height) by default', () => {
+    expect(pillClasses(<GeneratedWithAIPill />).some((name) => /fill-?height/i.test(name))).toBe(false);
+  });
+
+  it('adds the rc-webapp fill-height class when fillHeight is set', () => {
+    expect(pillClasses(<GeneratedWithAIPill fillHeight={true} />).some((name) => /fill-?height/i.test(name))).toBe(
+      true,
+    );
+  });
+});

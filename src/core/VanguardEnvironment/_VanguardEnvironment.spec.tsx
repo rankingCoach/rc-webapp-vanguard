@@ -112,6 +112,36 @@ describe('useFormatDateBasedOnLocale (rc-webapp signature, locale from the envir
     expect(result.current(undefined, 'date')).toBe('02.01.2026');
     vi.useRealTimers();
   });
+
+  // R1 finding 8: moment rejects out-of-range ISO parts instead of rolling them over (table read from moment 2.x).
+  it.each([
+    '2026-02-30',
+    '2026-02-29',
+    '2026-04-31',
+    '2026-13-01',
+    '2026-00-10',
+    '2026-01-00',
+    '2026-01-01T24:00:01',
+    '2026-01-01T23:60',
+    '2026-01-01T23:59:60',
+    '2026-01-01T25:00',
+  ])('falls back to now for the out-of-range ISO value %s, like moment', (value) => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 5, 15, 9, 0));
+      const { result } = renderHook(() => useFormatDateBasedOnLocale());
+      expect(result.current(value, 'date')).toBe('15.06.2026');
+      expect(result.current(value, 'date', true)).toBe('15.06.2026');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('accepts what moment accepts: a leap day and 24:00 as the next midnight', () => {
+    const { result } = renderHook(() => useFormatDateBasedOnLocale());
+    expect(result.current('2024-02-29', 'date')).toBe('29.02.2024');
+    expect(result.current('2026-01-01T24:00:00', 'date')).toBe('02.01.2026');
+  });
 });
 
 describe('number formatting from the environment', () => {

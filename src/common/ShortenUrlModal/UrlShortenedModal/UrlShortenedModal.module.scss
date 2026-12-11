@@ -1,0 +1,14 @@
+@import '@styles/color-functions';
+@import '@styles/spacings';
+
+.shortUrl {
+  padding: $x2 $x3;
+  background-color: rc_transparent(--fn-bg-disabled, 0.05);
+  transition: background-color 0.5s ease-in-out;
+  cursor: pointer;
+  border-radius: $x1;
+
+  &:hover {
+    background-color: var(--fn-bg-hov-n-gl);
+  }
+}

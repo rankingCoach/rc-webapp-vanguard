@@ -1,12 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { appScreen, render, within } from '@test-utils/test-utils';
 import React from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 // jsdom has no canvas; same lottie mock as src/core/RcErrorBoundry/_error-logging.spec.tsx.
 vi.mock('lottie-web', () => ({ default: { loadAnimation: () => ({ destroy: () => {} }) } }));
 vi.mock('lottie-web/build/player/lottie_light', () => ({ default: { loadAnimation: () => ({ destroy: () => {} }) } }));
 
+import { PageSectionBackground } from '@common/PageSection/PageSection';
 import { PageSectionRecommended } from './PageSectionRecommended';
 
 describe('PageSectionRecommended component tests', () => {
@@ -56,5 +57,57 @@ describe('PageSectionRecommended rc-webapp parity', () => {
     const { container } = render(<PageSectionRecommended buttonText={'Go'} buttonRounded badgeTone={'attention'} />);
     expect(container.querySelector('[badgetone]')).toBeNull();
     expect(appScreen.getByTestId('PageSectionRecommended_Button')).toBeInTheDocument();
+  });
+});
+
+describe('PageSectionRecommended design language', () => {
+  afterEach(() => document.body.removeAttribute('data-design-language'));
+
+  const button = () => {
+    const element = appScreen.getByTestId('PageSectionRecommended_Button');
+    return element.tagName === 'BUTTON' ? element : (element.querySelector('button') as HTMLElement);
+  };
+
+  const props = {
+    title: 'Adjust your business profile',
+    description: ['In Profile fine tuning you will be able to add your business attributes and services.'],
+    buttonText: 'Connect Google Business Profile',
+  };
+
+  test('attribute absent: the ribbon, no card surface', async () => {
+    render(<PageSectionRecommended {...props} />);
+    const section = await appScreen.findByTestId('PageSectionRecommended');
+    expect(section.className).not.toMatch(/cardSurface/);
+    expect(appScreen.getByText('Recommendation')).toBeInTheDocument();
+    expect(button().className).not.toMatch(/shapeRound/);
+  });
+
+  test('attribute present: card surface, the accent pill in the tag row', async () => {
+    document.body.setAttribute('data-design-language', '');
+    render(<PageSectionRecommended {...props} />);
+    const section = await appScreen.findByTestId('PageSectionRecommended');
+    expect(section.className).toMatch(/cardSurface/);
+    expect(appScreen.getByTestId('PageSectionRecommended_Badge')).toHaveTextContent('Recommended');
+    expect(appScreen.queryByText('Recommendation')).toBeNull();
+    expect(button().className).toMatch(/shapeRound/);
+  });
+
+  test('attribute present, attention tone: the warning tag with the caller text', async () => {
+    document.body.setAttribute('data-design-language', '');
+    render(<PageSectionRecommended {...props} badgeText="Needs your attention" badgeTone="attention" />);
+    const badge = await appScreen.findByTestId('PageSectionRecommended_Badge');
+    expect(badge).toHaveTextContent('Needs your attention');
+    // the flat tag (span with the alert icon), neither the ribbon nor the accent pill
+    expect(badge.tagName).toBe('SPAN');
+    expect(badge.className).toMatch(/_tag_/);
+    expect(badge.querySelector('svg')).not.toBeNull();
+  });
+
+  test('attribute present, transparent background: no surface of its own', async () => {
+    document.body.setAttribute('data-design-language', '');
+    render(<PageSectionRecommended {...props} background={PageSectionBackground.transparent} />);
+    const section = await appScreen.findByTestId('PageSectionRecommended');
+    expect(section.className).toMatch(/inCallerSurface/);
+    expect(section.className).not.toMatch(/cardSurface/);
   });
 });

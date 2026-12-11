@@ -113,3 +113,108 @@ export const FallbackInitialsNarrow: Story = {
     await expect(detailsRight).toBeLessThanOrEqual(canvas.getByRole('button').getBoundingClientRect().left);
   },
 };
+
+const SLOW_SCREENSHOT_URL = 'https://story-assets.test/website-screenshot-card/slow-screenshot.svg';
+
+/** Long enough to tab through the card while the picture is still decoding. */
+const SLOW_SCREENSHOT_DELAY_MS = 3000;
+
+const onRemove = fn();
+
+/** True when the element's centre is painted by the element itself (nothing, e.g. a skeleton, covers it). */
+const isPaintedOnTop = (element: HTMLElement): boolean => {
+  const rect = element.getBoundingClientRect();
+  const topElement = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  return !!topElement && element.contains(topElement);
+};
+
+/**
+ * Vanguard's Storybook has no msw (rc-webapp delays this request with a handler): the story holds the picture's `src`
+ * back for the delay, then hands the image the same inline picture. React may assign `src` as a property or as an
+ * attribute, so both paths are held.
+ */
+const withSlowScreenshot = () => {
+  const srcDescriptor = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src')!;
+  const setAttribute = HTMLImageElement.prototype.setAttribute;
+  const timeoutIds: ReturnType<typeof setTimeout>[] = [];
+  const holdSlowScreenshot = (image: HTMLImageElement) => {
+    timeoutIds.push(setTimeout(() => srcDescriptor.set!.call(image, screenshotDataUri), SLOW_SCREENSHOT_DELAY_MS));
+  };
+  Object.defineProperty(HTMLImageElement.prototype, 'src', {
+    ...srcDescriptor,
+    set(value: string) {
+      if (value === SLOW_SCREENSHOT_URL) {
+        holdSlowScreenshot(this);
+        return;
+      }
+      srcDescriptor.set!.call(this, value);
+    },
+  });
+  HTMLImageElement.prototype.setAttribute = function (name: string, value: string) {
+    if (name === 'src' && value === SLOW_SCREENSHOT_URL) {
+      holdSlowScreenshot(this);
+      return;
+    }
+    setAttribute.call(this, name, value);
+  };
+  return () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'src', srcDescriptor);
+    HTMLImageElement.prototype.setAttribute = setAttribute;
+    timeoutIds.forEach(clearTimeout);
+  };
+};
+
+/**
+ * The picture downloads slowly: the skeleton covers only the picture, so the name, the link and the remove action
+ * stay visible above it — every Tab stop is a visible control, and the remove action works before the picture shows.
+ */
+export const ControlsAboveDecodingSkeleton: Story = {
+  beforeEach: withSlowScreenshot,
+  args: {
+    screenshotUrl: SLOW_SCREENSHOT_URL,
+    name: 'Bright Smile Dental',
+    linkLabel: 'brightsmiledental.com',
+    linkUrl: 'https://brightsmiledental.com',
+    cornerAction: (
+      <Popover message={'Remove competitor'}>
+        <Button
+          type={ButtonTypes.muted}
+          size={ButtonSizes.medium}
+          rounded={true}
+          blurred={true}
+          inverted={true}
+          icon={IconNames.trash}
+          onClick={onRemove}
+          testId="website-screenshot-card-remove"
+        />
+      </Popover>
+    ),
+    testId: 'website-screenshot-card',
+  },
+  render: (args) => inGridColumn(<WebsiteScreenshotCard {...args} />),
+  play: async ({ canvasElement }) => {
+    onRemove.mockClear();
+    const canvas = within(canvasElement);
+    const skeleton = await canvas.findByTestId('website-screenshot-card-skeleton');
+    const link = canvas.getByRole('link');
+    const removeButton = canvas.getByTestId('website-screenshot-card-remove');
+    await expect(isPaintedOnTop(canvas.getByText('Bright Smile Dental'))).toBe(true);
+
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(isPaintedOnTop(link)).toBe(true);
+    await userEvent.tab();
+    await expect(removeButton.contains(document.activeElement)).toBe(true);
+    await expect(isPaintedOnTop(removeButton)).toBe(true);
+    await userEvent.click(removeButton);
+    await expect(onRemove).toHaveBeenCalledTimes(1);
+    // All of it happened while the picture was still decoding.
+    await expect(skeleton).toBeInTheDocument();
+
+    await waitFor(() => expect(canvas.queryByTestId('website-screenshot-card-skeleton')).toBeNull(), {
+      timeout: SLOW_SCREENSHOT_DELAY_MS + 5000,
+    });
+    const image = canvasElement.querySelector('img')!;
+    await expect(image.complete && image.naturalWidth > 0).toBe(true);
+  },
+};

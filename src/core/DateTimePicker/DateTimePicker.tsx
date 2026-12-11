@@ -1,9 +1,8 @@
 import { DatePicker } from '@vanguard/DatePicker/DatePicker';
-import { SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
-import { TimePicker } from '@vanguard/TimePicker/TimePicker';
+import { TimePicker, TimePickerChangeDetails } from '@vanguard/TimePicker/TimePicker';
 import { formatLegacy, isValidDate, parseWithFormat } from '@helpers/_internal/legacy-date';
 import { getUnixTime, startOfDay } from 'date-fns';
-import React, { ChangeEvent, MutableRefObject, useEffect, useState } from 'react';
+import React, { MutableRefObject, useEffect, useState } from 'react';
 
 import styles from './DateTimePicker.module.scss';
 
@@ -79,10 +78,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
     }
   };
 
-  const handleTimeChange: SelectOnChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    selectedOpt: SelectOptionProp,
-  ) => {
+  const handleTimeChange = (_value: string, { option: selectedOpt }: TimePickerChangeDetails) => {
     const newTime = selectedOpt?.value;
     if (typeof newTime === 'string') {
       if (newTime.includes('AM') || newTime.includes('PM')) {
@@ -114,7 +110,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
         label={labelTime ?? 'Start time'}
         showAmPm={!!showAmPm}
         hourListType={'half'}
-        onChange={handleTimeChange}
+        onValueChange={handleTimeChange}
         min={minTime}
         freeSolo={freeSolo}
         max={maxTime}

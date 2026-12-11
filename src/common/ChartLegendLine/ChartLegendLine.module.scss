@@ -1,0 +1,66 @@
+@import "@styles/spacings";
+
+// Rendered only under the design language (see ChartLegendLine.tsx), so the rules need no attribute scope.
+// Vanguard's Text sets its weight and size inline: the type roles need `!important`.
+
+.lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $x0_5 $x2_5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: $x1;
+  height: $x1;
+  border-radius: 50%;
+  background: var(--chart-legend-dot);
+}
+
+.name {
+  font-size: 12px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+.value {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: var(--fn-fg, #263349) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.figureLabel {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 400 !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+.figureValue {
+  font-size: 28px !important;
+  line-height: 34px !important;
+  font-weight: 700 !important;
+  color: var(--fn-fg, #263349) !important;
+  font-variant-numeric: tabular-nums;
+}

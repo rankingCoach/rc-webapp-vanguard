@@ -6,6 +6,25 @@ const ISO_DATE =
   /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3})\d*)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i;
 
 /**
+ * moment's overflow check for ISO parts: month 1-12, a day that exists in that month (leap years included), hour 0-23
+ * or exactly 24:00:00.000 (the next midnight), minute and second 0-59. Out of range → invalid, never rolled over.
+ */
+const isInRangeLikeMoment = (
+  year: number,
+  month: number,
+  day: number,
+  hours: number,
+  minutes: number,
+  seconds: number,
+  millis: number,
+): boolean => {
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth) return false;
+  if (hours === 24) return minutes === 0 && seconds === 0 && millis === 0;
+  return hours <= 23 && minutes <= 59 && seconds <= 59;
+};
+
+/**
  * Reads a date string the way rc-webapp's hook did with moment, without moment:
  * 1. `parseUtcToLocal` false (`moment(value)`): a zone-less value is local time, a value with a zone is that instant.
  * 2. `parseUtcToLocal` true (`moment.utc(value).local()`): a zone-less value is UTC.
@@ -18,6 +37,19 @@ export const parseDateInput = (value: string, parseUtcToLocal: boolean): Date | 
     return Number.isNaN(parsed.getTime()) ? undefined : parsed;
   }
   const [, year, month, day, hours = '0', minutes = '0', seconds = '0', millis = '0', zone] = match;
+  if (
+    !isInRangeLikeMoment(
+      Number(year),
+      Number(month),
+      Number(day),
+      Number(hours),
+      Number(minutes),
+      Number(seconds),
+      Number(millis),
+    )
+  ) {
+    return undefined;
+  }
   const parts = [
     Number(year),
     Number(month) - 1,
@@ -40,7 +72,7 @@ export const parseDateInput = (value: string, parseUtcToLocal: boolean): Date | 
     time = new Date(...parts).getTime();
   }
   const date = new Date(time);
-  return Number.isNaN(date.getTime()) || Number(month) > 12 || Number(day) > 31 ? undefined : date;
+  return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
 /**

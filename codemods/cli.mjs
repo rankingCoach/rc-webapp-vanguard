@@ -9,8 +9,12 @@
  *     --quiet                 counts only, no per-site list
  *     --package <name>        module name(s) that mean Vanguard, repeatable (default: vanguard, @rankingcoach/vanguard)
  *     --to <prefix>           subpath-imports: prefix of emitted imports (default @rankingcoach/vanguard)
- *     --vanguard <root>       subpath-imports: Vanguard source tree for the export map (default: this repo)
+ *     --vanguard <root>       subpath-imports: Vanguard tree for the export map (default: this package; its
+ *                             src/ when present, else the shipped export-map.json)
  *     --only <Component>      controlled-props: limit to these components, repeatable
+ *
+ *   node codemods/cli.mjs export-map <vanguardRoot> [--out <file>]
+ *     build step: writes the subpath export map as JSON (default codemods/export-map.json), read when src/ is absent
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +28,7 @@ const parseArgs = (argv) => {
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--write' || a === '--quiet') opts[a.slice(2)] = true;
-    else if (['--json', '--to', '--vanguard'].includes(a)) opts[a.slice(2)] = argv[++i];
+    else if (['--json', '--to', '--vanguard', '--out'].includes(a)) opts[a.slice(2)] = argv[++i];
     else if (a === '--package' || a === '--only') opts[a.slice(2)].push(argv[++i]);
     else opts._.push(a);
   }
@@ -37,9 +41,15 @@ export const main = async (argv) => {
   const packageNames = opts.package.length ? opts.package : DEFAULT_PACKAGE_NAMES;
   let transform;
   let exts;
+  if (codemod === 'export-map') {
+    // build step: `node codemods/cli.mjs export-map <vanguardRoot> --out codemods/export-map.json`
+    const { writeExportMap, DEFAULT_EXPORT_MAP_JSON } = await import('./subpath-imports/index.mjs');
+    writeExportMap(path.resolve(target ?? path.join(here, '..')), opts.out ?? DEFAULT_EXPORT_MAP_JSON);
+    return 0;
+  }
   if (codemod === 'subpath-imports') {
-    const { buildExportMap, createTransform } = await import('./subpath-imports/index.mjs');
-    const exportMap = buildExportMap(path.resolve(opts.vanguard ?? path.join(here, '..')));
+    const { loadExportMap, createTransform } = await import('./subpath-imports/index.mjs');
+    const exportMap = loadExportMap(path.resolve(opts.vanguard ?? path.join(here, '..')));
     transform = createTransform(exportMap, { packageNames, to: opts.to });
     exts = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs'];
   } else if (codemod === 'controlled-props') {

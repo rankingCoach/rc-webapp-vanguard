@@ -7,6 +7,7 @@
  *
  * Entries:
  *   `<file> -> <specifier>`               a forbidden import in the common file itself
+ *   `<file> -> import(<expression>)`      an import()/require() whose target is not a literal: fails closed
  *   `<file> uses <identifier>`            a store hook called without an import we can see (useSelector/useDispatch)
  *   `<file> ~> <package> via <specifier>` a Vanguard module the file imports reaches a forbidden package (the
  *                                         test harness under src/test-utils is not followed)
@@ -68,6 +69,14 @@ const TRANSITIVE_PACKAGES = [
   /^moment(\/|$)/,
   /^react-router(-dom)?$/,
   /^@tanstack\/react-router$/,
+  // The SDK, swagger models and rc-webapp, re-exported through a Vanguard barrel (R1 finding 2)
+  /^@mgamadeus\//,
+  /(^|\/)swagger(\/|$)/,
+  /^@models\//,
+  /^@data-services\//,
+  /^@src\//,
+  /^@components\//,
+  /^@widgets\//,
 ];
 
 const STORE_IDENTIFIERS = ['useSelector', 'useDispatch'];
@@ -88,7 +97,9 @@ const ALIASES = {
 const IMPORT_PATTERNS = [
   /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g,
   /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
+  /\bimport\(\s*`([^`$]+)`\s*\)/g,
   /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
+  /\brequire\(\s*`([^`$]+)`\s*\)/g,
   /\bvi\.mock\(\s*['"]([^'"]+)['"]/g,
 ];
 
@@ -99,6 +110,16 @@ export const importsOf = (source) => {
   const found = [];
   for (const pattern of IMPORT_PATTERNS) {
     for (const match of code.matchAll(pattern)) found.push(match[1]);
+  }
+  return [...new Set(found)];
+};
+
+/** import()/require() calls whose target is not a plain literal (a variable, an interpolated template): unknown reach. */
+export const dynamicImportsOf = (source) => {
+  const found = [];
+  for (const [, kind, argument] of stripComments(source).matchAll(/\b(import|require)\(\s*([^)]*?)\s*\)/g)) {
+    if (/^(['"])[^'"]*\1$/.test(argument) || /^`[^`$]*`$/.test(argument)) continue;
+    found.push(`${kind}(${argument})`);
   }
   return [...new Set(found)];
 };
@@ -201,6 +222,7 @@ export const scanCommon = (root) => {
         if (hit) entries.add(`${rel} ~> ${hit} via ${specifier}`);
       }
     }
+    for (const dynamic of dynamicImportsOf(source)) entries.add(`${rel} -> ${dynamic}`);
     const code = stripComments(source);
     for (const identifier of STORE_IDENTIFIERS) {
       if (new RegExp(`\\b${identifier}\\s*\\(`).test(code)) entries.add(`${rel} uses ${identifier}`);

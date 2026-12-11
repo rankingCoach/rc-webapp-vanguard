@@ -2,7 +2,7 @@ import { alignItemsCenter, dFlex, gap2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 export interface ReviewsTypesSelection {
   automaticallyReplyToGoodReviews: boolean;
@@ -29,8 +29,32 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
     automaticallyReplyToBadReviews,
   };
 
+  // Controlled: CheckBox keeps its own checked state and resyncs only when `checked` changes, so a change the host
+  // declines (value unchanged after onChange) would stay visibly checked. Remount the group in that case.
+  const [attempt, setAttempt] = useState(0);
+  const [resync, setResync] = useState(0);
+  const proposed = useRef<ReviewsTypesSelection | undefined>(undefined);
+  const emit = (next: ReviewsTypesSelection) => {
+    proposed.current = next;
+    onChange?.(next);
+    setAttempt((previous) => previous + 1);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per change attempt, after the host re-rendered
+  useEffect(() => {
+    const next = proposed.current;
+    proposed.current = undefined;
+    if (
+      next &&
+      (next.automaticallyReplyToGoodReviews !== automaticallyReplyToGoodReviews ||
+        next.automaticallyReplyToNeutralReviews !== automaticallyReplyToNeutralReviews ||
+        next.automaticallyReplyToBadReviews !== automaticallyReplyToBadReviews)
+    ) {
+      setResync((previous) => previous + 1);
+    }
+  }, [attempt]);
+
   return (
-    <ComponentContainer className={classNames(dFlex, alignItemsCenter, gap2)}>
+    <ComponentContainer key={resync} className={classNames(dFlex, alignItemsCenter, gap2)}>
       <CheckBox
         className="review-type"
         checked={
@@ -43,7 +67,7 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
           !(automaticallyReplyToGoodReviews && automaticallyReplyToBadReviews && automaticallyReplyToNeutralReviews)
         }
         onChange={(e) => {
-          onChange?.({
+          emit({
             ...current,
             automaticallyReplyToGoodReviews: e.target.checked,
             automaticallyReplyToNeutralReviews: e.target.checked,
@@ -56,7 +80,7 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToGoodReviews}
         onChange={(e) => {
-          onChange?.({
+          emit({
             ...current,
             automaticallyReplyToGoodReviews: e.target.checked,
           });
@@ -67,7 +91,7 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToNeutralReviews}
         onChange={(e) => {
-          onChange?.({
+          emit({
             ...current,
             automaticallyReplyToNeutralReviews: e.target.checked,
           });
@@ -78,7 +102,7 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
         className="review-type"
         checked={automaticallyReplyToBadReviews}
         onChange={(e) => {
-          onChange?.({
+          emit({
             ...current,
             automaticallyReplyToBadReviews: e.target.checked,
           });

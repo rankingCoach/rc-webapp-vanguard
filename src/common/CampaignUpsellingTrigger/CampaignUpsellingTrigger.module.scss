@@ -1,0 +1,21 @@
+@import "@styles/design-language";
+@import "@styles/spacings";
+
+// Cards layout: the frosted wrapper and the frosted section inside it rounded like the surrounding cards. No clipping:
+// the "Recommendation" ribbon reaches outside the box on the left.
+.cards-layout,
+.cards-layout > * {
+  border-radius: $x2;
+}
+
+// Design language (P36, SWP-35): the inner recommendation card is the one surface; the frosted wrapper around it loses
+// its fill, blur, shadow and padding. Doubled class: outranks FrostedGlass's own.
+.trigger.trigger {
+  @include design-language {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

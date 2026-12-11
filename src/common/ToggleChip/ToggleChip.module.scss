@@ -1,0 +1,64 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Without the design language: an unstyled button, the caller's class draws it. `:where` keeps this reset at no
+// specificity, so the caller's padding and fill win whatever order the style sheets load in.
+:where(.chip) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+// P26 (GEN `.ui-chip` in a card): a tinted pill, 32 px, 13 / 600; on = the selected step (rule 8), the one focus ring.
+.chip {
+  @include design-language {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: $x4;
+    padding: $x0_5 14px;
+    border: 0;
+    border-radius: var(--dl-r-pill);
+    background: var(--dl-tint);
+    color: var(--fn-fg-light, #506586);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    text-align: left;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: var(--dl-tint-hov);
+    }
+
+    &:focus-visible {
+      outline: none;
+      // rc-webapp's --dl-ring (styles/_design-language.scss:118) for a host that does not define the token
+      box-shadow: var(--dl-ring, 0 0 0 2px #ffffff, 0 0 0 4px var(--dl-accent, var(--p500, #006a85)), 0 0 0 7px rgba(var(--dl-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.18));
+    }
+
+    // Vanguard's Text sets its size, weight and colour inline
+    :global(span.rc-text) {
+      font-size: 13px !important;
+      line-height: 18px !important;
+      font-weight: 600 !important;
+      color: inherit !important;
+    }
+  }
+}
+
+.chip.pressed {
+  @include design-language {
+    background: var(--dl-selected);
+    color: var(--dl-selected-fg);
+
+    &:hover {
+      background: var(--dl-selected-press);
+    }
+  }
+}

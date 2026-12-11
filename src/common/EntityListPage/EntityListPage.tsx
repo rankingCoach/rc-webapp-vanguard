@@ -118,14 +118,17 @@ export const EntityListPage = <THook extends UseListQueryHook, TItem>(props: Ent
 
   if (layout === 'cards') {
     return (
-      <FlatPage
-        title={title}
-        description={description}
-        headerActionArea={headerActions}
-        className={classNames(styles.pageContainer, className)}
-      >
-        <EntityListPageContent {...props} />
-      </FlatPage>
+      // FlatPage's root carries its own slot; this one adds no box (display: contents)
+      <div data-slot={'entity-list-page'} className={styles.slot}>
+        <FlatPage
+          title={title}
+          description={description}
+          headerActionArea={headerActions}
+          className={classNames(styles.pageContainer, className)}
+        >
+          <EntityListPageContent {...props} />
+        </FlatPage>
+      </div>
     );
   }
 
