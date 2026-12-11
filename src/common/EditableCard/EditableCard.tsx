@@ -30,8 +30,13 @@ export interface EditableCardProps {
   hideEditButton?: boolean;
   editButtonIcon?: IconNames;
   editButtonText?: string;
-  /** @deprecated The edit button always sits on the right. Kept so existing callers compile. */
+  /** `classic` (default): a default button with a small pencil. `muted`: a muted icon button, round and tinted when
+   *  it has no text. */
+  editButtonVariant?: 'classic' | 'muted';
+  /** Classic header: title and actions spread apart only below desktop. */
   editButtonFloatRight?: boolean;
+  /** `classic` (default): see `editButtonFloatRight`. `spread`: title and actions always spread apart. */
+  headerLayout?: 'classic' | 'spread';
   popoverMessage?: string;
   children: React.ReactNode;
   testId?: string;
@@ -39,10 +44,14 @@ export interface EditableCardProps {
   actionBtns?: React.ReactNode;
   shouldHaveOnClickEventOnContainer?: boolean; // In some cases we do not want to have the onClick event on the whole container, for eg: on FineTuningServicesCard where there are several inner edit buttons inside card body
   border?: boolean;
-  /** Forces the hover effect; a card with a container click already has it. */
+  /** Hover effect plus 24 px padding (8 px below tablet). */
   hoverable?: boolean;
-  /** @deprecated The card always has its padding. Kept so existing callers compile. */
+  /** 24 px padding (8 px on mobile). */
   padding?: boolean;
+  /** 24 px padding (8 px below tablet) and an 8 px radius on every card. */
+  responsivePadding?: boolean;
+  /** Hover effect whenever the card is editable (container click and a visible edit button). */
+  hoverWhenEditable?: boolean;
 }
 
 export const EditableCard = (props: EditableCardProps) => {
@@ -57,6 +66,9 @@ export const EditableCard = (props: EditableCardProps) => {
     hideEditButton,
     editButtonIcon = IconNames.edit,
     editButtonText,
+    editButtonVariant = 'classic',
+    editButtonFloatRight = false,
+    headerLayout = 'classic',
     popoverMessage,
     children,
     testId,
@@ -65,7 +77,13 @@ export const EditableCard = (props: EditableCardProps) => {
     shouldHaveOnClickEventOnContainer = true,
     border,
     hoverable = false,
+    padding = false,
+    responsivePadding = false,
+    hoverWhenEditable = false,
   } = props;
+
+  const isEditable = shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton;
+  const editButtonOnClick = shouldHaveOnClickEventOnContainer ? undefined : editCallback;
 
   /**
    *  the wrap button function has 2 main responsabilities
@@ -89,13 +107,23 @@ export const EditableCard = (props: EditableCardProps) => {
       className={classNames(
         styles.container,
         border ? styles.bordered : undefined,
-        hoverable || (shouldHaveOnClickEventOnContainer && !hideEditButton) ? styles.hoverable : undefined,
-        shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton ? styles.editable : undefined,
+        responsivePadding ? styles.responsivePadding : undefined,
+        hoverable ? styles.hoverable : undefined,
+        hoverWhenEditable && shouldHaveOnClickEventOnContainer && !hideEditButton ? styles.hoverEffect : undefined,
+        padding ? styles.padding : undefined,
+        isEditable ? styles.editable : undefined,
         className,
       )}
-      onClick={shouldHaveOnClickEventOnContainer && !!editCallback && !hideEditButton ? editCallback : undefined}
+      onClick={isEditable ? editCallback : undefined}
     >
-      <div data-slot={'editable-card-header'} className={classNames(styles.header)}>
+      <div
+        data-slot={'editable-card-header'}
+        className={classNames(
+          styles.header,
+          editButtonFloatRight ? styles.editButtonFloatRight : undefined,
+          headerLayout === 'spread' ? styles.headerSpread : undefined,
+        )}
+      >
         <div>
           <Text testId={'title'} type={titleTextType} fontWeight={titleWeight} translate={translate}>
             {title}
@@ -122,17 +150,31 @@ export const EditableCard = (props: EditableCardProps) => {
         <div data-slot={'editable-card-actions'} className={styles.actionBtns}>
           {actionBtns}
           {WrapButton(
-            <Button
-              testId={'cta'}
-              size={ButtonSizes.medium}
-              icon={editButtonIcon}
-              onClick={shouldHaveOnClickEventOnContainer ? undefined : editCallback}
-              type={ButtonTypes.muted}
-              // a labelled edit button keeps its width; the icon-only pencil turns round and tinted
-              className={editButtonText ? undefined : styles.editIconButton}
-            >
-              {editButtonText}
-            </Button>,
+            editButtonVariant === 'muted' ? (
+              <Button
+                testId={'cta'}
+                size={ButtonSizes.medium}
+                icon={editButtonIcon}
+                onClick={editButtonOnClick}
+                type={ButtonTypes.muted}
+                // a labelled edit button keeps its width; the icon-only pencil turns round and tinted
+                className={editButtonText ? undefined : styles.editIconButton}
+              >
+                {editButtonText}
+              </Button>
+            ) : (
+              <Button
+                testId={'cta'}
+                size={ButtonSizes.medium}
+                iconLeft={editButtonIcon}
+                iconSize={IconSize.small}
+                iconColor={'--n500'}
+                onClick={editButtonOnClick}
+                type={ButtonTypes.default}
+              >
+                {editButtonText}
+              </Button>
+            ),
             hideEditButton,
           )}
         </div>
