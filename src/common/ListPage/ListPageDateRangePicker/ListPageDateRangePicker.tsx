@@ -57,8 +57,8 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
   // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     setRangePickerProps({
-      startDate: stateFilters.created ? createdFilterDate(stateFilters.created?.from) : undefined,
-      endDate: stateFilters.created ? createdFilterDate(stateFilters.created?.to) : undefined,
+      startDate: stateFilters?.created ? createdFilterDate(stateFilters.created.from) : undefined,
+      endDate: stateFilters?.created ? createdFilterDate(stateFilters.created.to) : undefined,
       disabled: isDisabled,
     });
   }, [filter, isDisabled, stateFilters]);
