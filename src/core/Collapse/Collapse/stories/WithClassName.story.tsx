@@ -5,7 +5,7 @@ import { Story, testData } from "./_Collapse.default";
 
 export const WithClassName: Story = {
   args: {
-    isOpen: true,
+    open: true,
     className: "custom-collapse",
     children: testData.children,
   },

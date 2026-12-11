@@ -1,7 +1,7 @@
 /**
  * MUI contract (characterization) tests for Vanguard Collapse (263 transitive importers).
  *
- * Vanguard exposes only isOpen / orientation / className / children; everything else is MUI default
+ * Vanguard exposes only open / orientation / className / children; everything else is MUI default
  * (collapsedSize 0, no unmountOnExit, appear=false).
  * No Vanguard production code depends on MUI Collapse classes (grep src for "MuiCollapse": none), so the
  * state is asserted as visibility here; real geometry and timing are asserted in _CollapseMuiContract.stories.tsx.
@@ -18,13 +18,13 @@ const CONTENT = 'Collapsible content';
 
 const renderCollapse = (props: Partial<React.ComponentProps<typeof Collapse>> = {}) => {
   const utils = render(
-    <Collapse isOpen={false} {...props}>
+    <Collapse open={false} {...props}>
       <span>{CONTENT}</span>
     </Collapse>,
   );
   const rerenderWith = (next: Partial<React.ComponentProps<typeof Collapse>>) =>
     utils.rerender(
-      <Collapse isOpen={false} {...props} {...next}>
+      <Collapse open={false} {...props} {...next}>
         <span>{CONTENT}</span>
       </Collapse>,
     );
@@ -35,7 +35,7 @@ const getContent = () => screen.getByText(CONTENT);
 
 describe('Collapse MUI contract: props', () => {
   test('className is forwarded to the outermost element, which contains the children', () => {
-    const { container } = renderCollapse({ className: 'custom-collapse', isOpen: true });
+    const { container } = renderCollapse({ className: 'custom-collapse', open: true });
     const root = container.firstElementChild as HTMLElement;
     expect(root).toHaveClass('custom-collapse');
     expect(root).toContainElement(getContent());
@@ -46,7 +46,7 @@ describe('Collapse MUI contract: props', () => {
     const ref = createRef<HTMLDivElement>();
     render(
       // @ts-expect-error ref is not part of the public props
-      <Collapse isOpen={true} ref={ref}>
+      <Collapse open={true} ref={ref}>
         <span>{CONTENT}</span>
       </Collapse>,
     );
@@ -55,26 +55,26 @@ describe('Collapse MUI contract: props', () => {
 });
 
 describe.each([['vertical'], ['horizontal']] as const)('Collapse MUI contract: %s open / closed', (orientation) => {
-  test('isOpen=false on mount: children mounted but not visible', () => {
-    renderCollapse({ isOpen: false, orientation });
+  test('open=false on mount: children mounted but not visible', () => {
+    renderCollapse({ open: false, orientation });
     expect(getContent()).toBeInTheDocument();
     expect(getContent()).not.toBeVisible();
   });
 
-  test('isOpen=true on mount: children visible immediately (no appear transition)', () => {
-    renderCollapse({ isOpen: true, orientation });
+  test('open=true on mount: children visible immediately (no appear transition)', () => {
+    renderCollapse({ open: true, orientation });
     expect(getContent()).toBeVisible();
   });
 
   test('opening makes the children visible', async () => {
-    const { rerenderWith } = renderCollapse({ isOpen: false, orientation });
-    rerenderWith({ isOpen: true });
+    const { rerenderWith } = renderCollapse({ open: false, orientation });
+    rerenderWith({ open: true });
     await waitFor(() => expect(getContent()).toBeVisible());
   });
 
   test('closing hides the children but keeps them mounted', async () => {
-    const { rerenderWith } = renderCollapse({ isOpen: true, orientation });
-    rerenderWith({ isOpen: false });
+    const { rerenderWith } = renderCollapse({ open: true, orientation });
+    rerenderWith({ open: false });
     await waitFor(() => expect(getContent()).not.toBeVisible());
     expect(getContent()).toBeInTheDocument();
   });

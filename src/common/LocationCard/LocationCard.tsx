@@ -274,7 +274,7 @@ export const LocationCard = (props: LocationCardProps) => {
         </div>
       </div>
 
-      <Collapse className={w100} isOpen={isMapOpen}>
+      <Collapse className={w100} open={isMapOpen}>
         <div className={classNames(styles.componentContainer)}>
           <LocationCardGoogleMaps
             lat={address?.geoPoint?.lat?.toString() ?? ''}

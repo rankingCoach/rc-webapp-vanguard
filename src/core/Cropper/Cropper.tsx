@@ -351,7 +351,7 @@ export const RcCropper = (props: RcCropperProps) => {
           </div>
         </div>
 
-        <Collapse isOpen={cropperDetailsOpen}>
+        <Collapse open={cropperDetailsOpen}>
           <div className={classNames(dFlexColumn, gap2, mt2)}>
             <Text>
               To ensure the image is presented in the best possible way, you can use the zoom feature, enabling you to

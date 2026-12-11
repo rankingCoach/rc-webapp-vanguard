@@ -204,7 +204,7 @@ export const CommentItem = (props: CommentItemProps) => {
 
         <ActionsWrapper>
           <div className={classNames(dFlex, pl4, pt0_5, gap1, pb2)}>
-            <Collapse isOpen={!comment.isHidden && replyOptionAvailable && !showForm} orientation={"horizontal"}>
+            <Collapse open={!comment.isHidden && replyOptionAvailable && !showForm} orientation={"horizontal"}>
               <Button
                 type={ButtonTypes.default}
                 iconLeft={IconNames.message}

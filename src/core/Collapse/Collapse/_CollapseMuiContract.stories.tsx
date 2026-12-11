@@ -21,7 +21,7 @@ const Harness = ({ orientation }: { orientation?: 'vertical' | 'horizontal' }) =
     <div>
       <button onClick={() => setOpen((o) => !o)}>{'toggle'}</button>
       <div style={{ display: 'flex' }}>
-        <Collapse isOpen={open} orientation={orientation} className="contract-collapse">
+        <Collapse open={open} orientation={orientation} className="contract-collapse">
           <div data-testid="content" style={{ width: 120, height: 70 }}>
             {'Content'}
           </div>
