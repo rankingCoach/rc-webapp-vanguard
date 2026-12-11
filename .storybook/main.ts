@@ -13,6 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SRC_BASE = path.resolve(__dirname, "../src");
 // import { visualizer } from "rollup-plugin-visualizer";
 
+import { commonStoryFiles } from "./common-stories.ts";
 import { createMockAliases } from "./create-mock-alias.ts";
 // import visualizer from "rollup-plugin-visualizer";
 import { createMissingAssetsPlugin } from "./vite-plugin-missing-assets.ts";
@@ -35,24 +36,9 @@ const mockAliases = createMockAliases(SRC_BASE, ignoredFolders);
 const config: StorybookConfig = {
   stories: [
     "../src/core/**/_*.stories.@(js|jsx|mjs|ts|tsx)",
-    // "../src/common/**/_*.stories.@(js|jsx|mjs|ts|tsx)"
-    // Opted-in common stories (VAN-82)
-    "../src/common/SectionMissing/_SectionMissing.stories.tsx",
-    // Implementer B (26527b3): indexable common stories, explicit list (one un-indexable story breaks indexing for all).
-    "../src/common/DashboardCard/_DashboardCard.stories.tsx",
-    "../src/common/EditableCard/_EditableCard.stories.tsx",
-    "../src/common/ErrorText/_ErrorText.stories.tsx",
-    "../src/common/ExpandableItem/_ExpandableItem.stories.tsx",
-    "../src/common/GooglePartnerBadge/_GooglePartnerBadge.stories.tsx",
-    "../src/common/InfoText/_InfoText.stories.tsx",
-    "../src/common/PageSectionLoading/_PageSectionLoading.stories.tsx",
-    "../src/common/RecommendationCard/_RecommendationCard.stories.tsx",
-    "../src/common/StatisticsBoard/StatisticsBoardItem/_StatisticsBoardItem.stories.tsx",
-    "../src/common/TextIcon/_TextIcon.stories.tsx",
-    "../src/common/Tutorial/TutorialStep/_TutorialStep.stories.tsx",
-    "../src/common/Tutorial/_Tutorial.stories.tsx",
-    "../src/common/_Palette.stories.tsx",
-    "../src/common/_Spacing.stories.tsx",
+    // Every common story except the ones the CSF indexer rejects (see ./common-stories.ts); ported stories appear
+    // without a config edit. Replaces the explicit list of 26527b31/022083c3.
+    ...commonStoryFiles(path.resolve(__dirname, "..")).map((file) => `../${file}`),
   ],
 
   addons: [
