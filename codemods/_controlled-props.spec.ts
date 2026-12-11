@@ -17,6 +17,26 @@ const imp = (names: string, from = 'vanguard') => `import { ${names} } from '${f
 describe('controlled-props: input → output', () => {
   const cases: [string, string, string][] = [
     [
+      'Collapse: keep ListPageActions’s existing false fallback',
+      `${imp('Collapse')}<Collapse isOpen={showFilters ?? false} />`,
+      `${imp('Collapse')}<Collapse open={showFilters ?? false} />`,
+    ],
+    [
+      'Switch: keep SchedulingCard’s optional chain and false fallback',
+      `${imp('Switch')}<Switch value={schedulingData?.shouldShowDuringOpeningHours ?? false} />`,
+      `${imp('Switch')}<Switch checked={schedulingData?.shouldShowDuringOpeningHours ?? false} />`,
+    ],
+    ...(['autoDetectLocale', 'genderNeutralWriting'] as const).map<[string, string, string]>((value) => [
+      `Switch: keep EditAssistantGeneralSettings’s fallback for ${value}`,
+      `${imp('Switch')}<Switch value={${value} ?? false} onChange={() => save()} />`,
+      `${imp('Switch')}<Switch checked={${value} ?? false} onCheckedChange={() => save()} />`,
+    ]),
+    ...(['serveModel ?? undefined', '(serveModel ?? undefined) ?? undefined'] as const).map<[string, string, string]>((value) => [
+      `RadioButtonGroup: replace redundant undefined fallbacks in ${value}`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup options={[{ value: 'a', labelText: 'A' }]} value={${value}} setRadioValueFn={save} />`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup options={[{ value: 'a', labelText: 'A' }]} value={serveModel ?? null} onValueChange={save} />`,
+    ]),
+    [
       'Input: inline handler reading e.target.value gets the value',
       `${imp('Input')}<Input value={a} onChange={(e) => setA(e.target.value)} />`,
       `${imp('Input')}<Input value={a} onValueChange={(value) => setA(value)} />`,
