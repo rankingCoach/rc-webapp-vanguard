@@ -1,9 +1,43 @@
 @import '@styles/spacings';
 @import '@styles/media-mixins';
+@import '@styles/design-language';
 
 .container {
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+// Design language (SWP-02, 04, 07; GEN `.info-dot`): a 20 px round disc in the tint, the glyph in the light text
+// colour, the hover tint on hover. Vanguard's Icon draws its circle with inline padding, border and fill, and its glyph
+// through a styled path fill, hence the `!important`.
+.icon {
+  @include design-language {
+    box-sizing: border-box;
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50%;
+    background-color: var(--dl-tint) !important;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+
+    svg {
+      width: 12px !important;
+      height: 12px !important;
+    }
+
+    svg path {
+      fill: var(--fn-fg-light, #506586) !important;
+    }
+  }
+}
+
+.container:hover .icon {
+  @include design-language {
+    background-color: var(--dl-tint-hov) !important;
+  }
 }

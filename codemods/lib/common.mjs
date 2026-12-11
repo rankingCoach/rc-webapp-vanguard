@@ -1,0 +1,112 @@
+/**
+ * Shared helpers for the Vanguard 4.0 → 5.0 codemods: the TypeScript parser, file walking, text edits and
+ * the report. The codemods never write unless `write` is true; dry-run only reads.
+ */
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+// typescript@7 has no JS compiler API; typescript5 is the repo's devDependency alias of TS 5 (as in
+// scripts/codemod-button-sizes.js).
+export const ts = require('typescript5');
+
+/** Module specifiers that resolve to the Vanguard package: root and per-component subpaths. */
+export const DEFAULT_PACKAGE_NAMES = ['vanguard', '@rankingcoach/vanguard'];
+
+export const parse = (file, text) =>
+  ts.createSourceFile(
+    file,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('.tsx') || file.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
+
+/** Every file under `root` with one of `exts`, skipping node_modules and dot-directories. */
+export const walk = (root, exts) => {
+  const out = [];
+  const visit = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) visit(full);
+      else if (exts.some((ext) => entry.name.endsWith(ext))) out.push(full);
+    }
+  };
+  if (fs.statSync(root).isFile()) return [root];
+  visit(root);
+  return out.sort();
+};
+
+/** Applies non-overlapping `{ start, end, text }` edits; throws on overlap so a bug never corrupts a file. */
+export const applyEdits = (text, edits) => {
+  const sorted = [...edits].sort((a, b) => b.start - a.start);
+  let out = text;
+  let lastStart = Number.POSITIVE_INFINITY;
+  for (const edit of sorted) {
+    if (edit.end > lastStart) throw new Error(`overlapping edits at ${edit.start}-${edit.end}`);
+    out = out.slice(0, edit.start) + edit.text + out.slice(edit.end);
+    lastStart = edit.start;
+  }
+  return out;
+};
+
+export const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
+
+/** Report: counts per rule plus the list of sites left for a person. */
+export const createReport = (codemod) => ({
+  codemod,
+  files: 0,
+  filesChanged: 0,
+  counts: {},
+  skipped: [],
+  flagged: [],
+  count(rule, n = 1) {
+    this.counts[rule] = (this.counts[rule] ?? 0) + n;
+  },
+  skip(file, line, reason, detail = '') {
+    this.skipped.push({ file, line, reason, detail });
+  },
+  flag(file, line, reason, detail = '') {
+    this.flagged.push({ file, line, reason, detail });
+  },
+});
+
+const groupCount = (list) =>
+  Object.entries(
+    list.reduce((acc, { reason }) => {
+      acc[reason] = (acc[reason] ?? 0) + 1;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1] - a[1]);
+
+export const formatReport = (report, root, { list = true } = {}) => {
+  const rel = (f) => path.relative(root, f) || f;
+  const lines = [`${report.codemod}: ${report.files} files read, ${report.filesChanged} would change`];
+  for (const [rule, n] of Object.entries(report.counts).sort((a, b) => b[1] - a[1])) lines.push(`  ${rule}: ${n}`);
+  for (const [title, items] of [
+    ['skipped (left untouched)', report.skipped],
+    ['flagged (changed, needs a look)', report.flagged],
+  ]) {
+    lines.push(`${title}: ${items.length}`);
+    for (const [reason, n] of groupCount(items)) lines.push(`  ${reason}: ${n}`);
+    if (list)
+      for (const s of items) lines.push(`    ${rel(s.file)}:${s.line} ${s.reason}${s.detail ? ` (${s.detail})` : ''}`);
+  }
+  return lines.join('\n');
+};
+
+/** Runs `transform(file, text, report)` over files; writes only when `write` is true. */
+export const runOnFiles = (files, transform, report, { write = false } = {}) => {
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    report.files += 1;
+    const next = transform(file, text, report);
+    if (next !== text) {
+      report.filesChanged += 1;
+      if (write) fs.writeFileSync(file, next);
+    }
+  }
+  return report;
+};

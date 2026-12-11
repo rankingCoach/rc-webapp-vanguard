@@ -1,10 +1,55 @@
 @import "@styles/color-functions";
 @import "@styles/media-mixins";
 @import "@styles/spacings";
+@import "@styles/design-language";
+
+// Design language (GST-23, GST-41, GST-70): the icon-only pencil is a round tinted 32 px icon button.
+.edit-icon-button.edit-icon-button {
+  @include tinted-icon-button;
+}
 
 .container {
   position: relative;
   overflow: hidden;
+
+  /** RESPONSIVE PADDING (rc-webapp) **/
+  &.responsive-padding {
+    padding: $x3;
+    border-radius: $x1;
+    transition: 200ms ease-in all;
+
+    @include media("<tablet") {
+      padding: $x1;
+    }
+  }
+
+  /** BORDERED **/
+  &.bordered {
+    border: 1px solid var(--n200);
+  }
+
+  /** HOVER WHEN EDITABLE (rc-webapp) **/
+  &.hover-effect {
+    &::before {
+      content: " ";
+      position: absolute;
+      height: 100%;
+      width: 100%;
+      top: 0;
+      left: 0;
+      transform: scale(0.75);
+      overflow: hidden;
+      transition: 200ms ease-in all;
+    }
+
+    &:hover {
+      &::before {
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15);
+        transform: scale(1);
+        transition: 150ms ease-in all;
+      }
+    }
+  }
 
   .header {
     display: flex;
@@ -17,6 +62,10 @@
     }
 
     @include media("<desktop") {
+      justify-content: space-between;
+    }
+
+    &.header-spread {
       justify-content: space-between;
     }
 
@@ -69,8 +118,6 @@
       }
     }
   }
-
-  
 
   &.editable {
     cursor: pointer;

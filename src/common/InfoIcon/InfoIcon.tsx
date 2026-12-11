@@ -31,7 +31,7 @@ export const InfoIcon = (props: InfoIconProps) => {
     size = IconSize.large,
     title,
     replacements,
-    testId,
+    testId = 'info-icon',
     maxWidth,
     modalBackgroundColor,
     hasModalPuller,
@@ -60,11 +60,14 @@ export const InfoIcon = (props: InfoIconProps) => {
     return modalId;
   };
 
+  // The tap modal has to cover exactly the widths where the Popover below hides itself
+  // (hideUnderBreakpoint = desktop) — anything narrower than that and the icon would be inert.
   const handleClick = () => {
-    if (width <= breakpoints.tablet) {
+    if (width < breakpoints.desktop) {
       const id = openPreview();
       setModalId(id);
     } else {
+      return;
     }
   };
 
@@ -74,15 +77,16 @@ export const InfoIcon = (props: InfoIconProps) => {
       replacements={replacements}
       position={'top'}
       message={message}
+      title={title}
       hideUnderBreakpoint={breakpoints.desktop}
     >
       <span data-slot="info-icon" data-testid={testId} className={styles.container}>
         <Icon
           onClick={handleClick}
-          color={'--n400'}
-          hoverColor={'--n500'}
+          color={'--fn-fg-lightest'}
+          hoverColor={'--fn-fg-light'}
           hasCircle={true}
-          fillColor={'--n200'}
+          fillColor={'--fn-divider-gl'}
           type={size}
           className={styles.icon}
         >

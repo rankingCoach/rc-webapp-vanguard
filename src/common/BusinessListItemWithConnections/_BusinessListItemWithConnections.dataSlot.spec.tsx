@@ -11,4 +11,9 @@ describe('BusinessListItemWithConnections data-slot contract', () => {
     expect(container.querySelector('[data-slot="business-list-item-with-connections"]')?.tagName).toBe('DIV');
     expect(container.querySelector('[data-slot="business-list-item-with-connections-details"]')?.tagName).toBe('DIV');
   });
+
+  it('disables the connect button when isButtonDisabled is set', () => {
+    const { container } = render(<BusinessListItemWithConnections title={'Business'} isButtonDisabled={true} connectCallbackClick={() => {}} />);
+    expect(container.querySelector('button')?.disabled).toBe(true);
+  });
 });

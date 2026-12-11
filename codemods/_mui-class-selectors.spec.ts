@@ -1,0 +1,104 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { createReport } from './lib/common.mjs';
+import { createTransform, rewriteSelectors } from './mui-class-selectors/index.mjs';
+import { SLOT_MAP, STATE_MAP, slotOf } from './mui-class-selectors/map.mjs';
+
+const root = path.resolve(__dirname, '..');
+type Site = { reason: string; detail: string };
+const run = (file: string, input: string) => {
+  const report = createReport('mui-class-selectors');
+  const output = createTransform()(file, input, report);
+  return { output, report };
+};
+
+const slotPattern = (slot: string) => new RegExp(`data-slot(?:=|['"]?\\s*:)\\s*['"\`{]*${slot}['"\`]`);
+
+describe('mui-class-selectors: map matches the Vanguard source', () => {
+  it.each(Object.entries(SLOT_MAP))('%s sits on the element with the mapped slot', (cls, entry) => {
+    const src = fs.readFileSync(path.join(root, entry.evidence), 'utf8').split('\n');
+    const slots: string[] = entry.slots ?? [slotOf(cls)];
+    const classLines = src.flatMap((l, i) => (l.includes(cls) ? [i] : []));
+    expect(classLines.length, `${cls} not emitted in ${entry.evidence}`).toBeGreaterThan(0);
+    if (entry.slotEvidence) {
+      // the class is handed to a component that sets the slot on the element receiving it
+      const target = fs.readFileSync(path.join(root, entry.slotEvidence), 'utf8');
+      expect(slotPattern(slots[0]).test(target), `${slots[0]} not set in ${entry.slotEvidence}`).toBe(true);
+      return;
+    }
+    // the slot of the first mapped element is within the same JSX element (60 lines around the class; class
+    // lists built in a helper above the JSX, like Pagination's, sit up to ~45 lines away)
+    const near = classLines.some((i) =>
+      src.slice(Math.max(0, i - 60), i + 60).some((l) => slotPattern(slots[0]).test(l)),
+    );
+    expect(near, `${slots[0]} not next to ${cls} in ${entry.evidence}`).toBe(true);
+  });
+
+  it.each(
+    Object.entries(STATE_MAP).flatMap(([cls, bySlot]) =>
+      Object.entries(bySlot).map(([slot, attr]) => [cls, slot, attr]),
+    ),
+  )('%s on %s → %s: that slot emits the attribute somewhere in src', (_cls, slot, attr) => {
+    const name = /\[(data-[a-z-]+)\]/.exec(attr)?.[1] as string;
+    const file = Object.values(SLOT_MAP).find(
+      (e) => slotOf(Object.keys(SLOT_MAP).find((k) => SLOT_MAP[k] === e) as string) === slot,
+    )?.evidence as string;
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    expect(text.includes(name), `${name} not in ${file}`).toBe(true);
+  });
+});
+
+describe('mui-class-selectors: input → output', () => {
+  const cases: [string, string, string][] = [
+    ['part class', '.root .MuiInputBase-root { color: red; }', '.root [data-slot="text-field-input"] { color: red; }'],
+    [
+      'inside :global()',
+      ':global(.MuiDrawer-paper) { width: 1px; }',
+      ':global([data-slot="drawer-paper"]) { width: 1px; }',
+    ],
+    [
+      'state class compounded with a mapped part',
+      '.MuiToggleButton-root.Mui-selected { x: 1 }',
+      '[data-slot="toggle-button"][data-pressed] { x: 1 }',
+    ],
+    [
+      'two slots behind one class become :is()',
+      '.a .MuiOutlinedInput-input { x: 1 }',
+      '.a :is([data-slot="text-field-control"], [data-slot="select-trigger"]) { x: 1 }',
+    ],
+    [
+      'selector lists',
+      '.MuiSlider-thumb, .MuiSlider-track { x: 1 }',
+      '[data-slot="slider-thumb"], [data-slot="slider-track"] { x: 1 }',
+    ],
+  ];
+  it.each(cases)('%s', (_, input, expected) => {
+    expect(run('/x/a.scss', input).output).toBe(expected);
+    expect(run('/x/a.scss', expected).output).toBe(expected);
+  });
+
+  it('lists what it cannot map and leaves it', () => {
+    const input = '.MuiPaper-root { a: 1 }\n.x { &.Mui-selected { b: 1 } }\n.MuiChip-root.Mui-selected { c: 1 }\n';
+    const { output, report } = run('/x/a.scss', input);
+    expect(output).toBe(input.replace('.MuiChip-root.Mui-selected', '[data-slot="chip"].Mui-selected'));
+    expect(report.skipped.map((s: Site) => [s.reason, s.detail])).toEqual([
+      ['unmapped-class', '.MuiPaper-root'],
+      ['state-class-without-part-in-compound', '.Mui-selected'],
+      ['state-class-on-a-part-without-that-attribute', '.Mui-selected'],
+    ]);
+  });
+
+  it('rewrites selectors in TS strings, lists bare class names', () => {
+    const input = `el.querySelector('.MuiInputBase-root');\nconst c = <div className="Mui-selected" />;`;
+    const { output, report } = run('/x/a.tsx', input);
+    expect(output).toBe(
+      `el.querySelector('[data-slot="text-field-input"]');\nconst c = <div className="Mui-selected" />;`,
+    );
+    expect(report.skipped.map((s: Site) => s.reason)).toEqual(['bare-class-name-in-code']);
+  });
+
+  it('rewriteSelectors keeps specificity: one attribute per class', () => {
+    expect(rewriteSelectors('.MuiMenu-paper').text).toBe('[data-slot="menu-paper"]');
+  });
+});

@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+/**
+ * Vanguard 4.0 → 5.0 codemods.
+ *
+ *   node codemods/cli.mjs <codemod> <dir|file> [--write] [--json <file>] [--quiet]
+ *     codemod: subpath-imports | controlled-props | mui-class-selectors
+ *     --write                 apply the changes (default: dry run, reads only, writes nothing)
+ *     --json <file>           also write the full report as JSON (outside the target tree)
+ *     --quiet                 counts only, no per-site list
+ *     --package <name>        module name(s) that mean Vanguard, repeatable (default: vanguard, @rankingcoach/vanguard)
+ *     --to <prefix>           subpath-imports: prefix of emitted imports (default @rankingcoach/vanguard)
+ *     --vanguard <root>       subpath-imports: Vanguard source tree for the export map (default: this repo)
+ *     --only <Component>      controlled-props: limit to these components, repeatable
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, runOnFiles, walk } from './lib/common.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+const parseArgs = (argv) => {
+  const opts = { _: [], package: [], only: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a === '--write' || a === '--quiet') opts[a.slice(2)] = true;
+    else if (['--json', '--to', '--vanguard'].includes(a)) opts[a.slice(2)] = argv[++i];
+    else if (a === '--package' || a === '--only') opts[a.slice(2)].push(argv[++i]);
+    else opts._.push(a);
+  }
+  return opts;
+};
+
+export const main = async (argv) => {
+  const opts = parseArgs(argv);
+  const [codemod, target] = opts._;
+  const packageNames = opts.package.length ? opts.package : DEFAULT_PACKAGE_NAMES;
+  let transform;
+  let exts;
+  if (codemod === 'subpath-imports') {
+    const { buildExportMap, createTransform } = await import('./subpath-imports/index.mjs');
+    const exportMap = buildExportMap(path.resolve(opts.vanguard ?? path.join(here, '..')));
+    transform = createTransform(exportMap, { packageNames, to: opts.to });
+    exts = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs'];
+  } else if (codemod === 'controlled-props') {
+    const { createTransform } = await import('./controlled-props/index.mjs');
+    transform = createTransform({ packageNames, only: opts.only.length ? opts.only : null });
+    exts = ['.tsx', '.jsx'];
+  } else if (codemod === 'mui-class-selectors') {
+    const { createTransform } = await import('./mui-class-selectors/index.mjs');
+    transform = createTransform();
+    exts = ['.scss', '.css', '.sass', '.less', '.ts', '.tsx'];
+  } else {
+    console.error(
+      'usage: node codemods/cli.mjs <subpath-imports|controlled-props|mui-class-selectors> <dir> [--write]',
+    );
+    return 1;
+  }
+  if (!target || !fs.existsSync(target)) {
+    console.error(`missing target: ${target ?? '(none)'}`);
+    return 1;
+  }
+  const root = path.resolve(target);
+  const report = runOnFiles(walk(root, exts), transform, createReport(codemod), { write: Boolean(opts.write) });
+  console.log(`${opts.write ? 'WRITE' : 'DRY RUN (nothing written)'}`);
+  console.log(formatReport(report, root, { list: !opts.quiet }));
+  if (opts.json) {
+    const { counts, skipped, flagged, files, filesChanged } = report;
+    fs.writeFileSync(
+      opts.json,
+      JSON.stringify({ codemod, root, files, filesChanged, counts, skipped, flagged }, null, 1),
+    );
+  }
+  return 0;
+};
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  process.exitCode = await main(process.argv.slice(2));
+}
