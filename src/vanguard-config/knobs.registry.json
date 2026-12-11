@@ -4963,6 +4963,197 @@
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color"
+    },
+    {
+      "id": "colorPicker.swatchSize",
+      "kind": "token",
+      "var": "--vgk-color-picker-swatch-size",
+      "classic": "48px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/ColorPicker/ColorPicker.module.scss"
+      }
+    },
+    {
+      "id": "colorPicker.swatchInset",
+      "kind": "token",
+      "var": "--vgk-color-picker-swatch-inset",
+      "classic": "0px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/ColorPicker/ColorPicker.module.scss"
+      }
+    },
+    {
+      "id": "colorPicker.swatchRadius",
+      "kind": "token",
+      "var": "--vgk-color-picker-swatch-radius",
+      "classic": "0px",
+      "default": "50%",
+      "source": {
+        "file": "src/core/ColorPicker/ColorPicker.module.scss"
+      }
+    },
+    {
+      "id": "colorPicker.swatchLineWidth",
+      "kind": "token",
+      "var": "--vgk-color-picker-swatch-line-width",
+      "classic": "1px",
+      "default": "1px",
+      "source": {
+        "file": "src/core/ColorPicker/ColorPicker.module.scss"
+      }
+    },
+    {
+      "id": "colorPicker.textInset",
+      "kind": "token",
+      "var": "--vgk-color-picker-text-inset",
+      "classic": "18px",
+      "default": "44px",
+      "source": {
+        "file": "src/core/ColorPicker/ColorPicker.module.scss"
+      }
+    },
+    {
+      "id": "field.radius",
+      "kind": "token",
+      "var": "--vgk-field-radius",
+      "classic": "4px",
+      "default": "var(--dl-ctl-radius)",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "cobrandVar": "--buttons-border-radius"
+    },
+    {
+      "id": "field.fill",
+      "kind": "token",
+      "var": "--vgk-field-fill",
+      "classic": "var(--dl-control-fill)",
+      "default": "initial",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.hoverFill",
+      "kind": "token",
+      "var": "--vgk-field-hover-fill",
+      "classic": "var(--dl-control-fill-hov)",
+      "default": "initial",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.shadow",
+      "kind": "token",
+      "var": "--vgk-field-shadow",
+      "classic": "var(--dl-field-shadow)",
+      "default": "initial",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.transitionDuration",
+      "kind": "token",
+      "var": "--vgk-field-transition-duration",
+      "classic": "200ms",
+      "default": "150ms",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.errorGap",
+      "kind": "token",
+      "var": "--vgk-field-error-gap",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.errorSpread",
+      "kind": "token",
+      "var": "--vgk-field-error-spread",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.multilineRadius",
+      "kind": "token",
+      "var": "--vgk-field-multiline-radius",
+      "classic": "4px",
+      "default": "var(--dl-r-xl)",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.labelPatchOpacity",
+      "kind": "token",
+      "var": "--vgk-field-label-patch-opacity",
+      "classic": "100%",
+      "default": "0%",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "textarea.counterClearance",
+      "kind": "token",
+      "var": "--vgk-textarea-counter-clearance",
+      "classic": "0px",
+      "default": "28px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "textarea.counterInlineInset",
+      "kind": "token",
+      "var": "--vgk-textarea-counter-inline-inset",
+      "classic": "0px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "textarea.counterBlockInset",
+      "kind": "token",
+      "var": "--vgk-textarea-counter-block-inset",
+      "classic": "0px",
+      "default": "8px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "textarea.counterFontSize",
+      "kind": "token",
+      "var": "--vgk-textarea-counter-font-size",
+      "classic": "12px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "textarea.counterLineHeight",
+      "kind": "token",
+      "var": "--vgk-textarea-counter-line-height",
+      "classic": "14px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
     }
   ]
 }
