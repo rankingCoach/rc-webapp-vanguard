@@ -1,5 +1,6 @@
 import './SectionMissing.scss';
 
+import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
 import { mb3, mt3 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -8,17 +9,32 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
-interface Props {
+export interface SectionMissingProps {
   title: string;
+  buttonType?: ButtonTypes;
+  buttonSize?: ButtonSizes;
   description?: string | string[];
+  buttonRounded?: boolean;
   buttonText: string;
   buttonCallback: () => void;
   className?: string;
   testId?: string;
+  readOnly?: boolean;
 }
 
-export const SectionMissing = (props: Props) => {
-  const { title, description, buttonText, buttonCallback, className, testId } = props;
+export const SectionMissing = (props: SectionMissingProps) => {
+  const {
+    title,
+    description,
+    buttonType = ButtonTypes.muted,
+    buttonSize = ButtonSizes.medium,
+    buttonRounded,
+    buttonText,
+    buttonCallback,
+    className,
+    testId,
+    readOnly,
+  } = props;
   return (
     <ComponentContainer
       data-slot={'section-missing'}
@@ -42,15 +58,22 @@ export const SectionMissing = (props: Props) => {
           <Text type={TextTypes.text}>{description}</Text>
         ))}
 
-      <Button
-        className={classNames(mt3)}
-        type={ButtonTypes.muted}
-        size={ButtonSizes.medium}
-        iconLeft={IconNames.add}
-        onClick={buttonCallback}
-      >
-        {buttonText}
-      </Button>
+      {readOnly ? (
+        <PermissionNotice />
+      ) : (
+        <Button
+          testId={testId ? `${testId}-button` : undefined}
+          className={classNames(mt3)}
+          type={buttonType}
+          size={buttonSize}
+          rounded={buttonRounded}
+          icon={IconNames.add}
+          iconPosition="left"
+          onClick={buttonCallback}
+        >
+          {buttonText}
+        </Button>
+      )}
     </ComponentContainer>
   );
 };

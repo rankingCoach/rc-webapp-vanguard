@@ -21,3 +21,15 @@ export const _SectionMissingDefault: Story = {
     },
   },
 };
+
+/** Read-only (a sub-user without the right): the permission notice in the button's place. */
+export const _SectionMissingReadOnly: Story = {
+  args: {
+    testId: 'categories-missing',
+    title: 'Your categories are missing',
+    description: ['Categories help customers find you.'],
+    buttonText: 'Add your business categories',
+    buttonCallback: () => undefined,
+    readOnly: true,
+  },
+};
