@@ -171,5 +171,24 @@
     --vgk-info-box-dismiss-hover-fill: var(--dl-tint);
     --vgk-info-box-mobile-button-padding-y: 1rem;
     --vgk-info-box-mobile-button-height: 48px;
+    --vgk-alert-gap: 12px;
+    --vgk-alert-min-height: 48px;
+    --vgk-alert-padding: 12px 16px;
+    --vgk-alert-border: 0;
+    --vgk-alert-radius: var(--dl-notice-radius);
+    --vgk-alert-shadow: var(--dl-notice-shadow);
+    --vgk-alert-blur: var(--dl-notice-blur);
+    --vgk-alert-icon-size: 18px;
+    --vgk-alert-icon-offset: 1.5px;
+    --vgk-alert-text-weight: 400;
+    --vgk-alert-font-size: 14px;
+    --vgk-alert-line-height: 21px;
+    --vgk-alert-info-icon-color: var(--dl-accent);
+    --vgk-alert-fill: var(--dl-notice-fill);
+    --vgk-progress-bar-track-color: var(--dl-line);
+    --vgk-progress-bar-indicator-color: var(--dl-accent);
+    --vgk-progress-bar-max-height: 6px;
+    --vgk-progress-bar-radius: var(--dl-r-pill);
+    --vgk-progress-bar-indicator-radius: var(--dl-r-pill);
   }
 }

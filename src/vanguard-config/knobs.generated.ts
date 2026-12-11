@@ -194,7 +194,30 @@ export type VanguardKnobId =
   | 'infoBox.dismissHoverFill'
   | 'infoBox.mobileButtonPaddingY'
   | 'infoBox.mobileButtonHeight'
-  | 'infoBox.toneGlyphOnly';
+  | 'infoBox.toneGlyphOnly'
+  | 'alert.gap'
+  | 'alert.minHeight'
+  | 'alert.padding'
+  | 'alert.border'
+  | 'alert.radius'
+  | 'alert.shadow'
+  | 'alert.blur'
+  | 'alert.iconSize'
+  | 'alert.iconOffset'
+  | 'alert.textWeight'
+  | 'alert.textColor'
+  | 'alert.fontSize'
+  | 'alert.lineHeight'
+  | 'alert.dangerIconColor'
+  | 'alert.warnIconColor'
+  | 'alert.infoIconColor'
+  | 'alert.successIconColor'
+  | 'alert.fill'
+  | 'progressBar.trackColor'
+  | 'progressBar.indicatorColor'
+  | 'progressBar.maxHeight'
+  | 'progressBar.radius'
+  | 'progressBar.indicatorRadius';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -377,6 +400,29 @@ export const VANGUARD_TOKEN_KNOBS = {
   'infoBox.dismissHoverFill': '--vgk-info-box-dismiss-hover-fill',
   'infoBox.mobileButtonPaddingY': '--vgk-info-box-mobile-button-padding-y',
   'infoBox.mobileButtonHeight': '--vgk-info-box-mobile-button-height',
+  'alert.gap': '--vgk-alert-gap',
+  'alert.minHeight': '--vgk-alert-min-height',
+  'alert.padding': '--vgk-alert-padding',
+  'alert.border': '--vgk-alert-border',
+  'alert.radius': '--vgk-alert-radius',
+  'alert.shadow': '--vgk-alert-shadow',
+  'alert.blur': '--vgk-alert-blur',
+  'alert.iconSize': '--vgk-alert-icon-size',
+  'alert.iconOffset': '--vgk-alert-icon-offset',
+  'alert.textWeight': '--vgk-alert-text-weight',
+  'alert.textColor': '--vgk-alert-text-color',
+  'alert.fontSize': '--vgk-alert-font-size',
+  'alert.lineHeight': '--vgk-alert-line-height',
+  'alert.dangerIconColor': '--vgk-alert-danger-icon-color',
+  'alert.warnIconColor': '--vgk-alert-warn-icon-color',
+  'alert.infoIconColor': '--vgk-alert-info-icon-color',
+  'alert.successIconColor': '--vgk-alert-success-icon-color',
+  'alert.fill': '--vgk-alert-fill',
+  'progressBar.trackColor': '--vgk-progress-bar-track-color',
+  'progressBar.indicatorColor': '--vgk-progress-bar-indicator-color',
+  'progressBar.maxHeight': '--vgk-progress-bar-max-height',
+  'progressBar.radius': '--vgk-progress-bar-radius',
+  'progressBar.indicatorRadius': '--vgk-progress-bar-indicator-radius',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
