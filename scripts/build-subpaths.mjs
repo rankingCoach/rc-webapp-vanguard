@@ -12,8 +12,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { commonExports, commonSubpathPlan } from './common-subpaths.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import sass from 'sass';
+import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 // `./vanguard-config/…` is the one non-component entry: `@rankingcoach/vanguard/config` (.vanguard, 5.0).
@@ -94,11 +95,7 @@ export const writeCommonSubpaths = (root) => {
   fs.mkdirSync(out, { recursive: true });
   const plan = commonSubpathPlan(root);
   for (const { name, entries, scss } of plan) {
-    if (scss) {
-      fs.mkdirSync(path.join(out, name), { recursive: true });
-      fs.copyFileSync(path.join(root, scss), path.join(out, name, path.basename(scss)));
-      continue;
-    }
+    if (scss) continue;
     const js = [];
     const dts = [];
     for (const entry of entries) {
@@ -117,8 +114,20 @@ export const writeCommonSubpaths = (root) => {
     fs.writeFileSync(path.join(out, `${name}.js`), `${js.join('\n')}\n`);
     fs.writeFileSync(path.join(out, `${name}.d.ts`), `${dts.join('\n')}\n`);
   }
+  // CSS modules ship compiled (Vanguard's `@styles/*` imports resolved), still named .module.scss for the consumer.
+  for (const { file } of scssSubpaths(root)) {
+    const target = path.join(root, 'dist/subpaths', file.replace(/^src\//, ''));
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const { css } = sass.compile(path.join(root, file), { importers: [stylesImporter(root)] });
+    fs.writeFileSync(target, `${css}\n`);
+  }
   return plan.length;
 };
+
+/** `@styles/<name>` → src/styles/<name> (the tsconfig/vite alias), for compiling a shipped CSS module. */
+const stylesImporter = (root) => ({
+  findFileUrl: (url) => (url.startsWith('@styles/') ? pathToFileURL(path.join(root, 'src/styles', url.slice(8))) : null),
+});
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const args = process.argv.slice(2);
