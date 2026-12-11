@@ -6,12 +6,5 @@
   "src/common/InfoIcon/_InfoIcon.stories.tsx",
   "src/common/ListPage/ListPageCheckboxGroup/_ListPageCheckboxGroup.stories.tsx",
   "src/common/ListPage/ListPageDateRangePicker/_ListPageDateRangePicker.stories.tsx",
-  "src/common/ListPage/ListPageEmpty/_ListPageEmpty.stories.tsx",
-  "src/common/OpeningTimes/_OpeningTimes.stories.tsx",
-  "src/common/PaymentMethod/_PaymentMethod.stories.tsx",
-  "src/common/ReviewsTypesCheckboxGroup/_ReviewsTypesCheckboxGroup.stories.tsx",
-  "src/common/SpendingForecastSection/_SpendingForecastSection.stories.tsx",
-  "src/common/VerificationCodeInput/_VerificationCodeInput.stories.tsx",
-  "src/common/VerificationPinInput/VerificationPinInputIMask/_VerificationPinInputIMask.stories.tsx",
-  "src/common/VerificationPinInput/_VerificationPinInput.stories.tsx"
+  "src/common/ListPage/ListPageEmpty/_ListPageEmpty.stories.tsx"
 ]

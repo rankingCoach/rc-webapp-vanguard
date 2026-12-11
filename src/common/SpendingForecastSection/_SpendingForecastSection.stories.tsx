@@ -2,10 +2,12 @@ import { SpendingForecastSection, SpendingForecastSectionProps } from "./Spendin
 import React from "react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/SpendingForecastSection",
-  component: SpendingForecastSection,
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/SpendingForecastSection",
+    component: SpendingForecastSection,
+  }),
+};
 
 export const SpendingForecastSectionStory = (props: SpendingForecastSectionProps) => {
   const { budgetSelected = 5 } = props;
