@@ -8,7 +8,7 @@ export const Disabled: Story = {
     disabled: true,
     popoverMessage: "This is a disabled input and here is why",
     icon: testIcons.facebook,
-    onChange: createMockOnChange(),
+    onCheckedChange: createMockOnChange(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -18,6 +18,6 @@ export const Disabled: Story = {
     await user.click(avatar);
     await user.click(document.body);
     await expect(checkbox).not.toHaveClass("vanguard-checkbox-checked");
-    await expect(args.onChange).not.toBeCalled();
+    await expect(args.onCheckedChange).not.toBeCalled();
   },
 };

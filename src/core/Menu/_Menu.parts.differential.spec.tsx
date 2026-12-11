@@ -4,6 +4,7 @@ import { MenuItem } from '@vanguard/MenuItem/MenuItem';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MenuMonolithReference } from './_Menu.monolith.reference';
+import { LEGACY_REASON_TO_CHANGE_REASON } from '../../primitives/core/change-details';
 import { Menu, MenuProps } from './Menu';
 
 /**
@@ -81,7 +82,13 @@ const run = (impl: Impl, shape: Partial<MenuProps>) => {
       ...shape,
       open,
       anchorEl: anchor,
-      onClose: (_event: unknown, reason: string) => calls.push(`close:${reason}`),
+      // 5.0: the parts Menu reports onOpenChange with ui-sdk reasons; the frozen 4.x reference reports onClose with MUI
+      // reasons, mapped here so the call traces stay comparable.
+      ...(impl === 'parts'
+        ? { onOpenChange: (next: boolean, d: { reason: string }) => !next && calls.push(`close:${d.reason}`) }
+        : {
+            onClose: (_event: unknown, reason: string) => calls.push(`close:${LEGACY_REASON_TO_CHANGE_REASON[reason]}`),
+          }),
     }) as MenuProps;
   const trace: { step: string; html: string; focus: string | null; calls: string[] }[] = [];
   const snap = (step: string) =>

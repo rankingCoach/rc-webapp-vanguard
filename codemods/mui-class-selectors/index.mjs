@@ -85,6 +85,9 @@ export const createTransform = () => (file, text, report) => {
       if (raw.includes('Mui')) {
         const result = rewriteSelectors(raw);
         record(report, file, text, start, result);
+        // The map writes attribute values in double quotes; inside a double-quoted string they become single quotes
+        // (the string's own content holds no unescaped `"`, so every `"` between its quotes is one we wrote).
+        if (raw[0] === '"') result.text = `"${result.text.slice(1, -1).replaceAll('"', "'")}"`;
         if (result.text !== raw) edits.push({ start, end: node.getEnd(), text: result.text });
         for (const m of raw.matchAll(BARE)) report.skip(file, lineOf(text, start), 'bare-class-name-in-code', m[2]);
       }

@@ -57,7 +57,7 @@ describe('Menu without MUI', () => {
   for (const [label, props, key] of IGNORED) {
     it(`${label}: renders the own menu synchronously and warns once`, () => {
       const ui = (
-        <Menu open anchorEl={anchor} onClose={() => {}} {...(props as object)}>
+        <Menu open anchorEl={anchor} onOpenChange={() => {}} {...(props as object)}>
           <MenuItem>{'One'}</MenuItem>
         </Menu>
       );
@@ -72,7 +72,7 @@ describe('Menu without MUI', () => {
 
   it('an item rendered as another component (component="a") stays inside the own menu', () => {
     render(
-      <Menu open anchorEl={anchor} onClose={() => {}}>
+      <Menu open anchorEl={anchor} onOpenChange={() => {}}>
         <MenuItem {...({ component: 'a', href: '#x' } as object)}>
           {'Link'}
         </MenuItem>
@@ -85,7 +85,7 @@ describe('Menu without MUI', () => {
   it('an MUI RTL context no longer routes: the own menu renders', () => {
     render(
       <RtlProvider value>
-        <Menu open anchorEl={anchor} onClose={() => {}}>
+        <Menu open anchorEl={anchor} onOpenChange={() => {}}>
           <MenuItem>{'One'}</MenuItem>
         </Menu>
       </RtlProvider>,
@@ -99,13 +99,13 @@ describe('Menu without MUI', () => {
         <Menu
           open
           anchorEl={anchor}
-          onClose={() => {}}
+          onOpenChange={() => {}}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           PaperProps={{ className: 'paper' }}
           items={[{ key: 'a', children: 'A', onClick: () => {} }]}
         />
-        <Menu open anchorEl={anchor} onClose={() => {}} height={200} width={280} testId="m">
+        <Menu open anchorEl={anchor} onOpenChange={() => {}} height={200} width={280} testId="m">
           <MenuItem id="x" selected useActiveIcon onClick={() => {}}>
             {'B'}
           </MenuItem>
