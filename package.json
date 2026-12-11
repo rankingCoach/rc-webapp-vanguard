@@ -789,6 +789,10 @@
       "types": "./dist/subpaths/common/FormAiAssistant.d.ts",
       "import": "./dist/subpaths/common/FormAiAssistant.js"
     },
+    "./common/GaPitchCard": {
+      "types": "./dist/subpaths/common/GaPitchCard.d.ts",
+      "import": "./dist/subpaths/common/GaPitchCard.js"
+    },
     "./common/GeneratedWithAIPill": {
       "types": "./dist/subpaths/common/GeneratedWithAIPill.d.ts",
       "import": "./dist/subpaths/common/GeneratedWithAIPill.js"
