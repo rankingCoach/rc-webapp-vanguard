@@ -91,6 +91,7 @@ afterEach(() => {
 it.each([
   { googleMaps: undefined, expected: 'DEMO_MAP_ID' },
   { googleMaps: { apiKey: 'key-1' }, expected: 'DEMO_MAP_ID' },
+  { googleMaps: { mapId: '' }, expected: 'DEMO_MAP_ID' },
   { googleMaps: { mapId: 'host-map-id' }, expected: 'host-map-id' },
 ])('passes the correct map id for $googleMaps', ({ googleMaps, expected }) => {
   const view = (

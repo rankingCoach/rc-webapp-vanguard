@@ -53,18 +53,21 @@ describe('LocationCardGoogleMaps', () => {
     expect((await screen.findByTestId('google-map')).getAttribute('data-map-id')).toBe('DEMO_MAP_ID');
   });
 
-  test('uses the original map id when the provider supplies only a key', async () => {
-    render(
-      <VanguardEnvironmentProvider value={{ googleMaps: { apiKey: 'key-1' } }}>
-        <LocationCardGoogleMaps lat={'52.5'} lng={'13.4'} />
-      </VanguardEnvironmentProvider>,
-    );
+  test.each([{ apiKey: 'key-1' }, { apiKey: 'key-1', mapId: '' }])(
+    'uses the original map id when the provider gives %j',
+    async (googleMaps) => {
+      render(
+        <VanguardEnvironmentProvider value={{ googleMaps }}>
+          <LocationCardGoogleMaps lat={'52.5'} lng={'13.4'} />
+        </VanguardEnvironmentProvider>,
+      );
 
-    const map = await screen.findByTestId('google-map');
-    expect(map.getAttribute('data-api-key')).toBe('key-1');
-    expect(map.getAttribute('data-map-id')).toBe('DEMO_MAP_ID');
-    expect(screen.getByTestId('marker')).toBeTruthy();
-  });
+      const map = await screen.findByTestId('google-map');
+      expect(map.getAttribute('data-api-key')).toBe('key-1');
+      expect(map.getAttribute('data-map-id')).toBe('DEMO_MAP_ID');
+      expect(screen.getByTestId('marker')).toBeTruthy();
+    },
+  );
 
   test('leaves the marker out for an invalid position', async () => {
     render(<LocationCardGoogleMaps lat={'not a number'} lng={''} />);

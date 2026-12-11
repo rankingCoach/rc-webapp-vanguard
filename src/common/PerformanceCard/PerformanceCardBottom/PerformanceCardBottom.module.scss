@@ -1,4 +1,3 @@
-@import '@styles/color-functions';
 @import '@styles/spacings';
 @import '@styles/media-mixins';
 
@@ -7,7 +6,7 @@
   justify-content: space-between;
   align-items: center;
   padding: $x2;
-  background: rc_transparent(--fn-bg, 0.6);
+  background: rgba(var(--fn-bg-rgb), 0.6);
   border-radius: 0 0 $x1 $x1;
   flex-wrap: wrap;
 
