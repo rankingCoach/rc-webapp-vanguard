@@ -48,6 +48,7 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(getComputedStyle(veil).backdropFilter).toBe("blur(2px)");
       await expect(getComputedStyle(veil).animationDuration).toBe("0.2s");
       await expect(getComputedStyle(veil).animationDelay).toBe("0.15s");
+      await expect(veil.getAnimations()).toHaveLength(1);
       await expect(getComputedStyle(veil).position).toBe("fixed");
       await expect(getComputedStyle(veil).pointerEvents).toBe("auto");
       await waitFor(() => expect(panel.getBoundingClientRect().width).toBe(360));
@@ -57,6 +58,7 @@ export const LoadingPreset: StoryObj<typeof LoadingModal> = {
       await expect(getComputedStyle(dialogRing).width).toBe("40px");
       await expect(getComputedStyle(dialogRing).borderTopWidth).toBe("4px");
       await expect(getComputedStyle(dialogRing).animationDuration).toBe("1s");
+      await expect(dialogRing.getAnimations()).toHaveLength(1);
       await expect(getComputedStyle(title).fontSize).toBe("16px");
       await expect(getComputedStyle(title).fontWeight).toBe("600");
       await expect(getComputedStyle(message).fontSize).toBe("14px");

@@ -11,6 +11,8 @@ import { ModalBody } from '../../Modal/ModalBody/ModalBody';
 import { ModalFooter } from '../../Modal/ModalFooter/ModalFooter';
 import { ModalHeader } from '../../Modal/Modalheader/ModalHeader';
 import { StandardModalProps } from '../../Modal/ModalRoot/ModalRoot';
+import { useVanguardBehaviour } from '../../../vanguard-config/vanguard-config-context';
+import { useStandardModalCard } from '../standard-modal-card';
 
 type Props = {
   replacements?: TextReplacements;
@@ -29,9 +31,12 @@ export const ConfirmModal = (props: Props) => {
     customNegativeFn,
     hideHeaderCloseBtn = false,
   } = props;
+  const card = useStandardModalCard();
+  const dangerSolid = useVanguardBehaviour('confirmModal.dangerSolid');
+
   return (
     <ComponentContainer data-slot="confirm-modal" className={'ConfirmModal-container'}>
-      <Modal className="confirm-modal" width={'672px'}>
+      <Modal className="confirm-modal" width={'672px'} {...card}>
         <ModalHeader
           hideHeaderCloseBtn={hideHeaderCloseBtn}
           type={headerType}
@@ -42,7 +47,7 @@ export const ConfirmModal = (props: Props) => {
         <ModalBody>
           <div className={classNames(dFlexColumn)}>
             {typeof message === 'string' ? (
-              <Text textAlign={'center'} type={TextTypes.text} replacements={replacements}>
+              <Text textAlign={card ? undefined : 'center'} type={TextTypes.text} replacements={replacements}>
                 {message}
               </Text>
             ) : (
@@ -51,6 +56,7 @@ export const ConfirmModal = (props: Props) => {
           </div>
         </ModalBody>
         <ModalFooter
+          className={dangerSolid && headerType === 'danger' ? 'confirm-modal-danger' : undefined}
           positive={{
             cta: () => {
               close({

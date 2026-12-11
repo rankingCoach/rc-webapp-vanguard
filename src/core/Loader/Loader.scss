@@ -205,7 +205,9 @@
   }
 }
 
-@keyframes vanguard-loader-veil-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@layer vanguard.defaults {
+  @keyframes vanguard-loader-veil-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }
