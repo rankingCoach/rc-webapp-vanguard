@@ -1,0 +1,227 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
+
+/**
+ * One DOM tree serves both variants and the mobile layout; only the face's anchor, its size and the flex direction
+ * change.
+ *   .banner > .face + .content > .copy + .cta
+ * large : row, face anchored right, copy and CTA stacked left.
+ * slim  : row, face anchored left, copy centre, CTA right.
+ * mobile: column, face centred on the top edge, copy and CTA centred below it.
+ *
+ * The face is absolutely positioned in all three, so it never takes part in the flex flow and each layout has to
+ * reserve its own room for it: `padding-left` on slim, `padding-top` on mobile. It overhangs the card's TOP edge only
+ * — the other three sides are cut flush by the `clip-path` on .banner.
+ */
+.banner {
+  position: relative;
+  // Lifts the banner, and the illustration overhanging it, above the page sections around it. Painting order
+  // otherwise follows DOM order, so the section AFTER the banner would cover the overhang.
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: $x4;
+  padding: $x5;
+  border-radius: $x3;
+  // Cuts the illustration flush with the card's right, bottom and left edges while leaving the TOP open, so the apex
+  // still stands above the card. `overflow: hidden` cannot express that — it clips all four sides and takes the apex
+  // with them. Hence a clip region flush on three edges, with a negative top inset putting the fourth far above the
+  // card. `round` follows the card's own corner radius so the clip does not square off the rounded bottom corners and
+  // let the face paint into them. ONE value for all four corners, never the per-corner form: `round 0 0 $x3 $x3`
+  // makes the whole shape invalid, and an invalid `clip-path` silently computes to `none` — no clip at all.
+  clip-path: inset(-200px 0 0 0 round $x3);
+  // Verbatim from the design export: an inline SVG for the radial highlight (the form the design tool emits) over two
+  // flat layers. Re-export rather than hand-edit. The colours are hardcoded on purpose, not taken from the shared
+  // `--ado-face-*` tokens — the banner keeps this exact dark teal on every surface it is placed on, so a re-themed
+  // surface cannot reach into it (same reason as `.cta`'s colours). `.slim` restates the stack mirrored.
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 949 260' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.9'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-61.166 2.9637e-13 -0.00010378 -338.45 949 139.38)'><stop stop-color='rgba(0,27,38,1)' offset='0'/><stop stop-color='rgba(0,50,66,1)' offset='0.5'/><stop stop-color='rgba(0,73,93,1)' offset='1'/></radialGradient></defs></svg>"),
+    linear-gradient(90deg, rgb(12, 45, 59) 0%, rgb(12, 45, 59) 100%),
+    linear-gradient(90deg, rgb(0, 73, 93) 0%, rgb(0, 73, 93) 100%);
+  // REQUIRED, not a tidy-up: the SVG declares a `viewBox` but no `width`/`height`, so as a CSS image it has an
+  // intrinsic aspect ratio and no intrinsic size — which makes `background-size: auto` behave like `contain`. On any
+  // card whose aspect differs from the viewBox's, the highlight is letterboxed to a strip and then TILED across the
+  // rest (visible on the tall mobile card as repeating bands). `100% 100%` stretches it over the whole card instead,
+  // which is what the export's `preserveAspectRatio='none'` is there for.
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+
+  @include media("<=mobile") {
+    flex-direction: column;
+    text-align: center;
+    gap: $x3;
+    // Reserves the room the out-of-flow face takes at the top. A raw px value because it tracks the face's mobile
+    // height rather than the spacing scale, and it clears it by only a couple of px — raise the two together.
+    padding: 96px $x3 $x4;
+  }
+}
+
+// The asset is authored upright (apex straight up); one tilt for every variant, so the face reads the same wherever
+// an incentive appears.
+$ado-face-rotation: 15deg;
+
+.face {
+  // Height drives the size in every layout; width follows the asset's aspect ratio.
+  width: auto;
+  transform: rotate($ado-face-rotation);
+  // Decorative, and it overlaps the copy's column at narrow widths — must never eat a click.
+  pointer-events: none;
+  // Deliberately oversized rather than measured to fit: `height` above 100%, plus the rotation inflating the rendered
+  // box by ~23%, pushes the face past the top and bottom edges, and the negative `right` past the right one. Only the
+  // TOP overrun is visible — .banner's clip cuts the other two, which is what makes the artwork read as bleeding off
+  // the card rather than floating over it. The clip, not these values, decides where the artwork ends, so the bleed
+  // holds at any card size.
+  position: absolute;
+  bottom: 0;
+  right: -$x4;
+  height: 115%;
+  // Over the card's background but UNDER the copy, so a long title is never hidden behind the artwork.
+  z-index: 0;
+
+  @include media("<=mobile") {
+    // Centred on the top edge instead of mounted on a side. Fixed height, not a percentage: the mobile card's height
+    // depends on how far the copy wraps, and a relative height would grow the face along with the text.
+    top: -20px;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    height: 100px;
+    // `left: 50%` puts the face's LEFT edge on the centre line; the translate pulls it back by half its own width to
+    // actually centre it. Both must live in ONE declaration — a second `transform` replaces rather than composes.
+    // Order matters too: translate first in the parent's axes, then rotate about the element's own centre, or the
+    // shift follows the rotated axis and moves it diagonally.
+    transform: translateX(-50%) rotate($ado-face-rotation);
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x2;
+  // Above the illustration — z-index needs its own positioned element to apply.
+  position: relative;
+  z-index: 1;
+  // Keeps the copy clear of the out-of-flow face on the right.
+  max-width: 60%;
+
+  @include media("<=mobile") {
+    max-width: 100%;
+    align-items: center;
+    width: 100%;
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
+
+.cta {
+  // Fixed to the design's teal on every surface the banner appears on, hence hex values and not theme tokens — the
+  // surrounding surface's button theme must not reach into the banner. The label and arrow colours cannot be set here
+  // at all and come from the component instead, see ADO_CTA_LABEL_COLOR.
+  //
+  // Declared as vanguard's own custom properties rather than as `background-color`: its `.button.button-secondary`
+  // rule and the `:hover|:focus|:active` ones all outrank a plain `.cta` declaration, but a custom property declared
+  // on the element itself beats the `:root` value inside every one of them — one place, no !important, all states.
+  --button-secondary-background-color: #49CDD4;
+  --button-secondary-hover-background-color: #B7E7F0;
+  --button-secondary-border-color: #49CDD4;
+  --button-secondary-hover-border-color: #B7E7F0;
+
+  // Design language (SWP-17 note 6): the banner keeps its own dark card; its CTA is the white pill of dark surfaces
+  // (GEN `.ui-btn.inv-sec`), the label white (AgentIncentiveBanner passes it), the dark focus ring.
+  @include design-language {
+    --button-secondary-background-color: var(--dl-on-dark-sec);
+    --button-secondary-hover-background-color: var(--dl-on-dark-sec-hov);
+    --button-secondary-border-color: transparent;
+    --button-secondary-hover-border-color: transparent;
+    --button-secondary-focus-outline-color: var(--ado-accent-on-dark, var(--fn-fg-on-dark));
+  }
+
+  // Mobile only — the design shows a normal-width button, not a stretched one. Must stay scoped, or it would also
+  // centre the button inside the large variant's left-aligned desktop column.
+  @include media("<=mobile") {
+    align-self: center;
+  }
+}
+
+/* ---- slim ---- */
+
+.slim {
+  padding: $x2 $x4;
+  gap: $x3;
+  border-radius: $x2;
+  // Same clip as the large variant, with the radius restated for this variant's smaller corners — `clip-path` is a
+  // single value, so the corner radii cannot be overridden on their own.
+  clip-path: inset(-200px 0 0 0 round $x2);
+
+  // `.banner`'s stack MIRRORED, putting the highlight on the LEFT where this variant's face sits. The mirror is one
+  // number: the SVG's `gradientTransform` translate-x goes from `949` (the viewBox's right edge) to `0` (its left).
+  // Nothing else changes — an ellipse is symmetric about its own centre, and the two flat layers have no direction.
+  //
+  // `background-image`, NEVER the `background` shorthand: this class sits on the SAME element as `.banner`, whose
+  // `background-size` and `background-repeat` are what size this image too. The shorthand would reset both and bring
+  // back the letterboxing and tiling they exist to prevent.
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 949 260' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.9'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-61.166 2.9637e-13 -0.00010378 -338.45 0 139.38)'><stop stop-color='rgba(0,27,38,1)' offset='0'/><stop stop-color='rgba(0,50,66,1)' offset='0.5'/><stop stop-color='rgba(0,73,93,1)' offset='1'/></radialGradient></defs></svg>"),
+    linear-gradient(90deg, rgb(12, 45, 59) 0%, rgb(12, 45, 59) 100%),
+    linear-gradient(90deg, rgb(0, 73, 93) 0%, rgb(0, 73, 93) 100%);
+
+  // This inset and the face's capped height below are ONE PAIR — move one and you have to move the other. The strip's
+  // height is not fixed, so wrapping copy can double it; a face at a plain percentage would grow with it in both axes,
+  // and its WIDTH is what does the damage, because this fixed inset is the only thing holding the copy clear of it.
+  //
+  // Rotated, the near-square asset (240x238) renders ~1.23x its height wide, so the 140px cap measures ~173px across;
+  // plus the 24px `left` offset that is ~197px. At 170px the copy therefore starts just inside the face's edge, which
+  // the face's `z-index: 0` keeps legible. Give the inset the full ~197px if it should clear the face outright.
+  padding-left: 170px;
+
+  .face {
+    position: absolute;
+    left: $x3;
+    right: auto;
+    // `min()` rather than a percentage plus a separate `max-height`: the mobile block below sets its own `height`,
+    // which overrides this outright, where a `max-height` would survive into mobile and clamp the 100px face there.
+    height: min(120%, 140px);
+    // Stands on the strip's bottom edge, the way the large variant's face stands on the card's, so a capped face on a
+    // tall strip keeps that footing and leaves the slack above it. No `transform` here on purpose — the base `.face`
+    // rule's `rotate()` is what applies, and restating `transform` to add a translate would drop the rotation.
+    bottom: 0;
+    top: auto;
+  }
+
+  .content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: $x4;
+    flex: 1;
+    max-width: none;
+  }
+
+  @include media("<=mobile") {
+    // Both variants converge on one mobile shape, so the strip's tight padding and its inset for the side-mounted
+    // face both give way to the large variant's.
+    padding: 96px $x3 $x4;
+
+    // Identical to the base `.face` mobile rule on purpose, and RESTATED rather than inherited: `.slim .face` (0,2,0)
+    // outranks `.face` (0,1,0) and specificity beats source order, so without this the strip's desktop height and
+    // left anchor would survive into mobile.
+    .face {
+      top: -20px;
+      bottom: auto;
+      left: 50%;
+      right: auto;
+      height: 100px;
+      transform: translateX(-50%) rotate($ado-face-rotation);
+    }
+
+    .content {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+  }
+}
