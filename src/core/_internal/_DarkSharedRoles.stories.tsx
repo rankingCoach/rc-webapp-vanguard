@@ -56,6 +56,9 @@ const controlStates = (scheme: Scheme): StoryObj => ({
     document.body.style.setProperty('--p500', '#005577');
     try {
       await expect(getComputedStyle(swatch).boxShadow).toContain('rgb(0, 85, 119) 0px 0px 0px 4px');
+      const halo = computedPaint('boxShadow', '0 0 0 7px color-mix(in srgb, #005577 18%, transparent)');
+      await expect(getComputedStyle(swatch).boxShadow).toContain(halo);
+      await expect(computedPaint('color', 'rgb(var(--dl-accent-rgb))')).toBe('rgb(0, 98, 255)');
     } finally {
       if (before) document.body.style.setProperty('--p500', before);
       else document.body.style.removeProperty('--p500');

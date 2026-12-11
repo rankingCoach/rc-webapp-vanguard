@@ -41,7 +41,8 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
 // The tokens. Emitted once, on the body, by src/styles/design-language.scss.
 @mixin design-language-tokens {
-  --dl-accent: var(--p500, #006a85);
+  --dl-accent: var(--p500, var(--dl-accent-fallback));
+  --dl-accent-fallback: light-dark(#006a85, #358cff);
   --dl-fg: light-dark(#263349, #f6f9fc);
   --dl-fg-muted: light-dark(#506586, #b9c5d8);
   --dl-surface-variant: light-dark(#f2f5f9, #01040b);
@@ -91,7 +92,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-err-soft-base: light-dark(#f44034, #ff5242);
   --dl-err-soft: color-mix(in srgb, var(--e500, var(--dl-err-soft-base)) 12%, transparent);
   // The accent tone of tags (GEN `.tone-info`): work in progress (publishing, fetching).
-  --dl-accent-soft: rgba(var(--dl-accent-rgb), 0.1);
+  --dl-accent-soft: color-mix(in srgb, var(--dl-accent) 10%, transparent);
 
   // The score scale (GST-24A / 24D `.lv-*`): five fixed steps with the same values in every theme, each with its dark
   // step for text on white (5.4 : 1 or more). The AI visibility header's level pill: the dot takes the step, the word
@@ -109,9 +110,9 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
   // Data series (petrol, violet, cyan); the chart variables themselves are re-pointed on the root element.
   --dl-data: var(--dl-accent);
-  --dl-data-alt: #{$dl-data-alt};
+  --dl-data-alt: light-dark(#{$dl-data-alt}, #93a1ff);
   --dl-data-alt-rgb: #{$dl-data-alt-rgb};
-  --dl-data-alt-strong: #{$dl-data-alt-strong};
+  --dl-data-alt-strong: light-dark(#{$dl-data-alt-strong}, #93a1ff);
   --dl-data-third: #{$dl-data-third};
   --dl-data-third-rgb: #{$dl-data-third-rgb};
 
@@ -121,7 +122,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-sh-field: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.04), 0 3px 10px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.045);
   --dl-pop-shadow-color: light-dark(#01040b, #ffffff);
   --dl-sh-pop: 0 12px 40px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 7%, transparent);
-  --dl-sh-cta: 0 1px 2px rgba(var(--dl-accent-rgb), 0.22), 0 4px 12px rgba(var(--dl-accent-rgb), 0.22);
+  --dl-sh-cta: 0 1px 2px color-mix(in srgb, var(--dl-accent) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent) 22%, transparent);
   // the veil behind a dialog (SWP-26): the ink at 38 %, never black, so the cloud stays readable behind it
   --dl-overlay-color: light-dark(#263349, #090d17);
   --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 38%, transparent);
@@ -133,7 +134,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
   --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
-  --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18);
+  --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent) 18%, transparent);
   --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
 
   --dl-r-xs: 6px;
