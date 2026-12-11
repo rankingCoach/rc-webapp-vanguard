@@ -1,33 +1,37 @@
-import React from 'react';
 import styles from './ListPageSwitchGroup.module.scss';
-import { useSelector } from 'react-redux';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { ListPageSwitchFilter, ListPageSwitchFilterOption } from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
+import {
+  ListPageCheckboxFilter,
+  ListPageCheckboxFilterOption,
+} from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
+import {
+  ListPageSwitchFilter,
+  ListPageSwitchFilterOption,
+} from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
 import { alignItemsCenter, dFlex, gap1_5, mr3, mt2, pl1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
-import { FontWeights, TextTypes, Text } from '@vanguard/Text';
-import { Switch } from '@vanguard/Switch';
-import { Render } from '@vanguard/Render';
+import { CheckBox } from '@vanguard/CheckBox/CheckBox';
+import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import { Render } from '@vanguard/Render/Render';
+import { Switch } from '@vanguard/Switch/Switch';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import React from 'react';
 
-export interface ListPageSwitchGroupProps {
+export interface ListPageSwitchGroupProps extends ListPageListBinding {
   filter: ListPageSwitchFilter;
-  reducer?: any;
-  slice?: any;
   skipSetFiltersModified?: boolean;
 }
 
 export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
-  const { filter, reducer, slice, skipSetFiltersModified = false } = props;
-  const { setByPath, setFiltersModified } = slice;
-  const reducerValue = useSelector(reducer) as any;
-  const dispatch = useAppDispatch();
+  const { filter, listState, listActions, skipSetFiltersModified = false } = props;
+  const reducerValue = (listState ?? {}) as any;
 
   const handleFilterChanges = (option: ListPageSwitchFilterOption, value: boolean) => {
-    dispatch(setByPath({ path: `filters.${filter.queryParam}.${option.name}`, value }));
+    listActions?.setFilter(`${filter.queryParam}.${option.name}`, value);
 
     // Set filters as modified when a switch is toggled
-    if (setFiltersModified && !skipSetFiltersModified) {
-      dispatch(setFiltersModified(true));
+    if (listActions && !skipSetFiltersModified) {
+      listActions.setFiltersModified(true);
     }
   };
 
@@ -54,6 +58,7 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
           return (
             <Switch
               disabled={isDisabled}
+              // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
               className={mr3}
               value={value}
@@ -63,7 +68,7 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
             >
               <div className={classNames(dFlex, alignItemsCenter, gap1_5, pl1)}>
                 <Text
-                  color={'--n500'}
+                  color={'--fn-fg-light'}
                   textTight={true}
                   replacements={option.replacements}
                   context={option.translationContext ?? 'one'}
@@ -71,7 +76,12 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
                   {option.labelText}
                 </Text>
                 <Render if={option.elementsCount !== undefined}>
-                  <Text color={'--n600'} type={TextTypes.textCaption} className={styles.checkbox} translate={false}>
+                  <Text
+                    color={'--fn-fg-light'}
+                    type={TextTypes.textCaption}
+                    className={styles.checkbox}
+                    translate={false}
+                  >
                     {option.elementsCount}
                   </Text>
                 </Render>

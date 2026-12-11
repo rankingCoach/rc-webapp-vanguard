@@ -1,5 +1,4 @@
-import { StaticRangeWithDefault } from '@vanguard/DateRangePicker/DateRangePicker.config';
-
+import type { StaticRangeWithDefault } from '@vanguard/DateRangePicker';
 import { ListPageFilterType } from './ListPageFilter';
 import { ListPageRangeFilter } from './ListPageRangeFilter';
 
@@ -8,7 +7,7 @@ import { ListPageRangeFilter } from './ListPageRangeFilter';
 export class ListPageDateRangeFilter extends ListPageRangeFilter<Date> {
   // Date Range specific properties
   ranges?: StaticRangeWithDefault[];
-  hidden: boolean;
+  hidden!: boolean;
   automaticRequest?: boolean;
   disabled?: boolean | ((filters: any) => boolean);
   // Callback when view state changes between calendar and static ranges

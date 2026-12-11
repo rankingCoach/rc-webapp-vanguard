@@ -1,5 +1,6 @@
+
+
 @import 'src/styles/media-mixins';
-@import "src/styles/spacings";
 
 .labelAndCheckboxes {
   display: flex;
@@ -7,9 +8,9 @@
 }
 
 .checkboxes {
-  padding: $x0_5 0 $x1_75;
+  padding: 4px 0 14px;
   display: flex;
-  gap: $x3 + $x0_125;
+  gap: 25px;
   flex-wrap: wrap;
 
   @include media('<desktop') {
@@ -18,7 +19,7 @@
 
 .checkbox {
   background-color: var(--fn-bg-var);
-  border-radius: $x1_75 + $x0_125;
-  padding: ($x0_5 + $x0_125) $x1;
+  border-radius: 15px;
+  padding: 5px 8px;
 }
 

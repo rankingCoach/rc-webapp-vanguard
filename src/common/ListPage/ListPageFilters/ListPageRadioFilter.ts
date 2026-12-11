@@ -1,5 +1,4 @@
-import { TextReplacements } from '@vanguard/Text/Text';
-
+import type { TextReplacements } from '@vanguard/Text';
 import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export interface ListPageRadioFilterOption<ValueType = string> {
@@ -16,14 +15,14 @@ export interface ListPageRadioFilterOption<ValueType = string> {
 
 export class ListPageRadioFilter<ValueType = string> implements ListPageFilter {
   // Common properties
-  name: string;
-  queryParam: string;
+  name!: string;
+  queryParam!: string;
   disabled?: boolean | ((filters: any) => boolean);
   hidden?: boolean;
   serializeToQuery?: boolean | ((filters: any) => boolean) = true;
 
   // Radio filter specific properties
-  options: Array<ListPageRadioFilterOption<ValueType>>;
+  options!: Array<ListPageRadioFilterOption<ValueType>>;
   defaultValue?: ValueType;
   initialSelection?: ValueType;
   automaticRequest?: boolean;

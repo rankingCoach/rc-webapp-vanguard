@@ -1,41 +1,36 @@
-import React from 'react';
 import styles from './ListPageCheckboxGroup.module.scss';
-import { useSelector } from 'react-redux';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import {
   ListPageCheckboxFilter,
   ListPageCheckboxFilterOption,
 } from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
 import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
-import { FontWeights, TextTypes, Text } from '@vanguard/Text';
-import { CheckBox } from '@vanguard/CheckBox';
-import { Render } from '@vanguard/Render';
+import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from '@globalStyles';
+import { classNames } from '@helpers/classNames';
+import { CheckBox } from '@vanguard/CheckBox/CheckBox';
+import { Render } from '@vanguard/Render/Render';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import React from 'react';
 
-export interface ListPageCheckboxGroupProps<T> {
+export interface ListPageCheckboxGroupProps<T> extends ListPageListBinding {
   filter: ListPageCheckboxFilter<T>;
-  reducer?: any;
-  slice?: any;
   skipSetFiltersModified?: boolean;
 }
 
-export const ListPageCheckboxGroup = <T, >(props: ListPageCheckboxGroupProps<T>) => {
-  const { filter, reducer, slice, skipSetFiltersModified = false } = props;
-  const { setByPath, setFiltersModified } = slice;
-  const reducerValue = useSelector(reducer) as any;
-  const dispatch = useAppDispatch();
+export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) => {
+  const { filter, listState, listActions, skipSetFiltersModified = false } = props;
+  const reducerValue = (listState ?? {}) as any;
   const filtersState = reducerValue?.['filters'];
   const isLoading = reducerValue?.['itemsRequestLoading'];
 
   const isDisabledInternal = useFilterDisabledState(filter.disabled, filtersState, isLoading);
 
   const handleFilterChanges = (option: ListPageCheckboxFilterOption<T>, value: boolean) => {
-    dispatch(setByPath({ path: `filters.${filter.queryParam}.${option.name}`, value }));
+    listActions?.setFilter(`${filter.queryParam}.${option.name}`, value);
 
     // Set filters as modified when a checkbox is toggled
-    if (setFiltersModified && !skipSetFiltersModified) {
-      dispatch(setFiltersModified(true));
+    if (listActions && !skipSetFiltersModified) {
+      listActions.setFiltersModified(true);
     }
   };
 
@@ -76,6 +71,7 @@ export const ListPageCheckboxGroup = <T, >(props: ListPageCheckboxGroupProps<T>)
           return (
             <CheckBox
               disabled={isDisabled}
+              // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
               className={mr3}
               checked={isChecked}
@@ -85,7 +81,7 @@ export const ListPageCheckboxGroup = <T, >(props: ListPageCheckboxGroupProps<T>)
               label={
                 <div className={classNames(dFlex, alignItemsCenter, gap1_5)}>
                   <Text
-                    color={'--n500'}
+                    color={'--fn-fg-light'}
                     textTight={true}
                     replacements={option.replacements}
                     context={option.translationContext ?? 'one'}
@@ -93,7 +89,12 @@ export const ListPageCheckboxGroup = <T, >(props: ListPageCheckboxGroupProps<T>)
                     {option.labelText}
                   </Text>
                   <Render if={option.elementsCount !== undefined}>
-                    <Text color={'--n600'} type={TextTypes.textCaption} className={styles.checkbox} translate={false}>
+                    <Text
+                      color={'--fn-fg-light'}
+                      type={TextTypes.textCaption}
+                      className={styles.checkbox}
+                      translate={false}
+                    >
                       {option.elementsCount}
                     </Text>
                   </Render>
