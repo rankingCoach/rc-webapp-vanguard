@@ -1,0 +1,31 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Design language (SWP-56 note 7): one of the six figures in the statistics card: the label 13 / 18 light with the
+// info icon 6 px beside it, the value 24 / 30 / 700 in tabular digits (Vanguard's Text sets its type inline).
+.summary-figure {
+  @include design-language {
+    gap: $x0_5;
+
+    .label {
+      align-items: center;
+      gap: 6px;
+
+      :global(.rc-text) {
+        font-size: 13px !important;
+        line-height: 18px !important;
+        font-weight: 400 !important;
+        color: var(--fn-fg-light) !important;
+      }
+    }
+
+    .value {
+      font-size: 24px !important;
+      line-height: 30px !important;
+      font-weight: 700 !important;
+      color: var(--fn-fg) !important;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  }
+}
