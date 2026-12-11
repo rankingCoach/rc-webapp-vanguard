@@ -893,6 +893,10 @@
       "types": "./dist/subpaths/common/PaymentMethodSelector.d.ts",
       "import": "./dist/subpaths/common/PaymentMethodSelector.js"
     },
+    "./common/PercentageDisplay": {
+      "types": "./dist/subpaths/common/PercentageDisplay.d.ts",
+      "import": "./dist/subpaths/common/PercentageDisplay.js"
+    },
     "./common/PerformanceCard": {
       "types": "./dist/subpaths/common/PerformanceCard.d.ts",
       "import": "./dist/subpaths/common/PerformanceCard.js"
