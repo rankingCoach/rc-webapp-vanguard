@@ -1,5 +1,6 @@
 @import 'src/styles/spacings';
 @import 'src/styles/media-mixins';
+@import '@styles/design-language';
 
 .container {
   display: flex;
@@ -23,5 +24,85 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
+  }
+}
+
+.container {
+  @include design-language {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vgk-action-bar-message-gap, 45px);
+    text-align: left;
+
+    > span:has(> [data-slot="button"]) {
+      flex: none;
+    }
+
+    [data-slot="button"] {
+      --padding-y: var(--vgk-action-bar-button-padding-y, 1rem);
+      --padding-x: var(--vgk-action-bar-button-padding-x, 1.25rem);
+      --text-size: var(--vgk-action-bar-button-label-size, 1rem);
+      --border-radius: var(--buttons-border-radius, var(--vgk-action-bar-button-radius, 4px));
+      min-height: var(--vgk-action-bar-button-height, 0px);
+    }
+
+    @media (max-width: 767px) {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--vgk-action-bar-phone-message-gap, 16px);
+
+      > span:has(> [data-slot="button"]),
+      [data-slot="button"] {
+        width: 100%;
+      }
+
+      [data-slot="button"] {
+        --padding-y: var(--vgk-action-bar-phone-button-padding-y, 0.75rem);
+        min-height: var(--vgk-action-bar-phone-button-height, 0px);
+      }
+    }
+  }
+}
+
+.infoBox {
+  @include design-language {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--vgk-action-bar-icon-gap, 8px);
+    text-align: left;
+
+    [data-slot="icon"] svg {
+      width: var(--vgk-action-bar-icon-size, 16px);
+      height: var(--vgk-action-bar-icon-size, 16px);
+    }
+
+    > :last-child > [data-slot="text"] {
+      --vanguard-action-bar-title-weight: var(--vgk-action-bar-title-weight, 500);
+      font-size: var(--vgk-action-bar-title-size, 16px);
+      line-height: var(--vgk-action-bar-title-line-height, 28px);
+      color: var(--fn-fg, #263349);
+    }
+
+    .description [data-slot="text"] {
+      font-size: var(--vgk-action-bar-description-size, 14px);
+      line-height: var(--vgk-action-bar-description-line-height, 24px);
+      color: var(--fn-fg-light, #506586);
+    }
+
+    @media (max-width: 767px) {
+      align-items: center;
+
+      .description {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
   }
 }

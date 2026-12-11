@@ -1,4 +1,5 @@
 import { dataFlag } from '@helpers/data-attributes';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { calculateMarginForReactContainer } from '@vanguard/ActionBar/ActionBar.helpers';
 import { ActionBarTemplateType } from '@vanguard/ActionBar/ActionBarRoot/ActionBarRoot';
 import { ActionBarFooter } from '@vanguard/ActionBar/ActionBarTemplates/ActionBarFooter/ActionBarFooter';
@@ -35,6 +36,7 @@ export type ActionBarProps = {
 
 export const ActionBar = (props: ActionBarProps) => {
   const { show, templateProps } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
   const actionBarRef = useRef<HTMLDivElement | null>(null);
 
   /**
@@ -67,7 +69,7 @@ export const ActionBar = (props: ActionBarProps) => {
     if (show && actionBarRef && actionBarRef.current) {
       updateSize();
     }
-  }, [actionBarRef, show]);
+  }, [actionBarRef, designLanguage, show]);
 
   const getPositionStyles = (): React.CSSProperties => {
     return { left: pageDOMRect?.left, width: pageDOMRect?.width };
@@ -89,7 +91,7 @@ export const ActionBar = (props: ActionBarProps) => {
       innerRef={actionBarRef}
       testId={'ActionBar_Container'}
       className={styles.container}
-      style={{
+      style={designLanguage ? undefined : {
         transform: show ? 'translateY(0)' : 'translateY(100%)',
         ...getPositionStyles(),
       }}

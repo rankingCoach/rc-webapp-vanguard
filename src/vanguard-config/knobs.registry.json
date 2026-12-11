@@ -20,7 +20,7 @@
   "componentScoped": {
     "$comment": "--dl-* variables a component sets for its own subtree (not tokens of the look). A var(--dl-*) read in src must be a registered knob or listed here with the src file that sets it; setBy outside src = not ported yet, and then nothing in src may read it.",
     "--dl-action-bar-width": {
-      "setBy": "rc-webapp:html/react/src/styles/design-language-global.scss"
+      "setBy": "src/core/ActionBar/ActionBar.module.scss"
     },
     "--dl-alert-icon": {
       "setBy": "src/core/Alert/Alert.scss"
@@ -33,6 +33,12 @@
     },
     "--dl-tag-fill": {
       "setBy": "src/core/StatusBadge/StatusBadge.module.scss"
+    },
+    "--dl-content-left": {
+      "setBy": "src/core/ActionBar/ActionBar.module.scss"
+    },
+    "--dl-content-width": {
+      "setBy": "src/core/ActionBar/ActionBar.module.scss"
     }
   },
   "components": {
@@ -3318,6 +3324,248 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/Menu/Menu.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.bottomInset",
+      "kind": "token",
+      "var": "--vgk-action-bar-bottom-inset",
+      "classic": "0px",
+      "default": "24px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.maxWidth",
+      "kind": "token",
+      "var": "--vgk-action-bar-max-width",
+      "classic": "100vw",
+      "default": "880px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.gutter",
+      "kind": "token",
+      "var": "--vgk-action-bar-gutter",
+      "classic": "0px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.padding",
+      "kind": "token",
+      "var": "--vgk-action-bar-padding",
+      "classic": "16px 24px",
+      "default": "14px 16px 14px 20px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.radius",
+      "kind": "token",
+      "var": "--vgk-action-bar-radius",
+      "classic": "8px 8px 0 0",
+      "default": "var(--dl-r-2xl)",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.surface",
+      "kind": "token",
+      "var": "--vgk-action-bar-surface",
+      "classic": "#ffffff",
+      "default": "#ffffff",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      },
+      "cobrandVar": "--fn-bg-surface"
+    },
+    {
+      "id": "actionBar.shadow",
+      "kind": "token",
+      "var": "--vgk-action-bar-shadow",
+      "classic": "none",
+      "default": "var(--dl-sh-pop)",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.phoneInset",
+      "kind": "token",
+      "var": "--vgk-action-bar-phone-inset",
+      "classic": "0px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.messageGap",
+      "kind": "token",
+      "var": "--vgk-action-bar-message-gap",
+      "classic": "45px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.buttonPaddingY",
+      "kind": "token",
+      "var": "--vgk-action-bar-button-padding-y",
+      "classic": "1rem",
+      "default": "0.75rem",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.buttonPaddingX",
+      "kind": "token",
+      "var": "--vgk-action-bar-button-padding-x",
+      "classic": "1.25rem",
+      "default": "1rem",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.buttonLabelSize",
+      "kind": "token",
+      "var": "--vgk-action-bar-button-label-size",
+      "classic": "1rem",
+      "default": "0.875rem",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.buttonRadius",
+      "kind": "token",
+      "var": "--vgk-action-bar-button-radius",
+      "classic": "4px",
+      "default": "var(--dl-ctl-radius)",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      },
+      "cobrandVar": "--buttons-border-radius"
+    },
+    {
+      "id": "actionBar.buttonHeight",
+      "kind": "token",
+      "var": "--vgk-action-bar-button-height",
+      "classic": "0px",
+      "default": "40px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.phoneMessageGap",
+      "kind": "token",
+      "var": "--vgk-action-bar-phone-message-gap",
+      "classic": "16px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.phoneButtonPaddingY",
+      "kind": "token",
+      "var": "--vgk-action-bar-phone-button-padding-y",
+      "classic": "0.75rem",
+      "default": "1rem",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.phoneButtonHeight",
+      "kind": "token",
+      "var": "--vgk-action-bar-phone-button-height",
+      "classic": "0px",
+      "default": "48px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.iconGap",
+      "kind": "token",
+      "var": "--vgk-action-bar-icon-gap",
+      "classic": "8px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.iconSize",
+      "kind": "token",
+      "var": "--vgk-action-bar-icon-size",
+      "classic": "16px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.titleWeight",
+      "kind": "token",
+      "var": "--vgk-action-bar-title-weight",
+      "classic": "500",
+      "default": "600",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.titleSize",
+      "kind": "token",
+      "var": "--vgk-action-bar-title-size",
+      "classic": "16px",
+      "default": "14px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.titleLineHeight",
+      "kind": "token",
+      "var": "--vgk-action-bar-title-line-height",
+      "classic": "28px",
+      "default": "21px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.descriptionSize",
+      "kind": "token",
+      "var": "--vgk-action-bar-description-size",
+      "classic": "14px",
+      "default": "13px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
+      }
+    },
+    {
+      "id": "actionBar.descriptionLineHeight",
+      "kind": "token",
+      "var": "--vgk-action-bar-description-line-height",
+      "classic": "24px",
+      "default": "19px",
+      "source": {
+        "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
       }
     }
   ]
