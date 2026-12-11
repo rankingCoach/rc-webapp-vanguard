@@ -15,6 +15,14 @@ describe('order-css', () => {
     expect(orderCss('.x{a:1}', '.x{a:1}.x{a:1}').css).toBe('.x{a:1}.x{a:1}');
   });
 
+  // D15: the MUI compat block stays the last block; the common CSS goes between the root part and it.
+  test('keeps the MUI compat block last, after the appended common CSS', () => {
+    const marker = '/*! vanguard:mui-compat (D15) must stay last */';
+    const root = `.x{a:1}\n${marker}\n.compat{b:2}`;
+    const full = `.c{a:1}.x{a:1}\n${marker}\n.compat{b:2}`;
+    expect(orderCss(root, full)).toEqual({ css: `.x{a:1}\n.c{a:1}${marker}\n.compat{b:2}`, added: 1 });
+  });
+
   test('fails when the full build lost a root rule', () => {
     expect(() => orderCss(rootCss, '.x{color:red}')).toThrow(/missing from the full build/);
   });
