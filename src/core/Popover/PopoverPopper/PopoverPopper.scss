@@ -1,4 +1,11 @@
 @import "@styles/color-functions";
+@import "@styles/design-language";
+.vanguard-popover[data-slot="popper"][role="tooltip"] {
+  @include design-language {
+    @include card-ground;
+  }
+}
+
 .vanguard-popover {
   &.MuiTooltip-popper {
     /**

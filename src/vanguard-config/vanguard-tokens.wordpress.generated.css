@@ -267,5 +267,16 @@
     --vgk-status-badge-padding: 0 9px;
     --vgk-status-badge-height: 22px;
     --vgk-status-badge-label-weight: 600;
+    --vgk-button-default-focus-color: var(--dl-accent);
+    --vgk-button-primary-focus-color: var(--dl-accent);
+    --vgk-button-secondary-focus-color: var(--dl-accent);
+    --vgk-button-shimmer-focus-color: var(--dl-accent);
+    --vgk-button-muted-focus-color: var(--dl-accent);
+    --vgk-button-muted-shadow: var(--dl-control-shadow);
+    --vgk-button-muted-hover-shadow: var(--dl-control-shadow-hov);
+    --vgk-button-muted-backdrop-blur: 12px;
+    --vgk-button-primary-shadow: var(--dl-sh-cta);
+    --vgk-menu-paper-radius: var(--dl-r-lg);
+    --vgk-menu-paper-shadow: var(--dl-sh-pop);
   }
 }

@@ -74,6 +74,17 @@
  @import "../../styles/spacings";
  @import "../../styles/mixins";
  @import "./button-props";
+ @import "@styles/design-language";
+
+ @mixin design-language-focus-color($color) {
+   @include design-language {
+     --vanguard-button-focus-color: #{$color};
+
+     &:focus-visible {
+       outline: var(--vgk-button-focus-ring-width, 2px) solid var(--vanguard-button-focus-color);
+     }
+   }
+ }
  
  // Text colours of the default button (textColor prop, ButtonTextColors): key -> rest colour.
  // The hover/focus colour is derived (25% towards black, like the default blue). Keep the keys in sync with
@@ -199,6 +210,7 @@
    // ====================== MODIFIERS - Types ======================
    &.button-default {
      @include buttonProps(default);
+     @include design-language-focus-color(var(--button-default-focus-outline-color, var(--vgk-button-default-focus-color, currentColor)));
  
      // The fill, focus ring and disabled state stay the default button's; only the label and icon colour change
      @each $name, $color in $default-text-colors {
@@ -225,6 +237,17 @@
  
    &.button-primary {
      @include buttonProps(primary);
+     @include design-language-focus-color(var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor)));
+
+     &:not(.inverted):not(:disabled):not(.disabled) {
+       @include design-language {
+         box-shadow: var(--vgk-button-primary-shadow, none);
+
+         &:active {
+           box-shadow: none;
+         }
+       }
+     }
 
      &.inverted {
        @include filledInverted(primary);
@@ -233,10 +256,12 @@
  
    &.button-secondary {
      @include buttonProps($name: secondary);
+     @include design-language-focus-color(var(--button-secondary-focus-outline-color, var(--vgk-button-secondary-focus-color, currentColor)));
    }
  
    &.button-shimmer {
      @include buttonProps($name: shimmer);
+     @include design-language-focus-color(var(--button-shimmer-focus-outline-color, var(--vgk-button-shimmer-focus-color, currentColor)));
      border-radius: calc(var(--border-radius) * 3);
  
      &:not(:disabled) {
@@ -266,6 +291,20 @@
      --muted-blend: var(--button-muted-blend-mode, multiply);
      --muted-ring: var(--button-muted-focus-outline-color, #0062ff);
 
+     &:not(.inverted, .on-dark) {
+       @include design-language-focus-color(var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-color, #0062ff)));
+
+       &:not(:disabled):not(.disabled) {
+         @include design-language {
+           box-shadow: var(--vgk-button-muted-shadow, none);
+
+           &:hover {
+             box-shadow: var(--vgk-button-muted-hover-shadow, none);
+           }
+         }
+       }
+     }
+
      position: relative;
      background: none;
      border: 0;
@@ -291,6 +330,11 @@
        pointer-events: none;
        backdrop-filter: blur(#{$x4});
        -webkit-backdrop-filter: blur(#{$x4});
+
+       @include design-language {
+         backdrop-filter: blur(var(--vgk-button-muted-backdrop-blur, #{$x4}));
+         -webkit-backdrop-filter: blur(var(--vgk-button-muted-backdrop-blur, #{$x4}));
+       }
      }
 
      // rest fill: never changes on hover / pressed

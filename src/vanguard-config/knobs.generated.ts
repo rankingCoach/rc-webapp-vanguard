@@ -308,7 +308,18 @@ export type VanguardKnobId =
   | 'statusBadge.labelWeight'
   | 'statusBadge.labelSize'
   | 'statusBadge.labelLineHeight'
-  | 'statusBadge.dotSize';
+  | 'statusBadge.dotSize'
+  | 'button.defaultFocusColor'
+  | 'button.primaryFocusColor'
+  | 'button.secondaryFocusColor'
+  | 'button.shimmerFocusColor'
+  | 'button.mutedFocusColor'
+  | 'button.mutedShadow'
+  | 'button.mutedHoverShadow'
+  | 'button.mutedBackdropBlur'
+  | 'button.primaryShadow'
+  | 'menu.paperRadius'
+  | 'menu.paperShadow';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -604,6 +615,17 @@ export const VANGUARD_TOKEN_KNOBS = {
   'statusBadge.labelSize': '--vgk-status-badge-label-size',
   'statusBadge.labelLineHeight': '--vgk-status-badge-label-line-height',
   'statusBadge.dotSize': '--vgk-status-badge-dot-size',
+  'button.defaultFocusColor': '--vgk-button-default-focus-color',
+  'button.primaryFocusColor': '--vgk-button-primary-focus-color',
+  'button.secondaryFocusColor': '--vgk-button-secondary-focus-color',
+  'button.shimmerFocusColor': '--vgk-button-shimmer-focus-color',
+  'button.mutedFocusColor': '--vgk-button-muted-focus-color',
+  'button.mutedShadow': '--vgk-button-muted-shadow',
+  'button.mutedHoverShadow': '--vgk-button-muted-hover-shadow',
+  'button.mutedBackdropBlur': '--vgk-button-muted-backdrop-blur',
+  'button.primaryShadow': '--vgk-button-primary-shadow',
+  'menu.paperRadius': '--vgk-menu-paper-radius',
+  'menu.paperShadow': '--vgk-menu-paper-shadow',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

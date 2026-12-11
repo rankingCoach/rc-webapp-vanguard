@@ -1,5 +1,15 @@
+@import '@styles/design-language';
+
 .menu {
   :global(.MuiMenu-list) {
     max-height: 100% !important;
+  }
+}
+
+:global([data-slot="menu-paper"]) {
+  @include design-language {
+    @include card-ground;
+    border-radius: var(--vgk-menu-paper-radius, 4px);
+    box-shadow: var(--vgk-menu-paper-shadow, var(--Paper-shadow));
   }
 }
