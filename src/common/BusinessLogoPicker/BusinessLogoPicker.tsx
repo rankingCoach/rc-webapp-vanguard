@@ -1,6 +1,6 @@
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
-import { translationService } from '@services/translation.service';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -13,15 +13,6 @@ import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 import styles from './BusinessLogoPicker.module.scss';
-
-/**
- * The host's writing style, read where Vanguard's `Text` reads it (`window.translationsWritingStyle`). rc-webapp's
- * `translationService.get` defaulted to it; Vanguard's needs it passed.
- */
-const hostWritingStyle = (): 'personal' | 'impersonal' =>
-  (typeof window === 'undefined'
-    ? undefined
-    : (window as { translationsWritingStyle?: 'personal' | 'impersonal' }).translationsWritingStyle) ?? 'personal';
 
 /** How many logos the grid opens with — a logo collection holds a handful, not a photo library. */
 export const BUSINESS_LOGO_PICKER_PAGE_SIZE = 24;
