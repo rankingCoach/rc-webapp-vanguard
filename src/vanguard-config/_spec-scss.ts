@@ -12,7 +12,9 @@ export const compileScssFile = (file: string): string =>
     importers: [
       {
         findFileUrl: (url) =>
-          url.startsWith('@styles/') ? pathToFileURL(path.join(repoRoot, 'src/styles', url.slice('@styles/'.length))) : null,
+          url.startsWith('@styles/')
+            ? pathToFileURL(path.join(repoRoot, 'src/styles', url.slice('@styles/'.length)))
+            : null,
       },
     ],
     logger: { warn: () => {} },

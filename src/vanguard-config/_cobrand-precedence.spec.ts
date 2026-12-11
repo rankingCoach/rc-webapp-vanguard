@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { compileScssFile as compileFile } from './_spec-scss';
 import cobrand from './cobrand-vars.json';
 import registry from './knobs.registry.json';
-import { compileScssFile as compileFile } from './_spec-scss';
 
 /**
  * R1-10 F2: a 4.0 co-brand (reseller) theme variable always wins over a knob, in classic and in the default preset.
@@ -9,7 +9,15 @@ import { compileScssFile as compileFile } from './_spec-scss';
  * @layer vanguard.config. Both are plain custom properties, so the winner is decided by the reading expression alone:
  * the theme variable must be the outer var(). Proven on the compiled declaration, resolved like the browser does.
  */
-type Knob = { id: string; kind: string; var?: string; classic: unknown; default: unknown; cobrandVar?: string; source: { file: string } };
+type Knob = {
+  id: string;
+  kind: string;
+  var?: string;
+  classic: unknown;
+  default: unknown;
+  cobrandVar?: string;
+  source: { file: string };
+};
 const knobs = registry.knobs as Knob[];
 const THEME_VARS = new Set(cobrand.vars);
 

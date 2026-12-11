@@ -276,6 +276,20 @@ describe('Button through the engine', () => {
     expect(button(container)).not.toHaveClass(styles.sizeSmall);
   });
 
+  test('an explicit legacy shape wins over the rounded knob (R1-10 F7)', () => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ components: { Button: { rounded: true } } }}>
+        <Button shape="default">Save</Button>
+        <Button shape="round">Go</Button>
+        <Button>Plain</Button>
+      </VanguardThemeProvider>,
+    );
+    const [explicitDefault, explicitRound, plain] = container.querySelectorAll('button');
+    expect(explicitDefault).not.toHaveClass(styles.shapeRound);
+    expect(explicitRound).toHaveClass(styles.shapeRound);
+    expect(plain).toHaveClass(styles.shapeRound);
+  });
+
   test('behaviour knob button.hoverIconGrow: classic keeps the hover icon swap, false renders one plain icon', () => {
     const el = (
       <Button icon={IconNames.add} iconLargeOnHover>
