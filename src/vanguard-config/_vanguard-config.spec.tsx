@@ -6,6 +6,7 @@ import { Button, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
 import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
@@ -149,6 +150,28 @@ const Counter = () => {
     </button>
   );
 };
+
+const FlagText = () => <span>{String(useHasDesignLanguageAttribute())}</span>;
+
+describe('server render of body-hook branches (R1-10 F5)', () => {
+  test('a default-preset config renders the design-language branch on the server; no config stays classic', () => {
+    expect(
+      renderToString(
+        <VanguardThemeProvider config={{ preset: 'default' }}>
+          <FlagText />
+        </VanguardThemeProvider>,
+      ),
+    ).toContain('true');
+    expect(
+      renderToString(
+        <VanguardThemeProvider config={{ preset: 'classic' }}>
+          <FlagText />
+        </VanguardThemeProvider>,
+      ),
+    ).toContain('false');
+    expect(renderToString(<FlagText />)).toContain('false');
+  });
+});
 
 describe('VanguardThemeProvider tree shape (R1-10 F4)', () => {
   test('adding or removing the config keeps the children mounted (local state survives)', () => {

@@ -1,15 +1,10 @@
 // Cascade layers + the presets' token part. The WordPress build swaps this import for the .wordpress variant
 // (vite.config.wordpress.ts, plugin `vanguard-tokens-wordpress`): classic there unless the switch selects default.
 import './vanguard-tokens.generated.css';
-import { createContext, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { VANGUARD_PRESET_SWITCH } from './knobs.generated';
-import {
-  type ResolvedVanguardConfig,
-  resolveVanguardConfig,
-  type VanguardBehaviourKnobs,
-  type VanguardComponentDefaults,
-  type VanguardPreset,
-} from './vanguard-config';
+import { type VanguardBehaviourKnobs, type VanguardComponentDefaults, type VanguardPreset } from './vanguard-config';
+import { VanguardConfigContext } from './vanguard-config-context-value';
 
 /**
  * The DOM switch between the looks (registry `switch`, generated): element, attribute, and `presence` (null = the
@@ -23,10 +18,7 @@ export type VanguardPresetSwitch = {
 };
 export const VANGUARD_PRESET_ATTRIBUTE = VANGUARD_PRESET_SWITCH.attribute;
 
-/** No config anywhere: a module constant, so components that read it never re-render because of it. */
-const NO_CONFIG: ResolvedVanguardConfig = Object.freeze(resolveVanguardConfig());
-
-export const VanguardConfigContext = createContext<ResolvedVanguardConfig>(NO_CONFIG);
+export { VanguardConfigContext } from './vanguard-config-context-value';
 
 /**
  * Component default-prop knobs. Returns `props` itself when nothing applies (no config, no entry for the component,

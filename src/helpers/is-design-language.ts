@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from 'react';
+import { useContext, useSyncExternalStore } from 'react';
+import { VANGUARD_PRESET_SWITCH } from '../vanguard-config/knobs.generated';
+import { VanguardConfigContext } from '../vanguard-config/vanguard-config-context-value';
 
 /**
  * The DOM-only part of rc-webapp's src/helpers/is-design-language.ts (names and behaviour unchanged), for components
@@ -62,5 +64,8 @@ const subscribeToDesignLanguageAttribute = (onChange: () => void): (() => void) 
  * Whether the design language is on for the page: the body attribute rc-webapp's CustomerLayout sets. Components that
  * change markup for the design language (not only styles) read this, so the one attribute switches everything.
  */
-export const useHasDesignLanguageAttribute = (): boolean =>
-  useSyncExternalStore(subscribeToDesignLanguageAttribute, isDesignLanguageAttributeSet, () => false);
+export const useHasDesignLanguageAttribute = (): boolean => {
+  // server render and hydration: the configured preset decides (no config = classic = false) (R1-10 F5)
+  const serverOn = useContext(VanguardConfigContext).preset === VANGUARD_PRESET_SWITCH.presence;
+  return useSyncExternalStore(subscribeToDesignLanguageAttribute, isDesignLanguageAttributeSet, () => serverOn);
+};
