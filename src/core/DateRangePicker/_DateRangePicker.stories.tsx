@@ -1,4 +1,6 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { userEvent as browserUserEvent } from "vitest/browser";
 import { DateRangePicker } from "./DateRangePicker";
 import { Story } from "./stories/_DateRangePicker.default";
 import { Default as _Default } from "./stories/Default.story";
@@ -24,6 +26,46 @@ export const RangeSelectorTest: Story = { ..._RangeSelectorTest };
 export const PopoverCloseTest: Story = { ..._PopoverCloseTest };
 export const InvalidInterval: Story = { ..._InvalidInterval };
 export const RightEdgeTest: Story = { ..._RightEdgeTest };
+
+const presetChange = fn();
+
+export const KeyboardPresets: Story = {
+  render: () => <DateRangePicker onValueChange={presetChange} />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId("rangeselector-reference-input"));
+    const presets = within(await within(document.body).findByRole("tooltip"));
+    const enter = await presets.findByRole("button", { name: "Last 30 days" });
+    const space = presets.getByRole("button", { name: "Last 6 months" });
+    presetChange.mockClear();
+
+    enter.focus();
+    await browserUserEvent.keyboard("{Enter}");
+    await expect(presetChange).toHaveBeenNthCalledWith(
+      1,
+      { startDate: expect.any(Date), endDate: expect.any(Date) },
+      expect.objectContaining({
+        origin: "MANUAL",
+        reason: "item-press",
+        source: "keyboard",
+        event: expect.objectContaining({ key: "Enter", target: enter }),
+      }),
+    );
+
+    space.focus();
+    await browserUserEvent.keyboard("[Space]");
+    await expect(presetChange).toHaveBeenNthCalledWith(
+      2,
+      { startDate: expect.any(Date), endDate: expect.any(Date) },
+      expect.objectContaining({
+        origin: "MANUAL",
+        reason: "item-press",
+        source: "keyboard",
+        event: expect.objectContaining({ key: " ", target: space }),
+      }),
+    );
+    await expect(presetChange).toHaveBeenCalledTimes(2);
+  },
+};
 
 export default {
   ...SbDecorator({
