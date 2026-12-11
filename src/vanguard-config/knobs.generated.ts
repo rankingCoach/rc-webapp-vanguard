@@ -130,6 +130,27 @@ export type VanguardKnobId =
   | 'modal.titleGap'
   | 'modal.closeTop'
   | 'modal.closeRight'
+  | 'modal.headerBorderWidth'
+  | 'modal.headerTextAlign'
+  | 'modal.headerCloseInset'
+  | 'modal.emptyTitleDisplay'
+  | 'modal.mobileInset'
+  | 'modal.mobilePanelWidth'
+  | 'modal.mobilePanelMargin'
+  | 'modal.footerPadding'
+  | 'modal.footerBorder'
+  | 'modal.footerShadow'
+  | 'modal.footerJustify'
+  | 'modal.footerGap'
+  | 'modal.footerButtonPaddingY'
+  | 'modal.footerButtonPaddingX'
+  | 'modal.footerButtonTextSize'
+  | 'modal.footerButtonRadius'
+  | 'modal.footerButtonMinHeight'
+  | 'modal.footerPhoneGroupDirection'
+  | 'modal.footerPhoneWidth'
+  | 'modal.footerPhoneButtonPaddingY'
+  | 'modal.footerPhoneButtonMinHeight'
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
@@ -336,6 +357,27 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.titleGap': '--vgk-modal-title-gap',
   'modal.closeTop': '--vgk-modal-close-top',
   'modal.closeRight': '--vgk-modal-close-right',
+  'modal.headerBorderWidth': '--vgk-modal-header-border-width',
+  'modal.headerTextAlign': '--vgk-modal-header-text-align',
+  'modal.headerCloseInset': '--vgk-modal-header-close-inset',
+  'modal.emptyTitleDisplay': '--vgk-modal-empty-title-display',
+  'modal.mobileInset': '--vgk-modal-mobile-inset',
+  'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
+  'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
+  'modal.footerPadding': '--vgk-modal-footer-padding',
+  'modal.footerBorder': '--vgk-modal-footer-border',
+  'modal.footerShadow': '--vgk-modal-footer-shadow',
+  'modal.footerJustify': '--vgk-modal-footer-justify',
+  'modal.footerGap': '--vgk-modal-footer-gap',
+  'modal.footerButtonPaddingY': '--vgk-modal-footer-button-padding-y',
+  'modal.footerButtonPaddingX': '--vgk-modal-footer-button-padding-x',
+  'modal.footerButtonTextSize': '--vgk-modal-footer-button-text-size',
+  'modal.footerButtonRadius': '--vgk-modal-footer-button-radius',
+  'modal.footerButtonMinHeight': '--vgk-modal-footer-button-min-height',
+  'modal.footerPhoneGroupDirection': '--vgk-modal-footer-phone-group-direction',
+  'modal.footerPhoneWidth': '--vgk-modal-footer-phone-width',
+  'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
+  'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',

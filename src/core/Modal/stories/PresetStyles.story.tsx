@@ -65,9 +65,20 @@ export const PresetStyles: Story = {
       await expect(getComputedStyle(panel).borderRadius).toBe("24px");
       await expect(getComputedStyle(panel).borderWidth).toBe("0px");
       await expect(getComputedStyle(panel).boxShadow).not.toBe(classicShadow);
-      await expect(getComputedStyle(veil).backgroundColor).toBe("rgba(38, 51, 73, 0.38)");
+      const expectedVeil = document.createElement("span");
+      expectedVeil.hidden = true;
+      expectedVeil.style.backgroundColor = "color-mix(in srgb, var(--fn-shadow) 38%, transparent)";
+      veil.append(expectedVeil);
+      try {
+        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+        veil.style.setProperty("--fn-shadow", "#102030");
+        await expect(getComputedStyle(veil).backgroundColor).toBe(getComputedStyle(expectedVeil).backgroundColor);
+      } finally {
+        veil.style.removeProperty("--fn-shadow");
+        expectedVeil.remove();
+      }
       await expect(getComputedStyle(veil).backgroundColor).not.toBe(classicVeil);
-      await expect(headerStyle().padding).toBe("24px 24px 0px");
+      await expect(headerStyle().padding).toBe("24px 64px 0px 24px");
       await expect(bodyStyle().padding).toBe("0px 24px");
       await expect(titleStyle().alignItems).toBe("flex-start");
       await expect(titleStyle().gap).toBe("12px");
