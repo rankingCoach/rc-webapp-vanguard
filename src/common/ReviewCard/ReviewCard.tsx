@@ -214,10 +214,14 @@ export const ReviewCard = (props: ReviewCardProps) => {
                     compact={isCompact}
                     isEmailRender={isEmailRender}
                     actionsWrapper={actionsWrapper}
-                    onEditButtonCallback={() => {
-                      setProposedReply(reply.text ?? undefined);
-                      onEditReply?.(index);
-                    }}
+                    onEditButtonCallback={
+                      renderReplyForm || onEditReply
+                        ? () => {
+                            if (renderReplyForm) setProposedReply(reply.text ?? undefined);
+                            onEditReply?.(index);
+                          }
+                        : undefined
+                    }
                     onDeleteButtonCallback={
                       renderDeleteReply &&
                       (() => {
