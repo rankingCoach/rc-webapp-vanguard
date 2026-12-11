@@ -1,10 +1,10 @@
 export enum ListPageFilterType {
-  Radio = 'radio',
-  Switch = 'switch',
-  Checkbox = 'checkbox',
-  Range = 'range',
-  DateRange = 'dateRange',
-  Selector = 'selector',
+  Radio = "radio",
+  Switch = "switch",
+  Checkbox = "checkbox",
+  Range = "range",
+  DateRange = "dateRange",
+  Selector = "selector",
 }
 
 export interface ListPageFilter {

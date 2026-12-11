@@ -1,4 +1,4 @@
-import { ListPageFilter } from './ListPageFilter';
+import { ListPageFilter } from "./ListPageFilter";
 
 export interface ListPageFilters {
   elements: ListPageFilter[];

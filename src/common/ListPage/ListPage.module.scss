@@ -1,2 +1,21 @@
+@import "@styles/spacings";
 
+.item {
+  margin-bottom: $x3;
+}
 
+.cards-body {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+// Cards layout: the cards sit closer together than the panel's items; the card brings its own surface.
+.cards-item {
+  margin-bottom: $x2;
+}
+
+.endMessage {
+  padding-top: $x2;
+  text-align: center;
+}

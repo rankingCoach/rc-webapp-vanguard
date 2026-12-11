@@ -1,22 +1,21 @@
 @import 'src/styles/media-mixins';
-@import "src/styles/spacings";
 
 .radioGroupContainer {
   display: flex;
   flex-direction: column;
-  margin-bottom: $x1_5;
-
+  margin-bottom: 12px;
+  
   :global(.RadioButtonGroup-container) {
     width: 100%;
   }
-
+  
   :global(.RadioButtonGroup-force-row) {
     display: flex;
     flex-wrap: wrap;
-    gap: $x1_75 + $x0_125;
-
+    gap: 15px;
+    
     @include media('<desktop') {
-      gap: $x1 + $x0_25;
+      gap: 10px;
     }
   }
 }

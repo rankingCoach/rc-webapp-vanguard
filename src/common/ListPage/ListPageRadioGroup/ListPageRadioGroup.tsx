@@ -1,14 +1,14 @@
-import React, {useEffect} from "react";
+import React, { useEffect } from "react";
 import styles from "./ListPageRadioGroup.module.scss";
-import {useSelector} from "react-redux";
-import {useAppDispatch} from "@custom-hooks/use-app-dispatch";
-import {ListPageRadioFilter} from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
-import {mt2} from "@globalStyles";
-import {classNames} from "@helpers/classNames";
-import {useFilterDisabledState} from "@custom-hooks/useFilterDisabledState";
-import {RadioData} from "@vanguard/RadioButton";
-import {Render} from "@vanguard/Render";
-import {RadioButtonGroup} from "@vanguard/RadioButtonGroup";
+import { useSelector } from "react-redux";
+import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
+import { ListPageRadioFilter, ListPageRadioFilterOption } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
+import { mt2 } from "@globalStyles";
+import { classNames } from "@helpers/classNames";
+import { Render } from '@vanguard/Render/Render';
+import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
+import { RadioData } from '@vanguard/RadioButton/RadioButton';
+import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
 
 export interface ListPageRadioGroupProps<ValueType = string> {
   filter: ListPageRadioFilter<ValueType>;
@@ -17,9 +17,9 @@ export interface ListPageRadioGroupProps<ValueType = string> {
   skipSetFiltersModified?: boolean;
 }
 
-export const ListPageRadioGroup = <ValueType, >(props: ListPageRadioGroupProps<ValueType>) => {
-  const {filter, reducer, slice, skipSetFiltersModified = false} = props;
-  const {setByPath, setFiltersModified} = slice;
+export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<ValueType>) => {
+  const { filter, reducer, slice, skipSetFiltersModified = false } = props;
+  const { setByPath, setFiltersModified } = slice;
   const reducerValue = useSelector(reducer) as any;
   const filtersState = reducerValue?.["filters"];
   const isLoading = reducerValue?.["itemsRequestLoading"];
@@ -33,7 +33,7 @@ export const ListPageRadioGroup = <ValueType, >(props: ListPageRadioGroupProps<V
 
     // If serializeToQuery is not false, update the store
     if (filter.serializeToQuery !== false) {
-      dispatch(setByPath({path: `filters.${filter.queryParam}`, value: valueToStore}));
+      dispatch(setByPath({ path: `filters.${filter.queryParam}`, value: valueToStore }));
     }
 
     // Set filters as modified when a radio option is selected
@@ -56,7 +56,7 @@ export const ListPageRadioGroup = <ValueType, >(props: ListPageRadioGroupProps<V
       const valueToStore =
         typeof filter.serializeToQuery === "string" ? filter.serializeToQuery : filter.initialSelection;
 
-      dispatch(setByPath({path: `filters.${filter.queryParam}`, value: valueToStore}));
+      dispatch(setByPath({ path: `filters.${filter.queryParam}`, value: valueToStore }));
 
       // Set filters as modified when initialSelection is applied
       if (setFiltersModified && !skipSetFiltersModified) {

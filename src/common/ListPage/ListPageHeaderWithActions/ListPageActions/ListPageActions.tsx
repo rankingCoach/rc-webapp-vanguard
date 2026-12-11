@@ -1,40 +1,45 @@
-import React, { useEffect, useState } from 'react';
-import styles from '../ListPageHeaderWithActions.module.scss';
-import { ListPageProps } from '@common/ListPage/ListPage';
-import { ListPageCheckboxGroup } from '@common/ListPage/ListPageCheckboxGroup/ListPageCheckboxGroup';
-import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
-import { ListPageCheckboxFilter } from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
-import { useSelector } from 'react-redux';
-import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
-import { ListPageSelector } from '@common/ListPage/ListPageSelector/ListPageSelector';
-import { mt2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
-import { ListPageDateRangePicker } from '@common/ListPage/ListPageDateRangePicker/ListPageDateRangePicker';
-import { useBindQueryParamToState } from '@custom-hooks/use-bind-query-param-to-state';
-import { ListPageDateRangeFilter } from '@common/ListPage/ListPageFilters/ListPageDateRangeFilter';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { ListPageSwitchGroup } from '@common/ListPage/ListPageSwitchGroup/ListPageSwitchGroup';
-import { ListPageSwitchFilter } from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
-import { ListPageRadioGroup } from '@common/ListPage/ListPageRadioGroup/ListPageRadioGroup';
-import { ListPageRadioFilter } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
-import {
-  useHandleAutomaticFilterRequests,
-} from '@common/ListPage/ListPageHeaderWithActions/ListPageActions/custom-hooks/use-handle-automatic-filter-requests';
-import { useDelayedLoading } from '@custom-hooks/useDelayedLoading';
-import { convertStateFiltersToQueryParams } from '@custom-hooks/use-bind-query-param-to-redux-state.ts';
-import { PageSection, PageSectionBackground } from '@vanguard/PageSection';
-import { Render } from '@vanguard/Render';
-import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button';
-import { IconNames } from '@vanguard/Icon';
+import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
+import { Render } from '@vanguard/Render/Render';
 import { Collapse } from '@vanguard/Collapse';
-
+import { IconNames } from '@vanguard/Icon';
+import { useMediaQuery } from '@custom-hooks/use-media-query/use-media-query';
+import { useHasDesignLanguageAttribute } from "@helpers/is-design-language";
+import { breakpoints } from "@src/config/breakpoints";
+import { PageSection, PageSectionBackground } from "@common/PageSection/PageSection";
+import React, { useEffect, useState } from "react";
+import styles from "../ListPageHeaderWithActions.module.scss";
+import { ListPageProps, selectNoListPageReducerState } from "@common/ListPage/ListPage";
+import { ListPageCheckboxGroup } from "@common/ListPage/ListPageCheckboxGroup/ListPageCheckboxGroup";
+import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
+import { ListPageCheckboxFilter } from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
+import { useSelector } from "react-redux";
+import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
+import { ListPageSelector } from "@common/ListPage/ListPageSelector/ListPageSelector";
+import { classNames } from "@helpers/classNames";
+import { ListPageDateRangePicker } from "@common/ListPage/ListPageDateRangePicker/ListPageDateRangePicker";
+import { useBindQueryParamToState } from "@custom-hooks/use-bind-query-param-to-state";
+import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPageDateRangeFilter";
+import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
+import { useRetrieveQueryParamsFiltersFromState } from "@components/engagement/EngagementPosts/EngagementPostsList/custom-hooks/use-get-filters-from-state";
+import { ListPageSwitchGroup } from "@common/ListPage/ListPageSwitchGroup/ListPageSwitchGroup";
+import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
+import { ListPageRadioGroup } from "@common/ListPage/ListPageRadioGroup/ListPageRadioGroup";
+import { ListPageRadioFilter } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
+import { useHandleAutomaticFilterRequests } from "@common/ListPage/ListPageHeaderWithActions/ListPageActions/custom-hooks/use-handle-automatic-filter-requests";
+import { useDelayedLoading } from "@custom-hooks/useDelayedLoading";
+import { ListPageRefreshButton } from "@common/ListPage/ListPageRefreshButton/ListPageRefreshButton";
 
 export type ListPageActionsProps<T> = ListPageProps<T> & {
   testId?: string;
   skipSetFiltersModified?: boolean;
+  /** From ListPage: applies the filters the quick filter wrote (see `useApplyListPageFilters`). */
+  applyFilters?: () => void;
 };
 
-export const ListPageActions = <T, >(props: ListPageActionsProps<T>) => {
+/** Below 768 px (`<=mobile`): the quick filter shows and the filter row stays one line under the design language (P11). */
+const LIST_PAGE_PHONE_MEDIA_QUERY = `(max-width:${breakpoints.mobile}px)`;
+
+export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
   const dispatch = useAppDispatch();
   const {
     testId,
@@ -42,33 +47,41 @@ export const ListPageActions = <T, >(props: ListPageActionsProps<T>) => {
     refreshFunction,
     reducer,
     slice,
-    headerFiltersDisplayMode = 'button',
-    headerFiltersBackground = PageSectionBackground.functionalBg,
+    headerFiltersDisplayMode = "button",
     headerActionsCustomSection,
     headerBottomSection,
-    headerHideShadow = false,
-    title,
     headerShowBottomLine = false,
     skipSetFiltersModified = false,
+    headerRefreshAction,
+    compactFilterButton = false,
+    applyFilters,
   } = props;
+  const QuickFilter = props.slots?.quickFilter;
+
+  const hasDesignLanguage = useHasDesignLanguageAttribute();
+  const isPhone = useMediaQuery(LIST_PAGE_PHONE_MEDIA_QUERY);
+  // Design language: "Filter" opens and closes the panel (GST-56, GST-80); the icon says which. Wider screens keep
+  // "Open filters" / "Close filters" unless the page asks for the short label at every width.
+  const showsShortFilterLabel = hasDesignLanguage && (isPhone || compactFilterButton);
+  const showsQuickFilter = hasDesignLanguage && isPhone && !!QuickFilter && !!applyFilters;
 
   const [selectorFilter, setSelectorFilter] = useState<ListPageSelectorFilter<any>>();
   const [dateRangeFilter, setDateRangeFilter] = useState<ListPageDateRangeFilter>();
 
-  const [showFilters, setShowFilters] = useBindQueryParamToState<boolean>('showFilters', false);
+  const [showFilters, setShowFilters] = useBindQueryParamToState<boolean>("showFilters", false);
 
-  const reducerValue = useSelector(reducer) as any;
+  const reducerValue = useSelector(reducer ?? selectNoListPageReducerState);
 
   useHandleAutomaticFilterRequests(
     filters,
     () => {
       refreshFunction();
     },
-    reducerValue,
+    reducerValue as Record<string, any>,
   );
 
   const initialLoad = !!(reducerValue?.initialLoad ?? false);
-  const filtersQuery = convertStateFiltersToQueryParams(filters.elements, reducerValue);
+  const filtersQuery = useRetrieveQueryParamsFiltersFromState(filters, reducerValue as Record<string, any>);
   const { setFiltersModified, setFilters } = slice;
 
   // Add the delayed loading state
@@ -127,7 +140,7 @@ export const ListPageActions = <T, >(props: ListPageActionsProps<T>) => {
     const clonedFilters = JSON.parse(JSON.stringify(reducerValue.filters));
 
     Object.keys(clonedFilters).forEach((key) => {
-      if (typeof clonedFilters[key] === 'object') {
+      if (typeof clonedFilters[key] === "object") {
         Object.keys(clonedFilters[key]).forEach((subKey) => {
           clonedFilters[key][subKey] = false;
         });
@@ -201,35 +214,37 @@ export const ListPageActions = <T, >(props: ListPageActionsProps<T>) => {
    */
   return (
     <PageSection
-      testId={testId ?? 'ListPage_Actions'}
-      className={classNames(
-        styles.container,
-        title ? styles.noPaddingTop : undefined,
-        headerHideShadow && headerShowBottomLine ? styles.line : undefined,
-        headerHideShadow || headerFiltersBackground === PageSectionBackground.frostedGlass ? undefined : styles.shadow,
-      )}
-      background={headerFiltersBackground}
+      testId={testId ?? "ListPage_Actions"}
+      className={classNames(styles.container, headerShowBottomLine ? styles.line : undefined)}
+      background={PageSectionBackground.transparent}
       noDefaultPadding={true}
     >
       <div className={styles.headerBottom}>
-        <Render if={headerFiltersDisplayMode === 'checkbox'}>
+        {showsQuickFilter && QuickFilter && applyFilters && (
+          <div className={styles.quickFilter} data-testid={"list-page-quick-filter"}>
+            <QuickFilter reducer={reducer} slice={slice} applyFilters={applyFilters} />
+          </div>
+        )}
+        <Render if={headerFiltersDisplayMode === "checkbox"}>
           <div className={styles.checkboxesContainer}>{filtersCheckboxGroup()}</div>
         </Render>
         <div className={styles.filterSlot}>
-          <Render if={headerFiltersDisplayMode === 'button'}>
+          <Render if={headerFiltersDisplayMode === "button"}>
             <Button
               type={ButtonTypes.muted}
               size={ButtonSizes.extraLarge}
               className={styles.showFilters}
+              testId={"list-page-open-filters"}
               iconLeft={showFilters ? IconNames.close : IconNames.filter}
               onClick={() => {
                 setShowFilters(!showFilters);
               }}
             >
-              {showFilters ? 'Close filters' : 'Open filters'}
+              {showsShortFilterLabel ? "Filter" : showFilters ? "Close filters" : "Open filters"}
             </Button>
           </Render>
           <Render if={!!props?.slots?.filterSlot}>{props.slots?.filterSlot}</Render>
+          {headerRefreshAction && <ListPageRefreshButton action={headerRefreshAction} />}
         </div>
         <Render if={!headerActionsCustomSection}>
           <ListPageDateRangePicker filter={dateRangeFilter} {...props} />
@@ -243,24 +258,23 @@ export const ListPageActions = <T, >(props: ListPageActionsProps<T>) => {
           {filtersCheckboxGroup()}
           <div className={styles.actionBtns}>
             <Render if={!filters.automaticRequest}>
-              <Button
-                size={ButtonSizes.extraLarge}
-                className={classNames(mt2)}
+              <Button size={ButtonSizes.extraLarge}
+                className={styles.mt2}
                 onClick={onApplyFilters}
                 isLoading={showLoading}
-                disabled={!(reducerValue['filtersModified'] ?? false) || isLoading}
+                disabled={!(reducerValue["filtersModified"] ?? false) || isLoading}
               >
-                {'Apply filters'}
+                {"Apply filters"}
               </Button>
               <Render if={filters.clearFiltersBtn}>
                 <Button
                   type={ButtonTypes.muted}
                   size={ButtonSizes.extraLarge}
-                  className={classNames(mt2)}
+                  className={styles.mt2}
                   iconLeft={IconNames.filter}
                   onClick={onClearFilters}
                 >
-                  {'Clear filters'}
+                  {"Clear filters"}
                 </Button>
               </Render>
             </Render>

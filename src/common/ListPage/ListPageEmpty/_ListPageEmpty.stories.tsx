@@ -1,29 +1,61 @@
-import { ListPageEmpty, ListPageEmptyProps } from "./ListPageEmpty";
-import React from "react";
-import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
+import type { StoryObj } from "@storybook/react";
+import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import { expect, within } from "storybook/test";
+import { ListPageEmpty, type ListPageEmptyProps } from "./ListPageEmpty";
 
-export default SbDecorator({
+type Story = StoryObj<typeof ListPageEmpty>;
+
+const meta = SbDecorator({
   title: "BuildingBlocks/ListPage/ListPageEmpty",
   component: ListPageEmpty,
-  extra: {
-    ...disableControls([""]),
-  },
+  opts: { fullScreen: true },
 });
+export default { ...meta };
 
-/**
- * Default props of all the stories
- * If the storybook user did not add anything this will be chosen
- * */
-const defaultProps: ListPageEmptyProps<any> = {} as any;
+/** The reviews list without entries (SWP-08 "List without entries"). */
+const reviewsEmptyArgs = {
+  testId: "ReputationReviews",
+  title: "Reviews",
+  subTitle: "All your reviews from Google, Facebook and other sources in one place.",
+  emptyTitle: "You currently have no reviews",
+  emptySubtitle: "Once you receive reviews, they will be displayed here.",
+  Card: () => null,
+};
 
-export const ListPageEmptyStory = (props: ListPageEmptyProps<any>) => {
-  /**
-   * Here we can add story specific props
-   * */
+// The empty page renders no list: the infinite-loader props of ListPageProps stay unused.
+const renderOnCloud = (args: typeof reviewsEmptyArgs & { layout?: "panel" | "cards" }) => (
+  <div style={{ padding: 32, maxWidth: 1000 }}>
+    <ListPageEmpty {...(args as unknown as ListPageEmptyProps<unknown>)} />
+  </div>
+);
 
-  return (
-    <div>
-      <ListPageEmpty {...props}>ImplementME</ListPageEmpty>
-    </div>
-  );
+/** Design language on: the one empty block, a tinted disc with the inbox icon, in a white card. */
+export const DesignLanguageOn: Story = {
+  globals: { rcDesignLanguage: "on" },
+  render: () => renderOnCloud(reviewsEmptyArgs),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByTestId("list-page-empty-block")).toBeInTheDocument();
+    await expect(canvas.getByTestId("ReputationReviews_Empty")).toBeInTheDocument();
+  },
+};
+
+/** Design language on, cards layout: the same block. */
+export const DesignLanguageOnCards: Story = {
+  globals: { rcDesignLanguage: "on" },
+  render: () => renderOnCloud({ ...reviewsEmptyArgs, layout: "cards" }),
+  play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByTestId("list-page-empty-block")).toBeInTheDocument();
+  },
+};
+
+/** Design language off: the UFO picture with its offset, as today. */
+export const DesignLanguageOff: Story = {
+  globals: { rcDesignLanguage: "off" },
+  render: () => renderOnCloud(reviewsEmptyArgs),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("You currently have no reviews")).toBeInTheDocument();
+    await expect(canvas.queryByTestId("list-page-empty-block")).toBeNull();
+  },
 };

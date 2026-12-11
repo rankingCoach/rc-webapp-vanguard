@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import styles from './ListPageSelector.module.scss';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { useSelector } from 'react-redux';
-import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
-import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select';
+import { useEffect, useState } from "react";
+import styles from "./ListPageSelector.module.scss";
+import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
+import { useSelector } from "react-redux";
+import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
+import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
 
 export interface ListPageSelectorProps {
   filter?: ListPageSelectorFilter<any>;
@@ -17,9 +17,9 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
   const dispatch = useAppDispatch();
   const reducerValue = useSelector(reducer) as any;
 
-  const [value, setValue] = useState<string>('');
+  const [value, setValue] = useState<string>("");
 
-  const handleSelectorChange: SelectOnChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSelectorChange: SelectOnChange = (event) => {
     if (!filter) return;
     const newVal = event.target.value;
     setValue(newVal);
@@ -34,7 +34,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
   useEffect(() => {
     if (!filter) return;
 
-    const storeValue = reducerValue.filters?.[filter.queryParam] ?? '';
+    const storeValue = reducerValue.filters?.[filter.queryParam] ?? "";
     if (!storeValue && filter.options.length > 0) {
       const defaultVal = filter.options[0].value;
       setValue(defaultVal);
@@ -67,8 +67,8 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
         value={value}
         required={true}
         label={filter?.name}
-        labelType={'outer'}
-        disabled={reducerValue?.['itemsRequestLoading']}
+        labelType={"outer"}
+        disabled={reducerValue?.["itemsRequestLoading"]}
       />
     </div>
   );

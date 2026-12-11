@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
-import { ListPageSwitchFilter } from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
-import { useAppDispatch } from '@custom-hooks/use-app-dispatch';
-import { convertStateFiltersToQueryParams } from '@custom-hooks/use-bind-query-param-to-redux-state.ts';
+import { useEffect, useState } from "react";
+import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
+import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
+import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
+import { useRetrieveQueryParamsFiltersFromState } from "@components/engagement/EngagementPosts/EngagementPostsList/custom-hooks/use-get-filters-from-state";
 
 export const useHandleAutomaticFilterRequests = (
   filters: any,
@@ -12,7 +12,7 @@ export const useHandleAutomaticFilterRequests = (
   const dispatch = useAppDispatch();
   // Track previous filters query to detect changes in specific filters
   const [prevFiltersQuery, setPrevFiltersQuery] = useState<string | null>(null);
-  const filtersQuery = convertStateFiltersToQueryParams(filters.elements, reducerValue);
+  const filtersQuery = useRetrieveQueryParamsFiltersFromState(filters, reducerValue);
 
   useEffect(() => {
     if (filtersQuery === prevFiltersQuery) {
@@ -37,7 +37,7 @@ export const useHandleAutomaticFilterRequests = (
           // Special handling for switch filters
           const switchFilter = filter as ListPageSwitchFilter;
 
-          if (switchFilter.querySerializationType === 'value') {
+          if (switchFilter.querySerializationType === "value") {
             // For value serialization type, check each option separately
             for (const option of switchFilter.options) {
               const optionRegex = new RegExp(`${option.name}\\s+eq\\s+(?:'${option.value}'|${option.value})`);
@@ -69,7 +69,7 @@ export const useHandleAutomaticFilterRequests = (
 
         case ListPageFilterType.Checkbox:
           // For checkbox filters, check if any option changed
-          if (filter.querySerializationType === 'boolean') {
+          if (filter.querySerializationType === "boolean") {
             // Check for boolean checkbox values
             for (const option of filter.options) {
               const optionRegex = new RegExp(`${option.name}\\s+eq\\s+'[01]'`);
@@ -81,11 +81,11 @@ export const useHandleAutomaticFilterRequests = (
                 break;
               }
             }
-          } else if (filter.querySerializationType === 'individual') {
+          } else if (filter.querySerializationType === "individual") {
             // Check for individual values
             const statusRegex = new RegExp(`${filter.queryParam}\\s+eq\\s+'[^']+'`);
-            const prevMatches = prevFiltersQuery?.match(new RegExp(statusRegex, 'g')) || [];
-            const currMatches = filtersQuery?.match(new RegExp(statusRegex, 'g')) || [];
+            const prevMatches = prevFiltersQuery?.match(new RegExp(statusRegex, "g")) || [];
+            const currMatches = filtersQuery?.match(new RegExp(statusRegex, "g")) || [];
 
             if (prevMatches.length !== currMatches.length) {
               shouldRefresh = true;
@@ -111,8 +111,8 @@ export const useHandleAutomaticFilterRequests = (
         case ListPageFilterType.Radio:
           // For radio buttons, check if the value changed
           const radioRegex = new RegExp(`${filter.queryParam}\\s+eq\\s+'[^']+'`);
-          const prevRadioMatches = prevFiltersQuery?.match(new RegExp(radioRegex, 'g')) || [];
-          const currRadioMatches = filtersQuery?.match(new RegExp(radioRegex, 'g')) || [];
+          const prevRadioMatches = prevFiltersQuery?.match(new RegExp(radioRegex, "g")) || [];
+          const currRadioMatches = filtersQuery?.match(new RegExp(radioRegex, "g")) || [];
 
           // Special case for radio values with OR conditions (values with |)
           const allPrevMatches = prevFiltersQuery?.includes(filter.queryParam);
@@ -131,8 +131,8 @@ export const useHandleAutomaticFilterRequests = (
         case ListPageFilterType.Range:
           // For date/range filters, check if any of the values changed
           const rangeRegex = new RegExp(`${filter.queryParam}\\s+(ge|le)\\s+'[^']+'`);
-          const prevRangeMatches = prevFiltersQuery?.match(new RegExp(rangeRegex, 'g')) || [];
-          const currRangeMatches = filtersQuery?.match(new RegExp(rangeRegex, 'g')) || [];
+          const prevRangeMatches = prevFiltersQuery?.match(new RegExp(rangeRegex, "g")) || [];
+          const currRangeMatches = filtersQuery?.match(new RegExp(rangeRegex, "g")) || [];
 
           if (JSON.stringify(prevRangeMatches) !== JSON.stringify(currRangeMatches)) {
             shouldRefresh = true;
