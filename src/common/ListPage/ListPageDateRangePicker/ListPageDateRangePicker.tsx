@@ -2,7 +2,7 @@ import styles from './ListPageDateRangePicker.module.scss';
 import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import { ListPageDateRangeFilter } from '@common/ListPage/ListPageFilters/ListPageDateRangeFilter';
 import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
-import { parseLegacy, parseWithFormat } from '@helpers/_internal/legacy-date';
+import { parseWithFormat } from '@helpers/_internal/legacy-date';
 import { formatForStore } from '@helpers/date-helpers';
 import {
   DateRangePicker,
@@ -13,9 +13,14 @@ import {
 import { endOfDay, startOfDay } from 'date-fns';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 
-/** `moment(value, "YYYY-MM-DD")`: a missing bound reads as an invalid date, as moment's did. */
-const readStoreDay = (value?: string | null): Date =>
-  typeof value === 'string' ? parseWithFormat(value, 'YYYY-MM-DD') : parseLegacy(null);
+/** A created-filter bound: local start of the first day (`from`), local end of the last day (`to`). */
+const CREATED_FILTER_BOUNDS = { from: startOfDay, to: endOfDay };
+/** Store value of a created-filter bound. */
+export const createdFilterBound = (date: Date, bound: keyof typeof CREATED_FILTER_BOUNDS): string =>
+  formatForStore(CREATED_FILTER_BOUNDS[bound](date));
+
+/** The picker date of a stored created-filter bound ('YYYY-MM-DD…'). */
+export const createdFilterDate = (value: unknown): Date => parseWithFormat(String(value), 'YYYY-MM-DD');
 
 export interface ListPageDateRangePickerProps extends ListPageListBinding {
   filter?: ListPageDateRangeFilter;
@@ -43,8 +48,8 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
     // Only dispatch if we have both dates selected
     if ((startDate && endDate) || (!startDate && !endDate)) {
       listActions?.setFilter(filter.queryParam, {
-        from: startDate ? formatForStore(startOfDay(parseLegacy(startDate))) : null,
-        to: endDate ? formatForStore(endOfDay(parseLegacy(endDate))) : null,
+        from: startDate ? createdFilterBound(startDate, 'from') : null,
+        to: endDate ? createdFilterBound(endDate, 'to') : null,
       });
     }
   };
@@ -52,8 +57,8 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
   // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     setRangePickerProps({
-      startDate: stateFilters.created ? readStoreDay(stateFilters.created?.from) : undefined,
-      endDate: stateFilters.created ? readStoreDay(stateFilters.created?.to) : undefined,
+      startDate: stateFilters.created ? createdFilterDate(stateFilters.created?.from) : undefined,
+      endDate: stateFilters.created ? createdFilterDate(stateFilters.created?.to) : undefined,
       disabled: isDisabled,
     });
   }, [filter, isDisabled, stateFilters]);
