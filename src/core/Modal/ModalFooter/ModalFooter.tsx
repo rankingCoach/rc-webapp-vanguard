@@ -86,10 +86,16 @@ export const ModalFooter = (props: ModalFooterProps) => {
   const hasPositive = !!positive;
   const hasNegative = !!negative && !negative?.hidden;
   const hasNeutral = !!neutral && !neutral?.hidden;
+  const fallbackPadding = typeof padding === 'number'
+    ? `${padding}px`
+    : padding ?? 'var(--modal-footer-default-padding, 16px 32px 32px 32px)';
+  const footerPadding = fallbackPadding.trim()
+    ? `var(--modal-footer-fullscreen-padding, ${fallbackPadding})`
+    : fallbackPadding;
   return (
     <ComponentContainer
       data-slot={'modal-footer'}
-      style={{ padding: padding ?? 'var(--modal-footer-default-padding, 16px 32px 32px 32px)' }}
+      style={{ padding: footerPadding }}
       className={classNames('modal-footer', showTopBorder ? 'modal-footer-border' : '', className)}
     >
       {children ? (
