@@ -30,7 +30,15 @@ type RadioButtonProps<ValueType = string> = {
   replacements?: TextReplacements;
 } & RadioData<ValueType>;
 
-export const RadioButton = <ValueType,>(props: RadioButtonProps<ValueType>) => {
+export const RadioButton = <ValueType,>({ onChangeFn, ...props }: RadioButtonProps<ValueType>) => (
+  <RadioButtonControl {...props} onChangeFn={() => onChangeFn()} />
+);
+
+type RadioButtonControlProps<ValueType> = Omit<RadioButtonProps<ValueType>, 'onChangeFn'> & {
+  onChangeFn: React.ChangeEventHandler<HTMLInputElement>;
+};
+
+export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<ValueType>) => {
   const {
     inputName,
     labelText,
@@ -64,7 +72,7 @@ export const RadioButton = <ValueType,>(props: RadioButtonProps<ValueType>) => {
           value={value as any as string}
           checked={checked}
           disabled={disabled}
-          onChange={() => onChangeFn()}
+          onChange={onChangeFn}
         />
         <div
           className={classNames(

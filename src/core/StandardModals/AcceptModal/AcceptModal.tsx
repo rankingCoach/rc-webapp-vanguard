@@ -11,6 +11,7 @@ import { ModalBody } from '../../Modal/ModalBody/ModalBody';
 import { ModalFooter } from '../../Modal/ModalFooter/ModalFooter';
 import { ModalHeader } from '../../Modal/Modalheader/ModalHeader';
 import { StandardModalProps } from '../../Modal/ModalRoot/ModalRoot';
+import { useStandardModalCard } from '../standard-modal-card';
 
 type Props = {
   replacements?: TextReplacements;
@@ -27,9 +28,11 @@ export const AcceptModal = (props: Props) => {
     replacements,
     hideHeaderCloseBtn = false,
   } = props;
+  const card = useStandardModalCard();
+
   return (
     <ComponentContainer data-slot="accept-modal" className={'AcceptModal-container'}>
-      <Modal className="accept-modal" width={'672px'}>
+      <Modal className="accept-modal" width={'672px'} {...card}>
         <ModalHeader
           hideHeaderCloseBtn={hideHeaderCloseBtn}
           type={headerType}
@@ -40,7 +43,7 @@ export const AcceptModal = (props: Props) => {
         <ModalBody>
           <div className={classNames(dFlexColumn)}>
             {typeof message === 'string' ? (
-              <Text textAlign={'center'} type={TextTypes.text} replacements={replacements}>
+              <Text textAlign={card ? undefined : 'center'} type={TextTypes.text} replacements={replacements}>
                 {message}
               </Text>
             ) : (

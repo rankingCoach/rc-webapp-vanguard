@@ -1,0 +1,10 @@
+@import '@styles/design-language';
+
+.rc-modal:is(.confirm-modal, .accept-modal) .modal-body .rc-text {
+  @include design-language {
+    font-size: var(--vgk-standard-modal-message-size, 1rem);
+    line-height: var(--vgk-standard-modal-message-line-height, 1.75rem);
+    color: var(--fn-fg, var(--vgk-standard-modal-message-color, #263349));
+    text-align: var(--vgk-standard-modal-message-align, center);
+  }
+}

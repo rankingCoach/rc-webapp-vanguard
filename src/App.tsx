@@ -217,7 +217,7 @@ export const App = () => {
             <Input label={'Business email'} testId={'business-profile-details-edit-email'} />
             <Select
               label={'Industry'}
-              onChange={() => {
+              onValueChange={() => {
                 ModalService.open(<CustomEditModal close={() => {}} />);
               }}
               options={[

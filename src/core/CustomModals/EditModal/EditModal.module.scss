@@ -1,5 +1,6 @@
 @import '../../../styles/spacings';
 @import '../../../styles/media-mixins';
+@import '@styles/design-language';
 
 .modal {
   .body {
@@ -13,6 +14,12 @@
         padding: unset;
       }
     }
+  }
+}
+
+.modal:not(:global(.modal-fullscreen)) .body > div {
+  @include design-language {
+    padding: var(--vgk-edit-modal-body-child-inset, 16px 32px);
   }
 }
 

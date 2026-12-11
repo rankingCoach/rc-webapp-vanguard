@@ -1,4 +1,5 @@
 @import '../../../styles/spacings';
+@import '@styles/design-language';
 
 .ConfirmModal-container {
 
@@ -12,5 +13,47 @@
     .modal-footer-buttons {
       justify-content: space-between;
     }
+  }
+}
+
+@mixin confirm-danger-action {
+  [data-slot="button"][data-testid="modal-positive-cta_button"]:not(:disabled) {
+    --confirm-danger-fill: var(--e500, var(--vgk-confirm-modal-danger-fill, #f44034));
+    background-color: var(--confirm-danger-fill);
+    border-color: var(--confirm-danger-fill);
+    color: var(--fn-fg-on-dark, var(--vgk-confirm-modal-danger-label, #ffffff));
+    box-shadow: var(--vgk-confirm-modal-danger-shadow, none);
+
+    [data-slot="text"] {
+      color: inherit;
+    }
+
+    svg {
+      color: inherit;
+    }
+
+    svg path {
+      fill: currentColor;
+    }
+
+    &:is(:hover, :active) {
+      background-color: color-mix(in srgb, var(--confirm-danger-fill)
+        var(--vgk-confirm-modal-danger-hover-weight, 88%), var(--e900, #5c0a05));
+      border-color: var(--confirm-danger-fill);
+    }
+
+    &:focus-visible {
+      outline-color: var(--confirm-danger-fill);
+    }
+  }
+}
+
+.confirm-modal .modal-footer.confirm-modal-danger {
+  @include confirm-danger-action;
+}
+
+.modal-footer.design-language-danger-confirm {
+  @include design-language {
+    @include confirm-danger-action;
   }
 }

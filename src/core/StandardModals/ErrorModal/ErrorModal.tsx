@@ -1,6 +1,7 @@
 import './ErrorModal.scss';
 
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { supportService } from '@services/support.service';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { ModalFooter } from '@vanguard/Modal/ModalFooter/ModalFooter';
@@ -8,13 +9,13 @@ import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { generateErrorBoundaryData } from '@vanguard/RcErrorBoundry/generate-error-boundary-data';
 import React, { useEffect } from 'react';
 
-import { Modal } from '../../Modal/Modal';
+import { Modal, ModalProps } from '../../Modal/Modal';
 import { ModalBody } from '../../Modal/ModalBody/ModalBody';
 import { StandardModalProps } from '../../Modal/ModalRoot/ModalRoot';
 import { FontWeights, Text, TextReplacements, TextTypes } from '../../Text/Text';
 import styles from './ErrorModal.module.scss';
 
-type Props = StandardModalProps<null> & {
+type Props = StandardModalProps<null> & ModalProps & {
   err?: any;
   source: string;
   /** Replacements for `title` and `message`, so a translated sentence can name what was rejected */
@@ -47,6 +48,7 @@ export const ErrorModal = (props: Props) => {
     errorCodes,
   } = props;
 
+  const designLanguage = useHasDesignLanguageAttribute();
   const { SvgIcon } = useDynamicImport('gifs/error.gif');
 
   useEffect(() => {
@@ -54,7 +56,11 @@ export const ErrorModal = (props: Props) => {
   }, [err]);
 
   return (
-    <Modal width={'600px'} {...props}>
+    <Modal
+      width={'600px'}
+      {...props}
+      maxWidth={props.maxWidth ?? (designLanguage ? 'var(--vgk-error-modal-max-width, 100vw)' : undefined)}
+    >
       <ModalHeader type={'danger'} closeFn={close}>
         <Text type={TextTypes.heading3} fontWeight={FontWeights.bold} replacements={replacements}>
           {title}
@@ -63,11 +69,12 @@ export const ErrorModal = (props: Props) => {
 
       <ModalBody>
         <div className={styles.content}>
-          <img className={styles.icon} src={SvgIcon} alt="" />
+          <img className={styles.icon} src={SvgIcon || undefined} alt="" />
           <Text
             type={TextTypes.textIntro}
-            textAlign={'center'}
-            fontWeight={FontWeights.medium}
+            {...(designLanguage
+              ? { style: { display: 'block', fontWeight: 'var(--vgk-error-modal-message-weight, 500)' } }
+              : { textAlign: 'center' as const, fontWeight: FontWeights.medium })}
             replacements={replacements}
           >
             {message}
@@ -76,8 +83,8 @@ export const ErrorModal = (props: Props) => {
             <Text
               className={styles.errorCodes}
               type={TextTypes.textCaption}
-              textAlign={'center'}
-              color={'--n400'}
+              textAlign={designLanguage ? undefined : 'center'}
+              color={designLanguage ? undefined : '--n400'}
               translate={false}
             >
               {errorCodes.join(', ')}

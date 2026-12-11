@@ -32,7 +32,7 @@ export const StatusSearchCell = ({ value, onChange }: SearchCellProps) => (
     value={value}
     options={STATUS_OPTIONS}
     className={styles.compactSelect}
-    onChange={(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(String(e.target.value))}
+    onValueChange={(value) => onChange(String(value))}
   />
 );
 

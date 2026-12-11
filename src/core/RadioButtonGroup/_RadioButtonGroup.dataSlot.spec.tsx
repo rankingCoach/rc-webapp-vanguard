@@ -11,7 +11,6 @@ describe('RadioButtonGroup data-slot', () => {
         name={'g'}
         value={'a'}
         options={[{ labelText: 'A', value: 'a' }]}
-        setRadioValueFn={() => undefined}
       />,
     );
     expect(container.firstElementChild?.getAttribute('data-slot')).toBe('radio-button-group');

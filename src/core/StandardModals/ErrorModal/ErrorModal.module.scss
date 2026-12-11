@@ -1,4 +1,5 @@
 @import '../../../styles/spacings';
+@import '@styles/design-language';
 
 .content {
   display: flex;
@@ -13,4 +14,28 @@
 
 .errorCodes {
   margin-top: $x2;
+}
+
+.content {
+  @include design-language {
+    align-items: var(--vgk-error-modal-content-align, center);
+
+    > .icon {
+      display: var(--vgk-error-modal-image-display, inline);
+    }
+
+    > :global(.rc-text) {
+      font-size: var(--vgk-error-modal-message-size, 1.25rem);
+      line-height: var(--vgk-error-modal-message-line-height, 1.75rem);
+      color: var(--fn-fg, var(--vgk-error-modal-message-color, #263349));
+      text-align: var(--vgk-error-modal-message-align, center);
+    }
+
+    > .errorCodes {
+      margin-top: var(--vgk-error-modal-code-margin, 1rem);
+      font-size: var(--vgk-error-modal-code-size, 0.75rem);
+      line-height: var(--vgk-error-modal-code-line-height, 1rem);
+      color: var(--fn-fg-lightest, var(--vgk-error-modal-code-color, #869cc0));
+    }
+  }
 }

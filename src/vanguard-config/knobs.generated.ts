@@ -384,6 +384,29 @@ export type VanguardKnobId =
   | 'loadingModal.messageSize'
   | 'loadingModal.messageLineHeight'
   | 'loadingModal.messageColor'
+  | 'standardModal.maxWidth'
+  | 'standardModal.messageSize'
+  | 'standardModal.messageLineHeight'
+  | 'standardModal.messageColor'
+  | 'standardModal.messageAlign'
+  | 'confirmModal.dangerFill'
+  | 'confirmModal.dangerLabel'
+  | 'confirmModal.dangerShadow'
+  | 'confirmModal.dangerHoverWeight'
+  | 'errorModal.maxWidth'
+  | 'errorModal.messageWeight'
+  | 'errorModal.contentAlign'
+  | 'errorModal.imageDisplay'
+  | 'errorModal.messageSize'
+  | 'errorModal.messageLineHeight'
+  | 'errorModal.messageColor'
+  | 'errorModal.messageAlign'
+  | 'errorModal.codeMargin'
+  | 'errorModal.codeSize'
+  | 'errorModal.codeLineHeight'
+  | 'errorModal.codeColor'
+  | 'editModal.bodyChildInset'
+  | 'confirmModal.dangerSolid'
   | 'charts.seriesOneColor'
   | 'charts.seriesOneRgb'
   | 'charts.seriesOneSoft'
@@ -769,6 +792,28 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loadingModal.messageSize': '--vgk-loading-modal-message-size',
   'loadingModal.messageLineHeight': '--vgk-loading-modal-message-line-height',
   'loadingModal.messageColor': '--vgk-loading-modal-message-color',
+  'standardModal.maxWidth': '--vgk-standard-modal-max-width',
+  'standardModal.messageSize': '--vgk-standard-modal-message-size',
+  'standardModal.messageLineHeight': '--vgk-standard-modal-message-line-height',
+  'standardModal.messageColor': '--vgk-standard-modal-message-color',
+  'standardModal.messageAlign': '--vgk-standard-modal-message-align',
+  'confirmModal.dangerFill': '--vgk-confirm-modal-danger-fill',
+  'confirmModal.dangerLabel': '--vgk-confirm-modal-danger-label',
+  'confirmModal.dangerShadow': '--vgk-confirm-modal-danger-shadow',
+  'confirmModal.dangerHoverWeight': '--vgk-confirm-modal-danger-hover-weight',
+  'errorModal.maxWidth': '--vgk-error-modal-max-width',
+  'errorModal.messageWeight': '--vgk-error-modal-message-weight',
+  'errorModal.contentAlign': '--vgk-error-modal-content-align',
+  'errorModal.imageDisplay': '--vgk-error-modal-image-display',
+  'errorModal.messageSize': '--vgk-error-modal-message-size',
+  'errorModal.messageLineHeight': '--vgk-error-modal-message-line-height',
+  'errorModal.messageColor': '--vgk-error-modal-message-color',
+  'errorModal.messageAlign': '--vgk-error-modal-message-align',
+  'errorModal.codeMargin': '--vgk-error-modal-code-margin',
+  'errorModal.codeSize': '--vgk-error-modal-code-size',
+  'errorModal.codeLineHeight': '--vgk-error-modal-code-line-height',
+  'errorModal.codeColor': '--vgk-error-modal-code-color',
+  'editModal.bodyChildInset': '--vgk-edit-modal-body-child-inset',
   'charts.seriesOneColor': '--vgk-charts-series-one-color',
   'charts.seriesOneRgb': '--vgk-charts-series-one-rgb',
   'charts.seriesOneSoft': '--vgk-charts-series-one-soft',
@@ -798,16 +843,17 @@ export interface VanguardBehaviourKnobs {
   'flatPage.backLink': boolean;
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
+  'confirmModal.dangerSolid': boolean;
 }
 
 /** The presets' TS part. `default` components are empty: the in-code defaults are the default skin. */
 export const VANGUARD_PRESETS = {
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
   },
 } as const;

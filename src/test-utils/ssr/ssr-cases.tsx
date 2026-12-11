@@ -256,7 +256,7 @@ export const ssrCases: Record<string, SsrCase> = {
     checked: false,
     theme: 'standard',
   }),
-  RadioButtonGroup: props({ name: 'g', value: 'a', options: [{ labelText: 'A', value: 'a' }], setRadioValueFn: noop }),
+  RadioButtonGroup: props({ name: 'g', value: 'a', options: [{ labelText: 'A', value: 'a' }] }),
   Rating: props({ value: 3 }),
   ErrorBoundary: props({ onError: noop }, 'x'),
   RcNavLink: props({ to: '/a', params: {} }, 'x'),

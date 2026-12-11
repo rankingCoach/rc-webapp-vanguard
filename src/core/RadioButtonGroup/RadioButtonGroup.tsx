@@ -8,14 +8,19 @@ import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedCondi
 import { Label } from '@vanguard/Label/Label';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
-import React from 'react';
+import React, { useState } from 'react';
+
+import { detailsFromEvent, type ChangeDetails, type ValueChangeHandler } from '../../primitives/core/change-details';
 
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 import { Form } from '../Form/Form';
-import { RadioButton, RadioData } from '../RadioButton/RadioButton';
+import { RadioButtonControl, type RadioData } from '../RadioButton/RadioButton';
 
 export interface RadioButtonGroupProps<ValueType = string> {
-  value: ValueType;
+  /** `undefined` leaves the group uncontrolled. `null` controls it with no option selected. */
+  value?: ValueType | null;
+  /** Initial selection when uncontrolled. Omit it or pass `null` to start empty. */
+  defaultValue?: ValueType | null;
   options: Array<RadioData<ValueType>>;
   groupLabel?: string;
   groupLabelNoPadding?: boolean;
@@ -25,9 +30,7 @@ export interface RadioButtonGroupProps<ValueType = string> {
 
   direction?: 'row' | 'column';
   theme?: 'standard' | 'bordered' | 'success';
-  // Narrowed from Dispatch<SetStateAction<ValueType>>: the group only ever calls
-  // setRadioValueFn(radio.value) with a concrete value, never a state-updater fn.
-  setRadioValueFn: (value: ValueType) => void;
+  onValueChange?: ValueChangeHandler<ValueType, ChangeDetails<'item-press'>>;
 
   formconfig?: FormConfigElement;
   testId?: string;
@@ -43,8 +46,9 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
     formClassName,
     options,
     name,
-    setRadioValueFn,
+    onValueChange,
     value,
+    defaultValue = null,
     direction,
     capitalizeOptions,
     testId,
@@ -57,6 +61,17 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
   } = props;
 
   const width = useWindowResize();
+  const [uncontrolledValue, setUncontrolledValue] = useState<ValueType | null>(() => defaultValue);
+  const isControlled = value !== undefined;
+  const selectedValue = isControlled ? value : uncontrolledValue;
+
+  const handleOptionChange = (option: RadioData<ValueType>, event: React.ChangeEvent<HTMLInputElement>) => {
+    if (option.disabled) return;
+
+    const details = detailsFromEvent('item-press', event) as ChangeDetails<'item-press'>;
+    onValueChange?.(option.value, details);
+    if (!details.canceled && !isControlled) setUncontrolledValue(() => option.value);
+  };
 
   // @todo Add formConfig
 
@@ -132,20 +147,14 @@ export const RadioButtonGroup = <ValueType,>(props: RadioButtonGroupProps<ValueT
               )}
             </AnimatedConditional>
 
-            <RadioButton
+            <RadioButtonControl
               testId={`radio-button${index}`}
               formConfig={formConfig.group}
-              onChangeFn={() => {
-                if (radio.disabled) {
-                  return;
-                }
-
-                return setRadioValueFn(radio.value);
-              }}
+              onChangeFn={(event) => handleOptionChange(radio, event)}
               inputName={name}
               labelText={radio.labelText}
               value={radio.value}
-              checked={value === radio.value}
+              checked={selectedValue != null && selectedValue === radio.value}
               disabled={radio.disabled}
               labelClassName={radio.labelClassName}
               theme={theme}
