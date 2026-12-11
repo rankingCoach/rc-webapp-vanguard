@@ -16,10 +16,20 @@ export type BusinessListWithConnectionsProps = {
   btnType?: ButtonTypes;
   connectCallbackClick?: () => void;
   isButtonLoading?: boolean;
+  isButtonDisabled?: boolean;
 };
 
 export const BusinessListItemWithConnections = (props: BusinessListWithConnectionsProps) => {
-  const { title, category, isButtonLoading, connectCallbackClick, address, website, btnType } = props;
+  const {
+    title,
+    category,
+    isButtonLoading,
+    isButtonDisabled = false,
+    connectCallbackClick,
+    address,
+    website,
+    btnType,
+  } = props;
 
   return (
     <ComponentContainer data-slot={'business-list-item-with-connections-container'}>
@@ -50,10 +60,12 @@ export const BusinessListItemWithConnections = (props: BusinessListWithConnectio
 
         {connectCallbackClick && (
           <Button
+            disabled={isButtonDisabled}
             isLoading={isButtonLoading}
             onClick={connectCallbackClick}
-            type={btnType ?? ButtonTypes.primary}
-            size={btnType === ButtonTypes.muted ? ButtonSizes.medium : ButtonSizes.extraLarge}
+            {...(btnType === ButtonTypes.muted
+              ? ({ type: ButtonTypes.muted, size: ButtonSizes.extraLarge } as const)
+              : ({ type: btnType ?? ButtonTypes.primary, size: ButtonSizes.extraLarge } as const))}
             iconRight={IconNames.arrowRight}
           >
             {'Connect'}
