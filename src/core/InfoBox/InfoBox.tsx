@@ -23,6 +23,7 @@ import { InfoBoxBody } from '@vanguard/InfoBox/InfoBoxBody/InfoBoxBody';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, LinkReplacements, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React, { useEffect, useState } from 'react';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 
 import styles from './InfoBox.module.scss';
 
@@ -55,6 +56,7 @@ export interface InfoBoxProps {
 
 export const InfoBox = (props: InfoBoxProps) => {
   const [open, setOpen] = useState(true);
+  const toneGlyphOnly = useVanguardBehaviour('infoBox.toneGlyphOnly');
   const {
     type,
     title,
@@ -152,10 +154,10 @@ export const InfoBox = (props: InfoBoxProps) => {
             {/* warn sits in a filled triangle (styles), the other types in Icon's filled circle */}
             <Icon
               testId={'info-box-icon'}
-              className={classNames(type === 'warn' && styles.warnTriangle)}
+              className={classNames(toneGlyphOnly && styles.glyphOnly, type === 'warn' && !toneGlyphOnly && styles.warnTriangle)}
               type={IconSize.small}
               color={infoBoxData.color}
-              hasCircle={type !== 'warn'}
+              hasCircle={type !== 'warn' && !toneGlyphOnly}
               fillColor={infoBoxData.iconColor}
             >
               {infoBoxData.icon}
@@ -165,6 +167,8 @@ export const InfoBox = (props: InfoBoxProps) => {
             <AnimatedConditional condition={!!title}>
               <Text
                 testId={'info-box-title'}
+                className={styles.title}
+                style={{ display: 'block', fontWeight: 'var(--vanguard-info-box-title-weight, 500)' }}
                 type={TextTypes.text}
                 fontWeight={FontWeights.medium}
                 replacements={replacements}
@@ -175,13 +179,13 @@ export const InfoBox = (props: InfoBoxProps) => {
             </AnimatedConditional>
 
             <Collapse open={!!description}>
-              <div className={classNames(!!title ? mt1 : undefined)}>
+              <div className={classNames(styles.description, !!title ? mt1 : undefined)}>
                 <InfoBoxBody description={description} replacements={replacements} links={links} />
               </div>
             </Collapse>
 
             <Render if={!!negative || !!positive}>
-              <div className={classNames(dFlex, justifyContentBetween, flexWrap, pt2, gap1)}>
+              <div className={classNames(styles.actions, dFlex, justifyContentBetween, flexWrap, pt2, gap1)}>
                 <Render if={!!positive}>
                   <Button
                     type={positive?.type ?? ButtonTypes.primary}
