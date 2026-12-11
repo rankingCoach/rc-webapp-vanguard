@@ -5,7 +5,7 @@
  *   src/vanguard-config/vanguard-tokens.generated.css         cascade layers + presets' token part (library bundle)
  *   src/vanguard-config/vanguard-tokens.wordpress.generated.css  same, classic when no preset is set (WordPress bundle)
  *
- * Token model: a component reads `var(--vgk-x, <classic>)`, the classic expression being the exact 4.x text. Classic is
+ * Token model: a component reads `var(--<knob>, <classic>)`, the classic expression being the exact 4.x text. Classic is
  * therefore "the token is unset": the fallback is evaluated on the element itself, exactly as before. The default skin
  * sets the token on :root in @layer vanguard.defaults; the classic preset resets it to `initial` (guaranteed-invalid,
  * so the fallback applies again) in @layer vanguard.preset; a consumer's .vanguard/tokens.css sets it in
@@ -46,6 +46,12 @@ const renderTs = (registry) => {
   const lines = [`// ${HEADER}`, ''];
   for (const c of used) lines.push(`import type { ${components[c].propsType} } from '${components[c].module}';`);
   if (used.length) lines.push('');
+  const sw = registry.switch;
+  lines.push('/** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */');
+  lines.push(
+    `export const VANGUARD_PRESET_SWITCH = { element: ${lit(sw.element)}, attribute: ${lit(sw.attribute)}, presence: ${lit(sw.presence)} } as const;`,
+    '',
+  );
   lines.push(`export type VanguardKnobId =${ids.length ? ids.map((id) => `\n  | ${lit(id)}`).join('') : ' never'};`, '');
   lines.push('/** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */');
   lines.push('export const VANGUARD_TOKEN_KNOBS = {');
@@ -82,21 +88,35 @@ const renderTs = (registry) => {
   return lines.join('\n').replace(/\{ {2}\}/g, '{}').replace(/\{ \}/g, '{}');
 };
 
+/** Where the token layers declare: the switch element, with the selector that turns the default look on. */
+export const switchSelectors = (sw, wordpress) => {
+  const el = sw.element === 'body' ? 'body' : ':root';
+  if (sw.presence) {
+    // presence mode (e.g. the design language's body[data-design-language]): same in both bundles
+    const on = `${el}[${sw.attribute}]`;
+    return { scope: el, defaults: sw.presence === 'default' ? on : `${el}:not([${sw.attribute}])` };
+  }
+  // value mode: absent = the bundle default (library: default look, WordPress: classic, D7.3)
+  return { scope: el, defaults: wordpress ? `${el}[${sw.attribute}='default']` : el, classicReset: wordpress ? null : `${el}[${sw.attribute}='classic']` };
+};
+
 const renderCss = (registry, wordpress) => {
   const tokens = changed(registry.knobs.filter((k) => k.kind === 'token'));
-  const classicSelector = wordpress ? ":root:not([data-vg-preset='default'])" : ":root[data-vg-preset='classic']";
+  const sel = switchSelectors(registry.switch, wordpress);
   const lines = [
     `/* ${HEADER} */`,
-    `/* ${wordpress ? 'WordPress bundle: classic unless data-vg-preset="default".' : 'Library bundle: default skin unless data-vg-preset="classic".'} */`,
+    `/* ${wordpress ? 'WordPress bundle' : 'Library bundle'}; default look on ${sel.defaults}${sel.classicReset ? ` unless ${sel.classicReset}` : ''}. A project's .vanguard/tokens.css declares on ${sel.scope} in @layer vanguard.config. */`,
     LAYERS,
   ];
   if (tokens.length) {
-    lines.push('@layer vanguard.defaults {', '  :root {');
+    lines.push('@layer vanguard.defaults {', `  ${sel.defaults} {`);
     for (const k of tokens) lines.push(`    ${k.var}: ${k.default};`);
     lines.push('  }', '}');
-    lines.push('@layer vanguard.preset {', `  ${classicSelector} {`);
-    for (const k of tokens) lines.push(`    ${k.var}: initial;`);
-    lines.push('  }', '}');
+    if (sel.classicReset) {
+      lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
+      for (const k of tokens) lines.push(`    ${k.var}: initial;`);
+      lines.push('  }', '}');
+    }
   }
   return `${lines.join('\n')}\n`;
 };

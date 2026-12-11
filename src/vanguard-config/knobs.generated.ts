@@ -2,6 +2,9 @@
 
 import type { ButtonProps } from '../core/Button/Button';
 
+/** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */
+export const VANGUARD_PRESET_SWITCH = { element: 'html', attribute: 'data-vg-preset', presence: null } as const;
+
 export type VanguardKnobId =
   | 'button.radius'
   | 'button.cornerShape'

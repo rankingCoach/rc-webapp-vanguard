@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { VanguardTypographyContext } from '../../primitives/react/typography-context';
 import { resolveVanguardConfig, type VanguardProjectConfig } from '../../vanguard-config/vanguard-config';
-import { useVanguardPresetAttribute, VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
+import { useVanguardPresetSwitch, VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
 import type { VanguardStore } from '../_internal/store-contract';
 import { VanguardStoreProvider } from '../VanguardStoreProvider/VanguardStoreProvider';
 
@@ -14,7 +14,8 @@ export interface VanguardThemeProviderProps {
   store?: VanguardStore | null;
   /**
    * The project's `.vanguard` config (`defineVanguardConfig` from `@rankingcoach/vanguard/config`): preset, component
-   * default props and behaviour knobs. Also sets `<html data-vg-preset>` for the token CSS. Omitted: nothing changes.
+   * default props and behaviour knobs. With `preset` it sets the DOM switch the token CSS reads (`<html data-vg-preset>`
+   * today); without, it follows that switch as the app sets it. Omitted: the DOM is untouched and nothing changes.
    */
   config?: VanguardProjectConfig;
 }
@@ -27,8 +28,12 @@ export interface VanguardThemeProviderProps {
  */
 export const VanguardThemeProvider = (props: VanguardThemeProviderProps) => {
   const { config } = props;
-  const resolved = useMemo(() => (config ? resolveVanguardConfig(config) : undefined), [config]);
-  useVanguardPresetAttribute(resolved?.preset);
+  // config.preset drives the DOM switch; a config without preset follows it (e.g. the app's design-language flag)
+  const active = useVanguardPresetSwitch(config?.preset, config !== undefined && config.preset === undefined);
+  const resolved = useMemo(
+    () => (config ? resolveVanguardConfig({ ...config, preset: active ?? undefined }) : undefined),
+    [config, active],
+  );
 
   const typography = (
     <VanguardTypographyContext.Provider value="vanguard">{props.children}</VanguardTypographyContext.Provider>

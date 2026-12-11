@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 
 import styles from '@vanguard/Button/Button.module.scss';
-import { render } from '@test-utils/test-utils';
+import { act, render } from '@test-utils/test-utils';
 import { Button, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
@@ -10,7 +10,16 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
 import { VANGUARD_PRESETS } from './knobs.generated';
 import { defineVanguardConfig, resolveVanguardConfig, type VanguardProjectConfig } from './vanguard-config';
-import { useComponentDefaults, useVanguardBehaviour, VANGUARD_PRESET_ATTRIBUTE } from './vanguard-config-context';
+import {
+  readPresetSwitch,
+  subscribePresetSwitch,
+  useComponentDefaults,
+  useVanguardBehaviour,
+  useVanguardPreset,
+  VANGUARD_PRESET_ATTRIBUTE,
+  type VanguardPresetSwitch,
+  writePresetSwitch,
+} from './vanguard-config-context';
 
 /**
  * .vanguard config engine (5.0, G3-CONFIG-ENGINE): resolution, the default-prop and behaviour hooks, the preset
@@ -28,6 +37,10 @@ const DefaultsProbe = ({ props, name = 'Button' }: { props: Record<string, unkno
 };
 const LegacyProbe = () => {
   seen.push(useThemeDefaultProps({ size: undefined } as Record<string, unknown>, 'MuiButton'));
+  return null;
+};
+const PresetProbe = () => {
+  seen.push(useVanguardPreset());
   return null;
 };
 const BehaviourProbe = () => {
@@ -138,9 +151,71 @@ describe('preset attribute', () => {
     expect(html.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('default');
   });
 
-  test('a config without preset sets the bundle default', () => {
-    render(<VanguardThemeProvider config={{}}>x</VanguardThemeProvider>);
-    expect(html.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('default');
+  test('a config without preset writes nothing and resolves the bundle default', () => {
+    render(
+      <VanguardThemeProvider config={{}}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(html.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
+    expect(seen.at(-1)).toBe('default');
+  });
+
+  test('a config without preset follows the switch when something else sets it (external driver)', async () => {
+    render(
+      <VanguardThemeProvider config={{ behaviour: {} }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    await act(async () => html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'classic'));
+    expect(seen.at(-1)).toBe('classic');
+    await act(async () => html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'default'));
+    expect(seen.at(-1)).toBe('default');
+    await act(async () => html.removeAttribute(VANGUARD_PRESET_ATTRIBUTE));
+    expect(seen.at(-1)).toBe('default');
+  });
+
+  test('an external switch already set before mount is read on the first render', () => {
+    html.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'classic');
+    render(
+      <VanguardThemeProvider config={{}}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen[0]).toBe('classic');
+  });
+});
+
+describe('presence-mode switch (the design language: body[data-design-language] present = default look)', () => {
+  const DL: VanguardPresetSwitch = { element: 'body', attribute: 'data-design-language', presence: 'default' };
+  afterEach(() => document.body.removeAttribute(DL.attribute));
+
+  test('reads: attribute present = default, absent = classic', () => {
+    expect(readPresetSwitch(DL)).toBe('classic');
+    document.body.setAttribute(DL.attribute, '');
+    expect(readPresetSwitch(DL)).toBe('default');
+  });
+
+  test('writes and undoes: classic removes the attribute, default adds it, undo restores', () => {
+    document.body.setAttribute(DL.attribute, '');
+    const undo = writePresetSwitch('classic', DL);
+    expect(document.body.hasAttribute(DL.attribute)).toBe(false);
+    undo();
+    expect(document.body.hasAttribute(DL.attribute)).toBe(true);
+    const undo2 = writePresetSwitch('default', DL);
+    expect(document.body.hasAttribute(DL.attribute)).toBe(true);
+    undo2();
+  });
+
+  test('notices an external flip (the app toggling the flag)', async () => {
+    const calls: (string | null)[] = [];
+    const stop = subscribePresetSwitch(() => calls.push(readPresetSwitch(DL)), DL);
+    document.body.toggleAttribute(DL.attribute, true);
+    await Promise.resolve();
+    document.body.toggleAttribute(DL.attribute, false);
+    await Promise.resolve();
+    stop();
+    expect(calls).toEqual(['default', 'classic']);
   });
 });
 
