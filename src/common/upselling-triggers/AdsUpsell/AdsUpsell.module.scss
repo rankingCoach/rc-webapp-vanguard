@@ -1,0 +1,25 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+// The "Recommendation" ribbon wraps around the card's left edge, as on the former frosted panel: the card must not
+// clip it (doubled selector: SurfaceCard sets overflow: hidden with the same specificity).
+.card.card {
+  min-width: 0;
+  overflow: visible;
+  border-radius: $x3;
+}
+
+// The ribbon is absolutely positioned (16px left of and 24px below this section's corner): the section anchors it and
+// keeps the frosted panel's padding, so the ribbon sits on the card edge and the content starts below it.
+.recommendation {
+  position: relative;
+  padding: $x6 $x8;
+
+  @include media("<desktop") {
+    padding: $x4;
+  }
+
+  @include media("<tablet") {
+    padding: $x3;
+  }
+}
