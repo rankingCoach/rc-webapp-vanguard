@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (71)
+## Pairs (76)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,10 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.selectionInk` | `--dl-selection-ink` | `#00495d` | `#6db3ff` | light-dark() |
 | `dl.selectionPressed` | `--dl-selection-pressed` | `#c8e6ee` | `#00369e` | light-dark() |
 | `dl.lineFallback` | `--dl-line-fallback` | `#e6eaf0` | `#263349` | light-dark() |
+| `dl.hiFallback` | `--dl-hi-fallback` | `#ffb800` | `#ffcf5e` | light-dark() |
+| `dl.hiOnFallback` | `--dl-hi-on-fallback` | `#2b1d00` | `#090d17` | light-dark() |
+| `dl.hiSoftFallback` | `--dl-hi-soft-fallback` | `#fff1cc` | `#464438` | light-dark() |
+| `dl.hiStrongFallback` | `--dl-hi-strong-fallback` | `#8c6500` | `#ffe7ab` | light-dark() |
 | `dl.warnFg` | `--dl-warn-fg` | `#9a5806` | `#ef8700` | light-dark() |
 | `dl.warnSoftBase` | `--dl-warn-soft-base` | `#db7d0a` | `#ef8700` | light-dark() |
 | `dl.okFg` | `--dl-ok-fg` | `#137a2a` | `#36c34f` | light-dark() |
@@ -44,6 +48,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.scoreExcellentFg` | `--dl-score-excellent-fg` | `#137a2a` | `#36c34f` | light-dark() |
 | `dl.dataAlt` | `--dl-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
 | `dl.dataAltStrong` | `--dl-data-alt-strong` | `#5b35b5` | `#93a1ff` | light-dark() |
+| `dl.shadowColor` | `--dl-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.popShadowColor` | `--dl-pop-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
 | `dl.overlayColor` | `--dl-overlay-color` | `#263349` | `#090d17` | light-dark() |
 | `dl.loaderOverlayColor` | `--dl-loader-overlay-color` | `#ffffff` | `#18212f` | light-dark() |
