@@ -165,7 +165,7 @@ export const Showcase: React.FC = () => {
               <Button onClick={() => setSnackbarOpen(true)}>Show Snackbar</Button>
               <Snackbar
                 open={snackbarOpen}
-                onClose={() => setSnackbarOpen(false)}
+                onOpenChange={(open) => { if (!open) { setSnackbarOpen(false); } }}
                 message="This is a snackbar notification"
                 autoHideDuration={3000}
               />

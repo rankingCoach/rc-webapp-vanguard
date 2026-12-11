@@ -54,13 +54,13 @@ describe('Snackbar without MUI: MUI-only props are ignored with a dev warning', 
     });
   }
 
-  it('modelled behaviour still runs next to ignored props (auto-hide timeout reaches onClose)', () => {
+  it('modelled behaviour still runs next to ignored props (auto-hide timeout reaches onOpenChange)', () => {
     vi.useFakeTimers();
-    const onClose = vi.fn();
-    render(<Snackbar open message="Saved" autoHideDuration={500} onClose={onClose} {...(IGNORED as object)} />);
+    const onOpenChange = vi.fn();
+    render(<Snackbar open message="Saved" autoHideDuration={500} onOpenChange={onOpenChange} {...(IGNORED as object)} />);
     act(() => vi.advanceTimersByTime(500));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onClose.mock.calls[0][1]).toBe('timeout');
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange.mock.calls[0]).toEqual([false, { reason: 'timeout', source: 'programmatic', event: undefined }]);
   });
 
   it('modelled props only: no warning', () => {

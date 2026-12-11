@@ -1,6 +1,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '../../../test-utils/test-utils';
+import { LEGACY_REASON_TO_CHANGE_REASON } from '../../primitives/core/change-details';
 import { SnackbarMuiReference } from './_Snackbar.mui-reference';
 import { Snackbar } from './Snackbar';
 
@@ -18,7 +19,7 @@ type SnackbarRootPropsDomain = [
 /**
  * Differential parity, jsdom: Vanguard Snackbar / SnackbarRoot on the own core vs the frozen MUI 9.5 implementation.
  * Same props and timeline (open → enter transition → auto-hide timer, hover / focus / window-blur pause and resume,
- * Escape, click-away, exit) → same document and onClose calls. Canonical form: emotion classes, own-core markers and
+ * Escape, click-away, exit) → same document and close requests. Canonical form: emotion classes, own-core markers and
  * attribute / style / class order normalised; values and structure must match.
  */
 type Impl = 'mui' | 'own';
@@ -104,12 +105,21 @@ const runSteps = (steps: Step[], rerender: (open: boolean) => void, log: string[
 const goSnackbar = (impl: Impl, props: Record<string, unknown>, steps: Step[], children = true) => {
   vi.useFakeTimers();
   const log: string[] = [];
-  const C = (impl === 'mui' ? SnackbarMuiReference : Snackbar) as React.ElementType;
-  const tree = (open: boolean) => (
-    <C open={open} onClose={(_e: unknown, reason: string) => log.push(`close:${reason}`)} {...props}>
-      {children ? <div className="content">{'Saved'}</div> : undefined}
-    </C>
-  );
+  const content = children ? <div className="content">{'Saved'}</div> : undefined;
+  const tree = (open: boolean) =>
+    impl === 'mui' ? (
+      <SnackbarMuiReference
+        open={open}
+        onClose={(_event, reason) => log.push(`false:${LEGACY_REASON_TO_CHANGE_REASON[reason]}`)}
+        {...props}
+      >
+        {content}
+      </SnackbarMuiReference>
+    ) : (
+      <Snackbar open={open} onOpenChange={(next, { reason }) => log.push(`${next}:${reason}`)} {...props}>
+        {content}
+      </Snackbar>
+    );
   const view = render(tree(false));
   const trace = runSteps(steps, (open) => view.rerender(tree(open)), log);
   view.unmount();
@@ -148,8 +158,8 @@ describe('Snackbar own core equals MUI', () => {
       { autoHideDuration: 3000, disableWindowBlurListener: true },
       [['open'], ['advance', 500], ['windowBlur'], ['advance', 2600]],
     ],
-    ['Escape closes with escapeKeyDown', {}, [['open'], ['advance', 300], ['escape']]],
-    ['click-away closes with clickaway', {}, [['open'], ['advance', 300], ['clickaway']]],
+    ['Escape requests close with escape-key', {}, [['open'], ['advance', 300], ['escape']]],
+    ['click-away requests close with outside-press', {}, [['open'], ['advance', 300], ['clickaway']]],
     [
       'anchorOrigin top right',
       { anchorOrigin: { vertical: 'top', horizontal: 'right' }, autoHideDuration: 3000 },
