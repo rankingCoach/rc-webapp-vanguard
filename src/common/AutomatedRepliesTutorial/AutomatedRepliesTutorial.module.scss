@@ -1,0 +1,54 @@
+@import "@styles/spacings";
+@import '@styles/media-mixins';
+
+.tutorial-container {
+    display: flex;
+    gap: $x2;
+
+    @include media('<tablet') {
+        flex-direction: column;
+    }
+
+    .tutorial-card {
+        flex: 1;
+
+        .card-animation {
+            border-radius: $x1;
+        }
+    }
+
+    &.cards {
+        display: grid;
+
+        @include media('<tablet') {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tutorial-card {
+            background-color: var(--fn-bg);
+            border-radius: $x3;
+            overflow: hidden;
+
+            .card-animation {
+                border-radius: 0;
+            }
+
+            .tutorial-card-details {
+                padding: $x3 $x4;
+            }
+        }
+
+        .card1 {
+            grid-column: span 2;
+        }
+
+        .card2 {
+            grid-column: span 1;
+        }
+
+        .card3 {
+            grid-column: span 1;
+        }
+    }
+}
