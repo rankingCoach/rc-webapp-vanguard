@@ -1,0 +1,19 @@
+@import "../accent";
+
+// GST-33 `.hi-spark` (16 px, glyph 10 px) and `.hi-spark.s20` (20 px, glyph 12 px)
+.disc {
+  display: inline-grid;
+  place-items: center;
+  width: $x2;
+  height: $x2;
+  border-radius: 50%;
+  background: var(--dl-hi);
+  color: var(--dl-hi-on);
+  flex: none;
+  vertical-align: middle;
+}
+
+.large {
+  width: $x2_5;
+  height: $x2_5;
+}

@@ -1,0 +1,11 @@
+@import "@styles/spacings";
+
+// Ado's mark beside the sentence, centred under the overlay's text; a long translation wraps beside the mark.
+.note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $x0_5;
+  margin-top: $x0_5;
+  text-align: left;
+}

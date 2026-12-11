@@ -55,6 +55,21 @@
       opacity: 1;
     }
   }
+
+  &.colorful {
+    background-color: transparent;
+    border-color: transparent;
+    cursor: default;
+
+    &:hover {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .link {
+      display: none;
+    }
+  }
 }
 
 /**

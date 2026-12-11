@@ -1,0 +1,53 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
+
+// `.modal` lands on the `.rc-modal` overlay and exists only to give `.body` and `.headerText` a two-class
+// selector. `.modal-body` carries its own padding as a single class and vanguard's stylesheet is imported LAST
+// (src/app/main.tsx), so a one-class selector here would lose on source order. Vanguard's own EditModal nests
+// for exactly this reason.
+.modal {
+  // Vanguard's EditModal sets these three sides only, leaving `.modal-body`'s own bottom padding in place.
+  .body {
+    padding-top: $x2;
+    padding-left: $x4;
+    padding-right: $x4;
+
+    // Direct children get a second inset, as they do in vanguard's EditModal, so a dialog swapped onto this
+    // component keeps the spacing every other edit dialog in the app has. Dropped below the tablet
+    // breakpoint, where the panel is narrow enough that the body padding is the whole margin.
+    > div {
+      padding: $x2 $x4;
+    }
+
+    @include media("<tablet") {
+      > div {
+        padding: unset;
+      }
+    }
+
+    // Design language (P24, SWP-26): the panel's 24 px are the whole margin; head, body and actions are 16 px apart
+    // through the panel's gap, so neither the body's own top and side padding nor the second inset stays
+    @include design-language {
+      padding-top: 0;
+      padding-left: $x3;
+      padding-right: $x3;
+
+      > div {
+        padding: 0;
+      }
+    }
+  }
+
+  // Design language (P25): the title at the left like every dialog head
+  .headerText {
+    @include design-language {
+      text-align: left;
+    }
+  }
+
+  .headerText {
+    width: 100%;
+    text-align: center;
+  }
+}

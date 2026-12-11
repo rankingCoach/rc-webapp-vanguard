@@ -72,7 +72,7 @@ export const OpeningTimesItem = (props: OpeningTimesItemProps) => {
 const TextOT = ({ children, className, translate }: { children: string; className?: string; translate?: boolean }) => {
   return (
     <div className={className}>
-      <Text translate={translate} color={'--n700'} type={TextTypes.textHelp} textWrap={'no-wrap'}>
+      <Text translate={translate} color={'--fn-fg'} type={TextTypes.textHelp} textWrap={'no-wrap'}>
         {children}
       </Text>
     </div>

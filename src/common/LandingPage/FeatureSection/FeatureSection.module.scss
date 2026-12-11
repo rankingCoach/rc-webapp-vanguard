@@ -1,0 +1,81 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.featureSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: $x8;
+  padding: $x8 0;
+
+  .content {
+    background: linear-gradient(146deg, rgba(var(--fn-bg-var-rgb), 0.50) 17.27%, var(--fn-bg-var) 83.39%);
+    border-radius: $x4;
+    gap: $x3;
+    padding: $x3;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    @include media('>=tablet') {
+      flex-direction: row;
+    }
+
+    &.reversed {
+      @include media('>=tablet') {
+        flex-direction: row-reverse;
+      }
+    }
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: $x1;
+    width: 100%;
+
+    @include media('>=tablet') {
+      flex: 1 1 50%;
+      min-width: 0;
+    }
+  }
+
+  .accordionWrapper {
+
+    // Hide Material-UI Accordion default divider line
+    &>div:before {
+      display: none;
+      background-color: transparent;
+    }
+  }
+
+  .img {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    object-position: center;
+    animation: fadeInImage 0.4s ease-in-out;
+    padding: $x2;
+
+    @include media('>=tablet') {
+      flex: 1 1 50%;
+      min-width: 0;
+      max-width: none;
+    }
+  }
+}
+
+@keyframes fadeInImage {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

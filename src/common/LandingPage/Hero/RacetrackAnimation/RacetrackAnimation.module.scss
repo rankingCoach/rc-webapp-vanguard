@@ -1,0 +1,32 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trackSvg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  /* Responsive sizing */
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+
+  /* Maintain aspect ratio matching viewBox (1335x688) */
+  aspect-ratio: 1335 / 688;
+
+  @include media('>mobile') {
+    width: 90%;
+    max-width: 1000px;
+  }
+}

@@ -1,42 +1,180 @@
 @import "@styles/color-functions";
-@import "./src/styles/spacings";
-@import './src/styles/media-mixins';
+@import "@styles/spacings";
+@import '@styles/media-mixins';
 
-.recommendation-card {
+/* Common styles for both open and closed states */
+.recommendationCard {
     border-radius: $x3;
+    width: 100%;
     border: 1px solid var(--a1-100);
     background: var(--fn-bg);
     box-shadow: 0px 0px 0px 3px rc_transparent(--a1100, 0.25);
-    padding: $x6;
     position: relative;
     overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+}
 
-    @include media("<=mobile") {
-        padding: $x3;
-    }
+/* Open state specific styles */
+.openCard {
+  padding: $x6;
 
-    .recommendation-badge {
-        background-color: var(--sc-charts-01-op10);
-        border-radius: 100px;
-        width: fit-content;
-        padding: $x1 $x1_5 $x1 $x1;
-        display: flex;
-    }
+  @include media("<=mobile") {
+    padding: $x3 $x3 $x6;
+  }
+}
 
-    .learn-more-button {
-        background: var(--n800);
-        padding: 4px 16px;
-        border-radius: 24px;
-        position: absolute;
-        bottom: $x1;
-        right: $x1;
-        cursor: pointer;
-        display: flex;
-    }
+.flexContainer {
+  display: flex;
+  gap: $x2;
+}
 
-    .card-illustration {
-        @include media("<tablet") {
-            display: none;
-        }
+.contentContainer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.recommendationBadge {
+  background-color: var(--sc-charts-01-op10);
+  border-radius: 100px;
+  width: fit-content;
+  padding: $x1 $x1_5 $x1 $x1;
+  display: flex;
+  margin-bottom: $x2;
+}
+
+.title {
+  margin-bottom: 0;
+}
+
+.description {
+  margin-top: $x1_75;
+  margin-bottom: $x2;
+  color: var(--fn-fg-light);
+}
+
+.learnMoreButton {
+    background: var(--fn-fg);
+    padding: $x1 $x1_75;
+    border-radius: 24px;
+    position: absolute;
+    bottom: $x1;
+    right: $x1;
+    cursor: pointer;
+    display: flex;
+}
+
+.cardIllustration {
+  max-width: 400px;
+  height: auto;
+  flex: 0 0 auto;
+  align-self: center;
+
+  @include media("<tablet") {
+    display: none;
+  }
+}
+
+/* Closed state specific styles */
+.closedCard {
+  padding: $x3;
+  display: flex;
+  //justify-content: center;
+  align-items: center;
+}
+
+.closedFlexContainer {
+  display: flex;
+  align-items: center;
+  gap: $x3;
+}
+
+.iconContainer {
+  width: 24px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.closedContentContainer {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+/* Details view styles */
+.detailsContainer {
+  padding: $x3;
+  position: relative;
+  min-height: 150px;
+  width: 100%;
+}
+
+/* No border variant */
+.recommendationCardNoBorder {
+  border: none;
+}
+
+/* Close button styles */
+.closeButton {
+    position: absolute;
+    top: $x1_75;
+    right: $x1_75;
+    cursor: pointer;
+    z-index: 10;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--fn-bg-var);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+        background-color: rc_transparent(--fn-bg-disabled, 0.05);
     }
+}
+
+.closeButtonMuted {
+    position: absolute;
+    top: $x1_75;
+    right: $x1_75;
+    z-index: 10;
+    display: flex;
+}
+
+/* Animation container */
+.animatedContainer {
+  width: 100%;
+  display: flex;
+  position: relative;
+  will-change: opacity, transform, height;
+  min-height: 80px; /* Ensures consistent height during animation */
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
+.animatedItem {
+  width: 100%;
+  position: relative;
+  will-change: opacity, transform, height;
+  transition: all 0.3s ease;
+
+  @include media('<=mobile') {
+    flex-direction: column;
+    gap: $x2;
+  }
+}
+
+/* Wrapper for the vanguard AiGlow around the card (`useAiGlow` prop). Vanguard's .grad_GO is
+   inline-flex (shrink-to-fit), so the wrapper must be forced to full width. Zeroing the two
+   --ai-* variables (consumed by vanguard's .grad_GO CSS) removes the glow's hard ring — the
+   4px stroke around the card and the 6px gradient overhang — leaving only the soft blurred halo. */
+.aiGlow {
+  width: 100%;
+  --ai-border-size: 0px;
 }

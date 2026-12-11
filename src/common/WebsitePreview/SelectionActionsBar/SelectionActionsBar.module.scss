@@ -1,0 +1,17 @@
+@import "@styles/spacings";
+
+.aiGlow {
+    // Size the glow wrapper to its content so the pill hugs the buttons.
+    display: inline-block;
+}
+
+.selectionActionsBar {
+    display: inline-flex;
+    align-items: center;
+    gap: $x0_5;
+    padding: $x0_5;
+    // Fully rounded ends — a pill. Matches the AiGlow borderRadius so the glow traces the pill edge.
+    border-radius: 999px;
+    background: var(--fn-bg);
+    white-space: nowrap;
+}

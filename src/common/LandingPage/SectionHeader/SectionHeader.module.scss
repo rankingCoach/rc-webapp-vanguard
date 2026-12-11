@@ -1,0 +1,29 @@
+@import '@styles/spacings';
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $x2;
+
+  &.alignLeft {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .badge {
+    padding: ($x1 + $x0_25) $x2;
+    border-radius: $x4;
+  }
+
+  .primaryBadge {
+    background: rgba(var(--p500-rgb), 0.2);
+    color: var(--n000);
+  }
+
+  .infoBadge {
+    background: var(--i100);
+    color: var(--i900);
+  }
+}
