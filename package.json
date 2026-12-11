@@ -905,6 +905,10 @@
       "types": "./dist/subpaths/common/LocationServiceAreasList.d.ts",
       "import": "./dist/subpaths/common/LocationServiceAreasList.js"
     },
+    "./common/MediaCardSkeleton": {
+      "types": "./dist/subpaths/common/MediaCardSkeleton.d.ts",
+      "import": "./dist/subpaths/common/MediaCardSkeleton.js"
+    },
     "./common/MediaOptionTiles": {
       "types": "./dist/subpaths/common/MediaOptionTiles.d.ts",
       "import": "./dist/subpaths/common/MediaOptionTiles.js"
