@@ -4,7 +4,7 @@ import { SelectOptionProp } from "@vanguard/Select/Select";
 export const SelectAValueFromPicker: Story = {
   args: {
     hourListType: "quarter",
-    onChange: createMockOnChange(),
+    onValueChange: createMockOnChange(),
     testId: "time-picker-test-id",
     value: "03:00",
   },
