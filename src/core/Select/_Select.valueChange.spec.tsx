@@ -1,0 +1,92 @@
+import '@testing-library/jest-dom/vitest';
+import { fireEvent, render, screen, within } from '@test-utils/test-utils';
+import userEvent from '@testing-library/user-event';
+import { expect, it, vi } from 'vitest';
+
+import { Select as WordPressSelect } from '../../wordpress/Select';
+import { Select, type SelectOptionProp, type SelectProps } from './Select';
+
+const options: SelectOptionProp[] = [
+  { key: 0, value: 'apple', title: 'Apple' },
+  { key: 1, value: 'banana', title: 'Banana' },
+];
+
+const open = async () => {
+  await userEvent.click(screen.getByRole('combobox'));
+  return screen.findByRole('listbox');
+};
+
+it('reports a pointer selection with the option value, metadata and original DOM event', async () => {
+  const onValueChange = vi.fn();
+  render(<Select options={options} onValueChange={onValueChange} />);
+  const listbox = await open();
+  const banana = within(listbox).getByRole('option', { name: 'Banana' });
+  const click = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 });
+  fireEvent(banana, click);
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'banana',
+    expect.objectContaining({ reason: 'item-press', source: 'mouse', event: click, option: options[1] }),
+  );
+  expect(screen.getByRole('combobox')).toHaveTextContent('Banana');
+});
+
+it('reports Enter on an open option with the original keyboard event', async () => {
+  const onValueChange = vi.fn();
+  render(<Select options={options} onValueChange={onValueChange} />);
+  const listbox = await open();
+  const banana = within(listbox).getByRole('option', { name: 'Banana' });
+  banana.focus();
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Enter' });
+  fireEvent(banana, event);
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'banana',
+    expect.objectContaining({ reason: 'item-press', source: 'keyboard', event, option: options[1] }),
+  );
+});
+
+it('leaves the selected display, menu and form value in place when canceled', async () => {
+  const onValueChange = vi.fn((_value, details) => details.cancel?.());
+  const setStateValue = vi.fn();
+  const formconfig = { _inputRef: { current: null }, stateValue: null, setStateValue };
+  render(<Select options={options} value="apple" formconfig={formconfig as any} onValueChange={onValueChange} />);
+  const combo = screen.getByRole('combobox');
+  const listbox = await open();
+  await userEvent.click(within(listbox).getByRole('option', { name: 'Banana' }));
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'banana',
+    expect.objectContaining({ canceled: true, option: options[1] }),
+  );
+  expect(combo).toHaveTextContent('Apple');
+  expect(screen.getByRole('listbox')).toBeVisible();
+  expect(within(listbox).getByRole('option', { name: 'Apple' })).toHaveAttribute('aria-selected', 'true');
+  expect(setStateValue).not.toHaveBeenCalled();
+});
+
+it('reports a form value set by the host with noncancelable programmatic details', () => {
+  const onValueChange = vi.fn();
+  const formconfig = { _inputRef: { current: null }, stateValue: 'banana' };
+  render(<Select options={options} formconfig={formconfig as any} onValueChange={onValueChange} valueAsDefaultValue={false} />);
+
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'banana',
+    { reason: 'imperative', source: 'programmatic', event: undefined, option: options[1] },
+  );
+});
+
+it.each([
+  { name: '5.0', Picker: Select },
+  { name: '4.0 WordPress', Picker: WordPressSelect },
+])('keeps undefined and null empty in $name', ({ Picker }) => {
+  const { rerender } = render(<Picker options={options} value={undefined} />);
+  expect(screen.getByRole('combobox').textContent).toBe('\u200B');
+
+  // Null was accepted at runtime but is outside the public value type under strict null checks.
+  const legacyNull = null as unknown as SelectProps['value'];
+  rerender(<Picker options={options} value={legacyNull} />);
+  expect(screen.getByRole('combobox').textContent).toBe('\u200B');
+  rerender(<Picker options={options} value={legacyNull} valueAsDefaultValue={false} />);
+  expect(screen.getByRole('combobox').textContent).toBe('\u200B');
+});

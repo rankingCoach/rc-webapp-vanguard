@@ -3,7 +3,7 @@ import { dFlex, gap1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { translationService } from '@services/translation.service';
 import {
-  InputBase,
+  InputBaseControl,
   InputEventsProps,
   InputFormConfigProps,
   InputLabelProps,
@@ -16,7 +16,14 @@ import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContai
 import { Render } from '@vanguard/Render/Render';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
+import {
+  type ChangeDetails,
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 import { MenuOption } from '../../primitives/react/Menu/MenuOption';
+import type { SelectValueChangeRequest } from '../../primitives/react/TextField/SelectTextField';
 
 export type SelectOptionsComponentProps = Omit<SelectOptionProp, 'component'> & {
   selectedItem: SelectOptionProp | null;
@@ -38,7 +45,14 @@ export type SelectOnChange = (
   selectedValue?: SelectOptionProp,
 ) => void;
 
-type Props<T extends string = any> = {
+type SelectChangeReason = Parameters<SelectValueChangeRequest>[2];
+
+export type SelectValueChangeDetails<T extends string = any> = (
+  | ChangeDetails<SelectChangeReason>
+  | NonCancelableChangeDetails<'imperative'>
+) & { option: SelectOptionProp<T> };
+
+export type SelectProps<T extends string = any> = {
   testId?: string;
   className?: string;
   options?: SelectOptionProps<T>;
@@ -54,14 +68,15 @@ type Props<T extends string = any> = {
 } & InputPopoverProps &
   InputValueProps &
   InputLabelProps &
-  InputEventsProps &
+  Omit<InputEventsProps, 'onChange'> &
   InputFormConfigProps &
   InputSelectProps &
   InputSizeProps & {
-    onChange?: SelectOnChange;
+    onValueChange?: (value: T | number, details: SelectValueChangeDetails<T>) => void;
   };
-export type SelectProps<T extends string = any> = Props<T>;
-export const Select = (props: Props) => {
+
+type SelectControlProps = SelectProps & { onLegacyChange?: SelectOnChange };
+export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: SelectControlProps) => {
   const {
     className,
     options,
@@ -106,13 +121,28 @@ export const Select = (props: Props) => {
     setSelectedItemValue(selectedItem || null);
   }, [innerValue, options]);
 
+  const allowsSelectValueChange: SelectValueChangeRequest = (value, event, reason) => {
+    const option = options?.find((item) => item.value === value);
+    if (!option || !onValueChange) return true;
+    const details = Object.assign(detailsFromEvent(reason, event), { option }) as ChangeDetails<SelectChangeReason> & {
+      option: SelectOptionProp;
+    };
+    onValueChange(option.value, details);
+    return !details.canceled;
+  };
+
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
     setInnerValue(inputValue);
 
     const selectedItem = options?.find((option) => option.value === inputValue);
     if (selectedItem) {
-      props.onChange && props.onChange(e, selectedItem);
+      onLegacyChange?.(e, selectedItem);
+      // A form echo uses InputBase's event-shaped value without a native interaction.
+      if (e.type === undefined) {
+        const details = withoutCancel(detailsFromEvent('imperative') as ChangeDetails<'imperative'>);
+        onValueChange?.(selectedItem.value, { ...details, option: selectedItem });
+      }
       setAdornmentIndex(Number(selectedItem?.key));
       setSelectedItemValue(selectedItem);
     }
@@ -126,8 +156,9 @@ export const Select = (props: Props) => {
       data-slot="select"
       data-disabled={props.disabled ? '' : undefined}
     >
-      <InputBase
+      <InputBaseControl
         {...props}
+        onBeforeSelectValueChange={onValueChange ? allowsSelectValueChange : undefined}
         formFieldType={'Select'}
         value={innerValue}
         valueAsDefaultValue={valueAsDefaultValue}
@@ -204,7 +235,9 @@ export const Select = (props: Props) => {
               </Render>
             </MenuOption>
           ))}
-      </InputBase>
+      </InputBaseControl>
     </ComponentContainer>
   );
 };
+
+export const Select = (props: SelectProps) => <SelectControl {...props} />;

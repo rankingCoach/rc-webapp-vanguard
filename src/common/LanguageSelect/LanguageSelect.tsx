@@ -59,8 +59,8 @@ export const LanguageSelect = (props: LanguageSelectProps) => {
             ))
           : undefined
       }
-      onChange={(selectedLanguageEvent) => {
-        onChange(selectedLanguageEvent.target.value);
+      onValueChange={(value) => {
+        onChange(value);
       }}
     />
   );

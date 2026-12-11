@@ -44,10 +44,7 @@ const Harness = () => {
                 options={OPTIONS}
                 value={value}
                 translateOptions={false}
-                onChange={(
-                  _e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-                  selected?: { value?: unknown },
-                ) => setValue(String(selected?.value))}
+                onValueChange={(_value, { option: selected }) => setValue(String(selected?.value))}
               />
             </div>
           }

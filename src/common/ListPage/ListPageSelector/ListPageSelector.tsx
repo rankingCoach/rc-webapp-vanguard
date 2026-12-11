@@ -1,7 +1,7 @@
 import styles from './ListPageSelector.module.scss';
 import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
-import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
+import { Select, SelectOptionProp } from '@vanguard/Select/Select';
 import { useEffect, useState } from 'react';
 
 export interface ListPageSelectorProps extends ListPageListBinding {
@@ -14,9 +14,8 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
 
   const [value, setValue] = useState<string>('');
 
-  const handleSelectorChange: SelectOnChange = (event) => {
+  const handleSelectorChange = (newVal: string) => {
     if (!filter) return;
-    const newVal = event.target.value;
     setValue(newVal);
     listActions?.setFilter(filter.queryParam, newVal);
   };
@@ -48,7 +47,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
   return (
     <div className={styles.selector} key={value}>
       <Select
-        onChange={handleSelectorChange}
+        onValueChange={handleSelectorChange}
         options={mappedOptions}
         value={value}
         required={true}

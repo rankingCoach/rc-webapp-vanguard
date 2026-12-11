@@ -375,7 +375,7 @@ const TickingSelect = () => {
   useTicks(ticking);
   return (
     <div style={{ padding: 80, width: 320 }} data-testid={'tick-select'} onClickCapture={() => setTicking(true)}>
-      <Select options={selectOptions} value={'0'} onChange={() => undefined} />
+      <Select options={selectOptions} value={'0'} onValueChange={() => undefined} />
     </div>
   );
 };
