@@ -20,7 +20,7 @@ describe('PopoverModal on the own core', () => {
   it.each([false, true])('renderInPortal=%s: own popper and backdrop', async (renderInPortal) => {
     const view = render(
       <PopoverModal
-        isOpen
+        open
         anchorEl={anchor()}
         content={<p>{'card'}</p>}
         dimRestOfPage
@@ -39,7 +39,7 @@ describe('PopoverModal on the own core', () => {
   });
 
   it('centerPopover stays on the own popper (its modifiers are modelled)', async () => {
-    const view = render(<PopoverModal isOpen anchorEl={anchor()} content={<p>{'card'}</p>} centerPopover />);
+    const view = render(<PopoverModal open anchorEl={anchor()} content={<p>{'card'}</p>} centerPopover />);
     await act(async () => {
       await Promise.resolve();
     });
@@ -55,9 +55,9 @@ describe('PopoverModal on the own core', () => {
         centerPopover
         renderInPortal
         disableBackdropClick
-        isOpen
+        open
         content={<p>{'Create event'}</p>}
-        onClose={() => {}}
+        onOpenChange={() => {}}
         zIndex={7}
       />,
     );

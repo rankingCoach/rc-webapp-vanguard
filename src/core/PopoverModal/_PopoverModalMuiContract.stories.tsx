@@ -21,7 +21,7 @@ export default {
 
 type Story = StoryObj<typeof PopoverModal>;
 
-const onCloseSpy = fn();
+const onOpenChangeSpy = fn();
 
 const Harness = (props: Partial<PopoverModalProps>) => {
   const anchorRef = useRef<HTMLButtonElement>(null);
@@ -37,11 +37,12 @@ const Harness = (props: Partial<PopoverModalProps>) => {
         {'anchor'}
       </button>
       <PopoverModal
-        isOpen={Boolean(anchorEl)}
+        open={Boolean(anchorEl)}
         anchorEl={anchorEl}
         content={<div style={{ width: 200, height: 100, background: 'white' }}>{'popover content'}</div>}
-        onClose={() => {
-          onCloseSpy();
+        onOpenChange={(open, details) => {
+          if (open || details.canceled) return;
+          onOpenChangeSpy(open, details);
           setAnchorEl(null);
         }}
         {...props}
@@ -116,7 +117,7 @@ export const CenterPopoverOverlapsAnchorCentre: Story = {
 export const DimBackdropPaintAndMouseDownClose: Story = {
   render: () => <Harness dimRestOfPage renderInPortal />,
   play: async ({ canvasElement }) => {
-    onCloseSpy.mockClear();
+    onOpenChangeSpy.mockClear();
     const { popper } = await openPopover(canvasElement);
     const backdrop = getBackdrop() as HTMLElement;
 
@@ -133,7 +134,8 @@ export const DimBackdropPaintAndMouseDownClose: Story = {
     // the dim backdrop is what receives a pointer outside the card
     await expect(document.elementFromPoint(5, 5)).toBe(backdrop);
     await userEvent.pointer({ keys: '[MouseLeft>]', target: backdrop, coords: { x: 5, y: 5 } });
-    await expect(onCloseSpy).toHaveBeenCalledTimes(1);
+    await expect(onOpenChangeSpy).toHaveBeenCalledTimes(1);
+    await expect(onOpenChangeSpy).toHaveBeenCalledWith(false, expect.objectContaining({ reason: 'outside-press' }));
     await userEvent.pointer({ keys: '[/MouseLeft]' });
     await waitFor(() => expect(getPopper()).toBeNull(), SETTLE);
     await waitFor(() => expect(getBackdrop()).toBeNull(), SETTLE);
@@ -143,12 +145,12 @@ export const DimBackdropPaintAndMouseDownClose: Story = {
 export const NoBackdropOutsideClickKeepsOpen: Story = {
   render: () => <Harness />,
   play: async ({ canvasElement }) => {
-    onCloseSpy.mockClear();
+    onOpenChangeSpy.mockClear();
     await openPopover(canvasElement);
 
     await userEvent.pointer({ keys: '[MouseLeft]', target: canvasElement, coords: { x: 2, y: 2 } });
 
-    await expect(onCloseSpy).not.toHaveBeenCalled();
+    await expect(onOpenChangeSpy).not.toHaveBeenCalled();
     await expect(getPopper()).not.toBeNull();
   },
 };

@@ -37,7 +37,7 @@ const getBackdrop = () => screen.queryByTestId('popover-modal-backdrop');
 const renderModal = (props: Partial<PopoverModalProps> = {}) =>
   render(
     <div data-testid={'mount-point'}>
-      <PopoverModal isOpen content={<span>{'content'}</span>} {...props} />
+      <PopoverModal open content={<span>{'content'}</span>} {...props} />
     </div>,
   );
 
@@ -49,8 +49,8 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
   });
 
   describe('open state is derived from anchorEl', () => {
-    // CURRENT BEHAVIOUR (suspected bug): without an anchorEl the component returns null even when isOpen=true.
-    test('[bug-lock] isOpen=true without anchorEl renders nothing', () => {
+    // CURRENT BEHAVIOUR (suspected bug): without an anchorEl the component returns null even when open=true.
+    test('[bug-lock] open=true without anchorEl renders nothing', () => {
       // Baseline characterization: not a promised contract.
       renderModal({ anchorEl: null });
 
@@ -58,10 +58,10 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
       expect(screen.queryByText('content')).not.toBeInTheDocument();
     });
 
-    // CURRENT BEHAVIOUR (suspected bug): `open = isOpen || Boolean(anchorEl)`, so an anchorEl alone opens it.
-    test('[bug-lock] isOpen=false with an anchorEl still renders the popper open', () => {
+    // CURRENT BEHAVIOUR (suspected bug): `open = open || Boolean(anchorEl)`, so an anchorEl alone opens it.
+    test('[bug-lock] open=false with an anchorEl still renders the popper open', () => {
       // Baseline characterization: not a promised contract.
-      renderModal({ isOpen: false, anchorEl: makeAnchor() });
+      renderModal({ open: false, anchorEl: makeAnchor() });
 
       expect(getPopper()).not.toBeNull();
       expect(screen.getByText('content')).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
 
       rerender(
         <div data-testid={'mount-point'}>
-          <PopoverModal isOpen content={<span>{'content'}</span>} anchorEl={null} />
+          <PopoverModal open content={<span>{'content'}</span>} anchorEl={null} />
         </div>,
       );
 
@@ -149,23 +149,23 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
     test('[v5-quirk] Escape does nothing (no keyboard close)', async () => {
       // Baseline characterization: not a promised contract.
       const user = userEvent.setup();
-      const onClose = vi.fn();
-      renderModal({ anchorEl: makeAnchor(), onClose });
+      const onOpenChange = vi.fn();
+      renderModal({ anchorEl: makeAnchor(), onOpenChange });
 
       await user.keyboard('{Escape}');
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(getPopper()).not.toBeNull();
     });
 
     test('click outside without dimRestOfPage does nothing (no ClickAwayListener)', async () => {
       const user = userEvent.setup();
-      const onClose = vi.fn();
-      renderModal({ anchorEl: makeAnchor(), onClose });
+      const onOpenChange = vi.fn();
+      renderModal({ anchorEl: makeAnchor(), onOpenChange });
 
       await user.click(document.body);
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(getPopper()).not.toBeNull();
     });
 
@@ -212,21 +212,23 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
       expect(Number((getPopper() as HTMLElement).style.zIndex)).toBeGreaterThan(backdropZ);
     });
 
-    test('backdrop mousedown calls onClose once (no arguments)', () => {
-      const onClose = vi.fn();
-      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onClose });
+    test('backdrop mousedown emits the close request and native outside press', () => {
+      const onOpenChange = vi.fn();
+      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onOpenChange });
 
-      fireEvent.mouseDown(getBackdrop() as HTMLElement);
+      const event = new MouseEvent('mousedown', { bubbles: true });
+      fireEvent(getBackdrop() as HTMLElement, event);
 
-      expect(onClose).toHaveBeenCalledTimes(1);
-      expect(onClose).toHaveBeenCalledWith();
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false, expect.objectContaining({
+        reason: 'outside-press', source: 'mouse', event,
+      }));
     });
 
     // CURRENT BEHAVIOUR (suspected bug): the internal anchor is cleared, so the popper disappears immediately even
-    // though the parent still passes isOpen=true (controlled `isOpen` is not the source of truth).
-    test('[bug-lock] after backdrop mousedown popper and backdrop disappear while the parent keeps isOpen=true', () => {
+    // though the parent still passes open=true (controlled `open` is not the source of truth).
+    test('[bug-lock] after backdrop mousedown popper and backdrop disappear while the parent keeps open=true', () => {
       // Baseline characterization: not a promised contract.
-      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onClose: vi.fn() });
+      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onOpenChange: vi.fn() });
 
       fireEvent.mouseDown(getBackdrop() as HTMLElement);
 
@@ -234,7 +236,7 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
       expect(getBackdrop()).toBeNull();
     });
 
-    test('backdrop mousedown without onClose still closes', () => {
+    test('backdrop mousedown without onOpenChange still closes', () => {
       renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true });
 
       fireEvent.mouseDown(getBackdrop() as HTMLElement);
@@ -243,22 +245,22 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
     });
 
     test('backdrop click (not mousedown) alone does not close', () => {
-      const onClose = vi.fn();
-      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onClose });
+      const onOpenChange = vi.fn();
+      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, onOpenChange });
 
       fireEvent.click(getBackdrop() as HTMLElement);
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(getPopper()).not.toBeNull();
     });
 
     test('disableBackdropClick: mousedown keeps it open', () => {
-      const onClose = vi.fn();
-      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, disableBackdropClick: true, onClose });
+      const onOpenChange = vi.fn();
+      renderModal({ anchorEl: makeAnchor(), dimRestOfPage: true, disableBackdropClick: true, onOpenChange });
 
       fireEvent.mouseDown(getBackdrop() as HTMLElement);
 
-      expect(onClose).not.toHaveBeenCalled();
+      expect(onOpenChange).not.toHaveBeenCalled();
       expect(getPopper()).not.toBeNull();
     });
 
@@ -269,7 +271,7 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
 
       rerender(
         <div data-testid={'mount-point'}>
-          <PopoverModal isOpen content={<span>{'content'}</span>} anchorEl={anchor} dimRestOfPage={false} />
+          <PopoverModal open content={<span>{'content'}</span>} anchorEl={anchor} dimRestOfPage={false} />
         </div>,
       );
 
@@ -277,13 +279,13 @@ describe('PopoverModal (MUI Popper/Backdrop/Portal) contract', () => {
       expect(OverlayStackingService.getTopmostZIndex()).toBe(OVERLAY_BASE_Z_INDEX + 1);
     });
 
-    test('closing (isOpen false + anchor null) releases every slot', () => {
+    test('closing (open false + anchor null) releases every slot', () => {
       const anchor = makeAnchor();
       const { rerender } = renderModal({ anchorEl: anchor, dimRestOfPage: true });
 
       rerender(
         <div data-testid={'mount-point'}>
-          <PopoverModal isOpen={false} content={<span>{'content'}</span>} anchorEl={null} dimRestOfPage />
+          <PopoverModal open={false} content={<span>{'content'}</span>} anchorEl={null} dimRestOfPage />
         </div>,
       );
 

@@ -17,7 +17,7 @@ export default SbDecorator({
  * */
 const defaultProps: PopoverModalProps = {
   content: "",
-  isOpen: false,
+  open: false,
 };
 
 export const PopoverModalStory = (props: PopoverModalProps) => {

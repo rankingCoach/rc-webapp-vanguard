@@ -44,12 +44,12 @@ const PopoverModalOwner = () => {
         Review schedule
       </Button>
       <PopoverModal
-        isOpen={isOpen}
+        open={isOpen}
         anchorEl={anchorRef.current}
         placement="bottom"
         renderInPortal
         dimRestOfPage
-        onClose={() => setIsOpen(false)}
+        onOpenChange={(open) => { if (!open) { setIsOpen(false); } }}
         content={
           <div
             data-testid="popover-modal-content"
@@ -219,12 +219,12 @@ export const PlainPagePopoverModal: Story = {
             {renderInPortal ? 'Open portaled PopoverModal' : 'Open inline PopoverModal'}
           </Button>
           <PopoverModal
-            isOpen={isOpen}
+            open={isOpen}
             anchorEl={anchorRef.current}
             placement="bottom"
             renderInPortal={renderInPortal}
             dimRestOfPage
-            onClose={() => setIsOpen(false)}
+            onOpenChange={(open) => { if (!open) { setIsOpen(false); } }}
             content={
               <div data-testid="popover-modal-content" style={{ background: 'white', padding: 16, borderRadius: 8 }}>
                 PopoverModal content

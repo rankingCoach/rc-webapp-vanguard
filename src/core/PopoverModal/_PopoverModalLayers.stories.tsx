@@ -16,7 +16,7 @@ export default {
 
 type Story = StoryObj<typeof PopoverModal>;
 
-const onClose = fn();
+const onOpenChange = fn();
 const OPTIONS = [
   { key: 'a', value: 'apple', title: 'Apple' },
   { key: 'b', value: 'banana', title: 'Banana' },
@@ -32,12 +32,12 @@ const Harness = () => {
       </button>
       {anchor ? (
         <PopoverModal
-          isOpen
+          open
           anchorEl={anchor}
           placement="bottom"
           dimRestOfPage
           renderInPortal
-          onClose={onClose}
+          onOpenChange={onOpenChange}
           content={
             <div style={{ background: '#fff', padding: 16, width: 260 }} data-testid="card">
               <Select
@@ -62,7 +62,7 @@ const listbox = () => document.querySelector('[role="listbox"]');
 export const SelectInsideClosesOnlyItself: Story = {
   render: () => <Harness />,
   play: async () => {
-    onClose.mockClear();
+    onOpenChange.mockClear();
     const card = await waitFor(() => {
       const el = document.querySelector('[data-testid="card"]') as HTMLElement | null;
       if (!el) throw new Error('card not open');
@@ -74,7 +74,7 @@ export const SelectInsideClosesOnlyItself: Story = {
     await userEvent.click(within(listbox() as HTMLElement).getByRole('option', { name: 'Banana' }));
     await waitFor(() => expect(listbox()).toBeNull());
     await expect(within(card).getByRole('combobox').textContent).toBe('Banana');
-    await expect(onClose).not.toHaveBeenCalled();
+    await expect(onOpenChange).not.toHaveBeenCalled();
     // 2. Press on the Select's own (invisible) backdrop: only the Select closes.
     await userEvent.click(within(card).getByRole('combobox'));
     await waitFor(() => expect(listbox()).not.toBeNull());
@@ -83,10 +83,10 @@ export const SelectInsideClosesOnlyItself: Story = {
       ?.querySelector('.MuiBackdrop-root') as HTMLElement;
     await userEvent.click(selectBackdrop);
     await waitFor(() => expect(listbox()).toBeNull());
-    await expect(onClose).not.toHaveBeenCalled();
+    await expect(onOpenChange).not.toHaveBeenCalled();
     await expect(document.querySelector('[data-testid="card"]')).not.toBeNull();
     // 3. Press on the PopoverModal's dim backdrop: it closes once.
     await userEvent.click(document.querySelector('[data-testid="popover-modal-backdrop"]') as HTMLElement);
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledTimes(1));
   },
 };

@@ -26,11 +26,11 @@ const PopoverModalOwner = () => {
         Open PopoverModal
       </Button>
       <PopoverModal
-        isOpen={isOpen}
+        open={isOpen}
         anchorEl={anchorRef.current}
         renderInPortal
         dimRestOfPage
-        onClose={() => setIsOpen(false)}
+        onOpenChange={(open) => { if (!open) { setIsOpen(false); } }}
         content={
           <div
             data-testid="popover-modal-content"

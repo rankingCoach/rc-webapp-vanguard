@@ -194,8 +194,8 @@ export const Showcase: React.FC = () => {
               <Button targetRef={popoverModalRef} onClick={() => setPopoverModalOpen(true)}>Open Popover Modal</Button>
               <PopoverModal
                 anchorEl={popoverModalRef.current}
-                isOpen={popoverModalOpen}
-                onClose={() => setPopoverModalOpen(false)}
+                open={popoverModalOpen}
+                onOpenChange={(open) => { if (!open) { setPopoverModalOpen(false); } }}
                 content={<div>This is the content of the popover modal.</div>}
               />
             </div>

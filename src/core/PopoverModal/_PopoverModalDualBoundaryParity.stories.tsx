@@ -89,7 +89,7 @@ const Harness = () => {
         ) : (
           <PopoverModal
             anchorEl={anchor}
-            isOpen
+            open
             centerPopover
             renderInPortal
             disableBackdropClick
