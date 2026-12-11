@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [3.0.3](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.2...v3.0.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **modal-stepper:** dispatch setStep only on real step changes (VAN-92) ([0d17136](https://github.com/rankingCoach/rc-webapp-vanguard/commit/0d1713632dcc05985d972f599c651df8570e6e58)), closes [#VAN-92](https://github.com/rankingCoach/rc-webapp-vanguard/issues/VAN-92)
+* **modal-stepper:** sync slice step once per visible step (VAN-92) ([0679d1c](https://github.com/rankingCoach/rc-webapp-vanguard/commit/0679d1c84ea71e06bd753ab0b5cb657fc3a5c9a3)), closes [#VAN-92](https://github.com/rankingCoach/rc-webapp-vanguard/issues/VAN-92)
+
 ### [3.0.2](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.1...v3.0.2) (2026-12-04)
 
 ### [3.0.1](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v3.0.1) (2026-12-04)
