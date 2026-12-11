@@ -1073,6 +1073,10 @@
       "types": "./dist/subpaths/common/StatusPill.d.ts",
       "import": "./dist/subpaths/common/StatusPill.js"
     },
+    "./common/SubtopicDetails": {
+      "types": "./dist/subpaths/common/SubtopicDetails.d.ts",
+      "import": "./dist/subpaths/common/SubtopicDetails.js"
+    },
     "./common/SurfaceCard": {
       "types": "./dist/subpaths/common/SurfaceCard.d.ts",
       "import": "./dist/subpaths/common/SurfaceCard.js"
