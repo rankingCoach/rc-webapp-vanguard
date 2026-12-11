@@ -1,5 +1,5 @@
 import { abbreviateNumberInLocale, formatChangeInLocale, formatNumberInLocale } from '@helpers/round-number';
-import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
+import { useFormattingEnvironment } from '@vanguard/VanguardEnvironment/missing-environment-warning';
 
 /**
  * rc-webapp's `@custom-hooks/use-format-number-in-locale` (same signature), with the locale from the
@@ -12,7 +12,7 @@ export const useFormatNumberInLocale = (): {
   change: (current: number, previous?: number) => string | undefined;
   locale: string;
 } => {
-  const { locale } = useVanguardEnvironment();
+  const { locale } = useFormattingEnvironment('useFormatNumberInLocale');
 
   return {
     abbreviate: (value) => abbreviateNumberInLocale(value, locale),
