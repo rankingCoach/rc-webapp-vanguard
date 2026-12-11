@@ -3204,6 +3204,121 @@
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
+    },
+    {
+      "id": "button.defaultFocusColor",
+      "kind": "token",
+      "var": "--vgk-button-default-focus-color",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-default-focus-outline-color"
+    },
+    {
+      "id": "button.primaryFocusColor",
+      "kind": "token",
+      "var": "--vgk-button-primary-focus-color",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-primary-focus-outline-color"
+    },
+    {
+      "id": "button.secondaryFocusColor",
+      "kind": "token",
+      "var": "--vgk-button-secondary-focus-color",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-focus-outline-color"
+    },
+    {
+      "id": "button.shimmerFocusColor",
+      "kind": "token",
+      "var": "--vgk-button-shimmer-focus-color",
+      "classic": "currentColor",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-shimmer-focus-outline-color"
+    },
+    {
+      "id": "button.mutedFocusColor",
+      "kind": "token",
+      "var": "--vgk-button-muted-focus-color",
+      "classic": "#0062ff",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-muted-focus-outline-color"
+    },
+    {
+      "id": "button.mutedShadow",
+      "kind": "token",
+      "var": "--vgk-button-muted-shadow",
+      "classic": "none",
+      "default": "var(--dl-control-shadow)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      }
+    },
+    {
+      "id": "button.mutedHoverShadow",
+      "kind": "token",
+      "var": "--vgk-button-muted-hover-shadow",
+      "classic": "none",
+      "default": "var(--dl-control-shadow-hov)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      }
+    },
+    {
+      "id": "button.mutedBackdropBlur",
+      "kind": "token",
+      "var": "--vgk-button-muted-backdrop-blur",
+      "classic": "#{$x4}",
+      "default": "12px",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      }
+    },
+    {
+      "id": "button.primaryShadow",
+      "kind": "token",
+      "var": "--vgk-button-primary-shadow",
+      "classic": "none",
+      "default": "var(--dl-sh-cta)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      }
+    },
+    {
+      "id": "menu.paperRadius",
+      "kind": "token",
+      "var": "--vgk-menu-paper-radius",
+      "classic": "4px",
+      "default": "var(--dl-r-lg)",
+      "source": {
+        "file": "src/core/Menu/Menu.module.scss"
+      }
+    },
+    {
+      "id": "menu.paperShadow",
+      "kind": "token",
+      "var": "--vgk-menu-paper-shadow",
+      "classic": "var(--Paper-shadow)",
+      "default": "var(--dl-sh-pop)",
+      "source": {
+        "file": "src/core/Menu/Menu.module.scss"
+      }
     }
   ]
 }
