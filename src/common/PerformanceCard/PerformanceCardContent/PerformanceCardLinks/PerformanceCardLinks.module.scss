@@ -1,0 +1,96 @@
+@import "@styles/spacings";
+
+// Rendered only under the design language.
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 16px !important;
+  line-height: 22px !important;
+  font-weight: 700 !important;
+  color: var(--fn-fg, #263349) !important;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+.label {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+.value {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: var(--fn-fg, #263349) !important;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: $x1;
+  min-width: 0;
+  color: var(--dl-accent-strong, var(--p500));
+  text-decoration: none;
+  border-radius: var(--dl-r-xs, 4px);
+
+  &:hover .link-text {
+    text-decoration: underline !important;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
+
+.link-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 600 !important;
+  color: inherit !important;
+}
+
+.link-icon {
+  flex: none;
+  margin-top: $x0_25;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: $x1;
+  padding: $x1_5 $x2;
+  border-radius: var(--dl-r-md, 12px);
+  background: var(--dl-tint, var(--fn-bg-var));
+}
+
+.error-icon {
+  flex: none;
+  margin-top: $x0_25;
+  color: var(--e500, #f44034);
+}
+
+.error-text {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 600 !important;
+  color: var(--fn-fg, #263349) !important;
+}

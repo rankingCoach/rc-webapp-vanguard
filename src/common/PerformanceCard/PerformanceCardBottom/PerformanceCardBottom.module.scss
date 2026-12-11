@@ -1,0 +1,26 @@
+@import '@styles/color-functions';
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $x2;
+  background: rc_transparent(--fn-bg, 0.6);
+  border-radius: 0 0 $x1 $x1;
+  flex-wrap: wrap;
+
+  .element {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: $x0_5;
+  }
+}
+
+// Inside a SurfaceCard (cards layouts): a flat nested tile on the card surface.
+.bottom.inside-surface-card {
+  background: var(--fn-bg-var);
+  border-radius: 0;
+}
