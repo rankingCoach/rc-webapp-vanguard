@@ -100,6 +100,17 @@
     "drawer.paperShadow",
     "drawer.veil",
     "flatPage.backLink",
+    "modal.bodyPadding",
+    "modal.border",
+    "modal.closeRight",
+    "modal.closeTop",
+    "modal.dockedRadius",
+    "modal.headerPadding",
+    "modal.radius",
+    "modal.shadow",
+    "modal.titleAlignment",
+    "modal.titleGap",
+    "modal.veil",
     "pageSectionRecommended.pictureWidth"
   ],
   "removed": {}

@@ -1146,6 +1146,116 @@
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       }
+    },
+    {
+      "id": "modal.veil",
+      "kind": "token",
+      "var": "--vgk-modal-veil",
+      "classic": "rc_transparent(--fn-shadow, 0.4)",
+      "default": "var(--dl-veil)",
+      "source": {
+        "file": "src/core/Modal/ModalRoot/ModalRoot.scss"
+      }
+    },
+    {
+      "id": "modal.border",
+      "kind": "token",
+      "var": "--vgk-modal-border",
+      "classic": "none",
+      "default": "0",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.radius",
+      "kind": "token",
+      "var": "--vgk-modal-radius",
+      "classic": "8px",
+      "default": "var(--dl-r-2xl)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.shadow",
+      "kind": "token",
+      "var": "--vgk-modal-shadow",
+      "classic": "var(--shadow-large)",
+      "default": "var(--dl-sh-pop)",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.headerPadding",
+      "kind": "token",
+      "var": "--vgk-modal-header-padding",
+      "classic": "32px 18px 0 18px",
+      "default": "24px 24px 0",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.bodyPadding",
+      "kind": "token",
+      "var": "--vgk-modal-body-padding",
+      "classic": "0 32px",
+      "default": "0 24px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.dockedRadius",
+      "kind": "token",
+      "var": "--vgk-modal-docked-radius",
+      "classic": "0",
+      "default": "0",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.titleAlignment",
+      "kind": "token",
+      "var": "--vgk-modal-title-alignment",
+      "classic": "normal",
+      "default": "flex-start",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.titleGap",
+      "kind": "token",
+      "var": "--vgk-modal-title-gap",
+      "classic": "16px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/Modal/Modalheader/ModalHeader.scss"
+      }
+    },
+    {
+      "id": "modal.closeTop",
+      "kind": "token",
+      "var": "--vgk-modal-close-top",
+      "classic": "8px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
+    },
+    {
+      "id": "modal.closeRight",
+      "kind": "token",
+      "var": "--vgk-modal-close-right",
+      "classic": "8px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      }
     }
   ]
 }

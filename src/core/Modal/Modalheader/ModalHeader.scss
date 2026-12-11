@@ -1,5 +1,6 @@
 @import '../../../styles/spacings';
 @import '../../../styles/media-mixins';
+@import '@styles/design-language';
 
 .modal-header {
   position: relative;
@@ -19,6 +20,11 @@
     flex-direction: column;
     width: 100%;
     gap: 16px;
+
+    @include design-language {
+      align-items: var(--vgk-modal-title-alignment, normal);
+      gap: var(--vgk-modal-title-gap, 16px);
+    }
 
     .modal-header-icon-container {
       display: flex;

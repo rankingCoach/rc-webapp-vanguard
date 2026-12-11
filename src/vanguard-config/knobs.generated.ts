@@ -106,7 +106,18 @@ export type VanguardKnobId =
   | 'dl.noticeBlur'
   | 'drawer.paperRadius'
   | 'drawer.paperShadow'
-  | 'drawer.veil';
+  | 'drawer.veil'
+  | 'modal.veil'
+  | 'modal.border'
+  | 'modal.radius'
+  | 'modal.shadow'
+  | 'modal.headerPadding'
+  | 'modal.bodyPadding'
+  | 'modal.dockedRadius'
+  | 'modal.titleAlignment'
+  | 'modal.titleGap'
+  | 'modal.closeTop'
+  | 'modal.closeRight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -202,6 +213,17 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.paperRadius': '--vgk-drawer-paper-radius',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
+  'modal.veil': '--vgk-modal-veil',
+  'modal.border': '--vgk-modal-border',
+  'modal.radius': '--vgk-modal-radius',
+  'modal.shadow': '--vgk-modal-shadow',
+  'modal.headerPadding': '--vgk-modal-header-padding',
+  'modal.bodyPadding': '--vgk-modal-body-padding',
+  'modal.dockedRadius': '--vgk-modal-docked-radius',
+  'modal.titleAlignment': '--vgk-modal-title-alignment',
+  'modal.titleGap': '--vgk-modal-title-gap',
+  'modal.closeTop': '--vgk-modal-close-top',
+  'modal.closeRight': '--vgk-modal-close-right',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

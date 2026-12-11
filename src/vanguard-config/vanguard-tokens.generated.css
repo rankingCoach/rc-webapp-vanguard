@@ -91,5 +91,15 @@
     --vgk-drawer-paper-radius: var(--dl-r-2xl);
     --vgk-drawer-paper-shadow: var(--dl-sh-pop);
     --vgk-drawer-veil: var(--dl-veil);
+    --vgk-modal-veil: var(--dl-veil);
+    --vgk-modal-border: 0;
+    --vgk-modal-radius: var(--dl-r-2xl);
+    --vgk-modal-shadow: var(--dl-sh-pop);
+    --vgk-modal-header-padding: 24px 24px 0;
+    --vgk-modal-body-padding: 0 24px;
+    --vgk-modal-title-alignment: flex-start;
+    --vgk-modal-title-gap: 12px;
+    --vgk-modal-close-top: 16px;
+    --vgk-modal-close-right: 16px;
   }
 }
