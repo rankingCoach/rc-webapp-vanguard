@@ -981,6 +981,10 @@
       "types": "./dist/subpaths/common/StatisticsBoard.d.ts",
       "import": "./dist/subpaths/common/StatisticsBoard.js"
     },
+    "./common/StatusPill": {
+      "types": "./dist/subpaths/common/StatusPill.d.ts",
+      "import": "./dist/subpaths/common/StatusPill.js"
+    },
     "./common/SurfaceCard": {
       "types": "./dist/subpaths/common/SurfaceCard.d.ts",
       "import": "./dist/subpaths/common/SurfaceCard.js"
