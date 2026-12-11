@@ -2,7 +2,7 @@ import { useHover } from '@custom-hooks/use-hover';
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
 import { Avatar, AvatarIcon, AvatarProps } from '@vanguard/Avatar/Avatar';
-import { CheckBox } from '@vanguard/CheckBox/CheckBox';
+import { CheckBoxControl } from '@vanguard/CheckBox/CheckBox';
 import { Form } from '@vanguard/Form/Form';
 import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
@@ -130,18 +130,17 @@ export const AvatarCheckbox = (props: AvatarCheckboxProps) => {
                 data-slot="avatar-checkbox-check"
                 className={classNames(styles.checkbox, checked ? styles.checked : undefined)}
               >
-                <CheckBox
+                <CheckBoxControl
                   testId={'vanguard-checkbox-container-test-id'}
                   hovered={isHovered}
                   disabled={disabled}
                   _hoverMode={'check'}
                   formconfig={checkboxFormConfig}
                   _size={'small'}
-                  onChange={(e) => {
-                    setChecked(e.target.checked);
-                    press(e.target.checked, e);
-                    console.log('CHANGE TRIGGERED!!!', e.target.checked);
-                    // e.preventDefault();
+                  onCheckedCommit={(checked, details) => {
+                    setChecked(checked);
+                    onCheckedChange?.(checked, details);
+                    console.log('CHANGE TRIGGERED!!!', checked);
                   }}
                   checked={checked}
                   backgroundColor={'--fn-bg'}

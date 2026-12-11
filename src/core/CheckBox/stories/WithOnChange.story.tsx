@@ -1,12 +1,12 @@
 import React from "react";
 import { CheckBox } from "../CheckBox";
 import { within, expect, userEvent } from "storybook/test";
-import { Story, testLabels, createMockOnChange } from "./_CheckBox.default";
+import { Story, testLabels, createMockOnCheckedChange } from "./_CheckBox.default";
 
 export const WithOnChange: Story = {
   args: {
     label: testLabels.default,
-    onChange: createMockOnChange(),
+    onCheckedChange: createMockOnCheckedChange(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -15,6 +15,6 @@ export const WithOnChange: Story = {
     const user = userEvent.setup();
     await user.click(label);
 
-    await expect(args.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.onCheckedChange).toHaveBeenCalledTimes(1);
   },
 };

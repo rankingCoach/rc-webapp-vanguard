@@ -191,5 +191,5 @@ export type { AccordionProps } from './core/Accordion/Accordion.tsx';
 export { Accordion } from './core/Accordion/Accordion.tsx';
 
 // CheckBox
-export type { CheckBoxProps } from './core/CheckBox/CheckBox.tsx';
-export { CheckBox } from './core/CheckBox/CheckBox.tsx';
+export type { CheckBoxProps } from './wordpress/CheckBox.tsx';
+export { CheckBox } from './wordpress/CheckBox.tsx';

@@ -18,7 +18,7 @@ const FiltersPanel = ({ activeOnly, onActiveOnlyChange }: PanelProps) => (
     <CheckBox
       label="Active campaigns only"
       checked={activeOnly}
-      onChange={(e: React.ChangeEvent<HTMLInputElement>) => onActiveOnlyChange(e.target.checked)}
+      onCheckedChange={(checked) => onActiveOnlyChange(checked)}
     />
   </div>
 );

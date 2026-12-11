@@ -122,6 +122,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, NonCancelableChangeDetails); codemod controlled-props"
         }
+      ],
+      "CheckBox": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onCheckedChange(checked, ChangeDetails<'press'>); codemod controlled-props"
+        }
       ]
     }
   }
