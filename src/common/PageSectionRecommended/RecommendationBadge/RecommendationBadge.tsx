@@ -15,7 +15,7 @@ export const RecommendationBadge = (props: RecommendationBadgeProps) => {
   const { testId, title } = props;
   return (
     <ComponentContainer testId={testId} className={classNames(styles.container)}>
-      <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} textTight={true} color={'--n000'}>
+      <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} textTight={true} color={'--fn-fg-on-dark'}>
         {title}
       </Text>
 

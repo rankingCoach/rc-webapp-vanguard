@@ -1,3 +1,4 @@
+@import '../../styles/spacings';
 @import '../../styles/media-mixins';
 
 .container {
@@ -8,5 +9,21 @@
     flex-direction: column;
     justify-content: center;
     text-align: center;
+  }
+}
+
+// Without a picture nothing keeps the text beside or below the ribbon (absolute, 24px from the top, about 46px tall,
+// so it ends about 70px down). Start the text about 88px down at every width: the margin makes up for the section's
+// own top padding, which follows Vanguard's frosted PageSection (48px, 32px up to 1199px, 24px up to 1024px).
+// Doubled class: outranks the global `mt4` utility it replaces.
+.text-clear-of-badge.text-clear-of-badge {
+  margin-top: $x5;
+
+  @media (max-width: 1199px) {
+    margin-top: $x7;
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: $x8;
   }
 }

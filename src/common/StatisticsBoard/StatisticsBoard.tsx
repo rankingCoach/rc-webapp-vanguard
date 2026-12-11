@@ -13,10 +13,11 @@ export interface StatisticsBoardProps {
   className?: string;
   isLoading?: boolean;
   isLoadingItemsNr?: number;
+  itemVariant?: StatisticsBoardItemProps['variant'];
 }
 
 export const StatisticsBoard = (props: StatisticsBoardProps) => {
-  const { testId = 'StatisticsBoard', items, className, isLoading = false, isLoadingItemsNr = 4 } = props;
+  const { testId = 'StatisticsBoard', items, className, isLoading = false, isLoadingItemsNr = 4, itemVariant } = props;
 
   return (
     <ComponentContainer data-slot={'statistics-board'} className={classNames(styles.items, className)} testId={testId}>
@@ -29,7 +30,7 @@ export const StatisticsBoard = (props: StatisticsBoardProps) => {
         {items &&
           items.length &&
           items.map((itemProps, index) => {
-            return <StatisticsBoardItem key={index} {...itemProps} />;
+            return <StatisticsBoardItem key={index} {...itemProps} variant={itemProps.variant ?? itemVariant} />;
           })}
       </Render>
     </ComponentContainer>

@@ -23,9 +23,5 @@
   "src/common/ListPage/ListPageSwitchGroup/ListPageSwitchGroup.tsx -> @custom-hooks/use-app-dispatch",
   "src/common/ListPage/ListPageSwitchGroup/ListPageSwitchGroup.tsx -> react-redux",
   "src/common/ListPage/ListPageSwitchGroup/ListPageSwitchGroup.tsx uses useSelector",
-  "src/common/ListPage/_ListPage.stories.tsx -> moment/moment",
-  "src/common/ReviewsTypesCheckboxGroup/ReviewsTypesCheckboxGroup.tsx -> @custom-hooks/use-app-dispatch",
-  "src/common/ReviewsTypesCheckboxGroup/ReviewsTypesCheckboxGroup.tsx -> react-redux",
-  "src/common/ReviewsTypesCheckboxGroup/ReviewsTypesCheckboxGroup.tsx uses useSelector",
-  "src/common/StatisticsBoard/StatisticsBoardItem/StatisticsBoardItem.tsx -> @services/navigation.service"
+  "src/common/ListPage/_ListPage.stories.tsx -> moment/moment"
 ]
