@@ -609,7 +609,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad:"
-      }
+      },
+      "dark": "#ff5242"
     },
     {
       "id": "dl.scoreBadFg",
@@ -631,7 +632,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable:"
-      }
+      },
+      "dark": "#f76d21"
     },
     {
       "id": "dl.scoreUnstableFg",
@@ -653,7 +655,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable:"
-      }
+      },
+      "dark": "#ffcf5e"
     },
     {
       "id": "dl.scoreStableFg",
@@ -675,7 +678,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good:"
-      }
+      },
+      "dark": "#6accb8"
     },
     {
       "id": "dl.scoreGoodFg",
@@ -697,7 +701,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent:"
-      }
+      },
+      "dark": "#36c34f"
     },
     {
       "id": "dl.scoreExcellentFg",
