@@ -251,8 +251,8 @@ export {
   useInitInteractivity,
   useLottieInteractivity,
 } from './core/LottieAnimationLoader';
-// Export lottieAnimation as a dummy value for backward compatibility
-export const lottieAnimation = '';
+// lottieAnimation: a dummy value kept for backward compatibility
+export { lottieAnimation } from './helpers/lottie-animation';
 export type { LottieBaseProps } from './core/LottieAnimationLoader';
 export { LottieAnimationLoader } from './core/LottieAnimationLoader';
 export { LottieBase } from './core/LottieAnimationLoader';

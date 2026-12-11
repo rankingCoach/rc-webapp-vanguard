@@ -265,6 +265,10 @@
       "types": "./dist/subpaths/LottieAnimationLoader.d.ts",
       "import": "./dist/subpaths/LottieAnimationLoader.js"
     },
+    "./helpers": {
+      "types": "./dist/subpaths/helpers.d.ts",
+      "import": "./dist/subpaths/helpers.js"
+    },
     "./SlideTransition": {
       "types": "./dist/subpaths/SlideTransition.d.ts",
       "import": "./dist/subpaths/SlideTransition.js"
@@ -636,6 +640,10 @@
     "./Header": {
       "types": "./dist/subpaths/Header.d.ts",
       "import": "./dist/subpaths/Header.js"
+    },
+    "./hooks": {
+      "types": "./dist/subpaths/hooks.d.ts",
+      "import": "./dist/subpaths/hooks.js"
     },
     "./VanguardEnvironment": {
       "types": "./dist/subpaths/VanguardEnvironment.d.ts",

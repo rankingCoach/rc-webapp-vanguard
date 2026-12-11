@@ -21,9 +21,24 @@ describe('subpath-imports: export map', () => {
     for (const sub of new Set(exportMap.map.values())) expect(pkg.exports[`./${sub}`], sub).toBeDefined();
   });
 
-  it('knows root exports without a subpath (hooks, helpers)', () => {
-    expect(exportMap.map.has('useFormConfig')).toBe(false);
-    expect(exportMap.rootOnly.has('useFormConfig')).toBe(true);
+  // W3 spike (rc-webapp dry run): the 9 root names it left on the root import get the helpers/hooks subpaths.
+  it.each([
+    ['classNames', 'helpers'],
+    ['hexToRgba', 'helpers'],
+    ['sanitizeHtml', 'helpers'],
+    ['lottieAnimation', 'helpers'],
+    ['useMediaQuery', 'hooks'],
+    ['useFormConfig', 'hooks'],
+    ['FormConfigElement', 'hooks'],
+    ['FormFieldType', 'hooks'],
+    ['SVGObject', 'hooks'],
+  ])('maps %s to ./%s', (name, sub) => {
+    expect(exportMap.map.get(name)).toBe(sub);
+  });
+
+  it('keeps the ambient-activity singletons root-only (one module instance)', () => {
+    expect(exportMap.map.has('useAmbientActive')).toBe(false);
+    expect(exportMap.rootOnly.has('useAmbientActive')).toBe(true);
   });
 });
 
@@ -51,13 +66,24 @@ describe('subpath-imports: transform (input → output)', () => {
     ],
     [
       'leaves names without a subpath on the root import',
-      `import { Text, useFormConfig } from 'vanguard';`,
-      `import { Text } from '@rankingcoach/vanguard/Text';\nimport { useFormConfig } from 'vanguard';`,
+      `import { Text, useAmbientActive } from 'vanguard';`,
+      `import { Text } from '@rankingcoach/vanguard/Text';\nimport { useAmbientActive } from 'vanguard';`,
     ],
     [
       'keeps comments above the statement',
       `// header\nimport { Text } from 'vanguard';\nconst a = 1;`,
       `// header\nimport { Text } from '@rankingcoach/vanguard/Text';\nconst a = 1;`,
+    ],
+    // W3 spike: rc-webapp's re-exports from the root and its one deep dist import, mapped by name like imports.
+    [
+      'rewrites a named re-export from the root, type-only kept',
+      `export { PageSectionBackground, PageSectionRoundedEdges } from "vanguard";\nexport type { PageSectionProps } from "vanguard";`,
+      `export { PageSectionBackground, PageSectionRoundedEdges } from "@rankingcoach/vanguard/PageSection";\nexport type { PageSectionProps } from "@rankingcoach/vanguard/PageSection";`,
+    ],
+    [
+      'rewrites a deep dist import whose names have a subpath',
+      `import { SplitViewElement } from "vanguard/dist/types/core/Modal/ModalSplitView/ModalSplitView";`,
+      `import { SplitViewElement } from "@rankingcoach/vanguard/Modal";`,
     ],
     [
       'leaves subpath imports alone',
@@ -76,7 +102,7 @@ describe('subpath-imports: transform (input → output)', () => {
   });
 
   it('is idempotent', () => {
-    const once = run(`import { Select, Text, useFormConfig } from 'vanguard';`).output;
+    const once = run(`import { Select, Text, useAmbientActive } from 'vanguard';`).output;
     expect(run(once).output).toBe(once);
   });
 
@@ -84,10 +110,10 @@ describe('subpath-imports: transform (input → output)', () => {
     const input = [
       `import * as V from 'vanguard';`,
       `import 'vanguard';`,
-      `export { Text } from 'vanguard';`,
+      `export * from 'vanguard';`,
       `import { X } from 'vanguard/dist/types/core/X/X';`,
       `const m = import('vanguard');`,
-      `import { useFormConfig } from 'vanguard';`,
+      `import { useAmbientActive } from 'vanguard';`,
     ].join('\n');
     const { output, report } = run(input);
     expect(output).toBe(input);
