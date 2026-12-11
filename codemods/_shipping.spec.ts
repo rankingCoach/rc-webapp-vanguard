@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { pickTypeScript } from './lib/common.mjs';
 import { buildExportMap, loadExportMap, writeExportMap } from './subpath-imports/index.mjs';
@@ -29,6 +30,16 @@ describe('codemods ship without src/ and without the typescript5 dev dependency 
     expect([...fromJson.rootOnly]).toEqual([...fromSource.rootOnly]);
     expect(loadExportMap(root, path.join(dir, 'absent.json')).map.size).toBe(fromSource.map.size);
     expect(() => loadExportMap(dir, path.join(dir, 'absent.json'))).toThrow(/export-map/);
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  it('the vanguard-codemod bin runs when started through a symlink, as npm links bins', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-bin-'));
+    const bin = path.join(dir, 'vanguard-codemod');
+    fs.symlinkSync(path.join(root, 'codemods/cli.mjs'), bin);
+    fs.writeFileSync(path.join(dir, 'a.tsx'), "import { Button } from '@rankingcoach/vanguard';\nexport const x = Button;\n");
+    const out = execFileSync(process.execPath, [bin, 'subpath-imports', path.join(dir, 'a.tsx'), '--quiet'], { encoding: 'utf8' });
+    expect(out).toMatch(/statements-rewritten: 1/);
     fs.rmSync(dir, { recursive: true });
   });
 });

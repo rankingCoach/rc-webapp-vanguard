@@ -1,6 +1,8 @@
 import type { Preview } from "@storybook/react-vite";
 // import "./theming/direct-channel/direct-channel.scss";
 import "./theming.css";
+// The design-language tokens (default preset) on body[data-design-language], as the library ships them: DL stories need no local copy.
+import "../src/vanguard-config/vanguard-tokens.generated.css";
 // D15: MUI-ported CSS, kept as the last stylesheet in <head> like the builds append it last to vanguard.css.
 import "../src/styles/mui-compat.scss";
 import { keepMuiCompatLast } from "../src/styles/keep-mui-compat-last";

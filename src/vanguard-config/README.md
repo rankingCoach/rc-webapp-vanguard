@@ -1,0 +1,134 @@
+# `.vanguard` config engine (5.0)
+
+Vanguard 5.0 has two looks: **classic** (the Vanguard 4 look and behaviour) and **default** (the 5.0 look: the design
+language, ported per D10). A project chooses between them, and tunes single knobs, with an
+optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
+unchanged and is not part of this engine.
+
+This file lives here and not under `docs/`: `/docs/` is gitignored and rebuilt by `scripts/generate-agent-docs.mjs`.
+
+## Files
+
+| file | what |
+|---|---|
+| `knobs.registry.json` | The single source: the DOM switch, token namespaces, components, every knob. Edit this. |
+| `knobs.generated.ts` | Generated: knob ids, consumer types, `VANGUARD_PRESET_SWITCH`, the presets' TS part. |
+| `vanguard-tokens.generated.css` | Generated: the cascade-layer order and the token declarations (library bundle). |
+| `vanguard-tokens.wordpress.generated.css` | Generated: same for the WordPress bundle (classic unless the switch says default). |
+| `knobs.baseline.json` | Every knob id ever shipped. Ids are only added. |
+| `vanguard-config.ts` | `defineVanguardConfig`, types, `resolveVanguardConfig`. Pure, the `@rankingcoach/vanguard/config` entry. |
+| `vanguard-config-context.tsx` | `useComponentDefaults`, `useVanguardBehaviour`, the DOM switch (read / write / follow). |
+
+Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs` (`--check` fails when stale).
+
+## Three kinds of knob
+
+1. **token**: a CSS custom property. The component reads `var(--<knob>, <classic>)`, where `<classic>` is the exact
+   4.x text. Unset = classic, computed on the element itself as before. The default look sets the token on the switch
+   element in `@layer vanguard.defaults`. Names: `--vgk-<component>-<thing>` (strict: every `--vgk-*` in `src` must be
+   registered), or an existing name from a registered namespace such as the design language's `--dl-*`, kept as is.
+   The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
+   `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
+   declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.
+   Variables a component sets for its own subtree (e.g. `--dl-tag-fill`) are not knobs: they are listed in
+   `componentScoped` with the `src` file that sets them; every `var(--dl-*)` in `src` must be one or the other.
+2. **prop**: a component's default prop. The component calls `useComponentDefaults('<Name>', props)`; the in-code
+   default stays as the last resort and must equal the knob's `default` column. A prop passed on the instance always
+   wins.
+3. **behaviour**: a flag with no prop of its own, read with `useVanguardBehaviour('<id>')`.
+
+## Adding a knob during the re-look (nothing changes silently)
+
+Two commits per change:
+
+1. **Commit A, knob only.** Add the registry entry with `classic` = the exact current value (token: the literal text
+   you wrap; prop: the in-code default; behaviour: today's behaviour) and `default` = the same value. Wire the source
+   (`var(--vgk-…, <classic>)`, `useComponentDefaults`, `useVanguardBehaviour`). Run the generator and
+   `node scripts/generate-vanguard-config.mjs --baseline`. Nothing renders differently: the gates prove it.
+2. **Commit B, the new look.** Change only the `default` column (plain CSS for tokens, no SCSS `#{}` / `$`). For a prop
+   knob also change the in-code default to the new value (the gate checks `source.match` contains `default`).
+
+Gates (`src/vanguard-config/_knobs-registry.spec.ts`): every knob complete (kind, classic, default, source); token
+source contains `var(<knob>, <classic>)`; every strict-namespace mention registered; no dead token; prop and behaviour
+anchors present; generated files current; layer statement first, no `!important`; switch constant matches the
+registry; no baseline id disappears without an entry in `knobs.baseline.json` `removed` naming the owner's decision.
+
+Built stylesheet: `node scripts/check-classic-css.mjs <before/vanguard.css> <after/vanguard.css>` strips the token
+layers, replaces each `var(--vgk-…, X)` by `X` and requires the result to equal the stylesheet from before the knobs.
+
+## The DOM switch
+
+`knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider
+both read it (`VANGUARD_PRESET_SWITCH`).
+
+1. Today (D10), presence mode on the design language's attribute: `{ "element": "body", "attribute":
+   "data-design-language", "presence": "default" }`: attribute present = default look, absent = classic, in both
+   bundles. rc-webapp's flag sets it; `DESIGN_LANGUAGE_BODY_ATTRIBUTE` (`src/helpers/is-design-language.ts`) and
+   `$design-language-selector` (`src/styles/_design-language.scss`) are gated to be the same switch.
+2. Value mode also works: e.g. `{ "element": "html", "attribute": "data-vg-preset", "presence": null }`, the value names
+   the preset, absent = the bundle default (library: default look; WordPress: classic, D7.3). A registry edit plus a
+   regenerate; no code change.
+
+Component code that branches on the look: markup with `useHasDesignLanguageAttribute()` from
+`src/helpers/is-design-language.ts`, styles with `@include design-language { … }` from `src/styles/_design-language.scss`.
+
+The provider either drives or follows the switch:
+
+1. `config.preset` set: the provider writes the switch while mounted and undoes it on unmount.
+2. a config without `preset`: the provider follows the switch as something else sets it (the app's feature flag).
+3. no config: the DOM is neither read nor written; components see the bundle preset.
+
+## Precedence
+
+Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@layer vanguard.preset`) < project knobs
+(`@layer vanguard.config`) < co-brand theme CSS (unlayered, on `:root`) < instance props.
+
+1. All token declarations, the project's included, sit on the switch element. A custom property set on a closer
+   element wins by inheritance whatever its layer, so never set knob tokens on wrappers or story decorators.
+2. The project's `tokens.css` must start with the full layer statement, or a first `@layer vanguard.config` would make
+   that layer the lowest.
+3. No `!important` in the layers (it inverts layer order).
+4. Vanguard's component rules and its existing `:root` variables (`--x*`, `--shadow-*`) stay unlayered.
+
+## In a consumer
+
+```
+html/react/.vanguard/
+  vanguard.config.ts
+  tokens.css
+```
+
+```ts
+// .vanguard/vanguard.config.ts
+import { defineVanguardConfig } from '@rankingcoach/vanguard/config';
+
+export default defineVanguardConfig({
+  preset: 'classic', // omit to follow the app's switch (its design-language flag on <body>)
+  components: { Button: { size: 'large' } },
+  behaviour: { 'button.hoverIconGrow': false },
+});
+```
+
+```css
+/* .vanguard/tokens.css: the first line is required */
+@layer vanguard.defaults, vanguard.preset, vanguard.config;
+@layer vanguard.config {
+  body {
+    --vgk-button-radius: 6px;
+  }
+}
+```
+
+```tsx
+// one wrapper for every React root of the app
+import '@rankingcoach/vanguard/style.css';
+import '../../.vanguard/tokens.css';
+import vanguardConfig from '../../.vanguard/vanguard.config';
+import { VanguardThemeProvider } from '@rankingcoach/vanguard';
+
+export const AppVanguardProvider = ({ children }: { children: React.ReactNode }) => (
+  <VanguardThemeProvider config={vanguardConfig}>{children}</VanguardThemeProvider>
+);
+```
+
+The `.vanguardrc` file (selective build) is a different thing and stays separate (D7.4).
