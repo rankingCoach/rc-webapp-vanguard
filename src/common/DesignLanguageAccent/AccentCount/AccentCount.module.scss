@@ -1,0 +1,26 @@
+@import "../accent";
+
+// GST-33 `.hi-count`
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: $x2_5;
+  height: $x2_5;
+  padding: 0 ($x1 - $x0_25);
+  border-radius: var(--dl-r-pill, 999px);
+  background: var(--dl-hi);
+  color: var(--dl-hi-on);
+  flex: none;
+  vertical-align: middle;
+}
+
+.number {
+  @include accent-text(11.5px, $x2_5, 700);
+  font-variant-numeric: tabular-nums;
+}
+
+.accessibleText {
+  @include visually-hidden;
+}

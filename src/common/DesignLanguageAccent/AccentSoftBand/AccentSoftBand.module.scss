@@ -1,0 +1,16 @@
+@import "../accent";
+
+// GST-33 `.hi-band`
+.band {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  padding: $x1 $x1_5;
+  border-radius: var(--dl-r-md);
+  background: var(--dl-hi-soft);
+  color: var(--fn-fg);
+}
+
+.text {
+  @include accent-text(13px, 18px, 400);
+}
