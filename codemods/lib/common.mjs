@@ -102,7 +102,16 @@ export const runOnFiles = (files, transform, report, { write = false } = {}) => 
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
     report.files += 1;
-    const next = transform(file, text, report);
+    let next = transform(file, text, report);
+    // Safety net for every codemod: a TS/JS file whose output has more syntax errors than its input is left as it is.
+    if (
+      next !== text &&
+      /\.[cm]?[jt]sx?$/.test(file) &&
+      parse(file, next).parseDiagnostics.length > parse(file, text).parseDiagnostics.length
+    ) {
+      report.skip(file, 1, 'output-does-not-parse');
+      next = text;
+    }
     if (next !== text) {
       report.filesChanged += 1;
       if (write) fs.writeFileSync(file, next);
