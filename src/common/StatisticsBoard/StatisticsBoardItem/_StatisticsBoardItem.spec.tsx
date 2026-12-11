@@ -42,7 +42,7 @@ describe('StatisticsBoardItem component tests', () => {
     expect(boxItem.className).toMatch(/_disabled_/);
   });
 
-  test('link and card click call onLinkNavigate', async () => {
+  test('one link click calls onLinkNavigate once', async () => {
     const onLinkNavigate = vi.fn();
     render(
       <StatisticsBoardItem
@@ -54,7 +54,7 @@ describe('StatisticsBoardItem component tests', () => {
       />,
     );
     await userEvent.click(await appScreen.findByTestId('nav_Link'));
-    expect(onLinkNavigate).toHaveBeenCalled();
+    expect(onLinkNavigate).toHaveBeenCalledTimes(1);
   });
 
   test('showSubtitle=false hides the description; iconRotate rotates the icon', async () => {
@@ -69,5 +69,10 @@ describe('StatisticsBoardItem component tests', () => {
     );
     expect(screen.queryByText('hidden text')).toBeNull();
     expect((await appScreen.findByTestId('s')).querySelector('span[style*="rotate(180deg)"]')).not.toBeNull();
+  });
+
+  test('linkHref reaches the anchor as a real href', async () => {
+    render(<StatisticsBoardItem testId="href" title="Events" description="d" linkText="See events" linkHref="/events" />);
+    expect((await appScreen.findByText('See events')).closest('a')).toHaveAttribute('href', '/events');
   });
 });

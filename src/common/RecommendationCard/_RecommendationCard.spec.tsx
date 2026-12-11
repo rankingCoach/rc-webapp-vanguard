@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
 import { describe, expect, test, vi } from 'vitest';
+import { ClosedRecommendationCard } from './ClosedRecommendationCard';
 import { RecommendationCard } from './RecommendationCard';
 
 const withRights = (rights: Record<string, boolean> | null, ui: React.ReactElement) => (
@@ -26,10 +27,31 @@ describe('RecommendationCard component tests', () => {
     expect(screen.queryByText(/You don't have permission/)).toBeNull();
   });
 
-  test('shows the permission notice without the right (and while rights are unknown)', async () => {
-    render(withRights(null, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} />));
+  test('shows the permission notice when the host supplies rights without manageReputation', async () => {
+    render(
+      withRights({ manageReputation: false }, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} />),
+    );
     expect(await screen.findByText(/You don't have permission/)).toBeInTheDocument();
     expect(screen.queryByTestId('recommendation-card-cta')).toBeNull();
+  });
+
+  test('shows the permission notice when the supplied rights omit manageReputation', async () => {
+    render(withRights({}, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} />));
+    expect(await screen.findByText(/You don't have permission/)).toBeInTheDocument();
+    expect(screen.queryByTestId('recommendation-card-cta')).toBeNull();
+  });
+
+  test('standalone (no provider, rights unknown): the CTA shows as in Vanguard 4.0', async () => {
+    render(<RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} ctaOnClick={() => {}} />);
+    expect(await screen.findByTestId('recommendation-card-cta')).toBeInTheDocument();
+    expect(screen.queryByText(/You don't have permission/)).toBeNull();
+  });
+
+  test('provider with rights null (unknown): the CTA shows', async () => {
+    render(
+      withRights(null, <RecommendationCard title={'T'} description={'D'} ctaText={'Do it'} ctaOnClick={() => {}} />),
+    );
+    expect(await screen.findByTestId('recommendation-card-cta')).toBeInTheDocument();
   });
 
   test('closing switches to the closed card and calls onClose', async () => {
@@ -45,5 +67,14 @@ describe('RecommendationCard component tests', () => {
   test('hideCloseButton removes the close control', () => {
     const { container } = render(<RecommendationCard title={'T'} description={'D'} hideCloseButton />);
     expect(container.querySelector('[class*="closeButton"]')).toBeNull();
+  });
+
+  test('closed card: standalone shows the CTA, supplied rights without the right show the notice', () => {
+    const { unmount } = render(<ClosedRecommendationCard title={'T'} ctaText={'Do it'} ctaOnClick={() => {}} />);
+    expect(screen.getByText('Do it')).toBeInTheDocument();
+    unmount();
+    render(withRights({ manageReputation: false }, <ClosedRecommendationCard title={'T'} ctaText={'Do it'} />));
+    expect(screen.queryByText('Do it')).toBeNull();
+    expect(screen.getByText(/You don't have permission/)).toBeInTheDocument();
   });
 });

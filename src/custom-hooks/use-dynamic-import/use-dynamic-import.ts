@@ -1,5 +1,5 @@
 import { useVanguardEnvironment } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { of } from 'rxjs';
 import { catchError, shareReplay } from 'rxjs/operators';
 
@@ -16,7 +16,7 @@ const assets = (import.meta.env.WORDPRESS_BUILD as boolean)
     }
   : import.meta.glob('./assets/**/*.*', { eager: false, query: '?url', import: 'default' });
 
-// Global cache and observable map
+// Global cache (bundled assets only: a host-resolved URL belongs to its environment's resolver) and observable map
 const cache = new Map<string, string>();
 const observables = new Map<string, any>();
 
@@ -54,10 +54,9 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
     SvgIcon: '',
   });
 
-  // Assets Vanguard does not ship come from the host (VanguardEnvironment.resolveAsset), asked only on a miss.
+  // Assets Vanguard does not ship come from the host (VanguardEnvironment.resolveAsset), asked only on a miss and
+  // again when the resolver changes; their URLs stay out of the module-wide cache.
   const { resolveAsset } = useVanguardEnvironment();
-  const resolveAssetRef = useRef(resolveAsset);
-  resolveAssetRef.current = resolveAsset;
 
   useEffect(() => {
     if (!opts.shouldRequest) return;
@@ -76,8 +75,12 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
       return;
     }
 
+    let isBundled = false;
     getAssetUrl(resolvedAssetName)
-      .then((path) => path ?? resolveAssetRef.current?.(resolvedAssetName))
+      .then((bundledPath) => {
+        isBundled = Boolean(bundledPath);
+        return bundledPath ?? resolveAsset?.(resolvedAssetName);
+      })
       .then((path) => {
         if (cancelled) return;
         if (!path) {
@@ -89,7 +92,7 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
         subscription = fetchSvgIcon(path).subscribe({
           next: (svgUrl: string) => {
             //console.log("SVG URL FETCHED:", svgUrl);
-            cache.set(resolvedAssetName, svgUrl);
+            if (isBundled) cache.set(resolvedAssetName, svgUrl);
             if (!cancelled) setState({ error: null, loading: false, SvgIcon: svgUrl });
           },
           error: (err: unknown) => {
@@ -108,7 +111,7 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
       cancelled = true;
       subscription?.unsubscribe();
     };
-  }, [assetName, opts.shouldRequest]);
+  }, [assetName, opts.shouldRequest, resolveAsset]);
 
   return state;
 };

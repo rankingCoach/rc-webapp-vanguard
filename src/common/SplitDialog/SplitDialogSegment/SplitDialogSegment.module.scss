@@ -1,0 +1,58 @@
+@import "@styles/spacings";
+
+.segment {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  gap: $x0_25;
+  padding: $x0_5;
+  border-radius: var(--dl-ctl-radius, 999px);
+  corner-shape: var(--dl-ctl-corner, round);
+}
+
+.glass {
+  background: var(--dl-glass, rgba(255, 255, 255, 0.72));
+  box-shadow: var(--dl-sh-ctl);
+}
+
+.tinted {
+  background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+}
+
+.option {
+  min-height: $x4;
+  padding: 0 $x2;
+  border: 0;
+  border-radius: var(--dl-ctl-radius, 999px);
+  corner-shape: var(--dl-ctl-corner, round);
+  background: transparent;
+  color: var(--fn-fg-light, #506586);
+  cursor: pointer;
+
+  :global(.rc-text) {
+    font-size: 13px !important;
+    line-height: 18px !important;
+    font-weight: 500 !important;
+    color: inherit !important;
+    white-space: nowrap;
+  }
+
+  &:hover:not(.selected) {
+    background: var(--dl-tint-hov, rgba(80, 101, 134, 0.14));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
+
+.selected {
+  background: var(--dl-selected, #ddf0f5);
+  color: var(--dl-selected-fg, #00495d);
+
+  :global(.rc-text) {
+    font-weight: 600 !important;
+  }
+}

@@ -38,7 +38,8 @@
 
     &:focus-visible {
       outline: none;
-      box-shadow: var(--dl-ring);
+      // rc-webapp's --dl-ring (styles/_design-language.scss:118) for a host that does not define the token
+      box-shadow: var(--dl-ring, 0 0 0 2px #ffffff, 0 0 0 4px var(--dl-accent, var(--p500, #006a85)), 0 0 0 7px rgba(var(--dl-accent-rgb, var(--p500-rgb, 0, 106, 133)), 0.18));
     }
 
     // Vanguard's Text sets its size, weight and colour inline
