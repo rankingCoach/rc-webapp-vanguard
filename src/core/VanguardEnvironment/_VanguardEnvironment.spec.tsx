@@ -15,6 +15,7 @@ import { resetMissingEnvironmentWarning } from './missing-environment-warning';
 import {
   DEFAULT_VANGUARD_ENVIRONMENT,
   useIsFeatureEnabled,
+  useIsVanguardEnvironmentProvided,
   useVanguardEnvironment,
   type VanguardEnvironment,
   VanguardEnvironmentProvider,
@@ -62,6 +63,12 @@ describe('VanguardEnvironment', () => {
       { wrapper: withEnvironment({ features }) },
     );
     expect(result.current).toEqual([true, false]);
+  });
+
+  it('tells whether a provider is mounted, also one that sets nothing', () => {
+    expect(renderHook(() => useIsVanguardEnvironmentProvided()).result.current).toBe(false);
+    const { result } = renderHook(() => useIsVanguardEnvironmentProvided(), { wrapper: withEnvironment({}) });
+    expect(result.current).toBe(true);
   });
 });
 
