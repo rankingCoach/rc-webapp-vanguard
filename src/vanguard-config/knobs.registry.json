@@ -6,6 +6,16 @@
     "attribute": "data-design-language",
     "presence": "default"
   },
+  "scheme": {
+    "$comment": "The host's colour-scheme switch, for channel pairs (token `channels: true` + `dark`): their dark triplet is declared under html[<attribute>=<dark>] and, while the OS prefers dark, html[<attribute>=<system>] (rc-webapp writes it; the Storybook toolbar too). Colour pairs use light-dark() and need no selector.",
+    "element": "html",
+    "attribute": "data-color-scheme",
+    "dark": "dark",
+    "system": "system"
+  },
+  "darkFixedSass": {
+    "$comment": "Fixed-by-design Sass rows of dark-fixed-colour-debt.json: row (as the gate keys it) -> reason (20+ chars). A row that keeps one colour in both schemes on purpose; a key matching no current row is red. Knobs use `darkFixed: <reason>` instead."
+  },
   "namespaces": {
     "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed.",
     "--vgk-": {
@@ -287,6 +297,8 @@
       "var": "--dl-accent-rgb",
       "classic": "unset",
       "default": "var(--p500-rgb, 0, 106, 133)",
+      "dark": "var(--p500-rgb, 53, 140, 255)",
+      "channels": true,
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-rgb:"
@@ -416,6 +428,7 @@
       "var": "--dl-on-dark-sec-hov",
       "classic": "unset",
       "default": "rgba(255, 255, 255, 0.26)",
+      "darkFixed": "white overlay on the local ADO dark face, which stays dark in both schemes",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-on-dark-sec-hov:"

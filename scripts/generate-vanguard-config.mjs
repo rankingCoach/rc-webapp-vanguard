@@ -4,6 +4,7 @@
  *   src/vanguard-config/knobs.generated.ts                    knob ids, consumer types, the presets' TS part
  *   src/vanguard-config/vanguard-tokens.generated.css         cascade layers + presets' token part (library bundle)
  *   src/vanguard-config/vanguard-tokens.wordpress.generated.css  same, classic when no preset is set (WordPress bundle)
+ *   src/vanguard-config/dark-scheme.generated.md               dark pairs and fixed-by-design rows with reasons
  *
  * Token model: a component reads `var(--<knob>, <classic>)`, the classic expression being the exact 4.x text. Classic is
  * therefore "the token is unset": the fallback is evaluated on the element itself, exactly as before. The default skin
@@ -37,7 +38,37 @@ const lit = (value) => JSON.stringify(value).replace(/"/g, "'");
  * by the inherited `color-scheme` like the host's --fn-* tokens (dark-ready contract); any other knob emits its
  * default unchanged. Classic never reads it: the default layer is under the switch.
  */
-export const knobValue = (k) => (k.dark === undefined ? k.default : `light-dark(${k.default}, ${k.dark})`);
+export const knobValue = (k) =>
+  k.dark === undefined || k.channels ? k.default : `light-dark(${k.default}, ${k.dark})`;
+
+/**
+ * Channel pairs (`channels: true`): a raw `r, g, b` list read as `rgba(var(--x), a)` cannot go through light-dark(),
+ * which selects colours only. Its dark value is declared by scheme-scoped rules on the host's scheme switch (registry
+ * `scheme`: html[data-color-scheme] = dark, or = system while the OS prefers dark), still under the look switch and in
+ * the defaults layer, so classic and a project's config layer are untouched.
+ */
+const channelRules = (registry, defaults) => {
+  const channels = registry.knobs.filter((k) => k.kind === 'token' && k.channels && k.dark !== undefined);
+  if (!channels.length) return [];
+  const { element, attribute, dark, system } = registry.scheme;
+  const root = element === 'html' ? ':root' : element;
+  const on = (value) =>
+    defaults.startsWith(root)
+      ? `${root}[${attribute}='${value}']${defaults.slice(root.length)}`
+      : `${root}[${attribute}='${value}'] ${defaults}`;
+  const decls = (indent) => channels.map((k) => `${indent}${k.var}: ${k.dark};`);
+  return [
+    `  ${on(dark)} {`,
+    ...decls('    '),
+    '  }',
+    '  @media (prefers-color-scheme: dark) {',
+    `    ${on(system)} {`,
+    ...decls('      '),
+    '    }',
+    '  }',
+  ];
+};
+
 
 /** Knobs whose default skin differs from classic, or that pair a dark value: the only ones that emit anything. */
 const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic) || k.dark !== undefined);
@@ -119,7 +150,7 @@ const renderCss = (registry, wordpress) => {
   if (tokens.length) {
     lines.push('@layer vanguard.defaults {', `  ${sel.defaults} {`);
     for (const k of tokens) lines.push(`    ${k.var}: ${knobValue(k)};`);
-    lines.push('  }', '}');
+    lines.push('  }', ...channelRules(registry, sel.defaults), '}');
     if (sel.classicReset) {
       lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
       for (const k of tokens) lines.push(`    ${k.var}: initial;`);
@@ -129,11 +160,49 @@ const renderCss = (registry, wordpress) => {
   return `${lines.join('\n')}\n`;
 };
 
+const cell = (value) => `\`${String(value).replace(/\|/g, '\\|')}\``;
+/** The dark-scheme docs: every pair (light → dark) and every fixed-by-design row with its reason. */
+const renderDarkDocs = (registry) => {
+  const tokens = registry.knobs.filter((k) => k.kind === 'token');
+  const pairs = tokens.filter((k) => k.dark !== undefined);
+  const fixed = tokens.filter((k) => k.darkFixed !== undefined);
+  const sass = Object.entries(registry.darkFixedSass ?? {}).filter(([row]) => !row.startsWith('$'));
+  const lines = [
+    `<!-- ${HEADER} -->`,
+    '',
+    '# Dark scheme of the default look',
+    '',
+    'Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`',
+    '(`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.',
+    '',
+    `## Pairs (${pairs.length})`,
+    '',
+    '| Knob | Variable | Light | Dark | Mechanism |',
+    '| --- | --- | --- | --- | --- |',
+    ...pairs.map((k) => `| ${cell(k.id)} | ${cell(k.var)} | ${cell(k.default)} | ${cell(k.dark)} | ${k.channels ? 'scheme-scoped channels' : 'light-dark()'} |`),
+    '',
+    `## Fixed by design: knobs (${fixed.length})`,
+    '',
+    '| Knob | Reason |',
+    '| --- | --- |',
+    ...fixed.map((k) => `| ${cell(k.id)} | ${k.darkFixed} |`),
+    '',
+    `## Fixed by design: Sass rows (${sass.length})`,
+    '',
+    '| Row | Reason |',
+    '| --- | --- |',
+    ...sass.map(([row, why]) => `| ${cell(row)} | ${why} |`),
+    '',
+  ];
+  return lines.join('\n');
+};
+
 /** Every generated file: repo-relative path → content. */
 export const renderAll = (registry) => ({
   [`${DIR}/knobs.generated.ts`]: renderTs(registry),
   [`${DIR}/vanguard-tokens.generated.css`]: renderCss(registry, false),
   [`${DIR}/vanguard-tokens.wordpress.generated.css`]: renderCss(registry, true),
+  [`${DIR}/dark-scheme.generated.md`]: renderDarkDocs(registry),
 });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

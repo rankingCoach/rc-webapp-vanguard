@@ -296,7 +296,8 @@ describe('switch selectors', () => {
     ]) {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
-      expect(css.match(/^ {4}--dl-/gm)?.length).toBe(105);
+      // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(105);
       expect(css).not.toContain('vanguard.preset {');
     }
   });

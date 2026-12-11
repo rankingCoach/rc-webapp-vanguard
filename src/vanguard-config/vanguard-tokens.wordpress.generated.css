@@ -485,4 +485,12 @@
     --vgk-radio-button-checked-hover-color: var(--dl-accent);
     --vgk-radio-button-focus-ring: var(--dl-ring);
   }
+  :root[data-color-scheme='dark'] body[data-design-language] {
+    --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-color-scheme='system'] body[data-design-language] {
+      --dl-accent-rgb: var(--p500-rgb, 53, 140, 255);
+    }
+  }
 }

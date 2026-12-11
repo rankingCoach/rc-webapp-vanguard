@@ -12,10 +12,32 @@ import debt from './dark-fixed-colour-debt.json';
  * the inherited `color-scheme` exactly like the host's --fn-* tokens; the classic look never changes. A registry knob
  * pairs its default with a `dark` field; a single-value knob emits exactly what it did before.
  */
-type Knob = { id: string; kind: string; var?: string; classic: unknown; default: unknown; dark?: string };
-const registry = readRegistry(repoRoot) as { switch: { attribute: string }; knobs: Knob[] };
+type Knob = {
+  id: string;
+  kind: string;
+  var?: string;
+  classic: unknown;
+  default: unknown;
+  dark?: string;
+  channels?: boolean;
+  darkFixed?: string;
+};
+type Registry = {
+  switch: { attribute: string };
+  scheme: { element: string; attribute: string; dark: string; system: string };
+  darkFixedSass?: Record<string, string>;
+  knobs: Knob[];
+};
+const registry = readRegistry(repoRoot) as Registry;
+/** Registry darkFixedSass without its `$comment`. */
+const sassMarkers = Object.fromEntries(
+  Object.entries(registry.darkFixedSass ?? {}).filter(([row]) => !row.startsWith('$')),
+);
 const tokens = registry.knobs.filter((k) => k.kind === 'token');
 const paired = tokens.filter((k) => k.dark !== undefined);
+/** Channel pairs: raw `r, g, b` lists (read as `rgba(var(--x), a)`), dark set by scheme-scoped rules, not light-dark(). */
+const channelPairs = paired.filter((k) => k.channels);
+const colourPairs = paired.filter((k) => !k.channels);
 const BUNDLES = [
   'src/vanguard-config/vanguard-tokens.generated.css',
   'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -51,19 +73,44 @@ const inScheme = (value: string, scheme: Scheme): string => {
 };
 
 /**
- * The custom properties a generated token sheet sets on the switch element for one look and scheme. Presence mode: a
- * rule under `[<switch>]` applies to the default look only; any other rule applies to both looks.
+ * The host's scheme state: `html[data-color-scheme]` (light | dark | system, or absent) and the OS preference. Host and
+ * the Storybook toolbar write the attribute and the computed color-scheme together, so `light-dark()` follows `scheme`.
  */
-const resolvedTokens = (css: string, look: Look, scheme: Scheme): Record<string, string> => {
+type Host = { attr: 'light' | 'dark' | 'system' | null; prefersDark: boolean };
+const hostFor = (scheme: Scheme): Host => ({ attr: scheme, prefersDark: scheme === 'dark' });
+
+/**
+ * The custom properties a generated token sheet sets on the switch element for one look, scheme and host state, in
+ * cascade order. Presence mode: a rule under `[<switch>]` applies to the default look only. A rule under
+ * `[data-color-scheme=x]` applies when the host attribute is x; one inside `@media (prefers-color-scheme: dark)` when
+ * the OS prefers dark.
+ */
+const resolvedTokens = (
+  css: string,
+  look: Look,
+  scheme: Scheme,
+  host: Host = hostFor(scheme),
+): Record<string, string> => {
   const on = `[${registry.switch.attribute}]`;
   const out: Record<string, string> = {};
-  for (const [, selector, body] of stripCssComments(css).matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+  postcss.parse(stripCssComments(css)).walkRules((rule) => {
+    const selector = rule.selector;
     const needsSwitch = selector.includes(on) && !selector.includes(`:not(${on})`);
-    if (needsSwitch && look === 'classic') continue;
-    if (selector.includes(`:not(${on})`) && look === 'default') continue;
-    for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
-      out[name] = inScheme(value.trim(), scheme);
-  }
+    if (needsSwitch && look === 'classic') return;
+    if (selector.includes(`:not(${on})`) && look === 'default') return;
+    const attr = selector.match(/\[data-color-scheme=['"]?(\w+)['"]?\]/)?.[1];
+    if (attr !== undefined && attr !== host.attr) return;
+    for (let at = rule.parent; at && at.type !== 'root'; at = at.parent) {
+      if (at.type === 'atrule' && (at as postcss.AtRule).name === 'media') {
+        const params = (at as postcss.AtRule).params;
+        if (/prefers-color-scheme:\s*dark/.test(params) && !host.prefersDark) return;
+        if (/prefers-color-scheme:\s*light/.test(params) && host.prefersDark) return;
+      }
+    }
+    rule.walkDecls((decl) => {
+      if (decl.prop.startsWith('--')) out[decl.prop] = inScheme(decl.value.trim(), scheme);
+    });
+  });
   return out;
 };
 
@@ -109,7 +156,7 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
   });
 
   test('paired knobs: dark is plain CSS colour with no theme variable (co-brand: reseller var stays outermost)', () => {
-    for (const k of paired) {
+    for (const k of colourPairs) {
       expect(k.kind, k.id).toBe('token');
       expect(typeof k.default, k.id).toBe('string');
       expect(k.dark, k.id).not.toMatch(/var\(|#\{|\$|light-dark/i);
@@ -185,12 +232,34 @@ describe('dark debt: fixed colours in the default look only shrink (dark-fixed-c
   });
 });
 
-/** The knob rows: unpaired token knobs whose default (the value the default look paints) holds a fixed colour. */
-const knobDebt = (): string[] =>
-  tokens
-    .filter((k) => k.dark === undefined && typeof k.default === 'string' && colourForm(k.default))
+/** Token knobs whose default (the value the default look paints) holds a fixed colour and that have no dark pair. */
+const fixedKnobs = (list: Knob[]): Knob[] =>
+  list.filter(
+    (k) => k.kind === 'token' && k.dark === undefined && typeof k.default === 'string' && colourForm(k.default),
+  );
+/** The knob rows: fixed knobs not marked fixed by design (registry `darkFixed: "<reason>"`). */
+const knobDebtOf = (list: Knob[]): string[] =>
+  fixedKnobs(list)
+    .filter((k) => k.darkFixed === undefined)
     .map((k) => k.id)
     .sort();
+const knobDebt = (): string[] => knobDebtOf(tokens);
+/** A fixed-by-design reason: a sentence, not a tick (it is printed in dark-scheme.generated.md). */
+const REASON = /^\S.{19,}$/;
+/** Markers that mark nothing fixed: a darkFixed knob that is paired or paints no fixed colour, or an empty reason. */
+const staleKnobMarkers = (list: Knob[]): string[] => {
+  const fixed = new Set(fixedKnobs(list).map((k) => k.id));
+  return list
+    .filter((k) => k.darkFixed !== undefined && (!fixed.has(k.id) || !REASON.test(k.darkFixed)))
+    .map((k) => k.id);
+};
+/** The Sass rows minus those marked fixed by design (registry `darkFixedSass`: row → reason). */
+const sassDebtOf = (hits: string[], marked: Record<string, string>): string[] => hits.filter((row) => !(row in marked));
+/** Sass markers that match no current row, or carry no reason. */
+const staleSassMarkers = (hits: string[], marked: Record<string, string>): string[] =>
+  Object.entries(marked)
+    .filter(([row, reason]) => !hits.includes(row) || !REASON.test(reason))
+    .map(([row]) => row);
 
 const SWITCH_ON = `[${registry.switch.attribute}]`;
 /**
@@ -235,14 +304,151 @@ const minus = (a: string[], b: string[]): string[] => {
 
 describe('dark debt gate (c): the default look gains no fixed colour; the debt list only shrinks', () => {
   test('knob rows: an unpaired token knob default with a fixed colour is listed; pairing one (dark) removes it', () => {
+    expect(staleKnobMarkers(tokens), 'darkFixed on a knob that is paired or not fixed, or no reason').toEqual([]);
     const hits = knobDebt();
     expect(minus(hits, debt.knobs), 'new fixed colour: pair the knob (registry `dark`)').toEqual([]);
     expect(minus(debt.knobs, hits), 'fixed: delete its line from dark-fixed-colour-debt.json').toEqual([]);
   });
 
   test('Sass rows: a switch-scoped declaration with a fixed colour outside a knob read is listed', () => {
-    const hits = sassDebt();
+    const all = sassDebt();
+    expect(staleSassMarkers(all, sassMarkers), 'darkFixedSass row matches nothing: delete it').toEqual([]);
+    const hits = sassDebtOf(all, sassMarkers);
     expect(minus(hits, debt.sass), 'new fixed colour in the default look: read a paired role').toEqual([]);
     expect(minus(debt.sass, hits), 'fixed: delete its line from dark-fixed-colour-debt.json').toEqual([]);
   }, 120_000);
+});
+
+const fixedKnob = (over: Partial<Knob>): Knob => ({
+  id: 'x.fixed',
+  kind: 'token',
+  var: `${FAKE}-fixed`,
+  classic: 'unset',
+  default: 'rgba(255, 255, 255, 0.26)',
+  ...over,
+});
+const WHY = 'white overlay on the always-dark ADO face, both schemes';
+
+describe('fixed by design: registry darkFixed / darkFixedSass, strict both ways', () => {
+  test('fixture: a marked fixed knob is not debt; an unmarked one is', () => {
+    expect(knobDebtOf([fixedKnob({})])).toEqual(['x.fixed']);
+    expect(knobDebtOf([fixedKnob({ darkFixed: WHY })])).toEqual([]);
+  });
+
+  test('fixture: a marker on a paired knob, a knob with no fixed colour, or with no reason is stale', () => {
+    expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY })])).toEqual([]);
+    expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY, dark: 'rgba(0, 0, 0, 0.26)' })])).toEqual(['x.fixed']);
+    expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY, default: 'var(--x, transparent)' })])).toEqual(['x.fixed']);
+    expect(staleKnobMarkers([fixedKnob({ darkFixed: 'ok' })])).toEqual(['x.fixed']);
+  });
+
+  test('fixture: a Sass marker removes its row; a marker that matches no row, or has no reason, is stale', () => {
+    const row = 'src/a.scss :: color: #fff';
+    expect(sassDebtOf([row, 'src/b.scss :: color: #000'], { [row]: WHY })).toEqual(['src/b.scss :: color: #000']);
+    expect(staleSassMarkers([row], { [row]: WHY })).toEqual([]);
+    expect(staleSassMarkers([row], { 'src/gone.scss :: color: #fff': WHY, [row]: '' })).toEqual([
+      'src/gone.scss :: color: #fff',
+      row,
+    ]);
+  });
+
+  test('proof row: dl.onDarkSecHov is fixed by design', () => {
+    expect(registry.knobs.find((k) => k.id === 'dl.onDarkSecHov')?.darkFixed).toMatch(REASON);
+  });
+
+  test('generated docs list every pair and every fixed-by-design row with its reason', () => {
+    const md = renderAll(registry)['src/vanguard-config/dark-scheme.generated.md'] as string;
+    expect(fs.readFileSync(path.join(repoRoot, 'src/vanguard-config/dark-scheme.generated.md'), 'utf8')).toBe(md);
+    for (const k of paired) expect(md, k.id).toContain(`\`${k.id}\``);
+    for (const k of tokens.filter((t) => t.darkFixed)) expect(md, k.id).toContain(`| \`${k.id}\` | ${k.darkFixed} |`);
+    for (const [row, why] of Object.entries(sassMarkers)) expect(md).toContain(`| \`${row}\` | ${why} |`);
+  });
+});
+
+const channelKnob = (over: Partial<Knob>): Knob => ({
+  id: 'x.rgb',
+  kind: 'token',
+  var: `${FAKE}-rgb`,
+  classic: 'unset',
+  default: 'var(--p500-rgb, 0, 106, 133)',
+  dark: 'var(--p500-rgb, 53, 140, 255)',
+  channels: true,
+  ...over,
+});
+/** The channel-list shape: `r, g, b`, or `var(--x, r, g, b)`; the literal triplet replaced by `#`. */
+const channelShape = (value: string): string | null => {
+  const m = value.match(/^(var\(--[\w-]+,\s*)?(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})(\))?$/);
+  if (!m || Boolean(m[1]) !== Boolean(m[5]) || [m[2], m[3], m[4]].some((c) => Number(c) > 255)) return null;
+  return `${m[1] ?? ''}#${m[5] ?? ''}`;
+};
+
+describe('channel roles: raw triplets paired by scheme-scoped rules (host html[data-color-scheme], system)', () => {
+  const css = renderAll({ ...registry, knobs: [channelKnob({})] })[
+    'src/vanguard-config/vanguard-tokens.generated.css'
+  ] as string;
+  const name = `${FAKE}-rgb`;
+
+  test('fixture: the light value stays the raw list (no light-dark(): it cannot select a triplet)', () => {
+    expect(knobValue(channelKnob({}))).toBe('var(--p500-rgb, 0, 106, 133)');
+    expect(resolvedTokens(css, 'default', 'light')).toEqual({ [name]: 'var(--p500-rgb, 0, 106, 133)' });
+  });
+
+  test('fixture: dark triplet with html[data-color-scheme=dark], and with system when the OS prefers dark', () => {
+    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ [name]: 'var(--p500-rgb, 53, 140, 255)' });
+    expect(resolvedTokens(css, 'default', 'dark', { attr: 'system', prefersDark: true })[name]).toBe(
+      'var(--p500-rgb, 53, 140, 255)',
+    );
+    expect(resolvedTokens(css, 'default', 'light', { attr: 'system', prefersDark: false })[name]).toBe(
+      'var(--p500-rgb, 0, 106, 133)',
+    );
+    expect(resolvedTokens(css, 'default', 'light', { attr: 'light', prefersDark: true })[name]).toBe(
+      'var(--p500-rgb, 0, 106, 133)',
+    );
+    expect(resolvedTokens(css, 'default', 'light', { attr: null, prefersDark: true })[name]).toBe(
+      'var(--p500-rgb, 0, 106, 133)',
+    );
+  });
+
+  test('fixture: classic sets nothing in any host state; every scoped rule sits in the defaults layer under the switch', () => {
+    for (const host of [hostFor('light'), hostFor('dark'), { attr: 'system', prefersDark: true } as Host])
+      expect(resolvedTokens(css, 'classic', 'dark', host)).toEqual({});
+    postcss.parse(css).walkRules((rule) => {
+      expect(rule.selector).toContain(`[${registry.switch.attribute}]`);
+      let layer = rule.parent;
+      while (layer && !(layer.type === 'atrule' && (layer as postcss.AtRule).name === 'layer')) layer = layer.parent;
+      expect((layer as postcss.AtRule | undefined)?.params).toBe('vanguard.defaults');
+    });
+  });
+
+  test('fixture: channel shape keeps the theme variable, only the triplet changes', () => {
+    expect(channelShape('var(--p500-rgb, 53, 140, 255)')).toBe('var(--p500-rgb, #)');
+    expect(channelShape('123, 79, 214')).toBe('#');
+    expect(channelShape('rgba(53, 140, 255, 1)')).toBeNull();
+    expect(channelShape('var(--p500-rgb, 53, 140, 999)')).toBeNull();
+  });
+
+  test('registry channel pairs: default and dark are channel lists of the same shape (theme var outermost)', () => {
+    for (const k of channelPairs) {
+      expect(channelShape(String(k.default)), k.id).not.toBeNull();
+      expect(channelShape(k.dark!), k.id).toBe(channelShape(String(k.default)));
+      expect(k.dark, k.id).not.toBe(k.default);
+    }
+  });
+
+  test('the scheme switch is the host attribute is-design-language.ts observes', () => {
+    expect(registry.scheme).toMatchObject({
+      element: 'html',
+      attribute: 'data-color-scheme',
+      dark: 'dark',
+      system: 'system',
+    });
+    expect(fs.readFileSync(path.join(repoRoot, 'src/helpers/is-design-language.ts'), 'utf8')).toContain(
+      `attributeFilter: ['${registry.scheme.attribute}']`,
+    );
+  });
+
+  test('proof row: dl.accentRgb is a channel pair (dark = the #358cff accent fallback, theme var first)', () => {
+    const k = registry.knobs.find((x) => x.id === 'dl.accentRgb');
+    expect(k).toMatchObject({ channels: true, dark: 'var(--p500-rgb, 53, 140, 255)' });
+  });
 });

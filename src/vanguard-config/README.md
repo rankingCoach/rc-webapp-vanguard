@@ -99,6 +99,10 @@ resolved by the inherited `color-scheme` like the host's `--fn-*` tokens. `defau
 unchanged), classic never reads it, and a paired knob emits even when its default equals classic. `dark` is a plain
 colour literal (no `var()`: the reseller variable stays outermost at the read). `_dark-contract.spec.ts` resolves all
 four look × scheme combos and gates `dark-fixed-colour-debt.json` (only shrinks). Recipe: `design/dark-ready-audit.md`.
+Raw channel lists (`r, g, b`) add `channels: true`: their dark triplet is declared under the host's scheme switch
+(registry `scheme`: `html[data-color-scheme=dark]`, or `=system` while the OS prefers dark), still under the look
+switch. A row that keeps one colour in both schemes on purpose is marked with a reason (knob `darkFixed`, registry
+`darkFixedSass`); `dark-scheme.generated.md` lists every pair and marker.
 
 ## The DOM switch
 
