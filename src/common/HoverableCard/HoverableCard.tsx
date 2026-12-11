@@ -5,7 +5,7 @@ import { dataFlag } from '@helpers/data-attributes';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { IconSize } from '@vanguard/Icon/Icon';
+import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
@@ -49,6 +49,7 @@ export const HoverableCardSubtitles = (props: HoverableCardSubtitlesProps) => {
 export interface HoverableCardProps {
   className?: string;
   title?: string;
+  titleWeight?: FontWeights;
   subtitles?: string[];
   buttonProps?: ButtonProps;
   onClick: () => void;
@@ -62,12 +63,14 @@ export interface HoverableCardProps {
   forceShowingCTA?: boolean;
   disabled?: boolean;
   popoverMessage?: string;
+  showArrowRight?: boolean;
 }
 
 export const HoverableCard = (props: HoverableCardProps) => {
   const {
     className,
     title,
+    titleWeight = FontWeights.regular,
     subtitles,
     onClick,
     children,
@@ -81,6 +84,7 @@ export const HoverableCard = (props: HoverableCardProps) => {
     forceShowingCTA,
     disabled = false,
     popoverMessage,
+    showArrowRight = false,
   } = props;
 
   const popoverWrap = (component: React.ReactElement) => {
@@ -113,7 +117,7 @@ export const HoverableCard = (props: HoverableCardProps) => {
     >
       <div data-slot={'hoverable-card-header'} className={styles.header}>
         <div>
-          <Text className={styles.title} testId={'title'} fontWeight={FontWeights.regular} replacements={replacements}>
+          <Text className={styles.title} testId={'title'} fontWeight={titleWeight} replacements={replacements}>
             {title}
           </Text>
 
@@ -122,15 +126,24 @@ export const HoverableCard = (props: HoverableCardProps) => {
         <AnimatedConditional condition={!disableHover || forceShowingCTA}>
           {isShowingInfoIcon ? (
             <InfoIcon size={IconSize.small} title={title} message={infoIconMessage} />
+          ) : showArrowRight ? (
+            <Icon
+              onClick={() => {
+                disableHover && onClick();
+              }}
+            >
+              {IconNames.arrowRight}
+            </Icon>
           ) : (
             <Button
               testId={'cta'}
               size={ButtonSizes.medium}
               iconLeft={IconNames.edit}
               iconSize={IconSize.small}
-              iconColor={'--n500'}
+              iconColor={'--fn-fg-light'}
               type={ButtonTypes.default}
-              className={classNames(ml2)}
+              // a labelled action ('Add assets') is a tinted pill, only the bare pencil is the round icon button
+              className={classNames(ml2, buttonProps?.children ? styles.labelledButton : styles.editButton)}
               onClick={() => {
                 disableHover && onClick();
               }}
