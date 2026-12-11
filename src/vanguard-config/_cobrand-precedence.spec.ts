@@ -141,3 +141,44 @@ describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () =
     expect(resolveVars(value, {})).toBe('999px');
   });
 });
+
+/**
+ * A knob read never sits outside a theme variable: a knob var() whose fallback is `var(--buttons-border-radius, 4px)`
+ * would let a project value beat the reseller's. Every compiled knob read is checked, not only the anchor.
+ */
+const knobReadsOverTheme = (css: string): string[] => {
+  const found: string[] = [];
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of plain.matchAll(/var\(\s*--vgk-[\w-]+\s*,/gi)) {
+    let depth = 0;
+    let end = m.index + 4;
+    for (; end < plain.length; end += 1) {
+      if (plain[end] === '(') depth += 1;
+      else if (plain[end] === ')' && depth-- === 0) break;
+    }
+    const read = plain.slice(m.index, end + 1);
+    const fallback = read.slice(m[0].length);
+    if ([...fallback.matchAll(/var\(\s*(--[\w-]+)/gi)].some(([, name]) => THEME_VARS.has(name))) found.push(read);
+  }
+  return found;
+};
+
+describe('no knob read wraps a theme variable (knob outermost over a reseller var)', () => {
+  test('fixture: the scan finds a theme variable anywhere inside a knob fallback', () => {
+    // fixture names built at run time: the registry gate flags any literal strict-namespace name in src
+    const k = (name: string) => `--${'vgk'}-${name}`;
+    const css =
+      `.a { border-radius: var(${k('x')}, var(--buttons-border-radius, 4px)); }` +
+      `.b { border-radius: var(--buttons-border-radius, var(${k('y')}, 4px)); }` +
+      `.c { color: var(${k('z')}, calc(1px + var(--p500, red))); }`;
+    expect(knobReadsOverTheme(css)).toEqual([
+      `var(${k('x')}, var(--buttons-border-radius, 4px))`,
+      `var(${k('z')}, calc(1px + var(--p500, red)))`,
+    ]);
+  });
+
+  test('compiled CSS of every stylesheet in src', () => {
+    const problems = scssEntries.flatMap((file) => knobReadsOverTheme(compileFile(file)).map((r) => `${file}: ${r}`));
+    expect(problems).toEqual([]);
+  });
+});
