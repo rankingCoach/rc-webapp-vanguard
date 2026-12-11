@@ -154,5 +154,17 @@
     --vgk-modal-mobile-inset: 16px;
     --vgk-modal-mobile-panel-width: 100%;
     --vgk-modal-mobile-panel-margin: auto;
+    --vgk-modal-footer-padding: 8px 24px 24px;
+    --vgk-modal-footer-border: 0;
+    --vgk-modal-footer-gap: 8px;
+    --vgk-modal-footer-button-padding-y: 0.75rem;
+    --vgk-modal-footer-button-padding-x: 1rem;
+    --vgk-modal-footer-button-text-size: 0.875rem;
+    --vgk-modal-footer-button-radius: var(--dl-ctl-radius);
+    --vgk-modal-footer-button-min-height: 40px;
+    --vgk-modal-footer-phone-group-direction: column-reverse;
+    --vgk-modal-footer-phone-width: 100%;
+    --vgk-modal-footer-phone-button-padding-y: 1rem;
+    --vgk-modal-footer-phone-button-min-height: 48px;
   }
 }

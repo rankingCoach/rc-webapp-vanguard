@@ -174,7 +174,21 @@ export type VanguardKnobId =
   | 'modal.emptyTitleDisplay'
   | 'modal.mobileInset'
   | 'modal.mobilePanelWidth'
-  | 'modal.mobilePanelMargin';
+  | 'modal.mobilePanelMargin'
+  | 'modal.footerPadding'
+  | 'modal.footerBorder'
+  | 'modal.footerShadow'
+  | 'modal.footerJustify'
+  | 'modal.footerGap'
+  | 'modal.footerButtonPaddingY'
+  | 'modal.footerButtonPaddingX'
+  | 'modal.footerButtonTextSize'
+  | 'modal.footerButtonRadius'
+  | 'modal.footerButtonMinHeight'
+  | 'modal.footerPhoneGroupDirection'
+  | 'modal.footerPhoneWidth'
+  | 'modal.footerPhoneButtonPaddingY'
+  | 'modal.footerPhoneButtonMinHeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -338,6 +352,20 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.mobileInset': '--vgk-modal-mobile-inset',
   'modal.mobilePanelWidth': '--vgk-modal-mobile-panel-width',
   'modal.mobilePanelMargin': '--vgk-modal-mobile-panel-margin',
+  'modal.footerPadding': '--vgk-modal-footer-padding',
+  'modal.footerBorder': '--vgk-modal-footer-border',
+  'modal.footerShadow': '--vgk-modal-footer-shadow',
+  'modal.footerJustify': '--vgk-modal-footer-justify',
+  'modal.footerGap': '--vgk-modal-footer-gap',
+  'modal.footerButtonPaddingY': '--vgk-modal-footer-button-padding-y',
+  'modal.footerButtonPaddingX': '--vgk-modal-footer-button-padding-x',
+  'modal.footerButtonTextSize': '--vgk-modal-footer-button-text-size',
+  'modal.footerButtonRadius': '--vgk-modal-footer-button-radius',
+  'modal.footerButtonMinHeight': '--vgk-modal-footer-button-min-height',
+  'modal.footerPhoneGroupDirection': '--vgk-modal-footer-phone-group-direction',
+  'modal.footerPhoneWidth': '--vgk-modal-footer-phone-width',
+  'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
+  'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */

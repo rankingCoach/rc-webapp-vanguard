@@ -93,6 +93,7 @@
 
 .modal-footer {
   @include design-language {
+    --modal-footer-default-padding: initial;
     border-top: var(--vgk-modal-footer-border, none);
     box-shadow: var(--vgk-modal-footer-shadow, none);
 
@@ -130,11 +131,5 @@
         }
       }
     }
-  }
-}
-
-.modal-fullscreen .modal-footer {
-  @include design-language {
-    box-shadow: var(--vgk-modal-footer-shadow, inset 0 1px 0 var(--fn-divider-gl));
   }
 }
