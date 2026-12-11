@@ -1,0 +1,8 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.bundleCurvedText {
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
