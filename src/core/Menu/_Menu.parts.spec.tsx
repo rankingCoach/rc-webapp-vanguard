@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Menu } from './Menu';
+import { LEGACY_REASON_TO_CHANGE_REASON } from '../../primitives/core/change-details';
 
 /**
  * Menu compound parts (arch stream gap 1, plan §41; watchdog rulings (a), (b), (e)): what only the composition can do.
@@ -29,7 +30,7 @@ const Composed = (props: {
 );
 
 describe('Menu parts', () => {
-  it('Trigger opens (reason trigger-press), anchors the popup, and Escape closes it (reason escapeKeyDown)', () => {
+  it('Trigger opens (reason trigger-press), anchors the popup, and Escape closes it (reason escape-key)', () => {
     const changes: [boolean, string][] = [];
     const { getByText } = render(<Composed onOpenChange={(open, d) => changes.push([open, d.reason])} />);
     const trigger = getByText('Actions');
@@ -49,7 +50,7 @@ describe('Menu parts', () => {
     });
     expect(changes).toEqual([
       [true, 'trigger-press'],
-      [false, 'escapeKeyDown'],
+      [false, 'escape-key'],
     ]);
     expect(trigger.hasAttribute('data-open')).toBe(false);
   });
@@ -122,10 +123,39 @@ describe('Menu parts', () => {
       const line = source.split('\n').find((l) => start.test(l)) ?? '';
       return [...line.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
     };
-    const documented = literals('MenuParts.tsx', /^\s*reason: '/);
+    const documented = literals('MenuParts.tsx', /^export type MenuOpenChangeReason/);
     const modal = literals('../../primitives/react/Modal/ModalHost.tsx', /^export type ModalCloseReason/);
     expect(modal.length).toBeGreaterThan(0);
-    expect(documented).toEqual(['trigger-press', ...modal].sort());
+    expect(modal.every((r) => r in LEGACY_REASON_TO_CHANGE_REASON)).toBe(true);
+    expect(documented).toEqual(['trigger-press', ...modal.map((r) => LEGACY_REASON_TO_CHANGE_REASON[r])].sort());
+  });
+
+  it('onOpenChange details: native event, source, and cancel() keeps an uncontrolled menu as it is', () => {
+    const seen: { reason: string; event?: Event; source: string }[] = [];
+    const { getByText } = render(
+      <Menu.Root
+        onOpenChange={(_open, d) => {
+          seen.push({ reason: d.reason, event: d.event, source: d.source });
+          d.cancel();
+        }}
+      >
+        <Menu.Trigger>{'Actions'}</Menu.Trigger>
+        <Menu.Popup>
+          <Menu.Item>{'One'}</Menu.Item>
+        </Menu.Popup>
+      </Menu.Root>,
+    );
+    const trigger = getByText('Actions');
+    act(() => {
+      fireEvent.click(trigger);
+      vi.advanceTimersByTime(400);
+    });
+    expect(popup()).toBeNull();
+    expect(trigger.hasAttribute('data-open')).toBe(false);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].reason).toBe('trigger-press');
+    expect(seen[0].event).toBeInstanceOf(MouseEvent);
+    expect(seen[0].source).toBe('mouse');
   });
 
   it('the statics are plain functions (no Proxy) and Menu keeps its call signature', () => {

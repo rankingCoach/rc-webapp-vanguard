@@ -13,7 +13,11 @@ describe('Menu overlay-stacking z-index', () => {
       <Menu
         anchorEl={anchorEl}
         open={true}
-        onClose={() => undefined}
+        onOpenChange={(open) => {
+          if (!open) {
+            undefined;
+          }
+        }}
         items={[{ key: 'a', children: 'A' }]}
         slotProps={{ root: { style: { color: 'red' } } }}
       />,

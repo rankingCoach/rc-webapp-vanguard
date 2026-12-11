@@ -7,7 +7,7 @@ export const InitiallyCheckedClickAvatarParent: Story = {
   args: {
     icon: testIcons.facebook,
     checked: true,
-    onChange: createMockOnChange(),
+    onCheckedChange: createMockOnChange(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -17,6 +17,6 @@ export const InitiallyCheckedClickAvatarParent: Story = {
     await user.click(avatarParent);
     await user.click(document.body);
     await expect(checkbox).not.toHaveClass("vanguard-checkbox-checked");
-    await expect(args.onChange).toBeCalled();
+    await expect(args.onCheckedChange).toBeCalled();
   },
 };

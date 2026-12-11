@@ -8,7 +8,8 @@ import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayS
 import React, { useEffect, useRef, useState } from 'react';
 import { useThemeDefaultProps } from '../_internal/theme-default-props';
 import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
-import { MenuPopupPart, MenuRoot, MenuTrigger } from './MenuParts';
+import type { OpenChangeHandler } from '../../primitives/core/change-details';
+import { type MenuOpenChangeDetails, MenuPopupPart, MenuRoot, MenuTrigger } from './MenuParts';
 
 export type MenuItemConfig = MenuItemProps & {
   key?: React.Key;
@@ -21,9 +22,11 @@ export type MenuProps = {
   height?: React.CSSProperties['height'];
   maxWidth?: React.CSSProperties['maxWidth'];
   maxHeight?: React.CSSProperties['maxHeight'];
-} & Omit<MuiMenuProps, 'children'> &
+} & Omit<MuiMenuProps, 'children' | 'onClose'> &
   VanguardLegacyMenuProps & {
     children?: React.ReactNode;
+    /** 5.0 (replaces `onClose`): called with the next open state and why (`escape-key`, `outside-press`, `focus-out`). */
+    onOpenChange?: OpenChangeHandler<MenuOpenChangeDetails>;
   };
 
 /**
@@ -33,7 +36,7 @@ export type MenuProps = {
 const OWN_MENU_PROPS = new Set([
   'open',
   'anchorEl',
-  'onClose',
+  'onOpenChange',
   'anchorOrigin',
   'transformOrigin',
   'id',
@@ -121,10 +124,6 @@ const MenuMonolith = (inProps: MenuProps) => {
   const children_ = items
     ? items.map(({ key, ...itemProps }, index) => <MenuItem key={key ?? index} {...itemProps} />)
     : children;
-  const onCloseGuarded = (event: object, reason: 'escapeKeyDown' | 'backdropClick' | 'tabKeyDown') => {
-    if (disableEscapeKeyDown && reason === 'escapeKeyDown') return;
-    rest.onClose?.(event as never, reason);
-  };
 
   // Group B: the own core renders Menu (MenuPopup = ModalHost + Paper + Grow + MenuList), which covers every Menu call
   // in rc-webapp (anchorEl/open/onClose/items/anchorOrigin/transformOrigin/PaperProps/size, plan §31).
@@ -134,8 +133,8 @@ const MenuMonolith = (inProps: MenuProps) => {
       open={Boolean(rest.open)}
       anchorEl={(typeof rest.anchorEl === 'function' ? rest.anchorEl() : rest.anchorEl) as HTMLElement | null}
       onOpenChange={(next, details) => {
-        if (!next)
-          onCloseGuarded(details.event as object, details.reason as 'escapeKeyDown' | 'backdropClick' | 'tabKeyDown');
+        if (disableEscapeKeyDown && details.reason === 'escape-key') return;
+        rest.onOpenChange?.(next, details);
       }}
     >
       <MenuPopupPart

@@ -86,7 +86,11 @@ export const DrawerModalMenu: Story = {
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
-            onClose={() => setAnchorEl(null)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setAnchorEl(null);
+              }
+            }}
             items={[
               { key: 'edit', children: 'Edit' },
               { key: 'duplicate', children: MENU_ITEM_LABEL },

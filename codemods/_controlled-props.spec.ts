@@ -44,7 +44,7 @@ describe('controlled-props: input → output', () => {
     [
       'CheckBox: handler reference gets an adapter',
       `${imp('CheckBox')}<CheckBox checked={c} onChange={handle} />`,
-      `${imp('CheckBox')}<CheckBox checked={c} onCheckedChange={(_checked, details) => handle(details.event)} />`,
+      `${imp('CheckBox')}<CheckBox checked={c} onCheckedChange={(_checked, details) => handle?.(details.event)} />`,
     ],
     [
       'Slider: positional (event, value, thumb)',
@@ -54,7 +54,7 @@ describe('controlled-props: input → output', () => {
     [
       'Slider: adapter passes the thumb from details',
       `${imp('Slider')}<Slider onChange={this.onSlide} />`,
-      `${imp('Slider')}<Slider onValueChange={(value, details) => this.onSlide(details.event, value, details.activeThumb)} />`,
+      `${imp('Slider')}<Slider onValueChange={(value, details) => this.onSlide?.(details.event, value, details.activeThumb)} />`,
     ],
     [
       'StarRating: wrapped { value } argument',
@@ -64,7 +64,7 @@ describe('controlled-props: input → output', () => {
     [
       'StarRating: adapter wraps the value',
       `${imp('StarRating')}<StarRating onChange={rate} />`,
-      `${imp('StarRating')}<StarRating onValueChange={(value) => rate({ value: value })} />`,
+      `${imp('StarRating')}<StarRating onValueChange={(value) => rate?.({ value: value })} />`,
     ],
     [
       'DatePicker: same arguments → plain rename',
@@ -89,7 +89,17 @@ describe('controlled-props: input → output', () => {
     [
       'PopoverModal: isOpen → open, onClose runs on close only',
       `${imp('PopoverModal')}<PopoverModal isOpen={o} onClose={close} />`,
-      `${imp('PopoverModal')}<PopoverModal open={o} onOpenChange={(open) => { if (!open) close(); }} />`,
+      `${imp('PopoverModal')}<PopoverModal open={o} onOpenChange={(open) => { if (!open) close?.(); }} />`,
+    ],
+    [
+      'PopoverModal: a possibly undefined onClose is called optionally (R1 finding 3)',
+      `${imp('PopoverModal')}const onClose = props.onClose;\n<PopoverModal onClose={onClose} />`,
+      `${imp('PopoverModal')}const onClose = props.onClose;\n<PopoverModal onOpenChange={(open) => { if (!open) onClose?.(); }} />`,
+    ],
+    [
+      'PopoverModal: a handler declared as a function in the file is called directly',
+      `${imp('PopoverModal')}const close = () => setOpen(false);\nfunction done() {}\n<PopoverModal onClose={close} /><PopoverModal onClose={done} />`,
+      `${imp('PopoverModal')}const close = () => setOpen(false);\nfunction done() {}\n<PopoverModal onOpenChange={(open) => { if (!open) close(); }} /><PopoverModal onOpenChange={(open) => { if (!open) done(); }} />`,
     ],
     [
       'Menu: inline close handler is wrapped',
@@ -100,6 +110,11 @@ describe('controlled-props: input → output', () => {
       'Menu: block body and async are kept',
       `${imp('Menu')}<Menu onClose={async () => { await save(); }} />`,
       `${imp('Menu')}<Menu onOpenChange={async (open) => { if (!open) { await save(); } }} />`,
+    ],
+    [
+      'Menu: a no-op close handler is only renamed',
+      `${imp('Menu')}<Menu onClose={() => undefined} /><Menu onClose={() => {}} />`,
+      `${imp('Menu')}<Menu onOpenChange={() => undefined} /><Menu onOpenChange={() => {}} />`,
     ],
     [
       'Autocomplete: (e, v) with e unused',

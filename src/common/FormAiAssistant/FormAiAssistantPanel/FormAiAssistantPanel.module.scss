@@ -1,0 +1,139 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// The tile (GEN `.asst`): the variant ground, radius 12, padding 12, 10 px between its rows. Its buttons stand on the
+// flat tile: white glass with the control shadow (the cloud ground's muted fill), the main actions primary.
+.tile {
+  @include cloud-ground;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: $x1_5;
+  border-radius: var(--dl-r-md, 12px);
+  background: var(--fn-bg-var, #f2f5f9);
+  color: var(--fn-fg, #263349);
+
+  // the buttons S (GEN `.ui-btn.sm`): 32 px, 13 / 600
+  :global(button.material-ripple) {
+    --padding-y: 0;
+    --padding-x: 0.875rem;
+    --text-size: 0.8125rem;
+    min-height: $x4;
+    height: $x4;
+    font-weight: 600;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.title {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+// the words only: the sparkle disc before them keeps its own colours
+.title-text {
+  :global(.rc-text),
+  span {
+    font-size: 13px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+    color: var(--fn-fg, #263349) !important;
+  }
+}
+
+// the round close button: white glass, 32 px
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $x4;
+  height: $x4;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dl-glass, rgba(255, 255, 255, 0.72));
+  box-shadow: var(--dl-sh-ctl);
+  color: var(--fn-fg, #263349);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--dl-glass-hov, rgba(255, 255, 255, 0.94));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
+
+.writing {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  min-height: $x5;
+}
+
+.spinner {
+  flex: none;
+  color: var(--dl-accent, #006a85);
+  animation: form-ai-assistant-spin 0.9s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2s;
+  }
+}
+
+@keyframes form-ai-assistant-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.writingText {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  :global(.rc-text),
+  span {
+    font-size: 13px !important;
+    line-height: 20px !important;
+    color: var(--fn-fg-light, #506586) !important;
+  }
+}
+
+// "Cancel" as a text button (GEN `.ui-btn.ghost`)
+.cancel {
+  flex: none;
+  height: $x4;
+  padding: 0 $x1_5;
+  border: 0;
+  border-radius: var(--dl-ctl-radius, 999px);
+  background: none;
+  cursor: pointer;
+
+  :global(.rc-text),
+  span {
+    font-size: 13px !important;
+    line-height: 20px !important;
+    font-weight: 600 !important;
+    color: var(--dl-accent-strong, #00495d) !important;
+  }
+
+  &:hover {
+    background: var(--dl-selected);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dl-ring);
+  }
+}
