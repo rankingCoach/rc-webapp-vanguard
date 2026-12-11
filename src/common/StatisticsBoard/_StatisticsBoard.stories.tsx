@@ -20,7 +20,7 @@ export default {
             disabled: true,
             iconName: IconNames.browser,
             linkText: "See posts",
-            ctaText: "Add a post",
+            ctaText: "Create a post",
           },
           {
             total: 24,

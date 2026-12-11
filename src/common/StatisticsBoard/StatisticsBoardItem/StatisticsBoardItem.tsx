@@ -1,7 +1,6 @@
 import { ComingSoonCard } from '@common/ComingSoonCard/ComingSoonCard';
 import { alignItemsCenter, dFlex, gap1, mb1, pb0_5, pb1_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
-import { navigationService, ROUTES_ENGAGEMENT } from '@services/navigation.service';
 import { Button, ButtonTypes, ButtonSizes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -35,7 +34,8 @@ type CtaProps = {
 type CardProps = {
   total?: number | string;
   linkText?: string;
-  linkCta?: ROUTES_ENGAGEMENT;
+  linkHref?: string;
+  onLinkNavigate?: () => void;
   title: string;
   description: string;
   iconName?: IconNames;
@@ -52,6 +52,9 @@ export type StatisticsBoardItemProps = {
   testId?: string;
   disabled?: boolean;
   empty?: boolean;
+  showSubtitle?: boolean;
+  iconRotate?: number;
+  variant?: 'standard' | 'colorful';
 } & CtaProps &
   CardProps;
 
@@ -70,7 +73,8 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
     description,
     iconName,
     linkText,
-    linkCta,
+    linkHref,
+    onLinkNavigate,
     ctaText,
     ctaIsLoading,
     ctaDisabled,
@@ -81,18 +85,28 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
     iconColor,
     bgIcon,
     comingSoon,
+    showSubtitle = true,
+    iconRotate = 0,
+    variant = 'standard',
   } = props;
 
   /**
    * Functions
    */
+  const navigateLink = () => {
+    if (onLinkNavigate) {
+      onLinkNavigate();
+    } else if (linkHref) {
+      window.location.href = linkHref;
+    }
+  };
+
   const onCardClick = () => {
     if (typeof cardOnClick === 'string') {
       window.location.href = cardOnClick ?? '#';
       return;
-    } else if (linkCta) {
-      navigationService.goTo(linkCta);
     }
+    navigateLink();
 
     cardOnClick && cardOnClick();
   };
@@ -147,24 +161,32 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
     <ComponentContainer testId={testId} className={classNames(styles.container, disabledStyle, emptyStyle)}>
       {empty && bgIcon && (
         <div className={styles.cardBg}>
-          <Icon type={IconSize.small} forceSize={'100%'} color={'color-mix(in srgb, var(--n900) 10%, transparent)'}>
+          <Icon
+            type={IconSize.small}
+            forceSize={'100%'}
+            color={'color-mix(in srgb, var(--fn-bg-dark) 10%, transparent)'}
+          >
             {bgIcon}
           </Icon>
         </div>
       )}
 
-      <div className={styles.card} onClick={onCardClick}>
+      <div className={classNames(styles.card, variant === 'colorful' && styles.colorful)} onClick={onCardClick}>
         <div className={classNames(dFlex, gap1, alignItemsCenter, mb1)}>
-          <Icon
-            type={IconSize.small}
-            color={getCardIconColor()}
-            fillColor={getCardIconFillColor()}
-            hasCircle={true}
-            circleSize={32}
-            className={styles.icon}
+          <span
+            style={iconRotate !== 0 ? { transform: `rotate(${iconRotate}deg)`, display: 'inline-flex' } : undefined}
           >
-            {iconName ?? IconNames.add}
-          </Icon>
+            <Icon
+              type={IconSize.small}
+              color={getCardIconColor()}
+              fillColor={getCardIconFillColor()}
+              hasCircle={true}
+              circleSize={32}
+              className={styles.icon}
+            >
+              {iconName ?? IconNames.add}
+            </Icon>
+          </span>
 
           {total !== undefined && (
             <Text fontWeight={FontWeights.bold} type={TextTypes.heading3} className={styles.text} translate={false}>
@@ -177,21 +199,23 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
           <Text
             fontWeight={FontWeights.medium}
             type={TextTypes.textHelp}
-            color={'--n700'}
+            color={variant === 'colorful' ? iconFillColor : '--fn-fg'}
             className={classNames(styles.text, pb0_5)}
           >
             {title}
           </Text>
         )}
 
-        <Text
-          fontWeight={FontWeights.regular}
-          type={empty ? TextTypes.textHelp : TextTypes.textCaption}
-          color={empty ? '--n700' : '--n500'}
-          className={classNames(styles.text, pb1_5)}
-        >
-          {description}
-        </Text>
+        {showSubtitle && (
+          <Text
+            fontWeight={FontWeights.regular}
+            type={empty ? TextTypes.textHelp : TextTypes.textCaption}
+            color={empty ? '--fn-fg' : '--fn-fg-light'}
+            className={classNames(styles.text, pb1_5)}
+          >
+            {description}
+          </Text>
+        )}
 
         {linkText && !empty && (
           <div className={styles.link}>
@@ -201,11 +225,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
               iconName={IconNames.arrowRight}
               type={TextTypes.textHelp}
               className={styles.text}
-              onClick={() => {
-                if (linkCta) {
-                  navigationService.goTo(linkCta);
-                }
-              }}
+              onClick={navigateLink}
             >
               {linkText}
             </Link>
@@ -220,7 +240,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
             testId={`${testId}_Button`}
             className={styles.cta}
             iconLeft={ctaIcon || iconName || IconNames.add}
-            iconColor={disabled ? '--n300' : '--p400'}
+            iconColor={disabled ? '--fn-fg-lightest' : '--p400'}
             iconFillColor={'--p100'}
             iconHasCircle={true}
             type={ButtonTypes.default}
@@ -228,7 +248,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
             fontWeight={FontWeights.regular}
             textWrap={'no-wrap'}
             hoverColor={'--p400'}
-            color={'--n700'}
+            color={'--fn-fg'}
             iconLargeOnHover={true}
             onClick={onCtaClick}
             isLoading={ctaIsLoading}
