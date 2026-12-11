@@ -68,8 +68,8 @@ describe('controlled-props: input → output', () => {
     ],
     [
       'RadioButtonGroup: keep a nullable legacy value controlled and rename the setter',
-      `${imp('RadioButtonGroup')}<RadioButtonGroup value={selected} setRadioValueFn={setSelected} />`,
-      `${imp('RadioButtonGroup')}<RadioButtonGroup value={selected ?? null} onValueChange={setSelected} />`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup options={[{ value: 'a', labelText: 'A' }]} value={selected} setRadioValueFn={setSelected} />`,
+      `${imp('RadioButtonGroup')}<RadioButtonGroup options={[{ value: 'a', labelText: 'A' }]} value={selected ?? null} onValueChange={setSelected} />`,
     ],
     [
       'RadioButtonGroup: preserve a definite falsy value and rewrite the inline setter',
@@ -393,6 +393,39 @@ describe('controlled-props: left untouched and listed', () => {
     const { output, report } = run(input);
     expect(output).toBe(input);
     expect(new Set(report.skipped.map((s: Site) => s.reason))).toEqual(new Set([reason]));
+  });
+
+  it.each([
+    ['Autocomplete fourth argument reads reason', 'Autocomplete', 'onChange',
+      "(_e, value, reason, _trace = audit(reason)) => { if (reason === 'selectOption') save(value); }"],
+    ['Autocomplete third argument has a destructuring default', 'Autocomplete', 'onChange',
+      "(_e, value, { kind = audit(value) }) => save(value)"],
+    ['Input event default can run even if unused', 'Input', 'onChange', '(event = audit()) => save()'],
+    ['Select option default reads the old event', 'Select', 'onChange', '(event, option = audit(event)) => save(option)'],
+    ['Tabs retained callback name reads the event only in a default', 'Tabs', 'onValueChange',
+      '(value, event, _trace = audit(event.type)) => save(value)'],
+  ])('leaves parameter defaults for review: %s', (_, component, prop, callback) => {
+    const input = `${imp(component)}<${component} ${prop}={${callback}} />`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: Site) => site.reason)).toEqual(['callback-parameter-default']);
+  });
+
+  it.each(['[{ value: null, labelText: "None" }]', 'options'])(
+    'leaves a possibly undefined RadioButtonGroup selection with options %s for review',
+    (options) => {
+      const input = `${imp('RadioButtonGroup')}<RadioButtonGroup options={${options}} value={selected} setRadioValueFn={setSelected} />`;
+      const { output, report } = run(input);
+      expect(output).toBe(input);
+      expect(report.skipped.map((site: Site) => site.reason)).toEqual(['radio-undefined-with-possible-null-option']);
+    },
+  );
+
+  it('renames the handler without changing an explicit null selection', () => {
+    const element = '<RadioButtonGroup options={[{ value: null, labelText: "None" }]} value={null} setRadioValueFn={save} />';
+    const { output, report } = run(imp('RadioButtonGroup') + element);
+    expect(output).toBe(imp('RadioButtonGroup') + element.replace('setRadioValueFn', 'onValueChange'));
+    expect(report.skipped).toEqual([]);
   });
 
   it('reports an opaque same-name callback for manual review', () => {
