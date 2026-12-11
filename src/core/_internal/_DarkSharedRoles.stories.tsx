@@ -259,11 +259,41 @@ export const StatusLight = statusStates('light');
 export const StatusDark = statusStates('dark');
 
 const scoreColors = [
-  { level: 'bad', dotColor: 'var(--dl-score-bad)', light: '#f44034', dark: '#ff5242' },
-  { level: 'unstable', dotColor: 'var(--dl-score-unstable)', light: '#e14d12', dark: '#f76d21' },
-  { level: 'stable', dotColor: 'var(--dl-score-stable)', light: '#db7d0a', dark: '#ffcf5e' },
-  { level: 'good', dotColor: 'var(--dl-score-good)', light: '#259a87', dark: '#6accb8' },
-  { level: 'excellent', dotColor: 'var(--dl-score-excellent)', light: '#1ba138', dark: '#36c34f' },
+  {
+    level: 'bad',
+    dotColor: 'var(--dl-score-bad)',
+    labelColor: 'var(--dl-score-bad-fg)',
+    light: { dot: '#f44034', ink: '#c0271c' },
+    dark: { dot: '#ff5242', ink: '#fe6b5e' },
+  },
+  {
+    level: 'unstable',
+    dotColor: 'var(--dl-score-unstable)',
+    labelColor: 'var(--dl-score-unstable-fg)',
+    light: { dot: '#e14d12', ink: '#a8380b' },
+    dark: { dot: '#f76d21', ink: '#f76d21' },
+  },
+  {
+    level: 'stable',
+    dotColor: 'var(--dl-score-stable)',
+    labelColor: 'var(--dl-score-stable-fg)',
+    light: { dot: '#db7d0a', ink: '#9a5806' },
+    dark: { dot: '#ffcf5e', ink: '#ffcf5e' },
+  },
+  {
+    level: 'good',
+    dotColor: 'var(--dl-score-good)',
+    labelColor: 'var(--dl-score-good-fg)',
+    light: { dot: '#259a87', ink: '#17695c' },
+    dark: { dot: '#6accb8', ink: '#6accb8' },
+  },
+  {
+    level: 'excellent',
+    dotColor: 'var(--dl-score-excellent)',
+    labelColor: 'var(--dl-score-excellent-fg)',
+    light: { dot: '#1ba138', ink: '#137a2a' },
+    dark: { dot: '#36c34f', ink: '#36c34f' },
+  },
 ] as const;
 
 // Mirrors the host's score pill role reads, with the dark-aware ground it needs before the dark preset is enabled.
@@ -272,7 +302,7 @@ const scoreStates = (scheme: Scheme): StoryObj => ({
   beforeEach: activateDesignLanguage,
   render: () => (
     <ul>
-      {scoreColors.map(({ level, dotColor }) => (
+      {scoreColors.map(({ level, dotColor, labelColor }) => (
         <li key={level} style={{ backgroundColor: 'var(--fn-bg-surface)' }}>
           <span
             data-testid={`score-dot-${level}`}
@@ -286,7 +316,7 @@ const scoreStates = (scheme: Scheme): StoryObj => ({
               backgroundColor: dotColor,
             }}
           />
-          {level}
+          <span style={{ color: labelColor }}>{level}</span>
         </li>
       ))}
     </ul>
@@ -295,10 +325,11 @@ const scoreStates = (scheme: Scheme): StoryObj => ({
     await waitFor(() => expect(document.documentElement.style.colorScheme).toBe(scheme));
     const canvas = within(canvasElement);
 
-    for (const { level, [scheme]: dot } of scoreColors) {
+    for (const { level, [scheme]: { dot, ink } } of scoreColors) {
       await expect(getComputedStyle(canvas.getByTestId(`score-dot-${level}`)).backgroundColor).toBe(
         computedPaint('backgroundColor', dot),
       );
+      await expect(getComputedStyle(canvas.getByText(level)).color).toBe(computedPaint('color', ink));
     }
   },
 });

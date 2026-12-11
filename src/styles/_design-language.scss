@@ -97,15 +97,15 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   // step for text on white (5.4 : 1 or more). The AI visibility header's level pill: the dot takes the step, the word
   // its `-fg`.
   --dl-score-bad: light-dark(#f44034, #ff5242);
-  --dl-score-bad-fg: #c0271c;
+  --dl-score-bad-fg: light-dark(#c0271c, #fe6b5e);
   --dl-score-unstable: light-dark(#e14d12, #f76d21);
-  --dl-score-unstable-fg: #a8380b;
+  --dl-score-unstable-fg: light-dark(#a8380b, #f76d21);
   --dl-score-stable: light-dark(#db7d0a, #ffcf5e);
-  --dl-score-stable-fg: #9a5806;
+  --dl-score-stable-fg: light-dark(#9a5806, #ffcf5e);
   --dl-score-good: light-dark(#259a87, #6accb8);
-  --dl-score-good-fg: #17695c;
+  --dl-score-good-fg: light-dark(#17695c, #6accb8);
   --dl-score-excellent: light-dark(#1ba138, #36c34f);
-  --dl-score-excellent-fg: #137a2a;
+  --dl-score-excellent-fg: light-dark(#137a2a, #36c34f);
 
   // Data series (petrol, violet, cyan); the chart variables themselves are re-pointed on the root element.
   --dl-data: var(--dl-accent);

@@ -681,7 +681,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad-fg:"
-      }
+      },
+      "dark": "#fe6b5e"
     },
     {
       "id": "dl.scoreUnstable",
@@ -704,7 +705,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable-fg:"
-      }
+      },
+      "dark": "#f76d21"
     },
     {
       "id": "dl.scoreStable",
@@ -727,7 +729,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable-fg:"
-      }
+      },
+      "dark": "#ffcf5e"
     },
     {
       "id": "dl.scoreGood",
@@ -750,7 +753,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good-fg:"
-      }
+      },
+      "dark": "#6accb8"
     },
     {
       "id": "dl.scoreExcellent",
@@ -773,7 +777,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent-fg:"
-      }
+      },
+      "dark": "#36c34f"
     },
     {
       "id": "dl.data",
