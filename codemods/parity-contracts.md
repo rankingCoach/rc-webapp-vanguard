@@ -112,7 +112,8 @@ RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selecti
 1. **Inline arrow function:** rewritten in place.
    1. `e.target.value` / `e.target.checked` (including `currentTarget`) → the new first parameter.
    2. Other old arguments become destructured details: `(e, opt) => pick(opt)` → `(_value, { option: opt }) => pick(opt)`.
-   3. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
+   3. Autocomplete: strict comparisons of the third parameter to the literal `selectOption` compare `details.reason` to `item-press`. The rule requires every reference to that parameter to fit this pattern.
+   4. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
 2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
    1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. If that binding is reassigned in the file, the adapter captures the callback when the JSX is evaluated. Close adapters also capture non-identifier expressions such as a factory call or a getter at that point. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
    2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
@@ -122,7 +123,7 @@ RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selecti
    6. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
 3. **Left for a person and listed:**
    1. Elements with `{...spread}` props.
-   2. Handlers that use an argument with no 5.0 equivalent (Autocomplete `reason` / MUI details).
+   2. Handlers that use an argument with no 5.0 equivalent, including general Autocomplete reason use and the old MUI details argument.
    3. Both the old and the new prop set.
    4. ToggleButton `onChange`.
    5. Legacy handlers that inspect `arguments` when their declared arity would otherwise cause the adapter to trim arguments.

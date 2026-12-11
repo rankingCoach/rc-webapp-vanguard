@@ -19,6 +19,7 @@
  * `target`: the property of the old event's target that equals the new first argument (`value`, `checked`).
  * `open: true`: an open-family close callback; the new handler runs only when `open` turns false.
  * `keepValueControlled`: an explicit old `value` remains controlled by coalescing a missing value to `null`.
+ * `inlineSelectOptionReason`: map strict literal comparisons of the legacy third argument in an inline arrow only.
  */
 export const RULES = [
   // value family
@@ -45,7 +46,7 @@ export const RULES = [
   {
     component: 'Autocomplete',
     props: {},
-    handlers: [{ from: 'onChange', to: 'onValueChange', args: ['event', 'next', null, null] }],
+    handlers: [{ from: 'onChange', to: 'onValueChange', args: ['event', 'next', null, null], inlineSelectOptionReason: 'item-press' }],
   },
   {
     component: 'Switch',
