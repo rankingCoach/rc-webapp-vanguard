@@ -121,6 +121,7 @@ RadioButtonGroup uses `undefined` or an omitted `value` for uncontrolled selecti
    4. Scalar Slider adapters guard against a non-numeric notification when the value or old callback is known to be scalar.
    5. For a known required event argument, the adapter calls the handler only when a native event is available. If the callback accepts `null` but excludes `undefined`, an absent event becomes `null`. Typed event adapters keep the native-event review flag when the legacy annotation requires an assertion.
    6. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
+   7. A named handler can also be rewritten at its declaration when the TypeScript project can verify that the binding is a private local `const` arrow and every use belongs to the same Vanguard callback. For Tabs or ToggleButtonGroup, the rule drops an unused first event parameter. For Select it keeps the option argument and passes `details.option`. For Input it replaces one direct `target.value` or `currentTarget.value` read at handler entry with the string argument. Calls, exports, forwarded props and potentially later reads leave the declaration for review.
 3. **Left for a person and listed:**
    1. Elements with `{...spread}` props.
    2. Handlers that use an argument with no 5.0 equivalent, including general Autocomplete reason use and the old MUI details argument.
