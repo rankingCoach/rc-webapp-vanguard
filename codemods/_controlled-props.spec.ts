@@ -146,6 +146,17 @@ describe('controlled-props: flagged (changed, needs a look)', () => {
     expect(report.flagged.map((f: Site) => f.reason)).toEqual(['reason-vocabulary']);
   });
 
+  it('Tabs: a second run leaves 5.0-shaped onValueChange handlers alone', () => {
+    for (const input of [
+      `${imp('Tabs')}<Tabs onChange={h} />`,
+      `${imp('Tabs')}<Tabs onChange={(e, v) => { e.preventDefault(); setTab(v); }} />`,
+    ]) {
+      const once = run(input).output;
+      expect(once).not.toBe(input);
+      expect(run(once).output).toBe(once);
+    }
+  });
+
   it('Tabs 4.x onValueChange that reads its event', () => {
     const { output, report } = run(`${imp('Tabs')}<Tabs onValueChange={(v, ev) => track(v, ev)} />`);
     expect(output).toBe(`${imp('Tabs')}<Tabs onValueChange={(v, { event: ev }) => track(v, ev)} />`);

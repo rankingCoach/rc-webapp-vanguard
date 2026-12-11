@@ -173,6 +173,11 @@ const rewriteInline = (fn, handler, sf) => {
   return { text: `${asyncKw}(${newParams.join(', ')}) => ${body}`, flags };
 };
 
+const isFiveShape = (fn) => {
+  const second = fn.parameters[1];
+  return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
+};
+
 const buildAdapter = (exprText, isSimple, handler) => {
   if (handler.args.some((a) => a === null))
     return { manual: 'adapter-cannot-pass-old-arguments-with-no-5.0-equivalent' };
@@ -271,6 +276,12 @@ export const createTransform =
         const expr = attr.initializer && ts.isJsxExpression(attr.initializer) ? attr.initializer.expression : null;
         if (!expr) {
           report.skip(file, line, 'callback-not-an-expression', where);
+          continue;
+        }
+        // Same name in 4.x and 5.0 (Tabs onValueChange): a handler already in the 5.0 shape (second parameter
+        // `details` or destructured, as this codemod writes it) is left as it is, so a second run changes nothing.
+        if (handler.from === handler.to && ts.isArrowFunction(expr) && isFiveShape(expr)) {
+          report.count(`already-5.0 ${where}`);
           continue;
         }
         let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf) : { fallback: true };
