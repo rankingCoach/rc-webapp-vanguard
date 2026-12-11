@@ -1121,13 +1121,7 @@
     "imask": "7.6.1",
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0",
-    "react-imask": "7.6.1",
-    "typescript": ">=4.7 <7"
-  },
-  "peerDependenciesMeta": {
-    "typescript": {
-      "optional": true
-    }
+    "react-imask": "7.6.1"
   },
   "license": "MIT",
   "homepage": "https://github.com/rankingCoach/rc-webapp-vanguard#readme",
@@ -1215,7 +1209,6 @@
     "storybook": "10.6.0",
     "ts-alias": "0.0.7",
     "typescript": "7.0.2",
-    "typescript5": "npm:typescript@5.9.3",
     "video.js": "7.17.3",
     "videojs-youtube": "3.0.1",
     "vite": "6.3.5",
@@ -1240,6 +1233,7 @@
     "htmlparser2": "8.0.2",
     "lucide-react": "1.66.0",
     "type-fest": "4.41.0",
+    "typescript5": "npm:typescript@5.9.3",
     "uqr": "0.1.3"
   }
 }

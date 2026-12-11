@@ -19,18 +19,13 @@ export const pickTypeScript = (candidates) => {
     }
   }
   throw new Error(
-    'Vanguard codemods need the TypeScript compiler API (typescript 4.7 to 6.x; typescript@7 has none). ' +
-      'Run with `npx -p typescript@5 -p @rankingcoach/vanguard vanguard-codemod ...` or add typescript@5 as a devDependency.',
+    'Vanguard codemods need typescript@5 through the typescript5 dependency. ' +
+      'Reinstall @rankingcoach/vanguard to restore the compiler API.',
   );
 };
 
-// In this repo: `typescript5`, the devDependency alias of TS 5 (typescript itself is 7 here). In a consumer:
-// the consumer's own `typescript`, resolved from the working directory, then any `typescript` next to the package.
-export const ts = pickTypeScript([
-  () => require('typescript5'),
-  () => createRequire(path.join(process.cwd(), 'package.json'))('typescript'),
-  () => require('typescript'),
-]);
+// The package carries an aliased compiler so the CLI can run alongside the consumer's TypeScript version.
+export const ts = pickTypeScript([() => require('typescript5')]);
 
 /** Module specifiers that resolve to the Vanguard package: root and per-component subpaths. */
 export const DEFAULT_PACKAGE_NAMES = ['vanguard', '@rankingcoach/vanguard'];
