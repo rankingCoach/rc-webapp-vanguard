@@ -43,7 +43,8 @@ export interface UseAutocompleteProps<
     reason: string,
     details?: { option: Value | string },
   ) => boolean;
-  onInputChange?: (event: any, value: string, reason: string) => void;
+  // Method syntax lets component props retain a narrower callback signature under strictFunctionTypes.
+  onInputChange?(event: any, value: string, reason: string): void;
   onHighlightChange?: (event: any, option: Value | null, reason: string) => void;
   onOpen?: (event: any) => void;
   onClose?: (event: any, reason: string) => void;

@@ -79,6 +79,7 @@ describe.each(['vite.config.lib.ts', 'vite.config.wordpress.ts'])('%s declaratio
     expect(existsSync(join(root, reference))).toBe(true);
     expect(existsSync(join(root, 'src/core/DatePicker/_DatePicker.mui-reference.tsx'))).toBe(true);
     expect(files.filter((file) => /\.mui-reference\.[cm]?tsx?$/.test(file))).toEqual([]);
+    expect(files.filter((file) => /(?:^|\/)_spec-[^/]+\.tsx?$/.test(file))).toEqual([]);
     expect(files).toContain('src/core/DatePicker/DatePicker.tsx');
     expect(files).toContain('src/core/DatePicker/DateCalendar.tsx');
 

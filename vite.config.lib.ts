@@ -74,6 +74,7 @@ export const BaseViteConfig: UserConfig = {
       tsconfigPath: resolve(__dirname, "./tsconfig.dts.json"),
       // The WordPress entry has its own declaration build (vite.config.wordpress.ts).
       exclude: ["src/index-wordpress.ts", "**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx", "**/*.story.tsx",
+        "**/_spec-*.*",
         "**/*.mui-reference.ts", "**/*.mui-reference.tsx", "**/*.reference.ts", "**/*.reference.tsx", "**/stories/**",
         "src/custom-hooks/use-dynamic-import/assets/**"],
       // Note: vite-plugin-dts needs the TS JS compiler API, which TS 7 dropped -- it gets its own TS 5 copy via .pnpmfile.cjs

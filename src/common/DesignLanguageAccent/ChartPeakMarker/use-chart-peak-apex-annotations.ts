@@ -1,19 +1,18 @@
 import styles from './ChartPeakMarker.module.scss';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
-import { ApexOptions } from 'apexcharts';
 import { ACCENT_PILL_LABELS, AccentPillKind } from '../AccentPill/accent-pill-labels';
-import { ChartSeriesPoint, findChartPeakPoint } from './find-chart-peak-point';
-
-type ApexPointAnnotation = NonNullable<NonNullable<ApexOptions['annotations']>['points']>[number];
+import { type ChartPeakPoint, ChartSeriesPoint, findChartPeakPoint } from './find-chart-peak-point';
 
 /**
  * ApexCharts 3.35 draws a point annotation's `customSVG` (src/modules/annotations/PointsAnnotations.js: a group moved
  * to the point, the SVG as its content); its type file leaves the field out.
  */
-export type ChartPeakApexPointAnnotation = ApexPointAnnotation & {
+export interface ChartPeakApexPointAnnotation extends ChartPeakPoint {
+  marker: { size: number };
+  label: { text: string; borderWidth: number };
   customSVG: { SVG: string; cssClass: string; offsetX: number; offsetY: number };
-};
+}
 
 /** `options.annotations` of an ApexCharts chart with the peak marker; assignable to `ApexOptions["annotations"]`. */
 export type ChartPeakApexAnnotations = { points: ChartPeakApexPointAnnotation[] };

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript5';
@@ -6,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 /**
  * Checks the publishable package against the built output: every `exports` target, the `main`/`module`/`types`
  * fields and every relative module specifier inside the shipped declarations must resolve to a file that
- * `pnpm pack` would include (the `files` allow-list). Needs a prior `pnpm run build`; skipped without dist/.
+ * `pnpm pack` includes. Needs a prior `pnpm run build`; skipped without dist/.
  */
 const installedPackage = process.env.VG_PACKAGE_EXPORTS_ROOT;
 const root = installedPackage ?? path.resolve(__dirname, '..');
@@ -14,29 +15,14 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const built =
   fs.existsSync(path.join(root, 'dist/index.js')) && fs.existsSync(path.join(root, 'dist-wordpress/index.js'));
 
-// npm always drops these, whatever `files` says.
-const alwaysIgnored = /(^|\/)(\.DS_Store|node_modules|\.git|npm-debug\.log|\.npmrc|[^/]*\.orig)(\/|$)/;
-
-function walk(dir: string, out: string[]): string[] {
-  for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
-    const relative = `${dir}/${entry.name}`;
-    if (alwaysIgnored.test(relative)) continue;
-    if (entry.isDirectory()) walk(relative, out);
-    else out.push(relative);
-  }
-  return out;
-}
-
-/** Files the tarball would contain, following the `files` allow-list. */
 function packedFiles(): Set<string> {
-  const files = new Set<string>(['package.json']);
-  for (const entry of pkg.files as string[]) {
-    const absolute = path.join(root, entry);
-    if (!fs.existsSync(absolute)) continue;
-    if (fs.statSync(absolute).isDirectory()) for (const file of walk(entry, [])) files.add(file);
-    else files.add(entry);
-  }
-  return files;
+  const output = execFileSync('pnpm', ['--config.ignore-scripts=true', 'pack', '--dry-run', '--json'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  const result = JSON.parse(output) as { files: Array<{ path: string }> };
+  return new Set(result.files.map((file) => file.path));
 }
 
 type Target = string | { [condition: string]: Target };
@@ -112,6 +98,11 @@ function resolvesDeclaration(fromFile: string, specifier: string, packed: Set<st
 
 describe.skipIf(!built && !installedPackage)('published package contents (run `pnpm run build` first)', () => {
   const packed = built ? packedFiles() : new Set<string>();
+
+  test('specs, stories and spec helpers stay out of the tarball', () => {
+    const testOnly = /(?:^|\/)_spec-[^/]+\.|\.(?:spec|test|story|stories)\./;
+    expect([...packed].filter((file) => testOnly.test(file))).toEqual([]);
+  });
 
   test('main, module and types point at packed files', () => {
     const missing = ['main', 'module', 'types'].filter((field) => pkg[field] && !packed.has(strip(pkg[field])));
