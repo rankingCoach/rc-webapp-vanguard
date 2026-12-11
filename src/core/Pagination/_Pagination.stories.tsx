@@ -9,7 +9,7 @@ type Story = StoryObj<typeof Pagination>;
 
 const Controlled = (props: { shape?: "circular" | "rounded"; size?: "small" | "medium" | "large" }) => {
   const [page, setPage] = useState(1);
-  return <Pagination count={10} page={page} onChange={(_event, next) => setPage(next)} {...props} />;
+  return <Pagination count={10} page={page} onPageChange={setPage} {...props} />;
 };
 
 export const Default: Story = {

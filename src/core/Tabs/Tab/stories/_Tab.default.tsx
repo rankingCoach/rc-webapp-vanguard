@@ -24,7 +24,7 @@ export const InteractiveTabsDemo = ({ tabs, tabConfig }: { tabs: TabProps[]; tab
       <Tabs
         tabs={tabs}
         value={activeTab}
-        onChange={(e, value) => setActiveTab(value)}
+        onValueChange={(value) => setActiveTab(value)}
         tabConfig={tabConfig}
         testId="demo-tabs"
       />

@@ -1,6 +1,12 @@
 import { classNames } from '@helpers/classNames';
 import { Icon } from '@vanguard/Icon/Icon';
 import React from 'react';
+import {
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  type PressedChangeHandler,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 import { ROVING_ITEM_ATTR } from '../../primitives/core/roving-focus';
 import { isValueSelected } from '../../primitives/core/selection';
 import { ButtonBase, ButtonBaseProps } from '../../primitives/react/ButtonBase/ButtonBase';
@@ -22,8 +28,10 @@ type ButtonFormAttributes = Pick<
 type Props = Omit<ButtonBaseProps, 'onChange' | 'onClick' | 'value' | `data-${string}`> &
   ButtonFormAttributes & {
     value: NonNullable<any>;
-    selected?: boolean;
-    onChange?: (event: React.MouseEvent<HTMLElement>, value: any) => void;
+    /** The pressed state. By default, a group supplies it from its value. */
+    pressed?: boolean;
+    /** Reports a requested press. The button's prop or its group controls the pressed state. */
+    onPressedChange?: PressedChangeHandler<NonCancelableChangeDetails<'press'>>;
     onClick?: (event: React.MouseEvent<HTMLElement>, value: any) => void;
     size?: 'small' | 'medium' | 'large';
     color?: ToggleButtonColor;
@@ -52,8 +60,8 @@ export const ToggleButton = (props: Props) => {
     className,
     children,
     value,
-    selected = isValueSelected(props.value, group?.value),
-    onChange = group?.onChange,
+    pressed = isValueSelected(props.value, group?.value),
+    onPressedChange,
     onClick,
     size = group?.size ?? 'medium',
     color = (group?.color as ToggleButtonColor | undefined) ?? 'standard',
@@ -73,7 +81,11 @@ export const ToggleButton = (props: Props) => {
       onClick(event, value);
       if (event.defaultPrevented) return;
     }
-    onChange?.(event, value);
+    if (onPressedChange) {
+      onPressedChange(!pressed, withoutCancel(detailsFromEvent('press', event)) as NonCancelableChangeDetails<'press'>);
+    } else {
+      group?.onChange(event, value);
+    }
   };
 
   return (
@@ -81,14 +93,14 @@ export const ToggleButton = (props: Props) => {
       <ButtonBase
         data-slot="toggle-button"
         data-value={typeof value === 'object' ? undefined : String(value)}
-        data-pressed={selected ? '' : undefined}
+        data-pressed={pressed ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
         {...(group ? { [ROVING_ITEM_ATTR]: '' } : {})}
         {...rest}
         className={classNames(
           group?.groupedClassName ?? '',
           'MuiToggleButton-root',
-          selected ? 'Mui-selected' : '',
+          pressed ? 'Mui-selected' : '',
           disabled ? 'Mui-disabled' : '',
           fullWidth ? 'MuiToggleButton-fullWidth' : '',
           `MuiToggleButton-size${capitalize(size)}`,
@@ -98,7 +110,7 @@ export const ToggleButton = (props: Props) => {
           fullWidth ? (classes?.fullWidth ?? '') : '',
           typography === 'vanguard' ? 'vg-typography-vanguard' : '',
           classes?.root ?? '',
-          selected ? (classes?.selected ?? '') : '',
+          pressed ? (classes?.selected ?? '') : '',
           disabled ? (classes?.disabled ?? '') : '',
           className,
           position
@@ -111,7 +123,7 @@ export const ToggleButton = (props: Props) => {
         disabled={disabled}
         focusRipple={!disableFocusRipple}
         tabIndex={tabIndex ?? 0}
-        aria-pressed={selected}
+        aria-pressed={pressed}
         onClick={handleClick}
       >
         {children}

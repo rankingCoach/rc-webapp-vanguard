@@ -5,7 +5,7 @@ import { Story, TabsHarness } from './_Tabs.default';
 
 export const BarOnly: Story = {
   args: {
-    onChange: fn(),
+    onValueChange: fn(),
     tabs: [
       { label: 'Alpha', value: 'alpha' },
       { label: 'Beta', value: 'beta' },
@@ -20,7 +20,7 @@ export const BarOnly: Story = {
     await expect(canvas.getAllByRole('tab')).toHaveLength(3);
 
     await userEvent.click(canvas.getByRole('tab', { name: 'Beta' }));
-    await expect(args.onChange).toHaveBeenCalledWith(expect.anything(), 'beta');
+    await expect(args.onValueChange).toHaveBeenCalledWith('beta', expect.objectContaining({ event: expect.anything() }));
     await expect(canvas.getByRole('tab', { name: 'Beta' })).toHaveAttribute('aria-selected', 'true');
   },
 };

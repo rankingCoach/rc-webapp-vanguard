@@ -5,7 +5,7 @@ import { Story, TabsHarness } from './_Tabs.default';
 
 export const OnChangeOnReclick: Story = {
   args: {
-    onChange: fn(),
+    onValueChange: fn(),
     tabs: [
       { label: 'A', value: 'a' },
       { label: 'B', value: 'b' },
@@ -20,8 +20,8 @@ export const OnChangeOnReclick: Story = {
     await userEvent.click(tabB);
     await userEvent.click(tabB);
 
-    await expect(args.onChange).toHaveBeenCalledTimes(2);
-    await expect(args.onChange).toHaveBeenNthCalledWith(1, expect.anything(), 'b');
-    await expect(args.onChange).toHaveBeenNthCalledWith(2, expect.anything(), 'b');
+    await expect(args.onValueChange).toHaveBeenCalledTimes(2);
+    await expect(args.onValueChange).toHaveBeenNthCalledWith(1, 'b', expect.objectContaining({ event: expect.anything() }));
+    await expect(args.onValueChange).toHaveBeenNthCalledWith(2, 'b', expect.objectContaining({ event: expect.anything() }));
   },
 };

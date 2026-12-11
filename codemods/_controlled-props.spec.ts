@@ -216,9 +216,26 @@ describe('controlled-props: flagged (changed, needs a look)', () => {
   });
 
   it('Tabs 4.x onValueChange that reads its event', () => {
-    const { output, report } = run(`${imp('Tabs')}<Tabs onValueChange={(v, ev) => track(v, ev)} />`);
-    expect(output).toBe(`${imp('Tabs')}<Tabs onValueChange={(v, { event: ev }) => track(v, ev)} />`);
+    const { output, report } = run(`${imp('Tabs')}<Tabs onValueChange={(v, ev) => track(v, ev.type)} />`);
+    expect(output).toBe(`${imp('Tabs')}<Tabs onValueChange={(v, { event: ev }) => track(v, ev.type)} />`);
     expect(report.flagged.map((f: Site) => f.reason)).toEqual(['native-event']);
+  });
+  it("migrates a legacy Tabs SyntheticEvent even when the parameter is named details", () => {
+    const { output, report } = run(`${imp('Tabs')}<Tabs onValueChange={(_value, details) => details.stopPropagation()} />`);
+    expect(output).toBe(`${imp('Tabs')}<Tabs onValueChange={(_value, { event: details }) => details.stopPropagation()} />`);
+    expect(report.flagged.map((site: Site) => site.reason)).toEqual(['native-event']);
+  });
+
+  it("flags legacy event destructuring and leaves current ChangeDetails destructuring alone", () => {
+    const input = `${imp('Tabs')}<Tabs onValueChange={(_value, { type }) => record(type)} />`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: Site) => site.reason)).toEqual(['legacy-same-name-callback']);
+
+    const current = `${imp('Tabs')}<Tabs onValueChange={(_value, { reason: why, event }) => record(why, event)} />`;
+    const result = run(current);
+    expect(result.output).toBe(current);
+    expect(result.report.skipped).toEqual([]);
   });
 });
 
@@ -256,6 +273,13 @@ describe('controlled-props: left untouched and listed', () => {
     const { output, report } = run(input);
     expect(output).toBe(input);
     expect(new Set(report.skipped.map((s: Site) => s.reason))).toEqual(new Set([reason]));
+  });
+
+  it('reports an opaque same-name callback for manual review', () => {
+    const input = `${imp('Tabs')}<Tabs onValueChange={(value, details) => forward(value, details)} />`;
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: Site) => site.reason)).toEqual(['ambiguous-same-name-callback']);
   });
 
   it('ignores components not imported from Vanguard, and Modal/Drawer onClose (D8)', () => {

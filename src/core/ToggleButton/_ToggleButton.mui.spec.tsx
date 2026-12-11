@@ -23,11 +23,11 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       expect(button.getAttribute('aria-pressed')).toBe('false');
     });
 
-    it('reflects selected as aria-pressed=true and the selected fill', () => {
+    it('reflects pressed as aria-pressed=true and the selected fill', () => {
       render(
         <>
           <ToggleButton value="bold">{'Off'}</ToggleButton>
-          <ToggleButton value="bold" selected>
+          <ToggleButton value="bold" pressed>
             {'On'}
           </ToggleButton>
         </>,
@@ -66,7 +66,7 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       render(
         <>
           <ToggleButton value="a">{'Medium'}</ToggleButton>
-          <ToggleButton value="b" size="small" color="primary" selected fullWidth>
+          <ToggleButton value="b" size="small" color="primary" pressed fullWidth>
             {'Small'}
           </ToggleButton>
         </>,
@@ -94,14 +94,14 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
   });
 
   describe('mouse activation', () => {
-    it('calls onChange and onClick with (MouseEvent, value) and bubbles the click to ancestors', async () => {
+    it('calls onPressedChange with the next state and onClick with (MouseEvent, value) and bubbles the click to ancestors', async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       const onClick = vi.fn();
       const onAncestorClick = vi.fn();
       render(
         <div onClick={onAncestorClick}>
-          <ToggleButton value="bold" onChange={onChange} onClick={onClick}>
+          <ToggleButton value="bold" onPressedChange={onPressedChange} onClick={onClick}>
             {'Bold'}
           </ToggleButton>
         </div>,
@@ -112,24 +112,24 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       expect(onClick).toHaveBeenCalledTimes(1);
       expect(onClick.mock.calls[0][1]).toBe('bold');
       expect(onClick.mock.calls[0][0].type).toBe('click');
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange.mock.calls[0][0].type).toBe('click');
-      expect(onChange.mock.calls[0][1]).toBe('bold');
+      expect(onPressedChange).toHaveBeenCalledTimes(1);
+      expect(onPressedChange.mock.calls[0][1].event.type).toBe('click');
+      expect(onPressedChange.mock.calls[0][0]).toBe(true);
       expect(onAncestorClick).toHaveBeenCalledTimes(1);
     });
 
-    it('skips onChange when onClick calls preventDefault', async () => {
+    it('skips onPressedChange when onClick calls preventDefault', async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       render(
-        <ToggleButton value="bold" onChange={onChange} onClick={(e) => e.preventDefault()}>
+        <ToggleButton value="bold" onPressedChange={onPressedChange} onClick={(e) => e.preventDefault()}>
           {'Bold'}
         </ToggleButton>,
       );
 
       await user.click(screen.getByRole('button'));
 
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onPressedChange).not.toHaveBeenCalled();
     });
 
     it('does not toggle selected by itself (selection is controlled by the consumer)', async () => {
@@ -143,13 +143,13 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
   });
 
   describe('keyboard activation (native <button>)', () => {
-    it.each([['{Enter}'], [' ']])('%s fires onChange with a click event that bubbles', async (key) => {
+    it.each([['{Enter}'], [' ']])('%s fires onPressedChange with a click event that bubbles', async (key) => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       const onAncestorClick = vi.fn();
       render(
         <div onClick={onAncestorClick}>
-          <ToggleButton value="bold" onChange={onChange}>
+          <ToggleButton value="bold" onPressedChange={onPressedChange}>
             {'Bold'}
           </ToggleButton>
         </div>,
@@ -158,23 +158,23 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       screen.getByRole('button').focus();
       await user.keyboard(key);
 
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange.mock.calls[0][0].type).toBe('click');
+      expect(onPressedChange).toHaveBeenCalledTimes(1);
+      expect(onPressedChange.mock.calls[0][1].event.type).toBe('click');
       expect(onAncestorClick).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('keyboard activation (non-native component="div")', () => {
-    // MUI v9: ButtonBase dispatches a real click for Enter/Space on non-native elements, so onChange receives a
+    // MUI v9: ButtonBase dispatches a real click for Enter/Space on non-native elements, so onPressedChange receives a
     // MouseEvent and the click bubbles. In v5 MUI calls the handler directly with the keyboard event.
-    it("[v5-quirk] Enter calls onChange with a bubbling click event (v9)", async () => {
+    it("[v5-quirk] Enter calls onPressedChange with a bubbling click event (v9)", async () => {
       // Baseline characterization: not a promised contract.
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       const onAncestorClick = vi.fn();
       render(
         <div onClick={onAncestorClick}>
-          <ToggleButton value="bold" component="div" onChange={onChange}>
+          <ToggleButton value="bold" component="div" onPressedChange={onPressedChange}>
             {'Bold'}
           </ToggleButton>
         </div>,
@@ -186,20 +186,20 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       button.focus();
       await user.keyboard('{Enter}');
 
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange.mock.calls[0][0].type).toBe('click');
-      expect(onChange.mock.calls[0][1]).toBe('bold');
+      expect(onPressedChange).toHaveBeenCalledTimes(1);
+      expect(onPressedChange.mock.calls[0][1].event.type).toBe('click');
+      expect(onPressedChange.mock.calls[0][0]).toBe(true);
       expect(onAncestorClick).toHaveBeenCalledTimes(1);
     });
 
-    it("[v5-quirk] Space calls onChange with a bubbling click event (v9)", async () => {
+    it("[v5-quirk] Space calls onPressedChange with a bubbling click event (v9)", async () => {
       // Baseline characterization: not a promised contract.
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       const onAncestorClick = vi.fn();
       render(
         <div onClick={onAncestorClick}>
-          <ToggleButton value="bold" component="div" onChange={onChange}>
+          <ToggleButton value="bold" component="div" onPressedChange={onPressedChange}>
             {'Bold'}
           </ToggleButton>
         </div>,
@@ -208,17 +208,17 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       screen.getByRole('button').focus();
       await user.keyboard(' ');
 
-      expect(onChange).toHaveBeenCalledTimes(1);
-      expect(onChange.mock.calls[0][0].type).toBe('click');
+      expect(onPressedChange).toHaveBeenCalledTimes(1);
+      expect(onPressedChange.mock.calls[0][1].event.type).toBe('click');
       expect(onAncestorClick).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('disabled', () => {
-    it('native button: disabled attribute, tabindex -1, click-through, no onChange on click', () => {
-      const onChange = vi.fn();
+    it('native button: disabled attribute, tabindex -1, click-through, no onPressedChange on click', () => {
+      const onPressedChange = vi.fn();
       render(
-        <ToggleButton value="bold" disabled onChange={onChange}>
+        <ToggleButton value="bold" disabled onPressedChange={onPressedChange}>
           {'Bold'}
         </ToggleButton>,
       );
@@ -230,7 +230,7 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       expect(getComputedStyle(button).pointerEvents).toBe('none');
       // A dispatched click on a disabled native <button> is dropped by the browser/jsdom
       fireEvent.click(button);
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onPressedChange).not.toHaveBeenCalled();
     });
 
     it('non-native element: aria-disabled and tabindex -1', () => {
@@ -250,23 +250,23 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
     // Restore the original [bug-lock] provenance as well as pinning the approved v9 fix.
     it("[bug-lock] disabled non-native elements ignore click, Enter and Space (v9)", () => {
       // Baseline characterization: not a promised contract.
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       render(
-        <ToggleButton value="bold" component="div" disabled onChange={onChange}>
+        <ToggleButton value="bold" component="div" disabled onPressedChange={onPressedChange}>
           {'Bold'}
         </ToggleButton>,
       );
 
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onPressedChange).not.toHaveBeenCalled();
 
       fireEvent.keyDown(button, { key: 'Enter' });
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onPressedChange).not.toHaveBeenCalled();
 
       fireEvent.keyDown(button, { key: ' ' });
       fireEvent.keyUp(button, { key: ' ' });
-      expect(onChange).not.toHaveBeenCalled();
+      expect(onPressedChange).not.toHaveBeenCalled();
     });
   });
 
@@ -274,9 +274,9 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
     // Vanguard does not depend on the MUI TouchRipple DOM; only the observable outcome (clicks land) is pinned.
     it('a ripple does not swallow the click', async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       render(
-        <ToggleButton value="bold" onChange={onChange}>
+        <ToggleButton value="bold" onPressedChange={onPressedChange}>
           {'Bold'}
         </ToggleButton>,
       );
@@ -284,21 +284,21 @@ describe('ToggleButton (MUI ToggleButton/ButtonBase contract)', () => {
       await user.click(screen.getByRole('button'));
       await user.click(screen.getByRole('button'));
 
-      expect(onChange).toHaveBeenCalledTimes(2);
+      expect(onPressedChange).toHaveBeenCalledTimes(2);
     });
 
     it('disableRipple keeps the button clickable', async () => {
       const user = userEvent.setup();
-      const onChange = vi.fn();
+      const onPressedChange = vi.fn();
       render(
-        <ToggleButton value="bold" disableRipple onChange={onChange}>
+        <ToggleButton value="bold" disableRipple onPressedChange={onPressedChange}>
           {'Bold'}
         </ToggleButton>,
       );
 
       await user.click(screen.getByRole('button'));
 
-      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onPressedChange).toHaveBeenCalledTimes(1);
     });
   });
 });

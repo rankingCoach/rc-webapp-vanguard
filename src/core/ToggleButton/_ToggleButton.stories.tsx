@@ -14,7 +14,7 @@ export default {
       args: {
         value: "toggle",
         children: "Toggle Me",
-        selected: false,
+        pressed: false,
       },
     },
   }),
@@ -22,11 +22,11 @@ export default {
 
 type Story = StoryObj<typeof ToggleButton>;
 
-const mockOnChange = fn();
+const mockOnPressedChange = fn();
 
 export const Default: Story = {
   args: {
-    onChange: mockOnChange,
+    onPressedChange: mockOnPressedChange,
     testId: "default-toggle",
   },
   play: async ({ canvasElement }) => {
@@ -41,9 +41,9 @@ export const Default: Story = {
 
 export const Selected: Story = {
   args: {
-    selected: true,
+    pressed: true,
     children: "Selected Toggle",
-    onChange: mockOnChange,
+    onPressedChange: mockOnPressedChange,
     testId: "selected-toggle",
   },
   play: async ({ canvasElement }) => {
@@ -61,8 +61,8 @@ export const WithIcon: Story = {
   args: {
     value: "edit",
     children: <Icon testId="edit-icon">{IconNames.edit}</Icon>,
-    selected: false,
-    onChange: mockOnChange,
+    pressed: false,
+    onPressedChange: mockOnPressedChange,
     testId: "icon-toggle",
   },
   play: async ({ canvasElement }) => {
@@ -76,7 +76,7 @@ export const Disabled: Story = {
   args: {
     disabled: true,
     children: "Disabled Toggle",
-    onChange: mockOnChange,
+    onPressedChange: mockOnPressedChange,
     testId: "disabled-toggle",
   },
   play: async ({ canvasElement }) => {
@@ -90,16 +90,16 @@ export const Disabled: Story = {
 export const ColorVariants: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "10px", padding: "20px" }}>
-      <ToggleButton value="primary" color="primary" selected testId="primary-toggle">
+      <ToggleButton value="primary" color="primary" pressed testId="primary-toggle">
         Primary
       </ToggleButton>
-      <ToggleButton value="secondary" color="secondary" selected testId="secondary-toggle">
+      <ToggleButton value="secondary" color="secondary" pressed testId="secondary-toggle">
         Secondary
       </ToggleButton>
-      <ToggleButton value="error" color="error" selected testId="error-toggle">
+      <ToggleButton value="error" color="error" pressed testId="error-toggle">
         Error
       </ToggleButton>
-      <ToggleButton value="warning" color="warning" selected testId="warning-toggle">
+      <ToggleButton value="warning" color="warning" pressed testId="warning-toggle">
         Warning
       </ToggleButton>
     </div>
@@ -137,24 +137,24 @@ export const InteractiveExample: Story = {
         <div style={{ display: "flex", gap: "5px", marginBottom: "20px" }}>
           <ToggleButton
             value="bold"
-            selected={selected.includes("bold")}
-            onChange={() => handleToggle("bold")}
+            pressed={selected.includes("bold")}
+            onPressedChange={() => handleToggle("bold")}
             testId="bold-toggle"
           >
             <Icon testId="text-icon">{IconNames.text}</Icon>
           </ToggleButton>
           <ToggleButton
             value="italic"
-            selected={selected.includes("italic")}
-            onChange={() => handleToggle("italic")}
+            pressed={selected.includes("italic")}
+            onPressedChange={() => handleToggle("italic")}
             testId="italic-toggle"
           >
             <Icon testId="edit-icon">{IconNames.edit}</Icon>
           </ToggleButton>
           <ToggleButton
             value="underlined"
-            selected={selected.includes("underlined")}
-            onChange={() => handleToggle("underlined")}
+            pressed={selected.includes("underlined")}
+            onPressedChange={() => handleToggle("underlined")}
             testId="underline-toggle"
           >
             <Icon testId="rewrite-icon">{IconNames.rewrite}</Icon>

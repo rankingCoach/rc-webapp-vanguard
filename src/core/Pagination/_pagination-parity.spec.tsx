@@ -39,14 +39,17 @@ const Host = (props: { impl: Impl; p: PaginationProps; controlled: boolean; call
   const { impl, p, controlled, calls } = props;
   const Comp = C(impl);
   const [page, setPage] = useState(p.page ?? 1);
+  const handlePage = (nextPage: number) => {
+    calls.push(nextPage);
+    if (controlled) setPage(nextPage);
+  };
   return (
     <Comp
       {...p}
       page={controlled ? page : p.page}
-      onChange={(_e, v) => {
-        calls.push(v);
-        if (controlled) setPage(v);
-      }}
+      {...(impl === 'mui'
+        ? { onChange: (_event: React.ChangeEvent<unknown>, nextPage: number) => handlePage(nextPage) }
+        : { onPageChange: handlePage })}
     />
   );
 };
