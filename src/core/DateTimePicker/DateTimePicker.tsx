@@ -1,15 +1,30 @@
-import { DatePicker } from '@vanguard/DatePicker/DatePicker';
+import { DatePicker, type DatePickerValueChangeDetails } from '@vanguard/DatePicker/DatePicker';
 import { TimePicker, TimePickerChangeDetails } from '@vanguard/TimePicker/TimePicker';
 import { formatLegacy, isValidDate, parseWithFormat } from '@helpers/_internal/legacy-date';
 import { getUnixTime, startOfDay } from 'date-fns';
-import React, { MutableRefObject, useEffect, useState } from 'react';
+import React, { MutableRefObject, useEffect, useRef, useState } from 'react';
+
+import {
+  createChangeDetails,
+  type NonCancelableChangeDetails,
+  type ValueChangeHandler,
+  withoutCancel,
+} from '../../primitives/core/change-details';
 
 import styles from './DateTimePicker.module.scss';
+
+type DateTimePickerChangeReason = DatePickerValueChangeDetails['reason'] | TimePickerChangeDetails['reason'];
+
+/** A notification after either field changes. The date is local midnight, in Unix seconds. */
+export type DateTimePickerChangeDetails = NonCancelableChangeDetails<DateTimePickerChangeReason> & {
+  date?: number;
+  time?: string;
+};
 
 export interface DateTimePickerProps {
   date?: number;
   time?: string;
-  onChange?: (date?: number, time?: string, dateTime?: Date | null | undefined) => void;
+  onValueChange?: ValueChangeHandler<Date | null, DateTimePickerChangeDetails>;
   minDate?: number;
   maxDate?: number;
   minTime?: string;
@@ -36,7 +51,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
   const {
     date,
     time,
-    onChange,
+    onValueChange,
     minDate,
     maxDate,
     minTime,
@@ -58,34 +73,32 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = (props) => {
     time !== undefined ? parseWithFormat(time, 'HH:mm') : undefined,
   ); // "HH:mm"
 
+  const change = useRef<NonCancelableChangeDetails<DateTimePickerChangeReason> | null>(null);
+
   useEffect(() => {
-    if (onChange) {
+    const details = change.current ?? withoutCancel(createChangeDetails('imperative'));
+    change.current = null;
+    if (onValueChange) {
       const unixDate = innerDate ? getUnixTime(innerDate) : undefined;
       const formattedTime = innerTime ? formatLegacy(innerTime, 'HH:mm') : undefined;
-
-      let dateTime: undefined | Date = undefined;
-      if (unixDate && formattedTime && innerDate) {
-        dateTime = withTimeOf(innerDate, innerTime);
-      }
-
-      onChange(unixDate, formattedTime, dateTime);
+      const dateTime = unixDate && formattedTime && innerDate ? withTimeOf(innerDate, innerTime) : null;
+      onValueChange(dateTime, { ...details, date: unixDate, time: formattedTime });
     }
   }, [innerDate, innerTime]);
 
-  const handleDateChange = (newDate?: number) => {
+  const handleDateChange = (newDate: number | null | undefined, details: DatePickerValueChangeDetails) => {
     if (newDate) {
+      change.current = details;
       setInnerDate(startOfDay(new Date(newDate)));
     }
   };
 
-  const handleTimeChange = (_value: string, { option: selectedOpt }: TimePickerChangeDetails) => {
-    const newTime = selectedOpt?.value;
+  const handleTimeChange = (_value: string, { option, ...details }: TimePickerChangeDetails) => {
+    const newTime = option?.value;
     if (typeof newTime === 'string') {
-      if (newTime.includes('AM') || newTime.includes('PM')) {
-        setInnerTime(parseWithFormat(newTime, 'hh:mm A'));
-      } else {
-        setInnerTime(parseWithFormat(newTime, 'HH:mm'));
-      }
+      change.current = details;
+      const format = newTime.includes('AM') || newTime.includes('PM') ? 'hh:mm A' : 'HH:mm';
+      setInnerTime(parseWithFormat(newTime, format));
     }
   };
 

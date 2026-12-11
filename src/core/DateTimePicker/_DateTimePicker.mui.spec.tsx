@@ -3,10 +3,9 @@
  * TimePicker (Vanguard Select -> MUI TextField select)).
  *
  * Unit contract of the public API:
- * 1. `date` prop and the `date` onChange argument are UNIX SECONDS of local midnight.
- * 2. `time` prop and the `time` onChange argument are "HH:mm" (24h), also when showAmPm displays "hh:mm AM".
- * 3. The third onChange argument is a Date (date + time, local) or undefined when one part is missing. It was a moment
- *    until 4.1 (moment removed; watchdog ruling 2026-12-04); the expected wall-clock strings are unchanged.
+ * 1. `date` and `details.date` are UNIX SECONDS of local midnight.
+ * 2. `time` and `details.time` are "HH:mm" (24h), also when showAmPm displays "hh:mm AM".
+ * 3. The first onValueChange argument is a combined local Date, or null when a part is missing.
  * Title tags: `[bug-lock]` = baseline characterization, not a promised contract. Untagged = contract.
  */
 import '@testing-library/jest-dom/vitest';
@@ -47,12 +46,12 @@ const pickTime = async (label: string) => {
   await userEvent.click(await screen.findByRole('option', { name: label }));
 };
 
-/** onChange args as [seconds, time, formatted dateTime] for readable assertions */
+/** Read value and details as [seconds, time, formatted dateTime]. */
 const callsOf = (spy: ReturnType<typeof vi.fn>) =>
-  spy.mock.calls.map(([date, time, dateTime]) => [
+  spy.mock.calls.map(([dateTime, { date, time }]) => [
     date,
     time,
-    dateTime === undefined ? undefined : dateTime instanceof Date ? format(dateTime, 'yyyy-MM-dd HH:mm') : dateTime,
+    dateTime instanceof Date ? format(dateTime, 'yyyy-MM-dd HH:mm') : dateTime,
   ]);
 
 afterEach(() => {
@@ -108,13 +107,39 @@ describe('DateTimePicker contract: rendering', () => {
   });
 });
 
-describe('DateTimePicker contract: onChange payload', () => {
-  test('on mount: (unix seconds of local midnight, "HH:mm", combined Date)', () => {
-    const onChange = vi.fn();
-    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />);
+describe('DateTimePicker contract: onValueChange payload', () => {
+  test('reports an incomplete date and a real time selection with non-cancelable details', async () => {
+    const onValueChange = vi.fn();
+    const props = { locale: 'en_US', date: MARCH_15_2024_NOON, onValueChange };
+    render(<DateTimePicker {...props} />);
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-    const [date, time, dateTime] = onChange.mock.calls[0];
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(null, {
+      date: MARCH_15_2024_MIDNIGHT,
+      time: undefined,
+      reason: 'imperative',
+      source: 'programmatic',
+      event: undefined,
+    });
+    onValueChange.mockClear();
+
+    await pickTime('10:30');
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(new Date(2024, 2, 15, 10, 30), {
+      date: MARCH_15_2024_MIDNIGHT,
+      time: '10:30',
+      reason: 'item-press',
+      source: 'mouse',
+      event: expect.any(MouseEvent),
+    });
+    expect(getTimeSelect()).toHaveTextContent('10:30');
+  });
+
+  test('on mount: (unix seconds of local midnight, "HH:mm", combined Date)', () => {
+    const onValueChange = vi.fn();
+    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onValueChange={onValueChange} />);
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    const [dateTime, { date, time }] = onValueChange.mock.calls[0];
     expect(typeof date).toBe('number');
     expect(String(date)).toHaveLength(10);
     expect(date).toBe(MARCH_15_2024_MIDNIGHT);
@@ -123,94 +148,94 @@ describe('DateTimePicker contract: onChange payload', () => {
     expect(format(dateTime, 'yyyy-MM-dd HH:mm')).toBe('2024-03-15 09:00');
   });
 
-  test('on mount with only a date: dateTime is undefined', () => {
-    const onChange = vi.fn();
-    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} onChange={onChange} />);
-    expect(callsOf(onChange)).toEqual([[MARCH_15_2024_MIDNIGHT, undefined, undefined]]);
+  test('on mount with only a date: dateTime is null', () => {
+    const onValueChange = vi.fn();
+    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} onValueChange={onValueChange} />);
+    expect(callsOf(onValueChange)).toEqual([[MARCH_15_2024_MIDNIGHT, undefined, null]]);
   });
 
-  test('on mount with nothing: all three arguments undefined', () => {
-    const onChange = vi.fn();
-    render(<DateTimePicker locale={'en_US'} onChange={onChange} />);
-    expect(callsOf(onChange)).toEqual([[undefined, undefined, undefined]]);
+  test('on mount with nothing: dateTime is null and both fields are undefined', () => {
+    const onValueChange = vi.fn();
+    render(<DateTimePicker locale={'en_US'} onValueChange={onValueChange} />);
+    expect(callsOf(onValueChange)).toEqual([[undefined, undefined, null]]);
   });
 
   test('picking a day emits the new day as unix seconds (midnight) and keeps the time', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     const { container } = render(
-      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />,
+      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onValueChange={onValueChange} />,
     );
-    onChange.mockClear();
+    onValueChange.mockClear();
 
     await openCalendar(container);
     await pickDay(20);
 
-    expect(callsOf(onChange)).toEqual([[unixSeconds(2024, 3, 20), '09:00', '2024-03-20 09:00']]);
+    expect(callsOf(onValueChange)).toEqual([[unixSeconds(2024, 3, 20), '09:00', '2024-03-20 09:00']]);
     expect(readDate(container)).toBe('03/20/2024');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  test('picking a day without a time emits (seconds, undefined, undefined)', async () => {
-    const onChange = vi.fn();
-    const { container } = render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} onChange={onChange} />);
-    onChange.mockClear();
+  test('picking a day without a time emits (seconds, undefined, null)', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} onValueChange={onValueChange} />);
+    onValueChange.mockClear();
 
     await openCalendar(container);
     await pickDay(20);
 
-    expect(callsOf(onChange)).toEqual([[unixSeconds(2024, 3, 20), undefined, undefined]]);
+    expect(callsOf(onValueChange)).toEqual([[unixSeconds(2024, 3, 20), undefined, null]]);
   });
 
   test('picking a time emits the "HH:mm" string and the combined Date', async () => {
-    const onChange = vi.fn();
-    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />);
-    onChange.mockClear();
+    const onValueChange = vi.fn();
+    render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onValueChange={onValueChange} />);
+    onValueChange.mockClear();
 
     await pickTime('10:30');
 
-    expect(callsOf(onChange)).toEqual([[MARCH_15_2024_MIDNIGHT, '10:30', '2024-03-15 10:30']]);
+    expect(callsOf(onValueChange)).toEqual([[MARCH_15_2024_MIDNIGHT, '10:30', '2024-03-15 10:30']]);
     expect(getTimeSelect()).toHaveTextContent('10:30');
   });
 
   test('showAmPm: picking "02:00 PM" still emits 24h "14:00"', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     render(
-      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} showAmPm={true} onChange={onChange} />,
+      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} showAmPm={true} onValueChange={onValueChange} />,
     );
-    onChange.mockClear();
+    onValueChange.mockClear();
 
     await pickTime('02:00 PM');
 
-    expect(callsOf(onChange)).toEqual([[MARCH_15_2024_MIDNIGHT, '14:00', '2024-03-15 14:00']]);
+    expect(callsOf(onValueChange)).toEqual([[MARCH_15_2024_MIDNIGHT, '14:00', '2024-03-15 14:00']]);
   });
 
   test('[bug-lock] typing a partial date or clearing it does not emit (falsy/NaN DatePicker payloads are ignored)', () => {
     // Baseline characterization: not a promised contract.
     // CURRENT BEHAVIOUR (suspected bug): DatePicker emits NaN (partial) / undefined (cleared); handleDateChange ignores both, so
     // the consumer keeps the previous date and is never told the field was cleared.
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     const { container } = render(
-      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onChange={onChange} />,
+      <DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} onValueChange={onValueChange} />,
     );
-    onChange.mockClear();
+    onValueChange.mockClear();
 
     clearDate(getDateInput(container));
     fireEvent.change(getDateInput(container), { target: { value: '03/2' } });
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   test('typing a full date emits it as unix seconds (midnight)', () => {
-    const onChange = vi.fn();
-    const { container } = render(<DateTimePicker locale={'en_US'} time={'09:00'} onChange={onChange} />);
-    onChange.mockClear();
+    const onValueChange = vi.fn();
+    const { container } = render(<DateTimePicker locale={'en_US'} time={'09:00'} onValueChange={onValueChange} />);
+    onValueChange.mockClear();
 
     pasteDate(getDateInput(container), '03/20/2024');
 
-    expect(callsOf(onChange)).toEqual([[unixSeconds(2024, 3, 20), '09:00', '2024-03-20 09:00']]);
+    expect(callsOf(onValueChange)).toEqual([[unixSeconds(2024, 3, 20), '09:00', '2024-03-20 09:00']]);
   });
 
-  test('without onChange interactions do not throw', async () => {
+  test('without onValueChange interactions do not throw', async () => {
     const { container } = render(<DateTimePicker locale={'en_US'} date={MARCH_15_2024_NOON} time={'09:00'} />);
 
     await openCalendar(container);

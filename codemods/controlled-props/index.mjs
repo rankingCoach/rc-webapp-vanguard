@@ -152,6 +152,8 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
     if (kind === 'next') {
       if (firstName && firstName !== name) return { fallback: true };
       firstName = name;
+    } else if (kind === 'next ?? void 0') {
+      return { fallback: true };
     } else if (kind === 'event') {
       const rest = [];
       for (const ref of refs) {
@@ -416,6 +418,7 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
   let usesDetails = false;
   const argExprs = handler.args.map((kind) => {
     if (kind === 'next') return first;
+    if (kind === 'next ?? void 0') return `${first} ?? void 0`;
     if (kind === 'event') {
       usesDetails = true;
       flags.push('native-event');
@@ -433,7 +436,7 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
     throw new Error(`unknown arg kind ${kind}`);
   });
   const call = `${callee}${defined && !capture ? '' : '?.'}(${argExprs.join(', ')})`;
-  const usesFirst = handler.open || handler.args.some((kind) => kind === 'next' || kind.startsWith('wrap:'));
+  const usesFirst = handler.open || handler.args.some((kind) => kind.startsWith('next') || kind.startsWith('wrap:'));
   const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? [details] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
   const statement = handler.open ? `if (!${first}) ${call};` : `return ${call};`;

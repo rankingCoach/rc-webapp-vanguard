@@ -3,7 +3,7 @@
  *
  * 1. Pins (`__pins__/date-fns-only.group2.json`, generated from the moment code, one process per zone with
  *    `TZ=<zone> PIN_GEN=1 PIN_ZONE=<zone>`; never regenerated after the conversion).
- * 2. DateTimePicker's third onChange argument is a Date (watchdog ruling 2026-12-04; it was a Moment).
+ * 2. DateTimePicker's combined value is a Date (watchdog ruling 2026-12-04; it was a Moment).
  * 3. Source check: the group-2 files import no moment.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -99,7 +99,7 @@ const compute = (): Record<string, unknown> => {
     });
   }
 
-  // DateTimePicker onChange payload on mount: [date seconds, time, dateTime instant]
+  // The Moment-era pins use the legacy argument order and an undefined placeholder for an incomplete value.
   const cases: Array<[string, number | undefined, string | undefined]> = [
     ['dst-day 09:00', unixSeconds(2024, 3, 31), '09:00'],
     ['dst-day 02:30', unixSeconds(2024, 3, 31), '02:30'],
@@ -113,12 +113,12 @@ const compute = (): Record<string, unknown> => {
   ];
   for (const [name, date, time] of cases) {
     put(`DateTimePicker onChange ${name}`, () => {
-      const onChange = vi.fn();
-      const { unmount } = render(<DateTimePicker locale={'en_US'} date={date} time={time} onChange={onChange} />);
-      const calls = onChange.mock.calls.map(([d, tm, dt]) => [
+      const onValueChange = vi.fn();
+      const { unmount } = render(<DateTimePicker locale={'en_US'} date={date} time={time} onValueChange={onValueChange} />);
+      const calls = onValueChange.mock.calls.map(([dt, { date: d, time: tm }]) => [
         d === undefined ? 'undefined' : t(d),
         tm ?? 'undefined',
-        t(dt),
+        t(dt ?? undefined),
       ]);
       unmount();
       return calls;
@@ -173,11 +173,11 @@ describe('group 2: outputs pinned from the moment implementation (55e17988)', ()
   }
 });
 
-describe('DateTimePicker: the third onChange argument is a Date (was a Moment)', () => {
+describe('DateTimePicker: the combined value is a Date (was a Moment)', () => {
   it('a Date at the picked day and time, local', () => {
-    const onChange = vi.fn();
-    render(<DateTimePicker locale={'en_US'} date={unixSeconds(2024, 3, 15)} time={'09:30'} onChange={onChange} />);
-    const dateTime = onChange.mock.calls[0][2];
+    const onValueChange = vi.fn();
+    render(<DateTimePicker locale={'en_US'} date={unixSeconds(2024, 3, 15)} time={'09:30'} onValueChange={onValueChange} />);
+    const dateTime = onValueChange.mock.calls[0][0];
     expect(dateTime).toBeInstanceOf(Date);
     expect(dateTime.getTime()).toBe(new Date(2024, 2, 15, 9, 30).getTime());
     expect(moment.isMoment(dateTime)).toBe(false);
