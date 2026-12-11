@@ -44,7 +44,7 @@ export const CompactKeyboardToggle: StoryObj<typeof DatePicker> = {
 export const DesktopSeparatorEditing: StoryObj<typeof DatePicker> = {
   render: () => {
     const [value, setValue] = React.useState<number | null | undefined>(new Date(2024, 2, 15).getTime());
-    return <DatePicker locale="en_US" value={value ?? undefined} onChange={setValue} />;
+    return <DatePicker locale="en_US" value={value ?? undefined} onValueChange={setValue} />;
   },
   play: async ({ canvasElement }) => {
     const field = within(canvasElement).getByRole('group');

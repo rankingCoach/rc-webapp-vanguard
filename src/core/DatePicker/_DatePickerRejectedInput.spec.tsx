@@ -9,7 +9,7 @@ import { DatePicker } from './DatePicker';
 
 test('rejected text after a partial numeric edit preserves sections without publishing another NaN', () => {
   const change = vi.fn();
-  render(<DatePicker locale="en_US" label="Date" onChange={change} />);
+  render(<DatePicker locale="en_US" label="Date" onValueChange={(next) => change(next)} />);
   const section = screen.getAllByRole('spinbutton')[0];
   fireEvent.focus(section);
   section.textContent = '3';

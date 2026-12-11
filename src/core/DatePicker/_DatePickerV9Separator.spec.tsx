@@ -10,7 +10,7 @@ import { DatePicker } from './DatePicker';
 
 test.each(['{Backspace}', '{Delete}'])('v9 separator navigation for %s does not shift digits or publish', (key) => {
   const change = vi.fn();
-  const { container } = render(<DatePicker locale="en_US" value={moment('2024-03-15').valueOf()} onChange={change} />);
+  const { container } = render(<DatePicker locale="en_US" value={moment('2024-03-15').valueOf()} onValueChange={(next) => change(next)} />);
   const input = serializedDateInput(container);
   navigateSeparator(input, key);
   expect(input).toHaveValue('03/15/2024');

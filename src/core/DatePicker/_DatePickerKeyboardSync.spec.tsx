@@ -11,7 +11,7 @@ import { editDateSection, serializedDateInput } from './date-picker-sections.tes
 
 const LintEcho76 = ({ locale, external }: { locale: string; external?: number }) => {
   const [value, setValue] = useState<number | undefined>();
-  return <DatePicker locale={locale} value={external ?? value} onChange={(next) => setValue(next ?? undefined)} />;
+  return <DatePicker locale={locale} value={external ?? value} onValueChange={(next) => setValue(next ?? undefined)} />;
 };
 
 const original = window.matchMedia;

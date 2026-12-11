@@ -33,6 +33,10 @@ import { useResolvedFormConfig } from '../Form/use-resolved-form-config';
 
 import type { DatePickerProps } from './DatePicker';
 
+export type LegacyDatePickerProps = Omit<DatePickerProps, 'onValueChange'> & {
+  onChange?: (value: number | null | undefined) => void;
+};
+
 // Keep the slot component stable across controlled value and open-state updates.
 const PickerInputContext = React.createContext<{
   formconfig?: FormConfigElement;
@@ -209,7 +213,7 @@ const ensureUnixInSeconds = (date: number | undefined) => {
   return date.toString().length === 13 ? Math.floor(date / 1000) : date;
 };
 
-export const DatePicker = (props: DatePickerProps) => {
+export const DatePicker = (props: LegacyDatePickerProps) => {
   const {
     closeOnCLickAway,
     onChange,

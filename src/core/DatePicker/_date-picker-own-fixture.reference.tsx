@@ -13,12 +13,14 @@
 import type { Locale } from 'date-fns';
 import { de, enGB, ro } from 'date-fns/locale';
 import moment, { type Moment } from 'moment';
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { CalendarFixtureProps } from './_DateCalendar.mui-reference';
 import type { DateFieldFixtureProps } from './_DateField.mui-reference';
 import { createCalendarAdapter } from './calendar-adapter';
 import { DateCalendar } from './DateCalendar';
 import { DateField } from './DateField';
+import type { LegacyDatePickerProps } from './_DatePicker.mui-reference';
+import { DatePicker } from './DatePicker';
 
 const FNS_LOCALES: Record<string, Locale | undefined> = { en: undefined, 'en-gb': enGB, de, ro };
 
@@ -126,4 +128,10 @@ export const ownAdapterAsMoment = (locale: string) => {
     getWeekArray: (value: Moment) => adapter.getWeekArray(asDate(value)).map((week) => week.map(like(value))),
     isSameDay: (value: Moment, other: Moment) => adapter.isSameDay(asDate(value), asDate(other)),
   };
+};
+
+/** Retains the frozen picker harness's value-only callback on both sides of the comparison. */
+export const DatePickerOwnLegacy = ({ onChange, ...props }: LegacyDatePickerProps) => {
+  const valueChange = useMemo(() => onChange && ((next: number | null | undefined) => onChange(next)), [onChange]);
+  return <DatePicker {...props} onValueChange={valueChange} />;
 };

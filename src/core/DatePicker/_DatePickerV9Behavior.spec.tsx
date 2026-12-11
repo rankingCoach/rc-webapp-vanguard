@@ -38,24 +38,24 @@ test('preserves formconfig required, helper text and the unbound legacy ref', ()
 
 test('full date paste publishes milliseconds, select all delete clears to undefined, external restore and locale reformat', () => {
   const change = vi.fn();
-  const { container, rerender } = render(<DatePicker locale="en_US" label="Date" onChange={change} />);
+  const { container, rerender } = render(<DatePicker locale="en_US" label="Date" onValueChange={(next) => change(next)} />);
   const group = screen.getByRole('group', { name: 'Date Optional' });
   const section = within(group).getAllByRole('spinbutton')[0];
   fireEvent.focus(section);
   fireEvent.paste(section, { clipboardData: { getData: () => '03/20/2024' } });
   expect(change).toHaveBeenLastCalledWith(moment('2024-03-20').valueOf());
-  rerender(<DatePicker locale="en_US" label="Date" value={moment('2024-03-20').valueOf()} onChange={change} />);
+  rerender(<DatePicker locale="en_US" label="Date" value={moment('2024-03-20').valueOf()} onValueChange={(next) => change(next)} />);
   fireEvent.focus(section);
   fireEvent.keyDown(screen.getAllByRole('spinbutton')[0], { key: 'a', ctrlKey: true });
   fireEvent.keyDown(container.querySelector('[contenteditable="true"]')!, { key: 'Delete' });
   expect(change).toHaveBeenLastCalledWith(undefined);
-  rerender(<DatePicker locale="de_DE" label="Date" value={moment('2024-03-22').valueOf()} onChange={change} />);
+  rerender(<DatePicker locale="de_DE" label="Date" value={moment('2024-03-22').valueOf()} onValueChange={(next) => change(next)} />);
   expect(container.querySelector('input[aria-hidden="true"]')).toHaveValue('22.03.2024');
 });
 
 test('publishes every partial numeric section edit as NaN', () => {
   const change = vi.fn();
-  render(<DatePicker locale="en_US" label="Date" onChange={change} />);
+  render(<DatePicker locale="en_US" label="Date" onValueChange={(next) => change(next)} />);
   const section = screen.getAllByRole('spinbutton')[0];
   fireEvent.focus(section);
   for (const digit of '032') {
@@ -74,7 +74,7 @@ test('mobile keyboard uses real editable sections with the current date', async 
     removeEventListener() {},
   });
   const change = vi.fn();
-  render(<DatePicker locale="de_DE" label="Date" value={moment('2024-03-15').valueOf()} onChange={change} />);
+  render(<DatePicker locale="de_DE" label="Date" value={moment('2024-03-15').valueOf()} onValueChange={(next) => change(next)} />);
   await userEvent.click(screen.getByRole('group', { name: 'Choose date, selected date is Mar 15, 2024' }));
   const dialog = within(await screen.findByRole('dialog'));
   await userEvent.click(dialog.getByRole('button', { name: 'go to text input view' }));
