@@ -1,0 +1,13 @@
+@import "../accent";
+
+// GST-33 `.hi-dot`
+.dot {
+  display: inline-block;
+  width: $x1;
+  height: $x1;
+  border-radius: 50%;
+  background: var(--dl-hi);
+  box-shadow: inset 0 0 0 1px var(--dl-hi-strong);
+  flex: none;
+  vertical-align: middle;
+}
