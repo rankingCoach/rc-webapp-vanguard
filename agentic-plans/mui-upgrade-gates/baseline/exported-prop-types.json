@@ -115,6 +115,12 @@
           "reason": "D8 (5.0): renamed to onValueChange(dateTime, NonCancelableChangeDetails with date and time); codemod controlled-props"
         }
       ],
+      "TogglerWithText": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails<'item-press'>); codemod controlled-props"
+        }
+      ],
       "StarRating": [
         {
           "prop": "onChange",
