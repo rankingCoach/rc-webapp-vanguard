@@ -19,13 +19,15 @@
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
 import { EXCLUDED, RULES_BY_COMPONENT } from './rules.mjs';
 
+const isVanguardImport = (spec, packageNames) =>
+  packageNames.some((p) => spec === p || (spec.startsWith(`${p}/`) && !spec.startsWith(`${p}/dist/`)));
+
 /** Local JSX tag name → exported Vanguard name, for imports from the root or a subpath. */
 const vanguardImports = (sf, packageNames) => {
   const locals = new Map();
   for (const stmt of sf.statements) {
     if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
-    const spec = stmt.moduleSpecifier.text;
-    if (!packageNames.some((p) => spec === p || (spec.startsWith(`${p}/`) && !spec.startsWith(`${p}/dist/`)))) continue;
+    if (!isVanguardImport(stmt.moduleSpecifier.text, packageNames)) continue;
     const bindings = stmt.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings) || stmt.importClause.isTypeOnly) continue;
     for (const el of bindings.elements) {
@@ -85,9 +87,11 @@ const referencesTo = (node, binding, checker) => {
   if (!symbol) return refs;
   const visit = (n) => {
     if (ts.isIdentifier(n) && n.text === binding.text) {
-      const resolved = ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n
-        ? checker.getShorthandAssignmentValueSymbol(n.parent)
-        : checker.getSymbolAtLocation(n);
+      let resolved = checker.getSymbolAtLocation(n);
+      if (ts.isShorthandPropertyAssignment(n.parent) && n.parent.name === n)
+        resolved = checker.getShorthandAssignmentValueSymbol(n.parent);
+      if (ts.isExportSpecifier(n.parent) && (n.parent.propertyName ?? n.parent.name) === n)
+        resolved = checker.getExportSpecifierLocalTargetSymbol(n.parent);
       if (resolved === symbol) refs.push(n);
     }
     ts.forEachChild(n, visit);
@@ -289,6 +293,131 @@ const isConstVariable = (declaration) =>
 const localDeclaration = (expr, checker) => {
   const value = ts.skipOuterExpressions(expr);
   return ts.isIdentifier(value) ? checker.getSymbolAtLocation(value)?.valueDeclaration : undefined;
+};
+
+const PRIVATE_HANDLER_COMPONENTS = new Set(['Input', 'Select', 'Tabs', 'ToggleButtonGroup']);
+
+const boundVanguardComponent = (tag, checker, packageNames) => {
+  const binding = checker.getSymbolAtLocation(tag)?.declarations?.[0];
+  if (!binding || !ts.isImportSpecifier(binding) || binding.isTypeOnly) return undefined;
+  const clause = binding.parent.parent;
+  const spec = clause.parent.moduleSpecifier;
+  if (clause.isTypeOnly || !ts.isStringLiteral(spec) || !isVanguardImport(spec.text, packageNames)) return undefined;
+  return (binding.propertyName ?? binding.name).text;
+};
+
+const namedHandlerReferenceReview = (ref, component, handler, checker, packageNames) => {
+  let use = ref;
+  while (ts.isParenthesizedExpression(use.parent)) use = use.parent;
+  const parent = use.parent;
+  if (ts.isCallExpression(parent) && parent.expression === use) return 'handler is called directly';
+  if (ts.isExportSpecifier(parent) || ts.isExportAssignment(parent)) return 'handler is exported';
+  const attr = ts.isJsxExpression(parent) && parent.parent;
+  const element = attr && ts.isJsxAttribute(attr) && attr.parent.parent;
+  if (!element) return 'handler escapes through another reference';
+  if (attr.name.getText() !== handler.from ||
+      boundVanguardComponent(element.tagName, checker, packageNames) !== component)
+    return `handler is also passed to ${element.tagName.getText()}.${attr.name.getText()} outside this Vanguard callback`;
+  const attrs = element.attributes.properties;
+  if (attrs.some(ts.isJsxSpreadAttribute) ||
+      attrs.filter((item) => ts.isJsxAttribute(item) && item.name.getText() === handler.from).length !== 1 ||
+      attrs.some((item) => ts.isJsxAttribute(item) && item.name.getText() === handler.to))
+    return 'handler has a JSX use with a spread or competing callback';
+  if (component === 'Input' && attrs.some((item) => ts.isJsxAttribute(item) &&
+      item.name.getText() === 'triggerChangeOnStateFieldChange'))
+    return 'handler can receive an imperative bound value';
+  return undefined;
+};
+
+const containsDirectEval = (node) => {
+  if (ts.isCallExpression(node)) {
+    const callee = ts.skipOuterExpressions(node.expression);
+    if (ts.isIdentifier(callee) && callee.text === 'eval') return true;
+  }
+  return ts.forEachChild(node, containsDirectEval);
+};
+
+/** Reading the DOM value later could observe a write, suspension, or different invocation. */
+const readsValueOnEntry = (fn, access) => {
+  const first = ts.isBlock(fn.body) ? fn.body.statements[0] : fn.body;
+  for (let child = access; child !== first; child = child.parent) {
+    const parent = child.parent;
+    if (parent === fn.body || parent === fn) return false;
+    if (ts.isCallExpression(parent) && ts.isIdentifier(parent.expression)) {
+      const index = parent.arguments.indexOf(child);
+      if (index >= 0 && parent.arguments.slice(0, index).every((arg) => ts.isIdentifier(arg) || ts.isLiteralExpression(arg)))
+        continue;
+    }
+    if (ts.isParenthesizedExpression(parent) ||
+        (ts.isVariableDeclaration(parent) && parent.initializer === child) ||
+        (ts.isVariableDeclarationList(parent) && parent.declarations[0] === child) ||
+        ts.isVariableStatement(parent) || ts.isExpressionStatement(parent) || ts.isReturnStatement(parent)) continue;
+    return false;
+  }
+  return true;
+};
+
+const namedHandlerPlan = (component, handler, expr, sf, projectAt, packageNames) => {
+  if (handler.from !== 'onChange' || handler.args?.[0] !== 'event' ||
+      !PRIVATE_HANDLER_COMPONENTS.has(component)) return undefined;
+  const binding = ts.skipOuterExpressions(expr, ts.OuterExpressionKinds.Parentheses);
+  if (!ts.isIdentifier(binding)) return undefined;
+  const project = projectAt(binding, sf);
+  if (!project) return { review: 'handler could not be resolved in the TypeScript project' };
+  const { node, checker } = project;
+  const source = node.getSourceFile();
+  const declaration = localDeclaration(node, checker);
+  if (!declaration || declaration.getSourceFile() !== source)
+    return { review: 'handler implementation could not be resolved locally' };
+  if (ts.getCombinedModifierFlags(declaration) & ts.ModifierFlags.Export) return { review: 'handler is exported' };
+  let owner = declaration;
+  while (ts.isBindingElement(owner)) owner = owner.parent.parent;
+  if (ts.isParameter(owner)) return { review: 'handler is supplied by a caller' };
+  if (owner !== declaration) return { review: 'handler comes from a destructured value' };
+  const fn = isConstVariable(declaration) && declaration.initializer;
+  if (!fn || !ts.isExternalModule(source)) return { review: 'handler is not a private const binding' };
+  if (ts.isCallExpression(fn)) return { review: 'handler is returned by a hook or factory' };
+  if (!ts.isArrowFunction(fn)) return { review: 'handler initializer is not a direct arrow' };
+  if (declaration.type) return { review: 'handler has an explicit function type' };
+  const params = fn.parameters;
+  if (params.length !== handler.args.length) return { review: 'handler takes a different number of arguments' };
+  if (fn.typeParameters?.length ||
+      params.some((param) => !ts.isIdentifier(param.name) || param.dotDotDotToken || param.initializer))
+    return { review: 'handler uses generic, default, rest, or destructured parameters' };
+
+  const [event, next] = params;
+  const refs = referencesTo(fn, event.name, checker).filter((ref) => ref !== event.name);
+  const edits = [];
+  if (component === 'Input') {
+    const access = refs.length === 1 && targetAccess(refs[0], 'value');
+    if (!access || access.questionDotToken || access.expression.questionDotToken ||
+        ts.isWriteAccess(access) || ts.isDeleteExpression(access.parent))
+      return { review: 'handler uses the event beyond a direct value read' };
+    if (!readsValueOnEntry(fn, access)) return { review: 'handler changes the event read timing' };
+    const names = identifiersIn(fn);
+    const value = freeName('value', names);
+    if (names.has(value)) return { review: 'handler has no available name for the value parameter' };
+    const type = /\.[cm]?tsx?$/.test(sf.fileName) ? ': string' : '';
+    const param = `${value}${type}`;
+    const hasParens = source.text[params.pos - 1] === '(';
+    edits.push({ start: event.getStart(source), end: event.end, text: hasParens ? param : `(${param})` });
+    edits.push({ start: access.getStart(source), end: access.end, text: value });
+  } else {
+    if (refs.length) return { review: 'handler reads the legacy event' };
+    const separator = /^\s*,[ \t]*/.exec(source.text.slice(event.end, next.getStart(source)));
+    if (!separator) return { review: 'handler has comments between its parameters' };
+    edits.push({ start: event.getStart(source), end: event.end + separator[0].length, text: '' });
+  }
+
+  // An unexported binding in an ES module can only be reached through references in this file.
+  const uses = referencesTo(source, declaration.name, checker).filter((ref) => ref !== declaration.name);
+  if (!uses.includes(node)) return { review: 'handler references could not be verified' };
+  for (const ref of uses) {
+    const review = namedHandlerReferenceReview(ref, component, handler, checker, packageNames);
+    if (review) return { review };
+  }
+  if (containsDirectEval(source)) return { review: 'handler references cannot be verified in a file using eval' };
+  return { edits, declaration: declaration.getStart(source) };
 };
 
 const callbackAt = (expr, checker) => {
@@ -552,6 +681,7 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
   return { text: capture ? `((${CAPTURED_HANDLER}) => ${text})(${exprText})` : text, flags };
 };
 
+/** @param {{ packageNames?: string[], only?: string[] | null, checkSameName?: boolean, tsconfig?: string }} options */
 export const createTransform =
   ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, checkSameName = false, tsconfig } = {}) => {
   const projectAt = projectLookup(tsconfig);
@@ -571,6 +701,7 @@ export const createTransform =
     const locals = vanguardImports(sf, packageNames);
     if (!locals.size) return text;
     const edits = [];
+    const rewrittenDeclarations = new Set();
     let checker;
     let writes;
 
@@ -582,6 +713,12 @@ export const createTransform =
       const line = lineOf(text, el.getStart(sf));
       const attrs = el.attributes.properties;
       const byName = new Map(attrs.filter(ts.isJsxAttribute).map((a) => [a.name.getText(sf), a]));
+      const callback = PRIVATE_HANDLER_COMPONENTS.has(component) && jsxExpression(byName.get('onChange'));
+      if (callback && ts.isIdentifier(ts.skipOuterExpressions(callback, ts.OuterExpressionKinds.Parentheses)) &&
+          boundVanguardComponent(el.tagName, (checker ??= checkerFor(sf)), packageNames) !== component) {
+        report.skip(file, line, 'shadowed-vanguard-component', `${component}.onChange`);
+        return;
+      }
       if (!rule) {
         for (const prop of EXCLUDED[component] ?? [])
           if (byName.has(prop)) report.count(`excluded:${component}.${prop}`);
@@ -669,9 +806,21 @@ export const createTransform =
           }
         }
         const scalarSlider = component === 'Slider' && scalarSliderValue(jsxExpression(byName.get('value')), expr, checker);
+        const named = !checkSameName && namedHandlerPlan(component, handler, expr, sf, projectAt, packageNames);
         let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf, checker, scalarSlider) : { fallback: true };
         let mode = 'inline';
-        if (result.fallback) {
+        if (named?.edits) {
+          if (!rewrittenDeclarations.has(named.declaration)) {
+            rewrittenDeclarations.add(named.declaration);
+            edits.push(...named.edits);
+          }
+          result = component === 'Select'
+            ? buildAdapter(expr.getText(sf), true, { ...handler, args: handler.args.slice(1) }, {
+                defined: true, taken: identifiersIn(expr),
+              })
+            : { text: null, flags: [] };
+          mode = 'declaration';
+        } else if (result.fallback) {
           const isSimple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr);
           if (handler.args.length === 1 && handler.args[0] === 'next' && !handler.open) {
             result = { text: null, flags: [] };
@@ -728,7 +877,8 @@ export const createTransform =
         if (result.text !== null && result.text !== expr.getText(sf))
           edits.push({ start: expr.getStart(sf), end: expr.getEnd(), text: result.text });
         report.count(`${handler.open ? 'open' : 'value'}-family ${where} → ${handler.to} (${mode})`);
-        for (const f of new Set(result.flags)) report.flag(file, line, f, where);
+        for (const f of new Set(result.flags))
+          report.flag(file, line, f, named?.review && f === 'native-event' ? `${where}: ${named.review}` : where);
       }
     };
 
