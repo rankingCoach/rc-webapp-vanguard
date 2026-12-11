@@ -102,10 +102,10 @@ const ActionForm = () => (
       />
     </SplitDialogQuestion>
     <SplitDialogQuestion heading={'Where should your ad appear?'}>
-      <Switch value={true} disabled={true} testId={'story-split-dialog-facebook'}>
+      <Switch checked={true} disabled={true} testId={'story-split-dialog-facebook'}>
         {'Facebook'}
       </Switch>
-      <Switch value={true} testId={'story-split-dialog-instagram'}>
+      <Switch checked={true} testId={'story-split-dialog-instagram'}>
         {'Instagram'}
       </Switch>
     </SplitDialogQuestion>

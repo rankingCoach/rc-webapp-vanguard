@@ -106,6 +106,16 @@
           "prop": "toggleIsOpen",
           "reason": "D8 (5.0): renamed to onOpenChange(open, ChangeDetails); codemod controlled-props"
         }
+      ],
+      "Switch": [
+        {
+          "prop": "value",
+          "reason": "D8 (5.0): renamed to checked; codemod controlled-props"
+        },
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onCheckedChange(checked, ChangeDetails<'press'>); codemod controlled-props"
+        }
       ]
     }
   }

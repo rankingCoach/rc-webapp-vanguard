@@ -6,7 +6,7 @@ import { SwitchStory } from './_Switch.default';
 
 export const SwitchLoading: SwitchStory = {
   args: {
-    value: false,
+    checked: false,
     children: 'Loading switch',
     size: 'big',
     testId: 'switch-loading',
@@ -17,7 +17,7 @@ export const SwitchLoading: SwitchStory = {
       <Switch
         {...args}
         loading={loading}
-        onChange={() => {
+        onCheckedChange={() => {
           setLoading(true);
           setTimeout(() => setLoading(false), 2000);
         }}

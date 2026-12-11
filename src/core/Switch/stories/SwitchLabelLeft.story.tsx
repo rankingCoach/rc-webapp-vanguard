@@ -4,11 +4,11 @@ import { SwitchStory } from './_Switch.default';
 
 export const SwitchLabelLeft: SwitchStory = {
   args: {
-    value: false,
+    checked: false,
     children: 'Label on the left',
     labelPos: 'left',
     testId: 'switch-label-left',
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

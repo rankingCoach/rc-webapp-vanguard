@@ -21,13 +21,13 @@ export const EditModeToggle = (props: EditModeToggleProps) => {
 
   return (
     <Switch
-      value={mode === 'edit'}
+      checked={mode === 'edit'}
       disabled={disabled}
       size="big"
       labelPos="left"
       className={className}
       testId="edit-mode-toggle"
-      onChange={(event) => onChange(event.target.checked ? 'edit' : 'browse')}
+      onCheckedChange={(checked) => onChange(checked ? 'edit' : 'browse')}
     >
       Selection mode
     </Switch>
