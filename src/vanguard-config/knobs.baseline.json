@@ -99,7 +99,8 @@
     "drawer.paperRadius",
     "drawer.paperShadow",
     "drawer.veil",
-    "flatPage.backLink"
+    "flatPage.backLink",
+    "pageSectionRecommended.pictureWidth"
   ],
   "removed": {}
 }

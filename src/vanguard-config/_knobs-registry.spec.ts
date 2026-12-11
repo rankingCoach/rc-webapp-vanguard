@@ -177,8 +177,7 @@ describe('knob registry', () => {
       }
     }
     expect(problems).toEqual([]);
-    // resolves only through vite's legacy relative lookup (../../../../styles); no --dl-* read in it (source gate above)
-    expect(notCompiled).toEqual(['src/common/ListPage/ListPageHeader/ListPageHeader.module.scss']);
+    expect(notCompiled).toEqual([]);
     expect(entries.length).toBeGreaterThan(300);
   });
 

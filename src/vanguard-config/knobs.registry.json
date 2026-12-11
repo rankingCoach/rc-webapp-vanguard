@@ -39,6 +39,10 @@
     "Button": {
       "propsType": "ButtonProps",
       "module": "../core/Button/Button"
+    },
+    "PageSectionRecommended": {
+      "propsType": "RecommendationCardProps",
+      "module": "../common/PageSectionRecommended/PageSectionRecommended"
     }
   },
   "knobs": [
@@ -174,6 +178,18 @@
       "source": {
         "file": "src/common/FlatPage/FlatPage.tsx",
         "match": "useVanguardBehaviour('flatPage.backLink')"
+      }
+    },
+    {
+      "id": "pageSectionRecommended.pictureWidth",
+      "kind": "prop",
+      "component": "PageSectionRecommended",
+      "prop": "pictureWidth",
+      "classic": 204,
+      "default": 132,
+      "source": {
+        "file": "src/common/PageSectionRecommended/PageSectionRecommended.tsx",
+        "match": "pictureWidth = 132,"
       }
     },
     {
