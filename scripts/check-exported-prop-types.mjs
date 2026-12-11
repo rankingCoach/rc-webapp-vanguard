@@ -115,9 +115,22 @@ const moduleExports = (sf, name) => {
 };
 const isValue = (symbol) => !!(symbol?.flags & ts.SymbolFlags.Value);
 const isPropsType = (name, symbol) => config.strictProps && /Props$/.test(name) && !!(symbol?.flags & ts.SymbolFlags.Type);
+const typeParametersOf = (symbol) =>
+  symbol.declarations?.find((declaration) => declaration.typeParameters?.length)?.typeParameters ?? [];
 const typeReference = (namespace, name, symbol) => {
-  const arity = symbol.declarations?.find((declaration) => declaration.typeParameters?.length)?.typeParameters.length;
-  return `${namespace}.${name}${arity ? `<${Array(arity).fill('any').join(', ')}>` : ''}`;
+  const arity = typeParametersOf(symbol).length;
+  // Use a valid concrete instantiation for ordinary shape checks. Separate probes below compare generic fidelity.
+  return `${namespace}.${name}${arity ? `<${Array(arity).fill('never').join(', ')}>` : ''}`;
+};
+const variants = (t) => (t.isUnion() ? t.types : [t]);
+const isNamedProp = (prop) => {
+  if (prop.name === 'key') return false; // JSX accepts key regardless of the component's props.
+  // Mapped properties can carry the actual symbol key in nameType instead of a computed-name declaration.
+  if (prop.links?.nameType?.flags & ts.TypeFlags.UniqueESSymbol) return false;
+  return !prop.declarations?.some(
+    ({ name }) => name && ts.isComputedPropertyName(name) &&
+      !!(checker.getTypeAtLocation(name.expression).flags & ts.TypeFlags.UniqueESSymbol),
+  );
 };
 let sf = program.getSourceFile(namesFile);
 const baselineExports = moduleExports(sf, 'Old');
@@ -160,12 +173,98 @@ const lines = [
   // Distributive: a plain Omit over a union of props keeps only the common keys and erases the union.
   'type DOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;',
 ];
+// Keep generic parameters in their declaration scope (constraints may refer to private types).
+// Using the parameters in both function inputs and outputs makes comparison structural and positional.
+const probeSources = new Map();
+const genericChecks = new Map();
+const genericExport = (symbol) => {
+  if (!isValue(symbol)) {
+    const parameters = typeParametersOf(symbol);
+    if (!parameters.length) return undefined;
+    return {
+      parameters,
+      source: parameters[0].getSourceFile(),
+      props: checker.getDeclaredTypeOfSymbol(symbol),
+      reference: (args) => `${symbol.name}<${args}>`,
+    };
+  }
+  const type = checker.getTypeOfSymbol(symbol);
+  const signatures = checker.getSignaturesOfType(type, ts.SignatureKind.Call);
+  const signature = signatures.length === 1 ? signatures[0] : undefined;
+  const parameters = signature?.declaration?.typeParameters;
+  if (!parameters?.length || !signature.parameters.length) return undefined;
+  return {
+    parameters,
+    source: signature.declaration.getSourceFile(),
+    props: checker.getTypeOfSymbol(signature.parameters[0]),
+    reference: (args) => `Parameters<typeof ${symbol.name}<${args}>>[0]`,
+  };
+};
+const addGenericProbe = (spec, properties) => {
+  const file = spec.source.fileName;
+  const previous = probeSources.get(file);
+  const moduleName = JSON.stringify(file);
+  const name = `__VanguardGenericProbe${lines.length}`;
+  const parameters = spec.parameters.map((parameter) => ({
+    name: parameter.name.getText(spec.source),
+    constraint: parameter.constraint?.getText(spec.source),
+    fallback: parameter.default?.getText(spec.source),
+    modifiers: (parameter.modifiers ?? []).map((modifier) => modifier.kind).sort(),
+  }));
+  const signature = parameters.map(({ name, constraint, fallback }) =>
+    name + (constraint ? ` extends ${constraint}` : '') + (fallback ? ` = ${fallback}` : ''),
+  ).join(', ');
+  const args = parameters.map(({ name }) => name).join(', ');
+  const erased = parameters.map(() => 'never').join(', ');
+  const contract = parameters.map(({ constraint, fallback, modifiers }) =>
+    `[${constraint ?? 'unknown'}, ${fallback !== undefined}, ${fallback ?? 'never'}, ${JSON.stringify(modifiers)}]`,
+  ).join(', ');
+  const probe = (type) => `<${signature}>(args: [${args}]) => ${type}`;
+  const source = [
+    `export type ${name} = <__VanguardExpected, ${signature}>(args: [${args}]) =>
+      __VanguardExpected extends [${contract}] ? 1 : 0;`,
+    `type ${name}Project<T, K extends PropertyKey> = T extends unknown ? Pick<T, Extract<K, keyof T>> : never;`,
+    `export type ${name}Props<K extends PropertyKey> = ${probe(`${name}Project<${spec.reference(args)}, K>`)};`,
+    `export type ${name}All = ${probe(spec.reference(args))};`,
+    `export type ${name}Erased = ${spec.reference(erased)};`,
+  ].join('\n');
+  probeSources.set(file, { text: (previous?.text ?? '') + '\n' + source });
+  lines.push(`type ${name}Parameters = import(${moduleName}).${name};`);
+  lines.push(`type ${name}Concrete = import(${moduleName}).${name}Erased;`);
+  const checks = properties.map((prop, index) => {
+    const aliasName = `${name}Property${index}`;
+    lines.push(`type ${aliasName} = import(${moduleName}).${name}Props<${JSON.stringify(prop)}>;`);
+    return aliasName;
+  });
+  if (!properties.length) {
+    lines.push(`type ${name}Shape = import(${moduleName}).${name}All;`);
+    checks.push(`${name}Shape`);
+  }
+  return { parameters: `${name}Parameters`, concrete: `${name}Concrete`, checks };
+};
 for (const n of baselineNames) {
   if (headNames.has(n)) {
     const oldSymbol = baselineExports.get(n);
+    const newSymbol = headExports.get(n);
     const typeOf = (namespace, symbol) =>
       isValue(oldSymbol) ? `CP<typeof ${namespace}.${n}>` : typeReference(namespace, n, symbol);
-    lines.push(`export type O_${n} = ${typeOf('Old', oldSymbol)}; export type N_${n} = ${typeOf('New', headExports.get(n))};`);
+    lines.push(`export type O_${n} = ${typeOf('Old', oldSymbol)}; export type N_${n} = ${typeOf('New', newSymbol)};`);
+    if (config.strictProps) {
+      const oldGeneric = genericExport(oldSymbol);
+      const newGeneric = genericExport(newSymbol);
+      if (oldGeneric?.parameters.length !== newGeneric?.parameters.length) {
+        genericChecks.set(n, { arityChanged: true });
+      } else if (oldGeneric && newGeneric) {
+        const properties = [...new Set(variants(oldGeneric.props).flatMap((t) =>
+          checker.getPropertiesOfType(t).filter(isNamedProp).map((prop) => prop.name),
+        ))];
+        genericChecks.set(n, {
+          properties,
+          before: addGenericProbe(oldGeneric, properties),
+          after: addGenericProbe(newGeneric, properties),
+        });
+      }
+    }
   }
   if (headNames.has(n) && (changedAllow[n] || removedPropsAllow[n])) {
     const props = [...(changedAllow[n] ?? []), ...(removedPropsAllow[n] ?? [])].map((e) => JSON.stringify(e.prop));
@@ -175,12 +274,27 @@ for (const n of baselineNames) {
 }
 const propsFile = path.join(work, 'props.ts');
 fs.writeFileSync(propsFile, lines.join('\n'));
-program = ts.createProgram([propsFile], options);
+const probeOptions = { ...options, skipLibCheck: probeSources.size === 0 };
+const host = ts.createCompilerHost(probeOptions);
+const readSource = host.getSourceFile.bind(host);
+host.getSourceFile = (file, languageVersion, ...rest) => {
+  const source = readSource(file, languageVersion, ...rest);
+  const probes = probeSources.get(file);
+  return probes && source
+    ? ts.createSourceFile(file, source.text + '\n' + probes.text, languageVersion, true)
+    : source;
+};
+program = ts.createProgram([propsFile], probeOptions, host);
 checker = program.getTypeChecker();
 sf = program.getSourceFile(propsFile);
-const setup = ts
-  .getPreEmitDiagnostics(program, sf)
-  .filter((d) => d.file && d.file.fileName === propsFile)
+const setup = [
+  ...ts.getPreEmitDiagnostics(program, sf).filter((d) => d.file?.fileName === propsFile),
+  ...[...probeSources].flatMap(([file, { text }]) => {
+    const source = program.getSourceFile(file);
+    const start = source.text.length - text.length;
+    return program.getSemanticDiagnostics(source).filter((d) => d.start >= start);
+  }),
+]
   .map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '));
 if (setup.length) {
   console.error(`probe does not compile (setup error):\n  ${setup.slice(0, 5).join('\n  ')}`);
@@ -195,10 +309,12 @@ const producedChanged = new Set();
 const renderDetail = (d) =>
   d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.kind === 'removed' ? `${d.prop}: removed` : d.text;
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
-const variants = (t) => (t.isUnion() ? t.types : [t]);
-// The checker encodes symbol-keyed members as __@name@id. They are never named JSX props.
-const isNamedProp = (name) => name !== 'key' && !/^__@.+@\d+$/.test(name);
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
+const sameProbe = (before, after) => {
+  const oldType = alias.get(before);
+  const newType = alias.get(after);
+  return checker.isTypeAssignableTo(oldType, newType) && checker.isTypeAssignableTo(newType, oldType);
+};
 
 const findings = [];
 const allowed = [];
@@ -208,17 +324,20 @@ for (const n of baselineNames) {
     (config.allow.removed[n] ? allowed : findings).push(`${n}: export removed`);
     continue;
   }
-  const op = alias.get(`O_${n}`);
-  const np = alias.get(`N_${n}`);
-  if (literal(op, 'NOT')) continue; // not a component in the baseline (enum, service, constant, class)
-  if (literal(op, 'ANY')) {
+  const oldProps = alias.get(`O_${n}`);
+  const newProps = alias.get(`N_${n}`);
+  if (literal(oldProps, 'NOT')) continue; // not a component in the baseline (enum, service, constant, class)
+  if (literal(oldProps, 'ANY')) {
     (config.allow.wasAny[n] ? allowed : findings).push(`${n}: baseline export was any (now typed)`);
     continue;
   }
-  if (literal(np, 'NOT') || literal(np, 'ANY')) {
-    findings.push(`${n}: head export is ${literal(np, 'ANY') ? 'any' : 'no longer a component'}`);
+  if (literal(newProps, 'NOT') || literal(newProps, 'ANY')) {
+    findings.push(`${n}: head export is ${literal(newProps, 'ANY') ? 'any' : 'no longer a component'}`);
     continue;
   }
+  const generic = genericChecks.get(n);
+  const op = generic?.before ? alias.get(generic.before.concrete) : oldProps;
+  const np = generic?.after ? alias.get(generic.after.concrete) : newProps;
   const details = [];
   // A removed prop is a consumer break even when the props stay assignable (an optional prop removed keeps them
   // assignable, but JSX rejects the old attribute), so it is checked on its own.
@@ -228,9 +347,9 @@ for (const n of baselineNames) {
     // Match compatible variants by shape, including their discriminants, rather than by order in the union.
     const compatibleVariants = headVariants.filter((headVariant) => checker.isTypeAssignableTo(oldVariant, headVariant));
     const candidates = compatibleVariants.length ? compatibleVariants : headVariants;
-    for (const { name } of checker.getPropertiesOfType(oldVariant)) {
-      if (isNamedProp(name) && !candidates.some((headVariant) => checker.getPropertyOfType(headVariant, name))) {
-        removed.add(name);
+    for (const prop of checker.getPropertiesOfType(oldVariant)) {
+      if (isNamedProp(prop) && !candidates.some((headVariant) => checker.getPropertyOfType(headVariant, prop.name))) {
+        removed.add(prop.name);
       }
     }
   }
@@ -242,7 +361,7 @@ for (const n of baselineNames) {
   const propsAssignable = checker.isTypeAssignableTo(op, np);
   if (!propsAssignable || config.strictProps) {
     for (const prop of checker.getPropertiesOfType(op)) {
-      if (!isNamedProp(prop.name)) continue;
+      if (!isNamedProp(prop)) continue;
       const headProp = checker.getPropertyOfType(np, prop.name);
       if (!headProp) continue; // listed above
       const oldOptional = !!(prop.flags & ts.SymbolFlags.Optional);
@@ -251,7 +370,7 @@ for (const n of baselineNames) {
       if (config.strictProps && !oldOptional && newOptional) details.push({ text: `${prop.name}: required -> optional` });
       const ot = checker.getTypeOfSymbol(prop);
       const nt = checker.getTypeOfSymbol(headProp);
-      const anyChanged = !!(ot.flags & ts.SymbolFlags.Any) !== !!(nt.flags & ts.SymbolFlags.Any);
+      const anyChanged = !!(ot.flags & ts.TypeFlags.Any) !== !!(nt.flags & ts.TypeFlags.Any);
       if (
         !checker.isTypeAssignableTo(ot, nt) ||
         (config.strictProps && (anyChanged || !checker.isTypeAssignableTo(nt, ot)))
@@ -260,13 +379,24 @@ for (const n of baselineNames) {
       }
     }
     for (const prop of checker.getPropertiesOfType(np)) {
-      if (isNamedProp(prop.name) && !(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
+      if (isNamedProp(prop) && !(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
         details.push({ text: `${prop.name}: new required prop` });
       }
     }
     if (!details.length && !propsAssignable) details.push({ text: 'props not assignable' });
     else if (!details.length && config.strictProps && !checker.isTypeAssignableTo(np, op)) {
       details.push({ text: 'props not mutually assignable' });
+    }
+  }
+  if (generic?.arityChanged || (generic && !sameProbe(generic.before.parameters, generic.after.parameters))) {
+    details.push({ text: 'generic parameters changed (arity, constraint or default)' });
+  } else if (generic) {
+    for (const [i, before] of generic.before.checks.entries()) {
+      const prop = generic.properties[i];
+      if (removed.has(prop) || details.some((d) => d.prop === prop && d.kind === 'type')) continue;
+      if (!sameProbe(before, generic.after.checks[i])) {
+        details.push({ text: prop ? `${prop}: generic type changed` : 'generic props changed' });
+      }
     }
   }
   const entries = changedAllow[n] ?? [];
