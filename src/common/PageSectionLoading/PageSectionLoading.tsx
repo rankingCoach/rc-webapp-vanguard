@@ -13,6 +13,8 @@ export type PageSectionLoadingProps = {
   description: string;
   imgSize?: 'small' | 'medium' | 'large';
   titleType?: 'heading-3' | 'heading-4' | 'text-intro' | 'text';
+  /** Top margin of the image in px; default follows `imgSize` (8 / 16 / 24). rc-webapp passes 48 with the large image. */
+  imgMarginTop?: number;
 } & PageSectionLayoutProps;
 
 export const PageSectionLoading = (props: PageSectionLoadingProps) => {
@@ -22,6 +24,7 @@ export const PageSectionLoading = (props: PageSectionLoadingProps) => {
     description,
     imgSize = 'large',
     titleType = 'text',
+    imgMarginTop,
     ...pageSectionProps
   } = props;
   const { SvgIcon, loading, error } = useDynamicImport('gifs/loading.gif');
@@ -56,7 +59,7 @@ export const PageSectionLoading = (props: PageSectionLoadingProps) => {
   return (
     <PageSection testId={testId} {...pageSectionProps}>
       <div data-slot={'page-section-loading-content'} className={styles.container}>
-        <img data-slot={'page-section-loading-image'} data-size={imgSize} className={classNames(imgClass)} src={SvgIcon} alt="loading..." />
+        <img data-slot={'page-section-loading-image'} data-size={imgSize} className={classNames(imgClass)} style={imgMarginTop !== undefined ? { marginTop: imgMarginTop } : undefined} src={SvgIcon} alt="loading..." />
         <Text type={titleTypeString} fontWeight={FontWeights.bold}>
           {title}
         </Text>
