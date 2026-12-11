@@ -1,0 +1,20 @@
+@import "@styles/spacings";
+
+.pageContainer {
+  min-width: min(60vw, 720px);
+}
+
+.belowHeader {
+  margin-bottom: $x3;
+}
+
+// Under the toolbar's divider, spaced from the list below: the table's header row starts flush, so the bottom
+// padding is what keeps the two apart (the grid adds its own `padding-top` on top).
+// `:empty`: an `aboveList` element that renders nothing leaves no gap.
+.aboveList {
+  padding: $x3 0 $x2;
+
+  &:empty {
+    display: none;
+  }
+}

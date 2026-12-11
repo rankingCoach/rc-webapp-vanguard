@@ -1,0 +1,112 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.bundleBadge {
+  position: relative;
+  display: inline-block;
+  aspect-ratio: 1 / 1;
+}
+
+.bundleRingContainer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.bundleRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: $x5 solid var(--a1300);
+  box-sizing: border-box;
+}
+
+.bundleInner {
+  position: absolute;
+  top: $x5;
+  left: $x5;
+  right: $x5;
+  bottom: $x5;
+  border-radius: 50%;
+  background: var(--fn-bg);
+}
+
+.bundleCurvedTextTop {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  pointer-events: none;
+  overflow: visible !important;
+}
+
+.bundleCurvedTextBottom {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bundleCenter {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 72%;
+  height: 72%;
+  background: transparent;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: $x1;
+  pointer-events: none;
+}
+
+.bundleCenterHeader {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoClass {
+  width: $x3;
+  height: $x3;
+  flex-shrink: 0;
+}
+
+.bundleHeadline {
+  text-align: center;
+}
+
+.bundleBtn {
+  pointer-events: auto;
+  appearance: none;
+  padding: $x1_5 $x2;
+  background: var(--e500) !important;
+  color: var(--fn-fg-on-dark);
+  font-weight: 700;
+  font-size: $x1_75;
+  cursor: pointer;
+
+  &:active, &:hover {
+    background: var(--e500) !important;
+  }
+}
+
+.bundleBtn:hover {
+  filter: brightness(0.95);
+}
+
+.bundleBtn:active {
+  transform: translateY($x0_125);
+}
+
+.bundleHeadline,
+.bundleBtn {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

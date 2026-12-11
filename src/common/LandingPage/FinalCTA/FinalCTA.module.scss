@@ -1,0 +1,32 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.finalCTA {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: $x6;
+  padding: $x8 0 ($x9 + $x1) 0;
+
+  .features {
+    display: flex;
+    flex-direction: column;
+    gap: $x2;
+    justify-content: center;
+    align-items: center;
+    padding: $x2 0;
+
+    @include media('>=tablet') {
+      flex-direction: row;
+      gap: $x9;
+    }
+
+    .feature {
+      display: flex;
+      gap: $x1;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+}

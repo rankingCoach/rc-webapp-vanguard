@@ -1,0 +1,78 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "../../../SurfaceCard/surface-card";
+
+.carouselCard {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  padding: $x4 $x3 $x4 $x4;
+  align-items: flex-start;
+  gap: $x4;
+  border-radius: $x3;
+  background: linear-gradient(105deg, var(--fn-bg-var) 7.44%, rgba(var(--fn-bg-var-rgb), 0.5) 67.34%);
+  height: 100%;
+
+  @include media(">tablet") {
+    flex-direction: row-reverse;
+    align-items: center;
+    min-height: 320px;
+  }
+
+  // Cards layout: a surface card on the page background instead of the tinted tile.
+  &.surfaceCard {
+    @include surface-card;
+    border-radius: var(--surface-card-radius, #{$x2});
+
+    @include media("<mobile") {
+      padding: $x2;
+    }
+  }
+}
+
+.thumbnail {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  img {
+    height: 180px;
+    aspect-ratio: 1;
+  }
+
+  @include media(">mobile") {
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  @include media(">tablet") {
+    flex: 0 0 240px;
+    width: 240px;
+    max-width: 240px;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: auto;
+      max-height: 240px;
+    }
+  }
+}
+
+.content {
+  width: 100%;
+  min-width: 0;
+
+  @include media(">tablet") {
+    flex: 1 1 0;
+    width: auto;
+  }
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+  margin-top: $x3;
+}

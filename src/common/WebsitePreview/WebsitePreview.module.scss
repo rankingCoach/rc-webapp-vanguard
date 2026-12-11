@@ -1,0 +1,32 @@
+@import "@styles/spacings";
+
+.websitePreview {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: $x2;
+}
+
+// Built-in control surface (when no `controls` render-prop is supplied — e.g. in the chat drawer):
+// device selector + edit-mode toggle, centered above the frame, wrapping when the drawer is narrow.
+.inlineControls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: $x4;
+    flex-shrink: 0;
+    padding-top: $x2;
+}
+
+.previewMain {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}

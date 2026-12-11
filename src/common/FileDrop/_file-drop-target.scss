@@ -1,0 +1,28 @@
+@import "@styles/spacings";
+
+// An Ado input that stays a drop target of its own beside a page's drop target (the Media Library keeps the window):
+// a ring in Ado's colours around the element, faint while files are dragged over the window and at full strength while
+// they are held over the element itself (`ado-input-file-drag-over-ring`). The element gets `position: relative`.
+@mixin ado-input-file-drop-target-ring($radius) {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-radius: $radius;
+    box-shadow:
+      inset 0 0 0 $x0_25 var(--ado-glow-accent, var(--fn-fg-cta)),
+      0 0 $x3 rgba(var(--ado-glow-accent-rgb, var(--fn-fg-cta-rgb)), 0.45);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+}
+
+@mixin ado-input-file-drag-over-ring {
+  &::after {
+    opacity: 1;
+  }
+}

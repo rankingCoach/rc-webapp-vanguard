@@ -1,0 +1,41 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import "../landing-cards-section";
+
+.cardsSection {
+  @include landing-cards-section;
+}
+
+.statsSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $x8;
+  padding: ($x9 + $x4) 0;
+  width: 100%;
+
+  .items {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $x3;
+    width: 100%;
+
+    @include media('<tablet') {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include media('<mobile') {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Cards layout on mobile: a shorter vertical rhythm and the stats cards' tighter padding (StatsCard reads it).
+  &.cardsLayout {
+    @include media('<mobile') {
+      gap: $x4;
+      padding: $x5 0;
+      --landing-stats-card-padding: #{$x3};
+    }
+  }
+}

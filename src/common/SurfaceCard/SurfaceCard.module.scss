@@ -1,0 +1,30 @@
+@import "@styles/spacings";
+@import "./surface-card";
+
+.card {
+  @include surface-card;
+  // A page can round its cards differently (e.g. 24px on the Social dashboard) by setting --surface-card-radius on
+  // an ancestor; without it the card keeps the mixin's radius.
+  border-radius: var(--surface-card-radius, #{$x2});
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  // A page can tighten the padding of its cards, e.g. on mobile, by setting --surface-card-padding on an ancestor.
+  &.padded {
+    padding: var(--surface-card-padding, #{$x3});
+  }
+
+  &.unclipped {
+    overflow: visible;
+  }
+}
+
+// A lone child fills the card, one wrapper level deep, so its hover surface covers the whole card.
+.card > :only-child {
+  flex: 1 1 auto;
+
+  > :only-child {
+    height: 100%;
+  }
+}

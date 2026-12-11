@@ -1,0 +1,26 @@
+@import "@styles/spacings";
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x1;
+  padding: $x2 0 $x1;
+  flex-wrap: wrap;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: $x0_5;
+  margin-left: auto;
+}
+
+.pageSizeSelect {
+  min-width: 140px;
+}
