@@ -49,7 +49,8 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-surface: light-dark(#ffffff, #18212f);
   --dl-danger-action-hover-base: light-dark(#5c0a05, #ffece6);
   --dl-accent-rgb: var(--p500-rgb, 0, 106, 133);
-  --dl-accent-strong: var(--p700, #00495d);
+  --dl-accent-strong-fallback: light-dark(#00495d, #6db3ff);
+  --dl-accent-strong: var(--p700, var(--dl-accent-strong-fallback));
   --dl-ctl-radius: var(--buttons-border-radius, 999px);
   --dl-ctl-corner: var(--button-corner-shape, round);
 
@@ -86,7 +87,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-ok-soft-base: light-dark(#1ba138, #36c34f);
   --dl-ok-soft: color-mix(in srgb, var(--s500, var(--dl-ok-soft-base)) 12%, transparent);
   // The neutral tag (GEN `.tone-neu`).
-  --dl-neutral-soft: rgba(var(--n500-rgb, 80, 101, 134), 0.1);
+  --dl-neutral-soft: color-mix(in srgb, var(--n500, var(--dl-fg-muted)) 10%, transparent);
   // The danger tone of tags and discs (GEN `.tone-err`); the theme has no dark error text.
   --dl-err-fg: light-dark(#c0271c, #fe6b5e);
   --dl-err-soft-base: light-dark(#f44034, #ff5242);
@@ -146,8 +147,9 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-r-pill: 999px;
 
   // The shell: menu text and selected colours only, never a bar (GEN rule 14). RC values = today's menu.
-  --dl-shell-fg: var(--shell-fg, var(--fn-fg-light, #506586));
-  --dl-shell-muted: var(--shell-muted, var(--fn-fg-lightest, #869cc0));
+  --dl-shell-fg: var(--shell-fg, var(--fn-fg-light, var(--dl-fg-muted)));
+  --dl-shell-muted-fallback: light-dark(#869cc0, #b9c5d8);
+  --dl-shell-muted: var(--shell-muted, var(--fn-fg-lightest, var(--dl-shell-muted-fallback)));
   --dl-shell-selected-bg: var(--shell-selected-bg, var(--dl-selected));
   --dl-shell-selected-fg: var(--shell-selected-fg, var(--dl-selected-fg));
   --dl-shell-selected-bar: var(--shell-selected-bar, transparent);
@@ -157,7 +159,8 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   // P48 (sweep batch 5): the dark petrol of ADO's voice button (the phone's Menü pill, the sheet's close button) and
   // the cloud's base colour (the fades under the shell's bottom bar and the menu's list, the rings around counts).
   --dl-ado-strong: var(--ado-face-gradient-start, #00495d);
-  --dl-cloud-base: var(--cloud-base, #f5fcff);
+  --dl-cloud-base-fallback: light-dark(#f5fcff, #090d17);
+  --dl-cloud-base: var(--cloud-base, var(--dl-cloud-base-fallback));
 }
 
 // The ddd-agents package (0.33.1) reads its own variables. An alias resolves where it is declared, so every ground

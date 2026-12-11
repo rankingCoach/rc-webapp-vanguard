@@ -293,11 +293,23 @@
       }
     },
     {
+      "id": "dl.accentStrongFallback",
+      "kind": "token",
+      "var": "--dl-accent-strong-fallback",
+      "classic": "unset",
+      "default": "#00495d",
+      "dark": "#6db3ff",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-accent-strong-fallback:"
+      }
+    },
+    {
       "id": "dl.accentStrong",
       "kind": "token",
       "var": "--dl-accent-strong",
       "classic": "unset",
-      "default": "var(--p700, #00495d)",
+      "default": "var(--p700, var(--dl-accent-strong-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-strong:"
@@ -620,7 +632,7 @@
       "kind": "token",
       "var": "--dl-neutral-soft",
       "classic": "unset",
-      "default": "rgba(var(--n500-rgb, 80, 101, 134), 0.1)",
+      "default": "color-mix(in srgb, var(--n500, var(--dl-fg-muted)) 10%, transparent)",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-neutral-soft:"
@@ -1123,10 +1135,22 @@
       "kind": "token",
       "var": "--dl-shell-fg",
       "classic": "unset",
-      "default": "var(--shell-fg, var(--fn-fg-light, #506586))",
+      "default": "var(--shell-fg, var(--fn-fg-light, var(--dl-fg-muted)))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-shell-fg:"
+      }
+    },
+    {
+      "id": "dl.shellMutedFallback",
+      "kind": "token",
+      "var": "--dl-shell-muted-fallback",
+      "classic": "unset",
+      "default": "#869cc0",
+      "dark": "#b9c5d8",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-shell-muted-fallback:"
       }
     },
     {
@@ -1134,7 +1158,7 @@
       "kind": "token",
       "var": "--dl-shell-muted",
       "classic": "unset",
-      "default": "var(--shell-muted, var(--fn-fg-lightest, #869cc0))",
+      "default": "var(--shell-muted, var(--fn-fg-lightest, var(--dl-shell-muted-fallback)))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-shell-muted:"
@@ -1207,11 +1231,23 @@
       }
     },
     {
+      "id": "dl.cloudBaseFallback",
+      "kind": "token",
+      "var": "--dl-cloud-base-fallback",
+      "classic": "unset",
+      "default": "#f5fcff",
+      "dark": "#090d17",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-cloud-base-fallback:"
+      }
+    },
+    {
       "id": "dl.cloudBase",
       "kind": "token",
       "var": "--dl-cloud-base",
       "classic": "unset",
-      "default": "var(--cloud-base, #f5fcff)",
+      "default": "var(--cloud-base, var(--dl-cloud-base-fallback))",
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-cloud-base:"
