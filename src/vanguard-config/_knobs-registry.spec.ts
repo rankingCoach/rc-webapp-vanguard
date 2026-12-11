@@ -56,6 +56,9 @@ const sourceFiles = (dir: string): string[] =>
 
 /** A read of a --dl-* token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
 const DL_READ = /[vV][aA][rR]\(\s*(--dl-[\w-]+)/g;
+/** The --dl-* names a stylesheet text reads; CSS comments are removed first, also inside var() (R1-15 F3). */
+const dlReads = (text: string): string[] =>
+  [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(DL_READ)].map((m) => m[1]);
 
 describe('knob registry', () => {
   test('ids and CSS variables are unique', () => {
@@ -142,7 +145,7 @@ describe('knob registry', () => {
     const problems: string[] = [];
     const used = new Set<string>();
     for (const file of sourceFiles('src')) {
-      for (const [, name] of read(file).matchAll(DL_READ)) {
+      for (const name of dlReads(read(file))) {
         used.add(name);
         const knob = registered.get(name);
         if (knob) {
@@ -173,8 +176,7 @@ describe('knob registry', () => {
         notCompiled.push(file);
         continue;
       }
-      const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
-      for (const [, name] of plain.matchAll(DL_READ)) {
+      for (const name of dlReads(css)) {
         const knob = registered.get(name);
         if (knob ? knob.default === UNSET : !allowed.has(name)) problems.push(`${name} (${file}, compiled)`);
       }
@@ -182,6 +184,13 @@ describe('knob registry', () => {
     expect(problems).toEqual([]);
     expect(notCompiled).toEqual([]);
     expect(entries.length).toBeGreaterThan(300);
+  });
+
+  test('a comment inside var() hides no read (R1-15 F3)', () => {
+    expect(dlReads('.a { color: VAR(/* note */ --dl-r1-a, red); top: var( /**/--dl-r1-b); }')).toEqual([
+      '--dl-r1-a',
+      '--dl-r1-b',
+    ]);
   });
 
   test('the --dl-* read pattern sees every spelling of var() (R1-12 F7)', () => {
