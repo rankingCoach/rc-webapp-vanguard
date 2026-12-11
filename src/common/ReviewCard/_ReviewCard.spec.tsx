@@ -82,7 +82,11 @@ it.each([
 ])('uses provider rights $rights and feature $feature for existing reply actions', ({ rights, feature, visible }) => {
   render(
     <VanguardEnvironmentProvider value={{ rights, features: () => feature }}>
-      <ReviewCard item={{ ...item, replies: [{ text: 'Thank you', canEdit: true }] }} canReply={false} />
+      <ReviewCard
+        item={{ ...item, replies: [{ text: 'Thank you', canEdit: true }] }}
+        canReply={false}
+        renderReplyForm={() => <button>Update reply</button>}
+      />
     </VanguardEnvironmentProvider>,
   );
   expect(Boolean(screen.queryByTestId('review-card-reply-edit-button'))).toBe(visible);
@@ -95,6 +99,7 @@ it.each([false, true])('preserves classic and quiet reply actions (design langua
       item={{ ...item, replies: [{ text: 'Thank you', canEdit: true, canDelete: true }] }}
       canReply={false}
       renderDeleteReply={() => <div />}
+      renderReplyForm={() => <button>Update reply</button>}
     />,
   );
   expect(screen.getByRole('button', { name: 'Edit reply' })).toBeVisible();
@@ -189,4 +194,30 @@ it.each([false, true])('only removes a reply after accepting the host confirmati
   } finally {
     open.mockRestore();
   }
+});
+
+it.each([
+  { designLanguage: false, theme: 'default' },
+  { designLanguage: true, theme: 'default' },
+  { designLanguage: true, theme: 'compact' },
+] as const)('hides Edit without an editor in $theme (design language $designLanguage)', ({ designLanguage, theme }) => {
+  renderWithDesignLanguage(
+    designLanguage,
+    <ReviewCard item={{ ...item, replies: [{ text: 'Thank you', canEdit: true }] }} canReply={false} theme={theme} />,
+  );
+  expect(screen.getByText('Thank you')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Edit reply' })).not.toBeInTheDocument();
+});
+
+it('delegates edits to a host handler when the card has no form slot', async () => {
+  const onEditReply = vi.fn();
+  render(
+    <ReviewCard
+      item={{ ...item, replies: [{ text: 'Thank you', canEdit: true }] }}
+      canReply={false}
+      onEditReply={onEditReply}
+    />,
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Edit reply' }));
+  expect(onEditReply).toHaveBeenCalledExactlyOnceWith(0);
 });

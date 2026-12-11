@@ -7,7 +7,7 @@ import { ReviewReplyActionButton } from '../ReviewReplyActionButton/ReviewReplyA
 export interface ReviewCardReplyHeaderActionsProps {
   canEditReply: boolean;
   canDeleteReply: boolean;
-  onEdit: () => void;
+  onEdit?: () => void;
   onDelete?: () => void;
   actionsWrapper: ComponentType<PropsWithChildren>;
 }
