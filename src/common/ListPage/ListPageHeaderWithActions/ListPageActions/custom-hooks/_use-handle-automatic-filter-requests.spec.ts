@@ -1,24 +1,24 @@
 // @vitest-environment jsdom
 
+import { ListPageCheckboxFilter } from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
+import { ListPageDateRangeFilter } from '@common/ListPage/ListPageFilters/ListPageDateRangeFilter';
+import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
+import { ListPageRadioFilter } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
+import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
+import { ListPageSwitchFilter } from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
 // import { describe, it, expect, vi, beforeEach } from "vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useHandleAutomaticFilterRequests } from "./use-handle-automatic-filter-requests";
-import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
-import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
-import { ListPageCheckboxFilter } from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
-import { ListPageRadioFilter } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
-import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPageDateRangeFilter";
-import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useHandleAutomaticFilterRequests } from './use-handle-automatic-filter-requests';
 
 // Mock dependency
-vi.mock("@common/ListPage/list-page-filters-query", () => ({
+vi.mock('@common/ListPage/list-page-filters-query', () => ({
   convertStateFiltersToQueryParams: vi.fn(),
 }));
 
-import { convertStateFiltersToQueryParams as useRetrieveQueryParamsFiltersFromState } from "@common/ListPage/list-page-filters-query";
-import { renderHook } from "@testing-library/react";
+import { convertStateFiltersToQueryParams as useRetrieveQueryParamsFiltersFromState } from '@common/ListPage/list-page-filters-query';
+import { renderHook } from '@testing-library/react';
 
-describe("useHandleAutomaticFilterRequests", () => {
+describe('useHandleAutomaticFilterRequests', () => {
   const mockOnShouldRefresh = vi.fn();
 
   beforeEach(() => {
@@ -26,7 +26,7 @@ describe("useHandleAutomaticFilterRequests", () => {
     (useRetrieveQueryParamsFiltersFromState as any).mockReset();
   });
 
-  it("should not call onShouldRefresh if filtersQuery is null", () => {
+  it('should not call onShouldRefresh if filtersQuery is null', () => {
     (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue(null);
 
     const filters = {
@@ -44,8 +44,8 @@ describe("useHandleAutomaticFilterRequests", () => {
     expect(mockOnShouldRefresh).not.toHaveBeenCalled();
   });
 
-  it("should not call onShouldRefresh if filtersQuery is unchanged", () => {
-    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("test=1");
+  it('should not call onShouldRefresh if filtersQuery is unchanged', () => {
+    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('test=1');
 
     const filters = {
       elements: [
@@ -59,14 +59,14 @@ describe("useHandleAutomaticFilterRequests", () => {
     const { rerender } = renderHook(() => useHandleAutomaticFilterRequests(filters, mockOnShouldRefresh, {}));
 
     // Rerender with the same filters query
-    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("test=1");
+    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('test=1');
     rerender();
 
     expect(mockOnShouldRefresh).not.toHaveBeenCalled();
   });
 
-  it("should not call onShouldRefresh if there are no automatic request filters", () => {
-    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("test=1");
+  it('should not call onShouldRefresh if there are no automatic request filters', () => {
+    (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('test=1');
 
     const filters = {
       elements: [
@@ -82,20 +82,20 @@ describe("useHandleAutomaticFilterRequests", () => {
     expect(mockOnShouldRefresh).not.toHaveBeenCalled();
   });
 
-  describe("SwitchFilter tests", () => {
-    it("should detect changes in switch filter with value serialization type", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+  describe('SwitchFilter tests', () => {
+    it('should detect changes in switch filter with value serialization type', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const switchFilter = new ListPageSwitchFilter({
-        name: "Test Switch",
-        queryParam: "switch",
+        name: 'Test Switch',
+        queryParam: 'switch',
         automaticRequest: true,
-        querySerializationType: "value",
+        querySerializationType: 'value',
         options: [
           {
-            name: "REPO_TYPE",
-            labelText: "Repository Type",
-            value: "ARGUS",
+            name: 'REPO_TYPE',
+            labelText: 'Repository Type',
+            value: 'ARGUS',
           },
         ],
       });
@@ -113,18 +113,18 @@ describe("useHandleAutomaticFilterRequests", () => {
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
 
-    it("should detect changes in switch filter with boolean serialization type", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+    it('should detect changes in switch filter with boolean serialization type', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const switchFilter = new ListPageSwitchFilter({
-        name: "Test Switch",
-        queryParam: "enableFeature",
+        name: 'Test Switch',
+        queryParam: 'enableFeature',
         automaticRequest: true,
-        querySerializationType: "boolean",
+        querySerializationType: 'boolean',
         options: [
           {
-            name: "enableFeature",
-            labelText: "Enable Feature",
+            name: 'enableFeature',
+            labelText: 'Enable Feature',
           },
         ],
       });
@@ -142,19 +142,19 @@ describe("useHandleAutomaticFilterRequests", () => {
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
 
-    it("should detect changes in switch filter with complex query changes and reversion to empty", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+    it('should detect changes in switch filter with complex query changes and reversion to empty', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const switchFilter = new ListPageSwitchFilter({
-        name: "Test Switch",
-        queryParam: "switch",
+        name: 'Test Switch',
+        queryParam: 'switch',
         automaticRequest: true,
-        querySerializationType: "value",
+        querySerializationType: 'value',
         options: [
           {
-            name: "REPO_TYPE",
-            labelText: "Repository Type",
-            value: "ARGUS",
+            name: 'REPO_TYPE',
+            labelText: 'Repository Type',
+            value: 'ARGUS',
           },
         ],
       });
@@ -175,30 +175,30 @@ describe("useHandleAutomaticFilterRequests", () => {
       mockOnShouldRefresh.mockReset();
 
       // Change back to empty string
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
       rerender();
 
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
   });
 
-  describe("CheckboxFilter tests", () => {
-    it("should detect changes in checkbox filter with boolean serialization type", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+  describe('CheckboxFilter tests', () => {
+    it('should detect changes in checkbox filter with boolean serialization type', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const checkboxFilter = new ListPageCheckboxFilter({
-        name: "Platforms",
-        queryParam: "platforms",
+        name: 'Platforms',
+        queryParam: 'platforms',
         automaticRequest: true,
-        querySerializationType: "boolean",
+        querySerializationType: 'boolean',
         options: [
           {
-            name: "virtualPublishOnFacebook",
-            labelText: "Facebook",
+            name: 'virtualPublishOnFacebook',
+            labelText: 'Facebook',
           },
           {
-            name: "virtualPublishOnInstagram",
-            labelText: "Instagram",
+            name: 'virtualPublishOnInstagram',
+            labelText: 'Instagram',
           },
         ],
       });
@@ -216,22 +216,22 @@ describe("useHandleAutomaticFilterRequests", () => {
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
 
-    it("should detect changes in checkbox filter with individual serialization type", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+    it('should detect changes in checkbox filter with individual serialization type', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const checkboxFilter = new ListPageCheckboxFilter({
-        name: "Status",
-        queryParam: "status",
+        name: 'Status',
+        queryParam: 'status',
         automaticRequest: true,
-        querySerializationType: "individual",
+        querySerializationType: 'individual',
         options: [
           {
-            name: "PUBLISHED",
-            labelText: "Published",
+            name: 'PUBLISHED',
+            labelText: 'Published',
           },
           {
-            name: "DRAFT",
-            labelText: "Draft",
+            name: 'DRAFT',
+            labelText: 'Draft',
           },
         ],
       });
@@ -250,30 +250,30 @@ describe("useHandleAutomaticFilterRequests", () => {
     });
   });
 
-  describe("RadioFilter tests", () => {
-    it("should detect changes in radio filter value", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+  describe('RadioFilter tests', () => {
+    it('should detect changes in radio filter value', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const radioFilter = new ListPageRadioFilter({
-        name: "Comments reply status",
-        queryParam: "commentEngagement",
+        name: 'Comments reply status',
+        queryParam: 'commentEngagement',
         automaticRequest: true,
-        defaultValue: "unanswered|answered|none",
+        defaultValue: 'unanswered|answered|none',
         options: [
           {
-            name: "unanswered",
-            labelText: "Awaiting reply",
-            value: "unanswered",
+            name: 'unanswered',
+            labelText: 'Awaiting reply',
+            value: 'unanswered',
           },
           {
-            name: "answered",
-            labelText: "Replied to",
-            value: "answered",
+            name: 'answered',
+            labelText: 'Replied to',
+            value: 'answered',
           },
           {
-            name: "unanswered|answered|none",
-            labelText: "All",
-            value: "unanswered|answered|none",
+            name: 'unanswered|answered|none',
+            labelText: 'All',
+            value: 'unanswered|answered|none',
           },
         ],
       });
@@ -291,20 +291,20 @@ describe("useHandleAutomaticFilterRequests", () => {
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
 
-    it("should detect changes between OR conditions in radio filters", () => {
+    it('should detect changes between OR conditions in radio filters', () => {
       (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue(
         "(commentEngagement eq 'unanswered' or commentEngagement eq 'answered')",
       );
 
       const radioFilter = new ListPageRadioFilter({
-        name: "Comments reply status",
-        queryParam: "commentEngagement",
+        name: 'Comments reply status',
+        queryParam: 'commentEngagement',
         automaticRequest: true,
         options: [
           {
-            name: "unanswered",
-            labelText: "Awaiting reply",
-            value: "unanswered",
+            name: 'unanswered',
+            labelText: 'Awaiting reply',
+            value: 'unanswered',
           },
         ],
       });
@@ -323,12 +323,12 @@ describe("useHandleAutomaticFilterRequests", () => {
     });
   });
 
-  describe("DateRange and Range filter tests", () => {
-    it("should detect changes in date range filter values", () => {
-      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue("");
+  describe('DateRange and Range filter tests', () => {
+    it('should detect changes in date range filter values', () => {
+      (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue('');
 
       const dateRangeFilter = new ListPageDateRangeFilter({
-        queryParam: "created",
+        queryParam: 'created',
         automaticRequest: true,
       });
 
@@ -345,13 +345,13 @@ describe("useHandleAutomaticFilterRequests", () => {
       expect(mockOnShouldRefresh).toHaveBeenCalled();
     });
 
-    it("should detect changes in range filter values when both bounds change", () => {
+    it('should detect changes in range filter values when both bounds change', () => {
       (useRetrieveQueryParamsFiltersFromState as any).mockReturnValue(
         "(created ge '2023-01-01' and created le '2023-01-31')",
       );
 
       const dateRangeFilter = new ListPageDateRangeFilter({
-        queryParam: "created",
+        queryParam: 'created',
         automaticRequest: true,
       });
 

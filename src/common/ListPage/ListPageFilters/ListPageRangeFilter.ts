@@ -1,4 +1,4 @@
-import { ListPageFilter, ListPageFilterType } from "./ListPageFilter";
+import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export class ListPageRangeFilter<T> implements ListPageFilter {
   // Common properties

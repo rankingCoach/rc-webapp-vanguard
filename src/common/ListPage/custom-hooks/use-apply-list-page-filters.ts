@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-
-import type { ListPageListActions } from "@common/ListPage/ListPage";
+import type { ListPageListActions } from '@common/ListPage/ListPage';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Applies filters a control wrote straight into the list's slice (the quick filter of P11, the reset of P12): marks

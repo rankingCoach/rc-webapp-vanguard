@@ -1,8 +1,8 @@
-import type { ListPageListBinding } from "@common/ListPage/ListPage";
-import { useEffect, useState } from "react";
-import styles from "./ListPageSelector.module.scss";
-import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
+import styles from './ListPageSelector.module.scss';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
+import { ListPageSelectorFilter } from '@common/ListPage/ListPageFilters/ListPageSelectorFilter';
 import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
+import { useEffect, useState } from 'react';
 
 export interface ListPageSelectorProps extends ListPageListBinding {
   filter?: ListPageSelectorFilter<any>;
@@ -12,7 +12,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
   const { filter, listState, listActions } = props;
   const reducerValue = (listState ?? {}) as any;
 
-  const [value, setValue] = useState<string>("");
+  const [value, setValue] = useState<string>('');
 
   const handleSelectorChange: SelectOnChange = (event) => {
     if (!filter) return;
@@ -21,10 +21,11 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
     listActions?.setFilter(filter.queryParam, newVal);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     if (!filter) return;
 
-    const storeValue = reducerValue.filters?.[filter.queryParam] ?? "";
+    const storeValue = reducerValue.filters?.[filter.queryParam] ?? '';
     if (!storeValue && filter.options.length > 0) {
       const defaultVal = filter.options[0].value;
       setValue(defaultVal);
@@ -52,8 +53,8 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
         value={value}
         required={true}
         label={filter?.name}
-        labelType={"outer"}
-        disabled={reducerValue?.["itemsRequestLoading"]}
+        labelType={'outer'}
+        disabled={reducerValue?.['itemsRequestLoading']}
       />
     </div>
   );

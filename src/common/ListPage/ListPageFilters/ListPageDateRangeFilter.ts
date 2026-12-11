@@ -1,6 +1,6 @@
-import type { StaticRangeWithDefault } from "@vanguard/DateRangePicker";
-import { ListPageFilterType } from "./ListPageFilter";
-import { ListPageRangeFilter } from "./ListPageRangeFilter";
+import type { StaticRangeWithDefault } from '@vanguard/DateRangePicker';
+import { ListPageFilterType } from './ListPageFilter';
+import { ListPageRangeFilter } from './ListPageRangeFilter';
 
 // ListPageDateRangeFilter is basically an extension to ListPageRangeFilter.
 // You still need a min and max value, but also could have specific properties, like ranges

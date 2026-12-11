@@ -1,5 +1,5 @@
-import type { TextReplacements } from "@vanguard/Text";
-import { ListPageFilter, ListPageFilterType } from "./ListPageFilter";
+import type { TextReplacements } from '@vanguard/Text';
+import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export type ListPageCheckboxFilterOption<T> = {
   name: string;
@@ -9,7 +9,7 @@ export type ListPageCheckboxFilterOption<T> = {
   checked?: boolean | ((filters: any) => boolean);
   replacements?: TextReplacements;
   elementsCount?: number;
-  translationContext?: "one" | "other";
+  translationContext?: 'one' | 'other';
   // New property to override serialization at the option level
   serializeToQuery?: boolean | ((filters: any) => boolean);
   // New property to individually disable options
@@ -73,7 +73,7 @@ export class ListPageCheckboxFilter<T> implements ListPageFilter {
    * - "individual": Transforms filter to use `or` syntax (e.g., `type eq 'POST' or type eq 'EVENT'`).
    * - "boolean"   : Transforms filter to a boolean representation.  (e.g., POST eq 'true' or EVENT eq 'true'`).
    */
-  querySerializationType: "array" | "individual" | "boolean" = "array";
+  querySerializationType: 'array' | 'individual' | 'boolean' = 'array';
 
   // Filter type
   type = ListPageFilterType.Checkbox;

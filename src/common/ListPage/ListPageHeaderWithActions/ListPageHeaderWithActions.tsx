@@ -1,14 +1,14 @@
-import { ListPageProps, NO_LIST_PAGE_STATE } from "@common/ListPage/ListPage";
-import React from "react";
-import { PageSection, PageSectionRoundedEdges } from "@common/PageSection/PageSection";
-import { ListPageActions } from "./ListPageActions/ListPageActions";
-import { ListPageHeader } from "./ListPageHeader/ListPageHeader";
+import { ListPageProps, NO_LIST_PAGE_STATE } from '@common/ListPage/ListPage';
+import { PageSection, PageSectionRoundedEdges } from '@common/PageSection/PageSection';
+import React from 'react';
+import { ListPageActions } from './ListPageActions/ListPageActions';
+import { ListPageHeader } from './ListPageHeader/ListPageHeader';
 
 export type ListPageHeaderWithActionsProps<T> = ListPageProps<T> & {
   testId?: string;
 };
 export const ListPageHeaderWithActions = <T,>(props: ListPageHeaderWithActionsProps<T>) => {
-  const { title, filters = { elements: [], automaticRequest: false }, listState, layout = "panel" } = props;
+  const { title, filters = { elements: [], automaticRequest: false }, listState, layout = 'panel' } = props;
 
   const reducerValue = listState ?? NO_LIST_PAGE_STATE;
   const initialLoad = !!(reducerValue?.initialLoad ?? false);
@@ -18,7 +18,7 @@ export const ListPageHeaderWithActions = <T,>(props: ListPageHeaderWithActionsPr
   }
 
   // Cards layout: the filters on the page background, no card around them.
-  if (layout === "cards") {
+  if (layout === 'cards') {
     return (
       <ListPageHeader {...props}>
         <ListPageActions {...props} />

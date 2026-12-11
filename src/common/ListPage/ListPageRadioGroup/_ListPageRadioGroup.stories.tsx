@@ -1,17 +1,17 @@
-import { ListPageRadioGroup, ListPageRadioGroupProps } from "./ListPageRadioGroup";
-import React, { useState } from "react";
-import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
-import { StoryObj } from "@storybook/react";
-import { fn, userEvent, within, expect, screen } from "storybook/test";
-import { ListPageRadioFilter } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
-import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
+import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
+import { ListPageRadioFilter } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
+import { StoryObj } from '@storybook/react';
+import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import React, { useState } from 'react';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
+import { ListPageRadioGroup, ListPageRadioGroupProps } from './ListPageRadioGroup';
 
 export default {
   ...SbDecorator({
-    title: "BuildingBlocks/ListPage/ListPageRadioGroup",
+    title: 'BuildingBlocks/ListPage/ListPageRadioGroup',
     component: ListPageRadioGroup,
     extra: {
-      ...disableControls([""]),
+      ...disableControls(['']),
     },
   }),
 };
@@ -22,57 +22,56 @@ export default {
 type Story = StoryObj<typeof ListPageRadioGroup>;
 
 const mockFilter = new ListPageRadioFilter({
-  name: "Sort by",
-  queryParam: "sort",
-  defaultValue: "name",
+  name: 'Sort by',
+  queryParam: 'sort',
+  defaultValue: 'name',
   type: ListPageFilterType.Radio,
   options: [
     {
-      name: "name",
-      value: "name",
-      labelText: "Name",
+      name: 'name',
+      value: 'name',
+      labelText: 'Name',
       elementsCount: 15,
     },
     {
-      name: "date",
-      value: "date",
-      labelText: "Date",
+      name: 'date',
+      value: 'date',
+      labelText: 'Date',
       elementsCount: 25,
     },
     {
-      name: "price",
-      value: "price",
-      labelText: "Price",
+      name: 'price',
+      value: 'price',
+      labelText: 'Price',
       elementsCount: 10,
     },
     {
-      name: "disabled",
-      value: "disabled",
-      labelText: "Disabled Option",
+      name: 'disabled',
+      value: 'disabled',
+      labelText: 'Disabled Option',
       elementsCount: 0,
     },
   ],
 });
 
-// Mock reducer and slice for the story
-const mockReducer = () => ({
+// The list state and actions a container would hand the group
+const mockListState = {
   filters: {
-    sort: "name",
+    sort: 'name',
   },
-});
+};
 
-const mockSlice = {
-  setByPath: fn((params) => {
-    console.log("setByPath called with", params);
-    return { type: "mock/setByPath", payload: params };
-  }),
+const mockListActions = {
+  setFilter: fn(),
+  setFilters: fn(),
+  setFiltersModified: fn(),
 };
 
 export const ListPageRadioGroupStory: Story = {
   args: {
     filter: mockFilter,
-    reducer: mockReducer,
-    slice: mockSlice,
+    listState: mockListState,
+    listActions: mockListActions,
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

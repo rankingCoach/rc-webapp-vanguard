@@ -1,4 +1,4 @@
-import { ListPageFilter, ListPageFilterType } from "./ListPageFilter";
+import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export type ListPageSelectorFilterOption<T> = {
   title: string;

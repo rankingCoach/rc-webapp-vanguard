@@ -1,16 +1,21 @@
-import type { ListPageListBinding } from "@common/ListPage/ListPage";
-import React, { Suspense, useEffect, useRef, useState } from "react";
-import styles from "./ListPageDateRangePicker.module.scss";
-import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPageDateRangeFilter";
-import { DateRangePicker, DateRangePickerProps, DateRangePickerReturn, DateRangePickerState } from '@vanguard/DateRangePicker/DateRangePicker';
-import { parseLegacy, parseWithFormat } from "@helpers/_internal/legacy-date";
-import { endOfDay, startOfDay } from "date-fns";
-import { formatForStore } from "@helpers/date-helpers";
-import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
+import styles from './ListPageDateRangePicker.module.scss';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
+import { ListPageDateRangeFilter } from '@common/ListPage/ListPageFilters/ListPageDateRangeFilter';
+import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
+import { parseLegacy, parseWithFormat } from '@helpers/_internal/legacy-date';
+import { formatForStore } from '@helpers/date-helpers';
+import {
+  DateRangePicker,
+  DateRangePickerProps,
+  DateRangePickerReturn,
+  DateRangePickerState,
+} from '@vanguard/DateRangePicker/DateRangePicker';
+import { endOfDay, startOfDay } from 'date-fns';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 
 /** `moment(value, "YYYY-MM-DD")`: a missing bound reads as an invalid date, as moment's did. */
 const readStoreDay = (value?: string | null): Date =>
-  typeof value === "string" ? parseWithFormat(value, "YYYY-MM-DD") : parseLegacy(null);
+  typeof value === 'string' ? parseWithFormat(value, 'YYYY-MM-DD') : parseLegacy(null);
 
 export interface ListPageDateRangePickerProps extends ListPageListBinding {
   filter?: ListPageDateRangeFilter;
@@ -25,8 +30,8 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
 
   const isDisabled = useFilterDisabledState(
     filter?.disabled,
-    reducerValue?.["filters"],
-    reducerValue?.["itemsRequestLoading"],
+    reducerValue?.['filters'],
+    reducerValue?.['itemsRequestLoading'],
   );
 
   // Update the handleDateRangeChange function to handle the new type parameter
@@ -44,6 +49,7 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     setRangePickerProps({
       startDate: stateFilters.created ? readStoreDay(stateFilters.created?.from) : undefined,
@@ -62,7 +68,7 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
 
   // The wrapper carries the QA id and, under the design language below 768 px, lets the field fill the filter row (P11).
   return (
-    <div className={styles.dateRange} data-testid={"list-page-date-range"}>
+    <div className={styles.dateRange} data-testid={'list-page-date-range'}>
       <Suspense fallback={<span />}>
         <DateRangePicker
           {...dateRangePickerProps}

@@ -1,10 +1,10 @@
+import styles from '../ListPageHeaderWithActions.module.scss';
+import { FlatPage } from '@common/FlatPage/FlatPage';
+import { ListPageProps, NO_LIST_PAGE_STATE } from '@common/ListPage/ListPage';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Render } from '@vanguard/Render/Render';
-import React from "react";
-import styles from "../ListPageHeaderWithActions.module.scss";
-import { ListPageProps, NO_LIST_PAGE_STATE } from "@common/ListPage/ListPage";
-import { FlatPage } from "@common/FlatPage/FlatPage";
+import React from 'react';
 
 export type ListPageHeaderProps<T> = ListPageProps<T> & {
   testId?: string;
@@ -30,14 +30,15 @@ export const ListPageHeader = <T,>(props: ListPageHeaderProps<T>) => {
 
   return (
     <FlatPage
-      testId={testId ?? "ListPage_Header"}
+      testId={testId ?? 'ListPage_Header'}
       title={title || undefined}
       description={subTitle}
       replacements={replacements}
       headerActionArea={
         action ? (
-          <Button size={ButtonSizes.extraLarge}
-            type={action.type === "secondary" ? ButtonTypes.muted : undefined}
+          <Button
+            size={ButtonSizes.extraLarge}
+            type={action.type === 'secondary' ? ButtonTypes.muted : undefined}
             testId={action.testId}
             iconLeft={action?.iconLeft}
             onClick={action?.cta}

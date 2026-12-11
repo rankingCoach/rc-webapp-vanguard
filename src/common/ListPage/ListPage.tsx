@@ -1,28 +1,28 @@
-import styles from "./ListPage.module.scss";
-import { ListPageCardsLoader } from "@common/ListPage/ListPageCardsLoader/ListPageCardsLoader";
-import { ListPageEmpty } from "@common/ListPage/ListPageEmpty/ListPageEmpty";
-import { ListPageActions } from "@common/ListPage/ListPageHeaderWithActions/ListPageActions/ListPageActions";
-import { ListPageHeader } from "@common/ListPage/ListPageHeaderWithActions/ListPageHeader/ListPageHeader";
-import type { ListPageRefreshAction } from "@common/ListPage/ListPageRefreshButton/ListPageRefreshButton";
-import { PageSection, PageSectionRoundedEdges } from "@common/PageSection/PageSection";
-import { useApplyListPageFilters } from "@common/ListPage/custom-hooks/use-apply-list-page-filters";
-import { ListPageError } from "@common/ListPage/ListPageError/ListPageError";
-import { ListPageNoMatch } from "@common/ListPage/ListPageNoMatch/ListPageNoMatch";
+import styles from './ListPage.module.scss';
+import { useApplyListPageFilters } from '@common/ListPage/custom-hooks/use-apply-list-page-filters';
+import { ListPageCardsLoader } from '@common/ListPage/ListPageCardsLoader/ListPageCardsLoader';
+import { ListPageEmpty } from '@common/ListPage/ListPageEmpty/ListPageEmpty';
+import { ListPageError } from '@common/ListPage/ListPageError/ListPageError';
+import { ListPageFilters } from '@common/ListPage/ListPageFilters/ListPageFilters';
+import { ListPageActions } from '@common/ListPage/ListPageHeaderWithActions/ListPageActions/ListPageActions';
+import { ListPageHeader } from '@common/ListPage/ListPageHeaderWithActions/ListPageHeader/ListPageHeader';
+import { ListPageNoMatch } from '@common/ListPage/ListPageNoMatch/ListPageNoMatch';
+import type { ListPageRefreshAction } from '@common/ListPage/ListPageRefreshButton/ListPageRefreshButton';
 import {
   buildListPageFiltersWithoutNarrowingFilters,
   hasActiveListPageFilters,
-} from "@common/ListPage/list-page-active-filters";
-import { useHasDesignLanguageAttribute } from "@helpers/is-design-language";
-import { useScrollToTop } from "@helpers/scroll-to-top";
-import { ListPageFilters } from "@common/ListPage/ListPageFilters/ListPageFilters";
-import React, { useEffect, useRef } from "react";
-import InfiniteScroll from "react-infinite-scroll-component";
+} from '@common/ListPage/list-page-active-filters';
+import { PageSection, PageSectionRoundedEdges } from '@common/PageSection/PageSection';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useScrollToTop } from '@helpers/scroll-to-top';
 import { AssetPreloader } from '@vanguard/AssetPreloader/AssetPreloader';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { IconNames } from '@vanguard/Icon';
 import { ListLoader } from '@vanguard/ListLoader/ListLoader';
 import { Render } from '@vanguard/Render/Render';
+import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
+import React, { useEffect, useRef } from 'react';
+import InfiniteScroll from 'react-infinite-scroll-component';
 
 type InfiniteLoaderProps = {
   dataLength: number;
@@ -117,7 +117,7 @@ export type ListPageProps<ItemType> = {
      * `primary` (default): the page's main action. `secondary`: a header action that is not the page's main task (the
      * mentions' search terms): a muted button, glass on the cloud under the design language.
      */
-    type?: "primary" | "secondary";
+    type?: 'primary' | 'secondary';
     testId?: string;
   };
   /**
@@ -155,7 +155,7 @@ export type ListPageProps<ItemType> = {
    * stays) and the list loads again.
    */
   onResetFilters?: () => void;
-  headerFiltersDisplayMode?: "button" | "checkbox";
+  headerFiltersDisplayMode?: 'button' | 'checkbox';
   headerShowBottomLine?: boolean;
   /**
    * Skip the whole page header (title / subtitle / actions / rating). Used by the lightweight inline canvas preview
@@ -181,7 +181,7 @@ export type ListPageProps<ItemType> = {
    * `cards`: filters, the above-list section and the end message on the page background; the empty state in its own
    * card. Each item's surface comes from the `Card` component (e.g. a SurfaceCard around it).
    */
-  layout?: "panel" | "cards";
+  layout?: 'panel' | 'cards';
 } & InfiniteLoaderProps;
 
 /** Stable item key: item.id, then item.item.id (EngagementItem), fallback to index. */
@@ -211,7 +211,7 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
     scrollableTargetId,
     disableInfiniteScroll = false,
     hidePageHeader = false,
-    layout = "panel",
+    layout = 'panel',
     ...rest
   } = props;
   const { filters, noMatchTitle, noMatchText, noMatchActionLabel, onResetFilters } = props;
@@ -222,6 +222,7 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
   const hasDesignLanguage = useHasDesignLanguageAttribute();
   const listState = props.listState ?? NO_LIST_PAGE_STATE;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rc-webapp's deps, pinned by _ListPage.characterization.spec.tsx
   useEffect(() => {
     if (ref && scrollToTopOnLoad) {
       // @ts-ignore //TODOADI FIX ME
@@ -246,7 +247,7 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
   }
 
   const listItems = items?.map((item, index: number) => (
-    <div key={getItemKey(item, index)} className={layout === "cards" ? styles.cardsItem : styles.item}>
+    <div key={getItemKey(item, index)} className={layout === 'cards' ? styles.cardsItem : styles.item}>
       <Card item={item} {...rest} />
     </div>
   ));
@@ -290,7 +291,7 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
 
   const list = disableInfiniteScroll ? (
     // Plain list: just the first page, no scroll-driven fetches, loader or end message.
-    <>{listItems}</>
+    listItems
   ) : showsRequestError ? (
     <>
       {listItems}
@@ -302,12 +303,12 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
       next={nextFunction}
       hasMore={hasMore}
       scrollThreshold={0.7}
-      loader={layout === "cards" ? <ListPageCardsLoader /> : <ListLoader />}
+      loader={layout === 'cards' ? <ListPageCardsLoader /> : <ListLoader />}
       initialScrollY={0}
       endMessage={endMessage}
       refreshFunction={refreshFunction}
       scrollableTarget={scrollableTargetId}
-      style={{ overflow: "visible" }} // Prevent scroll container issues
+      style={{ overflow: 'visible' }} // Prevent scroll container issues
     >
       {listItems}
     </InfiniteScroll>
@@ -316,24 +317,24 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
   // Embedded (canvas peek): the host card carries the chrome, so no page title and no card around the list.
   if (hidePageHeader) {
     return (
-      <ComponentContainer testId={testId ?? "ListPage_Container"} innerRef={ref}>
+      <ComponentContainer testId={testId ?? 'ListPage_Container'} innerRef={ref}>
         <AssetPreloader icons={[IconNames.filter, IconNames.close]} />
-        <div data-testid={"ListPage_AboveListSection"}>{slots?.aboveListSection}</div>
-        <div data-testid={"ListPage_InfiniteScroll"}>{list}</div>
+        <div data-testid={'ListPage_AboveListSection'}>{slots?.aboveListSection}</div>
+        <div data-testid={'ListPage_InfiniteScroll'}>{list}</div>
       </ComponentContainer>
     );
   }
 
   // Cards layout: no page card around the list — controls on the page background, every item its own card.
-  if (layout === "cards") {
+  if (layout === 'cards') {
     return (
-      <ComponentContainer testId={testId ?? "ListPage_Container"} innerRef={ref}>
+      <ComponentContainer testId={testId ?? 'ListPage_Container'} innerRef={ref}>
         <AssetPreloader icons={[IconNames.filter, IconNames.close]} />
         <ListPageHeader {...props}>
-          <div data-testid={"ListPage_InfiniteScroll"} className={styles.cardsBody}>
+          <div data-testid={'ListPage_InfiniteScroll'} className={styles.cardsBody}>
             <ListPageActions {...props} applyFilters={applyFilters} />
             <Render if={slots?.aboveListSection !== undefined}>
-              <div data-testid={"ListPage_AboveListSection"}>{slots?.aboveListSection}</div>
+              <div data-testid={'ListPage_AboveListSection'}>{slots?.aboveListSection}</div>
             </Render>
             {list}
           </div>
@@ -347,13 +348,13 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
    * ---
    */
   return (
-    <ComponentContainer testId={testId ?? "ListPage_Container"} innerRef={ref}>
+    <ComponentContainer testId={testId ?? 'ListPage_Container'} innerRef={ref}>
       <AssetPreloader icons={[IconNames.filter, IconNames.close]} />
       <ListPageHeader {...props}>
-        <PageSection testId={"ListPage_InfiniteScroll"} roundedEdges={PageSectionRoundedEdges.both}>
+        <PageSection testId={'ListPage_InfiniteScroll'} roundedEdges={PageSectionRoundedEdges.both}>
           <ListPageActions {...props} applyFilters={applyFilters} />
           <Render if={slots?.aboveListSection !== undefined}>
-            <div data-testid={"ListPage_AboveListSection"}>{slots?.aboveListSection}</div>
+            <div data-testid={'ListPage_AboveListSection'}>{slots?.aboveListSection}</div>
           </Render>
           {list}
         </PageSection>
@@ -365,7 +366,7 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
 const EndMessage = <T,>(props: ListPageProps<T>) => {
   const { testId, endMessage } = props;
   return (
-    <ComponentContainer testId={testId + "_EndMessage"} className={styles.endMessage}>
+    <ComponentContainer testId={testId + '_EndMessage'} className={styles.endMessage}>
       <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
         You’ve reached the end of the list.
       </Text>

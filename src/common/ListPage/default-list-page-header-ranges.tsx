@@ -1,11 +1,11 @@
 import { createDatePickerRange } from '@vanguard/DateRangePicker';
-import { subDays, subMonths } from "date-fns";
+import { subDays, subMonths } from 'date-fns';
 
 export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: subDays(new Date(), 14),
     endDate: new Date(),
-    label: "Last %day_value% days",
+    label: 'Last %day_value% days',
     replacements: {
       day_value: 14,
     },
@@ -13,7 +13,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: subDays(new Date(), 30),
     endDate: new Date(),
-    label: "Last %day_value% days",
+    label: 'Last %day_value% days',
     replacements: {
       day_value: 30,
     },
@@ -21,7 +21,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: subMonths(new Date(), 6),
     endDate: new Date(),
-    label: "Last %month_value% months",
+    label: 'Last %month_value% months',
     replacements: {
       month_value: 6,
     },
@@ -29,7 +29,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: subMonths(new Date(), 12),
     endDate: new Date(),
-    label: "Last %month_value% months",
+    label: 'Last %month_value% months',
     replacements: {
       month_value: 12,
     },
@@ -37,7 +37,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: subMonths(new Date(), 18),
     endDate: new Date(),
-    label: "Last %month_value% months",
+    label: 'Last %month_value% months',
     replacements: {
       month_value: 18,
     },
@@ -45,7 +45,7 @@ export const DEFAULT_LIST_PAGE_HEADER_RANGES = [
   createDatePickerRange({
     startDate: undefined, //moment().subtract(5, "year").toDate(),
     endDate: undefined, //new Date(),
-    label: "Full timeline",
+    label: 'Full timeline',
     isSelected: (range) => {
       return !range.startDate || !range.endDate;
     },

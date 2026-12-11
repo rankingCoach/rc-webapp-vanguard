@@ -1,25 +1,21 @@
-import type { ListPageListBinding } from "@common/ListPage/ListPage";
-
-
-import { CheckBox } from '@vanguard/CheckBox/CheckBox';
-import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { Render } from '@vanguard/Render/Render';
-import { Switch } from '@vanguard/Switch/Switch';
-
-import React from "react";
-import styles from "./ListPageSwitchGroup.module.scss";
-
+import styles from './ListPageSwitchGroup.module.scss';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import {
   ListPageCheckboxFilter,
   ListPageCheckboxFilterOption,
-} from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
-import { ListPageSwitchFilter, ListPageSwitchFilterOption } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
-import { alignItemsCenter, dFlex, gap1_5, mr3, mt2, pl1 } from "@globalStyles";
-
-import { classNames } from "@helpers/classNames";
-
-
+} from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
+import {
+  ListPageSwitchFilter,
+  ListPageSwitchFilterOption,
+} from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
+import { alignItemsCenter, dFlex, gap1_5, mr3, mt2, pl1 } from '@globalStyles';
+import { classNames } from '@helpers/classNames';
+import { CheckBox } from '@vanguard/CheckBox/CheckBox';
+import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+import { Render } from '@vanguard/Render/Render';
+import { Switch } from '@vanguard/Switch/Switch';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import React from 'react';
 
 export interface ListPageSwitchGroupProps extends ListPageListBinding {
   filter: ListPageSwitchFilter;
@@ -44,9 +40,9 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
   }
 
   const isDisabledInternal =
-    typeof filter.disabled === "boolean"
+    typeof filter.disabled === 'boolean'
       ? filter.disabled
-      : filter.disabled && filter.disabled(reducerValue?.["filters"]);
+      : filter.disabled && filter.disabled(reducerValue?.['filters']);
 
   return (
     <div className={classNames(styles.labelAndCheckboxes, mt2)}>
@@ -55,13 +51,14 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
       </Text>
       <div className={styles.checkboxes}>
         {filter.options.map((option, index: number) => {
-          const value = reducerValue?.["filters"]?.[filter.queryParam]?.[option.name];
+          const value = reducerValue?.['filters']?.[filter.queryParam]?.[option.name];
           const isDisabled =
-            isDisabledInternal || (option.elementsCount === 0 && !value) || reducerValue?.["itemsRequestLoading"];
+            isDisabledInternal || (option.elementsCount === 0 && !value) || reducerValue?.['itemsRequestLoading'];
 
           return (
             <Switch
               disabled={isDisabled}
+              // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
               className={mr3}
               value={value}
@@ -71,15 +68,20 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
             >
               <div className={classNames(dFlex, alignItemsCenter, gap1_5, pl1)}>
                 <Text
-                  color={"--fn-fg-light"}
+                  color={'--fn-fg-light'}
                   textTight={true}
                   replacements={option.replacements}
-                  context={option.translationContext ?? "one"}
+                  context={option.translationContext ?? 'one'}
                 >
                   {option.labelText}
                 </Text>
                 <Render if={option.elementsCount !== undefined}>
-                  <Text color={"--fn-fg-light"} type={TextTypes.textCaption} className={styles.checkbox} translate={false}>
+                  <Text
+                    color={'--fn-fg-light'}
+                    type={TextTypes.textCaption}
+                    className={styles.checkbox}
+                    translate={false}
+                  >
                     {option.elementsCount}
                   </Text>
                 </Render>

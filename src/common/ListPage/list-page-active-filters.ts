@@ -1,5 +1,5 @@
-import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
-import type { ListPageFilters } from "@common/ListPage/ListPageFilters/ListPageFilters";
+import { ListPageFilterType } from '@common/ListPage/ListPageFilters/ListPageFilter';
+import type { ListPageFilters } from '@common/ListPage/ListPageFilters/ListPageFilters';
 
 /**
  * Whether one filter's value in the slice narrows the list: a ticked option (`true`), a chosen value (a non-empty
@@ -9,13 +9,13 @@ const isListPageFilterValueSet = (filterValue: unknown): boolean => {
   if (filterValue === true) {
     return true;
   }
-  if (typeof filterValue === "string") {
-    return filterValue !== "" && filterValue !== "null";
+  if (typeof filterValue === 'string') {
+    return filterValue !== '' && filterValue !== 'null';
   }
-  if (typeof filterValue === "number") {
+  if (typeof filterValue === 'number') {
     return true;
   }
-  if (filterValue && typeof filterValue === "object") {
+  if (filterValue && typeof filterValue === 'object') {
     return Object.values(filterValue).some(isListPageFilterValueSet);
   }
   return false;

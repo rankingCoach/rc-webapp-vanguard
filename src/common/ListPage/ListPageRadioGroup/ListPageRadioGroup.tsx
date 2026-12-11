@@ -1,13 +1,13 @@
-import React, { useEffect } from "react";
-import styles from "./ListPageRadioGroup.module.scss";
-import type { ListPageListBinding } from "@common/ListPage/ListPage";
-import { ListPageRadioFilter, ListPageRadioFilterOption } from "@common/ListPage/ListPageFilters/ListPageRadioFilter";
-import { mt2 } from "@globalStyles";
-import { classNames } from "@helpers/classNames";
-import { Render } from '@vanguard/Render/Render';
-import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
+import styles from './ListPageRadioGroup.module.scss';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
+import { ListPageRadioFilter, ListPageRadioFilterOption } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
+import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
+import { mt2 } from '@globalStyles';
+import { classNames } from '@helpers/classNames';
 import { RadioData } from '@vanguard/RadioButton/RadioButton';
-import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
+import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
+import { Render } from '@vanguard/Render/Render';
+import React, { useEffect } from 'react';
 
 export interface ListPageRadioGroupProps<ValueType = string> extends ListPageListBinding {
   filter: ListPageRadioFilter<ValueType>;
@@ -16,14 +16,14 @@ export interface ListPageRadioGroupProps<ValueType = string> extends ListPageLis
 
 export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<ValueType>) => {
   const { filter, listState: reducerValue, listActions, skipSetFiltersModified = false } = props;
-  const filtersState = reducerValue?.["filters"];
-  const isLoading = reducerValue?.["itemsRequestLoading"];
+  const filtersState = reducerValue?.['filters'];
+  const isLoading = reducerValue?.['itemsRequestLoading'];
 
   const isDisabledInternal = useFilterDisabledState(filter.disabled, filtersState, isLoading);
 
   const handleFilterChange = (value: ValueType) => {
     // Determine the value to store based on serializeToQuery
-    const valueToStore = typeof filter.serializeToQuery === "string" ? filter.serializeToQuery : value;
+    const valueToStore = typeof filter.serializeToQuery === 'string' ? filter.serializeToQuery : value;
 
     // If serializeToQuery is not false, update the store
     if (filter.serializeToQuery !== false) {
@@ -44,11 +44,11 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
     // 3. serializeToQuery is not false
     if (
       filter.initialSelection !== undefined &&
-      !reducerValue?.["filters"]?.[filter.queryParam] &&
+      !reducerValue?.['filters']?.[filter.queryParam] &&
       filter.serializeToQuery !== false
     ) {
       const valueToStore =
-        typeof filter.serializeToQuery === "string" ? filter.serializeToQuery : filter.initialSelection;
+        typeof filter.serializeToQuery === 'string' ? filter.serializeToQuery : filter.initialSelection;
 
       listActions?.setFilter(filter.queryParam, valueToStore);
 
@@ -62,7 +62,7 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
     filter.initialSelection,
     filter.queryParam,
     filter.serializeToQuery,
-    reducerValue?.["filters"],
+    reducerValue?.['filters'],
     skipSetFiltersModified,
   ]);
 
@@ -71,7 +71,7 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
   }
 
   const radioOptions: Array<RadioData<ValueType>> = filter.options.map((option) => {
-    const elemCount = option.elementsCount !== undefined ? ` (${option.elementsCount})` : "";
+    const elemCount = option.elementsCount !== undefined ? ` (${option.elementsCount})` : '';
 
     return {
       value: option.value,
@@ -83,7 +83,7 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
     };
   });
 
-  const currentValue = reducerValue?.["filters"]?.[filter.queryParam] || filter.defaultValue;
+  const currentValue = reducerValue?.['filters']?.[filter.queryParam] || filter.defaultValue;
 
   return (
     <Render if={!filter.hidden}>

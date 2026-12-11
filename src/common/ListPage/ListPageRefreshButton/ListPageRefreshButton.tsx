@@ -1,5 +1,5 @@
-import styles from "./ListPageRefreshButton.module.scss";
-import { translationService } from "@services/translation.service";
+import styles from './ListPageRefreshButton.module.scss';
+import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -23,7 +23,7 @@ export interface ListPageRefreshButtonProps {
  */
 export const ListPageRefreshButton = (props: ListPageRefreshButtonProps) => {
   const { action } = props;
-  const { label, onClick, loading = false, disabled = false, testId = "list-page-refresh-button" } = action;
+  const { label, onClick, loading = false, disabled = false, testId = 'list-page-refresh-button' } = action;
 
   return (
     <Popover message={label} position="top">

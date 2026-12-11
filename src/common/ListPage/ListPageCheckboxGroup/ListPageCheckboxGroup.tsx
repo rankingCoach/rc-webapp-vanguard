@@ -1,19 +1,16 @@
-import type { ListPageListBinding } from "@common/ListPage/ListPage";
-import { CheckBox } from '@vanguard/CheckBox/CheckBox';
-import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { Render } from '@vanguard/Render/Render';
-
-import React from "react";
-import styles from "./ListPageCheckboxGroup.module.scss";
-import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from "@globalStyles";
-
-import { classNames } from "@helpers/classNames";
-
+import styles from './ListPageCheckboxGroup.module.scss';
+import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import {
   ListPageCheckboxFilter,
   ListPageCheckboxFilterOption,
-} from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
-import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
+} from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
+import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
+import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from '@globalStyles';
+import { classNames } from '@helpers/classNames';
+import { CheckBox } from '@vanguard/CheckBox/CheckBox';
+import { Render } from '@vanguard/Render/Render';
+import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import React from 'react';
 
 export interface ListPageCheckboxGroupProps<T> extends ListPageListBinding {
   filter: ListPageCheckboxFilter<T>;
@@ -23,8 +20,8 @@ export interface ListPageCheckboxGroupProps<T> extends ListPageListBinding {
 export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) => {
   const { filter, listState, listActions, skipSetFiltersModified = false } = props;
   const reducerValue = (listState ?? {}) as any;
-  const filtersState = reducerValue?.["filters"];
-  const isLoading = reducerValue?.["itemsRequestLoading"];
+  const filtersState = reducerValue?.['filters'];
+  const isLoading = reducerValue?.['itemsRequestLoading'];
 
   const isDisabledInternal = useFilterDisabledState(filter.disabled, filtersState, isLoading);
 
@@ -56,16 +53,16 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
 
           // If option has a checked property, use it to determine the checked state
           if (option.checked !== undefined) {
-            isChecked = typeof option.checked === "boolean" ? option.checked : option.checked(filtersState);
+            isChecked = typeof option.checked === 'boolean' ? option.checked : option.checked(filtersState);
           }
 
           // Check if the individual option is disabled
           const isOptionDisabled =
-            typeof option.disabled === "boolean" ? option.disabled : option.disabled && option.disabled(filtersState);
+            typeof option.disabled === 'boolean' ? option.disabled : option.disabled && option.disabled(filtersState);
 
           const isDisabled = isDisabledInternal || isOptionDisabled || (option.elementsCount === 0 && !isChecked);
           const isHidden =
-            typeof option.hidden === "boolean" ? option.hidden : option.hidden && option.hidden(filtersState);
+            typeof option.hidden === 'boolean' ? option.hidden : option.hidden && option.hidden(filtersState);
 
           if (isHidden) {
             return null;
@@ -74,6 +71,7 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
           return (
             <CheckBox
               disabled={isDisabled}
+              // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
               className={mr3}
               checked={isChecked}
@@ -83,15 +81,20 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
               label={
                 <div className={classNames(dFlex, alignItemsCenter, gap1_5)}>
                   <Text
-                    color={"--fn-fg-light"}
+                    color={'--fn-fg-light'}
                     textTight={true}
                     replacements={option.replacements}
-                    context={option.translationContext ?? "one"}
+                    context={option.translationContext ?? 'one'}
                   >
                     {option.labelText}
                   </Text>
                   <Render if={option.elementsCount !== undefined}>
-                    <Text color={"--fn-fg-light"} type={TextTypes.textCaption} className={styles.checkbox} translate={false}>
+                    <Text
+                      color={'--fn-fg-light'}
+                      type={TextTypes.textCaption}
+                      className={styles.checkbox}
+                      translate={false}
+                    >
                       {option.elementsCount}
                     </Text>
                   </Render>

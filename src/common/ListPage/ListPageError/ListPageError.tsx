@@ -1,6 +1,6 @@
-import { EntityListError } from "@common/EntityListPage/EntityListError/EntityListError";
-import { SurfaceCard } from "@common/SurfaceCard/SurfaceCard";
-import React from "react";
+import { EntityListError } from '@common/EntityListPage/EntityListError/EntityListError';
+import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
+import React from 'react';
 
 export interface ListPageErrorProps {
   /** Loads the list again (the page's refresh function). */
@@ -16,7 +16,7 @@ export const ListPageError = (props: ListPageErrorProps) => {
   const { onRetry } = props;
 
   return (
-    <SurfaceCard padded testId={"list-page-error"}>
+    <SurfaceCard padded testId={'list-page-error'}>
       <EntityListError onRetry={onRetry} />
     </SurfaceCard>
   );

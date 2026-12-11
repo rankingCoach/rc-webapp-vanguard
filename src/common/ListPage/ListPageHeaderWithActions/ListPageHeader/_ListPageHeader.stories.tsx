@@ -1,18 +1,20 @@
-import { ListPageHeader, ListPageHeaderProps } from "./ListPageHeader";
-import React from "react";
-import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
-import { mapStorybookActionToProps } from "@test-utils/map-storybook-action-to-props";
+import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { mapStorybookActionToProps } from '@test-utils/map-storybook-action-to-props';
+import React from 'react';
+import { ListPageHeader, ListPageHeaderProps } from './ListPageHeader';
 
-export default SbDecorator({
-  title: "BuildingBlocks/ListPage/ListPageHeader",
-  component: ListPageHeader,
-  extra: {
-    ...disableControls([""]),
-  },
-  opts: {
-    withRedux: true,
-  },
-});
+export default {
+  ...SbDecorator({
+    title: 'BuildingBlocks/ListPage/ListPageHeader',
+    component: ListPageHeader,
+    extra: {
+      ...disableControls(['']),
+    },
+    opts: {
+      withRedux: true,
+    },
+  }),
+};
 
 /**
  * Default props of all the stories
@@ -20,12 +22,12 @@ export default SbDecorator({
  * */
 const defaultProps: ListPageHeaderProps<any> = {
   ranges: [],
-  testId: "",
-  title: "List Page Title",
-  subTitle: "",
-  Card: <div></div> as any,
+  testId: '',
+  title: 'List Page Title',
+  subTitle: '',
+  Card: (<div></div>) as any,
   dataLength: 0,
-  reducer: (state: any) => ({ initialLoad: false }),
+  listState: { initialLoad: false },
 } as any;
 
 export const ListPageHeaderStory = (props: ListPageHeaderProps<any>) => {

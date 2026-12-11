@@ -1,5 +1,5 @@
-import type { TextReplacements } from "@vanguard/Text";
-import { ListPageFilter, ListPageFilterType } from "./ListPageFilter";
+import type { TextReplacements } from '@vanguard/Text';
+import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export interface ListPageRadioFilterOption<ValueType = string> {
   name: string;
@@ -8,7 +8,7 @@ export interface ListPageRadioFilterOption<ValueType = string> {
   elementsCount?: number;
   disabled?: boolean;
   replacements?: TextReplacements;
-  translationContext?: "one" | "other";
+  translationContext?: 'one' | 'other';
   infoText?: string | React.ReactNode;
   children?: React.ReactNode;
 }
@@ -33,7 +33,7 @@ export class ListPageRadioFilter<ValueType = string> implements ListPageFilter {
    * - "value"    : Transforms filter to use single value (e.g., `type eq 'POST'`).
    * - "boolean"  : Transforms filter to use boolean value for the selected option.
    */
-  querySerializationType: "value" | "boolean" = "value";
+  querySerializationType: 'value' | 'boolean' = 'value';
 
   // Filter type
   type = ListPageFilterType.Radio;

@@ -1,8 +1,8 @@
-import { EmptyStateBlock } from "@common/EmptyStateBlock/EmptyStateBlock";
-import { SurfaceCard } from "@common/SurfaceCard/SurfaceCard";
-import { FunnelX } from "lucide-react";
-import React from "react";
+import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
+import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
+import { FunnelX } from 'lucide-react';
+import React from 'react';
 
 export interface ListPageNoMatchProps {
   /** A translation key, e.g. "No reviews match your filter". */
@@ -20,18 +20,18 @@ export interface ListPageNoMatchProps {
  * ListPage only under the design language.
  */
 export const ListPageNoMatch = (props: ListPageNoMatchProps) => {
-  const { title, text, actionLabel = "Reset filters", onResetFilters } = props;
+  const { title, text, actionLabel = 'Reset filters', onResetFilters } = props;
 
   return (
-    <SurfaceCard padded testId={"list-page-no-match"}>
+    <SurfaceCard padded testId={'list-page-no-match'}>
       <EmptyStateBlock
-        testId={"list-page-no-match-block"}
+        testId={'list-page-no-match-block'}
         icon={FunnelX}
         title={title}
         text={text}
         actions={
           <Button
-            testId={"list-page-filter-reset"}
+            testId={'list-page-filter-reset'}
             type={ButtonTypes.muted}
             size={ButtonSizes.large}
             onClick={onResetFilters}

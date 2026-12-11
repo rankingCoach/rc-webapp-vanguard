@@ -50,7 +50,6 @@ const convertStateCheckboxFilterToQueryParams = (filter: ListPageCheckboxFilter<
             .join(' or ')})`;
         }
         return `${filter.queryParam} eq false`;
-      case 'array':
       default: {
         const parsedSelections = selections
           .map((element) => (typeof element === 'string' ? `'${element}'` : element))
@@ -143,7 +142,6 @@ const convertStateSwitchFilterToQueryParams = (filter: ListPageSwitchFilter, red
             return `${option.name} eq ${typeof optionValue === 'string' ? `'${optionValue}'` : optionValue}`;
           })
           .join(' or ')})`;
-      case 'boolean':
       default:
         // Default "boolean" serialization (existing behavior)
         return `(${selections.map((option) => `${option.name} eq 'true'`).join(' or ')})`;

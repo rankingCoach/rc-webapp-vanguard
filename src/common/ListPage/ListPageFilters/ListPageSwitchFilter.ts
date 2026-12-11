@@ -1,5 +1,5 @@
-import type { TextReplacements } from "@vanguard/Text";
-import { ListPageFilter, ListPageFilterType } from "./ListPageFilter";
+import type { TextReplacements } from '@vanguard/Text';
+import { ListPageFilter, ListPageFilterType } from './ListPageFilter';
 
 export type ListPageSwitchFilterOption = {
   name: string;
@@ -9,7 +9,7 @@ export type ListPageSwitchFilterOption = {
   checked?: boolean;
   replacements?: TextReplacements;
   elementsCount?: number;
-  translationContext?: "one" | "other";
+  translationContext?: 'one' | 'other';
 };
 
 export class ListPageSwitchFilter implements ListPageFilter {
@@ -19,7 +19,7 @@ export class ListPageSwitchFilter implements ListPageFilter {
   disabled?: boolean | ((filters: any) => boolean);
   queryParam!: string;
   type = ListPageFilterType.Switch;
-  querySerializationType?: "boolean" | "value" = "boolean";
+  querySerializationType?: 'boolean' | 'value' = 'boolean';
   options!: ListPageSwitchFilterOption[];
   automaticRequest?: boolean;
   serializeToQuery?: boolean | ((filters: any) => boolean);
