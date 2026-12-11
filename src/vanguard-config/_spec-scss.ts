@@ -8,7 +8,7 @@ export const repoRoot = path.resolve(__dirname, '../..');
 export const compileScssFile = (file: string): string =>
   compileString(fs.readFileSync(path.join(repoRoot, file), 'utf8'), {
     url: pathToFileURL(path.join(repoRoot, file)),
-    loadPaths: [path.join(repoRoot, 'src/styles')],
+    loadPaths: [path.join(repoRoot, 'src/styles'), repoRoot],
     importers: [
       {
         findFileUrl: (url) =>

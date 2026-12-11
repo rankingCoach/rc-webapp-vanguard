@@ -4,6 +4,7 @@ import { compileString } from 'sass';
 import { describe, expect, test } from 'vitest';
 import { BASELINE, LAYERS, readRegistry, renderAll, switchSelectors } from '../../scripts/generate-vanguard-config.mjs';
 import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '../helpers/is-design-language';
+import { compileScssFile } from './_spec-scss';
 
 /**
  * .vanguard knob registry gates (5.0, G3-CONFIG-ENGINE). Nothing visual or behavioural may change without a knob:
@@ -153,6 +154,32 @@ describe('knob registry', () => {
     }
     expect(problems).toEqual([]);
     expect(used.size).toBeGreaterThan(0);
+  });
+
+  test('the same holds on the compiled CSS of every stylesheet in src (Sass interpolation, comments) (R1-10 F6)', () => {
+    const registered = new Map(knobs.filter((k) => k.kind === 'token').map((k) => [k.var!, k]));
+    const allowed = new Set(scoped.map(([name]) => name));
+    const entries = sourceFiles('src').filter((f) => f.endsWith('.scss') && !path.basename(f).startsWith('_'));
+    const problems: string[] = [];
+    const notCompiled: string[] = [];
+    for (const file of entries) {
+      let css: string;
+      try {
+        css = compileScssFile(file);
+      } catch {
+        notCompiled.push(file);
+        continue;
+      }
+      const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const [, name] of plain.matchAll(/var\(\s*(--dl-[\w-]+)/g)) {
+        const knob = registered.get(name);
+        if (knob ? knob.default === UNSET : !allowed.has(name)) problems.push(`${name} (${file}, compiled)`);
+      }
+    }
+    expect(problems).toEqual([]);
+    // resolves only through vite's legacy relative lookup (../../../../styles); no --dl-* read in it (source gate above)
+    expect(notCompiled).toEqual(['src/common/ListPage/ListPageHeader/ListPageHeader.module.scss']);
+    expect(entries.length).toBeGreaterThan(300);
   });
 
   test('component-scoped --dl-* variables are not also knobs', () => {
