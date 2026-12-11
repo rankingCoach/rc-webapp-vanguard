@@ -142,8 +142,8 @@ export const KeyboardTogglesInRealBrowser: Story = {
         <ThreeButtons
           value={value}
           exclusive
-          onChange={(event, v) => {
-            onChangeSpy(event.type, v);
+          onValueChange={(v, details) => {
+            onChangeSpy(details.event?.type, v);
             setValue(v);
           }}
         />

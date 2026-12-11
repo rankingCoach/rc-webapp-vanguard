@@ -22,7 +22,7 @@ export const Segmented: Story = {
           exclusive
           aria-label="Source"
           value={source}
-          onChange={(_e, value) => value && setSource(value)}
+          onValueChange={(value) => value && setSource(value)}
           data-testid="segmented-sources"
         >
           {SOURCES.map((label) => (
@@ -36,7 +36,7 @@ export const Segmented: Story = {
           exclusive
           aria-label="View"
           value={view}
-          onChange={(_e, value) => value && setView(value)}
+          onValueChange={(value) => value && setView(value)}
           data-testid="segmented-views"
         >
           <ToggleButton value="grid" aria-label="Grid view">
@@ -53,7 +53,7 @@ export const Segmented: Story = {
           exclusive
           aria-label="Source, as a page's main switch"
           value={source}
-          onChange={(_e, value) => value && setSource(value)}
+          onValueChange={(value) => value && setSource(value)}
           data-testid="segmented-rounded-large"
         >
           {SOURCES.map((label) => (

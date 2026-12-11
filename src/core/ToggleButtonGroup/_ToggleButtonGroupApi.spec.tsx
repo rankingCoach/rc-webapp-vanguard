@@ -17,7 +17,7 @@ const muiEraShapes = (
     <ToggleButtonGroup
       value={['a']}
       exclusive={false}
-      onChange={(_e: React.MouseEvent<HTMLElement>, _v: string[]) => undefined}
+      onValueChange={() => undefined}
       size="small"
       disabled
       orientation="vertical"

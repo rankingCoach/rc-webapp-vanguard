@@ -10,10 +10,7 @@ export const InteractiveExclusive: Story = {
   render: () => {
     const [alignment, setAlignment] = useState<string>("left");
 
-    const handleAlignment = (
-      event: React.MouseEvent<HTMLElement>,
-      newAlignment: string,
-    ) => {
+    const handleAlignment = (newAlignment: string) => {
       if (newAlignment !== null) {
         setAlignment(newAlignment);
       }
@@ -25,7 +22,7 @@ export const InteractiveExclusive: Story = {
         <ToggleButtonGroup
           value={alignment}
           exclusive
-          onChange={handleAlignment}
+          onValueChange={handleAlignment}
         >
           <ToggleButton value="left">
             <Icon>{IconNames.arrowLeft}</Icon>
