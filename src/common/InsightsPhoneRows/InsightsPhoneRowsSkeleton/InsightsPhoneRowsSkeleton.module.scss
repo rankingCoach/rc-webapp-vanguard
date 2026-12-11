@@ -1,0 +1,37 @@
+@import "@styles/spacings";
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  padding: $x1_5 0;
+  border-top: 1px solid var(--dl-line);
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+.name,
+.figure {
+  display: block;
+  height: $x2;
+  border-radius: var(--dl-r-xs);
+  background: var(--dl-skeleton-fill, var(--dl-tint-hov));
+}
+
+.name {
+  width: 60%;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $x2;
+}
