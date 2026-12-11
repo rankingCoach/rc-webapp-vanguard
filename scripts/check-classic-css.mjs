@@ -124,7 +124,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     console.error('usage: check-classic-css.mjs <before.css> <after.css>');
     process.exit(2);
   }
-  const old = stripDefaultOnlyRules(fs.readFileSync(before, 'utf8'));
+  // the base may already carry knobs (a release with the engine): its classic view too
+  const old = classicView(fs.readFileSync(before, 'utf8'));
   const now = fs.readFileSync(after, 'utf8');
   const view = classicView(now);
   const knobs = (now.match(/var\(\s*--vgk-/g) ?? []).length;
