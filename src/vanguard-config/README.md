@@ -56,6 +56,35 @@ registry; no baseline id disappears without an entry in `knobs.baseline.json` `r
 Built stylesheet: `node scripts/check-classic-css.mjs <before/vanguard.css> <after/vanguard.css>` strips the token
 layers, replaces each `var(--vgk-…, X)` by `X` and requires the result to equal the stylesheet from before the knobs.
 
+## Builder recipe: one component (from `design/g3-knobs-inventory.md`)
+
+Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRecommended.pictureWidth` (prop).
+
+1. Branch from release/5.0. Your rows: `/Users/a.kott/vanguard-verify/v5/design/g3-knobs-inventory.md` section 1 (knobs)
+   and `g3-global-sheet-inventory.part.md` (host sheet line ranges in
+   `/Users/a.kott/vanguard-verify/v5/wt/webapp/html/react/src/styles/design-language-global.scss`, read only).
+2. Red first: copy or point at the story / spec that asserts the default look (e.g. DrawerLayout "Design Language
+   With Footer"); run it headless and see it fail on the host-sheet value (`vitest run --project storybook <dir>`).
+3. Token: registry entry `<comp>.<name>`, `var: --vgk-<comp>-<name>`, `classic` = the 4.0 value, `default` = the
+   host sheet value as plain CSS (`var(--dl-…)`), `source.file` = the scss. If it shadows a co-brand theme variable,
+   add `cobrandVar` and read `var(<theme var>, var(<knob>, <classic>))`.
+4. Rule: in the component's `.module.scss` under `@include design-language { … }`, unlayered (ported MUI CSS is
+   unlayered), every value through a knob: `prop: var(--vgk-…, <classic>)`. No `!important`, no `[class*=]`.
+5. Prop: optional prop + `useComponentDefaults('<Comp>', inProps)`; in-code default = the default look's value;
+   registry `classic` = 4.0 value (the classic preset fills it); `source.match` = `prop = <default>,`. Legacy alias
+   props (e.g. Button `shape`) resolve into the knob's prop before the hook.
+6. Behaviour: `useVanguardBehaviour('<id>')` replaces a `useHasDesignLanguageAttribute()` branch; registry `classic`
+   = off, `default` = on. Without config it follows the body attribute, so callers see no change.
+7. `node scripts/generate-vanguard-config.mjs && node scripts/generate-vanguard-config.mjs --baseline`.
+8. Specs: `vitest run --project spec src/vanguard-config <comp dir>` (registry, compiled-CSS, co-brand gates) plus a
+   component spec: no config = classic; attribute on = default; project override applies; instance prop wins.
+9. Stories: the red story green headless, assertion unchanged; no other story in the component dir red.
+10. Classic proof: build base and head (`pnpm run build-lib`, `pnpm run build-wordpress`) under the machine lock
+    (`mkdir /Users/a.kott/vanguard-verify/gate-ports.lock` + an `owner` file; `rm -rf` it after; headless story/spec
+    runs need no lock), then `node scripts/check-classic-css.mjs <base>/dist/vanguard.css <head>/dist/vanguard.css`
+    and the same for `dist-wordpress/vanguard.css`; both "identical", 0 `error TS` in the logs.
+11. Report: delete the host sheet rows you ported (rc-webapp follow-up), list rows left.
+
 ## The DOM switch
 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider

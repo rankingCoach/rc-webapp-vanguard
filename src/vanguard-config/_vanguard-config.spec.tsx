@@ -59,7 +59,8 @@ describe('resolveVanguardConfig', () => {
     const r = resolveVanguardConfig();
     expect(r.preset).toBe('classic');
     expect(r.behaviour).toEqual(VANGUARD_PRESETS.classic.behaviour);
-    expect(r.components).toEqual({});
+    // classic fills only the props whose in-code default is the default look's
+    expect(r.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
   });
 
   test('preset classic, then single knobs override it', () => {
@@ -70,7 +71,8 @@ describe('resolveVanguardConfig', () => {
     });
     expect(r.preset).toBe('classic');
     expect(r.behaviour['button.hoverIconGrow']).toBe(false);
-    expect(r.components.Button).toEqual({ ...VANGUARD_PRESETS.classic.components, size: 'small' });
+    expect(r.components.Button).toEqual({ size: 'small' });
+    expect(r.components.PageSectionRecommended).toEqual({ pictureWidth: 204 });
   });
 
   test('defineVanguardConfig is a typed identity', () => {
@@ -78,8 +80,13 @@ describe('resolveVanguardConfig', () => {
     expect(defineVanguardConfig(c)).toBe(c);
   });
 
-  test('at this stage every knob has default = classic: both presets are identical', () => {
-    expect(VANGUARD_PRESETS.classic).toEqual(VANGUARD_PRESETS.default);
+  test('the TS presets differ exactly in the knobs whose default differs from classic', () => {
+    expect(VANGUARD_PRESETS.default.components).toEqual({});
+    expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
+    expect({ ...VANGUARD_PRESETS.classic.behaviour, 'flatPage.backLink': true }).toEqual(
+      VANGUARD_PRESETS.default.behaviour,
+    );
+    expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
   });
 });
 
@@ -152,6 +159,40 @@ const Counter = () => {
 };
 
 const FlagText = () => <span>{String(useHasDesignLanguageAttribute())}</span>;
+
+const BackLinkProbe = () => {
+  seen.push(useVanguardBehaviour('flatPage.backLink'));
+  return null;
+};
+
+describe('knobs whose presets differ follow the switch without a config', () => {
+  test('behaviour flatPage.backLink: no provider, the body attribute decides, live', async () => {
+    render(<BackLinkProbe />);
+    expect(seen.at(-1)).toBe(false);
+    await act(async () => {
+      document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+      await Promise.resolve();
+    });
+    expect(seen.at(-1)).toBe(true);
+  });
+
+  test('knobs equal in both presets never subscribe: Button reads stay zero-cost', () => {
+    render(<BehaviourProbe />);
+    const before = seen.length;
+    act(() => document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, ''));
+    expect(seen.length).toBe(before);
+  });
+
+  test('a config still wins over the switch', () => {
+    document.body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    render(
+      <VanguardThemeProvider config={{ behaviour: { 'flatPage.backLink': false } }}>
+        <BackLinkProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(seen.at(-1)).toBe(false);
+  });
+});
 
 describe('server render of body-hook branches (R1-10 F5)', () => {
   test('a default-preset config renders the design-language branch on the server; no config stays classic', () => {

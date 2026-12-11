@@ -39,6 +39,10 @@
     "Button": {
       "propsType": "ButtonProps",
       "module": "../core/Button/Button"
+    },
+    "PageSectionRecommended": {
+      "propsType": "RecommendationCardProps",
+      "module": "../common/PageSectionRecommended/PageSectionRecommended"
     }
   },
   "knobs": [
@@ -164,6 +168,28 @@
       "source": {
         "file": "src/core/Button/Button.tsx",
         "match": "useVanguardBehaviour('button.hoverIconGrow')"
+      }
+    },
+    {
+      "id": "flatPage.backLink",
+      "kind": "behaviour",
+      "classic": false,
+      "default": true,
+      "source": {
+        "file": "src/common/FlatPage/FlatPage.tsx",
+        "match": "useVanguardBehaviour('flatPage.backLink')"
+      }
+    },
+    {
+      "id": "pageSectionRecommended.pictureWidth",
+      "kind": "prop",
+      "component": "PageSectionRecommended",
+      "prop": "pictureWidth",
+      "classic": 204,
+      "default": 132,
+      "source": {
+        "file": "src/common/PageSectionRecommended/PageSectionRecommended.tsx",
+        "match": "pictureWidth = 132,"
       }
     },
     {

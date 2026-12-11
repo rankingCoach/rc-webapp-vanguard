@@ -1,21 +1,17 @@
+import styles from './PageSectionRecommended.module.scss';
 import { PageSection, PageSectionBackground } from '@common/PageSection/PageSection';
 import { justifyContentCenter, mb2, mr4, mt3, mt4, pb2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
-import { Button, ButtonTypes, ButtonSizes } from '@vanguard/Button/Button';
+import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { PageSectionWithoutTitle } from '@vanguard/PageSection';
 import { LottieAnimationLoader, LottieAnimationType } from '@vanguard/LottieAnimationLoader/LottieAnimationLoader';
+import { PageSectionWithoutTitle } from '@vanguard/PageSection';
 import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
-
-import styles from './PageSectionRecommended.module.scss';
+import { useComponentDefaults } from '../../vanguard-config/vanguard-config-context';
 import { RecommendationBadge } from './RecommendationBadge/RecommendationBadge';
-
-const PICTURE_WIDTH = 204;
-// the picture of the design language's card (SWP-08 note 7)
-const PICTURE_WIDTH_DESIGN_LANGUAGE = 132;
 
 type PageSectionLayoutProps = Partial<Omit<PageSectionWithoutTitle, 'title' | 'description' | 'replacements'>>;
 
@@ -32,9 +28,12 @@ export type RecommendationCardProps = {
   buttonRounded?: boolean;
   onClick?: () => void;
   replacements?: TextReplacements;
+  /** The picture column's width in px. Knob `pageSectionRecommended.pictureWidth`: classic 204, default look 132. */
+  pictureWidth?: number;
 } & PageSectionLayoutProps;
 
-export const PageSectionRecommended = (props: RecommendationCardProps) => {
+export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
+  const props = useComponentDefaults('PageSectionRecommended', inProps);
   const {
     testId = 'PageSectionRecommended',
     onClick,
@@ -48,6 +47,7 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
     title,
     replacements,
     children,
+    pictureWidth = 132,
     ...pageSectionProps
   } = props;
   // An empty `imageUrl` has nothing to draw, so it gets no picture column: Vanguard's `lottieAnimation` (the listings
@@ -56,7 +56,6 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
   // Design language (SWP-08 note 7): a white card in place of the frosted section, the ribbon a flat warning tag above
   // the title, the button round. With the switch off the section renders as before.
   const hasDesignLanguage = useHasDesignLanguageAttribute();
-  const pictureWidth = hasDesignLanguage ? PICTURE_WIDTH_DESIGN_LANGUAGE : PICTURE_WIDTH;
   // A caller that sets a transparent background wraps the block in its own card (SurfaceCard): under the design
   // language that card is the one surface, the block adds none of its own (P36, SWP-35)
   const callerProvidesSurface = pageSectionProps.background === PageSectionBackground.transparent;
@@ -73,13 +72,20 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
     >
       {hasBadge && !hasDesignLanguage && <RecommendationBadge testId={`${testId}_Badge`} title={badgeText} />}
 
-      <div data-slot={'page-section-recommended'} className={classNames(
+      <div
+        data-slot={'page-section-recommended'}
+        className={classNames(
           styles.container,
           hasBadge && !hasDesignLanguage ? mt4 : undefined,
           hasBadge && !hasPicture && !hasDesignLanguage && styles.textClearOfBadge,
-        )}>
+        )}
+      >
         {hasPicture && (
-          <div data-slot={'page-section-recommended-image'} className={classNames(justifyContentCenter, mr4, hasDesignLanguage && styles.picture)} style={{ maxWidth: pictureWidth, minWidth: pictureWidth }}>
+          <div
+            data-slot={'page-section-recommended-image'}
+            className={classNames(justifyContentCenter, mr4, hasDesignLanguage && styles.picture)}
+            style={{ maxWidth: pictureWidth, minWidth: pictureWidth }}
+          >
             {typeof imageUrl === 'string' ? <StyledSVG src={imageUrl} /> : <LottieAnimationLoader src={imageUrl} />}
           </div>
         )}
@@ -146,7 +152,11 @@ export const PageSectionRecommended = (props: RecommendationCardProps) => {
             </Button>
           )}
 
-          {children && <div data-slot={'page-section-recommended-children'} className={mt3}>{children}</div>}
+          {children && (
+            <div data-slot={'page-section-recommended-children'} className={mt3}>
+              {children}
+            </div>
+          )}
         </div>
       </div>
     </PageSection>
