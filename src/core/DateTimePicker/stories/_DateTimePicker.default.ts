@@ -5,7 +5,7 @@ import { DateTimePicker } from '../DateTimePicker';
 
 export type Story = StoryObj<typeof DateTimePicker>;
 
-export const createMockOnChange = () => fn();
+export const createMockOnValueChange = () => fn();
 
 export const testLocales = {
   en: 'en-US',

@@ -220,5 +220,23 @@
     --vgk-progress-bar-max-height: 6px;
     --vgk-progress-bar-radius: var(--dl-r-pill);
     --vgk-progress-bar-indicator-radius: var(--dl-r-pill);
+    --vgk-skeleton-fill: var(--dl-skeleton-fill);
+    --vgk-skeleton-radius: var(--dl-r-sm);
+    --vgk-skeleton-shadow: var(--dl-skeleton-shadow);
+    --vgk-tag-list-height: 22px;
+    --vgk-tag-list-padding: 0 9px;
+    --vgk-tag-list-gap: 4px;
+    --vgk-tag-list-radius: var(--dl-r-pill);
+    --vgk-tag-list-fill: var(--dl-neutral-soft);
+    --vgk-tag-list-label-weight: 600;
+    --vgk-tag-list-label-size: 12px;
+    --vgk-tag-list-label-line-height: 16px;
+    --vgk-tag-list-primary-fill: var(--dl-ok-soft);
+    --vgk-tag-list-primary-ink: var(--dl-ok-fg);
+    --vgk-status-badge-gap: 6px;
+    --vgk-status-badge-radius: var(--dl-r-pill);
+    --vgk-status-badge-padding: 0 9px;
+    --vgk-status-badge-height: 22px;
+    --vgk-status-badge-label-weight: 600;
   }
 }

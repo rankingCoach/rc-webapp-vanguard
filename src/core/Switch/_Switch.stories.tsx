@@ -10,6 +10,7 @@ import { SwitchDisabled as _SwitchDisabled } from './stories/SwitchDisabled.stor
 import { SwitchLabelLeft as _SwitchLabelLeft } from './stories/SwitchLabelLeft.story';
 import { SwitchSizes as _SwitchSizes } from './stories/SwitchSizes.story';
 import { SwitchLoading as _SwitchLoading } from './stories/SwitchLoading.story';
+import { SwitchReadOnly as _SwitchReadOnly } from './stories/SwitchReadOnly.story';
 
 export const SwitchDefault: SwitchStory = { ..._SwitchDefault };
 export const SwitchChecked: SwitchStory = { ..._SwitchChecked };
@@ -18,6 +19,7 @@ export const SwitchDisabled: SwitchStory = { ..._SwitchDisabled };
 export const SwitchLabelLeft: SwitchStory = { ..._SwitchLabelLeft };
 export const SwitchSizes: SwitchStory = { ..._SwitchSizes };
 export const SwitchLoading: SwitchStory = { ..._SwitchLoading };
+export const SwitchReadOnly: SwitchStory = { ..._SwitchReadOnly };
 
 export default {
   ...SbDecorator({

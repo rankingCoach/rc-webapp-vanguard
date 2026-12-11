@@ -152,6 +152,8 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
     if (kind === 'next') {
       if (firstName && firstName !== name) return { fallback: true };
       firstName = name;
+    } else if (kind === 'next ?? void 0') {
+      return { fallback: true };
     } else if (kind === 'event') {
       const rest = [];
       for (const ref of refs) {
@@ -272,8 +274,9 @@ const nullableBooleanValue = (expr, sf, checker) => {
   if (!members.some((part) => part.flags & (nullish | ts.TypeFlags.Any | ts.TypeFlags.Unknown))) return undefined;
 
   const value = ts.skipOuterExpressions(expr);
-  if (value.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(value) && value.text === 'undefined'))
-    return 'false';
+  const isGlobalUndefined = ts.isIdentifier(value) && value.text === 'undefined' &&
+    !checker.getSymbolAtLocation(value)?.declarations?.length;
+  if (value.kind === ts.SyntaxKind.NullKeyword || isGlobalUndefined) return 'false';
 
   const raw = expr.getText(sf);
   const simple = ts.isIdentifier(expr) || ts.isPropertyAccessExpression(expr) ||
@@ -323,16 +326,15 @@ const scalarSliderValue = (value, expr, checker) => {
   return annotation ? isNumeric(checker.getTypeFromTypeNode(annotation)) : false;
 };
 
-const readsInvocationArguments = (expr, checker) => {
-  const callback = callbackAt(expr, checker);
-  if (!callback?.body || ts.isArrowFunction(callback)) return false;
+const readsInvocationArguments = (expr, checker, signatures) => {
+  const callbacks = [callbackAt(expr, checker), ...signatures.map((signature) => signature.getDeclaration())];
   const reads = (node) => {
     if (ts.isFunctionLike(node) && !ts.isArrowFunction(node)) return undefined;
     if (ts.isIdentifier(node) && node.text === 'arguments' &&
         !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) return true;
     return ts.forEachChild(node, reads);
   };
-  return Boolean(reads(callback.body));
+  return callbacks.some((callback) => callback?.body && !ts.isArrowFunction(callback) && reads(callback.body));
 };
 
 const literalSpreadProps = (attributes) => {
@@ -416,6 +418,7 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
   let usesDetails = false;
   const argExprs = handler.args.map((kind) => {
     if (kind === 'next') return first;
+    if (kind === 'next ?? void 0') return `${first} ?? void 0`;
     if (kind === 'event') {
       usesDetails = true;
       flags.push('native-event');
@@ -433,7 +436,7 @@ const buildAdapter = (exprText, isSimple, handler, { defined, taken, capture, ev
     throw new Error(`unknown arg kind ${kind}`);
   });
   const call = `${callee}${defined && !capture ? '' : '?.'}(${argExprs.join(', ')})`;
-  const usesFirst = handler.open || handler.args.some((kind) => kind === 'next' || kind.startsWith('wrap:'));
+  const usesFirst = handler.open || handler.args.some((kind) => kind.startsWith('next') || kind.startsWith('wrap:'));
   const params = [usesFirst ? first : `_${first}`, ...(usesDetails ? [details] : [])];
   const paramText = !usesDetails && !usesFirst ? '' : params.join(', ');
   const statement = handler.open ? `if (!${first}) ${call};` : `return ${call};`;
@@ -557,7 +560,7 @@ export const createTransform =
             const binding = ts.skipOuterExpressions(expr);
             const signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
             const adapter = { ...handler, args: adapterArguments(handler.args, signatures) };
-            if (adapter.args.length < handler.args.length && readsInvocationArguments(expr, checker)) {
+            if (adapter.args.length < handler.args.length && readsInvocationArguments(expr, checker, signatures)) {
               report.skip(file, line, 'callback-reads-arguments', where);
               continue;
             }

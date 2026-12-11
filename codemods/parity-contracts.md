@@ -80,7 +80,7 @@ The last column shows how each OLD callback argument is rebuilt from the new `(n
 | StarRating | – | `onChange` → `onValueChange` | { value: next } |
 | DatePicker | – | `onChange` → `onValueChange` | next |
 | DateRangePicker | – | `onChange` → `onValueChange` | next, details.origin |
-| DateTimePicker | – | `onChange`: manual | 5.0 value shape (date, time, dateTime) not decided |
+| DateTimePicker | – | `onChange` → `onValueChange` | details.date, details.time, next ?? void 0 |
 | RichTextEditor | – | `onChange` → `onValueChange` | next, details.plainText |
 | TogglerWithText | – | `onChange` → `onValueChange` | next |
 | TreeView | `selected` → `value`, `defaultSelected` → `defaultValue` | `onNodeSelect` → `onValueChange` | event, next |
@@ -100,6 +100,7 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
 2. Slider `details.activeThumb` is the index of the thumb moved by an interaction. Imperative notifications have no thumb. The value is a number, a range, or `undefined` for an unset form value.
 3. DateRangePicker `details.origin` (`'MANUAL' | 'AUTOMATIC'`; `details.source` is taken by the shared contract).
 4. RichTextEditor `details.plainText`.
+5. DateTimePicker `details.date` (Unix seconds at local midnight) and `details.time` (`HH:mm`). The legacy adapter passes `undefined` if the combined date is absent.
 
 ## 5. Handler adapter shape
 
@@ -121,9 +122,8 @@ A potentially nullish value on a renamed controlled boolean prop is coalesced to
    2. Handlers that use an argument with no 5.0 equivalent (Autocomplete `reason` / MUI details).
    3. Both the old and the new prop set.
    4. ToggleButton `onChange`.
-   5. DateTimePicker `onChange` (its value shape is not decided).
-   6. Legacy handlers that inspect `arguments` when their declared arity would otherwise cause the adapter to trim arguments.
-   7. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
+   5. Legacy handlers that inspect `arguments` when their declared arity would otherwise cause the adapter to trim arguments.
+   6. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
 4. **Changed but flagged:**
    1. `native-event`: the handler reads the event beyond `target.value` / `target.checked`.
    2. `reason-vocabulary`: the handler reads the close reason, which is now a ui-sdk reason string.

@@ -19,7 +19,8 @@ export const SwitchCheckedChange: SwitchStory = {
     input.focus();
 
     await userEvent.keyboard(' ');
-    await expect(args.onCheckedChange).toHaveBeenCalledExactlyOnceWith(
+    await expect(args.onCheckedChange).toHaveBeenCalledTimes(1);
+    await expect(args.onCheckedChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: 'press', source: 'keyboard', canceled: true }),
     );

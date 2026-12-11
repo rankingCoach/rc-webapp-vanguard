@@ -64,11 +64,16 @@ describe('Switch onCheckedChange', () => {
 
   it('keeps a read-only switch checked without reporting a change', () => {
     const onCheckedChange = vi.fn();
-    render(<Switch defaultChecked readOnly onCheckedChange={onCheckedChange} />);
+    const { rerender } = render(<Switch defaultChecked readOnly onCheckedChange={onCheckedChange} />);
 
     fireEvent.click(input());
     expect(onCheckedChange).not.toHaveBeenCalled();
     expect(input().checked).toBe(true);
+
+    rerender(<Switch defaultChecked onCheckedChange={onCheckedChange} />);
+    fireEvent.click(input());
+    expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(false, expect.objectContaining({ reason: 'press' }));
+    expect(input().checked).toBe(false);
   });
 });
 

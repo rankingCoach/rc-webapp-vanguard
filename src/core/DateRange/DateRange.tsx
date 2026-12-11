@@ -2,10 +2,10 @@ import 'react-date-range/src/theme/default.scss'; // main css file // theme css 
 import './DateRange.scss';
 import 'react-date-range/src/styles.scss';
 
+import { MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
 import { classNames } from '@helpers/classNames';
 import { datesAreDifferent } from '@helpers/date-helpers';
-import { MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CalendarProps,
   DateRangePicker,
@@ -13,7 +13,6 @@ import {
   Range,
   RangeKeyDict as RangeKeyDictBase,
 } from 'react-date-range';
-
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
 export type DateRangeView = 'all' | 'predefined' | 'calendar';
@@ -25,6 +24,8 @@ export type DateRangeInitialProps = {
 type Props = { initialValue?: DateRangeInitialProps } & Omit<DateRangePickerProps, 'onChange'> &
   DateRangeInitialProps & {
     onChange?: (e: DateRangePickerResp) => void;
+    /** Native event for direct calendar/range selection, absent for date synchronization. */
+    onNativeChange?: (e: DateRangePickerResp, event?: Event) => void;
     view?: DateRangeView;
     navigatorRenderer?:
       | ((
@@ -46,7 +47,29 @@ export interface DateRangePickerResp {
 }
 
 export const DateRange = (props: Props) => {
-  const { initialValue, view = 'all', navigatorRenderer } = props;
+  const { onNativeChange, ...pickerProps } = props;
+  const { initialValue, view = 'all' } = pickerProps;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const selectionEvent = useRef<Event | undefined>(undefined);
+  const observesNativeChange = Boolean(onNativeChange);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!observesNativeChange || !root) return;
+    // react-date-range publishes synchronously from its day/preset handlers without forwarding the event.
+    const eventTypes = ['mousedown', 'mouseup', 'click', 'keydown', 'keyup'];
+    const capture = (event: Event) => {
+      selectionEvent.current = event;
+      queueMicrotask(() => {
+        if (selectionEvent.current === event) selectionEvent.current = undefined;
+      });
+    };
+    for (const type of eventTypes) root.addEventListener(type, capture, true);
+    return () => {
+      for (const type of eventTypes) root.removeEventListener(type, capture, true);
+      selectionEvent.current = undefined;
+    };
+  }, [observesNativeChange]);
 
   const [state, setState] = useState<Selection>({
     selection: {
@@ -56,7 +79,7 @@ export const DateRange = (props: Props) => {
     },
   });
 
-  const updateStateAndNotify = (newVal: Selection) => {
+  const updateStateAndNotify = (newVal: Selection, event?: Event) => {
     //TODO @Delia // look into all variants
     const newSelectionUndefinedAndCurrentSelectionExists =
       !newVal.selection.startDate &&
@@ -72,7 +95,8 @@ export const DateRange = (props: Props) => {
       newSelectionUndefinedAndCurrentSelectionExists
     ) {
       setState(newVal);
-      props.onChange && props.onChange(newVal);
+      props.onChange?.(newVal);
+      onNativeChange?.(newVal, event);
     }
   };
 
@@ -95,13 +119,16 @@ export const DateRange = (props: Props) => {
     <ComponentContainer
       className={classNames('DateRange-container', `date-range-view-${view}`)}
       testId="date-range-container"
+      innerRef={rootRef}
     >
       <DateRangePicker
         ranges={[state.selection]}
-        {...props}
+        {...pickerProps}
         onChange={(item: RangeKeyDictBase) => {
           const newVal = { ...state, ...item };
-          updateStateAndNotify(newVal);
+          const event = selectionEvent.current;
+          selectionEvent.current = undefined;
+          updateStateAndNotify(newVal, event);
         }}
       />
     </ComponentContainer>

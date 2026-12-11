@@ -38,6 +38,9 @@ export default {
   }),
 };
 
+import { DesignLanguage as _DesignLanguage } from './stories/DesignLanguage.story';
+
+export const DesignLanguage: Story = { ..._DesignLanguage };
 export const StatusBadgeInfo: Story = { ..._StatusBadgeInfo };
 export const StatusBadgeNeutral: Story = { ..._StatusBadgeNeutral };
 export const StatusBadgeRectangle: Story = { ..._StatusBadgeRectangle };

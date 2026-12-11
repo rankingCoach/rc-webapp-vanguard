@@ -1,4 +1,6 @@
 import { classNames } from '@helpers/classNames';
+import { parseCssVariable } from '@helpers/css-variables-parser';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadgeIcon } from '@vanguard/StatusBadge/StatusBadgeIcon/StatusBadgeIcon';
@@ -70,6 +72,14 @@ export interface StatusBadgeProps {
 }
 
 const COMPACT_FONT_SIZE = 11;
+const badgeTones: Record<string, string> = {
+  '--s100': 'success',
+  '--w100': 'warning',
+  '--e100': 'danger',
+  '--n100': 'neutral',
+  '--fn-bg': 'neutral',
+  '--i100': 'accent',
+};
 
 export const StatusBadge = (props: StatusBadgeProps) => {
   const {
@@ -89,6 +99,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
     borderRadius,
   } = props;
 
+  const designLanguage = useHasDesignLanguageAttribute();
   let { iconColor, iconName } = getColorsBasedOnStatus(status);
   const { reverseColor, textColor, bgColor, borderColor, glowColor } = getColorsBasedOnStatus(status);
   if (icon) {
@@ -161,6 +172,33 @@ export const StatusBadge = (props: StatusBadgeProps) => {
     );
   }
 
+  const hasIcon = !hideIcon && iconVariant !== 'none';
+  const spinning = hasIcon && (status === 'publishing' || status === 'queued');
+  const tone = spinning ? 'accent' : badgeTones[bgColor];
+  const useTone = designLanguage && Boolean(tone);
+  const toneFill = spinning ? '--i100' : bgColor;
+  const toneInk = spinning ? '--i900' : textColor;
+  const defaultLabelStyle = designLanguage ? {
+    style: {
+      display: 'block',
+      color: useTone ? 'inherit' : parseCssVariable(textColor),
+      fontWeight: 'var(--vanguard-status-badge-weight, 400)',
+    },
+  } : {};
+  const labelStyle = designLanguage ? {
+    style: {
+      ...defaultLabelStyle.style,
+      fontWeight: fontWeight ? { regular: 400, medium: 500, bold: 700 }[fontWeight] : defaultLabelStyle.style?.fontWeight,
+      ...(isCompact && {
+        whiteSpace: 'nowrap' as const,
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        wordBreak: 'initial' as const,
+        maxWidth: '100%',
+      }),
+    },
+  } : {};
+
   return (
     <div
       className={classNames(
@@ -174,13 +212,15 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-variant={variant}
       data-size={size}
       data-status={status}
+      data-tone={tone}
       style={{
-        backgroundColor: `var(${bgColor})`,
-        border: borderColor ? `1px solid var(${borderColor})` : '',
+        backgroundColor: useTone ? `var(${toneFill}, var(--dl-tag-fill))` : `var(${bgColor})`,
+        color: useTone ? `var(${toneInk}, var(--dl-tag-fg))` : undefined,
+        border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
         borderRadius: borderRadius,
       }}
     >
-      <AnimatedConditional condition={!hideIcon} animation={'none'}>
+      <AnimatedConditional condition={!hideIcon && !useTone} animation={'none'}>
         <StatusBadgeIcon
           variant={'small'}
           status={status}
@@ -194,13 +234,14 @@ export const StatusBadge = (props: StatusBadgeProps) => {
         type={TextTypes.textCaption}
         isBlurred={isBlurred}
         fontWeight={fontWeight ?? (isCompact ? FontWeights.bold : undefined)}
-        fontSize={isCompact ? COMPACT_FONT_SIZE : undefined}
+        fontSize={isCompact && !designLanguage ? COMPACT_FONT_SIZE : undefined}
         capitalize={capitalizeStatus}
         color={textColor}
         textWrap={isCompact ? 'no-wrap' : 'wrap'}
         ellipsis={isCompact}
         className={isCompact ? styles.compactLabel : undefined}
         translate={translate}
+        {...labelStyle}
       >
         {text}
       </Text>
@@ -212,7 +253,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
             translate={false}
             color={textColor}
             type={TextTypes.textCaption}
-            fontSize={isCompact ? COMPACT_FONT_SIZE : undefined}
+            fontSize={isCompact && !designLanguage ? COMPACT_FONT_SIZE : undefined}
+            {...defaultLabelStyle}
           >
             {numberValue}
           </Text>

@@ -9,6 +9,9 @@ import { Dark as _Dark } from './stories/Dark.story';
 import { NoAnimation as _NoAnimation } from './stories/NoAnimation.story';
 import { CardPlaceholder as _CardPlaceholder } from './stories/CardPlaceholder.story';
 
+import { DesignLanguage as _DesignLanguage } from './stories/DesignLanguage.story';
+
+export const DesignLanguage: Story = { ..._DesignLanguage };
 export const Default: Story = { ..._Default };
 export const Circle: Story = { ..._Circle };
 export const Fill: Story = { ..._Fill };

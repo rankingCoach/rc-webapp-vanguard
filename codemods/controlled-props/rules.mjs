@@ -12,6 +12,7 @@
  *   'event'          the old React event → `details.event` (native now; flagged when the handler reads more
  *                    than `event.target[target]`)
  *   'next'           the new first argument (value / checked / open state's subject)
+ *   'next ?? void 0' the new value with null converted to the legacy undefined
  *   'details.<key>'  a field of the new details
  *   'wrap:<key>'     the old argument was an object `{ <key>: next }`
  *   null             no 5.0 equivalent: a handler that uses it is left for a person
@@ -96,7 +97,7 @@ export const RULES = [
   {
     component: 'DateTimePicker',
     props: {},
-    handlers: [{ from: 'onChange', manual: '5.0 value shape (date, time, dateTime) not decided' }],
+    handlers: [{ from: 'onChange', to: 'onValueChange', args: ['details.date', 'details.time', 'next ?? void 0'] }],
   },
   {
     component: 'RichTextEditor',

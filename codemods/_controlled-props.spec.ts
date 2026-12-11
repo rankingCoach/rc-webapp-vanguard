@@ -72,6 +72,16 @@ describe('controlled-props: input → output', () => {
       `${imp('DatePicker')}<DatePicker value={d} onValueChange={setD} />`,
     ],
     [
+      'DateTimePicker: adapts seconds, formatted time and the optional combined date',
+      `${imp('DateTimePicker')}<DateTimePicker onChange={record} />`,
+      `${imp('DateTimePicker')}<DateTimePicker onValueChange={(value, details) => record?.(details.date, details.time, value ?? void 0)} />`,
+    ],
+    [
+      'DateTimePicker: inline handlers that only use the date get it from details',
+      `${imp('DateTimePicker')}<DateTimePicker onChange={(date) => record(date)} />`,
+      `${imp('DateTimePicker')}<DateTimePicker onValueChange={(_value, { date }) => record(date)} />`,
+    ],
+    [
       'Pagination: onChange → onPageChange',
       `${imp('Pagination')}<Pagination page={p} onChange={(_e, page) => setP(page)} />`,
       `${imp('Pagination')}<Pagination page={p} onPageChange={(page) => setP(page)} />`,
@@ -331,9 +341,9 @@ describe('controlled-props: left untouched and listed', () => {
       'manual-by-rule',
     ],
     [
-      'DateTimePicker onChange (manual by rule)',
-      `${imp('DateTimePicker')}<DateTimePicker onChange={h} />`,
-      'manual-by-rule',
+      'DateTimePicker onChange with a spread',
+      `${imp('DateTimePicker')}<DateTimePicker {...props} onChange={h} />`,
+      'spread-props',
     ],
     ['string-valued callback', `${imp('Input')}<Input onChange="x" />`, 'callback-not-an-expression'],
   ];
