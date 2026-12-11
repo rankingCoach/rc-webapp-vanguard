@@ -1124,7 +1124,6 @@
     "./common/LiteralModalHeader/LiteralModalHeader.module.scss": "./dist/subpaths/common/LiteralModalHeader/LiteralModalHeader.module.scss",
     "./common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss",
     "./common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss": "./dist/subpaths/common/upselling-triggers/ListingsUpsell/ListingUpsellPageSection/ListingsUpsellPageSection.module.scss",
-    "./dist/*": "./dist/*",
     "./package.json": "./package.json"
   },
   "files": [
