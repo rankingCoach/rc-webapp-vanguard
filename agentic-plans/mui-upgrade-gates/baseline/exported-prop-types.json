@@ -40,6 +40,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { option }); codemod controlled-props"
         }
+      ],
+      "Slider": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, ChangeDetails & { activeThumb }); codemod controlled-props"
+        }
       ]
     }
   }

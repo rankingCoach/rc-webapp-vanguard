@@ -40,7 +40,7 @@ export const SLIDER_EXCLUDED_CONTROLS_DEFAULT = [
   'targetRef',
   'formconfig',
   'externalControlled',
-  'onChange',
+  'onValueChange',
   'onChangeCommitted',
 ];
 
