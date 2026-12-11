@@ -281,7 +281,7 @@ export const CheckBoxControl = (
       <div
         style={{
           backgroundColor: backgroundColor,
-          borderRadius: '6px',
+          borderRadius: 'var(--vanguard-checkbox-content-radius, 6px)',
         }}
         className={classNames('vanguard-checkbox-input-content')}
       >

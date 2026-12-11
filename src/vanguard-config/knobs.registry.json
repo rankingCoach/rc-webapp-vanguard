@@ -4364,6 +4364,289 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       }
+    },
+    {
+      "id": "switch.checkedColor",
+      "kind": "token",
+      "var": "--vgk-switch-checked-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "cobrandVar": "--button-primary-background-color"
+    },
+    {
+      "id": "switch.focusColor",
+      "kind": "token",
+      "var": "--vgk-switch-focus-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "switch.focusRing",
+      "kind": "token",
+      "var": "--vgk-switch-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      }
+    },
+    {
+      "id": "checkBox.contentRadius",
+      "kind": "token",
+      "var": "--vgk-check-box-content-radius",
+      "classic": "6px",
+      "default": "5px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.largeSize",
+      "kind": "token",
+      "var": "--vgk-check-box-large-size",
+      "classic": "20px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.accent",
+      "kind": "token",
+      "var": "--vgk-check-box-accent",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "checkBox.checkedHoverColor",
+      "kind": "token",
+      "var": "--vgk-check-box-checked-hover-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "checkBox.borderWidth",
+      "kind": "token",
+      "var": "--vgk-check-box-border-width",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.borderColor",
+      "kind": "token",
+      "var": "--vgk-check-box-border-color",
+      "classic": "#b9c5d8",
+      "default": "#b9c5d8",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "checkBox.radius",
+      "kind": "token",
+      "var": "--vgk-check-box-radius",
+      "classic": "4px",
+      "default": "5px",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.focusRing",
+      "kind": "token",
+      "var": "--vgk-check-box-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.disabledBorderColor",
+      "kind": "token",
+      "var": "--vgk-check-box-disabled-border-color",
+      "classic": "#b9c5d8",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "slider.railFill",
+      "kind": "token",
+      "var": "--vgk-slider-rail-fill",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "slider.trackFill",
+      "kind": "token",
+      "var": "--vgk-slider-track-fill",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "slider.trackHoverFill",
+      "kind": "token",
+      "var": "--vgk-slider-track-hover-fill",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "slider.thumbBorderColor",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-border-color",
+      "classic": "#006a85",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-cta"
+    },
+    {
+      "id": "slider.simpleTrackFill",
+      "kind": "token",
+      "var": "--vgk-slider-simple-track-fill",
+      "classic": "transparent",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "slider.simpleThumbBorderColor",
+      "kind": "token",
+      "var": "--vgk-slider-simple-thumb-border-color",
+      "classic": "#b9c5d8",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-brd-gl"
+    },
+    {
+      "id": "slider.primaryRailFill",
+      "kind": "token",
+      "var": "--vgk-slider-primary-rail-fill",
+      "classic": "transparent",
+      "default": "var(--dl-line)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackHeight",
+      "kind": "token",
+      "var": "--vgk-slider-track-height",
+      "classic": "8px",
+      "default": "6px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackRadius",
+      "kind": "token",
+      "var": "--vgk-slider-track-radius",
+      "classic": "4px",
+      "default": "var(--dl-r-pill)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.trackBorderWidth",
+      "kind": "token",
+      "var": "--vgk-slider-track-border-width",
+      "classic": "1px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbSize",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-size",
+      "classic": "32px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbBorderWidth",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-border-width",
+      "classic": "0px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.thumbFill",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-fill",
+      "classic": "#ffffff",
+      "default": "#ffffff",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      },
+      "cobrandVar": "--fn-bg-surface"
+    },
+    {
+      "id": "slider.thumbShadow",
+      "kind": "token",
+      "var": "--vgk-slider-thumb-shadow",
+      "classic": "none",
+      "default": "var(--dl-sh-ctl)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
+      "id": "slider.focusRing",
+      "kind": "token",
+      "var": "--vgk-slider-focus-ring",
+      "classic": "none",
+      "default": "var(--dl-ring)",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
     }
   ]
 }

@@ -1,6 +1,7 @@
 @import "@styles/color-functions";
 @import "./src/styles/spacings";
 @import "./src/styles/mixins";
+@import "@styles/design-language";
 
 .vanguard-switch {
   display: flex;
@@ -162,5 +163,23 @@
 
   .loader-spinner {
     @include loaderSpinner();
+  }
+}
+
+.vanguard-switch .vanguard-switch-input {
+  @include design-language {
+    --vanguard-switch-checked-color: var(--button-primary-background-color, var(--vgk-switch-checked-color, #006a85));
+
+    &:checked:not(:disabled) {
+      border-color: var(--vanguard-switch-checked-color);
+      background-color: var(--vanguard-switch-checked-color);
+    }
+
+    &:focus-visible:not(:disabled) {
+      border-color: var(--fn-bg-cta, var(--vgk-switch-focus-color, #006a85));
+      box-shadow: var(--vgk-switch-focus-ring, none);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
 }

@@ -1,3 +1,5 @@
+@import '@styles/design-language';
+
 /**
  * Input (hidden)
  */
@@ -144,4 +146,53 @@
  */
 .vanguard-checkbox-label {
   user-select: none; // when clicking the label, it sometimes selects label's text
+}
+
+.vanguard-checkbox-container {
+  @include design-language {
+    --vanguard-checkbox-content-radius: var(--vgk-check-box-content-radius, 6px);
+    --vanguard-checkbox-large-size: var(--vgk-check-box-large-size, 20px);
+    --vanguard-checkbox-accent: var(--fn-bg-cta, var(--vgk-check-box-accent, #006a85));
+    --vanguard-checkbox-checked-hover: var(--fn-bg-cta-hov, var(--vgk-check-box-checked-hover-color, #006a85));
+
+    .vanguard-checkbox {
+      border-width: var(--vgk-check-box-border-width, 2px);
+      border-color: var(--fn-brd-gl, var(--vgk-check-box-border-color, #b9c5d8));
+      border-radius: var(--vgk-check-box-radius, 4px);
+    }
+
+    .vanguard-checkbox.cb-size-large,
+    .vanguard-checkbox-input.cb-size-large {
+      width: var(--vanguard-checkbox-large-size);
+      height: var(--vanguard-checkbox-large-size);
+    }
+
+    &:hover:not([data-disabled]) .vanguard-checkbox,
+    input[type='checkbox']:focus ~ .vanguard-checkbox {
+      border-color: var(--vanguard-checkbox-accent);
+    }
+
+    input[type='checkbox']:focus-visible ~ .vanguard-checkbox {
+      box-shadow: var(--vgk-check-box-focus-ring, none);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+
+    &[data-checked]:not([data-disabled]) {
+      .vanguard-checkbox {
+        border-color: var(--vanguard-checkbox-accent);
+        background-color: var(--vanguard-checkbox-accent);
+      }
+
+      &:hover .vanguard-checkbox,
+      input[type='checkbox']:focus ~ .vanguard-checkbox {
+        border-color: var(--vanguard-checkbox-checked-hover);
+        background-color: var(--vanguard-checkbox-checked-hover);
+      }
+    }
+
+    &[data-disabled] .vanguard-checkbox {
+      border-color: var(--fn-brd-gl, var(--vgk-check-box-disabled-border-color, #b9c5d8));
+    }
+  }
 }
