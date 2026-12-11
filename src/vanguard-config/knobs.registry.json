@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design language's --dl-*, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `default` = the value of the 5.0 default look (D10: the design language, ported); equal to `classic` until the look flip.",
+  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design language's --dl-*, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `default` = the value of the 5.0 default look (D10: the design language, ported); equal to `classic` until the look flip. A token may declare overridesTheme for an intentional default-look override at a file, selector, and property. The var field is the classic theme variable. The knob accepts var(<theme var>) to restore that paint unless restore specifies a full CSS value or null for a blocked project override.",
   "switch": {
     "$comment": "How classic/default is selected in the DOM; the one place to change it. D10: the design language's body attribute (rc-webapp's flag sets it; equal to DESIGN_LANGUAGE_BODY_ATTRIBUTE in src/helpers/is-design-language.ts, gated). element: html | body. attribute: the attribute name. presence: null = value mode (attribute value = preset name; absent = the bundle default: default in the library, classic in WordPress); a preset name = presence mode (attribute present = that preset, absent = the other one), e.g. { element: body, attribute: data-design-language, presence: default }. Token declarations of every layer sit on this element.",
     "element": "body",
@@ -385,7 +385,33 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
+          "selector": "body[data-design-language] .neutral",
+          "property": "background"
+        },
+        {
+          "var": "--fn-divider-gl",
+          "file": "src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss",
+          "selector": "body[data-design-language] .iconCircle",
+          "property": "background"
+        },
+        {
+          "var": "--fn-bg-hov-p-gl",
+          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
+          "selector": "body[data-design-language] .button.button:focus-visible",
+          "property": "background"
+        },
+        {
+          "var": "--fn-bg-hov-p-gl",
+          "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
+          "selector": "body[data-design-language] .button.button:hover",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "dl.tintHov",
@@ -397,7 +423,41 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-tint-hov:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss",
+          "selector": "body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover",
+          "property": "background-color"
+        },
+        {
+          "var": "--n300",
+          "file": "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss",
+          "selector": "body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover",
+          "property": "background-color",
+          "restore": "color-mix(in srgb, var(--n300) 30%, transparent)"
+        },
+        {
+          "var": "--fn-bg",
+          "file": "src/common/HoverableCard/HoverableCard.module.scss",
+          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
+          "property": "background-color"
+        },
+        {
+          "var": "--fn-bg-hov-n-gl",
+          "file": "src/common/HoverableCard/HoverableCard.module.scss",
+          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
+          "property": "background-color",
+          "restore": "color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"
+        },
+        {
+          "var": "--fn-bg-var",
+          "file": "src/common/HoverableCard/HoverableCard.module.scss",
+          "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
+          "property": "background-color"
+        }
+      ]
     },
     {
       "id": "dl.tintPress",
@@ -651,7 +711,15 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-warn-soft:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--w100",
+          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
+          "selector": "body[data-design-language] .warning",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "dl.okFg",
@@ -686,7 +754,15 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ok-soft:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--s100",
+          "file": "src/common/ConnectionChip/ConnectionChip.module.scss",
+          "selector": "body[data-design-language] .success",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "dl.neutralSoft",
@@ -954,7 +1030,16 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-card:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-shadow",
+          "file": "src/common/DashboardCard/DashboardCard.module.scss",
+          "selector": "body[data-design-language] .container",
+          "property": "box-shadow",
+          "restore": "0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"
+        }
+      ]
     },
     {
       "id": "dl.shCtl",
@@ -1010,7 +1095,19 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-pop:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-shadow",
+          "file": "src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss",
+          "selector": "body[data-design-language] .container:not(.stacked)",
+          "property": "box-shadow",
+          "conditions": [
+            "@media (min-width: 1025px)"
+          ],
+          "restore": "0 1rem 4rem color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 0.75rem 1.25rem color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 0.5rem 0.5rem color-mix(in srgb, var(--fn-shadow) 8%, transparent)"
+        }
+      ]
     },
     {
       "id": "dl.shCta",
@@ -1335,7 +1432,21 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-control-fill:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--a1100",
+          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
+          "selector": "body[data-design-language] .recommendationTag",
+          "property": "background"
+        },
+        {
+          "var": "--fn-bg",
+          "file": "src/core/_internal/InputBase/InputBase.scss",
+          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "dl.controlFillHov",
@@ -1346,7 +1457,21 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-control-fill-hov:"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--a1100",
+          "file": "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss",
+          "selector": "body[data-design-language] .recommendationTag:hover",
+          "property": "background"
+        },
+        {
+          "var": "--fn-bg",
+          "file": "src/core/_internal/InputBase/InputBase.scss",
+          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "dl.controlShadow",
@@ -3158,7 +3283,37 @@
       "default": "0",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--e500",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-danger",
+          "property": "border",
+          "restore": "1px solid var(--e500)"
+        },
+        {
+          "var": "--p500",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-info",
+          "property": "border",
+          "restore": "1px solid var(--p500)"
+        },
+        {
+          "var": "--s500",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-success",
+          "property": "border",
+          "restore": "1px solid var(--s500)"
+        },
+        {
+          "var": "--w500",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-warn",
+          "property": "border",
+          "restore": "1px solid var(--w500)"
+        }
+      ]
     },
     {
       "id": "alert.radius",
@@ -3307,7 +3462,33 @@
       "default": "var(--dl-notice-fill)",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--e100",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-danger",
+          "property": "background-color"
+        },
+        {
+          "var": "--p100",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-info",
+          "property": "background-color"
+        },
+        {
+          "var": "--s100",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-success",
+          "property": "background-color"
+        },
+        {
+          "var": "--w100",
+          "file": "src/core/Alert/Alert.scss",
+          "selector": "body[data-design-language] .Alert-container .rc-alert.rc-alert-warn",
+          "property": "background-color"
+        }
+      ]
     },
     {
       "id": "progressBar.trackColor",
@@ -3490,7 +3671,15 @@
       "default": "var(--dl-ok-fg)",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-fg-light",
+          "file": "src/core/TagList/Tag/Tag.scss",
+          "selector": "body[data-design-language] .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]",
+          "property": "color"
+        }
+      ]
     },
     {
       "id": "statusBadge.gap",
@@ -3757,7 +3946,16 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-shadow",
+          "file": "src/core/ActionBar/ActionBar.module.scss",
+          "selector": "body[data-design-language] .container",
+          "property": "box-shadow",
+          "restore": "0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"
+        }
+      ]
     },
     {
       "id": "actionBar.phoneInset",
@@ -4937,7 +5135,16 @@
       "default": "var(--dl-line)",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg-var",
+          "file": "src/core/Slider/Slider.scss",
+          "selector": "body[data-design-language] .vng-slider-container.vng-slider-primary",
+          "property": "--vanguard-slider-rail-fill",
+          "restore": null
+        }
+      ]
     },
     {
       "id": "slider.trackHeight",
@@ -5408,7 +5615,15 @@
       "default": "initial",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg",
+          "file": "src/core/_internal/InputBase/InputBase.scss",
+          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "field.hoverFill",
@@ -5418,7 +5633,15 @@
       "default": "initial",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "overridesTheme": [
+        {
+          "var": "--fn-bg",
+          "file": "src/core/_internal/InputBase/InputBase.scss",
+          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
+          "property": "background"
+        }
+      ]
     },
     {
       "id": "field.shadow",

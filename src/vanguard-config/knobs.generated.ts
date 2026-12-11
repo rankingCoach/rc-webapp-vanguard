@@ -1041,6 +1041,70 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
 } as const;
 
+/** Intentional default-look overrides of classic theme values, with their compiled read sites. */
+export const VANGUARD_THEME_OVERRIDES = {
+  'dl.tint': [
+    {"var":"--fn-bg-var","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .neutral","property":"background"},
+    {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
+    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:focus-visible","property":"background"},
+    {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
+  ],
+  'dl.tintHov': [
+    {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},
+    {"var":"--n300","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color","restore":"color-mix(in srgb, var(--n300) 30%, transparent)"},
+    {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
+    {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
+    {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
+  ],
+  'dl.warnSoft': [
+    {"var":"--w100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .warning","property":"background"},
+  ],
+  'dl.okSoft': [
+    {"var":"--s100","file":"src/common/ConnectionChip/ConnectionChip.module.scss","selector":"body[data-design-language] .success","property":"background"},
+  ],
+  'dl.shCard': [
+    {"var":"--fn-shadow","file":"src/common/DashboardCard/DashboardCard.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"},
+  ],
+  'dl.shPop': [
+    {"var":"--fn-shadow","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .container:not(.stacked)","property":"box-shadow","conditions":["@media (min-width: 1025px)"],"restore":"0 1rem 4rem color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 0.75rem 1.25rem color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 0.5rem 0.5rem color-mix(in srgb, var(--fn-shadow) 8%, transparent)"},
+  ],
+  'dl.controlFill': [
+    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
+  ],
+  'dl.controlFillHov': [
+    {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag:hover","property":"background"},
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+  ],
+  'alert.border': [
+    {"var":"--e500","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-danger","property":"border","restore":"1px solid var(--e500)"},
+    {"var":"--p500","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-info","property":"border","restore":"1px solid var(--p500)"},
+    {"var":"--s500","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-success","property":"border","restore":"1px solid var(--s500)"},
+    {"var":"--w500","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-warn","property":"border","restore":"1px solid var(--w500)"},
+  ],
+  'alert.fill': [
+    {"var":"--e100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-danger","property":"background-color"},
+    {"var":"--p100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-info","property":"background-color"},
+    {"var":"--s100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-success","property":"background-color"},
+    {"var":"--w100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language] .Alert-container .rc-alert.rc-alert-warn","property":"background-color"},
+  ],
+  'tagList.primaryInk': [
+    {"var":"--fn-fg-light","file":"src/core/TagList/Tag/Tag.scss","selector":"body[data-design-language] .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]","property":"color"},
+  ],
+  'actionBar.shadow': [
+    {"var":"--fn-shadow","file":"src/core/ActionBar/ActionBar.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"},
+  ],
+  'slider.primaryRailFill': [
+    {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language] .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill","restore":null},
+  ],
+  'field.fill': [
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
+  ],
+  'field.hoverFill': [
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+  ],
+} as const;
+
 /** Default-prop knobs per component. Instance props always win. */
 export interface VanguardComponentDefaults {
   Button?: Partial<Pick<ButtonProps, 'type' | 'size' | 'iconPosition' | 'textWrap' | 'rounded'>>;
