@@ -33,7 +33,8 @@ type Row = {
 
 const ENTRIES = { index: 'src/index.ts', wp: 'src/index-wordpress.ts' } as const;
 /** Distinct value-export names across both entries: every one is a component with a case or a listed non-component. */
-const EXPORT_NAMES = 307;
+// 307 + defineVanguardConfig, VANGUARD_TOKEN_KNOBS (.vanguard config engine, 5.0)
+const EXPORT_NAMES = 309;
 type EntryKey = keyof typeof ENTRIES;
 
 /**

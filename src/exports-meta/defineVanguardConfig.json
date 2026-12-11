@@ -1,0 +1,7 @@
+{
+  "id": "helper:define-vanguard-config",
+  "kind": "helper",
+  "summary": "Typed identity for a project's .vanguard/vanguard.config.ts: preset (classic = Vanguard 4 look), component default props and behaviour knobs; pass the result to VanguardThemeProvider config.",
+  "keywords": ["config", "vanguard", "preset", "classic", "knobs", "theme", "defaults"],
+  "tags": ["config", "theming"]
+}
