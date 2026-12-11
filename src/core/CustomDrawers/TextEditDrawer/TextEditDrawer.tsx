@@ -56,7 +56,7 @@ export const TextEditDrawer = (props: TextEditDrawerProps) => {
           </Button>
         </Render>
         <Textarea
-          onChange={(e) => setInnerValue(e.target.value)}
+          onValueChange={(value) => setInnerValue(value)}
           value={innerValue}
           maxLength={maxLength}
           required={required}

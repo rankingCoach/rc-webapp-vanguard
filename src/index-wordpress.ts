@@ -30,8 +30,8 @@ export type { TextIconProps } from './common/TextIcon/TextIcon.tsx';
 export { TextIcon } from './common/TextIcon/TextIcon.tsx';
 
 // Textarea
-export type { TextareaProps } from './core/Textarea/Textarea.tsx';
-export { Textarea } from './core/Textarea/Textarea.tsx';
+export type { TextareaProps } from './wordpress/Textarea.tsx';
+export { Textarea } from './wordpress/Textarea.tsx';
 
 // Button
 export type { ButtonProps, ButtonShape } from './core/Button/Button.tsx';

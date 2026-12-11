@@ -50,7 +50,7 @@ export const FormInputStory: Story = {
     return (
       <Form config={formConfig} onChange={formChange}>
         {textValue}
-        <Textarea testId={"test-id"} formconfig={formConfig.textValue} onChange={textareaChange}></Textarea>
+        <Textarea testId={"test-id"} formconfig={formConfig.textValue} onValueChange={textareaChange} />
         <TextField onChange={testFieldChange} data-testid={"base-text-field"}></TextField>
       </Form>
     );

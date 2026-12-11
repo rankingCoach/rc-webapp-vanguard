@@ -2,7 +2,8 @@ import React from 'react';
 
 import {
   InputAdornmentProps,
-  InputBase,
+  InputBaseControl,
+  type InputBaseValueChangeHandler,
   InputCounterProps,
   InputEventsProps,
   InputFormConfigProps,
@@ -15,7 +16,7 @@ import {
 } from '../_internal/InputBase/InputBase';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
-export type TextareaProps = {
+export type LegacyTextareaProps = {
   value?: string;
   className?: string;
   testId?: string;
@@ -30,7 +31,19 @@ export type TextareaProps = {
   InputAdornmentProps &
   InputHelperLinkProps;
 
-export const Textarea = (props: TextareaProps) => {
+export type TextareaProps = Omit<LegacyTextareaProps, 'value' | 'onChange'> & {
+  /** Omit to use an uncontrolled textarea. `null` represents an empty value. */
+  value?: string | null;
+  /** Reports the text after the field has applied the edit. */
+  onValueChange?: InputBaseValueChangeHandler;
+};
+
+export const Textarea = ({ value, ...props }: TextareaProps) => (
+  <TextareaControl {...props} value={value === null ? '' : value} onChange={undefined} />
+);
+
+/** @internal The WordPress adapter uses the same field and the 4.0 event path. */
+export const TextareaControl = (props: LegacyTextareaProps & { onValueChange?: InputBaseValueChangeHandler }) => {
   const {
     className,
     counter = true,
@@ -50,7 +63,7 @@ export const Textarea = (props: TextareaProps) => {
    */
   return (
     <ComponentContainer data-slot="textarea" style={{ width: '100%' }} className={className}>
-      <InputBase
+      <InputBaseControl
         testId={testId}
         formFieldType={'Textarea'}
         counter={counter}

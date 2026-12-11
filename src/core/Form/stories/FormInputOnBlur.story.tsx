@@ -50,7 +50,7 @@ export const FormInputOnBlur: Story = {
 
     return (
       <Form config={formConfig} onChange={formChange}>
-        <Textarea testId={"test-id"} formconfig={formConfig.textValue} onChange={textareaChange}></Textarea>
+        <Textarea testId={"test-id"} formconfig={formConfig.textValue} onValueChange={textareaChange} />
       </Form>
     );
   },

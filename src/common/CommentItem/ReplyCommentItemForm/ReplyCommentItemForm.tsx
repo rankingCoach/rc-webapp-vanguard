@@ -146,7 +146,7 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
                     counter={false}
                     placeholder={"Your reply message"}
                     maxLength={Validations.CONFIG_REVIEWS_REPLY_MAX_LENGTH}
-                    onChange={(e) => setText(e.target.value)}
+                    onValueChange={(value) => setText(value)}
                   />
                 </AIAssistant>
               </Suspense>
@@ -160,7 +160,7 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
                   counter={true}
                   placeholder={"Your reply message"}
                   maxLength={Validations.CONFIG_REVIEWS_REPLY_MAX_LENGTH}
-                  onChange={(e) => setText(e.target.value)}
+                  onValueChange={(value) => setText(value)}
                 />
               </div>
             </Render>
