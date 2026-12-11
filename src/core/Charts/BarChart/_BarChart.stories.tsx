@@ -1,7 +1,13 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { BarChart } from "./BarChart";
 import { Story } from "./stories/_BarChart.default";
-import { DefaultSeries as _DefaultSeries, ThemedSeriesAndAxes as _ThemedSeriesAndAxes } from "./stories/DesignLanguage.story";
+import {
+  DefaultSeries as _DefaultSeries,
+  FallbackSeriesDark as _FallbackSeriesDark,
+  FallbackSeriesLight as _FallbackSeriesLight,
+  ThemedSeriesAndAxes as _ThemedSeriesAndAxes,
+  ThemedSeriesDark as _ThemedSeriesDark,
+} from "./stories/DesignLanguage.story";
 import { Default as _Default } from "./stories/Default.story";
 import { WithCustomLegend as _WithCustomLegend } from "./stories/WithCustomLegend.story";
 
@@ -9,6 +15,9 @@ export const DefaultSeries: Story = { ..._DefaultSeries };
 export const ThemedSeriesAndAxes: Story = { ..._ThemedSeriesAndAxes };
 export const Default: Story = { ..._Default };
 export const WithCustomLegend: Story = { ..._WithCustomLegend };
+export const FallbackSeriesLight: Story = { ..._FallbackSeriesLight };
+export const FallbackSeriesDark: Story = { ..._FallbackSeriesDark };
+export const ThemedSeriesDark: Story = { ..._ThemedSeriesDark };
 
 export default {
   ...SbDecorator({

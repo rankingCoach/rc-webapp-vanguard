@@ -3,7 +3,8 @@
 @layer vanguard.defaults, vanguard.preset, vanguard.config;
 @layer vanguard.defaults {
   body[data-design-language] {
-    --dl-accent: var(--p500, #006a85);
+    --dl-accent: var(--p500, var(--dl-accent-fallback));
+    --dl-accent-fallback: light-dark(#006a85, #358cff);
     --dl-fg: light-dark(#263349, #f6f9fc);
     --dl-fg-muted: light-dark(#506586, #b9c5d8);
     --dl-surface-variant: light-dark(#f2f5f9, #01040b);
@@ -42,7 +43,7 @@
     --dl-err-fg: light-dark(#c0271c, #fe6b5e);
     --dl-err-soft-base: light-dark(#f44034, #ff5242);
     --dl-err-soft: color-mix(in srgb, var(--e500, var(--dl-err-soft-base)) 12%, transparent);
-    --dl-accent-soft: rgba(var(--dl-accent-rgb), 0.1);
+    --dl-accent-soft: color-mix(in srgb, var(--dl-accent) 10%, transparent);
     --dl-score-bad: light-dark(#f44034, #ff5242);
     --dl-score-bad-fg: light-dark(#c0271c, #fe6b5e);
     --dl-score-unstable: light-dark(#e14d12, #f76d21);
@@ -54,9 +55,9 @@
     --dl-score-excellent: light-dark(#1ba138, #36c34f);
     --dl-score-excellent-fg: light-dark(#137a2a, #36c34f);
     --dl-data: var(--dl-accent);
-    --dl-data-alt: #7b4fd6;
+    --dl-data-alt: light-dark(#7b4fd6, #93a1ff);
     --dl-data-alt-rgb: 123, 79, 214;
-    --dl-data-alt-strong: #5b35b5;
+    --dl-data-alt-strong: light-dark(#5b35b5, #93a1ff);
     --dl-data-third: var(--ado-glow-accent, #00ace7);
     --dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
     --dl-sh-card: 0 4px 12px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05);
@@ -65,7 +66,7 @@
     --dl-sh-field: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.04), 0 3px 10px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.045);
     --dl-pop-shadow-color: light-dark(#01040b, #ffffff);
     --dl-sh-pop: 0 12px 40px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--fn-shadow, var(--dl-pop-shadow-color)) 7%, transparent);
-    --dl-sh-cta: 0 1px 2px rgba(var(--dl-accent-rgb), 0.22), 0 4px 12px rgba(var(--dl-accent-rgb), 0.22);
+    --dl-sh-cta: 0 1px 2px color-mix(in srgb, var(--dl-accent) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent) 22%, transparent);
     --dl-overlay-color: light-dark(#263349, #090d17);
     --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 38%, transparent);
     --dl-loader-overlay-color: light-dark(#ffffff, #18212f);
@@ -74,7 +75,7 @@
     --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
     --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
-    --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18);
+    --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent) 18%, transparent);
     --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
     --dl-r-xs: 6px;
     --dl-r-sm: 0.5rem;
