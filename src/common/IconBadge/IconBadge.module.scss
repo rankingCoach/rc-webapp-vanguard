@@ -1,0 +1,15 @@
+@import "@styles/spacings";
+
+.iconBadge {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc($x5 - $x0_5);
+  min-width: calc($x5 - $x0_5);
+  max-height: calc($x5 - $x0_5);
+
+  svg path {
+    fill: currentColor;
+  }
+}
