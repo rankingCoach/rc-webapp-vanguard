@@ -6,7 +6,8 @@
  *
  * Runs the controlled-props codemod in dry run (writes nothing) over every src file. In-repo callers import the
  * component through `@vanguard/<Dir>/...` or a relative path, so the codemod is handed, per file, exactly those import
- * specifiers that resolve into `src/core/<Component>/` of a renamed component.
+ * specifiers for the public barrel and the folders of renamed components. Same-name callbacks are inspected for
+ * legacy argument use, including local referenced functions when their declaration is available.
  *
  *   node scripts/check-controlled-prop-callers.mjs [srcRoot]      exit 1 and a list when an old-name site is left
  *
@@ -34,13 +35,18 @@ const importSpecifiers = (file, text) =>
     .map((s) => s.moduleSpecifier.text);
 
 /** The import specifiers in `file` that point into a renamed component's folder under `coreRoot`. */
-const componentSpecifiers = (file, text, coreRoot, components) =>
+const componentSpecifiers = (file, text, srcRoot, coreRoot, components) =>
   importSpecifiers(file, text).filter((spec) => {
     let target;
     if (spec.startsWith('.')) target = path.resolve(path.dirname(file), spec);
     else if (spec.startsWith('@vanguard/')) target = path.join(coreRoot, spec.slice('@vanguard/'.length));
     else return false;
-    return components.some((c) => target.startsWith(path.join(coreRoot, c) + path.sep));
+    const withoutExtension = target.replace(/\.[cm]?[jt]sx?$/, '');
+    if (withoutExtension === srcRoot || withoutExtension === path.join(srcRoot, 'index')) return true;
+    return components.some((component) => {
+      const dir = path.join(coreRoot, component);
+      return withoutExtension === dir || target.startsWith(dir + path.sep);
+    });
   });
 
 /** A rewrite the codemod would make, or a site it leaves for a person, is an old name still in use. */
@@ -55,7 +61,7 @@ export const findOldNameSites = (srcRoot, components) => {
   const sites = [];
   for (const file of walk(srcRoot, ['.ts', '.tsx'])) {
     const text = fs.readFileSync(file, 'utf8');
-    const packageNames = componentSpecifiers(file, text, coreRoot, components);
+    const packageNames = componentSpecifiers(file, text, srcRoot, coreRoot, components);
     if (!packageNames.length) continue;
     const events = [];
     const report = {
@@ -63,7 +69,7 @@ export const findOldNameSites = (srcRoot, components) => {
       skip: (...a) => events.push(['skip', a]),
       flag: (...a) => events.push(['flag', a]),
     };
-    const next = createTransform({ packageNames, only: components, includeSameName: false })(file, text, report);
+    const next = createTransform({ packageNames, only: components, checkSameName: true })(file, text, report);
     const old = events.filter(([kind, a]) => isOldNameSite(kind, a));
     if (next !== text || old.length)
       sites.push({

@@ -195,9 +195,67 @@ const rewriteInline = (fn, handler, sf, checker) => {
   return { text: `${asyncKw}(${newParams.join(', ')}) => ${body}`, flags };
 };
 
-const isFiveShape = (fn) => {
-  const second = fn.parameters[1];
-  return Boolean(second && (!ts.isIdentifier(second.name) || second.name.text === 'details'));
+const CHANGE_DETAIL_KEYS = new Set(['reason', 'event', 'source', 'cancel', 'canceled']);
+
+const propertyName = (node) =>
+  node && (ts.isIdentifier(node) || ts.isStringLiteral(node)) ? node.text : undefined;
+
+const callbackAt = (expr, checker) => {
+  const value = ts.skipOuterExpressions(expr);
+  if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return value;
+  if (!ts.isIdentifier(value)) return undefined;
+  const declaration = checker.getSymbolAtLocation(value)?.valueDeclaration;
+  if (declaration && ts.isFunctionDeclaration(declaration)) return declaration;
+  const init = declaration && ts.isVariableDeclaration(declaration) && declaration.initializer;
+  return init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) ? init : undefined;
+};
+
+/** The retained Tabs callback name needs evidence from the second argument, independent of its spelling. */
+const sameNameShape = (expr, checker) => {
+  const fn = callbackAt(expr, checker);
+  if (!fn) return 'unknown';
+  const parameter = fn.parameters[1];
+  if (!parameter) return fn.parameters.some((p) => p.dotDotDotToken) ? 'unknown' : 'current';
+  if (ts.isObjectBindingPattern(parameter.name)) {
+    const keys = parameter.name.elements.map((binding) =>
+      binding.dotDotDotToken ? undefined : propertyName(binding.propertyName ?? binding.name),
+    );
+    if (keys.some((key) => key && !CHANGE_DETAIL_KEYS.has(key))) return 'legacy-destructuring';
+    return keys.every((key) => CHANGE_DETAIL_KEYS.has(key)) ? 'current' : 'unknown';
+  }
+  if (!ts.isIdentifier(parameter.name)) return 'unknown';
+  if (/\bSyntheticEvent\b/.test(parameter.type?.getText() ?? '')) return 'legacy';
+  if (!fn.body) return 'unknown';
+  const keys = referencesTo(fn.body, parameter.name, checker).map((ref) => {
+    const access = ref.parent;
+    if (ts.isPropertyAccessExpression(access) && access.expression === ref) return access.name.text;
+    if (ts.isElementAccessExpression(access) && access.expression === ref && ts.isStringLiteral(access.argumentExpression))
+      return access.argumentExpression.text;
+    return undefined;
+  });
+  if (keys.some((key) => key && !CHANGE_DETAIL_KEYS.has(key)))
+    return keys.some((key) => CHANGE_DETAIL_KEYS.has(key)) ? 'legacy-mixed' : 'legacy';
+  return keys.every((key) => CHANGE_DETAIL_KEYS.has(key)) ? 'current' : 'unknown';
+};
+
+const jsxExpression = (attribute) =>
+  attribute?.initializer && ts.isJsxExpression(attribute.initializer) ? attribute.initializer.expression : undefined;
+
+const literalSpreadProps = (attributes) => {
+  const props = new Map();
+  const collect = (expression) => {
+    const object = ts.skipOuterExpressions(expression);
+    if (!ts.isObjectLiteralExpression(object)) return;
+    for (const property of object.properties) {
+      if (ts.isSpreadAssignment(property)) collect(property.expression);
+      else {
+        const name = propertyName(property.name);
+        if (name) props.set(name, ts.isPropertyAssignment(property) ? property.initializer : property.name);
+      }
+    }
+  };
+  for (const attribute of attributes) if (ts.isJsxSpreadAttribute(attribute)) collect(attribute.expression);
+  return props;
 };
 
 /** Only declarations that resolve to an initialized local function can use a direct call. */
@@ -244,7 +302,7 @@ const buildAdapter = (exprText, isSimple, handler, defined = false, taken = new 
 };
 
 export const createTransform =
-  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, includeSameName = true } = {}) =>
+  ({ packageNames = DEFAULT_PACKAGE_NAMES, only = null, checkSameName = false } = {}) =>
   (file, text, outerReport) => {
     // Buffer this file's report lines: they reach the report only if the file's edits apply.
     const calls = [];
@@ -276,15 +334,19 @@ export const createTransform =
           if (byName.has(prop)) report.count(`excluded:${component}.${prop}`);
         return;
       }
-      const handlers = includeSameName ? rule.handlers : rule.handlers.filter(({ from, to }) => from !== to);
-      const relevant = [...Object.keys(rule.props), ...handlers.map((h) => h.from)].filter((p) => byName.has(p));
       if (attrs.some(ts.isJsxSpreadAttribute)) {
-        report.skip(
-          file,
-          line,
-          'spread-props',
-          `${component}${relevant.length ? `: ${relevant.join(', ')} visible` : ''}`,
-        );
+        const spread = literalSpreadProps(attrs);
+        const removedNames = [...Object.keys(rule.props), ...rule.handlers.filter((h) => h.from !== h.to).map((h) => h.from)];
+        const relevant = removedNames.filter((name) => byName.has(name) || spread.has(name));
+        for (const { from, to } of rule.handlers) {
+          if (from !== to) continue;
+          for (const expr of [jsxExpression(byName.get(from)), spread.get(from)]) {
+            if (!expr) continue;
+            const shape = sameNameShape(expr, (checker ??= checkerFor(sf)));
+            if (shape.startsWith('legacy') || (!checkSameName && shape === 'unknown')) relevant.push(from);
+          }
+        }
+        report.skip(file, line, 'spread-props', `${component}${relevant.length ? `: ${relevant.join(', ')} visible` : ''}`);
         return;
       }
       for (const [from, to] of Object.entries(rule.props)) {
@@ -297,7 +359,7 @@ export const createTransform =
         edits.push({ start: attr.name.getStart(sf), end: attr.name.getEnd(), text: to });
         report.count(`prop ${component}.${from} → ${to}`);
       }
-      for (const handler of handlers) {
+      for (const handler of rule.handlers) {
         const attr = byName.get(handler.from);
         if (!attr) continue;
         const where = `${component}.${handler.from}`;
@@ -310,18 +372,28 @@ export const createTransform =
           report.skip(file, line, 'old-and-new-prop-both-set', `${where}/${handler.to}`);
           continue;
         }
-        const expr = attr.initializer && ts.isJsxExpression(attr.initializer) ? attr.initializer.expression : null;
+        const expr = jsxExpression(attr);
         if (!expr) {
           report.skip(file, line, 'callback-not-an-expression', where);
           continue;
         }
-        // Same name in 4.x and 5.0 (Tabs onValueChange): a handler already in the 5.0 shape (second parameter
-        // `details` or destructured, as this codemod writes it) is left as it is, so a second run changes nothing.
-        if (handler.from === handler.to && ts.isArrowFunction(expr) && isFiveShape(expr)) {
-          report.count(`already-5.0 ${where}`);
-          continue;
-        }
         checker ??= checkerFor(sf);
+        if (handler.from === handler.to) {
+          const shape = sameNameShape(expr, checker);
+          if (shape === 'current') {
+            if (!checkSameName) report.count(`already-5.0 ${where}`);
+            continue;
+          }
+          if (shape.startsWith('legacy') && (checkSameName || shape !== 'legacy')) {
+            report.skip(file, line, 'legacy-same-name-callback', where);
+            continue;
+          }
+          if (shape === 'unknown') {
+            if (!checkSameName || ts.isArrowFunction(expr) || ts.isFunctionExpression(expr))
+              report.skip(file, line, 'ambiguous-same-name-callback', where);
+            continue;
+          }
+        }
         let result = ts.isArrowFunction(expr) ? rewriteInline(expr, handler, sf, checker) : { fallback: true };
         let mode = 'inline';
         if (result.fallback) {

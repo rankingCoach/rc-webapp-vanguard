@@ -98,8 +98,24 @@ describe('TabList component tests', () => {
         canceled: true,
         reason: activation === 'click' ? 'item-press' : 'trigger-focus',
         event: activation === 'click' ? expect.any(MouseEvent) : expect.any(FocusEvent),
+        source: activation === 'click' ? 'mouse' : 'keyboard',
       }),
     );
+  });
+
+
+  test('warns in development when a removed callback arrives in an untyped spread', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const onChange = vi.fn();
+    try {
+      const legacy = { onChange } as any;
+      const { getByRole } = render(<Tabs tabs={tabs} {...legacy} />);
+      fireEvent.click(getByRole('tab', { name: 'Negative keywords' }));
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining('Tabs.onChange'));
+      expect(onChange).not.toHaveBeenCalled();
+    } finally {
+      warning.mockRestore();
+    }
   });
 
   test('disabled tab is hidden from the bar', () => {

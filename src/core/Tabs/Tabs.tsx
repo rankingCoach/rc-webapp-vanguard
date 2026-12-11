@@ -8,9 +8,10 @@ import { useTabsKeyboard } from '@vanguard/Tabs/hooks/use-tabs-keyboard';
 import { useTabsScroll } from '@vanguard/Tabs/hooks/use-tabs-scroll';
 import { omitProps, Tab, TabProps } from '@vanguard/Tabs/Tab/Tab';
 import { TabPanel } from '@vanguard/Tabs/TabPanel/TabPanel';
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { type ChangeDetails, detailsFromEvent, type ValueChangeHandler } from '../../primitives/core/change-details';
 
+import { devWarn } from '../_internal/dev-build';
 import styles from './Tabs.module.scss';
 
 /** Visual configuration shared by all tabs of a `Tabs` bar. */
@@ -55,6 +56,7 @@ const TABS_OWN_KEYS = [
   ...TAB_CONFIG_KEYS,
   'tabs',
   'value',
+  'onChange',
   'className',
   'testId',
   'keepInactiveTabsInDom',
@@ -145,6 +147,10 @@ export const Tabs = (props: TabsProps) => {
     wrapperClassName,
     tabListClassName,
   } = props;
+  const hasLegacyHandler = 'onChange' in props;
+  useEffect(() => {
+    if (hasLegacyHandler) devWarn('Vanguard Tabs.onChange was removed. Use onValueChange(value, details).');
+  }, [hasLegacyHandler]);
   const rootProps: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> } = omitProps(
     props,
     TABS_OWN_KEYS,
@@ -193,8 +199,10 @@ export const Tabs = (props: TabsProps) => {
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const indicator = useTabsIndicator({ listRef, indicatorRef, enabled: isFloating, currentValue, layoutKey });
 
+  const keyboardNavigation = useRef(false);
   const selectValue = (nextValue: any, event: React.SyntheticEvent, reason: TabsChangeDetails['reason']) => {
     const details = detailsFromEvent(reason, event) as TabsChangeDetails;
+    if (reason === 'trigger-focus' && keyboardNavigation.current) details.source = 'keyboard';
     onValueChange?.(nextValue, details);
     if (!details.canceled || value != null) setInternalValue(nextValue);
   };
@@ -282,7 +290,12 @@ export const Tabs = (props: TabsProps) => {
             className={classNames(styles.tabList, tabListClassName ?? '')}
             onKeyDown={(event) => {
               pointerFocusRef.current = false;
-              handleKeyDown(event);
+              keyboardNavigation.current = true;
+              try {
+                handleKeyDown(event);
+              } finally {
+                keyboardNavigation.current = false;
+              }
             }}
             onPointerDown={markPointerFocus}
             onMouseDown={markPointerFocus}

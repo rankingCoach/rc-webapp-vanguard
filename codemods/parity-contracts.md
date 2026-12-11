@@ -117,6 +117,7 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
    3. Both the old and the new prop set.
    4. ToggleButton `onChange`.
    5. DateTimePicker `onChange` (its value shape is not decided).
+   6. Tabs `onValueChange` callbacks whose second argument cannot be verified or that destructure the legacy event. The migration checks how the callback uses the argument, regardless of its parameter name.
 4. **Changed but flagged:**
    1. `native-event`: the handler reads the event beyond `target.value` / `target.checked`.
    2. `reason-vocabulary`: the handler reads the close reason, which is now a ui-sdk reason string.

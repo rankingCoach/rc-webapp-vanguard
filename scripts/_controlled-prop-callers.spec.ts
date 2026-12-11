@@ -63,6 +63,32 @@ describe('controlled-prop caller gate', () => {
       expect(findOldNameSites(src, ['Tabs'])).toHaveLength(1);
     });
 
+
+    it('reports legacy same-name Tabs callbacks through the public barrel and the component directory', () => {
+      write('core/Tabs/index.ts', 'export const Tabs = (props: unknown) => null;');
+      write('index.ts', "export { Tabs } from './core/Tabs';");
+      write('common/Demo/Barrel.tsx', `import { Tabs as PanelTabs } from '../../index';
+        export const Demo = () => <PanelTabs onValueChange={(_, details) => details.stopPropagation()} />;`);
+      write('common/Demo/Directory.tsx', `import { Tabs } from '../../core/Tabs';
+        export const Demo = () => <Tabs onValueChange={(_, { type }) => record(type)} />;`);
+      expect(findOldNameSites(src, ['Tabs']).map((site: { file: string }) => site.file).sort()).toEqual([
+        path.join('common', 'Demo', 'Barrel.tsx'),
+        path.join('common', 'Demo', 'Directory.tsx'),
+      ]);
+    });
+
+    it('reports an old prop in an asserted spread from the public barrel and accepts new props from the same imports', () => {
+      write('core/Tabs/index.ts', 'export const Tabs = (props: unknown) => null;');
+      write('index.ts', "export { Tabs } from './core/Tabs';");
+      write('common/Demo/Barrel.tsx', `import { Tabs } from '../../index';
+        export const Demo = () => <Tabs {...({ onChange: oldHandler } as any)} />;`);
+      write('common/Demo/Directory.tsx', `import { Tabs } from '../../core/Tabs';
+        export const Demo = () => <Tabs onValueChange={(_, details) => details.cancel()} />;`);
+      expect(findOldNameSites(src, ['Tabs']).map((site: { file: string }) => site.file)).toEqual([
+        path.join('common', 'Demo', 'Barrel.tsx'),
+      ]);
+    });
+
     it('passes the new names, and ignores a same-named component from elsewhere', () => {
       write(
         'common/Editor/Editor.tsx',
