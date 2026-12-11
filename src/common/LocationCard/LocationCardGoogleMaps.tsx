@@ -76,7 +76,7 @@ export const LocationCardGoogleMaps = (props: LocationCardGoogleMapsProps) => {
     <Render if={isGoogleMapVisible}>
       <GoogleMaps
         apiKey={apiKey}
-        mapId={googleMaps?.mapId}
+        mapId={googleMaps?.mapId ?? 'DEMO_MAP_ID'}
         isJsApiLoaded={jsApiLoaderResponse.isLoaded}
         languageCode={languageCode}
         zoom={30}
