@@ -16,6 +16,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 /** Packages and paths that never enter `common`. */
@@ -94,35 +95,66 @@ const ALIASES = {
   '@test-utils': 'src/test-utils',
 };
 
-const IMPORT_PATTERNS = [
-  /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/g,
-  /\bimport\(\s*['"]([^'"]+)['"]\s*\)/g,
-  /\bimport\(\s*`([^`$]+)`\s*\)/g,
-  /\brequire\(\s*['"]([^'"]+)['"]\s*\)/g,
-  /\brequire\(\s*`([^`$]+)`\s*\)/g,
-  /\bvi\.mock\(\s*['"]([^'"]+)['"]/g,
-];
-
 const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
 
-export const importsOf = (source) => {
-  const code = stripComments(source);
-  const found = [];
-  for (const pattern of IMPORT_PATTERNS) {
-    for (const match of code.matchAll(pattern)) found.push(match[1]);
-  }
-  return [...new Set(found)];
+// Parsed, not pattern-matched (R1 review 7): every import form the TypeScript grammar allows, whatever the spacing.
+// `typescript5` is the repo's TS 5 devDependency alias (the codemods load it the same way); this script never ships.
+const ts = createRequire(import.meta.url)('typescript5');
+
+const scriptKindOf = (fileName) =>
+  fileName.endsWith('.tsx') ? ts.ScriptKind.TSX : fileName.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JSX;
+
+const literalText = (node) =>
+  node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : null;
+
+const isViMock = (callee) =>
+  ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) && callee.expression.text === 'vi' && callee.name.text === 'mock';
+
+/**
+ * Static specifiers (import/export … from, import type, `import('x')` types, import = require, literal import()/require()
+ * including no-substitution templates, vi.mock) and the import()/require() calls whose target is not a literal (a
+ * variable, an interpolated template): those have an unknown reach and count as violations (fail closed).
+ */
+export const analyseImports = (source, fileName = 'module.tsx') => {
+  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, false, scriptKindOf(fileName));
+  const specifiers = new Set();
+  const dynamic = new Set();
+  const visit = (node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
+      const text = literalText(node.moduleSpecifier);
+      if (text) specifiers.add(text);
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
+      const text = literalText(node.moduleReference.expression);
+      if (text) specifiers.add(text);
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+      const text = literalText(node.argument.literal);
+      if (text) specifiers.add(text);
+    } else if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      const kind =
+        callee.kind === ts.SyntaxKind.ImportKeyword
+          ? 'import'
+          : ts.isIdentifier(callee) && callee.text === 'require'
+            ? 'require'
+            : isViMock(callee)
+              ? 'vi.mock'
+              : null;
+      if (kind) {
+        const text = literalText(node.arguments[0]);
+        if (text) specifiers.add(text);
+        else if (kind !== 'vi.mock') dynamic.add(`${kind}(${node.arguments.map((arg) => arg.getText(file)).join(', ')})`);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return { specifiers: [...specifiers], dynamic: [...dynamic] };
 };
 
-/** import()/require() calls whose target is not a plain literal (a variable, an interpolated template): unknown reach. */
-export const dynamicImportsOf = (source) => {
-  const found = [];
-  for (const [, kind, argument] of stripComments(source).matchAll(/\b(import|require)\(\s*([^)]*?)\s*\)/g)) {
-    if (/^(['"])[^'"]*\1$/.test(argument) || /^`[^`$]*`$/.test(argument)) continue;
-    found.push(`${kind}(${argument})`);
-  }
-  return [...new Set(found)];
-};
+export const importsOf = (source, fileName) => analyseImports(source, fileName).specifiers;
+
+/** import()/require() calls whose target is not a literal: unknown reach. */
+export const dynamicImportsOf = (source, fileName) => analyseImports(source, fileName).dynamic;
 
 const EXTENSIONS = ['', '.ts', '.tsx', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js'];
 
@@ -164,15 +196,12 @@ const makeReach = (root) => {
     if (seen.has(file)) return null;
     seen.add(file);
     let result = null;
-    const source = fs.readFileSync(file, 'utf8');
-    for (const specifier of importsOf(source)) {
-      if (TRANSITIVE_PACKAGES.some((pattern) => pattern.test(specifier))) {
-        result = specifier;
-        break;
-      }
-    }
+    const { specifiers, dynamic } = analyseImports(fs.readFileSync(file, 'utf8'), file);
+    result = specifiers.find((specifier) => TRANSITIVE_PACKAGES.some((pattern) => pattern.test(specifier))) ?? null;
+    // A helper that imports a non-literal target can reach anything (R1 review 7): fail closed.
+    if (!result && dynamic.length) result = dynamic[0];
     if (!result) {
-      for (const specifier of importsOf(source)) {
+      for (const specifier of specifiers) {
         const next = resolveInternal(root, file, specifier);
         if (next && !next.includes(`${path.sep}common${path.sep}`)) {
           result = reach(next, seen);
@@ -204,7 +233,7 @@ export const scanCommon = (root) => {
   for (const file of listFiles(path.join(root, 'src', 'common'))) {
     const rel = path.relative(root, file).split(path.sep).join('/');
     const source = fs.readFileSync(file, 'utf8');
-    const specifiers = importsOf(source);
+    const { specifiers, dynamic } = analyseImports(source, file);
     for (const specifier of specifiers) {
       const resolved = resolveInternal(root, file, specifier);
       const relativeHit =
@@ -222,7 +251,7 @@ export const scanCommon = (root) => {
         if (hit) entries.add(`${rel} ~> ${hit} via ${specifier}`);
       }
     }
-    for (const dynamic of dynamicImportsOf(source)) entries.add(`${rel} -> ${dynamic}`);
+    for (const call of dynamic) entries.add(`${rel} -> ${call}`);
     const code = stripComments(source);
     for (const identifier of STORE_IDENTIFIERS) {
       if (new RegExp(`\\b${identifier}\\s*\\(`).test(code)) entries.add(`${rel} uses ${identifier}`);

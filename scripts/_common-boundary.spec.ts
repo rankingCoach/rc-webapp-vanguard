@@ -114,6 +114,29 @@ describe('common boundary scanner: dynamic and re-export forms (R1 finding 2)', 
   });
 });
 
+describe('common boundary scanner: parsed imports (R1 review 7 finding 1)', () => {
+  write('src/helpers/deferred.ts', "const specifier = '@stores/redux-base.store';\nexport const load = () => import(specifier);\n");
+  write(
+    'src/common/Spaced/Spaced.tsx',
+    [
+      "import { load } from '@helpers/deferred';",
+      "const loadStore = () => import ('@stores/redux-base.store');",
+      "const loadRouter = () => import /* chunk */ (`react-router-dom`);",
+      'export const Spaced = { load, loadStore, loadRouter };',
+    ].join('\n'),
+  );
+
+  const found: string[] = scanCommon(fixtureRoot);
+
+  test.each([
+    'src/common/Spaced/Spaced.tsx -> @stores/redux-base.store',
+    'src/common/Spaced/Spaced.tsx -> react-router-dom',
+    'src/common/Spaced/Spaced.tsx ~> import(specifier) via @helpers/deferred',
+  ])('finds %s', (entry) => {
+    expect(found).toContain(entry);
+  });
+});
+
 describe('src/common against the baseline', () => {
   const current: string[] = scanCommon(root);
   const baseline: string[] = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));

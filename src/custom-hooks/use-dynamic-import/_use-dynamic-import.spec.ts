@@ -138,6 +138,27 @@ describe('useDynamicImport', () => {
       await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-b/${HOST_ASSET}`));
     });
 
+    // R1 review 7 finding 2: no stale URL reported as loaded while the replacement resolver is pending.
+    it('reports loading with no URL while a changed resolver is pending', async () => {
+      let release: (url: string) => void = () => undefined;
+      const pending = new Promise<string>((resolve) => {
+        release = resolve;
+      });
+      let theme: 'a' | 'b' = 'a';
+      const resolvers = { a: (n: string) => `/theme-a/${n}`, b: () => pending };
+      const wrapper = ({ children }: { children?: ReactNode }) =>
+        createElement(VanguardEnvironmentProvider, { value: { resolveAsset: resolvers[theme] } }, children);
+      const { result, rerender } = renderHook(() => useDynamicImport(HOST_ASSET), { wrapper });
+      await waitFor(() => expect(result.current.SvgIcon).toBe(`/theme-a/${HOST_ASSET}`));
+      theme = 'b';
+      rerender();
+      await waitFor(() => expect(result.current).toEqual({ error: null, loading: true, SvgIcon: '' }));
+      release(`/theme-b/${HOST_ASSET}`);
+      await waitFor(() =>
+        expect(result.current).toEqual({ error: null, loading: false, SvgIcon: `/theme-b/${HOST_ASSET}` }),
+      );
+    });
+
     it('still prefers a bundled asset over the resolver', async () => {
       const { result } = renderHook(() => useDynamicImport(REAL_ASSET), { wrapper: withResolver((n) => `/host/${n}`) });
       await waitFor(() => expect(result.current.loading).toBe(false));

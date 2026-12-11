@@ -11,6 +11,7 @@ import { useFormatNumberWithCurrency } from '@custom-hooks/use-format-number-wit
 import { renderHook, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetMissingEnvironmentWarning } from './missing-environment-warning';
 import {
   DEFAULT_VANGUARD_ENVIRONMENT,
   useIsFeatureEnabled,
@@ -216,5 +217,36 @@ describe('useDynamicImport asks the environment for assets Vanguard does not shi
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error?.message).toBe('Asset not found');
     expect(error).toHaveBeenCalled();
+  });
+});
+
+// Watchdog decision (R1 note): keep the de/EUR defaults, but tell a development build once that no provider is mounted.
+describe('formatting without a VanguardEnvironmentProvider', () => {
+  const run = (nodeEnv: string, wrapper?: ({ children }: { children?: React.ReactNode }) => React.ReactElement) => {
+    vi.stubEnv('NODE_ENV', nodeEnv);
+    resetMissingEnvironmentWarning();
+    const warn = vi.spyOn(globalThis.console, 'warn').mockImplementation(() => undefined);
+    try {
+      renderHook(() => useFormatNumberInLocale(), { wrapper });
+      renderHook(() => useFormatDateBasedOnLocale(), { wrapper });
+      renderHook(() => useFormatNumberWithCurrency(), { wrapper });
+      return warn.mock.calls.map(([message]) => String(message));
+    } finally {
+      warn.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  };
+
+  it('warns once in a development build and keeps formatting with the defaults', () => {
+    const messages = run('development');
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('VanguardEnvironmentProvider');
+    expect(messages[0]).toContain(DEFAULT_VANGUARD_ENVIRONMENT.locale);
+  });
+
+  it('stays silent under a provider, in production and in tests', () => {
+    expect(run('development', withEnvironment({ locale: 'en_US' }))).toEqual([]);
+    expect(run('production')).toEqual([]);
+    expect(run('test')).toEqual([]);
   });
 });

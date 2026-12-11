@@ -75,6 +75,11 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
       return;
     }
 
+    // A new lookup (other name, changed resolver) reports no URL until it resolves: never the previous URL as loaded.
+    setState((previous) =>
+      previous.loading && !previous.SvgIcon && !previous.error ? previous : { error: null, loading: true, SvgIcon: '' },
+    );
+
     let isBundled = false;
     getAssetUrl(resolvedAssetName)
       .then((bundledPath) => {
@@ -89,10 +94,16 @@ export const useDynamicImport = (assetName: string, opts: DynamicRequestOpts = {
           return;
         }
 
+        // A host URL is used as given: it stays out of the module-wide observable map (rotating signed URLs).
+        if (!isBundled) {
+          setState({ error: null, loading: false, SvgIcon: path });
+          return;
+        }
+
         subscription = fetchSvgIcon(path).subscribe({
           next: (svgUrl: string) => {
             //console.log("SVG URL FETCHED:", svgUrl);
-            if (isBundled) cache.set(resolvedAssetName, svgUrl);
+            cache.set(resolvedAssetName, svgUrl);
             if (!cancelled) setState({ error: null, loading: false, SvgIcon: svgUrl });
           },
           error: (err: unknown) => {

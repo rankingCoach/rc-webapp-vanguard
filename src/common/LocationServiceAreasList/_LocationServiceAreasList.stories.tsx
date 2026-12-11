@@ -3,13 +3,15 @@ import { mapStorybookActionToProps } from '@test-utils/map-storybook-action-to-p
 import React from 'react';
 import { LocationServiceAreasList, LocationServiceAreasListProps } from './LocationServiceAreasList';
 
-export default SbDecorator({
-  title: 'BuildingBlocks/LocationServiceAreasList',
-  component: LocationServiceAreasList,
-  extra: {
-    ...disableControls(['']),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: 'BuildingBlocks/LocationServiceAreasList',
+    component: LocationServiceAreasList,
+    extra: {
+      ...disableControls(['']),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories
