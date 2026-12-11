@@ -99,11 +99,21 @@ export const ModalStepper = (props: ModalStepperProps) => {
     }
   }, [ref.current, scrollToTop]);
 
+  // currentStepOpts trails a step-name activeStep: never write the step it shows before it has followed a new one
+  const prevActiveStep = useRef(activeStep);
+  const writtenStepOpts = useRef<Step | null>(null);
+  const setSliceStep = slice?.setStep;
   useEffect(() => {
-    if (slice && slice.setStep && currentStepOpts) {
-      dispatch(slice.setStep(currentStepOpts.name));
+    if (!setSliceStep || !currentStepOpts) return;
+    if (activeStep !== prevActiveStep.current) {
+      prevActiveStep.current = activeStep;
+      const isStepName = typeof activeStep === 'string' && !!activeStep;
+      if (isStepName && currentStepOpts.name !== activeStep) return;
     }
-  }, [currentStepOpts]);
+    if (currentStepOpts === writtenStepOpts.current) return;
+    writtenStepOpts.current = currentStepOpts;
+    dispatch(setSliceStep(currentStepOpts.name));
+  }, [currentStepOpts, activeStep, setSliceStep, dispatch]);
 
   if (variant === 'bottom') {
     return (
