@@ -1,19 +1,44 @@
 @import "@styles/color-functions";
+@import "@styles/surfaces";
+@import "@styles/design-language";
+
 .container {
-  min-width: 300px;
+  // the title's colour when the caller passes none (DashboardCard.tsx)
+  --dashboard-card-title-color: var(--fn-fg-light);
+
+  // never wider than its column: a 300 px card in a narrower chat column (a phone) would stick out of it
+  min-width: min(300px, 100%);
   background-color: var(--fn-bg-surface);
   height: 100%;
+  width: 100%;
   padding: 16px 24px 24px 24px;
-  border-radius: 16px;
+  // Same override as SurfaceCard: a page sets --surface-card-radius to round all its cards alike.
+  border-radius: var(--surface-card-radius, #{$card-radius});
   overflow: hidden;
   box-shadow: 0px 2px 2px 0px rc_transparent(--fn-shadow, 0.05), 0px 4px 8px 0px rc_transparent(--fn-shadow, 0.03),
     0px 8px 24px 0px rc_transparent(--fn-shadow, 0.02);
   position: relative;
   display: flex;
   flex-direction: column;
-
+  overflow-y: clip;
   &.noPadding {
     padding: 0;
+  }
+  &.flat {
+    box-shadow: none;
+  }
+  // Design language (GST-50, GST-51, GEN rules 2 and 4): the one card shadow, radius 16 (a page may still round all its
+  // cards alike through --surface-card-radius), the eyebrow title in the text colour, and the card ground for what the
+  // card holds. A flat card stays flat.
+  @include design-language {
+    --dashboard-card-title-color: var(--fn-fg);
+    border-radius: var(--surface-card-radius, var(--dl-r-lg));
+    box-shadow: var(--dl-sh-card);
+    @include card-ground;
+
+    &.flat {
+      box-shadow: none;
+    }
   }
 }
 
@@ -25,6 +50,9 @@
 
 .title {
   margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .withTitleAndInfoIcon {

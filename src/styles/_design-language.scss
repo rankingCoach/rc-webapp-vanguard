@@ -1,0 +1,460 @@
+@import "spacings";
+
+// The customer app's design language (plans/2026-12-08-design-language-rollout.md §2; source of truth
+// app/design/client-area/gen_design_language.py, boards GST-10 … GST-31).
+//
+// Everything is scoped under ONE body attribute, `data-design-language`, which CustomerLayout sets while the flag
+// AI.AGENT.DESIGNLANGUAGE and ado mode are both on (src/helpers/is-design-language.ts). Without the attribute every rule
+// below is inert and the app renders as before.
+//
+// Token names: GEN's roles with a `--dl-` prefix (GEN `--glass` = `--dl-glass`), so they never meet another
+// stylesheet's `--ring` or `--accent`. Colours read the theme first (`--p*`, `--ado-*`, `--shell-*`, `--cloud-*`, from
+// app/design/client-area/partner-themes/theme-values.json) and fall back to the RC values.
+//
+// Three grounds re-point the control variables (`--dl-control-*` and Vanguard's `--button-muted-*`):
+//   cloud (the default under the attribute): glass;
+//   card (the `card-ground` mixin: surface cards, widget frames, dialogs, menus, listboxes, tooltips): tinted;
+//   dark (the `dark-ground` mixin: the ADO dark surface): white 16 %.
+
+// The attribute selector, usable in plain SCSS and in CSS modules (modules hash classes, not attribute selectors).
+$design-language-selector: "body[data-design-language]";
+
+$card-radius-page: $x3;
+$field-radius-multiline: $x2_5;
+
+// The data colours (GEN `--data-alt`, GST-62 note 5, GST-65): chart series read petrol, violet, cyan; never yellow (the
+// highlight's colour) and never status green next to green deltas. The values live here because two places need them:
+// the body tokens below and the chart re-point on the root element (design-language-global.scss).
+$dl-data-alt: #7b4fd6;
+$dl-data-alt-rgb: 123, 79, 214;
+// text in the hue on white (8 : 1)
+$dl-data-alt-strong: #5b35b5;
+$dl-data-third: var(--ado-glow-accent, #00ace7);
+$dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
+
+// Applies the content only while the design language is on: `.x { @include design-language { … } }`.
+@mixin design-language {
+  #{$design-language-selector} & {
+    @content;
+  }
+}
+
+// The tokens. Emitted once, on the body, by src/styles/design-language.scss.
+@mixin design-language-tokens {
+  --dl-accent: var(--p500, #006a85);
+  --dl-accent-rgb: var(--p500-rgb, 0, 106, 133);
+  --dl-accent-strong: var(--p700, #00495d);
+  --dl-ctl-radius: var(--buttons-border-radius, 999px);
+  --dl-ctl-corner: var(--button-corner-shape, round);
+
+  --dl-glass: rgba(255, 255, 255, 0.72);
+  --dl-glass-hov: rgba(255, 255, 255, 0.94);
+  --dl-tint: rgba(80, 101, 134, 0.08);
+  --dl-tint-hov: rgba(80, 101, 134, 0.14);
+  --dl-tint-press: rgba(80, 101, 134, 0.2);
+  --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
+  --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
+  --dl-selected: var(--p100, #ddf0f5);
+  --dl-selected-fg: var(--p700, #00495d);
+  --dl-selected-press: var(--p200, #c8e6ee);
+  // the hairline (GEN `--line`): row dividers, bar tracks, chart grid lines
+  --dl-line: var(--fn-divider-gl, #e6eaf0);
+
+  --dl-hi: var(--ado-highlight, #ffb800);
+  --dl-hi-on: var(--ado-highlight-on, #2b1d00);
+  --dl-hi-soft: var(--ado-highlight-soft, #fff1cc);
+  --dl-hi-strong: var(--ado-highlight-strong, #8c6500);
+
+  // The warning tone (GEN `.cnt.warn`, `.tone-warn`): counts and tags of items in a warning state, never the highlight.
+  // The theme has the fill (`--w500`) but no dark warning text.
+  --dl-warn-fg: #9a5806;
+  --dl-warn-soft: rgba(var(--w500-rgb, 219, 125, 10), 0.14);
+  // The success tone of tags (GEN `.tone-ok`); the theme has no dark success text either.
+  --dl-ok-fg: #137a2a;
+  --dl-ok-soft: rgba(var(--s500-rgb, 27, 161, 56), 0.12);
+  // The neutral tag (GEN `.tone-neu`).
+  --dl-neutral-soft: rgba(var(--n500-rgb, 80, 101, 134), 0.1);
+  // The danger tone of tags and discs (GEN `.tone-err`); the theme has no dark error text.
+  --dl-err-fg: #c0271c;
+  --dl-err-soft: rgba(var(--e500-rgb, 244, 64, 52), 0.12);
+  // The accent tone of tags (GEN `.tone-info`): work in progress (publishing, fetching).
+  --dl-accent-soft: rgba(var(--dl-accent-rgb), 0.1);
+
+  // The score scale (GST-24A / 24D `.lv-*`): five fixed steps with the same values in every theme, each with its dark
+  // step for text on white (5.4 : 1 or more). The AI visibility header's level pill: the dot takes the step, the word
+  // its `-fg`.
+  --dl-score-bad: #f44034;
+  --dl-score-bad-fg: #c0271c;
+  --dl-score-unstable: #e14d12;
+  --dl-score-unstable-fg: #a8380b;
+  --dl-score-stable: #db7d0a;
+  --dl-score-stable-fg: #9a5806;
+  --dl-score-good: #259a87;
+  --dl-score-good-fg: #17695c;
+  --dl-score-excellent: #1ba138;
+  --dl-score-excellent-fg: #137a2a;
+
+  // Data series (petrol, violet, cyan); the chart variables themselves are re-pointed on the root element.
+  --dl-data: var(--dl-accent);
+  --dl-data-alt: #{$dl-data-alt};
+  --dl-data-alt-rgb: #{$dl-data-alt-rgb};
+  --dl-data-alt-strong: #{$dl-data-alt-strong};
+  --dl-data-third: #{$dl-data-third};
+  --dl-data-third-rgb: #{$dl-data-third-rgb};
+
+  --dl-sh-card: 0 4px 12px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05);
+  --dl-sh-ctl: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05), 0 4px 14px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06);
+  --dl-sh-ctl-hov: 0 2px 4px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.06), 0 10px 24px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.09);
+  --dl-sh-field: 0 1px 2px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.04), 0 3px 10px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.045);
+  --dl-sh-pop: 0 12px 40px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.16), 0 2px 6px rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.07);
+  --dl-sh-cta: 0 1px 2px rgba(var(--dl-accent-rgb), 0.22), 0 4px 12px rgba(var(--dl-accent-rgb), 0.22);
+  // the veil behind a dialog (SWP-26): the ink at 38 %, never black, so the cloud stays readable behind it
+  --dl-veil: rgba(38, 51, 73, 0.38);
+  // the veil of the full-screen loader (SWP-30): the page dims to a frost, it does not go dark
+  --dl-loader-veil: rgba(255, 255, 255, 0.45);
+  // the ADO dark surface (the mobile app card, the ADO tile): a soft petrol drop (GEN `--sh-dark`)
+  --dl-sh-dark: 0 16px 32px -16px
+    color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
+  --dl-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--dl-accent), 0 0 0 7px rgba(var(--dl-accent-rgb), 0.18);
+  --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
+
+  --dl-r-xs: 6px;
+  --dl-r-sm: #{$x1};
+  --dl-r-md: #{$x1_5};
+  --dl-r-lg: #{$x2};
+  --dl-r-xl: #{$x2_5};
+  --dl-r-2xl: #{$x3};
+  --dl-r-pill: 999px;
+
+  // The shell: menu text and selected colours only, never a bar (GEN rule 14). RC values = today's menu.
+  --dl-shell-fg: var(--shell-fg, var(--fn-fg-light, #506586));
+  --dl-shell-muted: var(--shell-muted, var(--fn-fg-lightest, #869cc0));
+  --dl-shell-selected-bg: var(--shell-selected-bg, var(--dl-selected));
+  --dl-shell-selected-fg: var(--shell-selected-fg, var(--dl-selected-fg));
+  --dl-shell-selected-bar: var(--shell-selected-bar, transparent);
+  --dl-shell-selected-ring: var(--shell-selected-ring, transparent);
+  --dl-shell-item-radius: var(--shell-item-radius, 12px);
+
+  // P48 (sweep batch 5): the dark petrol of ADO's voice button (the phone's Menü pill, the sheet's close button) and
+  // the cloud's base colour (the fades under the shell's bottom bar and the menu's list, the rings around counts).
+  --dl-ado-strong: var(--ado-face-gradient-start, #00495d);
+  --dl-cloud-base: var(--cloud-base, #f5fcff);
+}
+
+// The ddd-agents package (0.33.1) reads its own variables. An alias resolves where it is declared, so every ground
+// that re-points --dl-control-* re-declares these aliases on the same element. With data-agents-design-language the
+// level switch's track (Short / Normal / Verbose) takes the fill, the shadow and the blur.
+@mixin agents-ground-aliases {
+  --agents-control-fill: var(--dl-control-fill);
+  --agents-control-fill-hover: var(--dl-control-fill-hov);
+  --agents-control-shadow: var(--dl-control-shadow);
+  --agents-control-blur: var(--dl-control-blur);
+}
+
+// The package variables that do not depend on the ground, set once on the body (with data-agents-design-language,
+// which gates the package's pill shadow, hover fill and focus rings). Widgets are white frames: their buttons,
+// fields and tab tracks take the tint.
+@mixin agents-package-variables {
+  --agents-selected: var(--dl-selected);
+  --agents-selected-fg: var(--dl-selected-fg);
+  --agents-control-edge: transparent;
+  --agents-control-tint: var(--dl-tint);
+  --agents-control-tint-hover: var(--dl-tint-hov);
+  --agents-focus-ring: var(--dl-ring);
+  --agents-focus-outline: none;
+  --agents-card-radius: #{$card-radius-page};
+  --agents-card-shadow: var(--dl-sh-card);
+  // the running step of the work plan: the selected state without a line (GEN rule 8); the text colour and the corner
+  // need data-agents-design-language, which CustomerLayout sets
+  --agents-plan-running-row-fill: var(--dl-selected);
+  --agents-plan-running-row-fg: var(--dl-selected-fg);
+  --agents-plan-running-row-edge: transparent;
+  --agents-plan-running-row-radius: var(--dl-r-md);
+  // the room between two messages, also between the lines of a turn's trace and the voice captions
+  --agents-chat-message-gap: #{$x2};
+  --agents-own-message-radius: var(--dl-r-xl);
+  // the phone chat (ddd-agents 0.36.0, SWP-95 tokens): the own message is glass with the field shadow, a sheet is the
+  // white surface with the pop shadow over the veil
+  --agents-own-message-fill: var(--dl-glass);
+  --agents-own-message-shadow: var(--dl-sh-field);
+  --agents-sheet-surface: var(--fn-bg-surface);
+  --agents-sheet-shadow: var(--dl-sh-pop);
+  --agents-sheet-veil: var(--dl-veil);
+  // the tiles of the package's ImageGallery (`[data-slot="image-gallery-tile"]`): no solid edge (card rule 1), the
+  // picture's own --agents-bg-var ground sets the tile apart; the selected tile keeps its CTA ring. Read from the
+  // ddd-agents release after 0.41.0 on; an older package ignores it.
+  --agents-gallery-tile-edge: transparent;
+}
+
+// Controls placed straight on the cloud: glass (GEN rule 3). The glass takes no backdrop blur: behind it is only the
+// soft cloud, which a blur leaves unchanged, while every blurred control re-blurs on each scroll step and each frame of
+// the animated cloud (scroll jank on the Ado dashboard). The 72 % white fill alone gives the same look.
+@mixin cloud-ground {
+  --dl-control-fill: var(--dl-glass);
+  --dl-control-fill-hov: var(--dl-glass-hov);
+  --dl-control-shadow: var(--dl-sh-ctl);
+  --dl-control-shadow-hov: var(--dl-sh-ctl-hov);
+  --dl-field-shadow: var(--dl-sh-field);
+  --dl-control-blur: none;
+  --dl-control-fg: var(--fn-fg, #263349);
+  --button-muted-background-color: var(--dl-glass);
+  --button-muted-hover-background-color: var(--dl-glass-hov);
+  --button-muted-blend-mode: normal;
+  --button-muted-text-color: var(--fn-fg, #263349);
+  // skeletons (SWP-08): glass with the field shadow on the cloud
+  --dl-skeleton-fill: var(--dl-glass);
+  --dl-skeleton-shadow: var(--dl-sh-field);
+  // notices (SWP-08, GST-14B): the glass strip on the cloud; 24 px is the pill of a one-line strip (48 high) and
+  // keeps a strip of several lines from turning into a lens
+  --dl-notice-fill: var(--dl-glass);
+  --dl-notice-radius: var(--dl-r-2xl);
+  --dl-notice-shadow: var(--dl-sh-field);
+  --dl-notice-blur: none;
+  @include agents-ground-aliases;
+}
+
+// Controls inside a white surface (card, dialog, menu, pane): flat tinted, no shadow (GEN rule 4).
+@mixin card-ground {
+  --dl-control-fill: var(--dl-tint);
+  --dl-control-fill-hov: var(--dl-tint-hov);
+  --dl-control-shadow: none;
+  --dl-control-shadow-hov: none;
+  --dl-field-shadow: none;
+  --dl-control-blur: none;
+  --dl-control-fg: var(--fn-fg, #263349);
+  --button-muted-background-color: var(--dl-tint);
+  --button-muted-hover-background-color: var(--dl-tint-hov);
+  --button-muted-blend-mode: normal;
+  --button-muted-text-color: var(--fn-fg, #263349);
+  // skeletons: the hover tint, flat
+  --dl-skeleton-fill: var(--dl-tint-hov);
+  --dl-skeleton-shadow: none;
+  // notices: a flat tile on the variant ground
+  --dl-notice-fill: var(--fn-bg-var, #f2f5f9);
+  --dl-notice-radius: var(--dl-r-md);
+  --dl-notice-shadow: none;
+  --dl-notice-blur: none;
+  @include agents-ground-aliases;
+}
+
+// A native data table inside a card (sweep P28; SWP-42 and the Agentic Ads lists): light head cells without a fill,
+// hairlines above the body rows (none under the last), figures right-aligned in tabular digits. Include it on the
+// `<table>`; mark figure cells with the class `num` and a second line in a cell with `sub`. The scroller around the
+// table keeps `overflow-x: auto`.
+@mixin design-language-data-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 11px $x1_5;
+    border: 0;
+    text-align: left;
+    vertical-align: top;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--fn-fg);
+  }
+
+  thead th {
+    padding: 0 $x1_5 10px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--fn-fg-light);
+    background: none;
+    white-space: nowrap;
+  }
+
+  tbody tr > * {
+    border-top: 1px solid var(--dl-line);
+  }
+
+  tbody tr > :first-child {
+    font-weight: 600;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sub {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    color: var(--fn-fg-light);
+  }
+}
+
+// Controls on the ADO dark surface: white 16 % with white text (GEN rule 5).
+@mixin dark-ground {
+  --dl-control-fill: var(--dl-on-dark-sec);
+  --dl-control-fill-hov: var(--dl-on-dark-sec-hov);
+  --dl-control-shadow: none;
+  --dl-control-shadow-hov: none;
+  --dl-field-shadow: none;
+  --dl-control-blur: none;
+  --dl-control-fg: var(--ado-surface-text, #ffffff);
+  --button-muted-background-color: var(--dl-on-dark-sec);
+  --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
+  --button-muted-blend-mode: normal;
+  --button-muted-text-color: var(--ado-surface-text, #ffffff);
+  --dl-skeleton-fill: var(--dl-on-dark-sec);
+  --dl-skeleton-shadow: none;
+  --dl-notice-fill: var(--dl-on-dark-sec);
+  --dl-notice-radius: var(--dl-r-md);
+  --dl-notice-shadow: none;
+  --dl-notice-blur: none;
+  @include agents-ground-aliases;
+  --agents-control-tint: var(--dl-on-dark-sec);
+  --agents-control-tint-hover: var(--dl-on-dark-sec-hov);
+  --agents-focus-ring: var(--dl-ring-dark);
+}
+
+// A white card on the cloud: the one card shadow, no line, and the card ground for what it holds (GEN rules 2, 4).
+@mixin card-surface($radius: $card-radius-page) {
+  @include design-language {
+    border-radius: $radius;
+    box-shadow: var(--dl-sh-card);
+    @include card-ground;
+  }
+}
+
+// The single-line control shape on the current ground: chips, pills, toolbar buttons RC draws itself (GEN .ui-chip).
+@mixin control-chip {
+  @include design-language {
+    border: 0;
+    border-radius: var(--dl-ctl-radius);
+    corner-shape: var(--dl-ctl-corner);
+    background: var(--dl-control-fill);
+    box-shadow: var(--dl-control-shadow);
+    backdrop-filter: var(--dl-control-blur);
+    color: var(--dl-control-fg);
+
+    &:hover {
+      background: var(--dl-control-fill-hov);
+      box-shadow: var(--dl-control-shadow-hov);
+    }
+  }
+}
+
+// A round tinted icon button inside a white surface: the card pencils (EditableCard, HoverableCard) and the quiet row
+// actions (GST-23, GST-41, GST-65): 32 px, `--dl-tint`, hover `--dl-tint-hov`, the one focus ring. Apply it to the
+// button element; it works for every Vanguard button type: the fill is set directly, and the card ground re-points the
+// variables a muted button reads (its fill and the shared layer's shadow).
+@mixin tinted-icon-button($size: $x4) {
+  @include design-language {
+    @include card-ground;
+    box-sizing: border-box;
+    width: $size;
+    min-width: $size;
+    height: $size;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--dl-tint);
+
+    &:hover:not(:disabled) {
+      background: var(--dl-tint-hov);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--dl-ring);
+    }
+  }
+}
+
+// The solid red confirm of a destructive step (GEN `.ui-btn.danger-solid`, GST-10; P27, SWP-09, 27, 28): Vanguard has no
+// danger button type, so a primary button paints from these variables; the accent shadow the shared layer gives a
+// primary button goes. Apply it to the button or to an element around it (the variables inherit); callers wrap it in
+// `design-language`.
+@mixin danger-solid-button {
+  --button-primary-background-color: var(--e500, #f44034);
+  --button-primary-border-color: var(--e500, #f44034);
+  --button-primary-hover-background-color: color-mix(in srgb, var(--e500, #f44034) 88%, var(--e900, #5c0a05));
+  --button-primary-hover-border-color: color-mix(in srgb, var(--e500, #f44034) 88%, var(--e900, #5c0a05));
+  --button-primary-text-color: #ffffff;
+  --button-primary-hover-text-color: #ffffff;
+  --button-primary-focus-outline-color: var(--e500, #f44034);
+
+  &:is(button),
+  button {
+    box-shadow: none !important;
+  }
+}
+
+// The empty and error block (SWP-08 notes 3 and 6): a 64 px disc with the icon, the title 18 / 24 / 700, one sentence
+// of at most 440 px in the light text colour, the action below. Unscoped: callers render it only under the design
+// language or wrap it in `design-language`.
+@mixin empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: $x1_5;
+  padding: $x4 $x3;
+}
+
+// $tone: neutral (the tint) or danger (the red tint with the icon in the red text tone)
+@mixin empty-block-disc($tone: neutral) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: $x8;
+  height: $x8;
+  border-radius: 50%;
+
+  @if $tone == danger {
+    background: var(--dl-err-soft);
+    color: var(--dl-err-fg);
+  } @else {
+    background: var(--dl-tint);
+    color: var(--fn-fg-light, #506586);
+  }
+}
+
+@mixin empty-block-title {
+  max-width: 440px;
+  font-size: 18px !important;
+  line-height: 24px !important;
+  font-weight: 700 !important;
+  color: var(--fn-fg, #263349);
+}
+
+@mixin empty-block-text {
+  max-width: 440px;
+  font-size: 14px !important;
+  line-height: 21px !important;
+  color: var(--fn-fg-light, #506586) !important;
+}
+
+// The selected state of chips, segments, tabs and menu items (GEN rule 8).
+@mixin control-selected {
+  @include design-language {
+    background: var(--dl-selected);
+    color: var(--dl-selected-fg);
+    box-shadow: none;
+  }
+}
+
+// One focus ring for every RC-owned interactive part (GEN rule 10); replaces the part's own outline.
+@mixin focus-ring {
+  @include design-language {
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--dl-ring);
+    }
+  }
+}
+
+// The highlight: a yellow fill with dark text, for counts, pills and badges that need the owner (GEN rule 13).
+// Never next to review stars, never for errors, never the main action on white.
+@mixin highlight-fill {
+  @include design-language {
+    background: var(--dl-hi);
+    color: var(--dl-hi-on);
+  }
+}

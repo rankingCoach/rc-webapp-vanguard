@@ -1,0 +1,15 @@
+// Stacking levels above the Ado windows. The windows start at AGENT_WINDOW_BASE_Z_INDEX
+// (components/agent/helpers/agent-windows.store.ts) — keep the base here in step with it. The ceiling is 2147483647.
+$ado-window-base-z-index: 2147483004;
+
+// The Ado chat's full-window file drop overlay (FileDropOverlay `aboveAdoWindows`): over every Ado window and the cards
+// stacked with them, so a drag or the "+" lands on it wherever the pointer is.
+$file-drop-overlay-above-ado-windows-z-index: $ado-window-base-z-index + 500;
+
+// The drop hint of an open Ado chat (FileDropOverlay `belowAdoWindows`): over the page and everything on it, under the
+// Ado windows, so the chat that takes the files stays in view on top of it.
+$file-drop-overlay-below-ado-windows-z-index: $ado-window-base-z-index - 1;
+
+// Vanguard's snackbar: over everything, the Ado windows and the file drop overlay included, so a toast raised from an
+// open Ado chat is seen (MUI's own level, 1400, lies far below the Ado windows).
+$snackbar-above-ado-windows-z-index: $ado-window-base-z-index + 600;

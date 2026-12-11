@@ -7,5 +7,13 @@
   color: var(--a1-500);
   gap: 5px;
   padding: 2px 12px;
+}
+
+.ai-pill-contain {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
   height: fit-content;
+  width: max-content; /* Ensures it only takes the space of the text */
+  white-space: nowrap; /* Prevent text from breaking */
 }

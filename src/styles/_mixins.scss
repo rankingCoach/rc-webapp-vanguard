@@ -2,6 +2,24 @@
 
 @import "@styles/color-functions";
 
+// Re-points a semantic palette (`--product-color50` …) at a theme palette (`--p50` …). Emits custom properties only.
+@mixin use-palette($from, $semantic: "product-color") {
+  --#{$semantic}50: var(--#{$from}50);
+  --#{$semantic}100: var(--#{$from}100);
+  --#{$semantic}200: var(--#{$from}200);
+  --#{$semantic}300: var(--#{$from}300);
+  --#{$semantic}400: var(--#{$from}400);
+  --#{$semantic}500: var(--#{$from}500);
+  --#{$semantic}600: var(--#{$from}600);
+  --#{$semantic}700: var(--#{$from}700);
+  --#{$semantic}800: var(--#{$from}800);
+  --#{$semantic}-accent50: var(--#{$from}-accent50);
+  --#{$semantic}-accent200: var(--#{$from}-accent200);
+  --#{$semantic}-accent400: var(--#{$from}-accent400);
+  --#{$semantic}-accent600: var(--#{$from}-accent600);
+  --#{$semantic}-accent800: var(--#{$from}-accent800);
+}
+
 @mixin rgba-background($hexcolor, $opacity) {
   background-color: rc_transparent($hexcolor, $opacity);
 }
