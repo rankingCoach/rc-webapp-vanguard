@@ -74,3 +74,23 @@ it('reports outside press and leaves the open state with its host', async () => 
   rerender(<DropdownMenu open={false} items={items} onOpenChange={onOpenChange} />);
   expect(container.querySelector('[data-slot="dropdown-menu"]')).not.toHaveAttribute('data-open');
 });
+
+it.each([false, true])('allows native Tab navigation without a close handler (shift %s)', (shiftKey) => {
+  render(<DropdownMenu open items={items} />);
+  const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+  fireEvent(screen.getByRole('menuitem'), event);
+  expect(event.defaultPrevented).toBe(false);
+});
+
+it('allows native outside clicks without a close handler', async () => {
+  render(
+    <>
+      <button type="button">Outside</button>
+      <DropdownMenu open items={items} />
+    </>,
+  );
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+  fireEvent(screen.getByRole('button', { name: 'Outside' }), event);
+  expect(event.defaultPrevented).toBe(false);
+});

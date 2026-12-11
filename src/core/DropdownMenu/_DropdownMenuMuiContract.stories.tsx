@@ -3,7 +3,7 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-
+import { userEvent as browserUserEvent } from 'vitest/browser';
 import { DropdownMenu, DropdownMenuProps } from './DropdownMenu';
 
 /**
@@ -30,7 +30,12 @@ const Harness = (props: Partial<DropdownMenuProps>) => {
   const anchorRef = useRef<HTMLButtonElement>(null);
   return (
     <div style={{ padding: 160, display: 'flex', justifyContent: 'center' }}>
-      <button ref={anchorRef} data-testid={'anchor'} style={{ width: 140, height: 36 }} onClick={() => setIsOpen((v) => !v)}>
+      <button
+        ref={anchorRef}
+        data-testid={'anchor'}
+        style={{ width: 140, height: 36 }}
+        onClick={() => setIsOpen((v) => !v)}
+      >
         {'Dropdown'}
       </button>
       <button data-testid={'outside'}>{'outside'}</button>
@@ -202,5 +207,42 @@ export const ClickAwayCloses: Story = {
 
     await userEvent.click(within(canvasElement).getByTestId('outside'));
     await waitClosed();
+  },
+};
+
+const outsideClose = fn();
+
+export const KeyboardOutsidePress: Story = {
+  render: () => (
+    <>
+      <button type="button">Outside keyboard target</button>
+      <DropdownMenu open items={[{ title: 'Menu item' }]} onOpenChange={outsideClose} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Outside keyboard target' });
+    await within(document.body).findByRole('menu');
+    outsideClose.mockClear();
+    button.focus();
+    await browserUserEvent.keyboard('{Enter}');
+    await expect(outsideClose).toHaveBeenNthCalledWith(
+      1,
+      false,
+      expect.objectContaining({
+        reason: 'outside-press',
+        source: 'keyboard',
+        event: expect.objectContaining({ key: 'Enter' }),
+      }),
+    );
+    await browserUserEvent.keyboard('[Space]');
+    await expect(outsideClose).toHaveBeenNthCalledWith(
+      2,
+      false,
+      expect.objectContaining({
+        reason: 'outside-press',
+        source: 'keyboard',
+        event: expect.objectContaining({ key: ' ' }),
+      }),
+    );
   },
 };
