@@ -1,0 +1,72 @@
+@import "@styles/spacings";
+
+.noImage {
+  background-color: var(--fn-divider-gl);
+  height: $x9 * 2;
+}
+
+.fotoLayout2 {
+  width: 100%;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $x0_25;
+}
+
+.fotoLayout3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: $x0_25;
+}
+
+.xFotoLayout3 {
+  display: flex;
+  gap: $x0_25;
+
+  .leftCol, .rightCol {
+    flex: 1;
+  }
+}
+
+.xFotoLayout4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: $x0_25;
+}
+
+.fotoLayoutColumn {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_25;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.fullBorderRadius {
+  border-radius: $x1;
+}
+
+.roundTopLeft {
+  border-top-left-radius: $x1;
+}
+
+.roundBottomLeft {
+  border-bottom-left-radius: $x1;
+}
+
+.roundTopRight {
+  border-top-right-radius: $x1;
+}
+
+.roundBottomRight {
+  border-bottom-right-radius: $x1;
+}
+
+.width100 {
+  width: 100%;
+}
