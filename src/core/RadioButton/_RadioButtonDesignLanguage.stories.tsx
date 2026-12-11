@@ -23,7 +23,7 @@ export const CheckedAccentAndLabelFocus: Story = {
   render: () => (
     <>
       <div style={{ '--fn-bg-cta': 'initial', '--fn-bg-cta-hov': 'initial' } as CSSProperties}>
-        <RadioButton {...common} inputName="accent" labelText={<span tabIndex={0}>Accent</span>} value="accent" />
+        <RadioButton {...common} inputName="accent" labelText="Accent" value="accent" />
       </div>
       <div style={{ '--fn-bg-cta': '#123456' } as CSSProperties}>
         <RadioButton {...common} inputName="themed" labelText="Themed" value="themed" />
@@ -40,7 +40,7 @@ export const CheckedAccentAndLabelFocus: Story = {
     await expect(dial(canvas.getByText('Themed')).borderTopColor).toBe('rgb(18, 52, 86)');
 
     await userEvent.tab();
-    await expect(accent).toHaveFocus();
+    await expect(canvas.getByRole('radio', { name: 'Accent' })).toHaveFocus();
     await waitFor(() => {
       expect(dial(accent).boxShadow).toBe(reference.boxShadow);
       expect(dial(accent).outlineStyle).toBe('solid');

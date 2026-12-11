@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { RadioButton, RadioData } from "../RadioButton";
-import { within, expect, userEvent } from "storybook/test";
+import { within, expect } from "storybook/test";
+import { userEvent as browserUserEvent } from "vitest/browser";
 import { Story } from "./_RadioButton.default";
 
 export const InteractiveGroup: Story = {
@@ -45,9 +46,16 @@ export const InteractiveGroup: Story = {
 
     // Click option 2
     const option2Label = canvas.getByText("Option 2");
-    await userEvent.click(option2Label);
+    await browserUserEvent.click(option2Label);
+    await expect(getComputedStyle(option2.nextElementSibling!, "::before").outlineStyle).toBe("none");
 
     const selectedText = canvas.getByText("Selected: option2");
     await expect(selectedText).toBeInTheDocument();
+
+    await browserUserEvent.keyboard("{ArrowRight}");
+    const option3 = canvas.getByTestId("radio-option3");
+    await expect(option3).toHaveFocus();
+    await expect(option3).toBeChecked();
+    await expect(canvas.getByText("Selected: option3")).toBeInTheDocument();
   },
 };

@@ -66,8 +66,7 @@ export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<Va
         <input
           data-testid={testId}
           className={'RadioButton-input'}
-          hidden={true}
-          // name={inputName+M}
+          name={inputName}
           type={'radio'}
           value={value as any as string}
           checked={checked}
