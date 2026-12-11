@@ -1,3 +1,4 @@
+import type { ListPageListBinding } from "@common/ListPage/ListPage";
 
 
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
@@ -9,8 +10,6 @@ import { Switch } from '@vanguard/Switch/Switch';
 import React from "react";
 import styles from "./ListPageSwitchGroup.module.scss";
 
-import { useSelector } from "react-redux";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
 import {
   ListPageCheckboxFilter,
   ListPageCheckboxFilterOption,
@@ -22,25 +21,21 @@ import { classNames } from "@helpers/classNames";
 
 
 
-export interface ListPageSwitchGroupProps {
+export interface ListPageSwitchGroupProps extends ListPageListBinding {
   filter: ListPageSwitchFilter;
-  reducer?: any;
-  slice?: any;
   skipSetFiltersModified?: boolean;
 }
 
 export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
-  const { filter, reducer, slice, skipSetFiltersModified = false } = props;
-  const { setByPath, setFiltersModified } = slice;
-  const reducerValue = useSelector(reducer) as any;
-  const dispatch = useAppDispatch();
+  const { filter, listState, listActions, skipSetFiltersModified = false } = props;
+  const reducerValue = (listState ?? {}) as any;
 
   const handleFilterChanges = (option: ListPageSwitchFilterOption, value: boolean) => {
-    dispatch(setByPath({ path: `filters.${filter.queryParam}.${option.name}`, value }));
+    listActions?.setFilter(`${filter.queryParam}.${option.name}`, value);
 
     // Set filters as modified when a switch is toggled
-    if (setFiltersModified && !skipSetFiltersModified) {
-      dispatch(setFiltersModified(true));
+    if (listActions && !skipSetFiltersModified) {
+      listActions.setFiltersModified(true);
     }
   };
 

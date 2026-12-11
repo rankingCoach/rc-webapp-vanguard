@@ -1,10 +1,6 @@
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
 import { useCallback, useEffect, useState } from "react";
 
-/** The two actions of a list page's slice this hook needs (every ListPage slice has them through `genAll`). */
-type ListPageFiltersSlice = {
-  setFiltersModified?: (filtersModified: boolean) => { type: string; payload: boolean };
-};
+import type { ListPageListActions } from "@common/ListPage/ListPage";
 
 /**
  * Applies filters a control wrote straight into the list's slice (the quick filter of P11, the reset of P12): marks
@@ -13,8 +9,7 @@ type ListPageFiltersSlice = {
  * fetch with the old ones. Used by ListPage, the parent of ListPageActions: its effect runs after the filter row's
  * effect, which marks every filter change as modified, so "Apply filters" stays disabled after a quick filter.
  */
-export const useApplyListPageFilters = (refreshFunction: () => void, slice?: ListPageFiltersSlice) => {
-  const dispatch = useAppDispatch();
+export const useApplyListPageFilters = (refreshFunction: () => void, listActions?: ListPageListActions) => {
   const [isApplyPending, setIsApplyPending] = useState(false);
 
   useEffect(() => {
@@ -22,11 +17,9 @@ export const useApplyListPageFilters = (refreshFunction: () => void, slice?: Lis
       return;
     }
     setIsApplyPending(false);
-    if (slice?.setFiltersModified) {
-      dispatch(slice.setFiltersModified(false));
-    }
+    listActions?.setFiltersModified(false);
     refreshFunction();
-  }, [isApplyPending, dispatch, refreshFunction, slice]);
+  }, [isApplyPending, refreshFunction, listActions]);
 
   return useCallback(() => setIsApplyPending(true), []);
 };

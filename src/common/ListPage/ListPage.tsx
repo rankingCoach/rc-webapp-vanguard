@@ -12,13 +12,11 @@ import {
   buildListPageFiltersWithoutNarrowingFilters,
   hasActiveListPageFilters,
 } from "@common/ListPage/list-page-active-filters";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
 import { useHasDesignLanguageAttribute } from "@helpers/is-design-language";
 import { useScrollToTop } from "@helpers/scroll-to-top";
 import { ListPageFilters } from "@common/ListPage/ListPageFilters/ListPageFilters";
 import React, { useEffect, useRef } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
-import { useSelector } from "react-redux";
 import { AssetPreloader } from '@vanguard/AssetPreloader/AssetPreloader';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
@@ -53,8 +51,8 @@ export type ListPageCheckboxes = {
   queryParam: string;
 };
 
-/** Shape read off a list page's reducer slice by ListPage / ListPageHeader / ListPageActions. */
-export type ListPageReducerState = {
+/** The list's state ListPage and its parts read (an rc-webapp container maps its slice to it). */
+export type ListPageListState = {
   initialLoad?: boolean;
   itemsRequestLoading?: boolean;
   /** The last list request failed (P13: under the design language ListPage shows the list error with "Try again"). */
@@ -63,20 +61,32 @@ export type ListPageReducerState = {
   filtersModified?: boolean;
 };
 
+/** The writes ListPage and its parts make; `setFilter` takes the dotted path under `filters` (`status.published`). */
+export type ListPageListActions = {
+  setFilter: (path: string, value: unknown) => void;
+  setFilters: (filters: Record<string, any>) => void;
+  setFiltersModified: (filtersModified: boolean) => void;
+};
+
+/** The list's state and actions, as every ListPage part takes them. */
+export type ListPageListBinding = {
+  listState?: ListPageListState;
+  listActions?: ListPageListActions;
+};
+
 /**
  * What ListPage hands the quick filter (P11): the list's state and actions, and `applyFilters`, which marks the filters
  * the quick filter just wrote as applied and refreshes the list with them (the panel's checkboxes wait for "Apply
  * filters"; a quick filter applies at once).
  */
 export type ListPageQuickFilterProps = {
-  reducer?: (state: any) => ListPageReducerState;
-  slice?: any;
+  listState: ListPageListState;
+  listActions?: ListPageListActions;
   applyFilters: () => void;
 };
 
-/** Fallback selector for list pages with no reducer slice (e.g. a static empty state). */
-const NO_LIST_PAGE_REDUCER_STATE: ListPageReducerState = {};
-export const selectNoListPageReducerState = (): ListPageReducerState => NO_LIST_PAGE_REDUCER_STATE;
+/** The state of a list page with no list behind it (e.g. a static empty state). */
+export const NO_LIST_PAGE_STATE: ListPageListState = {};
 
 export type ListPageProps<ItemType> = {
   testId?: string;
@@ -86,8 +96,8 @@ export type ListPageProps<ItemType> = {
   subTitle: string;
   filters?: ListPageFilters;
   items?: ItemType[];
-  reducer?: (state: any) => ListPageReducerState;
-  slice?: any;
+  listState?: ListPageListState;
+  listActions?: ListPageListActions;
   emptyState?: boolean;
   emptyTitle?: React.ReactNode;
   emptySubtitle?: React.ReactNode;
@@ -123,7 +133,7 @@ export type ListPageProps<ItemType> = {
      * A one-tap filter (a segment) above the filter row, only under the design language and below 768 px (P11, SWP-23).
      * A component, like `Card`: ListPage passes it the list's state and `applyFilters`.
      */
-    quickFilter?: React.ComponentType<ListPageQuickFilterProps>;
+    quickFilter?: (props: ListPageQuickFilterProps) => React.ReactNode;
   };
   /**
    * Under the design language the filter button reads "Filter" at every width (GST-56, SWP-13). Without it the short
@@ -197,21 +207,20 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
     showEndMessage = true,
     scrollToTopOnLoad,
     slots,
-    slice,
+    listActions,
     scrollableTargetId,
     disableInfiniteScroll = false,
     hidePageHeader = false,
     layout = "panel",
     ...rest
   } = props;
-  const { filters, reducer, noMatchTitle, noMatchText, noMatchActionLabel, onResetFilters } = props;
+  const { filters, noMatchTitle, noMatchText, noMatchActionLabel, onResetFilters } = props;
 
-  const dispatch = useAppDispatch();
   const scrollToTopFn = useScrollToTop();
   const ref = useRef(null);
-  const applyFilters = useApplyListPageFilters(refreshFunction, slice);
+  const applyFilters = useApplyListPageFilters(refreshFunction, listActions);
   const hasDesignLanguage = useHasDesignLanguageAttribute();
-  const listState = useSelector(reducer ?? selectNoListPageReducerState);
+  const listState = props.listState ?? NO_LIST_PAGE_STATE;
 
   useEffect(() => {
     if (ref && scrollToTopOnLoad) {
@@ -223,12 +232,12 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
   // Clear filters when leaving the page
   useEffect(() => {
     return () => {
-      if (slice?.setByPath) {
-        dispatch(slice.setByPath({ path: "filters", value: {} }));
-        dispatch(slice.setFiltersModified(false));
+      if (listActions) {
+        listActions.setFilters({});
+        listActions.setFiltersModified(false);
       }
     };
-  }, [slice, dispatch]);
+  }, [listActions]);
   /**
    * No data
    */
@@ -261,15 +270,10 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
       onResetFilters();
       return;
     }
-    if (!slice?.setByPath) {
+    if (!listActions) {
       return;
     }
-    dispatch(
-      slice.setByPath({
-        path: "filters",
-        value: buildListPageFiltersWithoutNarrowingFilters(filters, listState?.filters),
-      }),
-    );
+    listActions.setFilters(buildListPageFiltersWithoutNarrowingFilters(filters, listState?.filters));
     applyFilters();
   };
 

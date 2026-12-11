@@ -3,9 +3,8 @@ import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Render } from '@vanguard/Render/Render';
 import React from "react";
 import styles from "../ListPageHeaderWithActions.module.scss";
-import { ListPageProps, selectNoListPageReducerState } from "@common/ListPage/ListPage";
+import { ListPageProps, NO_LIST_PAGE_STATE } from "@common/ListPage/ListPage";
 import { FlatPage } from "@common/FlatPage/FlatPage";
-import { useSelector } from "react-redux";
 
 export type ListPageHeaderProps<T> = ListPageProps<T> & {
   testId?: string;
@@ -19,14 +18,14 @@ export const ListPageHeader = <T,>(props: ListPageHeaderProps<T>) => {
     title,
     subTitle,
     action,
-    reducer,
+    listState,
     headerAdditionalInformation,
     headerCustomSection,
     replacements,
     children,
   } = props;
 
-  const reducerValue = useSelector(reducer ?? selectNoListPageReducerState);
+  const reducerValue = listState ?? NO_LIST_PAGE_STATE;
   const initialLoad = !!(reducerValue?.initialLoad ?? false);
 
   return (

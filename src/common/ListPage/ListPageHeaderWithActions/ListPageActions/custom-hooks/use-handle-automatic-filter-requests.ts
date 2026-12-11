@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
 import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
-import { useRetrieveQueryParamsFiltersFromState } from "@components/engagement/EngagementPosts/EngagementPostsList/custom-hooks/use-get-filters-from-state";
+import { convertStateFiltersToQueryParams } from "@common/ListPage/list-page-filters-query";
 
 export const useHandleAutomaticFilterRequests = (
   filters: any,
   onShouldRefresh: () => any,
   reducerValue: Record<any, any>,
 ) => {
-  const dispatch = useAppDispatch();
   // Track previous filters query to detect changes in specific filters
   const [prevFiltersQuery, setPrevFiltersQuery] = useState<string | null>(null);
-  const filtersQuery = useRetrieveQueryParamsFiltersFromState(filters, reducerValue);
+  const filtersQuery = convertStateFiltersToQueryParams(filters.elements, reducerValue);
 
   useEffect(() => {
     if (filtersQuery === prevFiltersQuery) {

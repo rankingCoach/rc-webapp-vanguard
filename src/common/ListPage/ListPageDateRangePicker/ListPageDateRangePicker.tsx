@@ -1,28 +1,27 @@
+import type { ListPageListBinding } from "@common/ListPage/ListPage";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import styles from "./ListPageDateRangePicker.module.scss";
 import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPageDateRangeFilter";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
 import { DateRangePicker, DateRangePickerProps, DateRangePickerReturn, DateRangePickerState } from '@vanguard/DateRangePicker/DateRangePicker';
-import moment from "moment";
-import { useSelector } from "react-redux";
+import { parseLegacy, parseWithFormat } from "@helpers/_internal/legacy-date";
+import { endOfDay, startOfDay } from "date-fns";
 import { formatForStore } from "@helpers/date-helpers";
 import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
 
-export interface ListPageDateRangePickerProps {
+/** `moment(value, "YYYY-MM-DD")`: a missing bound reads as an invalid date, as moment's did. */
+const readStoreDay = (value?: string | null): Date =>
+  typeof value === "string" ? parseWithFormat(value, "YYYY-MM-DD") : parseLegacy(null);
+
+export interface ListPageDateRangePickerProps extends ListPageListBinding {
   filter?: ListPageDateRangeFilter;
-  reducer?: any;
-  slice?: any;
 }
 
 export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => {
-  const { filter, reducer, slice } = props;
-
-  const { setByPath } = slice;
+  const { filter, listState, listActions } = props;
 
   const [dateRangePickerProps, setRangePickerProps] = useState<DateRangePickerProps>();
-  const reducerValue = useSelector(reducer) as any; // TODO fix reducer typings
+  const reducerValue = (listState ?? {}) as any;
   const { filters: stateFilters, created } = reducerValue;
-  const dispatch = useAppDispatch();
 
   const isDisabled = useFilterDisabledState(
     filter?.disabled,
@@ -38,22 +37,17 @@ export const ListPageDateRangePicker = (props: ListPageDateRangePickerProps) => 
 
     // Only dispatch if we have both dates selected
     if ((startDate && endDate) || (!startDate && !endDate)) {
-      dispatch(
-        setByPath({
-          path: `filters.${filter?.queryParam}`,
-          value: {
-            from: startDate ? formatForStore(moment(startDate).local().startOf("day")) : null,
-            to: endDate ? formatForStore(moment(endDate).local().endOf("day")) : null,
-          },
-        }),
-      );
+      listActions?.setFilter(filter.queryParam, {
+        from: startDate ? formatForStore(startOfDay(parseLegacy(startDate))) : null,
+        to: endDate ? formatForStore(endOfDay(parseLegacy(endDate))) : null,
+      });
     }
   };
 
   useEffect(() => {
     setRangePickerProps({
-      startDate: stateFilters.created ? moment(stateFilters.created?.from, "YYYY-MM-DD").toDate() : undefined,
-      endDate: stateFilters.created ? moment(stateFilters.created?.to, "YYYY-MM-DD").toDate() : undefined,
+      startDate: stateFilters.created ? readStoreDay(stateFilters.created?.from) : undefined,
+      endDate: stateFilters.created ? readStoreDay(stateFilters.created?.to) : undefined,
       disabled: isDisabled,
     });
   }, [filter, isDisabled, stateFilters]);

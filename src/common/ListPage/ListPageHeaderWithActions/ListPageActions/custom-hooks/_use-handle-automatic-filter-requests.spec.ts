@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 // import { describe, it, expect, vi, beforeEach } from "vitest";
-import { vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useHandleAutomaticFilterRequests } from "./use-handle-automatic-filter-requests";
 import { ListPageFilterType } from "@common/ListPage/ListPageFilters/ListPageFilter";
 import { ListPageSwitchFilter } from "@common/ListPage/ListPageFilters/ListPageSwitchFilter";
@@ -11,16 +11,11 @@ import { ListPageDateRangeFilter } from "@common/ListPage/ListPageFilters/ListPa
 import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
 
 // Mock dependency
-vi.mock("@components/engagement/EngagementPosts/EngagementPostsList/custom-hooks/use-get-filters-from-state", () => ({
-  useRetrieveQueryParamsFiltersFromState: vi.fn(),
+vi.mock("@common/ListPage/list-page-filters-query", () => ({
+  convertStateFiltersToQueryParams: vi.fn(),
 }));
 
-// Mock the useAppDispatch hook
-vi.mock("@custom-hooks/use-app-dispatch", () => ({
-  useAppDispatch: () => vi.fn(),
-}));
-
-import { useRetrieveQueryParamsFiltersFromState } from "@components/engagement/EngagementPosts/EngagementPostsList/custom-hooks/use-get-filters-from-state";
+import { convertStateFiltersToQueryParams as useRetrieveQueryParamsFiltersFromState } from "@common/ListPage/list-page-filters-query";
 import { renderHook } from "@testing-library/react";
 
 describe("useHandleAutomaticFilterRequests", () => {

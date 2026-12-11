@@ -1,11 +1,10 @@
+import type { ListPageListBinding } from "@common/ListPage/ListPage";
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { Render } from '@vanguard/Render/Render';
 
 import React from "react";
 import styles from "./ListPageCheckboxGroup.module.scss";
-import { useSelector } from "react-redux";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
 import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from "@globalStyles";
 
 import { classNames } from "@helpers/classNames";
@@ -16,29 +15,25 @@ import {
 } from "@common/ListPage/ListPageFilters/ListPageCheckboxFilter";
 import { useFilterDisabledState } from "@custom-hooks/useFilterDisabledState";
 
-export interface ListPageCheckboxGroupProps<T> {
+export interface ListPageCheckboxGroupProps<T> extends ListPageListBinding {
   filter: ListPageCheckboxFilter<T>;
-  reducer?: any;
-  slice?: any;
   skipSetFiltersModified?: boolean;
 }
 
 export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) => {
-  const { filter, reducer, slice, skipSetFiltersModified = false } = props;
-  const { setByPath, setFiltersModified } = slice;
-  const reducerValue = useSelector(reducer) as any;
-  const dispatch = useAppDispatch();
+  const { filter, listState, listActions, skipSetFiltersModified = false } = props;
+  const reducerValue = (listState ?? {}) as any;
   const filtersState = reducerValue?.["filters"];
   const isLoading = reducerValue?.["itemsRequestLoading"];
 
   const isDisabledInternal = useFilterDisabledState(filter.disabled, filtersState, isLoading);
 
   const handleFilterChanges = (option: ListPageCheckboxFilterOption<T>, value: boolean) => {
-    dispatch(setByPath({ path: `filters.${filter.queryParam}.${option.name}`, value }));
+    listActions?.setFilter(`${filter.queryParam}.${option.name}`, value);
 
     // Set filters as modified when a checkbox is toggled
-    if (setFiltersModified && !skipSetFiltersModified) {
-      dispatch(setFiltersModified(true));
+    if (listActions && !skipSetFiltersModified) {
+      listActions.setFiltersModified(true);
     }
   };
 

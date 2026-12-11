@@ -1,6 +1,5 @@
-import { ListPageProps, selectNoListPageReducerState } from "@common/ListPage/ListPage";
+import { ListPageProps, NO_LIST_PAGE_STATE } from "@common/ListPage/ListPage";
 import React from "react";
-import { useSelector } from "react-redux";
 import { PageSection, PageSectionRoundedEdges } from "@common/PageSection/PageSection";
 import { ListPageActions } from "./ListPageActions/ListPageActions";
 import { ListPageHeader } from "./ListPageHeader/ListPageHeader";
@@ -9,9 +8,9 @@ export type ListPageHeaderWithActionsProps<T> = ListPageProps<T> & {
   testId?: string;
 };
 export const ListPageHeaderWithActions = <T,>(props: ListPageHeaderWithActionsProps<T>) => {
-  const { title, filters = { elements: [], automaticRequest: false }, reducer, layout = "panel" } = props;
+  const { title, filters = { elements: [], automaticRequest: false }, listState, layout = "panel" } = props;
 
-  const reducerValue = useSelector(reducer ?? selectNoListPageReducerState);
+  const reducerValue = listState ?? NO_LIST_PAGE_STATE;
   const initialLoad = !!(reducerValue?.initialLoad ?? false);
 
   if (!title && !filters.elements.length) {

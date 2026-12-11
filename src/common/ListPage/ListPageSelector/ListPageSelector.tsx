@@ -1,21 +1,16 @@
+import type { ListPageListBinding } from "@common/ListPage/ListPage";
 import { useEffect, useState } from "react";
 import styles from "./ListPageSelector.module.scss";
-import { useAppDispatch } from "@custom-hooks/use-app-dispatch";
-import { useSelector } from "react-redux";
 import { ListPageSelectorFilter } from "@common/ListPage/ListPageFilters/ListPageSelectorFilter";
 import { Select, SelectOnChange, SelectOptionProp } from '@vanguard/Select/Select';
 
-export interface ListPageSelectorProps {
+export interface ListPageSelectorProps extends ListPageListBinding {
   filter?: ListPageSelectorFilter<any>;
-  reducer?: any;
-  slice?: any;
 }
 
 export const ListPageSelector = (props: ListPageSelectorProps) => {
-  const { filter, reducer, slice } = props;
-  const { setByPath } = slice;
-  const dispatch = useAppDispatch();
-  const reducerValue = useSelector(reducer) as any;
+  const { filter, listState, listActions } = props;
+  const reducerValue = (listState ?? {}) as any;
 
   const [value, setValue] = useState<string>("");
 
@@ -23,12 +18,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
     if (!filter) return;
     const newVal = event.target.value;
     setValue(newVal);
-    dispatch(
-      setByPath({
-        path: `filters.${filter.queryParam}`,
-        value: newVal,
-      }),
-    );
+    listActions?.setFilter(filter.queryParam, newVal);
   };
 
   useEffect(() => {
@@ -38,12 +28,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
     if (!storeValue && filter.options.length > 0) {
       const defaultVal = filter.options[0].value;
       setValue(defaultVal);
-      dispatch(
-        setByPath({
-          path: `filters.${filter.queryParam}`,
-          value: defaultVal,
-        }),
-      );
+      listActions?.setFilter(filter.queryParam, defaultVal);
     } else {
       setValue(storeValue);
     }
