@@ -3,8 +3,14 @@ import { useHover } from '@custom-hooks/use-hover';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { parseCssVariable } from '../../helpers/css-variables-parser';
-import { Star } from './Star/Star';
-import { StarValueChangedEvent, StarValueChangedEventHandler } from './Star/Star.types';
+import {
+  detailsFromEvent,
+  type NonCancelableChangeDetails,
+  type ValueChangeHandler,
+  withoutCancel,
+} from '../../primitives/core/change-details';
+import { StarView } from './Star/Star';
+import type { StarValueChangedEvent } from './Star/Star.types';
 import styles from './StarRating.module.scss';
 
 export interface StarRatingProps {
@@ -18,11 +24,11 @@ export interface StarRatingProps {
   maxNumberOfStars?: number;
   isBlurred?: boolean;
   step?: number;
-  onChange?: StarValueChangedEventHandler;
+  onValueChange?: ValueChangeHandler<number, NonCancelableChangeDetails<'item-press'>>;
 }
 
 export const StarRating = (props: StarRatingProps) => {
-  const { size, maxNumberOfStars = 5, isBlurred, readonly = true, step = 0.5, onChange } = props;
+  const { size, maxNumberOfStars = 5, isBlurred, readonly = true, step = 0.5, onValueChange } = props;
   let { value = 0, color, bgColor, bgHoverColor } = props;
   color = parseCssVariable(color);
   bgColor = parseCssVariable(bgColor);
@@ -50,10 +56,13 @@ export const StarRating = (props: StarRatingProps) => {
       ? Math.ceil(event.value + index)
       : Math.min(Math.ceil((event.value + index) / step) * step, maxNumberOfStars);
 
-  const handleChange = (event: StarValueChangedEvent, index: number) => {
-    if (readonly || !onChange) return;
+  const handleChange = (value: StarValueChangedEvent, index: number, event: React.MouseEvent) => {
+    if (readonly || !onValueChange) return;
 
-    onChange({ value: getRatingValueFromEvent(event, index) });
+    onValueChange(
+      getRatingValueFromEvent(value, index),
+      withoutCancel(detailsFromEvent('item-press', event)) as NonCancelableChangeDetails<'item-press'>,
+    );
     setIsHoverInteractionEnabled(false);
     setHoverValue(0);
     if (reEnableTimer.current) clearTimeout(reEnableTimer.current);
@@ -80,7 +89,7 @@ export const StarRating = (props: StarRatingProps) => {
     <div data-slot={'star-rating'} data-readonly={dataFlag(readonly)} className={starRatingClassName} ref={container} data-testid="star-rating" data-rating={value}>
       {[...Array(maxNumberOfStars)].map((item, index) => {
         return (
-          <Star
+          <StarView
             key={index}
             index={index}
             color={color}
@@ -91,7 +100,7 @@ export const StarRating = (props: StarRatingProps) => {
             hoverValue={extractUniqueValue(hoverValue, index)}
             isBlurred={isBlurred}
             readonly={readonly}
-            onChange={(e) => handleChange(e, index)}
+            onChange={(value, event) => handleChange(value, index, event)}
             onHoverUpdate={(e) => handleHoverChange(e, index)}
           />
         );

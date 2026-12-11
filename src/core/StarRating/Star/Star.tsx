@@ -5,7 +5,7 @@ import { dataFlag } from '@helpers/data-attributes';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { StyledSVG } from '../../StyledSVG/StyledSVG';
-import { StarValueChangedEventHandler } from './Star.types';
+import type { StarValueChangedEvent, StarValueChangedEventHandler } from './Star.types';
 
 interface Props {
   /**
@@ -25,7 +25,15 @@ interface Props {
   onHoverUpdate?: StarValueChangedEventHandler;
 }
 
-export const Star = (props: Props) => {
+export const Star = ({ onChange, ...props }: Props) => (
+  <StarView {...props} onChange={onChange && ((value) => onChange(value))} />
+);
+
+type StarViewProps = Omit<Props, 'onChange'> & {
+  onChange?: (value: StarValueChangedEvent, event: React.MouseEvent) => void;
+};
+
+export const StarView = (props: StarViewProps) => {
   const { index, color, bgColor, bgHoverColor, isBlurred, readonly = true, onChange, onHoverUpdate } = props;
   let { size = 16.82, value = 0.5, hoverValue = 0 } = props;
   const star = useRef<HTMLSpanElement>(null);
@@ -70,7 +78,7 @@ export const Star = (props: Props) => {
       return;
     }
 
-    onChange({ value: getValueFromMousePosition(event) });
+    onChange({ value: getValueFromMousePosition(event) }, event);
   };
 
   const handleMouseOver: React.MouseEventHandler = (event) => {
