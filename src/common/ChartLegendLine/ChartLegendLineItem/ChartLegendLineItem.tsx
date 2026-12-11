@@ -1,4 +1,5 @@
 import styles from '../ChartLegendLine.module.scss';
+import { withChartSeriesFallback } from '@vanguard/Charts/chart-series-colors';
 import { Text } from '@vanguard/Text/Text';
 import type { CSSProperties } from 'react';
 import type { ChartLegendSeries } from '../chart-legend-line.types';
@@ -13,7 +14,7 @@ export const ChartLegendLineItem = (props: ChartLegendLineItemProps) => {
   const { series, testId } = props;
   const { label, labelReplacements, translateLabel = true, value, color } = series;
   // the colour is data (the series), so it travels as a custom property, not as a class
-  const dotStyle = { '--chart-legend-dot': color ?? 'var(--sc-charts-01)' } as CSSProperties;
+  const dotStyle = { '--chart-legend-dot': withChartSeriesFallback(color ?? 'var(--sc-charts-01)') } as CSSProperties;
 
   return (
     <li data-slot="chart-legend-line-item" data-testid={testId} className={styles.item}>

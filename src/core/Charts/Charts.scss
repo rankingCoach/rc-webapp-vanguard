@@ -1,0 +1,33 @@
+@import '@styles/design-language';
+
+#{$design-language-selector} {
+  --vanguard-chart-01: var(--sc-charts-01, var(--vgk-charts-series-one-color, #006a85));
+  --vanguard-chart-01-rgb: var(--sc-charts-01-rgb, var(--vgk-charts-series-one-rgb, 0, 106, 133));
+  --vanguard-chart-01-op10: var(--sc-charts-01-op10, var(--vgk-charts-series-one-soft, rgba(0, 106, 133, 0.1)));
+  --vanguard-chart-01-op50: var(--sc-charts-01-op50, var(--vgk-charts-series-one-half, rgba(0, 106, 133, 0.5)));
+
+  --vanguard-chart-02: var(--sc-charts-02, var(--vgk-charts-series-two-color, #7b4fd6));
+  --vanguard-chart-02-rgb: var(--sc-charts-02-rgb, var(--vgk-charts-series-two-rgb, 123, 79, 214));
+  --vanguard-chart-02-op10: var(--sc-charts-02-op10, var(--vgk-charts-series-two-soft, rgba(123, 79, 214, 0.1)));
+  --vanguard-chart-02-op50: var(--sc-charts-02-op50, var(--vgk-charts-series-two-half, rgba(123, 79, 214, 0.5)));
+
+  --vanguard-chart-03: var(--sc-charts-03, var(--vgk-charts-series-three-color, #00ace7));
+  --vanguard-chart-03-rgb: var(--sc-charts-03-rgb, var(--vgk-charts-series-three-rgb, 0, 172, 231));
+  --vanguard-chart-03-op10: var(--sc-charts-03-op10, var(--vgk-charts-series-three-soft, rgba(0, 172, 231, 0.1)));
+  --vanguard-chart-03-op50: var(--sc-charts-03-op50, var(--vgk-charts-series-three-half, rgba(0, 172, 231, 0.5)));
+
+  :is([data-slot="area-chart"], [data-slot="bar-chart"], [data-slot="hsb-chart"], [data-slot="line-chart"]) {
+    .apexcharts-gridline,
+    .apexcharts-grid-borders line,
+    .apexcharts-xaxis-tick,
+    .apexcharts-yaxis-tick {
+      stroke: var(--vgk-charts-grid-stroke, currentColor);
+    }
+
+    .apexcharts-xaxis-label,
+    .apexcharts-yaxis-label {
+      fill: var(--fn-fg-light, var(--vgk-charts-axis-label-color, #506586));
+      font-size: var(--vgk-charts-axis-label-size, 12px);
+    }
+  }
+}

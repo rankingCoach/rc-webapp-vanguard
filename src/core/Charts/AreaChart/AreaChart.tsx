@@ -1,3 +1,5 @@
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { withChartSeriesFallback } from '../chart-series-colors';
 import { ChartsPlaceholder } from '@vanguard/Charts/ChartsPlaceholder/ChartsPlaceholder';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
@@ -17,6 +19,7 @@ export interface AreaChartProps {
 
 export const AreaChart = (props: AreaChartProps) => {
   const { options = {}, series, height = 150, isLoading, testId } = props;
+  const designLanguage = useHasDesignLanguageAttribute();
   const defaultOptions: ApexCharts.ApexOptions = {
     chart: {
       type: 'area',
@@ -77,6 +80,9 @@ export const AreaChart = (props: AreaChartProps) => {
   };
 
   const optionsFinal = Object.assign(defaultOptions, options);
+  if (designLanguage && optionsFinal.colors) {
+    optionsFinal.colors = optionsFinal.colors.map((color) => typeof color === 'string' ? withChartSeriesFallback(color) : color);
+  }
   const seriesFinal = [
     {
       name: 'area chart serie',
