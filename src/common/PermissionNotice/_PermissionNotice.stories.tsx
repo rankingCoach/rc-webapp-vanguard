@@ -1,3 +1,4 @@
+import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
@@ -66,6 +67,22 @@ export const Classic: Story = {
   },
 };
 
+/** Design language, in a card: the tinted notice with a lock (P37, SWP-36). */
+export const DesignLanguageInCard: Story = {
+  ...withDesignLanguage({ manageReputation: false }),
+  render: () => (
+    <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
+      <SurfaceCard padded>
+        <PermissionNotice />
+      </SurfaceCard>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const notice = await readsAsNotice(canvasElement);
+    await expect(getComputedStyle(notice).borderRadius).toBe('12px');
+  },
+};
+
 /** Design language, on the cloud: the same element is the glass strip (the projects page). */
 export const DesignLanguageOnCloud: Story = {
   ...withDesignLanguage({ manageReputation: false }),
@@ -86,7 +103,9 @@ export const DesignLanguageCustomDescription: Story = {
   args: { description: "You don't have permission to manage ads. Ask your admin for access." },
   render: (args) => (
     <div style={{ padding: 32, width: 560, alignSelf: 'flex-start' }}>
-      <PermissionNotice {...args} />
+      <SurfaceCard padded>
+        <PermissionNotice {...args} />
+      </SurfaceCard>
     </div>
   ),
   play: async ({ canvasElement }) => {
