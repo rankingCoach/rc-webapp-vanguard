@@ -5,6 +5,7 @@ import {
   DefaultSeries as _DefaultSeries,
   FallbackSeriesDark as _FallbackSeriesDark,
   FallbackSeriesLight as _FallbackSeriesLight,
+  RepaintsOnSchemeChange as _RepaintsOnSchemeChange,
   ThemedSeriesAndAxes as _ThemedSeriesAndAxes,
   ThemedSeriesDark as _ThemedSeriesDark,
 } from "./stories/DesignLanguage.story";
@@ -18,6 +19,7 @@ export const WithCustomLegend: Story = { ..._WithCustomLegend };
 export const FallbackSeriesLight: Story = { ..._FallbackSeriesLight };
 export const FallbackSeriesDark: Story = { ..._FallbackSeriesDark };
 export const ThemedSeriesDark: Story = { ..._ThemedSeriesDark };
+export const RepaintsOnSchemeChange: Story = { ..._RepaintsOnSchemeChange };
 
 export default {
   ...SbDecorator({
