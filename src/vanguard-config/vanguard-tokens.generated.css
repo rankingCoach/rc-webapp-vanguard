@@ -147,5 +147,29 @@
     --vgk-text-edit-drawer-mobile-footer-padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     --vgk-text-edit-drawer-mobile-action-padding-y: 1rem;
     --vgk-text-edit-drawer-mobile-action-min-height: 48px;
+    --vgk-info-box-min-height: 48px;
+    --vgk-info-box-padding: 12px 16px;
+    --vgk-info-box-border: 0;
+    --vgk-info-box-radius: var(--dl-notice-radius);
+    --vgk-info-box-fill: var(--dl-notice-fill);
+    --vgk-info-box-shadow: var(--dl-notice-shadow);
+    --vgk-info-box-blur: var(--dl-notice-blur);
+    --vgk-info-box-content-gap: 12px;
+    --vgk-info-box-first-line-height: 21px;
+    --vgk-info-box-icon-size: 18px;
+    --vgk-info-box-body-column-gap: 12px;
+    --vgk-info-box-body-row-gap: 10px;
+    --vgk-info-box-title-spacing: -8px;
+    --vgk-info-box-title-weight: 600;
+    --vgk-info-box-title-font-size: 14px;
+    --vgk-info-box-title-line-height: 21px;
+    --vgk-info-box-description-font-size: 14px;
+    --vgk-info-box-description-line-height: 21px;
+    --vgk-info-box-actions-inset: 0;
+    --vgk-info-box-actions-gap: 0.5rem;
+    --vgk-info-box-dismiss-fill: transparent;
+    --vgk-info-box-dismiss-hover-fill: var(--dl-tint);
+    --vgk-info-box-mobile-button-padding-y: 1rem;
+    --vgk-info-box-mobile-button-height: 48px;
   }
 }

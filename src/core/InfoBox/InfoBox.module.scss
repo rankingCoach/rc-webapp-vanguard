@@ -1,4 +1,5 @@
 @import '@styles/spacings';
+@import '@styles/design-language';
 @import '@styles/media-mixins';
 
 // Rounded triangle (each corner is a curve) for the warn icon, drawn in a 24x24 viewBox and stretched to its box
@@ -73,6 +74,97 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
     &.no-title {
       height: $x3;
+    }
+  }
+}
+
+.InfoBoxComponent {
+  @include design-language {
+    box-sizing: border-box;
+    min-height: var(--vgk-info-box-min-height, 0);
+    padding: var(--vgk-info-box-padding, #{$x1} #{$x1} #{$x1} #{$x1_5});
+    border: var(--vgk-info-box-border, #{$x0_125} solid var(--fn-divider-gl));
+    border-radius: var(--vgk-info-box-radius, #{$x2});
+    background: var(--vgk-info-box-fill, transparent);
+    box-shadow: var(--vgk-info-box-shadow, none);
+    backdrop-filter: var(--vgk-info-box-blur, none);
+    -webkit-backdrop-filter: var(--vgk-info-box-blur, none);
+    gap: var(--vgk-info-box-content-gap, normal);
+
+    .first-line {
+      height: var(--vgk-info-box-first-line-height, #{$x3 + $x0_5});
+      margin: 0;
+    }
+
+    .glyph-only svg {
+      width: var(--vgk-info-box-icon-size, 16px);
+      height: var(--vgk-info-box-icon-size, 16px);
+    }
+
+    .body {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--vgk-info-box-body-column-gap, normal);
+      row-gap: var(--vgk-info-box-body-row-gap, normal);
+
+      > :has(> .title) {
+        flex: 0 0 100%;
+        margin-bottom: var(--vgk-info-box-title-spacing, 0);
+      }
+
+      .title {
+        --vanguard-info-box-title-weight: var(--vgk-info-box-title-weight, 500);
+        font-size: var(--vgk-info-box-title-font-size, #{$x2});
+        line-height: var(--vgk-info-box-title-line-height, calc(#{$x4} - #{$x0_5}));
+        color: var(--fn-fg, var(--vgk-info-box-title-color, #263349));
+      }
+
+      > :global(.MuiCollapse-root) {
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .description {
+        --vanguard-info-box-description-color: var(--fn-fg, var(--vgk-info-box-description-color, #263349));
+        margin-top: 0;
+
+        :global(.rc-text) {
+          font-size: var(--vgk-info-box-description-font-size, #{$x1_75});
+          line-height: var(--vgk-info-box-description-line-height, #{$x3});
+          color: var(--vanguard-info-box-description-color);
+        }
+      }
+
+      .actions {
+        flex: none;
+        padding-top: var(--vgk-info-box-actions-inset, #{$x2});
+        gap: var(--vgk-info-box-actions-gap, #{$x1});
+      }
+    }
+
+    .first-line button[data-slot="button"] {
+      --muted-fill: var(--vgk-info-box-dismiss-fill, rgba(185, 197, 216, 0.25));
+      --muted-fill-hover: var(--vgk-info-box-dismiss-hover-fill, rgba(185, 197, 216, 0.16));
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    @media (max-width: 767px) {
+      .body .actions {
+        flex: 0 0 100%;
+
+        > *,
+        button[data-slot="button"] {
+          width: 100%;
+        }
+
+        button[data-slot="button"] {
+          --padding-y: var(--vgk-info-box-mobile-button-padding-y, #{$x1_5});
+          min-height: var(--vgk-info-box-mobile-button-height, 0);
+        }
+      }
     }
   }
 }

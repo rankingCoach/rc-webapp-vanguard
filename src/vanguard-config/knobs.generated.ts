@@ -167,7 +167,34 @@ export type VanguardKnobId =
   | 'textEditDrawer.mobileBodyPadding'
   | 'textEditDrawer.mobileFooterPadding'
   | 'textEditDrawer.mobileActionPaddingY'
-  | 'textEditDrawer.mobileActionMinHeight';
+  | 'textEditDrawer.mobileActionMinHeight'
+  | 'infoBox.minHeight'
+  | 'infoBox.padding'
+  | 'infoBox.border'
+  | 'infoBox.radius'
+  | 'infoBox.fill'
+  | 'infoBox.shadow'
+  | 'infoBox.blur'
+  | 'infoBox.contentGap'
+  | 'infoBox.firstLineHeight'
+  | 'infoBox.iconSize'
+  | 'infoBox.bodyColumnGap'
+  | 'infoBox.bodyRowGap'
+  | 'infoBox.titleSpacing'
+  | 'infoBox.titleWeight'
+  | 'infoBox.titleFontSize'
+  | 'infoBox.titleLineHeight'
+  | 'infoBox.titleColor'
+  | 'infoBox.descriptionColor'
+  | 'infoBox.descriptionFontSize'
+  | 'infoBox.descriptionLineHeight'
+  | 'infoBox.actionsInset'
+  | 'infoBox.actionsGap'
+  | 'infoBox.dismissFill'
+  | 'infoBox.dismissHoverFill'
+  | 'infoBox.mobileButtonPaddingY'
+  | 'infoBox.mobileButtonHeight'
+  | 'infoBox.toneGlyphOnly';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -324,6 +351,32 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.mobileFooterPadding': '--vgk-text-edit-drawer-mobile-footer-padding',
   'textEditDrawer.mobileActionPaddingY': '--vgk-text-edit-drawer-mobile-action-padding-y',
   'textEditDrawer.mobileActionMinHeight': '--vgk-text-edit-drawer-mobile-action-min-height',
+  'infoBox.minHeight': '--vgk-info-box-min-height',
+  'infoBox.padding': '--vgk-info-box-padding',
+  'infoBox.border': '--vgk-info-box-border',
+  'infoBox.radius': '--vgk-info-box-radius',
+  'infoBox.fill': '--vgk-info-box-fill',
+  'infoBox.shadow': '--vgk-info-box-shadow',
+  'infoBox.blur': '--vgk-info-box-blur',
+  'infoBox.contentGap': '--vgk-info-box-content-gap',
+  'infoBox.firstLineHeight': '--vgk-info-box-first-line-height',
+  'infoBox.iconSize': '--vgk-info-box-icon-size',
+  'infoBox.bodyColumnGap': '--vgk-info-box-body-column-gap',
+  'infoBox.bodyRowGap': '--vgk-info-box-body-row-gap',
+  'infoBox.titleSpacing': '--vgk-info-box-title-spacing',
+  'infoBox.titleWeight': '--vgk-info-box-title-weight',
+  'infoBox.titleFontSize': '--vgk-info-box-title-font-size',
+  'infoBox.titleLineHeight': '--vgk-info-box-title-line-height',
+  'infoBox.titleColor': '--vgk-info-box-title-color',
+  'infoBox.descriptionColor': '--vgk-info-box-description-color',
+  'infoBox.descriptionFontSize': '--vgk-info-box-description-font-size',
+  'infoBox.descriptionLineHeight': '--vgk-info-box-description-line-height',
+  'infoBox.actionsInset': '--vgk-info-box-actions-inset',
+  'infoBox.actionsGap': '--vgk-info-box-actions-gap',
+  'infoBox.dismissFill': '--vgk-info-box-dismiss-fill',
+  'infoBox.dismissHoverFill': '--vgk-info-box-dismiss-hover-fill',
+  'infoBox.mobileButtonPaddingY': '--vgk-info-box-mobile-button-padding-y',
+  'infoBox.mobileButtonHeight': '--vgk-info-box-mobile-button-height',
 } as const;
 
 /** Default-prop knobs per component. Instance props always win. */
@@ -336,16 +389,17 @@ export interface VanguardComponentDefaults {
 export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
   'flatPage.backLink': boolean;
+  'infoBox.toneGlyphOnly': boolean;
 }
 
 /** The presets' TS part. `default` components are empty: the in-code defaults are the default skin. */
 export const VANGUARD_PRESETS = {
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'infoBox.toneGlyphOnly': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'infoBox.toneGlyphOnly': false },
   },
 } as const;
