@@ -110,7 +110,8 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
 2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
    1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. The TypeScript checker resolves the binding in the current file. If that binding is reassigned in the file, the adapter captures the callback when the JSX is evaluated. A local function or a `const` initialized with a function uses a plain call; other adapters retain the optional call.
    2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
-   3. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
+   3. When the TypeScript checker resolves the callback signature, the adapter passes only its declared positional arguments. Rest-parameter handlers receive all mapped arguments.
+   4. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
 3. **Left for a person and listed:**
    1. Elements with `{...spread}` props.
    2. Handlers that use an argument with no 5.0 equivalent (Autocomplete `reason` / MUI details).
