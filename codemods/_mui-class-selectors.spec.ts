@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createReport } from './lib/common.mjs';
+import { createReport, parse } from './lib/common.mjs';
 import { createTransform, rewriteSelectors } from './mui-class-selectors/index.mjs';
 import { SLOT_MAP, STATE_MAP, slotOf } from './mui-class-selectors/map.mjs';
 
@@ -96,6 +96,25 @@ describe('mui-class-selectors: input → output', () => {
       `el.querySelector('[data-slot="text-field-input"]');\nconst c = <div className="Mui-selected" />;`,
     );
     expect(report.skipped.map((s: Site) => s.reason)).toEqual(['bare-class-name-in-code']);
+  });
+
+  it('output keeps the string valid: double-quoted, single-quoted and template literals', () => {
+    const input = [
+      'styleOf(el, "slider", ".MuiSlider-thumb");',
+      "styleOf(el, 'slider', '.MuiSlider-thumb');",
+      'styleOf(el, `slider`, `.MuiSlider-thumb`);',
+      'styleOf(el, `${a}`, `${a} .MuiSlider-thumb ${b}`);',
+    ].join('\n');
+    const { output } = run('/x/a.tsx', input);
+    expect(output).toBe(
+      [
+        `styleOf(el, "slider", "[data-slot='slider-thumb']");`,
+        `styleOf(el, 'slider', '[data-slot="slider-thumb"]');`,
+        'styleOf(el, `slider`, `[data-slot="slider-thumb"]`);',
+        'styleOf(el, `${a}`, `${a} [data-slot="slider-thumb"] ${b}`);',
+      ].join('\n'),
+    );
+    expect(parse('/x/a.tsx', output).parseDiagnostics).toEqual([]);
   });
 
   it('rewriteSelectors keeps specificity: one attribute per class', () => {

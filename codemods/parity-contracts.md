@@ -107,8 +107,10 @@ Component-specific details fields this table introduces (wave 1 adds them to eac
    1. `e.target.value` / `e.target.checked` → the new first parameter.
    2. Other old arguments become destructured details: `(e, opt) => pick(opt)` → `(_value, { option: opt }) => pick(opt)`.
    3. Open family: the body runs only on close: `() => close()` → `(open) => { if (!open) { close(); } }`.
-2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h(details.event, value)}`.
-   1. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
+2. **Any other expression** (a reference, a member, a call): wrapped. `onChange={h}` → `onValueChange={(value, details) => h?.(details.event, value)}`.
+   1. The call is optional (`h?.(…)`) because `h` may be an optional prop that 4.x skipped when undefined. It is a plain call only when `h` is declared in the same file as a function, an arrow function or a `useCallback`.
+   2. When the old callback took only the value, the prop is just renamed: `onChange={setDate}` → `onValueChange={setDate}`.
+   3. An open-family no-op (`() => undefined`, `() => {}`) is just renamed.
 3. **Left for a person and listed:**
    1. Elements with `{...spread}` props.
    2. Handlers that use an argument with no 5.0 equivalent (Autocomplete `reason` / MUI details).
@@ -133,3 +135,19 @@ node codemods/cli.mjs mui-class-selectors <dir> [--write]
    3. Every flagged site ("changed, needs a look").
 2. `--json <file>` writes the same report as JSON.
 3. `subpath-imports` emits `@rankingcoach/vanguard/<Dir>` by default. A TS `paths` alias like rc-webapp's `"vanguard/*": ["./node_modules/@rankingcoach/vanguard/*"]` maps to files and does not read package.json `exports`, so `vanguard/Select` would not type-check through it.
+4. A file whose output would have more syntax errors than its input is never written; it is listed as `output-does-not-parse`.
+
+## 7. Shipping the codemods with the package (D8.4; owner of the wiring: G3)
+
+The code is ready for this plan. `package.json` is not changed yet.
+
+1. `package.json` `files`: add `"codemods"` and `"!codemods/**/_*.spec.ts"`. The specs stay out; `cli.mjs`, `lib/`, the three codemod folders, `parity-contracts.md` and the generated `export-map.json` ship.
+2. `package.json` `bin`: add `"vanguard-codemod": "./codemods/cli.mjs"` next to the existing `"vanguard"` entry. A consumer runs `npx vanguard-codemod controlled-props src`.
+3. Build step: append `node codemods/cli.mjs export-map . --out codemods/export-map.json` to `build-lib`, after `node scripts/build-subpaths.mjs`. It writes the name → subpath map that `subpath-imports` otherwise computes from `src/index.ts` and the barrels, which are not shipped. The file is a build output: add `codemods/export-map.json` to `.gitignore`.
+4. `subpath-imports` reads the map from `src/` when `src/index.ts` exists (this repo), otherwise from `codemods/export-map.json` (a consumer install). It still imports `scripts/build-subpaths.mjs`, which ships because `scripts` is already in `files`.
+5. TypeScript: the codemods need the compiler's JS API, which typescript@7 (tsgo) does not have. The CLI takes the first of:
+   1. `typescript5` (this repo's devDependency alias).
+   2. The consumer's own `typescript`, resolved from the working directory.
+   3. A `typescript` next to the package.
+6. If none has the API, the CLI stops with: run `npx -p typescript@5 -p @rankingcoach/vanguard vanguard-codemod …`, or add `typescript@5` as a devDependency. Optionally declare `"typescript": ">=4.7 <7"` as an optional peer dependency (`peerDependenciesMeta.typescript.optional: true`), so package managers warn about an incompatible version instead of installing one.
+7. Check after wiring: `npm pack`, install the tarball into an empty project with `typescript@5`, run `npx vanguard-codemod subpath-imports <dir>`. The same flow was simulated without packing (package copied without `src/`, no `typescript5`, consumer `typescript` 5.9): 1 file, 2 specifiers moved.

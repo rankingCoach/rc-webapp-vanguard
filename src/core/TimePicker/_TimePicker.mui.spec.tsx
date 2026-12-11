@@ -76,13 +76,19 @@ describe('TimePicker', { timeout: 20000 }, () => {
     expect(byText('09:30').getAttribute('aria-disabled')).toBe('true');
   });
 
-  test('choosing an option calls onChange(event, option) and closes the menu', async () => {
-    const onChange = vi.fn();
-    render(<TimePicker label="T" hourListType="half" onChange={onChange} />);
+  test('choosing an option calls onValueChange(value, { reason, option, event }) and closes the menu', async () => {
+    const onValueChange = vi.fn();
+    render(<TimePicker label="T" hourListType="half" onValueChange={onValueChange} />);
     const { user, listbox } = await openMenu();
     await user.click(within(listbox).getByRole('option', { name: '10:30' }));
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
-    expect(onChange.mock.calls[0][1]).toEqual({ key: 21, value: '10:30', title: '10:30', disabled: false });
+    const [value, details] = onValueChange.mock.calls[0];
+    expect(value).toBe('10:30');
+    expect(details.option).toEqual({ key: 21, value: '10:30', title: '10:30', disabled: false });
+    expect(details.reason).toBe('item-press');
+    expect(details.event).toBeDefined();
+    details.cancel();
+    expect(details.canceled).toBe(true);
   });
 
   test('freeSolo shows a value that is not in the list', () => {

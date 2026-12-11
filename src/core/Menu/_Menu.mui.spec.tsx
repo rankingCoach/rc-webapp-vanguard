@@ -49,8 +49,9 @@ const Harness = ({ onCloseSpy, onAncestorClick, ...menuProps }: HarnessProps) =>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={(event, reason) => {
-          onCloseSpy?.(event, reason);
+        onOpenChange={(open, details) => {
+          if (open) return;
+          onCloseSpy?.(details.event, details.reason);
           setAnchorEl(null);
         }}
         items={items}
@@ -166,7 +167,7 @@ describe('Menu (MUI Menu) contract', () => {
       expect(outside).not.toHaveFocus();
     });
 
-    test('Shift+Tab also closes the menu (tabKeyDown) and focus returns to the anchor', async () => {
+    test('Shift+Tab also closes the menu (focus-out) and focus returns to the anchor', async () => {
       const user = userEvent.setup();
       const onCloseSpy = vi.fn();
       render(<Harness onCloseSpy={onCloseSpy} />);
@@ -175,7 +176,7 @@ describe('Menu (MUI Menu) contract', () => {
       await user.tab({ shift: true });
 
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
-      expect(onCloseSpy.mock.calls[0][1]).toBe('tabKeyDown');
+      expect(onCloseSpy.mock.calls[0][1]).toBe('focus-out');
       await waitForMenuGone();
       expect(screen.getByRole('button', { name: 'open menu' })).toHaveFocus();
     });
@@ -368,7 +369,7 @@ describe('Menu (MUI Menu) contract', () => {
   });
 
   describe('close triggers and onClose reason', () => {
-    test('Escape -> onClose(event, "escapeKeyDown") and the menu unmounts after the transition', async () => {
+    test('Escape -> onOpenChange(false, { reason: "escape-key" }) and the menu unmounts after the transition', async () => {
       const user = userEvent.setup();
       const onCloseSpy = vi.fn();
       render(<Harness onCloseSpy={onCloseSpy} />);
@@ -377,12 +378,12 @@ describe('Menu (MUI Menu) contract', () => {
       await user.keyboard('{Escape}');
 
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
-      expect(onCloseSpy.mock.calls[0][1]).toBe('escapeKeyDown');
+      expect(onCloseSpy.mock.calls[0][1]).toBe('escape-key');
       expect((onCloseSpy.mock.calls[0][0] as KeyboardEvent).type).toBe('keydown');
       await waitForMenuGone();
     });
 
-    test('backdrop click -> onClose(event, "backdropClick")', async () => {
+    test('backdrop click -> onOpenChange(false, { reason: "outside-press" })', async () => {
       const user = userEvent.setup();
       const onCloseSpy = vi.fn();
       render(<Harness testId={'my-menu'} onCloseSpy={onCloseSpy} />);
@@ -391,11 +392,11 @@ describe('Menu (MUI Menu) contract', () => {
       await user.click(screen.getByTestId('my-menu').querySelector('.MuiBackdrop-root') as HTMLElement);
 
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
-      expect(onCloseSpy.mock.calls[0][1]).toBe('backdropClick');
+      expect(onCloseSpy.mock.calls[0][1]).toBe('outside-press');
       await waitForMenuGone();
     });
 
-    test('Tab -> onClose(event, "tabKeyDown") with default prevented', async () => {
+    test('Tab -> onOpenChange(false, { reason: "focus-out" }) with default prevented', async () => {
       const user = userEvent.setup();
       const onCloseSpy = vi.fn();
       render(<Harness onCloseSpy={onCloseSpy} />);
@@ -404,7 +405,7 @@ describe('Menu (MUI Menu) contract', () => {
       await user.tab();
 
       expect(onCloseSpy).toHaveBeenCalledTimes(1);
-      expect(onCloseSpy.mock.calls[0][1]).toBe('tabKeyDown');
+      expect(onCloseSpy.mock.calls[0][1]).toBe('focus-out');
       expect((onCloseSpy.mock.calls[0][0] as KeyboardEvent).defaultPrevented).toBe(true);
     });
 
