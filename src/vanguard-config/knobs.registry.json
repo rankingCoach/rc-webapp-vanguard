@@ -3907,6 +3907,7 @@
       "var": "--vgk-loading-modal-title-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
@@ -3988,6 +3989,7 @@
       "var": "--vgk-loading-modal-message-color",
       "classic": "#506586",
       "default": "#506586",
+      "dark": "#b9c5d8",
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
@@ -4029,6 +4031,7 @@
       "var": "--vgk-standard-modal-message-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/StandardModals/StandardModal.scss"
       },
@@ -4050,6 +4053,7 @@
       "var": "--vgk-confirm-modal-danger-fill",
       "classic": "#f44034",
       "default": "#f44034",
+      "dark": "#ff5242",
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
       },
@@ -4061,6 +4065,7 @@
       "var": "--vgk-confirm-modal-danger-label",
       "classic": "#ffffff",
       "default": "#ffffff",
+      "dark": "#090d17",
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
       },
@@ -4152,6 +4157,7 @@
       "var": "--vgk-error-modal-message-color",
       "classic": "#263349",
       "default": "#263349",
+      "dark": "#f6f9fc",
       "source": {
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
       },
@@ -4203,6 +4209,7 @@
       "var": "--vgk-error-modal-code-color",
       "classic": "#869cc0",
       "default": "#869cc0",
+      "dark": "#b9c5d8",
       "source": {
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
       },
