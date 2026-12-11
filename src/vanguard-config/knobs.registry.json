@@ -1465,6 +1465,12 @@
           "file": "src/core/_internal/InputBase/InputBase.scss",
           "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
           "property": "background"
+        },
+        {
+          "var": "--fn-bg-surface",
+          "file": "src/common/AiContentLabelInfoBox/AiContentLabelInfoBox.module.scss",
+          "selector": "body[data-design-language] .infoBox.infoBox [data-testid=info-box-content]",
+          "property": "background"
         }
       ]
     },
