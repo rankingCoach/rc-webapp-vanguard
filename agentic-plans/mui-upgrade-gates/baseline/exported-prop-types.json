@@ -128,6 +128,12 @@
           "prop": "onChange",
           "reason": "D8 (5.0): renamed to onCheckedChange(checked, ChangeDetails<'press'>); codemod controlled-props"
         }
+      ],
+      "DateRangePicker": [
+        {
+          "prop": "onChange",
+          "reason": "D8 (5.0): renamed to onValueChange(value, NonCancelableChangeDetails with origin); codemod controlled-props"
+        }
       ]
     }
   }

@@ -12,7 +12,7 @@ export const WithCallback: Story = {
         DATA : {JSON.stringify(data)}
         <DateRangePicker
           testId="daterangepicker-callback-test"
-          onChange={(data) => {
+          onValueChange={(data) => {
             setData(data);
           }}
         />

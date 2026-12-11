@@ -27,5 +27,10 @@ test('renders a date picker with the host bounds, presets and change handler', (
     <GoogleInsightsDateRangeForm minDate={minDate} maxDate={maxDate} ranges={ranges} onChange={onChange} />,
   );
   expect(container.querySelector('[data-slot="date-range-picker"]')).toBeInTheDocument();
-  expect(vi.mocked(DateRangePicker).mock.lastCall?.[0]).toEqual({ minDate, maxDate, ranges, onChange });
+  const pickerProps = vi.mocked(DateRangePicker).mock.lastCall?.[0];
+  expect(pickerProps).toEqual({ minDate, maxDate, ranges, onValueChange: expect.any(Function) });
+  onChange.mockClear();
+  const selected = { startDate: minDate, endDate: maxDate };
+  pickerProps?.onValueChange?.(selected, { origin: 'MANUAL', reason: 'item-press', source: 'mouse' });
+  expect(onChange).toHaveBeenCalledExactlyOnceWith(selected);
 });

@@ -31,7 +31,7 @@ export default {
     component: DateRangePicker,
     extra: {
       argTypes: {
-        onChange: { table: { disable: true } },
+        onValueChange: { table: { disable: true } },
         ranges: { table: { disable: true } },
       },
     },

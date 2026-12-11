@@ -71,7 +71,7 @@ describe('own-root slots and state, batch 5', () => {
   });
 
   it('DateRangePicker: root slot, data-open while its popover is open', async () => {
-    const view = render(<DateRangePicker testId={'drp'} onChange={() => undefined} />);
+    const view = render(<DateRangePicker testId={'drp'} onValueChange={() => undefined} />);
     const root = view.container.querySelector('[data-slot="date-range-picker"]') as HTMLElement;
     expect(root).not.toBeNull();
     expect(root.hasAttribute('data-open')).toBe(false);
