@@ -985,6 +985,10 @@
       "types": "./dist/subpaths/common/ToggleChip.d.ts",
       "import": "./dist/subpaths/common/ToggleChip.js"
     },
+    "./common/TrendArrow": {
+      "types": "./dist/subpaths/common/TrendArrow.d.ts",
+      "import": "./dist/subpaths/common/TrendArrow.js"
+    },
     "./common/Tutorial": {
       "types": "./dist/subpaths/common/Tutorial.d.ts",
       "import": "./dist/subpaths/common/Tutorial.js"
