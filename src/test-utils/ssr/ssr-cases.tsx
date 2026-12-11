@@ -122,7 +122,7 @@ export const ssrCases: Record<string, SsrCase> = {
   AnimatedSwitchConditional: props({ condition: true, trueComponent: 'a', falseComponent: 'b' }),
   AppBar: withChild(),
   AssetPreloader: bare(),
-  AvatarCheckbox: props({ checked: false, onChange: noop }),
+  AvatarCheckbox: props({ checked: false, onCheckedChange: noop }),
   AvatarStack: props({ avatars: [] }),
   // Charts (apexcharts)
   AreaChart: props({ series: chartSeries }),

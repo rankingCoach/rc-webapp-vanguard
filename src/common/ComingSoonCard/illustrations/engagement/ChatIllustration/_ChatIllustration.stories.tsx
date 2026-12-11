@@ -2,13 +2,15 @@ import { ChatIllustration, ChatIllustrationProps } from "./ChatIllustration";
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 
-export default SbDecorator({
-  title: "BuildingBlocks/ComingSoonCard/ChatIllustration",
-  component: ChatIllustration,
-  extra: {
-    ...disableControls([""]),
-  },
-});
+export default {
+  ...SbDecorator({
+    title: "BuildingBlocks/ComingSoonCard/ChatIllustration",
+    component: ChatIllustration,
+    extra: {
+      ...disableControls([""]),
+    },
+  }),
+};
 
 /**
  * Default props of all the stories

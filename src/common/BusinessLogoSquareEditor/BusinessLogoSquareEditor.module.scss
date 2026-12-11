@@ -1,0 +1,69 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+// The stage is CAPPED, not a `1fr` share of the dialog: at half of an 880px modal the square came out
+// ~480px tall and pushed the whole dialog past 1000px, with the decisions column left half empty
+// beside it. A logo is judged fine at 340px, so the stage takes that and the decisions take the rest.
+.columns {
+  display: grid;
+  grid-template-columns: 43 * $x1 minmax(0, 1fr);
+  gap: $x4;
+  align-items: start;
+
+  @include media("<tablet") {
+    grid-template-columns: minmax(0, 1fr);
+    gap: $x3;
+  }
+}
+
+.stageColumn {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  min-width: 0;
+}
+
+// The canvas's own slider (Padding / Zoom), tucked right under the stage.
+.stageSlider {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  padding: 0 $x1;
+}
+
+.stageSliderLabelRow {
+  display: flex;
+  gap: $x1;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.controlsColumn {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+  min-width: 0;
+}
+
+// Under BOTH columns, full width — the warning and the Cancel/Confirm pair close the whole dialog,
+// not just the control column.
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  align-items: flex-end;
+  padding-top: $x2;
+  border-top: 1px solid var(--fn-divider-gl);
+}
+
+.footerActions {
+  display: flex;
+  gap: $x1;
+  justify-content: flex-end;
+}

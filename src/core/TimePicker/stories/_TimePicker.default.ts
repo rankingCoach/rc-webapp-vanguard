@@ -45,6 +45,6 @@ export const testOnChange = async (
   // Verify that onValueChange was called with the expected value and option
   await expect(args.onValueChange).toHaveBeenCalledWith(
     opts.expectedSelectedValue.value,
-    expect.objectContaining({ reason: 'item-press', option: opts.expectedSelectedValue }),
+    expect.objectContaining({ reason: 'item-press', option: opts.expectedSelectedValue, event: expect.anything() }),
   );
 };

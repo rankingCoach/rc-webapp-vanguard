@@ -20,11 +20,18 @@ describe('AvatarCheckbox onCheckedChange (5.0 contract)', () => {
     expect(root(container).hasAttribute('data-checked')).toBe(true);
   });
 
-  it('details.cancel() keeps it as it is', () => {
-    const { container } = render(
-      <AvatarCheckbox icon={null} onCheckedChange={(_checked, details) => details.cancel()} />,
-    );
-    fireEvent.click(root(container));
-    expect(root(container).hasAttribute('data-checked')).toBe(false);
+  it('is not cancelable (its nested CheckBox and form binding update first): details have no cancel, on the real checkbox too', () => {
+    const onCheckedChange = vi.fn();
+    const { container } = render(<AvatarCheckbox icon={null} onCheckedChange={onCheckedChange} />);
+    fireEvent.click(container.querySelector('input[type="checkbox"]') as HTMLInputElement);
+    expect(onCheckedChange).toHaveBeenCalled();
+    // 4.x behaviour kept: one click on the real checkbox reports several times (nested CheckBox, its container click and
+    // the outer div); the last report matches the resulting state.
+    expect(onCheckedChange.mock.calls.at(-1)?.[0]).toBe(true);
+    for (const [, details] of onCheckedChange.mock.calls) {
+      expect('cancel' in details).toBe(false);
+      expect('canceled' in details).toBe(false);
+    }
+    expect(root(container).hasAttribute('data-checked')).toBe(true);
   });
 });

@@ -14,7 +14,11 @@ import type { SliderProps } from './Slider';
  * Component
  * ---------------------------------------------------------------------------------------------------------------------
  */
-export const SliderMui = (props: SliderProps) => {
+/** The frozen reference keeps the 4.x callback (5.0 Slider: onValueChange). */
+type SliderMuiProps = Omit<SliderProps, 'onValueChange'> & {
+  onChange?: (event: Event | null, value: number, activeThumb: number) => void;
+};
+export const SliderMui = (props: SliderMuiProps) => {
   const {
     value,
     min,

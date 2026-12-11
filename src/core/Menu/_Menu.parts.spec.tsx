@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Menu } from './Menu';
+import type { MenuOpenChangeDetails } from './MenuParts';
 import { LEGACY_REASON_TO_CHANGE_REASON } from '../../primitives/core/change-details';
 
 /**
@@ -17,7 +18,7 @@ afterEach(() => vi.useRealTimers());
 const popup = () => document.querySelector('[data-slot="menu-popup"]');
 
 const Composed = (props: {
-  onOpenChange?: (open: boolean, details: { reason: string }) => void;
+  onOpenChange?: (open: boolean, details: MenuOpenChangeDetails) => void;
   defaultOpen?: boolean;
 }) => (
   <Menu.Root onOpenChange={props.onOpenChange} defaultOpen={props.defaultOpen}>
@@ -59,6 +60,37 @@ describe('Menu parts', () => {
     render(<Composed defaultOpen />);
     act(() => vi.advanceTimersByTime(400));
     expect(popup()).not.toBeNull();
+  });
+
+  it('cancel() on a close (Escape, outside press) keeps an uncontrolled menu open: popup, trigger state and focus stay', () => {
+    const reasons: string[] = [];
+    const { getByText } = render(
+      <Composed
+        defaultOpen
+        onOpenChange={(open, d) => {
+          reasons.push(d.reason);
+          if (!open) d.cancel();
+        }}
+      />,
+    );
+    act(() => vi.advanceTimersByTime(400));
+    const trigger = getByText('Actions');
+    const focused = document.activeElement;
+    act(() => {
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+      vi.advanceTimersByTime(400);
+    });
+    const backdrop = document.querySelector('[data-slot="menu-popup"] > [aria-hidden="true"]');
+    if (backdrop)
+      act(() => {
+        fireEvent.click(backdrop);
+        vi.advanceTimersByTime(400);
+      });
+    expect(reasons[0]).toBe('escape-key');
+    expect(popup()).not.toBeNull();
+    expect(trigger.getAttribute('data-open')).toBe('');
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(focused);
   });
 
   it('controlled open: the Root follows the prop, not the trigger', () => {

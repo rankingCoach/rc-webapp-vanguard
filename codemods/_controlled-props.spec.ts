@@ -97,6 +97,21 @@ describe('controlled-props: input → output', () => {
       `${imp('PopoverModal')}const onClose = props.onClose;\n<PopoverModal onOpenChange={(open) => { if (!open) onClose?.(); }} />`,
     ],
     [
+      'PopoverModal: a same-name function in another scope does not make an optional prop defined (R1-5 F1)',
+      `${imp('PopoverModal')}function close() {}\nfunction Demo({ close }: { close?: () => void }) { return <PopoverModal onClose={close} />; }`,
+      `${imp('PopoverModal')}function close() {}\nfunction Demo({ close }: { close?: () => void }) { return <PopoverModal onOpenChange={(open) => { if (!open) close?.(); }} />; }`,
+    ],
+    [
+      'PopoverModal: a handler named open gets a parameter name that does not shadow it (R1-5 F1)',
+      `${imp('PopoverModal')}function open() {}\n<PopoverModal onClose={open} />`,
+      `${imp('PopoverModal')}function open() {}\n<PopoverModal onOpenChange={(nextOpen) => { if (!nextOpen) open(); }} />`,
+    ],
+    [
+      'Slider: a handler named value gets a non-shadowing parameter name',
+      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onChange={value} />`,
+      `${imp('Slider')}const value = (e: Event, v: number) => {};\n<Slider onValueChange={(nextValue, details) => value(details.event, nextValue, details.activeThumb)} />`,
+    ],
+    [
       'PopoverModal: a handler declared as a function in the file is called directly',
       `${imp('PopoverModal')}const close = () => setOpen(false);\nfunction done() {}\n<PopoverModal onClose={close} /><PopoverModal onClose={done} />`,
       `${imp('PopoverModal')}const close = () => setOpen(false);\nfunction done() {}\n<PopoverModal onOpenChange={(open) => { if (!open) close(); }} /><PopoverModal onOpenChange={(open) => { if (!open) done(); }} />`,

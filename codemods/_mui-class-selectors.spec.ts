@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createReport, parse } from './lib/common.mjs';
+import { createReport, parse, ts } from './lib/common.mjs';
 import { createTransform, rewriteSelectors } from './mui-class-selectors/index.mjs';
 import { SLOT_MAP, STATE_MAP, slotOf } from './mui-class-selectors/map.mjs';
 
@@ -115,6 +115,29 @@ describe('mui-class-selectors: input → output', () => {
       ].join('\n'),
     );
     expect(parse('/x/a.tsx', output).parseDiagnostics).toEqual([]);
+  });
+
+  it("keeps the caller's escaped quotes; every emitted selector works in a real querySelector (R1-5 F2)", () => {
+    const input = [
+      'document.querySelector(".MuiSlider-thumb [aria-label=\\"John\'s task\\"]");',
+      'document.querySelector(".MuiSlider-thumb");',
+      'document.querySelector(\'.MuiSlider-thumb [aria-label="x"]\');',
+      'document.querySelector(`.MuiSlider-thumb [aria-label="x"]`);',
+    ].join('\n');
+    const { output } = run('/x/a.tsx', input);
+    expect(output.split('\n')[0]).toBe(
+      'document.querySelector("[data-slot=\'slider-thumb\'] [aria-label=\\"John\'s task\\"]");',
+    );
+    const sf = parse('/x/a.tsx', output);
+    expect(sf.parseDiagnostics).toEqual([]);
+    const selectors: string[] = [];
+    const visit = (node: Parameters<typeof ts.forEachChild>[0]) => {
+      if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) selectors.push(node.text);
+      ts.forEachChild(node, visit);
+    };
+    visit(sf);
+    expect(selectors).toHaveLength(4);
+    for (const selector of selectors) expect(() => document.querySelector(selector), selector).not.toThrow();
   });
 
   it('rewriteSelectors keeps specificity: one attribute per class', () => {
