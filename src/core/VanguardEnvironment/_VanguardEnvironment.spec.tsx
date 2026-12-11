@@ -1,4 +1,9 @@
-import { useAreRightsKnown, useGetRight, useIsRightDenied } from '@custom-hooks/use-account-rights';
+import {
+  useAreRightsKnown,
+  useAreRightsLoading,
+  useGetRight,
+  useIsRightDenied,
+} from '@custom-hooks/use-account-rights';
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
 import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
@@ -78,6 +83,20 @@ describe('account rights (rc-webapp use-account-rights semantics)', () => {
       { wrapper: withEnvironment({ rights: { edit: true, delete: false } }) },
     );
     expect(result.current).toEqual([true, false, false, true, false, true]);
+  });
+
+  it('rightsLoading: false by default, the host value when given, inherited by nested providers', () => {
+    expect(renderHook(() => useAreRightsLoading()).result.current).toBe(false);
+    const loading = withEnvironment({ rights: null, rightsLoading: true });
+    expect(renderHook(() => [useAreRightsLoading(), useAreRightsKnown()], { wrapper: loading }).result.current).toEqual(
+      [true, false],
+    );
+    const nested = ({ children }: { children?: React.ReactNode }) => (
+      <VanguardEnvironmentProvider value={{ rightsLoading: true }}>
+        <VanguardEnvironmentProvider value={{ locale: 'en-US' }}>{children}</VanguardEnvironmentProvider>
+      </VanguardEnvironmentProvider>
+    );
+    expect(renderHook(() => useAreRightsLoading(), { wrapper: nested }).result.current).toBe(true);
   });
 });
 

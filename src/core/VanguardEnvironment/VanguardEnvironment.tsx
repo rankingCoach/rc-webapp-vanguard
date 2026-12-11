@@ -19,6 +19,8 @@ export interface VanguardEnvironment {
   timeZone?: string;
   /** The account's rights by key; null or undefined = not answered yet (nothing granted, nothing denied). */
   rights: Readonly<Record<string, boolean | undefined>> | null;
+  /** True while the host is still fetching the rights (`rights` is not answered yet); default false. */
+  rightsLoading?: boolean;
   /** Feature flag lookup; unknown flags are off. */
   features: (key: string) => boolean;
   /** Google Maps loader settings; apiKey undefined = the loader's own default. */
@@ -35,6 +37,7 @@ export const DEFAULT_VANGUARD_ENVIRONMENT: VanguardEnvironment = Object.freeze({
   languageCode: 'de',
   timeZone: undefined,
   rights: null,
+  rightsLoading: false,
   features: noFeatures,
   googleMaps: Object.freeze({}),
   resolveAsset: undefined,
@@ -68,11 +71,22 @@ const merge = (outer: VanguardEnvironment, inner: Partial<VanguardEnvironment>):
  */
 export const VanguardEnvironmentProvider = ({ value, children }: VanguardEnvironmentProviderProps) => {
   const outer = useContext(VanguardEnvironmentContext);
-  const { locale, currency, languageCode, timeZone, rights, features, googleMaps, resolveAsset } = value;
+  const { locale, currency, languageCode, timeZone, rights, rightsLoading, features, googleMaps, resolveAsset } = value;
   // Memoised on the facts, not on the object: hosts often pass a fresh object literal every render.
   const merged = useMemo(
-    () => merge(outer, { locale, currency, languageCode, timeZone, rights, features, googleMaps, resolveAsset }),
-    [outer, locale, currency, languageCode, timeZone, rights, features, googleMaps, resolveAsset],
+    () =>
+      merge(outer, {
+        locale,
+        currency,
+        languageCode,
+        timeZone,
+        rights,
+        rightsLoading,
+        features,
+        googleMaps,
+        resolveAsset,
+      }),
+    [outer, locale, currency, languageCode, timeZone, rights, rightsLoading, features, googleMaps, resolveAsset],
   );
   return <VanguardEnvironmentContext.Provider value={merged}>{children}</VanguardEnvironmentContext.Provider>;
 };

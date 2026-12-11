@@ -14,6 +14,9 @@ export const useGetRight = (right: string): boolean => {
 /** Whether the account's rights have arrived at all. */
 export const useAreRightsKnown = (): boolean => Boolean(useVanguardEnvironment().rights);
 
+/** Whether the host is still fetching the rights (the environment's `rightsLoading`). */
+export const useAreRightsLoading = (): boolean => useVanguardEnvironment().rightsLoading === true;
+
 /**
  * Whether the account is known NOT to have a right: true only when the rights have arrived and say false. Use it to
  * hide or block; `!useGetRight(…)` would also hide while the rights are still loading.
