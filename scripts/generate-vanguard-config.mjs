@@ -9,7 +9,8 @@
  * therefore "the token is unset": the fallback is evaluated on the element itself, exactly as before. The default skin
  * sets the token on :root in @layer vanguard.defaults; the classic preset resets it to `initial` (guaranteed-invalid,
  * so the fallback applies again) in @layer vanguard.preset; a consumer's .vanguard/tokens.css sets it in
- * @layer vanguard.config. A knob whose default equals classic emits no declaration at all.
+ * @layer vanguard.config. A knob whose default equals classic emits no declaration at all. A token knob with a `dark`
+ * value is a scheme pair: `light-dark(default, dark)` (see knobValue).
  *
  * Usage: node scripts/generate-vanguard-config.mjs            write the generated files
  *        node scripts/generate-vanguard-config.mjs --check    exit 1 when a generated file is stale
@@ -30,6 +31,13 @@ export const readRegistry = (root) => JSON.parse(fs.readFileSync(path.join(root,
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const lit = (value) => JSON.stringify(value).replace(/"/g, "'");
+
+/**
+ * A token knob's default-look value. A paired knob (registry `dark`) emits `light-dark(<default>, <dark>)`, resolved
+ * by the inherited `color-scheme` like the host's --fn-* tokens (dark-ready contract); any other knob emits its
+ * default unchanged. Classic never reads it: the default layer is under the switch.
+ */
+export const knobValue = (k) => (k.dark === undefined ? k.default : `light-dark(${k.default}, ${k.dark})`);
 
 /** Knobs whose default skin differs from classic: the only ones that emit anything. */
 const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic));
@@ -110,7 +118,7 @@ const renderCss = (registry, wordpress) => {
   ];
   if (tokens.length) {
     lines.push('@layer vanguard.defaults {', `  ${sel.defaults} {`);
-    for (const k of tokens) lines.push(`    ${k.var}: ${k.default};`);
+    for (const k of tokens) lines.push(`    ${k.var}: ${knobValue(k)};`);
     lines.push('  }', '}');
     if (sel.classicReset) {
       lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
