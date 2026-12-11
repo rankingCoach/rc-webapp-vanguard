@@ -1,0 +1,21 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.rightSide {
+  width: 100%;
+  display: flex;
+  gap: $x3;
+
+  @include media('<mobile') {
+    flex-direction: column-reverse;
+  }
+
+  // The same in a narrow card on a wide screen — the card is the container (PerformanceCard.module.scss).
+  @container (max-width: #{$x1 * 70}) {
+    flex-direction: column-reverse;
+  }
+
+  .chart {
+    width: 100%;
+  }
+}
