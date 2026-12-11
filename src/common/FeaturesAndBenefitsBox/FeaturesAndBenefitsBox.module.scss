@@ -1,0 +1,18 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.features-grid {
+  display: flex;
+  gap: $x4;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 900px;
+}
+
+.feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 200px;
+}

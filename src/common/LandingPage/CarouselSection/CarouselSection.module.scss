@@ -1,0 +1,30 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "../landing-cards-section";
+
+.cardsSection {
+  @include landing-cards-section;
+}
+
+.carouselSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: $x3
+}
+
+.carouselWrapper {
+  width: 100%;
+}
+
+.bullet {
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+  height: $x1;
+  margin: 0 $x0_5;
+  padding: 0;
+  border: none;
+  border-radius: $x1;
+}

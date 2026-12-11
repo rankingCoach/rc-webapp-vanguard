@@ -1,0 +1,320 @@
+@import "@styles/spacings";
+
+/* AgentFace — the animated arrow-face SVG.
+   IDs are scoped classes so multiple instances on one page don't collide.
+   Colors come from theme CSS custom properties defined in default-theme.scss
+   (--ado-face-gradient-start, --ado-face-gradient-end, --ado-face-feature, --ado-face-bubble-bg). */
+
+.stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* the face without its bubble: what flinches */
+.face {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- scared flinch on mouseenter --- */
+@keyframes scared {
+  0%   { transform: translate(0,    0)    rotate(0deg); }
+  15%  { transform: translate(-4px, -7px) rotate(-2deg); } /* recoil */
+  40%  { transform: translate(2px, -2px)  rotate(1deg); }  /* overshoot */
+  100% { transform: translate(0,    0)    rotate(0deg); }
+}
+
+.scared {
+  animation: scared 0.55s cubic-bezier(.34, 1.56, .64, 1) forwards;
+  transform-origin: center bottom;
+}
+
+/* fills / strokes driven by the theme vars.
+   body / bodyCircle fill comes from the SVG gradient attribute directly. */
+.mouth,
+.eye {
+  fill: var(--ado-face-feature);
+}
+
+.mouthCurve,
+.mouthArrow,
+.mouthCheckmark {
+  stroke: var(--ado-face-feature);
+}
+
+/* radial-gradient stops on the <stop> elements inside <defs> */
+.gradStart { stop-color: var(--ado-face-gradient-start); }
+.gradEnd { stop-color: var(--ado-face-gradient-end); }
+
+/* --- the parts we can animate independently --- */
+.mouth,
+.eye {
+  transform-box: fill-box; /* make transforms relative to the part itself */
+  transform-origin: center;
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* idle "alive" wiggle on the whole face */
+.stage.float {
+  animation: bob 3.5s ease-in-out infinite;
+  animation-play-state: var(--ambient-play-state, running);
+}
+@keyframes bob { 50% { transform: translateY(-10px) rotate(-1.5deg); } }
+
+/* blink */
+.blink .eye {
+  animation: blink 4s ease-in-out infinite;
+  animation-play-state: var(--ambient-play-state, running);
+}
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(.1); }
+}
+
+/* turn moods show work in progress: they keep moving while the tab is ambient-idle */
+.stage.thinking,
+.stage.waiting,
+.stage.reading,
+.stage.success,
+.stage.voice { --ambient-play-state: running; }
+
+/* debug overlay for the 4 draggable mouth points */
+.overlay { display: none; }
+.stage.points .overlay { display: block; }
+.overlay rect {
+  fill: #ff3b30;
+  transition: x .45s, y .45s;
+  cursor: grab;
+}
+
+.morph .mouth { display: none; }
+.mouthCurve,
+.mouthArrow { display: none; }
+
+.stage.morph .mouthCurve {
+  display: block;
+  /* d transition is what morphs the mouth between moods (same path structure) */
+  transition: d .65s cubic-bezier(.34, 1.56, .64, 1), stroke-width .65s;
+}
+
+.stage.morph .mouthArrow {
+  display: block;
+  /* transform is driven per-frame from the live mouth end point (rAF), so it must
+     NOT have a CSS transition here — that would lag/fight the frame updates. */
+  transition: opacity .65s ease;
+}
+
+/* THINKING: arrow shrinks + spins away while the circle grows from the centre */
+.body,
+.bodyBadge,
+.bodyCircle {
+  transform-box: view-box;
+  transform-origin: 126px 140px; /* all concentric on the circle centre */
+}
+
+.body {
+  filter: blur(0px);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.45, 0, .25, 1), filter .55s ease;
+}
+
+/* Badge + circle: hidden (scale 0) and pre-blurred; each only shown by its own mood */
+.bodyBadge,
+.bodyCircle {
+  transform: scale(0);
+  filter: blur(24px);
+  transition: transform .55s cubic-bezier(.34, 1.25, .5, 1), filter .55s ease;
+}
+
+.stage.thinking .body {
+  opacity: 0;
+  transform: scale(.12) rotate(-150deg);
+  filter: blur(24px);
+}
+
+.stage.thinking .bodyBadge {
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.stage.success .body {
+  opacity: 0;
+  transform: scale(.12) rotate(-150deg);
+  filter: blur(24px);
+}
+
+.stage.success .bodyCircle {
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+/* eye glides to centre with a spring / overshoot at the end */
+.stage.thinking .eye {
+  transform: translate(51.7px, 9.5px);
+  animation: none;
+}
+
+.stage.thinking .mouth { display: none; }
+.stage.thinking .mouthCurve { display: block; }
+.stage.thinking .overlay { display: none !important; }
+
+/* orbit the mouth group around the circle centre (view-box coords) */
+/* `will-change: transform` promotes mouthGroup to its own compositor layer so the
+   orbit animation isn't paused by main-thread layout work at mount (React commit +
+   effects can take 30-50ms, during which a non-composited CSS animation would visibly
+   freeze and then jump forward to its current timeline position). */
+.mouthGroup {
+  transform-box: view-box;
+  transform-origin: 126px 140px;
+  will-change: transform;
+}
+.stage.thinking .mouthGroup { animation: orbit 0.8s linear infinite; }
+@keyframes orbit { to { transform: rotate(-360deg); } } /* counter-clockwise, following the arrow */
+
+/* BADGE spin — outer <g> rotates CCW independently of the scale/blur on the inner path */
+.badgeSpin {
+  transform-box: view-box;
+  transform-origin: 126px 140px;
+  will-change: transform;
+}
+.stage.thinking .badgeSpin { animation: badgeSpin 4s linear infinite; }
+@keyframes badgeSpin { to { transform: rotate(360deg); } }
+
+/* SUCCESS: the ascending checkmark leg. Its dash-offset reveal is driven per-frame by the
+   rAF loop (synced with the arrowhead riding the drawing tip), so no CSS animation here.
+   The base offset keeps it hidden until the loop takes over. */
+.mouthCheckmark { display: none; }
+.stage.morph.success .mouthCheckmark {
+  display: block;
+  stroke-dasharray: 65;
+  stroke-dashoffset: 65;
+}
+
+/* VOICE: the face becomes four sound-meter bars (useVoiceBars). The eye travels to the bars' middle and shrinks into
+   it; the smile fades as the bars rise out of where it was. Away from voice the bars are faded out. */
+.voiceBar {
+  stroke: var(--ado-face-feature);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity .2s ease, transform .3s ease;
+}
+.stage.voice .voiceBar {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s ease .08s, transform .45s cubic-bezier(.34, 1.3, .64, 1) .04s;
+}
+.stage.voice .mouthGroup { opacity: 0; transition: opacity .22s ease; }
+.stage.voice .eye {
+  transform: translate(51.7px, 11.4px) scale(.05);
+  opacity: 0;
+  /* over the inline transition the mood change writes on the eye */
+  transition: transform .35s cubic-bezier(.5, 0, .2, 1), opacity .12s linear .25s !important;
+  animation: none;
+}
+.stage.voice .overlay { display: none !important; }
+
+/* waiting: curve is JS-driven each frame, disable d transition */
+.stage.waiting .mouthCurve { transition: none; }
+.stage.waiting .overlay,
+.stage.reading .overlay { display: none !important; }
+
+/* while dragging, kill all motion/transitions so the geometry tracks the cursor exactly */
+.stage.dragging .overlay rect { cursor: grabbing; }
+.stage.dragging { animation: none; }
+.stage.dragging .eye { animation: none; }
+.stage.dragging .mouthCurve,
+.stage.dragging .overlay rect { transition: none; }
+
+/* live coordinate readout (debug only) */
+.readout {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  background: rgba(244, 246, 247, .92);
+  border: 1px solid #e2e8ea;
+  border-radius: 8px;
+  padding: 8px 9px;
+  color: #1a2b30;
+  pointer-events: none;
+}
+
+/* speech bubble — just above Ado, ending a little past his left edge, in his own colours with the glow of his gradient
+   end in the corner nearest him (Ado Hub build notes); fixed size, independent of `size` */
+.bubble {
+  position: absolute;
+  /* `right` + max-content lets the box grow leftward up to max-width instead of being squeezed by the wrapper. */
+  right: calc(100% - 12px);
+  // Dips below Ado's tip, into the empty corner beside the triangle.
+  bottom: calc(100% - 16px);
+  width: max-content; /* size to content, NOT to the (variable) wrapper width */
+  max-width: min(280px, var(--agent-face-bubble-max-width, 280px)); /* `bubbleMaxWidth` narrows it on a small screen */
+  padding: 14px 18px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(40% 12% at 82% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.9) 0%, transparent 100%),
+    radial-gradient(90% 120% at 100% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
+    var(--ado-face-gradient-start);
+  border-radius: $x3 $x3 $x1 $x3; /* the tight corner points at Ado (Ado Hub prototype, AdoBubble) */
+  box-shadow: 0 8px 24px rgba(var(--ado-face-gradient-start-rgb), 0.25);
+  color: var(--ado-face-feature);
+  text-align: center;
+  transform-origin: bottom right;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none; /* decorative speech, doesn't intercept input */
+  animation: bubbleIn .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+// `bubblePlacement="left"`: level with Ado, to his left — for a face in the middle of a page, where a bubble above it
+// would cover what sits above the face.
+.bubbleLeft {
+  right: calc(100% + 16px);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  border-radius: $x3; /* level with Ado, no corner is nearest him */
+  transform-origin: right center;
+  animation-name: bubbleInLeft;
+}
+
+// `bubblePlacement="aboveRight"`: `above` mirrored, tucked into Ado's top-right with the glow in the corner nearest him —
+// for a face without room on its left (Ado beside the Ado page input on a narrow screen). A host with something on Ado's
+// right sets `--agent-face-bubble-above-right-bottom` (from the face's bottom edge) to lift the bubble clear of it.
+.bubbleAboveRight {
+  right: auto;
+  left: calc(100% - 12px);
+  bottom: var(--agent-face-bubble-above-right-bottom, calc(100% - 16px));
+  border-radius: $x3 $x3 $x3 $x1;
+  transform-origin: bottom left;
+  background:
+    radial-gradient(90% 120% at 0% 100%, rgba(var(--ado-face-gradient-end-rgb), 0.4) 0%, transparent 70%),
+    var(--ado-face-gradient-start);
+}
+
+// Opt-in: make the bubble clickable (clicks bubble up to an ancestor handler).
+.bubbleInteractive {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bubbleInLeft {
+  from { opacity: 0; transform: translateY(-50%) translateX(8px) scale(.96); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+}

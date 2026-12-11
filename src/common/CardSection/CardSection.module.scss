@@ -1,0 +1,44 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x2;
+
+  @include media("<tablet") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
