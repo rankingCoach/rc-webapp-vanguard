@@ -1,0 +1,68 @@
+@import "@styles/media-mixins";
+@import "@styles/spacings";
+
+// Rendered under the design language only (SWP-55 note 11).
+.card {
+  padding: $x4 !important;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $x4;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x1_5;
+  min-width: 0;
+}
+
+.icon-tile {
+  display: grid;
+  place-items: center;
+  width: $x5;
+  height: $x5;
+  border-radius: var(--dl-r-md);
+  background: var(--dl-selected);
+  color: var(--dl-selected-fg);
+}
+
+// Vanguard's Text sets its type inline; the two emphasised phrases read plain
+.headline {
+  font-size: 20px !important;
+  line-height: 28px !important;
+  font-weight: 700 !important;
+  color: var(--fn-fg) !important;
+
+  em {
+    font-style: normal;
+    color: inherit !important;
+  }
+}
+
+.sentence :global(.rc-text) {
+  font-size: 14px !important;
+  line-height: 22px !important;
+  color: var(--fn-fg-light) !important;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x2;
+  margin-top: $x1;
+}
+
+.demo {
+  flex: none;
+  width: 420px;
+
+  @include media("<tablet") {
+    display: none;
+  }
+}
