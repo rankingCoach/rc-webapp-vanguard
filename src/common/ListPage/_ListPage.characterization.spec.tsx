@@ -438,6 +438,8 @@ describe('ListPageActions', () => {
   });
 });
 
+const ItemCard = ({ item }: { item: string }) => <div>{item}</div>;
+
 describe('ListPage', () => {
   const listPageProps = (refreshFunction: () => void, extra: Record<string, unknown> = {}) =>
     ({
