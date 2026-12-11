@@ -1,5 +1,8 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { main } from './cli.mjs';
 import { createTransform } from './controlled-props/index.mjs';
 import { createReport, ts } from './lib/common.mjs';
 
@@ -35,6 +38,39 @@ const typeErrors = (output: string) => {
 };
 
 describe('controlled-props: legacy event adapters', () => {
+  it('lets imported zero-argument signatures drive the adapter and evaluates the handler at render time', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-project-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({
+        compilerOptions: { strict: true, jsx: 'preserve', types: [] },
+      }));
+      fs.writeFileSync(path.join(dir, 'handlers.ts'), `
+        export const getHandlers = () => ({ toggle: () => undefined });
+        export type Selection = { onToggle: () => void };
+        export function trace() { return arguments[0]; }
+      `);
+      const fixture = path.join(dir, 'fixture.tsx');
+      fs.writeFileSync(fixture, `
+        import { CheckBox, Snackbar, Switch } from 'vanguard';
+        import { getHandlers, type Selection, trace } from './handlers';
+        function Demo(selection: Selection) {
+          const handler = getHandlers();
+          const { toggle } = handler;
+          return <><CheckBox onChange={selection.onToggle} /><Snackbar onClose={handler.toggle} />
+            <Switch onChange={toggle} /><Switch onChange={trace} /></>;
+        }
+      `);
+      await main(['controlled-props', fixture, '--write', '--quiet']);
+      const output = fs.readFileSync(fixture, 'utf8');
+      expect(output).toContain('onCheckedChange={((capturedHandler) => () => capturedHandler?.())(selection.onToggle)}');
+      expect(output).toContain('onOpenChange={((capturedHandler) => (open) => { if (!open) capturedHandler?.(); })(handler.toggle)}');
+      expect(output).toContain('onCheckedChange={() => toggle?.()}');
+      expect(output).toContain('onChange={trace}');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('guards a missing event for a handler that requires a React event and flags the native conversion', () => {
     const { output, report } = migrate(`
       import { ToggleButtonGroup } from 'vanguard';
@@ -56,6 +92,23 @@ describe('controlled-props: legacy event adapters', () => {
     `);
     expect(typeErrors(output)).toEqual([]);
     expect(output).toContain('track(details.event ?? null)');
+  });
+});
+
+describe('controlled-props: destructured checked values', () => {
+  it.each(['{ target }', '{ currentTarget: target }'])('takes checked from the value for %s', (param) => {
+    const input = `import { CheckBox } from 'vanguard';
+      <CheckBox onChange={(${param}) => save(target.checked)} />;`;
+    const { output, report } = migrate(input);
+    expect(output).toContain('onCheckedChange={(checked) => save(checked)}');
+    expect(report.flagged).toEqual([]);
+  });
+
+  it('keeps the native-event flag when the destructured target escapes', () => {
+    const { output, report } = migrate(`import { CheckBox } from 'vanguard';
+      <CheckBox onChange={({ target }) => save(target, target.checked)} />;`);
+    expect(output).toContain('details.event');
+    expect(report.flagged.map((site: { reason: string }) => site.reason)).toEqual(['native-event']);
   });
 });
 

@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, runOnFiles, walk } from './lib/common.mjs';
+import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, runOnFiles, ts, walk } from './lib/common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -38,6 +38,7 @@ const parseArgs = (argv) => {
 export const main = async (argv) => {
   const opts = parseArgs(argv);
   const [codemod, target] = opts._;
+  const root = target && path.resolve(target);
   const packageNames = opts.package.length ? opts.package : DEFAULT_PACKAGE_NAMES;
   let transform;
   let exts;
@@ -54,7 +55,9 @@ export const main = async (argv) => {
     exts = ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs'];
   } else if (codemod === 'controlled-props') {
     const { createTransform } = await import('./controlled-props/index.mjs');
-    transform = createTransform({ packageNames, only: opts.only.length ? opts.only : null });
+    const configDirectory = root && fs.existsSync(root) && (fs.statSync(root).isDirectory() ? root : path.dirname(root));
+    const tsconfig = configDirectory ? ts.findConfigFile(configDirectory, ts.sys.fileExists) : undefined;
+    transform = createTransform({ packageNames, only: opts.only.length ? opts.only : null, tsconfig });
     exts = ['.tsx', '.jsx'];
   } else if (codemod === 'mui-class-selectors') {
     const { createTransform } = await import('./mui-class-selectors/index.mjs');
@@ -70,7 +73,6 @@ export const main = async (argv) => {
     console.error(`missing target: ${target ?? '(none)'}`);
     return 1;
   }
-  const root = path.resolve(target);
   const report = runOnFiles(walk(root, exts), transform, createReport(codemod), { write: Boolean(opts.write) });
   console.log(`${opts.write ? 'WRITE' : 'DRY RUN (nothing written)'}`);
   console.log(formatReport(report, root, { list: !opts.quiet }));

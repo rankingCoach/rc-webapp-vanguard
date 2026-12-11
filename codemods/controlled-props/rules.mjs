@@ -18,7 +18,7 @@
  *   null             no 5.0 equivalent: a handler that uses it is left for a person
  * `target`: the property of the old event's target that equals the new first argument (`value`, `checked`).
  * `open: true`: an open-family close callback; the new handler runs only when `open` turns false.
- * `keepValueControlled`: an explicit old `value` remains controlled by coalescing a missing value to `null`.
+ * `keepValueControlled`: coalesce an undefined legacy value to `null` only when options exclude `null`.
  * `inlineSelectOptionReason`: map strict literal comparisons of the legacy third argument in an inline arrow only.
  */
 export const RULES = [
