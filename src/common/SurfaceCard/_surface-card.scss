@@ -1,0 +1,14 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// A white card. Under the design language: the one card shadow, the page-card radius 24, and the card ground for the
+// controls inside it (src/styles/_design-language.scss `card-surface`).
+@mixin surface-card {
+  overflow: hidden;
+  border-radius: $x2;
+  background: var(--fn-bg-surface);
+  box-shadow: 0 2px 2px 0 rgba(var(--fn-shadow-rgb), 0.05), 0 4px 8px 0 rgba(var(--fn-shadow-rgb), 0.03),
+    0 8px 24px 0 rgba(var(--fn-shadow-rgb), 0.02);
+  // a page that rounds its cards on purpose (--surface-card-radius, SurfaceCard) keeps its radius
+  @include card-surface(var(--surface-card-radius, #{$card-radius-page}));
+}
