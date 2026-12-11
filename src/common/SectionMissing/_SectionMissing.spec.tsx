@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@test-utils/test-utils';
+import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SectionMissing } from './SectionMissing';
 
 const baseProps = {
@@ -30,5 +31,38 @@ describe('SectionMissing', () => {
     expect((await screen.findByTestId('categories-missing')).className).toContain(
       'BusinessProfileSectionMissing-container',
     );
+  });
+
+  describe('design language (body attribute set)', () => {
+    afterEach(() => document.body.removeAttribute('data-design-language'));
+
+    it('renders the empty block with one paragraph and the muted pill', async () => {
+      document.body.setAttribute('data-design-language', '');
+      const { container } = render(
+        <SectionMissing
+          {...baseProps}
+          description={['First sentence.', 'Second sentence.']}
+          buttonCallback={() => {}}
+        />,
+      );
+      expect(container.querySelector('[data-slot="empty-state-block"]')).not.toBeNull();
+      expect(screen.getByTestId('categories-missing-icon')).toBeInTheDocument();
+      expect(screen.getByText('First sentence. Second sentence.')).toBeInTheDocument();
+      expect(await screen.findByTestId('categories-missing-button')).toBeInTheDocument();
+      expect(screen.getByTestId('categories-missing').className).not.toContain(
+        'BusinessProfileSectionMissing-container',
+      );
+    });
+
+    it('read-only shows the permission notice in place of the button', async () => {
+      document.body.setAttribute('data-design-language', '');
+      render(
+        <VanguardEnvironmentProvider value={{ rights: { manageBusinessSettings: false } }}>
+          <SectionMissing {...baseProps} buttonCallback={() => {}} readOnly />
+        </VanguardEnvironmentProvider>,
+      );
+      expect(await screen.findByTestId('permission-notice')).toBeInTheDocument();
+      expect(screen.queryByTestId('categories-missing-button')).toBeNull();
+    });
   });
 });
