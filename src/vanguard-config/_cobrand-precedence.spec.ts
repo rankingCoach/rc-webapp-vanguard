@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { compileScssFile as compileFile, repoRoot } from './_spec-scss';
+import { compileScssFile as compileFile, repoRoot, stripCssComments } from './_spec-scss';
 import cobrand from './cobrand-vars.json';
 import registry from './knobs.registry.json';
 
@@ -148,7 +148,7 @@ describe('default-look reads of reseller-aliased --dl-* tokens (R1-12 F4)', () =
  */
 const knobReadsOverTheme = (css: string): string[] => {
   const found: string[] = [];
-  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const plain = stripCssComments(css);
   for (const m of plain.matchAll(/var\(\s*--vgk-[\w-]+\s*,/gi)) {
     let depth = 0;
     let end = m.index + 4;
