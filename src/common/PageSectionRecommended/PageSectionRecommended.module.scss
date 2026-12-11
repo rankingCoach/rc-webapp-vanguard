@@ -10,7 +10,7 @@
     @include card-ground;
     padding: $x4;
     border-radius: $card-radius-page;
-    background: var(--fn-bg-surface, #ffffff);
+    background: var(--fn-bg-surface, var(--dl-surface));
     box-shadow: var(--dl-sh-card);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

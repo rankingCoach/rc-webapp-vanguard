@@ -25,7 +25,7 @@
     border: 0;
     border-radius: var(--dl-r-pill);
     background: var(--dl-tint);
-    color: var(--fn-fg-light, #506586);
+    color: var(--fn-fg-light, var(--dl-fg-muted));
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;
