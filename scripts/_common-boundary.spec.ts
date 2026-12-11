@@ -72,6 +72,48 @@ describe('common boundary scanner', () => {
   });
 });
 
+describe('common boundary scanner: dynamic and re-export forms (R1 finding 2)', () => {
+  write('src/helpers/sdk-barrel.ts', "export { Account } from '@mgamadeus/sdk';\n");
+  write('src/helpers/sdk-star.ts', "export * from '@models/swagger/App/Review';\n");
+  write(
+    'src/common/Holes/Holes.tsx',
+    [
+      "import { Account } from '@helpers/sdk-barrel';",
+      "import { Review } from '@helpers/sdk-star';",
+      "export * from 'react-redux';",
+      'const loadStore = () => import(`@stores/redux-base.store`);',
+      'const loadMoment = () => require(`moment`);',
+      "const legacy = () => require('@reduxjs/toolkit');",
+      'const byName = (name: string) => import(name);',
+      'const byTemplate = (name: string) => import(`@stores/${name}`);',
+      'const byRequire = (name: string) => require(name);',
+      'export const Holes = { Account, Review, loadStore, loadMoment, legacy, byName, byTemplate, byRequire };',
+    ].join('\n'),
+  );
+  write('src/common/Lazy/Lazy.tsx', "export const Lazy = () => import('./LazyPart');\n");
+  write('src/common/Lazy/LazyPart.tsx', 'export const LazyPart = 1;\n');
+
+  const found: string[] = scanCommon(fixtureRoot);
+
+  test.each([
+    'src/common/Holes/Holes.tsx ~> @mgamadeus/sdk via @helpers/sdk-barrel',
+    'src/common/Holes/Holes.tsx ~> @models/swagger/App/Review via @helpers/sdk-star',
+    'src/common/Holes/Holes.tsx -> react-redux',
+    'src/common/Holes/Holes.tsx -> @stores/redux-base.store',
+    'src/common/Holes/Holes.tsx -> moment',
+    'src/common/Holes/Holes.tsx -> @reduxjs/toolkit',
+    'src/common/Holes/Holes.tsx -> import(name)',
+    'src/common/Holes/Holes.tsx -> import(`@stores/${name}`)',
+    'src/common/Holes/Holes.tsx -> require(name)',
+  ])('finds %s', (entry) => {
+    expect(found).toContain(entry);
+  });
+
+  test('a literal lazy import of a clean file passes', () => {
+    expect(found.filter((entry) => entry.includes('Lazy'))).toEqual([]);
+  });
+});
+
 describe('src/common against the baseline', () => {
   const current: string[] = scanCommon(root);
   const baseline: string[] = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
