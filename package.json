@@ -809,6 +809,10 @@
       "types": "./dist/subpaths/common/GeneratedWithAIPill.d.ts",
       "import": "./dist/subpaths/common/GeneratedWithAIPill.js"
     },
+    "./common/GoogleInsightsDateRangeForm": {
+      "types": "./dist/subpaths/common/GoogleInsightsDateRangeForm.d.ts",
+      "import": "./dist/subpaths/common/GoogleInsightsDateRangeForm.js"
+    },
     "./common/GooglePartnerBadge": {
       "types": "./dist/subpaths/common/GooglePartnerBadge.d.ts",
       "import": "./dist/subpaths/common/GooglePartnerBadge.js"
