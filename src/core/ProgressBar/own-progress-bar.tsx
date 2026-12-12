@@ -3,7 +3,7 @@
 
 import styles from './ProgressBar.module.scss';
 import { parseCssVariable } from '@helpers/css-variables-parser';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { CSSProperties } from 'react';
 import { cx } from '../../primitives/react/class-names';
@@ -46,7 +46,10 @@ export const OwnProgressBar = (props: ProgressBarProps & { variant: 'determinate
     width,
   };
   const defaultBarColor = hasDesignLanguage ? 'var(--vanguard-progress-indicator)' : 'var(--i500)';
-  const barColor = isBlurred ? 'var(--n500)' : color || defaultBarColor;
+  const blurredBarColor = useIsDefaultVanguardLook()
+    ? 'var(--n500, var(--vanguard-progress-blurred-indicator))'
+    : 'var(--n500)';
+  const barColor = isBlurred ? blurredBarColor : color || defaultBarColor;
   return (
     <ComponentContainer className={styles.progressBar}>
       <span

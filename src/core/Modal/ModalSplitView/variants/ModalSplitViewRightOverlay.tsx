@@ -1,5 +1,6 @@
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React, { useEffect, useRef, useState } from 'react';
 import { a, useSpring } from 'react-spring';
 
@@ -35,6 +36,9 @@ export const ModalSplitViewRightOverlay = (props: ModalSplitViewRightOverlayProp
 
   const [firstElement, secondElement] = elements;
   const width = useWindowResize();
+  const defaultPanelColor = useIsDefaultVanguardLook()
+    ? 'var(--n000, var(--vanguard-split-panel-fill))'
+    : 'var(--n000)';
 
   const isMobile = autoCloseWidth > 0 && width < autoCloseWidth;
   const isOpen = autoCloseWidth < width && isContracted;
@@ -77,9 +81,9 @@ export const ModalSplitViewRightOverlay = (props: ModalSplitViewRightOverlayProp
         ? firstElement?.contractedWidth
         : firstElement?.fullWidth;
 
-  const firstElementSlidingProps = useSpring({
+  const { width: slidingWidth, backgroundColor: slidingColor } = useSpring({
     width: leftWidth,
-    backgroundColor: firstElement?.backgroundColor ? firstElement?.backgroundColor : 'var(--n000)',
+    backgroundColor: firstElement?.backgroundColor,
     // No per-frame width animation when the overlay slides — the left panel jumps to its target once.
     immediate: slideEnabled,
   });
@@ -143,7 +147,8 @@ export const ModalSplitViewRightOverlay = (props: ModalSplitViewRightOverlayProp
       <a.div
         className={classNames('SplitView-left-component')}
         style={{
-          ...firstElementSlidingProps,
+          width: slidingWidth,
+          backgroundColor: firstElement?.backgroundColor ? slidingColor : defaultPanelColor,
           ...(leftDragged ? { width: leftContractedWidth } : undefined),
         }}
         {...(activeResize ? splitResize.panelProps : undefined)}

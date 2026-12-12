@@ -1,5 +1,6 @@
 import { useWindowResize } from '@custom-hooks/use-window.resize';
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React from 'react';
 import { a, useSpring } from 'react-spring';
 
@@ -18,12 +19,15 @@ export const ModalSplitViewLeftOverlay = (props: ModalSplitViewLeftOverlayProps)
 
   const [firstElement, secondElement] = elements;
   const width = useWindowResize();
+  const defaultPanelColor = useIsDefaultVanguardLook()
+    ? 'var(--n000, var(--vanguard-split-panel-fill))'
+    : 'var(--n000)';
 
   const isMobile = autoCloseWidth > 0 && width < autoCloseWidth;
   const isOpen = autoCloseWidth < width && isContracted;
-  const firstElementSlidingProps = useSpring({
+  const { width: slidingWidth, backgroundColor: slidingColor } = useSpring({
     width: isOpen ? firstElement?.contractedWidth : firstElement?.fullWidth,
-    backgroundColor: firstElement?.backgroundColor ? firstElement?.backgroundColor : 'var(--n000)',
+    backgroundColor: firstElement?.backgroundColor,
   });
 
   // The divider FAB's `left` rides THIS spring (same clock as the panel's opacity fade) — never a second spring,
@@ -40,7 +44,8 @@ export const ModalSplitViewLeftOverlay = (props: ModalSplitViewLeftOverlayProps)
       <a.div
         className={classNames('SplitView-left-component')}
         style={{
-          ...firstElementSlidingProps,
+          width: slidingWidth,
+          backgroundColor: firstElement?.backgroundColor ? slidingColor : defaultPanelColor,
         }}
       >
         {firstElement?.component}
