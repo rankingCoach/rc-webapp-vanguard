@@ -248,6 +248,11 @@
   &.floating:not(.selected) {
     color: var(--button-muted-text-color, var(--vanguard-tabs-muted-ink));
   }
+
+  &.floating {
+    font-size: var(--vgk-tabs-label-size, #{$x2});
+    line-height: var(--vgk-tabs-label-line-height, #{$x4 - $x0_5});
+  }
 }
 
 .tabs-directory-icons {

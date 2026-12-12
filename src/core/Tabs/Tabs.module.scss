@@ -189,3 +189,25 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
     }
   }
 }
+
+@mixin floating-tab-indicator-border {
+  .tabs-container.floating {
+    .indicator,
+    .tab-list:not(:has(> .indicator)) [data-slot="tab"][aria-selected="true"]::before {
+      box-sizing: border-box;
+      border: 1px solid var(--fn-brd-gl, var(--vgk-button-outline-border, var(--dl-line)));
+    }
+  }
+}
+
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  &:where(:root[data-color-scheme='dark'] *) {
+    @include floating-tab-indicator-border;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root[data-color-scheme='system'] *) {
+      @include floating-tab-indicator-border;
+    }
+  }
+}
