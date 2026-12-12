@@ -1,0 +1,12 @@
+@import "@styles/spacings";
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $x1;
+}
+
+.areas {
+  margin-top: $x1;
+}
