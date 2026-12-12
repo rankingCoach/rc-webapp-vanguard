@@ -1,3 +1,4 @@
+import { withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
@@ -120,3 +121,47 @@ const hostless = (theme: "light" | "dark"): Story => ({
 
 export const HostlessLight = hostless("light");
 export const HostlessDark = hostless("dark");
+
+
+export const ClassicUnlocksDirectChannel: Story = {
+  ...DayOne,
+  globals: { theme: "light" },
+  beforeEach: () => {
+    const old = document.body.getAttribute("data-design-language");
+    document.body.removeAttribute("data-design-language");
+    const restoreTheme = withoutStorybookTheme();
+    return () => {
+      restoreTheme();
+      if (old !== null) document.body.setAttribute("data-design-language", old);
+    };
+  },
+  render: (args) => (
+    <Surface>
+      <style>{`:root { --fn-fg: #263349; --fn-fg-light: #506586; --ado-face-feature: white; --ado-face-feature-rgb: 255, 255, 255; --theme-typeface: 'Inter', sans-serif; } body { font-family: var(--theme-typeface); }`}</style>
+      <TopTasks {...args} />
+    </Surface>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const paint = (node: HTMLElement) => {
+      const css = getComputedStyle(node);
+      const { width, height } = node.getBoundingClientRect();
+      return { ink: css.color, font: css.font, width, height };
+    };
+    for (const [id, ink] of [["T10", "rgb(255, 255, 255)"], ["T02", "rgb(38, 51, 73)"]]) {
+      const card = canvas.getByTestId(`ado-top-tasks-card-${id}`);
+      const unlocks = within(card).getByText(/^Unlocks:/);
+      const current = paint(unlocks);
+      const baseline = unlocks.cloneNode(true) as HTMLElement;
+      // The rc <Text color="inherit"> writes its color inline.
+      baseline.style.color = "inherit";
+      unlocks.replaceWith(baseline);
+      try {
+        expect(paint(baseline).ink).toBe(ink);
+        expect(current).toEqual(paint(baseline));
+      } finally {
+        baseline.replaceWith(unlocks);
+      }
+    }
+  },
+};

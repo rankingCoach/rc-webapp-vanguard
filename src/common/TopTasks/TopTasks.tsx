@@ -122,6 +122,7 @@ export const TopTasks = <Task extends TopTask>(props: TopTasksProps<Task>) => {
               <Text
                 type={TextTypes.textCaption}
                 translate={false}
+                color={designLanguage ? undefined : "inherit"}
                 className={styles.unlocks}
               >
                 {labels.unlocks(task.unlocks)}
