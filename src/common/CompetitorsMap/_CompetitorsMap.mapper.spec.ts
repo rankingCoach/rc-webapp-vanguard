@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getOwnBusiness, hasCompetitorCoordinates, mapCompetitors } from './CompetitorsMap.mapper';
-import type { CompetitorsMapCompetitor as LocationCompetitor } from './CompetitorsMap.types';
+import { type CompetitorsMapCompetitor as LocationCompetitor, isOwnLocationRanked } from './CompetitorsMap.types';
 
 describe('competitor coordinates', () => {
   it('keeps an ungeocoded own business in the ranking without creating a map position', () => {
@@ -36,6 +36,13 @@ describe('competitor coordinates', () => {
 
     expect(getOwnBusiness(mapCompetitors(competitors, 'RANKED'))?.position).toBe(2);
     expect(getOwnBusiness(mapCompetitors(competitors, null))?.position).toBe(2);
+  });
+
+  it('treats a state this view does not know as not ranked, never as ranked', () => {
+    const competitors = [{ externalId: 'first' }, { externalId: 'own', isOwnLocation: true }] as LocationCompetitor[];
+
+    expect(isOwnLocationRanked('SOME_FUTURE_STATE')).toBe(false);
+    expect(getOwnBusiness(mapCompetitors(competitors, 'SOME_FUTURE_STATE'))?.position).toBeNull();
   });
 
   it.each([
