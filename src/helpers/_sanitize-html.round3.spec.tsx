@@ -80,14 +80,17 @@ describe('F1: Text transforms work on displayed text (translate × input × tran
     expect(container.querySelectorAll('br')).toHaveLength(transforms(translate, hasMarkup) ? 1 : 0);
   });
 
-  it.each(MATRIX)('seeMore with maxChar (translate=%s, %s)', (translate, _name, source, displayed, _word, hasMarkup) => {
-    const out = text(
-      <Text translate={translate} seeMore maxChar={5}>
-        {source}
-      </Text>,
-    );
-    expect(out).toBe(transforms(translate, hasMarkup) ? `${displayed.slice(0, 5)}... See More` : displayed);
-  });
+  it.each(MATRIX)(
+    'seeMore with maxChar (translate=%s, %s)',
+    (translate, _name, source, displayed, _word, hasMarkup) => {
+      const out = text(
+        <Text translate={translate} seeMore maxChar={5}>
+          {source}
+        </Text>,
+      );
+      expect(out).toBe(transforms(translate, hasMarkup) ? `${displayed.slice(0, 5)}... See More` : displayed);
+    },
+  );
 
   it.each(MATRIX)(
     'seeMore content with maxChar, collapsed (translate=%s, %s)',
@@ -319,7 +322,13 @@ describe('F3: unwrapped block content keeps word boundaries', () => {
   });
 
   it('a nested heading in a heading Text is a block boundary', () => {
-    expect(text(<Text translate={false} type={'heading-2' as never}>{'A<h3>B</h3>C'}</Text>)).toBe('A B C');
+    expect(
+      text(
+        <Text translate={false} type={'heading-2' as never}>
+          {'A<h3>B</h3>C'}
+        </Text>,
+      ),
+    ).toBe('A B C');
   });
 
   it('a compact table still hydrates without errors', async () => {

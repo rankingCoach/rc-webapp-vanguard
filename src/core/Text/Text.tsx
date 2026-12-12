@@ -3,17 +3,16 @@ import './Text.scss';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
-import { markupToReactNode, safeAnchorAttributes, sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
+import { type MarkupTransforms, parseTextMarkup, safeAnchorAttributes } from '@helpers/sanitize-html';
 import { translationHelper } from '@helpers/translation-helper';
 import { translationService } from '@services/translation.service';
 import { rcWindow } from '@stores/window.store';
 import { Props } from '@vanguard/Text/Text.types';
-import { applyWordAnimation } from '@vanguard/Text/text-animate-words-style';
+import { animateWordNodes } from '@vanguard/Text/text-animate-words-style';
 import { parseFullLinks } from '@vanguard/Text/text-links-parser';
 import { TextWrapBalancer } from '@vanguard/Text/TextWrapBalancer/TextWrapBalancer';
 import * as React from 'react';
 import { JSX, useMemo, useState } from 'react';
-import { renderToString } from 'react-dom/server.browser';
 
 import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 import { childrenAsText } from './child-to-text';
@@ -102,7 +101,6 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   const shadcn = useVanguardPresetSwitch(undefined, true) === 'default';
   const [wasTranslated, setWasTranslated] = useState<boolean>(false);
   const [expanded, setExpanded] = useState<boolean>(false);
-  const [showSeeMore, setShowSeeMore] = useState<boolean>(false);
 
   const translationCondition = (translationData: {
     value: string;
@@ -133,13 +131,6 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   translationData = useMemo(() => {
     const translation = translationService.get(toTranslate, replacements, context, writingStyle);
     const parsed = parseFullLinks(links, translation.value);
-    if (maxChar && typeof parsed === 'string') {
-      if (translation.value.length > maxChar) {
-        setShowSeeMore(true);
-      } else {
-        setShowSeeMore(false);
-      }
-    }
     return {
       value: parsed,
       fixedValue: parsed,
@@ -150,36 +141,33 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
 
   // Text heading and display types render inside an h1–h4: nested headings in the markup are unwrapped (review 33 F4)
   const markupOptions = { inHeading: type.indexOf('heading') >= 0 || type.indexOf('display') >= 0 };
-  if (translate) {
-    const parsedTranslation = markupToReactNode(translationData.value, markupOptions);
-    // A translation without elements stays the raw string, parsed once below like translate={false}: parsing it here
-    // and again later decoded entities twice, so `&lt;b&gt;` rendered bold (review 33 F3; 4.x did the same)
-    translated = typeof parsedTranslation === 'string' ? translationData.value : parsedTranslation;
-  } else {
-    translated = translationService.justReplace(toTranslate, replacements);
+  // Each string is parsed and cleaned once, and every transform below (highlight, newlines, see-more truncation, word
+  // animation) works on its displayed text, never on the source (review 33 F3, review 34 F1). A translation with
+  // elements renders as markup without the transforms, as in 4.x; any other string is text.
+  const markup = parseTextMarkup(
+    translate ? translationData.value : translationService.justReplace(toTranslate, replacements),
+    markupOptions,
+  );
+  const textMarkup = !translate || markup.plain ? markup : null;
+  if (!textMarkup) {
+    translated = markup.render();
   }
-
-  if (typeof translated === 'string' && highlightWords?.length) {
-    const spanStyle = {
-      backgroundColor: highlightMode === 'background' ? highlightColor : undefined,
-      color: highlightMode === 'text' ? highlightColor : undefined,
-      fontWeight: highlightMode === 'bold' ? ('bold' as const) : undefined,
-    };
-
-    highlightWords.forEach((word) => {
-      if (highlightCaseInsensitive) {
-        const regex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-        const matches = (translated as string).match(regex);
-        if (matches) {
-          matches.forEach((match) => {
-            translated = (translated as string).replace(match, renderToString(<span style={spanStyle}>{match}</span>));
-          });
+  const transforms: MarkupTransforms = {
+    highlight: highlightWords?.length
+      ? {
+          words: highlightWords,
+          caseInsensitive: highlightCaseInsensitive,
+          style: {
+            backgroundColor: highlightMode === 'background' ? highlightColor : undefined,
+            color: highlightMode === 'text' ? highlightColor : undefined,
+            fontWeight: highlightMode === 'bold' ? ('bold' as const) : undefined,
+          },
         }
-      } else {
-        translated = (translated as string).replace(word, renderToString(<span style={spanStyle}>{word}</span>));
-      }
-    });
-  }
+      : undefined,
+    newLines: allowNewLines && !seeMore,
+  };
+  // see-more lengths count displayed characters
+  const showSeeMore = !!maxChar && !!textMarkup && textMarkup.text.length > maxChar;
 
   useMemo(() => {
     if (translate) {
@@ -346,19 +334,17 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
      * Idea is that we want to be able to push html to Text's children.
      * Ex: <Text>I am <b>Bold</b></Text>
      */
-    if (allowNewLines && typeof translated === 'string' && !seeMore) {
-      translated = translated.replaceAll('\n', '<br>');
-    }
-
-    if (typeof translated === 'string') {
-      const content: any = sanitizeHTMLToReactNode(translated as string, markupOptions);
+    if (textMarkup) {
+      const content: any = { children: textMarkup.render(transforms) };
       if (typeof seeMore === 'boolean' && seeMore) {
         const seeMoreText = expanded ? boldAndTranslated('See Less') : boldAndTranslated('See More');
-        const truncatedText = expanded ? translated : `${translated.slice(0, maxChar)}...`;
         if (showSeeMore) {
+          const shown = expanded
+            ? textMarkup.render(transforms)
+            : textMarkup.render({ ...transforms, ellipsisAt: maxChar });
           content.children = (
             <>
-              {sanitizeHTMLToReactNode(truncatedText, markupOptions).children} <a onClick={toggleExpanded}>{seeMoreText}</a>
+              {shown} <a onClick={toggleExpanded}>{seeMoreText}</a>
             </>
           );
         }
@@ -372,8 +358,8 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
         if (seeMore) {
           content.children = (
             <span className={'see-more'} style={{ WebkitLineClamp: maxLines }}>
-              {sanitizeHTMLToReactNode(translated, markupOptions).children}
-              {translated.length > 100 && (
+              {textMarkup.render(transforms)}
+              {textMarkup.text.length > 100 && (
                 <span className={'see-more-content'}>
                   {
                     //@ts-ignore
@@ -396,7 +382,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
           if (seeMore) {
             content.children = (
               <span onClick={toggleExpanded}>
-                {sanitizeHTMLToReactNode(translated, markupOptions).children}{' '}
+                {textMarkup.render(transforms)}{' '}
                 {
                   // @ts-ignore
                   seeMoreVisible && seeMore.seeLessContent
@@ -405,14 +391,10 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
             );
           }
         } else {
-          const truncatedText = typeof translated === 'string' ? `${translated.slice(0, maxChar)}...` : translated;
           if (showSeeMore) {
             content.children = (
               <span onClick={toggleExpanded}>
-                {
-                  // @ts-ignore
-                  truncatedText
-                }
+                {textMarkup.render({ ...transforms, ellipsisAt: maxChar })}
                 {seeMoreVisible &&
                   //@ts-ignore
                   seeMore.seeMoreContent}
@@ -425,7 +407,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
       }
 
       if (!!animateWords) {
-        content.children = applyWordAnimation(translated, animateWords);
+        content.children = animateWordNodes(textMarkup.words(transforms), animateWords);
       }
 
       return content;

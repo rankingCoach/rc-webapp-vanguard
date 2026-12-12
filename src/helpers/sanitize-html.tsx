@@ -1,8 +1,8 @@
 import render from 'dom-serializer';
-import { type ChildNode, type Element, isTag, isText, Text } from 'domhandler';
+import { type ChildNode, cloneNode, type Element, isTag, isText, Text } from 'domhandler';
 import { domToReact } from 'html-react-parser';
 import { parseDocument } from 'htmlparser2';
-import type { ReactNode } from 'react';
+import { type CSSProperties, createElement, Fragment, type ReactNode } from 'react';
 import { devWarn, isDevBuild } from '../core/_internal/dev-build';
 
 /*
@@ -313,18 +313,182 @@ export type MarkupOptions = {
   inHeading?: boolean;
 };
 
-/**
- * Renders a Text markup string as React nodes after the Text cleaner. Parsed with htmlparser2's default lower-case tag
- * names, so void elements close in any source case (review 33 F1). Case is not needed for `links` placeholders:
- * parseFullLinks matches `<key>` on the string before parsing, and the anchor's key is its text content. Keys come
- * from position.
- */
-export const markupToReactNode = (markup: string, options: MarkupOptions = {}): ReactNode => {
-  const doc = parseDocument(markup);
-  const context = { inLink: false, inHeading: options.inHeading === true };
-  // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
-  return domToReact(withBoundaries(cleanTextNodes(doc.children, null, context), null) as Parameters<typeof domToReact>[0]);
+/** Highlights words of the displayed text in a span with `style`. */
+export type MarkupHighlight = {
+  words: readonly string[];
+  /** Every occurrence, in any case; otherwise the first occurrence of each word. */
+  caseInsensitive?: boolean;
+  style: CSSProperties;
 };
+
+/**
+ * Text transforms (review 34 F1). They run on the cleaned nodes, whose text is the displayed text (entities decoded
+ * once), never on the markup source: a highlight cannot split an entity or match inside a tag, an encoded newline
+ * breaks the line, and a truncation never cuts inside an entity or a tag.
+ */
+export type MarkupTransforms = {
+  highlight?: MarkupHighlight;
+  /** A newline in the displayed text renders as `<br>`. */
+  newLines?: boolean;
+  /** Keeps the first `ellipsisAt` displayed characters and ends them with `...` where the cut falls. */
+  ellipsisAt?: number;
+};
+
+/** A Text markup string, parsed and cleaned once. */
+export type TextMarkup = {
+  /** The displayed text. */
+  text: string;
+  /** No elements: the markup is one text node. */
+  plain: boolean;
+  /** The cleaned markup as React nodes, after the transforms. */
+  render: (transforms?: MarkupTransforms) => ReactNode;
+  /** The words for word animation (split at spaces outside elements, a space kept at each word's end), transformed. */
+  words: (transforms?: MarkupTransforms) => ReactNode[];
+};
+
+type Piece = string | { mark: Piece[] };
+
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Splits one string around a highlight word: every match (case-insensitive) or the first one left in the markup. */
+const markWord = (value: string, word: string, caseInsensitive: boolean, firstDone: Set<string>): Piece[] => {
+  if (caseInsensitive) {
+    const pieces: Piece[] = [];
+    let last = 0;
+    for (const match of value.matchAll(new RegExp(escapeRegExp(word), 'gi'))) {
+      const index = match.index ?? 0;
+      if (index > last) pieces.push(value.slice(last, index));
+      pieces.push({ mark: [match[0]] });
+      last = index + match[0].length;
+    }
+    if (last === 0) return [value];
+    if (last < value.length) pieces.push(value.slice(last));
+    return pieces;
+  }
+  const index = firstDone.has(word) ? -1 : value.indexOf(word);
+  if (index < 0) return [value];
+  firstDone.add(word);
+  return [value.slice(0, index), { mark: [word] }, value.slice(index + word.length)].filter((piece) => piece !== '');
+};
+
+/** A text node's React nodes after highlight and newlines; undefined when the text is unchanged. */
+const transformText = (data: string, transforms: MarkupTransforms, firstDone: Set<string>): ReactNode => {
+  const { highlight, newLines } = transforms;
+  let pieces: Piece[] = [data];
+  for (const word of highlight?.words ?? []) {
+    if (!word) continue;
+    const apply = (list: Piece[]): Piece[] =>
+      list.flatMap((piece) =>
+        typeof piece === 'string'
+          ? markWord(piece, word, highlight?.caseInsensitive === true, firstDone)
+          : [{ mark: apply(piece.mark) }],
+      );
+    pieces = apply(pieces);
+  }
+  if (pieces.length === 1 && pieces[0] === data && !(newLines && data.includes('\n'))) return undefined;
+  let key = 0;
+  const toReact = (list: Piece[]): ReactNode[] =>
+    list.flatMap((piece): ReactNode[] => {
+      if (typeof piece !== 'string') {
+        return [createElement('span', { key: key++, style: highlight?.style }, ...toReact(piece.mark))];
+      }
+      if (!newLines) return [piece];
+      return piece
+        .split('\n')
+        .flatMap((line, index) => (index === 0 ? [line] : [createElement('br', { key: key++ }), line]));
+    });
+  return createElement(Fragment, null, ...toReact(pieces).filter((node) => node !== ''));
+};
+
+/** Keeps the first `state.left` displayed characters (never half a surrogate pair) and ends them with `...`. */
+const truncateNodes = (nodes: ChildNode[], state: { left: number; done: boolean }): ChildNode[] => {
+  const kept: ChildNode[] = [];
+  for (const node of nodes) {
+    if (state.done) break;
+    if (isText(node)) {
+      if (node.data.length >= state.left) {
+        let end = state.left;
+        const code = node.data.charCodeAt(end - 1);
+        if (end > 0 && end < node.data.length && code >= 0xd800 && code <= 0xdbff) end -= 1;
+        node.data = `${node.data.slice(0, end)}...`;
+        state.done = true;
+      } else {
+        state.left -= node.data.length;
+      }
+      kept.push(node);
+    } else if (isTag(node)) {
+      node.children = truncateNodes(node.children, state);
+      kept.push(node);
+    }
+  }
+  return kept;
+};
+
+const displayedText = (nodes: ChildNode[]): string =>
+  nodes.map((node) => (isText(node) ? node.data : isTag(node) ? displayedText(node.children) : '')).join('');
+
+// typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
+const nodesToReact = (nodes: ChildNode[], transforms: MarkupTransforms, firstDone: Set<string>): ReactNode => {
+  const replace =
+    transforms.highlight || transforms.newLines
+      ? (node: { type: string; data?: string }) =>
+          node.type === 'text' ? transformText(node.data ?? '', transforms, firstDone) : undefined
+      : undefined;
+  return domToReact(nodes as Parameters<typeof domToReact>[0], replace ? ({ replace } as never) : undefined);
+};
+
+/**
+ * Parses and cleans a Text markup string once. Parsed with htmlparser2's default lower-case tag names, so void elements
+ * close in any source case (review 33 F1). Case is not needed for `links` placeholders: parseFullLinks matches `<key>`
+ * on the string before parsing, and the anchor's key is its text content. Keys come from position.
+ */
+export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): TextMarkup => {
+  const context = { inLink: false, inHeading: options.inHeading === true };
+  const nodes = withBoundaries(cleanTextNodes(parseDocument(markup).children, null, context), null);
+  const prepare = (transforms: MarkupTransforms) => {
+    if (transforms.ellipsisAt === undefined) return nodes;
+    const state = { left: transforms.ellipsisAt, done: false };
+    const kept = truncateNodes(
+      nodes.map((node) => cloneNode(node, true)),
+      state,
+    );
+    if (!state.done) kept.push(new Text('...'));
+    return kept;
+  };
+  return {
+    text: displayedText(nodes),
+    plain: nodes.length === 1 && isText(nodes[0]),
+    render: (transforms = {}) => nodesToReact(prepare(transforms), transforms, new Set()),
+    words: (transforms = {}) => {
+      const words: ChildNode[][] = [];
+      let current: ChildNode[] = [];
+      const finish = (space: boolean) => {
+        const last = current[current.length - 1];
+        if (space && last && isText(last)) last.data += ' ';
+        else if (space) current.push(new Text(' '));
+        words.push(current);
+        current = [];
+      };
+      for (const node of prepare(transforms).map((node) => cloneNode(node, true))) {
+        if (!isText(node)) {
+          current.push(node);
+          continue;
+        }
+        node.data.split(' ').forEach((part, index, parts) => {
+          if (part) current.push(new Text(part));
+          if (index < parts.length - 1) finish(true);
+        });
+      }
+      finish(false);
+      const firstDone = new Set<string>();
+      return words.map((word) => nodesToReact(word, transforms, firstDone));
+    },
+  };
+};
+
+/** Renders a Text markup string as React nodes after the Text cleaner (see `parseTextMarkup`). */
+export const markupToReactNode = (markup: string, options: MarkupOptions = {}): ReactNode =>
+  parseTextMarkup(markup, options).render();
 
 /**
  * Cleans a Text markup string and returns it as React nodes (`{ children }`, spread onto the Text element).
