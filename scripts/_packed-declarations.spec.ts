@@ -1,8 +1,10 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import ts from 'typescript5';
-import { describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { installPackedDeclarationConsumers, packedDistProblem } from '../.github/scripts/verify-packed-declarations.mjs';
 import baseline from './packed-declarations.baseline.json';
 
 const repo = path.resolve(__dirname, '..');
@@ -10,6 +12,59 @@ const baselinePath = 'scripts/packed-declarations.baseline.json';
 const baselineOrigin = 'ab4f632f';
 const variants = ['default', 'wordpress'] as const;
 const git = (...arguments_: string[]) => execFileSync('git', arguments_, { cwd: repo, encoding: 'utf8' }).trim();
+
+test('release preflight rejects missing builds and input changes before attempting to pack', () => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-dist-freshness-'));
+  try {
+    execFileSync('git', ['init', '--quiet', project]);
+    const write = (file: string, contents: string) => {
+      const target = path.join(project, file);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, contents);
+    };
+    const runner = '.github/scripts/verify-packed-declarations.mjs';
+    write(runner, fs.readFileSync(path.join(repo, runner), 'utf8'));
+    write('package.json', '{"version":"1.0.0"}');
+    write('bin/pnpm', '#!/bin/sh\necho reached-packing >&2\nexit 1\n');
+    fs.chmodSync(path.join(project, 'bin/pnpm'), 0o755);
+    const run = (...args: string[]) => spawnSync(process.execPath, [path.join(project, runner), ...args], {
+      env: { ...process.env, PATH: path.join(project, 'bin') + path.delimiter + process.env.PATH },
+      encoding: 'utf8',
+    });
+    const check = () => {
+      const result = run();
+      expect(result.status).toBe(1);
+      return result.stderr;
+    };
+    const record = (bundle: string) => {
+      const result = run('--record-build', bundle);
+      expect(result.status, result.stderr).toBe(0);
+    };
+
+    const source = 'src/index.ts';
+    write(source, 'export type Value = string;');
+    write('dist/types/index.d.ts', '');
+    record('dist');
+    expect(check()).toContain('Missing dist-wordpress/types/index.d.ts');
+    write('dist-wordpress/types/index.d.ts', '');
+    expect(check()).toContain('Missing build proof for dist-wordpress');
+    record('dist-wordpress');
+    expect(check()).toContain('reached-packing');
+
+    write(source, 'export type Value = number;');
+    expect(check()).toContain('Stale declaration build: dist ');
+    record('dist');
+    expect(check()).toContain('Stale declaration build: dist-wordpress ');
+    record('dist-wordpress');
+    write('package.json', '{"version":"1.1.0-rc.1"}');
+    expect(check()).toContain('reached-packing');
+
+    fs.unlinkSync(path.join(project, source));
+    expect(check()).toContain('Stale declaration build: dist ');
+  } finally {
+    fs.rmSync(project, { recursive: true, force: true });
+  }
+});
 
 test('the packed diagnostic baseline only shrinks', () => {
   const history = git('log', '--first-parent', '--reverse', '--format=%H', `${baselineOrigin}..HEAD`, '--', baselinePath);
@@ -50,7 +105,19 @@ const consumers = {
   wordpress: process.env.VG_PACKED_WORDPRESS_CONSUMER,
 };
 
-describe.skipIf(!required && !consumers.default && !consumers.wordpress)('strict packed declarations', () => {
+const hasConsumers = Boolean(consumers.default || consumers.wordpress);
+
+describe.skipIf(!required && !hasConsumers && Boolean(packedDistProblem()))('strict packed declarations', () => {
+  let scratch: string | undefined;
+  beforeAll(() => {
+    if (hasConsumers) return;
+    scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-packed-vitest-'));
+    Object.assign(consumers, installPackedDeclarationConsumers(scratch));
+  }, 120_000);
+  afterAll(() => {
+    if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
+  });
+
   test.each(variants)('checks the %s published entry graph', (variant) => {
     const consumer = consumers[variant];
     if (!consumer) throw new Error('Provide both clean consumer project directories');
