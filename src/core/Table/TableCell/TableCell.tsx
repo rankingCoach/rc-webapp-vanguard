@@ -9,6 +9,7 @@ import {
 import React from 'react';
 
 import { Text, TextTypes } from '../../Text/Text';
+import { useTableRendering } from '../table-rendering';
 import styles from './TableCell.module.scss';
 
 const ObjectCellRender = (cellOption: TableOptionsPostOrPrefixProps) => <>{cellOption.value}</>;
@@ -72,9 +73,11 @@ export const TableCellContent = (props: TableCellContentProps) => {
 
 export const TableCell = (props: TableCellProps) => {
   const { row, column, options, rowIndex, colIndex, isBlurred, hasGreyBody } = props;
+  const modern = useTableRendering() === 'modern';
   return (
     <td
       data-slot={'table-cell'}
+      data-vg-table-rendering={modern ? 'modern' : undefined}
       key={`${rowIndex}-${colIndex}`}
       className={classNames(
         styles.tableCell,

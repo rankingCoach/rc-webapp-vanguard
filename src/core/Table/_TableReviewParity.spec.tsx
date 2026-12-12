@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Table, type TableContextType } from './Table';
 import { TableBody } from './TableBody/TableBody';
 import { TableFooter } from './TableFooter/TableFooter';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { TableHeader } from './TableHeader/TableHeader';
 
 const attribute = 'data-design-language';
@@ -40,6 +41,30 @@ it.each([null, '', 'shadcn'])('renders standalone parts with a custom provider i
   expect(screen.getByRole('cell', { name: 'Remote invoice' })).toBeVisible();
   expect(container.querySelector('tfoot td')).toHaveAttribute('colspan', '1');
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+});
+
+it('applies modern paint to raw-table parts without adding a sort or selection control', () => {
+  document.body.removeAttribute(attribute);
+  const provider = createContext<TableContextType>({
+    data: {
+      columns: [{ alias: 'item', text: 'Invoice', sortable: true }],
+      collections: [{ item: 'Remote invoice' }],
+    },
+  });
+  const { container } = render(
+    <VanguardThemeProvider config={{ behaviour: { 'table.rendering': 'modern' } }}>
+      <table>
+        <TableHeader provider={provider} />
+        <TableBody provider={provider} />
+      </table>
+    </VanguardThemeProvider>,
+  );
+  expect(container.querySelector('thead')).toHaveAttribute('data-vg-table-rendering', 'modern');
+  expect(screen.getByRole('cell', { name: 'Remote invoice' })).toHaveAttribute('data-vg-table-rendering', 'modern');
+  expect(screen.getByRole('table')).not.toHaveAttribute('data-vg-table-rendering');
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  expect(container.querySelector('caption, tfoot, [data-slot=table-container]')).toBeNull();
 });
 
 it('does not validate provisional IDs during loading and keeps the initial selection for loaded rows', async () => {

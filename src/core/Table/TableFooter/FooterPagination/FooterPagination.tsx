@@ -1,10 +1,10 @@
 import { classNames } from '@helpers/classNames';
-import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableContextType, TableProvider } from '@vanguard/Table/Table';
 import React, { useContext, useEffect, useState } from 'react';
 
+import { useTableRendering } from '../../table-rendering';
 import { FooterAction } from '../FooterAction/FooterAction';
 import styles from './FooterPagination.module.scss';
 import { TablePageSummary } from './TablePageSummary';
@@ -27,7 +27,7 @@ export interface FooterPaginationProps {
 
 export const FooterPagination = (props: FooterPaginationProps) => {
   const { isHidden = false } = props;
-  const defaultLook = useIsDefaultVanguardLook();
+  const modern = useTableRendering() === 'modern';
 
   const [disabled, setDisabled] = useState<boolean>(false);
   const [disabledNext, setDisabledNext] = useState<boolean>(false);
@@ -59,11 +59,11 @@ export const FooterPagination = (props: FooterPaginationProps) => {
     return null;
   }
 
-  if (defaultLook) {
+  if (modern) {
     const pageCount = limit > 0 && total > 0 ? Math.ceil(total / limit) : 0;
     const currentPage = pageCount > 0 ? Math.min(pageCount, Math.floor(offset / limit) + 1) : 0;
     return (
-      <div className={styles.pageActions} data-slot="table-page-actions">
+      <div data-vg-table-rendering="modern" className={styles.pageActions} data-slot="table-page-actions">
         <TablePageSummary currentPage={currentPage} pageCount={pageCount} />
         <Button
           type={ButtonTypes.secondary}

@@ -88,7 +88,7 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-body[data-design-language='shadcn'] .table-head .table-cell {
+.table-head[data-vg-table-rendering="modern"] > tr > .table-cell {
   @include default-look.heading(
     var(--vgk-table-header-height, auto),
     var(--vgk-table-header-padding, 4px),
@@ -122,7 +122,7 @@ body[data-design-language='shadcn'] .table-head .table-cell {
   }
 }
 
-body[data-design-language='shadcn'] .sort-button {
+.table-head[data-vg-table-rendering="modern"] > tr > .table-cell > div > .sort-button {
   min-height: var(--vgk-table-sort-height, 20px);
   padding: var(--vgk-table-sort-padding, 0);
   border-radius: var(--vgk-table-sort-radius, 0);
@@ -134,4 +134,49 @@ body[data-design-language='shadcn'] .sort-button {
   &:focus-visible {
     outline: 3px solid var(--fn-brd-cta, var(--dl-ring-color));
   }
+}
+
+body:not([data-design-language='shadcn']) .table-head[data-vg-table-rendering="modern"] > tr > .table-cell {
+  @include default-look.heading(
+    var(--vgk-table-header-height, 2.5rem),
+    var(--vgk-table-header-padding, 0 8px),
+    var(--vgk-table-header-weight, 500),
+    var(--vgk-table-header-divider-width, 1px)
+  );
+  border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
+  color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
+
+  > div > [data-slot='text'],
+  .sort-button > [data-slot='text'] {
+    --vanguard-text-weight-bold: var(--vgk-table-header-weight, 500);
+  }
+
+  &.grey-theme {
+    background: var(--fn-bg-var, var(--dl-surface-variant, light-dark(#f6f9fc, #111827)));
+  }
+
+  &.table-sticky {
+    background-color: var(--fn-bg, var(--dl-background, light-dark(#fff, #090d17)));
+  }
+
+  &.table-seam-shadow::after {
+    @include default-look.sticky-seam;
+  }
+
+  > div > .sort-button {
+    min-height: var(--vgk-table-sort-height, 2rem);
+    padding: var(--vgk-table-sort-padding, 0 8px);
+    border-radius: var(--vgk-table-sort-radius, 0.5rem);
+
+    &:focus-visible {
+      outline-color: var(--fn-brd-cta, var(--dl-ring-color, currentColor));
+    }
+  }
+}
+
+:where(body[data-design-language='shadcn']) .table-head .table-cell {
+  border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
+  &.grey-theme { background: var(--fn-bg-var, var(--dl-surface-variant)); }
+  &.table-sticky { background-color: var(--fn-bg, var(--dl-background)); }
+  &.table-seam-shadow::after { background: linear-gradient(to right, rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color)) $x0_25, rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%); }
 }

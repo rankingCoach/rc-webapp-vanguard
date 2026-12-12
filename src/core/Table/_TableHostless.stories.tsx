@@ -6,7 +6,7 @@ import headStyles from './TableHeader/TableHeader.module.scss';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Table } from './Table';
 
 /**
@@ -97,7 +97,40 @@ export const Hostless: Story = {
       },
       seams: [css('head-sticky', '::after').backgroundImage, css('cell-sticky', '::after').backgroundImage],
     });
-    const styles = readPresetStyles(read);
+    const targets = canvasElement.querySelectorAll('thead, td, [data-testid^="footer-link"], [data-testid^="pagination-link"], [data-testid^="show-more-link"]');
+    const setMode = () => {
+      const modern = document.body.getAttribute('data-design-language') === 'shadcn';
+      for (const target of targets) {
+        const scope = target.closest('thead, td') ?? target.parentElement!;
+        if (modern) scope.setAttribute('data-vg-table-rendering', 'modern');
+        else scope.removeAttribute('data-vg-table-rendering');
+      }
+    };
+    const styles = readPresetStyles(() => { setMode(); return read(); });
+    const checkHostPaint = (variable: string, measure: () => string[], value = '#123456') => {
+      canvasElement.style.setProperty(variable, value);
+      try {
+        return readPresetStyles(() => { setMode(); return measure(); }).shadcnLight;
+      } finally {
+        canvasElement.style.removeProperty(variable);
+      }
+    };
+    expect(checkHostPaint('--fn-divider-gl', () => [css('head').borderBottomColor, css('cell').borderBottomColor]))
+      .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
+    expect(checkHostPaint('--fn-bg-var', () => [css('head-grey').backgroundColor, css('cell-grey').backgroundColor]))
+      .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
+    expect(checkHostPaint('--fn-bg', () => [css('head-sticky').backgroundColor, css('cell-sticky').backgroundColor]))
+      .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
+    expect(checkHostPaint('--fn-shadow', () => [css('head-sticky', '::after').backgroundImage, css('cell-sticky', '::after').backgroundImage]))
+      .not.toEqual(styles.shadcnLight.seams);
+    expect(checkHostPaint('--brand-color', () => [css('footer-link').color, css('pagination-link').color, css('show-more-link').color]))
+      .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
+    expect(checkHostPaint('--fn-fg-lightest', () => [
+      css('footer-link-disabled').color, css('pagination-link-disabled').color, css('show-more-link-disabled').color,
+    ])).toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
+    for (const element of canvasElement.querySelectorAll('[data-vg-table-rendering]')) {
+      element.removeAttribute('data-vg-table-rendering');
+    }
     for (const look of [styles.shadcnLight, styles.shadcnDark]) {
       expect.soft(look.got).toEqual(look.want);
       for (const seam of look.seams) expect.soft(seam).toContain('linear-gradient');
@@ -124,6 +157,9 @@ export const SortableHeaderFocus: Story = {
     await userEvent.tab();
     expect(sort).toHaveFocus();
     expect(sort.matches(':focus-visible')).toBe(true);
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    await waitFor(() => expect(sort.closest('thead')).toHaveAttribute('data-vg-table-rendering', 'modern'));
     const read = () => {
       const { outlineWidth, outlineColor, outlineStyle } = getComputedStyle(sort);
       return [outlineWidth, outlineColor, outlineStyle];
@@ -140,6 +176,8 @@ export const SortableHeaderFocus: Story = {
       expect(hosted.shadcnDark).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
     } finally {
       host.style.removeProperty('--fn-brd-cta');
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
     }
   },
 };

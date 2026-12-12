@@ -1,5 +1,5 @@
 import { classNames } from '@helpers/classNames';
-import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useTableRendering } from '../table-rendering';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableColumnProps, TableContextType, TableProvider } from '@vanguard/Table/Table';
@@ -33,7 +33,7 @@ export const TableHeader = (props: TableHeaderProps) => {
   const { children, order = undefined, className = undefined, provider = TableProvider, hasGreyTheme } = props;
 
   const context = useContext<TableContextType>(provider);
-  const defaultLook = useIsDefaultVanguardLook();
+  const modern = useTableRendering() === 'modern';
   const { data, sort, onSortToggle } = context;
   const ownSelection = useContext(TableSelectionContext);
   const selection = provider === TableProvider ? ownSelection : undefined;
@@ -42,7 +42,7 @@ export const TableHeader = (props: TableHeaderProps) => {
   const columnsCount = columns?.length;
 
   return (
-    <thead data-slot={'table-header'} className={classNames('vanguard-table-head', 'table-head', className, styles.tableHead)}>
+    <thead data-vg-table-rendering={modern ? 'modern' : undefined} data-slot={'table-header'} className={classNames('vanguard-table-head', 'table-head', className, styles.tableHead)}>
       <tr data-slot={'table-row'}>
         {selection && <th scope="col" data-slot="table-selection-cell">{selection.header}</th>}
         {columns?.length
@@ -84,8 +84,8 @@ export const TableHeader = (props: TableHeaderProps) => {
                         onClick={() => onSortToggle?.(item.alias)}
                       >
                         {renderHeaderText(item.text)}
-                        <span className={styles.sortIcon} aria-hidden={true} data-slot={defaultLook ? 'table-sort-icon' : undefined}>
-                          {sortDirection || defaultLook ? (
+                        <span className={styles.sortIcon} aria-hidden={true} data-slot={modern ? 'table-sort-icon' : undefined}>
+                          {sortDirection || modern ? (
                             <Icon type={IconSize.small}>
                               {sortDirection === 'asc' ? IconNames.arrowUp : sortDirection === 'desc' ? IconNames.arrowDown : IconNames.sorting}
                             </Icon>
