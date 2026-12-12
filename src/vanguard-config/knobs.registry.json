@@ -5046,7 +5046,9 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
-      "cobrandVar": "--sc-charts-01"
+      "cobrandVar": "--sc-charts-01",
+      "shadcn": "#8ec5ff",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesOneRgb",
@@ -5056,7 +5058,10 @@
       "default": "var(--dl-accent-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
-      }
+      },
+      "channels": true,
+      "shadcn": "142, 197, 255",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesOneSoft",
@@ -5089,7 +5094,9 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
-      "cobrandVar": "--sc-charts-02"
+      "cobrandVar": "--sc-charts-02",
+      "shadcn": "#2b7fff",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesTwoRgb",
@@ -5099,7 +5106,10 @@
       "default": "var(--dl-data-alt-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
-      }
+      },
+      "channels": true,
+      "shadcn": "43, 127, 255",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesTwoSoft",
@@ -5132,7 +5142,9 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
-      "cobrandVar": "--sc-charts-03"
+      "cobrandVar": "--sc-charts-03",
+      "shadcn": "var(--ado-glow-accent, #155dfc)",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesThreeRgb",
@@ -5142,7 +5154,10 @@
       "default": "var(--dl-data-third-rgb)",
       "source": {
         "file": "src/core/Charts/Charts.scss"
-      }
+      },
+      "channels": true,
+      "shadcn": "var(--ado-glow-accent-rgb, 21, 93, 252)",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
     },
     {
       "id": "charts.seriesThreeSoft",
@@ -5234,6 +5249,107 @@
       "source": {
         "file": "src/core/Switch/Switch.scss"
       }
+    },
+    {
+      "id": "switch.smallHeight",
+      "kind": "token",
+      "var": "--vgk-switch-small-height",
+      "classic": "20px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "18px"
+    },
+    {
+      "id": "switch.smallWidth",
+      "kind": "token",
+      "var": "--vgk-switch-small-width",
+      "classic": "38px",
+      "default": "38px",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "32px"
+    },
+    {
+      "id": "switch.smallThumbWidth",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-width",
+      "classic": "calc(50% - 4px)",
+      "default": "calc(50% - 4px)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
+      "id": "switch.smallThumbHeight",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-height",
+      "classic": "calc(100% - 4px)",
+      "default": "calc(100% - 4px)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
+      "id": "switch.smallThumbInset",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-inset",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "switch.smallThumbCheckedLeft",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-checked-left",
+      "classic": "auto",
+      "default": "auto",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "switch.smallThumbCheckedRight",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-checked-right",
+      "classic": "calc(50% - 2px)",
+      "default": "calc(50% - 2px)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "auto"
+    },
+    {
+      "id": "switch.smallThumbCheckedTransform",
+      "kind": "token",
+      "var": "--vgk-switch-small-thumb-checked-transform",
+      "classic": "translateX(100%)",
+      "default": "translateX(100%)",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "translateX(calc(100% - 2px))"
+    },
+    {
+      "id": "switch.uncheckedFill",
+      "kind": "token",
+      "var": "--vgk-switch-unchecked-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "cobrandVar": "--fn-bg",
+      "shadcnDark": "oklch(1 0 0 / 12%)"
     },
     {
       "id": "checkBox.contentRadius",
@@ -5516,6 +5632,61 @@
         "file": "src/core/Slider/Slider.scss"
       },
       "shadcn": "0 0 0 4px var(--dl-ring-gap)"
+    },
+    {
+      "id": "chip.mediumHeight",
+      "kind": "token",
+      "var": "--vgk-chip-medium-height",
+      "classic": "32px",
+      "default": "32px",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "shadcn": "22px"
+    },
+    {
+      "id": "chip.smallHeight",
+      "kind": "token",
+      "var": "--vgk-chip-small-height",
+      "classic": "24px",
+      "default": "24px",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "chip.labelSize",
+      "kind": "token",
+      "var": "--vgk-chip-label-size",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "shadcn": "0.75rem"
+    },
+    {
+      "id": "chip.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-chip-label-line-height",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "shadcn": "1rem"
+    },
+    {
+      "id": "chip.labelWeight",
+      "kind": "token",
+      "var": "--vgk-chip-label-weight",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/Chip/Chip.module.scss"
+      },
+      "shadcn": "500"
     },
     {
       "id": "chip.radius",
@@ -5877,6 +6048,94 @@
       "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
+      "id": "tabs.trackPadding",
+      "kind": "token",
+      "var": "--vgk-tabs-track-padding",
+      "classic": "#{$floating-padding}",
+      "default": "0.125rem",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "shadcn": "0.1875rem"
+    },
+    {
+      "id": "tabs.trackRadius",
+      "kind": "token",
+      "var": "--vgk-tabs-track-radius",
+      "classic": "#{$rounded-border-radius + $floating-padding}",
+      "default": "1.625rem",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "shadcn": "var(--dl-r-lg)"
+    },
+    {
+      "id": "tabs.triggerMinHeight",
+      "kind": "token",
+      "var": "--vgk-tabs-trigger-min-height",
+      "classic": "0",
+      "default": "0",
+      "source": {
+        "file": "src/core/Tabs/Tab/Tab.module.scss"
+      },
+      "shadcn": "1.875rem"
+    },
+    {
+      "id": "tabs.triggerPadding",
+      "kind": "token",
+      "var": "--vgk-tabs-trigger-padding",
+      "classic": "#{$x1} #{$x2}",
+      "default": "0.5rem 1rem",
+      "source": {
+        "file": "src/core/Tabs/Tab/Tab.module.scss"
+      },
+      "shadcn": "0.25rem 0.5rem"
+    },
+    {
+      "id": "tabs.triggerRadius",
+      "kind": "token",
+      "var": "--vgk-tabs-trigger-radius",
+      "classic": "#{$rounded-border-radius}",
+      "default": "1.5rem",
+      "source": {
+        "file": "src/core/Tabs/Tab/Tab.module.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "tabs.labelSize",
+      "kind": "token",
+      "var": "--vgk-tabs-label-size",
+      "classic": "#{$x2}",
+      "default": "1rem",
+      "source": {
+        "file": "src/core/Tabs/Tab/Tab.module.scss"
+      },
+      "shadcn": "0.875rem"
+    },
+    {
+      "id": "tabs.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-tabs-label-line-height",
+      "classic": "#{$x4 - $x0_5}",
+      "default": "1.75rem",
+      "source": {
+        "file": "src/core/Tabs/Tab/Tab.module.scss"
+      },
+      "shadcn": "1.25rem"
+    },
+    {
+      "id": "tabs.selectedShadow",
+      "kind": "token",
+      "var": "--vgk-tabs-selected-shadow",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      },
+      "shadcn": "var(--dl-sh-card)"
+    },
+    {
       "id": "colorPicker.swatchSize",
       "kind": "token",
       "var": "--vgk-color-picker-swatch-size",
@@ -5925,6 +6184,142 @@
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
       }
+    },
+    {
+      "id": "dateCalendar.daySize",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-size",
+      "classic": "36px",
+      "default": "36px",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "32px"
+    },
+    {
+      "id": "dateCalendar.dayRadius",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-radius",
+      "classic": "18px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "dateCalendar.dayInk",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-ink",
+      "classic": "var(--vg-calendar-text)",
+      "default": "var(--vg-calendar-text)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-fg)"
+    },
+    {
+      "id": "dateCalendar.dayOutsideInk",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-outside-ink",
+      "classic": "var(--vg-calendar-secondary)",
+      "default": "var(--vg-calendar-secondary)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-fg-muted)"
+    },
+    {
+      "id": "dateCalendar.dayDisabledInk",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-disabled-ink",
+      "classic": "var(--vg-calendar-disabled)",
+      "default": "var(--vg-calendar-disabled)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-fg-muted)"
+    },
+    {
+      "id": "dateCalendar.dayHoverFill",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-hover-fill",
+      "classic": "rgba(25, 118, 210, 0.04)",
+      "default": "rgba(25, 118, 210, 0.04)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "darkFixed": "The existing design-language calendar uses the same legacy blue hover tint in both schemes."
+    },
+    {
+      "id": "dateCalendar.dayFocusOutline",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-focus-outline",
+      "classic": "0",
+      "default": "0",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "2px solid transparent"
+    },
+    {
+      "id": "dateCalendar.dayFocusFill",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-focus-fill",
+      "classic": "rgba(25, 118, 210, 0.12)",
+      "default": "rgba(25, 118, 210, 0.12)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "darkFixed": "The existing design-language calendar uses the same legacy blue focus tint in both schemes."
+    },
+    {
+      "id": "dateCalendar.dayFocusRing",
+      "kind": "token",
+      "var": "--vgk-date-calendar-day-focus-ring",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-ring)"
+    },
+    {
+      "id": "dateCalendar.selectedInk",
+      "kind": "token",
+      "var": "--vgk-date-calendar-selected-ink",
+      "classic": "#fff",
+      "default": "#fff",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "oklch(0.985 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)",
+      "darkFixed": "The existing design-language calendar uses white against its fixed blue selected fill."
+    },
+    {
+      "id": "dateCalendar.selectedFill",
+      "kind": "token",
+      "var": "--vgk-date-calendar-selected-fill",
+      "classic": "var(--vg-calendar-primary)",
+      "default": "var(--vg-calendar-primary)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-accent)"
+    },
+    {
+      "id": "dateCalendar.selectedHoverFill",
+      "kind": "token",
+      "var": "--vgk-date-calendar-selected-hover-fill",
+      "classic": "var(--vg-calendar-primary-dark)",
+      "default": "var(--vg-calendar-primary-dark)",
+      "source": {
+        "file": "src/core/DatePicker/DateCalendar.scss"
+      },
+      "shadcn": "var(--dl-accent)"
     },
     {
       "id": "field.radius",
@@ -6090,6 +6485,156 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       }
+    },
+    {
+      "id": "pagination.itemSize",
+      "kind": "token",
+      "var": "--vgk-pagination-item-size",
+      "classic": "32px",
+      "default": "32px",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "2.25rem"
+    },
+    {
+      "id": "pagination.itemRadius",
+      "kind": "token",
+      "var": "--vgk-pagination-item-radius",
+      "classic": "16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "pagination.hoverFill",
+      "kind": "token",
+      "var": "--vgk-pagination-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "cobrandVar": "--fn-bg-hov-n-gl"
+    },
+    {
+      "id": "pagination.selectedFill",
+      "kind": "token",
+      "var": "--vgk-pagination-selected-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "oklch(1 0 0)",
+      "cobrandVar": "--fn-bg-cta",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+    },
+    {
+      "id": "pagination.selectedColor",
+      "kind": "token",
+      "var": "--vgk-pagination-selected-color",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "var(--dl-fg)",
+      "cobrandVar": "--fn-fg-cta"
+    },
+    {
+      "id": "pagination.selectedBorder",
+      "kind": "token",
+      "var": "--vgk-pagination-selected-border",
+      "classic": "0",
+      "default": "0",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "1px solid var(--dl-line)"
+    },
+    {
+      "id": "pagination.selectedShadow",
+      "kind": "token",
+      "var": "--vgk-pagination-selected-shadow",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "var(--dl-sh-ctl)"
+    },
+    {
+      "id": "pagination.selectedHoverFill",
+      "kind": "token",
+      "var": "--vgk-pagination-selected-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "cobrandVar": "--fn-bg-cta-hov"
+    },
+    {
+      "id": "radioButton.ringSize",
+      "kind": "token",
+      "var": "--vgk-radio-button-ring-size",
+      "classic": "#{$x2 + $x0_25}",
+      "default": "1.125rem",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "shadcn": "1rem"
+    },
+    {
+      "id": "radioButton.ring",
+      "kind": "token",
+      "var": "--vgk-radio-button-ring",
+      "classic": "var(--vanguard-radio-unchecked-border)",
+      "default": "var(--vanguard-radio-unchecked-border)",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "shadcn": "1px solid"
+    },
+    {
+      "id": "radioButton.ringColor",
+      "kind": "token",
+      "var": "--vgk-radio-button-ring-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "cobrandVar": "--fn-brd-gl",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "id": "radioButton.checkedBorder",
+      "kind": "token",
+      "var": "--vgk-radio-button-checked-border",
+      "classic": "#{$x0_5 + $x0_125} solid var(--vanguard-radio-classic-ring)",
+      "default": "#{$x0_5 + $x0_125} solid var(--vanguard-radio-classic-ring)",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "shadcn": "1px solid currentColor"
+    },
+    {
+      "id": "radioButton.checkedDot",
+      "kind": "token",
+      "var": "--vgk-radio-button-checked-dot",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      },
+      "shadcn": "radial-gradient(circle, currentColor 0 4px, transparent 4px)"
     },
     {
       "id": "radioButton.checkedColor",

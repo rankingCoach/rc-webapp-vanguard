@@ -6,6 +6,9 @@ import {
   FallbackSeriesDark as _FallbackSeriesDark,
   FallbackSeriesLight as _FallbackSeriesLight,
   RepaintsOnSchemeChange as _RepaintsOnSchemeChange,
+  ShadcnSeriesDark as _ShadcnSeriesDark,
+  ShadcnSeriesLight as _ShadcnSeriesLight,
+  ShadcnThemedSeries as _ShadcnThemedSeries,
   ThemedSeriesAndAxes as _ThemedSeriesAndAxes,
   ThemedSeriesDark as _ThemedSeriesDark,
 } from "./stories/DesignLanguage.story";
@@ -19,6 +22,9 @@ export const WithCustomLegend: Story = { ..._WithCustomLegend };
 export const FallbackSeriesLight: Story = { ..._FallbackSeriesLight };
 export const FallbackSeriesDark: Story = { ..._FallbackSeriesDark };
 export const ThemedSeriesDark: Story = { ..._ThemedSeriesDark };
+export const ShadcnSeriesLight: Story = { ..._ShadcnSeriesLight };
+export const ShadcnSeriesDark: Story = { ..._ShadcnSeriesDark };
+export const ShadcnThemedSeries: Story = { ..._ShadcnThemedSeries };
 export const RepaintsOnSchemeChange: Story = { ..._RepaintsOnSchemeChange };
 
 export default {

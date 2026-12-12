@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
 import { Switch } from './Switch';
 
 const meta = { title: 'Vanguard/Switch/Design Language', component: Switch } satisfies Meta<typeof Switch>;
@@ -38,6 +39,65 @@ export const AccentAndFocus: Story = {
       expect(current.borderTopColor).toBe(accent.color);
       expect(current.boxShadow).toBe(accent.boxShadow);
       expect(current.outlineStyle).toBe('solid');
+    });
+  },
+};
+
+export const PresetGeometry: Story = {
+  render: () => (
+    <div id="preset-switches">
+      <style>{'#preset-switches input, #preset-switches input::before { transition: none }'}</style>
+      <div style={{ '--fn-bg': 'initial' } as CSSProperties}>
+        <Switch testId="preset-off">Alerts</Switch>
+        <Switch testId="preset-on" defaultChecked>Updates</Switch>
+      </div>
+      <div style={{ '--fn-bg': '#123456' } as CSSProperties}>
+        <Switch testId="preset-themed">Marketing</Switch>
+      </div>
+      <Switch testId="preset-big" size="big">Notifications</Switch>
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = (testId: string) => within(canvas.getByTestId(testId)).getByRole('checkbox');
+    const off = input('preset-off');
+    const on = input('preset-on');
+    const themed = input('preset-themed');
+    const big = input('preset-big');
+    const metrics = () => {
+      const { width, height, backgroundColor } = getComputedStyle(off);
+      const thumb = getComputedStyle(off, '::before');
+      const checked = getComputedStyle(on, '::before');
+      const large = getComputedStyle(big);
+      return {
+        track: [width, height],
+        thumb: [thumb.width, thumb.height, thumb.left, thumb.top],
+        checked: [checked.left, checked.right, checked.transform],
+        fill: backgroundColor,
+        themedFill: getComputedStyle(themed).backgroundColor,
+        large: [large.width, large.height],
+      };
+    };
+    const designLanguage = {
+      track: ['38px', '20px'],
+      thumb: ['14px', '14px', '2px', '2px'],
+      checked: ['6px', '16px', 'matrix(1, 0, 0, 1, 14, 0)'],
+      fill: 'rgba(0, 0, 0, 0)',
+      themedFill: 'rgb(18, 52, 86)',
+      large: ['64px', '33px'],
+    };
+    const shadcn = {
+      track: ['32px', '18px'],
+      thumb: ['16px', '16px', '0px', '0px'],
+      checked: ['0px', '14px', 'matrix(1, 0, 0, 1, 14, 0)'],
+      themedFill: 'rgb(18, 52, 86)',
+      large: ['64px', '33px'],
+    };
+    expect(readPresetStyles(metrics)).toEqual({
+      designLanguageLight: designLanguage,
+      designLanguageDark: designLanguage,
+      shadcnLight: { ...shadcn, fill: 'oklch(0.922 0 0)' },
+      shadcnDark: { ...shadcn, fill: 'oklch(1 0 0 / 0.12)' },
     });
   },
 };

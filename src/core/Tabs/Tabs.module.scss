@@ -36,16 +36,16 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
     max-width: 100%;
     min-height: 0;
     margin-inline: auto;
-    padding: $floating-padding;
+    padding: var(--vgk-tabs-track-padding, #{$floating-padding});
     // Concentric corners: the tabs' radius plus the gap around them
-    border-radius: $rounded-border-radius + $floating-padding;
+    border-radius: var(--vgk-tabs-track-radius, #{$rounded-border-radius + $floating-padding});
     // Translucent shadow-tinted tray; the tabs' muted fills blend onto it, so the bar must not isolate
     // (no z-index, opacity, filter...)
     background-color: rc_transparent(--fn-shadow, 0.1);
     // The overflow buttons sit in the 2px padding, so their focus ring (2px outline + 2px offset) reaches past the
     // tray: let it out. The scroller and the buttons' shadow layer clip themselves to the tray instead.
     overflow: visible;
-    --scroll-button-inset: #{$floating-padding};
+    --scroll-button-inset: var(--vgk-tabs-track-padding, #{$floating-padding});
   }
 }
 
@@ -67,7 +67,7 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
 
   // Concentric with the tray, which no longer clips (see .floating above)
   .floating > & {
-    border-radius: $rounded-border-radius;
+    border-radius: var(--vgk-tabs-trigger-radius, #{$rounded-border-radius});
   }
 }
 
@@ -84,7 +84,7 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: $rounded-border-radius;
+  border-radius: var(--vgk-tabs-trigger-radius, #{$rounded-border-radius});
   pointer-events: none;
   background-color: $muted-fill-selected;
   mix-blend-mode: $muted-blend;
@@ -175,6 +175,7 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
     .tab-list:not(:has(> .indicator)) [data-slot="tab"][aria-selected="true"]::before {
       background-color: var(--vanguard-tabs-selected-fill);
       mix-blend-mode: var(--vanguard-tabs-selected-blend);
+      box-shadow: var(--vgk-tabs-selected-shadow, none);
     }
 
     [data-slot="tab"][aria-selected="true"] {

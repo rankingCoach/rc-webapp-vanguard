@@ -21,6 +21,17 @@
 .chip {
   @include design-language {
     border-radius: var(--vgk-chip-radius, 16px);
+    height: var(--vgk-chip-medium-height, 32px);
+
+    &[data-size="small"] {
+      height: var(--vgk-chip-small-height, 24px);
+    }
+
+    [data-slot="chip-label"] {
+      font-size: var(--vgk-chip-label-size, inherit);
+      line-height: var(--vgk-chip-label-line-height, inherit);
+      font-weight: var(--vgk-chip-label-weight, inherit);
+    }
 
     &[data-variant="outlined"] {
       border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border, transparent));

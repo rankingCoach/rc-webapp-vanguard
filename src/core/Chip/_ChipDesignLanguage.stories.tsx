@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
 import { Chip } from './Chip';
 
 const meta = { title: 'Vanguard/Chip/Design Language', component: Chip, args: { label: 'Chip' } } satisfies Meta<typeof Chip>;
@@ -44,6 +45,54 @@ export const DisplayAndClickable: Story = {
     await waitFor(() => {
       expect(getComputedStyle(action).boxShadow).toBe(getComputedStyle(canvas.getByTestId('ring')).boxShadow);
       expect(getComputedStyle(action).outlineStyle).toBe('solid');
+    });
+  },
+};
+
+export const PresetBadgeMetrics: Story = {
+  render: () => (
+    <>
+      <div style={{ '--fn-brd-gl': 'initial' } as CSSProperties}>
+        <Chip testId="preset-display" label="Display" variant="outlined" />
+        <Chip testId="preset-small" label="Small" size="small" />
+      </div>
+      <div style={{ '--fn-brd-gl': '#123456' } as CSSProperties}>
+        <Chip testId="preset-themed" label="Themed" variant="outlined" />
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const medium = canvas.getByTestId('preset-display');
+    const label = canvas.getByText('Display');
+    const small = canvas.getByTestId('preset-small');
+    const themed = canvas.getByTestId('preset-themed');
+    const metrics = () => {
+      const chip = getComputedStyle(medium);
+      const text = getComputedStyle(label);
+      return {
+        sizes: [chip.height, getComputedStyle(small).height],
+        label: [text.fontSize, text.lineHeight, text.fontWeight],
+        outline: [chip.borderTopWidth, chip.borderTopColor],
+        themedOutline: getComputedStyle(themed).borderTopColor,
+      };
+    };
+    const designLanguage = {
+      sizes: ['32px', '24px'],
+      label: ['13px', '19.5px', '400'],
+      outline: ['1px', 'rgba(0, 0, 0, 0)'],
+      themedOutline: 'rgb(18, 52, 86)',
+    };
+    const shadcn = {
+      sizes: ['22px', '20px'],
+      label: ['12px', '16px', '500'],
+      themedOutline: 'rgb(18, 52, 86)',
+    };
+    expect(readPresetStyles(metrics)).toEqual({
+      designLanguageLight: designLanguage,
+      designLanguageDark: designLanguage,
+      shadcnLight: { ...shadcn, outline: ['1px', 'oklch(0.922 0 0)'] },
+      shadcnDark: { ...shadcn, outline: ['1px', 'oklch(1 0 0 / 0.1)'] },
     });
   },
 };
