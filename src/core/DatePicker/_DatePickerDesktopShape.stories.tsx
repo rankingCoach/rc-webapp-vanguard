@@ -129,6 +129,62 @@ export const RestoreLegacyCaptionFont: Story = {
   },
 };
 
+export const RestoreLegacyCalendarDimensions: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => <div style={{ width: 360 }}><DatePicker {...args} /></div>,
+  play: async ({ canvasElement }) => {
+    const { dialog, calendar } = await openPicker(canvasElement);
+    const fields = within(dialog);
+    const header = calendar.querySelector('.MuiPickersCalendarHeader-root')!;
+    const style = document.createElement('style');
+    style.textContent = `
+      @layer vanguard.defaults, vanguard.preset, vanguard.config;
+      @layer vanguard.config {
+        [data-calendar-dimensions-config] {
+          --vgk-date-picker-calendar-max-height: 336px;
+          --vgk-date-picker-calendar-header-padding-inline: 24px 12px;
+          --vgk-date-picker-calendar-year-cell-width: 72px;
+        }
+        [data-calendar-dimensions-config='wide-years'] {
+          --vgk-date-picker-calendar-year-grid-width: 320px;
+        }
+        [data-calendar-dimensions-config='custom'] {
+          --vgk-date-picker-calendar-max-height: 340px;
+          --vgk-date-picker-calendar-header-padding-inline: 8px 10px;
+          --vgk-date-picker-calendar-year-grid-width: 280px;
+          --vgk-date-picker-calendar-year-cell-width: 64px;
+        }
+      }
+    `;
+    document.head.append(style);
+    dialog.setAttribute('data-calendar-dimensions-config', 'compact-years');
+    try {
+      expect(getComputedStyle(calendar).maxHeight).toBe('336px');
+      const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(header);
+      expect([paddingInlineStart, paddingInlineEnd]).toEqual(['24px', '12px']);
+
+      await userEvent.click(fields.getByRole('button', { name: /switch to year view/i }));
+      const yearGrid = await fields.findByRole('radiogroup');
+      const year = fields.getByRole('button', { name: '2026' });
+      expect(getComputedStyle(year).width).toBe('72px');
+
+      dialog.setAttribute('data-calendar-dimensions-config', 'wide-years');
+      expect(getComputedStyle(yearGrid).width).toBe('320px');
+
+      dialog.setAttribute('data-calendar-dimensions-config', 'custom');
+      expect(getComputedStyle(calendar).maxHeight).toBe('340px');
+      expect(getComputedStyle(header).paddingInline).toBe('8px 10px');
+      expect(getComputedStyle(yearGrid).width).toBe('280px');
+      expect(getComputedStyle(year).width).toBe('64px');
+    } finally {
+      dialog.removeAttribute('data-calendar-dimensions-config');
+      style.remove();
+      await userEvent.keyboard('{Escape}');
+    }
+  },
+};
+
 export const SharedPanelOverrides: Story = {
   beforeEach: defaultLookHostless,
   render: () => (

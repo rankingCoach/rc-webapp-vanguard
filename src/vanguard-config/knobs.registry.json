@@ -8032,6 +8032,54 @@
       "shadcn": "14px/20px"
     },
     {
+      "id": "datePicker.calendarMaxHeight",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-max-height",
+      "description": "Maximum height of the desktop calendar content.",
+      "classic": "336px",
+      "default": "336px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "none"
+    },
+    {
+      "id": "datePicker.calendarHeaderPaddingInline",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-header-padding-inline",
+      "description": "Inline start and end padding of the desktop calendar heading.",
+      "classic": "24px 12px",
+      "default": "24px 12px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "clamp(0px, 100% - 280px, 24px) clamp(0px, 100% - 280px, 12px)"
+    },
+    {
+      "id": "datePicker.calendarYearGridWidth",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-year-grid-width",
+      "description": "Width of the desktop year grid.",
+      "classic": "320px",
+      "default": "320px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "100%"
+    },
+    {
+      "id": "datePicker.calendarYearCellWidth",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-year-cell-width",
+      "description": "Width of each desktop year button and matching filler.",
+      "classic": "72px",
+      "default": "72px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "min(72px, calc((100% - 60px) / 3))"
+    },
+    {
       "id": "datePicker.legacyCaptionFont",
       "kind": "behaviour",
       "description": "Use the legacy desktop DatePicker calendar caption font in the default look.",

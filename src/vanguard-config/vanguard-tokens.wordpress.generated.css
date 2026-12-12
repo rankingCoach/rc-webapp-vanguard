@@ -885,6 +885,10 @@
     --vgk-date-picker-calendar-height: auto;
     --vgk-date-picker-calendar-day-gutter: 0px;
     --vgk-date-picker-calendar-caption-scale: 14px/20px;
+    --vgk-date-picker-calendar-max-height: none;
+    --vgk-date-picker-calendar-header-padding-inline: clamp(0px, 100% - 280px, 24px) clamp(0px, 100% - 280px, 12px);
+    --vgk-date-picker-calendar-year-grid-width: 100%;
+    --vgk-date-picker-calendar-year-cell-width: min(72px, calc((100% - 60px) / 3));
     --vgk-date-calendar-day-size: 32px;
     --vgk-date-calendar-day-radius: var(--dl-r-md);
     --vgk-date-calendar-day-ink: var(--dl-fg);
