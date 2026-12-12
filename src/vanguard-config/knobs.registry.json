@@ -7802,6 +7802,314 @@
         "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
       },
       "shadcn": "16px"
+    },
+    {
+      "id": "table.frameBorderWidth",
+      "kind": "token",
+      "var": "--vgk-table-frame-border-width",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "1px",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.frameRadius",
+      "kind": "token",
+      "var": "--vgk-table-frame-radius",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "var(--dl-r-md)",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.textSize",
+      "kind": "token",
+      "var": "--vgk-table-text-size",
+      "classic": "inherit",
+      "default": "inherit",
+      "shadcn": "0.875rem",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.textLineHeight",
+      "kind": "token",
+      "var": "--vgk-table-text-line-height",
+      "classic": "normal",
+      "default": "normal",
+      "shadcn": "1.25rem",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.headerHeight",
+      "kind": "token",
+      "var": "--vgk-table-header-height",
+      "classic": "auto",
+      "default": "auto",
+      "shadcn": "2.5rem",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.headerPadding",
+      "kind": "token",
+      "var": "--vgk-table-header-padding",
+      "classic": "4px",
+      "default": "4px",
+      "shadcn": "0 8px",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.headerWeight",
+      "kind": "token",
+      "var": "--vgk-table-header-weight",
+      "classic": "700",
+      "default": "700",
+      "shadcn": "500",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.headerDividerWidth",
+      "kind": "token",
+      "var": "--vgk-table-header-divider-width",
+      "classic": "2px",
+      "default": "2px",
+      "shadcn": "1px",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.rowPadding",
+      "kind": "token",
+      "var": "--vgk-table-row-padding",
+      "classic": "8px",
+      "default": "8px",
+      "shadcn": "8px",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "table.rowDividerWidth",
+      "kind": "token",
+      "var": "--vgk-table-row-divider-width",
+      "classic": "1px",
+      "default": "1px",
+      "shadcn": "1px",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "table.lastRowDividerWidth",
+      "kind": "token",
+      "var": "--vgk-table-last-row-divider-width",
+      "classic": "1px",
+      "default": "1px",
+      "shadcn": "0",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "table.rowHoverFill",
+      "kind": "token",
+      "var": "--vgk-table-row-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "table.rowHoverStrength",
+      "kind": "token",
+      "var": "--vgk-table-row-hover-strength",
+      "classic": "0%",
+      "default": "0%",
+      "shadcn": "50%",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "table.hostDarkHoverInkMix",
+      "kind": "token",
+      "var": "--vgk-table-host-dark-hover-ink-mix",
+      "classic": "0%",
+      "default": "0%",
+      "shadcn": "20%",
+      "source": {
+        "file": "src/core/Table/TableCell/TableCell.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.textSize",
+      "kind": "token",
+      "var": "--vgk-data-table-text-size",
+      "classic": "inherit",
+      "default": "inherit",
+      "shadcn": "0.875rem",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.textLineHeight",
+      "kind": "token",
+      "var": "--vgk-data-table-text-line-height",
+      "classic": "normal",
+      "default": "normal",
+      "shadcn": "1.25rem",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerHeight",
+      "kind": "token",
+      "var": "--vgk-data-table-header-height",
+      "classic": "auto",
+      "default": "auto",
+      "shadcn": "2.5rem",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerPadding",
+      "kind": "token",
+      "var": "--vgk-data-table-header-padding",
+      "classic": "12px 16px",
+      "default": "12px 16px",
+      "shadcn": "0 8px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerWeight",
+      "kind": "token",
+      "var": "--vgk-data-table-header-weight",
+      "classic": "700",
+      "default": "700",
+      "shadcn": "500",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerDividerWidth",
+      "kind": "token",
+      "var": "--vgk-data-table-header-divider-width",
+      "classic": "2px",
+      "default": "2px",
+      "shadcn": "1px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerInk",
+      "kind": "token",
+      "var": "--vgk-data-table-header-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "shadcn": "var(--dl-fg)",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.headerFill",
+      "kind": "token",
+      "var": "--vgk-data-table-header-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-surface)",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.rowPadding",
+      "kind": "token",
+      "var": "--vgk-data-table-row-padding",
+      "classic": "12px 16px",
+      "default": "12px 16px",
+      "shadcn": "8px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.compactRowPadding",
+      "kind": "token",
+      "var": "--vgk-data-table-compact-row-padding",
+      "classic": "6px 12px",
+      "default": "6px 12px",
+      "shadcn": "6px 8px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.rowDividerWidth",
+      "kind": "token",
+      "var": "--vgk-data-table-row-divider-width",
+      "classic": "1px",
+      "default": "1px",
+      "shadcn": "1px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.lastRowDividerWidth",
+      "kind": "token",
+      "var": "--vgk-data-table-last-row-divider-width",
+      "classic": "1px",
+      "default": "1px",
+      "shadcn": "0",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.rowHoverFill",
+      "kind": "token",
+      "var": "--vgk-data-table-row-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.rowHoverStrength",
+      "kind": "token",
+      "var": "--vgk-data-table-row-hover-strength",
+      "classic": "100%",
+      "default": "100%",
+      "shadcn": "50%",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
     }
   ]
 }

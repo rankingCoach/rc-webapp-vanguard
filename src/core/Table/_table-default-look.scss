@@ -1,0 +1,34 @@
+@mixin frame($width, $radius) {
+  box-sizing: border-box;
+  border: $width solid var(--fn-divider-gl, var(--dl-line));
+  border-radius: $radius;
+}
+
+@mixin typography($size, $line-height) {
+  font-family: var(--text-typeface, var(--dl-font-sans));
+  font-size: $size;
+  line-height: $line-height;
+  color: var(--fn-fg, var(--dl-fg));
+}
+
+@mixin heading($height, $padding, $weight, $divider) {
+  box-sizing: border-box;
+  height: $height;
+  padding: $padding;
+  font-weight: $weight;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: $divider solid var(--fn-divider-gl, var(--dl-line));
+}
+
+@mixin hover($base, $fill, $strength, $host-dark-blend) {
+  // RC direct-channel can give its dark hover and surface tokens the same color.
+  // Tint just that hosted dark path with the reseller's muted ink.
+  --vanguard-table-host-dark-hover: color-mix(in srgb,
+    var(--fn-bg-hov-n-gl), var(--fn-fg-light, var(--dl-fg-muted)) #{$host-dark-blend});
+  --vanguard-table-hover-tone: light-dark(
+    var(--fn-bg-hov-n-gl, #{$fill}),
+    var(--vanguard-table-host-dark-hover, #{$fill})
+  );
+  background-color: color-mix(in srgb, var(--vanguard-table-hover-tone) #{$strength}, $base);
+}

@@ -679,7 +679,35 @@ export type VanguardKnobId =
   | 'tooltip.labelSize'
   | 'tooltip.labelLineHeight'
   | 'tooltip.labelWeight'
-  | 'popover.padding';
+  | 'popover.padding'
+  | 'table.frameBorderWidth'
+  | 'table.frameRadius'
+  | 'table.textSize'
+  | 'table.textLineHeight'
+  | 'table.headerHeight'
+  | 'table.headerPadding'
+  | 'table.headerWeight'
+  | 'table.headerDividerWidth'
+  | 'table.rowPadding'
+  | 'table.rowDividerWidth'
+  | 'table.lastRowDividerWidth'
+  | 'table.rowHoverFill'
+  | 'table.rowHoverStrength'
+  | 'table.hostDarkHoverInkMix'
+  | 'dataTable.textSize'
+  | 'dataTable.textLineHeight'
+  | 'dataTable.headerHeight'
+  | 'dataTable.headerPadding'
+  | 'dataTable.headerWeight'
+  | 'dataTable.headerDividerWidth'
+  | 'dataTable.headerInk'
+  | 'dataTable.headerFill'
+  | 'dataTable.rowPadding'
+  | 'dataTable.compactRowPadding'
+  | 'dataTable.rowDividerWidth'
+  | 'dataTable.lastRowDividerWidth'
+  | 'dataTable.rowHoverFill'
+  | 'dataTable.rowHoverStrength';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1345,6 +1373,34 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tooltip.labelLineHeight': '--vgk-tooltip-label-line-height',
   'tooltip.labelWeight': '--vgk-tooltip-label-weight',
   'popover.padding': '--vgk-popover-padding',
+  'table.frameBorderWidth': '--vgk-table-frame-border-width',
+  'table.frameRadius': '--vgk-table-frame-radius',
+  'table.textSize': '--vgk-table-text-size',
+  'table.textLineHeight': '--vgk-table-text-line-height',
+  'table.headerHeight': '--vgk-table-header-height',
+  'table.headerPadding': '--vgk-table-header-padding',
+  'table.headerWeight': '--vgk-table-header-weight',
+  'table.headerDividerWidth': '--vgk-table-header-divider-width',
+  'table.rowPadding': '--vgk-table-row-padding',
+  'table.rowDividerWidth': '--vgk-table-row-divider-width',
+  'table.lastRowDividerWidth': '--vgk-table-last-row-divider-width',
+  'table.rowHoverFill': '--vgk-table-row-hover-fill',
+  'table.rowHoverStrength': '--vgk-table-row-hover-strength',
+  'table.hostDarkHoverInkMix': '--vgk-table-host-dark-hover-ink-mix',
+  'dataTable.textSize': '--vgk-data-table-text-size',
+  'dataTable.textLineHeight': '--vgk-data-table-text-line-height',
+  'dataTable.headerHeight': '--vgk-data-table-header-height',
+  'dataTable.headerPadding': '--vgk-data-table-header-padding',
+  'dataTable.headerWeight': '--vgk-data-table-header-weight',
+  'dataTable.headerDividerWidth': '--vgk-data-table-header-divider-width',
+  'dataTable.headerInk': '--vgk-data-table-header-ink',
+  'dataTable.headerFill': '--vgk-data-table-header-fill',
+  'dataTable.rowPadding': '--vgk-data-table-row-padding',
+  'dataTable.compactRowPadding': '--vgk-data-table-compact-row-padding',
+  'dataTable.rowDividerWidth': '--vgk-data-table-row-divider-width',
+  'dataTable.lastRowDividerWidth': '--vgk-data-table-last-row-divider-width',
+  'dataTable.rowHoverFill': '--vgk-data-table-row-hover-fill',
+  'dataTable.rowHoverStrength': '--vgk-data-table-row-hover-strength',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */

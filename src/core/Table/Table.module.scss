@@ -1,3 +1,4 @@
+@use './table-default-look' as default-look;
 @import "./src/styles/spacings";
 
 .container {
@@ -13,5 +14,15 @@
 
 .table-head {
 
+}
+
+body[data-design-language='shadcn'] {
+  .container {
+    @include default-look.frame(var(--vgk-table-frame-border-width, 0), var(--vgk-table-frame-radius, 0));
+  }
+
+  .table {
+    @include default-look.typography(var(--vgk-table-text-size, inherit), var(--vgk-table-text-line-height, normal));
+  }
 }
 
