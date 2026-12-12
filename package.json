@@ -1198,6 +1198,10 @@
       "types": "./dist/subpaths/common/StatisticsBoard.d.ts",
       "import": "./dist/subpaths/common/StatisticsBoard.js"
     },
+    "./common/StatusInfo": {
+      "types": "./dist/subpaths/common/StatusInfo.d.ts",
+      "import": "./dist/subpaths/common/StatusInfo.js"
+    },
     "./common/StatusPill": {
       "types": "./dist/subpaths/common/StatusPill.d.ts",
       "import": "./dist/subpaths/common/StatusPill.js"
