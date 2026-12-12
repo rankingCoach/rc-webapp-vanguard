@@ -35,6 +35,12 @@ const tooltipInsets = (parts: boolean): Story => ({
     const compact = ['6px 12px', '12px', '16px', '400', '0px'];
     expect(styles.shadcnLight).toEqual(compact);
     expect(styles.shadcnDark).toEqual(compact);
+    const palette = readPresetStyles(() => {
+      const css = getComputedStyle(surface);
+      return [css.backgroundColor, css.color];
+    });
+    expect(palette.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(1 0 0)']);
+    expect(palette.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.145 0 0)']);
   },
 });
 

@@ -157,7 +157,7 @@ body[data-design-language]:where([data-design-language='shadcn'])
   :is(.MuiTooltip-popper:not(.vanguard-popover), .vanguard-popover.MuiTooltip-popper-dark)
   .MuiTooltip-tooltip[data-vg-core] {
   background-color: var(--fn-bg-dark, var(--dl-fg));
-  color: var(--fn-fg-on-dark, var(--dl-surface));
+  color: var(--fn-fg-on-dark, var(--dl-background));
   border: 0;
   border-radius: var(--dl-r-md);
   box-shadow: none;

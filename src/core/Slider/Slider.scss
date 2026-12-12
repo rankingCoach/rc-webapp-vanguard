@@ -346,36 +346,42 @@
     }
 
     .MuiSlider-root[data-slot="slider"] {
-      [data-slot="slider-rail"],
-      [data-slot="slider-track"] {
+      .MuiSlider-rail,
+      .MuiSlider-track {
         height: var(--vgk-slider-track-height, 8px);
         border-radius: var(--vgk-slider-track-radius, 4px);
       }
 
-      [data-slot="slider-rail"] {
+      .MuiSlider-rail {
         background-color: var(--vanguard-slider-rail-fill);
       }
 
-      [data-slot="slider-track"] {
+      .MuiSlider-track {
         border-width: var(--vgk-slider-track-border-width, 1px);
         background-color: var(--vanguard-slider-track-fill);
       }
 
-      &:hover [data-slot="slider-track"],
-      &.MuiSlider-dragging [data-slot="slider-track"] {
+      &:hover .MuiSlider-track,
+      &.MuiSlider-dragging .MuiSlider-track {
         background-color: var(--vanguard-slider-track-hover-fill);
       }
 
-      [data-slot="slider-thumb"],
-      [data-slot="slider-thumb"]:hover,
-      [data-slot="slider-thumb"].Mui-active,
-      &:hover [data-slot="slider-thumb"] {
+      .MuiSlider-thumb,
+      .MuiSlider-thumb:hover,
+      .MuiSlider-thumb.Mui-active,
+      &:hover .MuiSlider-thumb {
         width: var(--vgk-slider-thumb-size, 32px);
         height: var(--vgk-slider-thumb-size, 32px);
         border: var(--vgk-slider-thumb-border-width, 0px) solid var(--vanguard-slider-thumb-outline-color);
         background-color: var(--fn-bg-surface, var(--vgk-slider-thumb-fill, #ffffff));
         background-image: none;
         filter: none;
+      }
+
+      [data-slot="slider-thumb"],
+      [data-slot="slider-thumb"]:hover,
+      [data-slot="slider-thumb"].Mui-active,
+      &:hover [data-slot="slider-thumb"] {
         box-shadow: var(--vgk-slider-thumb-shadow, none);
       }
 
@@ -392,8 +398,16 @@ body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-co
   --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-tint));
 }
 
+// The slot-specific rule above still supplies the configurable shadow for Vanguard thumbs.
+body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container .MuiSlider-root .MuiSlider-thumb {
+  box-shadow:
+    0 8px 24px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color)),
+    0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
+    0 2px 2px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color));
+}
+
 body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container .MuiSlider-root[data-slot='slider'] {
-  [data-slot='slider-mark'] {
+  .MuiSlider-mark {
     background-color: var(--fn-fg-light, var(--dl-fg-muted));
 
     &.MuiSlider-markActive {
@@ -401,7 +415,8 @@ body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-co
     }
   }
 
-  [data-slot='slider-mark-label'] {
+  .MuiSlider-markLabel {
+    font-weight: var(--theme-weight-medium, 500);
     color: var(--fn-fg-light, var(--dl-fg-muted));
 
     &::after {
@@ -409,7 +424,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-co
     }
   }
 
-  [data-slot='slider-value-label'] {
+  .MuiSlider-valueLabel {
     color: var(--fn-fg, var(--dl-fg));
     background-color: var(--fn-bg-surface, var(--dl-surface));
   }
