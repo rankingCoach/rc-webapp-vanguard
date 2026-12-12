@@ -142,6 +142,29 @@ describe('subpath-imports: transform (input → output)', () => {
     expect(run(once).output).toBe(once);
   });
 
+  it.each([
+    ["lazy(() => import('vanguard').then((module) => ({ default: module.VideoPlayer })))", 'VideoPlayer'],
+    ['lazy(() => import("vanguard").then((module) => ({ AIAssistant: module.AIAssistant })))', 'AIAssistant'],
+    ["import('vanguard').then(module => module.VideoPlayer)", 'VideoPlayer'],
+  ])('moves a dynamic import that only reads one mapped subpath', (input, subpath) => {
+    const { output, report } = run(input);
+    expect(output).toBe(input.replace('vanguard', `@rankingcoach/vanguard/${subpath}`));
+    expect(report.skipped).toEqual([]);
+    expect(run(output).output).toBe(output);
+  });
+
+  it.each([
+    "import('vanguard').then(m => ({ AIAssistant: m.AIAssistant, VideoPlayer: m.VideoPlayer }))",
+    "import('vanguard').then(m => ({ player: m.VideoPlayer, module: m }))",
+    "import('vanguard').then(m => processModule(m))",
+    "import('vanguard').then(m => m.VideoPlayer, onError)",
+    "import('vanguard').then(m => m[whichExport])",
+  ])('reports a dynamic import whose whole module or multiple modules may be needed', (input) => {
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['dynamic-import-of-root']);
+  });
+
   it('lists what it cannot rewrite and leaves it untouched', () => {
     const input = [
       `import * as V from 'vanguard';`,
