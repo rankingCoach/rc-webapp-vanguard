@@ -12,12 +12,13 @@ import { IconButton } from '@vanguard/IconButton/IconButton';
 import { PageSection } from '@vanguard/PageSection/PageSection';
 import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
 import { Switch } from '@vanguard/Switch/Switch';
+import { Table } from '@vanguard/Table/Table';
 import { TableSelectionCheckbox } from '@vanguard/Table/TableSelectionCheckbox';
 import { Tabs } from '@vanguard/Tabs/Tabs';
 import { TreeItem } from '@vanguard/TreeView/TreeItem';
 import { TreeView } from '@vanguard/TreeView/TreeView';
 import { useState } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 export default {
   title: 'Vanguard/Default Look/Gallery',
@@ -143,9 +144,62 @@ export const CheckBoxMarksAndContrast = {
       expect.soft(state.checked.visible, mode).toBe(true);
       expect.soft(state.mixed.visible, mode).toBe(true);
       expect.soft(state.mixed.path, mode).not.toBe(state.checked.path);
-      expect.soft(state['native-mixed'].visible, mode).toBe(false);
+      expect.soft(state['native-mixed'].visible, mode).toBe(true);
+      expect.soft(state['native-mixed'].path, mode).toBe(state.mixed.path);
       expect.soft(state['native-mixed'].contrast, mode).toBeGreaterThanOrEqual(3);
     }
+  },
+};
+
+const requestPageSelection = fn();
+
+export const TableHeaderMixedSelection = {
+  render: () => (
+    <>
+      <CheckBox testId="mixed-reference" checked intermediate />
+      <Table
+        data={{
+          columns: [{ alias: 'item', text: 'Item' }],
+          collections: [
+            { id: 'a', item: 'Alpha' },
+            { id: 'b', item: 'Beta' },
+            { id: 'c', item: 'Unavailable' },
+            { id: 'd', item: 'Other page' },
+          ],
+        }}
+        clientPagination={{ pageSize: 3 }}
+        rowSelection={{
+          getRowId: ({ id }) => id,
+          canSelectRow: ({ id }) => id !== 'c',
+          selectedIds: ['a', 'd'],
+          onSelectedIdsChange: requestPageSelection,
+        }}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    requestPageSelection.mockClear();
+    const view = within(canvasElement);
+    const header = await view.findByRole('checkbox', { name: 'Select all rows on this page' });
+    const box = header.closest('[data-slot=checkbox]')!.querySelector('.vanguard-checkbox')!;
+    const mark = box.querySelector('[data-slot=icon]')!;
+    const minus = view.getByTestId('mixed-reference').querySelector('[data-slot=icon]')!;
+    await waitFor(() => {
+      expect(mark.querySelector('path')).toBeTruthy();
+      expect(minus.querySelector('path')).toBeTruthy();
+    });
+    expect(header).toBePartiallyChecked();
+    expect.soft(getComputedStyle(mark).visibility).toBe('visible');
+    expect.soft(Number(getComputedStyle(mark).opacity)).toBeGreaterThan(0);
+    expect.soft(mark.querySelector('path')!.getAttribute('d')).toBe(minus.querySelector('path')!.getAttribute('d'));
+
+    await userEvent.click(box);
+    expect(requestPageSelection).toHaveBeenCalledTimes(1);
+    expect(requestPageSelection).toHaveBeenCalledWith(
+      ['a', 'd', 'b'],
+      expect.objectContaining({ reason: 'press', source: 'mouse', scope: 'page' }),
+    );
+    expect(header).toBePartiallyChecked();
   },
 };
 
