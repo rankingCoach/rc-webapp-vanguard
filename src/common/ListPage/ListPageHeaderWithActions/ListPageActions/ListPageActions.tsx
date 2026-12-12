@@ -62,6 +62,8 @@ export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
     headerRefreshAction,
     compactFilterButton = false,
     applyFilters,
+    showFilters: showFiltersProp,
+    onShowFiltersChange,
   } = props;
   const renderQuickFilter = props.slots?.quickFilter;
 
@@ -75,7 +77,11 @@ export const ListPageActions = <T,>(props: ListPageActionsProps<T>) => {
   const [selectorFilter, setSelectorFilter] = useState<ListPageSelectorFilter<any>>();
   const [dateRangeFilter, setDateRangeFilter] = useState<ListPageDateRangeFilter>();
 
-  const [showFilters, setShowFilters] = useBindQueryParamToState<boolean>('showFilters', false);
+  // 4.0: the panel's open state lives in the `showFilters` query param (history.replaceState). With
+  // `onShowFiltersChange` the host owns it; the URL binding then never writes, as its own value never changes.
+  const [urlShowFilters, setUrlShowFilters] = useBindQueryParamToState<boolean>('showFilters', false);
+  const showFilters = onShowFiltersChange ? (showFiltersProp ?? false) : urlShowFilters;
+  const setShowFilters = onShowFiltersChange ?? setUrlShowFilters;
 
   const reducerValue = listState ?? NO_LIST_PAGE_STATE;
 

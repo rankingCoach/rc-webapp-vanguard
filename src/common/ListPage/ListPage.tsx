@@ -140,6 +140,13 @@ export type ListPageProps<ItemType> = {
    * label is used only below 768 px (P11), wider screens keep "Open filters" / "Close filters".
    */
   compactFilterButton?: boolean;
+  /** The filter panel's open state when the host owns it; read only together with `onShowFiltersChange`. */
+  showFilters?: boolean;
+  /**
+   * The host owns the filter panel's open state (e.g. in its router) and ListPage leaves the URL alone. Without it
+   * ListPage binds the state to the `showFilters` query param itself (history.replaceState), as in 4.0.
+   */
+  onShowFiltersChange?: (showFilters: boolean) => void;
   /**
    * A filter without a match (P12, design language only): when a narrowing filter is set and the list came back empty,
    * this title (a translation key, e.g. "No reviews match your filter") shows in the empty block with "Reset filters"
@@ -212,6 +219,9 @@ export const ListPage = <T,>(props: ListPageProps<T>) => {
     disableInfiniteScroll = false,
     hidePageHeader = false,
     layout = 'panel',
+    // ListPageActions' own props: kept out of the host Card's props.
+    showFilters: _showFilters,
+    onShowFiltersChange: _onShowFiltersChange,
     ...rest
   } = props;
   const { filters, noMatchTitle, noMatchText, noMatchActionLabel, onResetFilters } = props;
