@@ -32,6 +32,7 @@ describe('rc-webapp models satisfy the view props (strict)', () => {
   test.each([
     ['LocationCategoriesList, LocationServiceAreasList', 'rc-location-models.tsx'],
     ['BusinessLogoPicker', 'rc-media-models.tsx'],
+    ['CompetitorsMap', 'rc-competitors-models.tsx'],
   ])('%s accept rc DDD models (%s)', (_views, file) => {
     expect(strictDiagnostics(path.join(root, 'scripts/fixtures', file))).toEqual([]);
   });

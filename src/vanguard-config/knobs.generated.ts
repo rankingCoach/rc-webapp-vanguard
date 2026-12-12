@@ -102,6 +102,7 @@ export type VanguardKnobId =
   | 'dl.skeletonHighlight'
   | 'dl.shDark'
   | 'dl.ringGap'
+  | 'dl.ringColor'
   | 'dl.ring'
   | 'dl.ringDark'
   | 'dl.rXs'
@@ -731,6 +732,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.skeletonHighlight': '--dl-skeleton-highlight',
   'dl.shDark': '--dl-sh-dark',
   'dl.ringGap': '--dl-ring-gap',
+  'dl.ringColor': '--dl-ring-color',
   'dl.ring': '--dl-ring',
   'dl.ringDark': '--dl-ring-dark',
   'dl.rXs': '--dl-r-xs',

@@ -28,7 +28,7 @@ export interface CompetitorsMapProps {
   testId?: string;
   competitors: CompetitorsMapCompetitor[];
   /** The loaded set's own rank state; the own row shows no position when it is not ranked. */
-  ownLocationRankState?: OwnLocationRankState | null;
+  ownLocationRankState?: OwnLocationRankState | string | null;
   isCompetitorsLoading: boolean;
   rankedBy: string;
   className?: string;

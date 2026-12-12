@@ -27,8 +27,10 @@ export const CompetitorsMapOwnLocationRankState = {
 export type OwnLocationRankState =
   (typeof CompetitorsMapOwnLocationRankState)[keyof typeof CompetitorsMapOwnLocationRankState];
 
-// A missing state comes from a competitors set cached before the state existed: its rank is shown as before
-export const isOwnLocationRanked = (ownLocationRankState?: OwnLocationRankState | null): boolean =>
+// A missing state comes from a competitors set cached before the state existed: its rank is shown as before. Any other
+// state than RANKED, including one this view does not know yet (rc-webapp's generated model types it as a plain string),
+// is not ranked.
+export const isOwnLocationRanked = (ownLocationRankState?: OwnLocationRankState | string | null): boolean =>
   !ownLocationRankState || ownLocationRankState === CompetitorsMapOwnLocationRankState.RANKED;
 
 /** The image-capture readiness of an email render (rc-webapp: ddd-agents `WidgetImageReadinessContext`). */
