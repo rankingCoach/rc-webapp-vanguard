@@ -57,3 +57,14 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .name,
+  .value {
+    color: var(--fn-fg, var(--dl-fg)) !important;
+  }
+
+  .label {
+    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  }
+}
