@@ -70,3 +70,7 @@
 .width100 {
   width: 100%;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .noImage { background-color: var(--fn-divider-gl, var(--dl-line)); }
+}

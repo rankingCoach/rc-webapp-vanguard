@@ -4,3 +4,6 @@
   backdrop-filter: blur(16px);
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container { background-color: rc_transparent(--fn-bg, 0.3, var(--dl-surface)); }
+}
