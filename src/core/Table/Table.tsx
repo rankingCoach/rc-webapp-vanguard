@@ -15,6 +15,7 @@ import { type RowSelectionOptions, useRowSelection } from '../_internal/row-sele
 import { TablePlaceholder, TableRowPlaceholder } from './common/TablePlaceholder/TablePlaceholder';
 import styles from './Table.module.scss';
 import { TableSelectionCheckbox } from './TableSelectionCheckbox';
+import { TableSelectionContext, type TableSelectionPresentation } from './TableSelectionContext';
 import { filterRowsByText, rowsToCsv, saveCsvFile } from './TableToolbar/table-toolbar-data';
 import { TableToolbar, TableToolbarOptions } from './TableToolbar/TableToolbar';
 
@@ -121,12 +122,6 @@ export type TableProps = {
   rowSelection?: TableRowSelectionOptions;
 } & BlurredMessageProps;
 
-export type TableSelectionPresentation = {
-  header: ReactNode;
-  summary: ReactNode;
-  row: (row: TableRowProps) => { id?: string; selected: boolean; checkbox: ReactNode } | undefined;
-};
-
 export type TableContextType = {
   sort?: TableSort | null;
   onSortToggle?: (alias: string) => void;
@@ -136,7 +131,6 @@ export type TableContextType = {
   onPrevPage?: (payload: number) => void;
   onShowMore?: (payload?: number) => void;
   onShowLess?: (payload?: number) => void;
-  selection?: TableSelectionPresentation;
 };
 export const TableProvider = createContext<TableContextType>({});
 const noSelectionRows: readonly TableRowProps[] = [];
@@ -276,7 +270,7 @@ export const Table = (props: TableProps) => {
   const effectiveClientOffset = Math.min(clientOffset, clientLastOffset);
   const rowsData =
     pageSize > 0 ? sortedRows.slice(effectiveClientOffset, effectiveClientOffset + pageSize) : sortedRows;
-  const selectionEnabled = defaultLook && rowSelection !== undefined && columnsData.length > 0;
+  const selectionEnabled = !isLoading && defaultLook && rowSelection !== undefined && columnsData.length > 0;
   const getRowId = rowSelection?.getRowId ?? unusedRowId;
   const canSelectRow = rowSelection?.canSelectRow;
   const canSelect = useCallback(
@@ -400,7 +394,6 @@ export const Table = (props: TableProps) => {
     onShowLess,
     sort,
     onSortToggle,
-    selection,
   };
 
   const toolbarView = toolbar ? (
@@ -435,50 +428,52 @@ export const Table = (props: TableProps) => {
 
   return (
     <TableProvider.Provider value={{ ...context }}>
-      {toolbarView}
-      <ComponentContainer data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
-        <table
-          data-slot={'table'}
-          data-sticky-selection={selection && columnsData[0]?.sticky ? '' : undefined}
-          className={classNames(styles.table, className)}
-        >
-          {defaultLook && caption != null && <caption data-slot="table-caption">{caption}</caption>}
-          <Render if={columnsData.length > 0}>
-            <TableHeader
-              order={columnsData[0]?.alias}
-              className={classNames(styles.tableHead)}
-              hasGreyTheme={hasGreyBody}
-            />
-            {defaultLook && rowsData.length === 0 && emptyState !== null ? (
-              <tbody data-slot="table-body">
-                <tr data-slot="table-empty-row">
-                  <td colSpan={columnsData.length + (selection ? 1 : 0)} data-slot="table-empty-cell">
-                    {emptyState ?? translationService.get('No results.').value}
-                  </td>
-                </tr>
-              </tbody>
-            ) : (
-              <Suspense
-                fallback={
-                  <tbody>
-                    <tr>
-                      <td colSpan={selection ? columnsData.length + 1 : undefined}>
-                        <TableRowPlaceholder />
-                      </td>
-                    </tr>
-                  </tbody>
-                }
-              >
-                <TableBody hasGreyBody={hasGreyBody} />
-              </Suspense>
-            )}
-            <Render if={!hideFooter}>
-              <TableFooter />
+      <TableSelectionContext.Provider value={selection}>
+        {toolbarView}
+        <ComponentContainer data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
+          <table
+            data-slot={'table'}
+            data-sticky-selection={selection && columnsData[0]?.sticky ? '' : undefined}
+            className={classNames(styles.table, className)}
+          >
+            {defaultLook && caption != null && <caption data-slot="table-caption">{caption}</caption>}
+            <Render if={columnsData.length > 0}>
+              <TableHeader
+                order={columnsData[0]?.alias}
+                className={classNames(styles.tableHead)}
+                hasGreyTheme={hasGreyBody}
+              />
+              {defaultLook && rowsData.length === 0 && emptyState !== null ? (
+                <tbody data-slot="table-body">
+                  <tr data-slot="table-empty-row">
+                    <td colSpan={columnsData.length + (selection ? 1 : 0)} data-slot="table-empty-cell">
+                      {emptyState ?? translationService.get('No results.').value}
+                    </td>
+                  </tr>
+                </tbody>
+              ) : (
+                <Suspense
+                  fallback={
+                    <tbody>
+                      <tr>
+                        <td colSpan={selection ? columnsData.length + 1 : undefined}>
+                          <TableRowPlaceholder />
+                        </td>
+                      </tr>
+                    </tbody>
+                  }
+                >
+                  <TableBody hasGreyBody={hasGreyBody} />
+                </Suspense>
+              )}
+              <Render if={!hideFooter}>
+                <TableFooter />
+              </Render>
             </Render>
-          </Render>
-        </table>
-        {hideFooter && selection?.summary}
-      </ComponentContainer>
+          </table>
+          {hideFooter && selection?.summary}
+        </ComponentContainer>
+      </TableSelectionContext.Provider>
     </TableProvider.Provider>
   );
 };

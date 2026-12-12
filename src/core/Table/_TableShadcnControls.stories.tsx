@@ -1,3 +1,4 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { Table } from './Table';
 
@@ -31,7 +32,7 @@ export const SortAndPager = {
       expect(sort.querySelector('[data-slot=table-sort-icon]')).toHaveAttribute('aria-hidden', 'true');
       expect(getComputedStyle(sort).height).toBe('32px');
       const next = canvas.getByRole('button', { name: 'Next page' });
-      const back = canvas.getByRole('button', { name: 'Previous page' });
+      const back = canvas.getByRole('button', { name: 'Back' });
       expect(back).toBeDisabled();
       expect(next).toBeEnabled();
       expect(getComputedStyle(next).height).toBe('32px');
@@ -41,8 +42,36 @@ export const SortAndPager = {
       await userEvent.keyboard('{Enter}');
       expect(sort.closest('th')).toHaveAttribute('aria-sort', 'ascending');
       await waitFor(() => expect(canvas.getByText('INV001')).toBeInTheDocument());
-      await userEvent.tab();
-      expect(next).toHaveFocus();
+      const readFocusPaint = () => {
+        const { outlineColor, outlineWidth, outlineStyle } = getComputedStyle(next);
+        return { outlineColor, outlineWidth, outlineStyle };
+      };
+      const measureFocus = async () => {
+        sort.focus();
+        const resting = readPresetStyles(readFocusPaint);
+        await userEvent.tab();
+        expect(next).toHaveFocus();
+        expect(next.matches(':focus-visible')).toBe(true);
+        const focused = readPresetStyles(readFocusPaint);
+        return { resting, focused };
+      };
+      const transition = next.style.transition;
+      next.style.transition = 'none';
+      try {
+        const hosted = await measureFocus();
+        const restoreTheme = withoutStorybookTheme();
+        const hostless = await measureFocus().finally(restoreTheme);
+        for (const { resting, focused } of [hosted, hostless]) {
+          for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+            expect(resting[scheme].outlineWidth).toBe('0px');
+            expect(focused[scheme].outlineStyle).toBe('solid');
+            expect(focused[scheme].outlineWidth).toBe('3px');
+            expect(focused[scheme].outlineColor).not.toBe(resting[scheme].outlineColor);
+          }
+        }
+      } finally {
+        next.style.transition = transition;
+      }
       await userEvent.keyboard('{Enter}');
       await waitFor(() => expect(canvas.getByText('INV002')).toBeInTheDocument());
       expect(next).toBeDisabled();

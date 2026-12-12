@@ -77,8 +77,12 @@ export type SelectProps<T extends string = any> = {
     onValueChange?: (value: T | number, details: SelectValueChangeDetails<T>) => void;
   };
 
-type SelectControlProps = SelectProps & { onLegacyChange?: SelectOnChange; boundValueSync?: 'include-zero' };
-export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: SelectControlProps) => {
+type SelectControlProps = SelectProps & {
+  onLegacyChange?: SelectOnChange;
+  boundValueSync?: 'include-zero';
+  controlledValue?: boolean;
+};
+export const SelectControl = ({ onValueChange, onLegacyChange, controlledValue, ...props }: SelectControlProps) => {
   const {
     className,
     options,
@@ -95,7 +99,8 @@ export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: Selec
     customInputRenderer,
   } = props;
 
-  const [innerValue, setInnerValue] = useState(value);
+  const [localValue, setLocalValue] = useState(value);
+  const innerValue = controlledValue ? value : localValue;
   const [selectedItemValue, setSelectedItemValue] = useState<SelectOptionProp | null>(null);
   const [selectWidth, setSelectWidth] = useState<number>(0);
   const [adornmentIndex, setAdornmentIndex] = useState(0);
@@ -114,8 +119,8 @@ export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: Selec
   }, [selectInputRef]);
 
   useEffect(() => {
-    setInnerValue(value);
-  }, [value]);
+    if (!controlledValue) setLocalValue(value);
+  }, [controlledValue, value]);
 
   useEffect(() => {
     const selectedItem = options?.find((option) => option.value === innerValue);
@@ -135,7 +140,7 @@ export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: Selec
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
-    setInnerValue(inputValue);
+    if (!controlledValue) setLocalValue(inputValue);
 
     const selectedItem = options?.find((option) => option.value === inputValue);
     if (selectedItem) {
@@ -145,8 +150,10 @@ export const SelectControl = ({ onValueChange, onLegacyChange, ...props }: Selec
         const details = withoutCancel(detailsFromEvent('imperative') as ChangeDetails<'imperative'>);
         onValueChange?.(selectedItem.value, { ...details, option: selectedItem });
       }
-      setAdornmentIndex(Number(selectedItem?.key));
-      setSelectedItemValue(selectedItem);
+      if (!controlledValue) {
+        setAdornmentIndex(Number(selectedItem.key));
+        setSelectedItemValue(selectedItem);
+      }
     }
   };
 
