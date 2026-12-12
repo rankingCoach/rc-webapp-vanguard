@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { DateRangePicker, DateRangePickerProps, DateRangePickerReturn } from './DateRangePicker';
+import { createDatePickerRange } from './date-range-picker-utils/date-range-picker-utils';
 
 afterEach(cleanupOverlaySpec);
 afterEach(() => {
@@ -126,6 +127,49 @@ const useRenderer = (testId: string, onChangeCb: (args: any) => void | null) => 
 };
 
 describe('DateRangePicker component tests', () => {
+  test('publishes today when there are no presets', () => {
+    const today = new Date(2026, 0, 12, 12);
+    pinToday(today);
+    const onValueChange = vi.fn();
+
+    render(<DateRangePicker testId="empty-presets" ranges={[]} onValueChange={onValueChange} />);
+
+    expect(appScreen.getByTestId('rangeselector-reference-input')).toHaveValue('');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+      { startDate: today, endDate: today },
+      expect.objectContaining({ origin: 'AUTOMATIC' }),
+    );
+  });
+
+  test('publishes the mount preset before falling back to today when minDate filters out every preset', () => {
+    const today = new Date(2026, 0, 12, 12);
+    pinToday(today);
+    const startDate = new Date(2026, 0, 1);
+    const endDate = new Date(2026, 0, 5);
+    const preset = createDatePickerRange({
+      startDate,
+      endDate,
+      label: 'Before minimum date',
+      isDefault: true,
+      adjustStartDate: false,
+    });
+    const onValueChange = vi.fn();
+
+    render(
+      <DateRangePicker
+        testId="filtered-presets"
+        ranges={[preset]}
+        minDate={new Date(2026, 0, 10)}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const automatic = expect.objectContaining({ origin: 'AUTOMATIC' });
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(onValueChange).toHaveBeenNthCalledWith(1, { startDate, endDate }, automatic);
+    expect(onValueChange).toHaveBeenNthCalledWith(2, { startDate: today, endDate: today }, automatic);
+  });
+
   //
   // Both selections run real pointer sequences through the rendered calendar, including the cold first open.
   test('datepicker with click on start & end date', { timeout: 10_000 }, async () => {

@@ -340,25 +340,23 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
     let { range, label, replacements } =
       staticRangesInternal.find((val: StaticRangeWithDefault) => val.isDefault) ?? {};
 
-    /**
-     *If we do not find one set the first one by default
-     * ONE should always exist make sure in get ranges hook if
-     * none exist we just create a default NON selectable one with a message
-     * */
+    // Use the first preset when there is no usable default.
     let defaultSet = false;
     if (!range || !label) {
-      ({ range, label, replacements } = staticRangesInternal[0]);
+      ({ range, label, replacements } = staticRangesInternal[0] ?? {});
     }
-    const { startDate, endDate } = range();
-    setStaticRangePickerValue(translationService.get(label ?? '', replacements).value);
+    if (range) {
+      const { startDate, endDate } = range();
+      setStaticRangePickerValue(translationService.get(label ?? '', replacements).value);
 
-    if (!rightAbsoluteData.endDate && !rightAbsoluteData.startDate) {
-      setRightAbsoluteData({
-        startDate: startDate,
-        endDate: endDate,
-      });
-      defaultSet = true;
-      publishRange({ startDate, endDate }, 'AUTOMATIC');
+      if (!rightAbsoluteData.endDate && !rightAbsoluteData.startDate) {
+        setRightAbsoluteData({
+          startDate: startDate,
+          endDate: endDate,
+        });
+        defaultSet = true;
+        publishRange({ startDate, endDate }, 'AUTOMATIC');
+      }
     }
     // no selected data? put today as a default
     if (!leftAbsoluteData.endDate && !leftAbsoluteData.startDate && !defaultSet) {
