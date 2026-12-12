@@ -36,3 +36,17 @@
 .dragHintDismissed {
   opacity: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .stage {
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .dragHint {
+    background: rc_transparent(--fn-bg-dark, 0.7, light-dark(var(--dl-fg), var(--dl-background)));
+
+    [data-slot='text'] {
+      color: var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)));
+    }
+  }
+}

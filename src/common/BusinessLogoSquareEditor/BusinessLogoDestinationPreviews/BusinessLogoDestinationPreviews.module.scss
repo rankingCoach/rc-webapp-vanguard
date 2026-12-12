@@ -44,3 +44,18 @@
   min-width: 0;
   color: var(--fn-fg-light);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .caption {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .frame {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .previews {
+    border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+}
