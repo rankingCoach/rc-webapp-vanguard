@@ -1,0 +1,84 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+
+.top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: $x8;
+  flex-direction: column;
+  gap: $x2;
+  padding: 0px $x8 0px $x8;
+  max-width: 1112px;
+
+  @include media('<tablet') {
+    padding: 0px;
+  }
+}
+
+.directories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $x1;
+
+  @include media("<=wide") {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @include media('<=mobile') {
+    grid-template-columns: 1fr;
+  }
+
+  .directory {
+    display: flex;
+    border: $x0_125 solid var(--fn-divider-gl);
+    border-radius: $x1;
+    padding: $x3;
+    gap: $x2;
+    flex-grow: 1;
+
+    @include media('<tablet') {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  justify-content: space-between;
+  align-items: end;
+
+  @include media('<tablet') {
+    align-items: center;
+  }
+
+  .view-page {
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    gap: $x1_5;
+  }
+}
+
+// Cards layout: the platform cards two by two, one per row on mobile.
+.cards-directories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x2;
+
+  @include media('<=mobile') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // Design language (SWP-21): the phone cards pad 16 px.
+  @include design-language {
+    @include media('<=mobile') {
+      --surface-card-padding: #{$x2};
+    }
+  }
+}
