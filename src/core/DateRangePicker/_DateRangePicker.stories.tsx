@@ -186,3 +186,40 @@ export const HostlessCalendarPaint: Story = {
     });
   },
 };
+
+export const DefaultCalendarTypeAndTriggerIcons: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <DateRangePicker testId="calendar-review" startDate={new Date(2026, 2, 10)} endDate={new Date(2026, 2, 14)} />
+  ),
+  play: async ({ canvasElement }) => {
+    const icons = await waitFor(() => {
+      const paths = [...canvasElement.querySelectorAll('[data-icon="calendar"] svg path')];
+      expect(paths).toHaveLength(2);
+      return paths;
+    });
+    const ink = () => icons.map((icon) => getComputedStyle(icon).fill);
+    const trigger = within(canvasElement).getByTestId('calendar-review-left-reference-container');
+    await userEvent.click(trigger);
+    const range = await waitFor(() => {
+      const node = document.querySelector('.date-range-picker-dropdown .rdrInRange');
+      expect(node).not.toBeNull();
+      return node!;
+    });
+    const day = range.parentElement!.querySelector('.rdr-day-number-rc-btn')!;
+    const paint = readPresetStyles(() => ({
+      font: getComputedStyle(day).fontFamily,
+      range: getComputedStyle(range).backgroundColor,
+      icons: ink(),
+    }));
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+      { font: 'ui-sans-serif, system-ui, sans-serif', range: 'oklch(0.97 0 0)', icons: ['oklch(0.556 0 0)', 'oklch(0.556 0 0)'] },
+      { font: 'ui-sans-serif, system-ui, sans-serif', range: 'oklch(0.269 0 0)', icons: ['oklch(0.708 0 0)', 'oklch(0.708 0 0)'] },
+    ]);
+
+    canvasElement.style.setProperty('--n400', '#123456');
+    range.closest<HTMLElement>('.date-range-picker-dropdown')!.style.setProperty('--text-typeface', 'Georgia, serif');
+    const hosted = readPresetStyles(() => ({ font: getComputedStyle(day).fontFamily, icons: ink() })).shadcnDark;
+    expect(hosted).toEqual({ font: 'Georgia, serif', icons: ['rgb(18, 52, 86)', 'rgb(18, 52, 86)'] });
+  },
+};

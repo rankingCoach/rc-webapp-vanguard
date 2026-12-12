@@ -7,7 +7,7 @@ import { StatusBadgeIcon } from '@vanguard/StatusBadge/StatusBadgeIcon/StatusBad
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
-import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-status';
+import { getColorsBasedOnStatus, getLargeBadgePaint } from './status-badge-get-colors-based-on-status';
 import styles from './StatusBadge.module.scss';
 // import { ReviewSourcesFilterStatus } from "@components/reputation/ReputationReviewSources/utils/review-source-status-config";
 
@@ -100,7 +100,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   } = props;
 
   const designLanguage = useHasDesignLanguageAttribute();
-  const glassInk = useIsDefaultVanguardLook()
+  const defaultLook = useIsDefaultVanguardLook();
+  const glassInk = defaultLook
     ? 'var(--fn-fg-on-dark, var(--status-badge-glass-ink))'
     : '--fn-fg-on-dark';
   let { iconColor, iconName } = getColorsBasedOnStatus(status);
@@ -135,6 +136,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   const isCompact = size === 'compact';
   const color = glowColor ? `var(${glowColor})` : `var(${iconColor}-rgb)`;
   if (variant === 'big') {
+    const statusInk = hasIconReverse ? reverseColor : iconColor;
+    const labelInk = defaultLook ? getLargeBadgePaint(statusInk, bgColor).ink : statusInk;
     return (
       <div
         className={classNames(className, styles.statusIcon)}
@@ -165,7 +168,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
             isBlurred={isBlurred}
             type={TextTypes.textIntro}
             fontWeight={FontWeights.bold}
-            color={!hasIconReverse ? iconColor : reverseColor}
+            color={labelInk}
             translate={translate}
           >
             {text}

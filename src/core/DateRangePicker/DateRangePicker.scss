@@ -602,6 +602,11 @@
   z-index: 10;
 }
 
+body[data-design-language]:where([data-design-language='shadcn'])
+  [data-slot='date-range-picker'] [data-icon='calendar'] svg path {
+  fill: var(--n400, var(--dl-fg-muted));
+}
+
 body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
   --date-range-day-size: var(--vgk-date-calendar-day-size, 32px);
 
@@ -619,6 +624,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
 
   .rdrCalendarWrapper {
     background-color: var(--fn-bg-surface, var(--dl-surface));
+    font-family: var(--text-typeface, var(--dl-font-sans));
   }
 
   .rdrMonth {

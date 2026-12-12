@@ -1,7 +1,8 @@
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
-import { getColorsBasedOnStatus } from '@vanguard/StatusBadge/status-badge-get-colors-based-on-status';
+import { getColorsBasedOnStatus, getLargeBadgePaint } from '@vanguard/StatusBadge/status-badge-get-colors-based-on-status';
 import { StatusBadgeIconVariant, StatusBadgeStatus } from '@vanguard/StatusBadge/StatusBadge';
 import React from 'react';
 
@@ -19,6 +20,7 @@ export interface StatusBadgeIconProps {
 
 export const StatusBadgeIcon = (props: StatusBadgeIconProps) => {
   const { status, variant = 'small', hasIconReverse, iconVariant, iconName: propIconName, compact } = props;
+  const defaultLook = useIsDefaultVanguardLook();
 
   if (!status) {
     return null;
@@ -35,13 +37,14 @@ export const StatusBadgeIcon = (props: StatusBadgeIconProps) => {
     iconName = 'NO_ICON' as IconNames;
   }
   if (variant === 'big') {
+    const paint = defaultLook ? getLargeBadgePaint(hasIconReverse ? reverseColor : iconColor, bgColor) : undefined;
     return (
       <Icon
         spin={status === 'publishing' || status === 'queued'}
         forceSize={24}
         hasCircle={true}
-        fillColor={!hasIconReverse ? iconColor : bgColor}
-        color={!hasIconReverse ? '--n000' : reverseColor}
+        fillColor={paint?.disc ?? (!hasIconReverse ? iconColor : bgColor)}
+        color={paint?.ink ?? (!hasIconReverse ? '--n000' : reverseColor)}
         className={classNames(styles.statusBadgeIcon, styles.bigIcon)}
       >
         {iconName}

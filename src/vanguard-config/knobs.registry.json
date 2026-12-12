@@ -1316,7 +1316,7 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-loader-overlay-color:"
       },
-      "shadcn": "oklch(1 0 0)",
+      "shadcn": "oklch(0 0 0)",
       "shadcnDark": "oklch(0.145 0 0)"
     },
     {

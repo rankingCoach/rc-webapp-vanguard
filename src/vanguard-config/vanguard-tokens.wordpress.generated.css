@@ -556,7 +556,7 @@
     --dl-sh-cta: none;
     --dl-overlay-color: oklch(0 0 0);
     --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 50%, transparent);
-    --dl-loader-overlay-color: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+    --dl-loader-overlay-color: light-dark(oklch(0 0 0), oklch(0.145 0 0));
     --dl-ring-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
     --dl-accent-on: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
     --dl-tint-on: light-dark(oklch(0.205 0 0), oklch(0.985 0 0));

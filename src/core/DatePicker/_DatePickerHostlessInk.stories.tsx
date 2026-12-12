@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { Button, ButtonTypes } from '@vanguard/Button/Button';
 import { DatePicker } from './DatePicker';
 
 const meta = { title: 'Vanguard/DatePicker/Hostless ink', component: DatePicker } satisfies Meta<typeof DatePicker>;
@@ -111,5 +112,42 @@ export const HostlessPaperShadow: Story = {
     paper.style.setProperty('--fn-shadow', '#123456');
     sample.style.boxShadow = shadow('#123456');
     expectOverlay();
+  },
+};
+
+export const CalendarSelectionUsesTheHostPrimary: Story = {
+  args: { locale: 'en_US', value: new Date(2026, 3, 10).getTime() },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <>
+      <DatePicker {...args} />
+      <Button type={ButtonTypes.primary}>Primary action</Button>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const paper = await openPaper(canvasElement);
+    const selected = within(paper).getByRole('gridcell', { selected: true });
+    const primary = within(canvasElement).getByRole('button', { name: 'Primary action' });
+    const samples = [paper, canvasElement];
+    const hostTokens = { '--button-primary-background-color': '#006a85', '--button-primary-text-color': '#ffffff' };
+    for (const target of samples) {
+      for (const [name, value] of Object.entries(hostTokens)) target.style.setProperty(name, value);
+    }
+    for (const target of [selected, primary]) target.style.setProperty('transition', 'none', 'important');
+    const read = () => [selected, primary].map((element) => {
+      const style = getComputedStyle(element);
+      return [style.backgroundColor, style.color];
+    });
+    selected.blur();
+    const paint = readPresetStyles(read);
+    const host = ['rgb(0, 106, 133)', 'rgb(255, 255, 255)'];
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([[host, host], [host, host]]);
+    expect(paint.designLanguageLight[0]).toEqual(['rgb(25, 118, 210)', 'rgb(255, 255, 255)']);
+
+    paper.style.setProperty('--button-primary-hover-background-color', '#005e73');
+    selected.focus();
+    const focused = readPresetStyles(read);
+    expect(focused.shadcnLight[0]).toEqual(['rgb(0, 94, 115)', 'rgb(255, 255, 255)']);
+    expect(focused.designLanguageLight[0]).toEqual(['rgb(21, 101, 192)', 'rgb(255, 255, 255)']);
   },
 };

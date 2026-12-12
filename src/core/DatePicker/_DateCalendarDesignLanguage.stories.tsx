@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { DateCalendar } from './DateCalendar';
 
 const meta = {
@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const DayCells: Story = {
+  beforeEach: withoutStorybookTheme,
   render: (args) => (
     <div data-testid="calendar-preset">
       <style>{'[data-testid="calendar-preset"] .MuiPickerDay-root { transition: none }'}</style>
