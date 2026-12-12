@@ -1,0 +1,16 @@
+@import "@styles/spacings";
+
+.primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+}
+
+.primaryLabel:global(.rc-text) {
+  color: var(--fn-fg-lightest, var(--dl-fg-muted, GrayText));
+}
+
+.secondary {
+  margin-top: $x1;
+}
