@@ -130,6 +130,29 @@
   }
 }
 
+@property --vanguard-table-surrounding-font-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 16px;
+}
+
+@property --vanguard-table-surrounding-line-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 24px;
+}
+
+.container[data-vg-table-rendering='modern'] {
+  @include default-look.capture-surrounding-font-metrics;
+}
+
+// A nested legacy DataTable keeps the host's metrics instead of inheriting the surrounding modern table's values.
+:where(:is([data-slot='table'], [data-slot='data-table'])[data-vg-table-rendering='modern'])
+  .table:where(:not([data-vg-table-rendering])) {
+  font-size: var(--vanguard-table-surrounding-font-size);
+  line-height: var(--vanguard-table-surrounding-line-height);
+}
+
 .controls[data-vg-table-rendering="modern"] {
   display: flex;
   flex-wrap: wrap;
@@ -201,7 +224,23 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) :where(.table[data-vg-table-rendering="modern"])
   > :is(thead, tbody, tfoot) > .selected > .cell {
-  background: var(--dl-tint);
+  background: var(--vanguard-data-table-selected-background, var(--dl-tint));
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) .table[data-vg-table-rendering='modern'] {
+  --vanguard-data-table-selected-background: initial;
+
+  // Layer the selection tint over an opaque surface so scrolling rows cannot show through.
+  &.sticky-first-column > :is(tbody, tfoot) > .selected > .cell:first-child {
+    --vanguard-data-table-selected-background:
+      linear-gradient(var(--dl-tint), var(--dl-tint)) var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  &.sticky-first-column > .head > .selected > .cell:first-child,
+  &.sticky-header > .head > .selected > .cell {
+    --vanguard-data-table-selected-background:
+      linear-gradient(var(--dl-tint), var(--dl-tint)) var(--fn-bg-var, var(--fn-bg-surface, var(--dl-surface)));
+  }
 }
 
 body:not([data-design-language='shadcn']) {
@@ -266,7 +305,11 @@ body:not([data-design-language='shadcn']) {
     }
 
     > :is(thead, tbody, tfoot) > .selected > .cell {
-      @include default-look.selected-fill(var(--vgk-table-selected-row-fill, light-dark(#f5f5f5, #262626)));
+      // A dark host can use the same token value for hover and surface. Mix its muted ink into the tint.
+      @include default-look.selected-fill(
+        var(--vgk-table-selected-row-fill, light-dark(#f5f5f5, #262626)),
+        light-dark(var(--fn-bg-hov-n-gl), color-mix(in srgb, var(--fn-bg-hov-n-gl), var(--fn-fg-light, var(--dl-fg-muted, #b9c5d8)) 40%))
+      );
       background-color: var(--vanguard-table-host-selected-fill);
     }
 
