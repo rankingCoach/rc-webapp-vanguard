@@ -4262,6 +4262,51 @@
       "source": { "file": "src/core/StatusBadge/StatusBadge.module.scss" }
     },
     {
+      "id": "trendDelta.gap",
+      "kind": "token",
+      "var": "--vgk-trend-delta-gap",
+      "classic": "2px",
+      "default": "2px",
+      "shadcn": "4px",
+      "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
+    },
+    {
+      "id": "trendDelta.padding",
+      "kind": "token",
+      "var": "--vgk-trend-delta-padding",
+      "classic": "0px",
+      "default": "0px",
+      "shadcn": "2px 8px",
+      "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
+    },
+    {
+      "id": "trendDelta.borderWidth",
+      "kind": "token",
+      "var": "--vgk-trend-delta-border-width",
+      "classic": "0px",
+      "default": "0px",
+      "shadcn": "1px",
+      "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
+    },
+    {
+      "id": "trendDelta.radius",
+      "kind": "token",
+      "var": "--vgk-trend-delta-radius",
+      "classic": "0px",
+      "default": "0px",
+      "shadcn": "var(--dl-r-pill)",
+      "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
+    },
+    {
+      "id": "trendDelta.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-trend-delta-label-line-height",
+      "classic": "1",
+      "default": "1",
+      "shadcn": "16px",
+      "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
+    },
+    {
       "id": "button.defaultFocusRingColor",
       "kind": "token",
       "var": "--vgk-button-default-focus-ring-color",

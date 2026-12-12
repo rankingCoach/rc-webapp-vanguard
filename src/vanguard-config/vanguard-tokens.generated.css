@@ -649,6 +649,11 @@
     --vgk-status-badge-danger-fill: light-dark(var(--dl-err-fg), color-mix(in oklch, var(--dl-err-fg) 60%, transparent));
     --vgk-status-badge-danger-ink: light-dark(var(--dl-background), var(--dl-fg));
     --vgk-status-badge-danger-border-color: transparent;
+    --vgk-trend-delta-gap: 4px;
+    --vgk-trend-delta-padding: 2px 8px;
+    --vgk-trend-delta-border-width: 1px;
+    --vgk-trend-delta-radius: var(--dl-r-pill);
+    --vgk-trend-delta-label-line-height: 16px;
     --vgk-button-default-focus-ring-color: var(--dl-ring-color);
     --vgk-button-primary-focus-ring-color: var(--dl-ring-color);
     --vgk-button-secondary-focus-ring-color: var(--dl-ring-color);

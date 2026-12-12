@@ -117,3 +117,62 @@ export const IndicatorPaint: Story = {
     }
   },
 };
+
+export const OutlineDeltaChip: Story = {
+  beforeEach: DeltaPaint.beforeEach,
+  render: () => (
+    <>
+      <TrendDelta current={2} previous={1} format={() => '+12.5%'} />
+      <TrendDelta current={1} previous={2} format={() => '–12.5%'} />
+      <TrendDelta current={2} previous={1} showValue={false} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const chips = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot=trend-delta]')];
+    expect(chips).toHaveLength(3);
+    await waitFor(() => expect(chips.every((chip) => chip.querySelector('svg path'))).toBe(true));
+    const measure = () => chips.map((chip) => {
+      const style = getComputedStyle(chip);
+      const label = chip.querySelector('[data-slot=trend-delta-value]');
+      return {
+        height: chip.getBoundingClientRect().height,
+        radius: style.borderTopLeftRadius,
+        border: style.borderTopWidth,
+        borderInk: style.borderTopColor,
+        padding: style.padding,
+        gap: style.columnGap,
+        fill: style.backgroundColor,
+        labelHeight: label ? getComputedStyle(label).lineHeight : null,
+        glyph: chip.querySelector('svg')!.getBoundingClientRect().width,
+      };
+    });
+    const reads = readPresetStyles(measure);
+    const chipGeometry = { height: 22, radius: '999px', border: '1px', padding: '2px 8px', gap: '4px', fill: 'rgba(0, 0, 0, 0)', labelHeight: '16px', glyph: 12 };
+    const bare = { height: 12, radius: '0px', border: '0px', padding: '0px', gap: '2px', fill: 'rgba(0, 0, 0, 0)', glyph: 12 };
+    for (const [mode, ink] of [
+      ['shadcnLight', 'oklch(0.922 0 0)'],
+      ['shadcnDark', 'oklch(1 0 0 / 0.1)'],
+    ] as const) {
+      for (const chip of reads[mode].slice(0, 2)) expect.soft(chip).toMatchObject({ ...chipGeometry, borderInk: ink });
+      expect.soft(reads[mode][2]).toMatchObject({ ...bare, labelHeight: null });
+    }
+    expect(reads.designLanguageLight[0]).toMatchObject({ ...bare, labelHeight: '12px' });
+    expect(reads.designLanguageDark[0]).toMatchObject({ ...bare, labelHeight: '12px' });
+
+    canvasElement.style.setProperty('--fn-divider-gl', '#567698');
+    const hosted = readPresetStyles(measure);
+    expect(hosted.shadcnLight[0].borderInk).toBe('rgb(86, 118, 152)');
+    expect(hosted.shadcnDark[1].borderInk).toBe('rgb(86, 118, 152)');
+
+    for (const [token, value] of [
+      ['--vgk-trend-delta-border-width', '0px'],
+      ['--vgk-trend-delta-radius', '0px'],
+      ['--vgk-trend-delta-padding', '0px'],
+      ['--vgk-trend-delta-gap', '2px'],
+      ['--vgk-trend-delta-label-line-height', '1'],
+    ]) canvasElement.style.setProperty(token, value);
+    const restored = readPresetStyles(measure);
+    expect(restored.shadcnLight[0]).toMatchObject({ ...bare, labelHeight: '12px' });
+    expect(restored.shadcnDark[1]).toMatchObject({ ...bare, labelHeight: '12px' });
+  },
+};
