@@ -65,6 +65,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   longer translates it a second time.
 * EngagementPostsList design-language header refresh shows and announces `refresh.label` once, as the classic button
   does; ListPageRefreshButton no longer translates it a second time.
+* ReputationAtGlanceReport panel layout prints `title` once, as the cards layout does; the section header no longer
+  translates it a second time.
 
 ### Exports
 
