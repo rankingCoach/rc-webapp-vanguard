@@ -66,3 +66,55 @@ test('leaves validation and pending save state with the host', async () => {
   rerender(<EditServiceAreasForm {...base} showFooterButtons={false} />);
   expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
 });
+
+// Review 27 F3: restrict-to-options resets the textbox on blur; the controlled query must follow that reset as 4.0's
+// uncontrolled field did, without a new search, and tell the host to cancel a queued lookup.
+test('drops an uncommitted query on blur without searching, and asks the host to cancel the lookup', async () => {
+  const user = userEvent.setup();
+  const onSearchChange = vi.fn();
+  const onSearchCancel = vi.fn();
+  render(
+    <EditServiceAreasForm
+      {...base}
+      suggestions={[]}
+      areas={[]}
+      showFooterButtons={false}
+      onSearchChange={onSearchChange}
+      onSearchCancel={onSearchCancel}
+    />,
+  );
+  const input = screen.getByRole('combobox', { name: 'Search for a neighborhood, city or state' });
+
+  await user.type(input, 'Ber');
+  expect(input).toHaveValue('Ber');
+  const searches = onSearchChange.mock.calls.length;
+  await user.tab();
+
+  expect(input).toHaveValue('');
+  expect(onSearchChange).toHaveBeenCalledTimes(searches);
+  expect(onSearchCancel).toHaveBeenCalledTimes(1);
+});
+
+test('a selection is not a dropped query: no cancel request', async () => {
+  const user = userEvent.setup();
+  const onSelectArea = vi.fn();
+  const onSearchCancel = vi.fn();
+  render(
+    <EditServiceAreasForm
+      {...base}
+      showFooterButtons={false}
+      onSelectArea={onSelectArea}
+      onSearchCancel={onSearchCancel}
+    />,
+  );
+  const input = screen.getByRole('combobox', { name: 'Search for a neighborhood, city or state' });
+
+  await user.type(input, 'Lon');
+  await user.click(
+    await screen.findByRole('option', { name: (_name, option) => option?.textContent === london.placeName }),
+  );
+
+  expect(onSelectArea).toHaveBeenCalledExactlyOnceWith(london);
+  expect(input).toHaveValue('');
+  expect(onSearchCancel).not.toHaveBeenCalled();
+});
