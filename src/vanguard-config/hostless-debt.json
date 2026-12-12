@@ -407,6 +407,7 @@
     "src/core/Select/Select.module.scss :: .grey-theme :: background :: --fn-bg-var",
     "src/core/Select/Select.module.scss :: .grey-theme :: border-color :: --fn-bg-var",
     "src/core/Select/Select.module.scss :: :global .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected :: background-color :: --fn-bg",
+    "src/core/Select/Select.module.scss :: :global .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected span.paragraph :: color :: --fn-fg-cta",
     "src/core/Skeleton/Skeleton.tsx :: style :: background :: --fn-skeleton-base",
     "src/core/Skeleton/Skeleton.tsx :: style :: backgroundColor :: --fn-skeleton-base",
     "src/core/SlideCarousel/Arrow/Arrow.module.scss :: .ArrowContainer .SlideCarouselArrow :: background :: --fn-bg",

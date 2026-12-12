@@ -354,6 +354,21 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     when: '.MuiPickersOutlinedInput-notchedOutline',
     map: { fieldset: '.MuiPickersOutlinedInput-notchedOutline' },
   },
+  {
+    // The own-core Slider root carries both its slot and MUI's root class.
+    evidence: { file: 'src/core/Slider/Slider.tsx', contains: ["data-slot={'slider'}", "'MuiSlider-root',"] },
+    when: '[data-slot=slider]',
+    map: { '[data-slot=slider]': '.MuiSlider-root' },
+  },
+  // Every own-core MuiInputBase-root is outlined: the three text-field frames emit both names (checked below).
+  ...['InputTextField', 'TextFieldFrame', 'SelectTextField'].map((name) => ({
+    evidence: {
+      file: `src/primitives/react/TextField/${name}.tsx`,
+      contains: ["'MuiInputBase-root',", "'MuiOutlinedInput-root',"],
+    },
+    when: '.MuiInputBase-root',
+    map: { '.MuiInputBase-root': '.MuiOutlinedInput-root' },
+  })),
 ];
 const canonical = (tokens: string[]): string[] =>
   SAME_ELEMENT.reduce(
@@ -455,26 +470,53 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
 };
 
 const subset = (small: string[], big: string[]) => small.every((token) => big.includes(token));
-/** The component a sheet belongs to: `src/core/<Name>` / `src/common/<Name>`, else its folder. */
-const componentOf = (file: string) => /^src\/(?:core|common)\/[^/]+/.exec(file)?.[0] ?? path.dirname(file);
+/**
+ * A read's element that always renders inside a MUI wrapper (proven by source): an override scoped under that wrapper
+ * covers it. `token` is the class as written in `file` (module classes are matched as that sheet's own).
+ */
+type AlwaysInside = {
+  file: string;
+  token: string;
+  wrappers: string[];
+  evidence: { file: string; contains: string[] }[];
+};
+const ALWAYS_INSIDE: AlwaysInside[] = [
+  {
+    // Drawer renders its `.drawer` div as the only child of the primitive's MuiDrawer-paper.
+    file: 'src/core/Drawer/Drawer.module.scss',
+    token: '.drawer',
+    wrappers: ['.MuiDrawer-paper', ':has(>.drawer)'],
+    evidence: [
+      { file: 'src/core/Drawer/Drawer.tsx', contains: ['<div className={classNames(styles.drawer,'] },
+      { file: 'src/primitives/react/Drawer/Drawer.tsx', contains: ["'MuiDrawer-paper',", '{children}'] },
+    ],
+  },
+];
+const insideOf = (b: Entry, chain: string[], table: AlwaysInside[]) =>
+  table.flatMap(({ file, token, wrappers }) => {
+    if (file !== b.file) return [];
+    const local = file.endsWith('.module.scss') && token.startsWith('.') ? `.${file}|${token.slice(1)}` : token;
+    return chain.includes(local) || chain.includes(token) ? wrappers : [];
+  });
 /** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
-const overrides = (o: Entry, b: Entry): boolean => {
+const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INSIDE): boolean => {
   if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
   const sameSheet = o.file === b.file;
   const bySpec = cmpSpec(o.parsed.spec, b.parsed.spec);
   if (bySpec < 0 || (bySpec === 0 && !(sameSheet && o.order > b.order))) return false;
-  return b.parsed.alternatives.every((bAlt) =>
-    o.parsed.alternatives.some(
+  return b.parsed.alternatives.every((bAlt) => {
+    const chain = [...bAlt.subject, ...bAlt.ancestors, ...bAlt.structural];
+    const reach = [...bAlt.ancestors, ...bAlt.structural, ...insideOf(b, chain, alwaysInside)];
+    return o.parsed.alternatives.some(
       (oAlt) =>
         oAlt.subject.length > 0 &&
         subset(oAlt.subject, bAlt.subject) &&
         subset(oAlt.ancestors, bAlt.ancestors) &&
-        // An override's MUI wrapper ancestor is structural only for its own component; another component's read
-        // needs that wrapper in its own chain (C4: a .MuiPopover-paper rule must not clear TagList's span.rc-text).
-        (componentOf(o.file) === componentOf(b.file) ||
-          subset(oAlt.structural, [...bAlt.ancestors, ...bAlt.structural])),
-    ),
-  );
+        // An override's MUI wrapper ancestor narrows it (R1-26 F4, C4 TagList): the read's own chain must carry that
+        // wrapper, or its element must always sit inside it (ALWAYS_INSIDE).
+        subset(oAlt.structural, reach),
+    );
+  });
 };
 
 /**
@@ -490,6 +532,7 @@ const debtOf = (
   runtime: Set<string>,
   inline: InlineRead[] = [],
   inherits: Inherits = INHERITS,
+  alwaysInside: AlwaysInside[] = ALWAYS_INSIDE,
 ): Map<string, number> => {
   const missing = unresolved(defs, runtime, inherits);
   const entries = entriesOf(sheets);
@@ -506,7 +549,7 @@ const debtOf = (
     const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
       (p) => resolving.get(p) ?? [],
     );
-    if (candidates.some((o) => overrides(o, entry))) continue;
+    if (candidates.some((o) => overrides(o, entry, alwaysInside))) continue;
     for (const name of names) {
       const key = `${entry.file} :: ${entry.selector} :: ${entry.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
@@ -728,14 +771,17 @@ describe('hostless fixtures', () => {
         { file: 'src/e.module.scss', css: `.drawer { color: var(--host-fg); }` },
         { file: 'src/f.module.scss', css: `body[${ATTR}] .drawer { color: var(${DL}ok); }` },
       ];
-      expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual([
+      const drawerInside = [
+        { file: 'src/d.module.scss', token: '.drawer', wrappers: ['.MuiDrawer-paper', ':has(>.drawer)'], evidence: [] },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set(), [], INHERITS, drawerInside).keys()].sort()).toEqual([
         // :has(> .drawer) narrows the override: a bare MUI drawer paper stays debt.
         'src/e.module.scss :: .drawer :: color :: --host-fg',
         'src/g.scss :: .MuiDrawer-paper :: background-color :: --host-bg',
       ]);
     });
 
-    test('a MUI wrapper ancestor is structural only inside its own component: another component keeps its read', () => {
+    test('a MUI wrapper ancestor narrows the override: a read without it keeps its row, in another component or its own', () => {
       const sheets = [
         tokens,
         {
@@ -753,7 +799,60 @@ describe('hostless fixtures', () => {
         },
       ];
       expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual([
+        // R1-26 F4: the own component's read also renders outside the paper unless ALWAYS_INSIDE proves otherwise
+        'src/core/Drawer/Drawer.scss :: .drawer-body span.rc-text :: color :: --host-fg',
         'src/core/TagList/Tag/Tag.scss :: .Tag-container .chip-filled span.rc-text :: color :: --host-fg',
+      ]);
+    });
+
+    test('R1-26 F4: a MUI wrapper in a same-component override does not cover a read that also renders outside it', () => {
+      const sheets = [
+        tokens,
+        {
+          file: 'src/core/Panel/Panel.scss',
+          css: `.panel .label { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .panel .MuiPopover-paper .label { color: var(${DL}ok); }`,
+        },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()]).toEqual([
+        'src/core/Panel/Panel.scss :: .panel .label :: color :: --host-ink',
+      ]);
+    });
+
+    test('ALWAYS_INSIDE: a read whose element always sits in the wrapper is covered by the wrapper-scoped override', () => {
+      const sheets = [
+        tokens,
+        {
+          file: 'src/core/Panel/Panel.scss',
+          css: `.panel .label { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .MuiPopover-paper .panel .label { color: var(${DL}ok); }`,
+        },
+      ];
+      const inside = [
+        { file: 'src/core/Panel/Panel.scss', token: '.panel', wrappers: ['.MuiPopover-paper'], evidence: [] },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set(), [], INHERITS, inside).keys()]).toEqual([]);
+    });
+
+    test('ALWAYS_INSIDE entries are proven by their source', () => {
+      for (const { evidence } of ALWAYS_INSIDE) {
+        for (const { file, contains } of evidence) {
+          const text = fs.readFileSync(path.join(repoRoot, file), 'utf8');
+          for (const needle of contains) expect(text, `${file}: ${needle}`).toContain(needle);
+        }
+      }
+    });
+
+    test('SAME_ELEMENT: the text-field frames are the only own-core emitters of MuiInputBase-root', () => {
+      const emitters = fs
+        .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.spec\.|\.test\./.test(f))
+        .filter((f) => fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8').includes("'MuiInputBase-root'"))
+        .sort();
+      expect(emitters).toEqual([
+        'primitives/react/TextField/InputTextField.tsx',
+        'primitives/react/TextField/SelectTextField.tsx',
+        'primitives/react/TextField/TextFieldFrame.tsx',
       ]);
     });
 
