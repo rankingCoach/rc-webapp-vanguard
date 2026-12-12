@@ -19,10 +19,10 @@ import {
 type PaletteKeys = "brand-color" | "p" | "n" | "s" | "e" | "w" | "a1" | "a2" | "a3" | "i" | "fn" | "sc";
 export default {
   ...SbDecorator({
-  title: "Vanguard/Palette",
-  component: null,
-  tags: ['skip-test'],
-}),
+    title: "Vanguard/Palette",
+    component: null,
+    extra: { tags: ["skip-test"] },
+  }),
 };
 
 /*

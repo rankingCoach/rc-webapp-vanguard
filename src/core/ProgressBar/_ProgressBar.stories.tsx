@@ -1,6 +1,6 @@
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
 import { ProgressBar } from './ProgressBar';
-import { StoryObj } from '@storybook/react/*';
+import type { StoryObj } from '@storybook/react';
 import { fn, userEvent, within, expect, screen } from 'storybook/test';
 
 export default {

@@ -8,10 +8,8 @@ import {
   StepperSLice,
   stepperStore,
 } from "@custom-hooks/use-stepper/stories/bootstrap/stepper.slice";
-import { StoryObj } from "@storybook/react/*";
-import { queries, userEvent, within, expect } from "@storybook/test";
-import { BoundFunctions } from "@testing-library/react";
-import { UserEvent } from "@testing-library/user-event/dist/types/setup";
+import { StoryObj } from "@storybook/react";
+import { userEvent, within, expect } from "storybook/test";
 
 type TestStepperProps = {};
 
@@ -43,14 +41,14 @@ export default {
 
 type Story = StoryObj<typeof TestStepper>;
 
-const pressContinue = async (canvas: BoundFunctions<typeof queries>, user: UserEvent) => {
+const pressContinue = async (canvas: ReturnType<typeof within>, user: ReturnType<typeof userEvent.setup>) => {
   const continueButton = await canvas.findByRole("button", { name: "Continue" });
-  await userEvent.click(continueButton);
+  await user.click(continueButton);
 };
 
-const pressBack = async (canvas: BoundFunctions<typeof queries>, user: UserEvent) => {
+const pressBack = async (canvas: ReturnType<typeof within>, user: ReturnType<typeof userEvent.setup>) => {
   const backBtn = await canvas.findByRole("button", { name: "Back" });
-  await userEvent.click(backBtn);
+  await user.click(backBtn);
 };
 
 export const StepperStory: Story = {

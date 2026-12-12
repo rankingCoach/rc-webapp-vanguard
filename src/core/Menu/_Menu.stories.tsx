@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { type MouseEvent, useState } from 'react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { Menu, MenuItemConfig, MenuProps } from '@vanguard/Menu/Menu';
 import { MenuItem } from '@vanguard/MenuItem/MenuItem';
@@ -23,12 +23,14 @@ const baseItems: MenuItemConfig[] = [
   { key: 'archive', children: 'Archive' },
 ];
 
+const getAnchor = ({ currentTarget }: MouseEvent) => currentTarget instanceof HTMLElement ? currentTarget : null;
+
 const ControlledMenu = (props: Partial<MenuProps>) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   return (
     <>
-      <Button onClick={(e) => setAnchorEl(e.currentTarget)}>Open Menu</Button>
+      <Button onClick={(e) => setAnchorEl(getAnchor(e))}>Open Menu</Button>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
@@ -66,7 +68,7 @@ export const WithChildren: Story = {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     return (
       <>
-        <Button onClick={(e) => setAnchorEl(e.currentTarget)}>Open Menu</Button>
+        <Button onClick={(e) => setAnchorEl(getAnchor(e))}>Open Menu</Button>
         <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onOpenChange={(open) => { if (!open) { setAnchorEl(null); } }}>
           <MenuItem>Custom Item 1</MenuItem>
           <MenuItem selected>Custom Item 2 (selected)</MenuItem>

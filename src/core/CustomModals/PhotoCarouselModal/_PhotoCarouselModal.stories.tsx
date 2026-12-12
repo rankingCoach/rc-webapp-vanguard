@@ -13,8 +13,5 @@ export default {
   ...SbDecorator({
     title: "vanguard/PhotoCarouselModal",
     component: PhotoCarouselModal,
-    opts: {
-      wrapInModal: false,
-    },
   }),
 };
