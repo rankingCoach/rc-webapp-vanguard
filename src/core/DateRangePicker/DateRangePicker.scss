@@ -673,7 +673,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
 
   .rdrMonths {
     padding: var(--vgk-date-range-picker-calendar-padding, 0px);
-    padding-block-start: 0;
     align-items: center;
   }
 
