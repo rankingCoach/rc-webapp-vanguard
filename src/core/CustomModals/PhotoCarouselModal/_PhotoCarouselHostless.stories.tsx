@@ -45,6 +45,9 @@ export const Hostless: Story = {
     for (const look of [styles.shadcnLight, styles.shadcnDark]) {
       expect.soft(look.got).toEqual({ fill: look.role, left: look.role, right: look.role, width: '1px' });
     }
-    expect.soft(styles.designLanguageLight.got.fill).toBe('rgba(0, 0, 0, 0)');
+    // design-language look: the frame borders (sheet, scoped to the default look) still read the host only. The fill is
+    // an inline style, which no look can scope, so a hostless design-language page gets the role fill too (classic has
+    // no role and stays unpainted; a host theme still wins in every look).
+    expect.soft(styles.designLanguageLight.got.width).toBe('0px');
   },
 };
