@@ -838,6 +838,10 @@
     --vgk-date-range-picker-calendar-padding: 12px;
     --vgk-date-range-picker-endpoint-inset: 0px;
     --vgk-date-range-picker-endpoint-radius: var(--dl-r-md);
+    --vgk-date-picker-calendar-min-width: 0px;
+    --vgk-date-picker-calendar-height: auto;
+    --vgk-date-picker-calendar-day-gutter: 0px;
+    --vgk-date-picker-calendar-caption-scale: 14px/20px;
     --vgk-date-calendar-day-size: 32px;
     --vgk-date-calendar-day-radius: var(--dl-r-md);
     --vgk-date-calendar-day-ink: var(--dl-fg);

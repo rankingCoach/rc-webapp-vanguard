@@ -648,6 +648,10 @@ export type VanguardKnobId =
   | 'dateRangePicker.calendarPadding'
   | 'dateRangePicker.endpointInset'
   | 'dateRangePicker.endpointRadius'
+  | 'datePicker.calendarMinWidth'
+  | 'datePicker.calendarHeight'
+  | 'datePicker.calendarDayGutter'
+  | 'datePicker.calendarCaptionScale'
   | 'dateCalendar.daySize'
   | 'dateCalendar.dayRadius'
   | 'dateCalendar.dayInk'
@@ -1392,6 +1396,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dateRangePicker.calendarPadding': '--vgk-date-range-picker-calendar-padding',
   'dateRangePicker.endpointInset': '--vgk-date-range-picker-endpoint-inset',
   'dateRangePicker.endpointRadius': '--vgk-date-range-picker-endpoint-radius',
+  'datePicker.calendarMinWidth': '--vgk-date-picker-calendar-min-width',
+  'datePicker.calendarHeight': '--vgk-date-picker-calendar-height',
+  'datePicker.calendarDayGutter': '--vgk-date-picker-calendar-day-gutter',
+  'datePicker.calendarCaptionScale': '--vgk-date-picker-calendar-caption-scale',
   'dateCalendar.daySize': '--vgk-date-calendar-day-size',
   'dateCalendar.dayRadius': '--vgk-date-calendar-day-radius',
   'dateCalendar.dayInk': '--vgk-date-calendar-day-ink',
