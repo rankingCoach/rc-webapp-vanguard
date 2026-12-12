@@ -9,6 +9,9 @@ import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
 import { Render } from '@vanguard/Render/Render';
 import React, { useEffect } from 'react';
 
+// undefined makes RadioButtonGroup uncontrolled; null can be a real option.
+const noSelection = Symbol('unset ListPage radio filter');
+
 export interface ListPageRadioGroupProps<ValueType = string> extends ListPageListBinding {
   filter: ListPageRadioFilter<ValueType>;
   skipSetFiltersModified?: boolean;
@@ -88,12 +91,14 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
   return (
     <Render if={!filter.hidden}>
       <div className={classNames(styles.radioGroupContainer, mt2)}>
-        <RadioButtonGroup
+        <RadioButtonGroup<ValueType | typeof noSelection>
           name={filter.queryParam}
           groupLabel={filter.name}
           options={radioOptions}
-          value={currentValue}
-          onValueChange={handleFilterChange}
+          value={currentValue === undefined ? noSelection : currentValue}
+          onValueChange={(value) => {
+            if (value !== noSelection) handleFilterChange(value);
+          }}
           direction="row"
         />
       </div>
