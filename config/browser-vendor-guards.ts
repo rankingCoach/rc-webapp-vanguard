@@ -60,6 +60,7 @@ export const browserVendorGuards = (root: string, bundle: 'library' | 'wordpress
   const require = createRequire(resolve(root, 'package.json'));
   const vendorById = new Map<string, Vendor>();
   const applied = new Map<Vendor, number>();
+  const vendorForId = (id: string) => vendorById.get(normalizePath(id.split(/[?#]/, 1)[0]));
 
   return {
     name: 'browser-vendor-guards',
@@ -82,8 +83,12 @@ export const browserVendorGuards = (root: string, bundle: 'library' | 'wordpress
         vendorById.set(id, vendor);
       }
     },
+    shouldTransformCachedModule({ id }) {
+      // Reapply only the pinned vendor guards so each build counts its own patches.
+      return vendorForId(id) ? true : null;
+    },
     transform(code, id) {
-      const vendor = vendorById.get(normalizePath(id.split(/[?#]/, 1)[0]));
+      const vendor = vendorForId(id);
       if (!vendor) return null;
       const patched = guard(code, vendor);
       applied.set(vendor, (applied.get(vendor) ?? 0) + 1);
