@@ -1338,6 +1338,10 @@
       "types": "./dist/subpaths/common/WebReputationVsCompetitors.d.ts",
       "import": "./dist/subpaths/common/WebReputationVsCompetitors.js"
     },
+    "./common/Website": {
+      "types": "./dist/subpaths/common/Website.d.ts",
+      "import": "./dist/subpaths/common/Website.js"
+    },
     "./common/WebsiteBuildProgressSummary": {
       "types": "./dist/subpaths/common/WebsiteBuildProgressSummary.d.ts",
       "import": "./dist/subpaths/common/WebsiteBuildProgressSummary.js"
