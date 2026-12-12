@@ -31,6 +31,22 @@
   border-radius: $x1;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .groupLabel {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .tile {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+
+    &:hover {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
+}
+
 .tileSelected {
   @include media-option-surface-selected;
 }
