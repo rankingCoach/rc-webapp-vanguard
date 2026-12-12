@@ -2,8 +2,10 @@ import type { StoryObj } from "@storybook/react-vite";
 import { UpsellingTrigger, type UpsellingTriggerProps } from "./UpsellingTrigger";
 import React from "react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import { userEvent } from "@test-utils/storybook-browser-events";
+import { forEachPaintPalette, renderedGlyphContrast } from "@test-utils/storybook-glyph-paint";
 import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 
 export default {
   ...SbDecorator({
@@ -62,5 +64,32 @@ export const UpsellingDebtPaint: StoryObj<typeof UpsellingTrigger> = {
       light: { plain: expected("oklch(0.97 0 0)", "oklch(0.205 0 0)"), branded: brandPaint },
       dark: { plain: expected("oklch(0.269 0 0)", "oklch(0.922 0 0)"), branded: brandPaint },
     });
+  },
+};
+
+export const TransparentHoverOnLocalSurfaces: StoryObj<typeof UpsellingTrigger> = {
+  args: { productName: "rankingcoach", onclick: fn() },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div data-testid="upsell-surface" style={{ padding: 16 }}>
+      <UpsellingTrigger {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const surface = canvas.getByTestId("upsell-surface");
+    const button = canvas.getByRole("button", { name: "Learn more" });
+    const label = within(button).getByText("Learn more");
+    button.style.transition = "none";
+    try {
+      await forEachPaintPalette(surface, async (palette) => {
+        await userEvent.hover(button);
+        expect(button.matches(":hover")).toBe(true);
+        expect.soft(getComputedStyle(button).backgroundColor, palette).toBe("rgba(0, 0, 0, 0)");
+        expect.soft(await renderedGlyphContrast(label), palette).toBeGreaterThanOrEqual(4.5);
+      });
+    } finally {
+      button.style.removeProperty("transition");
+    }
   },
 };
