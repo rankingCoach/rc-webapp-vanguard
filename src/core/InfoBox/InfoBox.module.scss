@@ -184,10 +184,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .InfoBoxContai
     --info-box-glyph-ink: var(--s500, var(--dl-ok-fg));
   }
 
-  .InfoBoxComponent {
-    border: var(--vgk-info-box-border, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
-  }
-
   .first-line > :global([data-slot='icon']) :global([data-slot='styled-svg']) path {
     fill: var(--info-box-glyph-ink);
   }
@@ -195,5 +191,17 @@ body[data-design-language]:where([data-design-language='shadcn']) .InfoBoxContai
   .title,
   .description :global(.rc-text) {
     font-family: var(--text-typeface, system-ui);
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --info-box-body-ink: var(--dl-fg-muted);
+
+  .InfoBoxComponent {
+    border: var(--vgk-info-box-border, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
+
+    .warn-triangle::before {
+      background: var(--w100, var(--dl-warn-soft));
+    }
   }
 }
