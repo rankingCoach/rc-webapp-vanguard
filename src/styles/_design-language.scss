@@ -40,6 +40,8 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 // The tokens. Emitted once, on the body, by src/styles/design-language.scss.
 @mixin design-language-tokens {
   --dl-accent: var(--p500, var(--dl-accent-fallback));
+  // The hostless sans stack is supplied by the shadcn overlay.
+  --dl-font-sans: initial;
   --dl-accent-fallback: light-dark(#006a85, #358cff);
   --dl-fg: light-dark(#263349, #f6f9fc);
   --dl-fg-muted: light-dark(#506586, #b9c5d8);

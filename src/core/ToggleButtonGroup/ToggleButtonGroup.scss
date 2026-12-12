@@ -27,7 +27,7 @@
       border: 0;
       border-radius: $x0_5;
       background-color: transparent;
-      font-family: var(--text-typeface);
+      font-family: var(--text-typeface, var(--dl-font-sans));
       font-size: $x1_5;
       line-height: $x2;
       font-weight: 500;

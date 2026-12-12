@@ -4,7 +4,7 @@ $PADDING_X: 24px;
 
 .container {
   position: relative;
-  font-family: var(--theme-typeface);
+  font-family: var(--theme-typeface, var(--dl-font-sans));
   color: var(--text-color);
   line-height: 1.7;
 }
