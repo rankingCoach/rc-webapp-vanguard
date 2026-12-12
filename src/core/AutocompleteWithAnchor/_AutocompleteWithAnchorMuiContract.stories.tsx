@@ -5,6 +5,7 @@
  * Popper root. No MUI class is used: the popper is `.vanguard-popover` (PopoverPopper.tsx:18) and the nested
  * listbox popper is located structurally (portal root).
  */
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import React from 'react';
@@ -115,5 +116,24 @@ export const AnchoredPopperInteractionContract: Story = {
     await userEvent.click(canvas.getByTestId('outside'));
     await waitFor(() => expect(getPopper()).toBeNull(), SETTLE);
     await expect(storyArgs.onOpenChange).toHaveBeenLastCalledWith(false);
+  },
+};
+
+export const HostlessAnchorSurface: Story = {
+  args,
+  render,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('anchor'));
+    await waitFor(() => expect(getPopper()).not.toBeNull(), SETTLE);
+    const popper = getPopper()!;
+    const paint = readPresetStyles(() => ({
+      surface: getComputedStyle(popper).backgroundColor,
+      shadow: getComputedStyle(popper).boxShadow,
+    }));
+    expect(paint.shadcnLight.surface).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark.surface).toBe('oklch(0.205 0 0)');
+    expect(paint.shadcnLight.shadow).not.toBe('none');
+    expect(paint.shadcnDark.shadow).not.toBe('none');
   },
 };
