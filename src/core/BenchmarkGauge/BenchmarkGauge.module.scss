@@ -222,3 +222,20 @@
   left: 50%;
   right: auto;
 }
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .root {
+    --benchmark-gauge-host-neutral: var(--n000);
+  }
+
+  .legendItem {
+    --n000: var(--benchmark-gauge-host-neutral, var(--dl-surface));
+  }
+
+  .trackBar {
+    --n000: var(--benchmark-gauge-host-neutral, light-dark(var(--dl-background), var(--dl-fg)));
+  }
+
+  .label {
+    background: rc_transparent(--fn-shadow, 0.8, var(--dl-pop-shadow-color));
+  }
+}

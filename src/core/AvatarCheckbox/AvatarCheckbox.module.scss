@@ -39,3 +39,14 @@
     display: flex;
   }
 }
+body[data-design-language]:where([data-design-language='shadcn']) .container {
+  border: 2px solid var(--fn-bg, var(--dl-background));
+
+  &.checked {
+    border: 2px solid var(--fn-bg-cta, var(--dl-accent));
+  }
+
+  .checkbox {
+    border: 2px solid var(--fn-bg, var(--dl-background));
+  }
+}

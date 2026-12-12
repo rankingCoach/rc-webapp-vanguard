@@ -57,3 +57,28 @@
     background-position: 0% 0;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .hoverable:hover::before {
+    background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+  }
+
+  .blurLayer {
+    background-color: rc_transparent(--fn-bg, 0.2, var(--dl-surface));
+  }
+
+  .shimmerLayer {
+    background-color: var(--global-state-static-shimmer, transparent);
+    background-image: linear-gradient(
+      90deg,
+      transparent 30%,
+      rc_transparent(--fn-bg-hov-n-gl, 0.7, var(--dl-tint-hov)) 50%,
+      transparent 70%
+    );
+
+    @media (prefers-reduced-motion: reduce) {
+      background-image: none;
+      --global-state-static-shimmer: #{rc_transparent(--fn-bg-hov-n-gl, 0.4, var(--dl-tint-hov))};
+    }
+  }
+}
