@@ -640,13 +640,24 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
     font-family: var(--text-typeface, var(--dl-font-sans));
   }
 
+  [data-slot='date-range-weekdays'] {
+    --date-range-weekday-padding: var(--vgk-date-range-picker-calendar-padding, 0px);
+    --date-range-weekday-padding-block: 0px;
+    box-sizing: content-box;
+    width: calc(7 * var(--date-range-day-size));
+    margin-inline: auto;
+  }
+
   .rdrMonths {
     padding: var(--vgk-date-range-picker-calendar-padding, 0px);
+    padding-block-start: 0;
+    align-items: center;
   }
 
   .rdrMonth {
     box-sizing: content-box;
     width: calc(7 * var(--date-range-day-size));
+    padding-inline: 0;
   }
 
   .rdrDay {
