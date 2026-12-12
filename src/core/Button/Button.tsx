@@ -1,12 +1,18 @@
 import styles from './Button.module.scss';
 import { useHover } from '@custom-hooks/use-hover';
 import { classNames } from '@helpers/classNames';
-import React, { RefObject, useCallback, useRef, useState } from 'react';
+import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '@helpers/is-design-language';
+import React, { RefObject, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { Grow } from '../../primitives/react/Transitions/Grow';
-import { useComponentDefaults, useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
+import { subscribePresetSwitch, useComponentDefaults, useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 import { Icon, IconSize } from '../Icon/Icon';
 import { IconNames } from '../Icon/IconNames';
 import { FontWeights, Text, TextReplacements, TextTypes } from '../Text/Text';
+
+const isShadcnOverlay = () =>
+  typeof document !== 'undefined' && document.body?.getAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === 'shadcn';
+const isNotShadcnOverlay = () => false;
+const subscribeToNoPresetChanges = () => () => {};
 
 /**
  * Types
@@ -370,11 +376,27 @@ export const Button = (inProps: ButtonProps) => {
     return hoverColor ? (btnHovered ? hoverColor : color) : color;
   }, [disabled, textColor, btnHovered, hoverColor, color]);
 
+  const followsShadcnFace =
+    !!icon &&
+    !props.iconColor &&
+    !props.iconHoverColor &&
+    !hoverColor &&
+    !disabled &&
+    !isFilledInverted &&
+    (type === ButtonTypes.primary || type === ButtonTypes.secondary ||
+      (type === ButtonTypes.default && textColor !== ButtonTextColors.ado));
+  const shadcnIcon = useSyncExternalStore(
+    followsShadcnFace ? subscribePresetSwitch : subscribeToNoPresetChanges,
+    followsShadcnFace ? isShadcnOverlay : isNotShadcnOverlay,
+    isNotShadcnOverlay,
+  );
+
   const getIconColor = useCallback(() => {
+    if (shadcnIcon) return 'currentColor';
     // Muted & inverted keep following the text colour when disabled; the 0.4 opacity comes from CSS
     if (disabled) return iconFollowsText ? iconColor : undefined;
     return iconHoverColor ? (btnHovered ? iconHoverColor : iconColor) : iconColor;
-  }, [disabled, iconFollowsText, btnHovered, iconHoverColor, iconColor]);
+  }, [shadcnIcon, disabled, iconFollowsText, btnHovered, iconHoverColor, iconColor]);
 
   /**
    * Get Button Icon

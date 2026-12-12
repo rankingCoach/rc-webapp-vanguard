@@ -590,3 +590,108 @@
    from { background-position: 162.5% 50%; }
    to   { background-position: 0% 50%; }
  }
+
+
+ // Overlay-only overrides. The first attribute keeps these rules outside the classic stylesheet contract.
+ #{$design-language-selector}[data-design-language='shadcn'] .button {
+   --vanguard-button-shadcn-height: var(--vgk-button-medium-height, calc(2 * var(--padding-y) + var(--label-height)));
+   --vanguard-button-shadcn-padding: var(--vgk-button-medium-inline-padding, var(--padding-x));
+   height: var(--vanguard-button-shadcn-height);
+   padding: 0 var(--vanguard-button-shadcn-padding);
+
+   &.size-small {
+     --vanguard-button-shadcn-height: var(--vgk-button-small-height, calc(2 * var(--padding-y) + var(--label-height)));
+     --vanguard-button-shadcn-padding: var(--vgk-button-small-inline-padding, var(--padding-x));
+   }
+
+   &:is(.size-large, .size-extra-large) {
+     --vanguard-button-shadcn-height: var(--vgk-button-large-height, calc(2 * var(--padding-y) + var(--label-height)));
+     --vanguard-button-shadcn-padding: var(--vgk-button-large-inline-padding, var(--padding-x));
+   }
+
+   &.button-label-hidden {
+     min-width: var(--vanguard-button-shadcn-height);
+     padding: 0;
+   }
+
+   &.button-text-wrap {
+     height: auto;
+     min-height: var(--vanguard-button-shadcn-height);
+   }
+
+   .button-text {
+     font-size: var(--vgk-button-label-size, var(--text-size));
+     line-height: var(--vgk-button-label-line-height, calc(var(--label-height) + 7px));
+   }
+
+   &.button-primary:where(:not(.inverted, :disabled, .disabled)) {
+     background-color: var(--button-primary-background-color, var(--vgk-button-primary-fill, transparent));
+     border: 1px solid var(--button-primary-border-color, transparent);
+     color: var(--button-primary-text-color, var(--vgk-button-primary-ink, currentColor));
+     .button-text { color: inherit; }
+     &:is(:hover, :active) {
+       background-color: var(--button-primary-hover-background-color, var(--vgk-button-primary-hover-fill, transparent));
+       border-color: var(--button-primary-hover-border-color, var(--button-primary-border-color, transparent));
+       color: var(--button-primary-hover-text-color, var(--vgk-button-primary-hover-ink, currentColor));
+     }
+   }
+
+   &.button-secondary:where(:not(:disabled, .disabled)) {
+     background-color: var(--button-secondary-background-color, var(--vgk-button-outline-fill, transparent));
+     border: 1px solid;
+     border-color: var(--button-secondary-border-color, var(--vgk-button-outline-border, transparent));
+     color: var(--button-secondary-text-color, var(--vgk-button-outline-ink, currentColor));
+     box-shadow: var(--vgk-button-outline-shadow, none);
+     .button-text { color: inherit; }
+     &:is(:hover, :active) {
+       background-color: var(--button-secondary-hover-background-color, var(--vgk-button-outline-hover-fill, transparent));
+       border-color: var(--button-secondary-hover-border-color, var(--vgk-button-outline-hover-border, transparent));
+       color: var(--button-secondary-hover-text-color, var(--vgk-button-outline-hover-ink, currentColor));
+     }
+     &:focus-visible {
+       border-color: var(--button-secondary-focus-border-color, var(--vgk-button-outline-focus-border, currentColor));
+     }
+   }
+
+   &.button-muted:where(:not(.inverted, .on-dark)) {
+     --muted-fill: var(--button-muted-background-color, var(--vgk-button-muted-fill, rgba(185, 197, 216, 0.25)));
+     --muted-fill-hover: var(--button-muted-hover-background-color, var(--vgk-button-muted-hover-fill, rgba(185, 197, 216, 0.16)));
+     --muted-fg: var(--button-muted-text-color, var(--vgk-button-muted-ink, #263349));
+     --muted-blend: var(--button-muted-blend-mode, normal);
+
+     // The overlay's hover fill is a final colour. If a host supplies the rest layer, keep its existing blend.
+     &:hover:not(:disabled)::after,
+     &[aria-pressed='true']::after {
+       background-color: var(--button-muted-background-color, transparent);
+     }
+   }
+
+   &.button-default:where(:not(.text-color-ado, :disabled, .disabled)) {
+     background-color: var(--button-default-background-color, transparent);
+     border: 1px solid var(--button-default-border-color, transparent);
+     color: var(--button-default-text-color, var(--vgk-button-link-ink, currentColor));
+     .button-text { color: inherit; }
+
+     &:is(:hover, :active) {
+       background-color: var(--button-default-hover-background-color, transparent);
+       border-color: var(--button-default-hover-border-color, var(--button-default-border-color, transparent));
+       color: var(--button-default-hover-text-color, var(--vgk-button-link-hover-ink, currentColor));
+     }
+
+     &:not(.text-color-neutral):hover .button-text {
+       text-decoration: underline;
+     }
+
+     &.text-color-neutral {
+       &,
+       &:is(:hover, :focus, :active) {
+         color: var(--fn-fg, var(--vgk-button-ghost-ink, currentColor));
+         .button-text { color: inherit; }
+       }
+       &:is(:hover, :active) {
+         background-color: var(--button-default-hover-background-color, var(--vgk-button-ghost-hover-fill, transparent));
+       }
+     }
+   }
+
+ }

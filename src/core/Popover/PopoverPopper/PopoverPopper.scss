@@ -171,3 +171,47 @@
   }
 }
 
+.vanguard-popover:is(.MuiTooltip-popper, .MuiTooltip-popper-dark) .MuiTooltip-tooltip {
+  @include design-language {
+    border-radius: var(--vgk-popover-radius, 4px);
+    padding: var(--vgk-popover-padding, 8px 16px);
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) .vanguard-popover {
+  &.MuiTooltip-popper {
+    --vg-popover-surface: var(--fn-bg-surface, var(--dl-surface));
+    --vg-popover-ink: var(--fn-fg, var(--dl-fg));
+  }
+
+  // The explicitly dark tooltip keeps its inverse palette.
+  &.MuiTooltip-popper-dark {
+    --vg-popover-surface: var(--fn-bg-dark, var(--dl-fg));
+    --vg-popover-ink: var(--fn-fg-on-dark, var(--dl-surface));
+  }
+
+  &:is(.MuiTooltip-popper, .MuiTooltip-popper-dark) {
+    .MuiTooltip-tooltip {
+      background-color: var(--vg-popover-surface);
+      color: var(--vg-popover-ink);
+      border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
+      box-shadow: var(--dl-sh-pop);
+    }
+
+    &[data-popper-placement*="top"] .MuiTooltip-arrow {
+      border-top-color: var(--vg-popover-surface);
+    }
+
+    &[data-popper-placement*="right"] .MuiTooltip-arrow {
+      border-right-color: var(--vg-popover-surface);
+    }
+
+    &[data-popper-placement*="bottom"] .MuiTooltip-arrow {
+      border-bottom-color: var(--vg-popover-surface);
+    }
+
+    &[data-popper-placement*="left"] .MuiTooltip-arrow {
+      border-left-color: var(--vg-popover-surface);
+    }
+  }
+}

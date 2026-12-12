@@ -58,6 +58,9 @@ const registry = JSON.parse(
 );
 /** The switch selector of presence mode: the default look's rules start with it. */
 export const SWITCH_SELECTOR = `${registry.switch.element}[${registry.switch.attribute}]`;
+const overlaySelectors = Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$')).flatMap((key) =>
+  [`'${key}'`, `"${key}"`, key].map((value) => `${registry.switch.element}[${registry.switch.attribute}=${value}]`),
+);
 
 /** Splits a selector list at top-level commas (not inside :is()/:has()). */
 const selectors = (prelude) => {
@@ -76,8 +79,9 @@ const selectors = (prelude) => {
   return parts.map((p) => p.trim());
 };
 
-/** Drops the rules whose every selector starts with the switch selector, then the @media blocks left empty. */
+/** Drops switched rules, including registered overlay values, and any @media blocks left empty. */
 export const stripDefaultOnlyRules = (css, switchSelector = SWITCH_SELECTOR) => {
+  const switched = switchSelector === SWITCH_SELECTOR ? [switchSelector, ...overlaySelectors] : [switchSelector];
   let out = '';
   let i = 0;
   let start = 0;
@@ -86,7 +90,7 @@ export const stripDefaultOnlyRules = (css, switchSelector = SWITCH_SELECTOR) => 
     if (ch === '{') {
       const prelude = css.slice(start, i);
       const isRule = !prelude.trim().startsWith('@');
-      if (isRule && selectors(prelude).every((s) => s.startsWith(switchSelector))) {
+      if (isRule && selectors(prelude).every((selector) => switched.some((prefix) => selector.startsWith(prefix)))) {
         let depth = 0;
         let j = i;
         for (; j < css.length; j += 1) {
@@ -102,6 +106,9 @@ export const stripDefaultOnlyRules = (css, switchSelector = SWITCH_SELECTOR) => 
     } else if (ch === '}' || ch === ';') {
       out += css.slice(start, i + 1);
       start = i + 1;
+    } else if (css.startsWith('/*', i)) {
+      const end = css.indexOf('*/', i + 2);
+      i = end < 0 ? css.length : end + 1;
     } else if (ch === '"' || ch === "'") {
       const end = css.indexOf(ch, i + 1);
       i = end < 0 ? css.length : end;
