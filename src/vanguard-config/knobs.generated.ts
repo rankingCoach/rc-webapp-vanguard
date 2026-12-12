@@ -629,6 +629,18 @@ export type VanguardKnobId =
   | 'colorPicker.swatchRadius'
   | 'colorPicker.swatchLineWidth'
   | 'colorPicker.textInset'
+  | 'listItem.rowPadding'
+  | 'listItem.rowBorderWidth'
+  | 'listItem.rowRadius'
+  | 'listItem.rowMarginBottom'
+  | 'listItem.mediaMinSize'
+  | 'listItem.mediaBorderWidth'
+  | 'listItem.mediaRadius'
+  | 'listItem.mediaGap'
+  | 'listItem.mediaFill'
+  | 'listItem.labelSize'
+  | 'listItem.labelLineHeight'
+  | 'listItem.labelWeight'
   | 'dateRangePicker.panelRadius'
   | 'dateRangePicker.panelBorderWidth'
   | 'dateRangePicker.panelPadding'
@@ -1361,6 +1373,18 @@ export const VANGUARD_TOKEN_KNOBS = {
   'colorPicker.swatchRadius': '--vgk-color-picker-swatch-radius',
   'colorPicker.swatchLineWidth': '--vgk-color-picker-swatch-line-width',
   'colorPicker.textInset': '--vgk-color-picker-text-inset',
+  'listItem.rowPadding': '--vgk-list-item-row-padding',
+  'listItem.rowBorderWidth': '--vgk-list-item-row-border-width',
+  'listItem.rowRadius': '--vgk-list-item-row-radius',
+  'listItem.rowMarginBottom': '--vgk-list-item-row-margin-bottom',
+  'listItem.mediaMinSize': '--vgk-list-item-media-min-size',
+  'listItem.mediaBorderWidth': '--vgk-list-item-media-border-width',
+  'listItem.mediaRadius': '--vgk-list-item-media-radius',
+  'listItem.mediaGap': '--vgk-list-item-media-gap',
+  'listItem.mediaFill': '--vgk-list-item-media-fill',
+  'listItem.labelSize': '--vgk-list-item-label-size',
+  'listItem.labelLineHeight': '--vgk-list-item-label-line-height',
+  'listItem.labelWeight': '--vgk-list-item-label-weight',
   'dateRangePicker.panelRadius': '--vgk-date-range-picker-panel-radius',
   'dateRangePicker.panelBorderWidth': '--vgk-date-range-picker-panel-border-width',
   'dateRangePicker.panelPadding': '--vgk-date-range-picker-panel-padding',
