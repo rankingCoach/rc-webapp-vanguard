@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Switch } from './Switch';
 
 const meta = { title: 'Vanguard/Switch/Design Language', component: Switch } satisfies Meta<typeof Switch>;
@@ -98,6 +98,30 @@ export const PresetGeometry: Story = {
       designLanguageDark: designLanguage,
       shadcnLight: { ...shadcn, fill: 'oklch(0.922 0 0)' },
       shadcnDark: { ...shadcn, fill: 'oklch(1 0 0 / 0.12)' },
+    });
+  },
+};
+
+export const HostlessThumbPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Switch testId="hostless-off">Off</Switch>
+      <Switch testId="hostless-on" defaultChecked>On</Switch>
+      <div style={{ '--fn-bg': '#123456' } as CSSProperties}>
+        <Switch testId="thumb-reseller">Themed</Switch>
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const thumb = (id: string) => getComputedStyle(within(canvas.getByTestId(id)).getByRole('checkbox'), '::before').backgroundColor;
+    const original = ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgb(18, 52, 86)'];
+    expect(readPresetStyles(() => ['hostless-off', 'hostless-on', 'thumb-reseller'].map(thumb))).toEqual({
+      designLanguageLight: original,
+      designLanguageDark: original,
+      shadcnLight: ['oklch(1 0 0)', 'oklch(1 0 0)', 'rgb(18, 52, 86)'],
+      shadcnDark: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)', 'rgb(18, 52, 86)'],
     });
   },
 };

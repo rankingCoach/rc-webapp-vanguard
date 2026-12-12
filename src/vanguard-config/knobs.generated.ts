@@ -505,6 +505,8 @@ export type VanguardKnobId =
   | 'charts.seriesThreeRgb'
   | 'charts.seriesThreeSoft'
   | 'charts.seriesThreeHalf'
+  | 'charts.seriesFourColor'
+  | 'charts.seriesFiveColor'
   | 'charts.gridStroke'
   | 'charts.axisLabelColor'
   | 'charts.axisLabelSize'
@@ -519,6 +521,7 @@ export type VanguardKnobId =
   | 'switch.smallThumbCheckedLeft'
   | 'switch.smallThumbCheckedRight'
   | 'switch.smallThumbCheckedTransform'
+  | 'switch.thumbFill'
   | 'switch.uncheckedFill'
   | 'checkBox.contentRadius'
   | 'checkBox.largeSize'
@@ -558,6 +561,9 @@ export type VanguardKnobId =
   | 'chip.clickableBlur'
   | 'chip.clickableHoverFill'
   | 'chip.focusRing'
+  | 'toggleButtonGroup.itemHeight'
+  | 'toggleButtonGroup.itemInlinePadding'
+  | 'toggleButtonGroup.itemLineHeight'
   | 'toggleButtonGroup.trackPadding'
   | 'toggleButtonGroup.trackFill'
   | 'toggleButtonGroup.trackShadow'
@@ -1145,6 +1151,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'charts.seriesThreeRgb': '--vgk-charts-series-three-rgb',
   'charts.seriesThreeSoft': '--vgk-charts-series-three-soft',
   'charts.seriesThreeHalf': '--vgk-charts-series-three-half',
+  'charts.seriesFourColor': '--vgk-charts-series-four-color',
+  'charts.seriesFiveColor': '--vgk-charts-series-five-color',
   'charts.gridStroke': '--vgk-charts-grid-stroke',
   'charts.axisLabelColor': '--vgk-charts-axis-label-color',
   'charts.axisLabelSize': '--vgk-charts-axis-label-size',
@@ -1159,6 +1167,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'switch.smallThumbCheckedLeft': '--vgk-switch-small-thumb-checked-left',
   'switch.smallThumbCheckedRight': '--vgk-switch-small-thumb-checked-right',
   'switch.smallThumbCheckedTransform': '--vgk-switch-small-thumb-checked-transform',
+  'switch.thumbFill': '--vgk-switch-thumb-fill',
   'switch.uncheckedFill': '--vgk-switch-unchecked-fill',
   'checkBox.contentRadius': '--vgk-check-box-content-radius',
   'checkBox.largeSize': '--vgk-check-box-large-size',
@@ -1198,6 +1207,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'chip.clickableBlur': '--vgk-chip-clickable-blur',
   'chip.clickableHoverFill': '--vgk-chip-clickable-hover-fill',
   'chip.focusRing': '--vgk-chip-focus-ring',
+  'toggleButtonGroup.itemHeight': '--vgk-toggle-button-group-item-height',
+  'toggleButtonGroup.itemInlinePadding': '--vgk-toggle-button-group-item-inline-padding',
+  'toggleButtonGroup.itemLineHeight': '--vgk-toggle-button-group-item-line-height',
   'toggleButtonGroup.trackPadding': '--vgk-toggle-button-group-track-padding',
   'toggleButtonGroup.trackFill': '--vgk-toggle-button-group-track-fill',
   'toggleButtonGroup.trackShadow': '--vgk-toggle-button-group-track-shadow',

@@ -31,3 +31,15 @@
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  --vanguard-chart-04: var(--sc-charts-04, var(--vgk-charts-series-four-color, transparent));
+  --vanguard-chart-05: var(--sc-charts-05, var(--vgk-charts-series-five-color, transparent));
+
+  // Keep the remaining host slots while cycling the five-series palette in a hostless chart.
+  @for $index from 6 through 11 {
+    $slot: if($index < 10, '0#{$index}', '#{$index}');
+    $palette: ($index - 1) % 5 + 1;
+    --vanguard-chart-#{$slot}: var(--sc-charts-#{$slot}, var(--vanguard-chart-0#{$palette}));
+  }
+}

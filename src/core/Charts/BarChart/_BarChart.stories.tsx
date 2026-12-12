@@ -5,6 +5,9 @@ import {
   DefaultSeries as _DefaultSeries,
   FallbackSeriesDark as _FallbackSeriesDark,
   FallbackSeriesLight as _FallbackSeriesLight,
+  HostlessDefaultSeriesDark as _HostlessDefaultSeriesDark,
+  HostlessDefaultSeriesLight as _HostlessDefaultSeriesLight,
+  HostlessSeriesWithResellerSlot as _HostlessSeriesWithResellerSlot,
   RepaintsOnSchemeChange as _RepaintsOnSchemeChange,
   ShadcnSeriesDark as _ShadcnSeriesDark,
   ShadcnSeriesLight as _ShadcnSeriesLight,
@@ -25,6 +28,9 @@ export const ThemedSeriesDark: Story = { ..._ThemedSeriesDark };
 export const ShadcnSeriesLight: Story = { ..._ShadcnSeriesLight };
 export const ShadcnSeriesDark: Story = { ..._ShadcnSeriesDark };
 export const ShadcnThemedSeries: Story = { ..._ShadcnThemedSeries };
+export const HostlessDefaultSeriesLight: Story = { ..._HostlessDefaultSeriesLight };
+export const HostlessDefaultSeriesDark: Story = { ..._HostlessDefaultSeriesDark };
+export const HostlessSeriesWithResellerSlot: Story = { ..._HostlessSeriesWithResellerSlot };
 export const RepaintsOnSchemeChange: Story = { ..._RepaintsOnSchemeChange };
 
 export default {

@@ -1,7 +1,7 @@
 import type { StoryObj } from "@storybook/react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { userEvent as browserEvents } from "@test-utils/storybook-browser-events";
-import { readPresetStyles } from "@test-utils/storybook-preset-styles";
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import React, { type CSSProperties, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
@@ -83,13 +83,13 @@ export const PresetAppearance: Story = {
       designLanguageDark: { ...baseline, border: 'rgb(246, 249, 252)' },
       shadcnLight: {
         ...shadcn,
-        fill: 'oklch(1 0 0)',
+        fill: 'oklch(0.205 0 0)',
         border: 'oklch(0.922 0 0)',
         ghost: ['36px', '36px', '8px', 'oklch(0.97 0 0)'],
       },
       shadcnDark: {
         ...shadcn,
-        fill: 'oklch(1 0 0 / 0.045)',
+        fill: 'oklch(0.922 0 0)',
         border: 'oklch(1 0 0 / 0.1)',
         ghost: ['36px', '36px', '8px', 'oklch(0.269 0 0)'],
       },
@@ -102,4 +102,35 @@ export default {
     title: "Vanguard/Pagination",
     component: Pagination,
   }),
+};
+
+export const HostlessPrimaryPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Pagination count={5} page={2} testId="hostless-pagination" />
+      <div style={{ '--fn-bg-cta': '#123456', '--fn-fg-cta': '#abcdef' } as CSSProperties}>
+        <Pagination count={5} page={2} testId="reseller-pagination" />
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = (id: string) => within(canvas.getByTestId(id)).getByRole('button', { name: 'page 2' });
+    const active = page('hostless-pagination');
+    const branded = page('reseller-pagination');
+    active.style.transition = 'none';
+    branded.style.transition = 'none';
+    const read = () => [active, branded].map((button) => {
+      const css = getComputedStyle(button);
+      return [css.backgroundColor, css.color];
+    });
+    const reseller = ['rgb(18, 52, 86)', 'rgb(171, 205, 239)'];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: [['rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'], reseller],
+      designLanguageDark: [['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'], reseller],
+      shadcnLight: [['oklch(0.205 0 0)', 'oklch(0.985 0 0)'], reseller],
+      shadcnDark: [['oklch(0.922 0 0)', 'oklch(0.205 0 0)'], reseller],
+    });
+  },
 };

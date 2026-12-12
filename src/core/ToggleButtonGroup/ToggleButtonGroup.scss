@@ -155,3 +155,25 @@
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn'])
+  .ToggleButtonGroup-container:not(.ToggleButtonGroup-segmented) .MuiToggleButton-root {
+  &.MuiToggleButton-sizeMedium {
+    box-sizing: border-box;
+    height: var(--vgk-toggle-button-group-item-height, auto);
+    min-width: var(--vgk-toggle-button-group-item-height, auto);
+    padding-block: 0;
+    padding-inline: var(--vgk-toggle-button-group-item-inline-padding, 11px);
+    line-height: var(--vgk-toggle-button-group-item-line-height, 24.5px);
+  }
+
+  &.MuiToggleButton-standard.Mui-selected:not(.Mui-disabled) {
+    background-color: var(--dl-tint);
+  }
+
+  &:focus-visible:not(.Mui-disabled) {
+    outline: 2px solid transparent;
+    box-shadow: var(--dl-ring);
+    z-index: 1;
+  }
+}

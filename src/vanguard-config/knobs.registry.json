@@ -5826,6 +5826,32 @@
       }
     },
     {
+      "id": "charts.seriesFourColor",
+      "kind": "token",
+      "var": "--vgk-charts-series-four-color",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "#1447e6",
+      "cobrandVar": "--sc-charts-04",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
+    },
+    {
+      "id": "charts.seriesFiveColor",
+      "kind": "token",
+      "var": "--vgk-charts-series-five-color",
+      "source": {
+        "file": "src/core/Charts/Charts.scss"
+      },
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "#193cb8",
+      "cobrandVar": "--sc-charts-05",
+      "shadcnDarkFixed": "The shadcn chart palette uses the same blue series colours in light and dark."
+    },
+    {
       "id": "charts.gridStroke",
       "kind": "token",
       "var": "--vgk-charts-grid-stroke",
@@ -5979,6 +6005,18 @@
         "file": "src/core/Switch/Switch.scss"
       },
       "shadcn": "translateX(calc(100% - 2px))"
+    },
+    {
+      "id": "switch.thumbFill",
+      "kind": "token",
+      "var": "--vgk-switch-thumb-fill",
+      "source": {
+        "file": "src/core/Switch/Switch.scss"
+      },
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-background)",
+      "cobrandVar": "--fn-bg"
     },
     {
       "id": "switch.uncheckedFill",
@@ -6425,6 +6463,39 @@
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       }
+    },
+    {
+      "id": "toggleButtonGroup.itemHeight",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-item-height",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "classic": "auto",
+      "default": "auto",
+      "shadcn": "36px"
+    },
+    {
+      "id": "toggleButtonGroup.itemInlinePadding",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-item-inline-padding",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "classic": "11px",
+      "default": "11px",
+      "shadcn": "8px"
+    },
+    {
+      "id": "toggleButtonGroup.itemLineHeight",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-item-line-height",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "classic": "24.5px",
+      "default": "24.5px",
+      "shadcn": "20px"
     },
     {
       "id": "toggleButtonGroup.trackPadding",
@@ -7353,9 +7424,8 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "oklch(1 0 0)",
-      "cobrandVar": "--fn-bg-cta",
-      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+      "shadcn": "var(--dl-accent)",
+      "cobrandVar": "--fn-bg-cta"
     },
     {
       "id": "pagination.selectedColor",
@@ -7366,7 +7436,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "var(--dl-fg)",
+      "shadcn": "var(--dl-accent-on)",
       "cobrandVar": "--fn-fg-cta"
     },
     {
@@ -7400,7 +7470,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "var(--dl-tint)",
+      "shadcn": "color-mix(in oklab, var(--dl-accent) 90%, transparent)",
       "cobrandVar": "--fn-bg-cta-hov"
     },
     {
