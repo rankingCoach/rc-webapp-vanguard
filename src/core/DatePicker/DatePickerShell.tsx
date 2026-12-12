@@ -65,6 +65,7 @@ export const DatePickerShell = ({
   const desktop = useMediaQuery('(pointer: fine)', { defaultMatches: true });
   const isDefaultLook = useIsDefaultVanguardLook();
   const legacyCaptionFont = useVanguardBehaviour('datePicker.legacyCaptionFont');
+  const calendarSlideLayout = useVanguardBehaviour('datePicker.calendarSlideLayout');
   const { disabled, readOnly } = useThemeDefaultProps<{ disabled?: boolean; readOnly?: boolean }>({}, 'MuiDatePicker');
   const { onKeyDown: onFieldKeyDown } = useThemeDefaultProps<{
     onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
@@ -395,6 +396,7 @@ export const DatePickerShell = ({
                     'MuiPickersPopper-paper',
                     styles.paper,
                     shellStyles.desktopPaper,
+                    isDefaultLook && calendarSlideLayout === 'flow' ? shellStyles.flowingCalendar : undefined,
                     isDefaultLook && legacyCaptionFont ? shellStyles.legacyCaptionFont : undefined,
                   )}
                 >

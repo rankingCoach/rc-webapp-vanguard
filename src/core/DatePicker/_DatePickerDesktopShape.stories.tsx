@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { resolveVanguardConfig } from '../../vanguard-config/vanguard-config';
 import { VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
 import { DateRangePicker } from '../DateRangePicker/DateRangePicker';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { DatePicker } from './DatePicker';
 
 const meta = { title: 'Vanguard/DatePicker/Desktop shape', component: DatePicker } satisfies Meta<typeof DatePicker>;
@@ -129,6 +130,62 @@ export const RestoreLegacyCaptionFont: Story = {
   },
 };
 
+export const RestoreLegacyCalendarDimensions: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => <div style={{ width: 360 }}><DatePicker {...args} /></div>,
+  play: async ({ canvasElement }) => {
+    const { dialog, calendar } = await openPicker(canvasElement);
+    const fields = within(dialog);
+    const header = calendar.querySelector('.MuiPickersCalendarHeader-root')!;
+    const style = document.createElement('style');
+    style.textContent = `
+      @layer vanguard.defaults, vanguard.preset, vanguard.config;
+      @layer vanguard.config {
+        [data-calendar-dimensions-config] {
+          --vgk-date-picker-calendar-max-height: 336px;
+          --vgk-date-picker-calendar-header-padding-inline: 24px 12px;
+          --vgk-date-picker-calendar-year-cell-width: 72px;
+        }
+        [data-calendar-dimensions-config='wide-years'] {
+          --vgk-date-picker-calendar-year-grid-width: 320px;
+        }
+        [data-calendar-dimensions-config='custom'] {
+          --vgk-date-picker-calendar-max-height: 340px;
+          --vgk-date-picker-calendar-header-padding-inline: 8px 10px;
+          --vgk-date-picker-calendar-year-grid-width: 280px;
+          --vgk-date-picker-calendar-year-cell-width: 64px;
+        }
+      }
+    `;
+    document.head.append(style);
+    dialog.setAttribute('data-calendar-dimensions-config', 'compact-years');
+    try {
+      expect(getComputedStyle(calendar).maxHeight).toBe('336px');
+      const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(header);
+      expect([paddingInlineStart, paddingInlineEnd]).toEqual(['24px', '12px']);
+
+      await userEvent.click(fields.getByRole('button', { name: /switch to year view/i }));
+      const yearGrid = await fields.findByRole('radiogroup');
+      const year = fields.getByRole('button', { name: '2026' });
+      expect(getComputedStyle(year).width).toBe('72px');
+
+      dialog.setAttribute('data-calendar-dimensions-config', 'wide-years');
+      expect(getComputedStyle(yearGrid).width).toBe('320px');
+
+      dialog.setAttribute('data-calendar-dimensions-config', 'custom');
+      expect(getComputedStyle(calendar).maxHeight).toBe('340px');
+      expect(getComputedStyle(header).paddingInline).toBe('8px 10px');
+      expect(getComputedStyle(yearGrid).width).toBe('280px');
+      expect(getComputedStyle(year).width).toBe('64px');
+    } finally {
+      dialog.removeAttribute('data-calendar-dimensions-config');
+      style.remove();
+      await userEvent.keyboard('{Escape}');
+    }
+  },
+};
+
 export const SharedPanelOverrides: Story = {
   beforeEach: defaultLookHostless,
   render: () => (
@@ -213,5 +270,35 @@ export const GrowingCalendarFitsViewport: Story = {
     } finally {
       await page.viewport(previous.width, previous.height);
     }
+  },
+};
+
+export const RestoreLegacySlideLayout: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => (
+    <VanguardThemeProvider config={{
+      preset: 'default',
+      behaviour: { 'datePicker.calendarSlideLayout': 'stacked' },
+    }}>
+      <DatePicker {...args} />
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const { dialog, calendar } = await openPicker(canvasElement);
+    const slide = calendar.querySelector('.MuiDayCalendar-slideTransition')!;
+    const month = slide.querySelector('.MuiDayCalendar-monthContainer')!;
+    const { display, minHeight, overflowX, overflowClipMargin } = getComputedStyle(slide);
+    expect([display, minHeight, overflowX, overflowClipMargin]).toEqual(['block', '240px', 'hidden', '0px']);
+    const { position, top, right, left, overflow } = getComputedStyle(month);
+    expect([position, top, right, left, overflow]).toEqual(['absolute', '0px', '0px', '0px', 'hidden']);
+
+    const fields = within(dialog);
+    await userEvent.click(fields.getByRole('button', { name: /next month/i }));
+    await waitFor(() => {
+      expect(calendar.querySelectorAll('.MuiDayCalendar-monthContainer')).toHaveLength(1);
+      expect(calendar.querySelector('.MuiPickersCalendarHeader-label')).toHaveTextContent('May 2026');
+    });
+    await userEvent.keyboard('{Escape}');
   },
 };

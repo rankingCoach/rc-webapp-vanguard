@@ -154,13 +154,13 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
     box-sizing: content-box;
     width: max(var(--vgk-date-picker-calendar-min-width, 320px), var(--vanguard-date-picker-week-width));
     height: var(--vgk-date-picker-calendar-height, 336px);
-    max-height: none;
+    max-height: var(--vgk-date-picker-calendar-max-height, 336px);
     padding: var(--vgk-date-range-picker-calendar-padding, 12px);
   }
 
   :global(.MuiPickersCalendarHeader-root) {
     // At the compact width the calendar inset already provides space for the heading.
-    padding-inline: clamp(0px, 100% - 280px, 24px) clamp(0px, 100% - 280px, 12px);
+    padding-inline: var(--vgk-date-picker-calendar-header-padding-inline, 24px 12px);
   }
 
   :global(.MuiPickersCalendarHeader-labelContainer) {
@@ -176,35 +176,37 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
     margin-inline: var(--vanguard-date-picker-day-gutter);
   }
 
-  :global(.MuiDayCalendar-slideTransition) {
-    min-height: 0;
-  }
+  &:where(.flowingCalendar) {
+    :global(.MuiDayCalendar-slideTransition) {
+      min-height: 0;
+    }
 
-  :global(.MuiDayCalendar-slideTransition:not([data-reduced-motion])) {
-    // Both animated months share one grid cell. The taller month keeps its last row visible while sliding.
-    display: grid;
-    overflow: clip;
-    overflow-clip-margin: 3px;
+    :global(.MuiDayCalendar-slideTransition:not([data-reduced-motion])) {
+      // Both animated months share one grid cell. The taller month keeps its last row visible while sliding.
+      display: grid;
+      overflow: clip;
+      overflow-clip-margin: 3px;
 
-    > :global(.MuiDayCalendar-monthContainer) {
-      position: relative;
-      inset: auto;
-      grid-area: 1 / 1;
+      > :global(.MuiDayCalendar-monthContainer) {
+        position: relative;
+        inset: auto;
+        grid-area: 1 / 1;
+      }
+    }
+
+    :global(.MuiDayCalendar-monthContainer) {
+      overflow: visible;
     }
   }
 
-  :global(.MuiDayCalendar-monthContainer) {
-    overflow: visible;
-  }
-
   :global(.MuiYearCalendar-root) {
-    width: 100%;
+    width: var(--vgk-date-picker-calendar-year-grid-width, 320px);
   }
 
   :global(.MuiYearCalendar-button),
   :global(.MuiYearCalendar-buttonFiller) {
     // Year-grid keyboard movement assumes three columns. Leave room for the gaps and a scrollbar.
-    width: min(72px, calc((100% - 60px) / 3));
+    width: var(--vgk-date-picker-calendar-year-cell-width, 72px);
   }
 
   :global(.MuiPickersCalendarHeader-switchViewIcon) {
