@@ -165,6 +165,15 @@ export type VanguardKnobId =
   | 'drawer.closeHoverFill'
   | 'drawer.closeFocusRing'
   | 'drawer.closeIconSize'
+  | 'accordion.summaryPaddingBlock'
+  | 'accordion.summaryRadius'
+  | 'accordion.summaryFontSize'
+  | 'accordion.summaryLineHeight'
+  | 'accordion.summaryFontWeight'
+  | 'accordion.summaryContentMarginBlock'
+  | 'accordion.summaryExpandedMinHeight'
+  | 'accordion.summaryExpandedContentMarginBlock'
+  | 'accordion.summaryIconSize'
   | 'drawer.sectionGap'
   | 'drawer.layoutGap'
   | 'drawer.layoutHeaderDisplay'
@@ -916,6 +925,15 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.closeHoverFill': '--vgk-drawer-close-hover-fill',
   'drawer.closeFocusRing': '--vgk-drawer-close-focus-ring',
   'drawer.closeIconSize': '--vgk-drawer-close-icon-size',
+  'accordion.summaryPaddingBlock': '--vgk-accordion-summary-padding-block',
+  'accordion.summaryRadius': '--vgk-accordion-summary-radius',
+  'accordion.summaryFontSize': '--vgk-accordion-summary-font-size',
+  'accordion.summaryLineHeight': '--vgk-accordion-summary-line-height',
+  'accordion.summaryFontWeight': '--vgk-accordion-summary-font-weight',
+  'accordion.summaryContentMarginBlock': '--vgk-accordion-summary-content-margin-block',
+  'accordion.summaryExpandedMinHeight': '--vgk-accordion-summary-expanded-min-height',
+  'accordion.summaryExpandedContentMarginBlock': '--vgk-accordion-summary-expanded-content-margin-block',
+  'accordion.summaryIconSize': '--vgk-accordion-summary-icon-size',
   'drawer.sectionGap': '--vgk-drawer-section-gap',
   'drawer.layoutGap': '--vgk-drawer-layout-gap',
   'drawer.layoutHeaderDisplay': '--vgk-drawer-layout-header-display',

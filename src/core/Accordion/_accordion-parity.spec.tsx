@@ -61,6 +61,10 @@ const run = async (impl: Impl, initial: Partial<AccordionProps>, steps: Step[]) 
   const snap = () => {
     // D22 applies only disabled semantics to the old summary. Keep comparing the full remaining subtree.
     if (referenceBlocksActivation()) view.getByRole('button').setAttribute('aria-disabled', 'true');
+    if (impl === 'mui' && props.iconSize === undefined && props.iconName === undefined) {
+      // The unstyled marker targets the stock glyph without selecting caller-supplied icons.
+      view.container.querySelector('.MuiAccordionSummary-expandIconWrapper')?.setAttribute('data-accordion-default-icon', '');
+    }
     trace.push(describeTree(view.container.firstElementChild as Element));
   };
   snap();

@@ -45,6 +45,31 @@ body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-
     background-color: var(--fn-bg, var(--dl-background));
   }
 
+  > [data-slot='accordion-heading'] > [data-slot='accordion-summary'] {
+    padding-block: var(--vgk-accordion-summary-padding-block, 0px);
+    border-radius: var(--vgk-accordion-summary-radius, 0px);
+    font-size: var(--vgk-accordion-summary-font-size, 13.3333px);
+    line-height: var(--vgk-accordion-summary-line-height, normal);
+    font-weight: var(--vgk-accordion-summary-font-weight, 400);
+
+    > [data-slot='accordion-summary-content'] {
+      margin-block: var(--vgk-accordion-summary-content-margin-block, 12px);
+    }
+
+    &.MuiAccordionSummary-gutters.Mui-expanded {
+      min-height: var(--vgk-accordion-summary-expanded-min-height, 64px);
+
+      > [data-slot='accordion-summary-content'] {
+        margin-block: var(--vgk-accordion-summary-expanded-content-margin-block, 20px);
+      }
+    }
+
+    > [data-accordion-default-icon] svg {
+      inline-size: var(--vgk-accordion-summary-icon-size, 24px);
+      block-size: var(--vgk-accordion-summary-icon-size, 24px);
+    }
+  }
+
   [data-slot='accordion-summary'] {
     &:hover {
       text-decoration: underline;

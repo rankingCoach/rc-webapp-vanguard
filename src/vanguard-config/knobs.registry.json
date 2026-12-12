@@ -2105,6 +2105,105 @@
       "shadcn": "16px"
     },
     {
+      "id": "accordion.summaryPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-padding-block",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
+      "id": "accordion.summaryRadius",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-radius",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "accordion.summaryFontSize",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-font-size",
+      "classic": "13.3333px",
+      "default": "13.3333px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "14px"
+    },
+    {
+      "id": "accordion.summaryLineHeight",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-line-height",
+      "classic": "normal",
+      "default": "normal",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "accordion.summaryFontWeight",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-font-weight",
+      "classic": "400",
+      "default": "400",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "500"
+    },
+    {
+      "id": "accordion.summaryContentMarginBlock",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-content-margin-block",
+      "classic": "12px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "accordion.summaryExpandedMinHeight",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-expanded-min-height",
+      "classic": "64px",
+      "default": "64px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "48px"
+    },
+    {
+      "id": "accordion.summaryExpandedContentMarginBlock",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-expanded-content-margin-block",
+      "classic": "20px",
+      "default": "20px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "accordion.summaryIconSize",
+      "kind": "token",
+      "var": "--vgk-accordion-summary-icon-size",
+      "classic": "24px",
+      "default": "24px",
+      "source": {
+        "file": "src/core/Accordion/Accordion.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
       "id": "drawer.sectionGap",
       "kind": "token",
       "var": "--vgk-drawer-section-gap",

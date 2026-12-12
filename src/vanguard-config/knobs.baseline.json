@@ -1,6 +1,15 @@
 {
   "$comment": "Knob ids shipped so far. Ids are only ever added (node scripts/generate-vanguard-config.mjs --baseline). Removing or renaming a knob needs an entry in `removed` naming the owner's decision, or the registry gate fails.",
   "ids": [
+    "accordion.summaryContentMarginBlock",
+    "accordion.summaryExpandedContentMarginBlock",
+    "accordion.summaryExpandedMinHeight",
+    "accordion.summaryFontSize",
+    "accordion.summaryFontWeight",
+    "accordion.summaryIconSize",
+    "accordion.summaryLineHeight",
+    "accordion.summaryPaddingBlock",
+    "accordion.summaryRadius",
     "actionBar.borderColor",
     "actionBar.bottomInset",
     "actionBar.buttonHeight",
