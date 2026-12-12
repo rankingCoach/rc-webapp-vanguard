@@ -773,3 +773,16 @@ label[data-shrink='false'] + .MuiInputBase-formControl .MuiInputBase-input:where
 .MuiTypography-root:where([data-vg-core]):where(.MuiTypography-body1.vg-typography-vanguard) {
   font-size: unquote("1.1428571428571428rem");
 }
+
+// Menu and Select both use MenuPopup's paper and share the overlay skin.
+body[data-design-language]:where([data-design-language='shadcn']) .MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
+  background-color: var(--fn-bg-surface, var(--dl-surface));
+  color: var(--fn-fg, var(--dl-fg));
+  border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
+  border-radius: var(--vgk-menu-paper-radius, 4px);
+  box-shadow: var(--vgk-menu-paper-shadow, var(--Paper-shadow));
+
+  > :is([role="menu"], [role="listbox"]) {
+    padding: 4px;
+  }
+}

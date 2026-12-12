@@ -136,9 +136,9 @@
   }
 
   .vanguard-switch-small {
-    height: 20px;
-    width: 38px;
-    min-width: 38px;
+    height: var(--vgk-switch-small-height, 20px);
+    width: var(--vgk-switch-small-width, 38px);
+    min-width: var(--vgk-switch-small-width, 38px);
   }
 
   @media screen and (max-width: 500px) {
@@ -169,6 +169,24 @@
 .vanguard-switch .vanguard-switch-input {
   @include design-language {
     --vanguard-switch-checked-color: var(--button-primary-background-color, var(--vgk-switch-checked-color, #006a85));
+
+    &:not(:checked):not(:disabled) {
+      background-color: var(--fn-bg, var(--vgk-switch-unchecked-fill, transparent));
+    }
+
+    &.vanguard-switch-small::before {
+      width: var(--vgk-switch-small-thumb-width, calc(50% - 4px));
+      min-width: var(--vgk-switch-small-thumb-width, calc(50% - 4px));
+      height: var(--vgk-switch-small-thumb-height, calc(100% - 4px));
+      top: var(--vgk-switch-small-thumb-inset, 2px);
+      left: var(--vgk-switch-small-thumb-inset, 2px);
+    }
+
+    &.vanguard-switch-small:checked::before {
+      left: var(--vgk-switch-small-thumb-checked-left, auto);
+      right: var(--vgk-switch-small-thumb-checked-right, calc(50% - 2px));
+      transform: var(--vgk-switch-small-thumb-checked-transform, translateX(100%));
+    }
 
     &:checked:not(:disabled) {
       border-color: var(--vanguard-switch-checked-color);

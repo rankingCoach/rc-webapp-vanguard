@@ -1,6 +1,7 @@
 @import '@styles/color-functions';
 @import "../../../styles/spacings";
 @import '../../../styles/media-mixins';
+@import '@styles/design-language';
 
 // Native <button> reset (formerly MUI ButtonBase + MuiTab-root defaults)
 .tab {
@@ -105,11 +106,18 @@
   // indicator. Literals are the muted spec values, kept only as a safety net (see Button.module.scss).
   // The fill sits on ::before so only the fill blends; the tab must not isolate (no z-index, opacity, filter...).
   &.floating {
-    min-height: 0;
-    padding: $x1 $x2;
-    border-radius: $rounded-border-radius !important;
+    min-height: var(--vgk-tabs-trigger-min-height, 0);
+    padding: var(--vgk-tabs-trigger-padding, #{$x1} #{$x2});
+    border-radius: var(--vgk-tabs-trigger-radius, #{$rounded-border-radius}) !important;
     flex-grow: 0;
     color: var(--button-muted-text-color, #263349);
+
+    @include design-language {
+      [data-tab-label] {
+        font-size: var(--vgk-tabs-label-size, #{$x2});
+        line-height: var(--vgk-tabs-label-line-height, #{$x4 - $x0_5});
+      }
+    }
 
     // Opacity/transform live on the layer, never on the tab, so the blend keeps working
     &::before {

@@ -1,0 +1,27 @@
+/** Measure the same mounted story in both preview looks and colour schemes. */
+export const readPresetStyles = <T>(read: () => T) => {
+  const { body, documentElement: root } = document;
+  const previousLook = body.getAttribute('data-design-language');
+  const previousScheme = root.getAttribute('data-color-scheme');
+  const previousColorScheme = root.style.colorScheme;
+  const measure = (look: string, scheme: 'light' | 'dark') => {
+    body.setAttribute('data-design-language', look);
+    root.setAttribute('data-color-scheme', scheme);
+    root.style.colorScheme = scheme;
+    return read();
+  };
+  try {
+    return {
+      designLanguageLight: measure('', 'light'),
+      designLanguageDark: measure('', 'dark'),
+      shadcnLight: measure('shadcn', 'light'),
+      shadcnDark: measure('shadcn', 'dark'),
+    };
+  } finally {
+    if (previousLook === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', previousLook);
+    if (previousScheme === null) root.removeAttribute('data-color-scheme');
+    else root.setAttribute('data-color-scheme', previousScheme);
+    root.style.colorScheme = previousColorScheme;
+  }
+};

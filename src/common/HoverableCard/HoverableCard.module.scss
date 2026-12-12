@@ -127,4 +127,15 @@
         color: var(--fn-fg-light);
         margin-top: $x0_5;
     }
+
+    @include design-language {
+        border-radius: var(--vgk-hoverable-card-radius, 8px);
+        border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-hoverable-card-border-color, currentColor);
+    }
+
+    body[data-design-language]:where([data-design-language='shadcn']) & {
+        background-color: var(--fn-bg, var(--dl-surface));
+        color: var(--fn-fg, var(--dl-fg));
+        box-shadow: var(--dl-sh-card);
+    }
 }

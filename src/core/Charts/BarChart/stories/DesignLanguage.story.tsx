@@ -5,7 +5,7 @@ import type { Story } from './_BarChart.default';
 
 const seriesColors = ['--sc-charts-01', '--sc-charts-02', '--sc-charts-03'];
 
-const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark') => () => {
+const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark', look = '') => () => {
   const { body, documentElement } = document;
   const previous = body.getAttribute('data-design-language');
   const styles = documentElement.style;
@@ -14,7 +14,7 @@ const designLanguage = (themeColor?: string, fallbackScheme?: 'light' | 'dark') 
     ? [...seriesColors, '--p500', '--ado-glow-accent', '--ado-glow-accent-rgb', '--sc-charts-02-rgb', '--sc-charts-03-rgb']
     : seriesColors;
   const previousColors = colorNames.map((name) => [name, styles.getPropertyValue(name), styles.getPropertyPriority(name)] as const);
-  body.setAttribute('data-design-language', '');
+  body.setAttribute('data-design-language', look);
   for (const name of colorNames) styles.setProperty(name, 'initial');
   if (themeColor) styles.setProperty(seriesColors[0], themeColor);
   // Set the scheme before BarChart resolves colors for ApexCharts during render.
@@ -93,17 +93,20 @@ export const ThemedSeriesAndAxes: Story = {
   },
 };
 
-const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story => ({
+const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string, look = ''): Story => ({
   globals: { theme: scheme },
-  beforeEach: designLanguage(themeColor, scheme),
+  beforeEach: designLanguage(themeColor, scheme, look),
   render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const chart = canvas.getByTestId('chart');
     const dark = scheme === 'dark';
-    const expected = dark
+    const designLanguageColors = dark
       ? [themeColor ? '143, 225, 233' : '53, 140, 255', '147, 161, 255', '52, 223, 223']
       : ['0, 106, 133', '123, 79, 214', '0, 172, 231'];
+    const expected = look === 'shadcn'
+      ? [themeColor ? '185, 0, 0' : '142, 197, 255', '43, 127, 255', '21, 93, 252']
+      : designLanguageColors;
     await waitFor(() => {
       const bars = [...chart.querySelectorAll('.apexcharts-bar-area')].slice(0, 3);
       expect(bars.map((bar) => getComputedStyle(bar).fill)).toEqual(expected.map((channels) => `rgba(${channels}, 0.85)`));
@@ -121,6 +124,9 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story =>
 export const FallbackSeriesLight = fallbackSeries('light');
 export const FallbackSeriesDark = fallbackSeries('dark');
 export const ThemedSeriesDark = fallbackSeries('dark', 'light-dark(#b90000, #8fe1e9)');
+export const ShadcnSeriesLight = fallbackSeries('light', undefined, 'shadcn');
+export const ShadcnSeriesDark = fallbackSeries('dark', undefined, 'shadcn');
+export const ShadcnThemedSeries = fallbackSeries('light', '#b90000', 'shadcn');
 
 export const RepaintsOnSchemeChange: Story = {
   globals: { theme: 'light' },

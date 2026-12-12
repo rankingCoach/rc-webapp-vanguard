@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (77)
+## Pairs (80)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -72,6 +72,9 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `alert.dangerIconColor` | `--vgk-alert-danger-icon-color` | `#f44034` | `#ff5242` | light-dark() |
 | `alert.warnIconColor` | `--vgk-alert-warn-icon-color` | `#db7d0a` | `#ef8700` | light-dark() |
 | `alert.successIconColor` | `--vgk-alert-success-icon-color` | `#1ba138` | `#36c34f` | light-dark() |
+| `button.mutedFill` | `--vgk-button-muted-fill` | `rgba(185, 197, 216, 0.25)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
+| `button.mutedHoverFill` | `--vgk-button-muted-hover-fill` | `rgba(185, 197, 216, 0.16)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
+| `button.mutedInk` | `--vgk-button-muted-ink` | `#263349` | `#f6f9fc` | light-dark() |
 | `actionBar.surface` | `--vgk-action-bar-surface` | `#ffffff` | `#18212f` | light-dark() |
 | `loader.discSurface` | `--vgk-loader-disc-surface` | `#ffffff` | `#18212f` | light-dark() |
 | `loadingModal.titleColor` | `--vgk-loading-modal-title-color` | `#263349` | `#f6f9fc` | light-dark() |
@@ -87,7 +90,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelColor` | `--vgk-toggle-button-group-label-color` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverColor` | `--vgk-toggle-button-group-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (5)
+## Fixed by design: knobs (8)
 
 | Knob | Reason |
 | --- | --- |
@@ -96,6 +99,9 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
+| `dateCalendar.dayHoverFill` | The existing design-language calendar uses the same legacy blue hover tint in both schemes. |
+| `dateCalendar.dayFocusFill` | The existing design-language calendar uses the same legacy blue focus tint in both schemes. |
+| `dateCalendar.selectedInk` | The existing design-language calendar uses white against its fixed blue selected fill. |
 
 ## Host readers (11)
 

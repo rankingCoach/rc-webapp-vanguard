@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
 import { RadioButton } from './RadioButton';
 
 const meta = { title: 'Vanguard/RadioButton/Design Language', component: RadioButton } satisfies Meta<typeof RadioButton>;
@@ -44,6 +45,55 @@ export const CheckedAccentAndLabelFocus: Story = {
     await waitFor(() => {
       expect(dial(accent).boxShadow).toBe(reference.boxShadow);
       expect(dial(accent).outlineStyle).toBe('solid');
+    });
+  },
+};
+
+export const PresetRing: Story = {
+  render: () => (
+    <div id="radio-presets">
+      <style>{'#radio-presets .RadioButton-label-text::before { transition: none }'}</style>
+      <div style={{ '--fn-brd-gl': 'initial', '--fn-bg-cta': 'initial' } as CSSProperties}>
+        <RadioButton {...common} inputName="off" labelText="Unchecked" checked={false} value="off" />
+        <RadioButton {...common} inputName="on" labelText="Checked" value="on" />
+      </div>
+      <div style={{ '--fn-brd-gl': '#123456', '--fn-bg-cta': '#654321' } as CSSProperties}>
+        <RadioButton {...common} inputName="themed-off" labelText="Themed unchecked" checked={false} value="themed-off" />
+        <RadioButton {...common} inputName="themed-on" labelText="Themed checked" value="themed-on" />
+      </div>
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dial = (label: string) => getComputedStyle(canvas.getByText(label).closest('.RadioButton-label-text')!, '::before');
+    const current = () => {
+      const off = dial('Unchecked');
+      const on = dial('Checked');
+      return {
+        off: [off.width, off.height, off.borderTopWidth, off.borderTopStyle],
+        offColor: off.borderTopColor,
+        on: [on.width, on.height, on.borderTopWidth, on.borderTopStyle],
+        dot: on.backgroundImage.includes('4px') && on.backgroundImage.includes(on.borderTopColor),
+        themed: [dial('Themed unchecked').borderTopColor, dial('Themed checked').borderTopColor],
+      };
+    };
+    const baseline = {
+      off: ['18px', '18px', '0px', 'none'],
+      on: ['18px', '18px', '0px', 'none'],
+      dot: false,
+      themed: ['rgb(18, 52, 86)', 'rgb(101, 67, 33)'],
+    };
+    const shadcn = {
+      off: ['16px', '16px', '1px', 'solid'],
+      on: ['16px', '16px', '1px', 'solid'],
+      dot: true,
+      themed: baseline.themed,
+    };
+    expect(readPresetStyles(current)).toEqual({
+      designLanguageLight: { ...baseline, offColor: 'rgb(38, 51, 73)' },
+      designLanguageDark: { ...baseline, offColor: 'rgb(246, 249, 252)' },
+      shadcnLight: { ...shadcn, offColor: 'oklch(0.922 0 0)' },
+      shadcnDark: { ...shadcn, offColor: 'oklch(1 0 0 / 0.15)' },
     });
   },
 };

@@ -82,6 +82,11 @@
   right: 12px;
   top: 16px;
   position: absolute;
+
+  @at-root body[data-design-language='shadcn'] & {
+    top: calc(var(--vgk-field-height, 36px) / 2);
+    transform: translateY(-50%);
+  }
 }
 
 .paper {

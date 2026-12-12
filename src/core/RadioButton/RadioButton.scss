@@ -147,14 +147,34 @@
   }
 }
 
-.RadioButton-label-text.checked:not(.disabled) {
+.RadioButton-label-text:not(.disabled) {
   @include design-language {
     &::before {
-      border-color: var(--fn-bg-cta, var(--vgk-radio-button-checked-color, #006a85));
+      width: var(--vgk-radio-button-ring-size, #{$x2 + $x0_25});
+      height: var(--vgk-radio-button-ring-size, #{$x2 + $x0_25});
     }
 
-    &:hover::before {
-      border-color: var(--fn-bg-cta-hov, var(--vgk-radio-button-checked-hover-color, #006a85));
+    &:not(.checked)::before {
+      --vanguard-radio-unchecked-border: #{$x0_25} solid var(--fn-brd-gl);
+      border: var(--vgk-radio-button-ring, var(--vanguard-radio-unchecked-border));
+      border-color: var(--fn-brd-gl, var(--vgk-radio-button-ring-color, currentColor));
+    }
+
+    &.checked {
+      &::before {
+        --vanguard-radio-classic-ring: var(--fn-bg-cta);
+        --vanguard-radio-checked-tone: var(--fn-bg-cta, var(--vgk-radio-button-checked-color, #006a85));
+
+        border: var(--vgk-radio-button-checked-border, #{$x0_5 + $x0_125} solid var(--vanguard-radio-classic-ring));
+        border-color: var(--vanguard-radio-checked-tone);
+        color: var(--vanguard-radio-checked-tone);
+        background-image: var(--vgk-radio-button-checked-dot, none);
+      }
+
+      &:hover::before {
+        --vanguard-radio-classic-ring: var(--fn-bg-cta-hov);
+        --vanguard-radio-checked-tone: var(--fn-bg-cta-hov, var(--vgk-radio-button-checked-hover-color, #006a85));
+      }
     }
   }
 }

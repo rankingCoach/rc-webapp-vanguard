@@ -349,8 +349,43 @@ export type VanguardKnobId =
   | 'button.mutedHoverShadow'
   | 'button.mutedBackdropBlur'
   | 'button.primaryShadow'
+  | 'button.primaryFill'
+  | 'button.primaryHoverFill'
+  | 'button.primaryInk'
+  | 'button.primaryHoverInk'
+  | 'button.outlineFill'
+  | 'button.outlineHoverFill'
+  | 'button.outlineInk'
+  | 'button.outlineHoverInk'
+  | 'button.outlineBorder'
+  | 'button.outlineHoverBorder'
+  | 'button.outlineFocusBorder'
+  | 'button.outlineShadow'
+  | 'button.mutedFill'
+  | 'button.mutedHoverFill'
+  | 'button.mutedInk'
+  | 'button.linkInk'
+  | 'button.linkHoverInk'
+  | 'button.ghostInk'
+  | 'button.ghostHoverFill'
+  | 'button.mediumHeight'
+  | 'button.smallHeight'
+  | 'button.largeHeight'
+  | 'button.mediumInlinePadding'
+  | 'button.smallInlinePadding'
+  | 'button.largeInlinePadding'
+  | 'button.labelSize'
+  | 'button.labelLineHeight'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
+  | 'cardSurfaces.borderStyle'
+  | 'dashboardCard.radius'
+  | 'dashboardCard.borderColor'
+  | 'hoverableCard.radius'
+  | 'hoverableCard.borderColor'
+  | 'reviewCard.radius'
+  | 'reviewCard.borderColor'
+  | 'actionBar.borderColor'
   | 'actionBar.bottomInset'
   | 'actionBar.maxWidth'
   | 'actionBar.gutter'
@@ -456,6 +491,15 @@ export type VanguardKnobId =
   | 'switch.checkedColor'
   | 'switch.focusColor'
   | 'switch.focusRing'
+  | 'switch.smallHeight'
+  | 'switch.smallWidth'
+  | 'switch.smallThumbWidth'
+  | 'switch.smallThumbHeight'
+  | 'switch.smallThumbInset'
+  | 'switch.smallThumbCheckedLeft'
+  | 'switch.smallThumbCheckedRight'
+  | 'switch.smallThumbCheckedTransform'
+  | 'switch.uncheckedFill'
   | 'checkBox.contentRadius'
   | 'checkBox.largeSize'
   | 'checkBox.accent'
@@ -480,6 +524,11 @@ export type VanguardKnobId =
   | 'slider.thumbFill'
   | 'slider.thumbShadow'
   | 'slider.focusRing'
+  | 'chip.mediumHeight'
+  | 'chip.smallHeight'
+  | 'chip.labelSize'
+  | 'chip.labelLineHeight'
+  | 'chip.labelWeight'
   | 'chip.radius'
   | 'chip.outlinedBorder'
   | 'chip.outlinedFill'
@@ -510,11 +559,31 @@ export type VanguardKnobId =
   | 'tabs.trackBlur'
   | 'tabs.selectedWeight'
   | 'tabs.selectedFocusColor'
+  | 'tabs.trackPadding'
+  | 'tabs.trackRadius'
+  | 'tabs.triggerMinHeight'
+  | 'tabs.triggerPadding'
+  | 'tabs.triggerRadius'
+  | 'tabs.labelSize'
+  | 'tabs.labelLineHeight'
+  | 'tabs.selectedShadow'
   | 'colorPicker.swatchSize'
   | 'colorPicker.swatchInset'
   | 'colorPicker.swatchRadius'
   | 'colorPicker.swatchLineWidth'
   | 'colorPicker.textInset'
+  | 'dateCalendar.daySize'
+  | 'dateCalendar.dayRadius'
+  | 'dateCalendar.dayInk'
+  | 'dateCalendar.dayOutsideInk'
+  | 'dateCalendar.dayDisabledInk'
+  | 'dateCalendar.dayHoverFill'
+  | 'dateCalendar.dayFocusOutline'
+  | 'dateCalendar.dayFocusFill'
+  | 'dateCalendar.dayFocusRing'
+  | 'dateCalendar.selectedInk'
+  | 'dateCalendar.selectedFill'
+  | 'dateCalendar.selectedHoverFill'
   | 'field.radius'
   | 'field.fill'
   | 'field.hoverFill'
@@ -524,14 +593,46 @@ export type VanguardKnobId =
   | 'field.errorSpread'
   | 'field.multilineRadius'
   | 'field.labelPatchOpacity'
+  | 'field.borderColor'
+  | 'field.hoverBorderColor'
+  | 'field.focusBorderColor'
+  | 'field.errorBorderColor'
+  | 'field.disabledBorderColor'
+  | 'field.focusRingColor'
+  | 'field.errorRingColor'
+  | 'field.ringWidth'
+  | 'field.height'
+  | 'field.smallHeight'
+  | 'field.multilineMinHeight'
+  | 'field.fontSize'
+  | 'field.lineHeight'
+  | 'field.paddingBlock'
+  | 'field.paddingInline'
+  | 'field.placeholderColor'
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
   | 'textarea.counterFontSize'
   | 'textarea.counterLineHeight'
+  | 'pagination.itemSize'
+  | 'pagination.itemRadius'
+  | 'pagination.hoverFill'
+  | 'pagination.selectedFill'
+  | 'pagination.selectedColor'
+  | 'pagination.selectedBorder'
+  | 'pagination.selectedShadow'
+  | 'pagination.selectedHoverFill'
+  | 'radioButton.ringSize'
+  | 'radioButton.ring'
+  | 'radioButton.ringColor'
+  | 'radioButton.checkedBorder'
+  | 'radioButton.checkedDot'
   | 'radioButton.checkedColor'
   | 'radioButton.checkedHoverColor'
-  | 'radioButton.focusRing';
+  | 'radioButton.focusRing'
+  | 'overlaySurfaces.borderColor'
+  | 'popover.radius'
+  | 'popover.padding';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -867,8 +968,43 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.mutedHoverShadow': '--vgk-button-muted-hover-shadow',
   'button.mutedBackdropBlur': '--vgk-button-muted-backdrop-blur',
   'button.primaryShadow': '--vgk-button-primary-shadow',
+  'button.primaryFill': '--vgk-button-primary-fill',
+  'button.primaryHoverFill': '--vgk-button-primary-hover-fill',
+  'button.primaryInk': '--vgk-button-primary-ink',
+  'button.primaryHoverInk': '--vgk-button-primary-hover-ink',
+  'button.outlineFill': '--vgk-button-outline-fill',
+  'button.outlineHoverFill': '--vgk-button-outline-hover-fill',
+  'button.outlineInk': '--vgk-button-outline-ink',
+  'button.outlineHoverInk': '--vgk-button-outline-hover-ink',
+  'button.outlineBorder': '--vgk-button-outline-border',
+  'button.outlineHoverBorder': '--vgk-button-outline-hover-border',
+  'button.outlineFocusBorder': '--vgk-button-outline-focus-border',
+  'button.outlineShadow': '--vgk-button-outline-shadow',
+  'button.mutedFill': '--vgk-button-muted-fill',
+  'button.mutedHoverFill': '--vgk-button-muted-hover-fill',
+  'button.mutedInk': '--vgk-button-muted-ink',
+  'button.linkInk': '--vgk-button-link-ink',
+  'button.linkHoverInk': '--vgk-button-link-hover-ink',
+  'button.ghostInk': '--vgk-button-ghost-ink',
+  'button.ghostHoverFill': '--vgk-button-ghost-hover-fill',
+  'button.mediumHeight': '--vgk-button-medium-height',
+  'button.smallHeight': '--vgk-button-small-height',
+  'button.largeHeight': '--vgk-button-large-height',
+  'button.mediumInlinePadding': '--vgk-button-medium-inline-padding',
+  'button.smallInlinePadding': '--vgk-button-small-inline-padding',
+  'button.largeInlinePadding': '--vgk-button-large-inline-padding',
+  'button.labelSize': '--vgk-button-label-size',
+  'button.labelLineHeight': '--vgk-button-label-line-height',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
+  'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
+  'dashboardCard.radius': '--vgk-dashboard-card-radius',
+  'dashboardCard.borderColor': '--vgk-dashboard-card-border-color',
+  'hoverableCard.radius': '--vgk-hoverable-card-radius',
+  'hoverableCard.borderColor': '--vgk-hoverable-card-border-color',
+  'reviewCard.radius': '--vgk-review-card-radius',
+  'reviewCard.borderColor': '--vgk-review-card-border-color',
+  'actionBar.borderColor': '--vgk-action-bar-border-color',
   'actionBar.bottomInset': '--vgk-action-bar-bottom-inset',
   'actionBar.maxWidth': '--vgk-action-bar-max-width',
   'actionBar.gutter': '--vgk-action-bar-gutter',
@@ -973,6 +1109,15 @@ export const VANGUARD_TOKEN_KNOBS = {
   'switch.checkedColor': '--vgk-switch-checked-color',
   'switch.focusColor': '--vgk-switch-focus-color',
   'switch.focusRing': '--vgk-switch-focus-ring',
+  'switch.smallHeight': '--vgk-switch-small-height',
+  'switch.smallWidth': '--vgk-switch-small-width',
+  'switch.smallThumbWidth': '--vgk-switch-small-thumb-width',
+  'switch.smallThumbHeight': '--vgk-switch-small-thumb-height',
+  'switch.smallThumbInset': '--vgk-switch-small-thumb-inset',
+  'switch.smallThumbCheckedLeft': '--vgk-switch-small-thumb-checked-left',
+  'switch.smallThumbCheckedRight': '--vgk-switch-small-thumb-checked-right',
+  'switch.smallThumbCheckedTransform': '--vgk-switch-small-thumb-checked-transform',
+  'switch.uncheckedFill': '--vgk-switch-unchecked-fill',
   'checkBox.contentRadius': '--vgk-check-box-content-radius',
   'checkBox.largeSize': '--vgk-check-box-large-size',
   'checkBox.accent': '--vgk-check-box-accent',
@@ -997,6 +1142,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'slider.thumbFill': '--vgk-slider-thumb-fill',
   'slider.thumbShadow': '--vgk-slider-thumb-shadow',
   'slider.focusRing': '--vgk-slider-focus-ring',
+  'chip.mediumHeight': '--vgk-chip-medium-height',
+  'chip.smallHeight': '--vgk-chip-small-height',
+  'chip.labelSize': '--vgk-chip-label-size',
+  'chip.labelLineHeight': '--vgk-chip-label-line-height',
+  'chip.labelWeight': '--vgk-chip-label-weight',
   'chip.radius': '--vgk-chip-radius',
   'chip.outlinedBorder': '--vgk-chip-outlined-border',
   'chip.outlinedFill': '--vgk-chip-outlined-fill',
@@ -1027,11 +1177,31 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tabs.trackBlur': '--vgk-tabs-track-blur',
   'tabs.selectedWeight': '--vgk-tabs-selected-weight',
   'tabs.selectedFocusColor': '--vgk-tabs-selected-focus-color',
+  'tabs.trackPadding': '--vgk-tabs-track-padding',
+  'tabs.trackRadius': '--vgk-tabs-track-radius',
+  'tabs.triggerMinHeight': '--vgk-tabs-trigger-min-height',
+  'tabs.triggerPadding': '--vgk-tabs-trigger-padding',
+  'tabs.triggerRadius': '--vgk-tabs-trigger-radius',
+  'tabs.labelSize': '--vgk-tabs-label-size',
+  'tabs.labelLineHeight': '--vgk-tabs-label-line-height',
+  'tabs.selectedShadow': '--vgk-tabs-selected-shadow',
   'colorPicker.swatchSize': '--vgk-color-picker-swatch-size',
   'colorPicker.swatchInset': '--vgk-color-picker-swatch-inset',
   'colorPicker.swatchRadius': '--vgk-color-picker-swatch-radius',
   'colorPicker.swatchLineWidth': '--vgk-color-picker-swatch-line-width',
   'colorPicker.textInset': '--vgk-color-picker-text-inset',
+  'dateCalendar.daySize': '--vgk-date-calendar-day-size',
+  'dateCalendar.dayRadius': '--vgk-date-calendar-day-radius',
+  'dateCalendar.dayInk': '--vgk-date-calendar-day-ink',
+  'dateCalendar.dayOutsideInk': '--vgk-date-calendar-day-outside-ink',
+  'dateCalendar.dayDisabledInk': '--vgk-date-calendar-day-disabled-ink',
+  'dateCalendar.dayHoverFill': '--vgk-date-calendar-day-hover-fill',
+  'dateCalendar.dayFocusOutline': '--vgk-date-calendar-day-focus-outline',
+  'dateCalendar.dayFocusFill': '--vgk-date-calendar-day-focus-fill',
+  'dateCalendar.dayFocusRing': '--vgk-date-calendar-day-focus-ring',
+  'dateCalendar.selectedInk': '--vgk-date-calendar-selected-ink',
+  'dateCalendar.selectedFill': '--vgk-date-calendar-selected-fill',
+  'dateCalendar.selectedHoverFill': '--vgk-date-calendar-selected-hover-fill',
   'field.radius': '--vgk-field-radius',
   'field.fill': '--vgk-field-fill',
   'field.hoverFill': '--vgk-field-hover-fill',
@@ -1041,14 +1211,46 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.errorSpread': '--vgk-field-error-spread',
   'field.multilineRadius': '--vgk-field-multiline-radius',
   'field.labelPatchOpacity': '--vgk-field-label-patch-opacity',
+  'field.borderColor': '--vgk-field-border-color',
+  'field.hoverBorderColor': '--vgk-field-hover-border-color',
+  'field.focusBorderColor': '--vgk-field-focus-border-color',
+  'field.errorBorderColor': '--vgk-field-error-border-color',
+  'field.disabledBorderColor': '--vgk-field-disabled-border-color',
+  'field.focusRingColor': '--vgk-field-focus-ring-color',
+  'field.errorRingColor': '--vgk-field-error-ring-color',
+  'field.ringWidth': '--vgk-field-ring-width',
+  'field.height': '--vgk-field-height',
+  'field.smallHeight': '--vgk-field-small-height',
+  'field.multilineMinHeight': '--vgk-field-multiline-min-height',
+  'field.fontSize': '--vgk-field-font-size',
+  'field.lineHeight': '--vgk-field-line-height',
+  'field.paddingBlock': '--vgk-field-padding-block',
+  'field.paddingInline': '--vgk-field-padding-inline',
+  'field.placeholderColor': '--vgk-field-placeholder-color',
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
   'textarea.counterFontSize': '--vgk-textarea-counter-font-size',
   'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
+  'pagination.itemSize': '--vgk-pagination-item-size',
+  'pagination.itemRadius': '--vgk-pagination-item-radius',
+  'pagination.hoverFill': '--vgk-pagination-hover-fill',
+  'pagination.selectedFill': '--vgk-pagination-selected-fill',
+  'pagination.selectedColor': '--vgk-pagination-selected-color',
+  'pagination.selectedBorder': '--vgk-pagination-selected-border',
+  'pagination.selectedShadow': '--vgk-pagination-selected-shadow',
+  'pagination.selectedHoverFill': '--vgk-pagination-selected-hover-fill',
+  'radioButton.ringSize': '--vgk-radio-button-ring-size',
+  'radioButton.ring': '--vgk-radio-button-ring',
+  'radioButton.ringColor': '--vgk-radio-button-ring-color',
+  'radioButton.checkedBorder': '--vgk-radio-button-checked-border',
+  'radioButton.checkedDot': '--vgk-radio-button-checked-dot',
   'radioButton.checkedColor': '--vgk-radio-button-checked-color',
   'radioButton.checkedHoverColor': '--vgk-radio-button-checked-hover-color',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
+  'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
+  'popover.radius': '--vgk-popover-radius',
+  'popover.padding': '--vgk-popover-padding',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */
