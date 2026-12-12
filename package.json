@@ -685,6 +685,10 @@
       "types": "./dist/subpaths/common/AiContentLabelInfoBox.d.ts",
       "import": "./dist/subpaths/common/AiContentLabelInfoBox.js"
     },
+    "./common/AiVisibilityCategories": {
+      "types": "./dist/subpaths/common/AiVisibilityCategories.d.ts",
+      "import": "./dist/subpaths/common/AiVisibilityCategories.js"
+    },
     "./common/AiVisibilityCategoriesCard": {
       "types": "./dist/subpaths/common/AiVisibilityCategoriesCard.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityCategoriesCard.js"
