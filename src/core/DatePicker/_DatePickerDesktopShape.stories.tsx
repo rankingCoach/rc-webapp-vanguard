@@ -5,6 +5,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { resolveVanguardConfig } from '../../vanguard-config/vanguard-config';
 import { VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
 import { DateRangePicker } from '../DateRangePicker/DateRangePicker';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { DatePicker } from './DatePicker';
 
 const meta = { title: 'Vanguard/DatePicker/Desktop shape', component: DatePicker } satisfies Meta<typeof DatePicker>;
@@ -269,5 +270,35 @@ export const GrowingCalendarFitsViewport: Story = {
     } finally {
       await page.viewport(previous.width, previous.height);
     }
+  },
+};
+
+export const RestoreLegacySlideLayout: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => (
+    <VanguardThemeProvider config={{
+      preset: 'default',
+      behaviour: { 'datePicker.calendarSlideLayout': 'stacked' },
+    }}>
+      <DatePicker {...args} />
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const { dialog, calendar } = await openPicker(canvasElement);
+    const slide = calendar.querySelector('.MuiDayCalendar-slideTransition')!;
+    const month = slide.querySelector('.MuiDayCalendar-monthContainer')!;
+    const { display, minHeight, overflowX, overflowClipMargin } = getComputedStyle(slide);
+    expect([display, minHeight, overflowX, overflowClipMargin]).toEqual(['block', '240px', 'hidden', '0px']);
+    const { position, top, right, left, overflow } = getComputedStyle(month);
+    expect([position, top, right, left, overflow]).toEqual(['absolute', '0px', '0px', '0px', 'hidden']);
+
+    const fields = within(dialog);
+    await userEvent.click(fields.getByRole('button', { name: /next month/i }));
+    await waitFor(() => {
+      expect(calendar.querySelectorAll('.MuiDayCalendar-monthContainer')).toHaveLength(1);
+      expect(calendar.querySelector('.MuiPickersCalendarHeader-label')).toHaveTextContent('May 2026');
+    });
+    await userEvent.keyboard('{Escape}');
   },
 };

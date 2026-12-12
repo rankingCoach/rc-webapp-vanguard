@@ -211,6 +211,7 @@
     "datePicker.calendarHeight",
     "datePicker.calendarMaxHeight",
     "datePicker.calendarMinWidth",
+    "datePicker.calendarSlideLayout",
     "datePicker.calendarYearCellWidth",
     "datePicker.calendarYearGridWidth",
     "datePicker.legacyCaptionFont",
