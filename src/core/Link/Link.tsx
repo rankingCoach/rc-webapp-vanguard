@@ -23,7 +23,7 @@ export const Link = (props: LinkProps) => {
     iconLeft,
     onClick,
     target = '_self',
-    color = '--fn-fg-cta',
+    color = 'var(--fn-fg-cta, var(--link-default-ink))',
     iconName = IconNames.newTab,
     disabled,
     ...other
@@ -31,11 +31,11 @@ export const Link = (props: LinkProps) => {
 
   const getColor = () => {
     if (disabled) {
-      return '--n300';
+      return 'var(--n300, var(--link-disabled-ink))';
     } else if (color) {
       return color;
     } else {
-      return '--fn-fg-cta';
+      return 'var(--fn-fg-cta, var(--link-default-ink))';
     }
   };
 

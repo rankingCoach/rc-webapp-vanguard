@@ -66,3 +66,13 @@
     display: none;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .headline {
+    color: var(--fn-fg, var(--dl-fg)) !important;
+  }
+
+  .sentence :global(.rc-text) {
+    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  }
+}
