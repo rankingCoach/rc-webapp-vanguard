@@ -15,6 +15,10 @@ import type { ReactNode } from 'react';
 import styles from './ReputationAtGlanceReport.module.scss';
 
 export interface ReputationAtGlanceReportProps {
+  /**
+   * Already translated, trusted markup (the 4.x title was "Your rating <em>at a glance</em>"): rendered once, tags
+   * included, in both layouts.
+   */
   title: string;
   analysisTitle: string;
   layout?: 'panel' | 'cards';

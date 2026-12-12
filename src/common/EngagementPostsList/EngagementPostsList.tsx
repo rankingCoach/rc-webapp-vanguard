@@ -24,6 +24,10 @@ export interface EngagementPostsListProps {
   renderList: (slots: EngagementPostsListSlots) => ReactNode;
   filter?: { control: ReactNode; hint: ReactNode };
   refresh?: {
+    /**
+     * Already translated, trusted markup (as the 4.x view rendered its translated label): both refresh buttons render it
+     * once and its tags; the design-language button's accessible name is its text content.
+     */
     label: string;
     successMessage: ReactNode;
     onRefresh: () => void;
