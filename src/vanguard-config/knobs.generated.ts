@@ -354,6 +354,11 @@ export type VanguardKnobId =
   | 'lineAlert.padding'
   | 'lineAlert.borderWidth'
   | 'lineAlert.borderColor'
+  | 'snackbar.radius'
+  | 'snackbar.fill'
+  | 'snackbar.ink'
+  | 'snackbar.serviceRadius'
+  | 'snackbar.serviceInk'
   | 'lineAlert.radius'
   | 'lineAlert.shadow'
   | 'lineAlert.circlePadding'
@@ -1135,6 +1140,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'lineAlert.padding': '--vgk-line-alert-padding',
   'lineAlert.borderWidth': '--vgk-line-alert-border-width',
   'lineAlert.borderColor': '--vgk-line-alert-border-color',
+  'snackbar.radius': '--vgk-snackbar-radius',
+  'snackbar.fill': '--vgk-snackbar-fill',
+  'snackbar.ink': '--vgk-snackbar-ink',
+  'snackbar.serviceRadius': '--vgk-snackbar-service-radius',
+  'snackbar.serviceInk': '--vgk-snackbar-service-ink',
   'lineAlert.radius': '--vgk-line-alert-radius',
   'lineAlert.shadow': '--vgk-line-alert-shadow',
   'lineAlert.circlePadding': '--vgk-line-alert-circle-padding',
