@@ -152,6 +152,32 @@ describe('Textarea', () => {
     expect(ta.placeholder).toBe('Write');
   });
 
+  test.each([
+    ['Core', Textarea],
+    ['WordPress', WordPressTextarea],
+  ] as const)('%s readonly textarea remains focusable and submits its original value', async (_entry, Component) => {
+    const user = userEvent.setup();
+    const onInput = vi.fn();
+    const namedField = { textFieldProps: { name: 'notes' } };
+    const { container } = render(
+      <form aria-label="Destination settings">
+        <Component {...namedField} label="Notes" defaultValue="original" readonly allowBreakLines onInput={onInput} />
+      </form>,
+    );
+    const textarea = visibleTextarea(container);
+
+    await user.tab();
+    expect(textarea).toHaveFocus();
+    expect(textarea).toHaveAttribute('readonly');
+    expect(textarea).toBeEnabled();
+    await user.keyboard('{End}{Enter}updated');
+    await user.paste('pasted');
+    expect(textarea).toHaveValue('original');
+    expect(onInput).not.toHaveBeenCalled();
+    const form = screen.getByRole<HTMLFormElement>('form', { name: 'Destination settings' });
+    expect(new FormData(form).get('notes')).toBe('original');
+  });
+
   test('inputRef receives the visible textarea', () => {
     const inputRef = createRef<HTMLTextAreaElement>() as MutableRefObject<HTMLTextAreaElement | null>;
     const { container } = render(<Textarea inputRef={inputRef} />);

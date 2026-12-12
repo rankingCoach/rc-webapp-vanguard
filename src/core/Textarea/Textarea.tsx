@@ -21,6 +21,8 @@ export type LegacyTextareaProps = {
   value?: string;
   className?: string;
   testId?: string;
+  /** Prevents editing while keeping the textarea focusable and submittable. */
+  readonly?: boolean;
   popoverHighlight?: PopoverHighlightType;
 } & Omit<InputValueProps, 'value'> &
   Omit<InputTextareaProps, 'multiline'> &

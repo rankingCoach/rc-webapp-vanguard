@@ -194,6 +194,17 @@ describe('server rendering (renderToString in plain Node)', () => {
     expect(glyph).toHaveAttribute('width', '14');
   });
 
+  it.each(['index', 'wp'])('renders the readonly textarea in the %s entry', (entry) => {
+    const row = rows.find((row) => row.key === `${entry}:Textarea`);
+    expect(row?.class).toBe('a');
+    const container = document.createElement('div');
+    container.innerHTML = row?.html ?? '';
+    const textarea = container.querySelector('#readonly-ssr-textarea');
+    expect(textarea?.tagName).toBe('TEXTAREA');
+    expect(textarea).toHaveAttribute('readonly');
+    expect(textarea).toHaveValue('Notes from the server');
+  });
+
   it('renders each (a) component with its root data-slot in the server HTML', () => {
     const problems: string[] = [];
     for (const r of rows.filter((x) => x.class === 'a' || x.class === 'd')) {
