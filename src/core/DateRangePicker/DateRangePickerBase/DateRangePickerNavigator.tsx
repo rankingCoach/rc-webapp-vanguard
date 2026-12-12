@@ -12,6 +12,7 @@ import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, Text } from '@vanguard/Text/Text';
+import { getDefaultOptions } from 'date-fns';
 import React from 'react';
 import { CalendarProps } from 'react-date-range';
 
@@ -20,12 +21,19 @@ export const DateRangePickerNavigator = (
   changeShownDate: (value: Date | number | string, mode?: 'set' | 'setYear' | 'setMonth' | 'monthOffset') => void,
   props: CalendarProps,
 ) => {
-  const { showMonthArrow, locale, minDate, maxDate, showMonthAndYearPickers } = props;
+  const { locale, weekStartsOn } = props;
   const focused = parseLegacy(currFocusedDate);
   const month = formatLegacy(focused, 'MMMM');
   const year = focused.getFullYear();
 
-  const weekArray = translationService.translateArray(weekdaysShortEn());
+  const defaults: { weekStartsOn?: number; locale?: { options?: { weekStartsOn?: number } } } = getDefaultOptions();
+  const firstDay =
+    weekStartsOn ?? locale?.options?.weekStartsOn ?? defaults.weekStartsOn ?? defaults.locale?.options?.weekStartsOn ?? 0;
+  const weekdays = weekdaysShortEn();
+  const weekArray = translationService.translateArray([
+    ...weekdays.slice(firstDay),
+    ...weekdays.slice(0, firstDay),
+  ]);
 
   const iconStyles = { padding: 20, alignItemsCenter, justifyContentCenter, height: 40 };
   const daysStyles = {
