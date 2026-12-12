@@ -155,3 +155,33 @@ export const SheetHeaderInset: Story = {
     expect(observed.shadcnDark).toEqual(inset);
   },
 };
+
+export const SheetSectionGap: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Drawer open title="Regular sheet">Settings</Drawer>
+      <Drawer open anchor={AnchorTypes.left} title="Managed sheet">
+        <div data-slot="drawer-layout">Managed settings</div>
+      </Drawer>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const regular = canvas.getByRole('heading', { name: 'Regular sheet' }).closest<HTMLElement>('[data-slot=drawer-paper]')!;
+    const managed = canvas.getByText('Managed settings').closest<HTMLElement>('[data-slot=drawer-paper]')!;
+    const gap = (element: HTMLElement) => getComputedStyle(element.firstElementChild!).rowGap;
+    const observed = readPresetStyles(() => [gap(regular), gap(managed)]);
+    expect(observed.designLanguageLight).toEqual(['8px', '0px']);
+    expect(observed.designLanguageDark).toEqual(['8px', '0px']);
+    expect.soft(observed.shadcnLight).toEqual(['16px', '0px']);
+    expect.soft(observed.shadcnDark).toEqual(['16px', '0px']);
+
+    regular.style.setProperty('--vgk-drawer-section-gap', '8px');
+    try {
+      expect(readPresetStyles(() => gap(regular)).shadcnLight).toBe('8px');
+    } finally {
+      regular.style.removeProperty('--vgk-drawer-section-gap');
+    }
+  },
+};
