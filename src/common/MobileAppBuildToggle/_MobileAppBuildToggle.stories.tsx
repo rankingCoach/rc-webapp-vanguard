@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
+import { forEachPaintPalette, renderedGlyphContrast } from '@test-utils/storybook-glyph-paint';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { MobileAppBuildToggle } from './MobileAppBuildToggle';
@@ -52,6 +54,40 @@ export const HostlessHover: Story = {
     } finally {
       reference.remove();
       dev.style.removeProperty('transition');
+    }
+  },
+};
+
+export const SelectedTintOnLocalSurfaces: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div data-testid="toggle-surface" style={{ padding: 16 }}>
+      <MobileAppBuildToggle {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const surface = canvas.getByTestId('toggle-surface');
+    const selected = canvas.getByRole('button', { name: 'Prod' });
+    const label = within(selected).getByText('Prod');
+    const reference = document.createElement('span');
+    reference.style.backgroundColor = 'color-mix(in srgb, currentColor 24%, transparent)';
+    surface.append(reference);
+
+    try {
+      await forEachPaintPalette(surface, async (palette) => {
+        for (const hovered of [false, true]) {
+          if (hovered) await browserUserEvent.hover(selected);
+          else await browserUserEvent.unhover(selected);
+          const scenario = `${palette} / ${hovered ? 'selected hover' : 'selected'}`;
+          expect(selected.matches(':hover')).toBe(hovered);
+          expect.soft(getComputedStyle(selected).backgroundColor, scenario).toBe(getComputedStyle(reference).backgroundColor);
+          expect.soft(getComputedStyle(selected).color, scenario).toBe(getComputedStyle(reference).color);
+          expect.soft(await renderedGlyphContrast(label), scenario).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    } finally {
+      reference.remove();
     }
   },
 };

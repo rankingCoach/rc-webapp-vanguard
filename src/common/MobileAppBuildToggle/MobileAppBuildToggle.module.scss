@@ -20,6 +20,11 @@
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
 
+    body[data-design-language='shadcn'] &:global([data-pressed]) :global(.text-caption) {
+      // The selected label and its translucent tint use the same surface ink.
+      color: inherit;
+    }
+
     &:global([data-pressed]),
     &:global([data-pressed]):hover {
       color: inherit;
