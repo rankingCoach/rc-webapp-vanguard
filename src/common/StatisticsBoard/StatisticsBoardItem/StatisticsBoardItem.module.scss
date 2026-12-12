@@ -32,7 +32,7 @@
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 250ms ease-in-out;
-  background-color: rc_transparent(--fn-bg, 0);
+  background-color: light-dark(rgba(var(--n000-rgb), 0), rc_transparent(--fn-bg, 0));
   flex-grow: 1;
   border-radius: 8px;
   min-width: 184px;
@@ -48,8 +48,8 @@
   }
 
   &:hover {
-    background-color: rc_transparent(--fn-bg, 1);
-    border: 1px solid var(--fn-brd-gl);
+    background-color: light-dark(rgba(var(--n000-rgb), 1), rc_transparent(--fn-bg, 1));
+    border: 1px solid light-dark(var(--n200), var(--fn-brd-gl));
 
     .link {
       opacity: 1;
@@ -83,7 +83,7 @@
 
 .cta {
   width: 100%;
-  background: var(--fn-bg-surface) !important;
+  background: light-dark(var(--fn-bg), var(--fn-bg-surface)) !important;
   justify-content: flex-start !important;
 
   &:hover {
@@ -100,7 +100,7 @@
   .card {
     display: flex;
     flex-direction: column;
-    background-color: rc_transparent(--fn-bg, 0.5);
+    background-color: light-dark(rgba(var(--n000-rgb), 0.5), rc_transparent(--fn-bg, 0.5));
     align-items: center;
     justify-content: center;
     text-align: center;
