@@ -175,13 +175,8 @@
         border-radius: var(--vanguard-toggle-outline-radius);
       }
 
-      &:not(.Mui-selected) {
+      &:not(.Mui-selected):where(:not(:hover)) {
         color: var(--fn-fg, var(--dl-fg));
-      }
-
-      &:hover:not(.Mui-selected, .Mui-disabled) {
-        background-color: var(--button-default-hover-background-color, var(--dl-tint));
-        color: var(--fn-fg, var(--dl-selected-fg));
       }
 
       &.MuiToggleButton-sizeMedium {

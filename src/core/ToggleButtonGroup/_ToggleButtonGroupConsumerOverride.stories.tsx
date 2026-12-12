@@ -2,6 +2,8 @@ import { ToggleButton as MuiToggleButton, ToggleButtonGroup as MuiToggleButtonGr
 import { StoryObj } from '@storybook/react';
 import { EntryCss, RouteCss } from '@test-utils/consumer-css';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { ToggleButton } from '@vanguard/ToggleButton/ToggleButton';
 import React from 'react';
@@ -301,5 +303,97 @@ export const ColorSchemeTogglesLazyRouteOrderMatchLegacy: Story = {
       const [, middle, last] = schemeBorders(c.getByRole('group', { name }));
       for (const b of [middle, last]) await expect(b.l).toBe('1px solid rgb(208, 213, 221)');
     }
+  },
+};
+
+const readHoverFill = async (target: HTMLElement) => {
+  target.style.transition = 'none';
+  try {
+    await userEvent.hover(target);
+    expect(target.matches(':hover')).toBe(true);
+    return readPresetStyles(() => getComputedStyle(target).backgroundColor);
+  } finally {
+    await userEvent.unhover(target);
+    target.style.removeProperty('transition');
+  }
+};
+
+const readDefaultHoverFill = async (target: HTMLElement) => {
+  const { shadcnLight, shadcnDark } = await readHoverFill(target);
+  return [shadcnLight, shadcnDark];
+};
+
+// Compiled declarations from the rc-webapp ColorSchemeToggle.module.scss:39–48 (dc66f0bf00b).
+// The fixture substitutes a local class for the CSS-module container hash.
+const rcAppearanceCss = `
+body[data-design-language] .rc-appearance .MuiToggleButton-root {
+  height: 2rem;
+  border: 0;
+  border-radius: var(--dl-ctl-radius);
+  background-color: transparent;
+}
+body[data-design-language] .rc-appearance .MuiToggleButton-root:hover:not(.Mui-selected) {
+  background-color: var(--dl-tint);
+  color: var(--fn-fg);
+}
+`;
+
+const Appearance = ({ label }: { label: string }) => (
+  <div className="rc-appearance" style={{ '--dl-tint': '#eee', '--button-default-hover-background-color': '#efef00' } as React.CSSProperties}>
+    <ToggleButtonGroup aria-label={label} exclusive value="dark">
+      {schemes.map((scheme) => <ToggleButton key={scheme} value={scheme}>{scheme}</ToggleButton>)}
+    </ToggleButtonGroup>
+  </div>
+);
+
+export const AppearanceHoverInBothStylesheetOrders: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Appearance label="Appearance" />,
+  play: async ({ canvasElement }) => {
+    const target = within(canvasElement).getByRole('button', { name: 'light' });
+    const stylesheet = document.createElement('style');
+    stylesheet.textContent = rcAppearanceCss;
+    try {
+      document.head.prepend(stylesheet);
+      expect.soft(await readDefaultHoverFill(target), 'consumer sheet before Vanguard').toEqual([
+        'rgb(238, 238, 238)', 'rgb(238, 238, 238)',
+      ]);
+      canvasElement.append(stylesheet);
+      expect.soft(await readDefaultHoverFill(target), 'consumer sheet after Vanguard').toEqual([
+        'rgb(238, 238, 238)', 'rgb(238, 238, 238)',
+      ]);
+    } finally {
+      stylesheet.remove();
+    }
+  },
+};
+
+export const ConsumerHoverFills: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div>
+      <RouteCss css={cssScheme} />
+      <RouteCss css={css} />
+      <SchemeOwn />
+      <SchemeOwn admin />
+      <Legacy />
+      <Own />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = (group: string, name: string) => within(canvas.getByRole('group', { name: group })).getByRole('button', { name });
+    for (const group of ['own-scheme', 'own-admin-scheme']) {
+      expect.soft(await readDefaultHoverFill(button(group, 'light')), group).toEqual([
+        'rgb(242, 244, 247)', 'rgb(242, 244, 247)',
+      ]);
+    }
+    const legacy = await readHoverFill(button('legacy', 'Admin logs'));
+    expect.soft([legacy.designLanguageLight, legacy.designLanguageDark]).toEqual([
+      'rgb(238, 238, 238)', 'rgb(238, 238, 238)',
+    ]);
+    expect.soft(await readDefaultHoverFill(button('own', 'Admin logs'))).toEqual([
+      'rgb(238, 238, 238)', 'rgb(238, 238, 238)',
+    ]);
   },
 };
