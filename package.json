@@ -702,6 +702,10 @@
       "types": "./dist/subpaths/common/AiVisibilityLoading.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityLoading.js"
     },
+    "./common/AiVisibilityOverallCard": {
+      "types": "./dist/subpaths/common/AiVisibilityOverallCard.d.ts",
+      "import": "./dist/subpaths/common/AiVisibilityOverallCard.js"
+    },
     "./common/AiVisibilityUpsellTriggerSmall": {
       "types": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.js"
