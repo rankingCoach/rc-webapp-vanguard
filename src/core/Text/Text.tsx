@@ -3,7 +3,7 @@ import './Text.scss';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
-import { sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
+import { markupToReactNode, sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
 import { translationHelper } from '@helpers/translation-helper';
 import { translationService } from '@services/translation.service';
 import { rcWindow } from '@stores/window.store';
@@ -11,7 +11,6 @@ import { Props } from '@vanguard/Text/Text.types';
 import { applyWordAnimation } from '@vanguard/Text/text-animate-words-style';
 import { parseFullLinks } from '@vanguard/Text/text-links-parser';
 import { TextWrapBalancer } from '@vanguard/Text/TextWrapBalancer/TextWrapBalancer';
-import parse from 'html-react-parser';
 import * as React from 'react';
 import { JSX, useMemo, useState } from 'react';
 import { renderToString } from 'react-dom/server.browser';
@@ -150,7 +149,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   }, [replacements, children, context, writingStyle, links]);
 
   translated = translate
-    ? parse(translationData.value, { htmlparser2: { lowerCaseTags: false } })
+    ? markupToReactNode(translationData.value)
     : translationService.justReplace(toTranslate, replacements);
 
   if (typeof translated === 'string' && highlightWords?.length) {
