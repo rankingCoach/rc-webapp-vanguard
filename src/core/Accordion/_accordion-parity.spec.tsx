@@ -57,15 +57,22 @@ const run = async (impl: Impl, initial: Partial<AccordionProps>, steps: Step[]) 
   const onExpandedChange = vi.fn();
   const view = render(element(impl, { ...props, onExpandedChange }));
   const trace: unknown[] = [];
-  const snap = () => trace.push(describeTree(view.container.firstElementChild as Element));
+  const referenceBlocksActivation = () => impl === 'mui' && props.disabled;
+  const snap = () => {
+    // D22 applies only disabled semantics to the old summary. Keep comparing the full remaining subtree.
+    if (referenceBlocksActivation()) view.getByRole('button').setAttribute('aria-disabled', 'true');
+    trace.push(describeTree(view.container.firstElementChild as Element));
+  };
   snap();
   for (const step of steps) {
     if ('props' in step) {
       props = { ...props, ...step.props };
       view.rerender(element(impl, { ...props, onExpandedChange }));
-    } else if ('click' in step) fireEvent.click(view.getByRole('button'));
-    else if ('key' in step) press(view.getByRole('button'), step.key);
-    else if ('tab' in step)
+    } else if ('click' in step) {
+      if (!referenceBlocksActivation()) fireEvent.click(view.getByRole('button'));
+    } else if ('key' in step) {
+      if (!referenceBlocksActivation()) press(view.getByRole('button'), step.key);
+    } else if ('tab' in step)
       act(() => {
         view.getByRole('button').focus();
       });
@@ -122,7 +129,7 @@ const scenarios: Record<string, { initial: Partial<AccordionProps>; steps: Step[
       { props: { disableGutters: false } },
     ],
   },
-  'ignored MUI props stay ignored': {
+  'D22 disables the summary while unrelated MUI props stay ignored': {
     initial: {
       disabled: true,
       square: true,

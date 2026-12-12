@@ -34,7 +34,7 @@ type StarViewProps = Omit<Props, 'onChange'> & {
 };
 
 export const StarView = (props: StarViewProps) => {
-  const { index, color, bgColor, bgHoverColor, isBlurred, readonly = true, onChange, onHoverUpdate } = props;
+  const { index, color, bgColor, bgHoverColor, isBlurred, readonly = true, disabled = false, onChange, onHoverUpdate } = props;
   let { size = 16.82, value = 0.5, hoverValue = 0 } = props;
   const star = useRef<HTMLSpanElement>(null);
   const starResult = useRef<HTMLSpanElement>(null);
@@ -48,7 +48,9 @@ export const StarView = (props: StarViewProps) => {
   if (value > 1) {
     value = 1;
   }
-  if (hoverValue > 1) {
+  if (disabled) {
+    hoverValue = 0;
+  } else if (hoverValue > 1) {
     hoverValue = 1;
   }
   size = size + 1;
@@ -74,7 +76,7 @@ export const StarView = (props: StarViewProps) => {
   };
 
   const handleClick: React.MouseEventHandler = (event) => {
-    if (readonly || !onChange) {
+    if (readonly || disabled || !onChange) {
       return;
     }
 
@@ -82,7 +84,7 @@ export const StarView = (props: StarViewProps) => {
   };
 
   const handleMouseOver: React.MouseEventHandler = (event) => {
-    if (readonly || !onHoverUpdate) return;
+    if (readonly || disabled || !onHoverUpdate) return;
     const newHoverValue = getValueFromMousePosition(event);
     if (newHoverValue !== hoverValue) {
       onHoverUpdate({ value: newHoverValue });
@@ -98,6 +100,7 @@ export const StarView = (props: StarViewProps) => {
       onClick={handleClick}
       onMouseMove={handleMouseOver}
       role="checkbox"
+      aria-disabled={disabled || undefined}
       aria-checked={value === 1 ? true : value === 0 ? false : 'mixed'}
       {...indexBasedProps}
     >

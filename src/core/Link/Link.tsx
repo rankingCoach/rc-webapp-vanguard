@@ -41,15 +41,22 @@ export const Link = (props: LinkProps) => {
 
   return (
     <a
-      href={href}
+      href={disabled ? undefined : href}
       target={target}
       className={classNames(styles.link, disabled ? styles.disabled : '')}
       data-slot={'link'}
       data-disabled={dataFlag(disabled)}
       rel="noreferrer"
       role={'link'}
-      onClick={(e) => {
-        onClick && !disabled && onClick();
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : undefined}
+      onClick={(event) => {
+        if (disabled) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClick?.();
       }}
     >
       {iconLeft && (
