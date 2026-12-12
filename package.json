@@ -758,6 +758,10 @@
       "types": "./dist/subpaths/common/BusinessDirectoriesCard.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesCard.js"
     },
+    "./common/BusinessDirectoriesList": {
+      "types": "./dist/subpaths/common/BusinessDirectoriesList.d.ts",
+      "import": "./dist/subpaths/common/BusinessDirectoriesList.js"
+    },
     "./common/BusinessDirectoriesListPlaceholder": {
       "types": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.js"
