@@ -239,3 +239,7 @@
   flex: 1;
   min-width: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --opening-times-default-accent-on: var(--fn-bg-surface, var(--dl-background));
+}
