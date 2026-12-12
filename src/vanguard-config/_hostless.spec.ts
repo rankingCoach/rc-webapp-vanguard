@@ -148,11 +148,32 @@ const NON_VALUE = /^\s*(?:initial|inherit|unset|revert|revert-layer)\s*$/i;
  * Undefined names a value ends in (empty = it resolves in BOTH schemes). A definition holds in its scheme only; a
  * CSS-wide keyword never resolves. `runtime`: names set inline by product code.
  */
-const unresolved = (defs: Map<string, Def[]>, runtime: Set<string>) => {
+/**
+ * Inherited across sheets: `reader`'s elements always render inside elements `definer` styles, so the listed names an
+ * element-scoped rule of `definer` sets reach `reader`'s reads. Each entry names a render spec that proves the nesting
+ * (checked: the spec exists and names both sheets).
+ */
+type Inherits = { reader: string; definer: string; names: string[]; proof: string }[];
+const INHERITS: Inherits = [
+  {
+    reader: 'src/core/Modal/Modal.scss',
+    definer: 'src/core/Modal/ModalRoot/ModalRoot.scss',
+    names: ['--modal-stack-top', '--modal-stack-side', '--modal-stack-bottom', '--modal-stack-radius'],
+    proof: 'src/core/Modal/ModalRoot/_ModalStackVars.spec.tsx',
+  },
+];
+
+const unresolved = (defs: Map<string, Def[]>, runtime: Set<string>, inherits: Inherits = INHERITS) => {
+  const inherited = (name: string, reader: string, definer: string) =>
+    inherits.some((e) => e.reader === reader && e.definer === definer && e.names.includes(name));
   const memo = new Map<string, boolean>();
   const visible = (name: string, file: string, scheme: 'light' | 'dark') =>
     (defs.get(name) ?? [])
-      .filter((d) => (d.file === null || d.file === file) && (d.scheme === 'both' || d.scheme === scheme))
+      .filter(
+        (d) =>
+          (d.file === null || d.file === file || inherited(name, file, d.file)) &&
+          (d.scheme === 'both' || d.scheme === scheme),
+      )
       .map((d) => d.value)
       .filter((v) => !NON_VALUE.test(v));
   const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
@@ -410,8 +431,9 @@ const debtOf = (
   defs: Map<string, Def[]>,
   runtime: Set<string>,
   inline: InlineRead[] = [],
+  inherits: Inherits = INHERITS,
 ): Map<string, number> => {
-  const missing = unresolved(defs, runtime);
+  const missing = unresolved(defs, runtime, inherits);
   const entries = entriesOf(sheets);
   const resolving = new Map<string, Entry[]>();
   const reads: { entry: Entry; names: string[] }[] = [];
@@ -525,6 +547,30 @@ describe('hostless fixtures', () => {
       'src/f.tsx :: style :: outlineColor :: --unused-ink',
       'src/s.scss :: .x :: color :: --demo-ink',
     ]);
+  });
+
+  test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
+    const sheets = [
+      { file: 'src/root.scss', css: '.root-stacked { --stack-top: 8px; --other: 1px; }' },
+      { file: 'src/panel.scss', css: '.panel { top: var(--stack-top); left: var(--other); }' },
+    ];
+    const rowsWith = (inherits: Inherits) =>
+      [...debtOf(sheets, definitionsOf(sheets), new Set(), [], inherits).keys()].sort();
+    expect(rowsWith([])).toEqual([
+      'src/panel.scss :: .panel :: left :: --other',
+      'src/panel.scss :: .panel :: top :: --stack-top',
+    ]);
+    expect(
+      rowsWith([{ reader: 'src/panel.scss', definer: 'src/root.scss', names: ['--stack-top'], proof: 'x' }]),
+    ).toEqual(['src/panel.scss :: .panel :: left :: --other']);
+  });
+
+  test('INHERITS entries name a render proof that exists and names both sheets', () => {
+    for (const { reader, definer, proof } of INHERITS) {
+      const text = fs.readFileSync(path.join(repoRoot, proof), 'utf8');
+      expect(text, proof).toContain(path.basename(reader));
+      expect(text, proof).toContain(path.basename(definer));
+    }
   });
 
   test('schemes and keywords (R1-24 F5): a dark-only or `initial` definition does not resolve a light read', () => {
