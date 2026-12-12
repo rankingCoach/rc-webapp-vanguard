@@ -1,0 +1,25 @@
+@use "@styles/spacings" as *;
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $x1;
+}
+
+.domainRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cmsRow {
+  display: flex;
+  gap: $x1;
+}
+
+// Collapsed preview on a phone: the badge does not fit next to the toggle button in the card header.
+.securityBadgeRow {
+  display: flex;
+  margin-top: $x0_5;
+}
