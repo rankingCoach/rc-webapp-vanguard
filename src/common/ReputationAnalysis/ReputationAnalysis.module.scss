@@ -1,0 +1,44 @@
+@import "@styles/spacings";
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .title {
+    background: linear-gradient(272deg, var(--fn-fg) 2.85%, var(--fn-fg-lightest) 98.54%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-top: $x3;
+  }
+}
+
+.empty-section {
+  display: flex;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: $x1;
+
+  .empty-image {
+    margin-bottom: $x1;
+  }
+}
+
+// The doubled class beats SurfaceCard's own radius ($x2); the cards of this page have 24px.
+.card.card {
+  min-width: 0;
+  border-radius: $x3;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+}

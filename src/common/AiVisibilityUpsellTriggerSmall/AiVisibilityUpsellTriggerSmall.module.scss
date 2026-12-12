@@ -1,0 +1,67 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.upsell-trigger-small {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x3;
+  padding: $x1 $x4;
+  border-radius: $x3;
+  overflow: hidden;
+  background: var(--p600);
+  box-shadow: 0 18px 40px rgba(var(--fn-bg-cta-hov-rgb), 0.16);
+
+  @include media("<=mobile") {
+    height: auto;
+    flex-direction: column;
+    gap: $x1_5;
+    padding: $x2 $x1;
+  }
+}
+
+.background-assets {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shadow-star {
+  position: absolute;
+  top: 150px;
+  left: 0;
+  transform: translateY(-50%);
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.upsell-message {
+  flex: 1;
+
+  @include media("<=mobile") {
+    flex: 0 1 auto;
+  }
+}
+
+.ai-models {
+  position: relative;
+  transform: rotate(180deg);
+  height: 40px;
+
+  svg {
+    position: relative;
+    top: -($x8);
+    width: 185px;
+  }
+
+  @include media("<=mobile") {
+    svg {
+      top: -($x6);
+    }
+  }
+}

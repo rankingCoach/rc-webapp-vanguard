@@ -5,7 +5,7 @@
  *   dist/subpaths/<Dir>.js    `export { … } from '../index-<chunk>.js'`  (the same chunks the root barrel imports)
  *   dist/subpaths/<Dir>.d.ts  the directory's export statements of src/index.ts, pointed at dist/types
  * package.json `exports` lists them explicitly as `./<Dir>` (no wildcard: D12 keeps wildcard subpaths removed). The
- * root barrel, `./style.css` and `./dist/*` are untouched, so the root entry's chunks and CSS order do not change.
+ * root barrel and `./style.css` are untouched (no `./dist/*` since G5), so the root entry's chunks and CSS order do not change.
  *
  * Usage: node scripts/build-subpaths.mjs [root]                  write the forwarders (needs dist/index.js)
  *        node scripts/build-subpaths.mjs --print-exports [root]  print the package.json exports entries
