@@ -1,5 +1,6 @@
 import { formatLegacy, isValidDate, parseLegacy } from '@helpers/_internal/legacy-date';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { classNames } from '@helpers/classNames';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
 import { getDatePatternFromLocale } from '../../helpers/locale';
@@ -11,6 +12,7 @@ import { OwnPopper } from '../../primitives/react/Popper/Popper';
 import { Fade } from '../../primitives/react/Transitions/Fade';
 import { Grow } from '../../primitives/react/Transitions/Grow';
 import { translationService } from '../../services/translation.service';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 import '../_internal/InputBase/InputBase.scss';
 import styles from './DatePicker.module.scss';
 import shellStyles from './DatePickerShell.module.scss';
@@ -62,6 +64,7 @@ export const DatePickerShell = ({
   const value = publicValue ?? undefined;
   const desktop = useMediaQuery('(pointer: fine)', { defaultMatches: true });
   const isDefaultLook = useIsDefaultVanguardLook();
+  const legacyCaptionFont = useVanguardBehaviour('datePicker.legacyCaptionFont');
   const { disabled, readOnly } = useThemeDefaultProps<{ disabled?: boolean; readOnly?: boolean }>({}, 'MuiDatePicker');
   const { onKeyDown: onFieldKeyDown } = useThemeDefaultProps<{
     onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
@@ -388,7 +391,12 @@ export const DatePickerShell = ({
               <Grow {...TransitionProps}>
                 <div
                   ref={isDefaultLook && open ? observeDesktopPaper : undefined}
-                  className={`MuiPickersPopper-paper ${styles.paper} ${shellStyles.desktopPaper}`}
+                  className={classNames(
+                    'MuiPickersPopper-paper',
+                    styles.paper,
+                    shellStyles.desktopPaper,
+                    isDefaultLook && legacyCaptionFont ? shellStyles.legacyCaptionFont : undefined,
+                  )}
                 >
                   {calendar}
                 </div>

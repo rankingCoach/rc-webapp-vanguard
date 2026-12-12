@@ -199,6 +199,7 @@
     "dateCalendar.selectedFill",
     "dateCalendar.selectedHoverFill",
     "dateCalendar.selectedInk",
+    "datePicker.legacyCaptionFont",
     "datePicker.calendarCaptionScale",
     "datePicker.calendarDayGutter",
     "datePicker.calendarHeight",

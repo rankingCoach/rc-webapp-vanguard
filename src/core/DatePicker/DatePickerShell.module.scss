@@ -173,6 +173,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
     font: 500 var(--vgk-date-picker-calendar-caption-scale, 16px/24px) var(--text-typeface, var(--dl-font-sans));
   }
 
+  &.legacyCaptionFont :global(.MuiPickersCalendarHeader-labelContainer) {
+    font-family: var(--vg-calendar-font, #{$picker-font});
+  }
+
   :global(.MuiPickerDay-root),
   :global(.MuiDayCalendar-weekDayLabel) {
     margin-inline: var(--vanguard-date-picker-day-gutter);
