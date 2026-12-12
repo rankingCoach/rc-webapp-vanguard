@@ -14,7 +14,7 @@
   position: relative;
 }
 .h1 {
-  font-family: var(--heading-typeface, --theme-typeface);
+  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 32px;
@@ -24,7 +24,7 @@
   margin-bottom: 8px;
 }
 .h2 {
-  font-family: var(--heading-typeface, --theme-typeface);
+  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 24px;
@@ -34,7 +34,7 @@
   margin-bottom: 6px;
 }
 .h3 {
-  font-family: var(--heading-typeface, --theme-typeface);
+  font-family: var(--heading-typeface, var(--dl-font-sans, --theme-typeface));
   font-weight: var(--heading-weight-bold);
   color: var(--heading-color);
   font-size: 20px;

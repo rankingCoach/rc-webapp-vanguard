@@ -124,7 +124,7 @@
       top: -30px;
       font-size: 12px;
       line-height: 16px;
-      font-family: var(--text-typeface);
+      font-family: var(--text-typeface, var(--dl-font-sans));
       font-weight: var(--theme-weight-medium);
       -webkit-transform: translateX(-50%);
       -moz-transform: translateX(-50%);
