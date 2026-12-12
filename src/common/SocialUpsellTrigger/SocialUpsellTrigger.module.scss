@@ -1,0 +1,42 @@
+@import '@styles/media-mixins';
+@import "@styles/spacings";
+
+.container {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding-right: $x2;
+  justify-content: space-between;
+  @include media("<=tablet") {
+    flex-direction: column;
+  }
+
+  .orb {
+    @include media("<=tablet") {
+      display: none;
+    }
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: $x1;
+    padding: $x8 $x4;
+
+    @include media("<=tablet") {
+      padding: $x4;
+    }
+
+    .cta {
+      padding-top: $x2;
+    }
+  }
+
+  .maxWidth {
+    max-width: 70%;
+
+    @include media("<=tablet") {
+      max-width: 100%;
+    }
+  }
+}
