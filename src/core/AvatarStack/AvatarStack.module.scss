@@ -25,3 +25,28 @@
 body[data-design-language]:where([data-design-language='shadcn']) .avatar {
   background: var(--fn-bg-hov-n-gl, var(--dl-surface-variant));
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .compact {
+  max-width: 100%;
+  justify-content: flex-start;
+  padding: 0;
+
+  .dot {
+    flex: 0 1 32px;
+    width: 32px;
+    min-width: 8px;
+
+    + .dot {
+      margin-inline-start: -8px;
+    }
+
+    &:last-child {
+      flex-shrink: 0;
+    }
+  }
+
+  .avatar {
+    box-sizing: border-box;
+    inset-inline-start: 0;
+  }
+}
