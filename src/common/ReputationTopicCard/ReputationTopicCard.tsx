@@ -1,16 +1,16 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
+import { ml0_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
-import { IconNames, IconSize } from '@vanguard/Icon';
+import { Icon, IconNames, IconSize } from '@vanguard/Icon';
 import { Render } from '@vanguard/Render/Render';
 import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
-import { CtaWithIcon } from '@vanguard/Table/common/CtaWithIcon/CtaWithIcon';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { type ReactElement, type ReactNode, useState } from 'react';
+import { type ReactElement, type ReactNode, useId, useState } from 'react';
 
 import styles from './ReputationTopicCard.module.scss';
 
@@ -38,6 +38,7 @@ export const ReputationTopicCard = ({
   isSimplifiedView = false, layout = 'panel',
 }: ReputationTopicCardProps) => {
   const [expanded, setExpanded] = useState(false);
+  const additionalSubtopicsId = useId();
   const designLanguage = useHasDesignLanguageAttribute();
   const windowWidth = useWindowResize();
   const isCards = layout === 'cards';
@@ -93,23 +94,28 @@ export const ReputationTopicCard = ({
           </Text>
           <div className={styles.topicCardSubtopics}>{subtopics.slice(0, numberVisible)}</div>
           <Collapse open={expanded}>
-            <div className={styles.topicCardSubtopics}>{subtopics.slice(numberVisible)}</div>
+            <div id={additionalSubtopicsId} className={styles.topicCardSubtopics}>{subtopics.slice(numberVisible)}</div>
           </Collapse>
 
           {subtopics.length > numberVisible && (
             <div className={styles.topicCardShowMoreContainer} data-testid="reputation-subtopics-show-more">
-              <CtaWithIcon
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={additionalSubtopicsId}
                 onClick={() => setExpanded((open) => !open)}
                 className={styles.topicCardShowMore}
-                icon={IconNames.caretDown}
-                iconColor={designLanguage ? 'var(--dl-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
-                rotateIcon={expanded}
-                position="right"
               >
-                <div style={{ position: 'relative' }}>
+                <span style={{ position: 'relative' }}>
                   <Text textAlign="center" translate={false}>{escapeHtmlText(expanded ? showLessLabel : showMoreLabel)}</Text>
-                </div>
-              </CtaWithIcon>
+                </span>
+                <Icon
+                  className={classNames(ml0_5, styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
+                  color={designLanguage ? 'var(--dl-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
+                >
+                  {IconNames.caretDown}
+                </Icon>
+              </button>
             </div>
           )}
         </Render>

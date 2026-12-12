@@ -58,3 +58,26 @@
 .content {
   padding: 0 $card-padding $card-padding;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .option {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .selected {
+    box-shadow: inset 0 0 0 $x0_25 var(--fn-fg-cta, var(--dl-accent));
+  }
+
+  .radio {
+    border: $x0_25 solid var(--fn-brd-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--dl-surface));
+
+    &:checked {
+      border: $x0_25 * 3 solid var(--fn-bg-cta, var(--dl-accent));
+    }
+
+    &:focus-visible {
+      outline: $x0_25 solid var(--fn-fg-cta, var(--dl-ring-color));
+    }
+  }
+}
