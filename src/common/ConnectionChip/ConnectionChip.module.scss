@@ -86,3 +86,23 @@
     background: rgba(var(--dl-accent-rgb), 0.1);
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  .success {
+    color: var(--s900, var(--dl-ok-fg));
+  }
+
+  .warning {
+    color: var(--w900, var(--dl-warn-fg));
+  }
+
+  .danger {
+    --connection-chip-host-danger-fill: rgba(var(--e500-rgb), 0.12);
+    color: var(--e500, var(--dl-err-fg));
+    background: var(--connection-chip-host-danger-fill, var(--e100, var(--dl-err-soft)));
+  }
+
+  .neutral {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+}
