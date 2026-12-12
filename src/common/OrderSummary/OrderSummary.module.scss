@@ -41,3 +41,19 @@
         display: flex;
     }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .order-summary-container {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+
+  .order-summary-items {
+    box-shadow: inset 0 -1px 0 var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .order-summary-item-voucher {
+    color: var(--google-green-color, var(--dl-ok-fg));
+
+    [data-slot="text"] {
+      color: inherit;
+    }
+  }
+}
