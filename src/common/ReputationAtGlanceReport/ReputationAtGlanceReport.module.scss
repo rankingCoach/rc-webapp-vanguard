@@ -1,0 +1,91 @@
+@use "@styles/spacings" as *;
+@use "@styles/media-mixins" as *;
+@use "@styles/design-language" as dl;
+
+.glance-section {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+// Title and description of the group on the gradient, spaced like CardSection's header.
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+
+  // The accent of the title is text on the gradient: Vanguard colours <em> with --em-color, so the darker link colour
+  // goes there to keep it above 4.5:1.
+  --em-color: var(--fn-fg-cta-hov, var(--dl-accent-strong, LinkText));
+
+  // Design language (GST-50 note 3): a plain section title, the accent stays for actions and selection only.
+  @include dl.design-language {
+    --em-color: var(--heading-color, var(--fn-fg, var(--dl-fg, CanvasText)));
+  }
+}
+
+// Design language (SWP-17, accent): the accent pill "Rank 1" 10 px beside the title.
+.section-title-row {
+  @include dl.design-language {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25 * $x1;
+  }
+}
+
+// Design language (GST-50 note 3): "Your Google business profile analysis" is the same section title as "at a
+// glance" (the component switches it to heading 4, left aligned); no grey gradient text.
+.analysis-title-plain {
+  @include dl.design-language {
+    color: var(--heading-color, var(--fn-fg, var(--dl-fg, CanvasText)));
+  }
+}
+
+// The doubled class beats SurfaceCard's own radius ($x2); the cards of this page have 24px.
+.card.card {
+  min-width: 0;
+  border-radius: $x3;
+}
+
+// Spacing between the ranking card and the GBP section equals the page gap ($x5): the section adds $x2 to the grid gap.
+.gbp-section {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+  margin-top: $x2;
+}
+
+// Same two-column grid as CardSection's body, which this section no longer uses (its title is the master heading).
+.gbp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x2;
+
+  @include media("<tablet") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// The heading as on master (ReputationAtGlanceReport.module.scss .title).
+.analysis-title {
+  background: linear-gradient(272deg, var(--fn-fg, var(--dl-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--dl-fg-muted, GrayText)) 98.54%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta {
+  display: flex;
+  justify-content: center;
+}
+
+.reputation-report {
+  display: flex;
+  flex-direction: column;
+  gap: $x6;
+}
+
+.ranking {
+  margin-bottom: 36px;
+}

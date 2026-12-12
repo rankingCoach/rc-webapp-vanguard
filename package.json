@@ -878,6 +878,10 @@
       "types": "./dist/subpaths/common/EditableCard.d.ts",
       "import": "./dist/subpaths/common/EditableCard.js"
     },
+    "./common/EditAddress": {
+      "types": "./dist/subpaths/common/EditAddress.d.ts",
+      "import": "./dist/subpaths/common/EditAddress.js"
+    },
     "./common/EditCategories": {
       "types": "./dist/subpaths/common/EditCategories.d.ts",
       "import": "./dist/subpaths/common/EditCategories.js"
@@ -1110,6 +1114,10 @@
       "types": "./dist/subpaths/common/OnboardingWelcomeAnimation.d.ts",
       "import": "./dist/subpaths/common/OnboardingWelcomeAnimation.js"
     },
+    "./common/OnlineVisibilityReport": {
+      "types": "./dist/subpaths/common/OnlineVisibilityReport.d.ts",
+      "import": "./dist/subpaths/common/OnlineVisibilityReport.js"
+    },
     "./common/OnlineVisibilityReportRankings": {
       "types": "./dist/subpaths/common/OnlineVisibilityReportRankings.d.ts",
       "import": "./dist/subpaths/common/OnlineVisibilityReportRankings.js"
@@ -1225,6 +1233,10 @@
     "./common/ReputationAnalysis": {
       "types": "./dist/subpaths/common/ReputationAnalysis.d.ts",
       "import": "./dist/subpaths/common/ReputationAnalysis.js"
+    },
+    "./common/ReputationAtGlanceReport": {
+      "types": "./dist/subpaths/common/ReputationAtGlanceReport.d.ts",
+      "import": "./dist/subpaths/common/ReputationAtGlanceReport.js"
     },
     "./common/ReputationReviewBoosterSendInvitationModal": {
       "types": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.d.ts",

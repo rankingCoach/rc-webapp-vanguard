@@ -384,6 +384,7 @@ export const Button = (inProps: ButtonProps) => {
     !disabled &&
     !isFilledInverted &&
     (type === ButtonTypes.primary || type === ButtonTypes.secondary ||
+      (type === ButtonTypes.shimmer && !color) ||
       (type === ButtonTypes.default && textColor !== ButtonTextColors.ado));
   const shadcnIcon = useSyncExternalStore(
     followsShadcnFace ? subscribePresetSwitch : subscribeToNoPresetChanges,

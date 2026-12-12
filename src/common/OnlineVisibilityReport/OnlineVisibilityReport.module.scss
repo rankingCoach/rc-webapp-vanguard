@@ -1,0 +1,10 @@
+@use "@styles/spacings" as *;
+
+.card {
+  min-width: 0;
+}
+
+// The card has no padding of its own (the map sits flush), so the title follows the padded cards' padding.
+.competitors-title {
+  padding: var(--surface-card-padding, #{$x3}) var(--surface-card-padding, #{$x3}) $x2;
+}

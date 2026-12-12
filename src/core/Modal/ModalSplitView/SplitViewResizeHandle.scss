@@ -1,4 +1,5 @@
 @import '@styles/color-functions';
+@import '@styles/design-language';
 
 // The pull tab (useSplitViewResize), ported from the mocks' ChatWindow.module.css: the grab area (col-resize), a 12px
 // strip down the right panel's visible left edge plus, while the tab shows, a 16px safe area round it on the panel's
@@ -203,5 +204,30 @@
     :is(.SplitView-resize-handle__top, .SplitView-resize-handle__bottom, .SplitView-resize-handle__circle) {
     transition-duration: 120ms;
     transition-delay: 0s;
+  }
+}
+
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback, state by state.
+#{$design-language-selector}[data-design-language='shadcn'] {
+  .SplitView-resize-handle {
+    --tab-color: var(--fn-bg-disabled, var(--dl-line));
+
+    &[data-tab='hover'],
+    &:focus-visible,
+    &[data-tab='drag'],
+    &[data-tab='armed'] {
+      --tab-color: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+
+    &:focus-visible:not([data-tab='drag'], [data-tab='armed']) {
+      --tab-color: var(--fn-bg-cta, var(--dl-accent));
+    }
+  }
+
+  .SplitView-resize-handle__circle {
+    background: var(--fn-bg, var(--dl-background));
+    box-shadow:
+      0 2px 10px rc_transparent(--fn-shadow, 0.14, var(--dl-overlay-color)),
+      0 0 0 1px rc_transparent(--fn-shadow, 0.04, var(--dl-overlay-color));
   }
 }
