@@ -1,0 +1,81 @@
+@import "@styles/spacings";
+
+.container {
+  color: var(--fn-fg, var(--dl-fg, CanvasText));
+
+  // Two classes + elements so this outranks Vanguard DataTable's `.small .cell` / `.head .cell`
+  // (padding, header fill, borders).
+  :global(.vanguard-data-table) tr {
+    th,
+    td {
+      padding: $x0_5 0;
+      border: 0;
+      background: none;
+    }
+
+    th {
+      white-space: normal;
+    }
+
+    td {
+      &.keyword {
+        min-width: 50px;
+
+        span {
+          color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+        }
+      }
+
+      &.position {
+        min-width: 40px;
+        max-width: $x4;
+      }
+
+      .badgeContainer {
+        max-width: fit-content;
+      }
+    }
+  }
+}
+
+.keywordsTitle {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 4px;
+}
+
+.location:global(.rc-text) {
+  color: var(--fn-fg-lightest, var(--dl-fg-muted, CanvasText));
+}
+
+.positionValue {
+  margin-right: $x1;
+}
+
+.placeholderTitle {
+  margin-bottom: $x1;
+}
+
+.loadingEmptyContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 16px;
+  gap: 24px;
+  width: 100%;
+  max-height: 160px;
+  border: 1px solid var(--fn-brd-gl, var(--dl-line, GrayText));
+  border-radius: 8px;
+
+  .keyword-placeholder {
+    height: 12px;
+    margin-bottom: 8px;
+    width: 100%;
+  }
+
+  .loading-img {
+    max-width: 100%;
+    max-height: 104px;
+  }
+}
