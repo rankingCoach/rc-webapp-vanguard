@@ -15,7 +15,8 @@
     color: inherit;
     text-transform: none;
 
-    &:hover {
+    &:hover,
+    body[data-design-language='shadcn'] &:global(.MuiToggleButtonGroup-grouped:hover:not([data-pressed]):not(:disabled)) {
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
 

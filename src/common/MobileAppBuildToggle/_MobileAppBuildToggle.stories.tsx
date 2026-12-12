@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { MobileAppBuildToggle } from './MobileAppBuildToggle';
@@ -24,5 +26,32 @@ export const NoAccess: Story = {
   args: { canChooseBuild: false },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('group')).not.toBeInTheDocument();
+  },
+};
+
+export const HostlessHover: Story = {
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const dev = within(canvasElement).getByRole('button', { name: 'Dev' });
+    const reference = canvasElement.ownerDocument.createElement('span');
+    reference.style.backgroundColor = 'color-mix(in srgb, currentColor 12%, transparent)';
+    dev.style.transition = 'none';
+    dev.append(reference);
+
+    try {
+      await browserUserEvent.hover(dev);
+      expect(dev.matches(':hover')).toBe(true);
+      const paint = readPresetStyles(() => ({
+        actual: getComputedStyle(dev).backgroundColor,
+        expected: getComputedStyle(reference).backgroundColor,
+      }));
+      expect([paint.shadcnLight.actual, paint.shadcnDark.actual]).toEqual([
+        paint.shadcnLight.expected,
+        paint.shadcnDark.expected,
+      ]);
+    } finally {
+      reference.remove();
+      dev.style.removeProperty('transition');
+    }
   },
 };
