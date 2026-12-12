@@ -15,6 +15,7 @@ import { BusinessDirectoriesCardTitle } from './DirectoriesCardTitle';
 import { DirectoriesCardDivergences } from './DirectoriesCardDivergences';
 import { DirectoriesCardStatusText } from './DirectoriesCardStatusText';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
+import { translationService } from '@services/translation.service';
 
 export type BusinessDirectoriesCardProps = DirectoriesListCardProps & {
   /**
@@ -22,10 +23,17 @@ export type BusinessDirectoriesCardProps = DirectoriesListCardProps & {
    * header, "View listing" at the top left below it, the key fields as a Field | Status table.
    */
   layout?: 'panel' | 'cards';
+  showDetailsLabel?: string;
+  hideDetailsLabel?: string;
 };
 
 export const BusinessDirectoriesCard = (props: BusinessDirectoriesCardProps) => {
-  const { layout = 'panel', ...directory } = props;
+  const {
+    layout = 'panel',
+    showDetailsLabel = translationService.get('Show directory details').value,
+    hideDetailsLabel = translationService.get('Hide directory details').value,
+    ...directory
+  } = props;
   const { partners, status, divergences, statusDetails } = directory;
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const isCardsLayout = layout === 'cards';
@@ -40,7 +48,7 @@ export const BusinessDirectoriesCard = (props: BusinessDirectoriesCardProps) => 
     <Button
       shape={'round'}
       testId={'business-directory-card-toggle'}
-      ariaLabel={isOpen ? 'Hide directory details' : 'Show directory details'}
+      ariaLabel={isOpen ? hideDetailsLabel : showDetailsLabel}
       type={isCardsLayout ? ButtonTypes.muted : ButtonTypes.default}
       size={isCardsLayout ? ButtonSizes.small : ButtonSizes.medium}
       iconLeft={isOpen ? IconNames.caretUp : IconNames.caretDown}

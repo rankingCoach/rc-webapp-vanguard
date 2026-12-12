@@ -17,6 +17,41 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
 
+### Added
+
+* Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
+
+### Exports
+
+* **Closed export map:** `package.json` `exports` lists every supported path explicitly, with no wildcard (see the breaking
+change above). A gate keeps the map closed by shape: every key must be the root, a named subpath, a shipped stylesheet,
+`./style.css` or `./package.json`, and must point at its own forwarder or stylesheet. No key may name `dist`, `types` or
+a chunk.
+* **Component subpaths:** `@rankingcoach/vanguard/<Dir>` per exported component directory, and `/helpers`, `/hooks`,
+`/config` and `/_internal`. Each forwarder re-exports the same chunk as the root barrel, so a subpath import and a root
+import share one module instance.
+* **Common subpaths:** `@rankingcoach/vanguard/common/<Name>` for every `src/common` folder. A folder with an `index.ts`
+publishes that barrel. Otherwise the subpath publishes the component file plus the side modules consumers import next to
+it, for example:
+  * `common/AIBudgetEnd`: `aiBudgetExceededMessage`;
+  * `common/QrCodeSvg`: `buildQrCodeModuleRows`;
+  * `common/EntityListPage`: `EntityListError`, `Pager`, `useDebouncedValue`, `useInfiniteAccumulator`,
+    `useInfiniteScrollSentinel`, the OData filter helpers, `EntityListLayout`, `PaginationConfig`;
+  * `common/FlatPage`: `FlatPageSection`, `FlatPageBackLink`;
+  * `common/StatisticsBoard`: `StatisticsBoardItem`.
+
+  Generic hooks stay on their owning folder's subpath (`useReducedMotion` on `common/AgentFace`); they add no root names.
+In the WebReputationVsCompetitors barrel the loading view is `WebReputationVsCompetitorsLoading`.
+* **Stylesheets:** CSS modules that consumers import ship compiled:
+  * `common/LiteralModalHeader/LiteralModalHeader.module.scss`;
+  * the two ListingsUpsell `.module.scss` files.
+
+  Two mixin partials ship for Sass `@import`: `common/SurfaceCard/surface-card.scss` (`surface-card`) and
+`common/FileDrop/file-drop-target.scss` (`ado-input-file-drop-target-ring`, `ado-input-file-drag-over-ring`). Write the
+`.scss` extension, because the export key is exact. Vanguard's own spacings and design-language partials sit behind a
+namespaced `@use`, so the importing file gains only the mixins.
+* **Not exported in 5.0:** AIAssistantPanel and AutocompleteWithAnchor, which were reachable only through `./dist/*`.
+
 ### Migration CLI
 
 * The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review.

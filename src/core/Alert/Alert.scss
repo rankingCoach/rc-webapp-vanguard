@@ -81,3 +81,13 @@ $alert-tones: (
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .Alert-container .rc-alert {
+  [data-slot='text'] {
+    font-family: var(--text-typeface, system-ui);
+  }
+
+  &.rc-alert-danger [data-slot='text'] {
+    --vanguard-alert-text-color: var(--e900, var(--dl-err-fg));
+  }
+}

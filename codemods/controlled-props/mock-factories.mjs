@@ -6,7 +6,7 @@ const NATIVE_DOUBLES = {
   Input: { tag: 'input', attribute: 'onChange', reason: 'input-change' },
   Textarea: { tag: 'textarea', attribute: 'onChange', reason: 'input-change' },
   Select: { tag: 'select', attribute: 'onChange', reason: 'input-change', cancelable: true },
-  CheckBox: { tag: 'button', attribute: 'onClick', reason: 'press', cancelable: true },
+  CheckBox: { tag: 'button', attribute: 'onClick', reason: 'press', cancelable: true, spaceActivation: true },
   Tabs: { tag: 'button', attribute: 'onClick', reason: 'item-press', cancelable: true },
 };
 
@@ -98,11 +98,12 @@ const selectOptions = (fn, element, references) => {
   return binding.name.text;
 };
 
-const nativeHandler = (kind, callback, taken, { value, event, options, typed } = {}) => {
+const nativeHandler = (kind, callback, taken, { value, event, options, typed, keyboard } = {}) => {
   event ??= usableName('event', taken);
   value ??= `${event}.currentTarget.value`;
-  const source = kind.attribute === 'onClick' ? 'mouse' : 'virtual';
-  const details = `{ reason: '${kind.reason}', event: ${event}.nativeEvent, source: '${source}'`;
+  let source = kind.attribute === 'onClick' ? "'mouse'" : "'virtual'";
+  if (kind.spaceActivation) source = keyboard ? "'keyboard'" : `${event}.detail > 0 ? 'mouse' : 'virtual'`;
+  const details = `{ reason: '${kind.reason}', event: ${event}.nativeEvent, source: ${source}`;
   if (!kind.cancelable) return `(${event}) => ${callback}?.(${value}, ${details} })`;
   const canceled = usableName('canceled', taken);
   const cancel = `let ${canceled} = false;`;
@@ -115,7 +116,10 @@ const nativeHandler = (kind, callback, taken, { value, event, options, typed } =
       `String(${candidate}.value) === ${event}.currentTarget.value); ` +
       `if (!${option}) return; ${cancel} ${callback}?.(${option}.value, ${cancellableDetails}, option: ${option} }); }`;
   }
-  return `(${event}) => { ${cancel} ${callback}?.(${value}, ${cancellableDetails} }); }`;
+  const preventNativeClick = keyboard
+    ? `if (${event}.key !== ' ' || ${event}.defaultPrevented || ${event}.currentTarget.disabled) return; ${event}.preventDefault(); `
+    : '';
+  return `(${event}) => { ${preventNativeClick}${cancel} ${callback}?.(${value}, ${cancellableDetails} }); }`;
 };
 
 const directHandler = (fn, binding, kind, component, references, sameBindingInScope) => {
@@ -142,7 +146,7 @@ const directHandler = (fn, binding, kind, component, references, sameBindingInSc
   const type = element.attributes.properties.find((attr) => ts.isJsxAttribute(attr) && literalName(attr.name) === 'type');
   if (!checked || !ts.isIdentifier(checked.name) || checked.initializer || !sameBindingInScope(checked.name, ref) ||
       !type?.initializer || !ts.isStringLiteral(type.initializer) || type.initializer.text !== 'button') return undefined;
-  return { expression: ref, value: `!${checked.name.text}` };
+  return { expression: ref, element, value: `!${checked.name.text}` };
 };
 
 const factoryPlan = (factory, component, specifier, handler, references, sameBindingInScope, typed) => {
@@ -178,6 +182,9 @@ const factoryPlan = (factory, component, specifier, handler, references, sameBin
   const spreadUses = !previous && ts.isIdentifier(rest.name) ? references(fn.body, rest.name) : [];
   const spread = spreadUses.length === 1 ? nativeSpread(spreadUses[0], kind) : undefined;
   if (!plan && !spread) return fail('mock-handler-use-unresolved');
+  if (kind.spaceActivation && plan.element.attributes.properties.some((attr) =>
+    ts.isJsxSpreadAttribute(attr) || literalName(attr.name) === 'onKeyUp' || literalName(attr.name) === 'onKeyUpCapture',
+  )) return fail('mock-checkbox-keyboard-unresolved');
   const options = component === 'Select' && selectOptions(fn, plan?.element ?? spread.parent.parent, references);
   if (component === 'Select' && !options) return fail('mock-select-option-mapping-unresolved');
   const types = planPropType(param, specifier, component, handler, spread);
@@ -185,10 +192,17 @@ const factoryPlan = (factory, component, specifier, handler, references, sameBin
   const callback = usableName(handler.to, fn);
   const binding = callback === handler.to ? callback : `${handler.to}: ${callback}`;
   const text = nativeHandler(kind, callback, fn, { ...plan, options, typed });
-  return previous
-    ? [...types, replace(previous, binding), replace(plan.expression, text)]
-    : [...types, { start: rest.getStart(), end: rest.getStart(), text: `${binding}, ` },
-        { start: spread.getEnd(), end: spread.getEnd(), text: ` ${kind.attribute}={${text}}` }];
+  if (previous) {
+    const edits = [...types, replace(previous, binding), replace(plan.expression, text)];
+    if (kind.spaceActivation) {
+      const afterClick = plan.expression.parent.parent.getEnd();
+      const onKeyUp = nativeHandler(kind, callback, fn, { ...plan, keyboard: true });
+      edits.push({ start: afterClick, end: afterClick, text: ` onKeyUp={${onKeyUp}}` });
+    }
+    return edits;
+  }
+  return [...types, { start: rest.getStart(), end: rest.getStart(), text: `${binding}, ` },
+    { start: spread.getEnd(), end: spread.getEnd(), text: ` ${kind.attribute}={${text}}` }];
 };
 
 export const migrateMockFactories = (sf, { packageNames, only, report, getChecker, referencesTo }) => {

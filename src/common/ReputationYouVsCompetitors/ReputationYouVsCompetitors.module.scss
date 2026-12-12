@@ -1,0 +1,147 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  gap: $x2;
+  width: 100%;
+  height: 100%;
+
+  .rankings {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+.footer {
+  padding-top: $x3;
+}
+
+.placeholder {
+  margin-bottom: $x6;
+}
+
+.body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: $x2;
+  width: 100%;
+
+  .comparison {
+    width: 30%;
+    flex: 1;
+  }
+
+  .topSources {
+    width: 70%;
+  }
+
+  &.noReviewSources {
+    justify-content: center;
+
+    .comparison {
+      width: auto;
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+  }
+
+  &.onlyReviewSources {
+    justify-content: center;
+
+    .topSources {
+      width: 100%;
+    }
+  }
+}
+
+.rankingContainer {
+  display: inline-block;
+  padding: $x1 0;
+
+  :global(.rc-text) {
+    :global(#rank_badge) {
+      font-weight: bold;
+      position: relative;
+      width: $x4;
+      height: $x4;
+      display: inline-block;
+      margin-left: $x0_5;
+      margin-right: $x0_5;
+      z-index: 0;
+
+      &:after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        border: $x0_25 solid var(--fn-bg-var, var(--dl-surface-variant, Canvas));
+        background: var(--fn-brd-gl, var(--dl-line, GrayText));
+        border-radius: 50%;
+        width: $x4;
+        height: $x4;
+        left: 0;
+        top: -$x0_25;
+      }
+
+      &:before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 60% 20% -20%;
+        background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov, ButtonFace));
+        clip-path: polygon(0% 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+      }
+    }
+  }
+}
+
+.goldenRank {
+  :global(.rc-text) {
+    :global(#rank_badge) {
+      &:after {
+        border: $x0_25 solid var(--a2400, var(--dl-hi-strong, #8c6500));
+        background: var(--a2500, var(--dl-hi, #ffb800));
+      }
+
+      &:before {
+        background: var(--w400, var(--dl-hi-strong, #8c6500));
+      }
+    }
+  }
+}
+
+// Design language (GST-50): the rank is the accent disc with white digits, without the ribbon tail; the card shows
+// review stars, so the gold of the first place may not sit in it either (GEN rule 13).
+.rankingContainer.rankingContainer {
+  @include design-language {
+    :global(.rc-text) :global(#rank_badge) {
+      color: var(--button-primary-text-color, var(--vgk-button-primary-ink, #ffffff));
+
+      &::after {
+        border-color: transparent;
+        background: var(--dl-accent);
+      }
+
+      &::before {
+        display: none;
+      }
+    }
+  }
+}
+
+.rankingText {
+  margin-bottom: $x1;
+  display: block;
+  width: 100%;
+}

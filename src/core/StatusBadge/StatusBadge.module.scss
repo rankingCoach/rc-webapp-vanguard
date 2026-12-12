@@ -180,3 +180,11 @@ $status-badge-tones: (
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {
+  border: 1px solid var(--fn-divider-gl, var(--dl-line));
+
+  [data-slot='text'] {
+    font-family: var(--text-typeface, system-ui);
+  }
+}

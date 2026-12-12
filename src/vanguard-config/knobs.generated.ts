@@ -21,6 +21,7 @@ export type VanguardKnobId =
   | 'flatPage.backLink'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
+  | 'dl.fontSans'
   | 'dl.accentFallback'
   | 'dl.fg'
   | 'dl.fgMuted'
@@ -533,6 +534,8 @@ export type VanguardKnobId =
   | 'checkBox.radius'
   | 'checkBox.focusRing'
   | 'checkBox.disabledBorderColor'
+  | 'checkBox.uncheckedFill'
+  | 'checkBox.checkedInk'
   | 'slider.railFill'
   | 'slider.trackFill'
   | 'slider.trackHoverFill'
@@ -671,6 +674,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.focusRingWidth': '--vgk-button-focus-ring-width',
   'button.focusRingOffset': '--vgk-button-focus-ring-offset',
   'dl.accent': '--dl-accent',
+  'dl.fontSans': '--dl-font-sans',
   'dl.accentFallback': '--dl-accent-fallback',
   'dl.fg': '--dl-fg',
   'dl.fgMuted': '--dl-fg-muted',
@@ -1180,6 +1184,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'checkBox.radius': '--vgk-check-box-radius',
   'checkBox.focusRing': '--vgk-check-box-focus-ring',
   'checkBox.disabledBorderColor': '--vgk-check-box-disabled-border-color',
+  'checkBox.uncheckedFill': '--vgk-check-box-unchecked-fill',
+  'checkBox.checkedInk': '--vgk-check-box-checked-ink',
   'slider.railFill': '--vgk-slider-rail-fill',
   'slider.trackFill': '--vgk-slider-track-fill',
   'slider.trackHoverFill': '--vgk-slider-track-hover-fill',

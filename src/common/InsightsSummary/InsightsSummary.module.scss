@@ -1,0 +1,27 @@
+@import '@styles/media-mixins';
+@import '@styles/spacings';
+@import '@styles/design-language';
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: $x3 0 $x5 0;
+    max-width: 100%;
+    gap:$x2;
+
+    @include media('<mobile') {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    // Design language (SWP-56 note 7): the six figures fill the card (its padding), three per row, 24 between rows.
+    @include design-language {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: $x3 $x2;
+        padding: 0;
+
+        @include media('<mobile') {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}

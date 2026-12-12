@@ -205,3 +205,8 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .vanguard-switch .vanguard-switch-input:disabled {
+  background-color: var(--button-primary-disabled-background-color, var(--dl-line));
+  border: 1px solid var(--button-primary-disabled-background-color, var(--dl-line));
+}

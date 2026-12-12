@@ -181,7 +181,7 @@
  
    .button-text,
    .button-icon {
-     font-family: var(--buttons-typeface);
+     font-family: var(--buttons-typeface, var(--dl-font-sans));
      font-size: var(--label-height);
      // Taller than the label so accents (Î, Ä) and descenders (g, Ș) aren't clipped by overflow: hidden;
      // the button height comes from --label-height, so the extra 7px overflows into the padding, centred.

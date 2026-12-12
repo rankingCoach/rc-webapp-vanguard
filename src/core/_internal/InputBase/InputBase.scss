@@ -107,7 +107,7 @@
    */
 
   .MuiOutlinedInput-root {
-    font-family: var(--text-typeface);
+    font-family: var(--text-typeface, var(--dl-font-sans));
     font-weight: var(--theme-weight-regular);
     padding: unset;
     font-size: 16px;
@@ -191,7 +191,7 @@
 
     .vanguard-input-highlights {
       color: transparent;
-      font-family: var(--text-typeface);
+      font-family: var(--text-typeface, var(--dl-font-sans));
       font-weight: var(--theme-weight-regular);
       font-size: 16px;
       line-height: 24px;
@@ -599,13 +599,72 @@
   }
 }
 
+body[data-design-language='shadcn'] .vanguard-input {
+  --vanguard-field-secondary-ink: var(--fn-fg-light, var(--dl-fg-muted));
+  --vanguard-field-error-ink: var(--e500, var(--dl-err-fg));
+
+  .MuiInputLabel-root {
+    color: var(--vanguard-field-secondary-ink);
+
+    &.Mui-focused {
+      color: var(--fn-fg-cta, var(--dl-fg));
+
+      &.Mui-error {
+        color: var(--vanguard-field-error-ink);
+      }
+    }
+  }
+
+  &.vanguard-label-outer,
+  &.vanguard-label-hidden {
+    .MuiInputLabel-root {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
+
+  .vanguard-input-label-optional {
+    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+  }
+
+  .vanguard-input-bottom-container {
+    color: var(--vanguard-field-secondary-ink);
+
+    .vanguard-input-info-text {
+      color: var(--text-color, inherit);
+    }
+  }
+
+  .MuiSelect-select {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .MuiSelect-icon:not(.vanguard-input-select-chevron) {
+    color: var(--dl-fg-muted);
+  }
+
+  .vanguard-input-select-chevron .vg-styled-svg path {
+    fill: var(--vanguard-field-secondary-ink);
+  }
+
+  :is(.MuiAutocomplete-clearIndicator, .MuiAutocomplete-popupIndicator) .vg-styled-svg path {
+    fill: var(--n400, var(--dl-fg-muted));
+  }
+}
+
 // Shadcn fields use the same controls and floating labels with an explicit border.
 body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   --vanguard-field-font-size: var(--vgk-field-font-size, 16px);
   --vanguard-field-line-height: var(--vgk-field-line-height, 24px);
 
-  &:not(.vanguard-input-loading) :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
-    color: var(--fn-fg, var(--dl-fg));
+  &:not(.vanguard-input-loading) {
+    :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+
+    .MuiOutlinedInput-input.Mui-disabled {
+      color: var(--vanguard-field-secondary-ink);
+      -webkit-text-fill-color: currentColor;
+    }
   }
 
   @media (width < 768px) {
@@ -637,7 +696,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
 
     .MuiOutlinedInput-input::placeholder {
       // InputBase's classic placeholder rule also marks its color important.
-      color: var(--vgk-field-placeholder-color, var(--dl-fg-muted)) !important;
+      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-color, var(--dl-fg-muted))) !important;
       opacity: 1;
     }
 

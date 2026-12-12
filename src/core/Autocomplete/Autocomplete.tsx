@@ -105,6 +105,7 @@ export type AutocompleteProps = {
     | 'options'
     | 'multiple'
     | 'filterOptions'
+    | 'getOptionDisabled'
     | 'onKeyUp'
     | 'onKeyDown'
     | 'autoHighlight'

@@ -22,7 +22,7 @@
 .MuiDrawer-paper:where([data-vg-core]) {
   color: rgba(0, 0, 0, 0.87);
   transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--Paper-shadow);
+  box-shadow: var(--Paper-shadow, var(--vgk-drawer-paper-shadow, none));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -33,7 +33,7 @@
   position: fixed;
   top: 0;
   outline: 0;
-  background-color: var(--fn-bg-surface);
+  background-color: var(--fn-bg-surface, var(--dl-background, transparent));
   background-image: none;
 }
 
