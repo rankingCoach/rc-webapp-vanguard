@@ -1,12 +1,42 @@
 import { render } from '@test-utils/test-utils';
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Tabs } from './Tabs';
 import { Tab } from './Tab/Tab';
 import { TabPanel } from './TabPanel/TabPanel';
 
 describe('Tabs data-slot contract', () => {
+  it.each([
+    ['classic', null, false],
+    ['designLanguage', '', false],
+    ['default', 'shadcn', true],
+  ] as const)('handles a selected standalone disabled tab in the %s look', (_look, attr, nativeDisabled) => {
+    const body = document.body;
+    const previous = body.getAttribute('data-design-language');
+    if (attr === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', attr);
+
+    try {
+      const onClick = vi.fn();
+      const { getByRole } = render(<Tab label="Standalone" disabled selected onClick={onClick} />);
+      const button = getByRole('tab', { name: 'Standalone' });
+      button.click();
+      expect({
+        disabled: button.hasAttribute('disabled'),
+        tabIndex: button.tabIndex,
+        clicks: onClick.mock.calls.length,
+      }).toEqual({
+        disabled: nativeDisabled,
+        tabIndex: nativeDisabled ? -1 : 0,
+        clicks: nativeDisabled ? 0 : 1,
+      });
+    } finally {
+      if (previous === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', previous);
+    }
+  });
+
   it('slots the wrapper, consumer root, scroller, list, tab and panel', () => {
     const { container } = render(
       <Tabs className={'mine'} wrapperClassName={'outer'} tabs={[{ label: 'One', component: 'Panel' }]} />,
