@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { Select as WordPressSelect } from '../../wordpress/Select';
@@ -29,6 +30,59 @@ it('reports a pointer selection with the option value, metadata and original DOM
     expect.objectContaining({ reason: 'item-press', source: 'mouse', event: click, option: options[1] }),
   );
   expect(screen.getByRole('combobox')).toHaveTextContent('Banana');
+});
+
+it.each(['SelectProps', 'slotProps.select'])('keeps selection working while %s associates an error with the combobox', async (path) => {
+  const onValueChange = vi.fn();
+  const onOpen = vi.fn();
+  const onClose = vi.fn();
+  const onMouseDown = vi.fn();
+  const consumerSelect = {
+    onOpen,
+    onClose,
+    SelectDisplayProps: { onMouseDown, 'aria-invalid': true, 'aria-describedby': 'saved-budget-error' },
+  };
+  const textFieldProps = path === 'SelectProps'
+    ? { error: true, SelectProps: consumerSelect }
+    : { error: true, slotProps: { select: () => consumerSelect } };
+  const user = userEvent.setup();
+  const SavedBudget = () => {
+    const [value, setValue] = useState<string | number>('');
+    return (
+      <>
+        <Select
+          label="Saved budget"
+          required
+          options={options}
+          value={value}
+          valueAsDefaultValue={false}
+          onValueChange={(next, details) => {
+            onValueChange(next, details);
+            setValue(next);
+          }}
+          textFieldProps={value === '' ? textFieldProps : undefined}
+        />
+        {value === '' && <div id="saved-budget-error">Choose a saved budget</div>}
+      </>
+    );
+  };
+  render(<SavedBudget />);
+  const combo = screen.getByRole('combobox', { name: /Saved budget/ });
+  expect(combo).toHaveAttribute('aria-invalid', 'true');
+  expect(combo).toHaveAccessibleDescription('Choose a saved budget');
+  fireEvent.mouseDown(combo);
+  const option = within(await screen.findByRole('listbox')).getByRole('option', { name: 'Banana' });
+  await user.click(option);
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith(
+    'banana',
+    expect.objectContaining({ reason: 'item-press', source: 'mouse', event: expect.any(MouseEvent), option: options[1] }),
+  );
+  expect(onOpen).toHaveBeenCalledTimes(1);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(onMouseDown).toHaveBeenCalledTimes(1);
+  expect(combo).toHaveTextContent('Banana');
+  expect(combo).not.toHaveAttribute('aria-invalid');
+  expect(screen.queryByText('Choose a saved budget')).not.toBeInTheDocument();
 });
 
 it('reports Enter on an open option with the original keyboard event', async () => {
