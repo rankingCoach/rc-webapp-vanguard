@@ -1,5 +1,21 @@
 {
-  "$comment": "Dark-ready contract gate (c), seeded on release a00b040a from the dark-ready audit (5c61e129) as the scanner in _dark-contract.spec.ts finds it: `knobs` = token knobs whose default-look value holds a fixed colour (hex, rgb()/hsl(), white/black, channel list; fixed or in a var() fallback) and have no `dark` pair; `sass` = switch-scoped declarations with a fixed colour outside a --vgk-* knob read, one row per source line, keyed by the SCSS file that wrote it. Intentional transparency is not debt. Only shrinks: pair the knob (registry `dark`: light-dark(); raw channel lists add `channels: true`: scheme-scoped rules), read a paired role, or mark a row that keeps one colour in both schemes on purpose (knob `darkFixed: <reason>`, registry `darkFixedSass` row -> reason; listed in dark-scheme.generated.md), then delete the line.",
+  "$comment": "Dark-ready contract gate (c), seeded on release a00b040a from the dark-ready audit (5c61e129) as the scanner in _dark-contract.spec.ts finds it: `knobs` = token knobs whose default-look value holds a fixed colour (hex, rgb()/hsl(), white/black, channel list; fixed or in a var() fallback) and have no `dark` pair; `sass` = switch-scoped declarations with a fixed colour outside a --vgk-* knob read, one row per source line, keyed by the SCSS file that wrote it. Intentional transparency is not debt. Only shrinks: pair the knob (registry `dark`: light-dark(); raw channel lists add `channels: true`: scheme-scoped rules), read a paired role, or mark a row that keeps one colour in both schemes on purpose (knob `darkFixed: <reason>`, registry `darkFixedSass` row -> reason; listed in dark-scheme.generated.md), then delete the line. R1-22: `unreadPairs` = paired knobs no compiled CSS or product code reads (directly or via a read token alias) and with no `hostReaders` note; `samePaintPairs` = pairs whose light and dark paint the same colour after normalisation. Sass keys name one declaration: `<file> :: <decl>`, or `<file> :: <decl> #n` when the file writes that declaration n>1 times.",
   "knobs": [],
-  "sass": []
+  "sass": [],
+  "unreadPairs": [
+    "dl.dataAltStrong",
+    "dl.scoreBad",
+    "dl.scoreBadFg",
+    "dl.scoreExcellent",
+    "dl.scoreExcellentFg",
+    "dl.scoreGood",
+    "dl.scoreGoodFg",
+    "dl.scoreStable",
+    "dl.scoreStableFg",
+    "dl.scoreUnstable",
+    "dl.scoreUnstableFg",
+    "dl.shellMutedFallback",
+    "dl.tintPress"
+  ],
+  "samePaintPairs": []
 }
