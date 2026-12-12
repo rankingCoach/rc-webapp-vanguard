@@ -104,8 +104,12 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
-  --ai-assistant-writing-ink: var(--dl-data-alt);
-  --ai-assistant-muted-ink: var(--dl-fg-muted);
+  // Capture host ink before the panel supplies local defaults for these tokens.
+  .portal {
+    --ai-assistant-host-writing-ink: var(--a1500);
+    --ai-assistant-host-caption-ink: var(--n400);
+    --ai-assistant-host-option-ink: var(--n500);
+  }
 
   .container,
   .dropdown {
@@ -117,6 +121,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .container {
+    --a1500: var(--ai-assistant-host-writing-ink, var(--dl-data-alt));
+    --n400: var(--ai-assistant-host-caption-ink, var(--dl-fg-muted));
+    --n500: var(--ai-assistant-host-option-ink, var(--dl-fg-muted));
+
     border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--dl-data-alt)));
   }
 
