@@ -130,10 +130,14 @@ export const safeAnchorAttributes = ({ href, target, rel }: { href?: string; tar
   return kept;
 };
 
-/** Keeps the allowed text-formatting declarations of a style attribute; undefined when none is left. */
+/**
+ * Keeps the allowed text-formatting declarations of a style attribute; undefined when none is left. CSS comments
+ * (an unclosed one runs to the end, as in CSS) become a space before the split (review 34 F4): a comment separates
+ * tokens, so `co`, a comment, `lor` stays two words, and `url`, a comment, `(` still reads as `url (`.
+ */
 const safeStyle = (value: string) => {
   const declarations: string[] = [];
-  for (const declaration of value.split(';')) {
+  for (const declaration of value.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, ' ').split(';')) {
     const colon = declaration.indexOf(':');
     if (colon < 0) continue;
     const property = declaration.slice(0, colon).trim().toLowerCase();
