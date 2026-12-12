@@ -122,3 +122,38 @@ export const DisabledCheckedAndLabelPaint: Story = {
     }
   },
 };
+
+export const DisabledCheckedAndMixedFill: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-hostless-checkboxes>
+      <style>{'[data-hostless-checkboxes] .vanguard-checkbox { transition: none; }'}</style>
+      <CheckBox testId="disabled-checked" label="Checked and disabled" defaultChecked disabled />
+      <CheckBox testId="disabled-mixed" label="Mixed and disabled" defaultChecked intermediate disabled />
+      <span data-testid="fill" style={{ backgroundColor: 'var(--vgk-check-box-accent)' }} />
+      <span data-testid="ink" style={{ color: 'var(--vgk-check-box-checked-ink)' }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const controls = ['disabled-checked', 'disabled-mixed'].map((name) => canvas.getByTestId(name));
+    const square = (control: HTMLElement) => control.querySelector('.vanguard-checkbox')!;
+    const glyph = (control: HTMLElement) => square(control).querySelector('svg path');
+    await waitFor(() => {
+      controls.forEach((control) => expect(glyph(control)).toBeTruthy());
+    });
+    const read = () => ({
+      actual: controls.map((control) => [
+        getComputedStyle(square(control)).backgroundColor,
+        getComputedStyle(glyph(control)!).fill,
+      ]),
+      expected: controls.map(() => [
+        getComputedStyle(canvas.getByTestId('fill')).backgroundColor,
+        getComputedStyle(canvas.getByTestId('ink')).color,
+      ]),
+    });
+    const { shadcnLight, shadcnDark } = readPresetStyles(read);
+    expect(shadcnLight.actual).toEqual(shadcnLight.expected);
+    expect(shadcnDark.actual).toEqual(shadcnDark.expected);
+  },
+};
