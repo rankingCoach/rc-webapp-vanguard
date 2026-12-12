@@ -692,7 +692,7 @@
     --vgk-action-bar-button-height: 36px;
     --vgk-action-bar-title-weight: 500;
     --vgk-loader-disc-surface: var(--dl-surface);
-    --vgk-loader-disc-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --vgk-loader-disc-shadow: var(--dl-sh-pop);
     --vgk-loading-modal-title-color: var(--dl-fg);
     --vgk-loading-modal-message-color: var(--dl-fg-muted);
     --vgk-standard-modal-message-color: var(--dl-fg-muted);
