@@ -399,6 +399,63 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .highlightedKeyword {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  .h1,
+  .h2,
+  .h3 {
+    color: var(--heading-color, var(--dl-fg));
+  }
+
+  .link {
+    color: var(--fn-fg-cta, var(--dl-accent));
+  }
+
+  .quote {
+    color: var(--fn-fg, var(--dl-fg));
+    border-left-color: var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .textCode,
+  .code,
+  .code:before,
+  .tableCellHeader:where(:not(.tableCellSelected)),
+  .tableCellActionButton {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .code:before {
+    border-right: 1px solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .code:before,
+  .tokenPunctuation {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .tableCell,
+  .listItemUnchecked:before {
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .tableCellActionButton {
+    color: var(--fn-fg, var(--dl-fg));
+
+    &:hover {
+      background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+    }
+  }
+
+  .characterLimit {
+    background-color: var(--e500, var(--dl-err-soft)) !important;
+  }
+
+  .layoutItem {
+    border: 1px dashed var(--fn-brd-gl, var(--dl-line));
+  }
+
   .tableSelected,
   .embedBlockFocus {
     outline-color: var(--dl-accent);

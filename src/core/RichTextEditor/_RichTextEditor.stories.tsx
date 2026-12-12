@@ -1,9 +1,11 @@
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { expect, fireEvent, fn, mocked, userEvent, waitFor, within } from 'storybook/test';
 import { RichTextEditor } from './RichTextEditor';
+import styles from './RichTextEditor.module.scss';
+import toolbarStyles from './RteToolbar/RteToolbar.module.scss';
 import { LexicalTheme } from './LexicalTheme/LexicalTheme';
 import { richTextEditorStore } from './stories/bootstrap/richtexteditor.test.slice';
 import { Story } from './stories/_RichTextEditor.default';
@@ -94,6 +96,56 @@ export const PresetTableSelection: Story = {
     expect(readPresetStyles(() => getComputedStyle(table).outlineColor)).toEqual({
       designLanguageLight: 'rgb(18, 52, 86)', designLanguageDark: 'rgb(18, 52, 86)',
       shadcnLight: 'oklch(0.205 0 0)', shadcnDark: 'oklch(0.922 0 0)',
+    });
+  },
+};
+
+export const HostlessEditorPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <RichTextEditor defaultValue={[
+      '<h2>Project notes</h2>',
+      '<p><a href="https://example.test/reference">Reference link</a></p>',
+      '<blockquote>Quoted text</blockquote>',
+      '<table><tbody><tr><th>Table label</th></tr></tbody></table>',
+    ].join('')} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByRole('heading', { name: 'Project notes' });
+    const link = canvas.getByRole('link', { name: 'Reference link' });
+    const cell = canvas.getByRole('columnheader', { name: 'Table label' });
+    const quote = canvas.getByText('Quoted text').closest('blockquote')!;
+    const scroller = heading.closest<HTMLElement>(`.${styles.scroller}`)!;
+    const toolbarButton = canvas.getByText('B', { exact: true }).closest<HTMLElement>(`.${toolbarStyles.button}`)!;
+    scroller.style.transition = 'none';
+    toolbarButton.style.transition = 'none';
+    const read = () => [
+      getComputedStyle(scroller).backgroundColor, getComputedStyle(scroller).borderTopColor,
+      getComputedStyle(heading).color, getComputedStyle(link).color,
+      getComputedStyle(quote).borderLeftColor, getComputedStyle(cell).backgroundColor, getComputedStyle(cell).borderTopColor,
+      getComputedStyle(toolbarButton).color,
+    ];
+    const observed = readPresetStyles(read);
+    expect(observed.shadcnLight).toEqual([
+      'oklch(1 0 0)', 'oklch(0.922 0 0)', 'oklch(0.145 0 0)', 'oklch(0.205 0 0)',
+      'oklch(0.922 0 0)', 'oklch(0.97 0 0)', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)',
+    ]);
+    expect(observed.shadcnDark).toEqual([
+      'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.985 0 0)', 'oklch(0.922 0 0)',
+      'oklch(1 0 0 / 0.1)', 'oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)',
+    ]);
+    const wrapper = canvas.getByTestId('RichTextEditor');
+    for (const [name, value] of Object.entries({
+      '--fn-bg-surface': '#123456', '--fn-brd-gl': '#234567', '--heading-color': '#345678',
+      '--fn-fg-cta': '#456789', '--fn-bg-var': '#56789a', '--fn-fg-light': '#6789ab',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = [
+      'rgb(18, 52, 86)', 'rgb(35, 69, 103)', 'rgb(52, 86, 120)', 'rgb(69, 103, 137)',
+      'rgb(35, 69, 103)', 'rgb(86, 120, 154)', 'rgb(35, 69, 103)', 'rgb(103, 137, 171)',
+    ];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: hosted, designLanguageDark: hosted, shadcnLight: hosted, shadcnDark: hosted,
     });
   },
 };
