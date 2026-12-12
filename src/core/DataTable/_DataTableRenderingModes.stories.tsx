@@ -1,3 +1,4 @@
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { CSSProperties } from 'react';
 import { expect, within } from 'storybook/test';
@@ -140,6 +141,7 @@ export const ModernDarkSelection = {
         <DataTableBody>
           <DataTableRow selected><DataTableCell>Selected</DataTableCell><DataTableCell>Selected content</DataTableCell></DataTableRow>
           <DataTableRow><DataTableCell>Unselected</DataTableCell><DataTableCell>Unselected content</DataTableCell></DataTableRow>
+          <DataTableRow hover><DataTableCell>Hover</DataTableCell><DataTableCell>Hover content</DataTableCell></DataTableRow>
         </DataTableBody>
       </DataTable>
     </VanguardThemeProvider>
@@ -178,14 +180,84 @@ export const ModernDarkSelection = {
       canvasElement.style.removeProperty('--fn-fg-light');
     }
 
-    canvasElement.style.setProperty('--dl-tint', 'rgb(240 240 240 / 10%)');
+    const tint = document.body.style.getPropertyValue('--dl-tint');
+    document.body.style.setProperty('--dl-tint', 'rgb(240 240 240 / 10%)');
     try {
       const hostless = readPresetStyles(read).shadcnDark;
       expect.soft(hostless.selected).not.toBe(hostless.normal);
       expect.soft(hostless.pinned).toBe(hostless.normal);
       expect.soft(hostless.layer).toContain(hostless.selected);
+      pixel.clearRect(0, 0, 1, 1);
+      expect.soft(rgb(hostless.selected)[3]).toBeLessThan(255);
     } finally {
-      canvasElement.style.removeProperty('--dl-tint');
+      if (tint) document.body.style.setProperty('--dl-tint', tint);
+      else document.body.style.removeProperty('--dl-tint');
+    }
+  },
+};
+
+export const HostlessDarkRowContrast = {
+  beforeEach: withoutStorybookTheme,
+  render: ModernDarkSelection.render,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const cell = (name: string) => canvas.getByRole('cell', { name: new RegExp(`^${name}$`) });
+    await userEvent.hover(cell('Hover content'));
+    expect(cell('Hover content').closest('tr')?.matches(':hover')).toBe(true);
+
+    const pixel = document.createElement('canvas').getContext('2d')!;
+    const luminance = (element: HTMLElement) => {
+      pixel.clearRect(0, 0, 1, 1);
+      const { backgroundColor, backgroundImage } = getComputedStyle(element);
+      pixel.fillStyle = backgroundColor;
+      pixel.fillRect(0, 0, 1, 1);
+      // A pinned selection uses a solid-color gradient over an opaque cell.
+      const tint = /^linear-gradient\(((?:rgba?|color|oklch)\([^)]*\))/.exec(backgroundImage)?.[1];
+      if (tint) {
+        pixel.fillStyle = tint;
+        pixel.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = Array.from(pixel.getImageData(0, 0, 1, 1).data).map((value) => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (active: HTMLElement, normal: HTMLElement) => {
+      const first = luminance(active);
+      const second = luminance(normal);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+    const read = () => ({
+      selected: contrast(cell('Selected content'), cell('Unselected content')),
+      pinnedSelected: contrast(cell('Selected'), cell('Unselected')),
+      hover: contrast(cell('Hover content'), cell('Unselected content')),
+      pinnedHover: contrast(cell('Hover'), cell('Unselected')),
+    });
+
+    const { shadcnDark: dark, shadcnLight: light } = readPresetStyles(read);
+    expect.soft(light.selected).toBeCloseTo(1.09, 2);
+    expect.soft(light.hover).toBeCloseTo(1.044, 2);
+    expect.soft(dark.selected).toBeGreaterThanOrEqual(1.30);
+    expect.soft(dark.hover).toBeGreaterThanOrEqual(1.11);
+    expect.soft(Math.abs(dark.pinnedSelected - dark.selected)).toBeLessThanOrEqual(0.02);
+    expect.soft(Math.abs(dark.pinnedHover - dark.hover)).toBeLessThanOrEqual(0.02);
+
+    // A hosted default-look table retains the original tint even when the host only supplies a surface.
+    const expected = document.createElement('span');
+    canvasElement.append(expected);
+    canvasElement.style.setProperty('--fn-bg-surface', '#18212f');
+    try {
+      expected.style.backgroundColor = 'var(--dl-tint)';
+      const selected = readPresetStyles(() => contrast(cell('Selected content'), expected)).shadcnDark;
+      expect.soft(selected).toBeCloseTo(1, 3);
+
+      expected.style.backgroundColor = 'color-mix(in srgb, var(--dl-tint) 50%, var(--fn-bg-surface))';
+      const hover = readPresetStyles(() => contrast(cell('Hover content'), expected)).shadcnDark;
+      expect.soft(hover).toBeCloseTo(1, 3);
+    } finally {
+      canvasElement.style.removeProperty('--fn-bg-surface');
+      expected.remove();
     }
   },
 };

@@ -92,6 +92,13 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
     and the same for `dist-wordpress/vanguard.css`; both "identical", 0 `error TS` in the logs.
 11. Report: delete the host sheet rows you ported (rc-webapp follow-up), list rows left.
 
+## Modern DataTable row colors
+
+| Knob | Scope | Browser coverage |
+| --- | --- | --- |
+| `dataTable.selectedRowFill` (`--vgk-data-table-selected-row-fill`) | The hostless default-look dark selection tint. Pinned cells layer it over the opaque surface. | DataTable / Rendering Modes / Hostless Dark Row Contrast |
+| `dataTable.rowHoverFill` (`--vgk-data-table-row-hover-fill`) | The modern hover fallback. The hostless default-look dark value mixes in foreground before applying the existing hover strength. | DataTable / Rendering Modes / Hostless Dark Row Contrast |
+
 ## Dark-ready pairs (default look only)
 
 A token knob with a `dark` field is a scheme pair: the generator emits `light-dark(<default>, <dark>)` under the switch,

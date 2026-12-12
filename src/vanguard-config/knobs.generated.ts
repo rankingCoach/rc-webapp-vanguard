@@ -708,6 +708,7 @@ export type VanguardKnobId =
   | 'dataTable.rowDividerWidth'
   | 'dataTable.lastRowDividerWidth'
   | 'dataTable.rowHoverFill'
+  | 'dataTable.selectedRowFill'
   | 'dataTable.rowHoverStrength'
   | 'table.sortHeight'
   | 'table.sortPadding'
@@ -1417,6 +1418,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dataTable.rowDividerWidth': '--vgk-data-table-row-divider-width',
   'dataTable.lastRowDividerWidth': '--vgk-data-table-last-row-divider-width',
   'dataTable.rowHoverFill': '--vgk-data-table-row-hover-fill',
+  'dataTable.selectedRowFill': '--vgk-data-table-selected-row-fill',
   'dataTable.rowHoverStrength': '--vgk-data-table-row-hover-strength',
   'table.sortHeight': '--vgk-table-sort-height',
   'table.sortPadding': '--vgk-table-sort-padding',

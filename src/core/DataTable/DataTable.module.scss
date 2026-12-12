@@ -215,7 +215,7 @@
     background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
     @include default-look.hover(
       var(--fn-bg-surface, var(--dl-surface)),
-      var(--vgk-data-table-row-hover-fill, transparent),
+      var(--vanguard-data-table-row-hover-fallback, var(--vgk-data-table-row-hover-fill, transparent)),
       var(--vgk-data-table-row-hover-strength, 100%),
       var(--vgk-table-host-dark-hover-ink-mix, 0%)
     );
@@ -224,22 +224,42 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) :where(.table[data-vg-table-rendering="modern"])
   > :is(thead, tbody, tfoot) > .selected > .cell {
-  background: var(--vanguard-data-table-selected-background, var(--dl-tint));
+  --vanguard-data-table-selection-tint: var(--dl-tint);
+  background: var(--vanguard-data-table-selected-background, var(--vanguard-data-table-selection-tint));
+}
+
+// Leave the host selection tint in place when the containing row inherits a host surface.
+@container not style(--fn-bg-surface) {
+  body[data-design-language]:where([data-design-language='shadcn']) :where(.table[data-vg-table-rendering='modern'])
+    > :is(thead, tbody, tfoot) > .selected > .cell {
+    --vanguard-data-table-selection-tint:
+      light-dark(var(--dl-tint), var(--vgk-data-table-selected-row-fill, var(--dl-tint)));
+  }
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .table[data-vg-table-rendering='modern'] {
   --vanguard-data-table-selected-background: initial;
 
+  > :is(thead, tbody, tfoot) > tr.hover:hover > .cell {
+    --vanguard-data-table-host-hover-fallback: color-mix(in oklch, var(--dl-tint) 100%, var(--fn-bg-surface));
+    --vanguard-data-table-row-hover-fallback: light-dark(
+      var(--vgk-data-table-row-hover-fill, transparent),
+      var(--vanguard-data-table-host-hover-fallback, var(--vgk-data-table-row-hover-fill, transparent))
+    );
+  }
+
   // Layer the selection tint over an opaque surface so scrolling rows cannot show through.
   &.sticky-first-column > :is(tbody, tfoot) > .selected > .cell:first-child {
     --vanguard-data-table-selected-background:
-      linear-gradient(var(--dl-tint), var(--dl-tint)) var(--fn-bg-surface, var(--dl-surface));
+      linear-gradient(var(--vanguard-data-table-selection-tint), var(--vanguard-data-table-selection-tint))
+      var(--fn-bg-surface, var(--dl-surface));
   }
 
   &.sticky-first-column > .head > .selected > .cell:first-child,
   &.sticky-header > .head > .selected > .cell {
     --vanguard-data-table-selected-background:
-      linear-gradient(var(--dl-tint), var(--dl-tint)) var(--fn-bg-var, var(--fn-bg-surface, var(--dl-surface)));
+      linear-gradient(var(--vanguard-data-table-selection-tint), var(--vanguard-data-table-selection-tint))
+      var(--fn-bg-var, var(--fn-bg-surface, var(--dl-surface)));
   }
 }
 
