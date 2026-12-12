@@ -8505,11 +8505,12 @@
       "kind": "token",
       "var": "--vgk-radio-button-option-label-weight",
       "description": "Font weight for unselected standard RadioButtonGroup labels. In the default look, the host medium weight supplies the value when the override is unset.",
-      "classic": "400",
-      "default": "400",
+      "classic": "unset",
+      "default": "unset",
       "shadcn": "initial",
+      "overlayOnly": "Only default-look standard group labels read this override. The host medium weight is resolved on the label.",
       "source": {
-        "file": "src/core/RadioButton/RadioButton.scss"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
