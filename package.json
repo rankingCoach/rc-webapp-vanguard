@@ -1098,6 +1098,10 @@
       "types": "./dist/subpaths/common/OnboardingWelcomeAnimation.d.ts",
       "import": "./dist/subpaths/common/OnboardingWelcomeAnimation.js"
     },
+    "./common/OnlineVisibilityReportRankings": {
+      "types": "./dist/subpaths/common/OnlineVisibilityReportRankings.d.ts",
+      "import": "./dist/subpaths/common/OnlineVisibilityReportRankings.js"
+    },
     "./common/OnlineVisibilityReportRankingsTable": {
       "types": "./dist/subpaths/common/OnlineVisibilityReportRankingsTable.d.ts",
       "import": "./dist/subpaths/common/OnlineVisibilityReportRankingsTable.js"
