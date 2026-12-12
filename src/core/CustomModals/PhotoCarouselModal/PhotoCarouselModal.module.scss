@@ -17,3 +17,10 @@
     background-color: rc_transparent(--fn-bg-dark, 0.7);
   }
 }
+
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
+body[data-design-language='shadcn'] .container .carousel-photo {
+  border-right: 1px solid var(--fn-bg-var, var(--dl-surface-variant));
+  border-left: 1px solid var(--fn-bg-var, var(--dl-surface-variant));
+  background-color: rc_transparent(--fn-bg-dark, 0.7, var(--dl-overlay-color));
+}
