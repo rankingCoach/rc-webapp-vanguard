@@ -1,4 +1,4 @@
-import { waitFor, within } from '@testing-library/react';
+import { render as renderView, waitFor, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { appScreen, fireEvent, render } from '@test-utils/test-utils';
 import { ButtonTypes } from '@vanguard/Button/Button';
@@ -176,6 +176,27 @@ describe('classic dismiss slot', () => {
       expect(content.children).toHaveLength(2);
       expect(content.lastElementChild).toHaveAttribute('data-slot', 'info-box-body');
     }
+  });
+
+  it('can enable and clear dismissal after mounting without the prop', async () => {
+    const { rerender } = renderView(<InfoBox description={description} />);
+    const close = () => appScreen.queryByTestId('info-box-cta_button');
+    expect(close()).not.toBeInTheDocument();
+
+    rerender(<InfoBox description={description} dismissible />);
+    expect(close()).toBeEnabled();
+
+    rerender(<InfoBox description={description} />);
+    expect(close()).not.toBeInTheDocument();
+
+    rerender(<InfoBox description={description} dismissible={false} />);
+    await waitFor(() => expect(close()).not.toBeInTheDocument());
+
+    rerender(<InfoBox description={description} dismissible />);
+    await waitFor(() => expect(close()).toBeEnabled());
+
+    rerender(<InfoBox description={description} dismissible={false} />);
+    await waitFor(() => expect(close()).not.toBeInTheDocument());
   });
 
   it('omits the transient 4.0 close button from static markup when dismissal was not requested', () => {
