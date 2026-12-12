@@ -42,7 +42,8 @@ it, for example:
   * `common/EntityListPage`: `EntityListError`, `Pager`, `useDebouncedValue`, `useInfiniteAccumulator`,
     `useInfiniteScrollSentinel`, the OData filter helpers, `EntityListLayout`, `PaginationConfig`;
   * `common/FlatPage`: `FlatPageSection`, `FlatPageBackLink`;
-  * `common/StatisticsBoard`: `StatisticsBoardItem`.
+  * `common/StatisticsBoard`: `StatisticsBoardItem`;
+  * `common/CompetitionChart`: `CompetitionChartScale`, `CompetitionChartAnnotationList`.
 
   Generic hooks stay on their owning folder's subpath (`useReducedMotion` on `common/AgentFace`); they add no root names.
 In the WebReputationVsCompetitors barrel the loading view is `WebReputationVsCompetitorsLoading`.
