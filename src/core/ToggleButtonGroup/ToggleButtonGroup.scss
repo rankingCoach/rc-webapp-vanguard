@@ -213,4 +213,22 @@
     font-size: var(--vgk-toggle-button-group-segmented-label-size, 12px);
     line-height: var(--vgk-toggle-button-group-item-line-height, #{$x2});
   }
+
+  .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root .MuiToggleButton-root {
+    --segmented-pressed: var(--button-muted-inverted-on-dark-background-color, var(--vgk-toggle-button-group-selected-fill, transparent));
+    color: var(--button-muted-text-color, var(--dl-fg-muted));
+
+    &.Mui-selected {
+      background: linear-gradient(var(--segmented-pressed), var(--segmented-pressed)), var(--fn-bg-surface, var(--dl-surface));
+      color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-color, #263349));
+    }
+
+    &.Mui-focusVisible {
+      outline: $x0_25 solid var(--button-muted-focus-outline-color, transparent);
+    }
+
+    &.Mui-disabled {
+      color: var(--button-muted-text-color, var(--dl-fg-muted));
+    }
+  }
 }
