@@ -213,8 +213,24 @@ body[data-design-language]:where([data-design-language='shadcn'])
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
-  .RadioButton-label-text::before {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+  .RadioButton-label-text {
+    &::before {
+      background-color: var(--fn-bg-surface, var(--dl-surface));
+      border: $x0_25 solid var(--fn-brd-gl, var(--dl-line));
+    }
+
+    &.checked::before {
+      border: $x0_5 + $x0_125 solid var(--fn-bg-cta, var(--dl-accent));
+    }
+
+    &.checked:hover::before {
+      border-color: var(--fn-bg-cta-hov, var(--vgk-radio-button-checked-hover-color, #006a85));
+    }
+
+    &.disabled::before,
+    &.checked.disabled:hover::before {
+      border: $x0_5 + $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    }
   }
 
   .RadioButton.bordered {
