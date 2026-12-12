@@ -80,25 +80,124 @@ const splitTop = (text: string, sep = ','): string[] => {
   return out.map((part) => part.trim()).filter(Boolean);
 };
 
-/** Does one complex selector apply in the default look (attribute present, value = the default value if given)? */
-const selectorInDefault = (one: string): boolean => {
-  // D20: `:not([attr])` and `:not([attr=default])` exclude the default look; `:not([attr=other])` holds in it.
-  // R32 F4 / R33 F7: only on the compound of the element that carries the switch (registry.switch.element; bare or in
-  // :where/:is). A negation on any other compound (a descendant, or html/:root while the switch is on body) tests an
-  // element without the attribute and holds.
-  const negated = new RegExp(`:not\\(\\s*\\[${ATTR}(?:=['"]?([\\w-]*)['"]?)?\\]\\s*\\)`, 'g');
-  const carrier = SWITCH_ELEMENT === 'html' ? /^(?::root|html)(?![\w-])/ : /^body(?![\w-])/;
-  for (const compound of compoundsOf(one)) {
-    if (!carrier.test(compound.replace(/^:(?:where|is)\((.*)\)$/, '$1'))) continue;
-    for (const m of compound.matchAll(negated)) {
-      if (m[1] === undefined || m[1] === DEFAULT_VALUE) return false;
+/**
+ * R34 F6: the default-look scope rules. Unseen = unknown = the selector COUNTS (a false row is acceptable, a false pass
+ * is not). Product fact (pinned by a test): only the switch carrier (registry.switch.element: body) carries the
+ * attribute, with the default value in the default look.
+ * 1. Each compound is evaluated against the carrier element in three values (T / F / U): its type (`body` T, any other
+ *    tag F, `*` T; `:root` T only when the carrier is html), `[attr]` T, `[attr=v]` T iff v is the default value, other
+ *    simple selectors U. `:not(list)` negates the OR of its arguments; `:is` / `:where` take the OR. A complex argument
+ *    (with a combinator) is evaluated by its last compound and is never better than U, under `:not` it is U.
+ * 2. A compound MUST be the carrier when it names the carrier's tag (or `:root` for html), carries a positive `[attr…]`
+ *    outside any `:not` (only the carrier has the attribute), or is an `:is`/`:where` whose every argument must be.
+ * 3. A complex selector is excluded only when a compound that must be the carrier evaluates F. Anything else applies.
+ * 4. A list applies when one member applies. Nesting composes by 1.
+ * Checked against a jsdom `matches()` oracle over generated combinations (never excludes what the oracle matches).
+ */
+type Tri = 'T' | 'F' | 'U';
+const triAnd = (vs: Tri[]): Tri => (vs.includes('F') ? 'F' : vs.every((v) => v === 'T') ? 'T' : 'U');
+const triOr = (vs: Tri[]): Tri => (vs.includes('T') ? 'T' : vs.length > 0 && vs.every((v) => v === 'F') ? 'F' : 'U');
+const triNot = (v: Tri): Tri => (v === 'T' ? 'F' : v === 'F' ? 'T' : 'U');
+type CarrierEval = { v: Tri; must: boolean };
+/** `state`: the carrier's attribute in the look evaluated (null = absent); the default look by default. */
+const carrierEval = (compound: string, state: string | null = DEFAULT_VALUE): CarrierEval => {
+  const vs: Tri[] = [];
+  let must = false;
+  let i = 0;
+  const ident = () => {
+    const m = /^-?[\w-]+/.exec(compound.slice(i)) ?? [''];
+    i += m[0].length;
+    return m[0];
+  };
+  const parens = () => {
+    let depth = 0;
+    const from = i;
+    for (; i < compound.length; i += 1) {
+      if (compound[i] === '(') depth += 1;
+      else if (compound[i] === ')' && --depth === 0) break;
+    }
+    i += 1;
+    return compound.slice(from + 1, i - 1);
+  };
+  // an argument of :is/:where/:not: a complex selector, judged by its last compound
+  const arg = (sel: string): CarrierEval & { complex: boolean } => {
+    const parts = compoundsOf(sel);
+    const last = carrierEval(parts.at(-1) ?? '', state);
+    return parts.length > 1
+      ? { v: last.v === 'F' ? 'F' : 'U', must: last.must, complex: true }
+      : { ...last, complex: false };
+  };
+  if (compound[0] === '*') {
+    i = 1;
+    vs.push('T');
+  } else if (/^[a-zA-Z]/.test(compound)) {
+    const tag = ident().toLowerCase();
+    vs.push(tag === SWITCH_ELEMENT ? 'T' : 'F');
+    if (tag === SWITCH_ELEMENT) must = true;
+  }
+  while (i < compound.length) {
+    const ch = compound[i];
+    if (ch === '.' || ch === '#') {
+      i += 1;
+      ident();
+      vs.push('U');
+    } else if (ch === '[') {
+      const end = compound.indexOf(']', i);
+      const m = /^\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:'([^']*)'|"([^"]*)"|([^\s\]]*))\s*(?:[is])?\s*)?\]$/.exec(
+        compound.slice(i, end + 1),
+      );
+      i = end + 1;
+      if (!m || m[1] !== ATTR) vs.push('U');
+      else {
+        must = true;
+        const value = m[3] ?? m[4] ?? m[5];
+        vs.push(m[2] === undefined ? (state === null ? 'F' : 'T') : m[2] === '=' ? (value === state ? 'T' : 'F') : 'U');
+      }
+    } else if (ch === ':') {
+      const element = compound[i + 1] === ':';
+      i += element ? 2 : 1;
+      const name = ident().toLowerCase();
+      const args = compound[i] === '(' ? parens() : null;
+      if (element) vs.push('U');
+      else if ((name === 'is' || name === 'where') && args !== null) {
+        const each = splitTop(args).map(arg);
+        vs.push(triOr(each.map((e) => e.v)));
+        if (each.length > 0 && each.every((e) => e.must)) must = true;
+      } else if (name === 'not' && args !== null) {
+        const each = splitTop(args).map(arg);
+        vs.push(each.some((e) => e.complex) ? 'U' : triNot(triOr(each.map((e) => e.v))));
+      } else if (name === 'root' && args === null) {
+        vs.push(SWITCH_ELEMENT === 'html' ? 'T' : 'F');
+        if (SWITCH_ELEMENT === 'html') must = true;
+      } else vs.push('U');
+    } else {
+      // anything this reader does not know: unknown
+      i += 1;
+      vs.push('U');
     }
   }
-  for (const m of one.replace(negated, '').matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
-    if (m[1] !== DEFAULT_VALUE) return false;
-  }
-  return true;
+  return { v: triAnd(vs), must };
 };
+/** Does one complex selector apply in the default look? Excluded only when a must-be-carrier compound is F (rule 3). */
+const selectorInDefault = (one: string): boolean =>
+  !compoundsOf(one).some((compound) => {
+    const { v, must } = carrierEval(compound);
+    return must && v === 'F';
+  });
+/**
+ * Rule 5 (definitions and overrides): a rule that would CLEAR a read must certainly hold in the default look: every
+ * compound that must be the carrier evaluates T, and no compound is truer on the carrier in another look state
+ * (absent, '', other) than in the default one. A U there (an unknown pseudo-class or attribute on the carrier) makes a
+ * definition not count and an override conditional (a false row, never a false pass).
+ */
+const OTHER_STATES: (string | null)[] = [null, '', 'other'];
+const triRank = { F: 0, U: 1, T: 2 } as const;
+const certainInDefault = (one: string): boolean =>
+  compoundsOf(one).every((compound) => {
+    const { v, must } = carrierEval(compound);
+    // and no compound is truer on the carrier in another look (`:not(body[attr]) > .x` matches via body elsewhere)
+    return (!must || v === 'T') && OTHER_STATES.every((state) => triRank[v] >= triRank[carrierEval(compound, state).v]);
+  });
 /** Does a selector list apply in the default look? One applicable selector suffices. */
 const appliesInDefault = (selector: string): boolean => splitTop(selector).some(selectorInDefault);
 
@@ -156,7 +255,7 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
     ast.walkDecls((decl) => {
       if (!decl.prop.startsWith('--')) return;
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
-      if (rule && !appliesInDefault(rule.selector)) return;
+      if (rule && !splitTop(rule.selector).some(certainInDefault)) return;
       const scheme = schemeOf(decl, rule?.selector ?? null);
       if (scheme === 'conditional') return;
       const global = !rule || isGlobal(rule.selector);
@@ -604,7 +703,8 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
           value: decl.value,
           selector,
           parsed: parseSelector(selector, file.endsWith('.module.scss') ? file : ''),
-          conditional: conditional || selector.includes('data-color-scheme'),
+          // R34 F6 rule 5: an uncertain carrier condition never clears a read
+          conditional: conditional || selector.includes('data-color-scheme') || !certainInDefault(one),
           keyframes,
         });
       }
@@ -965,6 +1065,132 @@ describe('hostless fixtures', () => {
     expect(appliesInDefault(`body:not([${ATTR}]) .x`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, body:not([${ATTR}]) .y`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, .y`)).toBe(true);
+  });
+
+  describe('R34 F6: the default-look classifier never drops a selector that matches in a default-look document', () => {
+    /** The oracle: a default-look document (switch on its carrier, nothing else carries the attribute). */
+    const oracleDoc = () => {
+      const doc = document.implementation.createHTMLDocument('');
+      const carrier = SWITCH_ELEMENT === 'html' ? doc.documentElement : doc.body;
+      carrier.setAttribute(ATTR, DEFAULT_VALUE);
+      doc.body.innerHTML = '<div class="card"><span class="x"></span></div>';
+      return doc;
+    };
+    const A = ATTR;
+    const types = ['body', 'html', ':root', 'div', '', '*'];
+    const conds = [
+      '',
+      `[${A}]`,
+      `[${A}='${DEFAULT_VALUE}']`,
+      `[${A}='other']`,
+      `[${A}='']`,
+      `:not([${A}])`,
+      `:not([${A}='${DEFAULT_VALUE}'])`,
+      `:not([${A}='other'])`,
+    ];
+    const compounds = types.flatMap((t) => conds.map((c) => `${t}${c}`)).filter(Boolean);
+    const wrapped = (x: string, y: string) => [
+      x,
+      `:is(${x})`,
+      `:where(${x})`,
+      `:is(${x}, ${y})`,
+      `:where(${y}, ${x})`,
+      `:is(:where(${x}))`,
+      `:not(${x})`,
+      `:is(html ${x})`,
+    ];
+    const selectors = () => {
+      const out: string[] = [];
+      compounds.forEach((x, i) => {
+        const y = compounds[(i * 7 + 3) % compounds.length];
+        for (const w of wrapped(x, y))
+          out.push(w, `${w} .card`, `${w} > .card`, `html ${w} .x`, `.card${conds[i % conds.length]}`);
+        out.push(`${x} .card, ${y} .x`);
+      });
+      return [...new Set(out)];
+    };
+
+    test('sound against a jsdom matches() oracle: oracle matches => classifier applies (never the reverse)', () => {
+      const doc = oracleDoc();
+      const checked: string[] = [];
+      const unsound: string[] = [];
+      let excluded = 0;
+      for (const sel of selectors()) {
+        let matched: boolean;
+        try {
+          matched = doc.querySelector(sel) !== null;
+        } catch {
+          continue; // a selector the oracle cannot parse proves nothing
+        }
+        checked.push(sel);
+        const applies = appliesInDefault(sel);
+        if (!applies) excluded += 1;
+        if (matched && !applies) unsound.push(sel);
+      }
+      expect(unsound).toEqual([]);
+      // the property is not vacuous: hundreds of cases, and the classifier still excludes some
+      expect(checked.length).toBeGreaterThan(1000);
+      expect(excluded).toBeGreaterThan(50);
+    });
+
+    test('rule 5 oracle: a certain selector that matches in any other look also matches in the default look', () => {
+      const docs = [null, '', 'other'].map((value) => {
+        const doc = oracleDoc();
+        const carrier = SWITCH_ELEMENT === 'html' ? doc.documentElement : doc.body;
+        if (value === null) carrier.removeAttribute(ATTR);
+        else carrier.setAttribute(ATTR, value);
+        return doc;
+      });
+      const def = oracleDoc();
+      const unsound: string[] = [];
+      let certain = 0;
+      for (const sel of selectors()) {
+        let others: boolean;
+        let inDefault: boolean;
+        try {
+          others = docs.some((doc) => doc.querySelector(sel) !== null);
+          inDefault = def.querySelector(sel) !== null;
+        } catch {
+          continue;
+        }
+        if (!splitTop(sel).every(certainInDefault)) continue;
+        certain += 1;
+        if (others && !inDefault) unsound.push(sel);
+      }
+      expect(unsound).toEqual([]);
+      expect(certain).toBeGreaterThan(500);
+      // an unknown on the carrier is not certain: it may only add rows
+      expect(certainInDefault(`body:hover[${A}] .x`)).toBe(false);
+      expect(certainInDefault(`body[${A}='${DEFAULT_VALUE}'] .x`)).toBe(true);
+    });
+
+    test("R1's example and the known exclusions", () => {
+      expect(appliesInDefault(`:is(body:not([${A}]), body[${A}='${DEFAULT_VALUE}']) .card`)).toBe(true);
+      expect(appliesInDefault(`:is(body:not([${A}]), body[${A}='other']) .card`)).toBe(false);
+      expect(appliesInDefault(`:where(:is(body:not([${A}]))) .card`)).toBe(false);
+      expect(appliesInDefault(`[${A}='other'] .card`)).toBe(false);
+      expect(appliesInDefault(`:is(body:not([${A}]), .x) .card`)).toBe(true);
+    });
+
+    test('product fact the rules rely on: only the switch carrier ever carries the attribute', () => {
+      // outside specs/stories/test helpers, product code names the attribute only as the constant it writes on body
+      const files = fs
+        .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.(ts|tsx)$/.test(f))
+        .map((f) => path.join('src', f))
+        .filter(
+          (f) =>
+            !/(\.spec\.|\.stories\.|\.story\.|\/stories\/|\.generated\.|\/test-utils\/|AccentThemeFrames\/accent-story-themes)/.test(
+              f,
+            ),
+        );
+      const naming = files.filter((f) => fs.readFileSync(path.join(repoRoot, f), 'utf8').includes(`'${A}'`));
+      expect(naming).toEqual(['src/helpers/is-design-language.ts']);
+      expect(fs.readFileSync(path.join(repoRoot, 'src/helpers/is-design-language.ts'), 'utf8')).toContain(
+        `export const DESIGN_LANGUAGE_BODY_ATTRIBUTE = '${A}';`,
+      );
+      expect(SWITCH_ELEMENT).toBe('body');
+    });
   });
 
   describe('D20 (C1 unit 2): `:not([attr=default])` excludes the default look; `:where(body[attr])` is a global scope', () => {
