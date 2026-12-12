@@ -115,7 +115,7 @@ export const GalleryMediaItem = (props: Props) => {
                       {action.icon as IconNames}
                     </Icon>
                   )}
-                  <Text fontWeight={FontWeights.bold} color={'--n100'}>
+                  <Text fontWeight={FontWeights.bold} color={'var(--n100, var(--gallery-tile-inverse-ink))'}>
                     {action.text}
                   </Text>
                 </div>
@@ -132,7 +132,7 @@ export const GalleryMediaItem = (props: Props) => {
 
         <Render if={mediaItem.fileType?.includes('video') || mediaItem.type === GalleryMediaItemType.video}>
           <div data-slot="gallery-media-item-video-metadata" className={classNames(styles.videoMetadataContainer)}>
-            <Text type={TextTypes.textCaption} color={'--fn-bg'} className={classNames(styles.videoDuration)}>
+            <Text type={TextTypes.textCaption} color={'var(--fn-bg, var(--gallery-tile-inverse-ink))'} className={classNames(styles.videoDuration)}>
               {mediaItem.settings?.videoDuration ?? secondsToTimeDuration(mediaItem.metadata?.videoMetadata?.duration)}
             </Text>
           </div>
