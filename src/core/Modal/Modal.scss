@@ -180,6 +180,19 @@
   }
 }
 
+// Managed panels use the same host-first surface when they skip the standard dialog styling.
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  .rc-modal .modal-content {
+    background: var(--fn-bg-surface, var(--dl-background));
+    box-shadow: var(--modal-content-shadow, var(--shadow-large, var(--dl-sh-pop)));
+  }
+
+  .rc-modal.modal-backdrop-immersive .modal-content {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
 // The standard dialog panel, including the variant with an outer-content wrapper.
 .rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
   #{$design-language-selector}[data-design-language='shadcn'] & {

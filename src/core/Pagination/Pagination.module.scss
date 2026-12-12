@@ -52,6 +52,14 @@
     font-family: var(--text-typeface, var(--dl-font-sans));
   }
 
+  :global(.MuiPaginationItem-root:hover) {
+    background: var(--fn-bg-hov-n-gl, var(--vgk-pagination-hover-fill, transparent));
+  }
+
+  :global(.MuiPaginationItem-root.MuiPaginationItem-ellipsis:hover) {
+    background: transparent;
+  }
+
   [data-slot="pagination-item"] {
     font-weight: var(--theme-weight-medium, 500);
 

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect } from 'storybook/test';
+import { Modal } from './Modal';
+import { defaultModalPresentation, ModalPresentationContext } from './ModalPresentationContext';
 import './ModalRoot/ModalRoot.scss';
 import './ModalSplitView/ModalSplitView.scss';
 import './ModalSplitView/SplitViewResizeHandle.scss';
@@ -114,5 +116,35 @@ export const Family: Story = {
     for (const look of [mixes.shadcnLight, mixes.shadcnDark]) {
       expect.soft(look).not.toContain(TRANSPARENT);
     }
+  },
+};
+
+export const ManagedAndImmersivePanels: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <ModalPresentationContext.Provider value={{ ...defaultModalPresentation, stacked: true }}>
+        <Modal fullscreen={false} testId="stacked-panel"><span>Stacked</span></Modal>
+      </ModalPresentationContext.Provider>
+      <ModalPresentationContext.Provider value={{ ...defaultModalPresentation, allowCompact: true, isCompact: true }}>
+        <Modal fullscreen={false} modalPosition="bottom" testId="compact-panel"><span>Docked compact</span></Modal>
+      </ModalPresentationContext.Provider>
+      <Modal fullscreen={false} backdrop="immersive" modalPosition="bottom" testId="immersive-panel"><span>Immersive</span></Modal>
+      <span data-testid="modal-roles" style={{ backgroundColor: 'var(--dl-background)', boxShadow: 'var(--dl-sh-pop)' }} />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const panel = (id: string) => getComputedStyle(canvasElement.querySelector(`[data-testid="${id}"] .modal-content`)!);
+    const roles = () => getComputedStyle(canvasElement.querySelector('[data-testid="modal-roles"]')!);
+    const read = () => ({
+      actual: ['stacked-panel', 'compact-panel', 'immersive-panel'].map((id) => {
+        const { backgroundColor, boxShadow } = panel(id);
+        return [backgroundColor, boxShadow];
+      }),
+      want: [[roles().backgroundColor, roles().boxShadow], [roles().backgroundColor, roles().boxShadow], [TRANSPARENT, 'none']],
+    });
+    const { shadcnLight, shadcnDark } = readPresetStyles(read);
+    expect.soft(shadcnLight.actual).toEqual(shadcnLight.want);
+    expect.soft(shadcnDark.actual).toEqual(shadcnDark.want);
   },
 };
