@@ -6,11 +6,12 @@ import { ButtonBase } from '../../primitives/react/ButtonBase/ButtonBase';
 // Own-core MUI markup: internal `cx` (clsx semantics, as MUI emits), not the public classNames helper (track h).
 import { cx } from '../../primitives/react/class-names';
 import { useVanguardTypography } from '../../primitives/react/typography-context';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 
 export interface BreadcrumbsProps {
   /** Breadcrumb entries (links, text). The last one is usually the current page. */
   children?: React.ReactNode;
-  /** Rendered between entries. Default '/'. */
+  /** Rendered between entries. When omitted, the Vanguard look supplies the separator. */
   separator?: React.ReactNode;
   /** Collapse to an ellipsis when there are more entries than this. Default 8. */
   maxItems?: number;
@@ -21,6 +22,9 @@ export interface BreadcrumbsProps {
   /** Accessible name of the navigation landmark. Default 'breadcrumb'. */
   'aria-label'?: string;
 }
+
+// The same NavigateNext path used by Pagination.
+const NAVIGATE_NEXT_PATH = 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z';
 
 /** MUI's internal MoreHoriz icon path (svg-icons/MoreHoriz.js). */
 const MORE_HORIZ_PATH =
@@ -35,7 +39,7 @@ const MORE_HORIZ_PATH =
 export const Breadcrumbs = (props: BreadcrumbsProps) => {
   const {
     children,
-    separator = '/',
+    separator,
     maxItems = 8,
     itemsBeforeCollapse = 1,
     itemsAfterCollapse = 1,
@@ -90,6 +94,13 @@ export const Breadcrumbs = (props: BreadcrumbsProps) => {
     ];
   };
 
+  const separatorMode = useVanguardBehaviour('breadcrumbs.separator');
+  const showChevron = separator === undefined && separatorMode === 'chevron';
+  const separatorContent = showChevron ? (
+    <svg aria-hidden="true" focusable="false" width={14} height={14} viewBox="0 0 24 24" fill="currentColor">
+      <path d={NAVIGATE_NEXT_PATH} />
+    </svg>
+  ) : separator === undefined ? '/' : separator;
   const shown = expanded || (maxItems && allItems.length <= maxItems) ? allItems : renderItemsBeforeAndAfter(allItems);
   const withSeparators = shown.reduce<React.ReactNode[]>((acc, current, index) => {
     acc.push(current);
@@ -98,12 +109,13 @@ export const Breadcrumbs = (props: BreadcrumbsProps) => {
         <li
           data-vg-core=""
           data-slot={'breadcrumbs-separator'}
+          data-vg-breadcrumb-separator={showChevron ? 'chevron' : undefined}
           aria-hidden={true}
           className={'MuiBreadcrumbs-separator'}
           // biome-ignore lint/suspicious/noArrayIndexKey: positional key, parity with @mui/material 9.5.0 Breadcrumbs (`separator-${index}`); aria-hidden separator, no item identity
           key={`separator-${index}`}
         >
-          {separator}
+          {separatorContent}
         </li>,
       );
     return acc;

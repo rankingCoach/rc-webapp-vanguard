@@ -6,6 +6,7 @@ import React from "react";
 import { expect, within } from "storybook/test";
 
 import { Text } from "../Text/Text";
+import { VanguardThemeProvider } from "../VanguardThemeProvider/VanguardThemeProvider";
 import { Breadcrumbs } from "./Breadcrumbs";
 
 type Story = StoryObj<typeof Breadcrumbs>;
@@ -116,5 +117,68 @@ export const HostlessLinkAndPagePaint: Story = {
       trail.style.removeProperty('--fn-fg-light');
       trail.style.removeProperty('--fn-fg');
     }
+  },
+};
+
+export const DefaultSeparatorShape: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default' }}>
+      <Breadcrumbs aria-label="Default separator">
+        <a href="#home">Home</a>
+        <span aria-current="page">Settings</span>
+      </Breadcrumbs>
+      <Breadcrumbs separator="/" aria-label="Custom slash">
+        <a href="#home">Home</a>
+        <span aria-current="page">Settings</span>
+      </Breadcrumbs>
+      <Breadcrumbs separator={null} aria-label="Empty custom separator">
+        <a href="#home">Home</a>
+        <span aria-current="page">Settings</span>
+      </Breadcrumbs>
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const separator = (name: string) => canvas.getByRole('navigation', { name }).querySelector<HTMLElement>('[data-slot=breadcrumbs-separator]')!;
+    const read = (element: HTMLElement) => {
+      const css = getComputedStyle(element);
+      return [element.textContent, element.getBoundingClientRect().width, css.marginInlineStart, css.marginInlineEnd];
+    };
+    const stock = separator('Default separator');
+    const supplied = separator('Custom slash');
+    const shape = readPresetStyles(() => read(stock));
+    const custom = readPresetStyles(() => read(supplied));
+    expect(stock).toHaveAttribute('aria-hidden', 'true');
+    expect(separator('Empty custom separator')).toBeEmptyDOMElement();
+    expect(custom.shadcnLight[0]).toBe('/');
+    expect(custom.shadcnDark.slice(2)).toEqual(['8px', '8px']);
+    expect.soft(shape.shadcnLight).toEqual(['', 14, '10px', '10px']);
+    expect(shape.shadcnDark).toEqual(['', 14, '10px', '10px']);
+
+    stock.style.setProperty('--vgk-breadcrumbs-separator-gap', '8px');
+    try {
+      expect(readPresetStyles(() => read(stock)).shadcnDark).toEqual(['', 14, '8px', '8px']);
+    } finally {
+      stock.style.removeProperty('--vgk-breadcrumbs-separator-gap');
+    }
+
+    const glyph = stock.querySelector('svg');
+    expect(glyph).toHaveAttribute('focusable', 'false');
+    expect(glyph).toHaveAttribute('fill', 'currentColor');
+    const first = within(canvas.getByRole('navigation', { name: 'Default separator' })).getByRole('link', { name: 'Home' });
+    const next = within(canvas.getByRole('navigation', { name: 'Custom slash' })).getByRole('link', { name: 'Home' });
+    first.focus();
+    await userEvent.tab();
+    expect(next).toHaveFocus();
   },
 };

@@ -57,6 +57,8 @@
     "alert.textInk",
     "alert.textWeight",
     "alert.warnIconInk",
+    "breadcrumbs.separator",
+    "breadcrumbs.separatorGap",
     "button.cornerShape",
     "button.defaultFocusRingColor",
     "button.focusRingOffset",

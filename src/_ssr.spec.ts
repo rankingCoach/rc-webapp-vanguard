@@ -178,6 +178,22 @@ describe('server rendering (renderToString in plain Node)', () => {
     expect(problems).toEqual([]);
   });
 
+  it('renders the legacy slash and the configured chevron in Breadcrumbs', () => {
+    const row = rows.find((row) => row.key === 'index:Breadcrumbs');
+    expect(row?.class).toBe('a');
+    const container = document.createElement('div');
+    container.innerHTML = row?.html ?? '';
+    const classic = container.querySelector('[aria-label="Classic breadcrumb"] [data-slot="breadcrumbs-separator"]');
+    const branded = container.querySelector('[aria-label="Default breadcrumb"] [data-slot="breadcrumbs-separator"]');
+    expect(classic).toHaveTextContent('/');
+    expect(classic?.querySelector('svg')).toBeNull();
+    expect(branded).toHaveAttribute('data-vg-breadcrumb-separator', 'chevron');
+    expect(branded).toHaveAttribute('aria-hidden', 'true');
+    const glyph = branded?.querySelector('svg');
+    expect(glyph).toHaveAttribute('focusable', 'false');
+    expect(glyph).toHaveAttribute('width', '14');
+  });
+
   it('renders each (a) component with its root data-slot in the server HTML', () => {
     const problems: string[] = [];
     for (const r of rows.filter((x) => x.class === 'a' || x.class === 'd')) {

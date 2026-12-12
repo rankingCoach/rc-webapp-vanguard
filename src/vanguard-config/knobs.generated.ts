@@ -20,6 +20,7 @@ export type VanguardKnobId =
   | 'button.hoverIconGrow'
   | 'flatPage.backLink'
   | 'table.rendering'
+  | 'breadcrumbs.separator'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
   | 'dl.fontSans'
@@ -165,6 +166,7 @@ export type VanguardKnobId =
   | 'drawer.closeHoverFill'
   | 'drawer.closeFocusRing'
   | 'drawer.closeIconSize'
+  | 'breadcrumbs.separatorGap'
   | 'searchableSelect.paperPadding'
   | 'searchableSelect.listPadding'
   | 'searchableSelect.optionPaddingBlock'
@@ -939,6 +941,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.closeHoverFill': '--vgk-drawer-close-hover-fill',
   'drawer.closeFocusRing': '--vgk-drawer-close-focus-ring',
   'drawer.closeIconSize': '--vgk-drawer-close-icon-size',
+  'breadcrumbs.separatorGap': '--vgk-breadcrumbs-separator-gap',
   'searchableSelect.paperPadding': '--vgk-searchable-select-paper-padding',
   'searchableSelect.listPadding': '--vgk-searchable-select-list-padding',
   'searchableSelect.optionPaddingBlock': '--vgk-searchable-select-option-padding-block',
@@ -1636,6 +1639,7 @@ export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
   'flatPage.backLink': boolean;
   'table.rendering': 'legacy' | 'modern';
+  'breadcrumbs.separator': 'slash' | 'chevron';
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
   'confirmModal.dangerSolid': boolean;
@@ -1645,14 +1649,14 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
   },
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
   },
 } as const;
