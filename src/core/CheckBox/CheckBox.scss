@@ -197,6 +197,11 @@
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --vanguard-checkbox-label-muted: var(--dl-fg-muted);
+  --vanguard-checkbox-label-ink: var(--dl-fg);
+}
+
 body[data-design-language]:where([data-design-language='shadcn']) .vanguard-checkbox-container {
   .vanguard-checkbox {
     border-style: solid;
@@ -207,8 +212,15 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
     background-color: var(--vgk-check-box-unchecked-fill, transparent);
   }
 
-  &.vanguard-checkbox-checked input[type='checkbox']:focus ~ .vanguard-checkbox {
-    background-color: var(--vanguard-checkbox-checked-hover);
+  &.vanguard-checkbox-checked {
+    .vanguard-checkbox {
+      background-color: var(--vanguard-checkbox-accent);
+    }
+
+    &:hover .vanguard-checkbox,
+    input[type='checkbox']:focus ~ .vanguard-checkbox {
+      background-color: var(--vanguard-checkbox-checked-hover);
+    }
   }
 
   &[data-checked] .vanguard-checkbox [data-slot='styled-svg'] path {
