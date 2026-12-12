@@ -1,3 +1,7 @@
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
+import styles from './BusinessLogoPicker.module.scss';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { BUSINESS_LOGO_PICKER_PAGE_SIZE, BusinessLogoPicker } from './BusinessLogoPicker';
@@ -72,3 +76,47 @@ export const EmptyCollectionWithoutGenerator: Story = {
 
 /** The request failed: a failure with a retry, never "You have no logos yet". */
 export const FailedToLoad: Story = { args: { ...callbacks, isError: true } };
+
+export const HostlessGridPaint: Story = {
+  ...Default,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const find = (name: string) => canvasElement.querySelector<HTMLElement>(`.${name}`)!;
+    const tile = find(styles.tile);
+    tile.style.transition = 'none';
+    await userEvent.unhover(tile);
+    const read = () => ({
+      title: getComputedStyle(find(styles.modalTitle)).color,
+      intro: getComputedStyle(find(styles.intro)).borderBottomWidth,
+      scrollbar: getComputedStyle(find(styles.gridScroll)).scrollbarColor,
+      footer: getComputedStyle(find(styles.footer)).borderTopWidth,
+      fill: getComputedStyle(tile).backgroundColor,
+      border: getComputedStyle(tile).borderTopWidth,
+      tileInk: getComputedStyle(tile).color,
+    });
+    const rest = readPresetStyles(read);
+    await userEvent.hover(tile);
+    const hover = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(rest[scheme].fill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].intro).not.toBe('0px');
+      expect(rest[scheme].footer).not.toBe('0px');
+      expect(rest[scheme].border).not.toBe('0px');
+      expect(rest[scheme].scrollbar).not.toBe('auto');
+      expect(rest[scheme].title).toBe(rest[scheme].tileInk);
+      expect(hover[scheme].tileInk).not.toBe(rest[scheme].tileInk);
+    }
+    expect(rest.shadcnLight.fill).not.toBe(rest.shadcnDark.fill);
+  },
+};
+
+export const HostlessEmptyPaint: Story = {
+  ...EmptyCollection,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const disc = canvasElement.querySelector(`.${styles.stateIcon}`)!;
+    const looks = readPresetStyles(() => getComputedStyle(disc).backgroundColor);
+    expect(looks.shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
+    expect(looks.shadcnDark).not.toBe('rgba(0, 0, 0, 0)');
+  },
+};

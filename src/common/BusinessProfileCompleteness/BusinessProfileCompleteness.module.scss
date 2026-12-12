@@ -55,3 +55,21 @@
     ),
     var(--fn-bg);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  @each $band, $slot, $series in ('Blue', '01', one), ('Green', '02', two), ('Red', '03', three), ('Yellow', '04', four) {
+    .bg#{$band} {
+      --profile-completeness-host-tint: rgba(var(--sc-charts-#{$slot}-rgb), 0.1);
+      --profile-completeness-tint: var(
+        --profile-completeness-host-tint,
+        color-mix(in srgb, var(--vgk-charts-series-#{$series}-color) 10%, transparent)
+      );
+      background: linear-gradient(
+          147deg,
+          var(--fn-bg, var(--dl-surface)) 0% 25%,
+          var(--profile-completeness-tint) 70% 100%
+        ),
+        var(--fn-bg, var(--dl-surface));
+    }
+  }
+}
