@@ -1,0 +1,302 @@
+@use "@styles/spacings" as *;
+@use "@styles/media-mixins" as *;
+@use "@styles/design-language" as dl;
+
+.widget-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fn-bg, var(--dl-surface, Canvas));
+  padding: $x3 0;
+  margin: 0 (-$x8);
+
+  @include media("<desktop") {
+    margin: 0 (-$x4);
+  }
+
+  @include media("<tablet") {
+    margin: 0 (-$x3);
+  }
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  .align-self-center {
+    align-self: center;
+  }
+
+  .max-half-width {
+    max-width: 50%;
+  }
+
+  .max-quarter-width {
+    max-width: 70%;
+  }
+
+  .config-container {
+    padding-top: $x3;
+    display: flex;
+    gap: $x5;
+
+    @include media("<tablet") {
+      flex-wrap: wrap;
+    }
+
+    &.flex-column {
+      padding-top: $x5;
+      flex-direction: column;
+    }
+
+    .left {
+      gap: $x4;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right {
+      display: flex;
+      gap: $x4;
+      flex-wrap: nowrap;
+
+      .col {
+        display: flex;
+        gap: $x4;
+        flex-direction: column;
+
+        .group {
+          gap: $x3;
+          display: flex;
+          flex-wrap: wrap;
+
+          .form-input-stack {
+            display: flex;
+            flex-direction: column;
+            gap: $x2;
+          }
+        }
+      }
+
+      .right-simplified {
+        display: flex;
+        gap: $x4;
+
+        @include media("<=tablet") {
+          flex-direction: column;
+        }
+
+        .group {
+          gap: $x4;
+          display: flex;
+          flex-direction: row;
+
+          @include media("<=mobile") {
+            flex-direction: column;
+          }
+
+          .form-input-stack {
+            display: flex;
+          }
+        }
+      }
+    }
+  }
+
+  .action-container {
+    padding: $x3 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: $x2;
+
+    .left {
+      display: flex;
+      //justify-content: center;
+      align-items: center;
+      gap: $x2;
+      flex-wrap: wrap;
+
+    }
+
+    .center {
+      display: flex;
+      justify-content: center;
+    }
+  }
+}
+
+.reviews-rating-label {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  margin-bottom: $x2;
+}
+
+// Cards layout (Showcase page). The panel rules above stay untouched.
+
+// The preview card is unpadded and clipping: a FULL widget fills it edge to edge, its own background reaching the card
+// edges. The widgets size themselves (LARGE has a fixed 620px), so they shrink to the card instead of being clipped.
+.preview-card {
+  align-items: center;
+  justify-content: center;
+
+  > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+// LARGE and SMALL float inside the card, so they keep some air above and below.
+.preview-card-inset {
+  padding: $x3 0;
+}
+
+.settings-card {
+  gap: $x3;
+}
+
+// Same local class names as the panel nested rules (.left/.right/.col/.group/...), so only the root class swaps.
+.cards-config {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: $x5;
+
+  @include media("<tablet") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .left {
+    display: flex;
+    flex-direction: column;
+    gap: $x4;
+    min-width: 0;
+  }
+
+  .right {
+    min-width: 0;
+  }
+
+  .max-quarter-width {
+    max-width: 70%;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: $x4;
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $x3;
+
+    @include media("<mobile") {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .form-input-stack {
+    display: flex;
+    flex-direction: column;
+    gap: $x2;
+  }
+}
+
+// Save is the last element of the settings card, right-aligned.
+.cards-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// The slider thumb sticks out of the rail by up to 21px at the ends; the 16px card padding on mobile is not enough.
+.cards-slider {
+  padding: 0 $x1;
+}
+
+// Design language (SWP-18 notes 3, 4, 7, 8, 9): the preview centred in its card (the widget itself is not restyled;
+// below 768 px a large widget scrolls sideways inside the card); the settings in two columns 40 px apart (one column
+// below 1025 px), 24 px between groups, selects full width, the colour fields two per row and the slider across both
+// columns with its value at the right of the label.
+.preview-card.preview-card {
+  @include dl.design-language {
+    @include media("<768px") {
+      justify-content: flex-start;
+      overflow-x: auto;
+
+      > * {
+        flex: none;
+        max-width: none;
+        margin-inline: auto;
+      }
+    }
+  }
+}
+
+.cards-config.cards-config {
+  @include dl.design-language {
+    column-gap: $x5;
+
+    @include media("<1025px") {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: $x3;
+    }
+
+    .left,
+    .col {
+      gap: $x3;
+    }
+
+    .max-quarter-width {
+      max-width: none;
+    }
+
+    // The widget colours and the slider: the two stacks dissolve into the group's grid, so the slider takes a row.
+    .group {
+      row-gap: $x3;
+      column-gap: $x2;
+    }
+
+    .form-input-stack {
+      display: contents;
+    }
+
+    .cards-slider {
+      grid-column: 1 / -1;
+    }
+
+    // Board note 4: a label above its control is 14 / 700 in the text colour (the selects' outer labels were 16 / 400).
+    :global(.vanguard-label-outer) :global(.MuiInputLabel-root) {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 700;
+      color: var(--fn-fg, var(--dl-fg, CanvasText));
+    }
+  }
+}
+
+// The label row of the slider (design language only): the label, its value at the right.
+.slider-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $x2;
+  margin-bottom: $x1;
+}
+
+.slider-value {
+  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText)) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+// Design language: a field label is 14 / 700 above its control.
+.field-label {
+  @include dl.design-language {
+    font-size: 14px !important;
+    line-height: 20px !important;
+  }
+}
