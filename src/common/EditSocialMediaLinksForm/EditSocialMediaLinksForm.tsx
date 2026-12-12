@@ -29,6 +29,12 @@ export interface EditSocialMediaLinksFormProps {
   urls: Partial<Record<SocialMediaNetwork, string | null>>;
   /** Optional native Vanguard field bindings supplied by the host Form. */
   fieldBindings?: Partial<Record<SocialMediaNetwork, InputProps['formconfig']>>;
+  /**
+   * The host Form's config key per network. Each URL Input binds to it through the Form context (`field`), so it
+   * validates, reports changes, and reports its removal to the Form even though it mounts inside this view. A network
+   * with a field name ignores its `fieldBindings` entry.
+   */
+  fieldNames?: Partial<Record<SocialMediaNetwork, string>>;
   showFooterButtons?: boolean;
   savable?: boolean;
   savingInProgress?: boolean;
@@ -44,6 +50,7 @@ export function EditSocialMediaLinksForm({
   activeNetworks,
   urls,
   fieldBindings,
+  fieldNames,
   showFooterButtons = false,
   savable = false,
   savingInProgress = false,
@@ -85,7 +92,8 @@ export function EditSocialMediaLinksForm({
           {activeNetworks.map((network) => {
             const label = networkLabels[network];
             const options = networkOptions.filter(({ value }) => value === network || !activeNetworks.includes(value));
-            const fieldConfig = fieldBindings?.[network];
+            const fieldName = fieldNames?.[network];
+            const fieldConfig = fieldName ? undefined : fieldBindings?.[network];
             return (
               <div key={network} className={styles.linkRow}>
                 <div className={styles.networkSelect}>
@@ -105,6 +113,7 @@ export function EditSocialMediaLinksForm({
                 </div>
                 <div className={styles.urlInput}>
                   <Input
+                    field={fieldName}
                     formconfig={fieldConfig}
                     value={urls[network] ?? ''}
                     valueAsDefaultValue={false}
