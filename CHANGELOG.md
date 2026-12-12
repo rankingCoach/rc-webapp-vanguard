@@ -64,6 +64,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   with the ink and weight of Tab's string label in every look. The table name keeps the same string.
 * ReputationReviewSourcesList cards layout prints a group `title` once, as the panel layout does; FlatPageSection no
   longer translates it a second time.
+* ReputationReviewSourcesList group `title` is trusted markup in both layouts, as in 4.x (a translation's tags render
+  instead of printing as text), like ReputationAtGlanceReport `title` and EngagementPostsList `refresh.label`.
 * EngagementPostsList design-language header refresh shows and announces `refresh.label` once, as the classic button
   does; ListPageRefreshButton no longer translates it a second time.
 * ReputationAtGlanceReport panel layout prints `title` once, as the cards layout does; the section header no longer

@@ -1,6 +1,5 @@
 import { FlatPageSection } from '@common/FlatPage/FlatPageSection';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { escapeHtmlText } from '@helpers/escape-html-text';
 import { FontWeights, Text } from '@vanguard/Text/Text';
 import { Fragment, type ReactElement, type ReactNode } from 'react';
 
@@ -8,6 +7,10 @@ import styles from './ReputationReviewSourcesList.module.scss';
 
 export interface ReputationReviewSourcesListProps {
   layout?: 'panel' | 'cards';
+  /**
+   * `title`: already translated, trusted markup (as the 4.x view rendered its translated group titles), rendered once,
+   * tags included, in both layouts; its accessible text is its text content.
+   */
   groups: readonly { id: string; title?: string; items: readonly ReactElement[] }[];
   loading?: ReactElement;
   failure?: ReactElement;
@@ -33,7 +36,7 @@ export const ReputationReviewSourcesList = ({ layout = 'panel', groups, loading,
             </div>
           );
           return title ? (
-            <FlatPageSection key={id} title={escapeHtmlText(title)} translateTitle={false}>{cards}</FlatPageSection>
+            <FlatPageSection key={id} title={title} translateTitle={false}>{cards}</FlatPageSection>
           ) : <Fragment key={id}>{cards}</Fragment>;
         })}
       </div>
@@ -45,7 +48,7 @@ export const ReputationReviewSourcesList = ({ layout = 'panel', groups, loading,
       {groups.map(({ id, title, items }) => (
         <Fragment key={id}>
           <div className={styles.title}>
-            <Text fontWeight={FontWeights.medium} translate={false}>{escapeHtmlText(title ?? '')}</Text>
+            <Text fontWeight={FontWeights.medium} translate={false}>{title ?? ''}</Text>
           </div>
           <div className={styles.row}>
             {items.map((item) => <div key={item.key}>{item}</div>)}

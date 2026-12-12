@@ -26,7 +26,12 @@ test.each(['panel', 'cards'] as const)(
   },
 );
 
-test.each(['panel', 'cards'] as const)('%s layout prints markup in a title as text', (layout) => {
-  render(<ReputationReviewSourcesList layout={layout} groups={[{ ...groups[0], title: 'A <b>bold</b> & co' }]} />);
-  expect(screen.getByText('A <b>bold</b> & co')).toBeInTheDocument();
+// Package 7 (watchdog decision): the title is trusted markup, as in 4.x, where translated group titles rendered as
+// markup. Translations come from the database, so escaping could print tags on screen for some locale.
+test.each(['panel', 'cards'] as const)('%s layout renders a markup title once, as markup', (layout) => {
+  render(<ReputationReviewSourcesList layout={layout} groups={[{ ...groups[0], title: 'A <b>bold</b> &amp; co' }]} />);
+  const bold = screen.getByText('bold', { selector: 'b' });
+  expect(bold.parentElement).toHaveTextContent(/^A bold & co$/);
+  expect(screen.queryByText(/<b>|&amp;/)).not.toBeInTheDocument();
+  expect(screen.getAllByText('bold', { selector: 'b' })).toHaveLength(1);
 });
