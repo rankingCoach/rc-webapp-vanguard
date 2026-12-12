@@ -1,6 +1,5 @@
 import { classNames } from '@helpers/classNames';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
-import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableContextType, TableProvider } from '@vanguard/Table/Table';
@@ -8,6 +7,9 @@ import React, { useContext, useEffect, useState } from 'react';
 
 import { FooterAction } from '../FooterAction/FooterAction';
 import styles from './FooterPagination.module.scss';
+import { TablePageSummary } from './TablePageSummary';
+
+export { TablePageSummary, type TablePageSummaryProps } from './TablePageSummary';
 
 export type TablePaginationProps = {
   total: number;
@@ -22,19 +24,6 @@ export type TablePaginationProps = {
 export interface FooterPaginationProps {
   isHidden?: boolean;
 }
-
-export interface TablePageSummaryProps {
-  currentPage: number;
-  pageCount: number;
-}
-
-export const TablePageSummary = ({ currentPage, pageCount }: TablePageSummaryProps) => (
-  pageCount > 0 ? (
-    <span className={styles.pageSummary} aria-live="polite">
-      {translationService.get('Page %page% of %total%', { page: currentPage, total: pageCount }).value}
-    </span>
-  ) : null
-);
 
 export const FooterPagination = (props: FooterPaginationProps) => {
   const { isHidden = false } = props;

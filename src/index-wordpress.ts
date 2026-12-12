@@ -204,8 +204,8 @@ export type {
   DataTableSelectionCountProps,
 } from './core/_internal/data-table-controls/DataTableControls';
 export { DataTableRowsPerPage, DataTableSelectionCount } from './core/_internal/data-table-controls/DataTableControls';
-export type { TablePageSummaryProps } from './core/Table/TableFooter/FooterPagination/FooterPagination';
-export { TablePageSummary } from './core/Table/TableFooter/FooterPagination/FooterPagination';
+export type { TablePageSummaryProps } from './core/Table/TableFooter/FooterPagination/TablePageSummary';
+export { TablePageSummary } from './core/Table/TableFooter/FooterPagination/TablePageSummary';
 export type {
   TableToolbarColumnPicker,
   TableToolbarDownload,
