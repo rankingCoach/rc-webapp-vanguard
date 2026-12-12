@@ -131,7 +131,7 @@ const OpeningTimesDay = memo(
               >
                 <Text
                   type={TextTypes.textCaption}
-                  color={openAllDay ? 'var(--edit-opening-times-accent-on)' : undefined}
+                  color={openAllDay ? 'var(--edit-opening-times-accent-on, var(--opening-times-default-accent-on))' : undefined}
                 >
                   24h
                 </Text>

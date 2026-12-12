@@ -1,2 +1,5 @@
 
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --error-text-ink: var(--dl-err-fg);
+}
