@@ -1,0 +1,52 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+.questions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: $x1;
+  margin-top: $x2;
+}
+
+.categorySelector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x0_5;
+}
+
+.selectedCategory,
+.selectedPage {
+  --button-muted-background-color: rgba(var(--n300-rgb), 0.6);
+  --button-muted-hover-background-color: rgba(var(--n400-rgb), 0.7);
+}
+
+.selectedCategory {
+  @include design-language {
+    --button-muted-background-color: var(--dl-selected);
+    --button-muted-hover-background-color: var(--dl-selected-press);
+    --button-muted-text-color: var(--dl-selected-fg);
+    --dl-control-shadow: none;
+    --dl-control-shadow-hov: none;
+    font-weight: 600;
+  }
+}
+
+.seeFull,
+.pages {
+  display: flex;
+  margin-top: $x2;
+}
+
+.seeFull {
+  justify-content: center;
+}
+
+.pages {
+  justify-content: flex-end;
+  gap: $x0_5;
+
+  :global([data-slot="button"]) {
+    min-width: $x4;
+  }
+}
