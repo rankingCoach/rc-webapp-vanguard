@@ -47,3 +47,21 @@ describe('ReputationYouVsCompetitors', () => {
     expect(screen.getByText(/You are ranking/)).toBeInTheDocument();
   });
 });
+
+test('omits a first-place competitor sentence with an empty name', () => {
+  const { rerender } = render(
+    <ReputationYouVsCompetitors
+      {...props}
+      competitorRanking={{ position: 1, name: '', text: '<span id="rank_badge">1</span> ranking is <strong></strong>' }}
+    />,
+  );
+  expect(screen.queryByText(/ranking is/)).not.toBeInTheDocument();
+
+  rerender(
+    <ReputationYouVsCompetitors
+      {...props}
+      competitorRanking={{ position: 1, name: 'Top Competitor', text: '<span id="rank_badge">1</span> ranking is <strong>Top Competitor</strong>' }}
+    />,
+  );
+  expect(screen.getByText('Top Competitor')).toBeInTheDocument();
+});

@@ -15,13 +15,14 @@ export interface ReputationRanking {
 
 export interface ReputationYouVsCompetitorsProps {
   ownRanking: ReputationRanking & { unranked?: boolean };
-  competitorRanking?: ReputationRanking;
+  competitorRanking?: ReputationRanking & { name: string };
   ownRating: number;
   bestInClassRating: number;
   crownImageSrc?: string;
   /** Rendered by the host when the review-sources feature is available. */
   reviewSources?: ReactNode;
-  cardTitle?: string;
+  /** Already translated by the host. */
+  cardTitle: string;
   footer?: ReactNode;
   isLoading?: boolean;
   useDashboardCard?: boolean;
@@ -78,7 +79,7 @@ export const ReputationYouVsCompetitors = ({
             </Text>
           </div>
         )}
-        {competitorRanking?.position === 1 && ownRanking.position !== 1 && (
+        {competitorRanking?.position === 1 && ownRanking.position !== 1 && Boolean(competitorRanking.name) && (
           <div className={classNames(styles.rankingContainer, styles.goldenRank)}>
             <Text translate={false} className={styles.rankingText}>{competitorRanking.text}</Text>
           </div>

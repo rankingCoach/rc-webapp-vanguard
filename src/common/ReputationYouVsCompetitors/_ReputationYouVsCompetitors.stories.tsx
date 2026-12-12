@@ -29,9 +29,10 @@ const Fixture = ({
         position: ownRanking,
         text: `You are ranking <span id="rank_badge">${ownRanking}</span>${hasCity && city ? ` in <strong>${escape(city)}</strong>` : ""}.`,
       }}
-      competitorRanking={topCompetitorRanking !== undefined && topCompetitorName ? {
+      competitorRanking={topCompetitorRanking !== undefined ? {
+        name: topCompetitorName ?? "",
         position: topCompetitorRanking,
-        text: `<span id="rank_badge">${topCompetitorRanking}</span> ranking is <strong>${escape(topCompetitorName)}</strong>`,
+        text: `<span id="rank_badge">${topCompetitorRanking}</span> ranking is <strong>${escape(topCompetitorName ?? "")}</strong>`,
       } : undefined}
       reviewSources={reviewSources.length ? (
         <ul>{reviewSources.map((source) => <li key={source}>{source}</li>)}</ul>
