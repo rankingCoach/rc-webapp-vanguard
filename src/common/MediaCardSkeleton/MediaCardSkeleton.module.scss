@@ -29,3 +29,17 @@
 .content {
   padding: $x2;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .card {
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .cardFlat {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .imageWrap {
+    background: var(--fn-bg-disabled, var(--dl-tint));
+  }
+}
