@@ -1,8 +1,13 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
-import React from 'react';
-import { expect, within } from 'storybook/test';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import React, { type CSSProperties } from 'react';
+import { expect, waitFor, within } from 'storybook/test';
 import { CompetitorsMap, type CompetitorsMapCompetitor } from './CompetitorsMap';
+import { CompetitorsMapInfoBox } from './CompetitorsMapGoogleMap/CompetitorsMapMarker/CompetitorsMapInfoBox/CompetitorsMapInfoBox';
+import markerStyles from './CompetitorsMapGoogleMap/CompetitorsMapMarker/CompetitorsMapMarker.module.scss';
+import sidebarStyles from './CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss';
 
 type Story = StoryObj<typeof CompetitorsMap>;
 
@@ -115,5 +120,99 @@ export const DesignLanguageOff: Story = {
   play: async ({ canvasElement }) => {
     const row = await ownRow(canvasElement);
     await expect(getComputedStyle(row).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  },
+};
+
+export const HostlessPaint: Story = {
+  args: { ...baseArgs, hasSidebarPositionCircle: true },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div data-testid="competitors-map-paint-probe">
+      <style>{'[data-testid="competitors-map-paint-probe"] li { transition: none !important }'}</style>
+      <CompetitorsMap {...args} testId="floating-map" />
+      <CompetitorsMap {...args} testId="stacked-map" sidebarPlacement="stacked" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('competitors-map-paint-probe');
+    const canvas = within(wrapper);
+    const floating = canvas.getByTestId('floating-map');
+    const stacked = canvas.getByTestId('stacked-map');
+    const [row, stackedRow] = await Promise.all([ownRow(floating), ownRow(stacked)]);
+    const sidebar = floating.querySelector('[data-competitors-map-sidebar]')!.parentElement!;
+    const stackedSidebar = stacked.querySelector('[data-competitors-map-sidebar]')!.parentElement!;
+    const rank = row.querySelector(`.${sidebarStyles.left_content_circle}`)!;
+    const read = () => ({
+      surfaces: [floating, stacked, sidebar, stackedSidebar].map((node) => getComputedStyle(node).backgroundColor),
+      selected: [row, stackedRow].map((node) => getComputedStyle(node).backgroundColor),
+      rank: getComputedStyle(rank).backgroundColor,
+      shadows: [sidebar, stackedSidebar].map((node) => getComputedStyle(node).boxShadow),
+    });
+    const looks = readPresetStyles(read);
+    const clear = 'rgba(0, 0, 0, 0)';
+    const desktop = getComputedStyle(sidebar).position === 'absolute';
+    for (const [actual, ground, surface] of [
+      [looks.shadcnLight, 'oklch(0.97 0 0)', 'oklch(1 0 0)'],
+      [looks.shadcnDark, 'oklch(0.269 0 0)', 'oklch(0.205 0 0)'],
+    ] as const) {
+      expect(actual.surfaces).toEqual([ground, clear, desktop ? surface : clear, clear]);
+      expect(actual.selected).toEqual([ground, ground]);
+      expect(actual.rank).not.toBe(clear);
+      if (desktop) expect(actual.shadows[0]).not.toBe('none');
+      expect(actual.shadows[1]).toBe('none');
+    }
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg-var': '#123456', '--fn-bg-surface': '#234567', '--fn-shadow': '#345678',
+      '--fn-bg': '#456789', '--p500': '#56789a',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight.surfaces).toEqual(hosted.designLanguageLight.surfaces);
+    if (desktop) expect(hosted.shadcnLight.shadows[0]).not.toBe(looks.shadcnLight.shadows[0]);
+    expect(hosted.shadcnLight.selected[0]).toBe(hosted.shadcnLight.selected[1]);
+    expect(hosted.shadcnLight.selected[0]).not.toBe(looks.shadcnLight.selected[0]);
+  },
+};
+
+export const ClassicRgbOverrides: Story = {
+  args: { ...baseArgs, cardRows: true, hasSidebarPositionCircle: true },
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.removeAttribute('data-design-language');
+    return () => {
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: (args) => (
+    <div style={{
+      position: 'relative',
+      '--fn-shadow-rgb': '255, 0, 0', '--fn-shadow': '#000000',
+      '--fn-bg-disabled-rgb': '0, 255, 0', '--fn-bg-disabled': '#000000',
+      '--n300-rgb': '0, 0, 255', '--n300': '#000000',
+      '--i500-rgb': '6, 90, 120', '--i500': '#000000',
+    } as CSSProperties}>
+      <CompetitorsMap {...args} />
+      <div className={markerStyles.infoBox} data-testid="marker-info-box">
+        <CompetitorsMapInfoBox title="Map marker" ratingScore={4.5} ratingCount={20} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sidebar = canvasElement.querySelector('[data-competitors-map-sidebar]')!.parentElement!;
+    const marker = canvas.getByTestId('marker-info-box');
+    const row = (await canvas.findByText('Bean There')).closest('li')!;
+    const rank = row.querySelector(`.${sidebarStyles.left_content_circle}`)!;
+    expect(getComputedStyle(sidebar).boxShadow).toContain('rgba(255, 0, 0, 0.03)');
+    expect(getComputedStyle(marker).boxShadow).toContain('rgba(255, 0, 0, 0.1)');
+    expect(getComputedStyle(rank).backgroundColor).toBe('rgba(0, 255, 0, 0.05)');
+    expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 255, 0.15)');
+
+    await userEvent.hover(row);
+    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 255, 0.3)'));
+    await userEvent.click(row);
+    await waitFor(() => expect(getComputedStyle(row).backgroundColor).toBe('rgba(6, 90, 120, 0.15)'));
   },
 };

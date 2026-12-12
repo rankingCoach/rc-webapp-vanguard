@@ -318,3 +318,44 @@
   from { opacity: 0; transform: translateY(-50%) translateX(8px) scale(.96); }
   to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  // The face and its bubble keep their dark Ado base in either page scheme.
+  $feature: var(--ado-face-feature, light-dark(var(--dl-surface), var(--dl-fg)));
+  $base: var(--ado-face-gradient-start, var(--dl-ado-strong));
+  $glow: var(--ado-face-gradient-end, var(--dl-data-third));
+  $far-glow: var(--agent-face-far-glow, color-mix(in srgb, $glow 40%, transparent));
+
+  .mouth,
+  .eye {
+    fill: $feature;
+  }
+
+  .mouthCurve,
+  .mouthArrow,
+  .mouthCheckmark,
+  .voiceBar {
+    stroke: $feature;
+  }
+
+  .gradStart { stop-color: $base; }
+  .gradEnd { stop-color: $glow; }
+
+  .bubble {
+    --agent-face-near-glow: rgba(var(--ado-face-gradient-end-rgb), 0.9);
+    --agent-face-far-glow: rgba(var(--ado-face-gradient-end-rgb), 0.4);
+    --agent-face-bubble-shadow: rgba(var(--ado-face-gradient-start-rgb), 0.25);
+    $near-glow: var(--agent-face-near-glow, color-mix(in srgb, $glow 90%, transparent));
+
+    background:
+      radial-gradient(40% 12% at 82% 100%, $near-glow 0%, transparent 100%),
+      radial-gradient(90% 120% at 100% 100%, $far-glow 0%, transparent 70%),
+      $base;
+    box-shadow: 0 8px 24px var(--agent-face-bubble-shadow, color-mix(in srgb, $base 25%, transparent));
+    color: $feature;
+  }
+
+  .bubbleAboveRight {
+    background: radial-gradient(90% 120% at 0% 100%, $far-glow 0%, transparent 70%), $base;
+  }
+}
