@@ -1154,6 +1154,10 @@
       "types": "./dist/subpaths/common/ReputationAnalysis.d.ts",
       "import": "./dist/subpaths/common/ReputationAnalysis.js"
     },
+    "./common/ReputationYouVsCompetitors": {
+      "types": "./dist/subpaths/common/ReputationYouVsCompetitors.d.ts",
+      "import": "./dist/subpaths/common/ReputationYouVsCompetitors.js"
+    },
     "./common/ResellerLogo": {
       "types": "./dist/subpaths/common/ResellerLogo.d.ts",
       "import": "./dist/subpaths/common/ResellerLogo.js"
