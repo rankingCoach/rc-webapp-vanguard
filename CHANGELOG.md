@@ -89,6 +89,7 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 ### Fixed
 
+* Text with markup server-renders from the built package. The bundled parser needed `document.implementation.createHTMLDocument`, so `renderToString` of the package's Text threw (found while verifying the D22 security fix).
 * **Fixed (behaviour change):** Disabled StarRating blocks selection and hover previews in every look.
 * **Fixed (behaviour change):** Disabled Link is excluded from tab order, exposes its disabled state, and cannot navigate or invoke its action.
 * **Fixed (behaviour change):** Disabled Accordion preserves its expansion state on pointer and keyboard activation.
