@@ -66,6 +66,56 @@ export const Classic: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Total sources')).toBeVisible();
+
+    const info = canvas.getByRole('button', { name: 'See more about AI Visibility' });
+    // The rc subject is a span with the original .infoIcon style. Match it in the same classic theme.
+    const reference = document.createElement('span');
+    Object.assign(reference.style, {
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: '1.5rem',
+      aspectRatio: '1',
+      borderRadius: '50%',
+      background: 'rgba(var(--fn-bg-rgb), 0.2)',
+    });
+    info.parentElement!.append(reference);
+    try {
+      const readStyle = (element: HTMLElement) => {
+        const {
+          backgroundColor,
+          borderTopWidth,
+          borderRadius,
+          color,
+          display,
+          fontFamily,
+          fontSize,
+          fontWeight,
+          height,
+          lineHeight,
+          padding,
+          width,
+        } = getComputedStyle(element);
+        return {
+          backgroundColor,
+          borderTopWidth,
+          borderRadius,
+          color,
+          display,
+          fontFamily,
+          fontSize,
+          fontWeight,
+          height,
+          lineHeight,
+          padding,
+          width,
+        };
+      };
+      await expect(info.tagName).toBe('BUTTON');
+      await expect(readStyle(info)).toEqual(readStyle(reference));
+    } finally {
+      reference.remove();
+    }
     await userEvent.click(canvas.getByRole('button', { name: 'Run audit' }));
     await expect(args.onRunAudit).toHaveBeenCalledOnce();
   },
@@ -216,7 +266,8 @@ export const ClassicInfoActionDirectChannel: Story = {
     const paint = readInfoPaint(button);
     const span = document.createElement('span');
     span.setAttribute('role', 'button');
-    span.style.cssText = 'display:flex;align-items:center;justify-content:center;width:24px;aspect-ratio:1;border-radius:50%;background:rgba(var(--fn-bg-rgb),0.2);cursor:pointer';
+    span.style.cssText =
+      'display:flex;align-items:center;justify-content:center;width:24px;aspect-ratio:1;border-radius:50%;background:rgba(var(--fn-bg-rgb),0.2);cursor:pointer';
     for (const child of button.childNodes) span.append(child.cloneNode(true));
     button.replaceWith(span);
     try {
