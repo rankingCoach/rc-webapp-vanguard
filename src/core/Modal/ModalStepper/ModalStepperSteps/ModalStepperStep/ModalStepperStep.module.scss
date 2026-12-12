@@ -9,3 +9,12 @@
   }
 }
 
+
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
+body[data-design-language='shadcn'] .step {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+
+  &.active {
+    background-color: var(--fn-bg-cta, var(--dl-accent));
+  }
+}

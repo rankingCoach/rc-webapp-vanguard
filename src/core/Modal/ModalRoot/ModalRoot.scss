@@ -396,3 +396,57 @@
 }
 
 .modalRoot-window-controls .modal-stack-activate { touch-action: none; cursor: move; }
+
+// Default look without a host theme (hostless, 5.0): every host read above, host variable first, the role as fallback.
+// Scoped to the default look, so classic and the design-language look keep reading the host only.
+#{$design-language-selector}[data-design-language='shadcn'] {
+  .modal-stack-tabs {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+
+    > button {
+      color: var(--fn-fg, var(--dl-fg));
+      &:hover { background: color-mix(in srgb, var(--fn-fg, var(--dl-fg)) 6%, transparent); }
+      &[aria-selected='true'] {
+        background: var(--fn-bg-surface, var(--dl-surface));
+        box-shadow: inset 0 #{$x0_25} var(--fn-fg-cta, var(--dl-accent));
+      }
+      &:focus-visible { outline: #{$x0_25} solid var(--fn-fg-cta, var(--dl-ring-color)); outline-offset: #{-0.375 * $x1}; }
+    }
+  }
+
+  .modalRoot-stacked .modal-stack-activate {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .modalRoot.modalRoot-window-controls {
+    .compact-window-move {
+      color: var(--fn-fg, var(--dl-fg));
+      &:focus-visible { outline: #{$x0_25} solid var(--fn-fg, var(--dl-ring-color)); outline-offset: #{$x0_25}; }
+    }
+    .compact-window-resize:focus-visible {
+      outline: #{$x0_25} solid var(--fn-fg, var(--dl-ring-color));
+      outline-offset: #{-$x0_25};
+    }
+  }
+
+  .modalRoot-window-controls.modalRoot-move-highlight {
+    .rc-modal.modal-compact > .modal-content,
+    .rc-modal.modal-compact > .modal-content-wrapper,
+    .modal-stack-activate {
+      outline: #{$x0_25} solid color-mix(in srgb, var(--fn-fg-cta, var(--dl-accent)) 45%, transparent);
+      outline-offset: #{-$x0_25};
+    }
+  }
+
+  .modalRoot-window-controls.modalRoot-drop-target .rc-modal.modal-compact > .modal-content,
+  .modalRoot-window-controls.modalRoot-drop-target .rc-modal.modal-compact > .modal-content-wrapper {
+    outline: #{$x0_25} solid var(--fn-fg-cta, var(--dl-accent));
+    outline-offset: #{-$x0_25};
+  }
+
+  .compact-window-drop-preview {
+    border: #{$x0_25} dashed var(--fn-fg-cta, var(--dl-accent));
+    background: color-mix(in srgb, var(--fn-fg-cta, var(--dl-accent)) 10%, transparent);
+  }
+}
