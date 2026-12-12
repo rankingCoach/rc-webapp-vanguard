@@ -57,11 +57,20 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       }
     }
 
-    // The classic selected declaration also applies to Menu popups when both sheets are loaded.
-    .MuiPaper-root .MuiList-root[data-slot='menu-list'][role='menu'] > .MuiMenuItem-root[data-vg-core][data-slot='menu-option'][role='menuitem'].Mui-selected,
+    // Keep the legacy menu reach when a consumer supplies its own MUI list.
+    .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected,
     .MuiList-root[data-slot='menu-list'][role='listbox'] > .MuiMenuItem-root[data-slot='menu-option'].Mui-selected {
       @include selected-option-background(var(--fn-bg, var(--dl-selected)));
     }
+
+    .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected span.paragraph {
+      color: var(--fn-fg-cta, var(--dl-selected-fg));
+    }
+  }
+
+  .grey-theme {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+    border-color: var(--fn-bg-var, var(--dl-surface-variant));
   }
 }
 

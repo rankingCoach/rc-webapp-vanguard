@@ -2,6 +2,7 @@ import { SectionMissing } from '@common/SectionMissing/SectionMissing';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import { AlignLeft, Tag } from 'lucide-react';
 import React from 'react';
@@ -121,5 +122,28 @@ export const DesignLanguageOff: Story = {
   play: async ({ canvasElement }) => {
     const block = await within(canvasElement).findByTestId('business-profile-short-description');
     await expect(block.className).toContain('BusinessProfileSectionMissing-container');
+  },
+};
+
+export const LegacyCardDuringLookSwitch: Story = {
+  args: descriptionArgs,
+  render: inCard,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.removeAttribute('data-design-language');
+    return () => {
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  play: ({ canvasElement }) => {
+    const card = within(canvasElement).getByTestId(descriptionArgs.testId);
+    const title = within(card).getByText(descriptionArgs.title);
+    const paint = readPresetStyles(() => [getComputedStyle(card).backgroundColor, getComputedStyle(title).color]);
+    expect.soft(paint.shadcnLight[0]).not.toBe('rgba(0, 0, 0, 0)');
+    expect.soft(paint.shadcnDark[0]).not.toBe('rgba(0, 0, 0, 0)');
+    expect.soft(paint.shadcnLight[1]).toBe('rgb(154, 88, 6)');
+    expect(paint.shadcnDark[1]).toBe('rgb(239, 135, 0)');
   },
 };

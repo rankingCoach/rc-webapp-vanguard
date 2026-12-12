@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusInfo } from './StatusInfo';
+import styles from './StatusInfo.module.scss';
 
 const meta = {
   title: 'Components/StatusInfo',
@@ -61,5 +63,21 @@ export const RequestedPause: Story = {
     await expect(canvas.getByText('You have requested to pause the campaign!')).toBeVisible();
     await expect(canvas.getByTestId('ga-status-tag')).toHaveTextContent('Active');
     await expect(canvas.queryByRole('button', { name: 'Pause campaign' })).toBeNull();
+  },
+};
+
+export const HostlessStatusInk: Story = {
+  args: { statusRow: true },
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const restoreLook = look(true)();
+    return () => { restoreLook(); restoreTheme(); };
+  },
+  play: ({ canvasElement }) => {
+    const title = canvasElement.querySelector(`.${styles.dlTitle}`)!;
+    const sentence = canvasElement.querySelector(`.${styles.dlSentence}`)!;
+    const paint = readPresetStyles(() => [getComputedStyle(title).color, getComputedStyle(sentence).color]);
+    expect.soft(paint.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
+    expect(paint.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
   },
 };

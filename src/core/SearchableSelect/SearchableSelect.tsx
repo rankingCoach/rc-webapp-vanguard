@@ -14,6 +14,7 @@ import { Text, TextTypes } from '@vanguard/Text/Text';
 import React, { useEffect, useRef, useState } from 'react';
 import { InputAdornment } from '../../primitives/react/TextField/InputAdornment';
 import { SelectTextField } from '../../primitives/react/TextField/SelectTextField';
+import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 
 export interface SearchableSelectProps<T extends string, O extends SelectOptionProp<T> = SelectOptionProp<T>> {
   options: O[];
@@ -54,6 +55,8 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
   } = props;
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
+  const preset = useVanguardPresetSwitch(undefined, isOpen);
+  const openBackground = preset === 'default' ? 'var(--n000, var(--dl-surface))' : 'var(--n000)';
   const [displayedOptions, setDisplayedOptions] = useState<O[]>([]);
   const [searchText, setSearchText] = useState<string>('');
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -160,7 +163,7 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
         slotProps={{
           input: {
             'data-testid': 'vanguard-searchable-select-input',
-            style: isOpen ? { background: 'var(--n000)' } : { background: 'transparent' },
+            style: isOpen ? { background: openBackground } : { background: 'transparent' },
             ref: inputRef,
             startAdornment: start || undefined,
             endAdornment,

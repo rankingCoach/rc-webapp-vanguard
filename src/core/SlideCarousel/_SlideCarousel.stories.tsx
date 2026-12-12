@@ -1,4 +1,7 @@
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
 import description from './SlideCarousel.description.md?raw';
 
 import { SlideCarousel } from './SlideCarousel';
@@ -26,6 +29,29 @@ export const SlideCarouselMultipleSlidesAtOnce: SlideCarouselStory = { ..._Slide
 export const SlideCarouselControlled: SlideCarouselStory = { ..._SlideCarouselControlled };
 export const SlideCarouselOutsideArrows: SlideCarouselStory = { ..._SlideCarouselOutsideArrows };
 export const SlideCarouselBulletsBelow: SlideCarouselStory = { ..._SlideCarouselBulletsBelow };
+
+export const HostlessControls: SlideCarouselStory = {
+  ..._SlideCarouselWithArrowsAndBullets,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const arrow = canvasElement.querySelector<HTMLElement>('[data-slot="slide-carousel-arrow"] > div')!;
+    const bullet = canvasElement.querySelector('[data-slot="slide-carousel-bullet"]')!;
+    arrow.style.transition = 'none';
+    const paint = readPresetStyles(() => ({
+      arrow: getComputedStyle(arrow).backgroundColor,
+      ink: getComputedStyle(arrow).color,
+      bullet: getComputedStyle(bullet).backgroundColor,
+    }));
+    expect.soft(paint.shadcnLight.arrow).toMatch(/\/ 0\.5\)$/);
+    expect.soft(paint.shadcnDark.arrow).toMatch(/\/ 0\.5\)$/);
+    expect.soft([paint.shadcnLight.ink, paint.shadcnLight.bullet]).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
+    expect.soft([paint.shadcnDark.ink, paint.shadcnDark.bullet]).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
+    await userEvent.hover(arrow);
+    const hover = readPresetStyles(() => getComputedStyle(arrow).backgroundColor);
+    expect.soft(hover.shadcnLight).toMatch(/\/ 0\.7\)$/);
+    expect(hover.shadcnDark).toMatch(/\/ 0\.7\)$/);
+  },
+};
 
 export default {
   ...SbDecorator({

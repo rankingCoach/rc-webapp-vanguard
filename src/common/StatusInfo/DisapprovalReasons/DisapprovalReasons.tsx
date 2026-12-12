@@ -2,6 +2,7 @@ import { pt1 } from '@globalStyles';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { CtaWithIcon } from '@vanguard/Table/common/CtaWithIcon/CtaWithIcon';
 import { FontWeights, Text } from '@vanguard/Text/Text';
+import styles from '../StatusInfo.module.scss';
 
 export interface DisapprovalReasonsProps {
   disapprovalReasons?: readonly string[];
@@ -17,7 +18,11 @@ export const DisapprovalReasons = ({ disapprovalReasons, onReadReason }: Disappr
         </Text>
         {onReadReason && (
           <CtaWithIcon onClick={() => onReadReason(reason)} icon={IconNames.caretLeft} position="right">
-            <Text fontWeight={FontWeights.regular} color="var(--brand-color)">
+            <Text
+              fontWeight={FontWeights.regular}
+              color="var(--brand-color, var(--disapproval-link-ink, inherit))"
+              className={styles.disapprovalLink}
+            >
               Read more about the issue
             </Text>
           </CtaWithIcon>

@@ -12,3 +12,12 @@
     background-color: var(--fn-bg-hov-n-gl);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .shortUrl {
+  --short-url-host-fill: #{rc_transparent(--fn-bg-disabled, 0.05)};
+  background-color: var(--short-url-host-fill, var(--dl-tint));
+
+  &:hover {
+    background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+  }
+}

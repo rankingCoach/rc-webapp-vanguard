@@ -4,6 +4,7 @@ import { expect } from 'storybook/test';
 import { Tag } from '../TagList/Tag/Tag';
 import { TagType } from '../TagList/Tag/TagType.enum';
 import { StatusBadge } from './StatusBadge';
+import badgeStyles from './StatusBadge.module.scss';
 
 const meta = { title: 'Vanguard/Badges/Hostless border' } satisfies Meta;
 export default meta;
@@ -51,6 +52,37 @@ export const PillBorders: Story = {
       expect(styles[scheme][0].fill).not.toBe(styles[scheme][1].fill);
       expect(styles[scheme][2].fill).not.toBe('rgba(0, 0, 0, 0)');
       expect(styles[scheme].map(({ font }) => font)).toEqual(['system-ui', 'system-ui', 'system-ui']);
+    }
+  },
+};
+
+export const GlassAndLargeBadgeSurfaces: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <>
+      <StatusBadge status="connected" text="Glass" variant="glass" />
+      <StatusBadge status="connected" text="Large" variant="big" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const glass = canvasElement.querySelector<HTMLElement>('[data-variant="glass"]')!;
+    const large = canvasElement.querySelector('[data-variant="big"]')!;
+    canvasElement.style.color = 'rgb(135, 62, 92)';
+    const layers = [badgeStyles.gradient, badgeStyles.mask, badgeStyles.mask2].map((name) =>
+      large.querySelector(`.${name}`)!,
+    );
+    const paint = readPresetStyles(() => ({
+      glass: getComputedStyle(glass).backgroundColor,
+      glassInk: getComputedStyle(glass.querySelector('[data-slot="text"]')!).color,
+      layers: layers.map((layer) => getComputedStyle(layer).backgroundColor),
+    }));
+    for (const [result, surface, ink] of [
+      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(1 0 0)'],
+      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.985 0 0)'],
+    ] as const) {
+      expect.soft(result.glass).not.toBe('rgba(0, 0, 0, 0)');
+      expect.soft(result.glassInk).toBe(ink);
+      expect.soft(result.layers).toEqual([surface, surface, surface]);
     }
   },
 };

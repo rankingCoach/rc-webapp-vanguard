@@ -4,6 +4,7 @@ import { expect, waitFor, within } from "storybook/test";
 import styles from "./StatisticsBoardItem.module.scss";
 import { disableControls, SbDecorator, SbJumpPageBackground } from "@test-utils/get-storybook-decorator";
 import { IconNames } from "@vanguard/Icon/IconNames";
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 
 export default {
   ...SbDecorator({
@@ -108,5 +109,38 @@ export const DarkPaint = {
     await waitFor(() => {
       expect(getComputedStyle(card).borderTopColor).toBe("rgb(65, 70, 75)");
     });
+  },
+};
+
+export const HostlessPaint = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ display: "grid", gap: 16 }}>
+      <StatisticsBoardItem testId="filled" title="Filled" description="Ready" ctaText="Create" />
+      <StatisticsBoardItem testId="empty" title="Empty" description="Ready" empty />
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const { userEvent } = await import("vitest/browser");
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("filled").querySelector<HTMLElement>(`.${styles.card}`)!;
+    const empty = canvas.getByTestId("empty").querySelector<HTMLElement>(`.${styles.card}`)!;
+    const cta = canvas.getByRole("button", { name: "Create" });
+    card.style.transition = "none";
+    empty.style.transition = "none";
+    cta.style.transition = "none";
+    const rest = readPresetStyles(() => [getComputedStyle(cta).backgroundColor, getComputedStyle(empty).backgroundColor]);
+    expect.soft(rest.shadcnLight[0]).toBe("oklch(1 0 0)");
+    expect.soft(rest.shadcnDark[0]).toBe("oklch(0.205 0 0)");
+    expect.soft(rest.shadcnLight[1]).toMatch(/\/ 0\.5\)$/);
+    expect.soft(rest.shadcnDark[1]).toMatch(/\/ 0\.5\)$/);
+
+    await userEvent.hover(card);
+    const hovered = readPresetStyles(() => {
+      const css = getComputedStyle(card);
+      return [css.backgroundColor, css.borderTopColor];
+    });
+    expect.soft(hovered.shadcnLight).toEqual(["oklch(1 0 0)", "oklch(0.922 0 0)"]);
+    expect(hovered.shadcnDark).toEqual(["oklch(0.205 0 0)", "oklch(1 0 0 / 0.1)"]);
   },
 };
