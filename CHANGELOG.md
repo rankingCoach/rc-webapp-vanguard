@@ -74,6 +74,8 @@ namespaced `@use`, so the importing file gains only the mixins.
 
 * The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review.
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
+* Each skipped or flagged site names the migration guide section that covers it (`→ migration guide §4a`; in the
+  `--json` report, `anchor`).
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)
 

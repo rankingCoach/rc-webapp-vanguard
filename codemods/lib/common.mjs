@@ -70,6 +70,31 @@ export const applyEdits = (text, edits) => {
 
 export const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
 
+/**
+ * Where the Vanguard 4 → 5 migration guide (migration-guide-4-to-5.md) covers a listed site, by codemod and
+ * reason: mock and double sites §4b, deep and unprojectable root imports §4a, other import sites §4, controlled props
+ * and selectors §5. `REASON_ANCHORS` names a reason the guide covers elsewhere, or the coverage-audit row
+ * (v4-to-v5-coverage.md) while the guide has no section for it yet. Undefined for a codemod-internal reason.
+ */
+export const REASON_ANCHORS = {};
+const GUIDE = 'migration guide';
+const DEEP_OR_UNPROJECTED = new Set([
+  'deep-dist-import',
+  'deep-dist-declaration',
+  'default-import',
+  'namespace-import',
+  'side-effect-import',
+  're-export-from-root',
+  'dynamic-import-of-root',
+]);
+export const guideAnchor = (codemod, reason) => {
+  if (Object.hasOwn(REASON_ANCHORS, reason)) return REASON_ANCHORS[reason];
+  if (/(^mock-|vitest|jest)/.test(reason)) return `${GUIDE} §4b`;
+  if (codemod === 'subpath-imports') return `${GUIDE} ${DEEP_OR_UNPROJECTED.has(reason) ? '§4a' : '§4'}`;
+  if (codemod === 'controlled-props' || codemod === 'mui-class-selectors') return `${GUIDE} §5`;
+  return undefined;
+};
+
 /** Report: counts per rule plus the list of sites left for a person. */
 export const createReport = (codemod) => ({
   codemod,
@@ -108,7 +133,10 @@ export const formatReport = (report, root, { list = true } = {}) => {
     lines.push(`${title}: ${items.length}`);
     for (const [reason, n] of groupCount(items)) lines.push(`  ${reason}: ${n}`);
     if (list)
-      for (const s of items) lines.push(`    ${rel(s.file)}:${s.line} ${s.reason}${s.detail ? ` (${s.detail})` : ''}`);
+      for (const s of items) {
+        const anchor = guideAnchor(report.codemod, s.reason);
+        lines.push(`    ${rel(s.file)}:${s.line} ${s.reason}${s.detail ? ` (${s.detail})` : ''}${anchor ? ` → ${anchor}` : ''}`);
+      }
   }
   return lines.join('\n');
 };
