@@ -724,7 +724,43 @@ const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INS
  * the same subject + property (higher specificity, or same specificity later in the same sheet) resolves.
  */
 /** A var() read in a product TSX inline style (inline style wins over every sheet rule: no override clears it). */
-type InlineRead = { file: string; prop: string; value: string; scope?: ClassScope };
+/** `via`: the component the colour prop paints through (ICON_PAINT); absent = a plain inline style. */
+type InlineRead = { file: string; prop: string; value: string; scope?: ClassScope; via?: 'Icon' | 'StyledSVG' };
+/**
+ * ICON_PAINT. StyledSVG writes its colour props as `--vg-svg-*` and StyledSVG.compat.scss paints with them. These names
+ * count as defined only because every writer is proven (VG_SVG_WRITERS) and the callers' values are read instead
+ * (Icon / StyledSVG reads, `via`). A sheet rule only counts as rescuing those reads when it does not rely on them.
+ */
+const VG_SVG_NAMES = [
+  '--vg-svg-fill',
+  '--vg-svg-hover-fill',
+  '--vg-svg-rect-fill',
+  '--vg-svg-size',
+  '--vg-svg-fill-opacity',
+  '--vg-svg-repeat',
+];
+const VG_SVG_WRITERS = ['src/core/SearchableSelect/SearchableSelect.tsx', 'src/core/StyledSVG/StyledSVG.tsx'];
+/** Files whose code names a `--vg-svg-*` property in a string (a write, setProperty, or a read: all count). */
+const vgSvgWriters = (files: { file: string; text: string }[]): string[] =>
+  files
+    .filter(({ file, text }) => {
+      if (!text.includes('--vg-svg-')) return false;
+      let found = false;
+      const visit = (n: ts.Node) => {
+        if (ts.isStringLiteralLike(n) && /^--vg-svg-/.test(n.text)) found = true;
+        if (!found) n.forEachChild(visit);
+      };
+      visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+      return found;
+    })
+    .map((f) => f.file)
+    .sort();
+/** The compat rule each `via` property must beat (StyledSVG.compat.scss, appended last: equal specificity loses). */
+const VG_SVG_BASE: Record<string, { spec: Spec; target: string; state: string[] }> = {
+  fill: { spec: [0, 1, 1], target: 'path', state: [] },
+  'hover-fill': { spec: [0, 2, 1], target: 'path', state: [':hover', '.hover'] },
+  'rect-fill': { spec: [0, 1, 1], target: 'rect', state: [] },
+};
 const debtOf = (
   sheets: Sheet[],
   defs: Map<string, Def[]>,
@@ -739,7 +775,15 @@ const debtOf = (
   const readerOf = (read: InlineRead) =>
     read.scope?.length ? `${read.file}\u0001${JSON.stringify(read.scope)}` : read.file;
   const scopes = new Map(inline.map((read) => [readerOf(read), read.scope ?? []]));
-  const missing = unresolved(defs, runtime, inherits, (reader) => scopes.get(reader) ?? []);
+  const scopeOf = (reader: string) => scopes.get(reader) ?? [];
+  const missing = unresolved(defs, new Set([...runtime, ...VG_SVG_NAMES]), inherits, scopeOf);
+  // a rescue must resolve without the --vg-svg-* names it would otherwise lean on
+  const missingBare = unresolved(
+    defs,
+    new Set([...runtime].filter((n) => !VG_SVG_NAMES.includes(n))),
+    inherits,
+    scopeOf,
+  );
   const entries = entriesOf(sheets);
   const resolving = new Map<string, Entry[]>();
   const reads: { entry: Entry; names: string[] }[] = [];
@@ -755,9 +799,11 @@ const debtOf = (
   const animationNames = (value: string) => value.split(/[\s,()]+/);
   // R1-28 F2: a name can arrive through a custom property. A var() in a default-look animation value is known only when
   // its whole chain is Vanguard-defined; a custom property whose value names N anywhere makes N reachable.
+  // R1-29 F2: a name product TS or an inline style writes holds a value the CSS never shows: unknown
   const knownVar = (name: string, seen = new Set<string>()): boolean => {
     if (seen.has(name)) return true;
     seen.add(name);
+    if (runtime.has(name)) return false;
     const found = defs.get(name) ?? [];
     return found.length > 0 && found.every((d) => varCalls(d.value).every((c) => knownVar(c.name, seen)));
   };
@@ -801,10 +847,55 @@ const debtOf = (
       rows.set(key, (rows.get(key) ?? 0) + 1);
     }
   }
+  // ICON_PAINT rescue: a default-look `fill` rule on the glyph's paths (rects) that beats the compat rule, whose every token
+  // the Icon / StyledSVG elements or the read's placed ancestors carry, and whose value resolves on its own.
+  const vgSvgRescued = (read: InlineRead): boolean => {
+    const base = VG_SVG_BASE[read.prop];
+    if (!read.via || !base) return false;
+    const known = new Set([
+      base.target,
+      'svg',
+      '.vg-styled-svg',
+      '.vg-styled-svg--size',
+      `.vg-styled-svg--${read.prop}`,
+      '[data-slot=styled-svg]',
+      ...base.state,
+      ...(read.via === 'Icon'
+        ? [
+            'span',
+            '[data-slot=icon]',
+            '[data-icon]',
+            '[data-size]',
+            '.vg-styled-svg--fill',
+            '.vg-styled-svg--hover-fill',
+          ]
+        : []),
+    ]);
+    const placed = (token: string) => {
+      const m = /^\.(.+)\|([\w-]+)$/.exec(token);
+      return !!m && (read.scope ?? []).some((sc) => sc.sheet === m[1] && sc.classes.includes(camel(m[2])));
+    };
+    return entries.some(
+      (e) =>
+        e.prop === 'fill' &&
+        !e.conditional &&
+        !e.keyframes &&
+        e.parsed.pseudoEl === '' &&
+        cmpSpec(e.parsed.spec, base.spec) > 0 &&
+        e.parsed.alternatives.some(
+          (alt) =>
+            !alt.strict &&
+            alt.subject.includes(base.target) &&
+            [...alt.subject, ...alt.ancestors, ...alt.structural].every((t) => known.has(t) || placed(t)),
+        ) &&
+        missingBare(e.value, e.file).length === 0,
+    );
+  };
   for (const read of inline) {
+    if (vgSvgRescued(read)) continue;
     for (const name of missing(read.value, readerOf(read))) {
       if (name.includes('\u0000')) continue; // a name built at run time: unknown statically
-      const key = `${read.file} :: style :: ${read.prop} :: ${name}`;
+      const key = `${read.file} :: ${read.via ?? 'style'} :: ${read.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
     }
   }
@@ -814,6 +905,34 @@ const debtOf = (
 /** Fake Vanguard names for fixtures, built by interpolation so the registry's source scanners never see them as reads. */
 const DL = `--${'dl'}-`;
 const VGK = `--${'vgk'}-`;
+
+/**
+ * R1-29 F2: a name as the program sees it, escapes decoded (`useIsDefaultVanguardL\\u006fok` is the hook): identifiers
+ * and string/numeric keys by their value, `a.b` tags part by part; anything else (a computed key) by its text.
+ */
+const nameOf = (n: ts.Node): string =>
+  ts.isIdentifier(n) || ts.isPrivateIdentifier(n) || ts.isStringLiteralLike(n) || ts.isNumericLiteral(n)
+    ? n.text
+    : ts.isPropertyAccessExpression(n)
+      ? `${nameOf(n.expression)}.${n.name.text}`
+      : n.getText();
+
+/** Rows for fixture sheets + TSX with every model on (scripts = the files a keyframes name may appear in). */
+const fixtureRows = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
+  const tsx = scanTsx(files);
+  return [
+    ...debtOf(
+      sheets,
+      definitionsOf(sheets),
+      tsx.runtime,
+      tsx.reads,
+      INHERITS,
+      ALWAYS_INSIDE,
+      scripts,
+      childClassesOf(files),
+    ).keys(),
+  ].sort();
+};
 
 describe('hostless fixtures', () => {
   test('var() calls: nested functions, fallbacks, empty fallback', () => {
@@ -1385,22 +1504,288 @@ describe('hostless fixtures', () => {
     );
   });
 
-  describe('R1-28 F2: counterexamples to the new proofs stay debt', () => {
-    const rowsOf = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
-      const tsx = scanTsx(files);
-      return [
-        ...debtOf(
-          sheets,
-          definitionsOf(sheets),
-          tsx.runtime,
-          tsx.reads,
-          INHERITS,
-          ALWAYS_INSIDE,
-          scripts,
-          childClassesOf(files),
-        ).keys(),
-      ].sort();
+  describe('ICON_PAINT: the core Icon / StyledSVG colour props paint through --vg-svg-*', () => {
+    const icon = "import { Icon } from '@vanguard/Icon/Icon';\nimport styles from './I.module.scss';\n";
+    const compatBase = {
+      file: 'src/core/StyledSVG/StyledSVG.compat.scss',
+      css: `.vg-styled-svg--fill path { fill: var(--vg-svg-fill); }
+        .vg-styled-svg--hover-fill:hover path, .vg-styled-svg--hover-fill.hover path { fill: var(--vg-svg-hover-fill); }
+        .vg-styled-svg--rect-fill rect { fill: var(--vg-svg-rect-fill); }`,
     };
+    const tokens = { file: 'tokens.css', css: `body[${ATTR}] { ${DL}ok: red; }` };
+    const rowsOf = (jsx: string, sheets: Sheet[] = [], head = icon) => {
+      const all = [tokens, compatBase, ...sheets];
+      const tsx = scanTsx([
+        { file: 'src/i/I.tsx', text: `${head}export const I = ({ on, p }) => (<div>${jsx}</div>);` },
+      ]);
+      return [...debtOf(all, definitionsOf(all), tsx.runtime, tsx.reads).keys()].sort();
+    };
+    const row = (prop: string, name: string, via = 'Icon') => `src/i/I.tsx :: ${via} :: ${prop} :: ${name}`;
+
+    test('reads: a host colour name, the --n900 default, the hasCircle border, both ?: arms', () => {
+      expect(rowsOf('<Icon color="--n500">x</Icon>')).toEqual([row('fill', '--n500'), row('hover-fill', '--n500')]);
+      expect(rowsOf('<Icon>x</Icon>')).toEqual([row('fill', '--n900'), row('hover-fill', '--n900')]);
+      expect(rowsOf('<Icon color={\'--e500\'} hoverColor="var(--p500)" hasCircle={true}>x</Icon>')).toEqual([
+        row('border', '--e500'),
+        row('fill', '--e500'),
+        row('hover-fill', '--p500'),
+      ]);
+      expect(rowsOf("<Icon color={on ? '--s500' : 'var(--n400)'}>x</Icon>")).toEqual([
+        row('fill', '--n400'),
+        row('fill', '--s500'),
+        row('hover-fill', '--n400'),
+        row('hover-fill', '--s500'),
+      ]);
+      // fillColor replaces the circle's border and fills it; with an opacity the value is transformed: not read
+      expect(rowsOf('<Icon color="red" hasCircle fillColor="--n100">x</Icon>')).toEqual([
+        row('background-color', '--n100'),
+        row('border', '--n100'),
+      ]);
+      expect(rowsOf('<Icon color="red" hasCircle fillColor="--n100" fillOpacity={0.5}>x</Icon>')).toEqual([]);
+    });
+
+    test('no reads: a fallback, a Vanguard name, a plain colour, an unknown value, hasCircle false, another Icon', () => {
+      expect(
+        rowsOf(
+          `<Icon color="var(--n500, red)">x</Icon><Icon color={'${DL}ok'}>x</Icon><Icon color="#fff" hasCircle={false}>x</Icon>
+           <Icon color={p}>x</Icon><Icon {...p}>x</Icon>`,
+        ),
+      ).toEqual([]);
+      expect(rowsOf('<Icon color="--n500">x</Icon>', [], "import { Icon } from './LocalIcon';\n")).toEqual([]);
+    });
+
+    test('hasCircle look guard: a proven default-look branch in Icon.tsx replaces the circle reads with its own', () => {
+      // C3's shape (g2-parity-wave1 Icon.tsx): a never-reassigned const `hook() && hasCircle`, last in `if (hasCircle)`,
+      // literal paint through an alias whose fallback is what the default look gets for a host value
+      const iconSource = (edit: (text: string) => string = (t) => t) =>
+        edit(`import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+export const Icon = (props) => {
+  const { hasCircle } = props;
+  const defaultLookCircle = useIsDefaultVanguardLook() && hasCircle;
+  let { color, fillColor } = props;
+  let extraStyles = { display: 'inlineBlock' };
+  if (hasCircle) {
+    let circleInk = color;
+    extraStyles = { ...extraStyles, border: \`2px solid \${color}\` };
+    if (fillColor) {
+      circleInk = fillColor;
+      extraStyles = { ...extraStyles, backgroundColor: fillColor };
+    }
+    if (defaultLookCircle) {
+      extraStyles['--vanguard-icon-circle-paint'] = circleInk;
+      if (fillColor) {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(${DL}ok))';
+        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(${DL}ok))';
+      } else {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, currentColor)';
+      }
+    }
+  }
+  return <span style={{ ...extraStyles }} />;
+};`);
+      const all = [tokens, compatBase];
+      const rowsWith = (jsx: string, iconText: string) => {
+        const tsx = scanTsx([
+          { file: ICON_FILE, text: iconText },
+          { file: 'src/i/I.tsx', text: `${icon}export const I = () => (<div>${jsx}</div>);` },
+        ]);
+        return [...debtOf(all, definitionsOf(all), tsx.runtime, tsx.reads).keys()]
+          .filter((k) => k.startsWith('src/i/'))
+          .sort();
+      };
+      const outlined = '<Icon color="--e500" hasCircle>x</Icon>';
+      const filled = '<Icon color="red" hasCircle fillColor="--n100" fillOpacity={0.5}>x</Icon>';
+      const glyph = [row('fill', '--e500'), row('hover-fill', '--e500')];
+      expect(rowsWith(outlined, iconSource())).toEqual(glyph);
+      expect(rowsWith(filled, iconSource())).toEqual([]);
+      // the guarded literal is itself a read: a fallback that does not resolve stays a row (opacity or not)
+      const hostTint = iconSource((t) => t.replaceAll(`var(${DL}ok)`, 'var(--host-tint)'));
+      expect(rowsWith(filled, hostTint)).toEqual([
+        row('background-color', '--host-tint'),
+        row('border', '--host-tint'),
+      ]);
+      // not proven: the use site's circle reads stay unconditional
+      const unproven = [
+        (t: string) => t.replace('const defaultLookCircle', 'let defaultLookCircle'),
+        (t: string) =>
+          t
+            .replace('useIsDefaultVanguardLook }', 'useIsDefaultVanguardLook as useLook }')
+            .replace('useIsDefaultVanguardLook()', 'useLook()'),
+        (t: string) => t.replace('useIsDefaultVanguardLook() && hasCircle', 'useIsDefaultVanguardLook() || hasCircle'),
+        (t: string) => t.replace('  return <span', '  extraStyles.border = `2px solid ${color}`;\n  return <span'),
+        (t: string) =>
+          t.replace(
+            "'2px solid var(--vanguard-icon-circle-paint, currentColor)'",
+            "'2px solid var(--vanguard-icon-circle-paint)'",
+          ),
+        (t: string) =>
+          t.replace(
+            '  const { hasCircle } = props;',
+            '  const { hasCircle } = props;\n  const useIsDefaultVanguardLook = () => true;',
+          ),
+        (t: string) => t.replace("from '@helpers/is-design-language'", "from './look'"),
+      ];
+      for (const edit of unproven)
+        expect(rowsWith(outlined, iconSource(edit)), edit.toString()).toEqual([row('border', '--e500'), ...glyph]);
+    });
+
+    test('hasCircle look guard: the real Icon.tsx is proven exactly when it carries the default-look branch', () => {
+      // C3's proof idea (inventory/c3-icon-default-look): the product renderer itself, and its counterexamples
+      const renderer = fs.readFileSync(path.join(repoRoot, ICON_FILE), 'utf8');
+      if (!renderer.includes('useIsDefaultVanguardLook')) {
+        // before C3's Icon fix lands: no guard, the use site's colours are read
+        expect(circleGuardOf(renderer)).toBeUndefined();
+        return;
+      }
+      expect(circleGuardOf(renderer)).toEqual({
+        outlinedBorder: '2px solid currentColor',
+        filledBorder: '2px solid var(--dl-tint)',
+        filledBackground: 'var(--dl-tint)',
+      });
+      for (const [from, to] of [
+        ['useIsDefaultVanguardLook() && hasCircle', 'hasCircle'],
+        ['const defaultLookCircle', 'let defaultLookCircle'],
+        [
+          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))'",
+          'extraStyles.backgroundColor = circleInk',
+        ],
+      ])
+        expect(circleGuardOf(renderer.replace(from, to)), from).toBeUndefined();
+    });
+
+    test('StyledSVG used directly: color, hovercolor, backgroundcolor as written', () => {
+      const head = "import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';\n";
+      expect(
+        rowsOf(
+          '<StyledSVG src="a" color="var(--n500)" hovercolor="var(--p500)" backgroundcolor="var(--n100)" />',
+          [],
+          head,
+        ),
+      ).toEqual([
+        row('fill', '--n500', 'StyledSVG'),
+        row('hover-fill', '--p500', 'StyledSVG'),
+        row('rect-fill', '--n100', 'StyledSVG'),
+      ]);
+    });
+
+    test('central rescue: a default-look compat rule with a resolving fallback clears every Icon fill (hover by its own rule)', () => {
+      const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+      const fill = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill, currentColor); }`,
+      };
+      const hover = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--hover-fill:is(:hover, .hover) path { fill: var(--vg-svg-hover-fill, var(--vg-svg-fill, currentColor)); }`,
+      };
+      const jsx = '<Icon color="--n500" hasCircle>x</Icon>';
+      // the default-look fill rule (0,2,2) also beats the compat hover rule (0,2,1): on hover the glyph keeps its fill
+      expect(rowsOf(jsx, [fill])).toEqual([row('border', '--n500')]);
+      // a hover rule alone clears only hover
+      expect(rowsOf(jsx, [hover])).toEqual([row('border', '--n500'), row('fill', '--n500')]);
+      expect(rowsOf(jsx, [fill, hover])).toEqual([row('border', '--n500')]);
+      // the fallback itself must resolve, and the var it falls back from does not count as defined there
+      const bad = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill, var(--n100)); }`,
+      };
+      const none = { file: compatBase.file, css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill); }` };
+      expect(rowsOf(jsx, [bad])).toEqual([row('border', '--n500'), row('fill', '--n500'), row('hover-fill', '--n500')]);
+      expect(rowsOf(jsx, [none])).toEqual([
+        row('border', '--n500'),
+        row('fill', '--n500'),
+        row('hover-fill', '--n500'),
+      ]);
+    });
+
+    test('scoped rescue: a default-look path fill whose classes the Icon or its placed ancestors carry, beating the compat rule', () => {
+      const jsx = '<span className={styles.box}><Icon className={styles.glyph} color="--n500">x</Icon></span>';
+      const sheet = (css: string) => [{ file: 'src/i/I.module.scss', css }];
+      expect(rowsOf(jsx, sheet(`.glyph svg path { fill: var(${DL}ok); }`))).toEqual([row('hover-fill', '--n500')]);
+      expect(rowsOf(jsx, sheet(`.box [data-slot='icon'] path { fill: currentColor; }`))).toEqual([
+        row('hover-fill', '--n500'),
+      ]);
+      // not placed / state-only / lower specificity / unresolved / a global class the scan cannot place
+      // (an unresolved rescue value is also its own sheet row: only the Icon rows are asserted here)
+      for (const css of [
+        `.other path { fill: currentColor; }`,
+        `.glyph:hover path { fill: currentColor; }`,
+        `path { fill: currentColor; }`,
+        `.glyph path { fill: var(--n100); }`,
+        `:global(.chevron) path { fill: currentColor; }`,
+        `.glyph > path { fill: currentColor; }`,
+      ])
+        expect(
+          rowsOf(jsx, sheet(css)).filter((r) => r.startsWith('src/i/I.tsx')),
+          css,
+        ).toEqual([row('fill', '--n500'), row('hover-fill', '--n500')]);
+    });
+
+    test('ICON_PAINT mirrors Icon.tsx, StyledSVG.tsx and the compat rules (source proof)', () => {
+      const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+      for (const [file, needles] of [
+        [
+          ICON_FILE,
+          [
+            '    color = parseColor(color);',
+            "    color = 'var(--n900)';",
+            '    hoverColor = parseColor(hoverColor);',
+            '    hoverColor = color;',
+            '      border: `2px solid ${color}`,',
+            '      fillColor = parseColor(fillColor);',
+            '      const fillColorWithOpacity = fillOpacity ? applyOpacity(fillColor, fillOpacity) : fillColor;',
+            '        backgroundColor: fillColorWithOpacity,',
+            '        border: `2px solid ${fillColorWithOpacity}`,',
+            '        hovercolor={hoverColor}',
+            '        color={color}',
+          ],
+        ],
+        [
+          STYLED_SVG_FILE,
+          [
+            "if (set(color)) vars['--vg-svg-fill'] = String(color);",
+            "if (set(backgroundcolor)) vars['--vg-svg-rect-fill'] = String(backgroundcolor);",
+            "if (set(hovercolor)) vars['--vg-svg-hover-fill'] = String(hovercolor);",
+          ],
+        ],
+        [
+          'src/core/StyledSVG/StyledSVG.compat.scss',
+          [
+            '.vg-styled-svg--fill path {\n  fill: var(--vg-svg-fill);',
+            '.vg-styled-svg--rect-fill rect {\n  fill: var(--vg-svg-rect-fill);',
+            '.vg-styled-svg--hover-fill:hover path,\n.vg-styled-svg--hover-fill.hover path {\n  fill: var(--vg-svg-hover-fill);',
+          ],
+        ],
+      ] as const)
+        for (const needle of needles) expect(read(file), file).toContain(needle);
+      // parseColor('--x') is var(--x) when the name does not resolve (no host theme)
+      expect(read('src/helpers/color-helpers.ts')).toContain('    return `var(${color})`; // else wrap');
+    });
+
+    test('VG_SVG_WRITERS: the product files naming --vg-svg-* are exactly the proven ones', () => {
+      const all = fs
+        .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\.|\.d\.ts$/.test(f))
+        .filter((f) => !/(^|\/)(stories|test-utils)\//.test(f))
+        .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') }));
+      expect(vgSvgWriters(all)).toEqual(VG_SVG_WRITERS);
+    });
+
+    test('VG_SVG_WRITERS: only the proven files write --vg-svg-* (their callers are read instead)', () => {
+      expect(vgSvgWriters([{ file: 'src/a.tsx', text: "const s = { '--vg-svg-fill': c };" }])).toEqual(['src/a.tsx']);
+      expect(
+        vgSvgWriters([
+          { file: 'src/a.tsx', text: "v['--vg-svg-hover-fill'] = c; el.style.setProperty('--vg-svg-fill', c);" },
+        ]),
+      ).toEqual(['src/a.tsx']);
+      expect(vgSvgWriters([{ file: 'src/a.tsx', text: "const q = '.vg-styled-svg--fill'; // --vg-svg-fill" }])).toEqual(
+        [],
+      );
+    });
+  });
+
+  describe('R1-28 F2: counterexamples to the new proofs stay debt', () => {
+    const rowsOf = fixtureRows;
 
     test('render-fn placement: a portal imported under another name still moves the JSX out', () => {
       const sheet = { file: 'src/p/P.module.scss', css: `.frame { --sample-ink: red; }` };
@@ -1505,6 +1890,76 @@ describe('hostless fixtures', () => {
         'src/s.tsx :: style :: background :: --host-bg',
         'src/s.tsx :: style :: color :: --host-ink',
       ]);
+    });
+  });
+
+  describe('R1-29 F2: what the model cannot see is unknown, so the row stays', () => {
+    test('render-fn placement: JSX inside a callback handed to a non-iteration call has an unknown place', () => {
+      const sheet = { file: 'src/p/P.module.scss', css: `.frame { --sample-ink: red; }` };
+      const text = `import styles from './P.module.scss';
+        import { createPortal } from 'react-dom';
+        const mount = (make) => createPortal(make(), document.body);
+        export const P = ({ items }) => {
+          const renderRow = () => <span style={{ color: 'var(--sample-ink)' }} />;
+          return (
+            <div className={styles.frame}>
+              {mount(() => <section>{renderRow()}</section>)}
+              {items.map((i) => <b key={i} style={{ borderColor: 'var(--sample-ink)' }} />)}
+            </div>
+          );
+        };`;
+      // the .map callback stays placed under .frame; the mount callback does not
+      expect(fixtureRows([sheet], [{ file: 'src/p/P.tsx', text }])).toEqual([
+        'src/p/P.tsx :: style :: color :: --sample-ink',
+      ]);
+    });
+
+    test('KEYFRAMES: a custom property an animation value reads, written by TS, is unknown', () => {
+      const css = `@keyframes review29Flash { to { color: var(--host-ink); } }
+        :root { --animation-choice: spin; }
+        .x { animation: var(--animation-choice) 1s; }`;
+      const text = `export const X = () => (
+        <div className="x" style={{ '--animation-choice': ['review29', 'Flash'].join('') } as React.CSSProperties} />
+      );`;
+      const row = 'src/g.scss :: to :: color :: --host-ink';
+      expect(fixtureRows([{ file: 'src/g.scss', css }], [{ file: 'src/x.tsx', text }])).toEqual([row]);
+      // without the write the chain is Vanguard-defined and the step unreachable
+      expect(fixtureRows([{ file: 'src/g.scss', css }])).toEqual([]);
+    });
+
+    test('DEAD_CHILD: dangerouslySetInnerHTML on A, or B used outside a className, keeps `.a > .b` debt', () => {
+      const sheet = { file: 'src/k/K.module.scss', css: '.a > .b { color: var(--host-ink); }' };
+      const row = 'src/k/K.module.scss :: .a > .b :: color :: --host-ink';
+      const html = `import styles from './K.module.scss';
+        export const K = () => <div className={styles.a} dangerouslySetInnerHTML={{ __html: '<span></span>' }} />;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: html }])).toEqual([row]);
+      // styles.b outside any className (here a string built for markup) may land anywhere
+      const raw = `import styles from './K.module.scss';
+        const markup = '<span class="' + styles.b + '"></span>';
+        export const K = () => <div className={styles.a}><i title={markup} /></div>;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: raw }])).toEqual([row]);
+      // the review's case: both at once
+      const both = `import styles from './K.module.scss';
+        export const K = () => <div className={styles.a} dangerouslySetInnerHTML={{ __html: '<span class="' + styles.b + '"></span>' }} />;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: both }])).toEqual([row]);
+      // control: B only in a className, never under A
+      const dead = `import styles from './K.module.scss';
+        export const K = () => <><div className={styles.a}><i /></div><b className={styles.b} /></>;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: dead }])).toEqual([]);
+    });
+
+    test('unicode-escaped identifiers: names compare decoded (a shadowing parameter spelled with an escape)', () => {
+      // the escape is built at run time so neither this file's tooling nor a reader decodes it
+      const u = (hex: string) => `${'\\'}u${hex}`;
+      const text = `import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+        export function Demo(useIsDefaultVanguardL${u('006f')}ok: () => boolean) {
+          return <div style={{ color: useIsDefaultVanguardLook() ? 'red' : 'var(--host-ink)' }} />;
+        }`;
+      expect(text).toContain('L' + String.fromCharCode(92) + 'u006fok');
+      expect(fixtureRows([], [{ file: 'src/s.tsx', text }])).toEqual(['src/s.tsx :: style :: color :: --host-ink']);
+      // an escaped style key is the same custom property
+      const key = `export const K = () => <div style={{ '${u('002d')}-k': 'var(--host-k)', color: 'var(--k)' }} />;`;
+      expect(fixtureRows([], [{ file: 'src/k.tsx', text: key }])).toEqual(['src/k.tsx :: style :: --k :: --host-k']);
     });
   });
 
@@ -1948,6 +2403,15 @@ const shippedSheets = (): Sheet[] =>
  * that element like an intrinsic tag. Others may split them across nodes: their className never scopes a read.
  */
 const CLASS_ON_ROOT: { name: string; file: string; contains: string[] }[] = [
+  // Icon's root span takes className and the inline style; the glyph's svg and paths sit inside it (ICON_PAINT)
+  {
+    name: 'Icon',
+    file: 'src/core/Icon/Icon.tsx',
+    contains: [
+      "className={classNames(className, spin ? styles.spin : '')}",
+      '        ...style,\n        ...extraStyles,',
+    ],
+  },
   {
     name: 'ComponentContainer',
     file: 'src/core/ComponentContainer/ComponentContainer.tsx',
@@ -2055,6 +2519,8 @@ const SLOTS: Slot[] = [
     ],
   },
 ];
+const ICON_FILE = 'src/core/Icon/Icon.tsx';
+const STYLED_SVG_FILE = 'src/core/StyledSVG/StyledSVG.tsx';
 /** Text's root element: `rc-text` class and the inline style together, in every render branch (proof test). */
 const TEXT_ROOT = {
   sheet: 'src/core/Text/Text.scss',
@@ -2074,7 +2540,185 @@ const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
  * keys and `setProperty('--x' | CONST)`. Reads: string values with var() in a style object. Host names never count as
  * writes. Limits [single]: data flow across files and through calls other than a returned typed object is not traced.
  */
+/**
+ * ICON_PAINT hasCircle look guard, parsed from Icon.tsx: `const F = useIsDefaultVanguardLook() && hasCircle` (the hook
+ * imported unaliased from @helpers/is-design-language, never shadowed; F declared once, never assigned) guards the last
+ * statement of the top-level `if (hasCircle)`: `if (F) { s['--alias'] = …; if (fillColor) { s.border = '…';
+ * s.backgroundColor = '…'; } else { s.border = '…'; } }`, string literals that read the alias with a fallback, and no
+ * write to `s` follows. Returns the default-look values with the alias replaced by its fallback (a custom property
+ * holding an absent host var is guaranteed-invalid), or undefined when any part is not proven.
+ */
+type CircleGuard = { outlinedBorder: string; filledBorder: string; filledBackground: string };
+const circleGuardOf = (text: string | undefined): CircleGuard | undefined => {
+  if (!text) return undefined;
+  const source = ts.createSourceFile(ICON_FILE, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const HOOK = 'useIsDefaultVanguardLook';
+  const all: ts.Node[] = [];
+  const collect = (n: ts.Node) => {
+    all.push(n);
+    n.forEachChild(collect);
+  };
+  collect(source);
+  const imported = source.statements.some(
+    (st) =>
+      ts.isImportDeclaration(st) &&
+      ts.isStringLiteral(st.moduleSpecifier) &&
+      st.moduleSpecifier.text === '@helpers/is-design-language' &&
+      !!st.importClause?.namedBindings &&
+      ts.isNamedImports(st.importClause.namedBindings) &&
+      st.importClause.namedBindings.elements.some((el) => !el.propertyName && el.name.text === HOOK),
+  );
+  const declaredNames = (name: string) =>
+    all.filter(
+      (n) =>
+        (ts.isVariableDeclaration(n) ||
+          ts.isParameter(n) ||
+          ts.isBindingElement(n) ||
+          ts.isFunctionDeclaration(n) ||
+          ts.isFunctionExpression(n) ||
+          ts.isClassDeclaration(n) ||
+          ts.isImportSpecifier(n)) &&
+        !!n.name &&
+        ts.isIdentifier(n.name) &&
+        n.name.text === name,
+    );
+  if (!imported || declaredNames(HOOK).length !== 1) return undefined;
+  const isAssign = (n: ts.Node) =>
+    ts.isBinaryExpression(n) &&
+    n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+    n.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+  const flag = all.find(
+    (n): n is ts.VariableDeclaration =>
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      (ts.getCombinedNodeFlags(n) & ts.NodeFlags.Const) !== 0 &&
+      !!n.initializer &&
+      ts.isBinaryExpression(n.initializer) &&
+      n.initializer.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
+      ts.isCallExpression(n.initializer.left) &&
+      ts.isIdentifier(n.initializer.left.expression) &&
+      n.initializer.left.expression.text === HOOK &&
+      n.initializer.left.arguments.length === 0 &&
+      ts.isIdentifier(n.initializer.right) &&
+      n.initializer.right.text === 'hasCircle',
+  );
+  if (!flag || !ts.isIdentifier(flag.name)) return undefined;
+  const F = flag.name.text;
+  if (declaredNames(F).length !== 1) return undefined;
+  const writesTo = (n: ts.Node, name: string) => {
+    let hit = false;
+    const walk = (m: ts.Node) => {
+      if (
+        isAssign(m) &&
+        ts.isIdentifier((m as ts.BinaryExpression).left) &&
+        ((m as ts.BinaryExpression).left as ts.Identifier).text === name
+      )
+        hit = true;
+      if (
+        (ts.isPrefixUnaryExpression(m) || ts.isPostfixUnaryExpression(m)) &&
+        ts.isIdentifier(m.operand) &&
+        m.operand.text === name
+      )
+        hit = true;
+      m.forEachChild(walk);
+    };
+    walk(n);
+    return hit;
+  };
+  if (writesTo(source, F)) return undefined;
+  const outer = all.find(
+    (n): n is ts.IfStatement =>
+      ts.isIfStatement(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === 'hasCircle' &&
+      !n.elseStatement &&
+      ts.isBlock(n.thenStatement) &&
+      ts.isBlock(n.parent),
+  );
+  if (!outer || !ts.isBlock(outer.thenStatement) || !ts.isBlock(outer.parent)) return undefined;
+  const guard = outer.thenStatement.statements.at(-1);
+  if (
+    !guard ||
+    !ts.isIfStatement(guard) ||
+    guard.elseStatement ||
+    !ts.isIdentifier(guard.expression) ||
+    guard.expression.text !== F ||
+    !ts.isBlock(guard.thenStatement) ||
+    guard.thenStatement.statements.length !== 2
+  )
+    return undefined;
+  const [aliasWrite, split] = guard.thenStatement.statements;
+  // s['--alias'] = …
+  if (
+    !ts.isExpressionStatement(aliasWrite) ||
+    !isAssign(aliasWrite.expression) ||
+    !ts.isElementAccessExpression((aliasWrite.expression as ts.BinaryExpression).left)
+  )
+    return undefined;
+  const target = (aliasWrite.expression as ts.BinaryExpression).left as ts.ElementAccessExpression;
+  if (!ts.isIdentifier(target.expression) || !ts.isStringLiteralLike(target.argumentExpression)) return undefined;
+  const S = target.expression.text;
+  const alias = target.argumentExpression.text;
+  if (!alias.startsWith('--')) return undefined;
+  // the alias replaced by its fallback; undefined when a use has none
+  const unwrap = (value: string): string | undefined => {
+    let out = value;
+    for (let at = out.indexOf(`var(${alias}`); at >= 0; at = out.indexOf(`var(${alias}`)) {
+      let depth = 0;
+      let end = -1;
+      for (let i = at; i < out.length; i++) {
+        if (out[i] === '(') depth++;
+        if (out[i] === ')' && --depth === 0) {
+          end = i;
+          break;
+        }
+      }
+      const inner = out.slice(at + `var(${alias}`.length, end);
+      if (end < 0 || !inner.startsWith(',')) return undefined;
+      out = out.slice(0, at) + inner.slice(1).trim() + out.slice(end + 1);
+    }
+    return out === value ? undefined : out;
+  };
+  // { s.border = '…'; s.backgroundColor = '…' } in that exact form
+  const literals = (st: ts.Statement | undefined, props: string[]): string[] | undefined => {
+    if (!st || !ts.isBlock(st) || st.statements.length !== props.length) return undefined;
+    const out = st.statements.map((x, i) => {
+      if (!ts.isExpressionStatement(x) || !isAssign(x.expression)) return undefined;
+      const { left, right } = x.expression as ts.BinaryExpression;
+      if (
+        !ts.isPropertyAccessExpression(left) ||
+        !ts.isIdentifier(left.expression) ||
+        left.expression.text !== S ||
+        left.name.text !== props[i] ||
+        !ts.isStringLiteralLike(right)
+      )
+        return undefined;
+      return unwrap(right.text);
+    });
+    return out.every((v) => v !== undefined) ? (out as string[]) : undefined;
+  };
+  if (!ts.isIfStatement(split) || !ts.isIdentifier(split.expression) || split.expression.text !== 'fillColor')
+    return undefined;
+  const filled = literals(split.thenStatement, ['border', 'backgroundColor']);
+  const outlined = literals(split.elseStatement, ['border']);
+  if (!filled || !outlined) return undefined;
+  // nothing writes the style object after the guarded branch
+  const after = outer.parent.statements.slice(outer.parent.statements.indexOf(outer) + 1);
+  const writesS = (n: ts.Node): boolean => {
+    if (isAssign(n)) {
+      let base: ts.Expression = (n as ts.BinaryExpression).left;
+      while (ts.isPropertyAccessExpression(base) || ts.isElementAccessExpression(base)) base = base.expression;
+      if (ts.isIdentifier(base) && base.text === S) return true;
+    }
+    return !!n.forEachChild((c) => (writesS(c) ? true : undefined));
+  };
+  if (after.some(writesS)) return undefined;
+  return { outlinedBorder: outlined[0], filledBorder: filled[0], filledBackground: filled[1] };
+};
+
 const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS) => {
+  // ICON_PAINT: the default-look circle paint Icon.tsx proves (undefined: the use site's colours are read)
+  const circleGuard = circleGuardOf(files.find((f) => f.file === ICON_FILE)?.text);
   const runtime = new Set<string>();
   const reads: InlineRead[] = [];
   const visitAll = (node: ts.Node, fn: (n: ts.Node) => void) => {
@@ -2089,7 +2733,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
   const styleIdents = new Set<string>();
   for (const { source } of sources) {
     visitAll(source, (node) => {
-      if (ts.isJsxAttribute(node) && node.name.getText(source) === 'style' && node.initializer) {
+      if (ts.isJsxAttribute(node) && nameOf(node.name) === 'style' && node.initializer) {
         visitAll(node.initializer, (n) => {
           if (ts.isIdentifier(n)) styleIdents.add(n.text);
         });
@@ -2133,11 +2777,11 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     }
     // module classes an opening element carries in its className (`styles.box`, also inside cx()/classNames() calls)
     const classesOf = (open: ts.JsxOpeningLikeElement): ClassScope => {
-      const tag = open.tagName.getText(source);
+      const tag = nameOf(open.tagName);
       if (!/^[a-z]/.test(tag) && !tag.startsWith('animated.') && !CLASS_ON_ROOT.some((c) => isComponent(tag, c.file)))
         return [];
       const attr = open.attributes.properties.find(
-        (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === 'className',
+        (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && nameOf(a.name) === 'className',
       );
       const found = new Map<string, string[]>();
       // always applied: reached from the attribute only through call arguments (cx/classNames), arrays, templates and
@@ -2228,12 +2872,16 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       ) {
         // a portal moves its JSX out of the lexical ancestors. R1-28 F2: matched by position, not spelling: JSX handed
         // to any call as a value argument (`createPortal as teleport`, `Dom.createPortal`, a wrapper) has an unknown
-        // place. A callback argument (`.map(() => jsx)`) is not a value and stays transparent.
+        // place. R1-29 F2: a callback argument is transparent only to an iteration call (`.map` / `.flatMap`, whose
+        // result lands where the call sits); a callback handed to any other call (`mount(() => jsx)`) has an unknown place.
         if (
           ts.isCallExpression(n) &&
           n.arguments.some((arg) => arg === prev) &&
-          !ts.isArrowFunction(prev) &&
-          !ts.isFunctionExpression(prev)
+          !(
+            (ts.isArrowFunction(prev) || ts.isFunctionExpression(prev)) &&
+            ts.isPropertyAccessExpression(n.expression) &&
+            ['map', 'flatMap'].includes(n.expression.name.text)
+          )
         )
           break;
         // a local render function's returned JSX sits where its one call, a JSX child `{render()}`, sits
@@ -2246,7 +2894,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         if (ts.isJsxFragment(n)) top = n;
         if (ts.isJsxElement(n)) {
           top = n;
-          const tag = n.openingElement.tagName.getText(source);
+          const tag = nameOf(n.openingElement.tagName);
           const intrinsic = /^[a-z]/.test(tag) || tag.startsWith('animated.') || /^(React\.)?Fragment$/.test(tag);
           // matched by the imported module, so an aliased import (`OwnCollapse as Collapse`) counts too
           if (!intrinsic && !CHILDREN_INLINE.some((c) => isComponent(tag, c.file))) break;
@@ -2254,8 +2902,8 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         }
         if (ts.isJsxAttribute(n)) {
           const owner = n.parent.parent;
-          const prop = n.name.getText(source);
-          const tag = owner.tagName.getText(source);
+          const prop = nameOf(n.name);
+          const tag = nameOf(owner.tagName);
           const slot = slots.find((sl) => sl.component === tag && sl.prop === prop && isComponent(tag, sl.module));
           if (!slot) break;
           inner.push(...slot.scope.map((el) => [el]).reverse());
@@ -2268,12 +2916,12 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     // a style object's elements: the JSX attribute it sits in, or every `style={…ident…}` naming its variable
     const elementsOf = (obj: ts.Node): ts.JsxOpeningLikeElement[] => {
       for (let n: ts.Node | undefined = obj.parent; n && !ts.isSourceFile(n); n = n.parent) {
-        if (ts.isJsxAttribute(n)) return n.name.getText(source) === 'style' ? [n.parent.parent] : [];
+        if (ts.isJsxAttribute(n)) return nameOf(n.name) === 'style' ? [n.parent.parent] : [];
         if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) {
           const name = n.name.text;
           const uses: ts.JsxOpeningLikeElement[] = [];
           visitAll(source, (a) => {
-            if (ts.isJsxAttribute(a) && a.name.getText(source) === 'style' && a.initializer) {
+            if (ts.isJsxAttribute(a) && nameOf(a.name) === 'style' && a.initializer) {
               let named = false;
               visitAll(a.initializer, (i) => {
                 if (ts.isIdentifier(i) && i.text === name) named = true;
@@ -2295,10 +2943,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     const typedCss = (type: ts.TypeNode | undefined) => !!type && /CSSProperties/.test(type.getText(source));
     const isStyleObject = (obj: ts.Node): boolean => {
       for (let node: ts.Node | undefined = obj.parent; node && !ts.isSourceFile(node); node = node.parent) {
-        if (ts.isJsxAttribute(node)) return node.name.getText(source) === 'style';
+        if (ts.isJsxAttribute(node)) return nameOf(node.name) === 'style';
         if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && typedCss(node.type)) return true;
-        if (ts.isPropertyAssignment(node) && /style$/i.test(node.name.getText(source).replace(/['"]/g, '')))
-          return true;
+        if (ts.isPropertyAssignment(node) && /style$/i.test(nameOf(node.name))) return true;
         if (ts.isVariableDeclaration(node)) {
           return typedCss(node.type) || (ts.isIdentifier(node.name) && styleIdents.has(node.name.text));
         }
@@ -2358,9 +3005,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
           ts.isClassDeclaration(node) ||
           ts.isClassExpression(node)) &&
         node.name &&
-        LOOK_HOOKS.includes(node.name.getText(source))
+        LOOK_HOOKS.includes(nameOf(node.name))
       )
-        importedHooks.delete(node.name.getText(source));
+        importedHooks.delete(nameOf(node.name));
     });
     const isLookHookCall = (expr: ts.Expression | undefined) =>
       !!expr &&
@@ -2456,7 +3103,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     };
     visitAll(source, (node) => {
       if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && isStyleObject(node.parent)) {
-        const key = node.name.getText(source).replace(/^['"`]|['"`]$/g, '');
+        const key = nameOf(node.name);
         if (key.startsWith('--')) {
           if (!HOST_NAME.test(key)) runtime.add(key);
         }
@@ -2469,9 +3116,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       // default look's foreground/muted fallbacks for --fn-fg / --fn-fg-light / --fn-fg-lightest.
       if (
         ts.isJsxAttribute(node) &&
-        node.name.getText(source) === 'color' &&
+        nameOf(node.name) === 'color' &&
         ts.isJsxAttributes(node.parent) &&
-        node.parent.parent.tagName.getText(source) === 'Text' &&
+        nameOf(node.parent.parent.tagName) === 'Text' &&
         node.initializer
       ) {
         const init = node.initializer;
@@ -2494,6 +3141,54 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
               ? [...scopeAt(node.parent.parent), { sheet: TEXT_ROOT.sheet, classes: [camel('rc-text')] }]
               : [];
             reads.push({ file, prop: 'color', value, scope });
+          }
+        }
+      }
+      // ICON_PAINT: the core Icon's colour props (Icon.tsx: parseColor('--x') -> var(--x), default var(--n900), hover =
+      // colour, hasCircle border from colour or fillColor) and StyledSVG's, painted through --vg-svg-* (mirror proof)
+      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && file !== ICON_FILE) {
+        const tag = nameOf(node.tagName);
+        const via = isComponent(tag, ICON_FILE) ? 'Icon' : isComponent(tag, STYLED_SVG_FILE) ? 'StyledSVG' : null;
+        if (via) {
+          const props = node.attributes.properties;
+          const spread = props.some(ts.isJsxSpreadAttribute);
+          const attr = (name: string) =>
+            props.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && nameOf(a.name) === name);
+          const vals = (name: string): string[] | null => {
+            const a = attr(name);
+            if (!a) return null;
+            const init = a.initializer;
+            const expr = init && ts.isJsxExpression(init) ? init.expression : init;
+            return expr ? [...new Set(valuesOf(expr))] : [];
+          };
+          const scope = scopeAt(node);
+          const push = (prop: string, values: string[]) => {
+            for (const value of values) if (value.includes('var(')) reads.push({ file, prop, value, scope, via });
+          };
+          if (via === 'StyledSVG') {
+            push('fill', vals('color') ?? []);
+            push('hover-fill', vals('hovercolor') ?? []);
+            push('rect-fill', vals('backgroundcolor') ?? []);
+          } else {
+            const parse = (v: string) => (v.startsWith('--') ? `var(${v})` : v);
+            const color = (vals('color') ?? (spread ? [] : ['var(--n900)'])).map(parse);
+            push('fill', color);
+            push('hover-fill', (vals('hoverColor') ?? color).map(parse));
+            const circle = attr('hasCircle');
+            const circleInit = circle?.initializer;
+            const circleExpr = circleInit && ts.isJsxExpression(circleInit) ? circleInit.expression : undefined;
+            if (circle && circleExpr?.kind !== ts.SyntaxKind.FalseKeyword) {
+              const fill = vals('fillColor');
+              if (circleGuard && fill === null) push('border', [circleGuard.outlinedBorder]);
+              else if (circleGuard) {
+                push('border', [circleGuard.filledBorder]);
+                push('background-color', [circleGuard.filledBackground]);
+              } else if (fill === null) push('border', color);
+              else if (!attr('fillOpacity')) {
+                push('border', fill.map(parse));
+                push('background-color', fill.map(parse));
+              }
+            }
           }
         }
       }
@@ -2548,10 +3243,12 @@ const stringsOf = (files: { file: string; text: string }[]): string[] =>
  * A can carry. `unknown` holds classes whose elements are not all known (A on a component, or `styles` escaping as a
  * whole, `<sheet>|*`), and elements with a child that is not provably an intrinsic element without a spread.
  */
-type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string> };
+type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string>; loose?: Set<string> };
 const childClassesOf = (files: { file: string; text: string }[]): ChildClasses => {
   const known = new Map<string, Set<string>>();
   const unknown = new Set<string>();
+  // R1-29 F2: classes used outside any className (`'<i class="' + styles.b + '">'`): their elements are not in the JSX
+  const loose = new Set<string>();
   for (const { file, text } of files) {
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const modules = new Map<string, string>();
@@ -2568,7 +3265,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
     const classesIn = (open: ts.JsxOpeningLikeElement): string[] => {
       const out: string[] = [];
       for (const attr of open.attributes.properties) {
-        if (!ts.isJsxAttribute(attr) || attr.name.getText(source) !== 'className' || !attr.initializer) continue;
+        if (!ts.isJsxAttribute(attr) || nameOf(attr.name) !== 'className' || !attr.initializer) continue;
         const walk = (n: ts.Node) => {
           if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && modules.has(n.expression.text))
             out.push(`${modules.get(n.expression.text)}|${n.name.text}`);
@@ -2630,8 +3327,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
             continue;
           }
           const open = ts.isJsxElement(node) ? node.openingElement : (node as ts.JsxSelfClosingElement);
-          if (!intrinsic(open.tagName.getText(source)) || open.attributes.properties.some(ts.isJsxSpreadAttribute))
-            return null;
+          if (!intrinsic(nameOf(open.tagName)) || open.attributes.properties.some(ts.isJsxSpreadAttribute)) return null;
           out.push(...classesIn(open));
         }
       }
@@ -2647,9 +3343,18 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
           // the class must sit in an intrinsic element's className
           let attr: ts.Node | undefined = access.parent;
           while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
-          const open =
-            attr && ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' ? attr.parent.parent : null;
-          if (!open || !intrinsic(open.tagName.getText(source))) unknown.add(key);
+          const open = attr && ts.isJsxAttribute(attr) && nameOf(attr.name) === 'className' ? attr.parent.parent : null;
+          if (!open) loose.add(key);
+          if (!open || !intrinsic(nameOf(open.tagName))) unknown.add(key);
+          // R1-29 F2: children the JSX does not show (raw HTML, a `children` prop, a spread that may carry either)
+          else if (
+            open.attributes.properties.some(
+              (a) =>
+                ts.isJsxSpreadAttribute(a) ||
+                ['dangerouslySetInnerHTML', 'children'].includes((a.name as ts.Identifier).text),
+            )
+          )
+            unknown.add(key);
           else {
             const kids = ts.isJsxOpeningElement(open) ? childClasses(open.parent.children) : [];
             if (!kids) unknown.add(key);
@@ -2661,7 +3366,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
     };
     visit(source);
   }
-  return { known, unknown };
+  return { known, unknown, loose };
 };
 /** Whether a module-sheet entry's every alternative ends `A > B` with B never on a direct child of an A element. */
 const deadChild = (entry: Entry, children: ChildClasses): boolean => {
@@ -2676,7 +3381,8 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
     const subject = own(alt.steps[n - 1].tokens);
     return own(alt.steps[n - 2].tokens).some((a) => {
       const kids = children.known.get(a);
-      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b));
+      // R1-29 F2: B used outside any className may sit on any child
+      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b) && !children.loose?.has(b));
     });
   });
 };
@@ -2719,7 +3425,7 @@ const storyProofProblems = (proofs: StoryProof[], read: (file: string) => string
           init = init.expression;
         if (!ts.isObjectLiteralExpression(init)) continue;
         for (const member of init.properties) {
-          if (member.name?.getText(source) !== 'play') continue;
+          if (!member.name || nameOf(member.name) !== 'play') continue;
           if (ts.isMethodDeclaration(member)) body = member.body;
           else if (
             ts.isPropertyAssignment(member) &&
