@@ -658,6 +658,28 @@ describe('R1-22 F7 gate: every dark pair is painted with (dark-fixed-colour-debt
  * scheme-scoped for channel knobs); a fixed colour that paints the same in both schemes names why in `<column>DarkFixed`.
  */
 const overlayKnobs = tokens.filter((k) => k.shadcn !== undefined);
+/** Problems of the shadcn dark pairs (fixed colours paired and different, channel triplets same shape and different). */
+const shadcnPairProblems = (knobs: Knob[]): string[] => {
+  const problems: string[] = [];
+  for (const k of knobs) {
+    if (k.shadcnDarkFixed !== undefined) {
+      if (!REASON.test(k.shadcnDarkFixed) || k.shadcnDark !== undefined) problems.push(`${k.id}: stale marker`);
+      continue;
+    }
+    if (k.shadcnDark === undefined) {
+      if (hasFixedColour(k.shadcn!)) problems.push(`${k.id}: fixed colour, no shadcnDark`);
+      continue;
+    }
+    if (!k.channels && samePaint(k.shadcn!, k.shadcnDark)) problems.push(`${k.id}: pair paints the same`);
+    if (!k.channels && /light-dark/i.test(`${k.shadcn}${k.shadcnDark}`)) problems.push(`${k.id}: nested light-dark`);
+    if (k.channels) {
+      const triplet = (v: string) => v.replace(/\s+/g, '');
+      if (channelShape(k.shadcnDark) !== channelShape(k.shadcn!)) problems.push(`${k.id}: channel pair changes shape`);
+      else if (triplet(k.shadcnDark) === triplet(k.shadcn!)) problems.push(`${k.id}: channel pair is the same triplet`);
+    }
+  }
+  return problems;
+};
 const overlayRegistry = (knobs: Knob[]) => ({ ...registry, overlays: { shadcn: 'fixture' }, knobs });
 
 describe('overlay preset: shadcn column under [data-design-language=shadcn]', () => {
@@ -706,20 +728,18 @@ describe('overlay preset: shadcn column under [data-design-language=shadcn]', ()
     }
   });
 
+  test('fixture (R1-24 F7): a shadcn channel pair must keep the triplet shape and change the triplet', () => {
+    expect(
+      shadcnPairProblems([
+        channelKnob({ id: 'x.same', shadcn: '23, 23, 23', shadcnDark: '23,23,23' }),
+        channelKnob({ id: 'x.shape', shadcn: '23, 23, 23', shadcnDark: 'var(--p500-rgb, 1, 2, 3)' }),
+        channelKnob({ id: 'x.ok', shadcn: '23, 23, 23', shadcnDark: '250, 250, 250' }),
+      ]),
+    ).toEqual(['x.same: channel pair is the same triplet', 'x.shape: channel pair changes shape']);
+  });
+
   test('shadcn dark pairs: every fixed colour is paired and paints differently, or names why it is fixed', () => {
-    const problems: string[] = [];
-    for (const k of overlayKnobs) {
-      if (k.shadcnDarkFixed !== undefined) {
-        if (!REASON.test(k.shadcnDarkFixed) || k.shadcnDark !== undefined) problems.push(`${k.id}: stale marker`);
-        continue;
-      }
-      if (k.shadcnDark === undefined) {
-        if (hasFixedColour(k.shadcn!)) problems.push(`${k.id}: fixed colour, no shadcnDark`);
-        continue;
-      }
-      if (!k.channels && samePaint(k.shadcn!, k.shadcnDark)) problems.push(`${k.id}: pair paints the same`);
-      if (!k.channels && /light-dark/i.test(`${k.shadcn}${k.shadcnDark}`)) problems.push(`${k.id}: nested light-dark`);
-    }
+    const problems = shadcnPairProblems(overlayKnobs);
     expect(tokens.filter((k) => k.shadcn === undefined && (k.shadcnDark ?? k.shadcnDarkFixed) !== undefined)).toEqual(
       [],
     );
