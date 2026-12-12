@@ -39,3 +39,25 @@ test('design language: the header refresh names and labels itself with the label
   expect(await screen.findByText('Refresh posts')).toBeInTheDocument();
   expect(screen.queryByText('Translated twice')).not.toBeInTheDocument();
 });
+
+// Review 30 F4: `refresh.label` is trusted markup (the 4.x donor rendered the translated label as markup). Both buttons
+// render the tags; the accessible name is the label's text content.
+const markupRefresh = { ...refresh, label: '<b>EU</b> updates' };
+
+test('classic: the refresh button renders a markup label as markup', () => {
+  render(<EngagementPostsList refresh={markupRefresh} renderList={renderList} />);
+  const button = screen.getByRole('button');
+  expect(button.querySelector('b')).toHaveTextContent('EU');
+  expect(button).toHaveAccessibleName('EU updates');
+});
+
+test('design language: the header refresh renders the markup tooltip and names itself with the text content', async () => {
+  document.body.setAttribute('data-design-language', 'designLanguage');
+  render(<EngagementPostsList refresh={markupRefresh} renderList={renderList} />);
+  const button = screen.getByRole('button');
+  expect(button).toHaveAccessibleName('EU updates');
+  fireEvent.mouseOver(button);
+  const bold = await screen.findByText('EU', { selector: 'b' });
+  expect(bold.parentElement).toHaveTextContent('EU updates');
+  expect(screen.queryByText(/<b>/)).not.toBeInTheDocument();
+});

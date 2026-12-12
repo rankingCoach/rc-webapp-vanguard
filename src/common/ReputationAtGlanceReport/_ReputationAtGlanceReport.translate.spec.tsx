@@ -30,3 +30,18 @@ test.each(['panel', 'cards'] as const)(
     expect(screen.queryByText('Translated twice')).not.toBeInTheDocument();
   },
 );
+
+// Review 30 F4: `title` is trusted markup (the 4.x donor title was "Your rating <em>at a glance</em>").
+test.each(['panel', 'cards'] as const)('%s layout renders a markup title as markup', (layout) => {
+  render(
+    <ReputationAtGlanceReport
+      layout={layout}
+      title="Your rating <em>at a glance</em>"
+      analysisTitle="Analysis"
+      gauge={<p>Gauge</p>}
+    />,
+  );
+  const em = screen.getByText('at a glance', { selector: 'em' });
+  expect(em.parentElement).toHaveTextContent('Your rating at a glance');
+  expect(screen.queryByText(/<em>/)).not.toBeInTheDocument();
+});
