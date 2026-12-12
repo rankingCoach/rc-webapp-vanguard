@@ -139,9 +139,11 @@ const restoreSwitch = (el: HTMLElement, sw: VanguardPresetSwitch, value: string 
 
 /** Drivers per switch, most recent last; the state before the first one, restored when the last one leaves. */
 type SwitchShare = {
-  stack: { preset: VanguardPreset }[];
+  stack: { preset: VanguardPreset; owns: boolean }[];
   before: string | null;
   wrote: string | null;
+  /** A driver of this share has written the attribute (only then is anything restored). */
+  written: boolean;
   /** Someone else wrote the attribute since our last write, even the same value (R1-12 F6). */
   hostWrote: boolean;
   observer: MutationObserver | null;
@@ -153,8 +155,16 @@ const drivers = new Map<string, SwitchShare>();
  * sets it; when a driver leaves, the newest remaining one applies again; when the last leaves, the state before the
  * first comes back, unless someone else (the host) wrote the attribute since our last write. Host writes are seen by
  * a MutationObserver (a same-value write counts); our own writes' records are taken and dropped. Returns the release.
+ *
+ * Host values win (W3): a driver writes only while the attribute is absent or holds a drivers' own write. A value
+ * the host set (rc-webapp's design-language flag) is never removed or overwritten, and nothing is restored over it,
+ * unless the driver owns the switch (`owns`, config `ownSwitch: true`); an owner restores the host value on leaving.
  */
-export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSwitch = SWITCH): (() => void) => {
+export const acquirePresetSwitch = (
+  preset: VanguardPreset,
+  sw: VanguardPresetSwitch = SWITCH,
+  owns = false,
+): (() => void) => {
   const el = switchElement(sw);
   if (!el) return () => {};
   const key = `${sw.element}|${sw.attribute}`;
@@ -164,6 +174,7 @@ export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSw
       stack: [],
       before: snapshotSwitch(el, sw),
       wrote: null,
+      written: false,
       hostWrote: false,
       observer: null,
     };
@@ -181,29 +192,33 @@ export const acquirePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSw
     if (own.observer?.takeRecords().length) own.hostWrote = true;
     return own.hostWrote || snapshotSwitch(el, sw) !== own.wrote;
   };
-  const apply = (p: VanguardPreset) => {
-    hostWrote();
+  const apply = (p: VanguardPreset, claim: boolean) => {
+    const host = hostWrote();
+    // a value nobody of this share wrote is the host's: hands off unless claimed (W3)
+    if (!claim && snapshotSwitch(el, sw) !== null && !(own.written && !host)) return;
     if (sw.presence) el.toggleAttribute(sw.attribute, p === sw.presence);
     else el.setAttribute(sw.attribute, p);
     own.observer?.takeRecords();
     own.wrote = snapshotSwitch(el, sw);
+    own.written = true;
     own.hostWrote = false;
   };
-  const me = { preset };
+  const me = { preset, owns };
   own.stack.push(me);
-  apply(preset);
+  apply(preset, owns);
   return () => {
     const at = own.stack.indexOf(me);
     if (at < 0) return;
     own.stack.splice(at, 1);
     const host = hostWrote();
     if (own.stack.length > 0) {
-      if (!host) apply(own.stack[own.stack.length - 1].preset);
+      const top = own.stack[own.stack.length - 1];
+      if (!host) apply(top.preset, top.owns);
       return;
     }
     own.observer?.disconnect();
     drivers.delete(key);
-    if (!host) restoreSwitch(el, sw, own.before);
+    if (!host && own.written) restoreSwitch(el, sw, own.before);
   };
 };
 
@@ -226,18 +241,22 @@ const readNothing = () => null;
  * mounted (before paint, `acquirePresetSwitch`) and reports what the switch then says. `follow` (a config without
  * preset): the provider follows the switch as someone else sets it. Neither (no config): the DOM is neither read nor written. Returns the preset in force, or null.
  */
-export const useVanguardPresetSwitch = (drive: VanguardPreset | undefined, follow: boolean): VanguardPreset | null => {
+export const useVanguardPresetSwitch = (
+  drive: VanguardPreset | undefined,
+  follow: boolean,
+  owns = false,
+): VanguardPreset | null => {
   // the share is taken before paint; until then (first render, server) the driven preset is the answer
   const [owning, setOwning] = useState(false);
   useClientLayoutEffect(() => {
     if (!drive) return undefined;
-    const release = acquirePresetSwitch(drive);
+    const release = acquirePresetSwitch(drive, SWITCH, owns);
     setOwning(true);
     return () => {
       release();
       setOwning(false);
     };
-  }, [drive]);
+  }, [drive, owns]);
   // a driver reads the attribute back too: whoever wrote last (another driver, the host) is what CSS shows (R1-10 F1)
   const read = follow || drive !== undefined;
   const external = useSyncExternalStore(
