@@ -151,3 +151,28 @@ export const CalendarSelectionUsesTheHostPrimary: Story = {
     expect(focused.designLanguageLight[0]).toEqual(['rgb(21, 101, 192)', 'rgb(255, 255, 255)']);
   },
 };
+
+export const SelectedUnavailableDayUsesDisabledInk: Story = {
+  args: { locale: 'en_US', value: new Date(2026, 3, 10).getTime(), minDate: new Date(2026, 3, 12).getTime() },
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const paper = await openPaper(canvasElement);
+    const selected = within(paper).getByRole('gridcell', { selected: true });
+    expect(selected).toBeDisabled();
+    expect(selected).toHaveClass('Mui-selected', 'Mui-disabled');
+    const read = () => {
+      const { color, opacity } = getComputedStyle(selected);
+      return { color, opacity };
+    };
+    const hostless = readPresetStyles(read);
+    expect.soft(hostless.shadcnLight).toEqual({ color: 'oklch(0.556 0 0)', opacity: '0.6' });
+    expect.soft(hostless.shadcnDark).toEqual({ color: 'oklch(0.708 0 0)', opacity: '0.6' });
+
+    paper.style.setProperty('--button-primary-text-color', '#abcdef');
+    paper.style.setProperty('--vgk-date-calendar-day-disabled-ink', '#123456');
+    const hosted = readPresetStyles(read);
+    const disabled = { color: 'rgb(18, 52, 86)', opacity: '0.6' };
+    expect.soft(hosted.shadcnLight).toEqual(disabled);
+    expect.soft(hosted.shadcnDark).toEqual(disabled);
+  },
+};

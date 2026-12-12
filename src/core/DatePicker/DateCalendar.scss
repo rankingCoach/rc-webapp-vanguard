@@ -366,8 +366,11 @@
 
 body[data-design-language]:where([data-design-language='shadcn'])
   .MuiDateCalendar-root:where([data-vg-core][data-slot='date-calendar']) .MuiPickerDay-root.Mui-selected {
-  color: var(--button-primary-text-color, var(--vgk-date-calendar-selected-ink, #fff));
   background-color: var(--button-primary-background-color, var(--vgk-date-calendar-selected-fill, var(--vg-calendar-primary)));
+
+  &:where(:not(.Mui-disabled)) {
+    color: var(--button-primary-text-color, var(--vgk-date-calendar-selected-ink, #fff));
+  }
 
   &:is(:focus, :hover) {
     background-color: var(--button-primary-hover-background-color,

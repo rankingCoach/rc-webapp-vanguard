@@ -14,7 +14,7 @@ export const getLargeBadgePaint = (statusInk: string, statusFill: string) => {
   const [inkRole, discRole] = largeBadgeRoles[statusFill] ?? ['--dl-fg-muted', '--dl-tint'];
   return {
     ink: statusInk ? `var(${statusInk}, var(${inkRole}))` : `var(${inkRole})`,
-    disc: `var(${discRole})`,
+    disc: statusFill ? `var(${statusFill}, var(${discRole}))` : `var(${discRole})`,
   };
 };
 
