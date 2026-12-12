@@ -9,8 +9,23 @@
  * Rules: one probe per line, the tag in [brackets] is what run.sh reports. A probe that holds = the prop is typed.
  * Errors other than TS2578 in this file are reported as "unexpected" (valid usage that stopped compiling).
  */
-import { Accordion, AppBar, Autocomplete, DateRangeInput, Drawer, Input, Menu, MenuItem, Popover, Snackbar, ToggleButton, ToggleButtonGroup, Toolbar } from '@rankingcoach/vanguard';
-import type { AccordionProps, AutocompleteProps, InputProps, MenuProps } from '@rankingcoach/vanguard';
+import { Accordion } from '@rankingcoach/vanguard/Accordion';
+import { AppBar } from '@rankingcoach/vanguard/AppBar';
+import { Autocomplete } from '@rankingcoach/vanguard/Autocomplete';
+import { DateRangeInput } from '@rankingcoach/vanguard/DateRangeInput';
+import { Drawer } from '@rankingcoach/vanguard/Drawer';
+import { Input } from '@rankingcoach/vanguard/Input';
+import { Menu } from '@rankingcoach/vanguard/Menu';
+import { MenuItem } from '@rankingcoach/vanguard/MenuItem';
+import { Popover } from '@rankingcoach/vanguard/Popover';
+import { Snackbar } from '@rankingcoach/vanguard/Snackbar';
+import { ToggleButton } from '@rankingcoach/vanguard/ToggleButton';
+import { ToggleButtonGroup } from '@rankingcoach/vanguard/ToggleButtonGroup';
+import { Toolbar } from '@rankingcoach/vanguard/Toolbar';
+import type { AccordionProps } from '@rankingcoach/vanguard/Accordion';
+import type { AutocompleteProps } from '@rankingcoach/vanguard/Autocomplete';
+import type { InputProps } from '@rankingcoach/vanguard/Input';
+import type { MenuProps } from '@rankingcoach/vanguard/Menu';
 
 import type { IsAny } from './_helpers';
 
@@ -22,8 +37,8 @@ import type { IsAny } from './_helpers';
 export const any1: IsAny<NonNullable<InputProps['textFieldProps']>> = true;
 // @ts-expect-error [isAny:AutocompleteProps.options]
 export const any2: IsAny<AutocompleteProps['options']> = true;
-// @ts-expect-error [isAny:AutocompleteProps.onChange]
-export const any3: IsAny<AutocompleteProps['onChange']> = true;
+// @ts-expect-error [isAny:AutocompleteProps.onValueChange]
+export const any3: IsAny<AutocompleteProps['onValueChange']> = true;
 // @ts-expect-error [isAny:AccordionProps.accordionId]
 export const any4: IsAny<AccordionProps['accordionId']> = true;
 // @ts-expect-error [isAny:MenuProps.testId]
@@ -47,11 +62,11 @@ export const MuiTypedProbes = () => (
     {/* @ts-expect-error [DateRangeInput.textFieldProps] unknown TextField variant */}
     <DateRangeInput textFieldProps={{ variant: 'nope' }} />
 
-    {/* Autocomplete: Pick<MUI AutocompleteProps, 'options' | 'onChange' | ...> */}
+    {/* Autocomplete options and the SDK value-change callback both retain their types. */}
     {/* @ts-expect-error [Autocomplete.options] must be an array */}
     <Autocomplete options={42} />
-    {/* @ts-expect-error [Autocomplete.onChange] must be a function */}
-    <Autocomplete options={[]} onChange={42} />
+    {/* @ts-expect-error [Autocomplete.onValueChange] must be a function */}
+    <Autocomplete options={[]} onValueChange={42} />
     {/* @ts-expect-error [Autocomplete.filterOptions] must be a function */}
     <Autocomplete options={[]} filterOptions="x" />
 

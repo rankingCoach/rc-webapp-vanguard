@@ -9,8 +9,10 @@
  *
  * Move a block to components.tsx (gated) once it compiles in both scenarios.
  */
-import { Autocomplete, Drawer, DrawerService, Select } from '@rankingcoach/vanguard';
-import type { SelectOptionProp } from '@rankingcoach/vanguard';
+import { Autocomplete } from '@rankingcoach/vanguard/Autocomplete';
+import { Drawer, DrawerService } from '@rankingcoach/vanguard/Drawer';
+import { Select } from '@rankingcoach/vanguard/Select';
+import type { SelectOptionProp } from '@rankingcoach/vanguard/Select';
 import { AutocompleteWithAnchor } from '@rankingcoach/vanguard/core/AutocompleteWithAnchor/AutocompleteWithAnchor';
 
 import { use } from './_helpers';
@@ -20,7 +22,7 @@ const options: SelectOptionProp[] = [{ key: 0, value: 'apple', title: 'Apple' }]
 export const RealisticUsage = () => (
   <>
     {/* [Autocomplete:minimal-props] Pick<MUI AutocompleteProps, 13 keys> */}
-    <Autocomplete label="City" options={['Berlin', 'Paris']} onChange={(_e, value) => use(value)} />
+    <Autocomplete label="City" options={['Berlin', 'Paris']} onValueChange={(value) => use(value)} />
 
     {/* [AutocompleteWithAnchor:minimal-props] autocompleteProps is AutocompleteProps */}
     <AutocompleteWithAnchor autocompleteProps={{ label: 'Search', options: [] }}>
@@ -32,8 +34,8 @@ export const RealisticUsage = () => (
       <p>body</p>
     </Drawer>
 
-    {/* [Select.onChange:two-arg-callback] InputEventsProps.onChange & SelectOnChange: 2nd arg must be declared optional (not MUI related) */}
-    <Select label="Fruit" options={options} onChange={(e, selected) => use(e.target.value, selected?.value)} />
+    {/* Select reports the value and selected option independently of MUI. */}
+    <Select label="Fruit" options={options} onValueChange={(value, { option: selected }) => use(value, selected?.value)} />
   </>
 );
 
