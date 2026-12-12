@@ -27,3 +27,12 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .ArrowContainer .SlideCarouselArrow {
+  background: rc_transparent(--fn-bg, 0.5, var(--dl-surface));
+  color: var(--fn-fg, var(--dl-fg));
+
+  &:hover {
+    background: rc_transparent(--fn-bg, 0.7, var(--dl-surface));
+  }
+}

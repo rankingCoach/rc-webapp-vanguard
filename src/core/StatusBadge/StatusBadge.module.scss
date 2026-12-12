@@ -126,6 +126,27 @@
   padding-top: 8px;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .glass {
+    background-color: color-mix(
+      in srgb,
+      var(--fn-bg-dark, light-dark(var(--dl-fg), var(--dl-background))) 72%,
+      transparent
+    );
+    --status-badge-glass-ink: light-dark(var(--dl-background), var(--dl-fg));
+  }
+
+  .gradient,
+  .campaign-status-mask,
+  .mask {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  .mask2 {
+    background-color: var(--fn-bg, var(--dl-surface));
+  }
+}
+
 .ml1 {
   margin-left: 8px;
 }

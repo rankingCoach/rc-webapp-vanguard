@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { DisapprovalReasons } from './DisapprovalReasons';
 
@@ -26,5 +27,26 @@ export const WithReason: Story = {
     await expect(canvas.getByText('Unsupported claim')).toBeVisible();
     await userEvent.click(canvas.getByText('Read more about the issue'));
     await expect(args.onReadReason).toHaveBeenCalledWith('Unsupported claim');
+  },
+};
+
+export const HostlessReasonLink: Story = {
+  args: WithReason.args,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const label = within(canvasElement).getByText('Read more about the issue');
+    const readInk = () => getComputedStyle(label).color;
+    const paint = readPresetStyles(readInk);
+    expect.soft(paint.shadcnLight).toBe('oklch(0.205 0 0)');
+    expect.soft(paint.shadcnDark).toBe('oklch(0.922 0 0)');
+
+    canvasElement.style.setProperty('--brand-color', 'rgb(141, 218, 183)');
+    try {
+      const brand = readPresetStyles(readInk);
+      expect.soft(brand.shadcnLight).toBe('rgb(141, 218, 183)');
+      expect(brand.shadcnDark).toBe('rgb(141, 218, 183)');
+    } finally {
+      canvasElement.style.removeProperty('--brand-color');
+    }
   },
 };

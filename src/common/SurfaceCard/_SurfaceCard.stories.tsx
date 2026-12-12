@@ -2,6 +2,7 @@ import { CardSection, cardSectionFullWidth } from '@common/CardSection/CardSecti
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Text } from '@vanguard/Text/Text';
 import React from 'react';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -35,6 +36,17 @@ export const PlainContent: Story = {
     children: <Text>Content without padding sits flush against the card edge.</Text>,
   },
   play: ({ canvasElement }) => expectText(canvasElement, 'Content without padding sits flush against the card edge.'),
+};
+
+export const HostlessSurface: Story = {
+  args: Padded.args,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const card = canvasElement.querySelector('[data-slot="surface-card"]')!;
+    const paint = readPresetStyles(() => getComputedStyle(card).backgroundColor);
+    expect.soft(paint.shadcnLight).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark).toBe('oklch(0.205 0 0)');
+  },
 };
 
 export const SingleEditableCard: Story = {

@@ -52,3 +52,23 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .side-animation {
+  .badgeText {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  .images-animation .image {
+    &.image1 {
+      background-color: var(--n100, var(--dl-surface-variant));
+    }
+
+    &.image2 {
+      background-color: var(--n200, var(--dl-line));
+    }
+
+    &.image3 {
+      background-color: var(--n300, var(--dl-tint-hov));
+    }
+  }
+}

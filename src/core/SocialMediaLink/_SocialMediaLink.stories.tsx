@@ -1,4 +1,7 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import { userEvent } from "@test-utils/storybook-browser-events";
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expect, waitFor, within } from "storybook/test";
 import { SocialMediaLink } from "./SocialMediaLink";
 import { Story } from "./stories/_SocialMediaLink.default";
 import { Facebook as _Facebook } from "./stories/Facebook.story";
@@ -26,6 +29,19 @@ export const AutoDetectNetwork: Story = { ..._AutoDetectNetwork };
 export const GreyScale: Story = { ..._GreyScale };
 export const AllGreyScale: Story = { ..._AllGreyScale };
 export const MixedGrayscale: Story = { ..._MixedGrayscale };
+
+export const HostlessHover: Story = {
+  args: _Facebook.args,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByTestId("social-media-link-facebook");
+    await userEvent.hover(link);
+    await waitFor(() => expect(getComputedStyle(link, "::before").opacity).toBe("1"));
+    const fill = readPresetStyles(() => getComputedStyle(link, "::before").backgroundColor);
+    expect.soft(fill.shadcnLight).toBe("oklch(0.97 0 0)");
+    expect(fill.shadcnDark).toBe("oklch(0.269 0 0)");
+  },
+};
 
 export default {
   ...SbDecorator({

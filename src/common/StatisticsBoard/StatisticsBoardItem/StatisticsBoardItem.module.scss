@@ -81,14 +81,22 @@
   overflow: hidden;
 }
 
+@mixin cta-background($fill) {
+  background: $fill !important;
+}
+
+@mixin cta-color($ink) {
+  color: $ink !important;
+}
+
 .cta {
   width: 100%;
-  background: light-dark(var(--fn-bg), var(--fn-bg-surface)) !important;
+  @include cta-background(light-dark(var(--fn-bg), var(--fn-bg-surface)));
   justify-content: flex-start !important;
 
   &:hover {
-    background: var(--i100) !important;
-    color: var(--fn-fg-cta) !important;
+    @include cta-background(var(--i100));
+    @include cta-color(var(--fn-fg-cta));
   }
 }
 
@@ -125,4 +133,45 @@
   width: 100%;
   height: 100%;
   transition: 0.3s;
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .card {
+    --statistics-card-host-light: rgb(var(--n000-rgb));
+    --statistics-card-fill: light-dark(
+      var(--statistics-card-host-light, var(--dl-surface)),
+      var(--fn-bg, var(--dl-surface))
+    );
+
+    background-color: color-mix(in srgb, var(--statistics-card-fill) 0%, transparent);
+
+    &:hover {
+      background-color: var(--statistics-card-fill);
+      border: 1px solid light-dark(var(--n200, var(--dl-line)), var(--fn-brd-gl, var(--dl-line)));
+    }
+
+    &.colorful,
+    &.colorful:hover {
+      background-color: transparent;
+      border-color: transparent;
+    }
+  }
+
+  .empty .card {
+    background-color: color-mix(in srgb, var(--statistics-card-fill) 50%, transparent);
+
+    &:hover {
+      background-color: var(--i100, var(--dl-tint));
+      border: none;
+    }
+  }
+
+  .cta {
+    @include cta-background(light-dark(var(--fn-bg, var(--dl-surface)), var(--fn-bg-surface, var(--dl-surface))));
+
+    &:hover {
+      @include cta-background(var(--i100, var(--dl-tint)));
+      @include cta-color(var(--fn-fg-cta, var(--dl-accent-strong)));
+    }
+  }
 }

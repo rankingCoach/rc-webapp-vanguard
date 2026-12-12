@@ -96,7 +96,12 @@ export const SectionMissing = (props: SectionMissingProps) => {
       testId={testId}
       className={classNames('BusinessProfileSectionMissing-container', className)}
     >
-      <Text type={TextTypes.textIntro} color={'--w900'} fontWeight={FontWeights.medium} className={mb3}>
+      <Text
+        type={TextTypes.textIntro}
+        color="var(--w900, var(--section-missing-heading-ink, inherit))"
+        fontWeight={FontWeights.medium}
+        className={mb3}
+      >
         {title}
       </Text>
 

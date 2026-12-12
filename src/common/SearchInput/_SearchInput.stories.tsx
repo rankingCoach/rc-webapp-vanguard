@@ -1,8 +1,10 @@
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SearchInput, SearchInputProps, type SearchInputSuggestion } from './SearchInput';
+import styles from './SearchInput.module.scss';
 
 export default {
   ...SbDecorator({
@@ -171,5 +173,40 @@ export const SearchInputNoSuggestionsFoundStory: Story = {
 
     // Check if "No suggestions found" is displayed
     await waitFor(() => expect(canvas.getByText('No suggestions found')).toBeVisible());
+  },
+};
+
+export const HostlessSuggestionPaint: Story = {
+  args: SearchInputSuggestionsShownStory.args,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement, args }) => {
+    const { userEvent: browser } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    const input = canvas.getByPlaceholderText(args.placeholder!);
+    await userEvent.type(input, 'Domino');
+    const suggestion = await canvas.findByText("Domino's Pizza");
+    const shell = input.closest<HTMLElement>(`.${styles.searchInput}`)!;
+    const dropdown = suggestion.closest<HTMLElement>(`.${styles.suggestionsDropdown}`)!;
+    const row = suggestion.closest<HTMLElement>(`.${styles.suggestionItem}`)!;
+    row.style.transition = 'none';
+    await browser.hover(row);
+
+    const paint = readPresetStyles(() => ({
+      shell: getComputedStyle(shell).backgroundColor,
+      dropdown: getComputedStyle(dropdown).backgroundColor,
+      divider: getComputedStyle(shell.querySelector('fieldset')!).borderBottomWidth,
+      edge: getComputedStyle(dropdown).borderLeftWidth,
+      highlight: getComputedStyle(row).backgroundColor,
+    }));
+    for (const [result, surface, tint] of [
+      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)'],
+      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)'],
+    ] as const) {
+      expect.soft(result.shell).toBe(surface);
+      expect.soft(result.dropdown).toBe(surface);
+      expect.soft(result.divider).toBe('2px');
+      expect.soft(result.edge).toBe('1px');
+      expect.soft(result.highlight).toBe(tint);
+    }
   },
 };
