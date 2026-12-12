@@ -1,0 +1,33 @@
+[
+  {
+    "id": "direct-channel",
+    "title": "Direct Channel (shipped)",
+    "definition": "direct-channel"
+  },
+  {
+    "id": "direct-channel-dark",
+    "title": "Direct Channel (dark enabled)",
+    "definition": "direct-channel",
+    "generateDark": true
+  },
+  {
+    "id": "1and1",
+    "title": "IONOS (1and1)",
+    "definition": "1and1"
+  },
+  {
+    "id": "strato",
+    "title": "Strato",
+    "definition": "strato"
+  },
+  {
+    "id": "namecheap",
+    "title": "Namecheap",
+    "definition": "namecheap"
+  },
+  {
+    "id": "jimdo",
+    "title": "Jimdo",
+    "definition": "jimdo"
+  }
+]
