@@ -96,3 +96,13 @@
     background: var(--dl-warn-soft);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .chip {
+    --directory-filter-host-count-ink: var(--fn-fg);
+  }
+
+  .count {
+    --fn-fg: var(--directory-filter-host-count-ink, var(--dl-fg));
+  }
+}
