@@ -107,6 +107,67 @@ export const PresetRangeFill: Story = {
   },
 };
 
+export const CalendarWeekdayGeometry: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <DateRangePicker
+      testId="calendar-alignment"
+      startDate={new Date(2026, 2, 10, 12)}
+      endDate={new Date(2026, 2, 14, 12)}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    await browserUserEvent.click(within(canvasElement).getByTestId('calendar-alignment-left-reference-container'));
+    const panel = await waitFor(() => {
+      const popup = document.querySelector<HTMLElement>('.date-range-picker-dropdown');
+      expect(popup?.querySelector('.rdrInRange')).toBeTruthy();
+      return popup!;
+    });
+
+    const weekdayText = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)$/;
+    const weekdays = [...panel.querySelectorAll<HTMLElement>('[data-slot="text"]')]
+      .filter(label => weekdayText.test(label.textContent?.trim() ?? ''));
+    const firstWeek = [...panel.querySelectorAll<HTMLElement>('.rdrDays .rdrDay')].slice(0, 7);
+    expect(weekdays).toHaveLength(7);
+    expect(firstWeek).toHaveLength(7);
+
+    const center = (node: HTMLElement) => {
+      const { x, width } = node.getBoundingClientRect();
+      return x + width / 2;
+    };
+    const readGeometry = () => {
+      const weekdayRow = weekdays[0].parentElement!.parentElement!.getBoundingClientRect();
+      return {
+        columnError: Math.max(...weekdays.map((label, index) => Math.abs(center(label) - center(firstWeek[index])))),
+        rowGap: firstWeek[0].getBoundingClientRect().top - weekdayRow.bottom,
+      };
+    };
+    const check = (daySize: number) => {
+      const geometry = readPresetStyles(() => ({
+        ...readGeometry(),
+        dayWidth: firstWeek[0].getBoundingClientRect().width,
+      }));
+      for (const [mode, { columnError, rowGap, dayWidth }] of [
+        ['light', geometry.shadcnLight], ['dark', geometry.shadcnDark],
+      ] as const) {
+        expect.soft(dayWidth, `${mode}: day width`).toBe(daySize);
+        expect.soft(columnError, `${mode}: weekday and date column center error`).toBeLessThan(1);
+        expect.soft(rowGap, `${mode}: gap below weekdays`).toBeCloseTo(0, 0);
+      }
+    };
+    check(32);
+
+    panel.style.setProperty('--vgk-date-calendar-day-size', '40px');
+    panel.style.setProperty('--vgk-date-range-picker-calendar-padding', '5px 13px 9px 16px');
+    try {
+      check(40);
+    } finally {
+      panel.style.removeProperty('--vgk-date-calendar-day-size');
+      panel.style.removeProperty('--vgk-date-range-picker-calendar-padding');
+    }
+  },
+};
+
 export const HostlessCalendarPaint: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (
@@ -170,7 +231,7 @@ export const HostlessCalendarPaint: Story = {
       width: 32, height: 32, rangeHeight: 32, endpointHeight: 32,
       endpointShape: [['32px', '32px', '8px'], ['32px', '32px', '8px']],
       panelShape: { borderRadius: '8px', borderTopWidth: '1px', padding: '0px' },
-      calendarInset: '12px',
+      calendarInset: '0px 12px 12px',
     };
     expect([calendar.shadcnDark, calendar.shadcnLight]).toEqual([
       { ...compact, surface: 'oklch(0.205 0 0)', dayInk: 'oklch(0.985 0 0)' },

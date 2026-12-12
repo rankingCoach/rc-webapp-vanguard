@@ -28,7 +28,11 @@ export const DateRangePickerNavigator = (
   const weekArray = translationService.translateArray(weekdaysShortEn());
 
   const iconStyles = { padding: 20, alignItemsCenter, justifyContentCenter, height: 40 };
-  const daysStyles = { padding: 8, alignItemsCenter, justifyContentCenter, height: 40 };
+  const daysStyles = {
+    padding: 'var(--date-range-weekday-padding, 8px)',
+    paddingBlock: 'var(--date-range-weekday-padding-block, 8px)',
+    height: 'var(--date-range-day-size, 40px)',
+  };
   return (
     <div className={dFlexColumn}>
       <div style={iconStyles} className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}>
@@ -55,10 +59,18 @@ export const DateRangePickerNavigator = (
           size={ButtonSizes.medium}
         />
       </div>
-      <div style={daysStyles} className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}>
+      <div
+        data-slot="date-range-weekdays"
+        style={daysStyles}
+        className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}
+      >
         {weekArray.map((day) => {
           return (
-            <div className={classNames(dFlex, alignItemsCenter, justifyContentCenter)} key={day} style={{ width: 44 }}>
+            <div
+              className={classNames(dFlex, alignItemsCenter, justifyContentCenter)}
+              key={day}
+              style={{ width: 'var(--date-range-day-size, 44px)' }}
+            >
               <Text textTight={true} fontWeight={FontWeights.bold}>
                 {day}
               </Text>
