@@ -56,6 +56,10 @@ export const EXTRA_ENTRY_MODULES = {
   LandingPage: ['landingPage.types.ts'],
   StatisticsBoard: ['StatisticsBoardItem/StatisticsBoardItem.tsx'],
   WebsitePreview: ['SelectionActionsBar/SelectionActionsBar.tsx', 'SelectionActionsBar/SelectionActionsOverlay.tsx'],
+  CompetitionChart: [
+    'CompetitionChartScale/CompetitionChartScale.tsx',
+    'CompetitionChartAnnotationList/CompetitionChartAnnotationList.tsx',
+  ],
   FlatPage: ['FlatPageSection.tsx', 'FlatPageBackLink/FlatPageBackLink.tsx'],
   BusinessLogoSquareEditor: ['render-business-logo-square.ts', 'business-logo-square-transformation.ts'],
   ListPage: [
