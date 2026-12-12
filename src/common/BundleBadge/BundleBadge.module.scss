@@ -110,3 +110,26 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --bundle-badge-headline-ink: var(--dl-accent);
+
+  .bundleRing {
+    border: $x5 solid var(--a1300, var(--dl-data-alt));
+  }
+
+  .bundleInner {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  .bundleBtn {
+    color: var(--fn-fg-on-dark, var(--vgk-button-primary-ink, var(--dl-background)));
+
+    // The existing button fill is important in all three states.
+    &,
+    &:active,
+    &:hover {
+      background: var(--e500, var(--dl-err-fg)) !important;
+    }
+  }
+}

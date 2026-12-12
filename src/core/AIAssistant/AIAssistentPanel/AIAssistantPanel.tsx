@@ -33,6 +33,10 @@ import { AIAssistantAdjustOptions, AIAssistantProps, AIAssistantStatus } from '.
 // The writing bar and the menu share one spot: the outgoing one leaves at once, so they never show together.
 const STATE_SWAP_TIMEOUT = { enter: 225, exit: 0 };
 
+const writingInk = 'var(--a1500, var(--ai-assistant-writing-ink))';
+const captionInk = 'var(--n400, var(--ai-assistant-muted-ink))';
+const optionInk = 'var(--n500, var(--ai-assistant-muted-ink))';
+
 export type AIAssistantPanelProps = Omit<AIAssistantProps, 'children' | 'anchorElem' | 'adjustCallback'> & {
   status?: AIAssistantStatus;
   setStatus?: (status: AIAssistantStatus) => void;
@@ -182,13 +186,13 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                     <LottieAnimationLoader src={animation} />
                   </div>
 
-                  <Text type={TextTypes.textCaption} color={'--a1500'} className={mr3}>
+                  <Text type={TextTypes.textCaption} color={writingInk} className={mr3}>
                     {'writing'}
                   </Text>
 
                   <div className={styles.rightMenu}>
                     <Text>Stop</Text>
-                    <Text color={'--n400'} fontSize={12} fontWeight={FontWeights.medium}>
+                    <Text color={captionInk} fontSize={12} fontWeight={FontWeights.medium}>
                       ESC
                     </Text>
                   </div>
@@ -208,7 +212,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         <StyledSVG width="13" height="16" src={rcLogoSvg} />
                         <Icon color={'--n400'}>{IconNames.ai}</Icon>
 
-                        <Text type={TextTypes.textCaption} color={'--n400'} className={mr3}>
+                        <Text type={TextTypes.textCaption} color={captionInk} className={mr3}>
                           {'Assistant'}
                         </Text>
                       </div>
@@ -342,7 +346,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         >
                           <div className={styles.content}>
                             <Icon color={'--n500'}>{IconNames.maximize}</Icon>
-                            <Text color={'--n500'}>Expand</Text>
+                            <Text color={optionInk}>Expand</Text>
                           </div>
                         </button>
                       </Render>
@@ -355,7 +359,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         >
                           <div className={styles.content}>
                             <Icon color={'--n500'}>{IconNames.minimize}</Icon>
-                            <Text color={'--n500'}>Shorten</Text>
+                            <Text color={optionInk}>Shorten</Text>
                           </div>
                         </button>
                       </Render>
@@ -369,7 +373,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                           >
                             <div className={styles.content}>
                               <Icon color={'--n500'}>{IconNames.audioMicrophone}</Icon>
-                              <Text color={'--n500'}>Change tone</Text>
+                              <Text color={optionInk}>Change tone</Text>
                               <Icon color={'--n500'} className={styles.rightIcon}>
                                 {IconNames.caretRight}
                               </Icon>
@@ -380,32 +384,32 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                             <div className={styles.dropdown}>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('formal')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Formal</Text>
+                                  <Text color={optionInk}>Formal</Text>
                                 </div>
                               </button>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('professional')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Professional</Text>
+                                  <Text color={optionInk}>Professional</Text>
                                 </div>
                               </button>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('informative')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Informative</Text>
+                                  <Text color={optionInk}>Informative</Text>
                                 </div>
                               </button>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('friendly')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Friendly</Text>
+                                  <Text color={optionInk}>Friendly</Text>
                                 </div>
                               </button>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('bold')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Bold</Text>
+                                  <Text color={optionInk}>Bold</Text>
                                 </div>
                               </button>
                               <button className={styles.adjustItem} onClick={() => clickAdjustOption('witty')}>
                                 <div className={styles.content}>
-                                  <Text color={'--n500'}>Witty</Text>
+                                  <Text color={optionInk}>Witty</Text>
                                 </div>
                               </button>
                             </div>
@@ -421,7 +425,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         >
                           <div className={styles.content}>
                             <Icon color={'--n500'}>{IconNames.document}</Icon>
-                            <Text color={'--n500'}>{'Generate hashtags '}</Text>
+                            <Text color={optionInk}>{'Generate hashtags '}</Text>
                           </div>
                         </button>
                       </Render>
@@ -434,7 +438,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         >
                           <div className={styles.content}>
                             <Icon color={'--n500'}>{IconNames.document}</Icon>
-                            <Text color={'--n500'}>{'Integrate keywords'}</Text>
+                            <Text color={optionInk}>{'Integrate keywords'}</Text>
                           </div>
                         </button>
                       </Render>
