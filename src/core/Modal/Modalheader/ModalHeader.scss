@@ -57,7 +57,7 @@ $modal-header-icon-tones: (
         font-size: var(--vgk-modal-header-title-size, 1rem);
         line-height: var(--vgk-modal-header-title-line-height, 1.75rem);
         font-weight: var(--modal-header-title-weight);
-        color: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-color, #263349)));
+        color: var(--heading-color, var(--fn-fg, var(--vgk-modal-header-title-ink, #263349)));
       }
     }
 

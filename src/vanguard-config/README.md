@@ -126,8 +126,9 @@ paints:
    repeated literal, so one role re-tints the look.
 8. A knob no look sets (a consumer override hook) carries `consumerOnly: "<reason>"`.
 
-Existing ids that break the rule are renamed once, as the last registry change before 5.0, from the generated map
-(`design/knob-rename-map.py` → `knob-rename-map.json`); new knobs follow the rule now.
+The 5.0 release candidate uses the final IDs and CSS property names. If you have overrides from an unpublished
+5.0 build, use the [knob ID migration table](../../codemods/knob-id-migration.md) to update exact names while keeping the
+values.
 
 ## The DOM switch
 

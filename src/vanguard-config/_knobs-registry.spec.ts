@@ -86,6 +86,20 @@ describe('knob registry', () => {
     expect(new Set(vars).size).toBe(vars.length);
   });
 
+  test('the pre-RC knob migration names match the public registry', () => {
+    const guide = read('codemods/knob-id-migration.md');
+    const rows = [...guide.matchAll(/^\| `([^`]+)` \| `([^`]+)` \| `([^`]+)` \| `([^`]+)` \|$/gm)];
+    expect(rows).toHaveLength(64);
+    expect(new Set(rows.map(([, oldId]) => oldId)).size).toBe(rows.length);
+    const byId = new Map(knobs.map((knob) => [knob.id, knob.var]));
+    const vars = new Set(byId.values());
+    for (const [, oldId, id, oldVar, cssVar] of rows) {
+      expect(byId.get(id), id).toBe(cssVar);
+      expect(byId.has(oldId), oldId).toBe(false);
+      expect(vars.has(oldVar), oldVar).toBe(false);
+    }
+  });
+
   test.each(knobs.map((k) => [k.id, k] as const))('%s: complete (kind, classic, default, source)', (_id, k) => {
     expect(k.id).toMatch(/^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/);
     expect(['token', 'prop', 'behaviour']).toContain(k.kind);

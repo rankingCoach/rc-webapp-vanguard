@@ -18,6 +18,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 (`component="div"`) on an element without a spread and reports any other value.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`. `vanguard-codemod mui-class-selectors` lists every read of
   them (`removed-token`).
+* **Pre-release config:** 64 knob IDs and their CSS custom-property names were renamed before 5.0.0-rc.1. Use the
+  [knob ID migration table](codemods/knob-id-migration.md) to update unpublished 5.0 overrides.
 
 ### Security
 

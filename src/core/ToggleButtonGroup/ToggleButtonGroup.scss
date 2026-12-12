@@ -124,17 +124,17 @@
     backdrop-filter: var(--vgk-toggle-button-group-track-blur, none);
 
     .MuiToggleButton-root:not(.Mui-disabled) {
-      color: var(--fn-fg-light, var(--vgk-toggle-button-group-label-color, #506586));
+      color: var(--fn-fg-light, var(--vgk-toggle-button-group-label-ink, #506586));
 
       &:hover:not(.Mui-selected) {
         background-color: var(--button-default-hover-background-color, var(--vgk-toggle-button-group-hover-fill, transparent));
-        color: var(--fn-fg, var(--vgk-toggle-button-group-hover-color, #263349));
+        color: var(--fn-fg, var(--vgk-toggle-button-group-hover-ink, #263349));
       }
 
       &.Mui-selected,
       &.Mui-selected:hover:not(.Mui-disabled) {
         background: var(--button-muted-inverted-on-dark-background-color, var(--vgk-toggle-button-group-selected-fill, transparent));
-        color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-color, #263349));
+        color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-ink, #263349));
         font-weight: var(--vgk-toggle-button-group-selected-weight, 500);
       }
 
@@ -271,7 +271,7 @@
 
     &.Mui-selected {
       background: linear-gradient(var(--segmented-pressed), var(--segmented-pressed)), var(--fn-bg-surface, var(--dl-surface));
-      color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-color, #263349));
+      color: var(--button-muted-inverted-on-dark-text-color, var(--vgk-toggle-button-group-selected-ink, #263349));
     }
 
     &.Mui-focusVisible {

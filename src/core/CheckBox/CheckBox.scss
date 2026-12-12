@@ -153,7 +153,7 @@
     --vanguard-checkbox-content-radius: var(--vgk-check-box-content-radius, 6px);
     --vanguard-checkbox-large-size: var(--vgk-check-box-large-size, 20px);
     --vanguard-checkbox-accent: var(--fn-bg-cta, var(--vgk-check-box-accent, #006a85));
-    --vanguard-checkbox-checked-hover: var(--fn-bg-cta-hov, var(--vgk-check-box-checked-hover-color, #006a85));
+    --vanguard-checkbox-checked-hover: var(--fn-bg-cta-hov, var(--vgk-check-box-checked-hover-fill, #006a85));
 
     .vanguard-checkbox {
       border-width: var(--vgk-check-box-border-width, 2px);

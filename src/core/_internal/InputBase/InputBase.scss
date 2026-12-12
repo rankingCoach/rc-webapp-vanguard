@@ -621,7 +621,7 @@ body[data-design-language='shadcn'] :where(.vanguard-input) {
       color: var(--fn-fg, var(--dl-fg));
 
       &::placeholder {
-        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-color, var(--dl-fg-muted))) !important;
+        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
       }
     }
 
@@ -785,7 +785,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
 
     .MuiOutlinedInput-input::placeholder {
       // InputBase's classic placeholder rule also marks its color important.
-      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-color, var(--dl-fg-muted))) !important;
+      color: var(--fn-fg-lightest, var(--vgk-field-placeholder-ink, var(--dl-fg-muted))) !important;
       opacity: 1;
     }
 
@@ -817,7 +817,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
     &.Mui-focused {
       background: var(--vgk-field-fill, var(--dl-control-fill));
       box-shadow:
-        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
+        0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
         var(--vgk-field-shadow, var(--dl-field-shadow));
       outline: 2px solid transparent;
 
@@ -836,7 +836,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
 
       &.Mui-focused:not(.Mui-disabled) {
         box-shadow:
-          0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
+          0 0 0 var(--vgk-field-focus-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
           var(--vgk-field-shadow, var(--dl-field-shadow));
       }
 
@@ -882,7 +882,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   }
 
   .MuiPickersTextField-root[data-empty]:not([data-label]):not(:focus-within) .MuiPickersInputBase-sectionsContainer {
-    color: var(--vgk-field-placeholder-color, var(--dl-fg-muted));
+    color: var(--vgk-field-placeholder-ink, var(--dl-fg-muted));
     opacity: 1;
   }
 

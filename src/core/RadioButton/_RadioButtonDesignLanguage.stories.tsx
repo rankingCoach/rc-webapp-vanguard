@@ -200,8 +200,8 @@ export const StandardDisabledRings: Story = {
       <RadioButton {...common} inputName="disabled-off" labelText="Disabled off" value="disabled-off" disabled checked={false} />
       <RadioButton {...common} inputName="disabled-on" labelText="Disabled on" value="disabled-on" disabled />
       <span data-testid="disabled-ring-roles" style={{
-        borderColor: 'var(--vgk-radio-button-ring-color)',
-        color: 'var(--vgk-radio-button-checked-color)',
+        borderColor: 'var(--vgk-radio-button-outline-color)',
+        color: 'var(--vgk-radio-button-checked-ink)',
         backgroundImage: 'var(--vgk-radio-button-checked-dot)',
       }} />
     </div>

@@ -317,7 +317,7 @@ export const DefaultHostlessPlaceholderPrecedence: Story = {
     const ink = () => getComputedStyle(input, '::placeholder').color;
     expect(ink()).toBe('oklch(0.708 0 0)');
 
-    wrapper.style.setProperty('--vgk-field-placeholder-color', 'gold');
+    wrapper.style.setProperty('--vgk-field-placeholder-ink', 'gold');
     expect(ink()).toBe('rgb(255, 215, 0)');
     wrapper.style.setProperty('--fn-fg-lightest', 'rebeccapurple');
     expect(ink()).toBe('rgb(102, 51, 153)');
