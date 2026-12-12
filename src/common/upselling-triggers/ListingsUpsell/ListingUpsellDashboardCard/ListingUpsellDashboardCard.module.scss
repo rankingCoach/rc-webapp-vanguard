@@ -18,6 +18,19 @@
   var(--fn-bg);
 }
 
+body[data-design-language='shadcn'] .container {
+  --listing-upsell-surface: var(--fn-bg, var(--dl-surface));
+  --listing-upsell-tint: #{rc_transparent(--sc-charts-03, 0.1, var(--dl-data-third))};
+
+  background: linear-gradient(
+    147deg,
+    var(--listing-upsell-surface) 0%,
+    var(--listing-upsell-surface) 55%,
+    var(--listing-upsell-tint) 80%,
+    var(--listing-upsell-tint) 100%
+  ), var(--listing-upsell-surface);
+}
+
 .row {
   display: flex;
   gap: $x2;

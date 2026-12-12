@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
@@ -62,4 +63,23 @@ test('includes email failure copy without interactive elements', () => {
 test('renders the host fallback for an older failed post', () => {
   const markup = renderToStaticMarkup(<EngagementCard item={failed} failureNotices={[generic]} />);
   expect(markup).toContain('Refine your text and media');
+});
+
+// W3 7.8: rc's email spec now stubs this view, so the email contract (error notice + actions) is pinned here.
+test('an error card shows its notice next to the actions; in email the notice stays and every action goes', () => {
+  const notice = { id: 'instagram', description: 'Reconnect %channel% to publish.', replacements: { channel: 'Instagram' } };
+
+  render(<EngagementCard item={failed} failureNotices={[notice]} actions={actions} />);
+  const article = within(screen.getByRole('article'));
+  expect(article.getByTestId('engagement-card-error')).toHaveTextContent('Reconnect Instagram to publish.');
+  expect(article.getByText('Edit')).toBeInTheDocument();
+
+  const email = renderToStaticMarkup(
+    <EngagementCard item={failed} failureNotices={[notice]} actions={actions} isEmailRender />,
+  );
+  expect(email).toContain('Reconnect Instagram to publish.');
+  expect(email).toContain('Error');
+  expect(email).not.toContain('Edit');
+  expect(email).not.toContain('<button');
+  expect(email).not.toContain('href');
 });

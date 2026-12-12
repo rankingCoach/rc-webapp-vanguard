@@ -29,18 +29,10 @@
   overflow: hidden;
 }
 
-// Default look: the file name keeps 4.x's inline `color: var(--n500)` (frozen MUI reference); without a host theme the
-// muted ink comes from the role. Captured on the root, redefined on the collapse that wraps the name.
 body[data-design-language]:where([data-design-language='shadcn']) {
+  --vanguard-document-name-ink: var(--dl-fg-muted);
+
   .image {
     background-color: rc_transparent(--fn-bg-dark, 0.7, var(--dl-overlay-color));
-  }
-
-  .container {
-    --document-display-host-muted: var(--n500);
-  }
-
-  .container :global(.MuiCollapse-root) {
-    --n500: var(--document-display-host-muted, var(--dl-fg-muted));
   }
 }

@@ -561,6 +561,8 @@ type Entry = {
   selector: string;
   parsed: Parsed;
   conditional: boolean;
+  /** the @keyframes name this declaration is a step of */
+  keyframes?: string;
 };
 const entriesOf = (sheets: Sheet[]): Entry[] => {
   const out: Entry[] = [];
@@ -572,8 +574,11 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
       if (!rule) return;
       let conditional = false;
+      let keyframes: string | undefined;
       for (let node = rule.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
         if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
+        if (node.type === 'atrule' && /keyframes$/i.test((node as postcss.AtRule).name))
+          keyframes ??= (node as postcss.AtRule).params.trim();
       }
       for (const one of splitTop(rule.selector)) {
         if (!selectorInDefault(one)) continue;
@@ -586,6 +591,7 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
           selector,
           parsed: parseSelector(selector, file.endsWith('.module.scss') ? file : ''),
           conditional: conditional || selector.includes('data-color-scheme'),
+          keyframes,
         });
       }
     });
@@ -726,6 +732,8 @@ const debtOf = (
   inline: InlineRead[] = [],
   inherits: Inherits = INHERITS,
   alwaysInside: AlwaysInside[] = ALWAYS_INSIDE,
+  scripts?: string[],
+  children?: ChildClasses,
 ): Map<string, number> => {
   // An inline read is resolved as its own reader (file + element classes), so scoped definitions stay per element.
   const readerOf = (read: InlineRead) =>
@@ -741,8 +749,29 @@ const debtOf = (
     else resolving.set(entry.prop, [...(resolving.get(entry.prop) ?? []), entry]);
   }
   const shorthandOf = (prop: string) => Object.keys(LONGHANDS).filter((s) => LONGHANDS[s].includes(prop));
+  // KEYFRAMES: a global sheet's @keyframes step runs only on elements whose animation names it. Unreachable in the
+  // default look when no script names it and every default-look rule naming it is overridden (animation-name, or the
+  // shorthand) by one that names something else. A module sheet's keyframes are exported: not modeled.
+  const animationNames = (value: string) => value.split(/[\s,]+/);
+  const unreachable = (name: string) => {
+    if (!scripts) return false;
+    const word = new RegExp(`(^|[^\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w-]|$)`);
+    if (scripts.some((text) => word.test(text))) return false;
+    const isAnimation = (e: Entry) => e.prop === 'animation-name' || e.prop === 'animation';
+    const users = entries.filter((e) => isAnimation(e) && !e.keyframes && animationNames(e.value).includes(name));
+    const others = entries.filter((e) => isAnimation(e) && !e.keyframes && !animationNames(e.value).includes(name));
+    return users.every((u) =>
+      coveredBy(
+        u,
+        others.filter((o) => o.prop === u.prop || o.prop === 'animation').map((o) => ({ ...o, prop: u.prop })),
+        alwaysInside,
+      ),
+    );
+  };
   const rows = new Map<string, number>();
   for (const { entry, names } of reads) {
+    if (entry.keyframes && !entry.file.endsWith('.module.scss') && unreachable(entry.keyframes)) continue;
+    if (children && deadChild(entry, children)) continue;
     const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
       (p) => resolving.get(p) ?? [],
     );
@@ -960,6 +989,7 @@ describe('hostless fixtures', () => {
   test('TSX: a <Text color> or style value named by an identifier is read through its const string, both arms of ?: and a same-file function return', () => {
     const source = `
       import { Text } from '@vanguard/Text/Text';
+      import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
       const ink = 'var(--id-ink)';
       const tail = \`var(--id-tail)\`;
       const fixed = 'var(--id-ok, red)';
@@ -991,6 +1021,37 @@ describe('hostless fixtures', () => {
       'src/s.tsx :: style :: color :: --id-on',
       'src/s.tsx :: style :: color :: --id-tail',
     ]);
+  });
+
+  test('TSX: the design-language hook proves a look only when imported from the helper and never shadowed', () => {
+    const body = `
+      export const S = () => {
+        const dl = useHasDesignLanguageAttribute();
+        return <div style={{ color: useHasDesignLanguageAttribute() ? 'var(--a-ok, red)' : 'var(--a-classic)',
+          background: dl ? 'var(--b-ok, red)' : 'var(--b-classic)' }} />;
+      };`;
+    const keys = (text: string) => {
+      const tsx = scanTsx([{ file: 'src/s.tsx', text }]);
+      return [...debtOf([], definitionsOf([]), tsx.runtime, tsx.reads).keys()].sort();
+    };
+    const both = ['src/s.tsx :: style :: background :: --b-classic', 'src/s.tsx :: style :: color :: --a-classic'];
+    expect(keys(`import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';${body}`)).toEqual([]);
+    // not imported: an ambient or local hook of that name proves nothing
+    expect(keys(body)).toEqual(both);
+    expect(keys(`import { useHasDesignLanguageAttribute } from './local-flags';${body}`)).toEqual(both);
+    expect(
+      keys(`import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+        const useHasDesignLanguageAttribute2 = 0;
+        export const T = (useHasDesignLanguageAttribute: () => boolean) => useHasDesignLanguageAttribute;${body}`),
+    ).toEqual(both);
+    // the default-look hook through a const, guarded the same way
+    const viaConst = `
+      export const S = () => {
+        const isDefault = useIsDefaultVanguardLook();
+        return <div style={{ color: isDefault ? 'var(--c-ok, red)' : 'var(--c-classic)' }} />;
+      };`;
+    expect(keys(`import { useIsDefaultVanguardLook } from '@helpers/is-design-language';${viaConst}`)).toEqual([]);
+    expect(keys(viaConst)).toEqual(['src/s.tsx :: style :: color :: --c-classic']);
   });
 
   test('TSX: the <Text color> scan mirrors Text.tsx (proof)', () => {
@@ -1078,6 +1139,180 @@ describe('hostless fixtures', () => {
       'src/k/K.tsx :: style :: columnRuleColor :: --k-base',
       'src/k/K.tsx :: style :: outlineColor :: --k-base',
     ]);
+  });
+
+  test('TSX: JSX a local render function returns is placed at its one call site, a child `{render()}`', () => {
+    const source = `
+      import styles from './K.module.scss';
+      import { Text } from '@vanguard/Text/Text';
+      export const K = ({ on, label }) => {
+        const ink = on ? 'var(--k-a)' : 'var(--k-b)';
+        const renderLabel = () => {
+          if (!label) return null;
+          return on ? (<Text color={ink}>{label}</Text>) : label && <span style={{ color: 'var(--k-a)' }} />;
+        };
+        const twice = () => <i style={{ color: 'var(--k-twice)' }} />;
+        const kept = () => {
+          const lost = <b style={{ color: 'var(--k-lost)' }} />;
+          return null;
+        };
+        const asProp = () => <u style={{ color: 'var(--k-prop)' }} />;
+        return (
+          <button className={styles.tab}>
+            {renderLabel()}
+            {twice()}
+            {twice()}
+            {kept()}
+            <Wrap label={asProp()} />
+          </button>
+        );
+      };`;
+    const tsx = scanTsx([{ file: 'src/k/K.tsx', text: source }]);
+    const sheets = [
+      {
+        file: 'src/k/K.module.scss',
+        css: `.tab { --k-a: red; --k-b: red; --k-twice: red; --k-lost: red; --k-prop: red; }`,
+      },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      // called twice, not returned, or passed as a prop: the place is not proven
+      'src/k/K.tsx :: style :: color :: --k-lost',
+      'src/k/K.tsx :: style :: color :: --k-prop',
+      'src/k/K.tsx :: style :: color :: --k-twice',
+    ]);
+  });
+
+  test('KEYFRAMES: a global keyframe step is unreachable when every default-look user is overridden and no script names it', () => {
+    const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+    const frames = '@keyframes pulse { from { opacity: 1; } to { background-color: var(--host-x); } }';
+    const users = `.a .b, .a .c { animation-name: pulse; }
+      ${on} .a .b, ${on} .a .c { animation-name: pulse-dl; }`;
+    const rows = (sheets: Sheet[], scripts?: string[]) => [
+      ...debtOf(sheets, definitionsOf(sheets), new Set(), [], INHERITS, ALWAYS_INSIDE, scripts).keys(),
+    ];
+    const row = 'src/k.scss :: to :: background-color :: --host-x';
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], [])).toEqual([]);
+    // the model needs the scripts: without them a step read stays
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }])).toEqual([row]);
+    // one user the override misses (another sheet, the shorthand)
+    expect(
+      rows(
+        [
+          { file: 'src/k.scss', css: `${frames} ${users}` },
+          { file: 'src/l.scss', css: '.d { animation: pulse 1s; }' },
+        ],
+        [],
+      ),
+    ).toEqual([row]);
+    // an override that names the same keyframes again, or a conditional one, proves nothing
+    expect(
+      rows([{ file: 'src/k.scss', css: `${frames} ${users} ${on} .a .b { animation-name: pulse; }` }], []),
+    ).toEqual([row]);
+    expect(
+      rows(
+        [
+          {
+            file: 'src/k.scss',
+            css: `${frames} .a .b { animation-name: pulse; } @media (min-width: 1px) { ${on} .a .b { animation-name: x; } }`,
+          },
+        ],
+        [],
+      ),
+    ).toEqual([row]);
+    // a script can name it inline (whole name, hyphens part of the name)
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], ["style={{ animation: 'pulse 2s' }}"])).toEqual([
+      row,
+    ]);
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], ["import x from './text-pulse-style';"])).toEqual(
+      [],
+    );
+    // scripts are string contents only: identifiers and comments never name keyframes
+    expect(
+      stringsOf([
+        {
+          file: 'src/a.tsx',
+          text: "// pulse\nconst pulse = 1; el.pulse(); x = `a ${b} pulse-x`; y = <i title='pulse' />;",
+        },
+      ]),
+    ).toEqual(['a ', ' pulse-x', 'pulse']);
+    // a module sheet's keyframes are exported names: not modeled
+    expect(rows([{ file: 'src/k.module.scss', css: `${frames} ${users}` }], [])).toEqual([
+      'src/k.module.scss :: to :: background-color :: --host-x',
+    ]);
+  });
+
+  test('DEAD_CHILD: `.a > .b` in a module sheet never matches when no element with .a has a direct child with .b', () => {
+    const css = `.a > .b { color: var(--host-b); } .a > .c { color: var(--host-c); } .a .b { border-color: var(--host-d); }`;
+    const sheets = [{ file: 'src/k/K.module.scss', css }];
+    const rows = (text: string) => {
+      const files = [{ file: 'src/k/K.tsx', text: `import styles from './K.module.scss';\n${text}` }];
+      return [
+        ...debtOf(
+          sheets,
+          definitionsOf(sheets),
+          new Set(),
+          [],
+          INHERITS,
+          ALWAYS_INSIDE,
+          [],
+          childClassesOf(files),
+        ).keys(),
+      ].sort();
+    };
+    const b = 'src/k/K.module.scss :: .a > .b :: color :: --host-b';
+    const c = 'src/k/K.module.scss :: .a > .c :: color :: --host-c';
+    const d = 'src/k/K.module.scss :: .a .b :: border-color :: --host-d';
+    const tree = (child: string) => `export const K = ({ items, on }) => (
+      <div className={cx(styles.a, 'x')}>
+        text
+        {items.map((i) => (<div ref={r} key={i}><Input className={styles.b} /></div>))}
+        {on ? <span className={styles.c} /> : null}
+        <>{on && <i />}</>
+        ${child}
+      </div>);`;
+    // .b sits one level deeper (inside the keyless div); a descendant selector still reads
+    expect(rows(tree(''))).toEqual([d, c]);
+    // a component child renders an unknown root; a spread may carry any class; {children} is unknown
+    expect(rows(tree('<Box />'))).toEqual([d, b, c]);
+    expect(rows(tree('<p {...rest} />'))).toEqual([d, b, c]);
+    expect(rows(tree('{children}'))).toEqual([d, b, c]);
+    // .a handed to a component, or the styles object escaping, makes every .a element unknown
+    expect(rows(`${tree('')}\nexport const L = () => <Box className={styles.a} />;`)).toEqual([d, b, c]);
+    expect(rows(`${tree('')}\nconst all = styles;`)).toEqual([d, b, c]);
+    // a non-relative import of the same sheet is not followed: unknown
+    expect(
+      [
+        ...debtOf(
+          sheets,
+          definitionsOf(sheets),
+          new Set(),
+          [],
+          INHERITS,
+          ALWAYS_INSIDE,
+          [],
+          childClassesOf([
+            { file: 'src/k/K.tsx', text: `import styles from './K.module.scss';\n${tree('')}` },
+            { file: 'src/m/M.tsx', text: "import s from '@common/k/K.module.scss';" },
+          ]),
+        ).keys(),
+      ].sort(),
+    ).toEqual([d, b, c]);
+  });
+
+  test('PROVEN_BY_STORY: an entry needs its story file and a play of that name', () => {
+    const files: Record<string, string> = {
+      'src/a/_A.stories.tsx': `export const Paint: Story = {\n  render: () => null,\n  play: async () => {},\n};\nexport const NoPlay: Story = { render: () => null };\nexport const Late = {};`,
+    };
+    const read = (file: string) => files[file] ?? null;
+    const proof = (story: string, play: string) => ({ row: 'r', story, play });
+    expect(storyProofProblems([proof('src/a/_A.stories.tsx', 'Paint')], read)).toEqual([]);
+    expect(storyProofProblems([proof('src/a/_B.stories.tsx', 'Paint')], read)).toEqual([
+      'r: story file src/a/_B.stories.tsx missing',
+    ]);
+    for (const play of ['Missing', 'NoPlay', 'Pain'])
+      expect(storyProofProblems([proof('src/a/_A.stories.tsx', play)], read)).toEqual([
+        `r: no story ${play} with a play in src/a/_A.stories.tsx`,
+      ]);
   });
 
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
@@ -1792,16 +2027,68 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       }
       return [...found].map(([sheet, classes]) => ({ sheet, classes }));
     };
+    // `jsx` is returned by `fn` (only ( ), ?: arms, the right of && || ??, return, blocks and if arms between them),
+    // `fn` is `const name = () => …` or `function name()`, and the file's one other mention of `name` is a no-argument
+    // call that is a JSX child `{name()}`: that call, else undefined.
+    const renderCallOf = (fn: ts.SignatureDeclaration, jsx: ts.Node): ts.CallExpression | undefined => {
+      for (let c = jsx, p = jsx.parent; c !== fn; c = p, p = p.parent) {
+        const ok =
+          ts.isParenthesizedExpression(p) ||
+          ts.isReturnStatement(p) ||
+          ts.isBlock(p) ||
+          (ts.isConditionalExpression(p) && c !== p.condition) ||
+          (ts.isIfStatement(p) && c !== p.expression) ||
+          (ts.isBinaryExpression(p) &&
+            c === p.right &&
+            [
+              ts.SyntaxKind.AmpersandAmpersandToken,
+              ts.SyntaxKind.BarBarToken,
+              ts.SyntaxKind.QuestionQuestionToken,
+            ].includes(p.operatorToken.kind)) ||
+          (p === fn && ((ts.isArrowFunction(fn) && c === fn.body) || (ts.isFunctionDeclaration(fn) && c === fn.body)));
+        if (!ok || !p) return undefined;
+      }
+      const nameNode =
+        ts.isFunctionDeclaration(fn) && fn.name
+          ? fn.name
+          : ts.isArrowFunction(fn) && ts.isVariableDeclaration(fn.parent) && fn.parent.initializer === fn
+            ? fn.parent.name
+            : undefined;
+      if (!nameNode || !ts.isIdentifier(nameNode)) return undefined;
+      const mentions: ts.Identifier[] = [];
+      visitAll(source, (i) => {
+        if (ts.isIdentifier(i) && i !== nameNode && i.text === nameNode.text) mentions.push(i);
+      });
+      if (mentions.length !== 1) return undefined;
+      const call = mentions[0].parent;
+      return ts.isCallExpression(call) &&
+        call.expression === mentions[0] &&
+        call.arguments.length === 0 &&
+        ts.isJsxExpression(call.parent) &&
+        (ts.isJsxElement(call.parent.parent) || ts.isJsxFragment(call.parent.parent))
+        ? call
+        : undefined;
+    };
     // the element and its JSX ancestors (a custom property inherits)
     // outermost first. JSX passed as a prop is placed only by a proven slot (its scope, then the owner's ancestors);
     // under any other prop its place is unknown and the walk stops.
     const scopeAt = (open: ts.JsxOpeningLikeElement): ClassScope => {
       const inner: ClassScope[] = [classesOf(open)];
       const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
+      let top: ts.Node = self;
       for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
         // a portal moves its JSX out of the lexical ancestors
         if (ts.isCallExpression(n) && /(^|\.)createPortal$/.test(n.expression.getText(source))) break;
+        // a local render function's returned JSX sits where its one call, a JSX child `{render()}`, sits
+        // (any other function stays lexically transparent, e.g. a `.map` callback among JSX children, as before)
+        const call = ts.isFunctionLike(n) ? renderCallOf(n as ts.SignatureDeclaration, top) : undefined;
+        if (call) {
+          n = call;
+          continue;
+        }
+        if (ts.isJsxFragment(n)) top = n;
         if (ts.isJsxElement(n)) {
+          top = n;
           const tag = n.openingElement.tagName.getText(source);
           const intrinsic = /^[a-z]/.test(tag) || tag.startsWith('animated.') || /^(React\.)?Fragment$/.test(tag);
           // matched by the imported module, so an aliased import (`OwnCollapse as Collapse`) counts too
@@ -1816,6 +2103,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
           if (!slot) break;
           inner.push(...slot.scope.map((el) => [el]).reverse());
           n = ts.isJsxOpeningElement(owner) ? owner.parent : owner;
+          top = n;
         }
       }
       return inner.reverse().flat();
@@ -1891,27 +2179,37 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       (fn as ts.FunctionLikeDeclaration).body?.forEachChild(walk);
       return out;
     };
-    // Only the imported hook proves a direct default-look condition. Keep both arms if it might be shadowed.
-    const defaultLookHook = 'useIsDefaultVanguardLook';
-    const importsDefaultLookHook = source.statements.some((stmt) => {
-      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) return false;
+    // A look hook proves a condition only when imported by its own name from the helper and never redeclared in
+    // the file (else both arms are kept). useIsDefaultVanguardLook is the same guard, by C3 (b2002b26).
+    const LOOK_HOOKS = ['useHasDesignLanguageAttribute', 'useIsDefaultVanguardLook'];
+    const importedHooks = new Set<string>();
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
       const bindings = stmt.importClause?.namedBindings;
-      return stmt.moduleSpecifier.text === '@helpers/is-design-language' && !!bindings &&
-        ts.isNamedImports(bindings) && bindings.elements.some((el) => !el.propertyName && el.name.text === defaultLookHook);
-    });
-    let shadowsDefaultLookHook = false;
+      if (stmt.moduleSpecifier.text !== '@helpers/is-design-language' || !bindings || !ts.isNamedImports(bindings))
+        continue;
+      for (const el of bindings.elements)
+        if (!el.propertyName && LOOK_HOOKS.includes(el.name.text)) importedHooks.add(el.name.text);
+    }
     visitAll(source, (node) => {
       if (
-        (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
-          ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) ||
+        (ts.isVariableDeclaration(node) ||
+          ts.isParameter(node) ||
+          ts.isBindingElement(node) ||
+          ts.isFunctionDeclaration(node) ||
+          ts.isFunctionExpression(node) ||
+          ts.isClassDeclaration(node) ||
           ts.isClassExpression(node)) &&
-        node.name?.getText(source) === defaultLookHook
+        node.name &&
+        LOOK_HOOKS.includes(node.name.getText(source))
       )
-        shadowsDefaultLookHook = true;
+        importedHooks.delete(node.name.getText(source));
     });
-    const isDefaultLookCall = (expr: ts.Expression | undefined) =>
-      importsDefaultLookHook && !shadowsDefaultLookHook && !!expr && ts.isCallExpression(expr) &&
-      ts.isIdentifier(expr.expression) && expr.expression.text === defaultLookHook;
+    const isLookHookCall = (expr: ts.Expression | undefined) =>
+      !!expr &&
+      ts.isCallExpression(expr) &&
+      ts.isIdentifier(expr.expression) &&
+      importedHooks.has(expr.expression.text);
     // useHasDesignLanguageAttribute() is true in the default look (is-design-language.ts: every look but classic):
     // the flag's value there, or null when the condition is anything else. A name counts only if its every same-file
     // declaration is that call.
@@ -1921,9 +2219,8 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         const inner = dlFlag(cond.operand);
         return inner === null ? null : !inner;
       }
-      const isHook = (e: ts.Expression | undefined) =>
-        !!e && ts.isCallExpression(e) && e.expression.getText(source) === 'useHasDesignLanguageAttribute';
-      if (isHook(cond) || isDefaultLookCall(cond)) return true;
+      const isHook = isLookHookCall;
+      if (isHook(cond)) return true;
       if (ts.isIdentifier(cond)) {
         const decls = declsOf.get(cond.text) ?? [];
         return decls.length > 0 && decls.every((d) => ts.isVariableDeclaration(d) && isHook(d.initializer))
@@ -2040,6 +2337,186 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
   return { runtime, reads };
 };
 
+/** Every string literal / template piece in the files (what a script can hand to an inline style or class list). */
+const stringsOf = (files: { file: string; text: string }[]): string[] =>
+  files.flatMap(({ file, text }) => {
+    const out: string[] = [];
+    const visit = (node: ts.Node) => {
+      if (
+        ts.isStringLiteralLike(node) ||
+        ts.isTemplateHead(node) ||
+        ts.isTemplateMiddle(node) ||
+        ts.isTemplateTail(node)
+      )
+        out.push(node.text);
+      node.forEachChild(visit);
+    };
+    visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+    return out;
+  });
+
+/**
+ * DEAD_CHILD: for each module class A (`<sheet>|<camelName>`), the module classes any direct child of an element carrying
+ * A can carry. `unknown` holds classes whose elements are not all known (A on a component, or `styles` escaping as a
+ * whole, `<sheet>|*`), and elements with a child that is not provably an intrinsic element without a spread.
+ */
+type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string> };
+const childClassesOf = (files: { file: string; text: string }[]): ChildClasses => {
+  const known = new Map<string, Set<string>>();
+  const unknown = new Set<string>();
+  for (const { file, text } of files) {
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const modules = new Map<string, string>();
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+      const spec = stmt.moduleSpecifier.text;
+      if (!spec.endsWith('.module.scss')) continue;
+      // a sheet imported by a path not followed here: every one of that name is unknown
+      if (!/^\.{1,2}\//.test(spec) || !stmt.importClause?.name) unknown.add(`*/${path.basename(spec)}|*`);
+      else modules.set(stmt.importClause.name.text, path.normalize(path.join(path.dirname(file), spec)));
+    }
+    if (!modules.size) continue;
+    const intrinsic = (tag: string) => /^[a-z]/.test(tag);
+    const classesIn = (open: ts.JsxOpeningLikeElement): string[] => {
+      const out: string[] = [];
+      for (const attr of open.attributes.properties) {
+        if (!ts.isJsxAttribute(attr) || attr.name.getText(source) !== 'className' || !attr.initializer) continue;
+        const walk = (n: ts.Node) => {
+          if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && modules.has(n.expression.text))
+            out.push(`${modules.get(n.expression.text)}|${n.name.text}`);
+          n.forEachChild(walk);
+        };
+        walk(attr.initializer);
+      }
+      return out;
+    };
+    // the JSX elements an expression can put in place, or null when unknown
+    const tops = (e: ts.Expression): ts.Node[] | null => {
+      if (ts.isParenthesizedExpression(e)) return tops(e.expression);
+      if (ts.isJsxElement(e) || ts.isJsxSelfClosingElement(e) || ts.isJsxFragment(e)) return [e];
+      if (ts.isStringLiteralLike(e) || ts.isNumericLiteral(e)) return [];
+      if ([ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(e.kind))
+        return [];
+      if (ts.isConditionalExpression(e)) {
+        const [x, y] = [tops(e.whenTrue), tops(e.whenFalse)];
+        return x && y ? [...x, ...y] : null;
+      }
+      if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
+        return tops(e.right);
+      if (
+        ts.isCallExpression(e) &&
+        ts.isPropertyAccessExpression(e.expression) &&
+        e.expression.name.text === 'map' &&
+        e.arguments.length === 1 &&
+        ts.isArrowFunction(e.arguments[0])
+      ) {
+        const fn = e.arguments[0];
+        if (!ts.isBlock(fn.body)) return tops(fn.body);
+        const out: ts.Node[] = [];
+        let ok = true;
+        const walk = (n: ts.Node) => {
+          if (ts.isReturnStatement(n)) {
+            const t = n.expression ? tops(n.expression) : [];
+            if (t) out.push(...t);
+            else ok = false;
+          }
+          if (!ts.isFunctionLike(n)) n.forEachChild(walk);
+        };
+        fn.body.forEachChild(walk);
+        return ok ? out : null;
+      }
+      return null;
+    };
+    // module classes on the direct DOM children of `el`, or null when unknown
+    const childClasses = (children: ts.NodeArray<ts.JsxChild>): string[] | null => {
+      const out: string[] = [];
+      for (const child of children) {
+        if (ts.isJsxText(child)) continue;
+        const nodes = ts.isJsxExpression(child) ? (child.expression ? tops(child.expression) : []) : [child];
+        if (!nodes) return null;
+        for (const node of nodes) {
+          if (ts.isJsxFragment(node)) {
+            const inner = childClasses(node.children);
+            if (!inner) return null;
+            out.push(...inner);
+            continue;
+          }
+          const open = ts.isJsxElement(node) ? node.openingElement : (node as ts.JsxSelfClosingElement);
+          if (!intrinsic(open.tagName.getText(source)) || open.attributes.properties.some(ts.isJsxSpreadAttribute))
+            return null;
+          out.push(...classesIn(open));
+        }
+      }
+      return out;
+    };
+    const visit = (n: ts.Node) => {
+      if (ts.isIdentifier(n) && modules.has(n.text) && !ts.isImportClause(n.parent)) {
+        const sheet = modules.get(n.text) as string;
+        const access = ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n ? n.parent : null;
+        if (!access) unknown.add(`${sheet}|*`);
+        else {
+          const key = `${sheet}|${access.name.text}`;
+          // the class must sit in an intrinsic element's className
+          let attr: ts.Node | undefined = access.parent;
+          while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
+          const open =
+            attr && ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' ? attr.parent.parent : null;
+          if (!open || !intrinsic(open.tagName.getText(source))) unknown.add(key);
+          else {
+            const kids = ts.isJsxOpeningElement(open) ? childClasses(open.parent.children) : [];
+            if (!kids) unknown.add(key);
+            else known.set(key, new Set([...(known.get(key) ?? []), ...kids]));
+          }
+        }
+      }
+      n.forEachChild(visit);
+    };
+    visit(source);
+  }
+  return { known, unknown };
+};
+/** Whether a module-sheet entry's every alternative ends `A > B` with B never on a direct child of an A element. */
+const deadChild = (entry: Entry, children: ChildClasses): boolean => {
+  const sheet = entry.file;
+  if (!sheet.endsWith('.module.scss')) return false;
+  if (children.unknown.has(`${sheet}|*`) || children.unknown.has(`*/${path.basename(sheet)}|*`)) return false;
+  const own = (tokens: string[]) =>
+    tokens.filter((t) => t.startsWith(`.${sheet}|`)).map((t) => `${sheet}|${camel(t.slice(sheet.length + 2))}`);
+  return entry.parsed.alternatives.every((alt) => {
+    const n = alt.steps.length;
+    if (n < 2 || alt.steps[n - 1].comb !== '>') return false;
+    const subject = own(alt.steps[n - 1].tokens);
+    return own(alt.steps[n - 2].tokens).some((a) => {
+      const kids = children.known.get(a);
+      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b));
+    });
+  });
+};
+
+/**
+ * Rows a Chromium story play proves resolve in the default look, where the static model cannot
+ * [decided-by-watchdog 2026-12-12]. Each entry stays checked: its story file and play must exist, and the scan must
+ * still produce the row (else the entry is stale and goes).
+ */
+type StoryProof = { row: string; story: string; play: string };
+const PROVEN_BY_STORY: StoryProof[] = [
+  // tone-gated `--dl-tag-*`: every tone is defined in StatusBadge.module.scss (C4, 71f9e742)
+  ...['backgroundColor :: --dl-tag-fill', 'color :: --dl-tag-fg'].map((tail) => ({
+    row: `src/core/StatusBadge/StatusBadge.tsx :: style :: ${tail}`,
+    story: 'src/core/StatusBadge/_BadgeHostlessBorder.stories.tsx',
+    play: 'ToneVariablesReachBadgePaint',
+  })),
+];
+const storyProofProblems = (proofs: StoryProof[], read: (file: string) => string | null): string[] =>
+  proofs.flatMap(({ row, story, play }) => {
+    const text = read(story);
+    if (text === null) return [`${row}: story file ${story} missing`];
+    const start = text.search(new RegExp(`export const ${play}\\b`));
+    const end = start < 0 ? -1 : text.indexOf('export const ', start + 1);
+    const body = start < 0 ? '' : text.slice(start, end < 0 ? undefined : end);
+    return /\bplay\s*[:(]/.test(body) ? [] : [`${row}: no story ${play} with a play in ${story}`];
+  });
+
 /** Product TS/TSX files (stories, specs, underscore files and generated code excluded). */
 const productTsx = () =>
   fs
@@ -2056,8 +2533,20 @@ const realScan = () => {
     css: renderAll(readRegistry(repoRoot))['src/vanguard-config/vanguard-tokens.generated.css'] as string,
   };
   const sheets = [tokens, ...shippedSheets()];
-  const tsx = scanTsx(productTsx());
-  scan = { rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads), sheets: sheets.length };
+  const product = productTsx();
+  const tsx = scanTsx(product);
+  const scripts = stringsOf(product);
+  // every importer of a module sheet counts for DEAD_CHILD, stories and specs included
+  const children = childClassesOf(
+    fs
+      .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'))
+      .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') })),
+  );
+  scan = {
+    rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads, INHERITS, ALWAYS_INSIDE, scripts, children),
+    sheets: sheets.length,
+  };
   return scan;
 };
 
@@ -2066,8 +2555,20 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
     expect(OVERLAY_VALUES).toContain(DEFAULT_VALUE);
   });
 
+  test('PROVEN_BY_STORY: every entry names an existing story play and a row the scan still produces', () => {
+    const read = (file: string) =>
+      fs.existsSync(path.join(repoRoot, file)) ? fs.readFileSync(path.join(repoRoot, file), 'utf8') : null;
+    expect(storyProofProblems(PROVEN_BY_STORY, read)).toEqual([]);
+    const rows = realScan().rows;
+    expect(
+      PROVEN_BY_STORY.filter((p) => !rows.has(p.row)).map((p) => p.row),
+      'stale story proof',
+    ).toEqual([]);
+  }, 300_000);
+
   test('every read in the default look resolves without a host theme, or is listed debt', () => {
-    const rows = [...realScan().rows.keys()].sort();
+    const proven = new Set(PROVEN_BY_STORY.map((p) => p.row));
+    const rows = [...realScan().rows.keys()].filter((r) => !proven.has(r)).sort();
     const listed = new Set(debt.rows);
     expect(
       rows.filter((r) => !listed.has(r)),

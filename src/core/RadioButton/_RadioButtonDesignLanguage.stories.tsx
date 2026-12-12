@@ -192,31 +192,72 @@ export const StandardDisabledRings: Story = {
       <RadioButton {...common} inputName="on" labelText="Selected ring" value="on" />
       <RadioButton {...common} inputName="disabled-off" labelText="Disabled off" value="disabled-off" disabled checked={false} />
       <RadioButton {...common} inputName="disabled-on" labelText="Disabled on" value="disabled-on" disabled />
-      <span data-testid="disabled-role" style={{ borderColor: 'var(--dl-line)' }} />
+      <span data-testid="disabled-ring-roles" style={{
+        borderColor: 'var(--vgk-radio-button-ring-color)',
+        color: 'var(--vgk-radio-button-checked-color)',
+        backgroundImage: 'var(--vgk-radio-button-checked-dot)',
+      }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const names = ['Available ring', 'Selected ring', 'Disabled off', 'Disabled on'];
     const label = (name: string) => canvas.getByText(name).closest<HTMLElement>('.RadioButton-label-text')!;
-    const read = () => ({
-      rings: names.map((name) => {
-        const { borderTopWidth, borderTopColor } = getComputedStyle(label(name), '::before');
-        return [borderTopWidth, borderTopColor];
-      }),
-      disabled: getComputedStyle(canvas.getByTestId('disabled-role')).borderTopColor,
-    });
+    const read = () => {
+      const roles = getComputedStyle(canvas.getByTestId('disabled-ring-roles'));
+      const rings = names.map((name) => {
+        const node = label(name);
+        const ring = getComputedStyle(node, '::before');
+        return {
+          borderWidth: ring.borderTopWidth,
+          stroke: ring.borderTopColor,
+          size: [ring.width, ring.height],
+          dot: ring.backgroundImage,
+          cursor: ring.cursor,
+          opacity: getComputedStyle(node.closest('label')!).opacity,
+        };
+      });
+      const expected = {
+        borderWidth: '1px',
+        stroke: roles.borderTopColor,
+        size: rings[0].size,
+        dot: 'none',
+        cursor: 'not-allowed',
+        opacity: '0.5',
+      };
+      return { rings, expected: [expected, { ...expected, dot: roles.backgroundImage }] };
+    };
     const normal = readPresetStyles(read);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
-      expect.soft(normal[scheme].rings.slice(2)).toEqual([
-        ['5px', normal[scheme].disabled],
-        ['5px', normal[scheme].disabled],
-      ]);
-      for (const [width] of normal[scheme].rings.slice(0, 2)) expect.soft(width).toBe('1px');
+      expect.soft(normal[scheme].rings.slice(2)).toEqual(normal[scheme].expected);
+      for (const { borderWidth } of normal[scheme].rings.slice(0, 2)) expect.soft(borderWidth).toBe('1px');
     }
     await userEvent.hover(label('Selected ring'));
     const hovered = readPresetStyles(read);
-    expect(hovered.shadcnLight.rings[1][0]).toBe('1px');
-    expect(hovered.shadcnDark.rings[1][0]).toBe('1px');
+    expect(hovered.shadcnLight.rings[1].borderWidth).toBe('1px');
+    expect(hovered.shadcnDark.rings[1].borderWidth).toBe('1px');
+
+    const host = canvasElement.querySelector<HTMLElement>('#standard-radio-rings')!;
+    host.style.setProperty('--fn-brd-gl', '#123456');
+    host.style.setProperty('--fn-bg-cta', '#654321');
+    const hosted = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      const [off, on] = hosted[scheme].rings.slice(2);
+      expect(off.stroke).toBe('rgb(18, 52, 86)');
+      expect(on.stroke).toBe(off.stroke);
+      expect(on.dot).toContain('rgb(101, 67, 33)');
+    }
+    for (const scheme of ['designLanguageLight', 'designLanguageDark'] as const) {
+      for (const { borderWidth, stroke, dot, opacity } of hosted[scheme].rings.slice(2)) {
+        expect([borderWidth, stroke, dot, opacity]).toEqual(['5px', 'rgb(18, 52, 86)', 'none', '1']);
+      }
+    }
+
+    host.style.setProperty('--fn-bg-cta-hov', '#abcdef');
+    await userEvent.hover(label('Disabled on'));
+    expect(label('Disabled on').matches(':hover')).toBe(true);
+    const hoveredDisabled = readPresetStyles(read);
+    expect(hoveredDisabled.shadcnLight.rings[3]).toEqual(hosted.shadcnLight.rings[3]);
+    expect(hoveredDisabled.shadcnDark.rings[3]).toEqual(hosted.shadcnDark.rings[3]);
   },
 };

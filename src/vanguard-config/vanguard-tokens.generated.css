@@ -821,7 +821,7 @@
     --vgk-field-border-color: var(--dl-input);
     --vgk-field-focus-border-color: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
     --vgk-field-error-border-color: var(--dl-err-fg);
-    --vgk-field-error-ring-color: light-dark(oklch(0.577 0.245 27.325 / 20%), oklch(0.704 0.191 22.216 / 20%));
+    --vgk-field-error-ring-color: light-dark(oklch(0.577 0.245 27.325 / 20%), oklch(0.704 0.191 22.216 / 40%));
     --vgk-field-ring-width: 3px;
     --vgk-field-height: 36px;
     --vgk-field-multiline-min-height: 64px;
