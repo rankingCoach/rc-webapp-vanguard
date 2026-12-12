@@ -60,6 +60,7 @@ export const BudgetUsageSlider = ({
         {scale?.segments?.map(({ min: start, max: end, type, label }) => {
           if (!type || start < min || end > max || end <= start) return null;
           const striped = type !== 'tooLow' && type !== 'popular';
+          const width = start === 0 || end === 0 ? 0 : 100 * (end - start) / (max - min);
           const segment = (
             <div className={styles.paint}>
               <span className={styles.middle} />
@@ -71,13 +72,14 @@ export const BudgetUsageSlider = ({
               key={`${type}:${start}:${end}`}
               className={styles.range}
               data-budget-range={type}
-              style={{ left: `${100 * (start - min) / (max - min)}%`, width: `${100 * (end - start) / (max - min)}%` }}
+              style={{ left: `${100 * (start - min) / (max - min)}%`, width: `${width}%` }}
             >
-              {label ? (
-                <Popover interactive message={<Text translate={false} color="inherit">{label}</Text>}>
-                  {segment}
-                </Popover>
-              ) : segment}
+              <Popover
+                interactive
+                message={<div><Text color="var(--fn-fg-on-dark, inherit)">{label}</Text></div>}
+              >
+                {segment}
+              </Popover>
             </div>
           );
         })}
