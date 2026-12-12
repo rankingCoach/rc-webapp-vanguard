@@ -57,6 +57,7 @@
     "test:ui:c": "vitest --coverage --project storybook-ui",
     "test:w:c": "vitest --coverage --watch --project storybook --project spec --project scripts",
     "verify-tsgo": "node scripts/verify-tsgo.js",
+    "verify:packed-declarations": "node .github/scripts/verify-packed-declarations.mjs",
     "verify-storybook-tsgo": "node scripts/verify-storybook-tsgo.js",
     "prepare": "pnpm run build",
     "vanguard": "node scripts/vanguard-cli.js",
