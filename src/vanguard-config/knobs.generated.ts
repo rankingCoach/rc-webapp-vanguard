@@ -349,6 +349,33 @@ export type VanguardKnobId =
   | 'button.mutedHoverShadow'
   | 'button.mutedBackdropBlur'
   | 'button.primaryShadow'
+  | 'button.primaryFill'
+  | 'button.primaryHoverFill'
+  | 'button.primaryInk'
+  | 'button.primaryHoverInk'
+  | 'button.outlineFill'
+  | 'button.outlineHoverFill'
+  | 'button.outlineInk'
+  | 'button.outlineHoverInk'
+  | 'button.outlineBorder'
+  | 'button.outlineHoverBorder'
+  | 'button.outlineFocusBorder'
+  | 'button.outlineShadow'
+  | 'button.mutedFill'
+  | 'button.mutedHoverFill'
+  | 'button.mutedInk'
+  | 'button.linkInk'
+  | 'button.linkHoverInk'
+  | 'button.ghostInk'
+  | 'button.ghostHoverFill'
+  | 'button.mediumHeight'
+  | 'button.smallHeight'
+  | 'button.largeHeight'
+  | 'button.mediumInlinePadding'
+  | 'button.smallInlinePadding'
+  | 'button.largeInlinePadding'
+  | 'button.labelSize'
+  | 'button.labelLineHeight'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
   | 'actionBar.bottomInset'
@@ -867,6 +894,33 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.mutedHoverShadow': '--vgk-button-muted-hover-shadow',
   'button.mutedBackdropBlur': '--vgk-button-muted-backdrop-blur',
   'button.primaryShadow': '--vgk-button-primary-shadow',
+  'button.primaryFill': '--vgk-button-primary-fill',
+  'button.primaryHoverFill': '--vgk-button-primary-hover-fill',
+  'button.primaryInk': '--vgk-button-primary-ink',
+  'button.primaryHoverInk': '--vgk-button-primary-hover-ink',
+  'button.outlineFill': '--vgk-button-outline-fill',
+  'button.outlineHoverFill': '--vgk-button-outline-hover-fill',
+  'button.outlineInk': '--vgk-button-outline-ink',
+  'button.outlineHoverInk': '--vgk-button-outline-hover-ink',
+  'button.outlineBorder': '--vgk-button-outline-border',
+  'button.outlineHoverBorder': '--vgk-button-outline-hover-border',
+  'button.outlineFocusBorder': '--vgk-button-outline-focus-border',
+  'button.outlineShadow': '--vgk-button-outline-shadow',
+  'button.mutedFill': '--vgk-button-muted-fill',
+  'button.mutedHoverFill': '--vgk-button-muted-hover-fill',
+  'button.mutedInk': '--vgk-button-muted-ink',
+  'button.linkInk': '--vgk-button-link-ink',
+  'button.linkHoverInk': '--vgk-button-link-hover-ink',
+  'button.ghostInk': '--vgk-button-ghost-ink',
+  'button.ghostHoverFill': '--vgk-button-ghost-hover-fill',
+  'button.mediumHeight': '--vgk-button-medium-height',
+  'button.smallHeight': '--vgk-button-small-height',
+  'button.largeHeight': '--vgk-button-large-height',
+  'button.mediumInlinePadding': '--vgk-button-medium-inline-padding',
+  'button.smallInlinePadding': '--vgk-button-small-inline-padding',
+  'button.largeInlinePadding': '--vgk-button-large-inline-padding',
+  'button.labelSize': '--vgk-button-label-size',
+  'button.labelLineHeight': '--vgk-button-label-line-height',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
   'actionBar.bottomInset': '--vgk-action-bar-bottom-inset',
