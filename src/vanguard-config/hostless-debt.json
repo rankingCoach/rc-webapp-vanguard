@@ -92,7 +92,6 @@
     "src/core/Icon/Icon.module.scss :: .icon :: font-family :: --icon-font-family",
     "src/core/Label/Label.tsx :: style :: color :: --n700",
     "src/core/List/List.tsx :: style :: color :: --n500",
-    "src/core/ListLoader/ListLoader.scss :: to :: background-color :: --fn-bg-var",
     "src/core/Modal/Modal.scss :: .rc-modal .modal-content :: background :: --fn-bg-surface",
     "src/core/Modal/Modal.scss :: .rc-modal .modal-content :: box-shadow :: --fn-shadow",
     "src/core/Modal/Modal.scss :: .rc-modal.modal-position-bottom .modal-content :: background :: --fn-bg-surface",

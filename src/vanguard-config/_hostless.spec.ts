@@ -561,6 +561,8 @@ type Entry = {
   selector: string;
   parsed: Parsed;
   conditional: boolean;
+  /** the @keyframes name this declaration is a step of */
+  keyframes?: string;
 };
 const entriesOf = (sheets: Sheet[]): Entry[] => {
   const out: Entry[] = [];
@@ -572,8 +574,11 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
       if (!rule) return;
       let conditional = false;
+      let keyframes: string | undefined;
       for (let node = rule.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
         if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
+        if (node.type === 'atrule' && /keyframes$/i.test((node as postcss.AtRule).name))
+          keyframes ??= (node as postcss.AtRule).params.trim();
       }
       for (const one of splitTop(rule.selector)) {
         if (!selectorInDefault(one)) continue;
@@ -586,6 +591,7 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
           selector,
           parsed: parseSelector(selector, file.endsWith('.module.scss') ? file : ''),
           conditional: conditional || selector.includes('data-color-scheme'),
+          keyframes,
         });
       }
     });
@@ -726,6 +732,7 @@ const debtOf = (
   inline: InlineRead[] = [],
   inherits: Inherits = INHERITS,
   alwaysInside: AlwaysInside[] = ALWAYS_INSIDE,
+  scripts?: string[],
 ): Map<string, number> => {
   // An inline read is resolved as its own reader (file + element classes), so scoped definitions stay per element.
   const readerOf = (read: InlineRead) =>
@@ -741,8 +748,28 @@ const debtOf = (
     else resolving.set(entry.prop, [...(resolving.get(entry.prop) ?? []), entry]);
   }
   const shorthandOf = (prop: string) => Object.keys(LONGHANDS).filter((s) => LONGHANDS[s].includes(prop));
+  // KEYFRAMES: a global sheet's @keyframes step runs only on elements whose animation names it. Unreachable in the
+  // default look when no script names it and every default-look rule naming it is overridden (animation-name, or the
+  // shorthand) by one that names something else. A module sheet's keyframes are exported: not modeled.
+  const animationNames = (value: string) => value.split(/[\s,]+/);
+  const unreachable = (name: string) => {
+    if (!scripts) return false;
+    const word = new RegExp(`(^|[^\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w-]|$)`);
+    if (scripts.some((text) => word.test(text))) return false;
+    const isAnimation = (e: Entry) => e.prop === 'animation-name' || e.prop === 'animation';
+    const users = entries.filter((e) => isAnimation(e) && !e.keyframes && animationNames(e.value).includes(name));
+    const others = entries.filter((e) => isAnimation(e) && !e.keyframes && !animationNames(e.value).includes(name));
+    return users.every((u) =>
+      coveredBy(
+        u,
+        others.filter((o) => o.prop === u.prop || o.prop === 'animation').map((o) => ({ ...o, prop: u.prop })),
+        alwaysInside,
+      ),
+    );
+  };
   const rows = new Map<string, number>();
   for (const { entry, names } of reads) {
+    if (entry.keyframes && !entry.file.endsWith('.module.scss') && unreachable(entry.keyframes)) continue;
     const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
       (p) => resolving.get(p) ?? [],
     );
@@ -1150,6 +1177,65 @@ describe('hostless fixtures', () => {
       'src/k/K.tsx :: style :: color :: --k-lost',
       'src/k/K.tsx :: style :: color :: --k-prop',
       'src/k/K.tsx :: style :: color :: --k-twice',
+    ]);
+  });
+
+  test('KEYFRAMES: a global keyframe step is unreachable when every default-look user is overridden and no script names it', () => {
+    const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+    const frames = '@keyframes pulse { from { opacity: 1; } to { background-color: var(--host-x); } }';
+    const users = `.a .b, .a .c { animation-name: pulse; }
+      ${on} .a .b, ${on} .a .c { animation-name: pulse-dl; }`;
+    const rows = (sheets: Sheet[], scripts?: string[]) => [
+      ...debtOf(sheets, definitionsOf(sheets), new Set(), [], INHERITS, ALWAYS_INSIDE, scripts).keys(),
+    ];
+    const row = 'src/k.scss :: to :: background-color :: --host-x';
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], [])).toEqual([]);
+    // the model needs the scripts: without them a step read stays
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }])).toEqual([row]);
+    // one user the override misses (another sheet, the shorthand)
+    expect(
+      rows(
+        [
+          { file: 'src/k.scss', css: `${frames} ${users}` },
+          { file: 'src/l.scss', css: '.d { animation: pulse 1s; }' },
+        ],
+        [],
+      ),
+    ).toEqual([row]);
+    // an override that names the same keyframes again, or a conditional one, proves nothing
+    expect(
+      rows([{ file: 'src/k.scss', css: `${frames} ${users} ${on} .a .b { animation-name: pulse; }` }], []),
+    ).toEqual([row]);
+    expect(
+      rows(
+        [
+          {
+            file: 'src/k.scss',
+            css: `${frames} .a .b { animation-name: pulse; } @media (min-width: 1px) { ${on} .a .b { animation-name: x; } }`,
+          },
+        ],
+        [],
+      ),
+    ).toEqual([row]);
+    // a script can name it inline (whole name, hyphens part of the name)
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], ["style={{ animation: 'pulse 2s' }}"])).toEqual([
+      row,
+    ]);
+    expect(rows([{ file: 'src/k.scss', css: `${frames} ${users}` }], ["import x from './text-pulse-style';"])).toEqual(
+      [],
+    );
+    // scripts are string contents only: identifiers and comments never name keyframes
+    expect(
+      stringsOf([
+        {
+          file: 'src/a.tsx',
+          text: "// pulse\nconst pulse = 1; el.pulse(); x = `a ${b} pulse-x`; y = <i title='pulse' />;",
+        },
+      ]),
+    ).toEqual(['a ', ' pulse-x', 'pulse']);
+    // a module sheet's keyframes are exported names: not modeled
+    expect(rows([{ file: 'src/k.module.scss', css: `${frames} ${users}` }], [])).toEqual([
+      'src/k.module.scss :: to :: background-color :: --host-x',
     ]);
   });
 
@@ -2175,6 +2261,24 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
   return { runtime, reads };
 };
 
+/** Every string literal / template piece in the files (what a script can hand to an inline style or class list). */
+const stringsOf = (files: { file: string; text: string }[]): string[] =>
+  files.flatMap(({ file, text }) => {
+    const out: string[] = [];
+    const visit = (node: ts.Node) => {
+      if (
+        ts.isStringLiteralLike(node) ||
+        ts.isTemplateHead(node) ||
+        ts.isTemplateMiddle(node) ||
+        ts.isTemplateTail(node)
+      )
+        out.push(node.text);
+      node.forEachChild(visit);
+    };
+    visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+    return out;
+  });
+
 /** Product TS/TSX files (stories, specs, underscore files and generated code excluded). */
 const productTsx = () =>
   fs
@@ -2191,8 +2295,13 @@ const realScan = () => {
     css: renderAll(readRegistry(repoRoot))['src/vanguard-config/vanguard-tokens.generated.css'] as string,
   };
   const sheets = [tokens, ...shippedSheets()];
-  const tsx = scanTsx(productTsx());
-  scan = { rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads), sheets: sheets.length };
+  const product = productTsx();
+  const tsx = scanTsx(product);
+  const scripts = stringsOf(product);
+  scan = {
+    rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads, INHERITS, ALWAYS_INSIDE, scripts),
+    sheets: sheets.length,
+  };
   return scan;
 };
 
