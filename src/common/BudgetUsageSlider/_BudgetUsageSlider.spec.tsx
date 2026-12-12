@@ -41,6 +41,13 @@ describe('BudgetUsageSlider', () => {
     expect(screen.getByText('Loading')).toBeInTheDocument();
   });
 
+  test('keeps the popover trigger for a typed range without a label', () => {
+    const { container } = render(
+      <BudgetUsageSlider {...props} scale={{ min: 1, max: 30, segments: [{ min: 2, max: 10, type: 'popular' }] }} />,
+    );
+    expect(container.querySelector('[data-budget-range="popular"] [data-slot="popover-trigger"]')).toBeInTheDocument();
+  });
+
   test('renders with the untyped range omitted, as in the original range spec', () => {
     render(<BudgetUsageSlider {...props} scale={{ min: 1, max: 30, segments: [{ min: 2, max: 10 }] }} />);
     expect(screen.getByRole('slider')).toBeInTheDocument();
