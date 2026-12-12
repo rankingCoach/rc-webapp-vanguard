@@ -117,7 +117,13 @@ const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme =>
 };
 
 /** A definition: value, the file it is scoped to (null = global: root/body selector or @property), its scheme. */
-type Def = { value: string; file: string | null; scheme: Scheme };
+/** `subject`: the class an element-scoped rule targets when its selector is that one class (global scope aside). */
+type Def = { value: string; file: string | null; scheme: Scheme; subject?: string };
+const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
+const loneClass = (selector: string): string | undefined => {
+  const parts = compoundsOf(selector).filter((c) => !GLOBAL_SCOPE.test(c));
+  return parts.length === 1 && /^\.[\w-]+$/.test(parts[0]) ? parts[0].slice(1) : undefined;
+};
 /** Custom property definitions in the default look. Element-scoped ones count only for reads in the same sheet. */
 const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
   const defs = new Map<string, Def[]>();
@@ -135,7 +141,9 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
       if (rule && !appliesInDefault(rule.selector)) return;
       const scheme = schemeOf(decl, rule?.selector ?? null);
       if (scheme === 'conditional') return;
-      add(decl.prop, { value: decl.value, file: !rule || isGlobal(rule.selector) ? null : file, scheme });
+      const global = !rule || isGlobal(rule.selector);
+      const lone = rule && !global && !rule.selector.includes(',') ? loneClass(rule.selector) : undefined;
+      add(decl.prop, { value: decl.value, file: global ? null : file, scheme, ...(lone ? { subject: lone } : {}) });
     });
   }
   return defs;
@@ -163,19 +171,34 @@ const INHERITS: Inherits = [
   },
 ];
 
-const unresolved = (defs: Map<string, Def[]>, runtime: Set<string>, inherits: Inherits = INHERITS) => {
+/** Module classes an inline-styled element carries itself or through a JSX ancestor: `<sheet> -> camelCase names`. */
+type ClassScope = { sheet: string; classes: string[] }[];
+const unresolved = (
+  defs: Map<string, Def[]>,
+  runtime: Set<string>,
+  inherits: Inherits = INHERITS,
+  scopeOf: (reader: string) => ClassScope = () => [],
+) => {
   const inherited = (name: string, reader: string, definer: string) =>
     inherits.some((e) => e.reader === reader && e.definer === definer && e.names.includes(name));
   const memo = new Map<string, boolean>();
-  const visible = (name: string, file: string, scheme: 'light' | 'dark') =>
-    (defs.get(name) ?? [])
+  const visible = (name: string, reader: string, scheme: 'light' | 'dark') => {
+    // reader = file, or file + U+0001 + scope key for a class-scoped inline read
+    const file = reader.split('\u0001')[0];
+    return (defs.get(name) ?? [])
       .filter(
         (d) =>
-          (d.file === null || d.file === file || inherited(name, file, d.file)) &&
+          (d.file === null ||
+            d.file === file ||
+            inherited(name, file, d.file) ||
+            scopeOf(reader).some(
+              (sc) => sc.sheet === d.file && !!d.subject && sc.classes.includes(camel(d.subject)),
+            )) &&
           (d.scheme === 'both' || d.scheme === scheme),
       )
       .map((d) => d.value)
       .filter((v) => !NON_VALUE.test(v));
+  };
   const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
     if (runtime.has(name)) return true;
     const key = `${scheme}\u0000${file}\u0000${name}`;
@@ -525,7 +548,7 @@ const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INS
  * the same subject + property (higher specificity, or same specificity later in the same sheet) resolves.
  */
 /** A var() read in a product TSX inline style (inline style wins over every sheet rule: no override clears it). */
-type InlineRead = { file: string; prop: string; value: string };
+type InlineRead = { file: string; prop: string; value: string; scope?: ClassScope };
 const debtOf = (
   sheets: Sheet[],
   defs: Map<string, Def[]>,
@@ -534,7 +557,11 @@ const debtOf = (
   inherits: Inherits = INHERITS,
   alwaysInside: AlwaysInside[] = ALWAYS_INSIDE,
 ): Map<string, number> => {
-  const missing = unresolved(defs, runtime, inherits);
+  // An inline read is resolved as its own reader (file + element classes), so scoped definitions stay per element.
+  const readerOf = (read: InlineRead) =>
+    read.scope?.length ? `${read.file}\u0001${JSON.stringify(read.scope)}` : read.file;
+  const scopes = new Map(inline.map((read) => [readerOf(read), read.scope ?? []]));
+  const missing = unresolved(defs, runtime, inherits, (reader) => scopes.get(reader) ?? []);
   const entries = entriesOf(sheets);
   const resolving = new Map<string, Entry[]>();
   const reads: { entry: Entry; names: string[] }[] = [];
@@ -556,7 +583,7 @@ const debtOf = (
     }
   }
   for (const read of inline) {
-    for (const name of missing(read.value, read.file)) {
+    for (const name of missing(read.value, readerOf(read))) {
       if (name.includes('\u0000')) continue; // a name built at run time: unknown statically
       const key = `${read.file} :: style :: ${read.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
@@ -683,6 +710,47 @@ describe('hostless fixtures', () => {
     ]) {
       expect(text).toContain(needle);
     }
+  });
+
+  test('CLASS_ON_ROOT components put className and style on the same root element (source proof)', () => {
+    for (const { file, contains } of CLASS_ON_ROOT) {
+      const text = fs.readFileSync(path.join(repoRoot, file), 'utf8');
+      for (const needle of contains) expect(text, file).toContain(needle);
+    }
+  });
+
+  test("TSX: an inline read sees its own module sheet's definition when the element or a JSX ancestor carries that class", () => {
+    const source = `
+      import styles from './K.module.scss';
+      export const K = () => (
+        <div className={cx(styles.box, 'x')} style={{ background: 'var(--k-base)' }}>
+          <span style={{ color: 'var(--k-base)' }} />
+        </div>
+      );
+      export const L = () => <i style={{ outlineColor: 'var(--k-base)' }} />;
+      export const M = () => <b className={styles.other} style={{ borderColor: 'var(--k-base)' }} />;
+      export const N = () => <u className={styles.lineBox} style={{ caretColor: 'var(--k-narrow)' }} />;
+      export const O = ({ on }) => (
+        <p className={cx(on && styles.box, on ? styles.box : '', { [styles.box]: on })}>
+          <q style={{ columnRuleColor: 'var(--k-base)' }} />
+        </p>
+      );`;
+    const tsx = scanTsx([{ file: 'src/k/K.tsx', text: source }]);
+    const sheets = [
+      {
+        file: 'src/k/K.module.scss',
+        css: `.box { --k-base: var(--host-x, red); }
+              body[${ATTR}] .line-box.narrow { --k-narrow: red; }
+              .other { --k-o: red; }`,
+      },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      'src/k/K.tsx :: style :: borderColor :: --k-base',
+      'src/k/K.tsx :: style :: caretColor :: --k-narrow',
+      // a class applied only on a condition never scopes
+      'src/k/K.tsx :: style :: columnRuleColor :: --k-base',
+      'src/k/K.tsx :: style :: outlineColor :: --k-base',
+    ]);
   });
 
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
@@ -998,6 +1066,17 @@ const shippedSheets = (): Sheet[] =>
     .map((f) => path.join('src', f))
     .map((file) => ({ file, css: compileScssFile(file) }));
 
+/**
+ * Components that put both `className` and `style` on their one root element, so a module class passed to them scopes
+ * that element like an intrinsic tag. Others may split them across nodes: their className never scopes a read.
+ */
+const CLASS_ON_ROOT: { name: string; file: string; contains: string[] }[] = [
+  {
+    name: 'ComponentContainer',
+    file: 'src/core/ComponentContainer/ComponentContainer.tsx',
+    contains: ['style={style}', 'className={className}'],
+  },
+];
 /** Host theme namespaces: product TS names them as colour keys and token props, never as definitions it owns. */
 const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
 /**
@@ -1036,6 +1115,103 @@ const scanTsx = (files: { file: string; text: string }[]) => {
         if (ts.isStringLiteralLike(node.initializer)) consts.set(node.name.text, node.initializer.text);
       }
     });
+    // `import x from './X.module.scss'` → x ↦ normalized sheet path
+    const modules = new Map<string, string>();
+    for (const stmt of source.statements) {
+      if (
+        ts.isImportDeclaration(stmt) &&
+        ts.isStringLiteral(stmt.moduleSpecifier) &&
+        /^\.{1,2}\/.*\.module\.scss$/.test(stmt.moduleSpecifier.text) &&
+        stmt.importClause?.name
+      ) {
+        modules.set(
+          stmt.importClause.name.text,
+          path.normalize(path.join(path.dirname(file), stmt.moduleSpecifier.text)),
+        );
+      }
+    }
+    // module classes an opening element carries in its className (`styles.box`, also inside cx()/classNames() calls)
+    const classesOf = (open: ts.JsxOpeningLikeElement): ClassScope => {
+      const tag = open.tagName.getText(source);
+      if (!/^[a-z]/.test(tag) && !tag.startsWith('animated.') && !CLASS_ON_ROOT.some((c) => c.name === tag)) return [];
+      const attr = open.attributes.properties.find(
+        (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === 'className',
+      );
+      const found = new Map<string, string[]>();
+      // always applied: reached from the attribute only through call arguments (cx/classNames), arrays, templates and
+      // parentheses; `&&`, `?:`, object keys and anything else make it conditional
+      const always = (n: ts.Node): boolean => {
+        for (let up: ts.Node = n.parent; up !== attr?.initializer; up = up.parent) {
+          if (
+            !ts.isCallExpression(up) &&
+            !ts.isArrayLiteralExpression(up) &&
+            !ts.isTemplateSpan(up) &&
+            !ts.isTemplateExpression(up) &&
+            !ts.isParenthesizedExpression(up) &&
+            !ts.isJsxExpression(up)
+          )
+            return false;
+          if (ts.isCallExpression(up) && !up.arguments.some((a) => a.pos <= n.pos && n.end <= a.end)) return false;
+        }
+        return true;
+      };
+      if (attr?.initializer) {
+        visitAll(attr.initializer, (n) => {
+          if (
+            ts.isPropertyAccessExpression(n) &&
+            ts.isIdentifier(n.expression) &&
+            modules.has(n.expression.text) &&
+            always(n)
+          ) {
+            const sheet = modules.get(n.expression.text) as string;
+            found.set(sheet, [...(found.get(sheet) ?? []), n.name.text]);
+          }
+        });
+      }
+      return [...found].map(([sheet, classes]) => ({ sheet, classes }));
+    };
+    // the element and its JSX ancestors (a custom property inherits)
+    const scopeAt = (open: ts.JsxOpeningLikeElement): ClassScope => {
+      const out: ClassScope = [...classesOf(open)];
+      const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
+      for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
+        if (ts.isJsxElement(n)) out.push(...classesOf(n.openingElement));
+      }
+      return out;
+    };
+    // a style object's elements: the JSX attribute it sits in, or every `style={…ident…}` naming its variable
+    const elementsOf = (obj: ts.Node): ts.JsxOpeningLikeElement[] => {
+      for (let n: ts.Node | undefined = obj.parent; n && !ts.isSourceFile(n); n = n.parent) {
+        if (ts.isJsxAttribute(n)) return n.name.getText(source) === 'style' ? [n.parent.parent] : [];
+        if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) {
+          const name = n.name.text;
+          const uses: ts.JsxOpeningLikeElement[] = [];
+          visitAll(source, (a) => {
+            if (ts.isJsxAttribute(a) && a.name.getText(source) === 'style' && a.initializer) {
+              let named = false;
+              visitAll(a.initializer, (i) => {
+                if (ts.isIdentifier(i) && i.text === name) named = true;
+              });
+              if (named) uses.push(a.parent.parent);
+            }
+          });
+          return uses;
+        }
+        if (ts.isFunctionLike(n)) return [];
+      }
+      return [];
+    };
+    // scope every use shares (one unscoped use leaves the read unscoped)
+    const sharedScope = (opens: ts.JsxOpeningLikeElement[]): ClassScope => {
+      if (!opens.length) return [];
+      const [first, ...rest] = opens.map(scopeAt);
+      return first
+        .map(({ sheet, classes }) => ({
+          sheet,
+          classes: classes.filter((c) => rest.every((o) => o.some((x) => x.sheet === sheet && x.classes.includes(c)))),
+        }))
+        .filter((x) => x.classes.length);
+    };
     const typedCss = (type: ts.TypeNode | undefined) => !!type && /CSSProperties/.test(type.getText(source));
     const isStyleObject = (obj: ts.Node): boolean => {
       for (let node: ts.Node | undefined = obj.parent; node && !ts.isSourceFile(node); node = node.parent) {
@@ -1066,7 +1242,8 @@ const scanTsx = (files: { file: string; text: string }[]) => {
           if (!HOST_NAME.test(key)) runtime.add(key);
         }
         const value = stringOf(node.initializer);
-        if (value?.includes('var(')) reads.push({ file, prop: key, value });
+        if (value?.includes('var('))
+          reads.push({ file, prop: key, value, scope: sharedScope(elementsOf(node.parent)) });
       }
       // <Text color="…">: Text writes the prop as its inline color (Text.tsx getStyles, parseCssVariable), adding the
       // default look's foreground/muted fallbacks for --fn-fg / --fn-fg-light / --fn-fg-lightest.
@@ -1088,7 +1265,7 @@ const scanTsx = (files: { file: string; text: string }[]) => {
               : parsed === 'var(--fn-fg-light)' || parsed === 'var(--fn-fg-lightest)'
                 ? parsed.replace(')', ', var(--vanguard-text-muted))')
                 : parsed;
-          if (value.includes('var(')) reads.push({ file, prop: 'color', value });
+          if (value.includes('var(')) reads.push({ file, prop: 'color', value, scope: scopeAt(node.parent.parent) });
         }
       }
       // vars['--x'] = … on an object that reaches a style
