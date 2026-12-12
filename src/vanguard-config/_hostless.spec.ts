@@ -960,6 +960,7 @@ describe('hostless fixtures', () => {
   test('TSX: a <Text color> or style value named by an identifier is read through its const string, both arms of ?: and a same-file function return', () => {
     const source = `
       import { Text } from '@vanguard/Text/Text';
+      import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
       const ink = 'var(--id-ink)';
       const tail = \`var(--id-tail)\`;
       const fixed = 'var(--id-ok, red)';
@@ -991,6 +992,37 @@ describe('hostless fixtures', () => {
       'src/s.tsx :: style :: color :: --id-on',
       'src/s.tsx :: style :: color :: --id-tail',
     ]);
+  });
+
+  test('TSX: the design-language hook proves a look only when imported from the helper and never shadowed', () => {
+    const body = `
+      export const S = () => {
+        const dl = useHasDesignLanguageAttribute();
+        return <div style={{ color: useHasDesignLanguageAttribute() ? 'var(--a-ok, red)' : 'var(--a-classic)',
+          background: dl ? 'var(--b-ok, red)' : 'var(--b-classic)' }} />;
+      };`;
+    const keys = (text: string) => {
+      const tsx = scanTsx([{ file: 'src/s.tsx', text }]);
+      return [...debtOf([], definitionsOf([]), tsx.runtime, tsx.reads).keys()].sort();
+    };
+    const both = ['src/s.tsx :: style :: background :: --b-classic', 'src/s.tsx :: style :: color :: --a-classic'];
+    expect(keys(`import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';${body}`)).toEqual([]);
+    // not imported: an ambient or local hook of that name proves nothing
+    expect(keys(body)).toEqual(both);
+    expect(keys(`import { useHasDesignLanguageAttribute } from './local-flags';${body}`)).toEqual(both);
+    expect(
+      keys(`import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+        const useHasDesignLanguageAttribute2 = 0;
+        export const T = (useHasDesignLanguageAttribute: () => boolean) => useHasDesignLanguageAttribute;${body}`),
+    ).toEqual(both);
+    // the default-look hook through a const, guarded the same way
+    const viaConst = `
+      export const S = () => {
+        const isDefault = useIsDefaultVanguardLook();
+        return <div style={{ color: isDefault ? 'var(--c-ok, red)' : 'var(--c-classic)' }} />;
+      };`;
+    expect(keys(`import { useIsDefaultVanguardLook } from '@helpers/is-design-language';${viaConst}`)).toEqual([]);
+    expect(keys(viaConst)).toEqual(['src/s.tsx :: style :: color :: --c-classic']);
   });
 
   test('TSX: the <Text color> scan mirrors Text.tsx (proof)', () => {
@@ -1891,27 +1923,37 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       (fn as ts.FunctionLikeDeclaration).body?.forEachChild(walk);
       return out;
     };
-    // Only the imported hook proves a direct default-look condition. Keep both arms if it might be shadowed.
-    const defaultLookHook = 'useIsDefaultVanguardLook';
-    const importsDefaultLookHook = source.statements.some((stmt) => {
-      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) return false;
+    // A look hook proves a condition only when imported by its own name from the helper and never redeclared in
+    // the file (else both arms are kept). useIsDefaultVanguardLook is the same guard, by C3 (b2002b26).
+    const LOOK_HOOKS = ['useHasDesignLanguageAttribute', 'useIsDefaultVanguardLook'];
+    const importedHooks = new Set<string>();
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
       const bindings = stmt.importClause?.namedBindings;
-      return stmt.moduleSpecifier.text === '@helpers/is-design-language' && !!bindings &&
-        ts.isNamedImports(bindings) && bindings.elements.some((el) => !el.propertyName && el.name.text === defaultLookHook);
-    });
-    let shadowsDefaultLookHook = false;
+      if (stmt.moduleSpecifier.text !== '@helpers/is-design-language' || !bindings || !ts.isNamedImports(bindings))
+        continue;
+      for (const el of bindings.elements)
+        if (!el.propertyName && LOOK_HOOKS.includes(el.name.text)) importedHooks.add(el.name.text);
+    }
     visitAll(source, (node) => {
       if (
-        (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
-          ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) ||
+        (ts.isVariableDeclaration(node) ||
+          ts.isParameter(node) ||
+          ts.isBindingElement(node) ||
+          ts.isFunctionDeclaration(node) ||
+          ts.isFunctionExpression(node) ||
+          ts.isClassDeclaration(node) ||
           ts.isClassExpression(node)) &&
-        node.name?.getText(source) === defaultLookHook
+        node.name &&
+        LOOK_HOOKS.includes(node.name.getText(source))
       )
-        shadowsDefaultLookHook = true;
+        importedHooks.delete(node.name.getText(source));
     });
-    const isDefaultLookCall = (expr: ts.Expression | undefined) =>
-      importsDefaultLookHook && !shadowsDefaultLookHook && !!expr && ts.isCallExpression(expr) &&
-      ts.isIdentifier(expr.expression) && expr.expression.text === defaultLookHook;
+    const isLookHookCall = (expr: ts.Expression | undefined) =>
+      !!expr &&
+      ts.isCallExpression(expr) &&
+      ts.isIdentifier(expr.expression) &&
+      importedHooks.has(expr.expression.text);
     // useHasDesignLanguageAttribute() is true in the default look (is-design-language.ts: every look but classic):
     // the flag's value there, or null when the condition is anything else. A name counts only if its every same-file
     // declaration is that call.
@@ -1921,9 +1963,8 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         const inner = dlFlag(cond.operand);
         return inner === null ? null : !inner;
       }
-      const isHook = (e: ts.Expression | undefined) =>
-        !!e && ts.isCallExpression(e) && e.expression.getText(source) === 'useHasDesignLanguageAttribute';
-      if (isHook(cond) || isDefaultLookCall(cond)) return true;
+      const isHook = isLookHookCall;
+      if (isHook(cond)) return true;
       if (ts.isIdentifier(cond)) {
         const decls = declsOf.get(cond.text) ?? [];
         return decls.length > 0 && decls.every((d) => ts.isVariableDeclaration(d) && isHook(d.initializer))
