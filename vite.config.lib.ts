@@ -1,3 +1,4 @@
+import { browserVendorGuards } from './config/browser-vendor-guards';
 import { moduleGraph } from './config/module-graph';
 import { muiCompatLast } from './config/mui-compat-last';
 import { withBundledUseClientFilter } from './config/rollup-onwarn';
@@ -51,6 +52,7 @@ export const BaseViteConfig: UserConfig = {
     // cssInjectedByJsPlugin({topExecutionPriority: false}),
     // onVIteBuildEnd(),
     vitePluginAssetAnalyzer(),
+    browserVendorGuards(__dirname),
     // D15: MUI-ported CSS appended last to vanguard.css (default and WordPress builds).
     muiCompatLast(),
     // Licence notices of every bundled npm package (the minifier drops legal comments).
