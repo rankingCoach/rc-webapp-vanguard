@@ -107,7 +107,7 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
     const ring = dark ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)';
     const ringShadow = ring.replace(')', ' / 0.5) 0px 0px 0px 3px');
     const destructive = dark ? 'oklch(0.704 0.191 22.216)' : 'oklch(0.577 0.245 27.325)';
-    const destructiveShadow = destructive.replace(')', ' / 0.2) 0px 0px 0px 3px');
+    const destructiveShadow = destructive.replace(')', ` / ${dark ? 0.4 : 0.2}) 0px 0px 0px 3px`);
 
     const cases = [
       ['input', 36], ['input-small', 32], ['select', 36], ['textarea', 64], ['autocomplete', 36], ['date', 36],
