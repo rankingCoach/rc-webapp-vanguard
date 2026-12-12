@@ -744,6 +744,7 @@ export type VanguardKnobId =
   | 'radioButton.checkedDot'
   | 'radioButton.checkedInk'
   | 'radioButton.checkedHoverInk'
+  | 'radioButton.optionLabelWeight'
   | 'radioButton.focusRing'
   | 'overlaySurfaces.borderColor'
   | 'popover.radius'
@@ -1522,6 +1523,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.checkedDot': '--vgk-radio-button-checked-dot',
   'radioButton.checkedInk': '--vgk-radio-button-checked-ink',
   'radioButton.checkedHoverInk': '--vgk-radio-button-checked-hover-ink',
+  'radioButton.optionLabelWeight': '--vgk-radio-button-option-label-weight',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
   'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
   'popover.radius': '--vgk-popover-radius',

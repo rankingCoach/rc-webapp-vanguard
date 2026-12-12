@@ -8501,6 +8501,18 @@
       "shadcn": "var(--dl-accent)"
     },
     {
+      "id": "radioButton.optionLabelWeight",
+      "kind": "token",
+      "var": "--vgk-radio-button-option-label-weight",
+      "description": "Font weight for unselected standard RadioButtonGroup labels. In the default look, the host medium weight supplies the value when the override is unset.",
+      "classic": "400",
+      "default": "400",
+      "shadcn": "initial",
+      "source": {
+        "file": "src/core/RadioButton/RadioButton.scss"
+      }
+    },
+    {
       "id": "radioButton.focusRing",
       "kind": "token",
       "var": "--vgk-radio-button-focus-ring",

@@ -608,6 +608,7 @@
     "radioButton.checkedHoverInk",
     "radioButton.checkedInk",
     "radioButton.focusRing",
+    "radioButton.optionLabelWeight",
     "radioButton.outline",
     "radioButton.outlineColor",
     "radioButton.outlineSize",
