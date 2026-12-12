@@ -99,3 +99,7 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --listing-service-account-ink: var(--dl-accent);
+}

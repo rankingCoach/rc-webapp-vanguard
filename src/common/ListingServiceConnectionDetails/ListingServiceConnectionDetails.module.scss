@@ -60,3 +60,13 @@
   max-width: none;
   height: 100%;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .listing-container {
+    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .listing-container.inside-surface-card {
+    border: none;
+  }
+}
