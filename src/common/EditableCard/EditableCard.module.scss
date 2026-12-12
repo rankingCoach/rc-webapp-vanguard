@@ -131,3 +131,14 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container.bordered {
+    border: 1px solid var(--n200, var(--dl-line));
+  }
+
+  .container.hover-effect:hover::before,
+  .container.hoverable:hover::before {
+    background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+  }
+}
