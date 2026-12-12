@@ -883,7 +883,8 @@
     --vgk-data-table-compact-row-padding: 6px 8px;
     --vgk-data-table-row-divider-width: 1px;
     --vgk-data-table-last-row-divider-width: 0;
-    --vgk-data-table-row-hover-fill: var(--dl-tint);
+    --vgk-data-table-row-hover-fill: light-dark(var(--dl-tint), color-mix(in srgb, var(--dl-tint) 96.7%, var(--dl-fg)));
+    --vgk-data-table-selected-row-fill: light-dark(var(--dl-tint), color-mix(in srgb, var(--dl-tint) 96%, var(--dl-fg)));
     --vgk-data-table-row-hover-strength: 50%;
     --vgk-table-sort-height: 2rem;
     --vgk-table-sort-padding: 0 8px;

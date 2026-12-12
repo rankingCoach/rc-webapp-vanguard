@@ -169,6 +169,7 @@
     "dataTable.rowHoverFill",
     "dataTable.rowHoverStrength",
     "dataTable.rowPadding",
+    "dataTable.selectedRowFill",
     "dataTable.textLineHeight",
     "dataTable.textSize",
     "dateCalendar.dayDisabledInk",

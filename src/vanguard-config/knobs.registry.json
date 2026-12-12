@@ -8109,6 +8109,19 @@
       "classic": "transparent",
       "default": "transparent",
       "shadcn": "var(--dl-tint)",
+      "shadcnDark": "color-mix(in srgb, var(--dl-tint) 96.7%, var(--dl-fg))",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.selectedRowFill",
+      "kind": "token",
+      "var": "--vgk-data-table-selected-row-fill",
+      "classic": "var(--dl-tint)",
+      "default": "var(--dl-tint)",
+      "shadcn": "var(--dl-tint)",
+      "shadcnDark": "color-mix(in srgb, var(--dl-tint) 96%, var(--dl-fg))",
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
