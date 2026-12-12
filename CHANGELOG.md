@@ -22,6 +22,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 ### Added
 
 * DataTable `appearance` can opt into a bordered frame in the default look.
+* DataTable `toolbar` renders caller-controlled tools above the scroll viewport in the default look.
+* DataTable `pagination` renders caller-controlled paging or selection summary below the scroll viewport in the default look.
 * Table and DataTable `caption` add a native caption below the table in the default look.
 * Table `emptyState` supplies the content of the default-look empty row. Pass `null` to omit the row.
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.

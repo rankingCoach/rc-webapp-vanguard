@@ -8199,6 +8199,28 @@
       "source": {
         "file": "src/core/Table/Table.module.scss"
       }
+    },
+    {
+      "id": "dataTable.controlsGap",
+      "kind": "token",
+      "var": "--vgk-data-table-controls-gap",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "8px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.controlsPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-data-table-controls-padding-block",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "16px",
+      "source": {
+        "file": "src/core/DataTable/DataTable.module.scss"
+      }
     }
   ]
 }
