@@ -502,7 +502,6 @@
     "src/core/Charts/BarChart/BarChart.scss :: .tooltip :: color :: --fn-fg-on-dark",
     "src/core/Charts/BarChart/BarChart.scss :: .tooltip.custom-tooltip :: color :: --fn-fg-on-dark",
     "src/core/Charts/BarChart/BarChart.scss :: .totalValue :: color :: --fn-fg-light",
-    "src/core/Charts/BarChart/BarChart.tsx :: style :: fontFamily :: --theme-typeface",
     "src/core/Charts/ChartTabs/ChartTabs.module.scss :: .tabs .tab :: border-left :: --fn-brd-gl",
     "src/core/Charts/ChartTabs/ChartTabs.module.scss :: .tabs .tab :: border-right :: --fn-brd-gl",
     "src/core/Charts/ChartTabs/ChartTabs.module.scss :: .tabs :: border :: --fn-brd-gl",
