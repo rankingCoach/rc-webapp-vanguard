@@ -76,7 +76,10 @@ export const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
  * and selectors §5. `REASON_ANCHORS` names a reason the guide covers elsewhere, or the coverage-audit row
  * (v4-to-v5-coverage.md) while the guide has no section for it yet. Undefined for a codemod-internal reason.
  */
-export const REASON_ANCHORS = {};
+export const REASON_ANCHORS = {
+  'not-exported-in-5': `migration guide §4a`,
+  'removed-type': `migration guide §5`,
+};
 const GUIDE = 'migration guide';
 const DEEP_OR_UNPROJECTED = new Set([
   'deep-dist-import',

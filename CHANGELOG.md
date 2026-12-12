@@ -76,6 +76,9 @@ namespaced `@use`, so the importing file gains only the mixins.
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
 * Each skipped or flagged site names the migration guide section that covers it (`→ migration guide §4a`; in the
   `--json` report, `anchor`).
+* `subpath-imports` names what it cannot move: deep imports of AIAssistantPanel and AutocompleteWithAnchor
+  (`not-exported-in-5`), `SelectOnChange` (`removed-type`, with its replacement), and a tsconfig `paths` alias under the
+  package name (`ts-paths-alias`; it reads the tsconfig files beside the nearest config and inside the target).
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)
 
