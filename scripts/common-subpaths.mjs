@@ -53,7 +53,17 @@ const entriesOfDir = (root, dir) => {
     .flatMap((sub) => entriesOfDir(root, `${dir}/${sub}`));
   return [...files, ...nested].sort();
 };
-const entriesOf = (root, name) => entriesOfDir(root, `src/common/${name}`);
+const additionalEntries = new Map([
+  ['BusinessLogoSquareEditor', ['BusinessLogoSquareEditorModal.tsx']],
+]);
+
+const entriesOf = (root, name) => {
+  const dir = `src/common/${name}`;
+  return [
+    ...entriesOfDir(root, dir),
+    ...(additionalEntries.get(name) ?? []).map((file) => `${dir}/${file}`),
+  ];
+};
 
 /** A folder with no module but one CSS module (LiteralModalHeader): shipped as that scss file. */
 const scssOnlyOf = (root, name) => {
