@@ -103,3 +103,18 @@ it('subpath-imports reads the tsconfig files next to the nearest config above th
   expect(result.stdout).toContain(`${path.join('nested', 'tsconfig.spec.json')}:1 ts-paths-alias (@rankingcoach/vanguard/* →`);
   fs.rmSync(app, { recursive: true });
 });
+
+it('writes the root mocks left as written into the --json report as inertMocks', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-inert-'));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-inert-json-'));
+  fs.writeFileSync(path.join(root, 'a.spec.ts'), "import { vi } from 'vitest';\nvi.mock('vanguard', () => ({ ...makeMock() }));\n");
+  const json = path.join(out, 'r.json');
+  const result = run('subpath-imports', root, '--json', json, '--quiet');
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout).toContain('mocks that no longer intercept anything: 1\n  a.spec.ts:2 opaque-vitest-mock-factory');
+  expect(JSON.parse(fs.readFileSync(json, 'utf8')).inertMocks).toEqual([
+    expect.objectContaining({ line: 2, reason: 'opaque-vitest-mock-factory', anchor: 'migration-guide-4-to-5.md#shared-helpers-lazy-imports-and-mocks' }),
+  ]);
+  fs.rmSync(root, { recursive: true });
+  fs.rmSync(out, { recursive: true });
+});

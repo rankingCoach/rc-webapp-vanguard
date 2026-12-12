@@ -103,7 +103,7 @@ namespaced `@use`, so the importing file gains only the mixins.
 
 ### Migration CLI
 
-* The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review.
+* The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review. It splits a full or partial `vi.mock` / `vi.doMock` of the root with static keys across the subpaths of those keys (`vi.doMock` in place). Every root mock it leaves is listed first, under "mocks that no longer intercept anything" (`inertMocks` in `--json`).
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
 * Each skipped or flagged site names the migration guide section that covers it
   (`→ migration-guide-4-to-5.md#package-entry-points-and-removed-types`; in the `--json` report, `anchor`).

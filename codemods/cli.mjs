@@ -22,7 +22,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, guideAnchor, runOnFiles, ts, walk } from './lib/common.mjs';
+import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, guideAnchor, inertMocks, runOnFiles, ts, walk } from './lib/common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -133,7 +133,7 @@ export const main = async (argv) => {
     const [skipped, flagged] = [report.skipped.map(withAnchor), report.flagged.map(withAnchor)];
     fs.writeFileSync(
       opts.json,
-      JSON.stringify({ codemod, root, files, filesChanged, counts, skipped, flagged }, null, 1),
+      JSON.stringify({ codemod, root, files, filesChanged, counts, skipped, flagged, inertMocks: inertMocks(report).map(withAnchor) }, null, 1),
     );
   }
   for (let start = 0; start < writtenFiles.length; start += 100) {
