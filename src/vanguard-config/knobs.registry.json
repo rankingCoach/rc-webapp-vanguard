@@ -500,12 +500,6 @@
           "property": "background"
         },
         {
-          "var": "--p100",
-          "file": "src/core/TreeView/TreeView.module.scss",
-          "selector": "body[data-design-language]:where([data-design-language=shadcn]) .selected > .content",
-          "property": "background"
-        },
-        {
           "var": "--p500",
           "file": "src/common/MediaOptionTiles/MediaOptionTiles.module.scss",
           "selector": "body[data-design-language]:where([data-design-language=shadcn]) .tileSelected",

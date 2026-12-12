@@ -1583,7 +1583,6 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
     {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
     {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
-    {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .selected > .content","property":"background"},
     {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
   ],
   'dl.tintHov': [
