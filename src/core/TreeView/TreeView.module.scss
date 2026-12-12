@@ -94,7 +94,14 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .selected > .content {
-    background: var(--p100, var(--dl-tint));
+    --vanguard-tree-selection-fill: var(--p100, var(--dl-tint));
+    background: var(--vanguard-tree-selection-fill);
+
+    // XYZ Y is relative luminance. At 0.179 black and white give nearly
+    // equal contrast, so choose white below that point and black above it.
+    $white-ink: "round(up, clamp(0, 0.179 - y, 1), 1)";
+    color: color(from var(--vanguard-tree-selection-fill) xyz-d65
+      calc(0.95047 * #{$white-ink}) #{$white-ink} calc(1.08883 * #{$white-ink}));
   }
 
   .disabled > .content:hover {

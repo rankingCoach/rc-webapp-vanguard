@@ -243,3 +243,74 @@ export const HostlessFocusOutline: Story = {
     }
   },
 };
+
+function contrastLuminance(context: CanvasRenderingContext2D, color: string) {
+  context.clearRect(0, 0, 1, 1);
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [r, g, b] = Array.from(context.getImageData(0, 0, 1, 1).data, (value) => {
+    const channel = value / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export const SelectedLabelContrast: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="selection-palettes">
+      <TreeView defaultValue="selected">
+        <TreeItem nodeId="selected" label="Selected label" />
+      </TreeView>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const fixture = canvas.getByTestId("selection-palettes");
+    const content = canvas.getByTestId("tree-item-selected-content");
+    const label = canvas.getByText("Selected label");
+    const pixel = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const read = () => ({
+      fill: getComputedStyle(content).backgroundColor,
+      ink: getComputedStyle(label).color,
+    });
+    // The full stylesheets are also tested in the legacy pixel fixture. Only the two
+    // palette tokens TreeView reads for the selected pair are needed in this story.
+    const hostPalettes = [
+      { name: "Stock Storybook", tint: "#f1f9ff", ink: "light-dark(#263349, #f6f9fc)" },
+      { name: "Direct Channel (shipped)", tint: "#ddf0f5", ink: "#263349" },
+      { name: "Direct Channel (dark enabled)", tint: "#ddf0f5", ink: "light-dark(#263349, #f6f9fc)" },
+    ];
+    const assertPalettes = () => {
+      const neutral = readPresetStyles(read);
+      const assertContrast = ({ fill, ink }: ReturnType<typeof read>, name: string) => {
+        const a = contrastLuminance(pixel, fill);
+        const b = contrastLuminance(pixel, ink);
+        expect.soft((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), name).toBeGreaterThanOrEqual(4.5);
+      };
+
+      for (const look of ["shadcnLight", "shadcnDark"] as const) {
+        assertContrast(neutral[look], `Hostless ${look}`);
+      }
+      for (const { name, tint, ink } of hostPalettes) {
+        fixture.style.setProperty("--p100", tint);
+        fixture.style.setProperty("--fn-fg", ink);
+        try {
+          const hosted = readPresetStyles(read);
+          for (const look of ["shadcnLight", "shadcnDark"] as const) {
+            assertContrast(hosted[look], `${name} ${look}`);
+            expect.soft(hosted[look].fill, `${name} ${look} branded fill`).not.toBe(neutral[look].fill);
+          }
+        } finally {
+          fixture.style.removeProperty("--p100");
+          fixture.style.removeProperty("--fn-fg");
+        }
+      }
+    };
+    expect(content.matches(":hover")).toBe(false);
+    assertPalettes();
+    await browserEvents.hover(content);
+    expect(content.matches(":hover")).toBe(true);
+    assertPalettes();
+  },
+};
