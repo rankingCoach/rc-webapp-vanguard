@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { WebReputationVsCompetitors } from './WebReputationVsCompetitors';
 import styles from './WebReputationVsCompetitors.module.scss';
@@ -71,5 +72,14 @@ export const LoadingInlineRowLayout: Story = {
   play: async ({ canvasElement }) => {
     await checkNoRatingLabels(canvasElement);
     await expect(canvasElement.querySelector(`.${styles.inlineContainer}`)).toHaveClass(styles.rowLayoutContainer);
+  },
+};
+
+export const DividerDebtPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const divider = canvasElement.querySelector(`.${styles.hr}`)!;
+    const paint = readPresetStyles(() => getComputedStyle(divider).backgroundColor);
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual(['oklch(0.922 0 0)', 'oklch(1 0 0 / 0.1)']);
   },
 };
