@@ -2,6 +2,7 @@ import './Switch.scss';
 
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
+import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { type ChangeEventHandler, type KeyboardEventHandler, type MouseEventHandler, useRef, useState } from 'react';
 
@@ -114,6 +115,13 @@ export const SwitchControl = (props: SwitchControlProps) => {
     className = '',
   } = props;
 
+  const designLanguage = useHasDesignLanguageAttribute();
+  const textColor = disabled
+    ? designLanguage
+      ? 'var(--button-primary-disabled-background-color, var(--switch-disabled-label-ink, inherit))'
+      : '--button-primary-disabled-background-color'
+    : labelColor;
+
   return (
     <ComponentContainer className={'vanguard-switch'} testId={testId} data-slot={'switch-container'}>
       <label
@@ -134,7 +142,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
         {labelPos === 'left' ? (
           typeof children === 'string' ? (
             <Text
-              color={disabled ? '--button-primary-disabled-background-color' : labelColor}
+              color={textColor}
               className={classNames('vanguard-switch-label-left', labelClassName)}
             >
               {children}
@@ -174,7 +182,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
               replacements={labelReplacements}
               type={labelType}
               fontWeight={labelFontWeight}
-              color={disabled ? '--button-primary-disabled-background-color' : labelColor}
+              color={textColor}
               className={classNames('vanguard-switch-label-right', labelClassName)}
             >
               {children}
