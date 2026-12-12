@@ -1299,6 +1299,22 @@ describe('hostless fixtures', () => {
     ).toEqual([d, b, c]);
   });
 
+  test('PROVEN_BY_STORY: an entry needs its story file and a play of that name', () => {
+    const files: Record<string, string> = {
+      'src/a/_A.stories.tsx': `export const Paint: Story = {\n  render: () => null,\n  play: async () => {},\n};\nexport const NoPlay: Story = { render: () => null };\nexport const Late = {};`,
+    };
+    const read = (file: string) => files[file] ?? null;
+    const proof = (story: string, play: string) => ({ row: 'r', story, play });
+    expect(storyProofProblems([proof('src/a/_A.stories.tsx', 'Paint')], read)).toEqual([]);
+    expect(storyProofProblems([proof('src/a/_B.stories.tsx', 'Paint')], read)).toEqual([
+      'r: story file src/a/_B.stories.tsx missing',
+    ]);
+    for (const play of ['Missing', 'NoPlay', 'Pain'])
+      expect(storyProofProblems([proof('src/a/_A.stories.tsx', play)], read)).toEqual([
+        `r: no story ${play} with a play in src/a/_A.stories.tsx`,
+      ]);
+  });
+
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
     const sheets = [
       { file: 'src/root.scss', css: '.root-stacked { --stack-top: 8px; --other: 1px; }' },
@@ -2477,6 +2493,30 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
   });
 };
 
+/**
+ * Rows a Chromium story play proves resolve in the default look, where the static model cannot
+ * [decided-by-watchdog 2026-12-12]. Each entry stays checked: its story file and play must exist, and the scan must
+ * still produce the row (else the entry is stale and goes).
+ */
+type StoryProof = { row: string; story: string; play: string };
+const PROVEN_BY_STORY: StoryProof[] = [
+  // tone-gated `--dl-tag-*`: every tone is defined in StatusBadge.module.scss (C4, 71f9e742)
+  ...['backgroundColor :: --dl-tag-fill', 'color :: --dl-tag-fg'].map((tail) => ({
+    row: `src/core/StatusBadge/StatusBadge.tsx :: style :: ${tail}`,
+    story: 'src/core/StatusBadge/_BadgeHostlessBorder.stories.tsx',
+    play: 'ToneVariablesReachBadgePaint',
+  })),
+];
+const storyProofProblems = (proofs: StoryProof[], read: (file: string) => string | null): string[] =>
+  proofs.flatMap(({ row, story, play }) => {
+    const text = read(story);
+    if (text === null) return [`${row}: story file ${story} missing`];
+    const start = text.search(new RegExp(`export const ${play}\\b`));
+    const end = start < 0 ? -1 : text.indexOf('export const ', start + 1);
+    const body = start < 0 ? '' : text.slice(start, end < 0 ? undefined : end);
+    return /\bplay\s*[:(]/.test(body) ? [] : [`${row}: no story ${play} with a play in ${story}`];
+  });
+
 /** Product TS/TSX files (stories, specs, underscore files and generated code excluded). */
 const productTsx = () =>
   fs
@@ -2515,8 +2555,20 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
     expect(OVERLAY_VALUES).toContain(DEFAULT_VALUE);
   });
 
+  test('PROVEN_BY_STORY: every entry names an existing story play and a row the scan still produces', () => {
+    const read = (file: string) =>
+      fs.existsSync(path.join(repoRoot, file)) ? fs.readFileSync(path.join(repoRoot, file), 'utf8') : null;
+    expect(storyProofProblems(PROVEN_BY_STORY, read)).toEqual([]);
+    const rows = realScan().rows;
+    expect(
+      PROVEN_BY_STORY.filter((p) => !rows.has(p.row)).map((p) => p.row),
+      'stale story proof',
+    ).toEqual([]);
+  }, 300_000);
+
   test('every read in the default look resolves without a host theme, or is listed debt', () => {
-    const rows = [...realScan().rows.keys()].sort();
+    const proven = new Set(PROVEN_BY_STORY.map((p) => p.row));
+    const rows = [...realScan().rows.keys()].filter((r) => !proven.has(r)).sort();
     const listed = new Set(debt.rows);
     expect(
       rows.filter((r) => !listed.has(r)),

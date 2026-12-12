@@ -4,8 +4,6 @@
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --fn-bg",
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --sc-charts-03",
     "src/core/DateRangePicker/DateRangePickerBase/DateRangePickerBase.tsx :: style :: color :: --p500",
-    "src/core/Documents/DocumentDisplay/DocumentDisplay.tsx :: style :: color :: --n500",
-    "src/core/StatusBadge/StatusBadge.tsx :: style :: backgroundColor :: --dl-tag-fill",
-    "src/core/StatusBadge/StatusBadge.tsx :: style :: color :: --dl-tag-fg"
+    "src/core/Documents/DocumentDisplay/DocumentDisplay.tsx :: style :: color :: --n500"
   ]
 }
