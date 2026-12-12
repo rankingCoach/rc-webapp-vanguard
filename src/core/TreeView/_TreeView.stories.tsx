@@ -121,11 +121,29 @@ export const PresetSelectionAndFocus: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: reseller,
       designLanguageDark: reseller,
-      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', brandedFill, 'oklch(0.205 0 0)'],
-      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', brandedFill, 'oklch(0.922 0 0)'],
+      shadcnLight: ['rgb(18, 52, 86)', brandedFill, brandedFill, 'oklch(0.205 0 0)'],
+      shadcnDark: ['rgb(18, 52, 86)', brandedFill, brandedFill, 'oklch(0.922 0 0)'],
     });
 
     const fixture = canvas.getByTestId('theme-tokens');
+    await browserEvents.hover(content);
+    expect(content.matches(':hover')).toBe(true);
+    const selectedHover = readPresetStyles(() => getComputedStyle(content).backgroundColor);
+    expect(selectedHover.shadcnLight).toBe(brandedFill);
+    expect(selectedHover.shadcnDark).toBe(brandedFill);
+
+    const other = canvas.getByTestId('tree-item-about-content');
+    fixture.style.setProperty('--fn-bg-hov-n-gl', '#93a2b1');
+    try {
+      await browserEvents.hover(other);
+      expect(other.matches(':hover')).toBe(true);
+      const brandedHover = readPresetStyles(() => getComputedStyle(other).backgroundColor);
+      expect(brandedHover.shadcnLight).toBe('rgb(147, 162, 177)');
+      expect(brandedHover.shadcnDark).toBe('rgb(147, 162, 177)');
+    } finally {
+      fixture.style.removeProperty('--fn-bg-hov-n-gl');
+    }
+
     fixture.style.removeProperty('--p100');
     fixture.style.removeProperty('--p500');
     try {
@@ -135,6 +153,15 @@ export const PresetSelectionAndFocus: Story = {
       });
       expect(neutral.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
       expect(neutral.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
+
+      const hostlessHover = readPresetStyles(() => getComputedStyle(other).backgroundColor);
+      expect(hostlessHover.shadcnLight).toBe('oklch(0.97 0 0)');
+      expect(hostlessHover.shadcnDark).toBe('oklch(0.269 0 0)');
+
+      await browserEvents.hover(content);
+      const hostlessSelectedHover = readPresetStyles(() => getComputedStyle(content).backgroundColor);
+      expect(hostlessSelectedHover.shadcnLight).toBe('oklch(0.97 0 0)');
+      expect(hostlessSelectedHover.shadcnDark).toBe('oklch(0.269 0 0)');
     } finally {
       fixture.style.setProperty('--p100', '#badcee');
       fixture.style.setProperty('--p500', '#123456');

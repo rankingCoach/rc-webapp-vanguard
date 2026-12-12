@@ -94,7 +94,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .selected > .content {
-    background: var(--dl-tint);
+    background: var(--p100, var(--dl-tint));
   }
 
   .disabled > .content:hover {
