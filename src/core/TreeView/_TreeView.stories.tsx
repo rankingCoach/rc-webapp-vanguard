@@ -4,8 +4,11 @@ import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { userEvent as browserEvents } from "@test-utils/storybook-browser-events";
 import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import React, { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
+import { CheckBox } from "../CheckBox/CheckBox";
+import { Link } from "../Link/Link";
+import { Text } from "../Text/Text";
 import { DataTable, DataTableBody, DataTableCell, DataTableRow } from "../DataTable/DataTable";
 import { Icon } from "../Icon/Icon";
 import { IconNames } from "../Icon/IconNames";
@@ -121,16 +124,32 @@ export const PresetSelectionAndFocus: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: reseller,
       designLanguageDark: reseller,
-      shadcnLight: ['rgb(18, 52, 86)', brandedFill, brandedFill, 'oklch(0.205 0 0)'],
-      shadcnDark: ['rgb(18, 52, 86)', brandedFill, brandedFill, 'oklch(0.922 0 0)'],
+      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', brandedFill, 'oklch(0.205 0 0)'],
+      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', brandedFill, 'oklch(0.922 0 0)'],
     });
 
     const fixture = canvas.getByTestId('theme-tokens');
+    const readWash = () => {
+      const probe = document.createElement('span');
+      probe.style.backgroundImage = 'linear-gradient(color-mix(in srgb, #123456 6%, transparent), color-mix(in srgb, #123456 6%, transparent))';
+      fixture.append(probe);
+      try {
+        return {
+          actual: getComputedStyle(content).backgroundImage,
+          intended: getComputedStyle(probe).backgroundImage,
+        };
+      } finally {
+        probe.remove();
+      }
+    };
+    const selectedWash = readPresetStyles(readWash);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(selectedWash[scheme].actual).not.toBe('none');
+      expect(selectedWash[scheme].actual).toBe(selectedWash[scheme].intended);
+    }
     await browserEvents.hover(content);
     expect(content.matches(':hover')).toBe(true);
-    const selectedHover = readPresetStyles(() => getComputedStyle(content).backgroundColor);
-    expect(selectedHover.shadcnLight).toBe(brandedFill);
-    expect(selectedHover.shadcnDark).toBe(brandedFill);
+    expect(readPresetStyles(readWash)).toEqual(selectedWash);
 
     const other = canvas.getByTestId('tree-item-about-content');
     fixture.style.setProperty('--fn-bg-hov-n-gl', '#93a2b1');
@@ -277,9 +296,9 @@ export const SelectedLabelContrast: Story = {
     // The full stylesheets are also tested in the legacy pixel fixture. Only the two
     // palette tokens TreeView reads for the selected pair are needed in this story.
     const hostPalettes = [
-      { name: "Stock Storybook", tint: "#f1f9ff", ink: "light-dark(#263349, #f6f9fc)" },
-      { name: "Direct Channel (shipped)", tint: "#ddf0f5", ink: "#263349" },
-      { name: "Direct Channel (dark enabled)", tint: "#ddf0f5", ink: "light-dark(#263349, #f6f9fc)" },
+      { name: "Stock Storybook", tint: "#f1f9ff", ink: "light-dark(#263349, #f6f9fc)", ground: "light-dark(#fff, #090d17)" },
+      { name: "Direct Channel (shipped)", tint: "#ddf0f5", ink: "#263349", ground: "#fff" },
+      { name: "Direct Channel (dark enabled)", tint: "#ddf0f5", ink: "light-dark(#263349, #f6f9fc)", ground: "light-dark(#fff, #090d17)" },
     ];
     const assertPalettes = () => {
       const neutral = readPresetStyles(read);
@@ -292,9 +311,10 @@ export const SelectedLabelContrast: Story = {
       for (const look of ["shadcnLight", "shadcnDark"] as const) {
         assertContrast(neutral[look], `Hostless ${look}`);
       }
-      for (const { name, tint, ink } of hostPalettes) {
+      for (const { name, tint, ink, ground } of hostPalettes) {
         fixture.style.setProperty("--p100", tint);
         fixture.style.setProperty("--fn-fg", ink);
+        fixture.style.setProperty("--fn-bg", ground);
         try {
           const hosted = readPresetStyles(read);
           for (const look of ["shadcnLight", "shadcnDark"] as const) {
@@ -304,6 +324,7 @@ export const SelectedLabelContrast: Story = {
         } finally {
           fixture.style.removeProperty("--p100");
           fixture.style.removeProperty("--fn-fg");
+          fixture.style.removeProperty("--fn-bg");
         }
       }
     };
@@ -314,3 +335,247 @@ export const SelectedLabelContrast: Story = {
     assertPalettes();
   },
 };
+
+type Palette = {
+  name: string;
+  ground?: string;
+  ink?: string;
+  link?: string;
+  tint?: string;
+  brand?: string;
+  checkFill?: string;
+  checkHoverFill?: string;
+  divider?: string;
+};
+
+const stockPalette: Palette = {
+  name: "Stock Storybook",
+  ground: "light-dark(#fff, #090d17)",
+  ink: "light-dark(#263349, #f6f9fc)",
+  link: "light-dark(#0062ff, #6db3ff)",
+  tint: "#f1f9ff",
+  brand: "#0062ff",
+  checkFill: "light-dark(#0062ff, #358cff)",
+  checkHoverFill: "light-dark(#00369e, #0e52ca)",
+  divider: "light-dark(#e6eaf0, #18212f)",
+};
+const directChannel: Palette = {
+  name: "Direct Channel (shipped)",
+  ground: "#fff",
+  ink: "#263349",
+  link: "#006a85",
+  tint: "#ddf0f5",
+  brand: "#006a85",
+  checkFill: "#006a85",
+  checkHoverFill: "#00495d",
+  divider: "#e6eaf0",
+};
+const palettes: Palette[] = [
+  stockPalette,
+  directChannel,
+  {
+    ...directChannel,
+    name: "Direct Channel (dark enabled)",
+    ground: stockPalette.ground,
+    ink: stockPalette.ink,
+    link: "light-dark(#006a85, #83c2da)",
+    checkFill: "light-dark(#006a85, #51a5c1)",
+    checkHoverFill: "light-dark(#00495d, #26667c)",
+    divider: stockPalette.divider,
+  },
+  { name: "Hostless" },
+];
+
+const rowContents = {
+  plain: "Plain label",
+  text: <Text color="--fn-fg" translate={false}>Text label</Text>,
+  checkbox: <CheckBox label="Checkbox label" checked translate={false} />,
+  link: <Link href="#tree-link" translate={false}>Link label</Link>,
+};
+
+function PaletteRows({ disabled = false }: { disabled?: boolean }) {
+  return (
+    <div data-testid="palette-rows" style={{ background: "var(--fn-bg, var(--dl-background))" }}>
+      <style>{'[data-testid="palette-rows"] * { transition: none !important; }'}</style>
+      {Object.entries(rowContents).map(([id, label]) => {
+        const icon = id === "plain" ? <Icon>{IconNames.info}</Icon> : undefined;
+        return (
+          <TreeView key={id} value={id}>
+            <TreeItem nodeId={id} label={label} disabled={disabled} icon={icon} />
+            <TreeItem nodeId={`${id}-baseline`} label={label} icon={icon} />
+          </TreeView>
+        );
+      })}
+    </div>
+  );
+}
+
+function paletteStyle(fixture: HTMLElement, palette: Palette) {
+  const values = {
+    "--fn-bg": palette.ground,
+    "--fn-fg": palette.ink,
+    "--fn-fg-cta": palette.link,
+    "--fn-bg-cta": palette.checkFill,
+    "--fn-bg-cta-hov": palette.checkHoverFill,
+    "--fn-divider-gl": palette.divider,
+    "--n000": palette.ground ? "white" : undefined,
+    "--p100": palette.tint,
+    "--p500": palette.brand,
+    "--n600": palette.ground ? "#41506a" : undefined,
+    "--n900": palette.ground ? "#01040b" : undefined,
+  };
+  for (const [token, value] of Object.entries(values)) {
+    if (value !== undefined) fixture.style.setProperty(token, value === "" ? " " : value);
+    else fixture.style.removeProperty(token);
+  }
+}
+
+function contrastOverSurface(context: CanvasRenderingContext2D, ink: string, fill: string, surface: string, image: string) {
+  context.clearRect(0, 0, 1, 1);
+  const draw = (value: string) => {
+    context.fillStyle = value;
+    context.fillRect(0, 0, 1, 1);
+  };
+  const read = () => {
+    const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+    return contrastLuminance(context, `rgb(${r}, ${g}, ${b})`);
+  };
+  draw(surface);
+  draw(fill);
+  // A solid gradient overlays the brand wash on the neutral surface. Chromium
+  // and Firefox serialize the resulting computed color as color(srgb …).
+  const wash = image.match(/^linear-gradient\((color\([^)]+\)|rgba?\([^)]+\)),\s*\1\)$/)?.[1];
+  if (image !== "none") expect(wash, image).toBeDefined();
+  if (wash) draw(wash);
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+  const background = `rgb(${r}, ${g}, ${b})`;
+  const base = read();
+  draw(background);
+  draw(ink);
+  const fg = read();
+  return { ratio: (Math.max(base, fg) + 0.05) / (Math.min(base, fg) + 0.05), background };
+}
+
+type PaletteCase = {
+  palette: Palette;
+  rows: (keyof typeof rowContents)[];
+  cue?: boolean;
+  comparesBrand?: boolean;
+  omitBrandWash?: boolean;
+};
+
+function paletteStory(cases: PaletteCase[], disabled = false): Story {
+  return {
+    beforeEach: withoutStorybookTheme,
+    render: () => <PaletteRows disabled={disabled} />,
+    play: async ({ canvasElement }) => {
+      const fixture = within(canvasElement).getByTestId("palette-rows");
+      const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      try {
+        for (const { palette, rows, cue, comparesBrand, omitBrandWash } of cases) {
+          paletteStyle(fixture, palette);
+          for (const id of rows) {
+            const row = within(fixture).getByTestId(`tree-item-${id}-content`);
+            const baseline = within(fixture).getByTestId(`tree-item-${id}-baseline-content`);
+            // A browser that cannot parse the wash keeps the independent backing and edge.
+            row.style.backgroundImage = omitBrandWash ? "none" : "";
+            const labelSelector = id === "plain" ? "[data-slot=tree-item-label]" : "[data-slot=text]";
+            const label = row.querySelector(labelSelector)!;
+            const baselineLabel = baseline.querySelector(labelSelector)!;
+            const iconSelector = id === "plain" ? "[data-slot=tree-item-icon] svg path" : ".vanguard-checkbox svg path";
+            if (id === "plain" || id === "checkbox") {
+              await waitFor(() => {
+                expect(row.querySelector(iconSelector)).toBeTruthy();
+                expect(baseline.querySelector(iconSelector)).toBeTruthy();
+              });
+            }
+            for (const hover of [false, true]) {
+              if (hover) await browserEvents.hover(row);
+              else await browserEvents.unhover(row);
+              expect(row.matches(":hover")).toBe(hover);
+              const result = readPresetStyles(() => {
+                const measure = (node: HTMLElement, element: Element, property: "fill" | "color" = "color") => {
+                  const styles = getComputedStyle(node);
+                  const surface = getComputedStyle(fixture).backgroundColor;
+                  return contrastOverSurface(context, getComputedStyle(element)[property], styles.backgroundColor, surface, styles.backgroundImage);
+                };
+                const style = getComputedStyle(row);
+                const labelPaint = measure(row, label);
+                const baselinePaint = measure(baseline, baselineLabel);
+                const measureIcon = (node: HTMLElement, ground: string) => {
+                  const icon = node.querySelector(iconSelector);
+                  if (!icon) return null;
+                  const markSurface = icon.closest(".vanguard-checkbox");
+                  return markSurface
+                    ? contrastOverSurface(context, getComputedStyle(icon).fill, getComputedStyle(markSurface).backgroundColor, ground, "none")
+                    : measure(node, icon, "fill");
+                };
+                return {
+                  label: labelPaint,
+                  baseline: baselinePaint,
+                  icon: measureIcon(row, labelPaint.background),
+                  baselineIcon: measureIcon(baseline, baselinePaint.background),
+                  cue: style.boxShadow !== "none" && !style.boxShadow.includes("rgba(0, 0, 0, 0)"),
+                  fill: style.backgroundColor,
+                  image: style.backgroundImage,
+                  ink: getComputedStyle(label).color,
+                  baselineInk: getComputedStyle(baselineLabel).color,
+                };
+              });
+              for (const scheme of ["shadcnLight", "shadcnDark"] as const) {
+                const read = result[scheme];
+                const probe = `${palette.name}, ${id}, ${scheme}, ${hover ? "selected hover" : "selected"}`;
+                if (disabled) {
+                  expect.soft(read.ink, probe).toBe(read.baselineInk);
+                } else {
+                  // A host can supply an already-low-contrast built-in checkbox
+                  // label. The selection must retain its contrast in that case.
+                  const minimum = id === "checkbox" ? Math.min(4.5, read.baseline.ratio) : 4.5;
+                  expect.soft(read.label.ratio, probe).toBeGreaterThanOrEqual(minimum);
+                }
+                if (read.icon && read.baselineIcon && !disabled && comparesBrand) {
+                  if (id === "checkbox") {
+                    expect.soft(read.icon.ratio, `${probe}, checkbox glyph on its own fill`).toBeCloseTo(read.baselineIcon.ratio, 2);
+                  } else {
+                    expect.soft(read.icon.ratio, `${probe}, icon`).toBeGreaterThanOrEqual(Math.min(3, read.baselineIcon.ratio));
+                  }
+                }
+                if (cue) {
+                  expect.soft(read.cue, `${probe}, selection cue`).toBe(true);
+                  expect.soft(read.image, `${probe}, invalid brand paint`).toBe("none");
+                }
+                if (comparesBrand && palette.brand) {
+                  expect.soft(read.label.background, `${probe}, visible brand wash`).not.toBe(read.baseline.background);
+                }
+                if (comparesBrand && !palette.brand) {
+                  expect.soft(read.fill, `${probe}, neutral fill`).toBe(scheme === "shadcnLight" ? "oklch(0.97 0 0)" : "oklch(0.269 0 0)");
+                  expect.soft(read.cue, `${probe}, hostless edge`).toBe(false);
+                }
+              }
+            }
+          }
+        }
+      } finally {
+        paletteStyle(fixture, { name: "Hostless" });
+      }
+    },
+  };
+}
+
+export const SelectedRowBuiltInPaints = paletteStory(palettes.map(palette => ({
+  palette, rows: ["plain", "text", "checkbox", "link"], comparesBrand: true,
+})));
+export const TranslucentSelectionPaint = paletteStory(["transparent", "rgb(255 255 255 / 5%)"].map(tint => ({
+  palette: { ...stockPalette, name: tint, tint, brand: tint }, rows: ["plain"],
+})));
+export const SchemeAwareSelectionPaint = paletteStory([{
+  palette: { ...stockPalette, name: "scheme-aware", tint: "light-dark(#14202e, #f1f9ff)", brand: "light-dark(#0062ff, #6db3ff)" },
+  rows: ["plain", "text"],
+}]);
+export const MalformedSelectionPaint = paletteStory(["no-color", ""].map(tint => ({
+  palette: { ...stockPalette, name: tint || "empty", tint, brand: tint }, rows: ["plain"], cue: true,
+})));
+export const UnsupportedBrandWash = paletteStory([{
+  palette: stockPalette, rows: ["plain"], cue: true, omitBrandWash: true,
+}]);
+export const DisabledSelectedRowPaint = paletteStory([{ palette: stockPalette, rows: ["plain"] }], true);
