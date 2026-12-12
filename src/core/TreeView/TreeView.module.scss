@@ -97,6 +97,33 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background: var(--dl-tint);
   }
 
+  .selected:not(.disabled) > .content {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: $x0_25;
+      inset-inline-start: $x0_25;
+      width: 3px;
+      border-radius: $x0_25;
+      pointer-events: none;
+      // Use the host's scheme-aware accent without repainting the selected surface.
+      background-color: var(--fn-fg-cta, var(--p500, transparent));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .selected:not(.disabled) > .content::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .item:focus-visible > .content {
+      outline: 2px solid Highlight;
+    }
+  }
+
   .disabled > .content:hover {
     background: transparent;
   }

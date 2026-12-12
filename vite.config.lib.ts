@@ -1,4 +1,5 @@
 import { browserVendorGuards } from './config/browser-vendor-guards';
+import { declaredModuleSideEffects } from './config/module-side-effects';
 import { moduleGraph } from './config/module-graph';
 import { muiCompatLast } from './config/mui-compat-last';
 import { withBundledUseClientFilter } from './config/rollup-onwarn';
@@ -149,6 +150,8 @@ export const BaseViteConfig: UserConfig = {
     },
     rollupOptions: {
       // input: getViteEntryFiles,
+      // Byte-deterministic builds: one side-effects flag per module, whichever import resolves it first.
+      treeshake: { moduleSideEffects: declaredModuleSideEffects(__dirname) },
 
       onwarn: withBundledUseClientFilter((warning, warn) => {
         // Check if the warning is the one you want to ignore and silence it
