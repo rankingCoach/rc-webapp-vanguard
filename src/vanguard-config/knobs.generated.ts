@@ -378,6 +378,14 @@ export type VanguardKnobId =
   | 'button.labelLineHeight'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
+  | 'cardSurfaces.borderStyle'
+  | 'dashboardCard.radius'
+  | 'dashboardCard.borderColor'
+  | 'hoverableCard.radius'
+  | 'hoverableCard.borderColor'
+  | 'reviewCard.radius'
+  | 'reviewCard.borderColor'
+  | 'actionBar.borderColor'
   | 'actionBar.bottomInset'
   | 'actionBar.maxWidth'
   | 'actionBar.gutter'
@@ -923,6 +931,14 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.labelLineHeight': '--vgk-button-label-line-height',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
+  'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
+  'dashboardCard.radius': '--vgk-dashboard-card-radius',
+  'dashboardCard.borderColor': '--vgk-dashboard-card-border-color',
+  'hoverableCard.radius': '--vgk-hoverable-card-radius',
+  'hoverableCard.borderColor': '--vgk-hoverable-card-border-color',
+  'reviewCard.radius': '--vgk-review-card-radius',
+  'reviewCard.borderColor': '--vgk-review-card-border-color',
+  'actionBar.borderColor': '--vgk-action-bar-border-color',
   'actionBar.bottomInset': '--vgk-action-bar-bottom-inset',
   'actionBar.maxWidth': '--vgk-action-bar-max-width',
   'actionBar.gutter': '--vgk-action-bar-gutter',

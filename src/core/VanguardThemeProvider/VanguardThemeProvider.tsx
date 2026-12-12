@@ -29,7 +29,11 @@ export interface VanguardThemeProviderProps {
 export const VanguardThemeProvider = (props: VanguardThemeProviderProps) => {
   const { config } = props;
   // config.preset drives the DOM switch; a config without preset follows it (e.g. the app's design-language flag)
-  const active = useVanguardPresetSwitch(config?.preset, config !== undefined && config.preset === undefined);
+  const active = useVanguardPresetSwitch(
+    config?.preset,
+    config !== undefined && config.preset === undefined,
+    config?.ownSwitch === true,
+  );
   const resolved = useMemo(
     () => (config ? resolveVanguardConfig({ ...config, preset: active ?? undefined }) : undefined),
     [config, active],

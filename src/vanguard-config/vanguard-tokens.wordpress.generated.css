@@ -325,6 +325,8 @@
     --vgk-button-muted-ink: light-dark(#263349, #f6f9fc);
     --vgk-menu-paper-radius: var(--dl-r-lg);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
+    --vgk-dashboard-card-radius: var(--dl-r-lg);
+    --vgk-review-card-radius: var(--dl-r-2xl);
     --vgk-action-bar-bottom-inset: 24px;
     --vgk-action-bar-max-width: 880px;
     --vgk-action-bar-gutter: 16px;
@@ -646,6 +648,14 @@
     --vgk-button-label-line-height: 1.25rem;
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
+    --vgk-card-surfaces-border-style: solid;
+    --vgk-dashboard-card-radius: var(--dl-r-xl);
+    --vgk-dashboard-card-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+    --vgk-hoverable-card-radius: var(--dl-r-xl);
+    --vgk-hoverable-card-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+    --vgk-review-card-radius: var(--dl-r-xl);
+    --vgk-review-card-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+    --vgk-action-bar-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
     --vgk-action-bar-radius: var(--dl-r-xl);
     --vgk-action-bar-surface: light-dark(oklch(1 0 0), oklch(0.205 0 0));
     --vgk-action-bar-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
