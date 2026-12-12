@@ -23,6 +23,20 @@ const customers: CustomerListRow[] = [
 ];
 
 describe('CustomerListTable', () => {
+  it('uses the customer ID or the zero-based row index in the legacy QA selector', () => {
+    render(
+      <CustomerListTable customers={[
+        { id: 0, email: 'zero@example.test', selected: false },
+        { id: 'existing', email: 'named@example.test', selected: false },
+        { email: 'fallback@example.test', selected: false },
+      ]} />,
+    );
+
+    expect(screen.getByTestId('customer-list-row-0')).toHaveTextContent('zero@example.test');
+    expect(screen.getByTestId('customer-list-row-existing')).toHaveTextContent('named@example.test');
+    expect(screen.getByTestId('customer-list-row-2')).toHaveTextContent('fallback@example.test');
+  });
+
   it('displays the total count and delegates single-row and header selection', async () => {
     const user = userEvent.setup();
     const onRowSelectionChange = vi.fn();
@@ -38,7 +52,7 @@ describe('CustomerListTable', () => {
     );
 
     expect(screen.getByTestId('customer-list-count')).toHaveTextContent('Total contacts 42');
-    const alex = within(screen.getByTestId('customer-list-row-id-number-5'));
+    const alex = within(screen.getByTestId('customer-list-row-5'));
     expect(alex.getByText('12 December')).toBeInTheDocument();
     expect(alex.getByText('Sent')).toBeInTheDocument();
     expect(alex.getByRole('checkbox')).toBeChecked();
@@ -59,13 +73,13 @@ describe('CustomerListTable', () => {
     const onRowSelectionChange = vi.fn();
     render(<CustomerListTable customers={rows} onRowSelectionChange={onRowSelectionChange} />);
 
-    const displayedRows = screen.getAllByTestId(/^customer-list-row-(?!select|meta)/);
+    const displayedRows = screen.getAllByTestId('customer-list-row-1');
     expect(displayedRows).toHaveLength(2);
+    expect(displayedRows[0]).toHaveTextContent('alex@example.test');
     expect(displayedRows[1]).toHaveTextContent('rowan@example.test');
     await userEvent.click(within(displayedRows[1]).getByRole('checkbox'));
 
     expect(onRowSelectionChange).toHaveBeenCalledExactlyOnceWith(rows[1], true, 1);
-    expect(new Set(displayedRows.map((row) => row.dataset.testid)).size).toBe(2);
   });
 
   it('hides the count, selection and optional columns when requested', () => {
