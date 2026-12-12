@@ -57,6 +57,9 @@ export default defineConfig({
         test: {
           name: 'scripts',
           environment: 'node',
+          // CPU-bound release checks (vite config resolution, api-extractor subprocesses, TypeScript module graphs):
+          // 1.8 s worst alone, past the 5 s default at load 31. One project-level budget, no per-test values.
+          testTimeout: 20_000,
           include: ['scripts/**/_*.spec.ts'],
           exclude: [...configDefaults.exclude, ...staleCopies],
         },
