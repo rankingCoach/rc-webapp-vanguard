@@ -459,7 +459,8 @@ const unresolved = (
     return { definers: seen.filter((d) => !d.rival), rivals: seen };
   };
   /**
-   * R37 F3: a rival that may win over `d` and certainly sits on the same element (same selector, or a narrower one),
+   * R37 F3: a rival that may win over `d` and certainly sits on the same element (same selector, a narrower one, or
+   * R39 F3 a broader one that matches every element `d` matches),
    * or a CSS-wide keyword that wins by origin or layer (R36 F5). A rival on another selector is the documented
    * approximation: whether it lands on the read's element is DOM knowledge the scan does not have.
    */
@@ -470,7 +471,9 @@ const unresolved = (
         k.selector !== undefined &&
         d.selector !== undefined &&
         (k.selector === d.selector ||
-          refines(k.selector, d.selector, (d.sheet ?? '').endsWith('.module.scss') ? (d.sheet as string) : ''))));
+          refines(k.selector, d.selector, (d.sheet ?? '').endsWith('.module.scss') ? (d.sheet as string) : '') ||
+          // R39 F3: a broader rival also applies on every element the definition does
+          refines(d.selector, k.selector, (d.sheet ?? '').endsWith('.module.scss') ? (d.sheet as string) : ''))));
   const resolves = (d: Def, file: string, scheme: 'light' | 'dark', stack: Set<string>) =>
     !NON_VALUE.test(d.value) && missingIn(d.value, file, scheme, stack).length === 0;
   const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
@@ -1611,6 +1614,25 @@ describe('hostless fixtures', () => {
       ]);
       // a rival that resolves keeps the name defined
       expect(rows('.card { --ink: red; color: var(--ink); } .card { --ink: blue; }')).toEqual([]);
+    });
+
+    test("R39 F3 (R1's input): a broader rival that wins (important, later-ranked layer) voids a narrower definition", () => {
+      expect(
+        rows('.card.hot { --ink: red; color: var(--ink); }\n.card { --ink: var(--host-ink) !important; }'),
+      ).toEqual([`${f} :: .card.hot :: color :: --host-ink`]);
+      expect(
+        rows(
+          '@layer a, b; @layer a { .card.hot { --ink: red; color: var(--ink); } } @layer b { .card { --ink: var(--host-ink); } }',
+        ),
+      ).toEqual([`${f} :: .card.hot :: color :: --host-ink`]);
+      expect(rows('.card.hot { --ink: red; color: var(--ink); } :where(.card) { --ink: initial !important; }')).toEqual(
+        [`${f} :: .card.hot :: color :: --ink`],
+      );
+      // controls: a broader normal rival of lower specificity loses; the inverse (narrower unresolved rival) stays debt
+      expect(rows('.card.hot { --ink: red; color: var(--ink); } .card { --ink: var(--host-ink); }')).toEqual([]);
+      expect(rows('.card { --ink: red; color: var(--ink); } .card.hot { --ink: var(--host-ink) !important; }')).toEqual(
+        [`${f} :: .card :: color :: --host-ink`],
+      );
     });
 
     test('F3: a conditional rival (@media) or a rival in an uncertain scope may still win', () => {

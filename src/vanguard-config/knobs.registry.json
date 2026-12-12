@@ -2105,6 +2105,17 @@
       "shadcn": "16px"
     },
     {
+      "id": "drawer.sectionGap",
+      "kind": "token",
+      "var": "--vgk-drawer-section-gap",
+      "classic": "8px",
+      "default": "8px",
+      "shadcn": "16px",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      }
+    },
+    {
       "id": "drawer.layoutGap",
       "kind": "token",
       "var": "--vgk-drawer-layout-gap",
@@ -7189,6 +7200,139 @@
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
       }
+    },
+    {
+      "id": "listItem.rowPadding",
+      "kind": "token",
+      "var": "--vgk-list-item-row-padding",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "12px 16px"
+    },
+    {
+      "id": "listItem.rowBorderWidth",
+      "kind": "token",
+      "var": "--vgk-list-item-row-border-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "listItem.rowRadius",
+      "kind": "token",
+      "var": "--vgk-list-item-row-radius",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "listItem.rowMarginBottom",
+      "kind": "token",
+      "var": "--vgk-list-item-row-margin-bottom",
+      "classic": "8px",
+      "default": "8px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "listItem.mediaMinSize",
+      "kind": "token",
+      "var": "--vgk-list-item-media-min-size",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "32px"
+    },
+    {
+      "id": "listItem.mediaBorderWidth",
+      "kind": "token",
+      "var": "--vgk-list-item-media-border-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "listItem.mediaRadius",
+      "kind": "token",
+      "var": "--vgk-list-item-media-radius",
+      "classic": "50%",
+      "default": "50%",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "var(--dl-r-sm)"
+    },
+    {
+      "id": "listItem.mediaGap",
+      "kind": "token",
+      "var": "--vgk-list-item-media-gap",
+      "classic": "8px",
+      "default": "8px",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "10px"
+    },
+    {
+      "id": "listItem.mediaFill",
+      "kind": "token",
+      "var": "--vgk-list-item-media-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "cobrandVar": "--fn-bg-var"
+    },
+    {
+      "id": "listItem.labelSize",
+      "kind": "token",
+      "var": "--vgk-list-item-label-size",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "14px"
+    },
+    {
+      "id": "listItem.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-list-item-label-line-height",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "1.375"
+    },
+    {
+      "id": "listItem.labelWeight",
+      "kind": "token",
+      "var": "--vgk-list-item-label-weight",
+      "classic": "inherit",
+      "default": "inherit",
+      "source": {
+        "file": "src/core/ListItem/ListItem.module.scss"
+      },
+      "shadcn": "500"
     },
     {
       "id": "dateRangePicker.panelRadius",

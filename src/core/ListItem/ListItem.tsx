@@ -86,6 +86,7 @@ export const ListItem = (props: ListItemProps) => {
         <AnimatedConditional condition={type !== 'none'}>
           <div
             data-testid={'iconList'}
+            data-list-item-type={type}
             className={classNames(styles.listItemIcon, selected ? styles.selected : '')}
             style={{
               backgroundColor: iconBackgroundColor,
