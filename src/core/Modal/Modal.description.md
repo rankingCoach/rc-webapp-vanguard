@@ -42,9 +42,9 @@ ModalService.open(<MyModal close={() => {}} />, { /* modal options */ });
 
 ### Accessible dialog and modality
 
-Modal supplies `role="dialog"` in every look. It uses the rendered header title or first visible owned heading as its accessible name. For custom chrome, pass `aria-labelledby` with the title ID or a localized `aria-label`. Explicit names are available in server-rendered HTML.
+Modal supplies `role="dialog"` in every look. Explicit `aria-labelledby` and `aria-label` take precedence. Modal otherwise looks for its owned header or heading and uses its translated `title` or “Dialog” as a fallback. A heading hidden by CSS can still name the dialog. If CSS selects among different titles, pass the active localized title as `aria-label`.
 
-Set `aria-modal` only if the host contains keyboard focus and prevents outside interaction. Modal itself owns the overlay and dismissal behavior. Its ordinary and expanded forms do not contain focus on their own. Compact windows remain interactive alongside the page and always omit `aria-modal`.
+Set `aria-modal` only if the host contains keyboard focus and prevents outside interaction. Vanguard 5.0 Modal provides the overlay and dismissal behavior. It does not trap focus. A built-in focus trap and page inerting are planned for 5.1. Compact windows remain interactive alongside the page and always omit `aria-modal`.
 
 ### Closing a modal with custom chrome
 
