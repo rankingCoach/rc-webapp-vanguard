@@ -22,7 +22,7 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 * EditSocialMediaLinksForm `fieldNames`: each URL Input binds to the host `<Form>` config key through the Form context
   (`field`), so it validates, reports changes and reports its removal to that Form from inside the view. A network with
-  a field name ignores its `fieldBindings` entry.
+  a field name ignores its `fieldBindings` entry and does not call `onUrlChange`, so each change is written once.
 * EditCategories and EditServiceAreasForm `onSearchCancel`: called when the search field drops an uncommitted query on
   blur, so the host can cancel a pending lookup.
 
