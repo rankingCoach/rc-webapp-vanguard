@@ -709,8 +709,10 @@
     --vgk-action-bar-title-weight: 500;
     --vgk-loader-disc-surface: var(--dl-surface);
     --vgk-loader-disc-shadow: var(--dl-sh-pop);
+    --vgk-loading-modal-max-width: min(512px, calc(100vw - 32px));
     --vgk-loading-modal-title-color: var(--dl-fg);
     --vgk-loading-modal-message-color: var(--dl-fg-muted);
+    --vgk-standard-modal-max-width: min(512px, calc(100vw - 32px));
     --vgk-standard-modal-message-color: var(--dl-fg-muted);
     --vgk-confirm-modal-danger-fill: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216 / 60%));
     --vgk-confirm-modal-danger-label: oklch(1 0 0);
