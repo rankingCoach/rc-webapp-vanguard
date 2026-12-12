@@ -196,3 +196,18 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .vanguard-checkbox-container {
+  .vanguard-checkbox {
+    border-style: solid;
+    box-shadow: var(--dl-sh-field);
+  }
+
+  &:not([data-checked]) .vanguard-checkbox {
+    background-color: var(--vgk-check-box-unchecked-fill, transparent);
+  }
+
+  &[data-checked] .vanguard-checkbox [data-slot='styled-svg'] path {
+    fill: var(--n000, var(--vgk-check-box-checked-ink, currentColor));
+  }
+}

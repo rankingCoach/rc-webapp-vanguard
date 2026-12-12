@@ -729,6 +729,8 @@
     --vgk-check-box-border-color: var(--dl-input);
     --vgk-check-box-radius: 4px;
     --vgk-check-box-disabled-border-color: var(--dl-input);
+    --vgk-check-box-unchecked-fill: var(--dl-input-fill);
+    --vgk-check-box-checked-ink: var(--dl-accent-on);
     --vgk-slider-rail-fill: var(--dl-tint);
     --vgk-slider-thumb-size: 16px;
     --vgk-slider-thumb-border-width: 1px;
