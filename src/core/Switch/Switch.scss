@@ -210,8 +210,12 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-swit
   border: 1px solid var(--fn-brd-gl, var(--dl-line));
 
   &:disabled {
-    background-color: var(--button-primary-disabled-background-color, var(--dl-line));
+    background-color: var(--button-primary-disabled-background-color, var(--vgk-switch-unchecked-fill));
     border: 1px solid var(--button-primary-disabled-background-color, var(--dl-line));
+  }
+
+  &:disabled:checked {
+    background-color: var(--button-primary-disabled-background-color, var(--dl-accent));
   }
 
   &:not(:checked, :disabled, :focus-visible) {
