@@ -84,3 +84,14 @@
   padding: $x1_5 0;
   border-bottom: 1px solid var(--fn-divider-gl);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .tableCardMd,
+  .tableCardLg {
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .loadingMoreRow {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+}
