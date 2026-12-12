@@ -1,4 +1,7 @@
+import './DateRangePickerBase.module.scss';
+
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { DateRange, DateRangePickerResp, DateRangeView } from '@vanguard/DateRange/DateRange';
 import { StaticRangeWithDefault } from '@vanguard/DateRangePicker/DateRangePicker.config';
@@ -36,6 +39,9 @@ export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
     date,
     onDateClick,
   } = props;
+  const selectedRangeInk = useIsDefaultVanguardLook()
+    ? 'var(--p500, var(--vanguard-selected-range-ink))'
+    : '--p500';
   const [selectionCount, setSelectionCount] = useState(0);
   const { maxDate, minDate } = props;
   const [value, setValue] = useState<{ startDate: Date | undefined; endDate: Date | undefined }>({
@@ -149,7 +155,7 @@ export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
             <div onClick={() => resetSelectionAndNotify()}>
               <Text
                 replacements={val.replacements}
-                color={isRangeSelected ? '--p500' : undefined}
+                color={isRangeSelected ? selectedRangeInk : undefined}
                 type={TextTypes.textHelp}
               >
                 {val.label}
