@@ -29,7 +29,7 @@ export const ssrCases: Record<string, SsrCase> = {
   TextHighlighted: withChild(),
   RelativeTime: { el: (C) => <C>{new Date(2026, 0, 1)}</C> },
   TextIcon: withChild(),
-  Textarea: props({ value: '' }),
+  Textarea: props({ id: 'readonly-ssr-textarea', value: 'Notes from the server', readonly: true }),
   Button: withChild(),
   Form: withChild(),
   CheckBox: bare(),

@@ -6,8 +6,9 @@
  */
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import React from 'react';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Textarea } from './Textarea';
 
@@ -64,5 +65,46 @@ export const BackdropTracksTextarea: Story = {
     }, SETTLE);
     const mark = backdrop.querySelector('.vanguard-input-mark-red') as HTMLElement;
     await expect(mark.textContent).toBe('www.example.com');
+  },
+};
+
+
+const readonlyValue = 'See www.example.com';
+
+export const ReadonlyTextarea: Story = {
+  args: { label: 'Destination notes', value: readonlyValue, maxLength: 80, onValueChange: fn() },
+  render: (args) => {
+    const namedField = { textFieldProps: { name: 'notes' } };
+    return (
+      <form aria-label="Destination settings">
+        <Textarea {...args} {...namedField} readonly allowBreakLines />
+      </form>
+    );
+  },
+  play: async ({ canvasElement, args }) => {
+    const textarea = visible(canvasElement);
+    const form = within(canvasElement).getByRole<HTMLFormElement>('form', { name: 'Destination settings' });
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+
+    try {
+      for (const look of [null, '', 'shadcn']) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        await browserUserEvent.click(textarea);
+        expect(textarea).toHaveFocus();
+        expect(textarea).toHaveAttribute('readonly');
+        expect(textarea).toBeEnabled();
+        await browserUserEvent.keyboard('{End}{Enter}updated');
+        expect(textarea).toHaveValue(readonlyValue);
+        expect(args.onValueChange).not.toHaveBeenCalled();
+        expect(new FormData(form).get('notes')).toBe(readonlyValue);
+        expect(canvasElement.querySelector('.vanguard-input-counter')).toHaveTextContent(`${readonlyValue.length}/80`);
+        expect(canvasElement.querySelector('.vanguard-input-backdrop .vanguard-input-mark-red')).toHaveTextContent('www.example.com');
+      }
+    } finally {
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
   },
 };
