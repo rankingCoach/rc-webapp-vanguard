@@ -41,7 +41,7 @@ export enum DiscrepancySelectionType {
   DIRECTORY = 'directory',
 }
 
-export type DiscrepancyProps = {
+export type DiscrepancyProps<TServiceAreas extends LocationServiceAreas = LocationServiceAreas> = {
   locationLabel: string;
   directoryLabel: string;
   className?: string;
@@ -56,7 +56,7 @@ export type DiscrepancyProps = {
    * `postClientPresenceLocationsServiceAreasNotMatchCountryByLocationId` request). True disables the directory side
    * and shows the notice. A rejection shows no options, as the failed request did.
    */
-  checkServiceAreasOutsideCountry: (serviceAreas?: LocationServiceAreas) => Promise<boolean>;
+  checkServiceAreasOutsideCountry: (serviceAreas?: TServiceAreas) => Promise<boolean>;
 };
 
 export type DiscrepancyOptions = {
@@ -94,7 +94,9 @@ export const isEmptyDiscrepancyLabel = (labelText: React.ReactNode): boolean => 
   return false;
 };
 
-export const Discrepancy = (props: DiscrepancyProps) => {
+export const Discrepancy = <TServiceAreas extends LocationServiceAreas = LocationServiceAreas>(
+  props: DiscrepancyProps<TServiceAreas>,
+) => {
   const {
     locationLabel,
     directoryLabel,
@@ -491,7 +493,8 @@ export const Discrepancy = (props: DiscrepancyProps) => {
     const serviceAreasOptions: RadioData[] = [];
 
     const serviceAreasOnLocation = divergency.dataOnLocation as LocationServiceAreas | undefined;
-    const serviceAreasOnDirectory = divergency.dataOnDirectory as LocationServiceAreas | undefined;
+    // The divergency kind selects the payload shape. Forward the host's directory model intact.
+    const serviceAreasOnDirectory = divergency.dataOnDirectory as TServiceAreas | undefined;
 
     checkServiceAreasOutsideCountry(serviceAreasOnDirectory).then(
       (hasServiceAreasOutsideCountry) => {
