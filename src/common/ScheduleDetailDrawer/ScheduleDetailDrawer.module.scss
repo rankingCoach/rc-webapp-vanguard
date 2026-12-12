@@ -1,0 +1,109 @@
+@use "@styles/spacings" as *;
+@use "@styles/media-mixins" as *;
+
+// Same shape as every other drawer in the app (see AiVisibilityModelComparisonDrawer): a fixed content width
+// plus `max-width: 100%`. The percentage resolves against DrawerRoot's content wrapper — which carries the
+// drawer's `40px 48px` padding — so the content shrinks with the viewport and the paper never exceeds it.
+// The wrapper owns the edge padding; this drawer adds none of its own.
+.drawer {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+  width: 640px;
+  max-width: 100%;
+}
+
+// Status + kind chips on the left, the task's action buttons on the right — one row that wraps on narrow screens.
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.headerBadges {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x1;
+}
+
+.taskText {
+  white-space: pre-wrap;
+  // Task instructions can contain long unbroken tokens (URLs, ids) — break them instead of widening the drawer.
+  overflow-wrap: anywhere;
+}
+
+.actionRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x1;
+  flex-wrap: wrap;
+}
+
+// ── Fact rows (fixed order, 140px label column, Divider between) ──────────────
+
+.factRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.factRow {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: $x2;
+  padding: $x1_5 0;
+
+  // The value is a flex child; without min-width:0 a long unbroken value (email, completion condition)
+  // refuses to shrink and widens the drawer instead of wrapping.
+  > :not(.factLabel) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// A fixed label column is what makes the fact rows scannable — the widest label ("Completion condition") sets it.
+// Not an $x token on purpose: the spacing scale has no 140px step, and rounding the column to one would change
+// the design value to buy nothing. Named instead, so the number is explained where it is used.
+$factLabelColumnWidth: 140px;
+
+.factLabel {
+  flex-shrink: 0;
+  width: $factLabelColumnWidth;
+}
+
+.provenanceRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x0_5;
+  width: fit-content;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--p500, var(--dl-ring-color, Highlight));
+    outline-offset: 2px;
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+// Narrow screens: the fact label column collapses onto its own line. The drawer's own width needs no override;
+// `max-width: 100%` already shrinks it with the viewport.
+@include media("<900px") {
+  .factRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $x0_25;
+  }
+
+  .factLabel {
+    width: auto;
+  }
+}

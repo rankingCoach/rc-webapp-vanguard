@@ -1,7 +1,11 @@
 import { PageSectionBackground } from '@common/PageSection/PageSection';
 import { Meta, StoryObj } from '@storybook/react';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React from 'react';
+import { expect } from 'storybook/test';
+import feature from './FeatureSection/FeatureSection.module.scss';
+import intro from './IntroSection/IntroSection.module.scss';
 import { LandingPage } from './LandingPage';
 
 const meta: Meta<typeof LandingPage> = {
@@ -90,6 +94,21 @@ export const WithoutIntro: Story = {
   args: {
     ...Default.args,
     intro: undefined,
+  },
+};
+
+export const HostlessCards: Story = {
+  args: { ...Default.args, layout: 'cards', intro: { ...Default.args!.intro!, cardStyle: true } },
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const card = canvasElement.querySelector('.' + intro.item)!;
+    const panel = canvasElement.querySelector('.' + feature.content)!;
+    const styles = readPresetStyles(() => ({
+      fill: getComputedStyle(card).backgroundColor,
+      gradient: getComputedStyle(panel).backgroundImage.startsWith('linear-gradient'),
+    }));
+    expect.soft(styles.shadcnLight).toEqual({ fill: 'oklch(1 0 0)', gradient: true });
+    expect(styles.shadcnDark).toEqual({ fill: 'oklch(0.205 0 0)', gradient: true });
   },
 };
 

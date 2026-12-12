@@ -20,3 +20,9 @@
     margin: 0;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .pill {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+}
