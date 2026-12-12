@@ -9,6 +9,8 @@ import { PageSection, PageSectionWithoutTitle } from '@vanguard/PageSection';
 type PageSectionLayoutProps = Partial<Omit<PageSectionWithoutTitle, 'title' | 'description'>>;
 
 export type PageSectionLoadingProps = {
+  /** Optional host section for page layout policies such as a capped content column. */
+  Section?: React.ComponentType<PageSectionWithoutTitle>;
   title: string;
   description: string;
   imgSize?: 'small' | 'medium' | 'large';
@@ -19,6 +21,7 @@ export type PageSectionLoadingProps = {
 
 export const PageSectionLoading = (props: PageSectionLoadingProps) => {
   const {
+    Section = PageSection,
     testId = 'PageSectionLoading_Container',
     title,
     description,
@@ -57,7 +60,7 @@ export const PageSectionLoading = (props: PageSectionLoadingProps) => {
   }
 
   return (
-    <PageSection testId={testId} {...pageSectionProps}>
+    <Section testId={testId} {...pageSectionProps}>
       <div data-slot={'page-section-loading-content'} className={styles.container}>
         <img data-slot={'page-section-loading-image'} data-size={imgSize} className={classNames(imgClass)} style={imgMarginTop !== undefined ? { marginTop: imgMarginTop } : undefined} src={SvgIcon} alt="loading..." />
         <Text type={titleTypeString} fontWeight={FontWeights.bold}>
@@ -65,6 +68,6 @@ export const PageSectionLoading = (props: PageSectionLoadingProps) => {
         </Text>
         <Text>{description}</Text>
       </div>
-    </PageSection>
+    </Section>
   );
 };
