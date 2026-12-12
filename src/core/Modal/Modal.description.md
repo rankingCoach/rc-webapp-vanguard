@@ -42,8 +42,9 @@ ModalService.open(<MyModal close={() => {}} />, { /* modal options */ });
 
 ### Closing a modal with custom chrome
 
-In the default look, a panel with both a built-in close and a direct
-`ModalHeader` close shows the built-in close. When
+In every look, a panel with both a built-in close and a `ModalHeader` close
+renders the built-in close. Both kinds of close button use the translated
+accessible name “Close”. When
 `hideCloseButtonOnMobile` hides the built-in close, the header close can
 still appear on mobile if the header allows it.
 

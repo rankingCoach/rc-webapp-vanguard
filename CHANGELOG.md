@@ -52,6 +52,11 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   accessible name. The label is trusted markup either way: the tooltip renders its tags and the accessible name is its
   text content (no literal tags).
 
+### Fixed (behaviour change)
+
+* Modal close buttons use the translated accessible name “Close” in every look. When a Modal supplies a built-in close,
+  its header omits the duplicate button. Set `showCloseButton={false}` to keep a custom header close.
+
 ### Fixed
 
 * InfoBox omits the briefly focusable dismiss button when dismissal is not requested.

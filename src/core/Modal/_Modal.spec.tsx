@@ -2,6 +2,8 @@ import { appScreen, cleanup, fireEvent, render } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import { Modal } from '@vanguard/Modal/Modal';
 import React from 'react';
+import { ModalHeader } from './Modalheader/ModalHeader';
+import { within } from '@testing-library/react';
 import { ModalService } from './ModalService';
 import { ModalPresentation } from './ModalRoot/ModalTransition/ModalPresentation';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -67,6 +69,52 @@ describe('Modal backdrop', () => {
 });
 
 describe('Modal close button', () => {
+  test.each([null, '', 'shadcn'])('renders one named close for a composed modal in look %s', async (look) => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    if (look === null) document.body.removeAttribute(attribute);
+    else document.body.setAttribute(attribute, look);
+    vi.stubGlobal('TranslationsData', { Close: 'Schließen' });
+    try {
+      const managed = vi.fn();
+      const header = vi.fn();
+      const { rerender } = render(
+        <Modal onClose={managed} testId="close-owner">
+          <ModalHeader closeFn={header} />
+        </Modal>,
+      );
+      const dialog = within(appScreen.getByTestId('close-owner'));
+      expect(dialog.getAllByRole('button')).toHaveLength(1);
+      expect(dialog.queryByTestId('modal-close-header-cta_button')).not.toBeInTheDocument();
+      await userEvent.click(dialog.getByRole('button', { name: 'Schließen' }));
+      expect(managed).toHaveBeenCalledOnce();
+      expect(header).not.toHaveBeenCalled();
+
+      rerender(
+        <Modal onClose={managed} showCloseButton={false} testId="close-owner">
+          <ModalHeader closeFn={header} />
+        </Modal>,
+      );
+      expect(dialog.getAllByRole('button')).toHaveLength(1);
+      expect(dialog.queryByTestId('modal-close-cta_button')).not.toBeInTheDocument();
+      await userEvent.click(dialog.getByRole('button', { name: 'Schließen' }));
+      expect(header).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  });
+
+  test('retains the close in a nested modal without its own managed close', () => {
+    render(
+      <Modal onClose={vi.fn()} testId="outer-close">
+        <Modal testId="inner-header-close"><ModalHeader closeFn={vi.fn()} /></Modal>
+      </Modal>,
+    );
+    expect(within(appScreen.getByTestId('inner-header-close')).getByRole('button', { name: 'Close' })).toBeVisible();
+  });
+
   test('does not render a close button when onClose is not provided', () => {
     render(
       <Modal>
