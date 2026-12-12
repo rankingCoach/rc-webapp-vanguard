@@ -681,6 +681,56 @@
    }
  }
 
+ // Keep the legacy state selectors' specificity so that the inverted variants still win.
+ body[data-design-language]:where([data-design-language='shadcn']) .button {
+   &:where(.button-default) {
+     background-color: var(--button-default-background-color, transparent);
+     border: $x0_125 solid var(--button-default-border-color, transparent);
+
+     &:hover {
+       background-color: var(--button-default-hover-background-color, transparent);
+       border: $x0_125 solid var(--button-default-hover-border-color, var(--button-default-border-color, transparent));
+     }
+   }
+
+   @each $type, $active-fill, $active-ink, $active-border in (
+     (default, transparent, var(--vgk-button-link-hover-ink, currentColor), transparent),
+     (primary, var(--vgk-button-primary-hover-fill, transparent), var(--vgk-button-primary-hover-ink, currentColor), transparent),
+     (secondary, var(--vgk-button-outline-hover-fill, transparent), var(--vgk-button-outline-hover-ink, currentColor), var(--vgk-button-outline-border, transparent))
+   ) {
+     &:where(.button-#{$type}) {
+       &:active:not(:disabled):not(.disabled) {
+         background-color: var(--button-#{$type}-hover-background-color, $active-fill);
+         border: $x0_125 solid;
+         border-color: var(--button-#{$type}-border-color, $active-border);
+         color: var(--button-#{$type}-hover-text-color, $active-ink);
+       }
+
+       &.disabled,
+       &:disabled {
+         --vanguard-button-disabled-ink: var(--button-#{$type}-disabled-text-color, var(--dl-fg-muted));
+
+         @if $type == primary {
+           color: var(--vanguard-button-disabled-ink);
+         } @else {
+           color: color-mix(in srgb, var(--vanguard-button-disabled-ink) 50%, transparent);
+         }
+
+         .button-text {
+           color: inherit;
+         }
+
+         @if $type == default {
+           background-color: var(--button-default-background-color, transparent);
+         } @else {
+           background-color: rc_transparent(--button-#{$type}-disabled-background-color, 0.5, var(--dl-tint));
+           border: $x0_125 solid var(--button-#{$type}-disabled-border-color, var(--dl-line));
+         }
+       }
+     }
+   }
+ }
+
  // Overlay-only overrides. The first attribute keeps these rules outside the classic stylesheet contract.
  #{$design-language-selector}[data-design-language='shadcn'] .button {
    --vanguard-button-shadcn-height: var(--vgk-button-medium-height, calc(2 * var(--padding-y) + var(--label-height)));
