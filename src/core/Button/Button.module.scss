@@ -592,6 +592,95 @@
  }
 
 
+ // The look selector adds specificity. Keep these fallbacks below the inverted variants' state rules.
+ #{$design-language-selector}:where([data-design-language='shadcn']) :where(.button) {
+   .button-text {
+     color: var(--text-color, var(--dl-fg));
+   }
+
+   .button-text,
+   .button-icon {
+     font-weight: var(--medium, 500);
+   }
+
+   .button-icon,
+   [class^="icon-"] {
+     font-family: var(--icon-font-family, var(--dl-font-sans)) !important;
+   }
+
+   @each $type, $ripple-ink in (
+     default: var(--dl-fg),
+     secondary: var(--dl-fg),
+     primary: var(--dl-surface),
+     shimmer: var(--button-shimmer-text-color, var(--dl-surface))
+   ) {
+     &.button-#{$type} {
+       .material-ink {
+         background-color: rc_transparent(--button-#{$type}-ripple-color, 0.8, $ripple-ink);
+       }
+
+       &.disabled,
+       &:disabled {
+         .button-icon svg path {
+           fill: var(--button-#{$type}-disabled-text-color, var(--dl-fg-muted));
+         }
+       }
+     }
+   }
+
+   @each $type in default, primary, secondary {
+     &.button-#{$type}:active:not(:disabled):not(.disabled) .button-text {
+       color: inherit;
+     }
+   }
+
+   @each $name, $ink in (ado: var(--ado-base, var(--dl-accent)), neutral: var(--fn-fg, var(--dl-fg))) {
+     &.button-default.text-color-#{$name}:not(:disabled):not(.disabled) {
+       --default-text-color: #{$ink};
+       --default-text-hover-color: color-mix(in oklch, var(--default-text-color), var(--dl-pop-shadow-color) 25%);
+     }
+   }
+
+   &.button-shimmer {
+     background-color: var(--button-shimmer-background-color, var(--dl-accent));
+     border: $x0_125 solid var(--button-shimmer-border-color, transparent);
+     color: var(--button-shimmer-text-color, var(--dl-surface));
+
+     .button-text {
+       color: inherit;
+     }
+
+     &:hover,
+     &:active:not(:disabled):not(.disabled) {
+       background-color: var(--button-shimmer-hover-background-color, color-mix(in oklab, var(--dl-accent) 90%, transparent));
+       color: var(--button-shimmer-hover-text-color, var(--dl-surface));
+
+       .button-text {
+         color: inherit;
+       }
+     }
+
+     &:hover {
+       border-color: var(--button-shimmer-hover-border-color, var(--button-shimmer-border-color, transparent));
+     }
+
+     &:active:not(:disabled):not(.disabled) {
+       border-color: var(--button-shimmer-border-color, transparent);
+     }
+
+     &.disabled,
+     &:disabled {
+       background-color: rc_transparent(--button-shimmer-disabled-background-color, 0.5, var(--dl-tint));
+       border: $x0_125 solid var(--button-shimmer-disabled-border-color, var(--dl-line));
+       color: var(--button-shimmer-disabled-text-color, var(--dl-fg-muted));
+
+       .button-text {
+         color: inherit;
+       }
+     }
+   }
+ }
+
  // Overlay-only overrides. The first attribute keeps these rules outside the classic stylesheet contract.
  #{$design-language-selector}[data-design-language='shadcn'] .button {
    --vanguard-button-shadcn-height: var(--vgk-button-medium-height, calc(2 * var(--padding-y) + var(--label-height)));

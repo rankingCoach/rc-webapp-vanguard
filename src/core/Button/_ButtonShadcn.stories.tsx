@@ -283,3 +283,88 @@ export const HostlessInvertedInk = {
     });
   },
 };
+
+export const HostlessButtonStates = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const restoreLook = useLook('shadcn')();
+    return () => {
+      restoreLook();
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <div data-button-state-probe="">
+      <style>{'[data-button-state-probe] * { transition: none !important }'}</style>
+      <Button type={ButtonTypes.shimmer} icon={IconNames.add}>Shimmer</Button>
+      <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Ado link</Button>
+      {[ButtonTypes.default, ButtonTypes.primary, ButtonTypes.secondary, ButtonTypes.shimmer].map((type) => (
+        <Button key={type} type={type} icon={IconNames.add} disabled>{`Disabled ${type}`}</Button>
+      ))}
+      <div style={{
+        '--button-shimmer-background-color': '#123456',
+        '--button-shimmer-text-color': '#abcdef',
+        '--button-shimmer-hover-background-color': '#234567',
+        '--button-shimmer-hover-text-color': '#fedcba',
+        '--button-shimmer-disabled-text-color': '#345678',
+        '--ado-base': '#456789',
+      } as CSSProperties}>
+        <Button type={ButtonTypes.shimmer} icon={IconNames.add}>Hosted shimmer</Button>
+        <Button type={ButtonTypes.shimmer} icon={IconNames.add} disabled>Hosted disabled shimmer</Button>
+        <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Hosted Ado link</Button>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const shimmer = byButton(canvasElement, 'Shimmer');
+    const hosted = byButton(canvasElement, 'Hosted shimmer');
+    const ado = byButton(canvasElement, 'Ado link');
+    const hostedAdo = byButton(canvasElement, 'Hosted Ado link');
+    const disabled = [ButtonTypes.default, ButtonTypes.primary, ButtonTypes.secondary, ButtonTypes.shimmer]
+      .map((type) => byButton(canvasElement, `Disabled ${type}`));
+    const hostedDisabled = byButton(canvasElement, 'Hosted disabled shimmer');
+    const iconPath = (button: HTMLElement) => button.querySelector('[data-slot="icon"] svg path');
+    await waitFor(() => {
+      for (const button of [shimmer, hosted, ...disabled, hostedDisabled]) {
+        expect(iconPath(button)).not.toBeNull();
+      }
+    });
+    const readInk = (button: HTMLElement) => getComputedStyle(label(button)).color;
+    const readIconInk = (button: HTMLElement) => getComputedStyle(iconPath(button)!).fill;
+    const readFace = (button: HTMLElement) => [
+      getComputedStyle(button).backgroundColor, readInk(button), readIconInk(button),
+    ];
+    const read = () => ({
+      shimmer: readFace(shimmer),
+      ado: readInk(ado),
+      disabledInk: disabled.map(readIconInk),
+    });
+    const looks = readPresetStyles(read);
+    expect(looks.shadcnLight).toEqual({
+      shimmer: ['oklch(0.205 0 0)', 'oklch(1 0 0)', 'oklch(1 0 0)'],
+      ado: 'oklch(0.205 0 0)',
+      disabledInk: Array(4).fill('oklch(0.556 0 0)'),
+    });
+    expect(looks.shadcnDark).toEqual({
+      shimmer: ['oklch(0.922 0 0)', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)'],
+      ado: 'oklch(0.922 0 0)',
+      disabledInk: Array(4).fill('oklch(0.708 0 0)'),
+    });
+    const readHosted = () => [readFace(hosted), readIconInk(hostedDisabled), readInk(hostedAdo)];
+    const expectedHosted = [
+      ['rgb(18, 52, 86)', 'rgb(171, 205, 239)', 'rgb(171, 205, 239)'], 'rgb(52, 86, 120)', 'rgb(69, 103, 137)',
+    ];
+    expect(readPresetStyles(readHosted)).toEqual({
+      designLanguageLight: expectedHosted, designLanguageDark: expectedHosted,
+      shadcnLight: expectedHosted, shadcnDark: expectedHosted,
+    });
+    await userEvent.hover(hosted);
+    const expectedHover = ['rgb(35, 69, 103)', 'rgb(254, 220, 186)', 'rgb(254, 220, 186)'];
+    await waitFor(() => {
+      const { shadcnLight, shadcnDark } = readPresetStyles(() => readFace(hosted));
+      expect(shadcnLight).toEqual(expectedHover);
+      expect(shadcnDark).toEqual(expectedHover);
+    });
+    await userEvent.unhover(hosted);
+  },
+};
