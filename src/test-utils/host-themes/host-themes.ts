@@ -41,16 +41,43 @@ const hostSheets: Partial<Record<HostTheme, string>> = {
   directChannelDarkEnabled: directChannelDark,
 };
 
-const storybookThemeSheets = () =>
-  Array.from(document.styleSheets).filter(
-    ({ ownerNode }) =>
-      ownerNode instanceof Element &&
-      (ownerNode.getAttribute('data-vite-dev-id') ?? '').includes('/.storybook/theming.css'),
-  );
+// The stock sheet's owner elements (Vite dev: <style data-vite-dev-id=".../.storybook/theming.css">).
+const stockOwners = () =>
+  Array.from(
+    document.querySelectorAll<HTMLStyleElement | HTMLLinkElement>('style[data-vite-dev-id], link[data-vite-dev-id]'),
+  ).filter((owner) => (owner.getAttribute('data-vite-dev-id') ?? '').includes('/.storybook/theming.css'));
+
+/** A sheet paints only when it exists, is enabled and its owner's media query matches (the toolbar uses "not all"). */
+const applies = (owner: HTMLStyleElement | HTMLLinkElement) => {
+  const media = owner.getAttribute('media');
+  return Boolean(owner.sheet && !owner.sheet.disabled && (!media || matchMedia(media).matches));
+};
+
+// A stock token every theming.css build declares on :root: proof the stock theme reaches the page, not just the sheet.
+const STOCK_PROBE = '--p100';
 
 export type HostThemeOptions = {
   themes?: readonly HostTheme[];
   schemes?: readonly ColorScheme[];
+};
+
+/** Refuses to measure a mode whose sheets are not what it claims: no result is better than a fictional one. */
+const assertApplied = (
+  theme: HostTheme,
+  owners: Array<HTMLStyleElement | HTMLLinkElement>,
+  host: HTMLStyleElement,
+  toolbarTheme: HTMLStyleElement | null,
+) => {
+  const fail = (why: string) => {
+    throw new HostThemeUnavailableError(`${theme}: ${why}`);
+  };
+  if (toolbarTheme && applies(toolbarTheme)) fail('the toolbar host theme still applies');
+  if (theme === 'storybook') {
+    if (!owners.every(applies)) fail('the stock sheet (.storybook/theming.css) is not applied');
+    if (!getComputedStyle(document.documentElement).getPropertyValue(STOCK_PROBE).trim())
+      fail(`the stock token ${STOCK_PROBE} does not reach :root`);
+  } else if (owners.some(applies)) fail('the stock sheet still applies');
+  if (hostSheets[theme] && !(host.isConnected && applies(host))) fail('the host sheet is not applied');
 };
 
 export const readHostThemes = <T>(
@@ -64,13 +91,15 @@ export const readHostThemes = <T>(
   const root = document.documentElement;
   const previousScheme = root.getAttribute('data-color-scheme');
   const previousColorScheme = root.style.colorScheme;
-  const sheets = storybookThemeSheets();
-  if (themes.includes('storybook') && sheets.length === 0) {
+  const owners = stockOwners();
+  if (themes.includes('storybook') && owners.length === 0) {
     throw new HostThemeUnavailableError(
       'The Storybook theme sheet (.storybook/theming.css) is not loaded in this document',
     );
   }
-  const previouslyDisabled = sheets.map((sheet) => sheet.disabled);
+  // The toolbar switches the stock sheet off with media="not all"; the stock pass needs it on (review 48 F4).
+  const saved = owners.map((owner) => ({ owner, media: owner.getAttribute('media'), disabled: owner.sheet?.disabled }));
+  for (const owner of owners) if (!applies(owner) && owner.getAttribute('media')) owner.removeAttribute('media');
   const toolbarTheme = document.querySelector<HTMLStyleElement>('style[data-rc-host-theme]');
   const toolbarMedia = toolbarTheme?.getAttribute('media') ?? null;
   toolbarTheme?.setAttribute('media', 'not all');
@@ -79,10 +108,11 @@ export const readHostThemes = <T>(
   const results: Partial<Record<HostThemeKey, T>> = {};
   try {
     for (const theme of themes) {
-      for (const sheet of sheets) sheet.disabled = theme !== 'storybook';
+      for (const owner of owners) if (owner.sheet) owner.sheet.disabled = theme !== 'storybook';
       host.textContent = hostSheets[theme] ?? '';
       if (host.textContent) document.head.append(host);
       else host.remove();
+      assertApplied(theme, owners, host, toolbarTheme);
       for (const scheme of schemes) {
         applyColorScheme(scheme);
         const key = `${theme}${scheme === 'light' ? 'Light' : 'Dark'}` as HostThemeKey;
@@ -96,9 +126,11 @@ export const readHostThemes = <T>(
     }
   } finally {
     host.remove();
-    sheets.forEach((sheet, index) => {
-      sheet.disabled = previouslyDisabled[index];
-    });
+    for (const { owner, media, disabled } of saved) {
+      if (media === null) owner.removeAttribute('media');
+      else owner.setAttribute('media', media);
+      if (owner.sheet && disabled !== undefined) owner.sheet.disabled = disabled;
+    }
     if (toolbarMedia === null) toolbarTheme?.removeAttribute('media');
     else toolbarTheme?.setAttribute('media', toolbarMedia);
     if (previousScheme === null) root.removeAttribute('data-color-scheme');
