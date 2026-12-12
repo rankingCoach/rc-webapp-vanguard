@@ -55,15 +55,38 @@ const varCalls = (value: string): VarCall[] => {
   return out;
 };
 
-/** Does a selector list apply in the default look (attribute = the default value)? One applicable selector suffices. */
-const appliesInDefault = (selector: string): boolean =>
-  selector.split(',').some((one) => {
-    if (one.includes(`:not([${ATTR}])`)) return false;
-    for (const m of one.matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
-      if (m[1] !== DEFAULT_VALUE) return false;
+/** Split at top-level separators (outside (), [] and quotes). */
+const splitTop = (text: string, sep = ','): string[] => {
+  const out: string[] = [];
+  let depth = 0;
+  let quote = '';
+  let from = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === ']') depth -= 1;
+    else if (ch === sep && depth === 0) {
+      out.push(text.slice(from, i));
+      from = i + 1;
     }
-    return true;
-  });
+  }
+  out.push(text.slice(from));
+  return out.map((part) => part.trim()).filter(Boolean);
+};
+
+/** Does one complex selector apply in the default look (attribute present, value = the default value if given)? */
+const selectorInDefault = (one: string): boolean => {
+  if (one.includes(`:not([${ATTR}])`)) return false;
+  for (const m of one.matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
+    if (m[1] !== DEFAULT_VALUE) return false;
+  }
+  return true;
+};
+/** Does a selector list apply in the default look? One applicable selector suffices. */
+const appliesInDefault = (selector: string): boolean => splitTop(selector).some(selectorInDefault);
 
 type Sheet = { file: string; css: string };
 /** A selector every element inherits from (document root, body, universal), so its custom properties reach all reads. */
@@ -123,20 +146,226 @@ const unresolved = (defs: Map<string, Def[]>, runtime: Set<string>) => {
   return missing;
 };
 
-/** Debt rows `<file> :: <--name>` with counts, for real properties in rules that apply in the default look. */
-const debtOf = (sheets: Sheet[], defs: Map<string, Def[]>, runtime: Set<string>): Map<string, number> => {
-  const missing = unresolved(defs, runtime);
-  const rows = new Map<string, number>();
+/** Specificity [ids, classes|attrs|pseudo-classes, types|pseudo-elements]. */
+type Spec = [number, number, number];
+const addSpec = (a: Spec, b: Spec): Spec => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const cmpSpec = (a: Spec, b: Spec) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
+
+/**
+ * One compound: its matching tokens (alternatives when it holds :is()/:where()), pseudo-element and specificity.
+ * `local`: a CSS-module sheet, whose own classes are hashed per sheet (tokens `.<sheet>|name`); `:global()` unwraps.
+ */
+type Compound = { alternatives: string[][]; pseudoEl: string; spec: Spec };
+const parseCompound = (text: string, local = ''): Compound => {
+  let alternatives: string[][] = [[]];
+  let pseudoEl = '';
+  let spec: Spec = [0, 0, 0];
+  const push = (token: string) => {
+    alternatives = alternatives.map((alt) => [...alt, token]);
+  };
+  let i = 0;
+  const readIdent = () => {
+    const m = /^[\w-]+/.exec(text.slice(i)) ?? [''];
+    i += m[0].length;
+    return m[0];
+  };
+  const readParens = () => {
+    let depth = 0;
+    const from = i;
+    for (; i < text.length; i += 1) {
+      if (text[i] === '(') depth += 1;
+      else if (text[i] === ')' && --depth === 0) {
+        i += 1;
+        break;
+      }
+    }
+    return text.slice(from + 1, i - 1);
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '.' || ch === '#') {
+      i += 1;
+      const name = readIdent();
+      push(ch === '.' && local ? `.${local}|${name}` : ch + name);
+      spec = addSpec(spec, ch === '#' ? [1, 0, 0] : [0, 1, 0]);
+    } else if (ch === '[') {
+      const end = text.indexOf(']', i);
+      push(text.slice(i, end + 1).replace(/["'\s]/g, ''));
+      spec = addSpec(spec, [0, 1, 0]);
+      i = end + 1;
+    } else if (ch === ':') {
+      const element = text[i + 1] === ':';
+      i += element ? 2 : 1;
+      const name = readIdent().toLowerCase();
+      const args = text[i] === '(' ? readParens() : null;
+      if (element || LEGACY_PSEUDO_ELEMENTS.has(name)) {
+        pseudoEl = `::${name}${args === null ? '' : `(${args})`}`;
+        spec = addSpec(spec, [0, 0, 1]);
+      } else if (args !== null && name === 'global') {
+        const inner = parseCompound(args);
+        spec = addSpec(spec, inner.spec);
+        alternatives = alternatives.flatMap((alt) => inner.alternatives.map((opt) => [...alt, ...opt]));
+        pseudoEl ||= inner.pseudoEl;
+      } else if (args !== null && ['not', 'is', 'has', 'where'].includes(name)) {
+        const parts = splitTop(args).map((part) => parseSelector(part, local));
+        if (name !== 'where') {
+          spec = addSpec(
+            spec,
+            parts.map((p) => p.spec).reduce((a, b) => (cmpSpec(a, b) >= 0 ? a : b), [0, 0, 0]),
+          );
+        }
+        // :not() excludes (dropped: an override that skips some variants still covers the rest); :has() is a
+        // requirement the read's element must meet too (kept as a token); :is()/:where() hold alternatives.
+        if (name === 'has') push(`:has(${args.replace(/\s+/g, '')})`);
+        if (name === 'is' || name === 'where') {
+          const options = parts.flatMap((p) => p.alternatives.map((alt) => alt.subject));
+          alternatives = alternatives.flatMap((alt) => options.map((opt) => [...alt, ...opt]));
+        }
+      } else {
+        push(`:${name}${args === null ? '' : `(${args})`}`);
+        spec = addSpec(spec, [0, 1, 0]);
+      }
+    } else if (ch === '*') {
+      i += 1;
+    } else if (/[\w-]/.test(ch)) {
+      push(readIdent().toLowerCase());
+      spec = addSpec(spec, [0, 0, 1]);
+    } else i += 1;
+  }
+  return { alternatives, pseudoEl, spec };
+};
+
+/** Compounds of a complex selector (combinators dropped). */
+const compoundsOf = (selector: string): string[] => {
+  const out: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of selector) {
+    if (ch === '(' || ch === '[') depth += 1;
+    if (ch === ')' || ch === ']') depth -= 1;
+    if (depth === 0 && /[\s>+~]/.test(ch)) {
+      if (current) out.push(current);
+      current = '';
+    } else current += ch;
+  }
+  if (current) out.push(current);
+  return out;
+};
+
+/** A complex selector as the gate matches it: subject tokens, ancestor tokens (root/body scope dropped), specificity. */
+type Parsed = { alternatives: { subject: string[]; ancestors: string[] }[]; pseudoEl: string; spec: Spec };
+const parseSelector = (selector: string, local = ''): Parsed => {
+  const compounds = compoundsOf(selector).map((text) => ({ text, parsed: parseCompound(text, local) }));
+  const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
+  const last = compounds.at(-1);
+  if (!last) return { alternatives: [], pseudoEl: '', spec };
+  const ancestors = compounds
+    .slice(0, -1)
+    // Root/body scope and MUI-owned wrappers (the component's own structural DOM) do not narrow the match.
+    .filter((c) => !GLOBAL_SCOPE.test(c.text) && !c.parsed.alternatives.flat().some((t) => t.startsWith('.Mui')))
+    .flatMap((c) => c.parsed.alternatives[0] ?? []);
+  return {
+    alternatives: last.parsed.alternatives.map((subject) => ({ subject, ancestors })),
+    pseudoEl: last.parsed.pseudoEl,
+    spec,
+  };
+};
+
+/** Shorthand -> longhands an override may set instead (both directions count as the same property). */
+const LONGHANDS: Record<string, string[]> = {
+  background: ['background-color', 'background-image'],
+  border: ['border-color'],
+  outline: ['outline-color'],
+  'border-top': ['border-top-color'],
+  'border-right': ['border-right-color'],
+  'border-bottom': ['border-bottom-color'],
+  'border-left': ['border-left-color'],
+};
+const sameProperty = (a: string, b: string) =>
+  a === b || (LONGHANDS[a]?.includes(b) ?? false) || (LONGHANDS[b]?.includes(a) ?? false);
+
+/** One declaration under one default-look selector. */
+type Entry = {
+  file: string;
+  order: number;
+  prop: string;
+  value: string;
+  selector: string;
+  parsed: Parsed;
+  conditional: boolean;
+};
+const entriesOf = (sheets: Sheet[]): Entry[] => {
+  const out: Entry[] = [];
+  let order = 0;
   for (const { file, css } of sheets) {
     postcss.parse(stripCssComments(css)).walkDecls((decl) => {
+      order += 1;
       if (decl.prop.startsWith('--')) return;
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
-      if (!rule || !appliesInDefault(rule.selector)) return;
-      for (const name of new Set(missing(decl.value, file))) {
-        const key = `${file} :: ${name}`;
-        rows.set(key, (rows.get(key) ?? 0) + 1);
+      if (!rule) return;
+      let conditional = false;
+      for (let node = rule.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
+        if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
+      }
+      for (const one of splitTop(rule.selector)) {
+        if (!selectorInDefault(one)) continue;
+        const selector = one.replace(/\s+/g, ' ');
+        out.push({
+          file,
+          order,
+          prop: decl.prop.toLowerCase(),
+          value: decl.value,
+          selector,
+          parsed: parseSelector(selector, file.endsWith('.module.scss') ? file : ''),
+          conditional: conditional || selector.includes('data-color-scheme'),
+        });
       }
     });
+  }
+  return out;
+};
+
+const subset = (small: string[], big: string[]) => small.every((token) => big.includes(token));
+/** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
+const overrides = (o: Entry, b: Entry): boolean => {
+  if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
+  const sameSheet = o.file === b.file;
+  const bySpec = cmpSpec(o.parsed.spec, b.parsed.spec);
+  if (bySpec < 0 || (bySpec === 0 && !(sameSheet && o.order > b.order))) return false;
+  return b.parsed.alternatives.every((bAlt) =>
+    o.parsed.alternatives.some(
+      (oAlt) => oAlt.subject.length > 0 && subset(oAlt.subject, bAlt.subject) && subset(oAlt.ancestors, bAlt.ancestors),
+    ),
+  );
+};
+
+/**
+ * Debt rows `<file> :: <selector> :: <property> :: <--name>` with counts: a real property, under a selector that applies
+ * in the default look, whose var() chain ends in an undefined name, and that no unconditional default-look override for
+ * the same subject + property (higher specificity, or same specificity later in the same sheet) resolves.
+ */
+const debtOf = (sheets: Sheet[], defs: Map<string, Def[]>, runtime: Set<string>): Map<string, number> => {
+  const missing = unresolved(defs, runtime);
+  const entries = entriesOf(sheets);
+  const resolving = new Map<string, Entry[]>();
+  const reads: { entry: Entry; names: string[] }[] = [];
+  for (const entry of entries) {
+    const names = [...new Set(missing(entry.value, entry.file))];
+    if (names.length) reads.push({ entry, names });
+    else resolving.set(entry.prop, [...(resolving.get(entry.prop) ?? []), entry]);
+  }
+  const shorthandOf = (prop: string) => Object.keys(LONGHANDS).filter((s) => LONGHANDS[s].includes(prop));
+  const rows = new Map<string, number>();
+  for (const { entry, names } of reads) {
+    const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
+      (p) => resolving.get(p) ?? [],
+    );
+    if (candidates.some((o) => overrides(o, entry))) continue;
+    for (const name of names) {
+      const key = `${entry.file} :: ${entry.selector} :: ${entry.prop} :: ${name}`;
+      rows.set(key, (rows.get(key) ?? 0) + 1);
+    }
   }
   return rows;
 };
@@ -181,6 +410,101 @@ describe('hostless fixtures', () => {
     expect([`${VGK}x`, `${DL}hi-fill`, '--modal-width', '--card-motion-y'].some((n) => HOST_NAME.test(n))).toBe(false);
   });
 
+  describe('cascade: a default-look override for the same subject + property clears a base read', () => {
+    const tokens = { file: 'tokens.css', css: `body[${ATTR}] { ${DL}ok: red; }` };
+    const rowsOf = (css: string) => {
+      const sheets = [tokens, { file: 'src/m.scss', css }];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort();
+    };
+
+    test('(a) base read + shadcn override with host-first fallback: cleared', () => {
+      expect(
+        rowsOf(`.panel { background-color: var(--host-bg); }
+                body[${ATTR}='shadcn'] .panel { background-color: var(--host-bg, var(${DL}ok)); }`),
+      ).toEqual([]);
+    });
+
+    test('(b) override on a different property: not cleared', () => {
+      expect(
+        rowsOf(`.card { background-color: var(--host-bg); }
+                body[${ATTR}='shadcn'] .card { color: var(--host-fg, var(${DL}ok)); }`),
+      ).toEqual(['src/m.scss :: .card :: background-color :: --host-bg']);
+    });
+
+    test('(c) override only under the dark scheme: still debt (light)', () => {
+      expect(
+        rowsOf(`.thumb { background-color: var(--host-bg); }
+                :root[data-color-scheme='dark'] body[${ATTR}='shadcn'] .thumb { background-color: var(${DL}ok); }
+                @media (prefers-color-scheme: dark) { body[${ATTR}='shadcn'] .thumb { background-color: var(${DL}ok); } }`),
+      ).toEqual(['src/m.scss :: .thumb :: background-color :: --host-bg']);
+    });
+
+    test('lower specificity, other subject, other pseudo-element, unresolved override: not cleared', () => {
+      expect(
+        rowsOf(`.list .row { color: var(--host-a); }
+                .row { color: var(${DL}ok); }
+                .x { color: var(--host-b); }
+                body[${ATTR}] .y { color: var(${DL}ok); }
+                .sw::before { color: var(--host-c); }
+                body[${ATTR}] .sw { color: var(${DL}ok); }
+                .z { color: var(--host-d); }
+                body[${ATTR}] .z { color: var(--host-e); }`),
+      ).toEqual(
+        [
+          'src/m.scss :: .list .row :: color :: --host-a',
+          'src/m.scss :: .sw::before :: color :: --host-c',
+          'src/m.scss :: .x :: color :: --host-b',
+          'src/m.scss :: .z :: color :: --host-d',
+          'src/m.scss :: body[data-design-language] .z :: color :: --host-e',
+        ].sort(),
+      );
+    });
+
+    test('override reaching the subject through a narrower ancestor chain or :is() alternative, shorthand read: cleared', () => {
+      expect(
+        rowsOf(`.rc-modal .modal-content { background: var(--host-bg); }
+                .rc-modal:not(.full) { }
+                body[${ATTR}='shadcn'] .rc-modal:not(.full) > .modal-content:not(:has(.split)) { background-color: var(${DL}ok); }
+                .field .MuiOutlinedInput-input { color: var(--host-fg); }
+                body[${ATTR}='shadcn'] .field:not(.grey) :is(.MuiOutlinedInput-input, .sections) { color: var(${DL}ok); }`),
+      ).toEqual([]);
+    });
+
+    test('CSS modules: :global() unwraps, local classes never match another sheet, MUI wrapper ancestors are structural', () => {
+      const sheets = [
+        tokens,
+        { file: 'src/g.scss', css: `.MuiDrawer-paper { background-color: var(--host-bg); }` },
+        {
+          file: 'src/d.module.scss',
+          css: `.drawer { background-color: var(--host-bg); }
+                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) > .drawer { background-color: var(${DL}ok); }
+                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) { background-color: var(${DL}ok); }`,
+        },
+        { file: 'src/e.module.scss', css: `.drawer { color: var(--host-fg); }` },
+        { file: 'src/f.module.scss', css: `body[${ATTR}] .drawer { color: var(${DL}ok); }` },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual([
+        // :has(> .drawer) narrows the override: a bare MUI drawer paper stays debt.
+        'src/e.module.scss :: .drawer :: color :: --host-fg',
+        'src/g.scss :: .MuiDrawer-paper :: background-color :: --host-bg',
+      ]);
+    });
+
+    test('same specificity: later rule in the same sheet wins, earlier does not', () => {
+      expect(rowsOf(`.p { color: var(--host-a); } .p { color: var(${DL}ok); }`)).toEqual([]);
+      expect(rowsOf(`.p { color: var(${DL}ok); } .p { color: var(--host-a); }`)).toEqual([
+        'src/m.scss :: .p :: color :: --host-a',
+      ]);
+    });
+
+    test('a selector list keeps one row per default-look selector', () => {
+      expect(rowsOf(`.a, body:not([${ATTR}]) .b, .c { color: var(--host-a); }`)).toEqual([
+        'src/m.scss :: .a :: color :: --host-a',
+        'src/m.scss :: .c :: color :: --host-a',
+      ]);
+    });
+  });
+
   test('chains: literal fallback, own definition, host-only name, invalid definition, runtime name', () => {
     const tokens = {
       file: 'tokens.css',
@@ -200,11 +524,11 @@ describe('hostless fixtures', () => {
     const rows = debtOf(sheets, definitionsOf(sheets), new Set(['--runtime-w']));
     expect([...rows.keys()].sort()).toEqual(
       [
-        'src/a.scss :: --classic-only',
-        'src/a.scss :: --host-a',
-        'src/a.scss :: --host-d',
-        'src/a.scss :: --host-only',
-        'src/b.scss :: --local',
+        'src/a.scss :: .a :: color :: --host-a',
+        'src/a.scss :: .a :: fill :: --classic-only',
+        'src/a.scss :: .a :: outline-color :: --host-only',
+        'src/a.scss :: .a :: stroke :: --host-d',
+        'src/b.scss :: .b :: color :: --local',
       ].sort(),
     );
   });
@@ -278,7 +602,9 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
     }
     const byComponent = new Map<string, { reads: number; names: Map<string, number> }>();
     for (const [key, count] of rows) {
-      const [file, name] = key.split(' :: ');
+      const parts = key.split(' :: ');
+      const file = parts[0];
+      const name = parts.at(-1) as string;
       const component = file
         .replace(/^src\//, '')
         .split('/')
@@ -296,12 +622,14 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
       '# Hostless debt: preset `default` without a host theme (generated)',
       '',
       `Generated by \`HOSTLESS_REPORT=<this file> npx vitest run --project spec src/vanguard-config/_hostless.spec.ts\`.`,
-      `Static scan of ${sheets} stylesheets (generated tokens + every shipped SCSS under src). A row = a real property in a`,
-      'rule that applies in the default look whose var() chain ends in a name nothing in Vanguard defines, with no',
-      'fallback. Light and dark share the rows. Gate: src/vanguard-config/_hostless.spec.ts, debt list',
-      'src/vanguard-config/hostless-debt.json (shrink-only).',
+      `Static scan of ${sheets} stylesheets (generated tokens + every shipped SCSS under src). A row =`,
+      '`<sheet> :: <selector> :: <property> :: <--name>`: a real property, under a selector that applies in the default',
+      'look, whose var() chain ends in a name nothing in Vanguard defines, with no fallback, and that no unconditional',
+      'default-look rule for the same subject + property (higher specificity, or same specificity later in the same sheet)',
+      'overrides with a resolving value. An override only under a colour scheme or @media does not clear a row. Gate:',
+      'src/vanguard-config/_hostless.spec.ts, debt list src/vanguard-config/hostless-debt.json (shrink-only).',
       '',
-      `Totals: ${rows.size} (file, variable) rows, ${[...rows.values()].reduce((a, b) => a + b, 0)} reads, ${sorted.length} components, ${allNames.size} distinct variables.`,
+      `Totals: ${rows.size} (sheet, selector, property, variable) rows, ${[...rows.values()].reduce((a, b) => a + b, 0)} reads, ${sorted.length} components, ${allNames.size} distinct variables.`,
       '',
       '## By component (reads, worst first)',
       '',
