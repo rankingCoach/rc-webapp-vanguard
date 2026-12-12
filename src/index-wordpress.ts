@@ -196,3 +196,21 @@ export { Accordion } from './core/Accordion/Accordion.tsx';
 // CheckBox
 export type { CheckBoxProps } from './wordpress/CheckBox.tsx';
 export { CheckBox } from './wordpress/CheckBox.tsx';
+
+// D21 (5.0): the composable Table/DataTable parts, from their own modules so the WordPress bundle does not take the
+// whole Table. Listed in scripts/wordpress-5.0-additions.json. Kept last: their CSS follows every 4.0 rule.
+export type {
+  DataTableRowsPerPageProps,
+  DataTableSelectionCountProps,
+} from './core/_internal/data-table-controls/DataTableControls';
+export { DataTableRowsPerPage, DataTableSelectionCount } from './core/_internal/data-table-controls/DataTableControls';
+export type { TablePageSummaryProps } from './core/Table/TableFooter/FooterPagination/TablePageSummary';
+export { TablePageSummary } from './core/Table/TableFooter/FooterPagination/TablePageSummary';
+export type {
+  TableToolbarColumnPicker,
+  TableToolbarDownload,
+  TableToolbarOptions,
+  TableToolbarProps,
+  TableToolbarSearch,
+} from './core/Table/TableToolbar/TableToolbar';
+export { TableToolbar } from './core/Table/TableToolbar/TableToolbar';

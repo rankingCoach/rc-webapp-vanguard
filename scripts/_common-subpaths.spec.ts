@@ -222,8 +222,26 @@ describe('common subpaths', () => {
     expect(wordpress.join(' ')).toMatch(/\bSelectOnChange\b/);
   });
 
-  test('the WordPress entry keeps exactly its 4.0 export statements', () => {
+  // D21 (owner, 2026-12-12): WordPress adapts to 5.0. Every statement added to the 4.0 set is listed, with its reason,
+  // in scripts/wordpress-5.0-additions.json; nothing of 4.0 is removed.
+  test('the WordPress entry keeps its 4.0 export statements plus the reviewed 5.0 additions', () => {
     expect(wordpressDrift(root)).toEqual({ added: [], removed: [] });
+  });
+
+  test('the WordPress entry exports the 5.0 table parts and their types', () => {
+    const wordpress = (exportStatements(fs.readFileSync(path.join(root, 'src/index-wordpress.ts'), 'utf8')) as string[]).join(' ');
+    for (const name of [
+      'TablePageSummary',
+      'TablePageSummaryProps',
+      'TableToolbar',
+      'TableToolbarProps',
+      'DataTableRowsPerPage',
+      'DataTableRowsPerPageProps',
+      'DataTableSelectionCount',
+      'DataTableSelectionCountProps',
+    ]) {
+      expect(wordpress, name).toMatch(new RegExp(`\\b${name}\\b`));
+    }
   });
 
   test('export statements are read without comments and with whitespace collapsed', () => {
