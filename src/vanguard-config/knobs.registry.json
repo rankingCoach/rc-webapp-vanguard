@@ -211,6 +211,17 @@
       }
     },
     {
+      "id": "table.rendering",
+      "kind": "behaviour",
+      "classic": "legacy",
+      "default": "legacy",
+      "shadcn": "modern",
+      "source": {
+        "file": "src/core/Table/table-rendering.ts",
+        "match": "useVanguardBehaviour('table.rendering')"
+      }
+    },
+    {
       "id": "pageSectionRecommended.pictureWidth",
       "kind": "prop",
       "component": "PageSectionRecommended",

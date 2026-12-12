@@ -19,6 +19,7 @@ export type VanguardKnobId =
   | 'button.rounded'
   | 'button.hoverIconGrow'
   | 'flatPage.backLink'
+  | 'table.rendering'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
   | 'dl.fontSans'
@@ -1510,6 +1511,7 @@ export interface VanguardComponentDefaults {
 export interface VanguardBehaviourKnobs {
   'button.hoverIconGrow': boolean;
   'flatPage.backLink': boolean;
+  'table.rendering': 'legacy' | 'modern';
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
   'confirmModal.dangerSolid': boolean;
@@ -1519,14 +1521,14 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
   },
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
   },
 } as const;

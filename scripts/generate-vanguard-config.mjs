@@ -163,10 +163,14 @@ const renderTs = (registry) => {
   lines.push('}', '');
   lines.push('/** Behaviour knobs (no prop exists for them). */');
   lines.push('export interface VanguardBehaviourKnobs {');
-  for (const k of behaviours) lines.push(`  ${lit(k.id)}: ${typeof k.classic};`);
-  lines.push('}', '');
-  // an overlay column carries token values only: its props and behaviour are the design-language (`default`) column's
   const pick = (k, column) => (k[column] === undefined ? k.default : k[column]);
+  for (const k of behaviours) {
+    const type = typeof k.classic === 'string'
+      ? union([...new Set(['classic', 'default', ...overlayColumns(registry)].map((column) => pick(k, column)))])
+      : typeof k.classic;
+    lines.push(`  ${lit(k.id)}: ${type};`);
+  }
+  lines.push('}', '');
   const preset = (column) => {
     const out = [];
     // components: only knobs that differ from the in-code default (= the default column)

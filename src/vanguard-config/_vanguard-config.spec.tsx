@@ -83,8 +83,7 @@ describe('resolveVanguardConfig', () => {
 
   test('the TS presets differ exactly in the knobs whose default differs from classic', () => {
     expect(VANGUARD_PRESETS.designLanguage.components).toEqual({});
-    // the shadcn overlay carries token values only: its TS part is the design language's
-    expect(VANGUARD_PRESETS.default).toEqual(VANGUARD_PRESETS.designLanguage);
+    expect(VANGUARD_PRESETS.default.components).toEqual(VANGUARD_PRESETS.designLanguage.components);
     expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
     const behaviourKnobs = registry.knobs.filter((k) => k.kind === 'behaviour');
     expect(VANGUARD_PRESETS.classic.behaviour).toEqual(
@@ -92,6 +91,9 @@ describe('resolveVanguardConfig', () => {
     );
     expect(VANGUARD_PRESETS.designLanguage.behaviour).toEqual(
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.default])),
+    );
+    expect(VANGUARD_PRESETS.default.behaviour).toEqual(
+      Object.fromEntries(behaviourKnobs.map((k) => [k.id, 'shadcn' in k ? k.shadcn : k.default])),
     );
     expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
     expect(VANGUARD_PRESETS.designLanguage.behaviour['flatPage.backLink']).toBe(true);
