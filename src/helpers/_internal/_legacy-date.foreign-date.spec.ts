@@ -33,3 +33,20 @@ it('preserves host Date values and builds a preset after the host swaps Date', (
     vi.unstubAllGlobals();
   }
 });
+
+it('parses a Date subclass that reports its own toStringTag', () => {
+  class HostDate extends Date {
+    get [Symbol.toStringTag]() {
+      return 'HostDate';
+    }
+  }
+
+  expect(parseLegacy(new HostDate(0)).getTime()).toBe(0);
+});
+
+it('treats an object that only claims the Date tag as invalid', () => {
+  const impostor = { [Symbol.toStringTag]: 'Date' };
+
+  expect(Number.isNaN(parseLegacy(impostor).getTime())).toBe(true);
+  expect(isValidDate(impostor as unknown as Date)).toBe(false);
+});
