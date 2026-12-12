@@ -48,6 +48,13 @@ describe('BudgetUsageSlider', () => {
     expect(container.querySelector('[data-budget-range="popular"] [data-slot="popover-trigger"]')).toBeInTheDocument();
   });
 
+  test('keeps a zero-bound typed segment at the start of a negative scale', () => {
+    const { container } = render(
+      <BudgetUsageSlider {...props} scale={{ min: -10, max: 30, segments: [{ min: 0, max: 10, type: 'popular' }] }} />,
+    );
+    expect(container.querySelector('[data-budget-range="popular"]')).toHaveStyle({ left: '0%', width: '0%' });
+  });
+
   test('renders with the untyped range omitted, as in the original range spec', () => {
     render(<BudgetUsageSlider {...props} scale={{ min: 1, max: 30, segments: [{ min: 2, max: 10 }] }} />);
     expect(screen.getByRole('slider')).toBeInTheDocument();
