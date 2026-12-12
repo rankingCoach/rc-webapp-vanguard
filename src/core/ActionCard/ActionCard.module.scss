@@ -23,6 +23,17 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     font-family: var(--text-typeface, var(--dl-font-sans));
   }
 
+  .card:not(.transparent) {
+    box-sizing: border-box;
+    border-radius: var(--vgk-action-card-radius, 8px);
+    border: var(--vgk-action-card-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));
+    box-shadow: var(--vgk-action-card-shadow, none);
+
+    > .card-body {
+      padding: var(--vgk-action-card-body-padding, 16px 16px 16px 24px);
+    }
+  }
+
   .transparent {
     background-color: rc_transparent(--fn-bg, 0.6, var(--dl-surface));
   }

@@ -739,6 +739,10 @@
     --vgk-action-bar-radius: var(--dl-r-xl);
     --vgk-action-bar-fill: var(--dl-surface);
     --vgk-action-bar-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --vgk-action-card-radius: var(--dl-r-xl);
+    --vgk-action-card-border-width: 1px;
+    --vgk-action-card-shadow: var(--dl-sh-card);
+    --vgk-action-card-body-padding: 24px;
     --vgk-action-bar-button-padding-y: 0.5rem;
     --vgk-action-bar-button-height: 36px;
     --vgk-action-bar-title-weight: 500;

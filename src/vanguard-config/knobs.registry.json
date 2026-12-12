@@ -5321,6 +5321,50 @@
       "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
+      "id": "actionCard.radius",
+      "kind": "token",
+      "var": "--vgk-action-card-radius",
+      "classic": "8px",
+      "default": "8px",
+      "source": {
+        "file": "src/core/ActionCard/ActionCard.module.scss"
+      },
+      "shadcn": "var(--dl-r-xl)"
+    },
+    {
+      "id": "actionCard.borderWidth",
+      "kind": "token",
+      "var": "--vgk-action-card-border-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/ActionCard/ActionCard.module.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "actionCard.shadow",
+      "kind": "token",
+      "var": "--vgk-action-card-shadow",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/ActionCard/ActionCard.module.scss"
+      },
+      "shadcn": "var(--dl-sh-card)"
+    },
+    {
+      "id": "actionCard.bodyPadding",
+      "kind": "token",
+      "var": "--vgk-action-card-body-padding",
+      "classic": "16px 16px 16px 24px",
+      "default": "16px 16px 16px 24px",
+      "source": {
+        "file": "src/core/ActionCard/ActionCard.module.scss"
+      },
+      "shadcn": "24px"
+    },
+    {
       "id": "actionBar.phoneInset",
       "kind": "token",
       "var": "--vgk-action-bar-phone-inset",
