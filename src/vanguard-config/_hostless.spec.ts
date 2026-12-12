@@ -141,6 +141,10 @@ const debtOf = (sheets: Sheet[], defs: Map<string, Def[]>, runtime: Set<string>)
   return rows;
 };
 
+/** Fake Vanguard names for fixtures, built by interpolation so the registry's source scanners never see them as reads. */
+const DL = `--${'dl'}-`;
+const VGK = `--${'vgk'}-`;
+
 describe('hostless fixtures', () => {
   test('var() calls: nested functions, fallbacks, empty fallback', () => {
     expect(varCalls('calc(var(--a) + var(--b, 2px)) var(--c,)')).toEqual([
@@ -174,19 +178,19 @@ describe('hostless fixtures', () => {
         HOST_NAME.test(n),
       ),
     ).toBe(true);
-    expect(['--vgk-x', '--dl-hi-fill', '--modal-width', '--card-motion-y'].some((n) => HOST_NAME.test(n))).toBe(false);
+    expect([`${VGK}x`, `${DL}hi-fill`, '--modal-width', '--card-motion-y'].some((n) => HOST_NAME.test(n))).toBe(false);
   });
 
   test('chains: literal fallback, own definition, host-only name, invalid definition, runtime name', () => {
     const tokens = {
       file: 'tokens.css',
-      css: `body[${ATTR}] { --dl-ok: red; --dl-bad: var(--host-only); --dl-alias: var(--dl-ok); }
+      css: `body[${ATTR}] { ${DL}ok: red; ${DL}bad: var(--host-only); ${DL}alias: var(${DL}ok); }
             body:not([${ATTR}]) { --classic-only: red; }`,
     };
     const component = {
       file: 'src/a.scss',
-      css: `.a { color: var(--host-a); background: var(--host-b, #fff); border-color: var(--dl-alias);
-                 outline-color: var(--dl-bad); fill: var(--classic-only); width: var(--runtime-w);
+      css: `.a { color: var(--host-a); background: var(--host-b, #fff); border-color: var(${DL}alias);
+                 outline-color: var(${DL}bad); fill: var(--classic-only); width: var(--runtime-w);
                  stroke: var(--host-c, var(--host-d)); }
             body:not([${ATTR}]) .a { color: var(--host-e); }
             .a .inner { --local: red; caret-color: var(--local); }`,
