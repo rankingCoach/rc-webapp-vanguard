@@ -170,7 +170,7 @@ body[data-design-language='shadcn'] .scroll-shadow {
 .tabs-container.floating {
   @include design-language {
     --vanguard-tabs-selected-fill: var(--button-muted-inverted-on-dark-background-color, var(--vgk-tabs-selected-fill, rgba(255, 255, 255, 0.6)));
-    --vanguard-tabs-selected-ink: var(--button-muted-inverted-on-dark-text-color, var(--vgk-tabs-selected-color, #263349));
+    --vanguard-tabs-selected-ink: var(--button-muted-inverted-on-dark-text-color, var(--vgk-tabs-selected-ink, #263349));
     --vanguard-tabs-selected-blend: var(--button-muted-inverted-blend-mode, var(--vgk-tabs-selected-blend, plus-lighter));
 
     background-color: var(--vgk-tabs-track-fill, transparent);
@@ -190,7 +190,7 @@ body[data-design-language='shadcn'] .scroll-shadow {
       font-weight: var(--vanguard-tabs-selected-weight);
 
       &:focus-visible {
-        outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-color, #0062ff));
+        outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-ring-color, #0062ff));
       }
     }
   }
@@ -201,7 +201,7 @@ body[data-design-language='shadcn'] .scroll-shadow {
     .indicator,
     .tab-list:not(:has(> .indicator)) [data-slot="tab"][aria-selected="true"]::before {
       box-sizing: border-box;
-      border: 1px solid var(--fn-brd-gl, var(--vgk-button-outline-border, var(--dl-line)));
+      border: 1px solid var(--fn-brd-gl, var(--vgk-button-outline-border-color, var(--dl-line)));
     }
   }
 }

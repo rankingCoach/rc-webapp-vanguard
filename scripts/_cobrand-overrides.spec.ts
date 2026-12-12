@@ -142,7 +142,7 @@ test('a same-rule alias can preserve the classic theme color alongside a separat
 });
 
 test.each(['.panel .axis', '.axis'])('finds the knob inherited from .panel on %s', (axis) => {
-  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const ink = `--${'vgk'}-charts-axis-label-ink`;
   const sheets = [
     { file: 'aliases.scss', css: `body[data-design-language] .panel { --local-ink: var(${ink}, red); }` },
     {
@@ -156,7 +156,7 @@ test.each(['.panel .axis', '.axis'])('finds the knob inherited from .panel on %s
     expect.objectContaining({
       file: 'paint.scss',
       property: 'color',
-      knob: 'charts.axisLabelColor',
+      knob: 'charts.axisLabelInk',
       theme: '--fn-fg-light',
     }),
   ]);
@@ -164,7 +164,7 @@ test.each(['.panel .axis', '.axis'])('finds the knob inherited from .panel on %s
 });
 
 test('an inherited alias needs room for its ancestor and cannot replace a local alias', () => {
-  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const ink = `--${'vgk'}-charts-axis-label-ink`;
   const css = `body[data-design-language] .panel { --local-ink: var(${ink}, red); }
     .axis { color: var(--fn-fg-light); }
     body[data-design-language] > .axis { color: var(--local-ink, var(--fn-fg-light)); }
@@ -173,7 +173,7 @@ test('an inherited alias needs room for its ancestor and cannot replace a local 
 });
 
 test.each([' !important', ''])('restoration checks a narrower state with priority %j', (priority) => {
-  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const ink = `--${'vgk'}-charts-axis-label-ink`;
   const selector = 'body[data-design-language] .axis';
   const active = `${selector}[data-state=active]`;
   const sheets = [

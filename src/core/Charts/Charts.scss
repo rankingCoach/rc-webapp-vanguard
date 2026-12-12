@@ -26,7 +26,7 @@
 
     .apexcharts-xaxis-label,
     .apexcharts-yaxis-label {
-      fill: var(--fn-fg-light, var(--vgk-charts-axis-label-color, #506586));
+      fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, #506586));
       font-size: var(--vgk-charts-axis-label-size, 12px);
     }
   }

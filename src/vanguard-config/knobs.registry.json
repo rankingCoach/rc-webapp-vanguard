@@ -2484,9 +2484,9 @@
       }
     },
     {
-      "id": "modal.fullscreenSurface",
+      "id": "modal.fullscreenFill",
       "kind": "token",
-      "var": "--vgk-modal-fullscreen-surface",
+      "var": "--vgk-modal-fullscreen-fill",
       "classic": "transparent",
       "default": "#ffffff",
       "dark": "#18212f",
@@ -2631,9 +2631,9 @@
       "shadcn": "1"
     },
     {
-      "id": "modal.headerTitleColor",
+      "id": "modal.headerTitleInk",
       "kind": "token",
-      "var": "--vgk-modal-header-title-color",
+      "var": "--vgk-modal-header-title-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -2977,9 +2977,9 @@
       "shadcn": "var(--dl-input)"
     },
     {
-      "id": "modal.footerSecondaryColor",
+      "id": "modal.footerSecondaryInk",
       "kind": "token",
-      "var": "--vgk-modal-footer-secondary-color",
+      "var": "--vgk-modal-footer-secondary-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -2990,9 +2990,9 @@
       "shadcn": "var(--dl-fg)"
     },
     {
-      "id": "modal.footerSecondaryHoverColor",
+      "id": "modal.footerSecondaryHoverInk",
       "kind": "token",
-      "var": "--vgk-modal-footer-secondary-hover-color",
+      "var": "--vgk-modal-footer-secondary-hover-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3063,9 +3063,9 @@
       }
     },
     {
-      "id": "textEditDrawer.titleColor",
+      "id": "textEditDrawer.titleInk",
       "kind": "token",
-      "var": "--vgk-text-edit-drawer-title-color",
+      "var": "--vgk-text-edit-drawer-title-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3105,9 +3105,9 @@
       }
     },
     {
-      "id": "textEditDrawer.descriptionColor",
+      "id": "textEditDrawer.descriptionInk",
       "kind": "token",
-      "var": "--vgk-text-edit-drawer-description-color",
+      "var": "--vgk-text-edit-drawer-description-ink",
       "classic": "#506586",
       "default": "#506586",
       "dark": "#b9c5d8",
@@ -3300,9 +3300,9 @@
       "cobrandVar": "--button-default-background-color"
     },
     {
-      "id": "textEditDrawer.cancelColor",
+      "id": "textEditDrawer.cancelInk",
       "kind": "token",
-      "var": "--vgk-text-edit-drawer-cancel-color",
+      "var": "--vgk-text-edit-drawer-cancel-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3323,9 +3323,9 @@
       "cobrandVar": "--button-default-hover-background-color"
     },
     {
-      "id": "textEditDrawer.cancelHoverColor",
+      "id": "textEditDrawer.cancelHoverInk",
       "kind": "token",
-      "var": "--vgk-text-edit-drawer-cancel-hover-color",
+      "var": "--vgk-text-edit-drawer-cancel-hover-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3426,9 +3426,9 @@
       }
     },
     {
-      "id": "infoBox.border",
+      "id": "infoBox.borderWidth",
       "kind": "token",
-      "var": "--vgk-info-box-border",
+      "var": "--vgk-info-box-border-width",
       "classic": "#{$x0_125}",
       "default": "0",
       "source": {
@@ -3571,9 +3571,9 @@
       "shadcn": "20px"
     },
     {
-      "id": "infoBox.titleColor",
+      "id": "infoBox.titleInk",
       "kind": "token",
-      "var": "--vgk-info-box-title-color",
+      "var": "--vgk-info-box-title-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3584,9 +3584,9 @@
       "shadcn": "var(--dl-fg)"
     },
     {
-      "id": "infoBox.descriptionColor",
+      "id": "infoBox.descriptionInk",
       "kind": "token",
-      "var": "--vgk-info-box-description-color",
+      "var": "--vgk-info-box-description-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3824,9 +3824,9 @@
       "shadcn": "500"
     },
     {
-      "id": "alert.textColor",
+      "id": "alert.textInk",
       "kind": "token",
-      "var": "--vgk-alert-text-color",
+      "var": "--vgk-alert-text-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -3858,9 +3858,9 @@
       "shadcn": "20px"
     },
     {
-      "id": "alert.dangerIconColor",
+      "id": "alert.dangerIconInk",
       "kind": "token",
-      "var": "--vgk-alert-danger-icon-color",
+      "var": "--vgk-alert-danger-icon-ink",
       "classic": "#f44034",
       "default": "#f44034",
       "dark": "#ff5242",
@@ -3871,9 +3871,9 @@
       "shadcn": "var(--dl-err-fg)"
     },
     {
-      "id": "alert.warnIconColor",
+      "id": "alert.warnIconInk",
       "kind": "token",
-      "var": "--vgk-alert-warn-icon-color",
+      "var": "--vgk-alert-warn-icon-ink",
       "classic": "#db7d0a",
       "default": "#db7d0a",
       "dark": "#ef8700",
@@ -3883,9 +3883,9 @@
       "cobrandVar": "--w500"
     },
     {
-      "id": "alert.infoIconColor",
+      "id": "alert.infoIconInk",
       "kind": "token",
-      "var": "--vgk-alert-info-icon-color",
+      "var": "--vgk-alert-info-icon-ink",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {
@@ -3894,9 +3894,9 @@
       "cobrandVar": "--p500"
     },
     {
-      "id": "alert.successIconColor",
+      "id": "alert.successIconInk",
       "kind": "token",
-      "var": "--vgk-alert-success-icon-color",
+      "var": "--vgk-alert-success-icon-ink",
       "classic": "#1ba138",
       "default": "#1ba138",
       "dark": "#36c34f",
@@ -3942,9 +3942,9 @@
       ]
     },
     {
-      "id": "progressBar.trackColor",
+      "id": "progressBar.trackFill",
       "kind": "token",
-      "var": "--vgk-progress-bar-track-color",
+      "var": "--vgk-progress-bar-track-fill",
       "classic": "transparent",
       "default": "var(--dl-line)",
       "source": {
@@ -3954,9 +3954,9 @@
       "shadcn": "color-mix(in srgb, var(--dl-accent) 20%, transparent)"
     },
     {
-      "id": "progressBar.indicatorColor",
+      "id": "progressBar.indicatorFill",
       "kind": "token",
-      "var": "--vgk-progress-bar-indicator-color",
+      "var": "--vgk-progress-bar-indicator-fill",
       "classic": "transparent",
       "default": "var(--dl-accent)",
       "source": {
@@ -4223,9 +4223,9 @@
       }
     },
     {
-      "id": "button.defaultFocusColor",
+      "id": "button.defaultFocusRingColor",
       "kind": "token",
-      "var": "--vgk-button-default-focus-color",
+      "var": "--vgk-button-default-focus-ring-color",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -4235,9 +4235,9 @@
       "shadcn": "var(--dl-ring-color)"
     },
     {
-      "id": "button.primaryFocusColor",
+      "id": "button.primaryFocusRingColor",
       "kind": "token",
-      "var": "--vgk-button-primary-focus-color",
+      "var": "--vgk-button-primary-focus-ring-color",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -4247,9 +4247,9 @@
       "shadcn": "var(--dl-ring-color)"
     },
     {
-      "id": "button.secondaryFocusColor",
+      "id": "button.secondaryFocusRingColor",
       "kind": "token",
-      "var": "--vgk-button-secondary-focus-color",
+      "var": "--vgk-button-secondary-focus-ring-color",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -4259,9 +4259,9 @@
       "shadcn": "var(--dl-ring-color)"
     },
     {
-      "id": "button.shimmerFocusColor",
+      "id": "button.shimmerFocusRingColor",
       "kind": "token",
-      "var": "--vgk-button-shimmer-focus-color",
+      "var": "--vgk-button-shimmer-focus-ring-color",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -4271,9 +4271,9 @@
       "shadcn": "var(--dl-ring-color)"
     },
     {
-      "id": "button.mutedFocusColor",
+      "id": "button.mutedFocusRingColor",
       "kind": "token",
-      "var": "--vgk-button-muted-focus-color",
+      "var": "--vgk-button-muted-focus-ring-color",
       "classic": "#0062ff",
       "default": "var(--dl-accent)",
       "source": {
@@ -4437,9 +4437,9 @@
       "shadcn": "var(--dl-tint-on)"
     },
     {
-      "id": "button.outlineBorder",
+      "id": "button.outlineBorderColor",
       "kind": "token",
-      "var": "--vgk-button-outline-border",
+      "var": "--vgk-button-outline-border-color",
       "classic": "transparent",
       "default": "transparent",
       "source": {
@@ -4449,9 +4449,9 @@
       "shadcn": "var(--dl-input)"
     },
     {
-      "id": "button.outlineHoverBorder",
+      "id": "button.outlineHoverBorderColor",
       "kind": "token",
-      "var": "--vgk-button-outline-hover-border",
+      "var": "--vgk-button-outline-hover-border-color",
       "classic": "transparent",
       "default": "transparent",
       "source": {
@@ -4461,9 +4461,9 @@
       "shadcn": "var(--dl-input)"
     },
     {
-      "id": "button.outlineFocusBorder",
+      "id": "button.outlineFocusBorderColor",
       "kind": "token",
-      "var": "--vgk-button-outline-focus-border",
+      "var": "--vgk-button-outline-focus-border-color",
       "classic": "currentColor",
       "default": "currentColor",
       "source": {
@@ -4947,9 +4947,9 @@
       "shadcn": "var(--dl-r-xl)"
     },
     {
-      "id": "actionBar.surface",
+      "id": "actionBar.fill",
       "kind": "token",
-      "var": "--vgk-action-bar-surface",
+      "var": "--vgk-action-bar-fill",
       "classic": "#ffffff",
       "default": "#ffffff",
       "dark": "#18212f",
@@ -5215,9 +5215,9 @@
       }
     },
     {
-      "id": "loader.discSurface",
+      "id": "loader.discFill",
       "kind": "token",
-      "var": "--vgk-loader-disc-surface",
+      "var": "--vgk-loader-disc-fill",
       "classic": "transparent",
       "default": "#ffffff",
       "dark": "#18212f",
@@ -5239,9 +5239,9 @@
       "shadcn": "var(--dl-sh-pop)"
     },
     {
-      "id": "loader.ringOffset",
+      "id": "loader.spinnerOffset",
       "kind": "token",
-      "var": "--vgk-loader-ring-offset",
+      "var": "--vgk-loader-spinner-offset",
       "classic": "20px",
       "default": "18px",
       "source": {
@@ -5249,9 +5249,9 @@
       }
     },
     {
-      "id": "loader.ringSize",
+      "id": "loader.spinnerSize",
       "kind": "token",
-      "var": "--vgk-loader-ring-size",
+      "var": "--vgk-loader-spinner-size",
       "classic": "160px",
       "default": "28px",
       "source": {
@@ -5259,9 +5259,9 @@
       }
     },
     {
-      "id": "loader.ringWidth",
+      "id": "loader.spinnerWidth",
       "kind": "token",
-      "var": "--vgk-loader-ring-width",
+      "var": "--vgk-loader-spinner-width",
       "classic": "0",
       "default": "3px",
       "source": {
@@ -5269,9 +5269,9 @@
       }
     },
     {
-      "id": "loader.ringTrack",
+      "id": "loader.spinnerTrack",
       "kind": "token",
-      "var": "--vgk-loader-ring-track",
+      "var": "--vgk-loader-spinner-track",
       "classic": "transparent",
       "default": "var(--dl-line)",
       "source": {
@@ -5279,9 +5279,9 @@
       }
     },
     {
-      "id": "loader.ringAccent",
+      "id": "loader.spinnerAccent",
       "kind": "token",
-      "var": "--vgk-loader-ring-accent",
+      "var": "--vgk-loader-spinner-accent",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -5289,9 +5289,9 @@
       }
     },
     {
-      "id": "loader.ringRadius",
+      "id": "loader.spinnerRadius",
       "kind": "token",
-      "var": "--vgk-loader-ring-radius",
+      "var": "--vgk-loader-spinner-radius",
       "classic": "80px",
       "default": "50%",
       "source": {
@@ -5299,9 +5299,9 @@
       }
     },
     {
-      "id": "loader.ringShadowOffset",
+      "id": "loader.spinnerShadowOffset",
       "kind": "token",
-      "var": "--vgk-loader-ring-shadow-offset",
+      "var": "--vgk-loader-spinner-shadow-offset",
       "classic": "6px",
       "default": "0",
       "source": {
@@ -5390,9 +5390,9 @@
       }
     },
     {
-      "id": "loadingModal.ringSize",
+      "id": "loadingModal.spinnerSize",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-size",
+      "var": "--vgk-loading-modal-spinner-size",
       "classic": "auto",
       "default": "40px",
       "source": {
@@ -5400,9 +5400,9 @@
       }
     },
     {
-      "id": "loadingModal.ringWidth",
+      "id": "loadingModal.spinnerWidth",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-width",
+      "var": "--vgk-loading-modal-spinner-width",
       "classic": "0",
       "default": "4px",
       "source": {
@@ -5410,9 +5410,9 @@
       }
     },
     {
-      "id": "loadingModal.ringTrack",
+      "id": "loadingModal.spinnerTrack",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-track",
+      "var": "--vgk-loading-modal-spinner-track",
       "classic": "transparent",
       "default": "var(--dl-line)",
       "source": {
@@ -5420,9 +5420,9 @@
       }
     },
     {
-      "id": "loadingModal.ringAccent",
+      "id": "loadingModal.spinnerAccent",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-accent",
+      "var": "--vgk-loading-modal-spinner-accent",
       "classic": "currentColor",
       "default": "var(--dl-accent)",
       "source": {
@@ -5430,9 +5430,9 @@
       }
     },
     {
-      "id": "loadingModal.ringRadius",
+      "id": "loadingModal.spinnerRadius",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-radius",
+      "var": "--vgk-loading-modal-spinner-radius",
       "classic": "0",
       "default": "50%",
       "source": {
@@ -5440,9 +5440,9 @@
       }
     },
     {
-      "id": "loadingModal.ringDuration",
+      "id": "loadingModal.spinnerDuration",
       "kind": "token",
-      "var": "--vgk-loading-modal-ring-duration",
+      "var": "--vgk-loading-modal-spinner-duration",
       "classic": "0s",
       "default": "1s",
       "source": {
@@ -5470,9 +5470,9 @@
       }
     },
     {
-      "id": "loadingModal.titleColor",
+      "id": "loadingModal.titleInk",
       "kind": "token",
-      "var": "--vgk-loading-modal-title-color",
+      "var": "--vgk-loading-modal-title-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -5553,9 +5553,9 @@
       }
     },
     {
-      "id": "loadingModal.messageColor",
+      "id": "loadingModal.messageInk",
       "kind": "token",
-      "var": "--vgk-loading-modal-message-color",
+      "var": "--vgk-loading-modal-message-ink",
       "classic": "#506586",
       "default": "#506586",
       "dark": "#b9c5d8",
@@ -5597,9 +5597,9 @@
       }
     },
     {
-      "id": "standardModal.messageColor",
+      "id": "standardModal.messageInk",
       "kind": "token",
-      "var": "--vgk-standard-modal-message-color",
+      "var": "--vgk-standard-modal-message-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -5731,9 +5731,9 @@
       }
     },
     {
-      "id": "errorModal.messageColor",
+      "id": "errorModal.messageInk",
       "kind": "token",
-      "var": "--vgk-error-modal-message-color",
+      "var": "--vgk-error-modal-message-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -5784,9 +5784,9 @@
       }
     },
     {
-      "id": "errorModal.codeColor",
+      "id": "errorModal.codeInk",
       "kind": "token",
-      "var": "--vgk-error-modal-code-color",
+      "var": "--vgk-error-modal-code-ink",
       "classic": "#869cc0",
       "default": "#869cc0",
       "dark": "#b9c5d8",
@@ -5995,9 +5995,9 @@
       }
     },
     {
-      "id": "charts.axisLabelColor",
+      "id": "charts.axisLabelInk",
       "kind": "token",
-      "var": "--vgk-charts-axis-label-color",
+      "var": "--vgk-charts-axis-label-ink",
       "classic": "#506586",
       "default": "#506586",
       "dark": "#b9c5d8",
@@ -6018,9 +6018,9 @@
       }
     },
     {
-      "id": "switch.checkedColor",
+      "id": "switch.checkedFill",
       "kind": "token",
-      "var": "--vgk-switch-checked-color",
+      "var": "--vgk-switch-checked-fill",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {
@@ -6030,9 +6030,9 @@
       "shadcn": "var(--dl-accent)"
     },
     {
-      "id": "switch.focusColor",
+      "id": "switch.focusRingColor",
       "kind": "token",
-      "var": "--vgk-switch-focus-color",
+      "var": "--vgk-switch-focus-ring-color",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {
@@ -6199,9 +6199,9 @@
       "shadcn": "var(--dl-accent)"
     },
     {
-      "id": "checkBox.checkedHoverColor",
+      "id": "checkBox.checkedHoverFill",
       "kind": "token",
-      "var": "--vgk-check-box-checked-hover-color",
+      "var": "--vgk-check-box-checked-hover-fill",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {
@@ -6541,9 +6541,9 @@
       }
     },
     {
-      "id": "chip.outlinedBorder",
+      "id": "chip.outlinedBorderColor",
       "kind": "token",
-      "var": "--vgk-chip-outlined-border",
+      "var": "--vgk-chip-outlined-border-color",
       "classic": "transparent",
       "default": "transparent",
       "source": {
@@ -6722,9 +6722,9 @@
       "shadcn": "none"
     },
     {
-      "id": "toggleButtonGroup.labelColor",
+      "id": "toggleButtonGroup.labelInk",
       "kind": "token",
-      "var": "--vgk-toggle-button-group-label-color",
+      "var": "--vgk-toggle-button-group-label-ink",
       "classic": "#506586",
       "default": "#506586",
       "dark": "#b9c5d8",
@@ -6747,9 +6747,9 @@
       "shadcn": "var(--dl-tint)"
     },
     {
-      "id": "toggleButtonGroup.hoverColor",
+      "id": "toggleButtonGroup.hoverInk",
       "kind": "token",
-      "var": "--vgk-toggle-button-group-hover-color",
+      "var": "--vgk-toggle-button-group-hover-ink",
       "classic": "#263349",
       "default": "#263349",
       "dark": "#f6f9fc",
@@ -6772,9 +6772,9 @@
       "shadcn": "var(--dl-tint)"
     },
     {
-      "id": "toggleButtonGroup.selectedColor",
+      "id": "toggleButtonGroup.selectedInk",
       "kind": "token",
-      "var": "--vgk-toggle-button-group-selected-color",
+      "var": "--vgk-toggle-button-group-selected-ink",
       "classic": "#263349",
       "default": "var(--dl-selected-fg)",
       "source": {
@@ -6842,9 +6842,9 @@
       "shadcnDark": "oklch(1 0 0 / 4.5%)"
     },
     {
-      "id": "tabs.selectedColor",
+      "id": "tabs.selectedInk",
       "kind": "token",
-      "var": "--vgk-tabs-selected-color",
+      "var": "--vgk-tabs-selected-ink",
       "classic": "#263349",
       "default": "var(--dl-selected-fg)",
       "source": {
@@ -6910,9 +6910,9 @@
       "shadcn": "500"
     },
     {
-      "id": "tabs.selectedFocusColor",
+      "id": "tabs.selectedFocusRingColor",
       "kind": "token",
-      "var": "--vgk-tabs-selected-focus-color",
+      "var": "--vgk-tabs-selected-focus-ring-color",
       "classic": "#0062ff",
       "default": "var(--dl-accent)",
       "source": {
@@ -7389,9 +7389,9 @@
       "shadcnDark": "oklch(0.704 0.191 22.216 / 40%)"
     },
     {
-      "id": "field.ringWidth",
+      "id": "field.focusRingWidth",
       "kind": "token",
-      "var": "--vgk-field-ring-width",
+      "var": "--vgk-field-focus-ring-width",
       "classic": "0px",
       "default": "0px",
       "source": {
@@ -7499,9 +7499,9 @@
       "shadcn": "12px"
     },
     {
-      "id": "field.placeholderColor",
+      "id": "field.placeholderInk",
       "kind": "token",
-      "var": "--vgk-field-placeholder-color",
+      "var": "--vgk-field-placeholder-ink",
       "classic": "var(--dl-fg-muted)",
       "default": "var(--dl-fg-muted)",
       "source": {
@@ -7606,9 +7606,9 @@
       "shadcnDark": "var(--dl-input-fill)"
     },
     {
-      "id": "pagination.selectedColor",
+      "id": "pagination.selectedInk",
       "kind": "token",
-      "var": "--vgk-pagination-selected-color",
+      "var": "--vgk-pagination-selected-ink",
       "classic": "inherit",
       "default": "inherit",
       "source": {
@@ -7650,9 +7650,9 @@
       "shadcn": "var(--vgk-button-outline-hover-fill)"
     },
     {
-      "id": "radioButton.ringSize",
+      "id": "radioButton.outlineSize",
       "kind": "token",
-      "var": "--vgk-radio-button-ring-size",
+      "var": "--vgk-radio-button-outline-size",
       "classic": "#{$x2 + $x0_25}",
       "default": "1.125rem",
       "source": {
@@ -7661,9 +7661,9 @@
       "shadcn": "1rem"
     },
     {
-      "id": "radioButton.ring",
+      "id": "radioButton.outline",
       "kind": "token",
-      "var": "--vgk-radio-button-ring",
+      "var": "--vgk-radio-button-outline",
       "classic": "var(--vanguard-radio-unchecked-border)",
       "default": "var(--vanguard-radio-unchecked-border)",
       "source": {
@@ -7672,9 +7672,9 @@
       "shadcn": "1px solid"
     },
     {
-      "id": "radioButton.ringColor",
+      "id": "radioButton.outlineColor",
       "kind": "token",
-      "var": "--vgk-radio-button-ring-color",
+      "var": "--vgk-radio-button-outline-color",
       "classic": "currentColor",
       "default": "currentColor",
       "source": {
@@ -7706,9 +7706,9 @@
       "shadcn": "radial-gradient(circle, currentColor 0 4px, transparent 4px)"
     },
     {
-      "id": "radioButton.checkedColor",
+      "id": "radioButton.checkedInk",
       "kind": "token",
-      "var": "--vgk-radio-button-checked-color",
+      "var": "--vgk-radio-button-checked-ink",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {
@@ -7718,9 +7718,9 @@
       "shadcn": "var(--dl-accent)"
     },
     {
-      "id": "radioButton.checkedHoverColor",
+      "id": "radioButton.checkedHoverInk",
       "kind": "token",
-      "var": "--vgk-radio-button-checked-hover-color",
+      "var": "--vgk-radio-button-checked-hover-ink",
       "classic": "#006a85",
       "default": "var(--dl-accent)",
       "source": {

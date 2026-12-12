@@ -202,7 +202,7 @@ export type VanguardKnobId =
   | 'modal.footerPhoneButtonPaddingY'
   | 'modal.footerPhoneButtonMinHeight'
   | 'modal.bodyLegacyInset'
-  | 'modal.fullscreenSurface'
+  | 'modal.fullscreenFill'
   | 'modal.fullscreenHeaderPadding'
   | 'modal.fullscreenBodyPadding'
   | 'modal.fullscreenFooterPadding'
@@ -216,7 +216,7 @@ export type VanguardKnobId =
   | 'modal.headerTitleWeight'
   | 'modal.headerTitleSize'
   | 'modal.headerTitleLineHeight'
-  | 'modal.headerTitleColor'
+  | 'modal.headerTitleInk'
   | 'modal.headerDiscDisplay'
   | 'modal.headerDiscPlacement'
   | 'modal.headerDiscFlex'
@@ -248,19 +248,19 @@ export type VanguardKnobId =
   | 'modal.footerSecondaryHoverFill'
   | 'modal.footerSecondaryBorderColor'
   | 'modal.footerSecondaryHoverBorderColor'
-  | 'modal.footerSecondaryColor'
-  | 'modal.footerSecondaryHoverColor'
+  | 'modal.footerSecondaryInk'
+  | 'modal.footerSecondaryHoverInk'
   | 'modal.headerIconCircle'
   | 'textEditDrawer.minHeight'
   | 'textEditDrawer.maxWidth'
   | 'textEditDrawer.titlePadding'
   | 'textEditDrawer.titleFontSize'
   | 'textEditDrawer.titleLineHeight'
-  | 'textEditDrawer.titleColor'
+  | 'textEditDrawer.titleInk'
   | 'textEditDrawer.descriptionPadding'
   | 'textEditDrawer.descriptionFontSize'
   | 'textEditDrawer.descriptionLineHeight'
-  | 'textEditDrawer.descriptionColor'
+  | 'textEditDrawer.descriptionInk'
   | 'textEditDrawer.bodyGap'
   | 'textEditDrawer.bodyPadding'
   | 'textEditDrawer.restorePaddingY'
@@ -279,9 +279,9 @@ export type VanguardKnobId =
   | 'textEditDrawer.actionFontSize'
   | 'textEditDrawer.actionMinHeight'
   | 'textEditDrawer.cancelFill'
-  | 'textEditDrawer.cancelColor'
+  | 'textEditDrawer.cancelInk'
   | 'textEditDrawer.cancelHoverFill'
-  | 'textEditDrawer.cancelHoverColor'
+  | 'textEditDrawer.cancelHoverInk'
   | 'textEditDrawer.mobileWidth'
   | 'textEditDrawer.mobileTitlePadding'
   | 'textEditDrawer.mobileDescriptionPadding'
@@ -291,7 +291,7 @@ export type VanguardKnobId =
   | 'textEditDrawer.mobileActionMinHeight'
   | 'infoBox.minHeight'
   | 'infoBox.padding'
-  | 'infoBox.border'
+  | 'infoBox.borderWidth'
   | 'infoBox.radius'
   | 'infoBox.fill'
   | 'infoBox.shadow'
@@ -305,8 +305,8 @@ export type VanguardKnobId =
   | 'infoBox.titleWeight'
   | 'infoBox.titleFontSize'
   | 'infoBox.titleLineHeight'
-  | 'infoBox.titleColor'
-  | 'infoBox.descriptionColor'
+  | 'infoBox.titleInk'
+  | 'infoBox.descriptionInk'
   | 'infoBox.descriptionFontSize'
   | 'infoBox.descriptionLineHeight'
   | 'infoBox.actionsInset'
@@ -326,16 +326,16 @@ export type VanguardKnobId =
   | 'alert.iconSize'
   | 'alert.iconOffset'
   | 'alert.textWeight'
-  | 'alert.textColor'
+  | 'alert.textInk'
   | 'alert.fontSize'
   | 'alert.lineHeight'
-  | 'alert.dangerIconColor'
-  | 'alert.warnIconColor'
-  | 'alert.infoIconColor'
-  | 'alert.successIconColor'
+  | 'alert.dangerIconInk'
+  | 'alert.warnIconInk'
+  | 'alert.infoIconInk'
+  | 'alert.successIconInk'
   | 'alert.fill'
-  | 'progressBar.trackColor'
-  | 'progressBar.indicatorColor'
+  | 'progressBar.trackFill'
+  | 'progressBar.indicatorFill'
   | 'progressBar.maxHeight'
   | 'progressBar.radius'
   | 'progressBar.indicatorRadius'
@@ -360,11 +360,11 @@ export type VanguardKnobId =
   | 'statusBadge.labelSize'
   | 'statusBadge.labelLineHeight'
   | 'statusBadge.dotSize'
-  | 'button.defaultFocusColor'
-  | 'button.primaryFocusColor'
-  | 'button.secondaryFocusColor'
-  | 'button.shimmerFocusColor'
-  | 'button.mutedFocusColor'
+  | 'button.defaultFocusRingColor'
+  | 'button.primaryFocusRingColor'
+  | 'button.secondaryFocusRingColor'
+  | 'button.shimmerFocusRingColor'
+  | 'button.mutedFocusRingColor'
   | 'button.mutedShadow'
   | 'button.mutedHoverShadow'
   | 'button.mutedBackdropBlur'
@@ -378,9 +378,9 @@ export type VanguardKnobId =
   | 'button.outlineHoverFill'
   | 'button.outlineInk'
   | 'button.outlineHoverInk'
-  | 'button.outlineBorder'
-  | 'button.outlineHoverBorder'
-  | 'button.outlineFocusBorder'
+  | 'button.outlineBorderColor'
+  | 'button.outlineHoverBorderColor'
+  | 'button.outlineFocusBorderColor'
   | 'button.outlineShadow'
   | 'button.mutedFill'
   | 'button.mutedHoverFill'
@@ -423,7 +423,7 @@ export type VanguardKnobId =
   | 'actionBar.gutter'
   | 'actionBar.padding'
   | 'actionBar.radius'
-  | 'actionBar.surface'
+  | 'actionBar.fill'
   | 'actionBar.shadow'
   | 'actionBar.phoneInset'
   | 'actionBar.messageGap'
@@ -448,15 +448,15 @@ export type VanguardKnobId =
   | 'loader.veilFadeDelay'
   | 'loader.discSize'
   | 'loader.discRadius'
-  | 'loader.discSurface'
+  | 'loader.discFill'
   | 'loader.discShadow'
-  | 'loader.ringOffset'
-  | 'loader.ringSize'
-  | 'loader.ringWidth'
-  | 'loader.ringTrack'
-  | 'loader.ringAccent'
-  | 'loader.ringRadius'
-  | 'loader.ringShadowOffset'
+  | 'loader.spinnerOffset'
+  | 'loader.spinnerSize'
+  | 'loader.spinnerWidth'
+  | 'loader.spinnerTrack'
+  | 'loader.spinnerAccent'
+  | 'loader.spinnerRadius'
+  | 'loader.spinnerShadowOffset'
   | 'loader.reducedMotionDuration'
   | 'loadingModal.maxWidth'
   | 'loadingModal.bodyPadding'
@@ -465,15 +465,15 @@ export type VanguardKnobId =
   | 'loadingModal.indicatorMinWidth'
   | 'loadingModal.indicatorMinHeight'
   | 'loadingModal.indicatorMargin'
-  | 'loadingModal.ringSize'
-  | 'loadingModal.ringWidth'
-  | 'loadingModal.ringTrack'
-  | 'loadingModal.ringAccent'
-  | 'loadingModal.ringRadius'
-  | 'loadingModal.ringDuration'
+  | 'loadingModal.spinnerSize'
+  | 'loadingModal.spinnerWidth'
+  | 'loadingModal.spinnerTrack'
+  | 'loadingModal.spinnerAccent'
+  | 'loadingModal.spinnerRadius'
+  | 'loadingModal.spinnerDuration'
   | 'loadingModal.imageDisplay'
   | 'loadingModal.reducedMotionDuration'
-  | 'loadingModal.titleColor'
+  | 'loadingModal.titleInk'
   | 'loadingModal.titleWeight'
   | 'loadingModal.titleMarginTop'
   | 'loadingModal.titleSize'
@@ -481,11 +481,11 @@ export type VanguardKnobId =
   | 'loadingModal.emptyTitleDisplay'
   | 'loadingModal.messageSize'
   | 'loadingModal.messageLineHeight'
-  | 'loadingModal.messageColor'
+  | 'loadingModal.messageInk'
   | 'standardModal.maxWidth'
   | 'standardModal.messageSize'
   | 'standardModal.messageLineHeight'
-  | 'standardModal.messageColor'
+  | 'standardModal.messageInk'
   | 'standardModal.messageAlign'
   | 'confirmModal.dangerFill'
   | 'confirmModal.dangerLabel'
@@ -497,12 +497,12 @@ export type VanguardKnobId =
   | 'errorModal.imageDisplay'
   | 'errorModal.messageSize'
   | 'errorModal.messageLineHeight'
-  | 'errorModal.messageColor'
+  | 'errorModal.messageInk'
   | 'errorModal.messageAlign'
   | 'errorModal.codeMargin'
   | 'errorModal.codeSize'
   | 'errorModal.codeLineHeight'
-  | 'errorModal.codeColor'
+  | 'errorModal.codeInk'
   | 'editModal.bodyChildInset'
   | 'confirmModal.dangerSolid'
   | 'charts.seriesOneColor'
@@ -520,10 +520,10 @@ export type VanguardKnobId =
   | 'charts.seriesFourColor'
   | 'charts.seriesFiveColor'
   | 'charts.gridStroke'
-  | 'charts.axisLabelColor'
+  | 'charts.axisLabelInk'
   | 'charts.axisLabelSize'
-  | 'switch.checkedColor'
-  | 'switch.focusColor'
+  | 'switch.checkedFill'
+  | 'switch.focusRingColor'
   | 'switch.focusRing'
   | 'switch.smallHeight'
   | 'switch.smallWidth'
@@ -538,7 +538,7 @@ export type VanguardKnobId =
   | 'checkBox.contentRadius'
   | 'checkBox.largeSize'
   | 'checkBox.accent'
-  | 'checkBox.checkedHoverColor'
+  | 'checkBox.checkedHoverFill'
   | 'checkBox.borderWidth'
   | 'checkBox.borderColor'
   | 'checkBox.radius'
@@ -568,7 +568,7 @@ export type VanguardKnobId =
   | 'chip.labelInlinePadding'
   | 'chip.labelWeight'
   | 'chip.radius'
-  | 'chip.outlinedBorder'
+  | 'chip.outlinedBorderColor'
   | 'chip.outlinedFill'
   | 'chip.filledFill'
   | 'chip.clickableFill'
@@ -584,23 +584,23 @@ export type VanguardKnobId =
   | 'toggleButtonGroup.trackFill'
   | 'toggleButtonGroup.trackShadow'
   | 'toggleButtonGroup.trackBlur'
-  | 'toggleButtonGroup.labelColor'
+  | 'toggleButtonGroup.labelInk'
   | 'toggleButtonGroup.hoverFill'
-  | 'toggleButtonGroup.hoverColor'
+  | 'toggleButtonGroup.hoverInk'
   | 'toggleButtonGroup.selectedFill'
-  | 'toggleButtonGroup.selectedColor'
+  | 'toggleButtonGroup.selectedInk'
   | 'toggleButtonGroup.selectedWeight'
   | 'toggleButtonGroup.focusRing'
   | 'toggleButtonGroup.trackRadius'
   | 'toggleButtonGroup.itemRadius'
   | 'tabs.selectedFill'
-  | 'tabs.selectedColor'
+  | 'tabs.selectedInk'
   | 'tabs.selectedBlend'
   | 'tabs.trackFill'
   | 'tabs.trackShadow'
   | 'tabs.trackBlur'
   | 'tabs.selectedWeight'
-  | 'tabs.selectedFocusColor'
+  | 'tabs.selectedFocusRingColor'
   | 'tabs.trackPadding'
   | 'tabs.trackRadius'
   | 'tabs.triggerMinHeight'
@@ -642,7 +642,7 @@ export type VanguardKnobId =
   | 'field.disabledBorderColor'
   | 'field.focusRingColor'
   | 'field.errorRingColor'
-  | 'field.ringWidth'
+  | 'field.focusRingWidth'
   | 'field.height'
   | 'field.smallHeight'
   | 'field.multilineMinHeight'
@@ -652,7 +652,7 @@ export type VanguardKnobId =
   | 'field.mobileLineHeight'
   | 'field.paddingBlock'
   | 'field.paddingInline'
-  | 'field.placeholderColor'
+  | 'field.placeholderInk'
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
@@ -662,17 +662,17 @@ export type VanguardKnobId =
   | 'pagination.itemRadius'
   | 'pagination.hoverFill'
   | 'pagination.selectedFill'
-  | 'pagination.selectedColor'
+  | 'pagination.selectedInk'
   | 'pagination.selectedBorder'
   | 'pagination.selectedShadow'
   | 'pagination.selectedHoverFill'
-  | 'radioButton.ringSize'
-  | 'radioButton.ring'
-  | 'radioButton.ringColor'
+  | 'radioButton.outlineSize'
+  | 'radioButton.outline'
+  | 'radioButton.outlineColor'
   | 'radioButton.checkedBorder'
   | 'radioButton.checkedDot'
-  | 'radioButton.checkedColor'
-  | 'radioButton.checkedHoverColor'
+  | 'radioButton.checkedInk'
+  | 'radioButton.checkedHoverInk'
   | 'radioButton.focusRing'
   | 'overlaySurfaces.borderColor'
   | 'popover.radius'
@@ -915,7 +915,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.footerPhoneButtonPaddingY': '--vgk-modal-footer-phone-button-padding-y',
   'modal.footerPhoneButtonMinHeight': '--vgk-modal-footer-phone-button-min-height',
   'modal.bodyLegacyInset': '--vgk-modal-body-legacy-inset',
-  'modal.fullscreenSurface': '--vgk-modal-fullscreen-surface',
+  'modal.fullscreenFill': '--vgk-modal-fullscreen-fill',
   'modal.fullscreenHeaderPadding': '--vgk-modal-fullscreen-header-padding',
   'modal.fullscreenBodyPadding': '--vgk-modal-fullscreen-body-padding',
   'modal.fullscreenFooterPadding': '--vgk-modal-fullscreen-footer-padding',
@@ -929,7 +929,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.headerTitleWeight': '--vgk-modal-header-title-weight',
   'modal.headerTitleSize': '--vgk-modal-header-title-size',
   'modal.headerTitleLineHeight': '--vgk-modal-header-title-line-height',
-  'modal.headerTitleColor': '--vgk-modal-header-title-color',
+  'modal.headerTitleInk': '--vgk-modal-header-title-ink',
   'modal.headerDiscDisplay': '--vgk-modal-header-disc-display',
   'modal.headerDiscPlacement': '--vgk-modal-header-disc-placement',
   'modal.headerDiscFlex': '--vgk-modal-header-disc-flex',
@@ -961,18 +961,18 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.footerSecondaryHoverFill': '--vgk-modal-footer-secondary-hover-fill',
   'modal.footerSecondaryBorderColor': '--vgk-modal-footer-secondary-border-color',
   'modal.footerSecondaryHoverBorderColor': '--vgk-modal-footer-secondary-hover-border-color',
-  'modal.footerSecondaryColor': '--vgk-modal-footer-secondary-color',
-  'modal.footerSecondaryHoverColor': '--vgk-modal-footer-secondary-hover-color',
+  'modal.footerSecondaryInk': '--vgk-modal-footer-secondary-ink',
+  'modal.footerSecondaryHoverInk': '--vgk-modal-footer-secondary-hover-ink',
   'textEditDrawer.minHeight': '--vgk-text-edit-drawer-min-height',
   'textEditDrawer.maxWidth': '--vgk-text-edit-drawer-max-width',
   'textEditDrawer.titlePadding': '--vgk-text-edit-drawer-title-padding',
   'textEditDrawer.titleFontSize': '--vgk-text-edit-drawer-title-font-size',
   'textEditDrawer.titleLineHeight': '--vgk-text-edit-drawer-title-line-height',
-  'textEditDrawer.titleColor': '--vgk-text-edit-drawer-title-color',
+  'textEditDrawer.titleInk': '--vgk-text-edit-drawer-title-ink',
   'textEditDrawer.descriptionPadding': '--vgk-text-edit-drawer-description-padding',
   'textEditDrawer.descriptionFontSize': '--vgk-text-edit-drawer-description-font-size',
   'textEditDrawer.descriptionLineHeight': '--vgk-text-edit-drawer-description-line-height',
-  'textEditDrawer.descriptionColor': '--vgk-text-edit-drawer-description-color',
+  'textEditDrawer.descriptionInk': '--vgk-text-edit-drawer-description-ink',
   'textEditDrawer.bodyGap': '--vgk-text-edit-drawer-body-gap',
   'textEditDrawer.bodyPadding': '--vgk-text-edit-drawer-body-padding',
   'textEditDrawer.restorePaddingY': '--vgk-text-edit-drawer-restore-padding-y',
@@ -991,9 +991,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.actionFontSize': '--vgk-text-edit-drawer-action-font-size',
   'textEditDrawer.actionMinHeight': '--vgk-text-edit-drawer-action-min-height',
   'textEditDrawer.cancelFill': '--vgk-text-edit-drawer-cancel-fill',
-  'textEditDrawer.cancelColor': '--vgk-text-edit-drawer-cancel-color',
+  'textEditDrawer.cancelInk': '--vgk-text-edit-drawer-cancel-ink',
   'textEditDrawer.cancelHoverFill': '--vgk-text-edit-drawer-cancel-hover-fill',
-  'textEditDrawer.cancelHoverColor': '--vgk-text-edit-drawer-cancel-hover-color',
+  'textEditDrawer.cancelHoverInk': '--vgk-text-edit-drawer-cancel-hover-ink',
   'textEditDrawer.mobileWidth': '--vgk-text-edit-drawer-mobile-width',
   'textEditDrawer.mobileTitlePadding': '--vgk-text-edit-drawer-mobile-title-padding',
   'textEditDrawer.mobileDescriptionPadding': '--vgk-text-edit-drawer-mobile-description-padding',
@@ -1003,7 +1003,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textEditDrawer.mobileActionMinHeight': '--vgk-text-edit-drawer-mobile-action-min-height',
   'infoBox.minHeight': '--vgk-info-box-min-height',
   'infoBox.padding': '--vgk-info-box-padding',
-  'infoBox.border': '--vgk-info-box-border',
+  'infoBox.borderWidth': '--vgk-info-box-border-width',
   'infoBox.radius': '--vgk-info-box-radius',
   'infoBox.fill': '--vgk-info-box-fill',
   'infoBox.shadow': '--vgk-info-box-shadow',
@@ -1017,8 +1017,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'infoBox.titleWeight': '--vgk-info-box-title-weight',
   'infoBox.titleFontSize': '--vgk-info-box-title-font-size',
   'infoBox.titleLineHeight': '--vgk-info-box-title-line-height',
-  'infoBox.titleColor': '--vgk-info-box-title-color',
-  'infoBox.descriptionColor': '--vgk-info-box-description-color',
+  'infoBox.titleInk': '--vgk-info-box-title-ink',
+  'infoBox.descriptionInk': '--vgk-info-box-description-ink',
   'infoBox.descriptionFontSize': '--vgk-info-box-description-font-size',
   'infoBox.descriptionLineHeight': '--vgk-info-box-description-line-height',
   'infoBox.actionsInset': '--vgk-info-box-actions-inset',
@@ -1037,16 +1037,16 @@ export const VANGUARD_TOKEN_KNOBS = {
   'alert.iconSize': '--vgk-alert-icon-size',
   'alert.iconOffset': '--vgk-alert-icon-offset',
   'alert.textWeight': '--vgk-alert-text-weight',
-  'alert.textColor': '--vgk-alert-text-color',
+  'alert.textInk': '--vgk-alert-text-ink',
   'alert.fontSize': '--vgk-alert-font-size',
   'alert.lineHeight': '--vgk-alert-line-height',
-  'alert.dangerIconColor': '--vgk-alert-danger-icon-color',
-  'alert.warnIconColor': '--vgk-alert-warn-icon-color',
-  'alert.infoIconColor': '--vgk-alert-info-icon-color',
-  'alert.successIconColor': '--vgk-alert-success-icon-color',
+  'alert.dangerIconInk': '--vgk-alert-danger-icon-ink',
+  'alert.warnIconInk': '--vgk-alert-warn-icon-ink',
+  'alert.infoIconInk': '--vgk-alert-info-icon-ink',
+  'alert.successIconInk': '--vgk-alert-success-icon-ink',
   'alert.fill': '--vgk-alert-fill',
-  'progressBar.trackColor': '--vgk-progress-bar-track-color',
-  'progressBar.indicatorColor': '--vgk-progress-bar-indicator-color',
+  'progressBar.trackFill': '--vgk-progress-bar-track-fill',
+  'progressBar.indicatorFill': '--vgk-progress-bar-indicator-fill',
   'progressBar.maxHeight': '--vgk-progress-bar-max-height',
   'progressBar.radius': '--vgk-progress-bar-radius',
   'progressBar.indicatorRadius': '--vgk-progress-bar-indicator-radius',
@@ -1071,11 +1071,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'statusBadge.labelSize': '--vgk-status-badge-label-size',
   'statusBadge.labelLineHeight': '--vgk-status-badge-label-line-height',
   'statusBadge.dotSize': '--vgk-status-badge-dot-size',
-  'button.defaultFocusColor': '--vgk-button-default-focus-color',
-  'button.primaryFocusColor': '--vgk-button-primary-focus-color',
-  'button.secondaryFocusColor': '--vgk-button-secondary-focus-color',
-  'button.shimmerFocusColor': '--vgk-button-shimmer-focus-color',
-  'button.mutedFocusColor': '--vgk-button-muted-focus-color',
+  'button.defaultFocusRingColor': '--vgk-button-default-focus-ring-color',
+  'button.primaryFocusRingColor': '--vgk-button-primary-focus-ring-color',
+  'button.secondaryFocusRingColor': '--vgk-button-secondary-focus-ring-color',
+  'button.shimmerFocusRingColor': '--vgk-button-shimmer-focus-ring-color',
+  'button.mutedFocusRingColor': '--vgk-button-muted-focus-ring-color',
   'button.mutedShadow': '--vgk-button-muted-shadow',
   'button.mutedHoverShadow': '--vgk-button-muted-hover-shadow',
   'button.mutedBackdropBlur': '--vgk-button-muted-backdrop-blur',
@@ -1089,9 +1089,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.outlineHoverFill': '--vgk-button-outline-hover-fill',
   'button.outlineInk': '--vgk-button-outline-ink',
   'button.outlineHoverInk': '--vgk-button-outline-hover-ink',
-  'button.outlineBorder': '--vgk-button-outline-border',
-  'button.outlineHoverBorder': '--vgk-button-outline-hover-border',
-  'button.outlineFocusBorder': '--vgk-button-outline-focus-border',
+  'button.outlineBorderColor': '--vgk-button-outline-border-color',
+  'button.outlineHoverBorderColor': '--vgk-button-outline-hover-border-color',
+  'button.outlineFocusBorderColor': '--vgk-button-outline-focus-border-color',
   'button.outlineShadow': '--vgk-button-outline-shadow',
   'button.mutedFill': '--vgk-button-muted-fill',
   'button.mutedHoverFill': '--vgk-button-muted-hover-fill',
@@ -1134,7 +1134,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'actionBar.gutter': '--vgk-action-bar-gutter',
   'actionBar.padding': '--vgk-action-bar-padding',
   'actionBar.radius': '--vgk-action-bar-radius',
-  'actionBar.surface': '--vgk-action-bar-surface',
+  'actionBar.fill': '--vgk-action-bar-fill',
   'actionBar.shadow': '--vgk-action-bar-shadow',
   'actionBar.phoneInset': '--vgk-action-bar-phone-inset',
   'actionBar.messageGap': '--vgk-action-bar-message-gap',
@@ -1159,15 +1159,15 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loader.veilFadeDelay': '--vgk-loader-veil-fade-delay',
   'loader.discSize': '--vgk-loader-disc-size',
   'loader.discRadius': '--vgk-loader-disc-radius',
-  'loader.discSurface': '--vgk-loader-disc-surface',
+  'loader.discFill': '--vgk-loader-disc-fill',
   'loader.discShadow': '--vgk-loader-disc-shadow',
-  'loader.ringOffset': '--vgk-loader-ring-offset',
-  'loader.ringSize': '--vgk-loader-ring-size',
-  'loader.ringWidth': '--vgk-loader-ring-width',
-  'loader.ringTrack': '--vgk-loader-ring-track',
-  'loader.ringAccent': '--vgk-loader-ring-accent',
-  'loader.ringRadius': '--vgk-loader-ring-radius',
-  'loader.ringShadowOffset': '--vgk-loader-ring-shadow-offset',
+  'loader.spinnerOffset': '--vgk-loader-spinner-offset',
+  'loader.spinnerSize': '--vgk-loader-spinner-size',
+  'loader.spinnerWidth': '--vgk-loader-spinner-width',
+  'loader.spinnerTrack': '--vgk-loader-spinner-track',
+  'loader.spinnerAccent': '--vgk-loader-spinner-accent',
+  'loader.spinnerRadius': '--vgk-loader-spinner-radius',
+  'loader.spinnerShadowOffset': '--vgk-loader-spinner-shadow-offset',
   'loader.reducedMotionDuration': '--vgk-loader-reduced-motion-duration',
   'loadingModal.maxWidth': '--vgk-loading-modal-max-width',
   'loadingModal.bodyPadding': '--vgk-loading-modal-body-padding',
@@ -1176,15 +1176,15 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loadingModal.indicatorMinWidth': '--vgk-loading-modal-indicator-min-width',
   'loadingModal.indicatorMinHeight': '--vgk-loading-modal-indicator-min-height',
   'loadingModal.indicatorMargin': '--vgk-loading-modal-indicator-margin',
-  'loadingModal.ringSize': '--vgk-loading-modal-ring-size',
-  'loadingModal.ringWidth': '--vgk-loading-modal-ring-width',
-  'loadingModal.ringTrack': '--vgk-loading-modal-ring-track',
-  'loadingModal.ringAccent': '--vgk-loading-modal-ring-accent',
-  'loadingModal.ringRadius': '--vgk-loading-modal-ring-radius',
-  'loadingModal.ringDuration': '--vgk-loading-modal-ring-duration',
+  'loadingModal.spinnerSize': '--vgk-loading-modal-spinner-size',
+  'loadingModal.spinnerWidth': '--vgk-loading-modal-spinner-width',
+  'loadingModal.spinnerTrack': '--vgk-loading-modal-spinner-track',
+  'loadingModal.spinnerAccent': '--vgk-loading-modal-spinner-accent',
+  'loadingModal.spinnerRadius': '--vgk-loading-modal-spinner-radius',
+  'loadingModal.spinnerDuration': '--vgk-loading-modal-spinner-duration',
   'loadingModal.imageDisplay': '--vgk-loading-modal-image-display',
   'loadingModal.reducedMotionDuration': '--vgk-loading-modal-reduced-motion-duration',
-  'loadingModal.titleColor': '--vgk-loading-modal-title-color',
+  'loadingModal.titleInk': '--vgk-loading-modal-title-ink',
   'loadingModal.titleWeight': '--vgk-loading-modal-title-weight',
   'loadingModal.titleMarginTop': '--vgk-loading-modal-title-margin-top',
   'loadingModal.titleSize': '--vgk-loading-modal-title-size',
@@ -1192,11 +1192,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'loadingModal.emptyTitleDisplay': '--vgk-loading-modal-empty-title-display',
   'loadingModal.messageSize': '--vgk-loading-modal-message-size',
   'loadingModal.messageLineHeight': '--vgk-loading-modal-message-line-height',
-  'loadingModal.messageColor': '--vgk-loading-modal-message-color',
+  'loadingModal.messageInk': '--vgk-loading-modal-message-ink',
   'standardModal.maxWidth': '--vgk-standard-modal-max-width',
   'standardModal.messageSize': '--vgk-standard-modal-message-size',
   'standardModal.messageLineHeight': '--vgk-standard-modal-message-line-height',
-  'standardModal.messageColor': '--vgk-standard-modal-message-color',
+  'standardModal.messageInk': '--vgk-standard-modal-message-ink',
   'standardModal.messageAlign': '--vgk-standard-modal-message-align',
   'confirmModal.dangerFill': '--vgk-confirm-modal-danger-fill',
   'confirmModal.dangerLabel': '--vgk-confirm-modal-danger-label',
@@ -1208,12 +1208,12 @@ export const VANGUARD_TOKEN_KNOBS = {
   'errorModal.imageDisplay': '--vgk-error-modal-image-display',
   'errorModal.messageSize': '--vgk-error-modal-message-size',
   'errorModal.messageLineHeight': '--vgk-error-modal-message-line-height',
-  'errorModal.messageColor': '--vgk-error-modal-message-color',
+  'errorModal.messageInk': '--vgk-error-modal-message-ink',
   'errorModal.messageAlign': '--vgk-error-modal-message-align',
   'errorModal.codeMargin': '--vgk-error-modal-code-margin',
   'errorModal.codeSize': '--vgk-error-modal-code-size',
   'errorModal.codeLineHeight': '--vgk-error-modal-code-line-height',
-  'errorModal.codeColor': '--vgk-error-modal-code-color',
+  'errorModal.codeInk': '--vgk-error-modal-code-ink',
   'editModal.bodyChildInset': '--vgk-edit-modal-body-child-inset',
   'charts.seriesOneColor': '--vgk-charts-series-one-color',
   'charts.seriesOneRgb': '--vgk-charts-series-one-rgb',
@@ -1230,10 +1230,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'charts.seriesFourColor': '--vgk-charts-series-four-color',
   'charts.seriesFiveColor': '--vgk-charts-series-five-color',
   'charts.gridStroke': '--vgk-charts-grid-stroke',
-  'charts.axisLabelColor': '--vgk-charts-axis-label-color',
+  'charts.axisLabelInk': '--vgk-charts-axis-label-ink',
   'charts.axisLabelSize': '--vgk-charts-axis-label-size',
-  'switch.checkedColor': '--vgk-switch-checked-color',
-  'switch.focusColor': '--vgk-switch-focus-color',
+  'switch.checkedFill': '--vgk-switch-checked-fill',
+  'switch.focusRingColor': '--vgk-switch-focus-ring-color',
   'switch.focusRing': '--vgk-switch-focus-ring',
   'switch.smallHeight': '--vgk-switch-small-height',
   'switch.smallWidth': '--vgk-switch-small-width',
@@ -1248,7 +1248,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'checkBox.contentRadius': '--vgk-check-box-content-radius',
   'checkBox.largeSize': '--vgk-check-box-large-size',
   'checkBox.accent': '--vgk-check-box-accent',
-  'checkBox.checkedHoverColor': '--vgk-check-box-checked-hover-color',
+  'checkBox.checkedHoverFill': '--vgk-check-box-checked-hover-fill',
   'checkBox.borderWidth': '--vgk-check-box-border-width',
   'checkBox.borderColor': '--vgk-check-box-border-color',
   'checkBox.radius': '--vgk-check-box-radius',
@@ -1278,7 +1278,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'chip.labelInlinePadding': '--vgk-chip-label-inline-padding',
   'chip.labelWeight': '--vgk-chip-label-weight',
   'chip.radius': '--vgk-chip-radius',
-  'chip.outlinedBorder': '--vgk-chip-outlined-border',
+  'chip.outlinedBorderColor': '--vgk-chip-outlined-border-color',
   'chip.outlinedFill': '--vgk-chip-outlined-fill',
   'chip.filledFill': '--vgk-chip-filled-fill',
   'chip.clickableFill': '--vgk-chip-clickable-fill',
@@ -1294,23 +1294,23 @@ export const VANGUARD_TOKEN_KNOBS = {
   'toggleButtonGroup.trackFill': '--vgk-toggle-button-group-track-fill',
   'toggleButtonGroup.trackShadow': '--vgk-toggle-button-group-track-shadow',
   'toggleButtonGroup.trackBlur': '--vgk-toggle-button-group-track-blur',
-  'toggleButtonGroup.labelColor': '--vgk-toggle-button-group-label-color',
+  'toggleButtonGroup.labelInk': '--vgk-toggle-button-group-label-ink',
   'toggleButtonGroup.hoverFill': '--vgk-toggle-button-group-hover-fill',
-  'toggleButtonGroup.hoverColor': '--vgk-toggle-button-group-hover-color',
+  'toggleButtonGroup.hoverInk': '--vgk-toggle-button-group-hover-ink',
   'toggleButtonGroup.selectedFill': '--vgk-toggle-button-group-selected-fill',
-  'toggleButtonGroup.selectedColor': '--vgk-toggle-button-group-selected-color',
+  'toggleButtonGroup.selectedInk': '--vgk-toggle-button-group-selected-ink',
   'toggleButtonGroup.selectedWeight': '--vgk-toggle-button-group-selected-weight',
   'toggleButtonGroup.focusRing': '--vgk-toggle-button-group-focus-ring',
   'toggleButtonGroup.trackRadius': '--vgk-toggle-button-group-track-radius',
   'toggleButtonGroup.itemRadius': '--vgk-toggle-button-group-item-radius',
   'tabs.selectedFill': '--vgk-tabs-selected-fill',
-  'tabs.selectedColor': '--vgk-tabs-selected-color',
+  'tabs.selectedInk': '--vgk-tabs-selected-ink',
   'tabs.selectedBlend': '--vgk-tabs-selected-blend',
   'tabs.trackFill': '--vgk-tabs-track-fill',
   'tabs.trackShadow': '--vgk-tabs-track-shadow',
   'tabs.trackBlur': '--vgk-tabs-track-blur',
   'tabs.selectedWeight': '--vgk-tabs-selected-weight',
-  'tabs.selectedFocusColor': '--vgk-tabs-selected-focus-color',
+  'tabs.selectedFocusRingColor': '--vgk-tabs-selected-focus-ring-color',
   'tabs.trackPadding': '--vgk-tabs-track-padding',
   'tabs.trackRadius': '--vgk-tabs-track-radius',
   'tabs.triggerMinHeight': '--vgk-tabs-trigger-min-height',
@@ -1352,7 +1352,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.disabledBorderColor': '--vgk-field-disabled-border-color',
   'field.focusRingColor': '--vgk-field-focus-ring-color',
   'field.errorRingColor': '--vgk-field-error-ring-color',
-  'field.ringWidth': '--vgk-field-ring-width',
+  'field.focusRingWidth': '--vgk-field-focus-ring-width',
   'field.height': '--vgk-field-height',
   'field.smallHeight': '--vgk-field-small-height',
   'field.multilineMinHeight': '--vgk-field-multiline-min-height',
@@ -1362,7 +1362,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.mobileLineHeight': '--vgk-field-mobile-line-height',
   'field.paddingBlock': '--vgk-field-padding-block',
   'field.paddingInline': '--vgk-field-padding-inline',
-  'field.placeholderColor': '--vgk-field-placeholder-color',
+  'field.placeholderInk': '--vgk-field-placeholder-ink',
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
@@ -1372,17 +1372,17 @@ export const VANGUARD_TOKEN_KNOBS = {
   'pagination.itemRadius': '--vgk-pagination-item-radius',
   'pagination.hoverFill': '--vgk-pagination-hover-fill',
   'pagination.selectedFill': '--vgk-pagination-selected-fill',
-  'pagination.selectedColor': '--vgk-pagination-selected-color',
+  'pagination.selectedInk': '--vgk-pagination-selected-ink',
   'pagination.selectedBorder': '--vgk-pagination-selected-border',
   'pagination.selectedShadow': '--vgk-pagination-selected-shadow',
   'pagination.selectedHoverFill': '--vgk-pagination-selected-hover-fill',
-  'radioButton.ringSize': '--vgk-radio-button-ring-size',
-  'radioButton.ring': '--vgk-radio-button-ring',
-  'radioButton.ringColor': '--vgk-radio-button-ring-color',
+  'radioButton.outlineSize': '--vgk-radio-button-outline-size',
+  'radioButton.outline': '--vgk-radio-button-outline',
+  'radioButton.outlineColor': '--vgk-radio-button-outline-color',
   'radioButton.checkedBorder': '--vgk-radio-button-checked-border',
   'radioButton.checkedDot': '--vgk-radio-button-checked-dot',
-  'radioButton.checkedColor': '--vgk-radio-button-checked-color',
-  'radioButton.checkedHoverColor': '--vgk-radio-button-checked-hover-color',
+  'radioButton.checkedInk': '--vgk-radio-button-checked-ink',
+  'radioButton.checkedHoverInk': '--vgk-radio-button-checked-hover-ink',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
   'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
   'popover.radius': '--vgk-popover-radius',

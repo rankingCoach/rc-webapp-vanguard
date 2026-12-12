@@ -144,7 +144,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .lineChart-con
 
   .apexcharts-yaxis-label,
   .apexcharts-xaxis-label {
-    fill: var(--fn-fg-light, var(--vgk-charts-axis-label-color, var(--dl-fg-muted)));
+    fill: var(--fn-fg-light, var(--vgk-charts-axis-label-ink, var(--dl-fg-muted)));
   }
 
   .apexcharts-legend-text {

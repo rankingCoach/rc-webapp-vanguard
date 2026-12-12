@@ -116,7 +116,7 @@
       .modal-footer-default-secondary-action:not(:disabled):not(.disabled) {
         background-color: var(--button-default-background-color, var(--vgk-modal-footer-secondary-fill, transparent));
         border-color: var(--vgk-modal-footer-secondary-border-color, transparent);
-        color: var(--button-default-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-color, #263349)));
+        color: var(--button-default-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-ink, #263349)));
 
         [data-slot="text"] {
           color: inherit;
@@ -134,7 +134,7 @@
         &:active {
           background-color: var(--button-default-hover-background-color, var(--vgk-modal-footer-secondary-hover-fill, transparent));
           border-color: var(--vgk-modal-footer-secondary-hover-border-color, transparent);
-          color: var(--button-default-hover-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-hover-color, #263349)));
+          color: var(--button-default-hover-text-color, var(--fn-fg, var(--vgk-modal-footer-secondary-hover-ink, #263349)));
         }
       }
 

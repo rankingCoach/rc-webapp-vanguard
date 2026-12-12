@@ -182,19 +182,19 @@
         width: var(--vgk-loader-disc-size, 200px);
         height: var(--vgk-loader-disc-size, 200px);
         border-radius: var(--vgk-loader-disc-radius, 0);
-        background: var(--fn-bg-surface, var(--vgk-loader-disc-surface, transparent));
+        background: var(--fn-bg-surface, var(--vgk-loader-disc-fill, transparent));
         box-shadow: var(--vgk-loader-disc-shadow, none);
 
         > div {
           box-sizing: border-box;
-          top: var(--vgk-loader-ring-offset, 20px);
-          left: var(--vgk-loader-ring-offset, 20px);
-          width: var(--vgk-loader-ring-size, 160px);
-          height: var(--vgk-loader-ring-size, 160px);
-          border: var(--vgk-loader-ring-width, 0) solid var(--vgk-loader-ring-track, transparent);
-          border-top-color: var(--vgk-loader-ring-accent, currentColor);
-          border-radius: var(--vgk-loader-ring-radius, 80px);
-          box-shadow: 0 var(--vgk-loader-ring-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark);
+          top: var(--vgk-loader-spinner-offset, 20px);
+          left: var(--vgk-loader-spinner-offset, 20px);
+          width: var(--vgk-loader-spinner-size, 160px);
+          height: var(--vgk-loader-spinner-size, 160px);
+          border: var(--vgk-loader-spinner-width, 0) solid var(--vgk-loader-spinner-track, transparent);
+          border-top-color: var(--vgk-loader-spinner-accent, currentColor);
+          border-radius: var(--vgk-loader-spinner-radius, 80px);
+          box-shadow: 0 var(--vgk-loader-spinner-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark);
 
           @media (prefers-reduced-motion: reduce) {
             animation-duration: var(--vgk-loader-reduced-motion-duration, 1s);
@@ -215,6 +215,6 @@
 body[data-design-language]:where([data-design-language='shadcn']) .Loader-container {
   .uil-ring-css > div,
   div.loading .uil-ring-css > div {
-    box-shadow: 0 var(--vgk-loader-ring-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark, var(--dl-fg));
+    box-shadow: 0 var(--vgk-loader-spinner-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark, var(--dl-fg));
   }
 }

@@ -42,14 +42,14 @@
       padding: var(--vgk-text-edit-drawer-title-padding, 0);
       font-size: var(--vgk-text-edit-drawer-title-font-size, clamp(var(--fluid-type-min, #{$x2}), var(--fluid-type-target, 3vw), var(--fluid-type-max, #{$x2})));
       line-height: var(--vgk-text-edit-drawer-title-line-height, clamp(calc(var(--fluid-type-min) + #{$x1}), var(--fluid-type-target, 3vw), calc(var(--fluid-type-max) + #{$x1})));
-      color: var(--heading-color, var(--vgk-text-edit-drawer-title-color, #263349));
+      color: var(--heading-color, var(--vgk-text-edit-drawer-title-ink, #263349));
     }
 
     > .text-edit-drawer-description {
       padding: var(--vgk-text-edit-drawer-description-padding, 0);
       font-size: var(--vgk-text-edit-drawer-description-font-size, #{$x2});
       line-height: var(--vgk-text-edit-drawer-description-line-height, calc(#{$x4} - #{$x0_5}));
-      color: var(--fn-fg-light, var(--vgk-text-edit-drawer-description-color, #506586));
+      color: var(--fn-fg-light, var(--vgk-text-edit-drawer-description-ink, #506586));
     }
 
     > .text-box-container {
@@ -90,7 +90,7 @@
         border-color: transparent;
 
         [data-slot="text"] {
-          color: var(--button-default-text-color, var(--vgk-text-edit-drawer-cancel-color, #263349));
+          color: var(--button-default-text-color, var(--vgk-text-edit-drawer-cancel-ink, #263349));
         }
 
         &:is(:hover, :focus, :active) {
@@ -98,7 +98,7 @@
           border-color: transparent;
 
           [data-slot="text"] {
-            color: var(--button-default-hover-text-color, var(--vgk-text-edit-drawer-cancel-hover-color, #263349));
+            color: var(--button-default-hover-text-color, var(--vgk-text-edit-drawer-cancel-hover-ink, #263349));
           }
         }
       }
