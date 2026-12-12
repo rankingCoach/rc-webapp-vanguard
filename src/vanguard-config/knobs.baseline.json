@@ -723,7 +723,12 @@
     "tooltip.labelLineHeight",
     "tooltip.labelSize",
     "tooltip.labelWeight",
-    "tooltip.padding"
+    "tooltip.padding",
+    "trendDelta.borderWidth",
+    "trendDelta.gap",
+    "trendDelta.labelLineHeight",
+    "trendDelta.padding",
+    "trendDelta.radius"
   ],
   "removed": {}
 }
