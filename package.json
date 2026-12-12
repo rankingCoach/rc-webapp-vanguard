@@ -814,6 +814,10 @@
       "types": "./dist/subpaths/common/EngagementPlannerCalendarLoader.d.ts",
       "import": "./dist/subpaths/common/EngagementPlannerCalendarLoader.js"
     },
+    "./common/EngagementPlannerPreviewSlotItem": {
+      "types": "./dist/subpaths/common/EngagementPlannerPreviewSlotItem.d.ts",
+      "import": "./dist/subpaths/common/EngagementPlannerPreviewSlotItem.js"
+    },
     "./common/EntityListPage": {
       "types": "./dist/subpaths/common/EntityListPage.d.ts",
       "import": "./dist/subpaths/common/EntityListPage.js"
