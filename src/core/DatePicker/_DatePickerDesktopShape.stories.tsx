@@ -136,3 +136,44 @@ export const SharedPanelOverrides: Story = {
     }
   },
 };
+
+export const GrowingCalendarFitsViewport: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => (
+    <div style={{ position: 'fixed', top: 350, left: 80, width: 360 }}>
+      <DatePicker {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('vitest/browser');
+    const previous = { width: window.innerWidth, height: window.innerHeight };
+    try {
+      await page.viewport(900, 700);
+      const { dialog, paper, calendar } = await openPicker(canvasElement);
+      const fields = within(dialog);
+      await waitFor(() => {
+        expect(getComputedStyle(paper).opacity).toBe('1');
+        expect(dialog).toHaveAttribute('data-popper-placement', 'bottom-end');
+        expect(paper.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+      });
+      const aprilHeight = paper.offsetHeight;
+
+      await userEvent.click(fields.getByRole('button', { name: /next month/i }));
+      await waitFor(() => {
+        const weeks = calendar.querySelector('.MuiDayCalendar-monthContainer:last-child')!;
+        expect(weeks.children).toHaveLength(6);
+        expect(paper.offsetHeight).toBeGreaterThan(aprilHeight);
+        const bounds = paper.getBoundingClientRect();
+        expect(bounds.top).toBeGreaterThanOrEqual(0);
+        expect(bounds.bottom).toBeLessThanOrEqual(window.innerHeight);
+        expect(dialog).toHaveAttribute('data-popper-placement', 'top-end');
+      });
+
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    } finally {
+      await page.viewport(previous.width, previous.height);
+    }
+  },
+};
