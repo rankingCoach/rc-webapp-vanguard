@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
+import { useComponentDefaults, useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 import {
   InputAdornmentProps,
   InputBaseControl,
@@ -42,13 +42,15 @@ export type TextareaProps = Omit<LegacyTextareaProps, 'value' | 'onChange'> & {
 };
 
 export const Textarea = ({ value, rows, minRows, ...props }: TextareaProps) => {
+  // Keep the existing server fallback and honor either instance size prop.
   const preset = useVanguardPresetSwitch(undefined, rows === undefined && minRows === undefined);
+  const { minRows: configuredMinRows } = useComponentDefaults('Textarea', { minRows });
 
   return (
     <TextareaControl
       {...props}
       rows={rows}
-      minRows={preset === 'default' ? 1 : minRows}
+      minRows={preset ? configuredMinRows : minRows}
       value={value === null ? '' : value}
       onChange={undefined}
       boundValueSync={value === null && !props.valueAsDefaultValue ? 'skip' : undefined}

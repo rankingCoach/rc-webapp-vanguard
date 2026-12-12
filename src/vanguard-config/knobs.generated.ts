@@ -2,6 +2,7 @@
 
 import type { ButtonProps } from '../core/Button/Button';
 import type { RecommendationCardProps } from '../common/PageSectionRecommended/PageSectionRecommended';
+import type { TextareaProps } from '../core/Textarea/Textarea';
 
 /** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */
 export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'designLanguage', absent: 'classic', values: { default: 'shadcn' } } as const;
@@ -17,6 +18,7 @@ export type VanguardKnobId =
   | 'button.iconPosition'
   | 'button.textWrap'
   | 'button.rounded'
+  | 'textarea.minRows'
   | 'button.hoverIconGrow'
   | 'flatPage.backLink'
   | 'table.rendering'
@@ -1658,6 +1660,7 @@ export const VANGUARD_THEME_OVERRIDES = {
 export interface VanguardComponentDefaults {
   Button?: Partial<Pick<ButtonProps, 'type' | 'size' | 'iconPosition' | 'textWrap' | 'rounded'>>;
   PageSectionRecommended?: Partial<Pick<RecommendationCardProps, 'pictureWidth'>>;
+  Textarea?: Partial<Pick<TextareaProps, 'minRows'>>;
 }
 
 /** Behaviour knobs (no prop exists for them). */
@@ -1673,14 +1676,14 @@ export interface VanguardBehaviourKnobs {
   'datePicker.legacyCaptionFont': boolean;
 }
 
-/** The presets' TS part. `designLanguage` (and overlay) components are empty: the in-code defaults are the design-language skin. */
+/** The presets' TS part. Each preset lists the component props that differ from their in-code defaults. */
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
   },
   default: {
-    components: {},
+    components: { Textarea: { minRows: 1 } },
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
   },
   classic: {

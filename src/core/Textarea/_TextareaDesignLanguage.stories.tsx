@@ -1,8 +1,9 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { Input } from '@vanguard/Input/Input';
+import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import type { CSSProperties } from 'react';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { Textarea } from './Textarea';
 
@@ -105,6 +106,43 @@ export const CounterWithHelperText: StoryObj<typeof Textarea> = {
     await expect(linkBounds.top).toBeGreaterThanOrEqual(infoBounds.bottom);
     await expect(counterBounds.top).toBeGreaterThanOrEqual(textBounds.bottom);
     await expect(boxBounds.bottom - counterBounds.bottom).toBeCloseTo(8);
+  },
+};
+
+export const RestoreLegacyMinimumRows: StoryObj<typeof Textarea> = {
+  beforeEach: () => {
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previous === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previous);
+    };
+  },
+  render: () => (
+    <div style={{ width: 280 }}>
+      <Textarea id="default-rows" label="Default rows" counter={false} />
+      <Textarea id="one-row" label="One row" rows={1} counter={false} />
+      <Textarea id="two-rows" label="Two rows" rows={2} counter={false} />
+      <Textarea id="three-rows" label="Three rows" rows={3} counter={false} />
+      <VanguardThemeProvider config={{ components: { Textarea: { minRows: 3 } } }}>
+        <Textarea id="restored-rows" label="Restored rows" counter={false} />
+        <Textarea id="instance-min-rows" label="Instance minimum" minRows={2} counter={false} />
+        <Textarea id="instance-exact-rows" label="Instance rows" rows={2} counter={false} />
+      </VanguardThemeProvider>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const height = (id: string) =>
+      canvasElement.querySelector<HTMLTextAreaElement>(`textarea#${id}`)!.getBoundingClientRect().height;
+
+    await waitFor(() => {
+      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+      expect(height('three-rows')).toBeGreaterThan(height('one-row'));
+      expect(height('default-rows')).toBeCloseTo(height('one-row'));
+      expect(height('restored-rows'), 'Default look with the legacy three-row minimum').toBeCloseTo(height('three-rows'));
+      expect(height('instance-min-rows')).toBeCloseTo(height('two-rows'));
+      expect(height('instance-exact-rows')).toBeCloseTo(height('two-rows'));
+    });
   },
 };
 

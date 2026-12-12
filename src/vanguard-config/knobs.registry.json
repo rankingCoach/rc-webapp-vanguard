@@ -68,6 +68,10 @@
     "PageSectionRecommended": {
       "propsType": "RecommendationCardProps",
       "module": "../common/PageSectionRecommended/PageSectionRecommended"
+    },
+    "Textarea": {
+      "propsType": "TextareaProps",
+      "module": "../core/Textarea/Textarea"
     }
   },
   "knobs": [
@@ -188,6 +192,19 @@
       "source": {
         "file": "src/core/Button/Button.tsx",
         "match": "rounded = false"
+      }
+    },
+    {
+      "id": "textarea.minRows",
+      "kind": "prop",
+      "component": "Textarea",
+      "prop": "minRows",
+      "classic": 3,
+      "default": 3,
+      "shadcn": 1,
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.tsx",
+        "match": "minRows = 3,"
       }
     },
     {
