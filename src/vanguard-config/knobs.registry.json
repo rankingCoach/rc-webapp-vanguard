@@ -233,6 +233,18 @@
       }
     },
     {
+      "id": "dropdownMenu.showArrow",
+      "kind": "behaviour",
+      "classic": true,
+      "default": true,
+      "shadcn": false,
+      "description": "Show the DropdownMenu pointer and restore the 20px anchor gap. Without the pointer, the gap is 4px.",
+      "source": {
+        "file": "src/core/DropdownMenu/DropdownMenu.tsx",
+        "match": "useVanguardBehaviour('dropdownMenu.showArrow')"
+      }
+    },
+    {
       "id": "pageSectionRecommended.pictureWidth",
       "kind": "prop",
       "component": "PageSectionRecommended",
@@ -8255,6 +8267,18 @@
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
       "shadcn": "var(--dl-fg-muted)"
+    },
+    {
+      "id": "textarea.editorPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-textarea-editor-padding-block",
+      "description": "Block padding of a standard default-look Textarea without a counter, including its highlights backdrop.",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "8px"
     },
     {
       "id": "textarea.counterClearance",

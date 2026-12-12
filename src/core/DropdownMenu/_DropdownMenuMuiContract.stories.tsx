@@ -1,6 +1,7 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
+import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import React, { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
@@ -246,3 +247,38 @@ export const KeyboardOutsidePress: Story = {
     );
   },
 };
+
+const compactPlacement = (placement: 'bottom' | 'top', restoreArrow = false): Story => ({
+  globals: { theme: placement === 'top' ? 'dark' : 'light' },
+  beforeEach: () => {
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previous === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previous);
+    };
+  },
+  render: () => restoreArrow ? (
+    <VanguardThemeProvider config={{ preset: 'default', behaviour: { 'dropdownMenu.showArrow': true } }}>
+      <Harness placement={placement} />
+    </VanguardThemeProvider>
+  ) : <Harness placement={placement} />,
+  play: async ({ canvasElement }) => {
+    const { anchor, popper, list } = await openDropdown(canvasElement);
+    await expect(popper).toHaveAttribute('data-popper-placement', placement);
+    const panel = popper.getBoundingClientRect();
+    const trigger = anchor.getBoundingClientRect();
+    const gap = placement === 'bottom' ? panel.top - trigger.bottom : trigger.top - panel.bottom;
+    expect(Math.round(gap)).toBe(restoreArrow ? 20 : 4);
+    const arrow = popper.querySelector('[data-slot=dropdown-menu-arrow]');
+    if (restoreArrow) expect(arrow).toBeVisible();
+    else expect(arrow).toBeNull();
+    await expect(list).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitClosed();
+  },
+});
+
+export const CompactDefaultPlacement = compactPlacement('bottom');
+export const CompactDefaultTopPlacement = compactPlacement('top');
+export const RestoreArrowInDefaultLook = compactPlacement('bottom', true);
