@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-// Review 37 F1 and F2. Red at 2f0182a1.
+// Review 37 F1 and F2 (red at 2f0182a1), review 38 F1 (red at 5737d6bf).
 
 /** The server HTML as a browser parses it. */
 const dom = (element: ReactElement) => {
@@ -54,6 +54,33 @@ describe('R37 F2: a translation that had any element (or comment) skips the tran
     const container = dom(
       <Text seeMore maxChar={8}>
         {`a long<!-- x --> label text`}
+      </Text>,
+    );
+    expect(container.textContent).toBe(long);
+  });
+
+  // review 38 F1: html-react-parser 3.0.16 drops comments and directives at the top level and returns a string when
+  // exactly one text node is left, so 4.x transformed these
+  it.each([
+    ['a leading comment', `<!-- x -->${long}`],
+    ['a trailing comment', `${long}<!-- x -->`],
+    ['a leading directive', `<?x?>${long}`],
+    ['a trailing directive', `${long}<?x?>`],
+    ['a leading doctype', `<!doctype html>${long}`],
+    ['two leading comments', `<!--a--><!--b-->${long}`],
+  ])('one text run with %s: truncated with See More, as in 4.x', (_, value) => {
+    const container = dom(
+      <Text seeMore maxChar={8}>
+        {value}
+      </Text>,
+    );
+    expect(container.textContent).toBe(`${long.slice(0, 8)}... See More`);
+  });
+
+  it('a directive between text nodes: no truncation, no See More', () => {
+    const container = dom(
+      <Text seeMore maxChar={8}>
+        {`a long<?x?> label text`}
       </Text>,
     );
     expect(container.textContent).toBe(long);
