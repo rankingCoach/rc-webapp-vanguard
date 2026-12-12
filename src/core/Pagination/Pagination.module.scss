@@ -63,8 +63,16 @@
   [data-slot="pagination-item"] {
     font-weight: var(--theme-weight-medium, 500);
 
+    &:disabled {
+      opacity: 0.5;
+    }
+
     &:focus-visible {
       outline: 3px solid var(--dl-ring-color);
+    }
+
+    &:is(:focus-visible, .Mui-focusVisible):not(:hover, [data-selected]) {
+      background-color: transparent;
     }
   }
 
