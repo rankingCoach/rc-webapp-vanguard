@@ -11,8 +11,23 @@ const meta = { title: 'Vanguard/Charts/Hostless paint' } satisfies Meta;
 export default meta;
 type Story = StoryObj;
 
+/**
+ * ApexCharts redraws (and replaces) the bar paths while it animates in, so a hover aimed at one path element can wait on
+ * a detached node (measured: "element is not stable", then "detached from the DOM" for the whole timeout under load).
+ * The story draws its charts without animation (ApexCharts' global `window.Apex` defaults) and re-queries the bar on
+ * every hover attempt.
+ */
+const withoutApexAnimation = () => {
+  const host = window as unknown as { Apex?: Record<string, unknown> };
+  const before = host.Apex;
+  host.Apex = { ...before, chart: { ...(before?.chart as object), animations: { enabled: false } } };
+  return () => {
+    host.Apex = before;
+  };
+};
+
 export const ChartDetails: Story = {
-  beforeEach: withoutStorybookTheme,
+  beforeEach: [withoutStorybookTheme, withoutApexAnimation],
   render: () => (
     <div style={{ width: 440 }}>
       <ChartTabs testId="chart-tabs" tabs={[
@@ -45,8 +60,13 @@ export const ChartDetails: Story = {
       expect(bar.querySelector('.apexcharts-bar-area')).toBeTruthy();
       expect(line.querySelector('.apexcharts-legend-text')).toBeTruthy();
     });
-    await userEvent.hover(bar.querySelector('.apexcharts-bar-area')!);
-    await waitFor(() => expect(bar.querySelector('.apexcharts-tooltip.apexcharts-active .tooltip')).toBeTruthy());
+    await waitFor(
+      async () => {
+        await userEvent.hover(bar.querySelector('.apexcharts-bar-area')!, { timeout: 2000 });
+        expect(bar.querySelector('.apexcharts-tooltip.apexcharts-active .tooltip')).toBeTruthy();
+      },
+      { timeout: 12000 },
+    );
     const tooltip = bar.querySelector('.apexcharts-tooltip .tooltip')!;
     const label = tooltip.querySelector('.tooltip-text')!;
     const legend = line.querySelector('.apexcharts-legend-text')!;
