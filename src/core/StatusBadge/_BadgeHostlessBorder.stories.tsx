@@ -94,6 +94,23 @@ const tones = [
   ['publishing', 'accent'],
 ] as const;
 
+function pixel(context: CanvasRenderingContext2D, ...colors: string[]) {
+  context.clearRect(0, 0, 1, 1);
+  for (const color of colors) {
+    context.fillStyle = color;
+    context.fillRect(0, 0, 1, 1);
+  }
+  return context.getImageData(0, 0, 1, 1).data;
+}
+
+function luminance(color: Uint8ClampedArray) {
+  const [red, green, blue] = Array.from(color, (byte) => {
+    const channel = byte / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
 export const ToneVariablesReachBadgePaint: Story = {
   beforeEach: PillBorders.beforeEach,
   render: () => (
@@ -108,6 +125,7 @@ export const ToneVariablesReachBadgePaint: Story = {
     const badges = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="status-badge"]')];
     const expectedTones = tones.map(([, tone]) => tone);
     expect(badges.map((badge) => badge.dataset.tone)).toEqual([...expectedTones, ...expectedTones]);
+    const probe = document.createElement('canvas').getContext('2d')!;
     const paint = readPresetStyles(() => badges.map((badge) => {
       const sample = document.createElement('span');
       sample.style.backgroundColor = 'var(--dl-tag-fill)';
@@ -122,18 +140,74 @@ export const ToneVariablesReachBadgePaint: Story = {
         ink: style.color,
         labelInk: getComputedStyle(badge.querySelector('[data-slot="text"]')!).color,
         expectedFill,
+        fillAlpha: pixel(probe, style.backgroundColor)[3],
       };
     }));
     for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
-      for (const badge of scheme) {
+      for (const [index, badge] of scheme.entries()) {
         expect.soft(badge.fillToken).not.toBe('');
         expect.soft(badge.inkToken).not.toBe('');
         expect.soft(badge.fill).toBe(badge.expectedFill);
+        const isOutline = index < tones.length && ['success', 'warning'].includes(expectedTones[index]);
+        if (isOutline) expect.soft(badge.fillAlpha).toBe(0);
+        else expect.soft(badge.fillAlpha).toBeGreaterThan(0);
         expect.soft(badge.labelInk).toBe(badge.ink);
       }
     }
   },
 };
+
+function dangerPalette(fill?: string, ink?: string): Story {
+  return {
+    beforeEach: PillBorders.beforeEach,
+    render: () => (
+      <div data-testid="danger-surface" style={{
+        backgroundColor: 'var(--dl-background)',
+        ...(fill ? { '--e100': fill } : {}),
+        ...(ink ? { '--e500': ink } : {}),
+      }}>
+        <StatusBadge status="danger" text="Failed" translate={false} />
+        <span data-testid="preset-danger-pair" style={{
+          backgroundColor: 'var(--vgk-status-badge-danger-fill)', color: 'var(--vgk-status-badge-danger-ink)',
+        }} />
+      </div>
+    ),
+    play: ({ canvasElement }) => {
+      const wrapper = canvasElement.querySelector('[data-testid=danger-surface]')!;
+      const badge = wrapper.querySelector('[data-slot=status-badge]')!;
+      const label = badge.querySelector('[data-slot=text]')!;
+      const preset = wrapper.querySelector('[data-testid=preset-danger-pair]')!;
+      const probe = document.createElement('canvas').getContext('2d')!;
+      const measure = () => {
+        const surface = getComputedStyle(wrapper).backgroundColor;
+        const background = getComputedStyle(badge).backgroundColor;
+        const foreground = getComputedStyle(label).color;
+        const presetStyle = getComputedStyle(preset);
+        const backgroundLightness = luminance(pixel(probe, surface, background));
+        const foregroundLightness = luminance(pixel(probe, surface, background, foreground));
+        return {
+          background,
+          foreground,
+          presetBackground: presetStyle.backgroundColor,
+          presetForeground: presetStyle.color,
+          ratio: (Math.max(backgroundLightness, foregroundLightness) + 0.05)
+            / (Math.min(backgroundLightness, foregroundLightness) + 0.05),
+        };
+      };
+      const { shadcnLight, shadcnDark } = readPresetStyles(measure);
+      for (const [name, paint] of [['light', shadcnLight], ['dark', shadcnDark]] as const) {
+        expect.soft(pixel(probe, paint.background)).toEqual(pixel(probe, fill && ink ? fill : paint.presetBackground));
+        expect.soft(pixel(probe, paint.foreground)).toEqual(pixel(probe, fill && ink ? ink : paint.presetForeground));
+        expect.soft(paint.ratio, `${name}: ${paint.foreground} on ${paint.background}`).toBeGreaterThanOrEqual(4.5);
+      }
+    },
+  };
+}
+
+export const DangerWithoutHostPalette = dangerPalette();
+export const DangerWithOnlyHostFill = dangerPalette('#f4d0d0');
+export const DangerWithOnlyHostInk = dangerPalette(undefined, 'var(--dl-err-fg)');
+export const DangerWithPairedHostColors = dangerPalette('#f4d0d0', '#8e2424');
 
 export const BadgeFitsItsContent: Story = {
   beforeEach: PillBorders.beforeEach,
@@ -241,7 +315,10 @@ export const DefaultBadgeShapes: Story = {
     const hosted = readPresetStyles(measure);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
       expect(hosted[scheme][0]).toMatchObject({ fill: 'rgb(210, 243, 221)', ink: 'rgb(23, 78, 43)' });
-      expect(hosted[scheme][2]).toMatchObject({ fill: 'rgb(244, 208, 208)', ink: 'rgb(142, 36, 36)', border: 'rgb(106, 106, 106)' });
+      expect(hosted[scheme][2].border).toBe('rgb(106, 106, 106)');
+      const probe = document.createElement('canvas').getContext('2d')!;
+      expect(pixel(probe, hosted[scheme][2].fill)).toEqual(pixel(probe, '#f4d0d0'));
+      expect(pixel(probe, hosted[scheme][2].ink)).toEqual(pixel(probe, '#8e2424'));
     }
 
     for (const token of ['--s100', '--s900', '--e100', '--e500', '--fn-divider-gl']) canvasElement.style.removeProperty(token);
