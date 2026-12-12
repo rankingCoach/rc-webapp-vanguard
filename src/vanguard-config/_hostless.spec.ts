@@ -1112,6 +1112,47 @@ describe('hostless fixtures', () => {
     ]);
   });
 
+  test('TSX: JSX a local render function returns is placed at its one call site, a child `{render()}`', () => {
+    const source = `
+      import styles from './K.module.scss';
+      import { Text } from '@vanguard/Text/Text';
+      export const K = ({ on, label }) => {
+        const ink = on ? 'var(--k-a)' : 'var(--k-b)';
+        const renderLabel = () => {
+          if (!label) return null;
+          return on ? (<Text color={ink}>{label}</Text>) : label && <span style={{ color: 'var(--k-a)' }} />;
+        };
+        const twice = () => <i style={{ color: 'var(--k-twice)' }} />;
+        const kept = () => {
+          const lost = <b style={{ color: 'var(--k-lost)' }} />;
+          return null;
+        };
+        const asProp = () => <u style={{ color: 'var(--k-prop)' }} />;
+        return (
+          <button className={styles.tab}>
+            {renderLabel()}
+            {twice()}
+            {twice()}
+            {kept()}
+            <Wrap label={asProp()} />
+          </button>
+        );
+      };`;
+    const tsx = scanTsx([{ file: 'src/k/K.tsx', text: source }]);
+    const sheets = [
+      {
+        file: 'src/k/K.module.scss',
+        css: `.tab { --k-a: red; --k-b: red; --k-twice: red; --k-lost: red; --k-prop: red; }`,
+      },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      // called twice, not returned, or passed as a prop: the place is not proven
+      'src/k/K.tsx :: style :: color :: --k-lost',
+      'src/k/K.tsx :: style :: color :: --k-prop',
+      'src/k/K.tsx :: style :: color :: --k-twice',
+    ]);
+  });
+
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
     const sheets = [
       { file: 'src/root.scss', css: '.root-stacked { --stack-top: 8px; --other: 1px; }' },
@@ -1824,16 +1865,68 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       }
       return [...found].map(([sheet, classes]) => ({ sheet, classes }));
     };
+    // `jsx` is returned by `fn` (only ( ), ?: arms, the right of && || ??, return, blocks and if arms between them),
+    // `fn` is `const name = () => …` or `function name()`, and the file's one other mention of `name` is a no-argument
+    // call that is a JSX child `{name()}`: that call, else undefined.
+    const renderCallOf = (fn: ts.SignatureDeclaration, jsx: ts.Node): ts.CallExpression | undefined => {
+      for (let c = jsx, p = jsx.parent; c !== fn; c = p, p = p.parent) {
+        const ok =
+          ts.isParenthesizedExpression(p) ||
+          ts.isReturnStatement(p) ||
+          ts.isBlock(p) ||
+          (ts.isConditionalExpression(p) && c !== p.condition) ||
+          (ts.isIfStatement(p) && c !== p.expression) ||
+          (ts.isBinaryExpression(p) &&
+            c === p.right &&
+            [
+              ts.SyntaxKind.AmpersandAmpersandToken,
+              ts.SyntaxKind.BarBarToken,
+              ts.SyntaxKind.QuestionQuestionToken,
+            ].includes(p.operatorToken.kind)) ||
+          (p === fn && ((ts.isArrowFunction(fn) && c === fn.body) || (ts.isFunctionDeclaration(fn) && c === fn.body)));
+        if (!ok || !p) return undefined;
+      }
+      const nameNode =
+        ts.isFunctionDeclaration(fn) && fn.name
+          ? fn.name
+          : ts.isArrowFunction(fn) && ts.isVariableDeclaration(fn.parent) && fn.parent.initializer === fn
+            ? fn.parent.name
+            : undefined;
+      if (!nameNode || !ts.isIdentifier(nameNode)) return undefined;
+      const mentions: ts.Identifier[] = [];
+      visitAll(source, (i) => {
+        if (ts.isIdentifier(i) && i !== nameNode && i.text === nameNode.text) mentions.push(i);
+      });
+      if (mentions.length !== 1) return undefined;
+      const call = mentions[0].parent;
+      return ts.isCallExpression(call) &&
+        call.expression === mentions[0] &&
+        call.arguments.length === 0 &&
+        ts.isJsxExpression(call.parent) &&
+        (ts.isJsxElement(call.parent.parent) || ts.isJsxFragment(call.parent.parent))
+        ? call
+        : undefined;
+    };
     // the element and its JSX ancestors (a custom property inherits)
     // outermost first. JSX passed as a prop is placed only by a proven slot (its scope, then the owner's ancestors);
     // under any other prop its place is unknown and the walk stops.
     const scopeAt = (open: ts.JsxOpeningLikeElement): ClassScope => {
       const inner: ClassScope[] = [classesOf(open)];
       const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
+      let top: ts.Node = self;
       for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
         // a portal moves its JSX out of the lexical ancestors
         if (ts.isCallExpression(n) && /(^|\.)createPortal$/.test(n.expression.getText(source))) break;
+        // a local render function's returned JSX sits where its one call, a JSX child `{render()}`, sits
+        // (any other function stays lexically transparent, e.g. a `.map` callback among JSX children, as before)
+        const call = ts.isFunctionLike(n) ? renderCallOf(n as ts.SignatureDeclaration, top) : undefined;
+        if (call) {
+          n = call;
+          continue;
+        }
+        if (ts.isJsxFragment(n)) top = n;
         if (ts.isJsxElement(n)) {
+          top = n;
           const tag = n.openingElement.tagName.getText(source);
           const intrinsic = /^[a-z]/.test(tag) || tag.startsWith('animated.') || /^(React\.)?Fragment$/.test(tag);
           // matched by the imported module, so an aliased import (`OwnCollapse as Collapse`) counts too
@@ -1848,6 +1941,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
           if (!slot) break;
           inner.push(...slot.scope.map((el) => [el]).reverse());
           n = ts.isJsxOpeningElement(owner) ? owner.parent : owner;
+          top = n;
         }
       }
       return inner.reverse().flat();

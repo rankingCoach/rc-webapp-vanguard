@@ -107,8 +107,6 @@
     "src/core/StatusBadge/StatusBadge.tsx :: style :: color :: --dl-tag-fg",
     "src/core/Table/TableFooter/FooterAction/FooterAction.tsx :: style :: color :: --brand-color",
     "src/core/Table/TableFooter/FooterAction/FooterAction.tsx :: style :: color :: --n300",
-    "src/core/Tabs/Tab/Tab.tsx :: style :: color :: --vanguard-tabs-accent-ink",
-    "src/core/Tabs/Tab/Tab.tsx :: style :: color :: --vanguard-tabs-muted-ink",
     "src/core/TagList/Tag/Tag.scss :: .Tag-container .tag.tag-default :: background-color :: --fn-bg-hov-n-gl",
     "src/core/TagList/Tag/Tag.scss :: .Tag-container .tag.tag-primary :: background-color :: --s400",
     "src/core/ToggleButtonGroup/ToggleButtonGroup.scss :: .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root .MuiToggleButton-root :: color :: --button-muted-text-color",
