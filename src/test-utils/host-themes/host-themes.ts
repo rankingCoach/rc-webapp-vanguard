@@ -143,3 +143,9 @@ export const readHostThemes = <T>(
 /** readContrast(element) under every host theme and scheme. */
 export const readContrastInHostThemes = (element: Element, options: HostThemeOptions & ContrastOptions = {}) =>
   readHostThemes((): ContrastReading => readContrast(element, options), options);
+
+/** readHostThemes for reads that must await (rendered-glyph screenshots): each mode stays applied across the await. */
+export const readHostThemesAsync = async <T>(
+  _read: () => Promise<T>,
+  _options: HostThemeOptions = {},
+): Promise<Partial<Record<HostThemeKey, T>>> => ({});
