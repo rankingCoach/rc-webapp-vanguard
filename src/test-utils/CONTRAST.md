@@ -18,8 +18,12 @@ expect.soft(ratio, `${text} on ${backing}`).toBeGreaterThanOrEqual(4.5);
   resolved; they are converted to sRGB (clipped) with relative colour syntax.
 - No guessed verdicts: `background-image` (gradients, images), `mix-blend-mode`, `filter`, `backdrop-filter`,
   `mask-image`, `background-clip: text`, hidden or detached elements throw `ContrastVerdictError` naming the node.
-- Only DOM ancestors are composited. For a backing painted by positioning (sibling, portal backdrop), pass
-  `{ canvas: '<colour>' }`.
+- Only DOM ancestors are composited, and paint outside that chain is never certified: a `::before`/`::after` on
+  the chain that paints (fill, image, shadow, border), or any other element painting at the text (positioned
+  sibling or layer, portal backdrop, overlay above), throws `ContrastLayerError` (a `ContrastVerdictError`). The
+  text must be in the viewport for this hit test; `pointer-events: none` layers are not hit-tested.
+- Where layers paint the backing, use `await readContrastOrGlyphs(el)` (`./contrast-glyphs`): the DOM reading when
+  there is one (`method: 'dom'`), else the rendered-glyph ratio from `storybook-glyph-paint.ts` (`method: 'glyph'`).
 - Chromium keeps legacy `rgba()` alpha in 8 bits (0.5 → 128/255), so translucent results can differ from the
   exact maths by one 8-bit step; this matches what is painted.
 
@@ -43,7 +47,11 @@ readHostThemes(() => getComputedStyle(content).backgroundColor, { themes: ['host
 
 Each theme runs in light and dark (root `color-scheme` + `data-color-scheme`, as the toolbar and the host app set
 them); `body[data-design-language]` stays as the story set it, so combine with `readPresetStyles` inside `read` for
-looks. Everything (sheets, scheme, injected style) is restored afterwards; an error is prefixed with its mode.
+looks. Each mode first asserts its sheets really apply: the stock pass re-enables the stock sheet even when the
+toolbar switched it off (`media="not all"`) and requires the stock `--p100` on `:root`; the other modes require the
+stock sheet off and their own sheet live. A mode that cannot be set up throws `HostThemeUnavailableError` instead of
+reporting. Everything (sheets, media, scheme, injected style) is restored afterwards; an error is prefixed with its
+mode.
 
 ## The rc sheets
 

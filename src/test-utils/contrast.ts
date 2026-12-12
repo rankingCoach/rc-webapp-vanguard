@@ -10,8 +10,11 @@
  * No verdict is guessed: a background image or gradient, a blend mode, a filter, a backdrop filter, a mask or
  * `background-clip: text` anywhere on the chain throws a ContrastVerdictError naming the element and property.
  *
- * Limits: only DOM ancestors are composited. Something painted behind the text by positioning (a sibling, a portal
- * backdrop) is not seen; pass `canvas` to supply that backing explicitly. Pseudo-element text is not measured.
+ * Paint outside the ancestor chain is never certified: a `::before`/`::after` on the chain that paints (fill, image,
+ * shadow, border), or any other element that paints at the text (a positioned sibling or layer, a portal backdrop,
+ * an overlay above), throws ContrastLayerError; `readContrastOrGlyphs` (./contrast-glyphs) then measures the
+ * rendered glyphs. The text must be inside the viewport for that check. Elements with `pointer-events: none` are
+ * invisible to hit testing and so to the layer check. Pseudo-element text is not measured.
  */
 
 export type Rgba = readonly [r: number, g: number, b: number, a: number];
@@ -137,9 +140,73 @@ const layersOf = (element: Element): Layer[] => {
         );
       }
     }
+    for (const pseudo of ['::before', '::after'] as const) {
+      const generated = getComputedStyle(node, pseudo);
+      if (['none', 'normal'].includes(generated.content) || generated.display === 'none') continue;
+      if (generated.visibility !== 'visible' || parseFloat(generated.opacity) === 0) continue;
+      const paint = paintOf(generated);
+      if (paint) {
+        throw new ContrastLayerError(
+          `No contrast verdict: ${describe(node)}${pseudo} paints ${paint} around ${describe(element)}; measure the rendered glyphs (readContrastOrGlyphs)`,
+        );
+      }
+    }
     layers.unshift({ fill: toSrgb(style.backgroundColor), opacity: parseFloat(style.opacity) });
   }
   return layers;
+};
+
+const isTransparent = (color: string) => toSrgb(color)[3] === 0;
+
+/** What a box paints besides text, if anything: the paint that can sit behind or over someone else's text. */
+const paintOf = (style: CSSStyleDeclaration): string | undefined => {
+  if (!isTransparent(style.backgroundColor)) return `background-color: ${style.backgroundColor}`;
+  if (style.backgroundImage !== 'none') return `background-image: ${style.backgroundImage}`;
+  if (style.boxShadow !== 'none') return `box-shadow: ${style.boxShadow}`;
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    const width = parseFloat(style.getPropertyValue(`border-${side}-width`));
+    const color = style.getPropertyValue(`border-${side}-color`);
+    if (width > 0 && style.getPropertyValue(`border-${side}-style`) !== 'none' && !isTransparent(color)) {
+      return `border-${side}: ${width}px ${color}`;
+    }
+  }
+  return undefined;
+};
+
+/**
+ * Hit-tests the text box (centre and four inner points) and refuses a verdict when an element that is neither an
+ * ancestor nor a descendant of `element` paints there, below the text (positioned backing) or above it (overlay).
+ */
+const checkLayersAtText = (element: Element) => {
+  const rect = element.getBoundingClientRect();
+  const view = element.ownerDocument.defaultView!;
+  const points = [
+    [0.5, 0.5],
+    [0.25, 0.25],
+    [0.75, 0.25],
+    [0.25, 0.75],
+    [0.75, 0.75],
+  ]
+    .map(([x, y]) => [rect.left + rect.width * x, rect.top + rect.height * y] as const)
+    .filter(([x, y]) => x >= 0 && y >= 0 && x < view.innerWidth && y < view.innerHeight);
+  if (!points.length) {
+    throw new ContrastVerdictError(
+      `No contrast verdict: ${describe(element)} is outside the viewport (scroll it into view)`,
+    );
+  }
+  for (const [x, y] of points) {
+    for (const node of element.ownerDocument.elementsFromPoint(x, y)) {
+      if (node === element || node.contains(element) || element.contains(node)) continue;
+      const style = getComputedStyle(node);
+      if (parseFloat(style.opacity) === 0) continue;
+      const paint = paintOf(style);
+      if (paint) {
+        throw new ContrastLayerError(
+          `No contrast verdict: ${describe(node)} paints ${paint} at the text of ${describe(element)} outside its ancestor chain; measure the rendered glyphs (readContrastOrGlyphs)`,
+        );
+      }
+    }
+  }
 };
 
 const composite = (canvas: Rgba, layers: Layer[], text?: Rgba): Rgba => {
@@ -179,6 +246,7 @@ export const readContrast = (element: Element, { canvas }: ContrastOptions = {})
   }
   const ink = style.getPropertyValue('-webkit-text-fill-color') || style.color;
   const layers = layersOf(element);
+  checkLayersAtText(element);
   const base = toSrgb(canvas ?? rootCanvas());
   if (base[3] < 1) throw new ContrastVerdictError(`The canvas colour must be opaque, got ${canvas ?? rootCanvas()}`);
   const backing = composite(base, layers);
