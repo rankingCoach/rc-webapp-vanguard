@@ -76,6 +76,7 @@ describe('common subpaths', () => {
     ],
     ['ListPage', ['ListPageEmpty', 'ListPageHeaderWithActions']],
     ['ReviewCard', ['ReviewCardSkeleton']],
+    ['FlatPage', ['FlatPage', 'FlatPageSection', 'FlatPageBackLink', 'FlatPageBackLinkProps', 'FlatPageSectionProps']],
     ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];

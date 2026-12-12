@@ -52,6 +52,7 @@ export const EXTRA_ENTRY_MODULES = {
   AIBudgetEnd: ['AIBudgetEnd.data.ts'],
   ListingServiceTitle: ['ListingServiceDisconnectButton/ListingServiceDisconnectButton.tsx'],
   QrCodeSvg: ['qr-code-module-rows.ts'],
+  FlatPage: ['FlatPageSection.tsx', 'FlatPageBackLink/FlatPageBackLink.tsx'],
   BusinessLogoSquareEditor: ['render-business-logo-square.ts', 'business-logo-square-transformation.ts'],
   ListPage: ['ListPageEmpty/ListPageEmpty.tsx', 'ListPageHeaderWithActions/ListPageHeaderWithActions.tsx'],
   ReviewCard: ['ReviewCardSkeleton/ReviewCardSkeleton.tsx'],
