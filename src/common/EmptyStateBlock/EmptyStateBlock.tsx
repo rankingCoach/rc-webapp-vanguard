@@ -1,9 +1,11 @@
 import styles from './EmptyStateBlock.module.scss';
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
 import type { LucideIcon } from 'lucide-react';
 import React from 'react';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 
 export interface EmptyStateBlockProps {
   /** The glyph in the disc (lucide, as the design language's set). */
@@ -22,15 +24,18 @@ export interface EmptyStateBlockProps {
 }
 
 /**
- * The design language's one empty and error block (SWP-08 notes 3 and 6): a 64 px disc with the icon, the title, one
+ * The design language's one empty and error block (SWP-08 notes 3 and 6): an icon backing, the title, one
  * sentence of at most 440 px, the action below. Render it only while the design language is on; with the switch off
  * each list keeps its own picture.
  */
 export const EmptyStateBlock = (props: EmptyStateBlockProps) => {
   const { icon: IconComponent, tone = 'neutral', title, text, replacements, actions, className, testId } = props;
+  const defaultLook = useIsDefaultVanguardLook();
+  const layout = useVanguardBehaviour('emptyStateBlock.layout');
+  const modern = defaultLook && layout === 'modern';
 
   return (
-    <div data-testid={testId} data-slot={'empty-state-block'} className={classNames(styles.block, className)}>
+    <div data-testid={testId} data-slot={'empty-state-block'} className={classNames(styles.block, modern && styles.modern, className)}>
       <span data-testid={testId ? `${testId}-icon` : undefined} className={classNames(styles.disc, styles[tone])}>
         <IconComponent size={24} strokeWidth={1.75} aria-hidden={true} />
       </span>

@@ -408,6 +408,30 @@
       }
     },
     {
+      "id": "verificationCodeInput.layout",
+      "kind": "behaviour",
+      "classic": "separate",
+      "default": "separate",
+      "shadcn": "segmented",
+      "description": "Use touching verification cells in the default look, or separate to restore 45px cells with 8px gaps.",
+      "source": {
+        "file": "src/common/VerificationCodeInput/VerificationCodeInput.tsx",
+        "match": "useVanguardBehaviour('verificationCodeInput.layout')"
+      }
+    },
+    {
+      "id": "emptyStateBlock.layout",
+      "kind": "behaviour",
+      "classic": "legacy",
+      "default": "legacy",
+      "shadcn": "modern",
+      "description": "Use the default look inset, typography and square icon backing, or legacy to restore the previous geometry.",
+      "source": {
+        "file": "src/common/EmptyStateBlock/EmptyStateBlock.tsx",
+        "match": "useVanguardBehaviour('emptyStateBlock.layout')"
+      }
+    },
+    {
       "id": "dropdownMenu.showArrow",
       "kind": "behaviour",
       "classic": true,

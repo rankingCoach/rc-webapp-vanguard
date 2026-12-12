@@ -30,3 +30,34 @@
   gap: $x1;
   padding-top: $x0_5;
 }
+
+:where(body[data-design-language='shadcn']) .block:where(.modern) {
+  gap: 16px;
+  padding-block: 48px;
+  padding-inline: min(48px, 15%);
+}
+
+:where(body[data-design-language='shadcn'] .modern) {
+  .disc {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .title {
+    line-height: 28px !important;
+    font-weight: 500 !important;
+  }
+
+  .title + .text {
+    margin-block-start: -8px;
+  }
+
+  .text {
+    line-height: 22.75px !important;
+  }
+
+  .actions {
+    padding-top: 0;
+  }
+}
