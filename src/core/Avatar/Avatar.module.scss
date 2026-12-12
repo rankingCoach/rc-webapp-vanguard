@@ -25,13 +25,17 @@
 .grey-scale{
   filter: grayscale(1);
 }
-.no-hover {
+@mixin static-outline($color) {
   &:hover,
   &:active,
   &:focus,
   &:target {
-    border-color: var(--fn-brd-gl) !important;
+    border-color: $color !important;
   }
+}
+
+.no-hover {
+  @include static-outline(var(--fn-brd-gl));
 }
 
 .rc-avatar-name {
@@ -55,4 +59,25 @@
 
 .avatarSvg {
   border-radius: 50%;
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  :is(.rc-avatar-default, .rc-avatar-name, .rc-avatar-image) {
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+
+    &:hover,
+    &:active,
+    &:focus,
+    &:target {
+      border-color: var(--fn-fg-cta, var(--dl-accent));
+    }
+  }
+
+  .no-hover {
+    @include static-outline(var(--fn-brd-gl, var(--dl-line)));
+  }
+
+  .rc-avatar-notification {
+    background: var(--a3500, var(--dl-err-fg));
+  }
 }

@@ -1,3 +1,5 @@
+import { waitFor, within } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { appScreen, fireEvent, render } from '@test-utils/test-utils';
 import { ButtonTypes } from '@vanguard/Button/Button';
 import buttonStyles from '@vanguard/Button/Button.module.scss';
@@ -156,5 +158,29 @@ describe('InfoBox border radius', () => {
 
     const box = await appScreen.findByTestId(CONTENT_TEST_ID);
     expect(box.style.borderRadius).toBe('12px');
+  });
+});
+
+
+describe('classic dismiss slot', () => {
+  it.each([undefined, false, true])('matches the settled 4.0 DOM with dismissible=%s', async (dismissible) => {
+    await render(<InfoBox title="Title" description={description} dismissible={dismissible} />);
+    const content = appScreen.getByTestId(CONTENT_TEST_ID);
+    const close = () => within(content).queryByTestId('info-box-cta_button');
+    if (dismissible) {
+      expect(close()).toBeEnabled();
+      expect(content.lastElementChild).toContainElement(close());
+      expect(content.children).toHaveLength(3);
+    } else {
+      await waitFor(() => expect(close()).not.toBeInTheDocument());
+      expect(content.children).toHaveLength(2);
+      expect(content.lastElementChild).toHaveAttribute('data-slot', 'info-box-body');
+    }
+  });
+
+  it('omits the transient 4.0 close button from static markup when dismissal was not requested', () => {
+    const markup = renderToStaticMarkup(<InfoBox description={description} />);
+    expect(markup).not.toContain('info-box-cta');
+    expect(markup).not.toContain('<button');
   });
 });
