@@ -74,9 +74,12 @@ test('a theme role in a knob fallback does not protect the rule', () => {
     .field { background: var(--fn-bg); }
     body[data-design-language] .field { background: var(${fill}, var(--dl-control-fill)); }`;
 
-  expect(findCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
+  expect(inspectCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg' }),
-    expect.objectContaining({ knob: 'dl.controlFill', theme: '--fn-bg' }),
+    expect.objectContaining({ knob: 'dl.controlFill', theme: '--fn-bg', disposition: 'theme-first role' }),
+  ]);
+  expect(findCobrandOverrides([{ file: 'field.scss', css }])).toEqual([
+    expect.objectContaining({ knob: 'field.fill', theme: '--fn-bg', disposition: 'override' }),
   ]);
 });
 
@@ -133,6 +136,45 @@ test('a same-rule alias can preserve the classic theme color alongside a separat
   expect(inspectCobrandOverrides([{ file: 'Skeleton.scss', css }])).toEqual([
     expect.objectContaining({ knob: 'dl.skeletonHighlight', theme: '--fn-bg-hov-n-gl', disposition: 'theme retained' }),
   ]);
+});
+
+test('finds a knob behind local aliases across a bundle, including an inherited alias', () => {
+  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const sheets = [
+    { file: 'aliases.scss', css: `body[data-design-language] .panel { --local-ink: var(${ink}, red); }` },
+    {
+      file: 'paint.scss',
+      css: `.panel .axis { color: var(--fn-fg-light); }
+      body[data-design-language] .panel .axis { --axis-ink: var(--local-ink); color: var(--axis-ink); }`,
+    },
+  ];
+  expect(findCobrandOverrides(sheets)).toEqual([
+    expect.objectContaining({
+      file: 'paint.scss',
+      property: 'color',
+      knob: 'charts.axisLabelColor',
+      theme: '--fn-fg-light',
+    }),
+  ]);
+});
+
+test('restoration reads the cascade winner, including a narrower important state', () => {
+  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const selector = 'body[data-design-language] .axis';
+  const active = `${selector}[data-state=active]`;
+  const sheets = [
+    {
+      file: 'paint.scss',
+      css: `.axis { color: var(--fn-fg-light); }
+    ${selector} { color: var(${ink}, red); }
+    ${active} { color: green !important; }`,
+    },
+  ];
+  const [hit] = findCobrandOverrides(sheets);
+  const { paint, blockedStates } = prepareRestorations(sheets)(hit, ink);
+  expect(paint('var(--fn-fg-light)')).toBe('var(--fn-fg-light)');
+  expect(paint('var(--fn-fg-light)', active)).toBe('green');
+  expect(blockedStates('var(--fn-fg-light)')).toEqual([`paint.scss :: ${active} :: color`]);
 });
 
 test('the generator exposes an override and keeps selector quotes intact', () => {
@@ -216,13 +258,14 @@ test.each(declared.map((entry) => [hitKey(entry), entry] as const))(
     if (!entry.knobVar) throw new Error(`${entry.knob} is not a CSS token knob`);
 
     for (const { hit, restore } of matches) {
-      const { paint, classic } = restore(hit, entry.knobVar);
+      const { paint, classic, blockedStates } = restore(hit, entry.knobVar);
       const direct = paint(`var(${entry.theme})`);
       const defaultPaint = paint();
       expect(defaultPaint).toBeDefined();
       expect(defaultPaint).not.toBe(classic);
       if (entry.restore === undefined) {
         expect(direct).toBe(classic);
+        expect(blockedStates(`var(${entry.theme})`)).toEqual([]);
       } else {
         expect(direct).not.toBe(classic);
         if (entry.restore === null) {
@@ -230,6 +273,7 @@ test.each(declared.map((entry) => [hitKey(entry), entry] as const))(
           expect(paint('magenta')).toBe(direct);
         } else {
           expect(paint(entry.restore)).toBe(classic);
+          expect(blockedStates(entry.restore)).toEqual([]);
         }
       }
     }

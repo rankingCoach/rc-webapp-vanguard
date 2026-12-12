@@ -4,8 +4,8 @@ import cobrand from '../src/vanguard-config/cobrand-vars.json';
 import registry from '../src/vanguard-config/knobs.registry.json';
 
 export type Sheet = { file: string; css: string; localNames?: Map<string, string> };
-type Selector = { compounds: string[][]; joins: string[] };
-type Declaration = {
+export type Selector = { compounds: string[][]; joins: string[] };
+export type Declaration = {
   file: string;
   selector: string;
   sourceSelector: string;
@@ -15,6 +15,10 @@ type Declaration = {
   value: string;
   conditions: string[];
   important: boolean;
+  classicOnly: boolean;
+  specificity: number[];
+  layer: number;
+  order: number;
 };
 
 export const themeVars = new Set(cobrand.vars);
@@ -78,12 +82,14 @@ const readSelector = (selector: string): Selector => {
   return { compounds, joins };
 };
 
-const withoutSwitch = (selector: string) => {
+export const withoutSwitch = (selector: string) => {
   const parsed = readSelector(selector);
   let switched = false;
+  let classicOnly = false;
   const compounds = parsed.compounds.map((compound) => {
     if (compound.includes(element)) {
       switched ||= compound.includes(switchAttribute);
+      classicOnly ||= compound.includes(`:not(${switchAttribute})`);
       return compound.filter((part) => part !== switchAttribute && part !== `:not(${switchAttribute})`);
     }
     return compound.map((part) => {
@@ -98,7 +104,7 @@ const withoutSwitch = (selector: string) => {
       return part;
     });
   });
-  return { target: { compounds, joins: parsed.joins }, switched };
+  return { target: { compounds, joins: parsed.joins }, switched, classicOnly };
 };
 
 const pseudoElement = (compound: string[]) =>
@@ -153,6 +159,7 @@ const shorthands = new Map<string, string[]>([
   ],
 ]);
 const longhands = (property: string): string[] => shorthands.get(property)?.flatMap(longhands) ?? [property];
+export const sharesProperty = (a: string, b: string) => longhands(a).some((part) => longhands(b).includes(part));
 
 const borderStyle = /^(none|hidden|dotted|dashed|solid|double|groove|ridge|inset|outset)$/;
 const borderWidth = /^(thin|medium|thick|0|[+-]?(?:\d*\.)?\d+[a-z]+)$/i;
@@ -209,34 +216,96 @@ export const conditionsCanOverlap = (a: string[], b: string[]) =>
     });
   });
 
-export const readDeclarations = (sheets: Sheet[]): Declaration[] =>
-  sheets.flatMap(({ file, css, localNames }) => {
+const compareSpecificity = (a: number[], b: number[]): number => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+const selectorSpecificity = (selector: string): number[] => {
+  const score = [0, 0, 0];
+  for (const simple of readSelector(selector).compounds.flat()) {
+    if (simple.startsWith(':where(')) continue;
+    const list = /^:(?:is|not|has)\((.*)\)$/s.exec(simple);
+    if (list) {
+      const max = postcss.list.comma(list[1]).map(selectorSpecificity).sort(compareSpecificity).at(-1);
+      if (max)
+        max.forEach((value, index) => {
+          score[index] += value;
+        });
+    } else if (simple.startsWith('#')) score[0]++;
+    else if (pseudoElement([simple]) || !/^[.[:]/.test(simple)) score[2]++;
+    else score[1]++;
+  }
+  return score;
+};
+
+export const compareCascade = (a: Declaration, b: Declaration): number =>
+  Number(a.important) - Number(b.important) ||
+  (a.layer === b.layer ? 0 : a.important ? b.layer - a.layer : a.layer - b.layer) ||
+  compareSpecificity(a.specificity, b.specificity) ||
+  a.order - b.order;
+
+export const readDeclarations = (sheets: Sheet[]): Declaration[] => {
+  const layers = new Map<string, number>();
+  const selectors = new Map<string, ReturnType<typeof withoutSwitch> & { specificity: number[] }>();
+  let order = 0;
+  return sheets.flatMap(({ file, css, localNames }) => {
     const result: Declaration[] = [];
-    postcss.parse(css, { from: file }).walkDecls((decl) => {
+    const ast = postcss.parse(css, { from: file });
+    ast.walkAtRules('layer', (rule) => {
+      for (const name of postcss.list.comma(rule.params)) if (!layers.has(name)) layers.set(name, layers.size);
+    });
+    ast.walkDecls((decl) => {
       if (decl.parent?.type !== 'rule') return;
       const conditions = [];
+      let layer = Infinity;
       for (let parent = decl.parent.parent; parent?.type === 'atrule'; parent = parent.parent) {
-        if (parent.name !== 'layer') conditions.push(`@${parent.name} ${parent.params}`);
+        if (parent.name === 'layer') layer = layers.get(parent.params) ?? layer;
+        else conditions.push(`@${parent.name} ${parent.params}`);
       }
       for (const selector of decl.parent.selectors) {
         const sourceSelector = selector.replace(/([.#])([\w-]+)/g, (original, prefix, name) => {
           const local = localNames?.get(name);
           return local ? `${prefix}${local}` : original;
         });
+        let parsed = selectors.get(selector);
+        if (!parsed) {
+          parsed = { ...withoutSwitch(selector), specificity: selectorSpecificity(selector) };
+          selectors.set(selector, parsed);
+        }
         result.push({
           selector,
           sourceSelector,
-          ...withoutSwitch(selector),
+          ...parsed,
           property: decl.prop,
           value: stripCssComments(decl.value),
           conditions,
           file,
           important: decl.important,
+          layer,
+          order: order++,
         });
       }
     });
     return result;
   });
+};
+
+export const selectorLineage = ({ compounds, joins }: Selector): Selector[] => {
+  const lineage: Selector[] = [{ compounds, joins }];
+  for (let end = compounds.length - 1; end > 0 && [' ', '>'].includes(joins[end - 1]); end--) {
+    lineage.unshift({ compounds: compounds.slice(0, end), joins: joins.slice(0, end - 1) });
+  }
+  return lineage;
+};
+
+export const cascadeWinner = (candidates: Declaration[], target: Selector, conditions: string[], switched: boolean) =>
+  candidates.reduce<Declaration | undefined>((winner, candidate) => {
+    if (
+      (switched ? candidate.classicOnly : candidate.switched) ||
+      !candidate.conditions.every((condition) => conditions.includes(condition)) ||
+      !sameElement(candidate.target, target)
+    )
+      return winner;
+    return !winner || compareCascade(candidate, winner) > 0 ? candidate : winner;
+  }, undefined);
 
 type OverrideKey = {
   file: string;
@@ -270,6 +339,35 @@ export const compareThemeOverrides = (declared: OverrideKey[], compiled: Overrid
 
 export const inspectCobrandOverrides = (sheets: Sheet[]) => {
   const declarations = readDeclarations(sheets);
+  const aliasesByProperty = new Map<string, Declaration[]>();
+  for (const decl of declarations) {
+    if (!decl.property.startsWith('--')) continue;
+    const entries = aliasesByProperty.get(decl.property) ?? [];
+    entries.push(decl);
+    aliasesByProperty.set(decl.property, entries);
+  }
+  const aliasAt = (name: string, owner: Declaration, switched: boolean) => {
+    const aliases = aliasesByProperty.get(name);
+    if (!aliases) return undefined;
+    for (const target of selectorLineage(owner.target).toReversed()) {
+      const alias = cascadeWinner(aliases, target, owner.conditions, switched);
+      if (alias) return alias;
+    }
+    return undefined;
+  };
+  const expand = (read: Variable, owner: Declaration, switched: boolean, seen: Set<Declaration>): Variable[] => {
+    if (knobIds.has(read.name) || themeVars.has(read.name)) return [read];
+    const alias = aliasAt(read.name, owner, switched);
+    if (!alias || seen.has(alias)) return [read];
+    const pending = new Set([...seen, alias]);
+    // Inherited custom properties resolve their own references on the element that set them.
+    return [
+      read,
+      ...variables(alias.value, read.slots).flatMap((nested) =>
+        expand({ ...nested, parents: [...read.parents, ...nested.parents] }, alias, switched, pending),
+      ),
+    ];
+  };
   const roles = new Map<string, Set<string | undefined>>();
   for (const decl of declarations) {
     if (!decl.switched || !decl.property.startsWith('--dl-')) continue;
@@ -286,7 +384,7 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
 
   const readsByDeclaration = declarations.map((decl) => ({
     decl,
-    vars: declarationVariables(decl),
+    vars: declarationVariables(decl).flatMap((read) => expand(read, decl, decl.switched, new Set([decl]))),
   }));
   type WithReads = (typeof readsByDeclaration)[number];
   const candidates = new Map<string, WithReads[]>();
@@ -328,7 +426,13 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
     return [...bases].flatMap(({ decl: base, vars: classicVars }) => {
       if (base === decl || (base.important && !decl.important) || !sameElement(base.target, decl.target)) return [];
       // A more specific default rule can also override the reseller-first declaration for the broader state.
-      if (base.switched && (sameElement(decl.target, base.target) || base.file !== decl.file)) return [];
+      if (
+        base.switched &&
+        (sameElement(decl.target, base.target) ||
+          base.file !== decl.file ||
+          !themeVars.has(outerVariable(base.value) ?? ''))
+      )
+        return [];
       if (!conditionsCanOverlap(base.conditions, decl.conditions)) return [];
       const themes = classicVars.filter(({ name }) => themeVars.has(name));
       return themes.flatMap((theme) =>
@@ -341,7 +445,9 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
               alias?.length === 1 && alias[0].vars.some((read) => read.name === theme.name && !read.parents.length)
             );
           });
-          const roleName = knob.parents[0] ?? knob.name;
+          // A fallback behind a project knob does not protect the project knob itself. The shared role still
+          // protects its own value whenever that fallback is reached.
+          const roleName = roleTheme(knob.name) ? knob.name : (knob.parents[0] ?? knob.name);
           const role = roleTheme(roleName);
           const disjoint = !knob.slots.some((slot) => theme.slots.includes(slot));
           const disposition: Disposition = disjoint
