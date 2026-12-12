@@ -207,6 +207,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
     background-color: var(--vgk-check-box-unchecked-fill, transparent);
   }
 
+  &.vanguard-checkbox-checked input[type='checkbox']:focus ~ .vanguard-checkbox {
+    background-color: var(--vanguard-checkbox-checked-hover);
+  }
+
   &[data-checked] .vanguard-checkbox [data-slot='styled-svg'] path {
     fill: var(--n000, var(--vgk-check-box-checked-ink, currentColor));
   }

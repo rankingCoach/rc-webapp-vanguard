@@ -19,3 +19,16 @@
     background-color: var(--fn-bg-hov-n-gl);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .dropzone {
+  border: 2px dashed var(--fn-brd-gl, var(--dl-line));
+
+  &.dragging,
+  &:hover {
+    border-color: var(--i400, var(--dl-accent));
+  }
+
+  &:hover {
+    background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+  }
+}

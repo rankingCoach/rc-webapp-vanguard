@@ -24,3 +24,17 @@
 }
 
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .copyGroup {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .copy {
+    border: 1px solid var(--fn-divider-gl, var(--dl-line));
+
+    &:hover {
+      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+      border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    }
+  }
+}

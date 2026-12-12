@@ -38,3 +38,13 @@
   gap: $x2;
   min-width: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .card {
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .themeName {
+    color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+  }
+}

@@ -69,4 +69,18 @@
   &[data-variant="filled"] {
     border: 1px solid transparent;
   }
+
+  &:global(.MuiChip-filled) {
+    background: var(--fn-bg-var, var(--vgk-chip-filled-fill, transparent));
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  &:global(.MuiChip-outlined) {
+    border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border, transparent));
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  :global(.MuiChip-deleteIcon) {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
 }

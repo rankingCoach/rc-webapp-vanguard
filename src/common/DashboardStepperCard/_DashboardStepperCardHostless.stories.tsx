@@ -1,0 +1,35 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
+import styles from './DashboardStepperCard.module.scss';
+
+const meta = { title: 'Vanguard/Hostless/DashboardStepperCard' } satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const HostlessLightAndDark: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div className={styles.container} data-probe="card" style={{ transition: 'none' }}>
+      <div className={styles.line} data-probe="line" />
+      <div className={`${styles.line} ${styles.active}`} data-probe="active" />
+      <div className={styles.benefits} data-probe="benefits" />
+      <div className={styles.componentCard} data-probe="panel" />
+      <span data-probe="surface" style={{ backgroundColor: 'var(--dl-surface)' }} />
+      <span data-probe="accent" style={{ backgroundColor: 'var(--dl-accent)' }} />
+      <span data-probe="line-role" style={{ backgroundColor: 'var(--dl-line)' }} />
+      <span data-probe="foreground" style={{ backgroundColor: 'var(--dl-fg)' }} />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const paint = (name: string) =>
+      getComputedStyle(canvasElement.querySelector(`[data-probe="${name}"]`)!).backgroundColor;
+    const read = () => ({
+      got: ['card', 'panel', 'line', 'active', 'benefits'].map(paint),
+      want: ['surface', 'surface', 'line-role', 'accent', 'foreground'].map(paint),
+    });
+    const { shadcnLight, shadcnDark } = readPresetStyles(read);
+    expect.soft(shadcnLight.got).toEqual(shadcnLight.want);
+    expect.soft(shadcnDark.got).toEqual(shadcnDark.want);
+  },
+};
