@@ -1,5 +1,5 @@
 import { classNames } from '@helpers/classNames';
-import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+import { useTableRendering } from './table-rendering';
 import { lazyImport } from '@helpers/lazy-import';
 import { translationService } from '@services/translation.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -152,7 +152,7 @@ const sortRows = (rows: TableRowProps[], columns: TableColumnProps[], sort?: Tab
 };
 
 export const Table = (props: TableProps) => {
-  const defaultLook = useIsDefaultVanguardLook();
+  const modern = useTableRendering() === 'modern';
   let {
     // eslint-disable-next-line prefer-const
     containerClassName = '',
@@ -270,7 +270,7 @@ export const Table = (props: TableProps) => {
   const effectiveClientOffset = Math.min(clientOffset, clientLastOffset);
   const rowsData =
     pageSize > 0 ? sortedRows.slice(effectiveClientOffset, effectiveClientOffset + pageSize) : sortedRows;
-  const selectionEnabled = !isLoading && defaultLook && rowSelection !== undefined && columnsData.length > 0;
+  const selectionEnabled = !isLoading && modern && rowSelection !== undefined && columnsData.length > 0;
   const getRowId = rowSelection?.getRowId ?? unusedRowId;
   const canSelectRow = rowSelection?.canSelectRow;
   const canSelect = useCallback(
@@ -430,20 +430,21 @@ export const Table = (props: TableProps) => {
     <TableProvider.Provider value={{ ...context }}>
       <TableSelectionContext.Provider value={selection}>
         {toolbarView}
-        <ComponentContainer data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
+        <ComponentContainer data-vg-table-rendering={modern ? 'modern' : undefined} data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
           <table
             data-slot={'table'}
+            data-vg-table-rendering={modern ? 'modern' : undefined}
             data-sticky-selection={selection && columnsData[0]?.sticky ? '' : undefined}
             className={classNames(styles.table, className)}
           >
-            {defaultLook && caption != null && <caption data-slot="table-caption">{caption}</caption>}
+            {modern && caption != null && <caption data-slot="table-caption">{caption}</caption>}
             <Render if={columnsData.length > 0}>
               <TableHeader
                 order={columnsData[0]?.alias}
                 className={classNames(styles.tableHead)}
                 hasGreyTheme={hasGreyBody}
               />
-              {defaultLook && rowsData.length === 0 && emptyState !== null ? (
+              {modern && rowsData.length === 0 && emptyState !== null ? (
                 <tbody data-slot="table-body">
                   <tr data-slot="table-empty-row">
                     <td colSpan={columnsData.length + (selection ? 1 : 0)} data-slot="table-empty-cell">

@@ -8,7 +8,7 @@
   }
 }
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-body[data-design-language='shadcn'] {
+[data-vg-table-rendering="modern"] {
   .link-color {
     color: var(--brand-color, var(--dl-accent));
   }
@@ -17,3 +17,6 @@ body[data-design-language='shadcn'] {
     color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important;
   }
 }
+
+:where(body[data-design-language='shadcn']) .link-color { color: var(--brand-color, var(--dl-accent)); }
+:where(body[data-design-language='shadcn']) .disabled.link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }

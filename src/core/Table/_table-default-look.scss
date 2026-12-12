@@ -1,3 +1,5 @@
+@use '../../styles/color-functions' as colors;
+
 @mixin frame($width, $radius) {
   box-sizing: border-box;
   border: $width solid var(--fn-divider-gl, var(--dl-line));
@@ -40,7 +42,23 @@
 }
 
 // Keep the pinned cell's surface opaque even with a translucent selection fill.
-@mixin sticky-selection-layer {
-  $fill: var(--vgk-table-selected-row-fill, transparent);
+@mixin sticky-selection-layer($fill: var(--vgk-table-selected-row-fill, transparent)) {
   background-image: linear-gradient($fill, $fill);
+}
+
+@mixin selected-fill($fallback) {
+  // A reseller hover tint takes precedence. If the host variable is absent the first alias becomes invalid.
+  --vanguard-table-host-tint: color-mix(in srgb,
+    var(--fn-bg-hov-n-gl) 50%, var(--fn-bg-surface, var(--dl-surface, light-dark(#fff, #18212f))));
+  --vanguard-table-host-selected-fill: var(--vanguard-table-host-tint, #{$fallback});
+}
+
+@mixin sticky-seam {
+  background: linear-gradient(
+    to right,
+    colors.rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color, light-dark(#263349, #090d17))) 0,
+    colors.rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color, light-dark(#263349, #090d17))) 0,
+    colors.rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color, light-dark(#263349, #090d17))) 2px,
+    colors.rc_transparent(--fn-shadow, 0, var(--dl-overlay-color, light-dark(#263349, #090d17))) 100%
+  );
 }

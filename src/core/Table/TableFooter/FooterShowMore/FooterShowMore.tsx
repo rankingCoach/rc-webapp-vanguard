@@ -4,6 +4,7 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableContextType, TableProvider } from '@vanguard/Table/Table';
 import React, { useContext, useEffect, useState } from 'react';
 
+import { useTableRendering } from '../../table-rendering';
 import { FooterAction } from '../FooterAction/FooterAction';
 import styles from './FooterShowMore.module.scss';
 
@@ -12,6 +13,7 @@ export interface FooterShowMoreProps {
 }
 
 export const FooterShowMore = (props: FooterShowMoreProps) => {
+  const modern = useTableRendering() === 'modern';
   const { isHidden = false } = props;
 
   const context = useContext<TableContextType>(TableProvider);
@@ -35,7 +37,7 @@ export const FooterShowMore = (props: FooterShowMoreProps) => {
     return null;
   }
   return (
-    <ComponentContainer data-slot={'footer-show-more-container'}>
+    <ComponentContainer data-vg-table-rendering={modern ? 'modern' : undefined} data-slot={'footer-show-more-container'}>
       <FooterAction
         label={'Show more'}
         onClick={() => onShowMore && onShowMore(limit)}

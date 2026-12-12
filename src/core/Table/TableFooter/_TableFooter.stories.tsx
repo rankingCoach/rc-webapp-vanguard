@@ -79,6 +79,9 @@ export const FooterActionDebtPaint: StoryObj<typeof TableFooter> = {
       paints("oklch(0.708 0 0)", "oklch(0.922 0 0)", "rgb(52, 86, 120)", "rgb(18, 52, 86)"),
     ]);
 
+    expect(getComputedStyle(labels[2].closest('[data-slot="cta-with-icon"]')!).getPropertyValue('--n300').trim()).toBe('#345678');
+    expect(getComputedStyle(labels[3].closest('[data-slot="cta-with-icon"]')!).getPropertyValue('--brand-color').trim()).toBe('#123456');
+
     document.body.removeAttribute("data-design-language");
     await waitFor(() => expect(labels.slice(0, 2).map((label) => label.style.color)).toEqual([
       "var(--n300)", "var(--brand-color)",

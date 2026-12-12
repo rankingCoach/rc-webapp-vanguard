@@ -53,7 +53,7 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-body[data-design-language='shadcn'] .table-cell {
+.table-cell[data-vg-table-rendering="modern"] {
   padding: var(--vgk-table-row-padding, 8px);
   line-height: var(--vgk-table-text-line-height, 32px);
   white-space: nowrap;
@@ -84,19 +84,63 @@ body[data-design-language='shadcn'] .table-cell {
   }
 }
 
-body[data-design-language='shadcn'] tr[data-selected] > .table-cell.table-sticky {
+tr[data-selected] > .table-cell.table-sticky[data-vg-table-rendering="modern"] {
   @include default-look.sticky-selection-layer;
 }
 
-body[data-design-language='shadcn'] tbody:last-of-type > tr:last-child > .table-cell {
+tbody:last-of-type > tr:last-child > .table-cell[data-vg-table-rendering="modern"] {
   border-bottom-width: var(--vgk-table-last-row-divider-width, 1px);
 }
 
-body[data-design-language='shadcn'] tbody > tr:hover > .table-cell {
+tbody > tr:hover > .table-cell[data-vg-table-rendering="modern"] {
   @include default-look.hover(
     var(--vanguard-table-cell-fill, transparent),
     var(--vgk-table-row-hover-fill, transparent),
     var(--vgk-table-row-hover-strength, 0%),
     var(--vgk-table-host-dark-hover-ink-mix, 0%)
   );
+}
+
+body:not([data-design-language='shadcn']) {
+  .table-cell[data-vg-table-rendering="modern"] {
+    line-height: var(--vgk-table-text-line-height, 1.25rem);
+    border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
+
+    &.table-grey-body {
+      --vanguard-table-cell-fill: var(--fn-bg-var, var(--dl-surface-variant, light-dark(#f6f9fc, #111827)));
+    }
+
+    &.table-sticky {
+      --vanguard-table-sticky-fill: var(--fn-bg, var(--dl-background, light-dark(#fff, #090d17)));
+    }
+
+    &.table-seam-shadow::after {
+      @include default-look.sticky-seam;
+    }
+  }
+
+  tbody:last-of-type > tr:last-child > .table-cell[data-vg-table-rendering="modern"] {
+    border-bottom-width: var(--vgk-table-last-row-divider-width, 0);
+  }
+
+  tbody > tr:hover > .table-cell[data-vg-table-rendering="modern"] {
+    @include default-look.hover(
+      var(--vanguard-table-cell-fill, transparent),
+      var(--vgk-table-row-hover-fill, light-dark(#f5f5f5, #262626)),
+      var(--vgk-table-row-hover-strength, 50%),
+      var(--vgk-table-host-dark-hover-ink-mix, 20%)
+    );
+  }
+
+  tr[data-selected] > .table-cell.table-sticky[data-vg-table-rendering="modern"] {
+    @include default-look.sticky-selection-layer(var(--vanguard-table-host-selected-fill, var(--vgk-table-selected-row-fill, light-dark(#f5f5f5, #262626))));
+  }
+}
+
+// Legacy rendering in the default look uses role paint when the host token is absent.
+:where(body[data-design-language='shadcn']) .table-cell {
+  border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  &.table-grey-body { background-color: var(--fn-bg-var, var(--dl-surface-variant)); }
+  &.table-sticky { background-color: var(--fn-bg, var(--dl-background)); }
+  &.table-seam-shadow::after { background: linear-gradient(to right, rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color)) 0, rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color)) $x0_25, rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%); }
 }

@@ -6,6 +6,7 @@ import { FooterPagination } from '@vanguard/Table/TableFooter/FooterPagination/F
 import { FooterShowMore } from '@vanguard/Table/TableFooter/FooterShowMore/FooterShowMore';
 import React, { Context, ReactNode, useContext } from 'react';
 
+import { useTableRendering } from '../table-rendering';
 import { TableSelectionContext } from '../TableSelectionContext';
 import { FooterShowLess } from './FooterShowLess/FooterShowLess';
 import styles from './TableFooter.module.scss';
@@ -16,6 +17,7 @@ export interface TableFooterProps {
 }
 
 export const TableFooter = (props: TableFooterProps) => {
+  const modern = useTableRendering() === 'modern';
   const { children, provider = TableProvider } = props;
   const context = useContext<TableContextType>(provider);
   const { data } = context;
@@ -28,7 +30,7 @@ export const TableFooter = (props: TableFooterProps) => {
   const total = context.pagination?.total ?? 1;
 
   return (
-    <tfoot data-slot={'table-footer'}>
+    <tfoot data-vg-table-rendering={modern ? 'modern' : undefined} data-slot={'table-footer'}>
       <tr data-slot={'table-footer-row'} className={styles.tableFooter}>
         <td data-slot={'table-footer-cell'} colSpan={columnsCount}>
           <div data-slot={'table-footer-controls'} className={classNames(dFlex, alignItemsCenter)}>
