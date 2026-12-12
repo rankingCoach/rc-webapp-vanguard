@@ -369,6 +369,10 @@ export type VanguardKnobId =
   | 'trendDelta.borderWidth'
   | 'trendDelta.radius'
   | 'trendDelta.labelLineHeight'
+  | 'starRating.readonlyGap'
+  | 'starRating.readonlyBorderWidth'
+  | 'starRating.emptyInk'
+  | 'starRating.glyphStrokeWidth'
   | 'button.defaultFocusRingColor'
   | 'button.primaryFocusRingColor'
   | 'button.secondaryFocusRingColor'
@@ -624,6 +628,13 @@ export type VanguardKnobId =
   | 'colorPicker.swatchRadius'
   | 'colorPicker.swatchLineWidth'
   | 'colorPicker.textInset'
+  | 'dateRangePicker.panelRadius'
+  | 'dateRangePicker.panelBorderWidth'
+  | 'dateRangePicker.panelPadding'
+  | 'dateRangePicker.panelShadow'
+  | 'dateRangePicker.calendarPadding'
+  | 'dateRangePicker.endpointInset'
+  | 'dateRangePicker.endpointRadius'
   | 'dateCalendar.daySize'
   | 'dateCalendar.dayRadius'
   | 'dateCalendar.dayInk'
@@ -1090,6 +1101,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'trendDelta.borderWidth': '--vgk-trend-delta-border-width',
   'trendDelta.radius': '--vgk-trend-delta-radius',
   'trendDelta.labelLineHeight': '--vgk-trend-delta-label-line-height',
+  'starRating.readonlyGap': '--vgk-star-rating-readonly-gap',
+  'starRating.readonlyBorderWidth': '--vgk-star-rating-readonly-border-width',
+  'starRating.emptyInk': '--vgk-star-rating-empty-ink',
+  'starRating.glyphStrokeWidth': '--vgk-star-rating-glyph-stroke-width',
   'button.defaultFocusRingColor': '--vgk-button-default-focus-ring-color',
   'button.primaryFocusRingColor': '--vgk-button-primary-focus-ring-color',
   'button.secondaryFocusRingColor': '--vgk-button-secondary-focus-ring-color',
@@ -1344,6 +1359,13 @@ export const VANGUARD_TOKEN_KNOBS = {
   'colorPicker.swatchRadius': '--vgk-color-picker-swatch-radius',
   'colorPicker.swatchLineWidth': '--vgk-color-picker-swatch-line-width',
   'colorPicker.textInset': '--vgk-color-picker-text-inset',
+  'dateRangePicker.panelRadius': '--vgk-date-range-picker-panel-radius',
+  'dateRangePicker.panelBorderWidth': '--vgk-date-range-picker-panel-border-width',
+  'dateRangePicker.panelPadding': '--vgk-date-range-picker-panel-padding',
+  'dateRangePicker.panelShadow': '--vgk-date-range-picker-panel-shadow',
+  'dateRangePicker.calendarPadding': '--vgk-date-range-picker-calendar-padding',
+  'dateRangePicker.endpointInset': '--vgk-date-range-picker-endpoint-inset',
+  'dateRangePicker.endpointRadius': '--vgk-date-range-picker-endpoint-radius',
   'dateCalendar.daySize': '--vgk-date-calendar-day-size',
   'dateCalendar.dayRadius': '--vgk-date-calendar-day-radius',
   'dateCalendar.dayInk': '--vgk-date-calendar-day-ink',

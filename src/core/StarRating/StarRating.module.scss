@@ -5,3 +5,11 @@
     cursor: pointer;
   }
 }
+
+body[data-design-language='shadcn'] .star-rating[data-readonly] {
+  gap: var(--vgk-star-rating-readonly-gap, 0px);
+
+  > [data-slot='star'] {
+    border-width: var(--vgk-star-rating-readonly-border-width, 2px);
+  }
+}
