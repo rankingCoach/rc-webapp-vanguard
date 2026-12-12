@@ -77,6 +77,31 @@ describe('common subpaths', () => {
     ['ListPage', ['ListPageEmpty', 'ListPageHeaderWithActions']],
     ['ReviewCard', ['ReviewCardSkeleton']],
     ['FlatPage', ['FlatPage', 'FlatPageSection', 'FlatPageBackLink', 'FlatPageBackLinkProps', 'FlatPageSectionProps']],
+    // sweep round 4 (inventory/g1-exports/sweep-round4.md): modules rc-webapp imports from inside these folders
+    ['AgentFace', ['AgentFace', 'useReducedMotion']],
+    [
+      'EntityListPage',
+      [
+        'EntityListPage',
+        'useInfiniteScrollSentinel',
+        'useDebouncedValue',
+        'useInfiniteAccumulator',
+        'UseInfiniteAccumulatorResult',
+        'escapeOData',
+        'buildSearchFilters',
+        'buildColumnFilters',
+        'combineFilters',
+        'EntityListLayout',
+        'PaginationConfig',
+        'Pager',
+        'PagerProps',
+      ],
+    ],
+    ['StatisticsBoard', ['StatisticsBoard', 'StatisticsBoardItem', 'StatisticsBoardItemProps', 'CardType']],
+    ['ReviewCard', ['ReviewCardFormAskExtraPermissions', 'ReviewCardFormAskExtraPermissionsProps']],
+    ['LandingPage', ['LandingCta', 'LandingPageLayout']],
+    ['ListPage', ['ListPageSliceType', 'ListPageSwitchGroup', 'ListPageSwitchGroupProps']],
+    ['WebsitePreview', ['SelectionActionsBar', 'SelectionActionsBarProps', 'SelectionActionsOverlay', 'SelectionActionsOverlayProps']],
     ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
