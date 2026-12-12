@@ -1,6 +1,7 @@
 import { dFlex, dFlexRow, w100 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Text } from '@vanguard/Text/Text';
 import React, { Dispatch, SetStateAction, useState } from 'react';
@@ -64,6 +65,9 @@ export const TogglerWithTextControl = (props: TogglerWithTextControlProps) => {
     theme = 'default',
   } = props;
   const [state, setState] = useState<TogglerState>(togglerState);
+  const trackColor = useIsDefaultVanguardLook()
+    ? `var(${bgColor}, var(--fn-bg-var, var(--dl-tint)))`
+    : `var(${bgColor})`;
 
   const handleOptionClick = (side: TogglerState, option: TogglerOption, event: React.MouseEvent) => {
     const selection = typeof option === 'string' ? option : option.value;
@@ -86,7 +90,7 @@ export const TogglerWithTextControl = (props: TogglerWithTextControlProps) => {
         theme == 'default' ? styles.vanguardToggler : styles.vanguardTogglerSquare,
         className ? className : '',
       )}
-      style={{ backgroundColor: `var(${bgColor})` }}
+      style={{ backgroundColor: trackColor }}
       testId={testId}
     >
       <div data-slot="toggler-with-text-slider" className={classNames(styles.slider, dFlex, dFlexRow, w100)}>

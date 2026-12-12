@@ -27,10 +27,7 @@
     "src/core/RadioButton/RadioButton.scss :: .RadioButton-label-text:before :: border :: --fn-brd-gl",
     "src/core/StatusBadge/StatusBadge.tsx :: style :: backgroundColor :: --dl-tag-fill",
     "src/core/StatusBadge/StatusBadge.tsx :: style :: color :: --dl-tag-fg",
-    "src/core/Table/TableFooter/FooterAction/FooterAction.tsx :: style :: color :: --brand-color",
-    "src/core/Table/TableFooter/FooterAction/FooterAction.tsx :: style :: color :: --n300",
     "src/core/Tabs/Tab/Tab.tsx :: style :: color :: --vanguard-tabs-accent-ink",
-    "src/core/Tabs/Tab/Tab.tsx :: style :: color :: --vanguard-tabs-muted-ink",
-    "src/core/TogglerWithText/TogglerWithText.module.scss :: .vanguard-toggler :: background-color :: --fn-bg-var"
+    "src/core/Tabs/Tab/Tab.tsx :: style :: color :: --vanguard-tabs-muted-ink"
   ]
 }
