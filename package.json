@@ -1058,6 +1058,10 @@
       "types": "./dist/subpaths/common/OnboardingWelcomeAnimation.d.ts",
       "import": "./dist/subpaths/common/OnboardingWelcomeAnimation.js"
     },
+    "./common/OnlineVisibilityReportRankingsTable": {
+      "types": "./dist/subpaths/common/OnlineVisibilityReportRankingsTable.d.ts",
+      "import": "./dist/subpaths/common/OnlineVisibilityReportRankingsTable.js"
+    },
     "./common/OpeningTimes": {
       "types": "./dist/subpaths/common/OpeningTimes.d.ts",
       "import": "./dist/subpaths/common/OpeningTimes.js"
