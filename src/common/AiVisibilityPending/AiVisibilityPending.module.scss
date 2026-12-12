@@ -91,8 +91,10 @@
   gap: $x1;
   padding: 0;
   border: 0;
+  appearance: none;
   background: none;
   color: inherit;
+  font: inherit;
   text-align: start;
   cursor: pointer;
 
@@ -115,6 +117,43 @@
   border-radius: 50%;
   color: var(--button-muted-text-color, var(--dl-fg, CanvasText));
   background-color: var(--button-muted-background-color, var(--dl-neutral-soft, transparent));
+}
+
+// Preserve the original muted button’s two blended layers in classic.
+:global(body:not([data-design-language])) .toggleIcon {
+  position: relative;
+  background: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: var(--button-muted-blend-mode, multiply);
+  }
+
+  &::before {
+    background-color: var(--button-muted-background-color, rgba(185, 197, 216, 0.25));
+  }
+
+  &::after {
+    background-color: var(--button-muted-hover-background-color, rgba(185, 197, 216, 0.16));
+    opacity: 0;
+    transform: scale(0.5);
+    transition: transform 400ms cubic-bezier(.01, .74, .6, .98), opacity 400ms cubic-bezier(.01, .74, .6, .98);
+  }
+
+  &:hover::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 .accordionContent {
