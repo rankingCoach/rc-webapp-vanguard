@@ -1,3 +1,7 @@
+@mixin selected-option-background($fill) {
+  background-color: $fill !important;
+}
+
 :global {
   .MuiPaper-root {
     .MuiList-root {
@@ -7,8 +11,46 @@
             color: var(--fn-fg-cta);
           }
 
-          background-color: var(--fn-bg) !important;
+          @include selected-option-background(var(--fn-bg));
         }
+      }
+    }
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  :global {
+    .MuiList-root[data-slot='menu-list'][role='listbox'] > .MuiMenuItem-root[data-slot='menu-option'] {
+      min-height: auto;
+      border-radius: var(--vgk-menu-item-radius, 0px);
+      font-size: var(--vgk-menu-item-label-size, 1rem);
+      line-height: var(--vgk-menu-item-label-line-height, 1.5);
+
+      &:where(.MuiMenuItem-gutters) {
+        padding-inline: var(--vgk-menu-item-inline-padding, 16px);
+      }
+
+      .rc-text.text {
+        font-size: inherit;
+        line-height: inherit;
+      }
+
+      &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
+        background-color: var(--dl-tint);
+        color: var(--fn-fg, var(--dl-selected-fg));
+      }
+
+      &.Mui-selected {
+        @include selected-option-background(var(--fn-bg, var(--dl-selected)));
+        color: var(--fn-fg-cta, var(--dl-selected-fg));
+
+        span.paragraph {
+          color: inherit;
+        }
+      }
+
+      &.Mui-disabled {
+        opacity: var(--vgk-menu-item-disabled-opacity, 0.38);
       }
     }
   }

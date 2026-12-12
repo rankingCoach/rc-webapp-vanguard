@@ -4622,6 +4622,17 @@
       }
     },
     {
+      "id": "menu.itemDisabledOpacity",
+      "kind": "token",
+      "var": "--vgk-menu-item-disabled-opacity",
+      "classic": "0.38",
+      "default": "0.38",
+      "shadcn": "0.5",
+      "source": {
+        "file": "src/core/Select/Select.module.scss"
+      }
+    },
+    {
       "id": "menu.itemFocusFill",
       "kind": "token",
       "var": "--vgk-menu-item-focus-fill",

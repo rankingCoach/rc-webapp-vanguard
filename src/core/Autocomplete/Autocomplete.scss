@@ -122,4 +122,21 @@ body[data-design-language]:where([data-design-language='shadcn']) .MuiAutocomple
   > [data-slot="autocomplete-listbox"] {
     padding: 4px;
   }
+
+  .MuiAutocomplete-option {
+    min-height: auto;
+    border-radius: var(--vgk-menu-item-radius, 0px);
+    padding-inline: var(--vgk-menu-item-inline-padding, 16px);
+    font-size: var(--vgk-menu-item-label-size, 1rem);
+    line-height: var(--vgk-menu-item-label-line-height, 1.5);
+
+    &:is(:hover, .Mui-focused, .Mui-focusVisible, [aria-selected='true']):not([aria-disabled='true']) {
+      background-color: var(--dl-tint);
+      color: var(--fn-fg, var(--dl-selected-fg));
+    }
+
+    &[aria-disabled='true'] {
+      opacity: var(--vgk-menu-item-disabled-opacity, 0.38);
+    }
+  }
 }
