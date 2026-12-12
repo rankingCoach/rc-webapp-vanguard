@@ -541,7 +541,7 @@ describe('channel roles: raw triplets paired by scheme-scoped rules (host html[d
       expect(resolvedTokens(css, 'classic', 'dark', host)).toEqual({});
     postcss.parse(css).walkRules((rule) => {
       expect(rule.selector).toContain(`[${registry.switch.attribute}]`);
-      let layer = rule.parent;
+      let layer: postcss.Node | undefined = rule.parent;
       while (layer && !(layer.type === 'atrule' && (layer as postcss.AtRule).name === 'layer')) layer = layer.parent;
       expect((layer as postcss.AtRule | undefined)?.params).toBe('vanguard.defaults');
     });

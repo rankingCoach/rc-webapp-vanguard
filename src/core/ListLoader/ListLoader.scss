@@ -13,7 +13,7 @@
   }
   @keyframes animate {
     from {transition:none;}
-    to {background-color:var(--fn-bg-var);transition: all 0.3s ease-out;}
+    to {background-color:var(--fn-bg-var, var(--vanguard-list-loader-pulse-end));transition: all 0.3s ease-out;}
   }
 
   .avatar,.animated-line
@@ -64,6 +64,11 @@
     width: 50%;
   }
 }
+body[data-design-language='shadcn'] {
+  // The legacy keyframe can also be named by a host animation outside ListLoader.
+  --vanguard-list-loader-pulse-end: var(--dl-surface-variant);
+}
+
 body[data-design-language]:where([data-design-language='shadcn']) .list-loader {
   .animationLoading {
     background: var(--fn-bg-surface, var(--dl-surface));

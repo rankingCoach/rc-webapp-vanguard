@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { Chip } from './Chip';
 
 const meta = { title: 'Vanguard/Hostless/Chip ink and icon', component: Chip } satisfies Meta<typeof Chip>;
@@ -29,5 +30,32 @@ export const InkAndDeleteIcon: Story = {
     const { shadcnLight, shadcnDark } = readPresetStyles(read);
     expect.soft(shadcnLight.got).toEqual(shadcnLight.want);
     expect.soft(shadcnDark.got).toEqual(shadcnDark.want);
+  },
+};
+
+export const DeleteOnlyFocusRing: Story = {
+  args: { label: 'Remove filter' },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => <Chip {...args} onDelete={() => undefined} />,
+  play: async ({ canvasElement }) => {
+    const chip = within(canvasElement).getByRole('button', { name: 'Remove filter' });
+    chip.style.transition = 'none';
+    await userEvent.tab();
+    expect(chip).toHaveFocus();
+    expect(chip.matches(':focus-visible')).toBe(true);
+
+    const paint = readPresetStyles(() => {
+      const { boxShadow, outlineStyle, outlineWidth } = getComputedStyle(chip);
+      return { boxShadow, outlineStyle, outlineWidth };
+    });
+    const legacy = { boxShadow: 'none', outlineStyle: 'none', outlineWidth: '0px' };
+    expect(paint.designLanguageLight).toEqual(legacy);
+    expect(paint.designLanguageDark).toEqual(legacy);
+    expect(paint.shadcnLight).toEqual({
+      boxShadow: 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', outlineStyle: 'solid', outlineWidth: '2px',
+    });
+    expect(paint.shadcnDark).toEqual({
+      boxShadow: 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', outlineStyle: 'solid', outlineWidth: '2px',
+    });
   },
 };

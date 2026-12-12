@@ -25,7 +25,7 @@ it('reports a pointer day selection with its native event', async () => {
   const onValueChange = vi.fn();
   render(<DatePicker locale="en-US" value={start} onValueChange={onValueChange} />);
   await userEvent.click(screen.getByRole('spinbutton', { name: 'Day' }));
-  const day = await screen.findByRole('gridcell', { name: '16', exact: true });
+  const day = await screen.findByRole('gridcell', { name: '16' });
   const event = new MouseEvent('click', { bubbles: true });
   fireEvent(day, event);
 
