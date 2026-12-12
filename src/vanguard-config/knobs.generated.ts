@@ -533,6 +533,8 @@ export type VanguardKnobId =
   | 'checkBox.radius'
   | 'checkBox.focusRing'
   | 'checkBox.disabledBorderColor'
+  | 'checkBox.uncheckedFill'
+  | 'checkBox.checkedInk'
   | 'slider.railFill'
   | 'slider.trackFill'
   | 'slider.trackHoverFill'
@@ -1180,6 +1182,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'checkBox.radius': '--vgk-check-box-radius',
   'checkBox.focusRing': '--vgk-check-box-focus-ring',
   'checkBox.disabledBorderColor': '--vgk-check-box-disabled-border-color',
+  'checkBox.uncheckedFill': '--vgk-check-box-unchecked-fill',
+  'checkBox.checkedInk': '--vgk-check-box-checked-ink',
   'slider.railFill': '--vgk-slider-rail-fill',
   'slider.trackFill': '--vgk-slider-track-fill',
   'slider.trackHoverFill': '--vgk-slider-track-hover-fill',

@@ -6146,6 +6146,28 @@
       "shadcn": "var(--dl-input)"
     },
     {
+      "id": "checkBox.uncheckedFill",
+      "kind": "token",
+      "var": "--vgk-check-box-unchecked-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-input-fill)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
+      "id": "checkBox.checkedInk",
+      "kind": "token",
+      "var": "--vgk-check-box-checked-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "shadcn": "var(--dl-accent-on)",
+      "source": {
+        "file": "src/core/CheckBox/CheckBox.scss"
+      }
+    },
+    {
       "id": "slider.railFill",
       "kind": "token",
       "var": "--vgk-slider-rail-fill",
