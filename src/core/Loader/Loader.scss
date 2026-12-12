@@ -211,3 +211,10 @@
     to { opacity: 1; }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .Loader-container {
+  .uil-ring-css > div,
+  div.loading .uil-ring-css > div {
+    box-shadow: 0 var(--vgk-loader-ring-shadow-offset, 6px) 0 0 var(--fn-fg-on-dark, var(--dl-fg));
+  }
+}
