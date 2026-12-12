@@ -38,10 +38,13 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
         background-color: var(--dl-tint);
         color: var(--fn-fg, var(--dl-selected-fg));
+
+        &:not(.Mui-selected) .rc-text.text {
+          color: var(--text-color, currentColor);
+        }
       }
 
       &.Mui-selected {
-        @include selected-option-background(var(--fn-bg, var(--dl-selected)));
         color: var(--fn-fg-cta, var(--dl-selected-fg));
 
         span.paragraph {
@@ -52,6 +55,12 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       &.Mui-disabled {
         opacity: var(--vgk-menu-item-disabled-opacity, 0.38);
       }
+    }
+
+    // The classic selected declaration also applies to Menu popups when both sheets are loaded.
+    .MuiPaper-root .MuiList-root[data-slot='menu-list'][role='menu'] > .MuiMenuItem-root[data-vg-core][data-slot='menu-option'][role='menuitem'].Mui-selected,
+    .MuiList-root[data-slot='menu-list'][role='listbox'] > .MuiMenuItem-root[data-slot='menu-option'].Mui-selected {
+      @include selected-option-background(var(--fn-bg, var(--dl-selected)));
     }
   }
 }

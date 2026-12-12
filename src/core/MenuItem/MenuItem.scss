@@ -13,6 +13,7 @@
   min-height: auto;
   font-size: var(--vgk-menu-item-label-size, 1rem);
   line-height: var(--vgk-menu-item-label-line-height, 1.5);
+  color: var(--fn-fg, var(--dl-fg));
 
   .rc-text.text {
     font-size: inherit;
@@ -25,6 +26,19 @@
 
   &.Mui-selected {
     background-color: var(--dl-selected);
+    color: var(--fn-fg-cta, var(--dl-selected-fg));
+
+    .rc-text.text {
+      color: var(--text-color, currentColor);
+    }
+  }
+
+  [data-slot='icon'] .vg-styled-svg--fill path {
+    fill: var(--vg-svg-fill, currentColor);
+  }
+
+  [data-slot='icon'] .vg-styled-svg--hover-fill:is(:hover, .hover) path {
+    fill: var(--vg-svg-hover-fill, var(--vg-svg-fill, currentColor));
   }
 
   &:is(.Mui-focusVisible, :focus-visible):not(.Mui-disabled) {

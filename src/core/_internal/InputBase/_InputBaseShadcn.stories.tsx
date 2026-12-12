@@ -129,8 +129,14 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
     });
 
     expect.soft(border(field(canvas, 'input-disabled')).borderTopColor).toBe(stroke);
-    expect.soft(border(field(canvas, 'input-invalid')).borderTopColor).toBe(destructive);
-    expect.soft(getComputedStyle(field(canvas, 'input-invalid')).boxShadow).toContain(destructiveShadow);
+    const invalid = field(canvas, 'input-invalid');
+    expect.soft(border(invalid).borderTopColor).toBe(destructive);
+    expect.soft(getComputedStyle(invalid).boxShadow).toBe(SHADOW_XS);
+    await userEvent.click(control(canvas, 'input-invalid'));
+    await waitFor(() => {
+      expect(border(invalid).borderTopColor).toBe(destructive);
+      expect(getComputedStyle(invalid).boxShadow).toContain(destructiveShadow);
+    });
     expect.soft(getComputedStyle(field(canvas, 'reseller')).borderRadius).toBe('17px');
     expect.soft(getComputedStyle(field(canvas, 'reseller-multiline')).borderRadius).toBe('17px');
     expect(dateField(canvas).querySelector('legend')!.getBoundingClientRect().width).toBeGreaterThan(0);
@@ -144,6 +150,7 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
     expect.soft(border(inputField).borderTopColor).toBe(stroke);
     await userEvent.click(input);
     await waitFor(() => {
+      expect(getComputedStyle(invalid).boxShadow).toBe(SHADOW_XS);
       expect(border(inputField).borderTopColor).toBe(ring);
       expect(getComputedStyle(inputField).backgroundColor).toBe(fill);
       expect(getComputedStyle(inputField).boxShadow).toContain(ringShadow);
