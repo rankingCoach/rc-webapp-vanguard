@@ -904,6 +904,23 @@ const debtOf = (
 const DL = `--${'dl'}-`;
 const VGK = `--${'vgk'}-`;
 
+/** Rows for fixture sheets + TSX with every model on (scripts = the files a keyframes name may appear in). */
+const fixtureRows = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
+  const tsx = scanTsx(files);
+  return [
+    ...debtOf(
+      sheets,
+      definitionsOf(sheets),
+      tsx.runtime,
+      tsx.reads,
+      INHERITS,
+      ALWAYS_INSIDE,
+      scripts,
+      childClassesOf(files),
+    ).keys(),
+  ].sort();
+};
+
 describe('hostless fixtures', () => {
   test('var() calls: nested functions, fallbacks, empty fallback', () => {
     expect(varCalls('calc(var(--a) + var(--b, 2px)) var(--c,)')).toEqual([
@@ -1656,21 +1673,7 @@ describe('hostless fixtures', () => {
   });
 
   describe('R1-28 F2: counterexamples to the new proofs stay debt', () => {
-    const rowsOf = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
-      const tsx = scanTsx(files);
-      return [
-        ...debtOf(
-          sheets,
-          definitionsOf(sheets),
-          tsx.runtime,
-          tsx.reads,
-          INHERITS,
-          ALWAYS_INSIDE,
-          scripts,
-          childClassesOf(files),
-        ).keys(),
-      ].sort();
-    };
+    const rowsOf = fixtureRows;
 
     test('render-fn placement: a portal imported under another name still moves the JSX out', () => {
       const sheet = { file: 'src/p/P.module.scss', css: `.frame { --sample-ink: red; }` };
@@ -1774,6 +1777,28 @@ describe('hostless fixtures', () => {
       expect(rowsOf([], [{ file: 'src/s.tsx', text }])).toEqual([
         'src/s.tsx :: style :: background :: --host-bg',
         'src/s.tsx :: style :: color :: --host-ink',
+      ]);
+    });
+  });
+
+  describe('R1-29 F2: what the model cannot see is unknown, so the row stays', () => {
+    test('render-fn placement: JSX inside a callback handed to a non-iteration call has an unknown place', () => {
+      const sheet = { file: 'src/p/P.module.scss', css: `.frame { --sample-ink: red; }` };
+      const text = `import styles from './P.module.scss';
+        import { createPortal } from 'react-dom';
+        const mount = (make) => createPortal(make(), document.body);
+        export const P = ({ items }) => {
+          const renderRow = () => <span style={{ color: 'var(--sample-ink)' }} />;
+          return (
+            <div className={styles.frame}>
+              {mount(() => <section>{renderRow()}</section>)}
+              {items.map((i) => <b key={i} style={{ borderColor: 'var(--sample-ink)' }} />)}
+            </div>
+          );
+        };`;
+      // the .map callback stays placed under .frame; the mount callback does not
+      expect(fixtureRows([sheet], [{ file: 'src/p/P.tsx', text }])).toEqual([
+        'src/p/P.tsx :: style :: color :: --sample-ink',
       ]);
     });
   });
@@ -2509,12 +2534,16 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       ) {
         // a portal moves its JSX out of the lexical ancestors. R1-28 F2: matched by position, not spelling: JSX handed
         // to any call as a value argument (`createPortal as teleport`, `Dom.createPortal`, a wrapper) has an unknown
-        // place. A callback argument (`.map(() => jsx)`) is not a value and stays transparent.
+        // place. R1-29 F2: a callback argument is transparent only to an iteration call (`.map` / `.flatMap`, whose
+        // result lands where the call sits); a callback handed to any other call (`mount(() => jsx)`) has an unknown place.
         if (
           ts.isCallExpression(n) &&
           n.arguments.some((arg) => arg === prev) &&
-          !ts.isArrowFunction(prev) &&
-          !ts.isFunctionExpression(prev)
+          !(
+            (ts.isArrowFunction(prev) || ts.isFunctionExpression(prev)) &&
+            ts.isPropertyAccessExpression(n.expression) &&
+            ['map', 'flatMap'].includes(n.expression.name.text)
+          )
         )
           break;
         // a local render function's returned JSX sits where its one call, a JSX child `{render()}`, sits
