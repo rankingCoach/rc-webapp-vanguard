@@ -799,9 +799,11 @@ const debtOf = (
   const animationNames = (value: string) => value.split(/[\s,()]+/);
   // R1-28 F2: a name can arrive through a custom property. A var() in a default-look animation value is known only when
   // its whole chain is Vanguard-defined; a custom property whose value names N anywhere makes N reachable.
+  // R1-29 F2: a name product TS or an inline style writes holds a value the CSS never shows: unknown
   const knownVar = (name: string, seen = new Set<string>()): boolean => {
     if (seen.has(name)) return true;
     seen.add(name);
+    if (runtime.has(name)) return false;
     const found = defs.get(name) ?? [];
     return found.length > 0 && found.every((d) => varCalls(d.value).every((c) => knownVar(c.name, seen)));
   };
@@ -1800,6 +1802,19 @@ describe('hostless fixtures', () => {
       expect(fixtureRows([sheet], [{ file: 'src/p/P.tsx', text }])).toEqual([
         'src/p/P.tsx :: style :: color :: --sample-ink',
       ]);
+    });
+
+    test('KEYFRAMES: a custom property an animation value reads, written by TS, is unknown', () => {
+      const css = `@keyframes review29Flash { to { color: var(--host-ink); } }
+        :root { --animation-choice: spin; }
+        .x { animation: var(--animation-choice) 1s; }`;
+      const text = `export const X = () => (
+        <div className="x" style={{ '--animation-choice': ['review29', 'Flash'].join('') } as React.CSSProperties} />
+      );`;
+      const row = 'src/g.scss :: to :: color :: --host-ink';
+      expect(fixtureRows([{ file: 'src/g.scss', css }], [{ file: 'src/x.tsx', text }])).toEqual([row]);
+      // without the write the chain is Vanguard-defined and the step unreachable
+      expect(fixtureRows([{ file: 'src/g.scss', css }])).toEqual([]);
     });
   });
 
