@@ -1,0 +1,22 @@
+@import "@styles/spacings";
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.nameInputs {
+  display: flex;
+  flex-direction: row;
+  gap: $x2;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
