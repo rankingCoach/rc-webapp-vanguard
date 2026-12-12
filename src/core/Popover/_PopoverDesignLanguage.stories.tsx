@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, userEvent, within } from 'storybook/test';
 import { Popover } from './Popover';
 
@@ -22,5 +23,33 @@ export const CardGround: Story = {
     await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Information' }));
     const tooltip = await within(document.body).findByRole('tooltip');
     await expect(getComputedStyle(tooltip).getPropertyValue('--dl-control-shadow').trim()).toBe('none');
+  },
+};
+
+export const HostlessArrow: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ padding: 80 }}>
+      <Popover theme="default" message="Account information" position="top">
+        <button>Light information</button>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Light information' }));
+    const tooltip = await within(document.body).findByRole('tooltip');
+    const panel = tooltip.querySelector('.MuiTooltip-tooltip')!;
+    const arrow = tooltip.querySelector('.MuiTooltip-arrow')!;
+    const styles = readPresetStyles(() => ({
+      fill: getComputedStyle(panel).backgroundColor,
+      tip: getComputedStyle(arrow).borderTopColor,
+      edge: getComputedStyle(arrow).borderBottomColor,
+      shadow: getComputedStyle(arrow).filter,
+    }));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect.soft(styles[scheme].tip).toBe(styles[scheme].fill);
+      expect.soft(styles[scheme].edge).toBe('rgba(0, 0, 0, 0)');
+      expect(styles[scheme].shadow).toContain('drop-shadow(');
+    }
   },
 };
