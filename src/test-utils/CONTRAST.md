@@ -19,8 +19,8 @@ expect.soft(ratio, `${text} on ${backing}`).toBeGreaterThanOrEqual(4.5);
 - No guessed verdicts: `background-image` (gradients, images), `mix-blend-mode`, `filter`, `backdrop-filter`,
   `mask-image`, `background-clip: text`, hidden or detached elements throw `ContrastVerdictError` naming the node.
 - Only DOM ancestors are composited, and paint outside that chain is never certified: a `::before`/`::after` on
-  the chain that paints (fill, image, shadow, border), or any other element painting at the text (positioned
-  sibling or layer, portal backdrop, overlay above), throws `ContrastLayerError` (a `ContrastVerdictError`). The
+  the chain that paints (fill, image, shadow, border), or any other element painting at the text by its own box or
+  its `::before`/`::after` (positioned sibling or layer, portal backdrop, overlay above), throws `ContrastLayerError` (a `ContrastVerdictError`). The
   text must be in the viewport for this hit test; `pointer-events: none` layers are not hit-tested.
 - Where layers paint the backing, use `await readContrastOrGlyphs(el)` (`./contrast-glyphs`): the DOM reading when
   there is one (`method: 'dom'`), else the rendered-glyph ratio from `storybook-glyph-paint.ts` (`method: 'glyph'`).
