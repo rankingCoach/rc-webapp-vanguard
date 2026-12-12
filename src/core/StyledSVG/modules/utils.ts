@@ -34,7 +34,7 @@ export function getNode(options: GetNodeOptions) {
 
       const descElement = document.createElementNS('http://www.w3.org/2000/svg', 'desc');
 
-      descElement.innerHTML = description;
+      descElement.textContent = description;
       svg.prepend(descElement);
     }
 
@@ -48,7 +48,7 @@ export function getNode(options: GetNodeOptions) {
       if (title) {
         const titleElement = document.createElementNS('http://www.w3.org/2000/svg', 'title');
 
-        titleElement.innerHTML = title;
+        titleElement.textContent = title;
         svg.prepend(titleElement);
       }
     }
