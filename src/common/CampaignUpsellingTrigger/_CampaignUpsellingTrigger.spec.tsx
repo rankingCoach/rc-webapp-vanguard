@@ -42,4 +42,13 @@ describe('CampaignUpsellingTrigger component tests', () => {
     fireEvent.click(await screen.findByText('Learn more'));
     expect(window.location.hash).toBe('#upgrade-offer');
   });
+
+  test('"Learn more" with onUpgradeNavigate hands it the upgrade link and leaves location alone', async () => {
+    const onUpgradeNavigate = vi.fn();
+    render(<CampaignUpsellingTrigger upgrade={UPGRADE} onUpgradeNavigate={onUpgradeNavigate} />);
+
+    fireEvent.click(await screen.findByText('Learn more'));
+    expect(onUpgradeNavigate).toHaveBeenCalledExactlyOnceWith('#upgrade-offer');
+    expect(window.location.hash).toBe('');
+  });
 });
