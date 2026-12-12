@@ -814,6 +814,10 @@
       "types": "./dist/subpaths/common/CommentItem.d.ts",
       "import": "./dist/subpaths/common/CommentItem.js"
     },
+    "./common/CompetitionChart": {
+      "types": "./dist/subpaths/common/CompetitionChart.d.ts",
+      "import": "./dist/subpaths/common/CompetitionChart.js"
+    },
     "./common/CompetitorBusinessPicture": {
       "types": "./dist/subpaths/common/CompetitorBusinessPicture.d.ts",
       "import": "./dist/subpaths/common/CompetitorBusinessPicture.js"
