@@ -1,3 +1,4 @@
+import { browserVendorGuards } from './config/browser-vendor-guards';
 import { inlineMuiFallbacks } from './config/inline-mui-fallbacks';
 import { withBundledUseClientFilter } from './config/rollup-onwarn';
 import { resolve, sep } from 'node:path';
@@ -55,6 +56,7 @@ export default defineConfig(
       },
     },
     plugins: [
+      browserVendorGuards(__dirname, 'wordpress'),
       // .vanguard config (5.0, D7.3): the WordPress bundle is classic unless data-vg-preset="default".
       {
         name: 'vanguard-tokens-wordpress',
