@@ -53,7 +53,7 @@ export const PhotoPlaceholder = (props: Props) => {
         </div>
       </Render>
 
-      <Text fontWeight={FontWeights.bold} color={'--p500'}>
+      <Text fontWeight={FontWeights.bold} color={'var(--p500, var(--gallery-placeholder-ink))'}>
         {text ?? 'add photo/s'}
       </Text>
     </ComponentContainer>

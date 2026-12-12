@@ -86,3 +86,31 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .hr {
+    background-color: var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .rankingContainer :global(.rc-text) :global(#rank_badge) {
+    &:after {
+      border: 2px solid var(--fn-bg-var, var(--dl-surface-variant));
+      background: var(--fn-brd-gl, var(--dl-line));
+    }
+
+    &:before {
+      background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+    }
+  }
+
+  .rankingContainer.goldenRank :global(.rc-text) :global(#rank_badge) {
+    &:after {
+      border: 2px solid var(--a2400, var(--dl-hi-strong));
+      background: var(--a2500, var(--dl-hi));
+    }
+
+    &:before {
+      background: var(--w400, var(--dl-hi-strong));
+    }
+  }
+}
