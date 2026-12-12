@@ -92,7 +92,7 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
           name={filter.queryParam}
           groupLabel={filter.name}
           options={radioOptions}
-          value={currentValue ?? null}
+          value={currentValue}
           onValueChange={handleFilterChange}
           direction="row"
         />

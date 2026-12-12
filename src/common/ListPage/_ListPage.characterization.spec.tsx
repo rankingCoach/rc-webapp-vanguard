@@ -14,6 +14,7 @@ import {
   withListPageRedux,
 } from '@test-utils/list-page-redux-container';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ListPage as ListPageView } from './ListPage';
@@ -69,6 +70,23 @@ describe('ListPageRadioGroup', () => {
     );
     await waitFor(() => expect(listState().filters.rating).toBe('all'));
     expect(listState().filtersModified).toBe(true);
+  });
+
+  it('leaves null-valued radios unchecked when the filter is unset', () => {
+    const { store, slice, reducer, listState } = makeListStore();
+    const filter = new ListPageRadioFilter<string | null>({
+      name: 'Rating',
+      queryParam: 'rating',
+      options: [
+        { name: 'unset', value: null, labelText: 'Unrated' },
+        { name: 'any', value: 'any', labelText: 'Any rating' },
+      ],
+    });
+    render(<ListPageRadioGroup filter={filter} reducer={reducer} slice={slice} />, {}, store);
+
+    expect(screen.getByRole('radio', { name: 'Unrated' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Any rating' })).not.toBeChecked();
+    expect(listState().filters.rating).toBeUndefined();
   });
 
   it('keeps a stored value on mount', async () => {
@@ -214,6 +232,24 @@ describe('ListPageSelector', () => {
     render(<ListPageSelector filter={selectorFilter} reducer={reducer} slice={slice} />, {}, store);
     await waitFor(() => expect(listState().filters.sort).toBe('newest'));
     expect(listState().filtersModified).toBe(false);
+  });
+
+  it('stores numeric zero as a string and keeps the selected option visible', async () => {
+    const { store, slice, reducer, listState } = makeListStore();
+    const filter = new ListPageSelectorFilter<number>({
+      name: 'Sort',
+      queryParam: 'sort',
+      options: [
+        { title: 'One', value: 1 },
+        { title: 'Zero', value: 0 },
+      ],
+    });
+    render(<ListPageSelector filter={filter} reducer={reducer} slice={slice} />, {}, store);
+
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(await screen.findByRole('option', { name: 'Zero' }));
+    expect(listState().filters.sort).toBe('0');
+    expect(screen.getByRole('combobox')).toHaveTextContent('Zero');
   });
 
   it('keeps a stored value', async () => {

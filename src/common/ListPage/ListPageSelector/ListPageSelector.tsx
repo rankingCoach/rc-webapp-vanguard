@@ -14,8 +14,9 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
 
   const [value, setValue] = useState<string>('');
 
-  const handleSelectorChange = (newVal: string) => {
+  const handleSelectorChange = (nextValue: string | number) => {
     if (!filter) return;
+    const newVal = String(nextValue);
     setValue(newVal);
     listActions?.setFilter(filter.queryParam, newVal);
   };
@@ -27,10 +28,10 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
     const storeValue = reducerValue.filters?.[filter.queryParam] ?? '';
     if (!storeValue && filter.options.length > 0) {
       const defaultVal = filter.options[0].value;
-      setValue(defaultVal);
+      setValue(String(defaultVal));
       listActions?.setFilter(filter.queryParam, defaultVal);
     } else {
-      setValue(storeValue);
+      setValue(String(storeValue));
     }
   }, [filter, reducerValue.filters]);
 
@@ -41,7 +42,7 @@ export const ListPageSelector = (props: ListPageSelectorProps) => {
   const mappedOptions: SelectOptionProp[] = filter.options.map((opt, i) => ({
     key: i,
     title: opt.title,
-    value: opt.value,
+    value: String(opt.value),
   }));
 
   return (
