@@ -141,7 +141,7 @@ export const FullscreenTabs = { render: () => <Demo />, play: async ({ canvasEle
   expect(canvas.queryByRole('tablist')).toBeNull();
   await userEvent.click(within(added).getByRole('button', { name: 'Expand windows' }));
   expect(canvas.getAllByRole('tab')).toHaveLength(4);
-  await userEvent.click(within(added).getByRole('button', { name: 'Cancel', exact: true }));
+  await userEvent.click(within(added).getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(canvas.queryByRole('tablist')).toBeNull());
   expect(canvas.getAllByRole('button', { name: /Bring to front/ })).toHaveLength(2);
   ModalService.closeAllModals();
@@ -154,9 +154,9 @@ export const MovableCompactWindows = { render: () => <Demo compact windowControl
   const root = assistant.closest('.modalRoot')!;
   const id = root.getAttribute('data-modal-id')!;
   await userEvent.type(within(assistant).getByRole('textbox'), 'Preserved floating draft');
-  await expect(canvas.queryByRole('button', { name: 'Stack all', exact: true })).toBeNull();
-  await expect(canvas.queryByRole('button', { name: 'Return to stack', exact: true })).toBeNull();
-  const handle = canvas.getByRole('button', { name: 'Move Assistant', exact: true });
+  await expect(canvas.queryByRole('button', { name: 'Stack all' })).toBeNull();
+  await expect(canvas.queryByRole('button', { name: 'Return to stack' })).toBeNull();
+  const handle = canvas.getByRole('button', { name: 'Move Assistant' });
   handle.focus();
   await expect(getComputedStyle(handle).cursor).toBe('move');
   await expect(getComputedStyle(handle).backgroundColor).toBe('rgba(0, 0, 0, 0)');
@@ -209,7 +209,7 @@ export const DragControlsStayAligned = { render: () => <Demo compact windowContr
   const controls = root.querySelector('.compact-window-controls') as HTMLElement;
   const panel = assistant.querySelector('.modal-content') as HTMLElement;
   await waitFor(() => expect(getComputedStyle(root.querySelector('.modalRoot-container')!).transform).toBe('none'));
-  const handle = within(root).getByRole('button', { name: 'Move Assistant', exact: true });
+  const handle = within(root).getByRole('button', { name: 'Move Assistant' });
   const before = panel.getBoundingClientRect();
   const start = before;
   await pointer.pointer({ keys: '[MouseLeft>]', target: assistant.querySelector('.modal-content')!, coords: { clientX: start.left + 24, clientY: start.top + 24 } });
@@ -330,7 +330,7 @@ export const DropStackOntoWindow = { render: () => <Demo compact windowControls 
   const root = assistant.closest('.modalRoot')!;
   const id = root.getAttribute('data-modal-id')!;
   // Keyboard movement detaches one window, leaving a two-window stack to drag onto it.
-  within(root as HTMLElement).getByRole('button', { name: 'Move Assistant', exact: true }).focus();
+  within(root as HTMLElement).getByRole('button', { name: 'Move Assistant' }).focus();
   await pointer.keyboard('{Shift>}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{ArrowLeft}{/Shift}');
   await waitFor(() => expect(ModalService.isCompactWindowDetached(id)).toBe(true));
   const targetBounds = ModalService.getCompactWindowBounds(id)!;
@@ -382,11 +382,11 @@ export const IndependentStacks = { render: () => <Demo compact windowControls />
   const originalWidth = panelOf(website).getBoundingClientRect().width;
   const originalLeft = panelOf(website).getBoundingClientRect().left;
   const newRoot = assistant.closest('.modalRoot') as HTMLElement;
-  within(newRoot).getByRole('button', { name: 'Move stack', exact: true }).focus();
+  within(newRoot).getByRole('button', { name: 'Move stack' }).focus();
   await pointer.keyboard('{ArrowRight}');
   const newBounds = ModalService.getCompactStackBounds(idOf(assistant))!;
   expect(newBounds.x).toBe(50);
-  within(newRoot).getByRole('button', { name: 'Resize Assistant from the bottom right corner', exact: true }).focus();
+  within(newRoot).getByRole('button', { name: 'Resize Assistant from the bottom right corner' }).focus();
   await pointer.keyboard('{ArrowLeft}');
   expect(ModalService.getCompactStackBounds(idOf(fourth))!.width).toBe(newBounds.width - 10);
   expect(panelOf(website).getBoundingClientRect().left).toBe(originalLeft);
@@ -447,7 +447,7 @@ export const BamOverFullscreenStack = { render: () => <Demo />, play: async ({ c
   expect(ModalService.getStackedBamIds()).toEqual(stackedIds);
   expect(ModalService.getStackedBamIds(idOf(settings))).toEqual([idOf(settings)]);
   await expect(root(assistant)).toHaveAttribute('data-stack-active', 'true');
-  await userEvent.click(within(settings).getByRole('button', { name: 'Cancel', exact: true }));
+  await userEvent.click(within(settings).getByRole('button', { name: 'Cancel' }));
   await waitFor(() => expect(canvas.queryByTestId('stack-Settings')).not.toBeInTheDocument());
   expect(ModalService.getStackedBamIds()).toEqual(stackedIds);
   await expect(root(assistant)).toHaveAttribute('data-stack-active', 'true');

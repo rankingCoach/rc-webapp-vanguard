@@ -3,7 +3,7 @@ import { GlobalStateComponent, GlobalStateComponentProps } from "./GlobalStateCo
 import React from "react";
 import {disableControls, SbDecorator} from "@test-utils/get-storybook-decorator";
 import { StoryObj } from "@storybook/react";
-import { expect ,waitFor, within} from "@storybook/test";
+import { expect ,waitFor, within} from "storybook/test";
 
 export default {
   ...SbDecorator({

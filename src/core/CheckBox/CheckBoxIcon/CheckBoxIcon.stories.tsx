@@ -3,7 +3,7 @@ import { CheckBoxIcon, CheckBoxIconProps } from "./CheckBoxIcon";
 import React from "react";
 import {disableControls, SbDecorator} from "@test-utils/get-storybook-decorator";
 import { StoryObj } from "@storybook/react";
-import { fn, userEvent, within, expect, screen } from "@storybook/test";
+import { fn, userEvent, within, expect, screen } from "storybook/test";
 
 export default {
   ...SbDecorator({

@@ -1,7 +1,7 @@
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { MuiTextFieldReferenceProvider } from '@test-utils/mui-text-field-reference';
-import React, { useRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { VerificationPinInput } from '../../common/VerificationPinInput/VerificationPinInput';
 import { InputBase } from '../_internal/InputBase/InputBase';
@@ -13,7 +13,7 @@ import { Input } from '../Input/Input';
 import { Select } from '../Select/Select';
 import { Textarea } from '../Textarea/Textarea';
 import { PhoneNumber } from './PhoneNumber';
-import { PhoneNumberIMask } from './PhoneNumberIMask/PhoneNumberIMask';
+import { PhoneNumberIMask, type PhoneNumberIMaskProps } from './PhoneNumberIMask/PhoneNumberIMask';
 
 export default {
   ...SbDecorator({ title: 'Vanguard/PhoneNumber/Masked native box parity', component: PhoneNumber }),
@@ -47,6 +47,14 @@ function InvoicePhoneNumber() {
   );
 }
 
+type FlagMaskProps = Pick<PhoneNumberIMaskProps, 'className' | 'phoneMask' | 'onChange' | 'onFocus' | 'onBlur'> & {
+  name?: string;
+};
+
+const FlagMask = forwardRef<unknown, FlagMaskProps>(({ name = '', ...props }, ref) => (
+  <PhoneNumberIMask {...props} name={name} ref={ref} />
+));
+
 function MaskPair({ mask }: { mask: Mask }) {
   const renderMask = (reference: boolean) => {
     if (mask === 'date-range') {
@@ -66,7 +74,7 @@ function MaskPair({ mask }: { mask: Mask }) {
         <InputBase
           adornment={<FlagAdornment countryCode="de" />}
           textFieldProps={{
-            InputProps: { inputComponent: PhoneNumberIMask as React.ElementType },
+            InputProps: { inputComponent: FlagMask },
             inputProps: { phoneMask: '000 0000' },
           }}
         />

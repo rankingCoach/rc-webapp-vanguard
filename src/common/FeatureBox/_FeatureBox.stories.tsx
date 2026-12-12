@@ -2,8 +2,7 @@ import { FeatureBox, type FeatureBoxProps } from "./FeatureBox";
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 import { IconNames } from "@vanguard/Icon/IconNames";
-// @ts-ignore
-import animation from "../../core/LottieAnimationLoader/LottieBase/mock/mock-anim.json";
+import animation from "../../core/LottieAnimationLoader/LottieBase/mock/mock-anim.json?url";
 
 export default {
   ...SbDecorator({
@@ -44,7 +43,7 @@ const defaultProps: FeatureBoxProps = {
   title: "Brand Monitoring. Protect your business",
   subtitle: "rankingCoach scans the internet and alerts you when it finds references to your business and brand.",
   featuresList: items,
-  animation: animation,
+  animation,
   onClick: () => {},
 };
 
@@ -58,3 +57,5 @@ export const FeatureBoxStory = (props: FeatureBoxProps) => {
     </div>
   );
 };
+
+FeatureBoxStory.args = defaultProps;
