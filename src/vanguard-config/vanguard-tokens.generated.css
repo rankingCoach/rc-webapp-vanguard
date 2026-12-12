@@ -883,6 +883,11 @@
     --vgk-data-table-last-row-divider-width: 0;
     --vgk-data-table-row-hover-fill: var(--dl-tint);
     --vgk-data-table-row-hover-strength: 50%;
+    --vgk-table-sort-height: 2rem;
+    --vgk-table-sort-padding: 0 8px;
+    --vgk-table-sort-radius: var(--dl-r-md);
+    --vgk-table-sort-hover-fill: var(--dl-tint);
+    --vgk-table-page-action-gap: 8px;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
     --dl-accent-rgb: 229, 229, 229;

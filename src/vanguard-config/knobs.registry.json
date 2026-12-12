@@ -8110,6 +8110,62 @@
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
+    },
+    {
+      "id": "table.sortHeight",
+      "kind": "token",
+      "var": "--vgk-table-sort-height",
+      "classic": "20px",
+      "default": "20px",
+      "shadcn": "2rem",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.sortPadding",
+      "kind": "token",
+      "var": "--vgk-table-sort-padding",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "0 8px",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.sortRadius",
+      "kind": "token",
+      "var": "--vgk-table-sort-radius",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "var(--dl-r-md)",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      }
+    },
+    {
+      "id": "table.sortHoverFill",
+      "kind": "token",
+      "var": "--vgk-table-sort-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Table/TableHeader/TableHeader.module.scss"
+      },
+      "cobrandVar": "--button-muted-hover-background-color"
+    },
+    {
+      "id": "table.pageActionGap",
+      "kind": "token",
+      "var": "--vgk-table-page-action-gap",
+      "classic": "32px",
+      "default": "32px",
+      "shadcn": "8px",
+      "source": {
+        "file": "src/core/Table/TableFooter/FooterPagination/FooterPagination.module.scss"
+      }
     }
   ]
 }
