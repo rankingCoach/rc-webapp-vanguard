@@ -18,7 +18,12 @@ export const DiscountBadge = (props: DiscountBadgeProps) => {
   return (
     <ComponentContainer data-slot={'discount-badge'} className={classNames(styles.badge, className)}>
       <div data-slot={'discount-badge-border'} className={styles.dashedBorder} />
-      <Text testId={'discount'} type={TextTypes.heading4} fontWeight={FontWeights.bold} color={'var(--fn-bg)'}>
+      <Text
+        testId={'discount'}
+        type={TextTypes.heading4}
+        fontWeight={FontWeights.bold}
+        color={'var(--fn-bg, var(--dl-hi-on))'}
+      >
         {roundNumber(percentValue, 0)}%
       </Text>
       <Text
@@ -27,7 +32,7 @@ export const DiscountBadge = (props: DiscountBadgeProps) => {
         textAlign={'center'}
         textTight={true}
         fontWeight={FontWeights.bold}
-        color={'var(--fn-bg)'}
+        color={'var(--fn-bg, var(--dl-hi-on))'}
       >
         Special offer for {resellerName} clients
       </Text>

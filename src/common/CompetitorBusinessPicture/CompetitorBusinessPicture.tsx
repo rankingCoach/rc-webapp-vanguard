@@ -69,7 +69,12 @@ export const CompetitorBusinessPicture = (props: CompetitorBusinessPictureProps)
       ) : null}
       {!mediaUrl && !isLoading ? (
         <span className={styles.initials} aria-hidden="true">
-          <Text type={TextTypes.heading3} fontWeight={FontWeights.bold} color="var(--fn-fg-on-dark)" translate={false}>
+          <Text
+            type={TextTypes.heading3}
+            fontWeight={FontWeights.bold}
+            color="var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)))"
+            translate={false}
+          >
             {initials.join("")}
           </Text>
         </span>
@@ -96,7 +101,7 @@ export const CompetitorBusinessPicture = (props: CompetitorBusinessPictureProps)
         <Text
           type={TextTypes.textIntro}
           fontWeight={FontWeights.bold}
-          color="var(--fn-fg-on-dark)"
+          color="var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)))"
           textTight
           textWrap="no-wrap"
           ellipsis

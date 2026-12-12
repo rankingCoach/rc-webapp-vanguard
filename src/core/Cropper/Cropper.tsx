@@ -336,7 +336,7 @@ export const RcCropper = (props: RcCropperProps) => {
         <div className={'Cropper-footer-action-container'}>
           <span onClick={toggleDetailsOpen} className={'Cropper-footer-info-details'}>
             <InfoIcon size={IconSize.small} />
-            <Text type={TextTypes.text} color={'--p500'}>
+            <Text type={TextTypes.text} color={'var(--p500, var(--dl-accent))'}>
               Cropping details
             </Text>
           </span>
