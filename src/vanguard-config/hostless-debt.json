@@ -2,13 +2,10 @@
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
     "src/common/AgentShaderBackground/AgentShaderBackground.module.scss :: .fadeRoot::after :: background :: --ado-chat-background-rgb",
-    "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss :: .card :: background-color :: --fn-bg",
     "src/common/AiVisibilityOverallCard/AiVisibilityOverallCard.tsx :: style :: color :: --fn-bg",
     "src/common/AiVisibilityOverallCard/AiVisibilityOverallCard.tsx :: style :: color :: --fn-fg-on-dark",
-    "src/common/AutomatedRepliesTutorial/AutomatedRepliesTutorial.module.scss :: .tutorial-container.cards .tutorial-card :: background-color :: --fn-bg",
     "src/common/BusinessConnectAccountsBoard/BusinessConnectAccountsBoard.module.scss :: .directories .directory :: border :: --fn-divider-gl",
     "src/common/BusinessDirectoriesList/BusinessDirectoriesFilters/BusinessDirectoriesFilterChip/BusinessDirectoriesFilterChip.tsx :: style :: color :: --fn-fg",
-    "src/common/BusinessLogoSquareEditor/BusinessLogoSquareStage/BusinessLogoSquareStage.tsx :: style :: color :: --fn-fg-on-dark",
     "src/common/ChatHistoryCard/ChatHistoryCard.module.scss :: .genericChat :: background-color :: --fn-bg-var-rgb",
     "src/common/ChatHistoryCard/ChatHistoryCard.module.scss :: .historyCard :: background :: --fn-bg-surface",
     "src/common/ChatHistoryCard/ChatHistoryCard.module.scss :: .productName :: background-color :: --fn-bg-low",
