@@ -229,25 +229,113 @@ export const TabFocusRing: Story = {
       <Tabs tabs={tabs} value={value} theme="floating" />
       <Tabs tabs={tabs} value={value} theme="highlight" />
       <Tabs tabs={tabs} value={value} theme="underline" />
-      <div style={{ '--button-muted-inverted-on-dark-focus-outline-color': '#123456' } as CSSProperties}>
+      <div data-testid="branded-floating-tabs" style={{ '--button-muted-inverted-on-dark-focus-outline-color': '#123456' } as CSSProperties}>
         <Tabs tabs={tabs} value={value} theme="floating" />
       </div>
     </>
   ),
   play: async ({ canvasElement }) => {
-    const tabs = within(canvasElement).getAllByRole('tab', { selected: true });
+    const canvas = within(canvasElement);
+    const tabs = canvas.getAllByRole('tab');
+    const branded = within(canvas.getByTestId('branded-floating-tabs')).getByRole('tab', { selected: true });
+    const probe = document.createElement('span');
+    canvasElement.append(probe);
+    const expected = (tab: HTMLElement, ring: string) => {
+      const brand = tab === branded ? '#123456' : undefined;
+      probe.style.outline = `1px solid ${brand ?? `oklch(from ${ring} l c h / 1)`}`;
+      probe.style.boxShadow = `0 0 0 3px oklch(from ${brand ?? ring} l c h / 0.5)`;
+      const { outlineColor, boxShadow } = getComputedStyle(probe);
+      return {
+        outline: ['solid', '1px', '-1px', outlineColor],
+        shadow: boxShadow,
+        fits: true,
+        underline: tab.getAttribute('data-variant') === 'underline' ? outlineColor : null,
+      };
+    };
     await userEvent.tab();
-    for (const [index, tab] of tabs.entries()) {
-      tab.focus();
-      expect(tab.matches(':focus-visible')).toBe(true);
-      const observed = readPresetStyles(() => {
-        const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(tab);
-        return [outlineStyle, outlineWidth, outlineColor];
+    try {
+      const measured = tabs.map((tab) => {
+        tab.focus();
+        expect(tab.matches(':focus-visible')).toBe(true);
+        const scroller = tab.closest('[data-slot="tabs-scroller"]')!;
+        return readPresetStyles(() => {
+          const { outlineStyle, outlineWidth, outlineOffset, outlineColor, boxShadow, borderBottomColor } = getComputedStyle(tab);
+          const trigger = tab.getBoundingClientRect();
+          const clip = scroller.getBoundingClientRect();
+          const clearance = Math.min(trigger.left - clip.left, clip.right - trigger.right,
+            trigger.top - clip.top, clip.bottom - trigger.bottom);
+          return {
+            outline: [outlineStyle, outlineWidth, outlineOffset, outlineColor],
+            shadow: boxShadow,
+            fits: clearance >= 2.9,
+            underline: tab.getAttribute('data-variant') === 'underline' ? borderBottomColor : null,
+          };
+        });
       });
-      expect(observed.designLanguageLight.slice(0, 2)).toEqual(['none', '0px']);
-      expect(observed.shadcnLight).toEqual(['solid', '3px', index === 3 ? 'rgb(18, 52, 86)' : 'oklch(0.708 0 0 / 0.5)']);
-      expect(observed.shadcnDark).toEqual(['solid', '3px', index === 3 ? 'rgb(18, 52, 86)' : 'oklch(0.556 0 0 / 0.5)']);
+      expect(measured.map(({ designLanguageLight }) => designLanguageLight.outline.slice(0, 2)))
+        .toEqual(tabs.map(() => ['none', '0px']));
+      expect({ light: measured.map(({ shadcnLight }) => shadcnLight), dark: measured.map(({ shadcnDark }) => shadcnDark) })
+        .toEqual({
+          light: tabs.map((tab) => expected(tab, 'oklch(0.708 0 0 / 0.5)')),
+          dark: tabs.map((tab) => expected(tab, 'oklch(0.556 0 0 / 0.5)')),
+        });
+    } finally {
+      probe.remove();
     }
+  },
+};
+
+export const DefaultDisabledTabs: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: () => {
+    const tabs = [
+      { label: 'Before', value: 'before' },
+      { label: 'Disabled', value: 'disabled', disabled: true, component: 'Disabled panel' },
+      { label: 'After', value: 'after' },
+    ];
+    return (
+      <>
+        <Tabs ariaLabel="Floating tabs" value="before" theme="floating" tabs={tabs} keepInactiveTabsInDom />
+        <Tabs ariaLabel="Underline tabs" value="before" theme="underline" tabs={tabs} keepInactiveTabsInDom />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const groups = ['Floating tabs', 'Underline tabs'].map((name) => within(canvas.getByRole('tablist', { name })));
+    const disabled = () => groups.map((group) => group.queryByRole('tab', { name: 'Disabled' }));
+    const paint = readPresetStyles(() => disabled().map((tab) => {
+      if (!tab) return null;
+      const css = getComputedStyle(tab);
+      return [css.opacity, css.pointerEvents, css.visibility];
+    }));
+    const visibleDisabled = groups.map(() => ['0.5', 'none', 'visible']);
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([visibleDisabled, visibleDisabled]);
+
+    for (const group of groups) {
+      const tab = group.getByRole('tab', { name: 'Disabled' });
+      await expect(tab).toBeDisabled();
+      await expect(tab).toHaveAttribute('tabindex', '-1');
+      const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+      await expect(panel).toHaveAttribute('aria-labelledby', tab.id);
+      group.getByRole('tab', { name: 'Before' }).focus();
+      await userEvent.keyboard('{ArrowRight}');
+      await expect(group.getByRole('tab', { name: 'After' })).toHaveFocus();
+    }
+
+    document.body.setAttribute('data-design-language', '');
+    await waitFor(() => expect(disabled()).toEqual([null, null]));
+    document.body.removeAttribute('data-design-language');
+    await waitFor(() => expect(disabled()).toEqual([null, null]));
   },
 };
 

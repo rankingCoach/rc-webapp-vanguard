@@ -31,7 +31,7 @@ export interface TabProps<T = any> extends Omit<React.HTMLAttributes<HTMLDivElem
   label?: string | React.ReactNode;
   /** Value identifying the tab; compared with `Tabs.value`. Defaults to the tab's index in the `tabs` array. */
   value?: T;
-  /** When true the tab is hidden from the bar (its panel is still rendered through the panel loop). */
+  /** Disabled tabs are visible in the default look and hidden in classic and the team design language. */
   disabled?: boolean;
   /** Avatar icons rendered before the label (one or several, overlapped). */
   tabIcons?: (ValueOfAvatarIconMap | string)[];
@@ -88,6 +88,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     testId,
     tabConfig,
     selected = false,
+    disabled,
     hasIndicator = false,
     label,
     className,
@@ -192,7 +193,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
 
   return (
     <button
-      tabIndex={selected ? 0 : -1}
+      tabIndex={selected && !disabled ? 0 : -1}
       data-slot={'tab'}
       data-selected={dataFlag(selected)}
       data-variant={theme}
@@ -200,6 +201,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       {...buttonProps}
       type="button"
       role="tab"
+      disabled={disabled}
       aria-selected={selected}
       className={classNames(
         styles.tab,

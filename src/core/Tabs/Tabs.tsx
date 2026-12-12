@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -79,7 +80,7 @@ const TABS_OWN_KEYS = [
 export interface TabsProps extends TabConfig, Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'children'> {
   /** Ref to the tab-bar root element (the element receiving `className`). */
   ref?: React.Ref<HTMLDivElement>;
-  /** Tab definitions. Disabled tabs are hidden from the bar. */
+  /** Tab definitions. The default look shows disabled tabs. Classic and the team design language hide them. */
   tabs: TabProps[];
   /**
    * Value of the selected tab, matched against each tab's `value` (or its index when the tab has no value).
@@ -176,8 +177,14 @@ export const TabsControl = (props: TabsControlProps) => {
   const currentValue = value ?? internalValue;
 
   const tabList = tabs ?? [];
-  const visibleTabs = tabList.map((tab, index) => ({ tab, index })).filter(({ tab }) => !tab.disabled);
-  const hasSelectedVisibleTab = visibleTabs.some(({ tab, index }) => resolveValue(tab, index) === currentValue);
+  const showDisabledTabs = useIsDefaultVanguardLook();
+  const visibleTabs = tabList
+    .map((tab, index) => ({ tab, index }))
+    .filter(({ tab }) => showDisabledTabs || !tab.disabled);
+  const firstEnabledIndex = visibleTabs.find(({ tab }) => !tab.disabled)?.index;
+  const hasSelectedEnabledTab = visibleTabs.some(
+    ({ tab, index }) => !tab.disabled && resolveValue(tab, index) === currentValue,
+  );
 
   const getTabId = (tab: TabProps, index: number) => tab.id ?? `${baseId}-tab-${index}`;
   const getPanelId = (index: number) => `${baseId}-panel-${index}`;
@@ -330,10 +337,10 @@ export const TabsControl = (props: TabsControlProps) => {
                 }}
               />
             )}
-            {visibleTabs.map(({ tab, index }, visibleIndex) => {
+            {visibleTabs.map(({ tab, index }) => {
               const tabValue = resolveValue(tab, index);
               const selected = tabValue === currentValue;
-              const focusable = selected || (!hasSelectedVisibleTab && visibleIndex === 0);
+              const focusable = !tab.disabled && (selected || (!hasSelectedEnabledTab && index === firstEnabledIndex));
               const forwardedProps = pickForwardedTabProps(tab);
 
               return (
@@ -343,6 +350,7 @@ export const TabsControl = (props: TabsControlProps) => {
                   id={getTabId(tab, index)}
                   aria-controls={isPanelInDom(tab, index) ? getPanelId(index) : tab['aria-controls']}
                   tabIndex={focusable ? 0 : -1}
+                  disabled={tab.disabled}
                   testId={testId ? `${testId}-${index}` : tab.testId}
                   label={tab.label}
                   tabIcons={tab.tabIcons}
@@ -384,7 +392,7 @@ export const TabsControl = (props: TabsControlProps) => {
           <TabPanel
             key={index}
             id={getPanelId(index)}
-            labelledBy={tab.disabled ? undefined : getTabId(tab, index)}
+            labelledBy={tab.disabled && !showDisabledTabs ? undefined : getTabId(tab, index)}
             currentTab={currentValue}
             value={resolveValue(tab, index)}
             keepInDom={keepInactiveTabsInDom}
