@@ -3,6 +3,7 @@
 @import '@styles/design-language';
 
 .container {
+  box-sizing: border-box;
   position: relative;
   padding: 16px;
   background: var(--fn-bg-surface);

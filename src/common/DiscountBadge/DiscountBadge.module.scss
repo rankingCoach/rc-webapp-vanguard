@@ -3,6 +3,7 @@
 $discountBadge: $x2_5 * 6;
 
 .badge {
+  box-sizing: border-box;
   transform: rotate(15deg);
   border: $x0_25 solid var(--fn-bg);
   background: var(--a3500);
@@ -16,6 +17,7 @@ $discountBadge: $x2_5 * 6;
   gap:$x0_25;
 
   .dashed-border {
+    box-sizing: border-box;
     position: absolute;
     width: $discountBadge - $x1_5;
     height: $discountBadge - $x1_5;

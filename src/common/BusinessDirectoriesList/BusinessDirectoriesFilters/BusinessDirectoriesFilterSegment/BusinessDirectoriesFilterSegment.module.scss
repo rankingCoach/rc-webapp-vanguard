@@ -3,6 +3,7 @@
 
 // Rendered only under the design language on the phone (SWP-22), on the cloud: a glass track.
 .track {
+  box-sizing: border-box;
   @include cloud-ground;
   display: flex;
   gap: $x0_5;

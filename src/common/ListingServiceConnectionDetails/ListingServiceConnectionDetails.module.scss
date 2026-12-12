@@ -2,6 +2,7 @@
 @import "@styles/spacings";
 
 .listing-container {
+  box-sizing: border-box;
   display: flex;
   border: $x0_125 solid var(--fn-brd-gl);
   border-radius: $x1;

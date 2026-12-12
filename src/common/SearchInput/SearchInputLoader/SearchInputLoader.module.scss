@@ -8,6 +8,7 @@
   align-items: center;
 
   .suggestion {
+    box-sizing: border-box;
     display: flex;
     flex-direction: row;
     padding: $x1_5 $x2 $x1_5 $x2;

@@ -73,6 +73,7 @@
 
 // The count. Without the design language the wrapper adds nothing (today's bold number beside the title).
 .count {
+  box-sizing: border-box;
   display: contents;
 
   // Design language (GST-11 counter): a small round count on the tint, 20 high.

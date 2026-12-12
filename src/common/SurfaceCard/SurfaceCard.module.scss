@@ -12,6 +12,7 @@
 
   // A page can tighten the padding of its cards, e.g. on mobile, by setting --surface-card-padding on an ancestor.
   &.padded {
+    box-sizing: border-box;
     padding: var(--surface-card-padding, #{$x3});
   }
 

@@ -50,6 +50,7 @@ body[data-design-language='shadcn'] .hr {
 }
 
 .inlineContainer {
+  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;

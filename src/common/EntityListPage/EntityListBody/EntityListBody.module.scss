@@ -70,6 +70,7 @@
 // Mirror the table's grid track layout so the loading rows line up with the
 // data rows (same centered width) instead of spanning the full container.
 .loadingMoreRows {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: var(--entity-list-cols);
   justify-content: center;

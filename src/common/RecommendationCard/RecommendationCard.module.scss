@@ -5,6 +5,7 @@
 
 /* Common styles for both open and closed states */
 .recommendationCard {
+    box-sizing: border-box;
     border-radius: $x3;
     width: 100%;
     border: 1px solid var(--a1-100);
@@ -110,6 +111,7 @@
 
 /* Details view styles */
 .detailsContainer {
+  box-sizing: border-box;
   padding: $x3;
   position: relative;
   min-height: 150px;

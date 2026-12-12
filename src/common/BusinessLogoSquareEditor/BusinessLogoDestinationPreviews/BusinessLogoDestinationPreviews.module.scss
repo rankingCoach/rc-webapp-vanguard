@@ -27,6 +27,7 @@
 // The destination's own surface. `overflow: hidden` is what makes the circular variant clip the square
 // inside it.
 .frame {
+  box-sizing: border-box;
   width: $x8;
   overflow: hidden;
   border: 1px solid var(--fn-brd-gl);

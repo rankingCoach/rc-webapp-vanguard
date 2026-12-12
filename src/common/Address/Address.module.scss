@@ -1,4 +1,5 @@
 .map-wrapper {
+  box-sizing: border-box;
   position: relative;
   height: 144px;
   border: 1px solid var(--fn-brd-gl, var(--dl-line, GrayText));

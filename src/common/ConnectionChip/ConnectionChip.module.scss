@@ -2,6 +2,7 @@
 @import "@styles/design-language";
 
 .chip {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: $x0_5;
