@@ -1,0 +1,77 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+.container {
+  position: relative;
+  padding: 16px;
+  background: var(--fn-bg-surface);
+  box-shadow:
+    0 8px 24px rgba(var(--fn-shadow-rgb), 0.025),
+    0 4px 8px rgba(var(--fn-shadow-rgb), 0.05),
+    0 2px 2px rgba(var(--fn-shadow-rgb), 0.08);
+  border-radius: 16px;
+  max-width: 470px;
+
+  // Design language (rule 2): the one card shadow; the panel card keeps its 16 px corner
+  @include card-surface($x2);
+}
+
+.toggle {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+}
+
+.titleContainer {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+// Card layout: the publishing board's service card shape — 16px padding (through SurfaceCard's `padded`); the 24px
+// radius comes from the list's --surface-card-radius.
+.surface-card {
+  --surface-card-padding: #{$x2};
+  min-width: 0;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+
+  .titleContainer {
+    min-width: 0;
+    margin-bottom: 0;
+  }
+}
+
+// Same line as the panel layout's divider (DirectoriesCardCollapsible's `.card-border`).
+.details-divider {
+  flex-shrink: 0;
+  border-bottom: 2px solid var(--fn-divider-gl);
+
+  // Design language (GST-42 note 4): the open card separates by space, not by a line.
+  @include design-language {
+    border-bottom: 0;
+  }
+}
+
+.card-header-end {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  flex-shrink: 0;
+}

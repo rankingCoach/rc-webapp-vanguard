@@ -1,0 +1,54 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+.container {
+  display: flex;
+  align-items: center;
+}
+
+.description {
+  display: flex;
+  align-items: center;
+  gap: $bit;
+  padding-left: $byte;
+
+  // Hide when empty
+  &:empty {
+    display: none;
+  }
+}
+
+// the badge always sits on the right edge, with or without a description on the left
+.badge {
+  margin-left: auto;
+  padding-left: $byte;
+}
+
+.row {
+  display: flex;
+}
+
+// Card layout: the status note is a plain block of the card body (one or more lines, a "Details" link after the text).
+.note-in-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x0_5 $x1;
+}
+
+// Card layout: "View listing" sits at the top left of the card body, right below the header.
+.view-listing-in-card {
+  display: flex;
+  justify-content: flex-start;
+
+  // Design language (GST-42 note 4, GST-14B text link): a quiet text button in the accent instead of a muted button;
+  // the tint only on hover. It keeps Vanguard's muted button, so only its variables change.
+  @include design-language {
+    --button-muted-background-color: transparent;
+    --button-muted-hover-background-color: var(--dl-tint);
+    --button-muted-text-color: var(--dl-accent-strong);
+    --dl-control-shadow: none;
+    --dl-control-shadow-hov: none;
+  }
+}
