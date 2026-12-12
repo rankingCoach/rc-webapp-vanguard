@@ -59,3 +59,9 @@ test('always shows not-found details without a toggle and delegates card-layout 
   fireEvent.click(screen.getByRole('button', { name: 'View listing' }));
   expect(onOpenListing).toHaveBeenCalledOnce();
 });
+
+test('uses the host labels for both directory toggle states', () => {
+  render(<BusinessDirectoriesCard {...base} showDetailsLabel="Details anzeigen" hideDetailsLabel="Details ausblenden" />);
+  fireEvent.click(screen.getByRole('button', { name: 'Details anzeigen' }));
+  expect(screen.getByRole('button', { name: 'Details ausblenden' })).toBeInTheDocument();
+});

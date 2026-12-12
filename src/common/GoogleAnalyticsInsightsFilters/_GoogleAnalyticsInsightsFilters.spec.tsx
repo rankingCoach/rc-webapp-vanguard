@@ -32,3 +32,16 @@ it('shows the chosen property, exact descriptions and numeric option values', as
   await userEvent.click(option);
   expect(onPropertyChange).toHaveBeenCalledExactlyOnceWith(42);
 });
+
+it('names the unselected property selector using the host label', () => {
+  render(
+    <GoogleAnalyticsInsightsFilters
+      properties={[{ id: 21, title: 'Main Property' }]}
+      propertyLabel="Analytics-Property"
+      onPropertyChange={vi.fn()}
+      ranges={[]}
+      onDateRangeChange={vi.fn()}
+    />,
+  );
+  expect(screen.getByRole('combobox', { name: 'Analytics-Property' })).toBeInTheDocument();
+});
