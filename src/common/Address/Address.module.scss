@@ -1,0 +1,12 @@
+.map-wrapper {
+  position: relative;
+  height: 144px;
+  border: 1px solid var(--fn-brd-gl, var(--dl-line, GrayText));
+  border-radius: 4px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
