@@ -1,0 +1,136 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  gap: $x2;
+  width: 100%;
+  height: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: $x2;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: $x1;
+}
+
+.hr {
+  width: 100%;
+  height: $x0_125;
+  background-color: var(--fn-brd-gl);
+}
+
+.rating {
+  text-align: start;
+}
+
+// Inline variant styles
+.inlineCard {
+  box-shadow: none;
+}
+
+.inlineContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: $x2;
+  width: 100%;
+  padding: $x1;
+
+  @include media('<mobile') {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.inlineContent {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: $x3;
+
+  @include media('<mobile') {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.inlineRow {
+  flex-direction: column;
+  align-items: center;
+  gap: $x1;
+
+  @include media('<mobile') {
+    width: 100%;
+    align-items: flex-start;
+  }
+}
+
+.inlineCrownContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: $x0_5;
+  width: 100%;
+}
+
+.inlineLoadingContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x1;
+  width: 100%;
+}
+
+// Row layout styles
+.row-layout-content {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $x2;
+
+  @include media('<mobile') {
+    flex-direction: column;
+  }
+}
+
+.row-layout-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-layout-crown-container {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.row-layout-container {
+  flex-direction: row;
+  justify-content: space-between;
+
+  @include media('<mobile') {
+    flex-direction: column;
+  }
+}
+
+.row-layout-loading-container {
+  flex-direction: row;
+  justify-content: flex-start;
+}
