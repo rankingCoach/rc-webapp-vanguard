@@ -94,29 +94,35 @@ describe('common subpaths', () => {
     expect(names.filter((n) => !exported.includes(n))).toEqual([]);
   });
 
-  test('the SurfaceCard mixin partial ships as a Sass subpath', () => {
+  // a mixin partial rc-webapp `@import`s from outside the folder: [folder, partial, a consumer rule, a Vanguard name it must not leak]
+  test.each([
+    ['SurfaceCard', 'surface-card', '.x { @include surface-card; }', '$card-radius-page'],
+    [
+      'FileDrop',
+      'file-drop-target',
+      '.x { @include ado-input-file-drop-target-ring(8px); &.over { @include ado-input-file-drag-over-ring; } }',
+      '$x3',
+    ],
+  ])('the %s mixin partial ships as a Sass subpath, compiling as from source and leaking nothing', (dir, name, rule, leak) => {
     expect(scssPartialSubpaths(root)).toContainEqual({
-      subpath: './common/SurfaceCard/surface-card.scss',
-      file: 'src/common/SurfaceCard/_surface-card.scss',
+      subpath: `./common/${dir}/${name}.scss`,
+      file: `src/common/${dir}/_${name}.scss`,
     });
-  });
-
-  test('the shipped SurfaceCard partial gives an @import consumer the mixin as compiled from source, and nothing else', () => {
     const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-partial-'));
     try {
-      writeScssPartial(root, 'src/common/SurfaceCard/_surface-card.scss', out);
+      writeScssPartial(root, `src/common/${dir}/_${name}.scss`, out);
       const styles = { findFileUrl: (url: string) => (url.startsWith('@styles/') ? pathToFileURL(path.join(root, 'src/styles', url.slice(8))) : null) };
-      const source = sass.compileString(
-        '@import "common/SurfaceCard/surface-card"; .x { @include surface-card; }',
-        { importers: [styles], loadPaths: [path.join(root, 'src')], silenceDeprecations: ['import'] },
-      ).css;
-      const shipped = sass.compileString('@import "common/SurfaceCard/surface-card"; .x { @include surface-card; }', {
-        loadPaths: [out],
+      const consumer = `@import "common/${dir}/${name}"; ${rule}`;
+      const source = sass.compileString(consumer, {
+        importers: [styles],
+        loadPaths: [path.join(root, 'src')],
         silenceDeprecations: ['import'],
       }).css;
+      const shipped = sass.compileString(consumer, { loadPaths: [out], silenceDeprecations: ['import'] }).css;
+      expect(source).toContain('{');
       expect(shipped).toBe(source);
       expect(() =>
-        sass.compileString('@import "common/SurfaceCard/surface-card"; .y { a: $card-radius-page; }', {
+        sass.compileString(`@import "common/${dir}/${name}"; .y { a: ${leak}; }`, {
           loadPaths: [out],
           silenceDeprecations: ['import'],
         }),
