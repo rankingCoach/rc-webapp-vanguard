@@ -91,7 +91,7 @@ export const WebsiteScreenshotCard = (props: WebsiteScreenshotCardProps) => {
             <Text
               type={TextTypes.heading3}
               fontWeight={FontWeights.bold}
-              color={'var(--fn-fg-on-dark)'}
+              color="var(--fn-fg-on-dark, var(--website-screenshot-on-dark-ink))"
               translate={false}
               aria-hidden={'true'}
             >
@@ -119,7 +119,7 @@ export const WebsiteScreenshotCard = (props: WebsiteScreenshotCardProps) => {
         {/* `ellipsis` only truncates with `no-wrap`; a wrapped name would climb over the picture. */}
         <Text
           fontWeight={FontWeights.bold}
-          color={'var(--fn-fg-on-dark)'}
+          color="var(--fn-fg-on-dark, var(--website-screenshot-on-dark-ink))"
           translate={false}
           textWrap={'no-wrap'}
           ellipsis={true}
@@ -131,14 +131,14 @@ export const WebsiteScreenshotCard = (props: WebsiteScreenshotCardProps) => {
           <a className={styles.linkRow} href={linkUrl} target={'_blank'} rel={'noopener noreferrer'}>
             <Text
               type={TextTypes.textCaption}
-              color={'rgba(var(--fn-fg-on-dark-rgb), 0.7)'}
+              color="var(--website-screenshot-link-ink, rgba(var(--fn-fg-on-dark-rgb), 0.7))"
               translate={translateLinkLabel}
               textWrap={'no-wrap'}
               ellipsis={true}
             >
               {linkLabel}
             </Text>
-            <Icon type={IconSize.small} color={'rgba(var(--fn-fg-on-dark-rgb), 0.7)'}>
+            <Icon type={IconSize.small} color="var(--website-screenshot-link-ink, rgba(var(--fn-fg-on-dark-rgb), 0.7))">
               {IconNames.newTab}
             </Icon>
           </a>
