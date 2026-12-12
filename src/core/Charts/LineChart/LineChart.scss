@@ -2,6 +2,10 @@
 @import './src/styles/media-mixins';
 @import './src/styles/spacings';
 
+@mixin legend-ink($color) {
+  color: $color !important;
+}
+
 .lineChart-container {
   position: relative;
 
@@ -73,7 +77,7 @@
     }
 
     .apexcharts-legend-text {
-      color: var(--fn-fg) !important;
+      @include legend-ink(var(--fn-fg));
       line-height: 16px;
       cursor: pointer;
 
@@ -124,6 +128,43 @@
           margin-left: 4px;
         }
       }
+    }
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) .lineChart-container .apexchartsrcLineChart {
+  .apexcharts-xcrosshairs {
+    stroke: var(--fn-fg, var(--dl-fg));
+  }
+
+  .apexcharts-gridline {
+    --line-chart-host-grid-stroke: #{rc_transparent(--fn-shadow, 0.2)};
+    stroke: var(--line-chart-host-grid-stroke, var(--vgk-charts-grid-stroke, var(--dl-line)));
+  }
+
+  .apexcharts-yaxis-label,
+  .apexcharts-xaxis-label {
+    fill: var(--fn-fg-light, var(--vgk-charts-axis-label-color, var(--dl-fg-muted)));
+  }
+
+  .apexcharts-legend-text {
+    @include legend-ink(var(--fn-fg, var(--dl-fg)));
+
+    .totalValue {
+      color: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+  }
+
+  .rcLineChart-tooltip {
+    background: var(--fn-bg-dark, var(--dl-fg));
+    box-shadow:
+      0 8px 24px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color)),
+      0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
+      0 2px 2px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color));
+
+    &,
+    .rcLineChart-tooltip-title {
+      color: var(--fn-fg-on-dark, var(--dl-background));
     }
   }
 }

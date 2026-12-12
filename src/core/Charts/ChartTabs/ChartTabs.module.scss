@@ -37,3 +37,20 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .tabs {
+  border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+
+  .tab {
+    border-left: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    border-right: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+
+    &:first-child {
+      border-left: unset;
+    }
+
+    &:last-child {
+      border-right: unset;
+    }
+  }
+}
