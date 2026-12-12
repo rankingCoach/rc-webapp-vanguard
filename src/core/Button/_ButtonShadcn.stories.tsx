@@ -343,12 +343,12 @@ export const HostlessButtonStates = {
     expect(looks.shadcnLight).toEqual({
       shimmer: ['oklch(0.205 0 0)', 'oklch(1 0 0)', 'oklch(1 0 0)'],
       ado: 'oklch(0.205 0 0)',
-      disabledInk: Array(4).fill('oklch(0.556 0 0)'),
+      disabledInk: ['oklch(0.556 0 0)', 'oklch(0.985 0 0)', 'oklch(0.556 0 0)', 'oklch(0.556 0 0)'],
     });
     expect(looks.shadcnDark).toEqual({
       shimmer: ['oklch(0.922 0 0)', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)'],
       ado: 'oklch(0.922 0 0)',
-      disabledInk: Array(4).fill('oklch(0.708 0 0)'),
+      disabledInk: ['oklch(0.708 0 0)', 'oklch(0.205 0 0)', 'oklch(0.708 0 0)', 'oklch(0.708 0 0)'],
     });
     const readHosted = () => [readFace(hosted), readIconInk(hostedDisabled), readInk(hostedAdo)];
     const expectedHosted = [
@@ -394,7 +394,8 @@ export const HostlessDisabledLabelsAndPaint = {
       labels: buttons.map((button) => getComputedStyle(label(button)).color),
       fills: buttons.map((button) => getComputedStyle(button).backgroundColor),
       borders: buttons.slice(1).map((button) => getComputedStyle(button).borderTopWidth),
-      mutedInk: paint(buttons[0], 'var(--dl-fg-muted)'),
+      primaryOpacity: getComputedStyle(buttons[1]).opacity,
+      primaryPointerEvents: getComputedStyle(buttons[1]).pointerEvents,
       halfInk: paint(buttons[0], 'color-mix(in srgb, var(--dl-fg-muted) 50%, transparent)'),
       halfFill: paint(buttons[0], 'color-mix(in srgb, var(--dl-tint) 50%, transparent)'),
       hosted: [
@@ -402,14 +403,25 @@ export const HostlessDisabledLabelsAndPaint = {
         getComputedStyle(hosted).backgroundColor,
         getComputedStyle(hosted).borderTopColor,
       ],
-      hostedFill: paint(hosted, 'color-mix(in srgb, #143355 50%, transparent)'),
     }));
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
       const current = result[scheme];
-      expect.soft(current.labels).toEqual([current.halfInk, current.mutedInk, current.halfInk]);
-      expect.soft(current.fills).toEqual(['rgba(0, 0, 0, 0)', current.halfFill, current.halfFill]);
+      const dark = scheme === 'shadcnDark';
+      expect.soft({
+        fill: current.fills[1],
+        ink: current.labels[1],
+        opacity: current.primaryOpacity,
+        pointerEvents: current.primaryPointerEvents,
+      }).toEqual({
+        fill: dark ? 'oklch(0.922 0 0)' : 'oklch(0.205 0 0)',
+        ink: dark ? 'oklch(0.205 0 0)' : 'oklch(0.985 0 0)',
+        opacity: '0.5',
+        pointerEvents: 'none',
+      });
+      expect.soft([current.labels[0], current.labels[2]]).toEqual([current.halfInk, current.halfInk]);
+      expect.soft([current.fills[0], current.fills[2]]).toEqual(['rgba(0, 0, 0, 0)', current.halfFill]);
       expect.soft(current.borders).toEqual(['1px', '1px']);
-      expect(current.hosted).toEqual(['rgb(18, 52, 86)', current.hostedFill, 'rgb(52, 86, 120)']);
+      expect(current.hosted).toEqual(['rgb(18, 52, 86)', 'rgb(20, 51, 85)', 'rgb(52, 86, 120)']);
     }
   },
 };
@@ -479,5 +491,75 @@ export const ClassicStateBaseline = {
     expect(readFace('Disabled secondary')).toEqual([half('#56789a'), 'rgb(103, 137, 171)', '1px', half('#456789')]);
     expect(readFace('Inverted primary')).toEqual(['rgb(202, 219, 238)', 'rgba(0, 0, 0, 0)', '1px', 'rgb(52, 86, 120)']);
     expect(readFace('Ado link')).toEqual(['rgb(35, 69, 103)', 'rgb(50, 84, 103)', '1px', 'rgb(69, 103, 137)']);
+  },
+};
+
+export const DisabledResellerRgbFallback = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ backgroundColor: '#fff' }}>
+      <div style={{
+        '--button-primary-disabled-background-color-rgb': '12, 34, 56',
+        '--button-secondary-disabled-background-color-rgb': '12, 34, 56',
+      } as CSSProperties}>
+        <Button type={ButtonTypes.primary} disabled>Primary RGB only</Button>
+        <Button type={ButtonTypes.secondary} disabled>Secondary RGB only</Button>
+        <div style={{
+          '--button-primary-disabled-background-color': '#abcdef',
+          '--button-secondary-disabled-background-color': '#abcdef',
+        } as CSSProperties}>
+          <Button type={ButtonTypes.primary} disabled>Primary both tokens</Button>
+          <Button type={ButtonTypes.secondary} disabled>Secondary both tokens</Button>
+        </div>
+      </div>
+      <div style={{ '--button-primary-disabled-background-color': '#abcdef' } as CSSProperties}>
+        <Button type={ButtonTypes.primary} disabled>Primary standalone only</Button>
+      </div>
+      <Button type={ButtonTypes.primary} disabled>Primary role fallback</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const buttons = [
+      'Primary RGB only', 'Secondary RGB only', 'Primary both tokens', 'Secondary both tokens',
+      'Primary standalone only', 'Primary role fallback',
+    ].map((name) => byButton(canvasElement, name));
+    for (const button of buttons) button.style.transition = 'none';
+    const result = readPresetStyles(() => ({
+      fills: buttons.slice(0, 5).map((button) => getComputedStyle(button).backgroundColor),
+      opacities: buttons.map((button) => getComputedStyle(button).opacity),
+      secondaryStandalone: paint(buttons[3], 'color-mix(in srgb, #abcdef 50%, transparent)'),
+    }));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(result[scheme].fills).toEqual([
+        'rgba(12, 34, 56, 0.5)',
+        'rgba(12, 34, 56, 0.5)',
+        'rgb(171, 205, 239)',
+        result[scheme].secondaryStandalone,
+        'rgb(171, 205, 239)',
+      ]);
+    }
+
+    const { page } = await import('vitest/browser');
+    const restoreLook = useLook('shadcn')();
+    try {
+      for (const [button, expected] of [
+        [buttons[0], [133.5, 144.5, 155.5]],
+        [buttons[4], [171, 205, 239]],
+      ] as const) {
+        const screenshot = await page.screenshot({ element: button, save: false });
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${screenshot}`)).blob());
+        const context = document.createElement('canvas').getContext('2d')!;
+        context.drawImage(bitmap, 0, 0);
+        const pixel = context.getImageData(8, Math.floor(bitmap.height / 2), 1, 1).data;
+        bitmap.close();
+        const difference = Math.max(...expected.map((channel, index) => Math.abs(pixel[index] - channel)));
+        expect.soft(difference, `Rendered RGB: ${pixel.slice(0, 3).join(', ')}`).toBeLessThanOrEqual(1);
+      }
+    } finally {
+      restoreLook();
+    }
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(result[scheme].opacities).toEqual(['1', '1', '1', '1', '1', '0.5']);
+    }
   },
 };

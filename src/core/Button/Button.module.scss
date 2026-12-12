@@ -723,7 +723,10 @@
          @if $type == default {
            background-color: var(--button-default-background-color, transparent);
          } @else {
-           background-color: rc_transparent(--button-#{$type}-disabled-background-color, 0.5, var(--dl-tint));
+           --vanguard-button-disabled-host-fill: #{rc_transparent(--button-#{$type}-disabled-background-color, 0.5)};
+           --vanguard-button-disabled-rgb-fill: rgba(var(--button-#{$type}-disabled-background-color-rgb), 0.5);
+           background-color: var(--vanguard-button-disabled-host-fill,
+             var(--vanguard-button-disabled-rgb-fill, color-mix(in srgb, var(--dl-tint) 50%, transparent)));
            border: $x0_125 solid var(--button-#{$type}-disabled-border-color, var(--dl-line));
          }
        }
@@ -777,6 +780,23 @@
 
      &.button-muted.on-dark {
        --muted-fg: var(--button-muted-inverted-on-dark-text-color, var(--vanguard-button-light-surface-ink));
+     }
+   }
+
+   &.button-primary:where(:not(.inverted)):is(:disabled, .disabled) {
+     background-color: var(--button-primary-disabled-background-color,
+       var(--vanguard-button-disabled-rgb-fill,
+         var(--button-primary-background-color, var(--vgk-button-primary-fill, transparent))));
+     border-color: var(--button-primary-disabled-border-color, var(--button-primary-border-color, transparent));
+     color: var(--button-primary-disabled-text-color,
+       var(--button-primary-text-color, var(--vgk-button-primary-ink, currentColor)));
+     // Missing host colors leave these captures invalid, so var() falls back to 0.5.
+     // A present color is invalid for opacity, which then computes to its initial value of 1.
+     opacity: var(--vanguard-button-disabled-host-fill, var(--vanguard-button-disabled-rgb-fill, 0.5));
+     pointer-events: none;
+
+     .button-icon svg path {
+       fill: currentColor;
      }
    }
 
