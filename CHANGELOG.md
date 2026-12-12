@@ -34,6 +34,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * PublishingBoardPublishingModal keeps the look it opened with; a look switch while it is open no longer swaps the panel.
 * ReputationReviewBoosterSendInvitationModal reads `--fn-bg-var` and `--fn-bg-surface` bare in classic and design language,
   as 4.0 did (transparent without a host theme); the fallback surfaces apply in the default look only.
+* OnlineVisibilityReportRankings tabs layout renders the host-translated platform label once; Tab no longer translates
+  it a second time. The table name keeps the same string.
 
 ### Exports
 
