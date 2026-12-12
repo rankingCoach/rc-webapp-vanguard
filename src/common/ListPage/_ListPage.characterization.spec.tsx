@@ -89,6 +89,22 @@ describe('ListPageRadioGroup', () => {
     expect(listState().filters.rating).toBeUndefined();
   });
 
+  it('leaves every option unchecked when the host clears the selected filter', () => {
+    const { store, slice, reducer, listState } = makeListStore();
+    render(<ListPageRadioGroup filter={radioFilter()} reducer={reducer} slice={slice} />, {}, store);
+
+    const one = screen.getByRole('radio', { name: 'One' });
+    fireEvent.click(one);
+    expect(listState().filters.rating).toBe('one');
+    expect(one).toBeChecked();
+
+    act(() => {
+      store.dispatch(slice.setByPath({ path: 'filters.rating', value: undefined }));
+    });
+    expect(listState().filters.rating).toBeUndefined();
+    for (const radio of screen.getAllByRole('radio')) expect(radio).not.toBeChecked();
+  });
+
   it('keeps a stored value on mount', async () => {
     const { store, slice, reducer, listState } = makeListStore({ filters: { rating: 'one' } });
     render(
@@ -152,6 +168,7 @@ describe('ListPageRadioGroup', () => {
     fireEvent.click(screen.getByLabelText('One'));
     expect(listState().filters.rating).toBeUndefined();
     expect(listState().filtersModified).toBe(true);
+    expect(screen.getByRole('radio', { name: 'One' })).not.toBeChecked();
   });
 
   it('adds the count to the label and disables an option with count 0', async () => {
