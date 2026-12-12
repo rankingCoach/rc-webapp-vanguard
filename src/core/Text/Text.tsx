@@ -144,10 +144,10 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   // Each string is parsed and cleaned once, and every transform below (highlight, newlines, see-more truncation, word
   // animation) works on its displayed text, never on the source (review 33 F3, review 34 F1). A translation with
   // elements renders as markup without the transforms, as in 4.x; any other string is text.
-  const markup = parseTextMarkup(
-    translate ? translationData.value : translationService.justReplace(toTranslate, replacements),
-    markupOptions,
-  );
+  const source: string = translate
+    ? translationData.value
+    : translationService.justReplace(toTranslate, replacements);
+  const markup = parseTextMarkup(source, markupOptions);
   const textMarkup = !translate || markup.plain ? markup : null;
   if (!textMarkup) {
     translated = markup.render();
@@ -168,6 +168,12 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   };
   // see-more lengths count displayed characters
   const showSeeMore = !!maxChar && !!textMarkup && textMarkup.text.length > maxChar;
+  // The maxLines overflow marker is never shown less often than in 4.x (review 35 F1): the 4.x rule (source length
+  // over 100), the displayed length over 100, or more explicit lines (br, or newlines with allowNewLines) than maxLines.
+  const explicitLines =
+    (textMarkup?.lineBreaks ?? 0) + (allowNewLines ? (textMarkup?.text.split('\n').length ?? 1) : 1);
+  const showLinesMarker =
+    !!textMarkup && (source.length > 100 || textMarkup.text.length > 100 || explicitLines > (maxLines ?? Infinity));
 
   useMemo(() => {
     if (translate) {
@@ -359,7 +365,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
           content.children = (
             <span className={'see-more'} style={{ WebkitLineClamp: maxLines }}>
               {textMarkup.render(transforms)}
-              {textMarkup.text.length > 100 && (
+              {showLinesMarker && (
                 <span className={'see-more-content'}>
                   {
                     //@ts-ignore

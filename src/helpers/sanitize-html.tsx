@@ -342,6 +342,8 @@ export type TextMarkup = {
   plain: boolean;
   /** The cleaned markup as React nodes, after the transforms. */
   render: (transforms?: MarkupTransforms) => ReactNode;
+  /** The number of `<br>` elements: explicit line breaks. */
+  lineBreaks: number;
   /** The words for word animation (split at spaces outside elements, a space kept at each word's end), transformed. */
   words: (transforms?: MarkupTransforms) => ReactNode[];
 };
@@ -427,6 +429,12 @@ const truncateNodes = (nodes: ChildNode[], state: { left: number; done: boolean 
 const displayedText = (nodes: ChildNode[]): string =>
   nodes.map((node) => (isText(node) ? node.data : isTag(node) ? displayedText(node.children) : '')).join('');
 
+const countLineBreaks = (nodes: ChildNode[]): number =>
+  nodes.reduce(
+    (count, node) => count + (isTag(node) ? (node.name === 'br' ? 1 : countLineBreaks(node.children)) : 0),
+    0,
+  );
+
 // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
 const nodesToReact = (nodes: ChildNode[], transforms: MarkupTransforms, firstDone: Set<string>): ReactNode => {
   const replace =
@@ -459,6 +467,7 @@ export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): Te
     text: displayedText(nodes),
     plain: nodes.length === 1 && isText(nodes[0]),
     render: (transforms = {}) => nodesToReact(prepare(transforms), transforms, new Set()),
+    lineBreaks: countLineBreaks(nodes),
     words: (transforms = {}) => {
       const words: ChildNode[][] = [];
       let current: ChildNode[] = [];
