@@ -221,8 +221,11 @@ body[data-design-language]:where([data-design-language='shadcn']) .status-badge[
   }
 
   &[data-tone='danger'] {
-    --dl-tag-fill: var(--vgk-status-badge-danger-fill, var(--dl-err-soft));
-    --dl-tag-fg: var(--vgk-status-badge-danger-ink, var(--dl-err-fg));
+    // Both host tokens must resolve before either is used. Each zero-weight term leaves its partner's paint intact.
+    --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
+    --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
+    --dl-tag-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
+    --dl-tag-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
     border-color: var(--fn-divider-gl, var(--vgk-status-badge-danger-border-color, var(--dl-line)));
   }
 

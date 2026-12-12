@@ -184,6 +184,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   const useTone = designLanguage && Boolean(tone);
   const toneFill = spinning ? '--i100' : bgColor;
   const toneInk = spinning ? '--i900' : textColor;
+  const usePairedDangerPaint = defaultLook && size === 'default' && tone === 'danger';
   const defaultLabelStyle = designLanguage ? {
     style: {
       display: 'block',
@@ -220,11 +221,14 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-status={status}
       data-tone={tone}
       style={{
-        backgroundColor: useTone ? `var(${toneFill}, var(--dl-tag-fill))` : `var(${bgColor})`,
-        color: useTone ? `var(${toneInk}, var(--dl-tag-fg))` : undefined,
+        backgroundColor: useTone
+          ? (usePairedDangerPaint ? 'var(--dl-tag-fill)' : `var(${toneFill}, var(--dl-tag-fill))`)
+          : `var(${bgColor})`,
+        color: useTone ? (usePairedDangerPaint ? 'var(--dl-tag-fg)' : `var(${toneInk}, var(--dl-tag-fg))`) : undefined,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
         borderRadius: borderRadius,
-      }}
+        ...(usePairedDangerPaint && { '--status-badge-host-ink': `var(${toneInk})` }),
+      } as React.CSSProperties}
     >
       <AnimatedConditional condition={!hideIcon && !useTone} animation={'none'}>
         <StatusBadgeIcon
