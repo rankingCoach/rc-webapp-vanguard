@@ -211,20 +211,6 @@
   --vanguard-tabs-accent-ink: var(--dl-accent);
   --vanguard-tabs-muted-ink: var(--dl-fg-muted);
 
-  &:focus-visible {
-    outline: 3px solid var(--fn-fg-cta, var(--dl-ring-color));
-    // Keep the focus ring visible within the horizontally scrolling tab strip.
-    outline-offset: -3px;
-  }
-
-  &.floating:focus-visible {
-    outline-color: var(--button-muted-focus-outline-color, var(--dl-ring-color));
-  }
-
-  &.floating.selected:focus-visible {
-    outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-color, var(--dl-ring-color)));
-  }
-
   &.has-error {
     border: 1px solid var(--e500, var(--dl-err-fg));
     color: var(--e500, var(--dl-err-fg));
@@ -267,6 +253,34 @@
   &.floating {
     font-size: var(--vgk-tabs-label-size, #{$x2});
     line-height: var(--vgk-tabs-label-line-height, #{$x4 - $x0_5});
+  }
+
+  &:focus-visible {
+    --vanguard-tabs-host-focus-color: var(--fn-fg-cta);
+    --vanguard-tabs-focus-color: var(--vanguard-tabs-host-focus-color, var(--dl-ring-color));
+    --vanguard-tabs-focus-edge: var(--vanguard-tabs-host-focus-color,
+      oklch(from var(--vanguard-tabs-focus-color) l c h / 1));
+    outline: 1px solid var(--vanguard-tabs-focus-edge);
+    outline-offset: -1px;
+    box-shadow: 0 0 0 3px oklch(from var(--vanguard-tabs-focus-color) l c h / 0.5);
+  }
+
+  &:is(.underline, .has-error):focus-visible {
+    border-color: var(--vanguard-tabs-focus-edge);
+  }
+
+  &.floating:focus-visible {
+    --vanguard-tabs-host-focus-color: var(--button-muted-focus-outline-color);
+  }
+
+  &.floating.selected:focus-visible {
+    --vanguard-tabs-host-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color);
+    --vanguard-tabs-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color,
+      var(--vgk-tabs-selected-focus-color, var(--dl-ring-color)));
+  }
+
+  &:disabled {
+    opacity: 0.5;
   }
 }
 

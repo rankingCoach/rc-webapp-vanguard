@@ -108,3 +108,7 @@ body[data-design-language='shadcn'] .table-head .table-cell {
     );
   }
 }
+
+body[data-design-language='shadcn'] .sort-button:focus-visible {
+  outline: 3px solid var(--fn-brd-cta, var(--dl-ring-color));
+}

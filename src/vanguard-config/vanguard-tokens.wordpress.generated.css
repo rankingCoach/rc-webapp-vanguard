@@ -607,6 +607,7 @@
     --vgk-modal-close-button-opacity: 0.7;
     --vgk-modal-close-button-radius: 2px;
     --vgk-modal-close-glyph-size: 16px;
+    --vgk-modal-close-focus-ring: 0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1);
     --vgk-modal-header-close-fill: transparent;
     --vgk-modal-header-close-hover-fill: var(--dl-tint);
     --vgk-modal-close-fill: transparent;

@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 
-const TAB_SELECTOR = ':scope > [role="tab"]';
+const TAB_SELECTOR = ':scope > [role="tab"]:not(:disabled)';
 
 export interface UseTabsKeyboardOptions {
   /** Ref of the `role="tablist"` element. */

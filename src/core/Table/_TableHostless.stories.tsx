@@ -5,7 +5,9 @@ import footerStyles from './TableFooter/TableFooter.module.scss';
 import headStyles from './TableHeader/TableHeader.module.scss';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { expect, within } from 'storybook/test';
+import { Table } from './Table';
 
 /**
  * Hostless Table parts: with no host theme the default look paints row borders, grey and sticky cells, the seam shadow
@@ -101,5 +103,43 @@ export const Hostless: Story = {
       for (const seam of look.seams) expect.soft(seam).toContain('linear-gradient');
     }
     expect.soft(styles.designLanguageLight.got.cellGrey).toBe('rgba(0, 0, 0, 0)');
+  },
+};
+
+export const SortableHeaderFocus: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="sort-theme">
+      <button type="button">Before table</button>
+      <Table hideFooter data={{
+        columns: [{ alias: 'item', text: 'Item', sortable: true }],
+        collections: [{ item: 'Sample row' }],
+      }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sort = canvas.getByRole('button', { name: 'Item' });
+    canvas.getByRole('button', { name: 'Before table' }).focus();
+    await userEvent.tab();
+    expect(sort).toHaveFocus();
+    expect(sort.matches(':focus-visible')).toBe(true);
+    const read = () => {
+      const { outlineWidth, outlineColor, outlineStyle } = getComputedStyle(sort);
+      return [outlineWidth, outlineColor, outlineStyle];
+    };
+    const views = readPresetStyles(read);
+    expect(views.shadcnLight).toEqual(['3px', 'oklch(0.708 0 0 / 0.5)', 'solid']);
+    expect(views.shadcnDark).toEqual(['3px', 'oklch(0.556 0 0 / 0.5)', 'solid']);
+
+    const host = canvas.getByTestId('sort-theme');
+    host.style.setProperty('--fn-brd-cta', '#123456');
+    try {
+      const hosted = readPresetStyles(read);
+      expect(hosted.shadcnLight).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
+      expect(hosted.shadcnDark).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
+    } finally {
+      host.style.removeProperty('--fn-brd-cta');
+    }
   },
 };
