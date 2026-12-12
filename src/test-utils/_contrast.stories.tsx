@@ -8,6 +8,7 @@ import {
   HostThemeUnavailableError,
   readContrastInHostThemes,
   readHostThemes,
+  readHostThemesAsync,
 } from './host-themes/host-themes';
 import { withoutStorybookTheme } from './storybook-preset-styles';
 
@@ -325,5 +326,39 @@ export const StockPassUnderToolbarTheme = {
     } finally {
       mask.remove();
     }
+  },
+};
+
+// The sweep awaits glyph screenshots per mode: the async runner must keep each mode applied across the await, assert
+// it like the sync runner, and restore everything.
+export const AsyncRunnerKeepsEachModeAcrossAwait = {
+  render: () => <Swatch id="async" style={{ color: 'var(--fn-fg)' }} />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const element = within(canvasElement).getByTestId('async');
+    const root = document.documentElement;
+    const p100 = () => getComputedStyle(root).getPropertyValue('--p100').trim();
+    const before = { scheme: root.getAttribute('data-color-scheme'), ink: getComputedStyle(element).color };
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    const sync = readHostThemes(() => [getComputedStyle(element).color, p100()]);
+    const awaited = await readHostThemesAsync(async () => {
+      const early = [getComputedStyle(element).color, p100()];
+      await frame();
+      expect([getComputedStyle(element).color, p100()]).toEqual(early);
+      return early;
+    });
+    expect(awaited).toEqual(sync);
+    expect(Object.keys(awaited)).toHaveLength(HOST_THEMES.length * 2);
+    expect(awaited.directChannelDarkEnabledDark?.[0]).toBe('rgb(246, 249, 252)');
+    await expect(
+      readHostThemesAsync(
+        async () => {
+          throw new Error('boom');
+        },
+        { themes: ['hostless'] },
+      ),
+    ).rejects.toThrow('hostlessLight: boom');
+    expect(root.getAttribute('data-color-scheme')).toBe(before.scheme);
+    expect(document.querySelector('style[data-host-theme]')).toBeNull();
+    expect(getComputedStyle(element).color).toBe(before.ink);
   },
 };

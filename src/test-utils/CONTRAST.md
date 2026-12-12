@@ -30,12 +30,15 @@ expect.soft(ratio, `${text} on ${backing}`).toBeGreaterThanOrEqual(4.5);
 ## Under every host theme
 
 ```ts
-import { readContrastInHostThemes, readHostThemes } from '@test-utils/host-themes/host-themes';
+import { readContrastInHostThemes, readHostThemes, readHostThemesAsync } from '@test-utils/host-themes/host-themes';
 
 const readings = readContrastInHostThemes(label); // { hostlessLight, hostlessDark, storybookLight, …, directChannelDarkEnabledDark }
 for (const [mode, { ratio }] of Object.entries(readings)) expect.soft(ratio, mode).toBeGreaterThanOrEqual(4.5);
 
 readHostThemes(() => getComputedStyle(content).backgroundColor, { themes: ['hostless', 'directChannelShipped'], schemes: ['light'] });
+
+// Reads that await (rendered glyphs): each mode stays applied across the await.
+const glyphs = await readHostThemesAsync(() => readContrastOrGlyphs(label));
 ```
 
 | theme | what it is |
@@ -60,3 +63,13 @@ The Direct Channel themes are the tracked rc-webapp compiles in `.storybook/rc-t
 `scripts/refresh-rc-themes.mjs` (see the README). A sheet picked in that toolbar is switched off while the runner
 measures. In the spec project (jsdom) CSS content is blank, so the runner throws `HostThemeUnavailableError` there
 instead of measuring nothing.
+
+## Known limit: the Host theme toolbar in a static Storybook build
+
+The toolbar (`.storybook/rc-host-theme.ts`) finds the stock sheet by Vite's dev-only `data-vite-dev-id` marker. In a
+static build (`storybook build`) `.storybook/theming.css` is bundled into the preview stylesheet with the tokens and
+mui-compat, so no element carries the marker and the sheet cannot be switched off alone: picking an rc theme there
+layers it over the stock theme instead of replacing it (stock-only tokens leak through). Use the toolbar in
+`storybook dev`. The runner above is unaffected: story tests always run against the dev server, and every mode
+asserts its sheets apply (a missing stock sheet throws `HostThemeUnavailableError`). Fixing this needs the stock
+theme split out of the preview bundle (review 48 F4, second point).
