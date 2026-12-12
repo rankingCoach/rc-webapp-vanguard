@@ -603,7 +603,153 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
+  background: var(--fn-bg-surface, var(--dl-surface));
+  box-shadow:
+    0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
+    0 8px 14px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
+    0 4px 4px rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+
+  .rdrCalendarWrapper,
+  .rdrDay,
+  .rdrMonthAndYearPickers select {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .rdrDateDisplayItem {
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+
+    input {
+      color: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+  }
+
+  .rdrDateDisplayItemActive input {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .rdrDateDisplayWrapper,
+  .rdrDayDisabled {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .rdrWeekDay,
+  .rdrMonthName {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .rdrNextPrevButton {
+    background: var(--fn-bg-var, var(--dl-tint));
+
+    &:hover {
+      background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+    }
+  }
+
+  .rdrPprevButton i {
+    border-color: transparent var(--fn-fg-light, var(--dl-fg-muted)) transparent transparent;
+  }
+
+  .rdrNextButton i {
+    border-color: transparent transparent transparent var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .rdrDayToday {
+    .rdrDayNumber {
+      background-color: var(--fn-bg-var, var(--dl-tint));
+
+      &:hover {
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-accent));
+      }
+    }
+
+    .rdrEndEdge + .rdrDayNumber,
+    .rdrStartEdge + .rdrDayNumber {
+      background-color: transparent;
+
+      &:hover {
+        background-color: transparent;
+      }
+    }
+  }
+
+  .rdrDayToday:not(.rdrDayPassive) {
+    .rdrInRange,
+    .rdrStartEdge,
+    .rdrEndEdge,
+    .rdrSelected {
+      & ~ .rdrDayNumber span:after {
+        background: var(--fn-bg-cta-fg, var(--vgk-date-calendar-selected-ink, currentColor));
+      }
+    }
+  }
+
+  .rdrDay:not(.rdrDayPassive) {
+    .rdrInRange,
+    .rdrStartEdge,
+    .rdrEndEdge,
+    .rdrSelected {
+      & ~ .rdrDayNumber span {
+        color: var(--fn-fg-cta, var(--dl-selected-fg));
+      }
+    }
+
+    .rdrStartEdge,
+    .rdrEndEdge {
+      & ~ .rdrDayNumber span {
+        color: var(--fn-bg-cta-fg, var(--vgk-date-calendar-selected-ink, currentColor));
+      }
+    }
+  }
+
+  .rdrDayPassive .rdrDayNumber span,
+  .rdrDayDisabled .rdrDayNumber span {
+    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+  }
+
   :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
     background-color: var(--dl-tint);
+  }
+
+  .rdrStartEdge:after,
+  .rdrEndEdge:after {
+    background-color: var(--fn-bg-cta, var(--dl-accent));
+  }
+
+  .rdrDayStartPreview,
+  .rdrDayInPreview,
+  .rdrDayEndPreview {
+    background: rc_transparent(--fn-bg, 0.09, var(--dl-accent));
+  }
+
+  .rdrDefinedRangesWrapper {
+    border-right: 1px solid var(--fn-brd-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--dl-surface));
+
+    .rdrStaticRange {
+      border-bottom: 0;
+    }
+  }
+
+  .rdrStaticRange {
+    border-bottom: 1px solid var(--fn-brd-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--dl-surface));
+
+    &:hover,
+    &:focus {
+      .rdrStaticRangeLabel {
+        background: var(--fn-bg-var, var(--dl-tint));
+      }
+    }
+  }
+
+  .rdrInputRangeInput {
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+
+    &:focus,
+    &:hover {
+      border-color: var(--fn-brd-gl, var(--dl-line));
+      color: var(--fn-fg, var(--dl-fg));
+    }
   }
 }

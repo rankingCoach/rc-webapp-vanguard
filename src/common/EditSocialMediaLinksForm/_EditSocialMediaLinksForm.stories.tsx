@@ -48,6 +48,31 @@ export const ModalFields: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('button', { name: 'Add your first social media link' }));
+    // rc used Render with className, which emits a span around these two column labels.
+    const header = canvas.getByText('Network').closest<HTMLElement>('[aria-hidden="true"]')!;
+    const reference = document.createElement('span');
+    reference.className = header.className;
+    reference.innerHTML = header.innerHTML;
+    header.after(reference);
+    try {
+      const measure = (element: HTMLElement) => {
+        const { display, gap, color, fontFamily, fontSize, lineHeight } = getComputedStyle(element);
+        return {
+          display,
+          gap,
+          color,
+          fontFamily,
+          fontSize,
+          lineHeight,
+          height: element.getBoundingClientRect().height,
+        };
+      };
+      await expect(header.tagName).toBe('DIV');
+      await expect(getComputedStyle(header).display).toBe('flex');
+      await expect(measure(header)).toEqual(measure(reference));
+    } finally {
+      reference.remove();
+    }
     await userEvent.type(canvas.getByRole('textbox', { name: 'Facebook URL' }), 'https://example.test/page');
     await expect(canvas.getByRole('textbox', { name: 'Facebook URL' })).toHaveValue('https://example.test/page');
     await userEvent.click(canvas.getByRole('combobox', { name: 'Facebook network' }));
