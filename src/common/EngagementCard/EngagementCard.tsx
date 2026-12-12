@@ -201,19 +201,17 @@ export const EngagementCard = ({
             {scheduleNotice}
           </div>
         )}
-        {status === 'error' && failureNotices?.map(({ id, title, description, replacements }) =>
-          isEmailRender ? (
-            <div key={id} role="note" className={styles.emailNotice} data-testid="engagement-card-error">
-              {title && <Text fontWeight={FontWeights.bold} replacements={replacements}>{title}</Text>}
-              {(typeof description === 'string' ? [description] : description).map((line, index) => (
-                <Text key={index} replacements={replacements}>{line}</Text>
-              ))}
-            </div>
-          ) : (
-            <InfoBox key={id} type="danger" position="start" title={title} description={description} replacements={replacements}
-              testId="engagement-card-error" />
-          ),
-        )}
+        {status === 'error' && failureNotices?.map(({ id, title, description, replacements }) => (
+          <InfoBox
+            key={id}
+            type="danger"
+            position="start"
+            title={title}
+            description={description}
+            replacements={replacements}
+            testId="engagement-card-error"
+          />
+        ))}
         <ActionCardBody>
           <div className={styles.body}>
             {image && (

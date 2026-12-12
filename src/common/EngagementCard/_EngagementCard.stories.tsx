@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { InfoBox } from '@vanguard/InfoBox/InfoBox';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { EngagementCard } from './EngagementCard';
@@ -123,3 +125,69 @@ const wordBreak = (wrap: boolean): Story => ({
 });
 export const WithWordBreak = wordBreak(true);
 export const WithoutWordBreak = wordBreak(false);
+
+
+const failedNotice = {
+  id: 'facebook',
+  title: 'Post failed',
+  description: 'Facebook could not be reached with the current connection.',
+};
+
+const readNoticePaint = (notice: HTMLElement, description: HTMLElement) => {
+  const css = getComputedStyle(notice);
+  const text = getComputedStyle(description);
+  const glyph = notice.querySelector('svg');
+  const box = glyph?.getBoundingClientRect();
+  return {
+    padding: css.padding,
+    radius: css.borderRadius,
+    border: css.border,
+    background: css.backgroundColor,
+    font: text.font,
+    ink: text.color,
+    glyph: box && [box.width, box.height],
+    glyphFill: glyph && getComputedStyle(glyph.querySelector('path') ?? glyph).fill,
+  };
+};
+
+export const ClassicEmailFailureDirectChannel: Story = {
+  args: {
+    item: { ...defaultItem, status: 'error', statusLabel: 'Error' },
+    isEmailRender: true,
+    failureNotices: [failedNotice],
+  },
+  beforeEach: () => {
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.removeAttribute('data-design-language');
+    const restoreTheme = withoutStorybookTheme();
+    return () => {
+      restoreTheme();
+      if (previous !== null) document.body.setAttribute('data-design-language', previous);
+    };
+  },
+  render: (args) => (
+    <>
+      {/* Relevant compiled declarations from rc-webapp's Direct Channel theme. */}
+      <style>{`:root { --theme-typeface: 'Inter', sans-serif; --fn-bg: white; --fn-fg: #263349;
+        --fn-divider-gl: #e6eaf0; --e100: #ffece6; --e500: #f44034; }
+        body { font-family: var(--theme-typeface); }`}</style>
+      <EngagementCard {...args} />
+      <InfoBox {...failedNotice} type="danger" position="start" testId="baseline-failure-notice" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const current = canvas.getByTestId('engagement-card-error');
+    const baseline = canvas.getByTestId('baseline-failure-notice');
+    const baselinePanel = within(baseline).getByTestId('info-box-content');
+    const currentPanel = within(current).queryByTestId('info-box-content') ?? current;
+    await waitFor(() => {
+      expect(baselinePanel.querySelector('svg')).toBeInTheDocument();
+      if (currentPanel !== current) expect(currentPanel.querySelector('svg')).toBeInTheDocument();
+    });
+    expect(readNoticePaint(currentPanel, within(current).getByText(failedNotice.description))).toEqual(
+      readNoticePaint(baselinePanel, within(baseline).getByText(failedNotice.description)),
+    );
+    expect(within(current).queryByRole('button')).not.toBeInTheDocument();
+  },
+};
