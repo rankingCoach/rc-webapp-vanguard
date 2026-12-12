@@ -15,3 +15,7 @@
     background: var(--fn-bg);
     white-space: nowrap;
 }
+
+body[data-design-language='shadcn'] .selectionActionsBar {
+    background: var(--fn-bg, var(--dl-surface));
+}

@@ -38,3 +38,24 @@
         }
     }
 }
+
+body[data-design-language='shadcn'] .screenSizeSelector {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+
+    :global {
+        .MuiToggleButton-root {
+            color: var(--fn-fg, var(--dl-fg));
+
+            &:hover {
+                background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+            }
+
+            &.Mui-selected,
+            &.Mui-selected:hover {
+                // The shared joined-group skin styles these selected buttons with a more specific selector.
+                background: var(--fn-bg, var(--dl-surface)) !important;
+                color: var(--fn-fg-cta, var(--dl-accent-strong)) !important;
+            }
+        }
+    }
+}
