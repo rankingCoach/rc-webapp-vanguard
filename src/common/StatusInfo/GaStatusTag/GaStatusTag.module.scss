@@ -1,0 +1,65 @@
+@import '@styles/spacings';
+
+// Rendered under the design language only (see GaStatusTag.tsx), so the rules need no attribute scope.
+.tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  max-width: 100%;
+  padding: 0 9px;
+  border-radius: var(--dl-r-pill);
+  background: var(--dl-tag-fill);
+  color: var(--dl-tag-fg);
+  white-space: nowrap;
+
+  // Vanguard's Text sets its weight and colour inline
+  :global(.rc-text) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    font-weight: 600 !important;
+    color: inherit !important;
+  }
+}
+
+.ok {
+  --dl-tag-fill: var(--dl-ok-soft);
+  --dl-tag-fg: var(--dl-ok-fg);
+}
+
+.neutral {
+  --dl-tag-fill: var(--dl-neutral-soft);
+  --dl-tag-fg: var(--fn-fg-light);
+}
+
+.err {
+  --dl-tag-fill: var(--dl-err-soft);
+  --dl-tag-fg: var(--dl-err-fg);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.spinner {
+  flex: none;
+  animation: ga-status-tag-spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 2s;
+  }
+}
+
+@keyframes ga-status-tag-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
