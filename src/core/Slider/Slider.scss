@@ -407,6 +407,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-co
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container .MuiSlider-root[data-slot='slider'] {
+  &:not(.Mui-disabled) [data-slot='slider-thumb']:hover {
+    box-shadow: var(--vgk-slider-focus-ring, none);
+  }
+
   .MuiSlider-mark {
     background-color: var(--fn-fg-light, var(--dl-fg-muted));
 
