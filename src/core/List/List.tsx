@@ -63,7 +63,7 @@ export const List = (props: ListProps) => {
         <Text
           className={classNames(mt1)}
           testId="headerNote"
-          color={'var(--n500)'}
+          color={'var(--n500, var(--list-note-ink))'}
           type={TextTypes.textHelp}
           fontWeight={FontWeights.bold}
         >
@@ -112,7 +112,7 @@ export const List = (props: ListProps) => {
           <Text
             className={classNames(mt1)}
             testId="footerNote"
-            color={'var(--n500)'}
+            color={'var(--n500, var(--list-note-ink))'}
             type={TextTypes.textCaption}
             replacements={replacements}
           >
