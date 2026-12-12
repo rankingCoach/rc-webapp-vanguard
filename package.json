@@ -1133,6 +1133,10 @@
       "types": "./dist/subpaths/common/WaitRing.d.ts",
       "import": "./dist/subpaths/common/WaitRing.js"
     },
+    "./common/WebsiteBuildProgressSummary": {
+      "types": "./dist/subpaths/common/WebsiteBuildProgressSummary.d.ts",
+      "import": "./dist/subpaths/common/WebsiteBuildProgressSummary.js"
+    },
     "./common/WebsitePreview": {
       "types": "./dist/subpaths/common/WebsitePreview.d.ts",
       "import": "./dist/subpaths/common/WebsitePreview.js"
