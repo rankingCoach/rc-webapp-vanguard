@@ -42,16 +42,17 @@ ModalService.open(<MyModal close={() => {}} />, { /* modal options */ });
 
 ### Closing a modal with custom chrome
 
-In every look, a panel with both a built-in close and a `ModalHeader` close
-renders the built-in close. Both kinds of close button use the translated
-accessible name “Close”. When
-`hideCloseButtonOnMobile` hides the built-in close, the header close can
-still appear on mobile if the header allows it.
+In every look, a panel with both close handlers uses the managed close
+while it is visible. If host CSS hides it, the panel's `ModalHeader`
+automatically supplies the close when it has a `closeFn`. The fallback
+also works for a header portaled from the panel. A nested Modal owns
+its own close. Both controls use the translated accessible name “Close”.
 
-If your layout hides or covers `.modal-close-btn` and relies on a header
-close, pass `showCloseButton={false}` to `Modal`. Keep `onClose` for the
-modal's Escape and outside-click handling, as configured by its props.
-Pass your close handler to the header's `closeFn`.
+Set `showCloseButton={false}` to choose custom header chrome explicitly.
+Keep `onClose` for the modal's configured Escape and outside-click
+handling, and pass the header's close handler as `closeFn`. If you
+intentionally hide the header close on mobile or hide it altogether,
+provide another way to dismiss the modal.
 
 ```tsx
 <Modal onClose={close} showCloseButton={false}>

@@ -268,3 +268,64 @@ export const PresetCustomChromeClose: StoryObj<typeof Modal> = {
     }
   },
 };
+
+const closeCssHidden = fn();
+
+export const CssHiddenManagedClose: StoryObj<typeof Modal> = {
+  args: { children: null },
+  render: () => (
+    <>
+      <style>{'.own-chrome > .modal-close-btn { display: none; }'}</style>
+      <Modal
+        fullscreen={false}
+        modalContentClassName="own-chrome"
+        testId="css-hidden-close-dialog"
+        onClose={closeCssHidden}
+        closeOnEsc={false}
+        closeOnOutsideClick={false}
+      >
+        <ModalHeader title="Own chrome" closeFn={closeCssHidden} />
+      </Modal>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    const dialog = within(canvasElement).getByTestId('css-hidden-close-dialog');
+    const panel = dialog.querySelector('.modal-content')!;
+    const controls = within(dialog);
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    closeCssHidden.mockClear();
+    try {
+      for (const [index, look] of [null, '', 'shadcn'].entries()) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        const header = await controls.findByRole('button', { name: 'Close' });
+        expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([header]);
+        expect(header).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+        const managed = controls.getByTestId('modal-close-cta_button');
+        await expect(managed).not.toBeVisible();
+        header.focus();
+        await browserUserEvent.keyboard('{Enter}');
+        expect(closeCssHidden).toHaveBeenCalledTimes(index + 1);
+
+        panel.classList.remove('own-chrome');
+        await waitFor(() => {
+          expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([managed]);
+        });
+        panel.classList.add('own-chrome');
+        await waitFor(() => {
+          expect(controls.getByRole('button', { name: 'Close' })).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+        });
+      }
+      await browserPage.viewport(768, viewport.height);
+      const mobileClose = await controls.findByRole('button', { name: 'Close' });
+      await expect(mobileClose).toBeVisible();
+      expect(mobileClose).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+    } finally {
+      await browserPage.viewport(viewport.width, viewport.height);
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  },
+};

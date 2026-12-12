@@ -2,8 +2,11 @@ import { appScreen, cleanup, fireEvent, render } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import { Modal } from '@vanguard/Modal/Modal';
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { ModalHeader } from './Modalheader/ModalHeader';
-import { within } from '@testing-library/react';
+import { act, within } from '@testing-library/react';
 import { ModalService } from './ModalService';
 import { ModalPresentation } from './ModalRoot/ModalTransition/ModalPresentation';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -103,6 +106,113 @@ describe('Modal close button', () => {
       vi.unstubAllGlobals();
       if (previous === null) document.body.removeAttribute(attribute);
       else document.body.setAttribute(attribute, previous);
+    }
+  });
+
+  test.each([null, '', 'shadcn'])('falls back to the header when host CSS hides the managed close in look %s', (look) => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    if (look === null) document.body.removeAttribute(attribute);
+    else document.body.setAttribute(attribute, look);
+    try {
+      const close = vi.fn();
+      render(
+        <>
+          <style>{'.own-chrome > .modal-close-btn { display: none }'}</style>
+          <Modal onClose={close} closeOnEsc={false} closeOnOutsideClick={false} modalContentClassName="own-chrome">
+            <ModalHeader closeFn={close} />
+          </Modal>
+        </>,
+      );
+      const buttons = appScreen.getAllByRole('button', { name: 'Close' });
+      expect(buttons).toHaveLength(1);
+      const [button] = buttons;
+      expect(button).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+      fireEvent.click(button);
+      expect(close).toHaveBeenCalledOnce();
+    } finally {
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  });
+
+  test('a portaled header follows its own modal and leaves a nested modal independent', () => {
+    const outerClose = vi.fn();
+    const innerClose = vi.fn();
+    const innerHeaderClose = vi.fn();
+    const portalTarget = document.createElement('div');
+    document.body.append(portalTarget);
+    try {
+      render(
+        <>
+          <style>{'.own-chrome > .modal-close-btn { display: none }'}</style>
+          <Modal onClose={outerClose} modalContentClassName="own-chrome">
+            {createPortal(<ModalHeader closeFn={outerClose} />, portalTarget)}
+            <Modal onClose={innerClose} testId="nested-close">
+              <ModalHeader closeFn={innerHeaderClose} />
+            </Modal>
+          </Modal>
+        </>,
+      );
+      const portaled = within(portalTarget).getByRole('button', { name: 'Close' });
+      const nested = within(appScreen.getByTestId('nested-close')).getByRole('button', { name: 'Close' });
+      expect(portaled).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+      expect(nested).toHaveAttribute('data-testid', 'modal-close-cta_button');
+      fireEvent.click(portaled);
+      fireEvent.click(nested);
+      expect(outerClose).toHaveBeenCalledOnce();
+      expect(innerClose).toHaveBeenCalledOnce();
+      expect(innerHeaderClose).not.toHaveBeenCalled();
+    } finally {
+      cleanup();
+      portalTarget.remove();
+    }
+  });
+
+  test('rechecks the managed close when outer content remounts the panel', () => {
+    const close = vi.fn();
+    const modal = (withOuterContent: boolean) => (
+      <>
+        <style>{'.own-chrome > .modal-close-btn { display: none }'}</style>
+        <Modal
+          onClose={close}
+          modalContentClassName={withOuterContent ? 'own-chrome' : undefined}
+          outerContent={withOuterContent ? <div>Navigation</div> : undefined}
+        >
+          <ModalHeader closeFn={close} />
+        </Modal>
+      </>
+    );
+    const { rerender } = render(modal(false));
+    expect(appScreen.getByRole('button', { name: 'Close' })).toHaveAttribute('data-testid', 'modal-close-cta_button');
+    rerender(modal(true));
+    expect(appScreen.getByRole('button', { name: 'Close' })).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+  });
+
+  test('hydrates the server close markup before revealing the CSS fallback', async () => {
+    const close = vi.fn();
+    const onRecoverableError = vi.fn();
+    const tree = (
+      <>
+        <style>{'.own-chrome > .modal-close-btn { display: none }'}</style>
+        <Modal fullscreen={false} onClose={close} modalContentClassName="own-chrome">
+          <ModalHeader closeFn={close} />
+        </Modal>
+      </>
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(tree);
+    expect(container.querySelector('.modal-close-btn')).not.toBeNull();
+    expect(container.querySelector('.modal-header-close-btn')).toBeNull();
+    document.body.append(container);
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => { root = hydrateRoot(container, tree, { onRecoverableError }); });
+      expect(within(container).getByRole('button', { name: 'Close' })).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+      expect(onRecoverableError).not.toHaveBeenCalled();
+    } finally {
+      await act(async () => root?.unmount());
+      container.remove();
     }
   });
 

@@ -43,12 +43,13 @@ export interface ModalHeaderProps {
 }
 
 export const ModalHeader = (props: ModalHeaderProps) => {
+  const managedClose = useContext(ModalCloseContext);
   const {
     children,
     closeFn,
     className,
     type = 'default',
-    hideCloseButtonOnMobile = true,
+    hideCloseButtonOnMobile = managedClose !== 'hidden-by-css',
     hideHeaderCloseBtn = false,
     hideTypeIcon = false,
     title,
@@ -56,7 +57,6 @@ export const ModalHeader = (props: ModalHeaderProps) => {
     replacements,
   } = props;
 
-  const hasManagedClose = useContext(ModalCloseContext);
   const showIconCircle = useVanguardBehaviour('modal.headerIconCircle');
   const getHeaderData = useCallback(
     (type?: ModalType) => {
@@ -135,7 +135,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         {children}
       </div>
 
-      {!hideHeaderCloseBtn && !hasManagedClose && closeFn && typeof closeFn === 'function' ? (
+      {!hideHeaderCloseBtn && managedClose !== 'visible' && closeFn && typeof closeFn === 'function' ? (
         <Button
           className={classNames(
             'modal-header-close-btn',
