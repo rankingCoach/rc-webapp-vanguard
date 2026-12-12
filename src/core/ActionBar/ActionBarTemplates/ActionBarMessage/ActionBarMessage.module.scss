@@ -106,3 +106,21 @@
     }
   }
 }
+
+body[data-design-language='shadcn'] .infoBox > :first-child > [data-slot='icon'] {
+  &[data-icon='info'] {
+    color: var(--p500, var(--dl-accent));
+  }
+
+  &[data-icon='check'] {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  &[data-icon='warning'] {
+    color: var(--w500, var(--dl-warn-fg));
+  }
+
+  &[data-icon='exclamation'] {
+    color: var(--e500, var(--dl-err-fg));
+  }
+}

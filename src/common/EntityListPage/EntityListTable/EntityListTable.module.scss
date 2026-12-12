@@ -370,6 +370,14 @@ $sticky-column-right-bleed: $x5;
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .cellFlex > [data-slot='icon'][data-icon='check'] {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  .cellFlex > [data-slot='icon'][data-icon='close'] {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
   .stickyHeader {
     background: var(--fn-bg, var(--dl-surface));
   }

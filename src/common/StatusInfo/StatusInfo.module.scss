@@ -174,3 +174,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
   }
 }
+
+body[data-design-language='shadcn'] .requestedStatusWarning > [data-slot='icon'] {
+  color: var(--w500, var(--dl-warn-fg));
+}

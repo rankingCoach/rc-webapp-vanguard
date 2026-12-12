@@ -81,6 +81,14 @@ body[data-design-language='shadcn'] {
     color: var(--fn-fg, var(--dl-fg));
   }
 
+  :is(.phaseDone, .page[data-page-state='done']) > [data-slot='icon'] {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  .page:is([data-page-state='failed'], [data-page-state='needs_rewrite']) > [data-slot='icon'] {
+    color: var(--w500, var(--dl-warn-fg));
+  }
+
   .phaseDone {
     border-color: transparent;
     background: light-dark(var(--n100, var(--dl-tint)), var(--fn-bg-var, var(--dl-tint)));

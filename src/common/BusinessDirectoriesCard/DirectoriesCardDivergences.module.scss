@@ -89,3 +89,13 @@
   white-space: nowrap;
   border: 0;
 }
+
+body[data-design-language='shadcn'] {
+  :is(.status-icon, .value-container) > [data-slot='icon'][data-icon='check'] {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  :is(.status-icon, .value-container) > [data-slot='icon'][data-icon='close'] {
+    color: var(--e500, var(--dl-err-fg));
+  }
+}

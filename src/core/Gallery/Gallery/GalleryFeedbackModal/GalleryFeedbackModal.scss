@@ -4,3 +4,13 @@
     overflow-y: auto;
   }
 }
+
+body[data-design-language='shadcn'] [data-slot='gallery-feedback-modal-body'] {
+  [data-slot='gallery-feedback-modal-success'] > [data-slot='icon'] {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  [data-slot='error-images-list-summary'] > [data-slot='icon'] {
+    color: var(--e500, var(--dl-err-fg));
+  }
+}
