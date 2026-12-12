@@ -175,3 +175,49 @@ $ring-width: $x0_25;
     animation: none;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --file-drop-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
+  --file-drop-muted-ink: color-mix(in srgb, var(--file-drop-inverse-ink) 85%, var(--dl-overlay-color));
+  --file-drop-host-pool: rgb(var(--n900-rgb));
+  --file-drop-host-badge: rgb(var(--fn-fg-on-dark-rgb));
+
+  .overlay::before {
+    // The overlay stays dark in both schemes, under fixed inverse text.
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--file-drop-host-pool, var(--dl-overlay-color)) 86%, transparent) 0%,
+      color-mix(in srgb, var(--file-drop-host-pool, var(--dl-overlay-color)) 72%, transparent) 50%,
+      color-mix(in srgb, var(--file-drop-host-pool, var(--dl-overlay-color)) 45%, transparent) 75%,
+      color-mix(in srgb, var(--file-drop-host-pool, var(--dl-overlay-color)) 18%, transparent) 100%
+    );
+  }
+
+  .badge {
+    background: color-mix(in srgb, var(--file-drop-host-badge, var(--file-drop-inverse-ink)) 16%, transparent);
+  }
+
+  // The animation and class export share the same camel-case key. Keep the
+  // default look's ring selectors tied to the badge markup.
+  .badgeRipple,
+  .badge > span:not([data-slot='icon']) {
+    position: absolute;
+    inset: 0;
+    border: $ring-width solid color-mix(in srgb, var(--file-drop-host-badge, var(--file-drop-inverse-ink)) 60%, transparent);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fileDragOver .badge > span:not([data-slot='icon']) {
+    animation: badge-ripple $pulse-duration ease-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: $pulse-duration * 0.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}

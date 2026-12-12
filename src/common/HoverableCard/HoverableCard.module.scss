@@ -152,3 +152,20 @@
         }
     }
 }
+body[data-design-language]:where([data-design-language='shadcn']) {
+    .hoverable-card .content {
+        color: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+
+    .hoverable-card .header .subtitles-container .separator {
+        box-shadow: inset -1px 0 0 var(--fn-divider-gl, var(--dl-line));
+    }
+
+    .hoverable-card.hover-enabled:hover {
+        background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+    }
+
+    :global(.SplitView-left-component) .hoverable-card.hoverable-card {
+        background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    }
+}

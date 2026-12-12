@@ -9,3 +9,7 @@
   margin-top: $x0_5;
   text-align: left;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --file-drop-note-ink: color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 85%, var(--dl-overlay-color));
+}
