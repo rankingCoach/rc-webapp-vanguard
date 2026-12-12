@@ -769,6 +769,7 @@
     --vgk-toggle-button-group-item-height: 36px;
     --vgk-toggle-button-group-item-inline-padding: 8px;
     --vgk-toggle-button-group-item-line-height: 20px;
+    --vgk-toggle-button-group-segmented-label-size: 14px;
     --vgk-toggle-button-group-track-padding: 0px;
     --vgk-toggle-button-group-track-fill: transparent;
     --vgk-toggle-button-group-track-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);

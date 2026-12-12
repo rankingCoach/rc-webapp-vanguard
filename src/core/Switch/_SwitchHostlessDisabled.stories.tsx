@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { expect, within } from 'storybook/test';
 import { Switch } from './Switch';
 
@@ -36,5 +37,37 @@ export const DisabledTracks: Story = {
     const dark = ['oklch(1 0 0 / 0.1)', 'solid', '1px'];
     expect(styles.shadcnLight).toEqual([light, light]);
     expect(styles.shadcnDark).toEqual([dark, dark]);
+  },
+};
+
+export const TrackShadowAndFocus: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <><Switch>Available</Switch><Switch disabled>Disabled</Switch></>,
+  play: async ({ canvasElement }) => {
+    const [available, disabled] = canvasElement.querySelectorAll('input');
+    available.style.transition = 'none';
+    disabled.style.transition = 'none';
+    const readShadows = () => readPresetStyles(() =>
+      [available, disabled].map((input) => getComputedStyle(input).boxShadow),
+    );
+    const resting = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
+    expect.soft(readShadows()).toEqual({
+      designLanguageLight: ['none', 'none'],
+      designLanguageDark: ['none', 'none'],
+      shadcnLight: [resting, 'none'],
+      shadcnDark: [resting, 'none'],
+    });
+
+    await userEvent.tab();
+    expect(available).toHaveFocus();
+    const focus = readPresetStyles(() => {
+      const css = getComputedStyle(available);
+      return [css.boxShadow, css.outlineStyle];
+    });
+    for (const style of [focus.shadcnLight, focus.shadcnDark]) {
+      expect(style[0]).not.toBe(resting);
+      expect(style[0]).not.toBe('none');
+      expect(style[1]).toBe('solid');
+    }
   },
 };

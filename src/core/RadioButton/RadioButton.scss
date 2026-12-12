@@ -206,3 +206,8 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn'])
+  .RadioButton-input:not(:checked, :disabled, :focus-visible) ~ .RadioButton-label-text::before {
+  box-shadow: var(--dl-sh-field);
+}

@@ -743,9 +743,13 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
 
     &.Mui-error {
       background: var(--vgk-field-fill, var(--dl-control-fill));
-      box-shadow:
-        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
-        var(--vgk-field-shadow, var(--dl-field-shadow));
+      box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+
+      &.Mui-focused:not(.Mui-disabled) {
+        box-shadow:
+          0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
+          var(--vgk-field-shadow, var(--dl-field-shadow));
+      }
 
       > fieldset {
         border-color: var(--vgk-field-error-border-color, transparent);

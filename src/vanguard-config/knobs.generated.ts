@@ -578,6 +578,7 @@ export type VanguardKnobId =
   | 'toggleButtonGroup.itemHeight'
   | 'toggleButtonGroup.itemInlinePadding'
   | 'toggleButtonGroup.itemLineHeight'
+  | 'toggleButtonGroup.segmentedLabelSize'
   | 'toggleButtonGroup.trackPadding'
   | 'toggleButtonGroup.trackFill'
   | 'toggleButtonGroup.trackShadow'
@@ -1242,6 +1243,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'toggleButtonGroup.itemHeight': '--vgk-toggle-button-group-item-height',
   'toggleButtonGroup.itemInlinePadding': '--vgk-toggle-button-group-item-inline-padding',
   'toggleButtonGroup.itemLineHeight': '--vgk-toggle-button-group-item-line-height',
+  'toggleButtonGroup.segmentedLabelSize': '--vgk-toggle-button-group-segmented-label-size',
   'toggleButtonGroup.trackPadding': '--vgk-toggle-button-group-track-padding',
   'toggleButtonGroup.trackFill': '--vgk-toggle-button-group-track-fill',
   'toggleButtonGroup.trackShadow': '--vgk-toggle-button-group-track-shadow',
