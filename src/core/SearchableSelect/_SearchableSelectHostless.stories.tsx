@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { SearchableSelect } from './SearchableSelect';
@@ -64,5 +65,50 @@ export const OpenTriggerAndMenuPaint: Story = {
       canvasElement.style.removeProperty('--n000');
       if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
     }
+  },
+};
+
+const Example = () => (
+  <div style={{ width: 360 }}>
+    <SearchableSelect options={testOptions} value="marvel.com" />
+  </div>
+);
+
+export const SelectedRowFill: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: Example,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('combobox'));
+    const list = await within(document.body).findByRole('listbox');
+    const selected = within(list).getByRole('option', { name: 'marvel.com', selected: true });
+    const read = () => getComputedStyle(selected).backgroundColor;
+    const paint = readPresetStyles(read);
+    expect.soft(paint.shadcnLight).toBe('oklch(0.97 0 0)');
+    expect(paint.shadcnDark).toBe('oklch(0.269 0 0)');
+  },
+};
+
+export const ClosedTriggerBacking: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: Example,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByTestId('vanguard-searchable-select-input');
+    trigger.style.transition = 'none';
+    const read = () => getComputedStyle(trigger).backgroundColor;
+    const expectPaint = () => {
+      const paint = readPresetStyles(read);
+      expect.soft(paint.designLanguageLight).toBe('rgba(0, 0, 0, 0)');
+      expect.soft(paint.designLanguageDark).toBe('rgba(0, 0, 0, 0)');
+      expect.soft(paint.shadcnLight).toBe('rgba(0, 0, 0, 0)');
+      expect.soft(paint.shadcnDark).toBe('oklch(1 0 0 / 0.045)');
+    };
+    expectPaint();
+    await browserEvents.hover(canvas.getByRole('combobox'));
+    expect(trigger.matches(':hover')).toBe(true);
+    expectPaint();
+    const outline = trigger.querySelector('fieldset')!;
+    const outlinePaint = readPresetStyles(() => getComputedStyle(outline).backgroundColor);
+    expect(outlinePaint.shadcnDark).toBe('rgba(0, 0, 0, 0)');
   },
 };

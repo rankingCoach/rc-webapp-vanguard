@@ -1,3 +1,4 @@
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Icon, IconNames } from '@vanguard/Icon';
 import React from 'react';
 
@@ -70,6 +71,7 @@ export const TrendDelta = (props: TrendDeltaProps) => {
   const { current, previous, higherIsBetter = true, size = 12, showValue = true, format, className } = props;
   const outcome = resolveOutcome(current, previous, higherIsBetter);
   const color = outcomeColor(outcome);
+  const defaultLook = useIsDefaultVanguardLook();
 
   if (outcome.stable) {
     return (
@@ -82,8 +84,11 @@ export const TrendDelta = (props: TrendDeltaProps) => {
   const magnitude = Math.abs(current - (previous ?? 0));
   const text = format ? format(magnitude) : formatMagnitude(magnitude);
 
+  const inkRole = outcome.improved ? '--dl-ok-fg' : '--dl-err-fg';
+  const deltaInk = defaultLook ? `var(${color}, var(${inkRole}))` : color;
+
   return (
-    <span data-slot={'trend-delta'} className={[styles.delta, className].filter(Boolean).join(' ')} style={{ color }}>
+    <span data-slot={'trend-delta'} className={[styles.delta, className].filter(Boolean).join(' ')} style={{ color: deltaInk }}>
       <Icon forceSize={size} color={color}>
         {outcomeIcon(outcome)}
       </Icon>
