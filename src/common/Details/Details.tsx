@@ -50,9 +50,9 @@ export const Details = ({
               {website.url}
             </TextIcon>
             <Popover message={<span>{website.securityLabel}</span>}>
-              <span data-testid="business-profile-details-website-security">
-                <Icon color={mutedInk}>{website.secure ? IconNames.lock : IconNames.lockOpen}</Icon>
-              </span>
+              <Icon color={mutedInk} testId="business-profile-details-website-security">
+                {website.secure ? IconNames.lock : IconNames.lockOpen}
+              </Icon>
             </Popover>
           </div>
         )}
