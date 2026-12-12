@@ -25,3 +25,16 @@ export const readPresetStyles = <T>(read: () => T) => {
     root.style.colorScheme = previousColorScheme;
   }
 };
+/** Disable Storybook's host theme while probing the library's own fallback styles. */
+export const withoutStorybookTheme = () => {
+  const themes = Array.from(document.styleSheets).filter(({ ownerNode }) =>
+    ownerNode instanceof Element &&
+    (ownerNode.getAttribute('data-vite-dev-id') ?? '').includes('/.storybook/theming.css'),
+  );
+  const restore = themes.map((sheet) => {
+    const disabled = sheet.disabled;
+    sheet.disabled = true;
+    return () => { sheet.disabled = disabled; };
+  });
+  return () => restore.forEach((reenable) => reenable());
+};
