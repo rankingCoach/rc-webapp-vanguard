@@ -205,6 +205,17 @@ describe('server rendering (renderToString in plain Node)', () => {
     expect(textarea).toHaveValue('Notes from the server');
   });
 
+  it('renders open DropdownMenu shells in both classic and configured default', () => {
+    const row = rows.find((row) => row.key === 'index:DropdownMenu');
+    expect(row?.class).toBe('a');
+    const container = document.createElement('div');
+    container.innerHTML = row?.html ?? '';
+    for (const label of ['Classic dropdown', 'Configured dropdown']) {
+      expect(container.querySelector(`[aria-label="${label}"] [data-slot="dropdown-menu"]`)).toHaveAttribute('data-open');
+    }
+    expect(container.querySelector('[data-slot="popper"]')).toBeNull();
+  });
+
   it('renders each (a) component with its root data-slot in the server HTML', () => {
     const problems: string[] = [];
     for (const r of rows.filter((x) => x.class === 'a' || x.class === 'd')) {

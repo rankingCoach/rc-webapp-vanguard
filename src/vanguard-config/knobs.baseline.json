@@ -364,6 +364,7 @@
     "drawer.titleSize",
     "drawer.titleWeight",
     "drawer.veil",
+    "dropdownMenu.showArrow",
     "editModal.bodyChildInset",
     "errorModal.codeInk",
     "errorModal.codeLineHeight",

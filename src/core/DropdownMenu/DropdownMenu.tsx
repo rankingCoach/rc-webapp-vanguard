@@ -5,6 +5,7 @@ import { uuidv4 } from '@helpers/generate-uid';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconProps } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
 import { Text } from '@vanguard/Text/Text';
 import React, { RefObject, useEffect, useRef, useState } from 'react';
@@ -56,6 +57,7 @@ export interface DropdownMenuProps {
 
 export const DropdownMenu = (props: DropdownMenuProps) => {
   const { anchorEl, open, onOpenChange, items, hideOnItemClick = true, placement = 'bottom' } = props;
+  const showArrow = useVanguardBehaviour('dropdownMenu.showArrow');
   const [arrowRef, setArrowRef] = useState<null | HTMLDivElement>(null);
 
   // Register with the shared stacking ledger on open so we sit above all modals
@@ -160,7 +162,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
         modifiers={[
           {
             name: 'arrow',
-            enabled: true,
+            enabled: showArrow,
             options: {
               element: arrowRef,
             },
@@ -168,7 +170,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
           {
             name: 'offset',
             options: {
-              offset: [0, 20],
+              offset: [0, showArrow ? 20 : 4],
             },
           },
         ]}
@@ -177,7 +179,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
         {({ TransitionProps, placement }) => (
           <Fade {...TransitionProps} timeout={250}>
             <div>
-              <div className={classNames(styles.arrow)} ref={setArrowRef} data-slot="dropdown-menu-arrow" />
+              {showArrow && <div className={classNames(styles.arrow)} ref={setArrowRef} data-slot="dropdown-menu-arrow" />}
               <ClickAway onClickAway={onClickAway}>
                 <MenuList autoFocusItem={open} className={styles.menu} onKeyDown={handleListKeyDown}>
                   {items.map((item, index) => {
