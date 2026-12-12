@@ -44,3 +44,33 @@ $borderWidth: 3px;
     @include alertType('w500', 'w500');
   }
 }
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
+body[data-design-language='shadcn'] .line-alert {
+  -webkit-box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
+  box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
+
+  @mixin hostlessType($color, $textColor, $role) {
+    border-left: $borderWidth solid var(--#{$color}, var(#{$role}));
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+
+    .text {
+      color: var(--#{$textColor}, var(#{$role}));
+    }
+  }
+
+  &.info {
+    @include hostlessType('p500', 'p500', --dl-accent);
+  }
+
+  &.success {
+    @include hostlessType('s500', 's900', --dl-ok-fg);
+  }
+
+  &.danger {
+    @include hostlessType('e500', 'e500', --dl-err-fg);
+  }
+
+  &.warning {
+    @include hostlessType('w500', 'w500', --dl-warn-fg);
+  }
+}

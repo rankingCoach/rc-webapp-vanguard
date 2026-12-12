@@ -76,7 +76,7 @@ export const PhotoCarouselModal = (props: Props) => {
                       className={styles.carouselPhoto}
                       style={{
                         backgroundImage: `url(${updateImageUrlWithBaseRequest(url)})`,
-                        backgroundColor: 'var(--fn-bg-var)',
+                        backgroundColor: 'var(--fn-bg-var, var(--dl-surface-variant))',
                       }}
                     />
                   );
