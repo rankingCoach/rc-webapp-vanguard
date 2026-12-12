@@ -6852,7 +6852,8 @@
       "default": "var(--vgk-field-border-color, transparent)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "consumerOnly": "consumer override only: no look sets it; unset, the hover border follows field.borderColor"
     },
     {
       "id": "field.focusBorderColor",
@@ -6885,7 +6886,8 @@
       "default": "var(--vgk-field-border-color, transparent)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "consumerOnly": "consumer override only: no look sets it; unset, the disabled border follows field.borderColor"
     },
     {
       "id": "field.focusRingColor",
@@ -6895,7 +6897,8 @@
       "default": "var(--dl-ring-color)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "consumerOnly": "consumer override only: no look sets it; unset, the field focus ring reads the dl.ringColor role"
     },
     {
       "id": "field.errorRingColor",
@@ -6939,7 +6942,8 @@
       "default": "32px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "consumerOnly": "consumer override only: no look sets it; unset, the small field keeps its 32px height"
     },
     {
       "id": "field.multilineMinHeight",

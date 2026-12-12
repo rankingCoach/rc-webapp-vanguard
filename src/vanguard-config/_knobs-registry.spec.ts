@@ -28,6 +28,9 @@ type Knob = {
   classic: unknown;
   default: unknown;
   dark?: string;
+  shadcn?: string;
+  /** Why a knob sets nothing in any look: a consumer override hook only (review 4.5). */
+  consumerOnly?: string;
   source: { file: string; match?: string };
 };
 
@@ -323,5 +326,23 @@ describe('switch selectors', () => {
       expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(116);
       expect(css).not.toContain('vanguard.preset {');
     }
+  });
+});
+
+describe('consumer-only knobs (review 4.5): marked, and the marker stays true', () => {
+  const MARKED = ['field.hoverBorderColor', 'field.disabledBorderColor', 'field.smallHeight', 'field.focusRingColor'];
+  const all = (readRegistry(root) as unknown as { knobs: Knob[] }).knobs;
+  test('the review 4.5 rows carry a consumerOnly reason (a sentence)', () => {
+    for (const id of MARKED) expect(all.find((k) => k.id === id)?.consumerOnly, id).toMatch(/^\S.{19,}$/);
+  });
+  test('a consumerOnly row sets nothing in any look: default = classic, no dark, no overlay value', () => {
+    const stale = all
+      .filter((k) => k.consumerOnly !== undefined)
+      .filter(
+        (k) =>
+          JSON.stringify(k.default) !== JSON.stringify(k.classic) || k.dark !== undefined || k.shadcn !== undefined,
+      )
+      .map((k) => k.id);
+    expect(stale).toEqual([]);
   });
 });
