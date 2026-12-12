@@ -15,11 +15,19 @@ h1{margin:0 0 8px;font-size:28px}main{padding:24px;max-width:720px;margin:0 auto
 <main><h2>Our menu</h2><div class="card">Sourdough, croissants, and seasonal tarts.</div>
 <div class="card">Coffee roasted in-house.</div></main></body></html>`;
 
+// A data: frame has an opaque origin, which the bridge deliberately does not trust (any sandboxed frame can post as
+// "null"): the preview stays idle and view-only, with no handshake. Right for the plain view-only stories.
 export const SAMPLE_EDITOR_URL = `data:text/html;charset=utf-8,${encodeURIComponent(SAMPLE_HTML)}`;
 
+// A blob: URL created here carries this page's origin, so the bridge's strict origin check holds for real: the handshake
+// runs (and times out without a bridge, or completes with one) exactly as against the studio.
+const blobUrlOf = (html: string) => URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+
+/** The sample site on this page's origin, without a bridge: the handshake runs and degrades to `no-bridge`. */
+export const SAMPLE_SAME_ORIGIN_EDITOR_URL = blobUrlOf(SAMPLE_HTML);
+
 // The same site with a stand-in for the editor bridge: it announces itself (`ready`) and reports a selected headline,
-// so the handshake completes and the floating selection actions bar shows. (A data: frame has an opaque origin, so the
-// parent's `init` reply cannot reach it; the preview does not need it for the selection to arrive.)
+// so the handshake completes and the floating selection actions bar shows.
 const BRIDGE_SCRIPT = `<script>
 var send=function(type,payload){parent.postMessage({source:"rc-website-editor",type:type,payload:payload},"*")};
 addEventListener("load",function(){send("ready",{page:"/"});setTimeout(function(){
@@ -28,9 +36,7 @@ send("element:select",{meta:{kind:"slot",tag:"h1",classes:[],blockId:"hero-secti
 rect:{top:r.top,left:r.left,width:r.width,height:r.height}})},50)});
 </script>`;
 
-export const SAMPLE_BRIDGE_EDITOR_URL = `data:text/html;charset=utf-8,${encodeURIComponent(
-  SAMPLE_HTML.replace('</body>', `${BRIDGE_SCRIPT}</body>`),
-)}`;
+export const SAMPLE_BRIDGE_EDITOR_URL = blobUrlOf(SAMPLE_HTML.replace('</body>', `${BRIDGE_SCRIPT}</body>`));
 
 // WebsitePreview fills its (flex) parent — give stories a definite size to render into.
 export const renderInBox: Story['render'] = (args) => (

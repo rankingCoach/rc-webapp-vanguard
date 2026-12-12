@@ -217,7 +217,7 @@ export const InfoBox = (props: InfoBoxProps) => {
             </Render>
           </div>
 
-          <AnimatedConditional condition={dismissible}>
+          <AnimatedConditional condition={dismissible} animation={dismissible === undefined ? 'none' : undefined}>
             <div className={classNames(styles.firstLine, ml2, !title && styles.noTitle)}>
               <Button
                 testId={'info-box-cta'}

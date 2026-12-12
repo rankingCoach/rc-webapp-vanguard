@@ -758,6 +758,10 @@
       "types": "./dist/subpaths/common/BusinessDirectoriesCard.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesCard.js"
     },
+    "./common/BusinessDirectoriesList": {
+      "types": "./dist/subpaths/common/BusinessDirectoriesList.d.ts",
+      "import": "./dist/subpaths/common/BusinessDirectoriesList.js"
+    },
     "./common/BusinessDirectoriesListPlaceholder": {
       "types": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.js"
@@ -1169,6 +1173,10 @@
     "./common/Portal": {
       "types": "./dist/subpaths/common/Portal.d.ts",
       "import": "./dist/subpaths/common/Portal.js"
+    },
+    "./common/PostPreview": {
+      "types": "./dist/subpaths/common/PostPreview.d.ts",
+      "import": "./dist/subpaths/common/PostPreview.js"
     },
     "./common/PresenceDashboardPlaceholders": {
       "types": "./dist/subpaths/common/PresenceDashboardPlaceholders.d.ts",

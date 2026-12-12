@@ -1,0 +1,56 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+
+// Card layout: filter chips, then one block per directory group, all on the page background.
+// The list sets its 24px card radius itself: it also renders outside the presence pages (SEO listings).
+.cards-layout {
+  --surface-card-radius: #{$x3};
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+// The group label ("navigation_systems" and its translation). Design language (GST-42 note 5): a small upper-case label
+// in the secondary text colour, so the lower-case key never shows as a lower-case heading.
+.group-title {
+  @include design-language {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+// The phone's group card (SWP-22, design language only): rows with hairlines, 16 px side padding, 4 px top and bottom.
+.phone-group.phone-group {
+  padding: $x0_5 $x2;
+}
+
+// Two cards per row like the artboard; cards in a row share its height.
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $x2;
+
+  @include media("<tablet") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.row {
+  margin: 0 auto;
+  display: grid;
+  grid-gap: 24px;
+  grid-template-columns: repeat(2, 1fr);
+
+  @include media('<desktop') {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}

@@ -1,0 +1,98 @@
+@import "@styles/spacings";
+@import "@styles/design-language";
+
+// Shaped like the AI Visibility category filter (a muted rounded button): Vanguard's own muted colours, so reseller
+// themes reach the chip the same way they reach that button.
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $x1;
+  min-height: $x4;
+  padding: 0 $x2;
+  border: 0;
+  border-radius: $x3;
+  background-color: var(--button-muted-background-color, ButtonFace);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out;
+
+  &:hover {
+    background-color: rgba(var(--n300-rgb, 127, 127, 127), 0.45);
+  }
+
+  &:focus-visible {
+    outline: $x0_25 solid var(--fn-brd-cta, Highlight);
+    outline-offset: $x0_25;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  // Design language (GST-42 note 3, GST-11): a glass chip on the cloud (tinted inside a card), 32 high, the one ring.
+  @include design-language {
+    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius));
+    corner-shape: var(--button-corner-shape, var(--dl-ctl-corner));
+    background: var(--button-muted-background-color, var(--dl-control-fill));
+    box-shadow: var(--dl-control-shadow);
+    backdrop-filter: var(--dl-control-blur);
+    color: var(--dl-control-fg);
+    gap: $x0_5 + $x0_25;
+    height: $x4;
+    padding: 0 $x1_5 + $x0_25;
+
+    &:hover {
+      background: var(--button-muted-hover-background-color, var(--button-muted-background-color, var(--dl-control-fill-hov)));
+      box-shadow: var(--dl-control-shadow-hov);
+    }
+
+    &:focus-visible {
+      outline-color: transparent;
+      box-shadow: var(--dl-ring);
+    }
+  }
+}
+
+// Selected: the AI Visibility category filter's selected grey.
+.chip-selected {
+  background-color: rgba(var(--n300-rgb, 127, 127, 127), 0.6);
+
+  &:hover {
+    background-color: rgba(var(--n400-rgb, 127, 127, 127), 0.7);
+  }
+
+  // Design language (rule 8): the theme's light step with its dark text, flat.
+  @include control-selected;
+  @include design-language {
+    &:hover {
+      background: var(--dl-selected-press);
+      box-shadow: none;
+    }
+  }
+}
+
+// The count. Without the design language the wrapper adds nothing (today's bold number beside the title).
+.count {
+  display: contents;
+
+  // Design language (GST-11 counter): a small round count on the tint, 20 high.
+  @include design-language {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $x2_5;
+    height: $x2_5;
+    padding: 0 $x0_5 + $x0_25;
+    border-radius: var(--dl-r-pill);
+    background: var(--dl-tint-hov);
+  }
+}
+
+// Directories in a warning state: the warning tone, never the highlight (GST-42 note 7, rule 13). The number reads
+// its colour from `--directories-filter-count-color` (see BusinessDirectoriesFilterChip.tsx).
+.count-warning {
+  @include design-language {
+    --directories-filter-count-color: var(--dl-warn-fg);
+    background: var(--dl-warn-soft);
+  }
+}
