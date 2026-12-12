@@ -22,6 +22,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 ### Added
 
 * DataTable `appearance` can opt into a bordered frame in the default look.
+* Table and DataTable `caption` add a native caption below the table in the default look.
+* Table `emptyState` supplies the content of the default-look empty row. Pass `null` to omit the row.
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 * EditSocialMediaLinksForm `fieldNames`: each URL Input binds to the host `<Form>` config key through the Form context
   (`field`), so it validates, reports changes and reports its removal to that Form from inside the view. A network with

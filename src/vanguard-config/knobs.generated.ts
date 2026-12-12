@@ -712,7 +712,10 @@ export type VanguardKnobId =
   | 'table.sortPadding'
   | 'table.sortRadius'
   | 'table.sortHoverFill'
-  | 'table.pageActionGap';
+  | 'table.pageActionGap'
+  | 'table.captionSpacing'
+  | 'table.captionInk'
+  | 'table.emptyStateHeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1411,6 +1414,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'table.sortRadius': '--vgk-table-sort-radius',
   'table.sortHoverFill': '--vgk-table-sort-hover-fill',
   'table.pageActionGap': '--vgk-table-page-action-gap',
+  'table.captionSpacing': '--vgk-table-caption-spacing',
+  'table.captionInk': '--vgk-table-caption-ink',
+  'table.emptyStateHeight': '--vgk-table-empty-state-height',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */

@@ -1,5 +1,6 @@
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React, { createContext, useContext } from 'react';
 
 import styles from './DataTable.module.scss';
@@ -11,6 +12,8 @@ export interface DataTableProps {
   children?: React.ReactNode;
   /** Draw the frame in the default look. Plain remains the default for nested tables. */
   appearance?: 'plain' | 'framed';
+  /** Accessible caption shown below the table in the default look. Use this or a caption child. */
+  caption?: React.ReactNode;
   /** 'small' = compact rows (admin stats). Default 'medium'. */
   size?: 'small' | 'medium';
   /** Header row stays visible while the wrapper scrolls vertically (give the table a `maxHeight`). */
@@ -35,9 +38,11 @@ export interface DataTableProps {
  * as `<th scope="col">`; a body cell with `header` renders as `<th scope="row">`. Tables nest inside cells.
  */
 export const DataTable = (props: DataTableProps) => {
+  const defaultLook = useIsDefaultVanguardLook();
   const {
     children,
     appearance = 'plain',
+    caption,
     size = 'medium',
     stickyHeader = false,
     stickyFirstColumn = false,
@@ -72,6 +77,7 @@ export const DataTable = (props: DataTableProps) => {
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
       >
+        {defaultLook && caption != null && <caption data-slot="data-table-caption">{caption}</caption>}
         {children}
       </table>
     </div>

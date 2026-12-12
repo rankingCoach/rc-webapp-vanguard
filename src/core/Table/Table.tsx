@@ -1,5 +1,7 @@
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { lazyImport } from '@helpers/lazy-import';
+import { translationService } from '@services/translation.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
 import { TablePaginationProps } from '@vanguard/Table/TableFooter/FooterPagination/FooterPagination';
@@ -105,6 +107,10 @@ export type TableProps = {
   testId?: string;
   /** Optional toolbar: search, CSV download, column picker, title and actions. Off by default. */
   toolbar?: TableToolbarOptions;
+  /** Accessible caption shown below the table in the default look. */
+  caption?: ReactNode;
+  /** Default-look empty row content. Pass null to leave the empty body as-is. */
+  emptyState?: ReactNode;
 } & BlurredMessageProps;
 
 export type TableContextType = {
@@ -135,6 +141,7 @@ const sortRows = (rows: TableRowProps[], columns: TableColumnProps[], sort?: Tab
 };
 
 export const Table = (props: TableProps) => {
+  const defaultLook = useIsDefaultVanguardLook();
   let {
     // eslint-disable-next-line prefer-const
     containerClassName = '',
@@ -182,6 +189,8 @@ export const Table = (props: TableProps) => {
     clientPagination,
     testId,
     toolbar,
+    caption,
+    emptyState,
   } = props;
   const totalCount = pagination.total;
 
@@ -352,25 +361,36 @@ export const Table = (props: TableProps) => {
       {toolbarView}
       <ComponentContainer data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
         <table data-slot={'table'} className={classNames(styles.table, className)}>
+          {defaultLook && caption != null && <caption data-slot="table-caption">{caption}</caption>}
           <Render if={columnsData.length > 0}>
             <TableHeader
               order={columnsData[0]?.alias}
               className={classNames(styles.tableHead)}
               hasGreyTheme={hasGreyBody}
             />
-            <Suspense
-              fallback={
-                <tbody>
-                  <tr>
-                    <td>
-                      <TableRowPlaceholder />
-                    </td>
-                  </tr>
-                </tbody>
-              }
-            >
-              <TableBody hasGreyBody={hasGreyBody} />
-            </Suspense>
+            {defaultLook && rowsData.length === 0 && emptyState !== null ? (
+              <tbody data-slot="table-body">
+                <tr data-slot="table-empty-row">
+                  <td colSpan={columnsData.length} data-slot="table-empty-cell">
+                    {emptyState ?? translationService.get('No results.').value}
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              <Suspense
+                fallback={
+                  <tbody>
+                    <tr>
+                      <td>
+                        <TableRowPlaceholder />
+                      </td>
+                    </tr>
+                  </tbody>
+                }
+              >
+                <TableBody hasGreyBody={hasGreyBody} />
+              </Suspense>
+            )}
             <Render if={!hideFooter}>
               <TableFooter />
             </Render>

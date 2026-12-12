@@ -11,6 +11,12 @@
   color: var(--fn-fg, var(--dl-fg));
 }
 
+@mixin caption($space, $ink) {
+  caption-side: bottom;
+  margin-block-start: $space;
+  color: var(--fn-fg-light, $ink);
+}
+
 @mixin heading($height, $padding, $weight, $divider) {
   box-sizing: border-box;
   height: $height;

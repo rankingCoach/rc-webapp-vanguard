@@ -888,6 +888,9 @@
     --vgk-table-sort-radius: var(--dl-r-md);
     --vgk-table-sort-hover-fill: var(--dl-tint);
     --vgk-table-page-action-gap: 8px;
+    --vgk-table-caption-spacing: 1rem;
+    --vgk-table-caption-ink: var(--dl-fg-muted);
+    --vgk-table-empty-state-height: 6rem;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
     --dl-accent-rgb: 229, 229, 229;
