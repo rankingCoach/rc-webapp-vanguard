@@ -16,10 +16,23 @@ const write = (file: string, content: string) => {
 };
 write('package.json', JSON.stringify({ name: 'fixture', sideEffects: ['*.css'] }));
 write('tsconfig.json', JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@fx/*': ['src/*'] } }, include: ['src'] }));
-write('src/entry.ts', 'import { value } from "@fx/lib/index";\nimport "./style.css";\nexport const read = () => value;\n');
+write(
+  'src/entry.ts',
+  `import { value } from "@fx/lib/index";\nimport { decode } from "${join(root, 'node_modules/pure-pkg/decode.js')}";\nimport "./style.css";\nexport const read = () => decode(String(value));\n`,
+);
 write('src/lib/index.ts', 'export { value } from "./value";\n');
 write('src/lib/value.ts', 'export const value = 1;\n');
 write('src/style.css', '.a { color: red; }\n');
+// Dependencies: Vite flags a bare import from the package's own sideEffects, an absolute id gets no flag (entities in
+// htmlparser2's Parser chunk flipped between fixed builds).
+write('node_modules/pure-pkg/package.json', JSON.stringify({ name: 'pure-pkg', sideEffects: false }));
+write('node_modules/pure-pkg/decode.js', 'export const decode = (s) => s;\n');
+write('node_modules/plain-pkg/package.json', JSON.stringify({ name: 'plain-pkg' }));
+write('node_modules/plain-pkg/index.js', 'export const plain = 1;\n');
+write('node_modules/listed-pkg/package.json', JSON.stringify({ name: 'listed-pkg', sideEffects: ['*.css', './lib/polyfill.js'] }));
+write('node_modules/listed-pkg/lib/polyfill.js', 'globalThis.x = 1;\n');
+write('node_modules/listed-pkg/lib/pure.js', 'export const pure = 1;\n');
+write('node_modules/listed-pkg/lib/style.css', '.b { color: blue; }\n');
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 const flags = async (treeshake?: { moduleSideEffects: ReturnType<typeof declaredModuleSideEffects> }) => {
@@ -27,7 +40,7 @@ const flags = async (treeshake?: { moduleSideEffects: ReturnType<typeof declared
   const probe: Plugin = {
     name: 'probe',
     buildEnd() {
-      for (const file of ['src/entry.ts', 'src/lib/index.ts', 'src/lib/value.ts']) {
+      for (const file of ['src/entry.ts', 'src/lib/index.ts', 'src/lib/value.ts', 'node_modules/pure-pkg/decode.js']) {
         result[file] = this.getModuleInfo(join(root, file))?.moduleSideEffects;
       }
     },
@@ -48,23 +61,37 @@ const flags = async (treeshake?: { moduleSideEffects: ReturnType<typeof declared
 
 describe('every resolution of a module gets the package sideEffects flag', () => {
   test('without the rule, alias and absolute entry ids fall back to side effects; relative ids do not', async () => {
-    expect(await flags()).toEqual({ 'src/entry.ts': true, 'src/lib/index.ts': true, 'src/lib/value.ts': false });
+    expect(await flags()).toEqual({
+      'src/entry.ts': true,
+      'src/lib/index.ts': true,
+      'src/lib/value.ts': false,
+      'node_modules/pure-pkg/decode.js': true,
+    });
   });
 
-  test('with the rule, all three follow package.json sideEffects', async () => {
+  test('with the rule, own modules and dependencies follow their package.json sideEffects', async () => {
     expect(await flags({ moduleSideEffects: declaredModuleSideEffects(root) })).toEqual({
       'src/entry.ts': false,
       'src/lib/index.ts': false,
       'src/lib/value.ts': false,
+      'node_modules/pure-pkg/decode.js': false,
     });
   });
 
-  test('declared patterns and foreign ids keep side effects', () => {
+  test('declared patterns, undeclared packages, virtual and external ids keep side effects', () => {
     const rule = declaredModuleSideEffects(root);
     expect(rule(join(root, 'src/style.css'), false)).toBe(true);
-    expect(rule(join(root, 'node_modules/x/index.js'), false)).toBe(true);
+    expect(rule(join(root, 'node_modules/plain-pkg/index.js'), false)).toBe(true);
+    expect(rule(join(root, 'node_modules/listed-pkg/lib/style.css'), false)).toBe(true);
+    expect(rule(join(root, 'node_modules/listed-pkg/lib/polyfill.js'), false)).toBe(true);
     expect(rule('\0virtual', false)).toBe(true);
     expect(rule('react', true)).toBe(true);
+  });
+
+  test('a dependency follows its own package.json sideEffects', () => {
+    const rule = declaredModuleSideEffects(root);
+    expect(rule(join(root, 'node_modules/pure-pkg/decode.js'), false)).toBe(false);
+    expect(rule(join(root, 'node_modules/listed-pkg/lib/pure.js'), false)).toBe(false);
   });
 });
 
@@ -82,5 +109,6 @@ describe('the package builds use the rule', () => {
     const own = join(__dirname, '..', 'src/core/Collapse/index.ts');
     expect(rule(own, false)).toBe(false);
     expect(rule(join(__dirname, '..', 'src/styles/general.css'), false)).toBe(true);
+    expect(rule(join(__dirname, '..', 'node_modules/entities/lib/esm/decode.js'), false)).toBe(false);
   });
 });
