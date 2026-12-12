@@ -12,7 +12,7 @@
 
   :global(.MuiPaginationItem-root.Mui-selected) {
     background: var(--fn-bg-cta);
-    color: var(--fn-fg-cta);
+    color: var(--fn-bg-cta-fg);
   }
 
   :global(.MuiPaginationItem-root.Mui-selected:hover) {
