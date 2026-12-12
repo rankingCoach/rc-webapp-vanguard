@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { fireEvent, render, screen, within } from '@test-utils/test-utils';
+import { act, fireEvent, render, screen, within } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { expect, it, vi } from 'vitest';
 
 import { Select as WordPressSelect } from '../../wordpress/Select';
@@ -117,6 +117,102 @@ it('leaves the selected display, menu and form value in place when canceled', as
   expect(screen.getByRole('listbox')).toBeVisible();
   expect(within(listbox).getByRole('option', { name: 'Apple' })).toHaveAttribute('aria-selected', 'true');
   expect(setStateValue).not.toHaveBeenCalled();
+});
+
+it.each(['SelectProps', 'slotProps.select'])('runs a %s veto before notifying the controlled parent', async (path) => {
+  const guard = vi.fn(() => false);
+  const onValueChange = vi.fn();
+  const consumerSelect = { onBeforeValueChange: guard, MenuProps: { disableScrollLock: true } };
+  const textFieldProps = path === 'SelectProps'
+    ? { SelectProps: consumerSelect }
+    : { slotProps: { select: () => consumerSelect } };
+  const ControlledSelect = () => {
+    const [value, setValue] = useState<string | number>('apple');
+    return (
+      <Select
+        options={options}
+        value={value}
+        valueAsDefaultValue={false}
+        textFieldProps={textFieldProps}
+        onValueChange={(next) => {
+          onValueChange(next);
+          setValue(next);
+        }}
+      />
+    );
+  };
+  render(<ControlledSelect />);
+  const combo = screen.getByRole('combobox');
+  const listbox = await open();
+  await userEvent.click(within(listbox).getByRole('option', { name: 'Banana' }));
+
+  expect(guard).toHaveBeenCalledExactlyOnceWith('banana', expect.any(MouseEvent), 'item-press');
+  expect.soft(onValueChange).not.toHaveBeenCalled();
+  expect.soft(combo).toHaveTextContent('Apple');
+  expect(within(listbox).getByRole('option', { name: 'Apple' })).toHaveAttribute('aria-selected', 'true');
+});
+
+it('resolves the function-form htmlInput slot with Select owner state and merges legacy input props', () => {
+  const audit = vi.fn();
+  const auditLegacy = vi.fn();
+  const { container } = render(
+    <Select
+      required
+      options={options}
+      value="apple"
+      valueAsDefaultValue={false}
+      textFieldProps={{
+        error: true,
+        inputProps: { 'data-audit': 'saved-budget', onChange: auditLegacy },
+        slotProps: {
+          htmlInput: (state) => ({
+            'aria-label': state.error && state.required ? 'Saved budget' : 'Budget',
+            onChange: audit,
+          }),
+        },
+      }}
+    />,
+  );
+  expect.soft(screen.getByRole('combobox')).toHaveAccessibleName('Saved budget');
+  const nativeInput = container.querySelector<HTMLInputElement>('[data-slot=select-native-input]')!;
+  expect.soft(nativeInput).toHaveAttribute('data-audit', 'saved-budget');
+  fireEvent.change(nativeInput, { target: { value: 'banana' } });
+  expect.soft(audit).toHaveBeenCalledTimes(1);
+  expect(auditLegacy).toHaveBeenCalledTimes(1);
+});
+
+it('preserves the imperative input handle and forwards the native, trigger, and menu paper refs', async () => {
+  const inputRef = createRef<{ node: HTMLInputElement | null; focus: () => void }>();
+  const nativeRef = createRef<HTMLInputElement>();
+  const displayRef = createRef<HTMLDivElement>();
+  const cleanUpPaper = vi.fn();
+  const paperRef = vi.fn((_node: HTMLDivElement | null) => cleanUpPaper);
+  const displayProps = { id: 'budget-select', ref: displayRef };
+  const { container, unmount } = render(
+    <Select
+      options={options}
+      textFieldProps={{
+        inputRef,
+        slotProps: { htmlInput: { ref: nativeRef } },
+        SelectProps: {
+          SelectDisplayProps: displayProps,
+          MenuProps: { slotProps: { paper: { ref: paperRef } } },
+        },
+      }}
+    />,
+  );
+  const combo = screen.getByRole('combobox');
+  const input = container.querySelector('[data-slot=select-native-input]');
+  expect.soft(nativeRef.current).toBe(input);
+  expect.soft(inputRef.current?.node).toBe(input);
+  expect.soft(displayRef.current).toBe(combo);
+  act(() => inputRef.current?.focus());
+  expect(combo).toHaveFocus();
+  const listbox = await open();
+  expect.soft(paperRef).toHaveBeenCalledExactlyOnceWith(listbox.closest('.MuiMenu-paper'));
+  unmount();
+  expect([inputRef, nativeRef, displayRef].map((ref) => ref.current)).toEqual([null, null, null]);
+  expect(cleanUpPaper).toHaveBeenCalledTimes(1);
 });
 
 it('reports a form value set by the host with noncancelable programmatic details', () => {

@@ -63,12 +63,9 @@ const mergeSelect: Merge = (defaults, consumer) => {
   const ownBefore = defaults.onBeforeValueChange as Handler | undefined;
   const externalBefore = consumer.onBeforeValueChange as Handler | undefined;
   if (ownBefore && externalBefore) {
-    // Both receive the proposed value. Either may veto the same selection.
-    select.onBeforeValueChange = (...args: unknown[]) => {
-      const ownedResult = ownBefore(...args);
-      const consumerResult = externalBefore(...args);
-      return ownedResult !== false && consumerResult !== false;
-    };
+    // The own guard can notify a controlled parent. Run the consumer veto before it.
+    select.onBeforeValueChange = (...args: unknown[]) =>
+      externalBefore(...args) !== false && ownBefore(...args) !== false;
   }
   if (defaults.SelectDisplayProps || consumer.SelectDisplayProps) {
     select.SelectDisplayProps = mergeBag(asBag(defaults.SelectDisplayProps), asBag(consumer.SelectDisplayProps));

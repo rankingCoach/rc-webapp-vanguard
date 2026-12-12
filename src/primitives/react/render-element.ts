@@ -12,14 +12,23 @@ export type RenderProp<State> =
 type AnyProps = Record<string, unknown>;
 type AnyRef = React.Ref<HTMLElement> | undefined;
 
-/** Both refs receive the node. */
+/** All refs receive the node and keep their React 19 detach behavior. */
 export const mergeRefs =
-  (...refs: AnyRef[]) =>
-  (node: HTMLElement | null) => {
-    for (const ref of refs) {
-      if (typeof ref === 'function') ref(node);
-      else if (ref) (ref as React.MutableRefObject<HTMLElement | null>).current = node;
-    }
+  <T extends HTMLElement>(...refs: (React.Ref<T> | undefined)[]): React.RefCallback<T> =>
+  (node) => {
+    const cleanups = refs.map((ref) => {
+      if (typeof ref === 'function') {
+        const cleanup = ref(node);
+        return typeof cleanup === 'function' ? cleanup : () => ref(null);
+      }
+      if (ref) {
+        ref.current = node;
+        return () => {
+          ref.current = null;
+        };
+      }
+    });
+    if (node) return () => cleanups.forEach((cleanup) => cleanup?.());
   };
 
 /**
