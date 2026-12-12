@@ -39,6 +39,17 @@
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container {
+    background-color: var(--s400, var(--dl-ok-soft-base));
+    color: var(--fn-fg-on-dark, light-dark(var(--dl-fg), var(--dl-background)));
+  }
+
+  .corner {
+    border-color: transparent var(--s500, var(--dl-ok-fg)) transparent transparent;
+  }
+}
+
 // The `tag` variant (design language, SWP-08 note 7): a flat warning tag, 22 px, in the text column. A missing
 // connection is a warning, never the highlight (rule 13). Rendered only under the design language.
 .tag {

@@ -70,7 +70,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
           <Text
             type={TextTypes.textIntro}
             fontWeight={FontWeights.bold}
-            color={'var(--p900)'}
+            color={'var(--p900, var(--dl-fg))'}
             className={styles.title}
             textWrap={'no-wrap'}
             translate={!!svg}
@@ -79,7 +79,12 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
           </Text>
 
           <div className={classNames(dFlex, gap1, styles.score)}>
-            <Text type={TextTypes.textIntro} fontWeight={FontWeights.medium} color={'var(--p900)'} translate={false}>
+            <Text
+              type={TextTypes.textIntro}
+              fontWeight={FontWeights.medium}
+              color={'var(--p900, var(--dl-fg))'}
+              translate={false}
+            >
               {scoreRating}
             </Text>
             <StarRating value={scoreRating} size={20} color={starColor} />

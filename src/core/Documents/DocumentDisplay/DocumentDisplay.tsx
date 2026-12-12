@@ -106,7 +106,12 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
 
       <Collapse in={!!fileName}>
         <div style={{ maxWidth: width }}>
-          <Text type={TextTypes.textCaption} color={'--n500'} className={px2} textWrap={'wrap'}>
+          <Text
+            type={TextTypes.textCaption}
+            color={'var(--n500, var(--dl-fg-muted))'}
+            className={px2}
+            textWrap={'wrap'}
+          >
             {fileName}
           </Text>
         </div>

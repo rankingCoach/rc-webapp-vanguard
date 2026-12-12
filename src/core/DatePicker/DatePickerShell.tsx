@@ -316,7 +316,12 @@ export const DatePickerShell = ({
             onNativeChange={publish}
           />
           {resolved?.hasError && (
-            <Text testId="vanguard-input-error-text" color="--e500" aria-live="polite" aria-atomic="true">
+            <Text
+              testId="vanguard-input-error-text"
+              color="var(--e500, var(--dl-err-fg))"
+              aria-live="polite"
+              aria-atomic="true"
+            >
               {resolved.errors?.[0]}
             </Text>
           )}

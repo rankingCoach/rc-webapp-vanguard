@@ -234,7 +234,12 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
 
             {showPercentageFromTotal && (
               <span className={classNames(styles.percentageContainer)}>
-                <Text textTight={true} fontWeight={FontWeights.bold} color={'--n500'} translate={false}>
+                <Text
+                  textTight={true}
+                  fontWeight={FontWeights.bold}
+                  color={'var(--n500, var(--dl-fg-muted))'}
+                  translate={false}
+                >
                   {totalPercentage}
                 </Text>
               </span>
@@ -242,7 +247,12 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
 
             {showPercentage && (
               <span className={classNames(styles.percentageContainer)}>
-                <Text textTight={true} fontWeight={FontWeights.bold} color={'--n500'} translate={false}>
+                <Text
+                  textTight={true}
+                  fontWeight={FontWeights.bold}
+                  color={'var(--n500, var(--dl-fg-muted))'}
+                  translate={false}
+                >
                   {percentage}
                 </Text>
               </span>
@@ -250,13 +260,18 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
 
             {showOutOfSeries && (
               <span className={classNames(dFlex, dFlexRow)}>
-                <Text textTight={true} fontWeight={FontWeights.regular} color={'--n700'} translate={false}>
+                <Text
+                  textTight={true}
+                  fontWeight={FontWeights.regular}
+                  color={'var(--n700, var(--dl-fg))'}
+                  translate={false}
+                >
                   /
                 </Text>
                 <Text
                   textTight={true}
                   fontWeight={FontWeights.regular}
-                  color={'--n700'}
+                  color={'var(--n700, var(--dl-fg))'}
                   replacements={{ total_number: totalNumberSeries[0] }}
                 >
                   {'Out of %total_number%'}
@@ -274,7 +289,12 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
 
                 {showPreviousNumber && (
                   <span>
-                    <Text textTight={true} fontWeight={FontWeights.bold} color={'--n400'} translate={false}>
+                    <Text
+                      textTight={true}
+                      fontWeight={FontWeights.bold}
+                      color={'var(--n400, var(--dl-fg-muted))'}
+                      translate={false}
+                    >
                       {formatNumber(previousNumber ?? 0, roundNumbers)}
                     </Text>
                   </span>
@@ -282,7 +302,7 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
 
                 {showPreviousNumberText && (
                   <span>
-                    <Text type={TextTypes.textCaption} color={'--n400'}>
+                    <Text type={TextTypes.textCaption} color={'var(--n400, var(--dl-fg-muted))'}>
                       {previousNumberText}
                     </Text>
                   </span>
@@ -299,7 +319,7 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
             type={TextTypes.textHelp}
             textTight={true}
             fontWeight={FontWeights.medium}
-            color={'--n700'}
+            color={'var(--n700, var(--dl-fg))'}
             replacements={replacements}
           >
             {title}
