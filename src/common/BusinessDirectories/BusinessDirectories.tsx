@@ -57,19 +57,19 @@ export const ListingCheckerContent = ({
       {(notListed * 100) / safeTotal > 0 && (
         <span
           className={styles.item}
-          style={{ width: ((notListed * 100) / safeTotal).toFixed() + '%', background: 'var(--e400)' }}
+          style={{ width: ((notListed * 100) / safeTotal).toFixed() + '%', background: 'var(--e400, var(--business-directories-not-listed))' }}
         />
       )}
       {(incomplete * 100) / safeTotal > 0 && (
         <span
           className={styles.item}
-          style={{ width: ((incomplete * 100) / safeTotal).toFixed() + '%', background: 'var(--w400)' }}
+          style={{ width: ((incomplete * 100) / safeTotal).toFixed() + '%', background: 'var(--w400, var(--business-directories-incomplete))' }}
         />
       )}
       {(listed * 100) / safeTotal > 0 && (
         <span
           className={styles.item}
-          style={{ width: ((listed * 100) / safeTotal).toFixed() + '%', background: 'var(--s400)' }}
+          style={{ width: ((listed * 100) / safeTotal).toFixed() + '%', background: 'var(--s400, var(--business-directories-listed))' }}
         />
       )}
     </div>
@@ -77,7 +77,7 @@ export const ListingCheckerContent = ({
 
   const notFoundLabel = (
     <div className={styles.legendItem}>
-      <span className={styles.circle} style={{ background: 'var(--e400)' }} />
+      <span className={styles.circle} style={{ background: 'var(--e400, var(--business-directories-not-listed))' }} />
       <Text
         fontWeight={FontWeights.bold}
         textTight={true}
@@ -105,7 +105,7 @@ export const ListingCheckerContent = ({
   const legendItems = (
     <>
       <div className={styles.legendItem}>
-        <span className={styles.circle} style={{ background: 'var(--w400)' }} />
+        <span className={styles.circle} style={{ background: 'var(--w400, var(--business-directories-incomplete))' }} />
         <Text type={TextTypes.textHelp} textTight={true}>
           {'Incomplete'}
         </Text>
@@ -115,7 +115,7 @@ export const ListingCheckerContent = ({
       </div>
 
       <div className={styles.legendItem}>
-        <span className={styles.circle} style={{ background: 'var(--s400)' }} />
+        <span className={styles.circle} style={{ background: 'var(--s400, var(--business-directories-listed))' }} />
         <Text type={TextTypes.textHelp} textTight={true}>
           {'Listed'}
         </Text>
@@ -132,7 +132,7 @@ export const ListingCheckerContent = ({
         {bar}
         <div className={styles.inlineGrid}>
           <div className={styles.legendItem}>
-            <span className={styles.circle} style={{ background: 'var(--e400)' }} />
+            <span className={styles.circle} style={{ background: 'var(--e400, var(--business-directories-not-listed))' }} />
             <Text
               type={TextTypes.textHelp}
               fontWeight={FontWeights.bold}
@@ -143,7 +143,7 @@ export const ListingCheckerContent = ({
             </Text>
           </div>
           <div className={styles.legendItem}>
-            <span className={styles.circle} style={{ background: 'var(--w400)' }} />
+            <span className={styles.circle} style={{ background: 'var(--w400, var(--business-directories-incomplete))' }} />
             <Text type={TextTypes.textHelp} textTight={true}>
               {'Incomplete'}
             </Text>
@@ -163,7 +163,7 @@ export const ListingCheckerContent = ({
             </Text>
           </div>
           <div className={styles.legendItem}>
-            <span className={styles.circle} style={{ background: 'var(--s400)' }} />
+            <span className={styles.circle} style={{ background: 'var(--s400, var(--business-directories-listed))' }} />
             <Text type={TextTypes.textHelp} textTight={true}>
               {'Listed'}
             </Text>
@@ -221,21 +221,21 @@ const ListingService = (props: BusinessDirectoriesProps) => {
       <div className={styles.bar}>
         <span
           className={styles.item}
-          style={{ width: ((published * 100) / total).toFixed() + '%', background: 'var(--s400)' }}
+          style={{ width: ((published * 100) / total).toFixed() + '%', background: 'var(--s400, var(--business-directories-listed))' }}
         />
         <span
           className={styles.item}
-          style={{ width: ((publishing * 100) / total).toFixed() + '%', background: 'var(--w400)' }}
+          style={{ width: ((publishing * 100) / total).toFixed() + '%', background: 'var(--w400, var(--business-directories-incomplete))' }}
         />
         <span
           className={styles.item}
-          style={{ width: ((noAccess * 100) / total).toFixed() + '%', background: 'var(--e400)' }}
+          style={{ width: ((noAccess * 100) / total).toFixed() + '%', background: 'var(--e400, var(--business-directories-not-listed))' }}
         />
       </div>
 
       <div className={styles.legend}>
         <div className={styles.legendItem}>
-          <span className={styles.circle} style={{ background: 'var(--s400)' }} />
+          <span className={styles.circle} style={{ background: 'var(--s400, var(--business-directories-listed))' }} />
           <Text type={TextTypes.textHelp} textTight={true}>
             {'Published'}
           </Text>
@@ -245,7 +245,7 @@ const ListingService = (props: BusinessDirectoriesProps) => {
         </div>
 
         <div className={styles.legendItem}>
-          <span className={styles.circle} style={{ background: 'var(--w400)' }} />
+          <span className={styles.circle} style={{ background: 'var(--w400, var(--business-directories-incomplete))' }} />
           <Text type={TextTypes.textHelp} textTight={true}>
             {'Publishing'}
           </Text>
@@ -255,7 +255,7 @@ const ListingService = (props: BusinessDirectoriesProps) => {
         </div>
 
         <div className={styles.legendItem}>
-          <span className={styles.circle} style={{ background: 'var(--e400)' }} />
+          <span className={styles.circle} style={{ background: 'var(--e400, var(--business-directories-not-listed))' }} />
           <Text type={TextTypes.textHelp} textTight={true}>
             {'No access'}
           </Text>
