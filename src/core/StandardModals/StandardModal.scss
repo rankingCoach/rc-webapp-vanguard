@@ -8,3 +8,7 @@
     text-align: var(--vgk-standard-modal-message-align, center);
   }
 }
+
+body[data-design-language='shadcn'] .success-modal .success-modal-message {
+  text-align: var(--vgk-modal-header-text-align, center);
+}

@@ -14,6 +14,12 @@ const COLOR_BY_OUTCOME = {
   stable: '--n400',
 } as const;
 
+const INK_ROLE_BY_OUTCOME = {
+  improved: '--dl-ok-fg',
+  worsened: '--dl-err-fg',
+  stable: '--dl-fg-muted',
+} as const;
+
 const resolveOutcome = (current: number, previous: number | undefined, higherIsBetter: boolean): TrendOutcome => {
   const raw = getTrend(current, previous);
   if (raw === 'stable') return { stable: true, improved: false };
@@ -21,8 +27,11 @@ const resolveOutcome = (current: number, previous: number | undefined, higherIsB
   return { stable: false, improved };
 };
 
-const outcomeColor = (outcome: TrendOutcome): string =>
-  outcome.stable ? COLOR_BY_OUTCOME.stable : outcome.improved ? COLOR_BY_OUTCOME.improved : COLOR_BY_OUTCOME.worsened;
+const outcomeColor = (outcome: TrendOutcome, defaultLook: boolean): string => {
+  const state = outcome.stable ? 'stable' : outcome.improved ? 'improved' : 'worsened';
+  const color = COLOR_BY_OUTCOME[state];
+  return defaultLook ? `var(${color}, var(${INK_ROLE_BY_OUTCOME[state]}))` : color;
+};
 
 const outcomeIcon = (outcome: TrendOutcome): IconNames =>
   outcome.stable ? IconNames.dash : outcome.improved ? IconNames.arrowUp : IconNames.arrowDown;
@@ -44,11 +53,12 @@ export interface TrendIndicatorProps {
 export const TrendIndicator = (props: TrendIndicatorProps) => {
   const { current, previous, higherIsBetter = true, size = 14, className } = props;
   const outcome = resolveOutcome(current, previous, higherIsBetter);
+  const defaultLook = useIsDefaultVanguardLook();
 
   return (
     <Icon
       forceSize={size}
-      color={outcomeColor(outcome)}
+      color={outcomeColor(outcome, defaultLook)}
       className={[styles.indicator, className].filter(Boolean).join(' ')}
     >
       {outcomeIcon(outcome)}
@@ -70,8 +80,8 @@ export interface TrendDeltaProps extends TrendIndicatorProps {
 export const TrendDelta = (props: TrendDeltaProps) => {
   const { current, previous, higherIsBetter = true, size = 12, showValue = true, format, className } = props;
   const outcome = resolveOutcome(current, previous, higherIsBetter);
-  const color = outcomeColor(outcome);
   const defaultLook = useIsDefaultVanguardLook();
+  const color = outcomeColor(outcome, defaultLook);
 
   if (outcome.stable) {
     return (
@@ -84,11 +94,8 @@ export const TrendDelta = (props: TrendDeltaProps) => {
   const magnitude = Math.abs(current - (previous ?? 0));
   const text = format ? format(magnitude) : formatMagnitude(magnitude);
 
-  const inkRole = outcome.improved ? '--dl-ok-fg' : '--dl-err-fg';
-  const deltaInk = defaultLook ? `var(${color}, var(${inkRole}))` : color;
-
   return (
-    <span data-slot={'trend-delta'} className={[styles.delta, className].filter(Boolean).join(' ')} style={{ color: deltaInk }}>
+    <span data-slot={'trend-delta'} className={[styles.delta, className].filter(Boolean).join(' ')} style={{ color }}>
       <Icon forceSize={size} color={color}>
         {outcomeIcon(outcome)}
       </Icon>

@@ -73,6 +73,20 @@ const resultDialogs = (scheme: 'light' | 'dark'): StoryObj<typeof ConfirmModal> 
     const specified = canvas.getByTestId('specified-width').querySelector('.modal-content')!;
     const descriptions = ['Error description', 'Success description'].map((text) => canvas.getByText(text));
     const mutedInk = scheme === 'light' ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)';
+    const title = canvas.getByText('Success');
+    const description = canvas.getByText('Success description');
+    const textStart = (element: HTMLElement) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect().left;
+    };
+
+    expect.soft({
+      title: getComputedStyle(title).textAlign,
+      message: getComputedStyle(description).textAlign,
+      leftEdgeDelta: Math.round(textStart(description) - textStart(title)),
+    }).toEqual({ title: 'left', message: 'left', leftEdgeDelta: 0 });
+
 
     expect({
       width: getComputedStyle(error).width,
@@ -104,6 +118,8 @@ const resultDialogs = (scheme: 'light' | 'dark'): StoryObj<typeof ConfirmModal> 
           const description = canvas.getByText('Success description');
           expect(description).toHaveClass('text-intro');
           expect(description.style.color).toBe('');
+          expect(getComputedStyle(description).textAlign).toBe('center');
+          expect(getComputedStyle(title).textAlign).toBe(look === null ? 'center' : 'left');
         });
       }
     } finally {

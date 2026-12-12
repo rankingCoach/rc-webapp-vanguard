@@ -40,10 +40,10 @@ export const SuccessModal = (props: Props) => {
 
         <ModalBody>
           {typeof message === 'string' ? (
-            <div className={classNames(dFlexColumn, alignItemsCenter, pb4)}>
+            <div className={classNames(dFlexColumn, defaultLook ? 'success-modal-message' : alignItemsCenter, pb4)}>
               <Text
                 type={defaultLook ? TextTypes.text : TextTypes.textIntro}
-                textAlign={'center'}
+                textAlign={defaultLook ? undefined : 'center'}
                 fontWeight={defaultLook ? FontWeights.regular : FontWeights.medium}
                 {...(defaultLook ? { color: 'var(--fn-fg-light, var(--dl-fg-muted))' } : {})}
               >
