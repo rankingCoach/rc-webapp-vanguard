@@ -1,6 +1,9 @@
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
+import { expect, within } from 'storybook/test';
 import { OrderSummary, OrderSummaryProps } from './OrderSummary';
+import styles from './OrderSummary.module.scss';
 
 export default {
   ...SbDecorator({
@@ -85,4 +88,26 @@ export const OrderSummaryWithPercentage = () => {
       totalWithCurrency="114.00$"
     />
   );
+};
+
+export const HostlessSummaryPaint = {
+  beforeEach: withoutStorybookTheme,
+  render: OrderSummaryWithPercentage,
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const wrapper = within(canvasElement).getByTestId('order-summary-component');
+    const select = (className: string) => wrapper.querySelector(`.${className}`)!;
+    const read = () => [
+      getComputedStyle(select(styles.orderSummaryContainer)).backgroundColor,
+      getComputedStyle(select(styles.orderSummaryItems)).boxShadow,
+      getComputedStyle(within(wrapper).getByText('VAT')).color,
+    ];
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.922 0 0) 0px -1px 0px 0px inset', 'rgb(19, 122, 42)']);
+    expect(paint.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1) 0px -1px 0px 0px inset', 'rgb(54, 195, 79)']);
+
+    wrapper.style.setProperty('--fn-bg-var', '#123456');
+    wrapper.style.setProperty('--fn-divider-gl', '#234567');
+    wrapper.style.setProperty('--google-green-color', '#345678');
+    expect(readPresetStyles(read).shadcnLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103) 0px -1px 0px 0px inset', 'rgb(52, 86, 120)']);
+  },
 };
