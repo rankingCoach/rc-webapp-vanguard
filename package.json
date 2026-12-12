@@ -722,6 +722,10 @@
       "types": "./dist/subpaths/common/BusinessConnectAccountsBoard.d.ts",
       "import": "./dist/subpaths/common/BusinessConnectAccountsBoard.js"
     },
+    "./common/BusinessDirectoriesCard": {
+      "types": "./dist/subpaths/common/BusinessDirectoriesCard.d.ts",
+      "import": "./dist/subpaths/common/BusinessDirectoriesCard.js"
+    },
     "./common/BusinessDirectoriesListPlaceholder": {
       "types": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.js"
