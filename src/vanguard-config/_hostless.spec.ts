@@ -301,9 +301,9 @@ const parseCompound = (text: string, local = ''): Compound => {
             parts.map((p) => p.spec).reduce((a, b) => (cmpSpec(a, b) >= 0 ? a : b), [0, 0, 0]),
           );
         }
-        // :not() excludes (dropped: an override that skips some variants still covers the rest); :has() is a
-        // requirement the read's element must meet too (kept as a token); :is()/:where() hold alternatives.
-        if (name === 'has') push(`:has(${args.replace(/\s+/g, '')})`);
+        // :not() and :has() are requirements the read's element must meet too (kept as tokens: an override that skips
+        // some variants does not cover them, R1-27); :is()/:where() hold alternatives.
+        if (name === 'has' || name === 'not') push(`:${name}(${args.replace(/\s+/g, '')})`);
         if (name === 'is' || name === 'where') {
           const options = parts.flatMap((p) => p.alternatives.map((alt) => alt.subject));
           alternatives = alternatives.flatMap((alt) => options.map((opt) => [...alt, ...opt]));
@@ -322,6 +322,29 @@ const parseCompound = (text: string, local = ''): Compound => {
   return { alternatives, pseudoEl, spec };
 };
 
+/** The combinator before each compound of `compoundsOf(selector)` (' ' descendant; '' before the first). */
+const combinatorsOf = (selector: string): string[] => {
+  const out: string[] = [];
+  let depth = 0;
+  let inCompound = false;
+  let sep = '';
+  for (const ch of selector) {
+    const separator = depth === 0 && /[\s>+~]/.test(ch);
+    if (separator) {
+      inCompound = false;
+      sep += ch;
+      continue;
+    }
+    if (!inCompound) {
+      out.push(out.length === 0 ? '' : sep.trim() || ' ');
+      sep = '';
+      inCompound = true;
+    }
+    if (ch === '(' || ch === '[') depth += 1;
+    if (ch === ')' || ch === ']') depth -= 1;
+  }
+  return out;
+};
 /** Compounds of a complex selector (combinators dropped). */
 const compoundsOf = (selector: string): string[] => {
   const out: string[] = [];
@@ -341,8 +364,21 @@ const compoundsOf = (selector: string): string[] => {
 
 /** A complex selector as the gate matches it: subject tokens, ancestor tokens (root/body scope dropped), specificity. */
 /** `structural`: tokens of MUI-owned wrapper ancestors, dropped from `ancestors` (see `overrides` for when they count). */
+/**
+ * `steps`: the scoped compounds (subject last) with the combinator before each (the first one's is ''); `strict`: a
+ * `>`/`+`/`~` among them. `mapped`: the SAME_ELEMENT sheet sets a mapping used here requires the read to sit in.
+ */
+type Step = { comb: string; tokens: string[] };
+type Alternative = {
+  subject: string[];
+  ancestors: string[];
+  structural: string[];
+  steps: Step[];
+  strict: boolean;
+  mapped: string[][];
+};
 type Parsed = {
-  alternatives: { subject: string[]; ancestors: string[]; structural: string[] }[];
+  alternatives: Alternative[];
   pseudoEl: string;
   spec: Spec;
 };
@@ -350,7 +386,20 @@ type Parsed = {
  * One element, two names: a component that renders MUI's class names AND its own data-slot attributes on the same node.
  * Each entry names the source that proves it (checked by a test); tokens are canonicalised to the MUI names.
  */
-const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: string; map: Record<string, string> }[] = [
+/**
+ * Each entry holds only in `sheets` (the proven component's folders: a global compat sheet may style an MUI node that
+ * emits one name only) and only while `family` is emitted by `emitters` alone (any spelling; '.'-prefixed selector
+ * strings are queries, not emitters).
+ */
+type SameElement = {
+  evidence: { file: string; contains: string[] };
+  when: string;
+  map: Record<string, string>;
+  sheets: string[];
+  family: string;
+  emitters: string[];
+};
+const SAME_ELEMENT: SameElement[] = [
   {
     evidence: {
       file: 'src/core/Pagination/Pagination.tsx',
@@ -363,6 +412,9 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     },
     when: '[data-slot=pagination-item]',
     map: { '[data-slot=pagination-item]': '.MuiPaginationItem-root', '[data-selected]': '.Mui-selected' },
+    sheets: ['src/core/Pagination/'],
+    family: 'MuiPaginationItem',
+    emitters: ['src/core/Pagination/Pagination.tsx'],
   },
   {
     // The own-core picker field root always carries both MUI X names (outlined is the only variant it renders).
@@ -376,6 +428,9 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     },
     when: '.MuiPickersInputBase-root',
     map: { '.MuiPickersInputBase-root': '.MuiPickersOutlinedInput-root' },
+    sheets: ['src/core/DatePicker/'],
+    family: 'MuiPickersInputBase',
+    emitters: ['src/core/DatePicker/DateField.tsx'],
   },
   {
     // …and its outline is a <fieldset> element.
@@ -385,12 +440,18 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     },
     when: '.MuiPickersOutlinedInput-notchedOutline',
     map: { fieldset: '.MuiPickersOutlinedInput-notchedOutline' },
+    sheets: ['src/core/DatePicker/'],
+    family: 'MuiPickersOutlinedInput-notchedOutline',
+    emitters: ['src/core/DatePicker/DateField.tsx'],
   },
   {
     // The own-core Slider root carries both its slot and MUI's root class.
     evidence: { file: 'src/core/Slider/Slider.tsx', contains: ["data-slot={'slider'}", "'MuiSlider-root',"] },
     when: '[data-slot=slider]',
     map: { '[data-slot=slider]': '.MuiSlider-root' },
+    sheets: ['src/core/Slider/'],
+    family: 'MuiSlider',
+    emitters: ['src/core/Slider/Slider.tsx'],
   },
   // Every own-core MuiInputBase-root is outlined: the three text-field frames emit both names (checked below).
   ...['InputTextField', 'TextFieldFrame', 'SelectTextField'].map((name) => ({
@@ -400,23 +461,41 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     },
     when: '.MuiInputBase-root',
     map: { '.MuiInputBase-root': '.MuiOutlinedInput-root' },
+    // .vanguard-input (own-core class) scopes the internal InputBase sheet to the own text fields
+    sheets: ['src/primitives/react/TextField/', 'src/core/_internal/InputBase/'],
+    family: 'MuiInputBase',
+    emitters: ['InputTextField', 'TextFieldFrame', 'SelectTextField'].map(
+      (n) => `src/primitives/react/TextField/${n}.tsx`,
+    ),
   })),
 ];
-const canonical = (tokens: string[]): string[] =>
-  SAME_ELEMENT.reduce(
-    (acc, { when, map }) => (acc.includes(when) ? [...new Set(acc.map((t) => map[t] ?? t))] : acc),
-    tokens,
+/** Canonical tokens, and the sheet sets of the mappings used (the element is own-core only in those sheets' DOM). */
+const canonical = (tokens: string[]): { tokens: string[]; mapped: string[][] } =>
+  SAME_ELEMENT.reduce<{ tokens: string[]; mapped: string[][] }>(
+    (acc, { when, map, sheets }) =>
+      acc.tokens.includes(when)
+        ? { tokens: [...new Set(acc.tokens.map((t) => map[t] ?? t))], mapped: [...acc.mapped, sheets] }
+        : acc,
+    { tokens, mapped: [] },
   );
+/** Files that emit a class of `family` in any spelling (a '.'-prefixed occurrence is a selector query). */
+const emittersOf = (files: { file: string; text: string }[], family: string) =>
+  files
+    .filter(({ text }) => new RegExp(`(^|[^.\\w-])${family.replace(/[-]/g, '\\-')}`).test(text))
+    .map(({ file }) => file)
+    .sort();
+const inputBaseEmitters = (files: { file: string; text: string }[]) => emittersOf(files, 'MuiInputBase');
 
 const parseSelector = (selector: string, local = ''): Parsed => {
   // CSS modules: a bare `:global` / `:local` compound switches the mode for the rest of the selector.
   let mode = local;
-  const compounds = compoundsOf(selector).flatMap((text) => {
+  const combs = combinatorsOf(selector);
+  const compounds = compoundsOf(selector).flatMap((text, i) => {
     if (text === ':global' || text === ':local') {
       mode = text === ':global' ? '' : local;
       return [];
     }
-    return [{ text, parsed: parseCompound(text, mode) }];
+    return [{ text, comb: combs[i], parsed: parseCompound(text, mode) }];
   });
   const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
   const last = compounds.at(-1);
@@ -425,22 +504,35 @@ const parseSelector = (selector: string, local = ''): Parsed => {
   // Root/body scope does not narrow the match. MUI-owned wrappers are the component's own structural DOM: kept apart
   // as `structural`, because they narrow nothing only for reads of the same component (`overrides`). An ancestor
   // :is()/:where() holds alternatives: each combination is its own chain.
-  type Chain = { ancestors: string[]; structural: string[] };
+  type Chain = Omit<Alternative, 'subject'>;
+  const step = (chain: Chain, comb: string, option: string[]) => {
+    const { tokens, mapped } = canonical(option);
+    const first = chain.steps.length === 0;
+    return {
+      tokens,
+      steps: [...chain.steps, { comb: first ? '' : comb, tokens }],
+      strict: chain.strict || (!first && comb !== ' '),
+      mapped: [...chain.mapped, ...mapped],
+    };
+  };
   const chains = scoped.reduce<Chain[]>(
     (acc, c) =>
       acc.flatMap((chain) =>
         c.parsed.alternatives.map((option) => {
-          const tokens = canonical(option);
+          const { tokens, ...next } = step(chain, c.comb, option);
           return tokens.some((t) => t.startsWith('.Mui'))
-            ? { ancestors: chain.ancestors, structural: [...chain.structural, ...tokens] }
-            : { ancestors: [...chain.ancestors, ...tokens], structural: chain.structural };
+            ? { ...next, ancestors: chain.ancestors, structural: [...chain.structural, ...tokens] }
+            : { ...next, ancestors: [...chain.ancestors, ...tokens], structural: chain.structural };
         }),
       ),
-    [{ ancestors: [], structural: [] }],
+    [{ ancestors: [], structural: [], steps: [], strict: false, mapped: [] }],
   );
   return {
     alternatives: last.parsed.alternatives.flatMap((subject) =>
-      chains.map((chain) => ({ subject: canonical(subject), ...chain })),
+      chains.map((chain) => {
+        const { tokens, ...next } = step(chain, last.comb, subject);
+        return { ...chain, ...next, subject: tokens };
+      }),
     ),
     pseudoEl: last.parsed.pseudoEl,
     spec,
@@ -510,6 +602,8 @@ type AlwaysInside = {
   file: string;
   token: string;
   wrappers: string[];
+  /** the element is the wrapper's direct child: an override `<wrapper> > <token>` covers it (R1-27 F4) */
+  direct?: boolean;
   evidence: { file: string; contains: string[] }[];
 };
 const ALWAYS_INSIDE: AlwaysInside[] = [
@@ -518,9 +612,13 @@ const ALWAYS_INSIDE: AlwaysInside[] = [
     file: 'src/core/Drawer/Drawer.module.scss',
     token: '.drawer',
     wrappers: ['.MuiDrawer-paper', ':has(>.drawer)'],
+    direct: true,
     evidence: [
-      { file: 'src/core/Drawer/Drawer.tsx', contains: ['<div className={classNames(styles.drawer,'] },
-      { file: 'src/primitives/react/Drawer/Drawer.tsx', contains: ["'MuiDrawer-paper',", '{children}'] },
+      { file: 'src/core/Drawer/Drawer.tsx', contains: ['    >\n      <div className={classNames(styles.drawer,'] },
+      {
+        file: 'src/primitives/react/Drawer/Drawer.tsx',
+        contains: ["'MuiDrawer-paper',", 'ref={setPaper}', '    >\n      {children}\n    </div>'],
+      },
     ],
   },
 ];
@@ -530,6 +628,61 @@ const insideOf = (b: Entry, chain: string[], table: AlwaysInside[]) =>
     const local = file.endsWith('.module.scss') && token.startsWith('.') ? `.${file}|${token.slice(1)}` : token;
     return chain.includes(local) || chain.includes(token) ? wrappers : [];
   });
+/** `b` with `extra` tokens on its subject (the same elements narrowed; specificity stays the read's own). */
+const narrowed = (b: Entry, extra: string[], where: 'subject' | 'ancestors' = 'subject'): Entry => ({
+  ...b,
+  parsed: {
+    ...b.parsed,
+    alternatives: b.parsed.alternatives.map((alt) =>
+      where === 'ancestors'
+        ? { ...alt, ancestors: [...new Set([...alt.ancestors, ...extra])] }
+        : {
+            ...alt,
+            subject: [...new Set([...alt.subject, ...extra])],
+            steps: alt.steps.map((st, i) =>
+              i === alt.steps.length - 1 ? { ...st, tokens: [...new Set([...st.tokens, ...extra])] } : st,
+            ),
+          },
+    ),
+  },
+});
+/**
+ * Union of overrides (R1-27): `o` with subject `:not(X, Y)` covers `b` when it covers `b:not(X, Y)` and each skipped
+ * variant (`b` + X, `b` + Y; single compounds only) is covered in turn. Depth-limited.
+ */
+const coveredBy = (b: Entry, candidates: Entry[], alwaysInside: AlwaysInside[], depth = 0): boolean => {
+  if (candidates.some((o) => overrides(o, b, alwaysInside))) return true;
+  if (depth >= 3) return false;
+  const local = b.file.endsWith('.module.scss') ? b.file : '';
+  return candidates.some((o) =>
+    o.parsed.alternatives.some((oAlt) =>
+      (['subject', 'ancestors'] as const).some((where) => {
+        const has = b.parsed.alternatives.flatMap((alt) => alt[where]);
+        const nots = oAlt[where].filter((t) => t.startsWith(':not(') && !has.includes(t));
+        if (!nots.length || !overrides(o, narrowed(b, nots, where), alwaysInside)) return false;
+        return nots.every((not) =>
+          splitTop(not.slice(5, -1)).every((part) => {
+            const parsed = parseSelector(part, local);
+            return (
+              parsed.alternatives.length > 0 &&
+              parsed.alternatives.every(
+                (alt) =>
+                  alt.steps.length === 1 &&
+                  coveredBy(narrowed(b, alt.subject, where), candidates, alwaysInside, depth + 1),
+              )
+            );
+          }),
+        );
+      }),
+    ),
+  );
+};
+/** A strict override reaches exactly the read's structure: same compounds and combinators, each no narrower. */
+const sameSteps = (o: Step[], b: Step[]) =>
+  o.length === b.length && o.every((st, i) => st.comb === b[i].comb && subset(st.tokens, b[i].tokens));
+/** Wrapper token lists of which `b`'s own element (its subject carries the token) is a proven direct child. */
+const directInside = (b: Entry, subject: string[], table: AlwaysInside[]) =>
+  table.filter((entry) => entry.direct && insideOf(b, subject, [entry]).length).map((entry) => entry.wrappers);
 /** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
 const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INSIDE): boolean => {
   if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
@@ -542,6 +695,14 @@ const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INS
     return o.parsed.alternatives.some(
       (oAlt) =>
         oAlt.subject.length > 0 &&
+        // R1-27 F4: a child/sibling combinator narrows the override to that exact structure
+        // a SAME_ELEMENT mapping on either side holds only for a read in that mapping's sheets (own-core DOM)
+        [...oAlt.mapped, ...bAlt.mapped].every((sheets) => sheets.some((dir) => b.file.startsWith(dir))) &&
+        (!oAlt.strict ||
+          sameSteps(oAlt.steps, bAlt.steps) ||
+          (oAlt.steps.length === 2 &&
+            oAlt.steps[1].comb === '>' &&
+            directInside(b, bAlt.subject, alwaysInside).some((wrappers) => subset(oAlt.steps[0].tokens, wrappers)))) &&
         subset(oAlt.subject, bAlt.subject) &&
         subset(oAlt.ancestors, bAlt.ancestors) &&
         // An override's MUI wrapper ancestor narrows it (R1-26 F4, C4 TagList): the read's own chain must carry that
@@ -585,7 +746,7 @@ const debtOf = (
     const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
       (p) => resolving.get(p) ?? [],
     );
-    if (candidates.some((o) => overrides(o, entry, alwaysInside))) continue;
+    if (coveredBy(entry, candidates, alwaysInside)) continue;
     for (const name of names) {
       const key = `${entry.file} :: ${entry.selector} :: ${entry.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
@@ -688,6 +849,7 @@ describe('hostless fixtures', () => {
 
   test("TSX (R1-26 F3): a <Text color> prop is an inline color read, with the default look's muted/foreground fallbacks", () => {
     const source = `
+      import { Text } from '@vanguard/Text/Text';
       export const S = ({ c }: { c: string }) => (
         <div>
           <Text color={'var(--fn-fg-on-dark)'}>a</Text>
@@ -711,6 +873,7 @@ describe('hostless fixtures', () => {
 
   test("TSX: a <Text color> read sees what Text's own sheet defines on .rc-text (same element); other elements do not", () => {
     const source = `
+      import { Text } from '@vanguard/Text/Text';
       export const S = () => (
         <div>
           <Text color={'--fn-fg-light'}>a</Text>
@@ -735,6 +898,7 @@ describe('hostless fixtures', () => {
     const slots: Slot[] = [
       {
         component: 'Box',
+        module: 'src/c/Box.tsx',
         prop: 'description',
         scope: [
           { sheet, classes: ['frame'] },
@@ -745,12 +909,19 @@ describe('hostless fixtures', () => {
       },
     ];
     const ink = `color="var(--c-ink, var(--n700))"`;
-    const imp = `import styles from './C.module.scss';`;
+    const text = `import { Text } from '@vanguard/Text/Text';`;
+    const imp = `${text} import styles from './C.module.scss';`;
     const tsx = scanTsx(
       [
-        { file: 'src/c/A.tsx', text: `export const A = () => <Box description={<div><Text ${ink}>a</Text></div>} />;` },
-        { file: 'src/c/B.tsx', text: `export const B = () => <Box title={<Text ${ink}>b</Text>} />;` },
-        { file: 'src/c/D.tsx', text: `export const D = () => <Other description={<Text ${ink}>d</Text>} />;` },
+        {
+          file: 'src/c/A.tsx',
+          text: `${text} import { Box } from './Box'; export const A = () => <Box description={<div><Text ${ink}>a</Text></div>} />;`,
+        },
+        {
+          file: 'src/c/B.tsx',
+          text: `${text} import { Box } from './Box'; export const B = () => <Box title={<Text ${ink}>b</Text>} />;`,
+        },
+        { file: 'src/c/D.tsx', text: `${text} export const D = () => <Other description={<Text ${ink}>d</Text>} />;` },
         {
           file: 'src/c/E.tsx',
           text: `${imp} export const E = () => <div className={styles.description}><div className={styles.body}><b className={styles.frame}><Text ${ink}>e</Text></b></div></div>;`,
@@ -788,6 +959,7 @@ describe('hostless fixtures', () => {
 
   test('TSX: a <Text color> or style value named by an identifier is read through its const string, both arms of ?: and a same-file function return', () => {
     const source = `
+      import { Text } from '@vanguard/Text/Text';
       const ink = 'var(--id-ink)';
       const tail = \`var(--id-tail)\`;
       const fixed = 'var(--id-ok, red)';
@@ -830,6 +1002,16 @@ describe('hostless fixtures', () => {
       "styles.color = parsedColor.replace(')', ', var(--vanguard-text-muted))');",
     ]) {
       expect(text).toContain(needle);
+    }
+  });
+
+  test('CHILDREN_INLINE components render their children in place, without a portal (source proof)', () => {
+    for (const { file, contains } of [...CHILDREN_INLINE, ...CHILDREN_INLINE_EVIDENCE]) {
+      const text = fs.readFileSync(path.join(repoRoot, file), 'utf8');
+      for (const needle of contains) expect(text, file).toContain(needle);
+    }
+    for (const { file } of CHILDREN_INLINE) {
+      expect(fs.readFileSync(path.join(repoRoot, file), 'utf8'), file).not.toMatch(/createPortal|<Portal\b/);
     }
   });
 
@@ -922,10 +1104,163 @@ describe('hostless fixtures', () => {
     );
   });
 
+  describe('R1-27 F4: counterexamples to the reach models stay debt', () => {
+    const tokens = { file: 'tokens.css', css: `body[${ATTR}] { ${DL}ok: red; }` };
+    const sheetRows = (...extra: Sheet[]) => {
+      const sheets = [tokens, ...extra];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort();
+    };
+    const tsxRows = (files: { file: string; text: string }[], sheets: Sheet[]) => {
+      const tsx = scanTsx(files);
+      return [...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort();
+    };
+
+    test('ALWAYS_INSIDE: a child combinator after the wrapper does not reach a descendant', () => {
+      expect(
+        sheetRows({
+          file: 'src/core/Drawer/Drawer.module.scss',
+          css: `.drawer .heading { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper) > .heading { color: var(${DL}ok); }
+                .drawer .title { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) > .title { color: var(${DL}ok); }`,
+        }),
+      ).toEqual([
+        'src/core/Drawer/Drawer.module.scss :: .drawer .heading :: color :: --host-ink',
+        'src/core/Drawer/Drawer.module.scss :: .drawer .title :: color :: --host-ink',
+      ]);
+    });
+
+    test('SAME_ELEMENT holds only in the proven component sheets, not in a global compat sheet', () => {
+      expect(
+        sheetRows({
+          file: 'src/styles/compat-demo.scss',
+          css: `.MuiSlider-root { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] [data-slot='slider'] { color: var(${DL}ok); }
+                .MuiOutlinedInput-root { background: var(--host-bg); }
+                body[${ATTR}='shadcn'] .MuiInputBase-root { background: var(${DL}ok); }`,
+        }),
+      ).toEqual([
+        'src/styles/compat-demo.scss :: .MuiOutlinedInput-root :: background :: --host-bg',
+        'src/styles/compat-demo.scss :: .MuiSlider-root :: color :: --host-ink',
+      ]);
+    });
+
+    test('SAME_ELEMENT InputBase guard catches a built class name', () => {
+      expect(
+        inputBaseEmitters([
+          {
+            file: 'core/Wrapper/Wrapper.tsx',
+            text: `export const W = () => <div className={'MuiInputBase-' + 'root'} />;`,
+          },
+          { file: 'primitives/react/TextField/InputTextField.tsx', text: `const c = 'MuiInputBase-root';` },
+        ]),
+      ).toEqual(['core/Wrapper/Wrapper.tsx', 'primitives/react/TextField/InputTextField.tsx']);
+    });
+
+    test('TEXT_ROOT: only the core Text gets .rc-text; a local Text does not', () => {
+      const text = { file: 'src/core/Text/Text.scss', css: `.rc-text { --text-demo-ink: red; }` };
+      expect(
+        tsxRows(
+          [
+            {
+              file: 'src/l/L.tsx',
+              text: `const Text = ({ color }: { color: string }) => <span style={{ color }} />;
+                     export const L = () => <Text color="var(--text-demo-ink)" />;`,
+            },
+            {
+              file: 'src/c/C.tsx',
+              text: `import { Text } from '@vanguard/Text/Text';
+                     const ink = 'var(--host-ink)';
+                     export const C = () => <><Text color={ink} /><Text color="var(--text-demo-ink)" /></>;`,
+            },
+          ],
+          [text],
+        ),
+      ).toEqual(['src/c/C.tsx :: style :: color :: --host-ink', 'src/l/L.tsx :: style :: color :: --text-demo-ink']);
+    });
+
+    test('class chains: a portal or an unproven component between the classes breaks the chain', () => {
+      const sheet = { file: 'src/p/P.module.scss', css: `.outer .inner { --demo-ink: red; }` };
+      expect(
+        tsxRows(
+          [
+            {
+              file: 'src/p/P.tsx',
+              text: `import styles from './P.module.scss';
+                     import { createPortal } from 'react-dom';
+                     import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
+                     export const P = () => (
+                       <div className={styles.outer}>
+                         {createPortal(<div className={styles.inner} style={{ color: 'var(--demo-ink)' }} />, document.body)}
+                         <Popover><i className={styles.inner} style={{ borderColor: 'var(--demo-ink)' }} /></Popover>
+                         <ComponentContainer><b className={styles.inner} style={{ outlineColor: 'var(--demo-ink)' }} /></ComponentContainer>
+                       </div>
+                     );`,
+            },
+          ],
+          [sheet],
+        ),
+      ).toEqual(['src/p/P.tsx :: style :: borderColor :: --demo-ink', 'src/p/P.tsx :: style :: color :: --demo-ink']);
+    });
+
+    test(':not() in an override skips those elements: a read that does not skip them too stays debt', () => {
+      expect(
+        sheetRows({
+          file: 'src/m.scss',
+          css: `.a .b { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .a:not(.x) .b { color: var(${DL}ok); }
+                .c:not(.y) .d { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .c:not(.y) .d { color: var(${DL}ok); }`,
+        }),
+      ).toEqual(['src/m.scss :: .a .b :: color :: --host-ink']);
+    });
+
+    test(':not() union: the skipped variants covered by other overrides clear the read; an uncovered one does not', () => {
+      expect(
+        sheetRows({
+          file: 'src/m.scss',
+          css: `.btn { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .btn:where(:not(.off, :disabled)) { color: var(${DL}ok); }
+                body[${ATTR}='shadcn'] .btn.off { color: var(${DL}ok); }
+                body[${ATTR}='shadcn'] .btn:disabled { color: var(${DL}ok); }
+                .tag { color: var(--host-ink); }
+                body[${ATTR}='shadcn'] .tag:not(.off, .on) { color: var(${DL}ok); }
+                body[${ATTR}='shadcn'] .tag.off { color: var(${DL}ok); }`,
+        }),
+      ).toEqual(['src/m.scss :: .tag :: color :: --host-ink']);
+    });
+
+    test('SLOTS and CLASS_ON_ROOT need the real component, not a local one with the same name', () => {
+      const box = 'src/core/InfoBox/InfoBox.module.scss';
+      expect(
+        tsxRows(
+          [
+            {
+              file: 'src/s/S.tsx',
+              text: `import { Text } from '@vanguard/Text/Text';
+                     const InfoBox = ({ description }: { description: React.ReactNode }) => <section>{description}</section>;
+                     export const S = () => <InfoBox description={<Text color="var(--slot-demo-ink)" />} />;`,
+            },
+            {
+              file: 'src/b/B.tsx',
+              text: `import styles from './B.module.scss';
+                     const ComponentContainer = ({ className, style }: any) => <><div className={className} /><span style={style} /></>;
+                     export const B = () => <ComponentContainer className={styles.box} style={{ color: 'var(--box-ink)' }} />;`,
+            },
+          ],
+          [
+            { file: box, css: `.InfoBoxComponent .body .description { --slot-demo-ink: red; }` },
+            { file: 'src/b/B.module.scss', css: `.box { --box-ink: red; }` },
+          ],
+        ),
+      ).toEqual(['src/b/B.tsx :: style :: color :: --box-ink', 'src/s/S.tsx :: style :: color :: --slot-demo-ink']);
+    });
+  });
+
   describe('cascade: a default-look override for the same subject + property clears a base read', () => {
     const tokens = { file: 'tokens.css', css: `body[${ATTR}] { ${DL}ok: red; }` };
-    const rowsOf = (css: string) => {
-      const sheets = [tokens, { file: 'src/m.scss', css }];
+    const rowsOf = (css: string, file = 'src/m.scss') => {
+      const sheets = [tokens, { file, css }];
       return [...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort();
     };
 
@@ -979,7 +1314,12 @@ describe('hostless fixtures', () => {
                 body[${ATTR}='shadcn'] .rc-modal:not(.full) > .modal-content:not(:has(.split)) { background-color: var(${DL}ok); }
                 .field .MuiOutlinedInput-input { color: var(--host-fg); }
                 body[${ATTR}='shadcn'] .field:not(.grey) :is(.MuiOutlinedInput-input, .sections) { color: var(${DL}ok); }`),
-      ).toEqual([]);
+        // R1-27 F4: the child combinator narrows the override to direct children: a nested .modal-content stays debt
+        // R1-27: :not(.grey) leaves grey fields uncovered
+      ).toEqual([
+        'src/m.scss :: .field .MuiOutlinedInput-input :: color :: --host-fg',
+        'src/m.scss :: .rc-modal .modal-content :: background :: --host-bg',
+      ]);
     });
 
     test('CSS modules: :global() unwraps, local classes never match another sheet, MUI wrapper ancestors are structural', () => {
@@ -996,7 +1336,13 @@ describe('hostless fixtures', () => {
         { file: 'src/f.module.scss', css: `body[${ATTR}] .drawer { color: var(${DL}ok); }` },
       ];
       const drawerInside = [
-        { file: 'src/d.module.scss', token: '.drawer', wrappers: ['.MuiDrawer-paper', ':has(>.drawer)'], evidence: [] },
+        {
+          file: 'src/d.module.scss',
+          token: '.drawer',
+          wrappers: ['.MuiDrawer-paper', ':has(>.drawer)'],
+          direct: true,
+          evidence: [],
+        },
       ];
       expect([...debtOf(sheets, definitionsOf(sheets), new Set(), [], INHERITS, drawerInside).keys()].sort()).toEqual([
         // :has(> .drawer) narrows the override: a bare MUI drawer paper stays debt.
@@ -1067,17 +1413,14 @@ describe('hostless fixtures', () => {
       }
     });
 
-    test('SAME_ELEMENT: the text-field frames are the only own-core emitters of MuiInputBase-root', () => {
-      const emitters = fs
+    test('SAME_ELEMENT: each family is emitted (any spelling) only by its proven files', () => {
+      const files = fs
         .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
-        .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.spec\.|\.test\./.test(f))
-        .filter((f) => fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8').includes("'MuiInputBase-root'"))
-        .sort();
-      expect(emitters).toEqual([
-        'primitives/react/TextField/InputTextField.tsx',
-        'primitives/react/TextField/SelectTextField.tsx',
-        'primitives/react/TextField/TextFieldFrame.tsx',
-      ]);
+        .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\./.test(f))
+        .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') }));
+      for (const { family, emitters } of SAME_ELEMENT) {
+        expect(emittersOf(files, family), family).toEqual([...emitters].sort());
+      }
     });
 
     test('SAME_ELEMENT entries are proven by their source', () => {
@@ -1089,20 +1432,26 @@ describe('hostless fixtures', () => {
 
     test('same element under two names (SAME_ELEMENT): data-slot override clears the MUI-class read', () => {
       expect(
-        rowsOf(`.pagination .MuiPaginationItem-root.Mui-selected { background: var(--host-bg); }
+        rowsOf(
+          `.pagination .MuiPaginationItem-root.Mui-selected { background: var(--host-bg); }
                 .pagination .MuiPaginationItem-root { color: var(--host-fg); }
-                body[${ATTR}] .pagination [data-slot="pagination-item"][data-selected] { background: var(--host-bg, var(${DL}ok)); }`),
-      ).toEqual(['src/m.scss :: .pagination .MuiPaginationItem-root :: color :: --host-fg']);
+                body[${ATTR}] .pagination [data-slot="pagination-item"][data-selected] { background: var(--host-bg, var(${DL}ok)); }`,
+          'src/core/Pagination/m.scss',
+        ),
+      ).toEqual(['src/core/Pagination/m.scss :: .pagination .MuiPaginationItem-root :: color :: --host-fg']);
     });
 
     test('same element under two names (SAME_ELEMENT): own-core picker field root and its fieldset outline', () => {
       expect(
-        rowsOf(`.c .vanguard-input .MuiPickersOutlinedInput-root { background: var(--host-bg); }
+        rowsOf(
+          `.c .vanguard-input .MuiPickersOutlinedInput-root { background: var(--host-bg); }
                 .c .vanguard-input .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
                 .c .MuiPickersOutlinedInput-root .other { color: var(--host-fg); }
                 body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) { background: var(${DL}ok); }
-                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }`),
-      ).toEqual(['src/m.scss :: .c .MuiPickersOutlinedInput-root .other :: color :: --host-fg']);
+                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }`,
+          'src/core/DatePicker/m.scss',
+        ),
+      ).toEqual(['src/core/DatePicker/m.scss :: .c .MuiPickersOutlinedInput-root .other :: color :: --host-fg']);
     });
 
     test('CSS modules: a bare :global switches the rest of the selector to global names', () => {
@@ -1127,11 +1476,14 @@ describe('hostless fixtures', () => {
 
     test('an ancestor :is() holds alternatives: any one of them can reach the read', () => {
       expect(
-        rowsOf(`.c .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
+        rowsOf(
+          `.c .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
                 .c .x-root .x-outline { border-color: var(--host-x); }
                 body[${ATTR}='shadcn'] .c :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }
-                body[${ATTR}='shadcn'] .c :is(.y-root, .z-root) .x-outline { border-color: var(${DL}ok); }`),
-      ).toEqual(['src/m.scss :: .c .x-root .x-outline :: border-color :: --host-x']);
+                body[${ATTR}='shadcn'] .c :is(.y-root, .z-root) .x-outline { border-color: var(${DL}ok); }`,
+          'src/core/DatePicker/m.scss',
+        ),
+      ).toEqual(['src/core/DatePicker/m.scss :: .c .x-root .x-outline :: border-color :: --host-x']);
     });
 
     test('same specificity: later rule in the same sheet wins, earlier does not', () => {
@@ -1199,13 +1551,86 @@ const CLASS_ON_ROOT: { name: string; file: string; contains: string[] }[] = [
   },
 ];
 /**
+ * Components that render their JSX children inside their own root DOM (no portal): the ancestor walk passes them. Any
+ * other component between two elements may portal or drop its children, so the walk stops there (R1-27 F4).
+ */
+const CHILDREN_INLINE: { name: string; file: string; contains: string[] }[] = [
+  {
+    name: 'ComponentContainer',
+    file: 'src/core/ComponentContainer/ComponentContainer.tsx',
+    contains: ['className={className}', '{children}'],
+  },
+  { name: 'Render', file: 'src/core/Render/Render.tsx', contains: ['return <>{children}</>;', '{children}'] },
+  // transitions clone their one child in place (only style and ref replaced)
+  ...['Grow', 'Fade'].map((name) => ({
+    name,
+    file: `src/primitives/react/Transitions/${name}.tsx`,
+    contains: ['return React.cloneElement(children, {', 'style: childStyle,', 'ref: handleRef,'],
+  })),
+  {
+    name: 'OwnCollapse',
+    file: 'src/core/Collapse/Collapse/own-collapse.tsx',
+    contains: [
+      "className={cx('MuiCollapse-wrapperInner', `MuiCollapse-${orientation}`)}\n            >\n              {children}",
+    ],
+  },
+  {
+    name: 'Collapse',
+    file: 'src/core/Collapse/Collapse/Collapse.tsx',
+    contains: ['<OwnCollapse in={open} className={className} orientation={orientation}>\n      {children}'],
+  },
+  {
+    // the trigger is cloned in place; its className is merged, never replaced
+    name: 'Popover',
+    file: 'src/core/Popover/Popover.tsx',
+    contains: ['return children;', '{renderChildren() as React.ReactElement<Record<string, unknown>>}'],
+  },
+];
+/** Extra source a CHILDREN_INLINE entry relies on (checked with the entries). */
+const CHILDREN_INLINE_EVIDENCE: { file: string; contains: string[] }[] = [
+  {
+    file: 'src/primitives/react/Tooltip/Tooltip.tsx',
+    contains: ['{React.cloneElement(children, triggerProps)}', 'className: cx(other.className, childProps.className),'],
+  },
+];
+/** Resolves an import specifier to a src path without extension (tsconfig aliases @vanguard, @common, @helpers). */
+const ALIASES: Record<string, string> = {
+  '@vanguard/': 'src/core/',
+  '@common/': 'src/common/',
+  '@helpers/': 'src/helpers/',
+};
+const resolveImport = (file: string, spec: string): string | null => {
+  const alias = Object.keys(ALIASES).find((a) => spec.startsWith(a));
+  const raw = alias
+    ? ALIASES[alias] + spec.slice(alias.length)
+    : spec.startsWith('.')
+      ? path.join(path.dirname(file), spec)
+      : null;
+  return raw === null
+    ? null
+    : path
+        .normalize(raw)
+        .replace(/\.(tsx?|jsx?)$/, '')
+        .replace(/\/index$/, '');
+};
+/** `module` (a component file without extension) or its folder's index re-export. */
+const isModule = (resolved: string | undefined, file: string) =>
+  !!resolved && (resolved === file.replace(/\.tsx?$/, '') || resolved === path.dirname(file));
+/**
  * Slot props: JSX passed as `prop` to `component` renders inside these elements (outermost first), proven from source.
  */
-type Slot = { component: string; prop: string; scope: ClassScope; evidence: { file: string; contains: string[] }[] };
+type Slot = {
+  component: string;
+  module: string;
+  prop: string;
+  scope: ClassScope;
+  evidence: { file: string; contains: string[] }[];
+};
 const INFO_BOX = 'src/core/InfoBox/InfoBox.module.scss';
 const SLOTS: Slot[] = [
   {
     component: 'InfoBox',
+    module: 'src/core/InfoBox/InfoBox.tsx',
     prop: 'description',
     scope: [
       { sheet: INFO_BOX, classes: ['InfoBoxComponent'] },
@@ -1274,6 +1699,19 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         if (ts.isStringLiteralLike(node.initializer)) consts.set(node.name.text, node.initializer.text);
       }
     });
+    // named and default imports of components: local name ↦ resolved module path
+    const imported = new Map<string, string>();
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+      const resolved = resolveImport(file, stmt.moduleSpecifier.text);
+      if (!resolved) continue;
+      const clause = stmt.importClause;
+      if (clause?.name) imported.set(clause.name.text, resolved);
+      if (clause?.namedBindings && ts.isNamedImports(clause.namedBindings)) {
+        for (const el of clause.namedBindings.elements) imported.set(el.name.text, resolved);
+      }
+    }
+    const isComponent = (tag: string, moduleFile: string) => isModule(imported.get(tag), moduleFile);
     // `import x from './X.module.scss'` → x ↦ normalized sheet path
     const modules = new Map<string, string>();
     for (const stmt of source.statements) {
@@ -1292,7 +1730,8 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     // module classes an opening element carries in its className (`styles.box`, also inside cx()/classNames() calls)
     const classesOf = (open: ts.JsxOpeningLikeElement): ClassScope => {
       const tag = open.tagName.getText(source);
-      if (!/^[a-z]/.test(tag) && !tag.startsWith('animated.') && !CLASS_ON_ROOT.some((c) => c.name === tag)) return [];
+      if (!/^[a-z]/.test(tag) && !tag.startsWith('animated.') && !CLASS_ON_ROOT.some((c) => isComponent(tag, c.file)))
+        return [];
       const attr = open.attributes.properties.find(
         (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === 'className',
       );
@@ -1336,11 +1775,20 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       const inner: ClassScope[] = [classesOf(open)];
       const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
       for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
-        if (ts.isJsxElement(n)) inner.push(classesOf(n.openingElement));
+        // a portal moves its JSX out of the lexical ancestors
+        if (ts.isCallExpression(n) && /(^|\.)createPortal$/.test(n.expression.getText(source))) break;
+        if (ts.isJsxElement(n)) {
+          const tag = n.openingElement.tagName.getText(source);
+          const intrinsic = /^[a-z]/.test(tag) || tag.startsWith('animated.') || /^(React\.)?Fragment$/.test(tag);
+          // matched by the imported module, so an aliased import (`OwnCollapse as Collapse`) counts too
+          if (!intrinsic && !CHILDREN_INLINE.some((c) => isComponent(tag, c.file))) break;
+          inner.push(classesOf(n.openingElement));
+        }
         if (ts.isJsxAttribute(n)) {
           const owner = n.parent.parent;
           const prop = n.name.getText(source);
-          const slot = slots.find((sl) => sl.component === owner.tagName.getText(source) && sl.prop === prop);
+          const tag = owner.tagName.getText(source);
+          const slot = slots.find((sl) => sl.component === tag && sl.prop === prop && isComponent(tag, sl.module));
           if (!slot) break;
           inner.push(...slot.scope.map((el) => [el]).reverse());
           n = ts.isJsxOpeningElement(owner) ? owner.parent : owner;
@@ -1498,17 +1946,23 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       ) {
         const init = node.initializer;
         const expr = ts.isJsxExpression(init) ? init.expression : init;
+        // only the core Text (imported from it) parses the prop, adds its fallbacks and renders .rc-text; any other
+        // `Text` is read as the plain value on an element of unknown class (R1-27 F4)
+        const core = isComponent('Text', TEXT_ROOT.file);
         for (const raw of new Set(expr ? valuesOf(expr) : [])) {
-          const parsed = raw.startsWith('--') ? `var(${raw})` : raw;
-          const value =
-            parsed === 'var(--fn-fg)'
+          const parsed = core && raw.startsWith('--') ? `var(${raw})` : raw;
+          const value = !core
+            ? parsed
+            : parsed === 'var(--fn-fg)'
               ? 'var(--fn-fg, var(--vanguard-text-foreground))'
               : parsed === 'var(--fn-fg-light)' || parsed === 'var(--fn-fg-lightest)'
                 ? parsed.replace(')', ', var(--vanguard-text-muted))')
                 : parsed;
           if (value.includes('var(')) {
             // Text renders `rc-text …` and this colour on one element (TEXT_ROOT proof): Text.scss's .rc-text rules apply
-            const scope = [...scopeAt(node.parent.parent), { sheet: TEXT_ROOT.sheet, classes: [camel('rc-text')] }];
+            const scope = core
+              ? [...scopeAt(node.parent.parent), { sheet: TEXT_ROOT.sheet, classes: [camel('rc-text')] }]
+              : [];
             reads.push({ file, prop: 'color', value, scope });
           }
         }
