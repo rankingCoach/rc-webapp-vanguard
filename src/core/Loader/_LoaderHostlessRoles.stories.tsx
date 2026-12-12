@@ -43,3 +43,25 @@ export const DiscShadowRole: Story = {
     }
   },
 };
+
+export const HostlessLightBackdropDims: Story = {
+  beforeEach: withoutStorybookTheme,
+  args: { loading: true },
+  render: (args) => (
+    <>
+      <Loader {...args} />
+      <span data-testid="veil-reference" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const veil = canvasElement.querySelector<HTMLElement>('[data-slot=loader]')!;
+    const reference = canvasElement.querySelector<HTMLElement>('[data-testid=veil-reference]')!;
+    veil.style.animation = 'none';
+    const read = () => getComputedStyle(veil).backgroundColor;
+    reference.style.backgroundColor = 'color-mix(in srgb, black 45%, transparent)';
+    expect(readPresetStyles(read).shadcnLight).toBe(getComputedStyle(reference).backgroundColor);
+    canvasElement.style.setProperty('--fn-shadow', '#123456');
+    reference.style.backgroundColor = 'color-mix(in srgb, #123456 45%, transparent)';
+    expect(readPresetStyles(read).shadcnLight).toBe(getComputedStyle(reference).backgroundColor);
+  },
+};

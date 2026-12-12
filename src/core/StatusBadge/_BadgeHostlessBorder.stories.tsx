@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { Tag } from '../TagList/Tag/Tag';
 import { TagType } from '../TagList/Tag/TagType.enum';
 import { StatusBadge } from './StatusBadge';
@@ -166,5 +166,35 @@ export const BadgeFitsItsContent: Story = {
         expect.soft(width).toBeGreaterThan(labelWidth);
       }
     }
+  },
+};
+
+export const LargeBadgesKeepSemanticInk: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <>
+      {(['success', 'warning', 'danger'] as const).map((status) => (
+        <StatusBadge key={status} status={status} variant="big" text={status} />
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const badges = [...canvasElement.querySelectorAll('[data-variant=big]')];
+    await waitFor(() => expect(badges.map((badge) => Boolean(badge.querySelector('[data-slot=icon] svg path'))))
+      .toEqual([true, true, true]));
+    const read = () => badges.map((badge) => ({
+      glyph: getComputedStyle(badge.querySelector('[data-slot=icon] svg path')!).fill,
+      text: getComputedStyle(badge.querySelector('[data-slot=text]')!).color,
+    }));
+    const paint = readPresetStyles(read);
+    const both = (colors: string[]) => colors.map((ink) => ({ glyph: ink, text: ink }));
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+      both(['rgb(19, 122, 42)', 'rgb(154, 88, 6)', 'oklch(0.577 0.245 27.325)']),
+      both(['rgb(54, 195, 79)', 'rgb(239, 135, 0)', 'oklch(0.704 0.191 22.216)']),
+    ]);
+    for (const [name, value] of [['--s500', '#237254'], ['--w500', '#a65308'], ['--e500', '#9d294b']]) {
+      canvasElement.style.setProperty(name, value);
+    }
+    expect(readPresetStyles(read).shadcnLight).toEqual(both(['rgb(35, 114, 84)', 'rgb(166, 83, 8)', 'rgb(157, 41, 75)']));
   },
 };
