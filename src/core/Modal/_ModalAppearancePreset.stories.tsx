@@ -2,7 +2,7 @@ import React from "react";
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { page as browserPage, userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import { StoryObj } from "@storybook/react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { TextTypes } from "../Text/Text";
 import { Modal } from "./Modal";
 import { ModalFooter } from "./ModalFooter/ModalFooter";
@@ -209,6 +209,53 @@ export const PresetMobileCloseFallback: StoryObj<typeof Modal> = {
       await browserPage.viewport(innerWidth, innerHeight);
       if (previous === null) document.body.removeAttribute(attribute);
       else document.body.setAttribute(attribute, previous);
+    }
+  },
+};
+
+
+const closeCustomChrome = fn();
+
+export const PresetCustomChromeClose: StoryObj<typeof Modal> = {
+  args: { children: null },
+  render: () => (
+    <>
+      <style>{'.custom-close-chrome > .modal-close-btn { display: none; }'}</style>
+      <Modal
+        fullscreen={false}
+        modalContentClassName="custom-close-chrome"
+        testId="custom-close-dialog"
+        onClose={closeCustomChrome}
+        showCloseButton={false}
+        closeOnEsc={false}
+        closeOnOutsideClick={false}
+      >
+        <ModalHeader title="Custom chrome" closeFn={closeCustomChrome} hideCloseButtonOnMobile={false} />
+        <ModalFooter negative={{ text: "Keep open", cta: () => {} }} />
+      </Modal>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const { body } = document;
+    const attribute = 'data-design-language';
+    const previous = body.getAttribute(attribute);
+    closeCustomChrome.mockClear();
+    body.setAttribute(attribute, 'shadcn');
+    try {
+      const dialog = within(canvasElement).getByTestId('custom-close-dialog');
+      const header = within(dialog).getByTestId('modal-close-header-cta_button');
+      const action = within(dialog).getByRole('button', { name: 'Keep open' });
+      await expect(header).toBeVisible();
+      expect(within(dialog).queryByTestId('modal-close-cta_button')).not.toBeInTheDocument();
+      expect(within(dialog).getAllByRole('button')).toEqual([header, action]);
+      action.focus();
+      await browserUserEvent.tab({ shift: true });
+      expect(header).toHaveFocus();
+      await browserUserEvent.keyboard('{Enter}');
+      expect(closeCustomChrome).toHaveBeenCalledTimes(1);
+    } finally {
+      if (previous === null) body.removeAttribute(attribute);
+      else body.setAttribute(attribute, previous);
     }
   },
 };
