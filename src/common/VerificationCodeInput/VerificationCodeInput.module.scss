@@ -5,23 +5,6 @@
     gap: $x1;
   }
   
-  .verification-code-input > .input-container {
-    border: solid $x0_125 var(--fn-brd-gl);
-    font-family: 'Lato';
-    font-size: $x2;
-    color: var(--fn-fg);
-    text-align: center;
-    box-sizing: border-box;
-    border-radius: $x0_5;
-    -webkit-appearance: initial;
-  }
-  
-  .verification-code-input > .input-container:focus {
-    outline: none;
-    border: $x0_125 solid var(--fn-fg-cta);
-    caret-color: var(--fn-fg-cta);
-  }
-
   .input-container { 
     height: 48px;
     width: 45px;
