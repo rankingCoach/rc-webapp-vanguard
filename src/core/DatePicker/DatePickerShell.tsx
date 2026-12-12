@@ -1,4 +1,5 @@
 import { formatLegacy, isValidDate, parseLegacy } from '@helpers/_internal/legacy-date';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMediaQuery } from '../../custom-hooks/use-media-query/use-media-query';
 import { getDatePatternFromLocale } from '../../helpers/locale';
@@ -60,6 +61,7 @@ export const DatePickerShell = ({
 }: DatePickerProps) => {
   const value = publicValue ?? undefined;
   const desktop = useMediaQuery('(pointer: fine)', { defaultMatches: true });
+  const isDefaultLook = useIsDefaultVanguardLook();
   const { disabled, readOnly } = useThemeDefaultProps<{ disabled?: boolean; readOnly?: boolean }>({}, 'MuiDatePicker');
   const { onKeyDown: onFieldKeyDown } = useThemeDefaultProps<{
     onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
@@ -114,6 +116,23 @@ export const DatePickerShell = ({
   const wrapper = useRef<HTMLDivElement>(null);
   const fieldHost = useRef<HTMLDivElement>(null);
   const mobilePaperRef = useRef<HTMLDivElement>(null);
+  const desktopPopperRef = useRef<{ update: () => void; forceUpdate: () => void }>(null);
+  const observeDesktopPaper = useCallback((paper: HTMLDivElement | null) => {
+    const Observer = paper?.ownerDocument.defaultView?.ResizeObserver;
+    if (!paper || !Observer) return;
+
+    // The calendar may change height without a render reaching OwnPopper.
+    let height = paper.offsetHeight;
+    const observer = new Observer(() => {
+      const nextHeight = paper.offsetHeight;
+      if (nextHeight === height) return;
+      height = nextHeight;
+      desktopPopperRef.current?.update();
+    });
+    observer.observe(paper, { box: 'border-box' });
+    return () => observer.disconnect();
+  }, []);
+
   const opener = useRef<HTMLElement | null>(null);
   const originalStamp = useRef<number | undefined>(undefined);
   const cancelSpaceTarget = useRef<HTMLElement | null>(null);
@@ -334,6 +353,7 @@ export const DatePickerShell = ({
             transition
             role="dialog"
             className="MuiPickersPopper-root"
+            popperRef={isDefaultLook ? desktopPopperRef : undefined}
             style={{ zIndex }}
             onKeyDown={(event: React.KeyboardEvent) => {
               if (event.key === 'Tab') {
@@ -366,7 +386,12 @@ export const DatePickerShell = ({
           >
             {({ TransitionProps }) => (
               <Grow {...TransitionProps}>
-                <div className={`MuiPickersPopper-paper ${styles.paper} ${shellStyles.desktopPaper}`}>{calendar}</div>
+                <div
+                  ref={isDefaultLook && open ? observeDesktopPaper : undefined}
+                  className={`MuiPickersPopper-paper ${styles.paper} ${shellStyles.desktopPaper}`}
+                >
+                  {calendar}
+                </div>
               </Grow>
             )}
           </OwnPopper>
