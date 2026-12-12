@@ -488,9 +488,10 @@ const highlightAndShadowStates = (scheme: Scheme): StoryObj => ({
         await expect(getComputedStyle(tile).backgroundColor).toBe(computedPaint('backgroundColor', soft));
         await expect(getComputedStyle(tile).color).toBe(computedPaint('color', strong));
       };
-      await expectHighlight(...(isDark
-        ? ['#ffcf5e', '#090d17', '#464438', '#ffe7ab'] as const
-        : ['#ffb800', '#2b1d00', '#fff1cc', '#8c6500'] as const));
+      const [fill, onFill, soft, strong] = isDark
+        ? ['#ffcf5e', '#090d17', '#464438', '#ffe7ab']
+        : ['#ffb800', '#2b1d00', '#fff1cc', '#8c6500'];
+      await expectHighlight(fill, onFill, soft, strong);
 
       const card = canvas.getByText('Shared highlight').closest('[data-slot="dashboard-card"]')!;
       const field = canvas.getByTestId('shadow-field-answer').closest('[data-slot="form-ai-assistant-answer"]')!;

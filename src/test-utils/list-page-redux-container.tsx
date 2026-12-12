@@ -1,7 +1,7 @@
 import type { ListPageListActions, ListPageListBinding, ListPageListState } from '@common/ListPage/ListPage';
 import { ReduxGenerator } from '@helpers/redux-common';
 import { configureStore, createSlice } from '@reduxjs/toolkit';
-import { render } from '@testing-library/react';
+import { render, type RenderResult } from '@testing-library/react';
 import React, { useMemo } from 'react';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 
@@ -75,7 +75,7 @@ export const renderWithListStore = (
   ui: React.ReactElement,
   _options?: unknown,
   store?: ReturnType<typeof makeListPageTestStore>['store'],
-) => {
+): RenderResult => {
   const target = store ?? makeListPageTestStore().store;
   const result = render(<Provider store={target}>{ui}</Provider>);
   return {
