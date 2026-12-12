@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import { Accordion } from './Accordion';
 
 const meta = { title: 'Vanguard/Accordion/Hostless states', component: Accordion } satisfies Meta<typeof Accordion>;
@@ -56,5 +56,24 @@ export const SummaryPaint: Story = {
     } finally {
       canvasElement.style.removeProperty('--fn-bg');
     }
+  },
+};
+
+export const DisabledInteraction: Story = {
+  args: {
+    accordionId: 'disabled-accordion',
+    summaryChildren: 'Settings unavailable',
+    detailsChildren: 'More settings',
+    disabled: true,
+    onExpandedChange: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const summary = within(canvasElement).getByRole('button', { name: 'Settings unavailable' });
+    summary.focus();
+    await userEvent.keyboard('{Enter}');
+    expect.soft(summary).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard(' ');
+    expect.soft(summary).toHaveAttribute('aria-expanded', 'false');
+    expect(args.onExpandedChange).not.toHaveBeenCalled();
   },
 };

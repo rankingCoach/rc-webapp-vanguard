@@ -59,6 +59,12 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 ### Fixed
 
+* **Fixed (behaviour change):** Disabled StarRating blocks selection and hover previews in every look.
+* **Fixed (behaviour change):** Disabled Link is excluded from tab order, exposes its disabled state, and cannot navigate or invoke its action.
+* **Fixed (behaviour change):** Disabled Accordion preserves its expansion state on pointer and keyboard activation.
+* **Fixed (behaviour change):** Input forwards `readonly` to the native control, preserving focus and form submission.
+* **Fixed (behaviour change):** IconButton activates once per Enter or Space press using the same click action as pointer input.
+
 * InfoBox omits the briefly focusable dismiss button when dismissal is not requested.
 * EditCategories and EditServiceAreasForm clear an uncommitted search query on blur, as 4.0 did, without starting a new
   search.

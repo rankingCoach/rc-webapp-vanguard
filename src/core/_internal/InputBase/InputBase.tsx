@@ -353,6 +353,7 @@ export const InputBaseControl = (
     onValueChange?: InputBaseValueChangeHandler;
     onBeforeSelectValueChange?: SelectValueChangeRequest;
     boundValueSync?: 'skip' | 'include-zero';
+    readonly?: boolean;
   },
 ) => {
   const {
@@ -366,6 +367,7 @@ export const InputBaseControl = (
     valueAsDefaultValue,
     placeholder,
     disabled,
+    readonly,
     label,
     labelType = 'floating',
     infoText,
@@ -657,7 +659,7 @@ export const InputBaseControl = (
         role={'button'}
         testId={'button-step-down'}
         onClick={(e) => {
-          onStepDownNumericClick && onStepDownNumericClick(e);
+          if (!readonly) onStepDownNumericClick?.(e);
         }}
         color={'var(--n500)'}
         fillColor={'var(--n100)'}
@@ -669,7 +671,7 @@ export const InputBaseControl = (
         role={'button'}
         testId={'button-step-up'}
         onClick={(e) => {
-          onStepUpNumericClick && onStepUpNumericClick(e);
+          if (!readonly) onStepUpNumericClick?.(e);
         }}
         color={'var(--n500)'}
         fillColor={'var(--n100)'}
@@ -996,7 +998,13 @@ export const InputBaseControl = (
     onPaste: chainTextFieldHandler((_event: React.ClipboardEvent<HTMLDivElement>) => onPasteFn(), textFieldProps.onPaste),
   };
   const slotProps = mergeTextFieldSlots(
-    textFieldProps, getSelectSlotDefaults(), ownAdornments, onScrollFn, fieldHandlers, Boolean(textFieldProps.select ?? select),
+    textFieldProps,
+    getSelectSlotDefaults(),
+    ownAdornments,
+    onScrollFn,
+    fieldHandlers,
+    Boolean(textFieldProps.select ?? select),
+    readonly,
   );
 
   /**

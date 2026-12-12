@@ -1,7 +1,7 @@
 import type { StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 
 import { Link } from './Link';
 
@@ -48,5 +48,36 @@ export const HoverUnderline: StoryObj = {
       shadcnLight: 'underline',
       shadcnDark: 'underline',
     });
+  },
+};
+
+export const DisabledInteraction: StoryObj<typeof Link> = {
+  args: { onClick: fn() },
+  render: ({ onClick }) => (
+    <>
+      <button type="button">Before link</button>
+      <Link disabled href="#disabled-link-destination" onClick={onClick}>Unavailable settings</Link>
+      <button type="button">After link</button>
+    </>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link', { name: 'Unavailable settings' });
+    const url = window.location.href;
+    try {
+      link.focus();
+      await userEvent.keyboard('{Enter}');
+      expect.soft(window.location.href).toBe(url);
+      link.click();
+      expect.soft(window.location.href).toBe(url);
+      expect.soft(args.onClick).not.toHaveBeenCalled();
+
+      canvas.getByRole('button', { name: 'Before link' }).focus();
+      await userEvent.tab();
+      expect.soft(canvas.getByRole('button', { name: 'After link' })).toHaveFocus();
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+    } finally {
+      if (window.location.href !== url) window.history.replaceState(null, '', url);
+    }
   },
 };

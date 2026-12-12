@@ -83,6 +83,7 @@ export const mergeTextFieldSlots = (
   onScroll: () => void,
   rootHandlers: { onChange: unknown; onFocus: unknown; onBlur: unknown },
   select: boolean,
+  readOnly?: boolean,
 ): VanguardTextFieldProps['slotProps'] => {
   const slots = asBag(textFieldProps.slotProps);
   const consumerSelect = mergeSlot(asSlot(textFieldProps.SelectProps), asSlot(slots.select), mergeSelect);
@@ -104,7 +105,10 @@ export const mergeTextFieldSlots = (
   return {
     ...slots,
     ...(input ? { input } : {}),
-    htmlInput: mergeSlot({ onScroll }, htmlInput),
+    htmlInput: mergeSlot({ onScroll }, htmlInput, (defaults, consumer) => {
+      const merged = mergeBag(defaults, consumer);
+      return readOnly === undefined ? merged : { ...merged, readOnly };
+    }),
     ...(selectDefaults || consumerSelect ? { select: mergeSlot(selectDefaults, consumerSelect, mergeSelect) } : {}),
   } as VanguardTextFieldProps['slotProps'];
 };
