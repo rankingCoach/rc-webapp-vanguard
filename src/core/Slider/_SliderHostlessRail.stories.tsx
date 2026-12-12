@@ -104,3 +104,51 @@ export const ThumbHoverRing: Story = {
     expect(rangeHover.designLanguageDark).toEqual(resting.designLanguageDark);
   },
 };
+
+export const CompactDefaultFootprint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ width: 250 }}>
+      <div data-testid="regular"><Slider value={40} min={0} max={100} /></div>
+      <div data-testid="small"><Slider value={40} min={0} max={100} size="small" /></div>
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const regular = canvas.getByTestId('regular');
+    const small = canvas.getByTestId('small');
+    for (const part of canvasElement.querySelectorAll<HTMLElement>('[data-slot^=slider-]')) {
+      part.style.transition = 'none';
+    }
+    const read = (scope: HTMLElement) => {
+      const root = scope.querySelector<HTMLElement>('[data-slot=slider]')!;
+      const rail = root.querySelector('[data-slot=slider-rail]')!.getBoundingClientRect();
+      const thumb = root.querySelector('[data-slot=slider-thumb]')!.getBoundingClientRect();
+      const box = root.getBoundingClientRect();
+      return {
+        root: box.height,
+        container: root.closest('.vng-slider-container')!.getBoundingClientRect().height,
+        rail: rail.height,
+        thumb: thumb.height,
+        railCenter: rail.y + rail.height / 2 - box.y,
+        thumbCenter: thumb.y + thumb.height / 2 - box.y,
+      };
+    };
+    const observed = readPresetStyles(() => read(regular));
+    const compact = { root: 24, container: 24, rail: 6, thumb: 16, railCenter: 12, thumbCenter: 12 };
+    expect(observed.designLanguageLight.root).toBe(32);
+    expect(observed.designLanguageDark.root).toBe(32);
+    expect.soft(observed.shadcnLight).toEqual(compact);
+    expect.soft(observed.shadcnDark).toEqual(compact);
+    expect(readPresetStyles(() => read(small)).shadcnLight).toEqual(compact);
+
+    regular.style.setProperty('--vgk-slider-root-height', '32px');
+    try {
+      expect(readPresetStyles(() => read(regular)).shadcnLight).toEqual({
+        ...compact, root: 32, container: 32, railCenter: 16, thumbCenter: 16,
+      });
+    } finally {
+      regular.style.removeProperty('--vgk-slider-root-height');
+    }
+  },
+};

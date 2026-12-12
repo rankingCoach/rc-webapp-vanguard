@@ -566,6 +566,7 @@
     "slider.focusRing",
     "slider.primaryRailFill",
     "slider.railFill",
+    "slider.rootHeight",
     "slider.simpleThumbBorderColor",
     "slider.simpleTrackFill",
     "slider.thumbBorderColor",
