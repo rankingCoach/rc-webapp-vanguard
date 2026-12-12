@@ -1,6 +1,7 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { classNames } from '@helpers/classNames';
 import { applyOpacity, parseColor } from '@helpers/color-helpers';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
 import React, { MutableRefObject } from 'react';
 
@@ -52,8 +53,9 @@ export const Icon = (props: IconProps) => {
     onMouseLeave,
   } = props;
 
+  const defaultLookCircle = useIsDefaultVanguardLook() && hasCircle;
   let { type, color, fillColor, hoverColor, fillOpacity } = props;
-  let extraStyles: React.CSSProperties = {
+  let extraStyles: React.CSSProperties & { '--vanguard-icon-circle-paint'?: string } = {
     display: 'inlineBlock',
     flexShrink: 0,
   };
@@ -75,6 +77,7 @@ export const Icon = (props: IconProps) => {
   }
 
   if (hasCircle) {
+    let circleInk = color;
     extraStyles = {
       ...extraStyles,
       border: `2px solid ${color}`,
@@ -88,12 +91,23 @@ export const Icon = (props: IconProps) => {
     if (fillColor) {
       fillColor = parseColor(fillColor);
       const fillColorWithOpacity = fillOpacity ? applyOpacity(fillColor, fillOpacity) : fillColor;
+      circleInk = fillColorWithOpacity;
       extraStyles = {
         ...extraStyles,
         backgroundColor: fillColorWithOpacity,
         border: `2px solid ${fillColorWithOpacity}`,
         // backgroundClip: "padding-box", // Ensures the background color doesn't bleed into the border
       };
+    }
+    if (defaultLookCircle) {
+      // The alias can become invalid if it contains an absent host variable. Resolve the fallback at the paint read.
+      extraStyles['--vanguard-icon-circle-paint'] = circleInk;
+      if (fillColor) {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(--dl-tint))';
+        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))';
+      } else {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, currentColor)';
+      }
     }
   }
   const height = type === IconSize.small ? 16 : 24;

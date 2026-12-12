@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { LineAlert } from './LineAlert';
 
 /**
@@ -12,9 +12,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const TYPES = { info: '--dl-accent', success: '--dl-ok-fg', danger: '--dl-err-fg', warning: '--dl-warn-fg' } as const;
+const ICON_HOST_TOKENS = { info: '--i500', success: '--s500', danger: '--e500', warning: '--w500' } as const;
+type LineAlertType = keyof typeof TYPES;
 
 export const Hostless: Story = {
-  beforeEach: withoutStorybookTheme,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      restoreTheme();
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+    };
+  },
   render: () => (
     <div>
       {Object.entries(TYPES).map(([type, role]) => (
@@ -26,12 +37,19 @@ export const Hostless: Story = {
       <span data-probe="surface" style={{ color: 'var(--dl-surface)' }} />
     </div>
   ),
-  play: ({ canvasElement }) => {
-    const alert = (type: string) =>
+  play: async ({ canvasElement }) => {
+    const alert = (type: LineAlertType) =>
       canvasElement.querySelector<HTMLElement>(`[data-slot="line-alert"][data-type="${type}"]`)!;
+    const types = Object.keys(TYPES) as LineAlertType[];
+    const icons = await waitFor(() => types.map((type) => {
+      const icon = alert(type).querySelector<HTMLElement>('[data-slot="icon"]');
+      const path = icon?.querySelector('svg path');
+      expect(path).toBeTruthy();
+      return { type, icon: icon!, path: path! };
+    }));
     const probe = (name: string) => getComputedStyle(canvasElement.querySelector(`[data-probe="${name}"]`)!).color;
     const read = () =>
-      Object.keys(TYPES).map((type) => {
+      types.map((type) => {
         const css = getComputedStyle(alert(type));
         return {
           type,
@@ -43,7 +61,7 @@ export const Hostless: Story = {
         };
       });
     const want = () =>
-      Object.keys(TYPES).map((type) => ({
+      types.map((type) => ({
         type,
         bar: probe(type),
         barWidth: '3px',
@@ -57,5 +75,27 @@ export const Hostless: Story = {
     }
     // design-language look: still host-only, so without a host theme the fill stays unpainted
     expect.soft(styles.designLanguageLight.got[0].fill).toBe('rgba(0, 0, 0, 0)');
+
+    const readIcons = () => icons.map(({ icon, path }) => ({
+      fill: getComputedStyle(path).fill,
+      circle: getComputedStyle(icon).borderTopWidth,
+      circleInk: getComputedStyle(icon).borderTopColor,
+    }));
+    const cases = () => ({ got: readIcons(), expectedInk: types.map(probe) });
+    const check = ({ got, expectedInk }: ReturnType<typeof cases>) => {
+      for (const [index, type] of types.entries()) {
+        expect.soft(got[index].fill, type).toBe(expectedInk[index]);
+        expect.soft(got[index].circle, type).toBe(type === 'warning' ? '0px' : '2px');
+        if (type !== 'warning') expect.soft(got[index].circleInk, type).toBe(expectedInk[index]);
+      }
+    };
+    const hostless = readPresetStyles(cases);
+    check(hostless.shadcnLight);
+    check(hostless.shadcnDark);
+    for (const { type, icon } of icons) icon.parentElement!.style.setProperty(ICON_HOST_TOKENS[type], '#123456');
+    const hosted = readPresetStyles(readIcons);
+    const expectedInk = types.map(() => 'rgb(18, 52, 86)');
+    check({ got: hosted.shadcnLight, expectedInk });
+    check({ got: hosted.shadcnDark, expectedInk });
   },
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { DatePicker } from './DatePicker';
 
@@ -28,6 +28,34 @@ export const HostlessTriggerInk: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: ['rgb(0, 0, 0)', host], designLanguageDark: ['rgb(255, 255, 255)', host],
       shadcnLight: ['oklch(0.145 0 0)', host], shadcnDark: ['oklch(0.985 0 0)', host],
+    });
+  },
+};
+
+export const HostlessCalendarIcon: Story = {
+  args: { locale: 'en_US', value: new Date(2026, 3, 10).getTime() },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <>
+      <DatePicker {...args} />
+      <div style={{ '--n500': '#123456' } as CSSProperties}>
+        <DatePicker {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const paths = await waitFor(() => {
+      const glyphs = Array.from(canvasElement.querySelectorAll('[data-slot="icon"] svg path'));
+      expect(glyphs).toHaveLength(2);
+      return glyphs;
+    });
+    const read = () => paths.map((path) => getComputedStyle(path).fill);
+    const host = 'rgb(18, 52, 86)';
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: ['none', host],
+      designLanguageDark: ['none', host],
+      shadcnLight: ['oklch(0.556 0 0)', host],
+      shadcnDark: ['oklch(0.708 0 0)', host],
     });
   },
 };

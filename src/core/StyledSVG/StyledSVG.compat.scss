@@ -32,3 +32,14 @@
 .vg-styled-svg--hover-fill.hover path {
   fill: var(--vg-svg-hover-fill);
 }
+
+// Outrank the base compat paint while leaving component-local overrides in control.
+body[data-design-language='shadcn'] {
+  :where(.vg-styled-svg--fill) path {
+    fill: var(--vg-svg-fill, currentColor);
+  }
+
+  .vg-styled-svg--hover-fill:where(:hover, .hover) path {
+    fill: var(--vg-svg-hover-fill, var(--vg-svg-fill, currentColor));
+  }
+}

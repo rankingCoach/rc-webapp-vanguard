@@ -49,9 +49,13 @@ body[data-design-language='shadcn'] .line-alert {
   -webkit-box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
   box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
 
-  @mixin hostlessType($color, $textColor, $role) {
+  @mixin hostlessType($color, $textColor, $role, $iconColor: $color) {
     border-left: $borderWidth solid var(--#{$color}, var(#{$role}));
     background-color: var(--fn-bg-surface, var(--dl-surface));
+
+    > [data-slot='icon'] {
+      color: var(--#{$iconColor}, var(#{$role}));
+    }
 
     .text {
       color: var(--#{$textColor}, var(#{$role}));
@@ -59,7 +63,7 @@ body[data-design-language='shadcn'] .line-alert {
   }
 
   &.info {
-    @include hostlessType('p500', 'p500', --dl-accent);
+    @include hostlessType('p500', 'p500', --dl-accent, 'i500');
   }
 
   &.success {
