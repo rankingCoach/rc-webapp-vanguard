@@ -30,7 +30,7 @@ describe('rc host themes', () => {
   test('each sheet records its rc-webapp source and defines the host palette', () => {
     for (const { id, definition } of RC_THEMES) {
       const css = fs.readFileSync(cssOf(id), 'utf8');
-      expect(css.split('\n')[0], id).toMatch(new RegExp(`rc-webapp [0-9a-f]{7,} html/theming/definitions/${definition}/`));
+      expect(css.split('\n')[0], id).toMatch(new RegExp(`rc-webapp [0-9a-f]{7,} \\([^)]+\\) html/theming/definitions/${definition}/`));
       expect(css, id).toMatch(/--p100:/);
       expect(css, id).toMatch(/--fn-fg:/);
     }

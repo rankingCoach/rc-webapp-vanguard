@@ -41,7 +41,7 @@ if (major === 1 && minor < 79) {
 }
 
 const git = (...args) => execFileSync('git', ['-C', theming, ...args], { encoding: 'utf8' }).trim();
-const commit = git('rev-parse', '--short=11', 'HEAD') + (git('status', '--porcelain', '--', '.') ? '+dirty' : '');
+const commit = `${git('rev-parse', '--short=11', 'HEAD')}${git('status', '--porcelain', '--', '.') ? '+dirty' : ''} (${git('rev-parse', '--abbrev-ref', 'HEAD')})`;
 
 const expectOnce = (text, needle, file) => {
   if (text.split(needle).length !== 2) throw new Error(`Expected exactly one ${JSON.stringify(needle)} in ${file}; recheck the theme inputs.`);
