@@ -1,4 +1,5 @@
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import type { CSSProperties } from 'react';
 import { expect, within } from 'storybook/test';
 import { Avatar } from './Avatar';
 
@@ -65,5 +66,93 @@ export const StandaloneInitials = {
       for (const name of Object.keys(previous)) standalone.style.removeProperty(name);
       singleInitial.style.removeProperty('--vgk-avatar-initials-size');
     }
+  },
+};
+
+const hostedFill = 'light-dark(#a0a0a0, #555)';
+const hostedInk = 'light-dark(#222, #fff)';
+
+function contrastLuminance(context: CanvasRenderingContext2D, color: string) {
+  context.clearRect(0, 0, 1, 1);
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const { data } = context.getImageData(0, 0, 1, 1);
+  expect(data[3]).toBe(255);
+  const [red, green, blue] = Array.from(data.subarray(0, 3), (byte) => {
+    const channel = byte / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+export const InitialsContrastWithHostBacking = {
+  beforeEach: StandaloneInitials.beforeEach,
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <div data-testid="neutral"><Avatar name="Rowan Chen" /></div>
+      <div data-testid="fill-only" style={{ '--s400': hostedFill } as CSSProperties}>
+        <Avatar name="Rowan Chen" />
+      </div>
+      <div data-testid="fill-and-ink" style={{
+        '--s400': hostedFill, '--n000': hostedInk, '--theme-weight-bold': '700',
+      } as CSSProperties}>
+        <Avatar name="Rowan Chen" />
+      </div>
+      <div data-testid="explicit-fill" style={{ '--p500': hostedFill } as CSSProperties}>
+        <Avatar name="Rowan Chen" bgColor="--p500" />
+      </div>
+      <div data-testid="explicit-unset"><Avatar name="Rowan Chen" bgColor="--p500" /></div>
+    </div>
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const cases = ['neutral', 'fill-only', 'fill-and-ink', 'explicit-fill', 'explicit-unset'];
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const paint = readPresetStyles(() => cases.map((name) => {
+      const fixture = within(canvas.getByTestId(name));
+      const background = getComputedStyle(fixture.getByTestId('avatar-name-test-id')).backgroundColor;
+      const { color, fontWeight } = getComputedStyle(fixture.getByText('RC'));
+      return { background, color, fontWeight };
+    }));
+    const light = ['rgb(160, 160, 160)', 'oklch(0.97 0 0)', 'oklch(0.145 0 0)', 'rgb(34, 34, 34)'];
+    const dark = ['rgb(85, 85, 85)', 'oklch(0.269 0 0)', 'oklch(0.985 0 0)', 'rgb(255, 255, 255)'];
+    for (const [scheme, expected, paints] of [
+      ['light', light, paint.shadcnLight],
+      ['dark', dark, paint.shadcnDark],
+    ] as const) {
+      const [brandFill, neutralFill, legacyInk, hostInk] = expected;
+      const [neutral, fillOnly, fullHost, explicitFill, explicitUnset] = paints;
+      for (const [index, measured] of paints.entries()) {
+        const background = contrastLuminance(context, measured.background);
+        const ink = contrastLuminance(context, measured.color);
+        const contrast = (Math.max(background, ink) + 0.05) / (Math.min(background, ink) + 0.05);
+        expect.soft(contrast, `${scheme} ${cases[index]}`).toBeGreaterThanOrEqual(4.5);
+      }
+      expect.soft(neutral).toMatchObject({ background: neutralFill, fontWeight: '400' });
+      expect.soft(fillOnly).toMatchObject({ background: brandFill, color: legacyInk, fontWeight: '600' });
+      expect.soft(fullHost).toMatchObject({ background: brandFill, color: hostInk, fontWeight: '700' });
+      expect.soft(explicitFill).toMatchObject({ background: brandFill, color: legacyInk, fontWeight: '600' });
+      expect.soft(explicitUnset).toMatchObject({ background: neutralFill, color: legacyInk, fontWeight: '600' });
+    }
+  },
+};
+
+export const RestoreInitialsWeightWithHostTypography = {
+  beforeEach: StandaloneInitials.beforeEach,
+  render: () => (
+    <div style={{ '--theme-weight-bold': '700', '--theme-weight-regular': '400' } as CSSProperties}>
+      <Avatar name="Rowan Chen" />
+    </div>
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const avatar = canvas.getByTestId('avatar-name-test-id');
+    const initials = canvas.getByText('RC');
+    const readWeight = () => getComputedStyle(initials).fontWeight;
+    const compact = readPresetStyles(readWeight);
+    expect([compact.shadcnLight, compact.shadcnDark]).toEqual(['400', '400']);
+    avatar.style.setProperty('--vgk-avatar-initials-weight', '700');
+    const weights = readPresetStyles(readWeight);
+    expect([weights.shadcnLight, weights.shadcnDark]).toEqual(['700', '700']);
   },
 };

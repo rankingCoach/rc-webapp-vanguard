@@ -168,7 +168,10 @@ export const Avatar = (props: AvatarProps) => {
         width: sizePixels,
         height: sizePixels,
         borderRadius: '50%',
-        ...(compactInitials && { '--vanguard-avatar-proportional-size': `${proportionalSize}px` }),
+        ...(compactInitials && {
+          '--vanguard-avatar-proportional-size': `${proportionalSize}px`,
+          '--avatar-supplied-backing': bgColor ? 'supplied' : `var(${bgColorToDisplay})`,
+        }),
       }}
     >
       {showNotifications && (
@@ -181,7 +184,7 @@ export const Avatar = (props: AvatarProps) => {
       <Text
         type={TextTypes.textHelp}
         fontSize={proportionalSize}
-        fontWeight={compactInitials ? FontWeights.regular : FontWeights.bold}
+        fontWeight={FontWeights.bold}
         color={'--n000'}
         translate={translate}
       >
