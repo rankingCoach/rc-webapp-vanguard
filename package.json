@@ -1270,6 +1270,10 @@
       "types": "./dist/subpaths/common/ReputationTopicCard.d.ts",
       "import": "./dist/subpaths/common/ReputationTopicCard.js"
     },
+    "./common/ReputationWidget": {
+      "types": "./dist/subpaths/common/ReputationWidget.d.ts",
+      "import": "./dist/subpaths/common/ReputationWidget.js"
+    },
     "./common/ReputationYouVsCompetitors": {
       "types": "./dist/subpaths/common/ReputationYouVsCompetitors.d.ts",
       "import": "./dist/subpaths/common/ReputationYouVsCompetitors.js"
@@ -1285,6 +1289,10 @@
     "./common/ReviewsTypesCheckboxGroup": {
       "types": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.d.ts",
       "import": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.js"
+    },
+    "./common/ReviewWidget": {
+      "types": "./dist/subpaths/common/ReviewWidget.d.ts",
+      "import": "./dist/subpaths/common/ReviewWidget.js"
     },
     "./common/ScheduleDetailDrawer": {
       "types": "./dist/subpaths/common/ScheduleDetailDrawer.d.ts",

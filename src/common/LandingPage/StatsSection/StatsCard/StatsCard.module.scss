@@ -66,7 +66,8 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       var(--p700, light-dark(var(--dl-fg), var(--dl-background))) 100%
     );
 
-    .content [data-slot='text'] {
+    // Text sets the host ink inline and inherits this color when the host token is absent.
+    .content {
       color: var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)));
     }
   }

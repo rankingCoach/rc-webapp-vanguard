@@ -183,3 +183,32 @@
   width: 100%;
   --ai-border-size: 0px;
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  .recommendationCard {
+    background: var(--fn-bg, var(--dl-surface));
+    box-shadow: 0 0 0 3px rc_transparent(--a1100, 0.25, var(--dl-line));
+
+    &:where(:not(.recommendationCardNoBorder)) {
+      border: 1px solid var(--a1-100, var(--dl-line));
+    }
+  }
+
+  .description {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .learnMoreButton {
+    background: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-bg, var(--dl-background));
+    fill: currentColor;
+  }
+
+  .closeButton {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+
+    &:hover {
+      background-color: rc_transparent(--fn-bg-disabled, 0.05, var(--dl-fg-muted));
+    }
+  }
+}

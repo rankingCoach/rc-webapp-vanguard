@@ -1,6 +1,8 @@
 import { PaymentType } from '@common/PaymentMethod/PaymentMethod';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Button } from '@vanguard/Button/Button';
 import { Input } from '@vanguard/Input/Input';
 import { Text } from '@vanguard/Text/Text';
@@ -85,4 +87,50 @@ export const PayPalSelected: Story = {
   args: { options, selectedType: PaymentType.PayPal },
   render: (args) => <SelectorWithState {...args} />,
   play: ({ canvasElement }) => expectSelected(canvasElement, PaymentType.PayPal),
+};
+
+export const HostlessPaymentPaint: Story = {
+  ...CreditCardSelected,
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div data-testid="payment-paint">
+      <style>{'[data-testid="payment-paint"] input { transition: none !important }'}</style>
+      <SelectorWithState {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('payment-paint');
+    const canvas = within(wrapper);
+    const chosen = canvas.getByTestId(`payment-method-radio-${PaymentType.CreditCard}`);
+    const other = canvas.getByTestId(`payment-method-radio-${PaymentType.Sepa}`);
+    const tile = canvas.getByTestId(`payment-method-option-${PaymentType.CreditCard}`);
+    const read = () => ({
+      tile: getComputedStyle(tile).backgroundColor,
+      ring: getComputedStyle(tile).boxShadow,
+      dial: getComputedStyle(chosen).backgroundColor,
+      borders: [chosen, other].map((node) => getComputedStyle(node).borderTopColor),
+    });
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toMatchObject({
+      tile: 'oklch(0.97 0 0)', dial: 'oklch(1 0 0)', borders: ['oklch(0.205 0 0)', 'oklch(0.922 0 0)'],
+    });
+    expect(paint.shadcnDark).toMatchObject({
+      tile: 'oklch(0.269 0 0)', dial: 'oklch(0.205 0 0)', borders: ['oklch(0.922 0 0)', 'oklch(1 0 0 / 0.1)'],
+    });
+    expect(paint.shadcnLight.ring).toContain('oklch(0.205 0 0)');
+
+    await userEvent.tab();
+    expect(chosen).toHaveFocus();
+    const focus = readPresetStyles(() => getComputedStyle(chosen).outlineStyle);
+    expect(focus.shadcnLight).toBe('solid');
+    expect(focus.shadcnDark).toBe('solid');
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg-var': '#123456', '--fn-bg-surface': '#234567', '--fn-brd-gl': '#345678',
+      '--fn-bg-cta': '#456789', '--fn-fg-cta': '#56789a',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+  },
 };

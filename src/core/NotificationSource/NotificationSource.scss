@@ -20,3 +20,19 @@ $marginVal : 0 0 0 10px;
     color: var(--w500);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .notif-source {
+  &.own {
+    border-color: var(--s500, var(--dl-ok-fg));
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  &.competitor {
+    border-color: var(--w500, var(--dl-warn-fg));
+    color: var(--w500, var(--dl-warn-fg));
+  }
+
+  [data-slot="text"] {
+    color: inherit;
+  }
+}

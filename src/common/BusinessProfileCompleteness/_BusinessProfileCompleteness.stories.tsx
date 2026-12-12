@@ -1,3 +1,5 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import styles from './BusinessProfileCompleteness.module.scss';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, within } from 'storybook/test';
 import { BusinessProfileCompletenessDumb, type ProfileCompletenessView } from './BusinessProfileCompleteness';
@@ -52,5 +54,35 @@ export const Loading: Story = {
   beforeEach: look(true),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(3);
+  },
+};
+
+export const HostlessScoreGradients: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div>
+      {['red', 'yellow', 'green'].map((band) => (
+        <BusinessProfileCompletenessDumb key={band} isLoading={false} profileCompleteness={{ band }} />
+      ))}
+      <div className={styles.bgBlue} data-testid="blue-gradient" />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const surfaces = canvasElement.querySelectorAll('[data-slot="dashboard-card"], [data-testid="blue-gradient"]');
+    expect(surfaces).toHaveLength(4);
+    const looks = readPresetStyles(() => Array.from(surfaces, (surface) => {
+      const { backgroundImage, backgroundColor } = getComputedStyle(surface);
+      return { backgroundImage, backgroundColor };
+    }));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const surface of looks[scheme]) {
+        expect(surface.backgroundImage).toContain('linear-gradient(');
+        expect(surface.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+      }
+      expect(new Set(looks[scheme].map(({ backgroundImage }) => backgroundImage)).size).toBe(4);
+    }
+    expect(looks.shadcnLight.map(({ backgroundColor }) => backgroundColor)).not.toEqual(
+      looks.shadcnDark.map(({ backgroundColor }) => backgroundColor),
+    );
   },
 };

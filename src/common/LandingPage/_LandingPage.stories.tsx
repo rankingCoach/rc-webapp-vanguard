@@ -7,6 +7,7 @@ import { expect } from 'storybook/test';
 import feature from './FeatureSection/FeatureSection.module.scss';
 import intro from './IntroSection/IntroSection.module.scss';
 import { LandingPage } from './LandingPage';
+import statsCard from './StatsSection/StatsCard/StatsCard.module.scss';
 
 const meta: Meta<typeof LandingPage> = {
   title: 'Common/LandingPage',
@@ -98,17 +99,53 @@ export const WithoutIntro: Story = {
 };
 
 export const HostlessCards: Story = {
-  args: { ...Default.args, layout: 'cards', intro: { ...Default.args!.intro!, cardStyle: true } },
+  args: {
+    ...Default.args,
+    layout: 'cards',
+    intro: { ...Default.args!.intro!, cardStyle: true },
+    stats: {
+      title: 'Search performance',
+      items: [{ title: '2× visibility', subtitle: 'Increase over the last quarter', svg: '' }],
+      cta: { label: 'View results', onClick: () => {} },
+    },
+  },
   beforeEach: withoutStorybookTheme,
   play: ({ canvasElement }) => {
     const card = canvasElement.querySelector('.' + intro.item)!;
     const panel = canvasElement.querySelector('.' + feature.content)!;
+    const stats = canvasElement.querySelector<HTMLElement>(`.${statsCard.statsCard}`)!;
+    stats.style.color = 'rgb(135, 62, 92)';
+    const statsText = Array.from(stats.querySelectorAll<HTMLElement>('[data-slot="text"]'));
+    expect(statsText.map((element) => element.textContent)).toEqual([
+      '2× visibility',
+      'Increase over the last quarter',
+    ]);
+    const readInk = () => statsText.map((element) => getComputedStyle(element).color);
     const styles = readPresetStyles(() => ({
       fill: getComputedStyle(card).backgroundColor,
       gradient: getComputedStyle(panel).backgroundImage.startsWith('linear-gradient'),
+      statsGradient: getComputedStyle(stats).backgroundImage.startsWith('linear-gradient'),
+      statsInk: readInk(),
     }));
-    expect.soft(styles.shadcnLight).toEqual({ fill: 'oklch(1 0 0)', gradient: true });
-    expect(styles.shadcnDark).toEqual({ fill: 'oklch(0.205 0 0)', gradient: true });
+    expect.soft(styles.shadcnLight).toEqual({
+      fill: 'oklch(1 0 0)', gradient: true, statsGradient: true, statsInk: ['oklch(1 0 0)', 'oklch(1 0 0)'],
+    });
+    expect.soft(styles.shadcnDark).toEqual({
+      fill: 'oklch(0.205 0 0)', gradient: true, statsGradient: true, statsInk: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'],
+    });
+    expect.soft(statsText.map((element) => element.style.color)).toEqual([
+      'var(--fn-fg-on-dark)', 'var(--fn-fg-on-dark)',
+    ]);
+
+    canvasElement.style.setProperty('--fn-fg-on-dark', 'rgb(141, 218, 183)');
+    try {
+      const { shadcnLight, shadcnDark } = readPresetStyles(readInk);
+      const hostInk = ['rgb(141, 218, 183)', 'rgb(141, 218, 183)'];
+      expect.soft(shadcnLight).toEqual(hostInk);
+      expect(shadcnDark).toEqual(hostInk);
+    } finally {
+      canvasElement.style.removeProperty('--fn-fg-on-dark');
+    }
   },
 };
 
