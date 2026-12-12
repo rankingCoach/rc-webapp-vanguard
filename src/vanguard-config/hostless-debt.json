@@ -1,7 +1,6 @@
 {
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
-    "src/common/AgentShaderBackground/AgentShaderBackground.module.scss :: .fadeRoot::after :: background :: --ado-chat-background-rgb",
     "src/common/BusinessConnectAccountsBoard/BusinessConnectAccountsBoard.module.scss :: .directories .directory :: border :: --fn-divider-gl",
     "src/common/BusinessDirectoriesList/BusinessDirectoriesFilters/BusinessDirectoriesFilterChip/BusinessDirectoriesFilterChip.tsx :: style :: color :: --fn-fg",
     "src/common/InvoiceAddress/InvoiceAddress.module.scss :: .invoice-address .address :: color :: --fn-fg-light",
@@ -20,7 +19,6 @@
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus :: caret-color :: --fn-fg-cta",
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --fn-bg",
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --sc-charts-03",
-    "src/core/Breadcrumbs/Breadcrumbs.module.scss :: .breadcrumbs :: color :: --fn-fg-light",
     "src/core/Button/Button.module.scss :: .button.button-default .button-text :: color :: --button-default-text-color",
     "src/core/Button/Button.module.scss :: .button.button-default :: background-color :: --button-default-background-color",
     "src/core/Button/Button.module.scss :: .button.button-default :: border :: --button-default-border-color",

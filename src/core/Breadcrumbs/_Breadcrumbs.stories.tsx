@@ -1,3 +1,4 @@
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import type { StoryObj } from "@storybook/react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import React from "react";
@@ -44,4 +45,15 @@ export default {
     title: "Vanguard/Breadcrumbs",
     component: Breadcrumbs,
   }),
+};
+
+export const HostlessBreadcrumbInk: Story = {
+  ...Default,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const breadcrumb = within(canvasElement).getByRole('navigation', { name: 'breadcrumb' });
+    const ink = readPresetStyles(() => getComputedStyle(breadcrumb).color);
+    expect(ink.shadcnLight).toBe('oklch(0.556 0 0)');
+    expect(ink.shadcnDark).toBe('oklch(0.708 0 0)');
+  },
 };

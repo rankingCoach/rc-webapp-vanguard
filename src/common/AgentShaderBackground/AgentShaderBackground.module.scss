@@ -65,3 +65,18 @@
   height: 100%;
   display: block;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .fadeRoot::after {
+  --agent-shader-host-fade-color: rgb(var(--ado-chat-background-rgb));
+  --agent-shader-fade-color: var(--agent-shader-host-fade-color, var(--dl-background));
+  background: linear-gradient(
+    to top,
+    var(--agent-shader-fade-color) 0%,
+    var(--agent-shader-fade-color) 10%,
+    color-mix(in srgb, var(--agent-shader-fade-color) 82%, transparent) 28%,
+    color-mix(in srgb, var(--agent-shader-fade-color) 55%, transparent) 50%,
+    color-mix(in srgb, var(--agent-shader-fade-color) 28%, transparent) 72%,
+    color-mix(in srgb, var(--agent-shader-fade-color) 10%, transparent) 88%,
+    transparent 100%
+  );
+}

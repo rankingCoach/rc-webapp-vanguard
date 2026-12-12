@@ -1,3 +1,6 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
+import styles from './AgentShaderBackground.module.scss';
 import { AgentShaderBackground } from './AgentShaderBackground';
 import { AdoMode as _AdoMode } from './stories/AdoMode.story';
 import { Story } from './stories/AgentShaderBackground.default';
@@ -45,3 +48,15 @@ export const Tuner: Story = { ..._Tuner };
 export const ScrollMorphLight: Story = { ..._ScrollMorphLight };
 export const ScrollMorphDark: Story = { ..._ScrollMorphDark };
 export const PausedKeepsLastFrame: Story = { ..._PausedKeepsLastFrame };
+
+export const HostlessAgentFade: Story = {
+  ..._FadeOverlay,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const fade = canvasElement.querySelector(`.${styles.fadeRoot}`)!;
+    const paint = readPresetStyles(() => getComputedStyle(fade, '::after').backgroundImage);
+    expect(paint.shadcnLight).toContain('linear-gradient(');
+    expect(paint.shadcnDark).toContain('linear-gradient(');
+    expect(paint.shadcnLight).not.toBe(paint.shadcnDark);
+  },
+};

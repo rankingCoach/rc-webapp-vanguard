@@ -8,3 +8,7 @@
     margin: 0 $x1;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
+  color: var(--fn-fg-light, var(--dl-fg-muted));
+}
