@@ -664,6 +664,10 @@ export type VanguardKnobId =
   | 'radioButton.focusRing'
   | 'overlaySurfaces.borderColor'
   | 'popover.radius'
+  | 'tooltip.padding'
+  | 'tooltip.labelSize'
+  | 'tooltip.labelLineHeight'
+  | 'tooltip.labelWeight'
   | 'popover.padding';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
@@ -1314,6 +1318,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
   'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
   'popover.radius': '--vgk-popover-radius',
+  'tooltip.padding': '--vgk-tooltip-padding',
+  'tooltip.labelSize': '--vgk-tooltip-label-size',
+  'tooltip.labelLineHeight': '--vgk-tooltip-label-line-height',
+  'tooltip.labelWeight': '--vgk-tooltip-label-weight',
   'popover.padding': '--vgk-popover-padding',
 } as const;
 
