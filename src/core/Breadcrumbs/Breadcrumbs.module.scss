@@ -20,6 +20,20 @@ body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
     }
   }
 
+  [data-vg-breadcrumb-separator='chevron'] {
+    > svg {
+      transform: var(--vanguard-breadcrumbs-chevron-transform, none);
+    }
+
+    &:dir(rtl) > svg {
+      transform: scaleX(-1);
+    }
+
+    &:dir(ltr) > svg {
+      transform: none;
+    }
+  }
+
   [data-slot='breadcrumbs-item'] {
     > a[href] {
       color: inherit;
@@ -33,5 +47,18 @@ body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
     > [aria-current='page'] {
       color: var(--fn-fg, var(--dl-fg));
     }
+  }
+}
+
+// Inherited direction fallback for browsers that do not match :dir().
+body[data-design-language]:where([data-design-language='shadcn']) {
+  &:where([dir='rtl'] *):not([dir]),
+  &[dir='rtl'],
+  :where([dir='rtl']) {
+    --vanguard-breadcrumbs-chevron-transform: scaleX(-1);
+  }
+
+  :where([dir='ltr']) {
+    --vanguard-breadcrumbs-chevron-transform: none;
   }
 }
