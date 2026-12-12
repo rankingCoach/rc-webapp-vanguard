@@ -650,6 +650,41 @@ describe('hostless fixtures', () => {
     ]);
   });
 
+  test("TSX (R1-26 F3): a <Text color> prop is an inline color read, with the default look's muted/foreground fallbacks", () => {
+    const source = `
+      export const S = ({ c }: { c: string }) => (
+        <div>
+          <Text color={'var(--fn-fg-on-dark)'}>a</Text>
+          <Text color="--brand-ink">b</Text>
+          <Text color={'--fn-fg-light'}>c</Text>
+          <Text color={'--fn-fg'}>d</Text>
+          <Text color={c}>e</Text>
+          <Text color="#fff">f</Text>
+          <Other color="--other-ink" />
+        </div>
+      );`;
+    const tsx = scanTsx([{ file: 'src/s.tsx', text: source }]);
+    const sheets = [
+      { file: 'src/t.scss', css: `body[${ATTR}] { --vanguard-text-muted: grey; --vanguard-text-foreground: black; }` },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      'src/s.tsx :: style :: color :: --brand-ink',
+      'src/s.tsx :: style :: color :: --fn-fg-on-dark',
+    ]);
+  });
+
+  test('TSX: the <Text color> scan mirrors Text.tsx (proof)', () => {
+    const text = fs.readFileSync(path.join(repoRoot, 'src/core/Text/Text.tsx'), 'utf8');
+    for (const needle of [
+      'const parsedColor = parseCssVariable(color);',
+      "styles.color = 'var(--fn-fg, var(--vanguard-text-foreground))';",
+      "parsedColor === 'var(--fn-fg-light)' || parsedColor === 'var(--fn-fg-lightest)'",
+      "styles.color = parsedColor.replace(')', ', var(--vanguard-text-muted))');",
+    ]) {
+      expect(text).toContain(needle);
+    }
+  });
+
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
     const sheets = [
       { file: 'src/root.scss', css: '.root-stacked { --stack-top: 8px; --other: 1px; }' },
@@ -1032,6 +1067,29 @@ const scanTsx = (files: { file: string; text: string }[]) => {
         }
         const value = stringOf(node.initializer);
         if (value?.includes('var(')) reads.push({ file, prop: key, value });
+      }
+      // <Text color="…">: Text writes the prop as its inline color (Text.tsx getStyles, parseCssVariable), adding the
+      // default look's foreground/muted fallbacks for --fn-fg / --fn-fg-light / --fn-fg-lightest.
+      if (
+        ts.isJsxAttribute(node) &&
+        node.name.getText(source) === 'color' &&
+        ts.isJsxAttributes(node.parent) &&
+        node.parent.parent.tagName.getText(source) === 'Text' &&
+        node.initializer
+      ) {
+        const init = node.initializer;
+        const expr = ts.isJsxExpression(init) ? init.expression : init;
+        const raw = expr && ts.isStringLiteralLike(expr) ? expr.text : null;
+        if (raw !== null) {
+          const parsed = raw.startsWith('--') ? `var(${raw})` : raw;
+          const value =
+            parsed === 'var(--fn-fg)'
+              ? 'var(--fn-fg, var(--vanguard-text-foreground))'
+              : parsed === 'var(--fn-fg-light)' || parsed === 'var(--fn-fg-lightest)'
+                ? parsed.replace(')', ', var(--vanguard-text-muted))')
+                : parsed;
+          if (value.includes('var(')) reads.push({ file, prop: 'color', value });
+        }
       }
       // vars['--x'] = … on an object that reaches a style
       if (
