@@ -344,7 +344,11 @@ export type TextMarkup = {
   render: (transforms?: MarkupTransforms) => ReactNode;
   /** The number of `<br>` elements: explicit line breaks. */
   lineBreaks: number;
-  /** The words for word animation (split at spaces outside elements, a space kept at each word's end), transformed. */
+  /**
+   * The words for word animation, transformed: one per space-separated word of the displayed text, a space kept at
+   * its end. A word inside inline formatting keeps that formatting (the element is repeated per word); a link, an
+   * element with an `id`, a block or a void element stays whole in the word where it starts (review 35 F4).
+   */
   words: (transforms?: MarkupTransforms) => ReactNode[];
 };
 
@@ -435,6 +439,79 @@ const countLineBreaks = (nodes: ChildNode[]): number =>
     0,
   );
 
+/** Inline formatting that word animation repeats per word; anything else stays whole. */
+const PER_WORD_TAGS = new Set([
+  'abbr',
+  'b',
+  'code',
+  'del',
+  'em',
+  'i',
+  'ins',
+  'mark',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'u',
+]);
+
+type WordPiece = { leaf: ChildNode; chain: Element[] };
+
+/** Rebuilds one word's pieces as nodes: each piece inside fresh copies of its formatting elements. */
+const wordNodes = (pieces: WordPiece[]): ChildNode[] => {
+  const root: ChildNode[] = [];
+  const open: { source: Element; copy: Element }[] = [];
+  for (const { leaf, chain } of pieces) {
+    let shared = 0;
+    while (shared < open.length && shared < chain.length && open[shared].source === chain[shared]) shared++;
+    open.length = shared;
+    for (const source of chain.slice(shared)) {
+      const copy = cloneNode(source, false);
+      copy.children = [];
+      const parent = open[open.length - 1]?.copy ?? null;
+      copy.parent = parent;
+      (parent ? parent.children : root).push(copy);
+      open.push({ source, copy });
+    }
+    const parent = open[open.length - 1]?.copy ?? null;
+    leaf.parent = parent;
+    (parent ? parent.children : root).push(leaf);
+  }
+  return root;
+};
+
+/** Splits cleaned nodes into words at every space of their text, inside inline formatting too. */
+const splitWords = (nodes: ChildNode[]): ChildNode[][] => {
+  const words: ChildNode[][] = [];
+  let current: WordPiece[] = [];
+  const finish = () => {
+    words.push(wordNodes(current));
+    current = [];
+  };
+  const walk = (list: ChildNode[], chain: Element[]) => {
+    for (const node of list) {
+      if (isText(node)) {
+        node.data.split(' ').forEach((part, index, parts) => {
+          const last = index === parts.length - 1;
+          const piece = last ? part : `${part} `;
+          if (piece) current.push({ leaf: new Text(piece), chain });
+          if (!last) finish();
+        });
+      } else if (isTag(node) && PER_WORD_TAGS.has(node.name) && !('id' in node.attribs)) {
+        walk(node.children, [...chain, node]);
+      } else if (isTag(node)) {
+        current.push({ leaf: cloneNode(node, true), chain });
+      }
+    }
+  };
+  walk(nodes, []);
+  finish();
+  return words;
+};
+
 // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
 const nodesToReact = (nodes: ChildNode[], transforms: MarkupTransforms, firstDone: Set<string>): ReactNode => {
   const replace =
@@ -469,28 +546,8 @@ export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): Te
     render: (transforms = {}) => nodesToReact(prepare(transforms), transforms, new Set()),
     lineBreaks: countLineBreaks(nodes),
     words: (transforms = {}) => {
-      const words: ChildNode[][] = [];
-      let current: ChildNode[] = [];
-      const finish = (space: boolean) => {
-        const last = current[current.length - 1];
-        if (space && last && isText(last)) last.data += ' ';
-        else if (space) current.push(new Text(' '));
-        words.push(current);
-        current = [];
-      };
-      for (const node of prepare(transforms).map((node) => cloneNode(node, true))) {
-        if (!isText(node)) {
-          current.push(node);
-          continue;
-        }
-        node.data.split(' ').forEach((part, index, parts) => {
-          if (part) current.push(new Text(part));
-          if (index < parts.length - 1) finish(true);
-        });
-      }
-      finish(false);
       const firstDone = new Set<string>();
-      return words.map((word) => nodesToReact(word, transforms, firstDone));
+      return splitWords(prepare(transforms)).map((word) => nodesToReact(word, transforms, firstDone));
     },
   };
 };
