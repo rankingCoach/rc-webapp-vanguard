@@ -153,22 +153,6 @@
     "src/core/_internal/InputBase/InputBase.scss :: .vanguard-input .vanguard-input-backdrop .vanguard-input-highlights .vanguard-input-mark-red :: background-color :: --e100",
     "src/core/_internal/InputBase/InputBase.scss :: .vanguard-input .vanguard-input-backdrop .vanguard-input-highlights :: font-weight :: --theme-weight-regular",
     "src/core/_internal/InputBase/InputBase.scss :: .vanguard-input.vanguard-input-grey :: background :: --fn-bg-var",
-    "src/core/_internal/InputBase/InputBase.scss :: body[data-design-language] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink :: background-color :: --fn-bg",
-    "src/primitives/react/AppBar/AppBar.compat.scss :: .MuiAppBar-root:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/primitives/react/AppBar/AppBar.compat.scss :: .MuiAppBar-root:where([data-vg-core]) :: box-shadow :: --Paper-shadow",
-    "src/primitives/react/Autocomplete/Autocomplete.compat.scss :: .MuiAutocomplete-paper:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/primitives/react/Snackbar/Snackbar.compat.scss :: .MuiSnackbarContent-root:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/primitives/react/Snackbar/Snackbar.compat.scss :: .MuiSnackbarContent-root:where([data-vg-core]) :: box-shadow :: --Paper-shadow",
-    "src/primitives/react/TextField/TextField.scss :: .MuiPopover-paper:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/primitives/react/TextField/TextField.scss :: .MuiPopover-paper:where([data-vg-core]) :: box-shadow :: --Paper-shadow",
-    "src/styles/mui-compat.scss :: .MuiAccordion-root:where([data-vg-core].MuiPaper-elevation) :: background-image :: --Paper-overlay",
-    "src/styles/mui-compat.scss :: .MuiAccordion-root:where([data-vg-core].MuiPaper-elevation) :: box-shadow :: --Paper-shadow",
-    "src/styles/mui-compat.scss :: .MuiAppBar-root:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/styles/mui-compat.scss :: .MuiAppBar-root:where([data-vg-core]) :: box-shadow :: --Paper-shadow",
-    "src/styles/mui-compat.scss :: .MuiAutocomplete-paper:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/styles/mui-compat.scss :: .MuiPopover-paper:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/styles/mui-compat.scss :: .MuiPopover-paper:where([data-vg-core]) :: box-shadow :: --Paper-shadow",
-    "src/styles/mui-compat.scss :: .MuiSnackbarContent-root:where([data-vg-core]) :: background-image :: --Paper-overlay",
-    "src/styles/mui-compat.scss :: .MuiSnackbarContent-root:where([data-vg-core]) :: box-shadow :: --Paper-shadow"
+    "src/core/_internal/InputBase/InputBase.scss :: body[data-design-language] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink :: background-color :: --fn-bg"
   ]
 }
