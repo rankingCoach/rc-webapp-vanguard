@@ -94,6 +94,30 @@ describe('Autocomplete: controlled value + MUI-style option callbacks', () => {
     expect(getInput().value).toBe('');
   });
 
+  test('getOptionDisabled marks an option unavailable and skips it on keyboard selection', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Autocomplete
+        controlled
+        value={null}
+        options={ACCOUNTS}
+        getOptionLabel={label}
+        getOptionDisabled={(account: Account) => account.id === 2}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await user.click(getInput());
+    expect(await screen.findByRole('option', { name: 'Beta Ltd' })).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(onValueChange).toHaveBeenCalledOnce();
+    expect(onValueChange).toHaveBeenCalledWith(
+      ACCOUNTS[2],
+      expect.objectContaining({ option: ACCOUNTS[2], source: 'keyboard' }),
+    );
+  });
+
   test('controlled multiple renders chips from value with getOptionLabel and chipSize, isOptionEqualToValue marks selection', async () => {
     const user = userEvent.setup();
     const onValue = vi.fn();
