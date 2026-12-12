@@ -38,6 +38,31 @@ const typeErrors = (output: string) => {
 };
 
 describe('controlled-props: legacy event adapters', () => {
+  it('keeps an imported zero-arity annotated callback that reads its arguments', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-imported-arguments-'));
+    try {
+      const tsconfig = path.join(dir, 'tsconfig.json');
+      fs.writeFileSync(tsconfig, JSON.stringify({
+        compilerOptions: { strict: true, jsx: 'preserve', types: [] },
+      }));
+      fs.writeFileSync(path.join(dir, 'handler.ts'), `
+        export const audit: () => void = function () { save(arguments[0]); };
+      `);
+      fs.writeFileSync(path.join(dir, 'handlers.ts'), "export { audit as record } from './handler';");
+      const file = path.join(dir, 'fixture.tsx');
+      const input = `import { Input } from 'vanguard';
+        import { record as reportEvent } from './handlers';
+        <Input onChange={reportEvent} />;
+      `;
+      fs.writeFileSync(file, input);
+      const report = createReport('controlled-props');
+      expect(createTransform({ tsconfig })(file, input, report)).toBe(input);
+      expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['callback-reads-arguments']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('lets imported zero-argument signatures drive the adapter and evaluates the handler at render time', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-project-'));
     try {
@@ -60,12 +85,15 @@ describe('controlled-props: legacy event adapters', () => {
             <Switch onChange={toggle} /><Switch onChange={trace} /></>;
         }
       `);
-      await main(['controlled-props', fixture, '--write', '--quiet']);
+      const log = path.join(dir, 'report.json');
+      await main(['controlled-props', fixture, '--write', '--quiet', '--json', log]);
       const output = fs.readFileSync(fixture, 'utf8');
-      expect(output).toContain('onCheckedChange={((capturedHandler) => () => capturedHandler?.())(selection.onToggle)}');
+      expect(output).toContain('onChange={selection.onToggle}');
       expect(output).toContain('onOpenChange={((capturedHandler) => (open) => { if (!open) capturedHandler?.(); })(handler.toggle)}');
       expect(output).toContain('onCheckedChange={() => toggle?.()}');
       expect(output).toContain('onChange={trace}');
+      expect(JSON.parse(fs.readFileSync(log, 'utf8')).skipped.map((site: { reason: string }) => site.reason))
+        .toEqual(['callback-implementation-unresolved', 'callback-reads-arguments']);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -96,6 +124,25 @@ describe('controlled-props: legacy event adapters', () => {
 });
 
 describe('controlled-props: destructured checked values', () => {
+  it.each([
+    'async ({ target }) => { await ready; save(target.checked); }',
+    '({ target }) => queueMicrotask(() => save(target.checked))',
+    'async ({ target }) => { do { save(target.checked); await ready; } while (retry); }',
+  ])('leaves a deferred target read for review: %s', (handler) => {
+    const input = `import { Switch } from 'vanguard'; <Switch onChange={${handler}} />;`;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['deferred-event-target-read']);
+  });
+
+  it('still converts a checked read that occurs before an await', () => {
+    const input = `import { Switch } from 'vanguard';
+      <Switch onChange={async ({ target }) => { save(target.checked); await ready; }} />;`;
+    const { output, report } = migrate(input);
+    expect(output).toContain('onCheckedChange={async (checked) => { save(checked); await ready; }}');
+    expect(report.skipped).toEqual([]);
+  });
+
   it.each(['{ target }', '{ currentTarget: target }'])('takes checked from the value for %s', (param) => {
     const input = `import { CheckBox } from 'vanguard';
       <CheckBox onChange={(${param}) => save(target.checked)} />;`;
