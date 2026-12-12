@@ -24,3 +24,9 @@
   width: max-content; /* Ensures it only takes the space of the text */
   white-space: nowrap; /* Prevent text from breaking */
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .aiPill {
+  --generated-ai-pill-ink: var(--dl-accent-strong);
+  background: var(--a1100, var(--dl-tint));
+  color: var(--a1-500, var(--generated-ai-pill-ink));
+}

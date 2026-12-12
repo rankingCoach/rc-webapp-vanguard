@@ -108,7 +108,7 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
         <div style={{ maxWidth: width }}>
           <Text
             type={TextTypes.textCaption}
-            color={'var(--n500, var(--dl-fg-muted))'}
+            color={'--n500'}
             className={px2}
             textWrap={'wrap'}
           >

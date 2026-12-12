@@ -15,3 +15,12 @@
   pointer-events: none;
 }
 
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --link-default-ink: var(--dl-accent);
+  --link-disabled-ink: var(--dl-fg-muted);
+
+  .disabled {
+    color: var(--fn-fg-lightest, var(--link-disabled-ink));
+  }
+}

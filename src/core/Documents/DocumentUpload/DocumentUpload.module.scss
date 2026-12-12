@@ -35,3 +35,15 @@
   justify-content: center;
   flex-wrap: wrap;
 }
+
+// Default look: the placeholder keeps 4.x's inline `color: var(--p500)` (frozen MUI reference); without a host theme
+// the accent comes from the role. The host value is captured on the outer element first, so a host --p500 still wins.
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container {
+    --document-upload-host-accent: var(--p500);
+  }
+
+  .button {
+    --p500: var(--document-upload-host-accent, var(--dl-accent));
+  }
+}

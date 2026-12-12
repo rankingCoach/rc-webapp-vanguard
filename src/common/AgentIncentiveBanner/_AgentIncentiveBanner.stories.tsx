@@ -1,3 +1,4 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AgentIncentiveBanner, type AgentIncentiveBannerProps } from './AgentIncentiveBanner';
@@ -69,3 +70,14 @@ export const NoAgentAccess: Story = {
 };
 
 export const DesignLanguage: Story = { ...SlimDesktop, beforeEach: look(true), globals: { theme: 'dark' } };
+
+export const HostlessBannerTitle: Story = {
+  ...LargeDesktop,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement, args }) => {
+    const title = within(canvasElement).getByText(args.title);
+    const ink = readPresetStyles(() => getComputedStyle(title).color);
+    expect(ink.shadcnLight).toBe('oklch(1 0 0)');
+    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+  },
+};
