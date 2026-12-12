@@ -168,9 +168,10 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   };
   // see-more lengths count displayed characters
   const showSeeMore = !!maxChar && !!textMarkup && textMarkup.text.length > maxChar;
-  // The maxLines overflow marker keeps the 4.x measure exactly: the length of the string as passed, markup and
-  // entities included (review 35 F1, review 36 F1). 4.x also counted the highlight spans it had inserted.
-  const showLinesMarker = !!textMarkup && source.length > 100;
+  // The maxLines overflow marker keeps the 4.x measure on each path (review 35 F1, review 36 F1, review 37 F1):
+  // translate=false the string as passed, markup and entities included; translate=true the decoded text, which is what
+  // 4.x's parse() returned for a translation without elements. 4.x also counted the highlight spans it had inserted.
+  const showLinesMarker = !!textMarkup && (translate ? textMarkup.text : source).length > 100;
 
   useMemo(() => {
     if (translate) {
