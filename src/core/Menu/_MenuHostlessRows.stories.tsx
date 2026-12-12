@@ -9,7 +9,7 @@ const meta = { title: 'Vanguard/Menu/Hostless rows' } satisfies Meta;
 export default meta;
 type Story = StoryObj;
 
-const MenuExample = ({ dropdown }: { dropdown: boolean }) => {
+const MenuExample = ({ dropdown, includeDisabled = false }: { dropdown: boolean; includeDisabled?: boolean }) => {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   return (
@@ -18,7 +18,10 @@ const MenuExample = ({ dropdown }: { dropdown: boolean }) => {
       {dropdown ? (
         <DropdownMenu anchorEl={anchor} open={open} onOpenChange={setOpen} items={[{ title: 'Settings' }]} />
       ) : (
-        <Menu anchorEl={anchor.current} open={open} onOpenChange={setOpen} items={[{ key: 'settings', children: 'Settings' }]} />
+        <Menu anchorEl={anchor.current} open={open} onOpenChange={setOpen} items={[
+          { key: 'settings', children: 'Settings' },
+          ...(includeDisabled ? [{ key: 'archive', children: 'Archive', disabled: true }] : []),
+        ]} />
       )}
     </>
   );
@@ -48,3 +51,20 @@ const actionRow = (dropdown: boolean): Story => ({
 
 export const MenuActions = actionRow(false);
 export const DropdownActions = actionRow(true);
+
+export const DisabledOpacity: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <MenuExample dropdown={false} includeDisabled />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open actions' }));
+    const item = await within(document.body).findByRole('menuitem', { name: 'Archive' });
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    const read = () => getComputedStyle(item).opacity;
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: '0.38',
+      designLanguageDark: '0.38',
+      shadcnLight: '0.5',
+      shadcnDark: '0.5',
+    });
+  },
+};

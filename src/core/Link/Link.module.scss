@@ -20,6 +20,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   --link-default-ink: var(--dl-accent);
   --link-disabled-ink: var(--dl-fg-muted);
 
+  .link:not(.disabled):hover > [data-slot='text'] {
+    text-decoration-line: underline;
+  }
+
   .disabled {
     color: var(--fn-fg-lightest, var(--link-disabled-ink));
   }

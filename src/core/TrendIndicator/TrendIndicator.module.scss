@@ -17,3 +17,7 @@
         font-variant-numeric: tabular-nums;
     }
 }
+
+body[data-design-language='shadcn'] .delta-value {
+    font-family: var(--text-typeface, var(--dl-font-sans));
+}
