@@ -249,6 +249,7 @@ const layerFixtures = `
   [data-testid="pseudo-backing-outer"] { position: relative; isolation: isolate; background: #fff; }
   [data-testid="pseudo-backing-outer"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #000; }
   [data-testid="pseudo-text"]::before { content: '• '; }
+  [data-testid="sibling-pseudo-layer"]::before { content: ''; position: absolute; inset: 0; background: #000; }
 `;
 
 export const PaintLayersOutsideTheChain = {
@@ -263,6 +264,13 @@ export const PaintLayersOutsideTheChain = {
         </span>
       </div>
       <Swatch id="pseudo-text" style={{ color: '#000', background: '#fff' }} />
+      {/* Review 56 F3: a transparent positioned sibling at a negative stacking level whose full-size ::before is black. */}
+      <div style={{ position: 'relative', isolation: 'isolate', background: '#fff', padding: 4 }}>
+        <div data-testid="sibling-pseudo-layer" style={{ position: 'absolute', inset: 0, zIndex: -1 }} />
+        <span data-testid="sibling-pseudo" style={{ color: '#000', padding: 4 }}>
+          Aa
+        </span>
+      </div>
     </>
   ),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -273,6 +281,11 @@ export const PaintLayersOutsideTheChain = {
     expect(() => readContrast(pseudo)).toThrow(ContrastLayerError);
     expect(() => readContrast(pseudo)).toThrow(/pseudo-backing-outer"?>?::before paints/);
     expect(() => readContrast(sibling)).toThrow(ContrastLayerError);
+    const siblingPseudo = canvas.getByTestId('sibling-pseudo');
+    expect(() => readContrast(siblingPseudo)).toThrow(ContrastLayerError);
+    expect(() => readContrast(siblingPseudo)).toThrow(/sibling-pseudo-layer"?>?::before paints/);
+    expect(await readContrastOrGlyphs(siblingPseudo)).toMatchObject({ method: 'glyph' });
+    expect((await readContrastOrGlyphs(siblingPseudo)).ratio).toBeLessThan(1.5);
     // A text-only pseudo-element paints no backing and keeps the DOM verdict.
     expect(readContrast(canvas.getByTestId('pseudo-text')).ratio).toBe(21);
 
