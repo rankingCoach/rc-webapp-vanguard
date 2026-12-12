@@ -886,6 +886,10 @@
       "types": "./dist/subpaths/common/EditOpeningTimes.d.ts",
       "import": "./dist/subpaths/common/EditOpeningTimes.js"
     },
+    "./common/EditSocialMediaLinksForm": {
+      "types": "./dist/subpaths/common/EditSocialMediaLinksForm.d.ts",
+      "import": "./dist/subpaths/common/EditSocialMediaLinksForm.js"
+    },
     "./common/EmptyStateBlock": {
       "types": "./dist/subpaths/common/EmptyStateBlock.d.ts",
       "import": "./dist/subpaths/common/EmptyStateBlock.js"
