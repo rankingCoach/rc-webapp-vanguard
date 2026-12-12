@@ -1,0 +1,21 @@
+@import "@styles/spacings";
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+  min-width: 0;
+}
+
+.caption:global(.rc-text) {
+  flex: 0 0 auto;
+  text-align: right;
+  color: var(--fn-fg-lightest, var(--dl-fg-muted, GrayText));
+}
