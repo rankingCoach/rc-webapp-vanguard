@@ -14,9 +14,9 @@ const args = {
   options: [{ key: 'apple', value: 'apple', title: 'Apple' }, { key: 'plum', value: 'plum', title: 'Plum' }],
 };
 
-const beforeEach = () => {
+const setLook = (look: '' | 'shadcn') => () => {
   const previous = document.body.getAttribute('data-design-language');
-  document.body.setAttribute('data-design-language', '');
+  document.body.setAttribute('data-design-language', look);
   return () => {
     if (previous === null) document.body.removeAttribute('data-design-language');
     else document.body.setAttribute('data-design-language', previous);
@@ -26,7 +26,7 @@ const beforeEach = () => {
 export const DarkPopup: Story = {
   args,
   globals: { theme: 'dark' },
-  beforeEach,
+  beforeEach: setLook('shadcn'),
   render: (props) => (
     <>
       <Autocomplete {...props} />
@@ -52,7 +52,7 @@ export const DarkPopup: Story = {
 const floatingLabelNotch = (theme: 'light' | 'dark'): Story => ({
   args,
   globals: { theme },
-  beforeEach,
+  beforeEach: setLook('shadcn'),
   render: (props) => (
     <>
       <Autocomplete {...props} />
@@ -80,3 +80,24 @@ const floatingLabelNotch = (theme: 'light' | 'dark'): Story => ({
 
 export const LightFloatingLabelNotch = floatingLabelNotch('light');
 export const DarkFloatingLabelNotch = floatingLabelNotch('dark');
+
+export const LegacyFloatingLabelAndOptionInk: Story = {
+  args,
+  globals: { theme: 'light' },
+  beforeEach: setLook(''),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('combobox'));
+    const label = canvas.getByText('Choose a fruit', { selector: 'label' });
+    await waitFor(() => expect(label).toHaveAttribute('data-shrink', 'true'));
+    const listbox = await within(document.body).findByRole('listbox');
+    const option = within(listbox).getByRole('option', { name: 'Apple' });
+    expect({
+      labelBackgroundIsTransparent: ['rgba(0, 0, 0, 0)', 'color(srgb 0 0 0 / 0)'].includes(getComputedStyle(label).backgroundColor),
+      optionInk: getComputedStyle(option).color,
+    }).toEqual({
+      labelBackgroundIsTransparent: true,
+      optionInk: 'rgba(0, 0, 0, 0.87)',
+    });
+  },
+};
