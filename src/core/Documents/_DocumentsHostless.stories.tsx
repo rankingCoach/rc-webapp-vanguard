@@ -21,7 +21,16 @@ const noop = () => undefined;
  */
 export const InlineInks: Story = {
   args: { fileSrc: PIXEL, fileName: 'invoice.png', fileMimeType: 'image/png', showDownload: false },
-  beforeEach: withoutStorybookTheme,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previous === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previous);
+      restoreTheme();
+    };
+  },
   render: (args) => (
     <>
       <div data-testid="hostless">

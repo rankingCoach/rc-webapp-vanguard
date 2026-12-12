@@ -1,2 +1,3 @@
-
-
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --vanguard-selected-range-ink: var(--dl-accent);
+}
