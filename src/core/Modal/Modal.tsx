@@ -1,5 +1,6 @@
 import './Modal.scss';
 
+import { useLayoutEffect } from '@custom-hooks/use-layout-effect';
 import { useMediaQuery } from '@custom-hooks/use-media-query';
 import { useOnEscapeKyePress } from '@custom-hooks/use-on-escape-kye-press';
 import { classNames } from '@helpers/classNames';
@@ -8,7 +9,8 @@ import { deviceService } from '@services/device.service.ts';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import type { ModalOpts } from '@vanguard/Modal/ModalService';
-import React, { useCallback, useContext, useEffect, useRef } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import { ModalCloseContext } from './ModalCloseContext';
 import { ModalLifecycleContext } from './ModalLifecycleContext';
@@ -117,6 +119,53 @@ export const Modal = (props: Props) => {
   // Match Modal.scss's media('<tablet') for the built-in close.
   const hideManagedClose = useMediaQuery(hasManagedClose && hideCloseButtonOnMobile ? '(max-width: 1024px)' : 'not all');
   const shouldRenderCloseBtn = hasManagedClose && !hideManagedClose;
+  const hasOuterContent = outerContent !== undefined;
+  const managedCloseRef = useRef<HTMLDivElement>(null);
+  const [managedCloseHidden, setManagedCloseHidden] = useState(false);
+
+  useLayoutEffect(() => {
+    const button = managedCloseRef.current?.querySelector('button');
+    if (!shouldRenderCloseBtn || !button) {
+      setManagedCloseHidden(false);
+      return;
+    }
+
+    const ancestors: HTMLElement[] = [];
+    for (let element: HTMLElement | null = button; element; element = element.parentElement) {
+      ancestors.push(element);
+    }
+
+    const isHidden = () => {
+      const visibility = getComputedStyle(button).visibility;
+      return visibility === 'hidden' || visibility === 'collapse' ||
+        ancestors.some((element) => getComputedStyle(element).display === 'none');
+    };
+
+    let hidden = isHidden();
+    setManagedCloseHidden(hidden);
+    const updateVisibility = () => {
+      const next = isHidden();
+      if (next === hidden) return;
+      hidden = next;
+      // The host can reveal the managed button independently of React.
+      // Switch the header before the browser paints the two controls together.
+      flushSync(() => setManagedCloseHidden(next));
+    };
+
+    // Preserve the managed chrome on the server and first hydration render.
+    // Read the CSS before paint and watch for host class or layout changes.
+    const attributes = new MutationObserver(updateVisibility);
+    for (const element of ancestors) attributes.observe(element, { attributes: true });
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updateVisibility);
+    resize?.observe(button);
+    window.addEventListener('resize', updateVisibility);
+    return () => {
+      attributes.disconnect();
+      resize?.disconnect();
+      window.removeEventListener('resize', updateVisibility);
+    };
+  }, [shouldRenderCloseBtn, hasOuterContent]);
+  const managedClose = !shouldRenderCloseBtn ? 'unavailable' : managedCloseHidden ? 'hidden-by-css' : 'visible';
   const shouldCloseOnEsc = !!onClose && closeOnEsc && (!stacked || active);
   const shouldCloseOnOutsideClick = !!onClose && closeOnOutsideClick;
 
@@ -197,7 +246,7 @@ export const Modal = (props: Props) => {
       style={getContentStyle()}
     >
       {shouldRenderCloseBtn ? (
-        <div className={classNames('modal-close-btn', hideCloseButtonOnMobile ? 'modal-close-btn-hidden-mobile' : '')}>
+        <div ref={managedCloseRef} className={classNames('modal-close-btn', hideCloseButtonOnMobile ? 'modal-close-btn-hidden-mobile' : '')}>
           <Button
             testId={'modal-close-cta'}
             ariaLabel={translationService.get('Close').value}
@@ -210,7 +259,7 @@ export const Modal = (props: Props) => {
           />
         </div>
       ) : null}
-      <ModalCloseContext.Provider value={shouldRenderCloseBtn}>{children}</ModalCloseContext.Provider>
+      <ModalCloseContext.Provider value={managedClose}>{children}</ModalCloseContext.Provider>
     </div>
   );
 
@@ -228,13 +277,13 @@ export const Modal = (props: Props) => {
       data-testid={testId}
       className={classNames('rc-modal', getContainerClassName())}
     >
-      {outerContent === undefined ? (
+      {!hasOuterContent ? (
         panel
       ) : (
         <div className={'modal-content-wrapper'}>
           {panel}
           <div className={'modal-outer-content'} onClick={(e) => e.stopPropagation()}>
-            <ModalCloseContext.Provider value={false}>{outerContent}</ModalCloseContext.Provider>
+            <ModalCloseContext.Provider value="unavailable">{outerContent}</ModalCloseContext.Provider>
           </div>
         </div>
       )}
