@@ -126,6 +126,7 @@ export const Accordion = (props: AccordionProps) => {
             <span
               data-vg-core=""
               data-slot={'accordion-icon'}
+              data-accordion-default-icon={iconSize === undefined && iconName === undefined ? '' : undefined}
               className={cx('MuiAccordionSummary-expandIconWrapper', expandedClass)}
             >
               <Icon className={'Accordion-icon'} type={iconSize ?? IconSize.large}>

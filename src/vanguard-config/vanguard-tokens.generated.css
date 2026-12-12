@@ -591,6 +591,15 @@
     --vgk-drawer-close-fill: transparent;
     --vgk-drawer-close-hover-fill: var(--dl-tint);
     --vgk-drawer-close-icon-size: 16px;
+    --vgk-accordion-summary-padding-block: 16px;
+    --vgk-accordion-summary-radius: var(--dl-r-md);
+    --vgk-accordion-summary-font-size: 14px;
+    --vgk-accordion-summary-line-height: 20px;
+    --vgk-accordion-summary-font-weight: 500;
+    --vgk-accordion-summary-content-margin-block: 0px;
+    --vgk-accordion-summary-expanded-min-height: 48px;
+    --vgk-accordion-summary-expanded-content-margin-block: 0px;
+    --vgk-accordion-summary-icon-size: 16px;
     --vgk-drawer-section-gap: 16px;
     --vgk-modal-veil: 50%;
     --vgk-modal-panel-max-width: 512px;

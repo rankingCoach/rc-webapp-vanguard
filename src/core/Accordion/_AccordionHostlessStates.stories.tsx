@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { IconSize } from '@vanguard/Icon/Icon';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { Accordion } from './Accordion';
 
 const meta = { title: 'Vanguard/Accordion/Hostless states', component: Accordion } satisfies Meta<typeof Accordion>;
@@ -75,5 +76,80 @@ export const DisabledInteraction: Story = {
     await userEvent.keyboard(' ');
     expect.soft(summary).toHaveAttribute('aria-expanded', 'false');
     expect(args.onExpandedChange).not.toHaveBeenCalled();
+  },
+};
+
+export const SummaryShape: Story = {
+  args: { accordionId: 'shape-summary', summaryChildren: 'Settings', detailsChildren: 'More settings', variant: 'outlined' },
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <>
+      <Accordion {...args} />
+      <Accordion {...args} accordionId="expanded-summary" summaryChildren="Expanded settings" expanded />
+      <Accordion {...args} accordionId="large-icon-summary" summaryChildren="Large icon" iconSize={IconSize.large} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const summary = canvas.getByRole('button', { name: 'Settings' });
+    const expanded = canvas.getByRole('button', { name: 'Expanded settings' });
+    const customIcon = canvas.getByRole('button', { name: 'Large icon' });
+    await waitFor(() => {
+      for (const button of [summary, expanded, customIcon]) expect(button.querySelector('svg')).toBeInTheDocument();
+    });
+    const measure = (button: HTMLElement) => {
+      button.style.transition = 'none';
+      const text = button.querySelector<HTMLElement>('[data-slot=accordion-summary-content]')!;
+      text.style.transition = 'none';
+      const buttonStyle = getComputedStyle(button);
+      const textStyle = getComputedStyle(text);
+      return {
+        height: button.getBoundingClientRect().height,
+        inset: buttonStyle.paddingBlockStart,
+        radius: buttonStyle.borderRadius,
+        margin: textStyle.marginBlockStart,
+        type: [textStyle.fontSize, textStyle.lineHeight, textStyle.fontWeight],
+        icon: button.querySelector('svg')!.getBoundingClientRect().width,
+      };
+    };
+    const shape = readPresetStyles(() => measure(summary));
+    const expandedShape = readPresetStyles(() => measure(expanded));
+    const customGlyph = readPresetStyles(() => customIcon.querySelector('svg')!.getBoundingClientRect().width);
+    const legacy = { height: 48, inset: '0px', radius: '0px', margin: '12px', type: ['13.3333px', 'normal', '400'], icon: 24 };
+    expect(shape.designLanguageLight).toEqual(legacy);
+    expect(shape.designLanguageDark).toEqual(legacy);
+    expect(expandedShape.designLanguageLight.height).toBe(64);
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.removeAttribute('data-design-language');
+    try {
+      expect(measure(summary)).toEqual(legacy);
+      expect(measure(expanded).height).toBe(64);
+    } finally {
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+    }
+    expect(customGlyph.shadcnLight).toBe(24);
+    const compact = { height: 52, inset: '16px', radius: '8px', margin: '0px', type: ['14px', '20px', '500'], icon: 16 };
+    expect.soft(shape.shadcnLight).toEqual(compact);
+    expect.soft(shape.shadcnDark).toEqual(compact);
+    expect(expandedShape.shadcnDark).toEqual(compact);
+
+    const restore = {
+      '--vgk-accordion-summary-padding-block': '0px',
+      '--vgk-accordion-summary-radius': '0px',
+      '--vgk-accordion-summary-font-size': '13.3333px',
+      '--vgk-accordion-summary-line-height': 'normal',
+      '--vgk-accordion-summary-font-weight': '400',
+      '--vgk-accordion-summary-content-margin-block': '12px',
+      '--vgk-accordion-summary-expanded-min-height': '64px',
+      '--vgk-accordion-summary-expanded-content-margin-block': '20px',
+      '--vgk-accordion-summary-icon-size': '24px',
+    };
+    for (const [name, value] of Object.entries(restore)) canvasElement.style.setProperty(name, value);
+    try {
+      expect(readPresetStyles(() => measure(summary)).shadcnLight).toEqual(legacy);
+      expect(readPresetStyles(() => measure(expanded)).shadcnDark).toEqual(expandedShape.designLanguageDark);
+    } finally {
+      for (const name of Object.keys(restore)) canvasElement.style.removeProperty(name);
+    }
   },
 };

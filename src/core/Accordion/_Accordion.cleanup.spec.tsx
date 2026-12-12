@@ -1,6 +1,8 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IconSize } from '../Icon/Icon';
+import { IconNames } from '../Icon/IconNames';
 import { Accordion } from './Accordion';
 
 /**
@@ -67,6 +69,24 @@ describe('Accordion cleanup and contract', () => {
       ([t, type, fn]) => !removed.some(([t2, type2, fn2]) => t === t2 && type === type2 && fn === fn2),
     );
     expect(leaked).toEqual([]);
+  });
+
+  it.each([undefined, '', 'shadcn'])('marks only the stock summary glyph in look %s', (look) => {
+    const previousLook = document.body.getAttribute('data-design-language');
+    if (look === undefined) document.body.removeAttribute('data-design-language');
+    else document.body.setAttribute('data-design-language', look);
+    try {
+      const { container, rerender } = render(<Accordion {...props} />);
+      const icon = () => container.querySelector('[data-slot=accordion-icon]');
+      expect(icon()).toHaveAttribute('data-accordion-default-icon');
+      rerender(<Accordion {...props} iconSize={IconSize.large} />);
+      expect(icon()).not.toHaveAttribute('data-accordion-default-icon');
+      rerender(<Accordion {...props} iconName={IconNames.caretUp} />);
+      expect(icon()).not.toHaveAttribute('data-accordion-default-icon');
+    } finally {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+    }
   });
 
   it('parts carry the own-core marker, slots and the open/variant state', () => {
