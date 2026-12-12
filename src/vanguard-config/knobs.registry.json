@@ -304,6 +304,20 @@
       "shadcnDark": "oklch(0.205 0 0)"
     },
     {
+      "id": "dl.background",
+      "kind": "token",
+      "var": "--dl-background",
+      "classic": "unset",
+      "default": "#ffffff",
+      "dark": "#090d17",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-background:"
+      },
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.145 0 0)"
+    },
+    {
       "id": "dl.dangerActionHoverBase",
       "kind": "token",
       "var": "--dl-danger-action-hover-base",
@@ -1821,6 +1835,39 @@
       "cobrandVar": "--fn-divider-gl"
     },
     {
+      "id": "drawer.paperWidth",
+      "kind": "token",
+      "var": "--vgk-drawer-paper-width",
+      "classic": "auto",
+      "default": "auto",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      },
+      "shadcn": "75vw"
+    },
+    {
+      "id": "drawer.paperMaxWidth",
+      "kind": "token",
+      "var": "--vgk-drawer-paper-max-width",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      },
+      "shadcn": "384px"
+    },
+    {
+      "id": "drawer.headerPadding",
+      "kind": "token",
+      "var": "--vgk-drawer-header-padding",
+      "classic": "8px 16px",
+      "default": "8px 16px",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
       "id": "drawer.paperShadow",
       "kind": "token",
       "var": "--vgk-drawer-paper-shadow",
@@ -1980,6 +2027,17 @@
         "file": "src/core/Modal/ModalRoot/ModalRoot.scss"
       },
       "shadcn": "50%"
+    },
+    {
+      "id": "modal.panelMaxWidth",
+      "kind": "token",
+      "var": "--vgk-modal-panel-max-width",
+      "classic": "100vw",
+      "default": "100vw",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "shadcn": "512px"
     },
     {
       "id": "modal.border",
@@ -4570,6 +4628,17 @@
       "shadcn": "solid"
     },
     {
+      "id": "dashboardCard.padding",
+      "kind": "token",
+      "var": "--vgk-dashboard-card-padding",
+      "classic": "16px 24px 24px 24px",
+      "default": "16px 24px 24px 24px",
+      "source": {
+        "file": "src/common/DashboardCard/DashboardCard.module.scss"
+      },
+      "shadcn": "24px"
+    },
+    {
       "id": "dashboardCard.radius",
       "kind": "token",
       "var": "--vgk-dashboard-card-radius",
@@ -4590,6 +4659,17 @@
         "file": "src/common/DashboardCard/DashboardCard.module.scss"
       },
       "shadcn": "var(--dl-line)"
+    },
+    {
+      "id": "hoverableCard.padding",
+      "kind": "token",
+      "var": "--vgk-hoverable-card-padding",
+      "classic": "20px",
+      "default": "20px",
+      "source": {
+        "file": "src/common/HoverableCard/HoverableCard.module.scss"
+      },
+      "shadcn": "24px"
     },
     {
       "id": "hoverableCard.radius",

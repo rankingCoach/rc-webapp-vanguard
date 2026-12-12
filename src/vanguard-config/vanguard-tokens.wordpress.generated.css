@@ -9,6 +9,7 @@
     --dl-fg-muted: light-dark(#506586, #b9c5d8);
     --dl-surface-variant: light-dark(#f2f5f9, #01040b);
     --dl-surface: light-dark(#ffffff, #18212f);
+    --dl-background: light-dark(#ffffff, #090d17);
     --dl-danger-action-hover-base: light-dark(#5c0a05, #ffece6);
     --dl-accent-rgb: var(--p500-rgb, 0, 106, 133);
     --dl-accent-strong-fallback: light-dark(#00495d, #6db3ff);
@@ -531,6 +532,7 @@
     --dl-fg-muted: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
     --dl-surface-variant: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
     --dl-surface: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+    --dl-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
     --dl-accent-rgb: 23, 23, 23;
     --dl-accent-strong: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
     --dl-ctl-radius: var(--buttons-border-radius, 0.5rem);
@@ -568,6 +570,9 @@
     --vgk-drawer-paper-radius: 0px;
     --vgk-drawer-inner-edge-width: 1px;
     --vgk-drawer-inner-edge-color: var(--dl-line);
+    --vgk-drawer-paper-width: 75vw;
+    --vgk-drawer-paper-max-width: 384px;
+    --vgk-drawer-header-padding: 16px;
     --vgk-drawer-paper-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --vgk-drawer-close-size: 24px;
     --vgk-drawer-close-radius: 2px;
@@ -575,6 +580,7 @@
     --vgk-drawer-close-hover-fill: var(--dl-tint);
     --vgk-drawer-close-icon-size: 16px;
     --vgk-modal-veil: 50%;
+    --vgk-modal-panel-max-width: 512px;
     --vgk-modal-border: 1px solid var(--dl-line);
     --vgk-modal-radius: var(--dl-r-lg);
     --vgk-modal-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -665,8 +671,10 @@
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
     --vgk-card-surfaces-border-style: solid;
+    --vgk-dashboard-card-padding: 24px;
     --vgk-dashboard-card-radius: var(--dl-r-xl);
     --vgk-dashboard-card-border-color: var(--dl-line);
+    --vgk-hoverable-card-padding: 24px;
     --vgk-hoverable-card-radius: var(--dl-r-xl);
     --vgk-hoverable-card-border-color: var(--dl-line);
     --vgk-review-card-radius: var(--dl-r-xl);

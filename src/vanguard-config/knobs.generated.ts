@@ -26,6 +26,7 @@ export type VanguardKnobId =
   | 'dl.fgMuted'
   | 'dl.surfaceVariant'
   | 'dl.surface'
+  | 'dl.background'
   | 'dl.dangerActionHoverBase'
   | 'dl.accentRgb'
   | 'dl.accentStrongFallback'
@@ -139,6 +140,9 @@ export type VanguardKnobId =
   | 'drawer.paperRadius'
   | 'drawer.innerEdgeWidth'
   | 'drawer.innerEdgeColor'
+  | 'drawer.paperWidth'
+  | 'drawer.paperMaxWidth'
+  | 'drawer.headerPadding'
   | 'drawer.paperShadow'
   | 'drawer.veil'
   | 'drawer.emptyCloseDisplay'
@@ -154,6 +158,7 @@ export type VanguardKnobId =
   | 'drawer.layoutHeaderDisplay'
   | 'drawer.managedContentPadding'
   | 'modal.veil'
+  | 'modal.panelMaxWidth'
   | 'modal.border'
   | 'modal.radius'
   | 'modal.shadow'
@@ -388,8 +393,10 @@ export type VanguardKnobId =
   | 'menu.paperRadius'
   | 'menu.paperShadow'
   | 'cardSurfaces.borderStyle'
+  | 'dashboardCard.padding'
   | 'dashboardCard.radius'
   | 'dashboardCard.borderColor'
+  | 'hoverableCard.padding'
   | 'hoverableCard.radius'
   | 'hoverableCard.borderColor'
   | 'reviewCard.radius'
@@ -658,6 +665,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.fgMuted': '--dl-fg-muted',
   'dl.surfaceVariant': '--dl-surface-variant',
   'dl.surface': '--dl-surface',
+  'dl.background': '--dl-background',
   'dl.dangerActionHoverBase': '--dl-danger-action-hover-base',
   'dl.accentRgb': '--dl-accent-rgb',
   'dl.accentStrongFallback': '--dl-accent-strong-fallback',
@@ -771,6 +779,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.paperRadius': '--vgk-drawer-paper-radius',
   'drawer.innerEdgeWidth': '--vgk-drawer-inner-edge-width',
   'drawer.innerEdgeColor': '--vgk-drawer-inner-edge-color',
+  'drawer.paperWidth': '--vgk-drawer-paper-width',
+  'drawer.paperMaxWidth': '--vgk-drawer-paper-max-width',
+  'drawer.headerPadding': '--vgk-drawer-header-padding',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
   'drawer.emptyCloseDisplay': '--vgk-drawer-empty-close-display',
@@ -786,6 +797,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.layoutHeaderDisplay': '--vgk-drawer-layout-header-display',
   'drawer.managedContentPadding': '--vgk-drawer-managed-content-padding',
   'modal.veil': '--vgk-modal-veil',
+  'modal.panelMaxWidth': '--vgk-modal-panel-max-width',
   'modal.border': '--vgk-modal-border',
   'modal.radius': '--vgk-modal-radius',
   'modal.shadow': '--vgk-modal-shadow',
@@ -1018,8 +1030,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
   'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
+  'dashboardCard.padding': '--vgk-dashboard-card-padding',
   'dashboardCard.radius': '--vgk-dashboard-card-radius',
   'dashboardCard.borderColor': '--vgk-dashboard-card-border-color',
+  'hoverableCard.padding': '--vgk-hoverable-card-padding',
   'hoverableCard.radius': '--vgk-hoverable-card-radius',
   'hoverableCard.borderColor': '--vgk-hoverable-card-border-color',
   'reviewCard.radius': '--vgk-review-card-radius',

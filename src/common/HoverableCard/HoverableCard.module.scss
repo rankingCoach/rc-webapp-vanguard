@@ -14,6 +14,10 @@
         @include design-language {
             padding: $x2_5;
         }
+
+        body[data-design-language]:where([data-design-language='shadcn']) & {
+            padding: var(--vgk-hoverable-card-padding, 20px);
+        }
     }
 
     .edit-button.edit-button {
