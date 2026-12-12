@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
@@ -50,6 +51,31 @@ export const SegmentedTrackAndFocus: Story = {
     await waitFor(() => {
       expect(getComputedStyle(days).boxShadow).toBe(getComputedStyle(canvas.getByTestId('ring')).boxShadow);
       expect(getComputedStyle(days).outlineStyle).toBe('solid');
+    });
+  },
+};
+
+export const HostlessDefaultFootprint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <ToggleButtonGroup aria-label="Footprint" value="days" exclusive>
+      <ToggleButton value="days">Days</ToggleButton>
+      <ToggleButton value="weeks">Weeks</ToggleButton>
+    </ToggleButtonGroup>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [active, inactive] = canvas.getAllByRole('button');
+    const read = () => [active, inactive].map((button) => {
+      const css = getComputedStyle(button);
+      return [css.height, css.lineHeight, css.backgroundColor];
+    });
+    const original = [['48.5px', '24.5px', 'rgba(0, 0, 0, 0.08)'], ['48.5px', '24.5px', 'rgba(0, 0, 0, 0)']];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: original,
+      designLanguageDark: original,
+      shadcnLight: [['36px', '20px', 'oklch(0.97 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
+      shadcnDark: [['36px', '20px', 'oklch(0.269 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
     });
   },
 };

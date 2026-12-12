@@ -1,4 +1,5 @@
 import { ChartLegendLine } from '@common/ChartLegendLine/ChartLegendLine';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { BarChart } from '../BarChart';
 import type { Story } from './_BarChart.default';
@@ -166,3 +167,44 @@ export const RepaintsOnSchemeChange: Story = {
     }
   },
 };
+
+const hostlessSeries = (scheme: 'light' | 'dark', resellerFourth?: string): Story => ({
+  globals: { theme: scheme },
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const restoreLook = designLanguage(undefined, scheme, 'shadcn')();
+    const styles = document.documentElement.style;
+    const fourth = '--sc-charts-04';
+    const previous = styles.getPropertyValue(fourth);
+    const priority = styles.getPropertyPriority(fourth);
+    if (resellerFourth) styles.setProperty(fourth, resellerFourth);
+    return () => {
+      if (previous) styles.setProperty(fourth, previous, priority);
+      else styles.removeProperty(fourth);
+      restoreLook();
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <BarChart
+      testId="hostless-chart"
+      series={[{ name: 'Visits', data: [25, 50, 75, 35, 40, 60] }]}
+      categories={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']}
+      showLegend={false}
+      showBigLegend={false}
+      customLegendItems={[]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const chart = within(canvasElement).getByTestId('hostless-chart');
+    await waitFor(() => expect([...chart.querySelectorAll('.apexcharts-bar-area')].map((bar) => getComputedStyle(bar).fill)).toEqual([
+      'rgba(142, 197, 255, 0.85)', 'rgba(43, 127, 255, 0.85)', 'rgba(21, 93, 252, 0.85)',
+      resellerFourth ? 'rgba(18, 52, 86, 0.85)' : 'rgba(20, 71, 230, 0.85)',
+      'rgba(25, 60, 184, 0.85)', 'rgba(142, 197, 255, 0.85)',
+    ]));
+  },
+});
+
+export const HostlessDefaultSeriesLight = hostlessSeries('light');
+export const HostlessDefaultSeriesDark = hostlessSeries('dark');
+export const HostlessSeriesWithResellerSlot = hostlessSeries('light', '#123456');

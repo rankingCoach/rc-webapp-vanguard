@@ -1,8 +1,8 @@
 import './Charts.scss';
 import { resolveCssVariable } from '@helpers/resolve-css-variables';
 
-const seriesColor = /^(--sc-charts-0[123](?:-rgb|-op10|-op50)?)$/;
-const seriesColorVar = /^var\(\s*(--sc-charts-0[123](?:-rgb|-op10|-op50)?)\s*\)$/;
+const seriesColor = /^(--sc-charts-(?:0[123](?:-rgb|-op10|-op50)?|0[4-9]|1[01]))$/;
+const seriesColorVar = /^var\(\s*(--sc-charts-(?:0[123](?:-rgb|-op10|-op50)?|0[4-9]|1[01]))\s*\)$/;
 
 const seriesToken = (color: string) => (seriesColor.exec(color) ?? seriesColorVar.exec(color))?.[1];
 const paletteToken = (token: string) => token.replace(/^--sc-charts-/, '--vanguard-chart-');
