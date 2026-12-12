@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { Slider } from './Slider';
 
 const meta = { title: 'Vanguard/Slider/Hostless rail', component: Slider } satisfies Meta<typeof Slider>;
@@ -63,5 +64,43 @@ export const PrimaryRail: Story = {
     const weights = readPresetStyles(() => getComputedStyle(markLabel).fontWeight);
     expect(weights.shadcnLight).toBe('500');
     expect(weights.shadcnDark).toBe('500');
+  },
+};
+
+export const ThumbHoverRing: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ width: 250 }}>
+      <div data-testid="single"><Slider value={40} min={0} max={100} /></div>
+      <div data-testid="range"><Slider value={[25, 75]} min={0} max={100} /></div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const thumbs = (name: string) => [...canvas.getByTestId(name).querySelectorAll<HTMLElement>('[data-slot=slider-thumb]')];
+    const [single] = thumbs('single');
+    const [first, second] = thumbs('range');
+    for (const thumb of [single, first, second]) thumb.style.transition = 'none';
+    const readShadows = () => readPresetStyles(() =>
+      [single, first, second].map((thumb) => getComputedStyle(thumb).boxShadow),
+    );
+    const resting = readShadows();
+    await userEvent.hover(single);
+    expect(single.matches(':hover')).toBe(true);
+    const singleHover = readShadows();
+    await userEvent.hover(second);
+    expect(second.matches(':hover')).toBe(true);
+    expect(first.matches(':hover')).toBe(false);
+    const rangeHover = readShadows();
+    for (const [scheme, color] of [
+      ['shadcnLight', 'oklch(0.708 0 0 / 0.5)'],
+      ['shadcnDark', 'oklch(0.556 0 0 / 0.5)'],
+    ] as const) {
+      const ring = color + ' 0px 0px 0px 4px';
+      expect.soft(singleHover[scheme]).toEqual([ring, ...resting[scheme].slice(1)]);
+      expect.soft(rangeHover[scheme]).toEqual([...resting[scheme].slice(0, 2), ring]);
+    }
+    expect(singleHover.designLanguageLight).toEqual(resting.designLanguageLight);
+    expect(rangeHover.designLanguageDark).toEqual(resting.designLanguageDark);
   },
 };
