@@ -6,8 +6,9 @@ import { createPortal } from 'react-dom';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { ModalHeader } from './Modalheader/ModalHeader';
-import { act, within } from '@testing-library/react';
+import { act, waitFor, within } from '@testing-library/react';
 import { ModalService } from './ModalService';
+import { ConfirmModal } from '../StandardModals/ConfirmModal/ConfirmModal';
 import { ModalPresentation } from './ModalRoot/ModalTransition/ModalPresentation';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
@@ -16,6 +17,58 @@ const CLOSE_BTN = 'modal-close-cta';
 afterEach(() => {
   cleanup();
   ModalService.__resetForTests();
+});
+
+describe('Modal dialog semantics', () => {
+  test('names the dialog after its visible header title and updates the relationship when the title changes', async () => {
+    const { rerender } = render(<Modal><ModalHeader title="Rename campaign" /></Modal>);
+    const dialog = appScreen.getByRole('dialog', { name: 'Rename campaign' });
+    const heading = within(dialog).getByRole('heading', { name: 'Rename campaign' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toHaveAttribute('aria-labelledby', heading.id);
+
+    rerender(<Modal><ModalHeader><h2>Other title</h2></ModalHeader></Modal>);
+    expect(await appScreen.findByRole('dialog', { name: 'Other title' })).toBe(dialog);
+
+    rerender(<Modal><p>Body only</p></Modal>);
+    await waitFor(() => expect(appScreen.getByRole('dialog', { name: 'Dialog' })).toBe(dialog));
+    expect(dialog).not.toHaveAttribute('aria-labelledby');
+  });
+
+  test('renders exactly one named dialog for a confirmation', () => {
+    render(<ConfirmModal title="Delete campaign" message="This cannot be undone." close={vi.fn()} />);
+    expect(appScreen.getByRole('dialog', { name: 'Delete campaign' })).toHaveAttribute('aria-modal', 'true');
+    expect(appScreen.getAllByRole('dialog')).toHaveLength(1);
+  });
+
+  test('renders explicit custom names in server HTML without generating a competing label', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(
+      <div>
+        <Modal aria-labelledby="custom-title"><h2 id="custom-title">Custom title</h2></Modal>
+        <Modal aria-label="Export report"><p>Body</p></Modal>
+      </div>,
+    );
+    document.body.append(container);
+    try {
+      expect(within(container).getByRole('dialog', { name: 'Custom title' })).toHaveAttribute('aria-labelledby', 'custom-title');
+      expect(within(container).getByRole('dialog', { name: 'Export report' })).toHaveAttribute('aria-modal', 'true');
+    } finally {
+      container.remove();
+    }
+  });
+
+  test('names nested dialogs independently without treating an inner heading as the outer title', () => {
+    render(
+      <Modal>
+        <Modal><h2>Nested form</h2></Modal>
+      </Modal>,
+    );
+    const outer = appScreen.getByRole('dialog', { name: 'Dialog' });
+    const inner = within(outer).getByRole('dialog', { name: 'Nested form' });
+    expect(inner).toHaveAttribute('aria-modal', 'true');
+    expect(appScreen.getAllByRole('dialog')).toHaveLength(2);
+  });
 });
 
 describe('nested service modals', () => {

@@ -18,10 +18,15 @@ import { modalLayoutCss } from './modal-layout';
 import { ModalResponse } from './ModalResponse';
 import { defaultModalPresentation, ModalPresentationContext } from './ModalPresentationContext';
 import { OverlayStackingService } from '../OverlayStacking/OverlayStackingService';
+import { useModalAccessibleName } from './use-modal-accessible-name';
 
 type Props = {
   children?: React.ReactNode;
   modalContentClassName?: string;
+  /** Accessible name for a titleless dialog or custom chrome. */
+  'aria-label'?: string;
+  /** Id of the visible title when the host owns the heading. */
+  'aria-labelledby'?: string;
   disableOutsideClick?: boolean;
   /**
    * Close handler owned by the modal. When provided, the modal renders its own
@@ -74,6 +79,12 @@ const getEscOwner = (token: symbol | undefined) =>
 export const Modal = (props: Props) => {
   const lifecycle = useContext(ModalLifecycleContext);
   const modalElement = useRef<HTMLDivElement>(null);
+  const panelElement = useRef<HTMLDivElement>(null);
+  const label = props['aria-label']?.trim();
+  const labelledBy = props['aria-labelledby']?.trim();
+  const explicitName = !!(label || labelledBy);
+  const automaticName = useModalAccessibleName(panelElement, explicitName);
+  const titleId = labelledBy || (explicitName ? undefined : automaticName.labelledBy);
   const { allowCompact, isCompact, modalId, stacked, active } = useContext(ModalPresentationContext);
   const {
     children,
@@ -255,6 +266,7 @@ export const Modal = (props: Props) => {
           onContentClick && onContentClick(e);
         }
       }}
+      ref={panelElement}
       className={classNames('modal-content', modalContentClassName)}
       style={getContentStyle()}
     >
@@ -280,6 +292,10 @@ export const Modal = (props: Props) => {
     <ModalPresentationContext.Provider value={defaultModalPresentation}>
     <div
       ref={modalElement}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-label={titleId ? label : label || automaticName.label || translationService.get(props.title || 'Dialog').value}
       onClick={(e) => {
         onOutsideClick && onOutsideClick(e);
         if (shouldCloseOnOutsideClick && onClose) {

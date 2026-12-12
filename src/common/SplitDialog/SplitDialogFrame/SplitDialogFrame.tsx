@@ -1,6 +1,6 @@
 import styles from './SplitDialogFrame.module.scss';
 import { classNames } from '@helpers/classNames';
-import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { SplitDialogHead } from '../SplitDialogHead/SplitDialogHead';
 import { SplitDialogSegment } from '../SplitDialogSegment/SplitDialogSegment';
 import { type SplitDialogStep } from '../SplitDialogSteps/SplitDialogSteps';
@@ -63,31 +63,13 @@ export const SplitDialogFrame = (props: SplitDialogFrameProps) => {
     children,
   } = props;
   const titleId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
   const [phoneView, setPhoneView] = useState<'form' | 'preview'>('form');
   const hasSteps = !!steps && steps.length > 0;
-
-  // Vanguard's Modal has no accessible name: name the dialog after the head's title, or the caller's name
-  useLayoutEffect(() => {
-    const dialog = rootRef.current?.closest('.rc-modal');
-    if (!dialog) {
-      return;
-    }
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    if (title && !hasSteps) {
-      dialog.setAttribute('aria-labelledby', titleId);
-      dialog.removeAttribute('aria-label');
-    } else if (accessibleName) {
-      dialog.setAttribute('aria-label', accessibleName);
-      dialog.removeAttribute('aria-labelledby');
-    }
-  }, [title, hasSteps, accessibleName, titleId]);
 
   return (
     <div
       data-slot="split-dialog"
-      ref={rootRef}
+      data-modal-label={title && !hasSteps ? undefined : accessibleName}
       data-testid={testId}
       className={classNames('design-language-split-dialog', styles.frame)}
     >
