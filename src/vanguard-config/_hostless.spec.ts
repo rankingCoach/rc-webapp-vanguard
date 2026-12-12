@@ -752,14 +752,25 @@ const debtOf = (
   // KEYFRAMES: a global sheet's @keyframes step runs only on elements whose animation names it. Unreachable in the
   // default look when no script names it and every default-look rule naming it is overridden (animation-name, or the
   // shorthand) by one that names something else. A module sheet's keyframes are exported: not modeled.
-  const animationNames = (value: string) => value.split(/[\s,]+/);
+  const animationNames = (value: string) => value.split(/[\s,()]+/);
+  // R1-28 F2: a name can arrive through a custom property. A var() in a default-look animation value is known only when
+  // its whole chain is Vanguard-defined; a custom property whose value names N anywhere makes N reachable.
+  const knownVar = (name: string, seen = new Set<string>()): boolean => {
+    if (seen.has(name)) return true;
+    seen.add(name);
+    const found = defs.get(name) ?? [];
+    return found.length > 0 && found.every((d) => varCalls(d.value).every((c) => knownVar(c.name, seen)));
+  };
   const unreachable = (name: string) => {
     if (!scripts) return false;
     const word = new RegExp(`(^|[^\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\w-]|$)`);
     if (scripts.some((text) => word.test(text))) return false;
+    if ([...defs.values()].flat().some((d) => animationNames(d.value).includes(name))) return false;
     const isAnimation = (e: Entry) => e.prop === 'animation-name' || e.prop === 'animation';
-    const users = entries.filter((e) => isAnimation(e) && !e.keyframes && animationNames(e.value).includes(name));
-    const others = entries.filter((e) => isAnimation(e) && !e.keyframes && !animationNames(e.value).includes(name));
+    const animations = entries.filter((e) => isAnimation(e) && !e.keyframes);
+    if (animations.some((e) => !varCalls(e.value).every((c) => knownVar(c.name)))) return false;
+    const users = animations.filter((e) => animationNames(e.value).includes(name));
+    const others = animations.filter((e) => !animationNames(e.value).includes(name));
     return users.every((u) =>
       coveredBy(
         u,
@@ -1361,6 +1372,121 @@ describe('hostless fixtures', () => {
         'src/s.scss :: .x :: fill :: --light-gap',
       ].sort(),
     );
+  });
+
+  describe('R1-28 F2: counterexamples to the new proofs stay debt', () => {
+    const rowsOf = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
+      const tsx = scanTsx(files);
+      return [
+        ...debtOf(
+          sheets,
+          definitionsOf(sheets),
+          tsx.runtime,
+          tsx.reads,
+          INHERITS,
+          ALWAYS_INSIDE,
+          scripts,
+          childClassesOf(files),
+        ).keys(),
+      ].sort();
+    };
+
+    test('render-fn placement: a portal imported under another name still moves the JSX out', () => {
+      const sheet = { file: 'src/p/P.module.scss', css: `.frame { --sample-ink: red; }` };
+      const text = `import styles from './P.module.scss';
+        import { createPortal as teleport } from 'react-dom';
+        import * as Dom from 'react-dom';
+        export const P = () => {
+          const renderRow = () => <span style={{ color: 'var(--sample-ink)' }} />;
+          const renderCell = () => <i style={{ borderColor: 'var(--sample-ink)' }} />;
+          return (
+            <div className={styles.frame}>
+              {teleport(<section>{renderRow()}</section>, document.body)}
+              {Dom.createPortal(<section>{renderCell()}</section>, document.body)}
+            </div>
+          );
+        };`;
+      expect(rowsOf([sheet], [{ file: 'src/p/P.tsx', text }])).toEqual([
+        'src/p/P.tsx :: style :: borderColor :: --sample-ink',
+        'src/p/P.tsx :: style :: color :: --sample-ink',
+      ]);
+    });
+
+    test('KEYFRAMES: an animation name supplied through a custom property keeps the step reachable', () => {
+      const css = `@keyframes pulse { to { color: var(--host-ink); } }
+        .pulse { --animation-name: pulse; animation: var(--animation-name) 1s; }`;
+      expect(rowsOf([{ file: 'src/g.scss', css }])).toEqual(['src/g.scss :: to :: color :: --host-ink']);
+      // a var() in animation whose Vanguard definitions never name it, and a name only in a fallback
+      const other = `@keyframes pulse { to { color: var(--host-ink); } }
+        .x { --n: spin; animation: var(--n) 1s; }`;
+      expect(rowsOf([{ file: 'src/g.scss', css: other }])).toEqual([]);
+      const fallback = `@keyframes pulse { to { color: var(--host-ink); } } .x { animation: var(--host-anim, pulse) 1s; }`;
+      expect(rowsOf([{ file: 'src/g.scss', css: fallback }])).toEqual(['src/g.scss :: to :: color :: --host-ink']);
+      const hostVar = `@keyframes pulse { to { color: var(--host-ink); } } .x { animation-name: var(--host-anim); }`;
+      expect(rowsOf([{ file: 'src/g.scss', css: hostVar }])).toEqual(['src/g.scss :: to :: color :: --host-ink']);
+    });
+
+    test('DEAD_CHILD: `composes` puts B on the child, so `.a > .b` stays debt', () => {
+      const file = 'src/k/K.module.scss';
+      const tsx = {
+        file: 'src/k/K.tsx',
+        text: `import styles from './K.module.scss';
+          export const K = () => <div className={styles.a}><span className={styles.derived} /></div>;`,
+      };
+      const row = 'src/k/K.module.scss :: .a > .b :: color :: --host-ink';
+      expect(rowsOf([{ file, css: '.a > .b { color: var(--host-ink); } .derived { composes: b; }' }], [tsx])).toEqual([
+        row,
+      ]);
+      // composed from another sheet
+      expect(
+        rowsOf(
+          [
+            { file, css: '.a > .b { color: var(--host-ink); } .derived { color: red; }' },
+            { file: 'src/m/M.module.scss', css: ".m { composes: b from '../k/K.module.scss'; }" },
+          ],
+          [tsx],
+        ),
+      ).toEqual([row]);
+    });
+
+    test('PROVEN_BY_STORY: an empty play, or `play:` only in a comment, proves nothing', () => {
+      const proof = {
+        row: 'src/s/S.tsx :: style :: backgroundColor :: --s-fill',
+        story: 'src/s/_S.stories.tsx',
+        play: 'Paint',
+      };
+      const problems = (text: string) => storyProofProblems([proof], () => text);
+      const bad = [
+        'export const Paint: Story = { render: () => null, play: async () => {} };',
+        'export const Paint: Story = { render: () => null, // play: async () => { expect(1) }\n};',
+        'export const Paint: Story = { play: async () => { expect(1).toBe(1); } };',
+        "export const Other: Story = { play: async ({ c }) => { expect(getComputedStyle(c).backgroundColor).toBe('x'); } };\nexport const Paint = {};",
+      ];
+      for (const text of bad) expect(problems(text), text).toHaveLength(1);
+      const good = [
+        "export const Paint: Story = { play: async ({ c }) => { const s = getComputedStyle(c); expect(s.getPropertyValue('--s-fill')).not.toBe(''); } };",
+        "export const Paint: Story = { play: ({ c }) => { const p = { fill: getComputedStyle(c).backgroundColor }; expect.soft(p.fill).not.toBe('x'); } };",
+        "export const Paint: Story = { async play({ c }) { const token = getComputedStyle(c).getPropertyValue('--s-fill'); expect(token).toBeTruthy(); } };",
+      ];
+      for (const text of good) expect(problems(text), text).toEqual([]);
+    });
+
+    test('look-hook guard: a `let` flag that is reassigned proves nothing', () => {
+      const text = `import { useIsDefaultVanguardLook, useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+        export const S = ({ enabled }) => {
+          let useOverlay = useIsDefaultVanguardLook();
+          useOverlay = useOverlay && enabled;
+          let dl = useHasDesignLanguageAttribute();
+          const fixed = useHasDesignLanguageAttribute();
+          return <div style={{ color: useOverlay ? 'red' : 'var(--host-ink)',
+            background: dl ? 'red' : 'var(--host-bg)', borderColor: fixed ? 'red' : 'var(--host-line)' }} />;
+        };`;
+      // an unreassigned let is still not a const binding
+      expect(rowsOf([], [{ file: 'src/s.tsx', text }])).toEqual([
+        'src/s.tsx :: style :: background :: --host-bg',
+        'src/s.tsx :: style :: color :: --host-ink',
+      ]);
+    });
   });
 
   describe('R1-27 F4: counterexamples to the reach models stay debt', () => {
@@ -2076,9 +2202,21 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       const inner: ClassScope[] = [classesOf(open)];
       const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
       let top: ts.Node = self;
-      for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
-        // a portal moves its JSX out of the lexical ancestors
-        if (ts.isCallExpression(n) && /(^|\.)createPortal$/.test(n.expression.getText(source))) break;
+      for (
+        let prev: ts.Node = self, n: ts.Node | undefined = self.parent;
+        n && !ts.isSourceFile(n);
+        prev = n, n = n.parent
+      ) {
+        // a portal moves its JSX out of the lexical ancestors. R1-28 F2: matched by position, not spelling: JSX handed
+        // to any call as a value argument (`createPortal as teleport`, `Dom.createPortal`, a wrapper) has an unknown
+        // place. A callback argument (`.map(() => jsx)`) is not a value and stays transparent.
+        if (
+          ts.isCallExpression(n) &&
+          n.arguments.some((arg) => arg === prev) &&
+          !ts.isArrowFunction(prev) &&
+          !ts.isFunctionExpression(prev)
+        )
+          break;
         // a local render function's returned JSX sits where its one call, a JSX child `{render()}`, sits
         // (any other function stays lexically transparent, e.g. a `.map` callback among JSX children, as before)
         const call = ts.isFunctionLike(n) ? renderCallOf(n as ts.SignatureDeclaration, top) : undefined;
