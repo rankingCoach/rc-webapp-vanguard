@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Tabs } from './Tabs';
 
 const meta = {
@@ -94,5 +94,48 @@ export const FloatingPresetGeometry: Story = {
       shadcnLight: shadcn,
       shadcnDark: shadcn,
     });
+  },
+};
+
+export const HostlessTabPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: ({ tabs, value }) => (
+    <>
+      <div data-testid="highlight-tabs"><Tabs tabs={tabs} value={value} theme="highlight" /></div>
+      <div data-testid="underline-tabs"><Tabs tabs={tabs} value={value} theme="underline" /></div>
+      <div data-testid="floating-tabs"><Tabs tabs={tabs} value={value} theme="floating" /></div>
+      <div data-testid="reseller-tabs" style={{ '--fn-fg-cta': '#123456', '--fn-bg-cta': '#654321' } as CSSProperties}>
+        <Tabs tabs={tabs} value={value} theme="underline" />
+      </div>
+      <span data-testid="highlight-reference" style={{ backgroundColor: 'color-mix(in srgb, var(--dl-accent) 10%, transparent)' }} />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const variant = (name: string) => within(canvas.getByTestId(`${name}-tabs`));
+    const selected = (name: string) => variant(name).getByRole('tab', { selected: true });
+    const measure = () => {
+      const highlight = getComputedStyle(selected('highlight'));
+      const underline = getComputedStyle(selected('underline'));
+      const reseller = getComputedStyle(selected('reseller'));
+      return {
+        selected: [highlight.color, underline.color],
+        selectedLabel: getComputedStyle(variant('underline').getByText('Overview')).color,
+        inactiveLabel: getComputedStyle(variant('underline').getByText('Details')).color,
+        floatingInactive: getComputedStyle(variant('floating').getByText('Details')).color,
+        fill: highlight.backgroundColor === getComputedStyle(canvas.getByTestId('highlight-reference')).backgroundColor,
+        line: [underline.borderBottomWidth, underline.borderBottomColor],
+        reseller: [reseller.borderBottomWidth, reseller.borderBottomColor, getComputedStyle(variant('reseller').getByText('Overview')).color],
+      };
+    };
+    const observed = readPresetStyles(measure);
+    const fallback = (accent: string, muted: string) => ({
+      selected: [accent, accent], selectedLabel: accent, inactiveLabel: muted, floatingInactive: muted,
+      fill: true, line: ['2px', accent], reseller: ['2px', 'rgb(101, 67, 33)', 'rgb(18, 52, 86)'],
+    });
+    expect(observed.designLanguageLight.selected).toEqual(['rgb(25, 118, 210)', 'rgb(25, 118, 210)']);
+    expect(observed.designLanguageDark.selected).toEqual(observed.designLanguageLight.selected);
+    expect(observed.shadcnLight).toEqual(fallback('oklch(0.205 0 0)', 'oklch(0.556 0 0)'));
+    expect(observed.shadcnDark).toEqual(fallback('oklch(0.922 0 0)', 'oklch(0.708 0 0)'));
   },
 };

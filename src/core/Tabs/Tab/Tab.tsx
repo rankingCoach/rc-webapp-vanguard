@@ -111,8 +111,10 @@ export const Tab = (props: TabProps & InternalTabProps) => {
   // Floating: the selected tab is a muted inverted + onDark button, the others plain muted buttons
   const floatingLabelColor = selected
     ? 'var(--button-muted-inverted-on-dark-text-color, #263349)'
-    : 'var(--button-muted-text-color, #263349)';
-  const defaultLabelColor = selected ? 'var(--fn-fg-cta)' : 'var(--fn-fg)';
+    : 'var(--button-muted-text-color, var(--vanguard-tabs-muted-ink, #263349))';
+  const defaultLabelColor = selected
+    ? 'var(--fn-fg-cta, var(--vanguard-tabs-accent-ink))'
+    : 'var(--fn-fg, var(--vanguard-tabs-muted-ink))';
   const labelColor = isFloating ? floatingLabelColor : defaultLabelColor;
   const selectedLabelStyle = isFloating && selected && designLanguage ? {
     style: {

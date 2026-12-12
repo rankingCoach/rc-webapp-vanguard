@@ -14,7 +14,8 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   color: rgba(0, 0, 0, 0.87);
 
   @include dl.design-language {
-    background-color: var(--fn-bg-surface, var(--dl-surface));
+    // The legacy light paper stays white; the dark popup keeps its themed surface.
+    background-color: light-dark(var(--dl-surface), var(--fn-bg-surface, var(--dl-surface)));
     color: var(--fn-fg, var(--dl-fg));
 
     :global([data-slot='date-calendar']) {
@@ -143,9 +144,9 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper {
+  background-color: var(--fn-bg-surface, var(--dl-surface));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
-  // The legacy DatePicker paper marks these properties important.
+  // The legacy DatePicker paper marks the radius important.
   border-radius: var(--dl-r-md) !important;
-  box-shadow: var(--dl-sh-pop) !important;
   padding: 16px;
 }

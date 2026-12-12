@@ -52,6 +52,7 @@
     "button.ghostInk",
     "button.hoverIconGrow",
     "button.iconPosition",
+    "button.invertedInk",
     "button.labelLineHeight",
     "button.labelSize",
     "button.largeHeight",
@@ -289,7 +290,9 @@
     "drawer.closeRight",
     "drawer.closeSize",
     "drawer.closeTop",
+    "drawer.descriptionLineHeight",
     "drawer.emptyCloseDisplay",
+    "drawer.headerGap",
     "drawer.headerPadding",
     "drawer.innerEdgeColor",
     "drawer.innerEdgeWidth",
@@ -300,6 +303,9 @@
     "drawer.paperRadius",
     "drawer.paperShadow",
     "drawer.paperWidth",
+    "drawer.titleLineHeight",
+    "drawer.titleSize",
+    "drawer.titleWeight",
     "drawer.veil",
     "editModal.bodyChildInset",
     "errorModal.codeColor",
@@ -658,7 +664,11 @@
     "toggleButtonGroup.trackFill",
     "toggleButtonGroup.trackPadding",
     "toggleButtonGroup.trackRadius",
-    "toggleButtonGroup.trackShadow"
+    "toggleButtonGroup.trackShadow",
+    "tooltip.labelLineHeight",
+    "tooltip.labelSize",
+    "tooltip.labelWeight",
+    "tooltip.padding"
   ],
   "removed": {}
 }

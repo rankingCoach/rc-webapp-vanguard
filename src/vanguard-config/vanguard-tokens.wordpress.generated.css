@@ -551,6 +551,7 @@
     --dl-sh-ctl: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --dl-sh-ctl-hov: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --dl-sh-field: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --dl-pop-shadow-color: #000000;
     --dl-sh-pop: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     --dl-sh-cta: none;
     --dl-overlay-color: oklch(0 0 0);
@@ -579,6 +580,11 @@
     --vgk-drawer-paper-width: 75vw;
     --vgk-drawer-paper-max-width: 384px;
     --vgk-drawer-header-padding: 16px;
+    --vgk-drawer-header-gap: 6px;
+    --vgk-drawer-title-size: 16px;
+    --vgk-drawer-title-line-height: 24px;
+    --vgk-drawer-title-weight: 600;
+    --vgk-drawer-description-line-height: 20px;
     --vgk-drawer-paper-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --vgk-drawer-close-size: 24px;
     --vgk-drawer-close-radius: 2px;
@@ -649,6 +655,7 @@
     --vgk-button-primary-fill: var(--dl-accent);
     --vgk-button-primary-hover-fill: color-mix(in oklab, var(--dl-accent) 90%, transparent);
     --vgk-button-primary-ink: var(--dl-accent-on);
+    --vgk-button-inverted-ink: light-dark(var(--dl-accent), var(--dl-accent-on));
     --vgk-button-primary-hover-ink: var(--dl-accent-on);
     --vgk-button-outline-fill: var(--dl-input-fill);
     --vgk-button-outline-hover-fill: light-dark(oklch(0.97 0 0), oklch(1 0 0 / 7.5%));
@@ -835,6 +842,10 @@
     --vgk-radio-button-checked-hover-color: var(--dl-accent);
     --vgk-overlay-surfaces-border-color: var(--dl-line);
     --vgk-popover-radius: var(--dl-r-md);
+    --vgk-tooltip-padding: 0.375rem 0.75rem;
+    --vgk-tooltip-label-size: 0.75rem;
+    --vgk-tooltip-label-line-height: 1rem;
+    --vgk-tooltip-label-weight: 400;
     --vgk-popover-padding: 16px;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
