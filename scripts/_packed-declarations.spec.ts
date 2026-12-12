@@ -61,6 +61,24 @@ test('release preflight rejects missing builds and input changes before attempti
 
     fs.unlinkSync(path.join(project, source));
     expect(check()).toContain('Stale declaration build: dist ');
+
+    // r1-review-24 F8: the build reads the (git-ignored) local .vanguardrc through scripts/vanguard-config.js, e.g.
+    // `buildOptions.minify` in vite.config.lib.ts; changing either changes the built bundles
+    const rebuildBoth = () => {
+      record('dist');
+      record('dist-wordpress');
+      expect(check()).toContain('reached-packing');
+    };
+    write('.gitignore', '.vanguardrc\n');
+    rebuildBoth();
+    write('.vanguardrc', '{"buildOptions":{"minify":false}}');
+    expect(check()).toContain('Stale declaration build: dist ');
+    rebuildBoth();
+    fs.unlinkSync(path.join(project, '.vanguardrc'));
+    expect(check()).toContain('Stale declaration build: dist ');
+    rebuildBoth();
+    write('scripts/vanguard-config.js', 'module.exports = class VanguardConfig {};');
+    expect(check()).toContain('Stale declaration build: dist ');
   } finally {
     fs.rmSync(project, { recursive: true, force: true });
   }
