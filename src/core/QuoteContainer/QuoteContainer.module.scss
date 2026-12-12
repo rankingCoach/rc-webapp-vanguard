@@ -27,3 +27,7 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .quoteContainer .quoteMarks svg path {
+  fill: rc_transparent(--fn-fg-light, 0.5, var(--dl-fg-muted));
+}

@@ -1,3 +1,9 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
+import styles from './BusinessDirectoriesCard.module.scss';
+import collapsibleStyles from './DirectoriesCardCollapsible.module.scss';
+import { DirectoriesExtendedNetwork } from './DirectoriesExtendedNetwork';
+import { DirectoriesCardCollapsible } from './DirectoriesCardCollapsible';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -78,5 +84,40 @@ export const DesignLanguage: Story = {
     await expect(args.onOpenListing).toHaveBeenCalledOnce();
     await userEvent.click(canvas.getByRole('button', { name: 'View extended network' }));
     await expect(args.onShowPartners).toHaveBeenCalledOnce();
+  },
+};
+
+export const HostlessDirectoryCardPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <>
+      <BusinessDirectoriesCard {...args} layout="panel" />
+      <DirectoriesCardCollapsible {...args} status="publishing" pendingVerdict="overdue" hideBorder />
+      <DirectoriesExtendedNetwork partners={[{ alias: 'one', name: 'Partner One', icon: '' }]} onOpen={fn()} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Show directory details' }));
+    const divider = canvasElement.querySelector(`.${collapsibleStyles.cardBorder}`)!;
+    const card = canvasElement.querySelector(`.${styles.container}`)!;
+    const network = canvas.getByRole('button', { name: 'View extended network' });
+    const warning = canvas.getByText('Longer than usual — we will check with our sync partner');
+    network.style.transition = 'none';
+    await browserInput.hover(network);
+    const paints = readPresetStyles(() => ({
+      card: getComputedStyle(card).backgroundColor,
+      divider: getComputedStyle(divider).borderBottomWidth,
+      hover: getComputedStyle(network).backgroundColor,
+      warning: getComputedStyle(warning).color,
+    }));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(paints[scheme].card).not.toBe('rgba(0, 0, 0, 0)');
+      expect(paints[scheme].divider).toBe('2px');
+      expect(paints[scheme].hover).not.toBe('rgba(0, 0, 0, 0)');
+    }
+    expect(paints.shadcnLight.card).not.toBe(paints.shadcnDark.card);
+    expect(paints.shadcnLight.warning).toBe('rgb(154, 88, 6)');
+    expect(paints.shadcnDark.warning).toBe('rgb(239, 135, 0)');
   },
 };

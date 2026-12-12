@@ -110,3 +110,20 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .title,
+  .card-title {
+    color: var(--fn-fg, var(--dl-fg)) !important;
+  }
+
+  .design-language-card :global {
+    thead th.vanguard-table-cell .rc-text {
+      color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+    }
+
+    tbody td .rc-text {
+      color: var(--fn-fg, var(--dl-fg)) !important;
+    }
+  }
+}

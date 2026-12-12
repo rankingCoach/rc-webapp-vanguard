@@ -66,10 +66,10 @@ export const OrderSummary = (props: OrderSummaryProps) => {
                 </div>
                 {orderItem.discount && orderItem.type == 'subscription' ? (
                   <div className={classNames(styles.orderSummaryItem)}>
-                    <Text fontWeight={FontWeights.regular} color={'--s500'}>
+                    <Text fontWeight={FontWeights.regular} color={'var(--s500, var(--order-summary-discount-ink))'}>
                       {orderItem.discount?.name}
                     </Text>
-                    <Text fontWeight={FontWeights.regular} color={'--s500'} translate={false}>
+                    <Text fontWeight={FontWeights.regular} color={'var(--s500, var(--order-summary-discount-ink))'} translate={false}>
                       {orderItem.discount.priceWithDiscount}
                     </Text>
                   </div>

@@ -45,7 +45,7 @@ export const RatingStarsAndProgressBar = (props: RatingStarsAndProgressBarProps)
       <Text
         type={TextTypes.textCaption}
         className={classNames(styles.ratingsNumber)}
-        color={'--n600'}
+        color={'var(--n600, var(--vanguard-text-muted))'}
         translate={false}
       >
         {ratingsNumber}

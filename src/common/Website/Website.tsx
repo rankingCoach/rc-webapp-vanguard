@@ -1,6 +1,7 @@
 import { EditableCard } from '@common/EditableCard/EditableCard';
 import { GeneratedWithAIPill } from '@common/GeneratedWithAIPill/GeneratedWithAIPill';
 import { TextIcon } from '@common/TextIcon/TextIcon';
+import { hostWritingStyle, translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -14,7 +15,9 @@ export interface WebsiteProps {
   title: string;
   editLabel: string;
   addLabel: string;
+  /** Translation key for showing the website preview. */
   showPreviewLabel: string;
+  /** Translation key for hiding the website preview. */
   hidePreviewLabel: string;
   domainName?: string;
   cmsName?: string;
@@ -39,7 +42,7 @@ export const Website = ({
   if (!domainName && isSummary) return null;
 
   const preview = isSummary && previewVisible ? renderScreenshot : undefined;
-  const previewLabel = previewVisible ? hidePreviewLabel : showPreviewLabel;
+  const previewLabelKey = previewVisible ? hidePreviewLabel : showPreviewLabel;
   const iconColor = isSummary ? 'var(--p500, var(--dl-accent, #006a85))' : 'var(--fn-fg-lightest, var(--dl-fg-muted, GrayText))';
 
   return (
@@ -58,13 +61,13 @@ export const Website = ({
       actionBtns={isSummary && (
         <>
           {!preview && !isMobile && securityBadge}
-          <Popover message={previewLabel}>
+          <Popover message={previewLabelKey}>
             <Button
               testId="show-website-preview-button"
               size={ButtonSizes.medium}
               type={ButtonTypes.default}
               icon={previewVisible ? IconNames.visibilityOff : IconNames.visibility}
-              ariaLabel={previewLabel}
+              ariaLabel={translationService.get(previewLabelKey, undefined, 'one', hostWritingStyle()).value}
               onClick={(event) => {
                 event.stopPropagation();
                 setPreviewVisible((visible) => !visible);

@@ -11,6 +11,10 @@
   border-bottom-right-radius: $x1;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .bodyPlaceholder {
+  background: var(--fn-bg, var(--dl-background));
+}
+
 // JUMP page paddings becomes 0 on small devices
 @media (max-width: 480px) {
   .headerPlaceholder,

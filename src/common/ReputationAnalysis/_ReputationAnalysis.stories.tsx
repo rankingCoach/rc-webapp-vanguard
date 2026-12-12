@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { ReputationAnalysis } from './ReputationAnalysis';
+import styles from './ReputationAnalysis.module.scss';
 
 const meta = {
   title: 'Components/ReputationAnalysis',
@@ -35,4 +37,21 @@ export const DesignLanguage: Story = {
   beforeEach: look(true),
   globals: { theme: 'dark' },
   args: { layout: 'cards', onViewInsights: fn() },
+};
+
+export const HostlessTitlePaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>(`.${styles.container}`)!;
+    const title = root.querySelector(`.${styles.title}`)!;
+    const read = () => getComputedStyle(title).backgroundImage;
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toContain('oklch(0.145 0 0) 2.85%, oklch(0.556 0 0) 98.54%');
+    expect(paint.shadcnDark).toContain('oklch(0.985 0 0) 2.85%, oklch(0.708 0 0) 98.54%');
+    root.style.setProperty('--fn-fg', '#123456');
+    root.style.setProperty('--fn-fg-lightest', '#234567');
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toBe(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toBe(hosted.designLanguageDark);
+  },
 };

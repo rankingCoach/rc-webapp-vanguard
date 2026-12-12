@@ -214,7 +214,7 @@ export const HostlessPanelPaint: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => <Harness initial="adjust" />,
   play: async ({ canvasElement }) => {
-    const { main } = layers(canvasElement);
+    const { main, panel } = layers(canvasElement);
     const find = (name: string) => canvasElement.querySelector<HTMLElement>(`.${name}`)!;
     const writing = canvasElement.querySelectorAll(`.${styles.container}`)[0];
     const dropdown = find(styles.dropdown);
@@ -250,5 +250,19 @@ export const HostlessPanelPaint: Story = {
     expect(paints.shadcnLight.boxes[0].backgroundColor).not.toBe(paints.shadcnDark.boxes[0].backgroundColor);
     expect(paints.shadcnLight.text[1]).toBe('oklch(0.556 0 0)');
     expect(paints.shadcnDark.text[1]).toBe('oklch(0.708 0 0)');
+
+    const host = panel.parentElement!;
+    const hostTokens = { '--a1500': '#123456', '--n400': '#234567', '--n500': '#345678' };
+    for (const [token, value] of Object.entries(hostTokens)) host.style.setProperty(token, value);
+    try {
+      const hostedInk = readPresetStyles(() =>
+        [writingLabel, escapeLabel, adjustItem].map((element) => getComputedStyle(element).color),
+      );
+      for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+        expect(hostedInk[scheme]).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103)', 'rgb(52, 86, 120)']);
+      }
+    } finally {
+      for (const token of Object.keys(hostTokens)) host.style.removeProperty(token);
+    }
   },
 };

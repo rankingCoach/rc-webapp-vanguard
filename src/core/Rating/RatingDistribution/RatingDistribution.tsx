@@ -56,7 +56,7 @@ export const RatingDistribution = (props: RatingDistributionProps) => {
         <Render if={showTotalNumberOfRatings}>
           <Text
             type={TextTypes.textHelp}
-            color={'--n400'}
+            color={'var(--n400, var(--vanguard-text-muted))'}
             testId={'TotalNumberOfRatings_testId'}
             replacements={{ total_number_of_ratings: totalRatingValues.totalNumberOfRatings }}
           >

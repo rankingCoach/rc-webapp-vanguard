@@ -130,7 +130,7 @@ export const ModalStepper = (props: ModalStepperProps) => {
         </ModalBody>
         <div ref={ref} className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}>
           <div style={{ padding: '16px 32px 32px 32px' }} className={styles.bottomStepperSteps}>
-            <Text color={'--n400'} translate={false}>
+            <Text color={'var(--n400, var(--vanguard-text-muted))'} translate={false}>
               {activeStepInStepper}/{innerVisibleSteps.length}
             </Text>
           </div>
