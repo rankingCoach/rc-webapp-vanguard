@@ -1,10 +1,6 @@
 {
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
-    "src/app-loaders/load-component/root-components.scss :: .MuiAutocomplete-paper :: background :: --fn-bg-surface",
-    "src/app-loaders/load-component/root-components.scss :: .MuiAutocomplete-paper :: box-shadow :: --fn-shadow",
-    "src/app-loaders/load-component/root-components.scss :: .MuiMenu-root > .MuiPaper-root :: background :: --fn-bg-surface",
-    "src/app-loaders/load-component/root-components.scss :: .MuiMenu-root > .MuiPaper-root :: box-shadow :: --fn-shadow",
     "src/common/AgentShaderBackground/AgentShaderBackground.module.scss :: .fadeRoot::after :: background :: --ado-chat-background-rgb",
     "src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss :: .card :: background-color :: --fn-bg",
     "src/common/AiVisibilityOverallCard/AiVisibilityOverallCard.tsx :: style :: color :: --fn-bg",
