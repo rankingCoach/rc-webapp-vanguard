@@ -1,10 +1,10 @@
 import { expect, fn, waitFor, within } from 'storybook/test';
-import { renderInBox, SAMPLE_EDITOR_URL, Story } from './_WebsitePreview.default';
+import { renderInBox, SAMPLE_SAME_ORIGIN_EDITOR_URL, Story } from './_WebsitePreview.default';
 
 /** The framed page carries no editor bridge: the handshake gives up, the preview is view-only and the mode switch is gone. */
 export const HandshakeFailed: Story = {
   args: {
-    editorUrl: SAMPLE_EDITOR_URL,
+    editorUrl: SAMPLE_SAME_ORIGIN_EDITOR_URL,
     handshakeTimeoutMs: 100,
     onStatusChange: fn(),
   },
