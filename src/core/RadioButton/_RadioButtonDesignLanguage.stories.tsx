@@ -128,3 +128,57 @@ export const HostlessDialShadowAndFocus: Story = {
     }
   },
 };
+
+export const HostlessVariantPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div id="radio-variant-paint">
+      <style>{'#radio-variant-paint *::before, #radio-variant-paint *::after { transition: none }'}</style>
+      <RadioButton {...common} inputName="bordered" value="bordered" labelText="Bordered" theme="bordered" checked={false} />
+      <RadioButton {...common} inputName="on" value="on" labelText="Success checked" theme="success" />
+      <RadioButton {...common} inputName="off" value="off" labelText="Success unchecked" theme="success" checked={false} />
+      <RadioButton {...common} inputName="disabled" value="disabled" labelText="Success disabled" theme="success" checked={false} disabled />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = (name: string) => canvas.getByText(name).closest('.RadioButton-label-text, .RadioButton-label-text-success')!;
+    const read = () => {
+      const bordered = label('Bordered');
+      const checked = label('Success checked');
+      const unchecked = getComputedStyle(label('Success unchecked'), '::before');
+      const disabled = getComputedStyle(label('Success disabled'), '::before');
+      const checkmark = getComputedStyle(checked, '::after');
+      const checkedTile = getComputedStyle(checked.closest('[data-slot="radio-button"]')!);
+      return {
+        bordered: [getComputedStyle(bordered.closest('[data-slot="radio-button"]')!).borderTopColor,
+          getComputedStyle(bordered, '::before').backgroundColor],
+        checked: [checkedTile.borderTopColor, checkmark.borderBottomColor, checkmark.borderRightColor],
+        checkedTile: checkedTile.backgroundColor,
+        checkedDot: getComputedStyle(checked, '::before').backgroundColor,
+        unchecked: [unchecked.backgroundColor, unchecked.borderTopColor],
+        disabled: [disabled.backgroundColor, disabled.borderTopColor],
+      };
+    };
+    const paint = readPresetStyles(read);
+    for (const [actual, surface, variant, line, success] of [
+      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)', 'oklch(0.922 0 0)', 'rgb(19, 122, 42)'],
+      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)', 'rgb(54, 195, 79)'],
+    ] as const) {
+      expect(actual.bordered).toEqual([line, surface]);
+      expect(actual.checked).toEqual([success, success, success]);
+      expect(actual.unchecked).toEqual([variant, line]);
+      expect(actual.disabled).toEqual([variant, variant]);
+      expect(actual.checkedTile).not.toBe('rgba(0, 0, 0, 0)');
+      expect(actual.checkedDot).not.toBe('rgba(0, 0, 0, 0)');
+    }
+
+    const wrapper = canvasElement.querySelector<HTMLElement>('#radio-variant-paint')!;
+    for (const [name, value] of Object.entries({
+      '--fn-brd-gl': '#123456', '--fn-bg-surface': '#234567', '--fn-bg-var': '#345678', '--s500': '#456789', '--s100': '#56789a',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+  },
+};

@@ -22,3 +22,11 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .quote-container {
+  background: var(--fn-bg-var, var(--dl-surface-variant));
+
+  .quote-marks svg path {
+    fill: var(--a2-500, var(--dl-accent));
+  }
+}
