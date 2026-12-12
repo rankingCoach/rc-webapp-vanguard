@@ -1,0 +1,125 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+
+import { EngagementCard } from './EngagementCard';
+
+const defaultItem = {
+  kind: 'post',
+  typeLabel: 'Post',
+  status: 'published',
+  statusLabel: 'Published',
+  content: 'This is a sample post for the engagement card.',
+  createdLabel: 'Created on January 1, 2023',
+} as const;
+
+const meta = {
+  title: 'Vanguard/Common/EngagementCard',
+  component: EngagementCard,
+  args: { item: defaultItem },
+} satisfies Meta<typeof EngagementCard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+export const Loading: Story = { args: { loading: true } };
+export const Simple: Story = { args: { simple: true } };
+export const ForceMobile: Story = { args: { forceMobile: true } };
+export const ShortDescription: Story = { args: { shortDescription: true } };
+export const MaxContentLength: Story = { args: { maxContentLength: 24 } };
+export const Selectable: Story = { args: { isSelectable: true } };
+export const Selected: Story = { args: { isSelectable: true, selected: true } };
+export const WithMedia: Story = {
+  args: {
+    item: {
+      ...defaultItem,
+      content: 'Post with media',
+      image: {
+        src: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#5b8def"/></svg>')}`,
+        kind: 'photo',
+        alt: 'Post image',
+      },
+    },
+  },
+};
+
+export const Create: Story = { args: { actions: [{ label: 'Create', cta: fn() }] } };
+export const Edit: Story = { args: { actions: [{ label: 'Edit', cta: fn() }] } };
+export const Refine: Story = { args: { actions: [{ label: 'Refine', cta: fn() }] } };
+export const WithCallbacks: Story = {
+  args: { onSelectionChange: fn(), isSelectable: true },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(within(canvasElement).getByRole('article'));
+    await expect(args.onSelectionChange).toHaveBeenCalledOnce();
+  },
+};
+
+const statusStory = (
+  status: NonNullable<NonNullable<Story['args']>['item']>['status'],
+  label: string,
+  content: string,
+): Story => ({
+  args: { item: { ...defaultItem, status, statusLabel: label, content } },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(within(canvasElement).getByText(label)).toBeVisible(), { timeout: 8000 });
+  },
+});
+
+export const Published = statusStory('published', 'Published', 'This is a published post.');
+const scheduledDate = 'December 25, 10:00';
+const scheduled = statusStory('scheduled', 'Scheduled', 'This post is scheduled for Christmas.');
+export const Scheduled: Story = {
+  ...scheduled,
+  args: {
+    ...scheduled.args,
+    item: { ...defaultItem, status: 'scheduled', statusLabel: 'Scheduled', scheduledStatusLabel: `Scheduled · ${scheduledDate}` },
+    scheduleNotice: <span>This post is set to go live on: <b>{scheduledDate}</b>.</span>,
+  },
+};
+export const ScheduledDesignLanguage: Story = {
+  args: Scheduled.args,
+  beforeEach: () => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    document.body.setAttribute(attribute, '');
+    return () => {
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('engagement-card-status')).toHaveTextContent(`Scheduled · ${scheduledDate}`);
+    await expect(canvas.queryByText(/This post is set to go live on/)).not.toBeInTheDocument();
+  },
+};
+const draft = statusStory('draft', 'Draft', 'This post has a proposed schedule.');
+export const Draft: Story = {
+  ...draft,
+  args: {
+    ...draft.args,
+    scheduleNotice: <span>This post is proposed to go live on: <b>{scheduledDate}</b>.</span>,
+  },
+};
+export const Error = statusStory('error', 'Error', 'This post has an error.');
+export const NotApproved = statusStory('not_approved', 'Not Approved', 'The platform did not approve this post.');
+export const Publishing = statusStory('publishing', 'Publishing', 'This post is being published.');
+
+const longContentWithUrl =
+  'This is a longer text to test text break text this is the first line This is a longer text to test text break text \nhttps://google.ro/this_is_a_longer_urn_to_test_breakage ';
+
+const wordBreak = (wrap: boolean): Story => ({
+  args: {
+    item: { ...defaultItem, content: longContentWithUrl },
+    contentWordBreak: wrap ? 'break-word' : undefined,
+  },
+  render: (args) => <div style={{ width: 300 }}><EngagementCard {...args} /></div>,
+  play: async ({ canvasElement }) => {
+    const article = within(canvasElement).getByRole('article');
+    await waitFor(() => expect(article).toBeVisible(), { timeout: 8000 });
+    const cardWidth = article.getBoundingClientRect().width;
+    const overflows = [...article.querySelectorAll('span')].some((text) => text.scrollWidth > cardWidth);
+    await expect(overflows).toBe(!wrap);
+  },
+});
+export const WithWordBreak = wordBreak(true);
+export const WithoutWordBreak = wordBreak(false);

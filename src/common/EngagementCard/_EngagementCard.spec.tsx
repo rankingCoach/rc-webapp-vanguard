@@ -1,0 +1,65 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, test, vi } from 'vitest';
+
+import { EngagementCard, type EngagementCardItem } from './EngagementCard';
+
+const published: EngagementCardItem = {
+  status: 'published',
+  statusLabel: 'Published',
+  typeLabel: 'Post',
+  kind: 'post',
+  content: 'Fresh bread today',
+};
+
+const failed: EngagementCardItem = { ...published, status: 'error', statusLabel: 'Error' };
+const failure = { id: 'facebook', description: 'Facebook could not be reached with the current connection.' };
+const generic = { id: 'generic', description: 'Refine your text and media' };
+const actions = [{ label: 'Edit', cta: vi.fn() }, { label: 'Delete', cta: vi.fn() }];
+
+test('mounts without an item', () => {
+  render(<EngagementCard loading={false} />);
+  expect(screen.queryByRole('article')).not.toBeInTheDocument();
+});
+
+test('keeps ordinary actions and forwards their callback', () => {
+  render(<EngagementCard item={published} actions={actions} />);
+  const article = within(screen.getByRole('article'));
+  expect(article.getByText('Edit')).toBeInTheDocument();
+  expect(article.getByText('Delete')).toBeInTheDocument();
+  fireEvent.click(article.getByText('Edit'));
+  expect(actions[0].cta).toHaveBeenCalledOnce();
+});
+
+test('omits email actions while preserving content, status and insights', () => {
+  const markup = renderToStaticMarkup(
+    <EngagementCard item={published} actions={actions} isEmailRender insights={<span>12 views</span>} />,
+  );
+  expect(markup).toContain('Fresh bread today');
+  expect(markup).toContain('Published');
+  expect(markup).toContain('12 views');
+  expect(markup).not.toContain('<button');
+  expect(markup).not.toContain('Edit');
+  expect(markup).not.toContain('Delete');
+});
+
+test('renders a channel-specific failure without the generic cause', () => {
+  const markup = renderToStaticMarkup(<EngagementCard item={failed} failureNotices={[failure]} />);
+  expect(markup).toContain('Facebook could not be reached with the current connection.');
+  expect(markup).not.toContain('Refine your text and media');
+});
+
+test('includes email failure copy without interactive elements', () => {
+  const markup = renderToStaticMarkup(
+    <EngagementCard item={failed} failureNotices={[failure]} isEmailRender actions={actions} />,
+  );
+  expect(markup).toContain('Facebook could not be reached with the current connection.');
+  expect(markup).not.toContain('<a ');
+  expect(markup).not.toContain('href');
+  expect(markup).not.toContain('<button');
+});
+
+test('renders the host fallback for an older failed post', () => {
+  const markup = renderToStaticMarkup(<EngagementCard item={failed} failureNotices={[generic]} />);
+  expect(markup).toContain('Refine your text and media');
+});
