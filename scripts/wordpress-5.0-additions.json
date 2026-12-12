@@ -1,0 +1,26 @@
+[
+  {
+    "statement": "export type { DataTableRowsPerPageProps, DataTableSelectionCountProps, } from './core/_internal/data-table-controls/DataTableControls'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  },
+  {
+    "statement": "export { DataTableRowsPerPage, DataTableSelectionCount } from './core/_internal/data-table-controls/DataTableControls'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  },
+  {
+    "statement": "export type { TablePageSummaryProps } from './core/Table/TableFooter/FooterPagination/FooterPagination'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  },
+  {
+    "statement": "export { TablePageSummary } from './core/Table/TableFooter/FooterPagination/FooterPagination'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  },
+  {
+    "statement": "export type { TableToolbarColumnPicker, TableToolbarDownload, TableToolbarOptions, TableToolbarProps, TableToolbarSearch, } from './core/Table/TableToolbar/TableToolbar'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  },
+  {
+    "statement": "export { TableToolbar } from './core/Table/TableToolbar/TableToolbar'",
+    "reason": "D21 (owner, 2026-12-12): WordPress adapts to 5.0; composable Table/DataTable parts (TablePageSummary, TableToolbar, DataTableRowsPerPage, DataTableSelectionCount) and their types."
+  }
+]

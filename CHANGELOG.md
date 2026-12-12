@@ -38,6 +38,10 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * `TablePageSummary` announces the one-based `currentPage` out of `pageCount` and omits the message at zero pages.
 * `TableToolbar` is available for composed DataTable controls. Search and column visibility stay caller-controlled
   through the toolbar props. Pass `onDownload` to show the optional CSV action.
+* The WordPress entry (`@rankingcoach/vanguard/wordpress`) exports `TablePageSummary`, `DataTableSelectionCount`,
+  `DataTableRowsPerPage` and `TableToolbar` with their prop types (D21: WordPress adapts to 5.0). The WordPress 4.0
+  export-parity baseline stays unchanged; the six reviewed statements are listed with their reason in
+  `scripts/wordpress-5.0-additions.json`.
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 * EditSocialMediaLinksForm `fieldNames`: each URL Input binds to the host `<Form>` config key through the Form context
   (`field`), so it validates, reports changes and reports its removal to that Form from inside the view. A network with
