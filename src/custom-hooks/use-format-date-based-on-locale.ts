@@ -1,3 +1,4 @@
+import { isDateObject } from '@helpers/_internal/legacy-date';
 import { DateFormatType, formatDateBasedOnLocale } from '@helpers/format-date-based-on-locale';
 import { useFormattingEnvironment } from '@vanguard/VanguardEnvironment/missing-environment-warning';
 
@@ -93,7 +94,7 @@ export const useFormatDateBasedOnLocale = (): ((
 
     if (typeof value === 'string') {
       dateToFormat = parseDateInput(value, parseUtcToLocal);
-    } else if (value instanceof Date) {
+    } else if (isDateObject(value)) {
       dateToFormat = value;
     }
 

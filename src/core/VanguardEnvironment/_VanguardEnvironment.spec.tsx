@@ -118,6 +118,20 @@ describe('useFormatDateBasedOnLocale (rc-webapp signature, locale from the envir
     expect(result.current(date, 'time')).toBe('14:30');
   });
 
+  it('formats a Date made before the host swaps its constructor', () => {
+    const RealDate = globalThis.Date;
+    const input = new RealDate(Date.UTC(2001, 11, 11, 14, 30));
+    const { result } = renderHook(() => useFormatDateBasedOnLocale(), {
+      wrapper: withEnvironment({ locale: 'de_DE', timeZone: 'UTC' }),
+    });
+    vi.stubGlobal('Date', class FrozenDate extends RealDate {});
+    try {
+      expect(result.current(input, 'date')).toBe('11.12.2001');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('reads a date-only string as local midnight, like moment(value)', () => {
     const { result } = renderHook(() => useFormatDateBasedOnLocale());
     expect(result.current('2026-03-01', 'date')).toBe('01.03.2026');
