@@ -460,18 +460,6 @@
       ]
     },
     {
-      "id": "dl.tintPress",
-      "kind": "token",
-      "var": "--dl-tint-press",
-      "classic": "unset",
-      "default": "rgba(80, 101, 134, 0.2)",
-      "dark": "rgba(185, 197, 216, 0.2)",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-tint-press:"
-      }
-    },
-    {
       "id": "dl.onDarkSec",
       "kind": "token",
       "var": "--dl-on-dark-sec",
@@ -1042,18 +1030,6 @@
       },
       "channels": true,
       "dark": "147, 161, 255"
-    },
-    {
-      "id": "dl.dataAltStrong",
-      "kind": "token",
-      "var": "--dl-data-alt-strong",
-      "classic": "unset",
-      "default": "#5b35b5",
-      "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-alt-strong:"
-      },
-      "dark": "#93a1ff"
     },
     {
       "id": "dl.dataThirdFallback",

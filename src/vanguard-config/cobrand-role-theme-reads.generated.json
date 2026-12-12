@@ -56,7 +56,6 @@
     ],
     "--dl-data-alt": [],
     "--dl-data-alt-rgb": [],
-    "--dl-data-alt-strong": [],
     "--dl-data-third": [
       "--ado-glow-accent"
     ],
@@ -255,7 +254,6 @@
     "--dl-surface-variant": [],
     "--dl-tint": [],
     "--dl-tint-hov": [],
-    "--dl-tint-press": [],
     "--dl-veil": [],
     "--dl-warn-fg": [],
     "--dl-warn-soft": [

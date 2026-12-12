@@ -50,7 +50,6 @@ const render = () => (
     <span data-testid="series-1" style={{ color: 'var(--dl-accent)' }} />
     <span data-testid="series-2" style={{ color: 'var(--dl-data-alt)' }} />
     <span data-testid="series-3" style={{ color: 'var(--dl-data-third)' }} />
-    <span data-testid="alternate-ink" style={{ color: 'var(--dl-data-alt-strong)' }} />
     <span data-testid="alternate-channels" style={{ color: 'rgb(var(--vanguard-chart-02-rgb))' }} />
     <span data-testid="third-channels" style={{ color: 'rgb(var(--vanguard-chart-03-rgb))' }} />
     <span data-testid="grid" style={{ color: 'var(--dl-line)' }} />
@@ -110,7 +109,6 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string): Story =>
       expect(bars.map((bar) => getComputedStyle(bar).fill)).toEqual(expected.map((channels) => `rgba(${channels}, 0.85)`));
       const dots = seriesColors.map((_, index) => canvas.getByTestId(`chart-legend-line-${index}`).firstElementChild!);
       expect(dots.map((dot) => getComputedStyle(dot).backgroundColor)).toEqual(expected.map((channels) => `rgb(${channels})`));
-      expect(getComputedStyle(canvas.getByTestId('alternate-ink')).color).toBe(dark ? 'rgb(147, 161, 255)' : 'rgb(91, 53, 181)');
       expect(document.documentElement.getAttribute('data-color-scheme')).toBe(scheme);
       expect(getComputedStyle(canvas.getByTestId('alternate-channels')).color).toBe(`rgb(${expected[1]})`);
       expect(getComputedStyle(canvas.getByTestId('third-channels')).color).toBe(`rgb(${expected[2]})`);

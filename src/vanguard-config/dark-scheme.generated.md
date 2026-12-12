@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (79)
+## Pairs (77)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -21,7 +21,6 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.glassHov` | `--dl-glass-hov` | `rgba(255, 255, 255, 0.94)` | `rgba(24, 33, 47, 0.94)` | light-dark() |
 | `dl.tint` | `--dl-tint` | `rgba(80, 101, 134, 0.08)` | `rgba(185, 197, 216, 0.08)` | light-dark() |
 | `dl.tintHov` | `--dl-tint-hov` | `rgba(80, 101, 134, 0.14)` | `rgba(185, 197, 216, 0.14)` | light-dark() |
-| `dl.tintPress` | `--dl-tint-press` | `rgba(80, 101, 134, 0.2)` | `rgba(185, 197, 216, 0.2)` | light-dark() |
 | `dl.selectionSurface` | `--dl-selection-surface` | `#ddf0f5` | `#263349` | light-dark() |
 | `dl.selectionInk` | `--dl-selection-ink` | `#00495d` | `#6db3ff` | light-dark() |
 | `dl.selectionPressed` | `--dl-selection-pressed` | `#c8e6ee` | `#00369e` | light-dark() |
@@ -48,7 +47,6 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.scoreExcellentFg` | `--dl-score-excellent-fg` | `#137a2a` | `#36c34f` | light-dark() |
 | `dl.dataAlt` | `--dl-data-alt` | `#7b4fd6` | `#93a1ff` | light-dark() |
 | `dl.dataAltRgb` | `--dl-data-alt-rgb` | `123, 79, 214` | `147, 161, 255` | scheme-scoped channels |
-| `dl.dataAltStrong` | `--dl-data-alt-strong` | `#5b35b5` | `#93a1ff` | light-dark() |
 | `dl.dataThirdFallback` | `--dl-data-third-fallback` | `#00ace7` | `#34dfdf` | light-dark() |
 | `dl.dataThirdRgb` | `--dl-data-third-rgb` | `var(--ado-glow-accent-rgb, 0, 172, 231)` | `var(--ado-glow-accent-rgb, 52, 223, 223)` | scheme-scoped channels |
 | `dl.shadowColor` | `--dl-shadow-color` | `#01040b` | `#ffffff` | light-dark() |
