@@ -1257,7 +1257,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-pop-shadow-color:"
-      }
+      },
+      "shadcn": "#000000",
+      "shadcnDarkFixed": "Tailwind uses black at low alpha in both schemes. DatePicker preserves its reseller --fn-shadow tint ahead of this role."
     },
     {
       "id": "dl.shPop",
@@ -1929,6 +1931,66 @@
         "file": "src/core/Drawer/Drawer.module.scss"
       },
       "shadcn": "16px"
+    },
+    {
+      "id": "drawer.headerGap",
+      "kind": "token",
+      "var": "--vgk-drawer-header-gap",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "6px",
+      "overlayOnly": "Sheet typography and spacing in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "drawer.titleSize",
+      "kind": "token",
+      "var": "--vgk-drawer-title-size",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "16px",
+      "overlayOnly": "Sheet typography and spacing in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "drawer.titleLineHeight",
+      "kind": "token",
+      "var": "--vgk-drawer-title-line-height",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "24px",
+      "overlayOnly": "Sheet typography and spacing in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "drawer.titleWeight",
+      "kind": "token",
+      "var": "--vgk-drawer-title-weight",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "600",
+      "overlayOnly": "Sheet typography and spacing in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "drawer.descriptionLineHeight",
+      "kind": "token",
+      "var": "--vgk-drawer-description-line-height",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "20px",
+      "overlayOnly": "Sheet typography and spacing in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
     },
     {
       "id": "drawer.paperShadow",
@@ -4306,6 +4368,19 @@
       },
       "cobrandVar": "--button-primary-text-color",
       "shadcn": "var(--dl-accent-on)"
+    },
+    {
+      "id": "button.invertedInk",
+      "kind": "token",
+      "var": "--vgk-button-inverted-ink",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "var(--dl-accent)",
+      "shadcnDark": "var(--dl-accent-on)",
+      "overlayOnly": "Inverted Primary, Shimmer and Muted On Dark keep a light fill in both colour schemes.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
     },
     {
       "id": "button.primaryHoverInk",

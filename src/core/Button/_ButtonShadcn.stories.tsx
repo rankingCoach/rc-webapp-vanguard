@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -249,5 +250,36 @@ export const ShadcnWithReseller = {
     await userEvent.hover(primary);
     await waitFor(() => expect(getComputedStyle(primary).backgroundColor).toBe('rgb(71, 101, 131)'));
     await userEvent.unhover(primary);
+  },
+};
+
+export const HostlessInvertedInk = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-inverted-probe="">
+      <style>{'[data-inverted-probe] * { transition: none }'}</style>
+      <Button inverted>Primary inverted</Button>
+      <Button type={ButtonTypes.shimmer} inverted>Shimmer inverted</Button>
+      <Button type={ButtonTypes.muted} inverted onDark>Muted inverted on dark</Button>
+      <div style={{ '--ado-base': '#123456', '--button-shimmer-inverted-text-color': '#654321',
+        '--button-muted-inverted-on-dark-text-color': '#234567' } as CSSProperties}>
+        <Button inverted>Hosted primary</Button>
+        <Button type={ButtonTypes.shimmer} inverted>Hosted shimmer</Button>
+        <Button type={ButtonTypes.muted} inverted onDark>Hosted muted</Button>
+      </div>
+    </div>
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const rest = ['Primary inverted', 'Shimmer inverted', 'Muted inverted on dark'];
+    const hosted = ['Hosted primary', 'Hosted shimmer', 'Hosted muted'];
+    const read = () => [...rest, ...hosted].map((name) => getComputedStyle(canvas.getByText(name)).color);
+    const hostInk = ['rgb(18, 52, 86)', 'rgb(101, 67, 33)', 'rgb(35, 69, 103)'];
+    const original = ['rgb(0, 106, 133)', 'rgb(0, 106, 133)', 'rgb(38, 51, 73)', ...hostInk];
+    const neutral = ['oklch(0.205 0 0)', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)', ...hostInk];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: original, designLanguageDark: original,
+      shadcnLight: neutral, shadcnDark: neutral,
+    });
   },
 };
