@@ -4,6 +4,7 @@
 
 .placeholder-container {
   .card {
+    box-sizing: border-box;
     padding: 16px;
     display: flex;
     flex-direction: column;

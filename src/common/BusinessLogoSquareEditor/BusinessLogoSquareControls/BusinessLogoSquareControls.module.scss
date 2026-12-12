@@ -27,6 +27,7 @@
 // `BusinessLogoSquarePreview.module.scss`, and a single class would only TIE that rule — leaving bundle
 // order to decide whether the tile glyph is a square or a full-width strip.
 .outcomeGlyph.outcomeGlyph {
+  box-sizing: border-box;
   width: auto;
   height: 100%;
   border: 1px solid var(--fn-brd-gl);

@@ -3,6 +3,7 @@
 @import "../../../SurfaceCard/surface-card";
 
 .carouselCard {
+  box-sizing: border-box;
   text-align: left;
   display: flex;
   flex-direction: column;

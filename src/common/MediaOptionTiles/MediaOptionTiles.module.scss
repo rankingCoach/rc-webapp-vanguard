@@ -18,6 +18,7 @@
 }
 
 .tile {
+  box-sizing: border-box;
   @include media-option-surface;
 
   display: flex;

@@ -3,6 +3,7 @@
 @import "@styles/design-language";
 
 .container {
+  box-sizing: border-box;
   border: 1px solid var(--n200, var(--dl-line, GrayText));
   width: 100%;
   border-radius: $x1;

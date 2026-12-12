@@ -75,6 +75,7 @@ $info-on-cover-radius: $x2;
 // Where LocationSummaryPageHeaderCoverInfo puts the logo, hanging below the cover: at its padding-left on desktop,
 // centered on mobile.
 .infoOnCoverLogo {
+  box-sizing: border-box;
   position: absolute;
   left: $x5;
   bottom: -$info-on-cover-logo-hang;

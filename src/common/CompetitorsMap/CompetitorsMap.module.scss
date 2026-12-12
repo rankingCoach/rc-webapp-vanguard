@@ -9,6 +9,7 @@
   overflow: hidden;
 
   @include media('<tablet') {
+    box-sizing: border-box;
     padding: $x3 $x4;
     height: 100%;
   }

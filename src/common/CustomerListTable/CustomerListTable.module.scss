@@ -122,6 +122,7 @@
 }
 
 .customers-header {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns:
       minmax(200px, 4fr)
@@ -206,6 +207,7 @@
 }
 
 .customer-item {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns:
       minmax(200px, 4fr)

@@ -2,6 +2,7 @@
 @import "@styles/design-language";
 
 .segment {
+  box-sizing: border-box;
   display: inline-flex;
   align-self: flex-start;
   width: fit-content;

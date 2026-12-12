@@ -18,6 +18,7 @@
 }
 
 .message {
+  box-sizing: border-box;
   // Mirror the email's MJML logo rule without accepting stored style sheets.
   :global(.logo-img) img {
     margin-bottom: -$x5;

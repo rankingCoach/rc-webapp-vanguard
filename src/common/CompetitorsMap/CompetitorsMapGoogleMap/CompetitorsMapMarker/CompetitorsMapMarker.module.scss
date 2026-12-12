@@ -15,6 +15,7 @@
 }
 
 .info-box {
+  box-sizing: border-box;
   position: absolute;
   left: 100%;
   bottom: -($x1 + $x0_25);

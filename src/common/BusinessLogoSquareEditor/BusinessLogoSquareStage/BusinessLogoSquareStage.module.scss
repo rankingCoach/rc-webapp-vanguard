@@ -3,6 +3,7 @@
 
 // Always a square, however wide the column it sits in — the output is 1:1, so the stage is too.
 .stage {
+  box-sizing: border-box;
   position: relative;
   aspect-ratio: 1;
   width: 100%;

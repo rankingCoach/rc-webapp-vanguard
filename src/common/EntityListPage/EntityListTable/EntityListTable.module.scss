@@ -40,6 +40,7 @@ $sticky-column-right-bleed: $x5;
 }
 
 .tableInner {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: var(--entity-list-cols);
   // Two explicit rows: the header, then the body (rows or skeleton — only one of the
