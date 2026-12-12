@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--fn-bg, var(--dl-surface, Canvas));
+  background: var(--fn-bg);
   padding: $x3 0;
   margin: 0 (-$x8);
 
@@ -299,4 +299,8 @@
     font-size: 14px !important;
     line-height: 20px !important;
   }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) .widget-container {
+  background: var(--fn-bg, var(--dl-surface));
 }
