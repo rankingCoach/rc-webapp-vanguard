@@ -12,3 +12,6 @@
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .calendar { border: 1px solid var(--fn-brd-gl, var(--dl-line)); }
+}
