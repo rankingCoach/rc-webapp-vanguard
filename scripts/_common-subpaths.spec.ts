@@ -1,8 +1,19 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import sass from 'sass';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM script, no declarations
-import { commonSubpathPlan, exportStatements, rootIndexClashes, wordpressDrift } from './common-subpaths.mjs';
+import { writeScssPartial } from './build-subpaths.mjs';
+// @ts-expect-error plain ESM script, no declarations
+import {
+  commonSubpathPlan,
+  exportStatements,
+  rootIndexClashes,
+  scssPartialSubpaths,
+  wordpressDrift,
+} from './common-subpaths.mjs';
 // @ts-expect-error plain ESM script, no declarations
 import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
 import counts from './entry-counts.json' with { type: 'json' };
@@ -32,6 +43,47 @@ describe('common subpaths', () => {
     expect(byName['upselling-triggers'].entries).toContain('src/common/upselling-triggers/AdsUpsell/AdsUpsell.tsx');
     expect(byName.LiteralModalHeader).toMatchObject({ entries: [], scss: 'src/common/LiteralModalHeader/LiteralModalHeader.module.scss' });
     expect(plan.flatMap((item) => item.entries).filter((file) => /(^|\/)_|\.(spec|stories)\./.test(file))).toEqual([]);
+  });
+
+  // W3 swap of rc `_common` (export gaps): side modules rc-webapp imports next to the component.
+  test.each([
+    ['AIBudgetEnd', 'src/common/AIBudgetEnd/AIBudgetEnd.data.ts'],
+    ['ListingServiceTitle', 'src/common/ListingServiceTitle/ListingServiceDisconnectButton/ListingServiceDisconnectButton.tsx'],
+    ['QrCodeSvg', 'src/common/QrCodeSvg/qr-code-module-rows.ts'],
+  ])('the %s subpath also re-exports %s', (name, file) => {
+    expect(plan.find((item) => item.name === name)?.entries).toContain(file);
+  });
+
+  test('the SurfaceCard mixin partial ships as a Sass subpath', () => {
+    expect(scssPartialSubpaths(root)).toContainEqual({
+      subpath: './common/SurfaceCard/surface-card.scss',
+      file: 'src/common/SurfaceCard/_surface-card.scss',
+    });
+  });
+
+  test('the shipped SurfaceCard partial gives an @import consumer the mixin as compiled from source, and nothing else', () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-partial-'));
+    try {
+      writeScssPartial(root, 'src/common/SurfaceCard/_surface-card.scss', out);
+      const styles = { findFileUrl: (url: string) => (url.startsWith('@styles/') ? pathToFileURL(path.join(root, 'src/styles', url.slice(8))) : null) };
+      const source = sass.compileString(
+        '@import "common/SurfaceCard/surface-card"; .x { @include surface-card; }',
+        { importers: [styles], loadPaths: [path.join(root, 'src')], silenceDeprecations: ['import'] },
+      ).css;
+      const shipped = sass.compileString('@import "common/SurfaceCard/surface-card"; .x { @include surface-card; }', {
+        loadPaths: [out],
+        silenceDeprecations: ['import'],
+      }).css;
+      expect(shipped).toBe(source);
+      expect(() =>
+        sass.compileString('@import "common/SurfaceCard/surface-card"; .y { a: $card-radius-page; }', {
+          loadPaths: [out],
+          silenceDeprecations: ['import'],
+        }),
+      ).toThrow(/Undefined variable/);
+    } finally {
+      fs.rmSync(out, { recursive: true, force: true });
+    }
   });
 
   test('the root index exports the environment and the ambient-activity singletons (one module instance)', () => {

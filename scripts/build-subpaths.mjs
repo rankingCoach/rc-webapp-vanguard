@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sass from 'sass';
 import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
-import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
+import { commonExports, commonSubpathPlan, scssPartialSubpaths, scssSubpaths } from './common-subpaths.mjs';
 
 export { subpathPlan };
 
@@ -101,7 +101,35 @@ export const writeCommonSubpaths = (root) => {
     const { css } = sass.compile(path.join(root, file), { importers: [stylesImporter(root)] });
     fs.writeFileSync(target, `${css}\n`);
   }
+  for (const { file } of scssPartialSubpaths(root)) writeScssPartial(root, file);
   return plan.length;
+};
+
+const VANGUARD_STYLES = ['_spacings.scss', '_design-language.scss'];
+
+/**
+ * A mixin partial for consumers that `@import` it (SurfaceCard): its `@import "@styles/…"` lines become one namespaced
+ * `@use` of shipped copies of Vanguard's style partials, and its references to their members are prefixed, so the
+ * consumer's file gets the partial's own mixin and nothing else of Vanguard's (no global `$x2`, `card-surface`, …).
+ */
+export const scssPartialSource = (root, file) => {
+  const styles = VANGUARD_STYLES.map((name) => fs.readFileSync(path.join(root, 'src/styles', name), 'utf8')).join('\n');
+  const variables = new Set([...styles.matchAll(/^\$([\w-]+)\s*:/gm)].map(([, name]) => name));
+  const mixins = new Set([...styles.matchAll(/@mixin\s+([\w-]+)/g)].map(([, name]) => name));
+  const body = fs
+    .readFileSync(path.join(root, file), 'utf8')
+    .replace(/^@import\s+["']@styles\/[^"']+["'];\s*\n/gm, '')
+    .replace(/\$([\w-]+)(?![\w-])/g, (match, name) => (variables.has(name) ? `vg.$${name}` : match))
+    .replace(/@include\s+([\w-]+)(?![\w-])/g, (match, name) => (mixins.has(name) ? `@include vg.${name}` : match));
+  return `@use "./_vanguard-styles/design-language" as vg;\n${body}`;
+};
+
+export const writeScssPartial = (root, file, out = path.join(root, 'dist/subpaths')) => {
+  const target = path.join(out, file.replace(/^src\//, ''));
+  const styles = path.join(path.dirname(target), '_vanguard-styles');
+  fs.mkdirSync(styles, { recursive: true });
+  for (const name of VANGUARD_STYLES) fs.copyFileSync(path.join(root, 'src/styles', name), path.join(styles, name));
+  fs.writeFileSync(target, scssPartialSource(root, file));
 };
 
 /** `@styles/<name>` → src/styles/<name> (the tsconfig/vite alias), for compiling a shipped CSS module. */

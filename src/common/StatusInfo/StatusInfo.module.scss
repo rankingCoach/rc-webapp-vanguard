@@ -1,0 +1,158 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+
+.statusInfoContainer {
+  display: flex;
+  flex-direction: row;
+
+  @include media('<tablet') {
+    flex-direction: column;
+    gap: $x1;
+  }
+}
+
+.statusDetails {
+  display: flex;
+  flex-direction: row;
+  gap: $x4;
+  width: 100%;
+
+  @include media('<tablet') {
+    flex-direction: column;
+    align-items: center;
+    gap: $x1;
+  }
+}
+
+.description {
+  @include media('<tablet') {
+    text-align: center;
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+}
+
+.requestedStatusWarning {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $byte;
+
+  @include media('<tablet') {
+    justify-content: center;
+  }
+}
+
+// In a page card: the card's padding already sits above, so the glow gets less room than on the page panel (pt8).
+.inCardTop {
+  padding-top: $x5;
+}
+
+// In a page card: the big badge hides the top of its glow under masks painted in the page background (--fn-bg),
+// which show as a tinted box on the card's surface. Repaint them in the card's colour; the wrapper itself takes no
+// box, so the badge stays the container's flex item.
+.badgeInCard {
+  display: contents;
+  --fn-bg: var(--fn-bg-surface);
+}
+
+/**
+ * Force mobile
+ */
+.forceMobile {
+  &.statusInfoContainer {
+    flex-direction: column;
+    gap: $x1;
+  }
+
+  .statusDetails {
+    flex-direction: column;
+    align-items: center;
+    gap: $x1;
+  }
+
+  .description {
+    text-align: center;
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
+  .requestedStatusWarning {
+    justify-content: center;
+  }
+}
+
+// Design language (SWP-56 note 3; rendered only under it): one row inside the caller's white card.
+.dlRow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+
+  @include media('<tablet') {
+    flex-direction: column;
+    align-items: stretch;
+    gap: $x1_5;
+  }
+}
+
+.dlTag {
+  flex: none;
+}
+
+.dlTexts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $x0_5;
+  min-width: 0;
+}
+
+// Vanguard's Text sets its weight inline
+.dlTitle {
+  font-size: 16px !important;
+  line-height: 22px !important;
+  font-weight: 700 !important;
+  color: var(--fn-fg) !important;
+}
+
+.dlSentence {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--fn-fg-light) !important;
+}
+
+// The requested status: 13 / 600 in the warning text colour with the alert icon.
+.dlRequested {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dl-warn-fg);
+
+  :global(.rc-text) {
+    font-size: 13px !important;
+    line-height: 18px !important;
+    font-weight: 600 !important;
+    color: inherit !important;
+  }
+}
+
+// Two actions stack at the right, each the full width of the column; on the phone full width, 48 px.
+.dlActions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: $x1;
+
+  > *,
+  :global(button) {
+    width: 100%;
+  }
+
+  @include media('<tablet') {
+    :global(button) {
+      min-height: $x6;
+    }
+  }
+}

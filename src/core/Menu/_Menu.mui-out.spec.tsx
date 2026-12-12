@@ -71,11 +71,11 @@ describe('Menu without MUI', () => {
   }
 
   it('an item rendered as another component (component="a") stays inside the own menu', () => {
+    // Exercise a JavaScript caller passing the removed prop to the runtime.
+    const legacyItem = React.createElement(MenuItem, { component: 'a', href: '#x' } as object, 'Link');
     render(
       <Menu open anchorEl={anchor} onOpenChange={() => {}}>
-        <MenuItem {...({ component: 'a', href: '#x' } as object)}>
-          {'Link'}
-        </MenuItem>
+        {legacyItem}
       </Menu>,
     );
     expect(ownPopup()).not.toBeNull();

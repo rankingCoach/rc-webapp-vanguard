@@ -85,12 +85,9 @@ describe('Menu routing to the own core', () => {
 
   it('[MUI out] a child MenuItem with component="a" stays an own option; component is ignored with a dev warning (was: keeps MUI)', () =>
     withWarn((warn) => {
-      const view = renderMenu(
-        {},
-        <MenuItem id="a" {...({ component: 'a', href: '/s' } as Record<string, unknown>)}>
-          {'Settings'}
-        </MenuItem>,
-      );
+      // Exercise a JavaScript caller passing the removed prop to the runtime.
+      const legacyProps = { id: 'a', component: 'a', href: '/s' };
+      const view = renderMenu({}, React.createElement(MenuItem, legacyProps, 'Settings'));
       expect(ownRoot()).not.toBeNull();
       expect(document.querySelector('li[data-slot="menu-option"]')?.textContent).toContain('Settings');
       expect(warnedFor(warn, 'component')).toBe(1);

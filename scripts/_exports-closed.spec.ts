@@ -69,9 +69,56 @@ const DEEP = [
   '@rankingcoach/vanguard/dist/vanguard.css',
 ];
 
+type Target = string | Record<string, string>;
+/** Keys and targets that do not have one of the allowed shapes (structural, independent of the probe list). */
+const FIXED: Record<string, Target> = {
+  '.': { types: './dist/types/index.d.ts', import: './dist/index.js', require: './dist/index.js' },
+  './style.css': './dist/vanguard.css',
+  './package.json': './package.json',
+};
+/** No key may name a dist folder, a declaration folder, a chunk or a built file. */
+const DEEP_KEY = /(^|\/)(dist|types)(\/|$)|(^|\/)index-|\.(js|mjs|cjs|d\.ts)$/;
+const expectedTarget = (key: string): Target | null => {
+  if (key in FIXED) return FIXED[key];
+  if (DEEP_KEY.test(key)) return null;
+  const name = key.slice(2);
+  // a named JS subpath: `./<Dir>`, `./config|helpers|hooks|_internal`, `./common/<Name>[/…]` → its own forwarder
+  if (/^([A-Z]\w*|config|helpers|hooks|_internal)$|^common\/[\w-]+(\/[\w-]+)*$/.test(name)) {
+    return { types: `./dist/subpaths/${name}.d.ts`, import: `./dist/subpaths/${name}.js` };
+  }
+  // a shipped stylesheet: `./common/…/<X>.module.scss` (compiled) or `./common/…/<x>.scss` (its `_<x>.scss` partial)
+  const sheet = name.match(/^(common\/(?:[\w-]+\/)+)([\w-]+)(\.module)?\.scss$/);
+  if (sheet) return `./dist/subpaths/${sheet[1]}${sheet[3] ? '' : '_'}${sheet[2]}${sheet[3] ?? ''}.scss`;
+  return null;
+};
+const exportShapeViolations = (exports: Record<string, Target>): string[] =>
+  Object.entries(exports)
+    .filter(([key, target]) => {
+      const expected = expectedTarget(key);
+      return expected === null || JSON.stringify(target) !== JSON.stringify(expected);
+    })
+    .map(([key]) => key);
+
 describe('package exports are closed (G5)', () => {
   test('no wildcard export', () => {
     expect(Object.keys(pkg.exports).filter((key) => key.includes('*'))).toEqual([]);
+  });
+
+  test('every export key and target has an allowed shape', () => {
+    expect(exportShapeViolations(pkg.exports)).toEqual([]);
+  });
+
+  // r1-review-23 #6: an explicitly reopened deep key, or a valid key wired to another bundle
+  test.each([
+    ['./dist/reopened', { types: './dist/types/index.d.ts', import: './dist/index.js' }],
+    ['./dist/index-Button.js', './dist/index-Button.js'],
+    ['./types/core/Button', { types: './dist/types/core/Button/Button.d.ts', import: './dist/index-Button.js' }],
+    ['./Button', { types: './dist/types/index.d.ts', import: './dist/index.js' }],
+    ['./common/Banner', { types: './dist/subpaths/common/Banner.d.ts', import: './dist/subpaths/Button.js' }],
+    ['./common/X/X.module.scss', './dist/vanguard.css'],
+    ['./style.css', './dist/index.js'],
+  ])('%s → %j is refused', (key, target) => {
+    expect(exportShapeViolations({ ...pkg.exports, [key]: target })).toEqual([key]);
   });
 
   describe.skipIf(!built)('on a packed layout', () => {
