@@ -4561,6 +4561,28 @@
       "shadcn": "8px"
     },
     {
+      "id": "menu.itemLabelSize",
+      "kind": "token",
+      "var": "--vgk-menu-item-label-size",
+      "classic": "1rem",
+      "default": "1rem",
+      "shadcn": "0.875rem",
+      "source": {
+        "file": "src/core/MenuItem/MenuItem.scss"
+      }
+    },
+    {
+      "id": "menu.itemLabelLineHeight",
+      "kind": "token",
+      "var": "--vgk-menu-item-label-line-height",
+      "classic": "1.5",
+      "default": "1.5",
+      "shadcn": "1.25rem",
+      "source": {
+        "file": "src/core/MenuItem/MenuItem.scss"
+      }
+    },
+    {
       "id": "menu.itemFocusFill",
       "kind": "token",
       "var": "--vgk-menu-item-focus-fill",

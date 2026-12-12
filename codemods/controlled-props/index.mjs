@@ -18,6 +18,7 @@
  */
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
 import { EXCLUDED, RULES_BY_COMPONENT } from './rules.mjs';
+import { migrateMockFactories } from './mock-factories.mjs';
 
 const isVanguardImport = (spec, packageNames) =>
   packageNames.some((p) => spec === p || (spec.startsWith(`${p}/`) && !spec.startsWith(`${p}/dist/`)));
@@ -761,10 +762,15 @@ export const createTransform =
     if (!packageNames.some((p) => text.includes(p))) return text;
     const sf = parse(file, text);
     const locals = vanguardImports(sf, packageNames);
-    if (!locals.size) return text;
-    const edits = [];
-    const rewrittenDeclarations = new Set();
     let checker;
+    const edits = checkSameName ? [] : migrateMockFactories(sf, {
+      packageNames, only, report, getChecker: () => (checker ??= checkerFor(sf)), referencesTo,
+    });
+    if (!locals.size && !edits.length) {
+      commit();
+      return text;
+    }
+    const rewrittenDeclarations = new Set();
     let writes;
 
     const handleElement = (el) => {

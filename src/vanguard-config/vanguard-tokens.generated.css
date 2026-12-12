@@ -665,6 +665,8 @@
     --vgk-button-label-line-height: 1.25rem;
     --vgk-menu-item-radius: var(--dl-r-sm);
     --vgk-menu-item-inline-padding: 8px;
+    --vgk-menu-item-label-size: 0.875rem;
+    --vgk-menu-item-label-line-height: 1.25rem;
     --vgk-menu-item-focus-fill: var(--dl-tint);
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);

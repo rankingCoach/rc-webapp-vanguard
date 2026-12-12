@@ -405,6 +405,8 @@
     "loadingModal.titleWeight",
     "menu.itemFocusFill",
     "menu.itemInlinePadding",
+    "menu.itemLabelLineHeight",
+    "menu.itemLabelSize",
     "menu.itemRadius",
     "menu.paperRadius",
     "menu.paperShadow",

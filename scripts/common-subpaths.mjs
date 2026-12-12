@@ -139,7 +139,7 @@ export const scssSubpaths = (root) =>
  * scripts/build-subpaths.mjs as a self-contained partial: its Vanguard style imports become a namespaced `@use` of
  * shipped copies, so importing it defines only its own mixin in the consumer's file.
  */
-export const SCSS_PARTIALS = ['SurfaceCard/_surface-card.scss'];
+export const SCSS_PARTIALS = ['FileDrop/_file-drop-target.scss', 'SurfaceCard/_surface-card.scss'];
 
 /** `{ subpath: './common/<dir>/<name>.scss', file: 'src/common/<dir>/_<name>.scss' }` per shipped partial. */
 export const scssPartialSubpaths = () =>
