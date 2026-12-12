@@ -990,6 +990,10 @@
       "types": "./dist/subpaths/common/MobileAppStepList.d.ts",
       "import": "./dist/subpaths/common/MobileAppStepList.js"
     },
+    "./common/MobileLoginQrWithSignInSteps": {
+      "types": "./dist/subpaths/common/MobileLoginQrWithSignInSteps.d.ts",
+      "import": "./dist/subpaths/common/MobileLoginQrWithSignInSteps.js"
+    },
     "./common/OnboardingWelcomeAnimation": {
       "types": "./dist/subpaths/common/OnboardingWelcomeAnimation.d.ts",
       "import": "./dist/subpaths/common/OnboardingWelcomeAnimation.js"
