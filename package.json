@@ -1286,6 +1286,10 @@
       "types": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.d.ts",
       "import": "./dist/subpaths/common/ReviewsTypesCheckboxGroup.js"
     },
+    "./common/ReviewWidget": {
+      "types": "./dist/subpaths/common/ReviewWidget.d.ts",
+      "import": "./dist/subpaths/common/ReviewWidget.js"
+    },
     "./common/ScheduleDetailDrawer": {
       "types": "./dist/subpaths/common/ScheduleDetailDrawer.d.ts",
       "import": "./dist/subpaths/common/ScheduleDetailDrawer.js"
