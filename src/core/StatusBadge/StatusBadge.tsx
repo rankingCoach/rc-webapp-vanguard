@@ -1,12 +1,11 @@
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadgeIcon } from '@vanguard/StatusBadge/StatusBadgeIcon/StatusBadgeIcon';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
-import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 
 import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-status';
 import styles from './StatusBadge.module.scss';
@@ -101,7 +100,9 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   } = props;
 
   const designLanguage = useHasDesignLanguageAttribute();
-  const glassPreset = useVanguardPresetSwitch(undefined, variant === 'glass');
+  const glassInk = useIsDefaultVanguardLook()
+    ? 'var(--fn-fg-on-dark, var(--status-badge-glass-ink))'
+    : '--fn-fg-on-dark';
   let { iconColor, iconName } = getColorsBasedOnStatus(status);
   const { reverseColor, textColor, bgColor, borderColor, glowColor } = getColorsBasedOnStatus(status);
   if (icon) {
@@ -119,7 +120,7 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       <div className={classNames(className, styles.glass)} data-slot={'status-badge'} data-variant={variant}>
         <Text
           type={TextTypes.textCaption}
-          color={glassPreset === 'default' ? 'var(--fn-fg-on-dark, var(--status-badge-glass-ink))' : '--fn-fg-on-dark'}
+          color={glassInk}
           fontWeight={fontWeight}
           textWrap={'no-wrap'}
           ellipsis

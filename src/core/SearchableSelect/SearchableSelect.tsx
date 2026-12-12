@@ -3,6 +3,7 @@ import './SearchableSelect.scss';
 import { classNames } from '@helpers/classNames';
 import { parseColor } from '@helpers/color-helpers';
 import { uuidv4 } from '@helpers/generate-uid';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import createFuzzer from '@nozbe/microfuzz';
 import { InputBase } from '@vanguard/_internal/InputBase/InputBase';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -14,7 +15,6 @@ import { Text, TextTypes } from '@vanguard/Text/Text';
 import React, { useEffect, useRef, useState } from 'react';
 import { InputAdornment } from '../../primitives/react/TextField/InputAdornment';
 import { SelectTextField } from '../../primitives/react/TextField/SelectTextField';
-import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 
 export interface SearchableSelectProps<T extends string, O extends SelectOptionProp<T> = SelectOptionProp<T>> {
   options: O[];
@@ -55,8 +55,7 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
   } = props;
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const preset = useVanguardPresetSwitch(undefined, isOpen);
-  const openBackground = preset === 'default' ? 'var(--n000, var(--dl-surface))' : 'var(--n000)';
+  const openBackground = useIsDefaultVanguardLook() ? 'var(--n000, var(--dl-surface))' : 'var(--n000)';
   const [displayedOptions, setDisplayedOptions] = useState<O[]>([]);
   const [searchText, setSearchText] = useState<string>('');
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
