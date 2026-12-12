@@ -257,6 +257,17 @@ type Def = {
   /** R36 F5: cascade layer path (null = unlayered) and importance, so a CSS-wide keyword that wins can void a value */
   layer?: string | null;
   important?: boolean;
+  /**
+   * R37 F3/F4: the declaring sheet, source order, specificity and resolved selector. `rival`: the declaration may apply
+   * in the default look but not certainly (conditional at-rule, uncertain scope): it never defines, it may only win.
+   * `registered`: an @property initial value (a registered property never becomes guaranteed-invalid).
+   */
+  sheet?: string;
+  order?: number;
+  spec?: Spec;
+  selector?: string;
+  rival?: boolean;
+  registered?: boolean;
 };
 /** One name per anonymous @layer block: every block is a layer of its own. */
 type Anonymous = Map<postcss.Node, number>;
@@ -292,6 +303,44 @@ const mayBeat = (keyword: Def, value: Def): boolean => {
   if (v === null) return !!keyword.important;
   return true;
 };
+/** A root-element scope (`:root`, `html`, `body`; not `*`): its definition only reaches other elements by inheritance. */
+const ROOT_ONLY = /^(?::root|html|body)(?![\w-])/;
+/**
+ * R37 F3: may declaration `rival` win over definition `value` on an element where both apply? Origin and layer first
+ * (`mayBeat`); in one layer and importance, higher specificity wins, then later order in the same sheet (the order of
+ * two sheets is not modelled: either may win). A root-element rival never beats an element-scoped value, which sits on
+ * the read's element or a closer ancestor. Nothing beats a registered property: an invalid value falls back to its
+ * initial value.
+ */
+const mayWin = (rival: Def, value: Def): boolean => {
+  if (rival === value || value.registered || rival.registered) return false;
+  if (!!rival.important !== !!value.important || (rival.layer ?? null) !== (value.layer ?? null))
+    return mayBeat(rival, value);
+  if (rival.file === null && value.file !== null) {
+    const subject = compoundsOf(rival.selector ?? '').at(-1) ?? '';
+    if (ROOT_ONLY.test(subject)) return false;
+  }
+  const bySpec = cmpSpec(rival.spec ?? [0, 0, 0], value.spec ?? [0, 0, 0]);
+  if (bySpec !== 0) return bySpec > 0;
+  return rival.sheet !== value.sheet || (rival.order ?? 0) > (value.order ?? 0);
+};
+/**
+ * R37 F3: does `rival` only ever match elements `value` matches (same compounds and combinators, each rival compound at
+ * least as narrow)? Then it sits on the same element as the definition whenever it applies.
+ */
+const refines = (rival: string, value: string, local: string): boolean => {
+  const r = compoundsOf(rival);
+  const v = compoundsOf(value);
+  if (r.length !== v.length || combinatorsOf(rival).join('|') !== combinatorsOf(value).join('|')) return false;
+  return r.every((part, i) => {
+    const rc = parseCompound(part, local);
+    const vc = parseCompound(v[i], local);
+    return (
+      rc.pseudoEl === vc.pseudoEl &&
+      rc.alternatives.every((ra) => vc.alternatives.some((va) => va.every((t) => ra.includes(t))))
+    );
+  });
+};
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
 const classChain = (selector: string): string[] | undefined => {
   if (/[>+~]/.test(selector)) return undefined;
@@ -303,12 +352,13 @@ const classChain = (selector: string): string[] | undefined => {
 const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
   const defs = new Map<string, Def[]>();
   const anonymous: Anonymous = new Map();
+  let order = 0;
   for (const { file, css } of sheets) {
     const add = (name: string, def: Def) => defs.set(name, [...(defs.get(name) ?? []), def]);
     const ast = postcss.parse(stripCssComments(css));
     ast.walkAtRules('property', (rule) => {
       rule.walkDecls('initial-value', (decl) => {
-        add(rule.params.trim(), { value: decl.value, file: null, scheme: 'both' });
+        add(rule.params.trim(), { value: decl.value, file: null, scheme: 'both', registered: true });
       });
     });
     ast.walkDecls((decl) => {
@@ -318,21 +368,33 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
       if (!rule) return;
       const layer = layerOf(decl, anonymous);
       const important = decl.important;
-      // R36 F5: native nesting resolved, then each selector that certainly holds in the default look
-      for (const selector of nestedSelectors(rule).selectors.filter(certainInDefault)) {
+      order += 1;
+      // R36 F5: native nesting resolved, then each selector that certainly holds in the default look defines; R37 F3:
+      // one that may apply (conditional, uncertain) is kept as a rival that may win over a definition
+      const nested = nestedSelectors(rule);
+      nested.selectors.forEach((selector, k) => {
+        if (!selectorInDefault(selector)) return;
         const scheme = schemeOf(decl, selector);
-        if (scheme === 'conditional') continue;
+        const rival = scheme === 'conditional' || !certainInDefault(selector);
         const global = isGlobal(selector);
-        const chain = global ? undefined : classChain(selector);
+        const chain = global || rival ? undefined : classChain(selector);
+        const parsed = parseSelector(selector, file.endsWith('.module.scss') ? file : '').spec;
+        const spec =
+          nested.specs[k] && cmpSpec(nested.specs[k] as Spec, parsed) > 0 ? (nested.specs[k] as Spec) : parsed;
         add(decl.prop, {
           value: decl.value,
           file: global ? null : file,
-          scheme,
+          scheme: scheme === 'conditional' ? 'both' : scheme,
           layer,
           important,
+          sheet: file,
+          order,
+          spec,
+          selector,
+          ...(rival ? { rival } : {}),
           ...(chain ? { chain } : {}),
         });
-      }
+      });
     });
   }
   return defs;
@@ -377,27 +439,51 @@ const unresolved = (
   const inherited = (name: string, reader: string, definer: string) =>
     inherits.some((e) => e.reader === reader && e.definer === definer && e.names.includes(name));
   const memo = new Map<string, boolean>();
+  /**
+   * Definitions and rivals of `name` a reader may see. reader = file, or file + U+0001 + scope key (class-scoped inline
+   * read). R37 F4 (documented approximation): a same-sheet definition counts for every read of its sheet, whatever its
+   * selector; closing that needs the DOM relation of the two elements (measured: 190 rows on shipped sheets, mostly
+   * elements related only through component markup).
+   */
   const visible = (name: string, reader: string, scheme: 'light' | 'dark') => {
-    // reader = file, or file + U+0001 + scope key for a class-scoped inline read
-    const file = reader.split('\u0001')[0];
+    const file = reader;
+    const fileOnly = file.split('\u0001')[0];
     const seen = (defs.get(name) ?? []).filter(
       (d) =>
         (d.file === null ||
-          d.file === file ||
-          inherited(name, file, d.file) ||
-          (!!d.chain && inChain(d.chain, d.file, scopeOf(reader)))) &&
+          d.file === fileOnly ||
+          inherited(name, fileOnly, d.file) ||
+          (!!d.chain && inChain(d.chain, d.file, scopeOf(file)))) &&
         (d.scheme === 'both' || d.scheme === scheme),
     );
-    const keywords = seen.filter((d) => NON_VALUE.test(d.value));
-    return seen.filter((d) => !NON_VALUE.test(d.value) && !keywords.some((k) => mayBeat(k, d))).map((d) => d.value);
+    return { definers: seen.filter((d) => !d.rival), rivals: seen };
   };
+  /**
+   * R37 F3: a rival that may win over `d` and certainly sits on the same element (same selector, or a narrower one),
+   * or a CSS-wide keyword that wins by origin or layer (R36 F5). A rival on another selector is the documented
+   * approximation: whether it lands on the read's element is DOM knowledge the scan does not have.
+   */
+  const contests = (k: Def, d: Def) =>
+    mayWin(k, d) &&
+    ((NON_VALUE.test(k.value) && mayBeat(k, d)) ||
+      (k.sheet === d.sheet &&
+        k.selector !== undefined &&
+        d.selector !== undefined &&
+        (k.selector === d.selector ||
+          refines(k.selector, d.selector, (d.sheet ?? '').endsWith('.module.scss') ? (d.sheet as string) : ''))));
+  const resolves = (d: Def, file: string, scheme: 'light' | 'dark', stack: Set<string>) =>
+    !NON_VALUE.test(d.value) && missingIn(d.value, file, scheme, stack).length === 0;
   const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
     if (runtime.has(name)) return true;
     const key = `${scheme}\u0000${file}\u0000${name}`;
     if (memo.has(key)) return memo.get(key) as boolean;
     if (stack.has(name)) return false;
     const next = new Set([...stack, name]);
-    const ok = visible(name, file, scheme).some((v) => missingIn(v, file, scheme, next).length === 0);
+    const { definers, rivals } = visible(name, file, scheme);
+    // R37 F3: a definition counts when it resolves and every declaration that may win over it resolves too
+    const ok = definers.some(
+      (d) => resolves(d, file, scheme, next) && rivals.every((k) => !contests(k, d) || resolves(k, file, scheme, next)),
+    );
     if (!stack.size) memo.set(key, ok);
     return ok;
   };
@@ -406,7 +492,11 @@ const unresolved = (
       if (defined(name, file, scheme, stack)) return [];
       if (fallback !== null) return missingIn(fallback, file, scheme, stack);
       // Defined only by values that end in host names: report those host names (the actionable root).
-      const values = stack.has(name) ? [] : visible(name, file, scheme);
+      const values = stack.has(name)
+        ? []
+        : visible(name, file, scheme)
+            .rivals.map((d) => d.value)
+            .filter((v) => !NON_VALUE.test(v));
       const roots = values.flatMap((v) => missingIn(v, file, scheme, new Set([...stack, name])));
       return roots.length ? roots : [name];
     });
@@ -1484,6 +1574,65 @@ describe('hostless fixtures', () => {
       expect(
         rows(`body[${ATTR}=${DEFAULT_VALUE}] { :root { --card-ink: red; } } .card { color: var(--card-ink); }`),
       ).toEqual([]);
+    });
+  });
+
+  describe('R37 F3/F4: a definition counts only if it can win the cascade and reaches the read', () => {
+    const f = 'src/k/k.scss';
+    const rows = (css: string) => {
+      const sheets = [{ file: f, css }];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set(), []).keys()];
+    };
+    const ink = `${f} :: .card :: color :: --ink`;
+
+    test("F3 (R1's inputs): a later same-layer or unlayered keyword voids the earlier value", () => {
+      expect(rows('@layer a {\n  .card { --ink: red; color: var(--ink); }\n  .card { --ink: initial; }\n}')).toEqual([
+        ink,
+      ]);
+      expect(rows('.card { --ink: red; color: var(--ink); } .card { --ink: initial; }')).toEqual([ink]);
+      // a narrower rival on the same element (higher specificity)
+      expect(rows('.card { --ink: red; color: var(--ink); } .x.card { --ink: inherit; }')).toEqual([ink]);
+      // KNOWN APPROXIMATION: a rival on another selector (it may or may not share the element) is not followed
+      expect(rows('.card { --ink: red; color: var(--ink); } .other { --ink: initial; }')).toEqual([]);
+      // controls: an earlier keyword of no higher specificity loses; a more specific value wins
+      expect(rows('.card { --ink: initial; } .card { --ink: red; color: var(--ink); }')).toEqual([]);
+      expect(rows('.card { --ink: initial; } .card.card { --ink: red; } .card { color: var(--ink); }')).toEqual([]);
+    });
+
+    test("F3 (R1's input): a later-ranked layer's unresolved value wins over the earlier layer's red", () => {
+      expect(
+        rows(
+          '@layer a, b;\n@layer a { .card { --ink: red; color: var(--ink); } }\n@layer b { .card { --ink: var(--host-ink); } }',
+        ),
+      ).toEqual([`${f} :: .card :: color :: --host-ink`]);
+      // unlayered and later, same specificity: the host value wins too
+      expect(rows('.card { --ink: red; color: var(--ink); } .card { --ink: var(--host-ink); }')).toEqual([
+        `${f} :: .card :: color :: --host-ink`,
+      ]);
+      // a rival that resolves keeps the name defined
+      expect(rows('.card { --ink: red; color: var(--ink); } .card { --ink: blue; }')).toEqual([]);
+    });
+
+    test('F3: a conditional rival (@media) or a rival in an uncertain scope may still win', () => {
+      expect(
+        rows('.card { --ink: red; color: var(--ink); } @media (min-width: 1px) { .card { --ink: initial; } }'),
+      ).toEqual([ink]);
+      expect(rows('.card { --ink: red; color: var(--ink); } .card:hover { --ink: initial; }')).toEqual([ink]);
+    });
+
+    test("F4 KNOWN APPROXIMATION (R1's inputs): a same-sheet definition counts for every read of its sheet", () => {
+      // These are false passes, pinned so a change of the approximation shows here. A selector-reach rule (definition
+      // compounds mapped onto the read's ancestor chain) closes them but adds 190 rows on shipped sheets, almost all
+      // elements related only through component markup (e.g. a MUI toggle button inside its group container): the
+      // scan would need each component's DOM. See hostless-debt.md 4.1.
+      expect(rows('.host { & .card { --ink: red; } } .card { color: var(--ink); }')).toEqual([]);
+      expect(rows('.host { --ink: red; } .card { color: var(--ink); }')).toEqual([]);
+      // a definition in another sheet is never visible to an element-scoped read (unchanged)
+      const sheets = [
+        { file: 'src/k/a.scss', css: '.host { --ink: red; }' },
+        { file: f, css: '.card { color: var(--ink); }' },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set(), []).keys()]).toEqual([ink]);
     });
   });
 
