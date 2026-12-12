@@ -978,6 +978,10 @@
       "types": "./dist/subpaths/common/OpeningTimes.d.ts",
       "import": "./dist/subpaths/common/OpeningTimes.js"
     },
+    "./common/OpeningTimesCard": {
+      "types": "./dist/subpaths/common/OpeningTimesCard.d.ts",
+      "import": "./dist/subpaths/common/OpeningTimesCard.js"
+    },
     "./common/OpportunityCard": {
       "types": "./dist/subpaths/common/OpportunityCard.d.ts",
       "import": "./dist/subpaths/common/OpportunityCard.js"
