@@ -1,9 +1,11 @@
 import { deviceService } from '@services/device.service';
 import type { StoryObj } from '@storybook/react-vite';
 import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { ConfirmModal } from './ConfirmModal/ConfirmModal';
+import { ErrorModal } from './ErrorModal/ErrorModal';
 import { LoadingModal } from './LoadingModal/LoadingModal';
+import { SuccessModal } from './SuccessModal/SuccessModal';
 
 /**
  * Default look (shadcn new-york-v4): Dialog and AlertDialog content are `sm:max-w-lg` = 512px (shadcn-preset.md §1.2
@@ -50,3 +52,65 @@ export const DialogWidths: StoryObj<typeof ConfirmModal> = {
     await expect(getComputedStyle(loading).maxWidth).toBe('360px');
   },
 };
+
+const resultDialogs = (scheme: 'light' | 'dark'): StoryObj<typeof ConfirmModal> => ({
+  ...DialogWidths,
+  globals: { ...DialogWidths.globals, theme: scheme },
+  render: ({ close }) => (
+    <>
+      <div data-testid="error-dialog">
+        <ErrorModal close={close} fullscreen={false} title="Error" message="Error description" source="storybook" />
+      </div>
+      <div data-testid="specified-width">
+        <ErrorModal close={close} fullscreen={false} title="Error" maxWidth="430px" source="storybook" />
+      </div>
+      <SuccessModal close={close} fullscreen={false} title="Success" message="Success description" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const error = canvas.getByTestId('error-dialog').querySelector('.modal-content')!;
+    const specified = canvas.getByTestId('specified-width').querySelector('.modal-content')!;
+    const descriptions = ['Error description', 'Success description'].map((text) => canvas.getByText(text));
+    const mutedInk = scheme === 'light' ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)';
+
+    expect({
+      width: getComputedStyle(error).width,
+      specified: getComputedStyle(specified).maxWidth,
+      descriptions: descriptions.map((description) => {
+        const style = getComputedStyle(description);
+        return { size: style.fontSize, ink: style.color };
+      }),
+    }).toEqual({
+      width: '512px',
+      specified: '430px',
+      descriptions: Array(2).fill({ size: '14px', ink: mutedInk }),
+    });
+
+    canvasElement.style.setProperty('--fn-fg-light', '#123456');
+    try {
+      for (const description of descriptions) {
+        await expect.soft(getComputedStyle(description).color).toBe('rgb(18, 52, 86)');
+      }
+    } finally {
+      canvasElement.style.removeProperty('--fn-fg-light');
+    }
+
+    try {
+      for (const look of ['', null]) {
+        if (look === null) document.body.removeAttribute('data-design-language');
+        else document.body.setAttribute('data-design-language', look);
+        await waitFor(() => {
+          const description = canvas.getByText('Success description');
+          expect(description).toHaveClass('text-intro');
+          expect(description.style.color).toBe('');
+        });
+      }
+    } finally {
+      document.body.setAttribute('data-design-language', 'shadcn');
+    }
+  },
+});
+
+export const ResultDialogWidthAndDescriptionsLight = resultDialogs('light');
+export const ResultDialogWidthAndDescriptionsDark = resultDialogs('dark');

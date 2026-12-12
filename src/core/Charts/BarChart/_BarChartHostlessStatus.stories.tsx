@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor, within } from 'storybook/test';
 import { BarChart } from './BarChart';
 
@@ -74,3 +75,34 @@ const semanticChart = (scheme: 'light' | 'dark', branded = false): Story => ({
 export const StatusColoursLight = semanticChart('light');
 export const StatusColoursDark = semanticChart('dark');
 export const ResellerStatusColour = semanticChart('dark', true);
+
+export const TooltipUsesOneSurface: Story = {
+  ...semanticChart('light'),
+  play: async ({ canvasElement }) => {
+    const chart = within(canvasElement).getByTestId('reviews');
+    await waitFor(async () => {
+      const bar = chart.querySelector('.apexcharts-bar-area');
+      expect(bar).not.toBeNull();
+      await userEvent.hover(bar!, { timeout: 1000 });
+    }, { timeout: 6000 });
+    const wrapper = await waitFor(() => {
+      const element = chart.querySelector('.apexcharts-tooltip.apexcharts-active');
+      expect(element?.querySelector('.tooltip')).toBeTruthy();
+      return element!;
+    });
+    const paint = readPresetStyles(() => {
+      const shell = getComputedStyle(wrapper);
+      return {
+        shell: shell.backgroundColor,
+        border: shell.borderTopWidth,
+        shadow: shell.boxShadow,
+        card: getComputedStyle(wrapper.querySelector('.tooltip')!).backgroundColor,
+      };
+    });
+    const transparentShell = { shell: 'rgba(0, 0, 0, 0)', border: '0px', shadow: 'none' };
+    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+      { ...transparentShell, card: 'oklch(0.145 0 0)' },
+      { ...transparentShell, card: 'oklch(0.985 0 0)' },
+    ]);
+  },
+};

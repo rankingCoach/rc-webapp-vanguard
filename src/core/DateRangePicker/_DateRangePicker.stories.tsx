@@ -132,6 +132,20 @@ export const HostlessCalendarPaint: Story = {
       endpointInk: getComputedStyle(element('.rdrStartEdge ~ .rdrDayNumber span')).color,
       rangeInk: getComputedStyle(element('.rdrInRange ~ .rdrDayNumber span')).color,
     });
+    const readCalendar = () => {
+      const calendar = getComputedStyle(element('.rdrCalendarWrapper'));
+      const day = element('.rdrDay:not(.rdrDayPassive, .rdrDayDisabled):has(> .rdrDayNumber:first-child)');
+      const endpoint = element('.rdrStartEdge');
+      return {
+        surface: calendar.backgroundColor,
+        dayInk: getComputedStyle(day.querySelector('.rdr-day-number-rc-btn')!).color,
+        width: day.getBoundingClientRect().width,
+        height: day.getBoundingClientRect().height,
+        rangeHeight: element('.rdrInRange').getBoundingClientRect().height,
+        endpointHeight: endpoint.getBoundingClientRect().height,
+        endpointDiscWidth: getComputedStyle(endpoint, '::after').width,
+      };
+    };
     const hostless = readPresetStyles(read);
     expect(hostless.shadcnLight).toEqual({
       surface: 'oklch(1 0 0)', shadow: true, calendar: 'oklch(0.145 0 0)',
@@ -143,6 +157,13 @@ export const HostlessCalendarPaint: Story = {
       endpoint: 'oklch(0.922 0 0)', endpointInk: 'oklch(0.205 0 0)',
       rangeInk: 'oklch(0.985 0 0)',
     });
+    const calendar = readPresetStyles(readCalendar);
+    const compact = { width: 32, height: 32, rangeHeight: 32, endpointHeight: 32, endpointDiscWidth: '28px' };
+    expect([calendar.shadcnDark, calendar.shadcnLight]).toEqual([
+      { ...compact, surface: 'oklch(0.205 0 0)', dayInk: 'oklch(0.985 0 0)' },
+      { ...compact, surface: 'oklch(1 0 0)', dayInk: 'oklch(0.145 0 0)' },
+    ]);
+    expect(calendar.designLanguageDark).toMatchObject({ height: 44, rangeHeight: 44, endpointDiscWidth: '40px' });
 
     for (const [name, value] of Object.entries({
       '--fn-bg-surface': '#123456', '--fn-shadow': '#234567', '--fn-fg': '#345678',
@@ -159,5 +180,9 @@ export const HostlessCalendarPaint: Story = {
     const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow);
     expect(shadows.shadcnLight).toBe(shadows.designLanguageLight);
     expect(shadows.shadcnDark).toBe(shadows.designLanguageDark);
+    expect(readPresetStyles(readCalendar).shadcnDark).toMatchObject({
+      surface: 'rgb(18, 52, 86)',
+      dayInk: 'rgb(52, 86, 120)',
+    });
   },
 };

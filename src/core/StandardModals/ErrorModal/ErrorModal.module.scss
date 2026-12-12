@@ -7,6 +7,12 @@
   align-items: center;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .content {
+  > :global(.rc-text):not(.errorCodes) {
+    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-color, #263349)));
+  }
+}
+
 .icon {
   margin-top: $x5;
   margin-bottom: $x3;
