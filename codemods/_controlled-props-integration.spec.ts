@@ -38,7 +38,10 @@ const typeErrors = (output: string) => {
 };
 
 describe('controlled-props: legacy event adapters', () => {
-  it('keeps an imported zero-arity annotated callback that reads its arguments', () => {
+  it.each([
+    ['', 'reportEvent'],
+    ['const handler: () => void = reportEvent;', 'handler'],
+  ])('keeps a zero-arity annotated callback that reads its arguments via %s', (alias, callback) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codemod-imported-arguments-'));
     try {
       const tsconfig = path.join(dir, 'tsconfig.json');
@@ -52,7 +55,8 @@ describe('controlled-props: legacy event adapters', () => {
       const file = path.join(dir, 'fixture.tsx');
       const input = `import { Input } from 'vanguard';
         import { record as reportEvent } from './handlers';
-        <Input onChange={reportEvent} />;
+        ${alias}
+        <Input onChange={${callback}} />;
       `;
       fs.writeFileSync(file, input);
       const report = createReport('controlled-props');
@@ -141,6 +145,17 @@ describe('controlled-props: destructured checked values', () => {
     const { output, report } = migrate(input);
     expect(output).toContain('onCheckedChange={async (checked) => { save(checked); await ready; }}');
     expect(report.skipped).toEqual([]);
+  });
+
+  it.each([
+    '({ target }) => { restoreSwitch(); save(target.checked); }',
+    '({ target }) => save(restoreSwitch(), target.checked)',
+    '(event) => { restoreSwitch(); save(event.target.checked); }',
+  ])('leaves a checked read after synchronous work for review: %s', (handler) => {
+    const input = `import { Switch } from 'vanguard'; <Switch onChange={${handler}} />;`;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['late-event-target-read']);
   });
 
   it.each(['{ target }', '{ currentTarget: target }'])('takes checked from the value for %s', (param) => {
