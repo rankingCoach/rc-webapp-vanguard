@@ -45,7 +45,7 @@ export const JoinedInkAndEdges: Story = {
       active: 'oklch(0.985 0 0)',
       inactive: 'oklch(0.985 0 0)',
       disabled: 'oklch(0.708 0 0)',
-      edge: 'oklch(1 0 0 / 0.1)',
+      edge: 'oklch(1 0 0 / 0.15)',
     });
 
     await userEvent.hover(inactive.querySelector('svg')!);
@@ -137,6 +137,123 @@ export const SegmentedVariantDebtPaint: Story = {
         saved: ['oklch(0.708 0 0)', 'oklch(0.205 0 0)', 'linear-gradient(oklch(0.269 0 0), oklch(0.269 0 0)), none'],
         active: ['oklch(0.985 0 0)', 'oklch(0.269 0 0)'],
       },
+    });
+  },
+};
+
+export const OutlineStatePaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <ToggleButtonGroup aria-label="Outline formatting" value={['pressed']}>
+      <ToggleButton value="plain">Plain</ToggleButton>
+      <ToggleButton value="invalid" aria-invalid="true">Invalid</ToggleButton>
+      <ToggleButton value="blocked" disabled>Blocked</ToggleButton>
+      <ToggleButton value="pressed" disabled>Pressed and blocked</ToggleButton>
+    </ToggleButtonGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('group');
+    const [plain, invalid, blocked, pressed] = within(group).getAllByRole('button');
+    for (const button of [plain, invalid, blocked, pressed]) button.style.transition = 'none';
+    const computed = readPresetStyles(() => {
+      const start = getComputedStyle(plain);
+      const end = getComputedStyle(pressed);
+      return {
+        corners: [start.borderTopLeftRadius, start.borderTopRightRadius, end.borderTopLeftRadius, end.borderTopRightRadius],
+        shadow: getComputedStyle(group).boxShadow,
+        edge: start.borderTopColor,
+        invalid: getComputedStyle(invalid).borderTopColor,
+        disabled: [getComputedStyle(blocked).opacity, end.opacity],
+        pressed: end.backgroundColor,
+      };
+    });
+    expect.soft(computed.shadcnLight).toEqual({
+      corners: ['8px', '0px', '0px', '8px'], shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
+      edge: 'oklch(0.922 0 0)', invalid: 'oklch(0.577 0.245 27.325)', disabled: ['0.5', '0.5'],
+      pressed: 'oklch(0.97 0 0)',
+    });
+    expect.soft(computed.shadcnDark).toEqual({
+      corners: ['8px', '0px', '0px', '8px'], shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
+      edge: 'oklch(1 0 0 / 0.15)', invalid: 'oklch(0.704 0.191 22.216)', disabled: ['0.5', '0.5'],
+      pressed: 'oklch(0.269 0 0)',
+    });
+
+    await userEvent.hover(plain);
+    const hover = readPresetStyles(() => getComputedStyle(plain).backgroundColor);
+    expect.soft(hover.shadcnLight).toBe('oklch(0.97 0 0)');
+    expect.soft(hover.shadcnDark).toBe('oklch(0.269 0 0)');
+    await userEvent.unhover(plain);
+    await userEvent.tab();
+    expect(plain).toHaveFocus();
+    const focus = readPresetStyles(() => {
+      const css = getComputedStyle(plain);
+      return [css.borderTopColor, css.boxShadow, css.outlineStyle];
+    });
+    expect.soft(focus.shadcnLight).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
+    expect.soft(focus.shadcnDark).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
+
+    await userEvent.keyboard('[ArrowRight]');
+    expect(invalid).toHaveFocus();
+    expect(invalid.matches(':focus-visible')).toBe(true);
+    const invalidFocus = readPresetStyles(() => {
+      const css = getComputedStyle(invalid);
+      return [css.borderTopColor, css.boxShadow, css.outlineStyle];
+    });
+    expect.soft(invalidFocus.shadcnLight).toEqual(['oklch(0.577 0.245 27.325)', 'oklch(0.577 0.245 27.325 / 0.2) 0px 0px 0px 3px', 'solid']);
+    expect.soft(invalidFocus.shadcnDark).toEqual(['oklch(0.704 0.191 22.216)', 'oklch(0.704 0.191 22.216 / 0.4) 0px 0px 0px 3px', 'solid']);
+
+    group.style.setProperty('--fn-brd-gl', 'rgb(81, 92, 103)');
+    group.style.setProperty('--buttons-border-radius', '11px');
+    group.style.setProperty('--button-default-hover-background-color', 'rgb(128, 139, 150)');
+    try {
+      await userEvent.hover(plain);
+      const brand = readPresetStyles(() => {
+        const css = getComputedStyle(plain);
+        return [css.borderTopColor, css.borderTopLeftRadius, css.backgroundColor];
+      });
+      const expected = ['rgb(81, 92, 103)', '11px', 'rgb(128, 139, 150)'];
+      expect.soft(brand.shadcnLight).toEqual(expected);
+      expect(brand.shadcnDark).toEqual(expected);
+    } finally {
+      group.style.removeProperty('--fn-brd-gl');
+      group.style.removeProperty('--buttons-border-radius');
+      group.style.removeProperty('--button-default-hover-background-color');
+    }
+  },
+};
+
+export const SegmentedInvalidAndDisabled: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <ToggleButtonGroup aria-label="Segmented formatting" variant="segmented" value={['pressed']}>
+      <ToggleButton value="invalid" aria-invalid="true">Invalid</ToggleButton>
+      <ToggleButton value="blocked" disabled>Blocked</ToggleButton>
+      <ToggleButton value="pressed" disabled>Pressed and blocked</ToggleButton>
+    </ToggleButtonGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const [invalid, blocked, pressed] = within(canvasElement).getAllByRole('button');
+    for (const button of [invalid, blocked, pressed]) button.style.transition = 'none';
+    await userEvent.tab();
+    expect(invalid).toHaveFocus();
+    expect(invalid.matches(':focus-visible')).toBe(true);
+    const paint = readPresetStyles(() => {
+      const focused = getComputedStyle(invalid);
+      const selected = getComputedStyle(pressed);
+      return {
+        ring: [focused.boxShadow, focused.outlineStyle],
+        disabled: [getComputedStyle(blocked).opacity, selected.opacity],
+        pressed: selected.backgroundImage,
+      };
+    });
+    expect.soft(paint.shadcnLight).toEqual({
+      ring: ['oklch(0.577 0.245 27.325 / 0.2) 0px 0px 0px 3px', 'solid'],
+      disabled: ['0.5', '0.5'], pressed: 'linear-gradient(oklch(0.97 0 0), oklch(0.97 0 0)), none',
+    });
+    expect(paint.shadcnDark).toEqual({
+      ring: ['oklch(0.704 0.191 22.216 / 0.4) 0px 0px 0px 3px', 'solid'],
+      disabled: ['0.5', '0.5'], pressed: 'linear-gradient(oklch(0.269 0 0), oklch(0.269 0 0)), none',
     });
   },
 };
