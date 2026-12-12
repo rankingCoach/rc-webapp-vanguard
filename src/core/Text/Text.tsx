@@ -16,6 +16,7 @@ import * as React from 'react';
 import { JSX, useMemo, useState } from 'react';
 import { renderToString } from 'react-dom/server.browser';
 
+import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 import { childrenAsText } from './child-to-text';
 
 /**
@@ -99,6 +100,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
    * Translation
    */
   let translated = children;
+  const shadcn = useVanguardPresetSwitch(undefined, true) === 'default';
   const [wasTranslated, setWasTranslated] = useState<boolean>(false);
   const [expanded, setExpanded] = useState<boolean>(false);
   const [showSeeMore, setShowSeeMore] = useState<boolean>(false);
@@ -262,22 +264,34 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
     const styles: Partial<React.CSSProperties> = {};
 
     if (disabled) {
-      styles.color = parseCssVariable('--n300');
+      styles.color = shadcn ? 'var(--n300, var(--vanguard-text-muted))' : parseCssVariable('--n300');
     }
 
     if (color) {
-      styles.color = parseCssVariable(color);
+      const parsedColor = parseCssVariable(color);
+      if (shadcn && parsedColor === 'var(--fn-fg)') {
+        styles.color = 'var(--fn-fg, var(--vanguard-text-foreground))';
+      } else if (shadcn && (parsedColor === 'var(--fn-fg-light)' || parsedColor === 'var(--fn-fg-lightest)')) {
+        styles.color = parsedColor.replace(')', ', var(--vanguard-text-muted))');
+      } else {
+        styles.color = parsedColor;
+      }
     }
 
     if (fontWeight) {
       if (fontWeight === FontWeights.regular) {
         styles.fontWeight = 'normal';
+        if (shadcn) {
+          styles.fontWeight = props.fontWeight === undefined
+            ? 'var(--vanguard-text-weight-default, normal)'
+            : 'var(--vanguard-text-weight-regular, normal)';
+        }
       }
       if (fontWeight === FontWeights.medium) {
-        styles.fontWeight = 500;
+        styles.fontWeight = shadcn ? 'var(--vanguard-text-weight-medium, 500)' : 500;
       }
       if (fontWeight === FontWeights.bold) {
-        styles.fontWeight = 'bold';
+        styles.fontWeight = shadcn ? 'var(--vanguard-text-weight-bold, bold)' : 'bold';
       }
     }
 

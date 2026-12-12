@@ -236,6 +236,17 @@
       "shadcnDark": "oklch(0.922 0 0)"
     },
     {
+      "id": "dl.fontSans",
+      "kind": "token",
+      "var": "--dl-font-sans",
+      "classic": "unset",
+      "default": "initial",
+      "source": {
+        "file": "src/styles/_design-language.scss"
+      },
+      "shadcn": "ui-sans-serif, system-ui, sans-serif"
+    },
+    {
       "id": "dl.accentFallback",
       "kind": "token",
       "var": "--dl-accent-fallback",

@@ -81,6 +81,7 @@
       "--fn-shadow-rgb",
       "--fn-shadow"
     ],
+    "--dl-font-sans": [],
     "--dl-glass": [],
     "--dl-glass-hov": [],
     "--dl-hi": [
@@ -326,6 +327,7 @@
         "--dl-fg": [],
         "--dl-fg-muted": [],
         "--dl-field-shadow": [],
+        "--dl-font-sans": [],
         "--dl-glass": [],
         "--dl-glass-hov": [],
         "--dl-hi": [

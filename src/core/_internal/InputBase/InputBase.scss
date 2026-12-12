@@ -107,7 +107,7 @@
    */
 
   .MuiOutlinedInput-root {
-    font-family: var(--text-typeface);
+    font-family: var(--text-typeface, var(--dl-font-sans));
     font-weight: var(--theme-weight-regular);
     padding: unset;
     font-size: 16px;
@@ -191,7 +191,7 @@
 
     .vanguard-input-highlights {
       color: transparent;
-      font-family: var(--text-typeface);
+      font-family: var(--text-typeface, var(--dl-font-sans));
       font-weight: var(--theme-weight-regular);
       font-size: 16px;
       line-height: 24px;
@@ -628,6 +628,10 @@ body[data-design-language='shadcn'] .vanguard-input {
 
   .vanguard-input-bottom-container {
     color: var(--vanguard-field-secondary-ink);
+
+    .vanguard-input-info-text {
+      color: var(--text-color, inherit);
+    }
   }
 
   .MuiSelect-select {

@@ -4,6 +4,7 @@
 @layer vanguard.defaults {
   body[data-design-language] {
     --dl-accent: var(--p500, var(--dl-accent-fallback));
+    --dl-font-sans: initial;
     --dl-accent-fallback: light-dark(#006a85, #358cff);
     --dl-fg: light-dark(#263349, #f6f9fc);
     --dl-fg-muted: light-dark(#506586, #b9c5d8);
@@ -528,6 +529,7 @@
     --vgk-button-focus-ring-width: 3px;
     --vgk-button-focus-ring-offset: 0px;
     --dl-accent: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+    --dl-font-sans: ui-sans-serif, system-ui, sans-serif;
     --dl-fg: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
     --dl-fg-muted: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
     --dl-surface-variant: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
