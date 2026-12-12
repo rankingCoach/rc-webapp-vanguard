@@ -31,11 +31,16 @@ type Knob = {
   channels?: boolean;
   darkFixed?: string;
   hostReaders?: string;
+  /** shadcn-like preset value (registry `overlays`), its dark pair, or why it paints the same in both schemes. */
+  shadcn?: string;
+  shadcnDark?: string;
+  shadcnDarkFixed?: string;
 };
 type Registry = {
   switch: { attribute: string };
   scheme: { element: string; attribute: string; dark: string; system: string };
   darkFixedSass?: Record<string, string>;
+  overlays?: Record<string, string>;
   knobs: Knob[];
 };
 const registry = readRegistry(repoRoot) as Registry;
@@ -53,7 +58,7 @@ const BUNDLES = [
   'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
 ];
 
-type Look = 'classic' | 'default';
+type Look = 'classic' | 'default' | 'shadcn';
 type Scheme = 'light' | 'dark';
 
 /** The arguments of a CSS function call starting at `open` (index of its `(`), split on top-level commas. */
@@ -102,12 +107,16 @@ const resolvedTokens = (
   host: Host = hostFor(scheme),
 ): Record<string, string> => {
   const on = `[${registry.switch.attribute}]`;
+  const valued = new RegExp(`\\[${registry.switch.attribute}=['"]?([\\w-]+)['"]?\\]`);
   const out: Record<string, string> = {};
   postcss.parse(stripCssComments(css)).walkRules((rule) => {
     const selector = rule.selector;
-    const needsSwitch = selector.includes(on) && !selector.includes(`:not(${on})`);
+    // an overlay rule (`[<switch>='<preset>']`) applies to that preset only, on top of the presence rule
+    const value = selector.match(valued)?.[1];
+    if (value !== undefined && value !== look) return;
+    const needsSwitch = value !== undefined || (selector.includes(on) && !selector.includes(`:not(${on})`));
     if (needsSwitch && look === 'classic') return;
-    if (selector.includes(`:not(${on})`) && look === 'default') return;
+    if (selector.includes(`:not(${on})`) && look !== 'classic') return;
     const attr = selector.match(/\[data-color-scheme=['"]?(\w+)['"]?\]/)?.[1];
     if (attr !== undefined && attr !== host.attr) return;
     for (let at = rule.parent; at && at.type !== 'root'; at = at.parent) {
@@ -639,5 +648,81 @@ describe('R1-22 F7 gate: every dark pair is painted with (dark-fixed-colour-debt
     expect(tokens.filter((k) => k.hostReaders !== undefined && !REASON.test(k.hostReaders)).map((k) => k.id)).toEqual(
       [],
     );
+  });
+});
+
+/**
+ * shadcn-like preset (design note v5/design/shadcn-preset.md §1.3): registry `overlays` names extra knob columns. Each
+ * emits after the default block, in the defaults layer, under `<switch>[<attribute>='<column>']`: the design-language
+ * structure stays on (presence rule), the overlay replaces values. Its dark pair is `<column>Dark` (light-dark(), or
+ * scheme-scoped for channel knobs); a fixed colour that paints the same in both schemes names why in `<column>DarkFixed`.
+ */
+const overlayKnobs = tokens.filter((k) => k.shadcn !== undefined);
+const overlayRegistry = (knobs: Knob[]) => ({ ...registry, overlays: { shadcn: 'fixture' }, knobs });
+
+describe('overlay preset: shadcn column under [data-design-language=shadcn]', () => {
+  test('fixture: the resolver applies an overlay rule to its preset only, over the presence rule', () => {
+    const css =
+      "@layer x {\n  body[data-design-language] {\n    --a: red;\n    --b: red;\n  }\n  body[data-design-language='shadcn'] {\n    --a: light-dark(white, black);\n  }\n}\n";
+    expect(resolvedTokens(css, 'shadcn', 'light')).toEqual({ '--a': 'white', '--b': 'red' });
+    expect(resolvedTokens(css, 'shadcn', 'dark')).toEqual({ '--a': 'black', '--b': 'red' });
+    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ '--a': 'red', '--b': 'red' });
+    expect(resolvedTokens(css, 'classic', 'light')).toEqual({});
+  });
+
+  test('fixture: the generator emits overlay values after the default block, paired and channel-scoped', () => {
+    const knobs = [
+      fixedKnob({ id: 'x.colour', var: `${DL}x-colour`, default: '#111', shadcn: '#222', shadcnDark: '#333' }),
+      fixedKnob({ id: 'x.size', var: `${DL}x-size`, default: '4px', shadcn: '8px' }),
+      fixedKnob({ id: 'x.same', var: `${DL}x-same`, default: '#111' }),
+      channelKnob({ id: 'x.rgb', var: `${DL}x-rgb`, shadcn: '1, 2, 3', shadcnDark: '4, 5, 6' }),
+    ];
+    for (const rel of BUNDLES) {
+      const css = renderAll(overlayRegistry(knobs))[rel] as string;
+      const light = resolvedTokens(css, 'shadcn', 'light');
+      const dark = resolvedTokens(css, 'shadcn', 'dark');
+      expect(light[`${DL}x-colour`], rel).toBe('#222');
+      expect(dark[`${DL}x-colour`], rel).toBe('#333');
+      expect([light[`${DL}x-size`], dark[`${DL}x-size`]], rel).toEqual(['8px', '8px']);
+      expect(light[`${DL}x-same`], rel).toBe('#111');
+      expect([light[`${DL}x-rgb`], dark[`${DL}x-rgb`]], rel).toEqual(['1, 2, 3', '4, 5, 6']);
+      expect(resolvedTokens(css, 'default', 'light')[`${DL}x-colour`], rel).toBe('#111');
+      expect(resolvedTokens(css, 'classic', 'dark'), rel).toEqual({});
+    }
+  });
+
+  test('registry: the shadcn column exists and is declared in `overlays`', () => {
+    expect(Object.keys(registry.overlays ?? {}).filter((k) => !k.startsWith('$'))).toEqual(['shadcn']);
+    expect(overlayKnobs.length).toBeGreaterThan(100);
+  });
+
+  test.each(BUNDLES)('%s: shadcn light/dark resolve to the column; default and classic unchanged', (rel) => {
+    const css = renderAll(registry)[rel] as string;
+    const light = resolvedTokens(css, 'shadcn', 'light');
+    const dark = resolvedTokens(css, 'shadcn', 'dark');
+    for (const k of overlayKnobs) {
+      expect(light[k.var!], k.id).toBe(k.shadcn);
+      expect(dark[k.var!], k.id).toBe(k.shadcnDark ?? k.shadcn);
+    }
+  });
+
+  test('shadcn dark pairs: every fixed colour is paired and paints differently, or names why it is fixed', () => {
+    const problems: string[] = [];
+    for (const k of overlayKnobs) {
+      if (k.shadcnDarkFixed !== undefined) {
+        if (!REASON.test(k.shadcnDarkFixed) || k.shadcnDark !== undefined) problems.push(`${k.id}: stale marker`);
+        continue;
+      }
+      if (k.shadcnDark === undefined) {
+        if (hasFixedColour(k.shadcn!)) problems.push(`${k.id}: fixed colour, no shadcnDark`);
+        continue;
+      }
+      if (!k.channels && samePaint(k.shadcn!, k.shadcnDark)) problems.push(`${k.id}: pair paints the same`);
+      if (!k.channels && /light-dark/i.test(`${k.shadcn}${k.shadcnDark}`)) problems.push(`${k.id}: nested light-dark`);
+    }
+    expect(tokens.filter((k) => k.shadcn === undefined && (k.shadcnDark ?? k.shadcnDarkFixed) !== undefined)).toEqual(
+      [],
+    );
+    expect(problems).toEqual([]);
   });
 });
