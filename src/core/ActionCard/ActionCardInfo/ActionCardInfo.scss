@@ -1,0 +1,4 @@
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --action-card-info-error-ink: var(--dl-err-fg);
+  --action-card-info-active-ink: var(--dl-ok-fg);
+}
