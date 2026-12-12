@@ -117,12 +117,17 @@ const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme =>
 };
 
 /** A definition: value, the file it is scoped to (null = global: root/body selector or @property), its scheme. */
-/** `subject`: the class an element-scoped rule targets when its selector is that one class (global scope aside). */
-type Def = { value: string; file: string | null; scheme: Scheme; subject?: string };
+/**
+ * `chain`: when an element-scoped rule's selector is a descendant chain of single classes (leading global scope aside,
+ * no `>`/`+`/`~`), those classes outermost first; the last is the element that holds the definition.
+ */
+type Def = { value: string; file: string | null; scheme: Scheme; chain?: string[] };
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
-const loneClass = (selector: string): string | undefined => {
-  const parts = compoundsOf(selector).filter((c) => !GLOBAL_SCOPE.test(c));
-  return parts.length === 1 && /^\.[\w-]+$/.test(parts[0]) ? parts[0].slice(1) : undefined;
+const classChain = (selector: string): string[] | undefined => {
+  if (/[>+~]/.test(selector)) return undefined;
+  const parts = compoundsOf(selector);
+  if (parts.length && GLOBAL_SCOPE.test(parts[0].replace(/^:where\((.*)\)$/, '$1'))) parts.shift();
+  return parts.length && parts.every((c) => /^\.[\w-]+$/.test(c)) ? parts.map((c) => c.slice(1)) : undefined;
 };
 /** Custom property definitions in the default look. Element-scoped ones count only for reads in the same sheet. */
 const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
@@ -142,8 +147,8 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
       const scheme = schemeOf(decl, rule?.selector ?? null);
       if (scheme === 'conditional') return;
       const global = !rule || isGlobal(rule.selector);
-      const lone = rule && !global && !rule.selector.includes(',') ? loneClass(rule.selector) : undefined;
-      add(decl.prop, { value: decl.value, file: global ? null : file, scheme, ...(lone ? { subject: lone } : {}) });
+      const chain = rule && !global && !rule.selector.includes(',') ? classChain(rule.selector) : undefined;
+      add(decl.prop, { value: decl.value, file: global ? null : file, scheme, ...(chain ? { chain } : {}) });
     });
   }
   return defs;
@@ -173,6 +178,12 @@ const INHERITS: Inherits = [
 
 /** Module classes an inline-styled element carries itself or through a JSX ancestor: `<sheet> -> camelCase names`. */
 type ClassScope = { sheet: string; classes: string[] }[];
+/** The chain's classes sit, in order, on distinct elements of the scope (outermost first): the reader is inside. */
+const inChain = (chain: string[], sheet: string, scope: ClassScope) => {
+  let i = 0;
+  for (const el of scope) if (i < chain.length && el.sheet === sheet && el.classes.includes(camel(chain[i]))) i += 1;
+  return i === chain.length;
+};
 const unresolved = (
   defs: Map<string, Def[]>,
   runtime: Set<string>,
@@ -191,9 +202,7 @@ const unresolved = (
           (d.file === null ||
             d.file === file ||
             inherited(name, file, d.file) ||
-            scopeOf(reader).some(
-              (sc) => sc.sheet === d.file && !!d.subject && sc.classes.includes(camel(d.subject)),
-            )) &&
+            (!!d.chain && inChain(d.chain, d.file, scopeOf(reader)))) &&
           (d.scheme === 'both' || d.scheme === scheme),
       )
       .map((d) => d.value)
@@ -700,6 +709,83 @@ describe('hostless fixtures', () => {
     ]);
   });
 
+  test("TSX: a <Text color> read sees what Text's own sheet defines on .rc-text (same element); other elements do not", () => {
+    const source = `
+      export const S = () => (
+        <div>
+          <Text color={'--fn-fg-light'}>a</Text>
+          <Text color={'--fn-fg'}>b</Text>
+          <span style={{ color: 'var(--vanguard-text-muted)' }} />
+        </div>
+      );`;
+    const tsx = scanTsx([{ file: 'src/s.tsx', text: source }]);
+    const sheets = [
+      {
+        file: 'src/core/Text/Text.scss',
+        css: `:where(body[${ATTR}]) .rc-text { --vanguard-text-muted: var(--t-muted, grey); --vanguard-text-foreground: black; }`,
+      },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      'src/s.tsx :: style :: color :: --vanguard-text-muted',
+    ]);
+  });
+
+  test("TSX: a descendant-chain definition applies when the classes sit on the reader's ancestors in order; a proven slot prop places its JSX inside the chain", () => {
+    const sheet = 'src/c/C.module.scss';
+    const slots: Slot[] = [
+      {
+        component: 'Box',
+        prop: 'description',
+        scope: [
+          { sheet, classes: ['frame'] },
+          { sheet, classes: ['body'] },
+          { sheet, classes: ['description'] },
+        ],
+        evidence: [],
+      },
+    ];
+    const ink = `color="var(--c-ink, var(--n700))"`;
+    const imp = `import styles from './C.module.scss';`;
+    const tsx = scanTsx(
+      [
+        { file: 'src/c/A.tsx', text: `export const A = () => <Box description={<div><Text ${ink}>a</Text></div>} />;` },
+        { file: 'src/c/B.tsx', text: `export const B = () => <Box title={<Text ${ink}>b</Text>} />;` },
+        { file: 'src/c/D.tsx', text: `export const D = () => <Other description={<Text ${ink}>d</Text>} />;` },
+        {
+          file: 'src/c/E.tsx',
+          text: `${imp} export const E = () => <div className={styles.description}><div className={styles.body}><b className={styles.frame}><Text ${ink}>e</Text></b></div></div>;`,
+        },
+        {
+          file: 'src/c/F.tsx',
+          text: `${imp} export const F = () => <div className={styles.frame}><div className={styles.body}><p className={styles.description}><Text ${ink}>f</Text></p></div></div>;`,
+        },
+      ],
+      slots,
+    );
+    const sheets = [{ file: sheet, css: `body[${ATTR}] .frame .body .description { --c-ink: var(--host-ink, red); }` }];
+    expect([...debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      'src/c/B.tsx :: style :: color :: --n700',
+      'src/c/D.tsx :: style :: color :: --n700',
+      'src/c/E.tsx :: style :: color :: --n700',
+    ]);
+  });
+
+  test('SLOTS: each slot prop renders inside its declared elements (source proof)', () => {
+    for (const { evidence } of SLOTS) {
+      for (const { file, contains } of evidence) {
+        const text = fs.readFileSync(path.join(repoRoot, file), 'utf8');
+        for (const needle of contains) expect(text, file).toContain(needle);
+      }
+    }
+  });
+
+  test('TEXT_ROOT: Text puts rc-text and its inline style on one element in every render branch (source proof)', () => {
+    const text = fs.readFileSync(path.join(repoRoot, TEXT_ROOT.file), 'utf8');
+    for (const needle of TEXT_ROOT.contains) expect(text).toContain(needle);
+    // as many styled roots as classed roots
+    expect(text.match(/style=\{getStyles\(\)\}/g)?.length).toBe(text.match(/getClasses\(\)\)?\}/g)?.length);
+  });
+
   test('TSX: the <Text color> scan mirrors Text.tsx (proof)', () => {
     const text = fs.readFileSync(path.join(repoRoot, 'src/core/Text/Text.tsx'), 'utf8');
     for (const needle of [
@@ -1077,6 +1163,44 @@ const CLASS_ON_ROOT: { name: string; file: string; contains: string[] }[] = [
     contains: ['style={style}', 'className={className}'],
   },
 ];
+/**
+ * Slot props: JSX passed as `prop` to `component` renders inside these elements (outermost first), proven from source.
+ */
+type Slot = { component: string; prop: string; scope: ClassScope; evidence: { file: string; contains: string[] }[] };
+const INFO_BOX = 'src/core/InfoBox/InfoBox.module.scss';
+const SLOTS: Slot[] = [
+  {
+    component: 'InfoBox',
+    prop: 'description',
+    scope: [
+      { sheet: INFO_BOX, classes: ['InfoBoxComponent'] },
+      { sheet: INFO_BOX, classes: ['body'] },
+      { sheet: INFO_BOX, classes: ['description'] },
+    ],
+    evidence: [
+      {
+        file: 'src/core/InfoBox/InfoBox.tsx',
+        contains: [
+          'className={styles.InfoBoxComponent}',
+          "data-slot={'info-box-body'} className={styles.body}>",
+          '<div className={classNames(styles.description, !!title ? mt1 : undefined)}>',
+          '<InfoBoxBody description={description} replacements={replacements} links={links} />',
+        ],
+      },
+      { file: 'src/core/InfoBox/InfoBoxBody/InfoBoxBody.tsx', contains: [') : (\n        description\n      )}'] },
+    ],
+  },
+];
+/** Text's root element: `rc-text` class and the inline style together, in every render branch (proof test). */
+const TEXT_ROOT = {
+  sheet: 'src/core/Text/Text.scss',
+  file: 'src/core/Text/Text.tsx',
+  contains: [
+    'let classes = `rc-text ${type}`;',
+    'className={getClasses()}',
+    "className={classNames('paragraph', getClasses())}",
+  ],
+};
 /** Host theme namespaces: product TS names them as colour keys and token props, never as definitions it owns. */
 const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
 /**
@@ -1086,7 +1210,7 @@ const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
  * keys and `setProperty('--x' | CONST)`. Reads: string values with var() in a style object. Host names never count as
  * writes. Limits [single]: data flow across files and through calls other than a returned typed object is not traced.
  */
-const scanTsx = (files: { file: string; text: string }[]) => {
+const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS) => {
   const runtime = new Set<string>();
   const reads: InlineRead[] = [];
   const visitAll = (node: ts.Node, fn: (n: ts.Node) => void) => {
@@ -1171,13 +1295,23 @@ const scanTsx = (files: { file: string; text: string }[]) => {
       return [...found].map(([sheet, classes]) => ({ sheet, classes }));
     };
     // the element and its JSX ancestors (a custom property inherits)
+    // outermost first. JSX passed as a prop is placed only by a proven slot (its scope, then the owner's ancestors);
+    // under any other prop its place is unknown and the walk stops.
     const scopeAt = (open: ts.JsxOpeningLikeElement): ClassScope => {
-      const out: ClassScope = [...classesOf(open)];
+      const inner: ClassScope[] = [classesOf(open)];
       const self: ts.Node = ts.isJsxOpeningElement(open) ? open.parent : open;
       for (let n: ts.Node | undefined = self.parent; n && !ts.isSourceFile(n); n = n.parent) {
-        if (ts.isJsxElement(n)) out.push(...classesOf(n.openingElement));
+        if (ts.isJsxElement(n)) inner.push(classesOf(n.openingElement));
+        if (ts.isJsxAttribute(n)) {
+          const owner = n.parent.parent;
+          const prop = n.name.getText(source);
+          const slot = slots.find((sl) => sl.component === owner.tagName.getText(source) && sl.prop === prop);
+          if (!slot) break;
+          inner.push(...slot.scope.map((el) => [el]).reverse());
+          n = ts.isJsxOpeningElement(owner) ? owner.parent : owner;
+        }
       }
-      return out;
+      return inner.reverse().flat();
     };
     // a style object's elements: the JSX attribute it sits in, or every `style={…ident…}` naming its variable
     const elementsOf = (obj: ts.Node): ts.JsxOpeningLikeElement[] => {
@@ -1203,14 +1337,8 @@ const scanTsx = (files: { file: string; text: string }[]) => {
     };
     // scope every use shares (one unscoped use leaves the read unscoped)
     const sharedScope = (opens: ts.JsxOpeningLikeElement[]): ClassScope => {
-      if (!opens.length) return [];
-      const [first, ...rest] = opens.map(scopeAt);
-      return first
-        .map(({ sheet, classes }) => ({
-          sheet,
-          classes: classes.filter((c) => rest.every((o) => o.some((x) => x.sheet === sheet && x.classes.includes(c)))),
-        }))
-        .filter((x) => x.classes.length);
+      const all = opens.map(scopeAt);
+      return all.length && all.every((sc) => JSON.stringify(sc) === JSON.stringify(all[0])) ? all[0] : [];
     };
     const typedCss = (type: ts.TypeNode | undefined) => !!type && /CSSProperties/.test(type.getText(source));
     const isStyleObject = (obj: ts.Node): boolean => {
@@ -1265,7 +1393,11 @@ const scanTsx = (files: { file: string; text: string }[]) => {
               : parsed === 'var(--fn-fg-light)' || parsed === 'var(--fn-fg-lightest)'
                 ? parsed.replace(')', ', var(--vanguard-text-muted))')
                 : parsed;
-          if (value.includes('var(')) reads.push({ file, prop: 'color', value, scope: scopeAt(node.parent.parent) });
+          if (value.includes('var(')) {
+            // Text renders `rc-text …` and this colour on one element (TEXT_ROOT proof): Text.scss's .rc-text rules apply
+            const scope = [...scopeAt(node.parent.parent), { sheet: TEXT_ROOT.sheet, classes: [camel('rc-text')] }];
+            reads.push({ file, prop: 'color', value, scope });
+          }
         }
       }
       // vars['--x'] = … on an object that reaches a style
