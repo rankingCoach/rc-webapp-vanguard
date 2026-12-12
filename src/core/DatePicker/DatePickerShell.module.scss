@@ -16,6 +16,9 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   @include dl.design-language {
     // The legacy light paper stays white; the dark popup keeps its themed surface.
     background-color: light-dark(var(--dl-surface), var(--fn-bg-surface, var(--dl-surface)));
+  }
+
+  @at-root body[data-design-language='shadcn'] & {
     color: var(--fn-fg, var(--dl-fg));
 
     :global([data-slot='date-calendar']) {

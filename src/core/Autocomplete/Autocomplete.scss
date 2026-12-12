@@ -1,11 +1,10 @@
 // NOTE: Look in vanguard/Paper/Paper.scss for the styles of dropdown
 
-@use "@styles/design-language" as dl;
 @import "@styles/spacings";
 
 .vanguard-autocomplete {
   .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
-    @include dl.design-language {
+    @at-root body[data-design-language='shadcn'] & {
       // The floating label crosses the field's focus shadow, which the fieldset notch cannot cut.
       background-color: var(--fn-bg, var(--dl-surface));
     }
@@ -91,7 +90,7 @@
 }
 
 .MuiAutocomplete-paper:where([data-vg-core]) {
-  @include dl.design-language {
+  @at-root body[data-design-language='shadcn'] & {
     background-color: var(--fn-bg-surface, var(--dl-surface));
     color: var(--fn-fg, var(--dl-fg));
 
