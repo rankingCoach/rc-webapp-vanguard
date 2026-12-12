@@ -886,6 +886,10 @@
       "types": "./dist/subpaths/common/EditCategories.d.ts",
       "import": "./dist/subpaths/common/EditCategories.js"
     },
+    "./common/EditDetailsForm": {
+      "types": "./dist/subpaths/common/EditDetailsForm.d.ts",
+      "import": "./dist/subpaths/common/EditDetailsForm.js"
+    },
     "./common/EditGallery": {
       "types": "./dist/subpaths/common/EditGallery.d.ts",
       "import": "./dist/subpaths/common/EditGallery.js"
