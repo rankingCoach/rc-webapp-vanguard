@@ -1,0 +1,56 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
+import { Tag } from '../TagList/Tag/Tag';
+import { TagType } from '../TagList/Tag/TagType.enum';
+import { StatusBadge } from './StatusBadge';
+
+const meta = { title: 'Vanguard/Badges/Hostless border' } satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+export const PillBorders: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <>
+      <Tag text="New" />
+      <Tag text="Primary" type={TagType.primary} />
+      <StatusBadge status="connected" text="Connected" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const pills = Array.from(canvasElement.querySelectorAll('[data-slot="tag"], [data-slot="status-badge"]'));
+    expect(pills).toHaveLength(3);
+    const styles = readPresetStyles(() => pills.map((pill) => {
+      const css = getComputedStyle(pill);
+      return {
+        height: css.height,
+        width: css.borderTopWidth,
+        ink: css.borderTopColor,
+        fill: css.backgroundColor,
+        font: getComputedStyle(pill.querySelector('[data-slot="text"]')!).fontFamily,
+      };
+    }));
+    expect(styles.designLanguageLight.map(({ width }) => width)).toEqual(['0px', '0px', '0px']);
+    expect(styles.designLanguageDark.map(({ width }) => width)).toEqual(['0px', '0px', '0px']);
+    for (const [scheme, ink] of [
+      ['shadcnLight', 'oklch(0.922 0 0)'],
+      ['shadcnDark', 'oklch(1 0 0 / 0.1)'],
+    ] as const) {
+      expect(styles[scheme].map(({ height, width, ink }) => [height, width, ink]))
+        .toEqual(Array.from({ length: 3 }, () => ['22px', '1px', ink]));
+      expect(styles[scheme][0].fill).not.toBe(styles[scheme][1].fill);
+      expect(styles[scheme][2].fill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(styles[scheme].map(({ font }) => font)).toEqual(['system-ui', 'system-ui', 'system-ui']);
+    }
+  },
+};
