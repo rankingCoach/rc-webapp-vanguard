@@ -21,7 +21,7 @@ export type TabConfig = {
   theme?: 'highlight' | 'underline' | 'floating';
   /** Removes the 90px minimum width of each tab. */
   tabNoMinWidth?: boolean;
-  /** `'small'` renders 36px high tabs. `'tall'` (default) keeps the 48px minimum. */
+  /** `'small'` sets 36px. The `'tall'` minimum for highlight and underline follows the active look. */
   tabHeight?: 'tall' | 'small';
   /** `'small'` applies an 8px padding to each tab. */
   padding?: 'default' | 'small';

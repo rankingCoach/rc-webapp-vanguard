@@ -207,6 +207,26 @@
   }
 }
 
+:where(body[data-design-language='shadcn']) .tab:where(:not(.height-small)) {
+  &:is(.highlight, .underline) {
+    --vanguard-tab-min-height: var(--vgk-tabs-non-floating-min-height, 48px);
+    min-height: var(--vanguard-tab-min-height);
+  }
+
+  &.highlight:where(:not(.padding-small)) {
+    padding-block: clamp(0px, calc((var(--vanguard-tab-min-height) - 20px) / 2), 14px);
+
+    // Avatar labels and error borders need more block space than the 20px plain label.
+    &:where(:has([data-slot='avatar']), .has-error) {
+      padding-block: clamp(0px, calc(var(--vanguard-tab-min-height) - 31px), 14px);
+    }
+  }
+
+  &.underline .tab-label {
+    padding-block: clamp(0px, calc((var(--vanguard-tab-min-height) - 22px) / 2), 8px);
+  }
+}
+
 #{$design-language-selector}:where([data-design-language='shadcn']) .tab {
   --vanguard-tabs-accent-ink: var(--dl-accent);
   --vanguard-tabs-muted-ink: var(--dl-fg-muted);

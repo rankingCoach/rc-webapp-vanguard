@@ -62,6 +62,10 @@
     background: transparent;
   }
 
+  &[data-size="medium"] :global(.MuiPaginationItem-page) {
+    font-size: var(--vgk-pagination-numeral-font-size, 16px);
+  }
+
   [data-slot="pagination-item"] {
     font-weight: var(--theme-weight-medium, 500);
 

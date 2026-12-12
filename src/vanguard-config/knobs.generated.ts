@@ -642,6 +642,7 @@ export type VanguardKnobId =
   | 'chip.clickableHoverFill'
   | 'chip.focusRing'
   | 'toggleButtonGroup.itemHeight'
+  | 'toggleButtonGroup.largePillItemHeight'
   | 'toggleButtonGroup.itemInlinePadding'
   | 'toggleButtonGroup.itemLineHeight'
   | 'toggleButtonGroup.segmentedLabelSize'
@@ -668,6 +669,7 @@ export type VanguardKnobId =
   | 'tabs.selectedFocusRingColor'
   | 'tabs.trackPadding'
   | 'tabs.trackRadius'
+  | 'tabs.nonFloatingMinHeight'
   | 'tabs.triggerMinHeight'
   | 'tabs.triggerPadding'
   | 'tabs.triggerRadius'
@@ -754,6 +756,7 @@ export type VanguardKnobId =
   | 'textarea.counterFontSize'
   | 'textarea.counterLineHeight'
   | 'pagination.itemSize'
+  | 'pagination.numeralFontSize'
   | 'pagination.itemRadius'
   | 'pagination.hoverFill'
   | 'pagination.selectedFill'
@@ -1441,6 +1444,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'chip.clickableHoverFill': '--vgk-chip-clickable-hover-fill',
   'chip.focusRing': '--vgk-chip-focus-ring',
   'toggleButtonGroup.itemHeight': '--vgk-toggle-button-group-item-height',
+  'toggleButtonGroup.largePillItemHeight': '--vgk-toggle-button-group-large-pill-item-height',
   'toggleButtonGroup.itemInlinePadding': '--vgk-toggle-button-group-item-inline-padding',
   'toggleButtonGroup.itemLineHeight': '--vgk-toggle-button-group-item-line-height',
   'toggleButtonGroup.segmentedLabelSize': '--vgk-toggle-button-group-segmented-label-size',
@@ -1467,6 +1471,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tabs.selectedFocusRingColor': '--vgk-tabs-selected-focus-ring-color',
   'tabs.trackPadding': '--vgk-tabs-track-padding',
   'tabs.trackRadius': '--vgk-tabs-track-radius',
+  'tabs.nonFloatingMinHeight': '--vgk-tabs-non-floating-min-height',
   'tabs.triggerMinHeight': '--vgk-tabs-trigger-min-height',
   'tabs.triggerPadding': '--vgk-tabs-trigger-padding',
   'tabs.triggerRadius': '--vgk-tabs-trigger-radius',
@@ -1551,6 +1556,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textarea.counterFontSize': '--vgk-textarea-counter-font-size',
   'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
   'pagination.itemSize': '--vgk-pagination-item-size',
+  'pagination.numeralFontSize': '--vgk-pagination-numeral-font-size',
   'pagination.itemRadius': '--vgk-pagination-item-radius',
   'pagination.hoverFill': '--vgk-pagination-hover-fill',
   'pagination.selectedFill': '--vgk-pagination-selected-fill',

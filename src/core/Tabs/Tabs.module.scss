@@ -167,6 +167,23 @@ body[data-design-language='shadcn'] .scroll-shadow {
   opacity: 0;
 }
 
+:where(body[data-design-language='shadcn']) .tabs-container:where(:not(.floating)) {
+  --vanguard-tabs-bar-min-height: var(--vgk-tabs-non-floating-min-height, 48px);
+  min-height: var(--vanguard-tabs-bar-min-height);
+
+  .scroll-button [data-slot='button'] {
+    // Keep the scroll button inside the compact bar.
+    min-width: min(var(--vgk-button-large-height, #{$x5}), var(--vanguard-tabs-bar-min-height));
+    max-width: var(--vanguard-tabs-bar-min-height);
+    max-height: var(--vanguard-tabs-bar-min-height);
+  }
+
+  .scroll-shadow {
+    max-width: var(--vanguard-tabs-bar-min-height);
+    max-height: var(--vanguard-tabs-bar-min-height);
+  }
+}
+
 .tabs-container.floating {
   @include design-language {
     --vanguard-tabs-selected-fill: var(--button-muted-inverted-on-dark-background-color, var(--vgk-tabs-selected-fill, rgba(255, 255, 255, 0.6)));

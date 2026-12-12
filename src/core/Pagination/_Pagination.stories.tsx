@@ -2,6 +2,7 @@ import type { StoryObj } from "@storybook/react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { userEvent as browserEvents } from "@test-utils/storybook-browser-events";
 import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { VanguardThemeProvider } from "@vanguard/VanguardThemeProvider/VanguardThemeProvider";
 import React, { type CSSProperties, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
@@ -274,5 +275,64 @@ export const EllipsisDoesNotPaintOnHover: Story = {
     const active = readPresetStyles(() => getComputedStyle(page).backgroundColor);
     expect(active.shadcnLight).toBe('rgb(251, 221, 206)');
     expect(active.shadcnDark).toBe('rgb(251, 221, 206)');
+  },
+};
+
+export const DefaultNumeralDensity: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default' }}>
+      <style>{`@layer vanguard.config {
+        .pagination-restore-config { --vgk-pagination-numeral-font-size: 16px; }
+      }`}</style>
+      <Pagination count={12} page={6} showFirstButton showLastButton testId="compact-pagination" />
+      <div className="pagination-restore-config">
+        <Pagination count={12} page={6} showFirstButton showLastButton testId="restored-pagination" />
+      </div>
+      <Pagination count={12} page={6} size="small" testId="small-pagination" />
+      <Pagination count={12} page={6} size="large" testId="large-pagination" />
+    </VanguardThemeProvider>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const measure = (id: string) => {
+      const nav = canvas.getByTestId(id);
+      const active = within(nav).getByRole('button', { name: 'page 6' });
+      const adjacent = within(nav).getByRole('button', { name: 'Go to page 7' });
+      const centreY = (element: Element) => {
+        const { top, height } = element.getBoundingClientRect();
+        return top + height / 2;
+      };
+      return {
+        numerals: [active, adjacent].map((page) => getComputedStyle(page).fontSize),
+        itemHeight: active.getBoundingClientRect().height,
+        ellipses: [...nav.querySelectorAll('[data-slot="pagination-ellipsis"]')].map((ellipsis) => ({
+          fontSize: getComputedStyle(ellipsis).fontSize,
+          offset: centreY(ellipsis) - centreY(active),
+        })),
+        arrows: [...nav.querySelectorAll('.MuiPaginationItem-icon')].map((icon) => ({
+          fontSize: getComputedStyle(icon).fontSize,
+          offset: centreY(icon) - centreY(active),
+        })),
+      };
+    };
+    const results = readPresetStyles(() => ({
+      compact: measure('compact-pagination'),
+      restored: measure('restored-pagination'),
+      small: measure('small-pagination'),
+      large: measure('large-pagination'),
+    }));
+    for (const { compact, restored, small, large } of [results.shadcnLight, results.shadcnDark]) {
+      expect(compact.numerals).toEqual(['14px', '14px']);
+      expect(restored.numerals).toEqual(['16px', '16px']);
+      expect(compact.itemHeight).toBe(36);
+      expect(small.numerals).toEqual(['16px', '16px']);
+      expect(large.numerals.map(Number.parseFloat)).toEqual([expect.closeTo(120 / 7, 3), expect.closeTo(120 / 7, 3)]);
+      expect(compact.ellipses).toHaveLength(2);
+      expect(compact.arrows).toHaveLength(4);
+      expect(compact.ellipses).toEqual(restored.ellipses);
+      expect(compact.arrows).toEqual(restored.arrows);
+      for (const { offset } of [...compact.ellipses, ...compact.arrows]) expect(offset).toBeCloseTo(0, 0);
+    }
   },
 };
