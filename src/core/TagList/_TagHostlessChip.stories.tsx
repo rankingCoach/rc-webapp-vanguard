@@ -95,3 +95,50 @@ export const TagDebtPaint: Story = {
     });
   },
 };
+
+export const RemovableTagVariantDebtPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Tag text="Default removable" hasDeleteBtn />
+      <Tag text="Primary removable" type={TagType.primary} hasDeleteBtn />
+      <Tag text="Default pill" />
+      <Tag text="Primary pill" type={TagType.primary} />
+      <div style={{ '--fn-bg-hov-n-gl': '#123456', '--s400': '#345678' } as CSSProperties}>
+        <Tag text="Branded default" hasDeleteBtn />
+        <Tag text="Branded primary" type={TagType.primary} hasDeleteBtn />
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const fill = (name: string) => getComputedStyle(canvas.getByText(name).closest('[data-slot="tag"]')!).backgroundColor;
+    const mixedFill = (color: string, share: number) => {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = `color-mix(in srgb, ${color} ${share}%, transparent)`;
+      canvasElement.append(swatch);
+      const background = getComputedStyle(swatch).backgroundColor;
+      swatch.remove();
+      return background;
+    };
+    const paint = readPresetStyles(() => ({
+      removable: [fill('Default removable'), fill('Primary removable')],
+      pills: [fill('Default pill'), fill('Primary pill')],
+      branded: [fill('Branded default'), fill('Branded primary')],
+    }));
+    const branded = [mixedFill('#123456', 16), mixedFill('#345678', 8)];
+
+    expect({ light: paint.shadcnLight, dark: paint.shadcnDark }).toEqual({
+      light: {
+        removable: [mixedFill('oklch(0.556 0 0)', 16), mixedFill('oklch(0.205 0 0)', 8)],
+        pills: ['oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
+        branded,
+      },
+      dark: {
+        removable: [mixedFill('oklch(0.708 0 0)', 16), mixedFill('oklch(0.922 0 0)', 8)],
+        pills: ['oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
+        branded,
+      },
+    });
+  },
+};

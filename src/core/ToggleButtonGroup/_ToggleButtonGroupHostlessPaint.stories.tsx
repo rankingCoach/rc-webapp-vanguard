@@ -84,3 +84,59 @@ export const CompactSegmentedItems: Story = {
     expect(styles.shadcnDark).toEqual(defaults);
   },
 };
+
+export const SegmentedVariantDebtPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <ToggleButtonGroup aria-label="Saved format" exclusive variant="segmented" value="saved">
+        <ToggleButton value="available">Available</ToggleButton>
+        <ToggleButton value="locked" disabled>Locked</ToggleButton>
+        <ToggleButton value="saved" disabled>Saved</ToggleButton>
+      </ToggleButtonGroup>
+      <ToggleButtonGroup aria-label="Active format" exclusive variant="segmented" value="active">
+        <ToggleButton value="active">Active</ToggleButton>
+      </ToggleButtonGroup>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const item of canvas.getAllByRole('button')) item.style.transition = 'none';
+    const button = (name: string) => canvas.getByRole('button', { name });
+    const available = button('Available');
+    await userEvent.tab();
+    await expect(available).toHaveFocus();
+    await expect(available).toHaveClass('Mui-focusVisible');
+    await expect(button('Saved')).toBeDisabled();
+    await expect(button('Saved')).toHaveAttribute('aria-pressed', 'true');
+    const paint = readPresetStyles(() => {
+      const focused = getComputedStyle(available);
+      const saved = getComputedStyle(button('Saved'));
+      const active = getComputedStyle(button('Active'));
+      return {
+        focus: [focused.outlineWidth, focused.outlineStyle, focused.boxShadow !== 'none'],
+        available: focused.color,
+        locked: getComputedStyle(button('Locked')).color,
+        saved: [saved.color, saved.backgroundColor, saved.backgroundImage],
+        active: [active.color, active.backgroundColor],
+      };
+    });
+
+    expect({ light: paint.shadcnLight, dark: paint.shadcnDark }).toEqual({
+      light: {
+        focus: ['2px', 'solid', true],
+        available: 'oklch(0.145 0 0)',
+        locked: 'oklch(0.556 0 0)',
+        saved: ['oklch(0.556 0 0)', 'oklch(1 0 0)', 'linear-gradient(oklch(0.97 0 0), oklch(0.97 0 0)), none'],
+        active: ['oklch(0.205 0 0)', 'oklch(0.97 0 0)'],
+      },
+      dark: {
+        focus: ['2px', 'solid', true],
+        available: 'oklch(0.985 0 0)',
+        locked: 'oklch(0.708 0 0)',
+        saved: ['oklch(0.708 0 0)', 'oklch(0.205 0 0)', 'linear-gradient(oklch(0.269 0 0), oklch(0.269 0 0)), none'],
+        active: ['oklch(0.985 0 0)', 'oklch(0.269 0 0)'],
+      },
+    });
+  },
+};
