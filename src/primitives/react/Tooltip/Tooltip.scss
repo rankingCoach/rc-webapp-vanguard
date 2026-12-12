@@ -152,3 +152,17 @@ $font: Roboto, Helvetica, Arial, sans-serif;
     transform: rotate(45deg);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn'])
+  :is(.MuiTooltip-popper:not(.vanguard-popover), .vanguard-popover.MuiTooltip-popper-dark)
+  .MuiTooltip-tooltip[data-vg-core] {
+  background-color: var(--fn-bg-dark, var(--dl-fg));
+  color: var(--fn-fg-on-dark, var(--dl-surface));
+  border: 0;
+  border-radius: var(--dl-r-md);
+  box-shadow: none;
+  padding: var(--vgk-tooltip-padding, 4px 8px);
+  font-size: var(--vgk-tooltip-label-size, 0.6875rem);
+  line-height: var(--vgk-tooltip-label-line-height, normal);
+  font-weight: var(--vgk-tooltip-label-weight, 500);
+}
