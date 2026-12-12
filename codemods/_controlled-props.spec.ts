@@ -14,20 +14,64 @@ const run = (input: string, options = {}) => {
 };
 const imp = (names: string, from = 'vanguard') => `import { ${names} } from '${from}';\n`;
 
-it('flags the explicit ignored component props and preserves existing MenuItem spreads', () => {
-  const input = imp('AppBar, Toolbar, MenuItem as Item') + `
-    <AppBar component="div" />;
-    <Toolbar {...rest} component={chooseTag()} />;
-    <Item component="a" />;
+it('removes literal ignored component props, flags the rest and preserves existing MenuItem spreads', () => {
+  const spreads = `
     <Item {...(isActiveRoute && { selected: isActiveRoute(accountRoute), useActiveIcon: isActiveRoute(accountRoute) })} />;
     <Item {...(isActiveRoute && { selected: isActiveRoute(navRoute), useActiveIcon: isActiveRoute(navRoute) })} />;
   `;
+  const input = imp('AppBar, Toolbar, MenuItem as Item') + `
+    <AppBar component="div" />;
+    <Toolbar {...rest} component={chooseTag()} />;
+    <Item component="a" />;${spreads}`;
   const { output, report } = run(input);
-  expect(output).toBe(input);
+  expect(output).toBe(imp('AppBar, Toolbar, MenuItem as Item') + `
+    <AppBar />;
+    <Toolbar {...rest} component={chooseTag()} />;
+    <Item />;${spreads}`);
+  expect(report.counts).toMatchObject({ 'removed AppBar.component': 1, 'removed MenuItem.component': 1 });
   expect(report.skipped.map(({ reason, detail }: Site) => [reason, detail.split(':')[0]])).toEqual([
-    ['manual-by-rule', 'AppBar.component'],
     ['manual-by-rule', 'Toolbar.component'],
+  ]);
+});
+
+it('removes an ignored component prop only when its value is a literal and no spread is present', () => {
+  const input = imp('AppBar, Toolbar, MenuItem') + `
+    <AppBar position="static" component={'header'} color="default" />;
+    <Toolbar component={\`nav\`}>{children}</Toolbar>;
+    <MenuItem
+      component="li"
+      onClick={close}
+    />;
+    <MenuItem component={Link} to="/x" />;
+    <MenuItem component={tags.li} />;
+    <Toolbar component={pick()} />;
+    <Toolbar component={\`\${tag}\`} />;
+    <AppBar {...props} component="div" />;
+  `;
+  const { output, report } = run(input);
+  expect(output).toBe(imp('AppBar, Toolbar, MenuItem') + `
+    <AppBar position="static" color="default" />;
+    <Toolbar>{children}</Toolbar>;
+    <MenuItem
+      onClick={close}
+    />;
+    <MenuItem component={Link} to="/x" />;
+    <MenuItem component={tags.li} />;
+    <Toolbar component={pick()} />;
+    <Toolbar component={\`\${tag}\`} />;
+    <AppBar {...props} component="div" />;
+  `);
+  expect(report.counts).toMatchObject({
+    'removed AppBar.component': 1,
+    'removed Toolbar.component': 1,
+    'removed MenuItem.component': 1,
+  });
+  expect(report.skipped.map(({ reason, detail }: Site) => [reason, detail.split(':')[0]])).toEqual([
     ['manual-by-rule', 'MenuItem.component'],
+    ['manual-by-rule', 'MenuItem.component'],
+    ['manual-by-rule', 'Toolbar.component'],
+    ['manual-by-rule', 'Toolbar.component'],
+    ['manual-by-rule', 'AppBar.component'],
   ]);
 });
 

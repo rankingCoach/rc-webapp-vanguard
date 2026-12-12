@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { OnlineVisibilityReportRankings } from './OnlineVisibilityReportRankings';
 
@@ -36,4 +36,32 @@ test('shows both platforms without the title or selector when the header is hidd
   expect(screen.getByRole('table', { name: 'Google Organic Search' })).toBeInTheDocument();
   expect(screen.queryByText('Top rankings')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Location' })).not.toBeInTheDocument();
+});
+
+// Review 28 F5: the host passes translated labels. A label must not be translated again (dictionary chain from W3's rc
+// spec: a second translation turns "Maps locale" into "Other copy").
+describe('host-translated platform labels are rendered once', () => {
+  const translationsWindow = window as unknown as { TranslationsData?: Record<string, string> };
+  const translated = { ...props, maps: { ...props.maps, label: 'Maps locale' } };
+  beforeEach(() => {
+    translationsWindow.TranslationsData = { 'Google Maps': 'Maps locale', 'Maps locale': 'Other copy' };
+  });
+  afterEach(() => {
+    delete translationsWindow.TranslationsData;
+  });
+
+  test('tabs layout: the tab and the table name read the host copy', () => {
+    render(<OnlineVisibilityReportRankings {...translated} layout="tabs" />);
+    const tab = screen.getByRole('tab', { name: /Maps locale|Other copy/ });
+    expect(within(tab).getByText('Maps locale')).toBeInTheDocument();
+    expect(within(tab).queryByText('Other copy')).not.toBeInTheDocument();
+    expect(screen.getByTestId('PresenceRankings_MapsTable')).toHaveAttribute('aria-label', 'Maps locale');
+  });
+
+  test('columns layout: the title and the table name read the host copy', () => {
+    render(<OnlineVisibilityReportRankings {...translated} layout="columns" />);
+    expect(screen.getAllByText('Maps locale').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Other copy')).not.toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Maps locale' })).toBeInTheDocument();
+  });
 });
