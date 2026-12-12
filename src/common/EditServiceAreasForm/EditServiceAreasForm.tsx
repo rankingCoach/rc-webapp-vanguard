@@ -7,7 +7,7 @@ import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
 import { TagType } from '@vanguard/TagList/Tag/TagType.enum';
 import { TagList } from '@vanguard/TagList/TagList';
 import { FontWeights, Text } from '@vanguard/Text/Text';
-import { type ComponentProps, useState } from 'react';
+import { type ComponentProps, useRef, useState } from 'react';
 import styles from './EditServiceAreasForm.module.scss';
 
 export type ServiceAreaMode = 'locally' | 'nationwide';
@@ -39,6 +39,11 @@ export interface EditServiceAreasFormProps<
   onFormChange?: (status: FormStatus<TFields>) => void;
   onModeChange?: (mode: ServiceAreaMode) => void;
   onSearchChange?: (query: string) => void;
+  /**
+   * The field dropped an uncommitted query (blur reset of restrict-to-options): the view clears it without a new
+   * search, and the host can cancel a pending lookup.
+   */
+  onSearchCancel?: () => void;
   onSelectArea?: (suggestion: TSuggestion) => void;
   onRemoveArea?: (id: number) => void;
   showFooterButtons?: boolean;
@@ -65,6 +70,7 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
   onFormChange,
   onModeChange,
   onSearchChange,
+  onSearchCancel,
   onSelectArea,
   onRemoveArea,
   showFooterButtons = true,
@@ -73,7 +79,13 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
   onSave,
   onCancel,
 }: EditServiceAreasFormProps<TSuggestion, TFields>) {
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState('');
+  // The latest query, readable in the same event: a blur reset cancels the host lookup only when it drops real text.
+  const queryRef = useRef('');
+  const setQuery = (text: string) => {
+    queryRef.current = text;
+    setQueryState(text);
+  };
 
   return (
     <>
@@ -122,6 +134,12 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
                 if (reason === 'input' || reason === 'clear') {
                   setQuery(value);
                   onSearchChange?.(value);
+                } else if (reason === 'reset' && value === '') {
+                  // A blur reset empties the field (4.0's uncontrolled behaviour). A non-empty reset only echoes a
+                  // selected option's label, which this search field never shows.
+                  const dropped = queryRef.current !== '';
+                  setQuery('');
+                  if (dropped) onSearchCancel?.();
                 }
               }}
               onValueChange={(choice, details) => {

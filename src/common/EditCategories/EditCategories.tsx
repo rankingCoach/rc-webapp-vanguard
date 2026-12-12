@@ -13,7 +13,7 @@ import { Select } from '@vanguard/Select/Select';
 import { TagType } from '@vanguard/TagList/Tag/TagType.enum';
 import { TagList } from '@vanguard/TagList/TagList';
 import { Text } from '@vanguard/Text/Text';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 export interface EditableCategory {
   id: number;
@@ -27,6 +27,11 @@ export interface EditCategoriesBodyProps {
   options: readonly EditableCategory[];
   maxCategories: number;
   onSearchChange?: (query: string) => void;
+  /**
+   * The field dropped an uncommitted query (blur reset of restrict-to-options): the view clears it without a new
+   * search, and the host can cancel a pending lookup.
+   */
+  onSearchCancel?: () => void;
   onAdd?: (categoryId: number) => void;
   onAddRejected?: (reason: 'limit' | 'duplicate') => void;
   onRemove?: (categoryId: number) => void;
@@ -40,12 +45,19 @@ export function EditCategoriesBody({
   options,
   maxCategories,
   onSearchChange,
+  onSearchCancel,
   onAdd,
   onAddRejected,
   onRemove,
   onEditPrimary,
 }: EditCategoriesBodyProps) {
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState('');
+  // The latest query, readable in the same event: a blur reset cancels the host lookup only when it drops real text.
+  const queryRef = useRef('');
+  const setQuery = (text: string) => {
+    queryRef.current = text;
+    setQueryState(text);
+  };
   const [primary, ...additional] = categories;
   const displayOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -101,6 +113,13 @@ export function EditCategoriesBody({
           blurOnSelect
           onInputChange={(_event, value, reason) => {
             if (reason === 'input' || reason === 'clear') updateQuery(value);
+            // A blur reset empties the field (4.0's uncontrolled behaviour). A non-empty reset only echoes a selected
+            // option's label, which this search field never shows.
+            else if (reason === 'reset' && value === '') {
+              const dropped = queryRef.current !== '';
+              setQuery('');
+              if (dropped) onSearchCancel?.();
+            }
           }}
           onValueChange={(option, details) => {
             if (details.reason === 'item-press' && option) selectCategory(option.id);
