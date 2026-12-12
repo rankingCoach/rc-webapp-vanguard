@@ -1,0 +1,200 @@
+@import "@styles/spacings";
+@import "@styles/surfaces";
+@import "@styles/design-language";
+
+// As wide as the tray row under it: three trays and their gaps.
+$row-max-width: 1712px;
+$swipe-two: 980px;
+$swipe-one: 640px;
+$card-gap: $x2;
+$peek: $x3;
+$tray-glow: $x4;
+
+.wrap {
+  container-type: inline-size;
+  width: 100%;
+  max-width: $row-max-width;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $card-gap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: $card-padding;
+  border-radius: $card-radius;
+  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  box-shadow:
+    0 0 $tray-glow rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.1),
+    0 $x0_125 $x0_25 rgba(var(--fn-shadow-rgb, 1, 4, 11), 0.05);
+  color: var(--fn-fg, var(--dl-fg, CanvasText));
+}
+
+// The recommended step in Ado's own colours, light text in both schemes.
+.recommended {
+  --top-task-ado-fill: var(--ado-face-gradient-start, var(--dl-ado-strong, #00495d));
+  --top-task-ado-ink: var(--ado-face-feature, white);
+  --top-task-ado-control-ink: var(--ado-surface-text, white);
+  --top-task-ado-shadow: 0 #{$x2} #{$x4} #{-$x2} rgba(var(--ado-face-gradient-start-rgb, 0, 73, 93), 0.7);
+  --top-task-shimmer-mix: white;
+  background: linear-gradient(135deg, var(--top-task-ado-fill), var(--ado-base, #006a85));
+  box-shadow: var(--top-task-ado-shadow);
+  color: var(--top-task-ado-ink);
+}
+
+// Under the design language: the one card shadow on the cloud, the page-card radius, tinted controls inside; the
+// recommended tile is the ADO dark surface, where its eyebrow pill and main action take the yellow highlight
+// (GEN HI_ROLES "Eyebrow on the dark ADO tile", "Main action on the dark ADO tile").
+// The offer cards are compact cards (radius 16, GST-20 `.offer`), not page cards.
+.card {
+  @include design-language {
+    border-radius: $card-radius;
+    box-shadow: var(--dl-sh-card);
+    @include card-ground($switch-scoped: true);
+  }
+}
+
+// "Not now" on a white card is the quiet action: text in the accent, no fill; the selected tint on hover (GEN
+// `.ui-btn.ghost`). On the dark tile it stays white 16 % (the dark ground below).
+.card:not(.recommended) .notNow {
+  @include design-language {
+    --button-muted-background-color: transparent;
+    --button-muted-hover-background-color: var(--dl-selected);
+    --button-muted-text-color: var(--dl-accent);
+  }
+}
+
+.recommended {
+  @include design-language {
+    box-shadow: var(--top-task-ado-shadow);
+    --dl-control-fg: var(--top-task-ado-control-ink);
+    --button-muted-background-color: var(--dl-on-dark-sec);
+    --button-muted-hover-background-color: var(--dl-on-dark-sec-hov);
+    --button-muted-blend-mode: normal;
+    --button-muted-text-color: var(--top-task-ado-control-ink);
+    --button-shimmer-inverted-background-color: var(--dl-hi);
+    --button-shimmer-inverted-hover-background-color: color-mix(in srgb, var(--dl-hi) 88%, var(--top-task-shimmer-mix));
+    --button-shimmer-inverted-text-color: var(--dl-hi-on);
+    --button-shimmer-inverted-sweep-color: color-mix(in srgb, var(--dl-hi) 80%, var(--top-task-shimmer-mix));
+  }
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x1_5;
+  min-height: $x2;
+  margin-bottom: $x0_5;
+  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+}
+
+.recommended .eyebrow {
+  color: color-mix(in oklch, var(--ado-face-gradient-end, var(--top-task-ado-ink)), var(--top-task-ado-ink) 35%);
+}
+
+.recommends {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75 * $x1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.recommended .recommends {
+  @include design-language {
+    padding: ($x0_25 + $x0_125) ($x1 + $x0_25);
+    border-radius: 999px;
+    background: var(--dl-hi);
+    color: var(--dl-hi-on);
+  }
+}
+
+.source {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recommended .source {
+  opacity: 0.7;
+}
+
+.title {
+  text-wrap: balance;
+}
+
+.recommended .title {
+  color: var(--top-task-ado-ink);
+}
+
+.detail {
+  display: -webkit-box;
+  margin-top: $x0_5;
+  overflow: hidden;
+  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.unlocks {
+  margin-top: $x0_5;
+  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+}
+
+.recommended .unlocks {
+  color: rgba(var(--ado-face-feature-rgb, 255, 255, 255), 0.8);
+}
+
+.recommended .detail {
+  color: rgba(var(--ado-face-feature-rgb, 255, 255, 255), 0.8);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+  margin-top: auto;
+  padding-top: $x2_5;
+}
+
+// Once three don't fit, the row swipes: two and a peek, then one and a peek. The padding keeps the glow unclipped.
+@container (max-width: #{$swipe-two}) {
+  .row {
+    display: flex;
+    margin: (-$tray-glow) (-$x2);
+    padding: $tray-glow $x2;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: $x2;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .card {
+    flex: 0 0 calc((100% - #{$peek} - #{$card-gap}) / 2);
+    scroll-snap-align: start;
+  }
+}
+
+@container (max-width: #{$swipe-one}) {
+  .card {
+    flex-basis: calc(100% - #{$peek} - #{$card-gap});
+  }
+}
