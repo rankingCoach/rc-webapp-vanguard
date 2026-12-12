@@ -187,7 +187,11 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-popo
   // The explicitly dark tooltip keeps its inverse palette.
   &.MuiTooltip-popper-dark {
     --vg-popover-surface: var(--fn-bg-dark, var(--dl-fg));
-    --vg-popover-ink: var(--fn-fg-on-dark, var(--dl-surface));
+    --vg-popover-ink: var(--fn-fg-on-dark, var(--dl-background));
+
+    .MuiTooltip-tooltip > span {
+      color: var(--vg-popover-ink);
+    }
   }
 
   &:is(.MuiTooltip-popper, .MuiTooltip-popper-dark) {
@@ -196,22 +200,30 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-popo
       color: var(--vg-popover-ink);
       border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
       box-shadow: var(--dl-sh-pop);
+
+      .MuiTooltip-arrow {
+        border-color: var(--vg-popover-surface) transparent transparent transparent;
+      }
     }
 
     &[data-popper-placement*="top"] .MuiTooltip-arrow {
-      border-top-color: var(--vg-popover-surface);
+      border-color: var(--vg-popover-surface) transparent transparent transparent;
+      filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
     }
 
     &[data-popper-placement*="right"] .MuiTooltip-arrow {
-      border-right-color: var(--vg-popover-surface);
+      border-color: transparent var(--vg-popover-surface) transparent transparent;
+      filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
     }
 
     &[data-popper-placement*="bottom"] .MuiTooltip-arrow {
-      border-bottom-color: var(--vg-popover-surface);
+      border-color: transparent transparent var(--vg-popover-surface) transparent;
+      filter: drop-shadow(0px -4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
     }
 
     &[data-popper-placement*="left"] .MuiTooltip-arrow {
-      border-left-color: var(--vg-popover-surface);
+      border-color: transparent transparent transparent var(--vg-popover-surface);
+      filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
     }
   }
 }

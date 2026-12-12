@@ -160,3 +160,8 @@ body[data-design-language]:where([data-design-language='shadcn'])
     font-family: var(--text-typeface, system-ui);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn'])
+  .Tag-container .chip-filled span.rc-text {
+  color: var(--button-muted-text-color, var(--dl-fg));
+}
