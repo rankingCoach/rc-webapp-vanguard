@@ -4,17 +4,6 @@
   "sass": [],
   "unreadPairs": [
     "dl.dataAltStrong",
-    "dl.scoreBad",
-    "dl.scoreBadFg",
-    "dl.scoreExcellent",
-    "dl.scoreExcellentFg",
-    "dl.scoreGood",
-    "dl.scoreGoodFg",
-    "dl.scoreStable",
-    "dl.scoreStableFg",
-    "dl.scoreUnstable",
-    "dl.scoreUnstableFg",
-    "dl.shellMutedFallback",
     "dl.tintPress"
   ],
   "samePaintPairs": []

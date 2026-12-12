@@ -887,7 +887,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad:"
       },
-      "dark": "#ff5242"
+      "dark": "#ff5242",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill."
     },
     {
       "id": "dl.scoreBadFg",
@@ -899,7 +900,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-bad-fg:"
       },
-      "dark": "#fe6b5e"
+      "dark": "#fe6b5e",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill."
     },
     {
       "id": "dl.scoreUnstable",
@@ -911,7 +913,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable:"
       },
-      "dark": "#f76d21"
+      "dark": "#f76d21",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill."
     },
     {
       "id": "dl.scoreUnstableFg",
@@ -923,7 +926,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-unstable-fg:"
       },
-      "dark": "#f76d21"
+      "dark": "#f76d21",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill."
     },
     {
       "id": "dl.scoreStable",
@@ -935,7 +939,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable:"
       },
-      "dark": "#ffcf5e"
+      "dark": "#ffcf5e",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill."
     },
     {
       "id": "dl.scoreStableFg",
@@ -947,7 +952,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-stable-fg:"
       },
-      "dark": "#ffcf5e"
+      "dark": "#ffcf5e",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill."
     },
     {
       "id": "dl.scoreGood",
@@ -959,7 +965,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good:"
       },
-      "dark": "#6accb8"
+      "dark": "#6accb8",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill."
     },
     {
       "id": "dl.scoreGoodFg",
@@ -971,7 +978,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-good-fg:"
       },
-      "dark": "#6accb8"
+      "dark": "#6accb8",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill."
     },
     {
       "id": "dl.scoreExcellent",
@@ -983,7 +991,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent:"
       },
-      "dark": "#36c34f"
+      "dark": "#36c34f",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill."
     },
     {
       "id": "dl.scoreExcellentFg",
@@ -995,7 +1004,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-score-excellent-fg:"
       },
-      "dark": "#36c34f"
+      "dark": "#36c34f",
+      "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill."
     },
     {
       "id": "dl.data",
@@ -1406,7 +1416,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-shell-muted-fallback:"
-      }
+      },
+      "hostReaders": "rc-webapp html/react/src/components/layout/SideBar/SideBarCollapseControl/SideBarCollapseControl.module.scss:14 reads --dl-shell-muted, which uses this role as its Vanguard fallback."
     },
     {
       "id": "dl.shellMuted",
