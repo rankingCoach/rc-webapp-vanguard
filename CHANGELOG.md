@@ -31,6 +31,7 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * InfoBox omits the briefly focusable dismiss button when dismissal is not requested.
 * EditCategories and EditServiceAreasForm clear an uncommitted search query on blur, as 4.0 did, without starting a new
   search.
+* PublishingBoardPublishingModal keeps the look it opened with; a look switch while it is open no longer swaps the panel.
 
 ### Exports
 
