@@ -5,6 +5,13 @@ import { CapabilityChip } from './CapabilityChip';
 const meta = {
   title: 'Vanguard/Common/CapabilityChip',
   component: CapabilityChip,
+  args: {
+    capabilityLabel: 'Files',
+    levelLabel: 'Read only',
+    icon: <span aria-hidden="true">F</span>,
+    isAboveReading: false,
+    testId: 'read',
+  },
 } satisfies Meta<typeof CapabilityChip>;
 
 export default meta;
@@ -21,9 +28,9 @@ const tones = (theme: 'light' | 'dark'): Story => ({
       else body.setAttribute('data-design-language', previous);
     };
   },
-  render: () => (
+  render: (args) => (
     <div style={{ backgroundColor: 'var(--fn-bg-surface)', display: 'flex', gap: 8, padding: 16 }}>
-      <CapabilityChip capabilityLabel="Files" levelLabel="Read only" icon={<span aria-hidden="true">F</span>} isAboveReading={false} testId="read" />
+      <CapabilityChip {...args} />
       <CapabilityChip capabilityLabel="Mail" levelLabel="Write, asking first" icon={<span aria-hidden="true">M</span>} isAboveReading testId="write" />
     </div>
   ),
