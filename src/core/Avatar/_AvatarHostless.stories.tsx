@@ -38,3 +38,24 @@ export const OutlineAndNotification: Story = {
     expect(staticHover.shadcnDark).toBe(rest.shadcnDark[0]);
   },
 };
+
+export const HostlessInitialsInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Avatar name="Rowan Chen" />,
+  play: ({ canvasElement }) => {
+    const initials = within(canvasElement).getByText('RC');
+    const ink = readPresetStyles(() => getComputedStyle(initials).color);
+    expect(ink.shadcnLight).toBe('oklch(0.145 0 0)');
+    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+
+    const host = within(canvasElement).getByTestId('avatar-name-test-id').parentElement!;
+    host.style.setProperty('--n000', '#123456');
+    try {
+      const hosted = readPresetStyles(() => getComputedStyle(initials).color);
+      expect(hosted.shadcnLight).toBe('rgb(18, 52, 86)');
+      expect(hosted.shadcnDark).toBe('rgb(18, 52, 86)');
+    } finally {
+      host.style.removeProperty('--n000');
+    }
+  },
+};
