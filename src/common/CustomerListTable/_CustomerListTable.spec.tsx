@@ -6,7 +6,7 @@ import { CustomerListTable, type CustomerListRow } from './CustomerListTable';
 
 const customers: CustomerListRow[] = [
   {
-    key: 5,
+    id: 5,
     email: 'alex@example.test',
     name: 'Alex',
     date: '12 December',
@@ -14,7 +14,7 @@ const customers: CustomerListRow[] = [
     status: { label: 'Sent', classic: 'sent', designLanguage: 'sent' },
   },
   {
-    key: 7,
+    id: 7,
     email: 'rowan@example.test',
     name: 'Rowan',
     selected: false,
@@ -38,17 +38,34 @@ describe('CustomerListTable', () => {
     );
 
     expect(screen.getByTestId('customer-list-count')).toHaveTextContent('Total contacts 42');
-    const alex = within(screen.getByTestId('customer-list-row-5'));
+    const alex = within(screen.getByTestId('customer-list-row-id-number-5'));
     expect(alex.getByText('12 December')).toBeInTheDocument();
     expect(alex.getByText('Sent')).toBeInTheDocument();
     expect(alex.getByRole('checkbox')).toBeChecked();
     await user.click(alex.getByRole('checkbox'));
-    expect(onRowSelectionChange).toHaveBeenCalledExactlyOnceWith(5, false);
+    expect(onRowSelectionChange).toHaveBeenCalledExactlyOnceWith(customers[0], false, 0);
 
     const selectAll = within(screen.getByTestId('customer-list-select-all')).getByRole('checkbox');
     expect(selectAll).toBePartiallyChecked();
     await user.click(selectAll);
     expect(onSelectAllChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects the second contact when its fallback index equals the first contact ID', async () => {
+    const rows = [
+      { id: 1, name: 'Alex', email: 'alex@example.test', selected: false },
+      { name: 'Rowan', email: 'rowan@example.test', selected: false },
+    ];
+    const onRowSelectionChange = vi.fn();
+    render(<CustomerListTable customers={rows} onRowSelectionChange={onRowSelectionChange} />);
+
+    const displayedRows = screen.getAllByTestId(/^customer-list-row-(?!select|meta)/);
+    expect(displayedRows).toHaveLength(2);
+    expect(displayedRows[1]).toHaveTextContent('rowan@example.test');
+    await userEvent.click(within(displayedRows[1]).getByRole('checkbox'));
+
+    expect(onRowSelectionChange).toHaveBeenCalledExactlyOnceWith(rows[1], true, 1);
+    expect(new Set(displayedRows.map((row) => row.dataset.testid)).size).toBe(2);
   });
 
   it('hides the count, selection and optional columns when requested', () => {
