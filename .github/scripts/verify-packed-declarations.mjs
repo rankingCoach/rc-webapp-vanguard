@@ -16,10 +16,15 @@ function buildInputs() {
     'src', 'config', 'vite.config.lib.ts', 'vite.config.wordpress.ts', 'tsconfig*.json', 'pnpm-lock.yaml',
     '.storybook/vite-plugin-tsgo-checker.ts', 'scripts/common-subpaths.mjs', 'scripts/build-subpaths.mjs',
     'scripts/vendor-mui-types.mjs', 'scripts/fix-dynamic-imports.js', 'scripts/cleanup-wordpress-assets.js',
+    'scripts/vanguard-config.js',
   ], { cwd: root, encoding: 'utf8' }).split('\0');
   // Publish can assign a prerelease version after the build. The rest of the manifest affects the package contract.
   const { version, ...packageInputs } = manifest();
   const hash = createHash('sha256').update(JSON.stringify(packageInputs));
+  // The build reads the local, git-ignored .vanguardrc (scripts/vanguard-config.js; e.g. buildOptions.minify in
+  // vite.config.lib.ts), so git ls-files never lists it: hash its content, or its absence, directly.
+  const vanguardrc = path.join(root, '.vanguardrc');
+  hash.update(JSON.stringify(['.vanguardrc', fs.existsSync(vanguardrc) ? fs.readFileSync(vanguardrc, 'utf8') : null]));
   for (const file of [...new Set(inputs)].sort()) {
     if (!file || /\.(?:spec|test|stories|story)\.[^/]+$/.test(file)) continue;
     const source = path.join(root, file);
