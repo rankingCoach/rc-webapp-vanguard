@@ -599,6 +599,135 @@
   }
 }
 
+// Shadcn fields use the same controls and floating labels with an explicit border.
+body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
+  :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) {
+    min-height: var(--vgk-field-height, auto);
+    border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
+    background: var(--vgk-field-fill, var(--dl-control-fill));
+    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+    font-size: var(--vgk-field-font-size, 16px);
+    line-height: var(--vgk-field-line-height, 24px);
+
+    :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
+      height: auto;
+      padding-block: var(--vgk-field-padding-block, 12px);
+      padding-inline: var(--vgk-field-padding-inline, 18px);
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+    }
+
+    .MuiOutlinedInput-input::placeholder {
+      // InputBase's classic placeholder rule also marks its color important.
+      color: var(--vgk-field-placeholder-color, var(--dl-fg-muted)) !important;
+      opacity: 1;
+    }
+
+    .MuiSelect-select {
+      padding-inline-end: calc(var(--vgk-field-padding-inline, 18px) + 20px);
+    }
+
+    &.MuiInputBase-adornedStart .MuiOutlinedInput-input {
+      padding-inline-start: 0;
+    }
+
+    &.MuiInputBase-adornedEnd .MuiOutlinedInput-input:not(.MuiSelect-select) {
+      padding-inline-end: 0;
+    }
+
+    fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) {
+      border: 1px solid var(--vgk-field-border-color, transparent);
+      background: none;
+    }
+
+    &:hover:not(.Mui-disabled):not(.Mui-focused):not(.Mui-error) {
+      background: var(--vgk-field-hover-fill, var(--dl-control-fill-hov));
+
+      > fieldset {
+        border-color: var(--vgk-field-hover-border-color, var(--vgk-field-border-color, transparent));
+      }
+    }
+
+    &.Mui-focused {
+      background: var(--vgk-field-fill, var(--dl-control-fill));
+      box-shadow:
+        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-focus-ring-color, transparent),
+        var(--vgk-field-shadow, var(--dl-field-shadow));
+      outline: 2px solid transparent;
+
+      > fieldset {
+        border-color: var(--vgk-field-focus-border-color, transparent);
+      }
+
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
+    }
+
+    &.Mui-error {
+      background: var(--vgk-field-fill, var(--dl-control-fill));
+      box-shadow:
+        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-error-ring-color, transparent),
+        var(--vgk-field-shadow, var(--dl-field-shadow));
+
+      > fieldset {
+        border-color: var(--vgk-field-error-border-color, transparent);
+      }
+    }
+
+    &.Mui-disabled {
+      box-shadow: none;
+
+      > fieldset {
+        border-color: var(--vgk-field-disabled-border-color, var(--vgk-field-border-color, transparent));
+        background: none;
+      }
+    }
+
+    &.MuiInputBase-multiline {
+      min-height: var(--vgk-field-multiline-min-height, 0px);
+      border-radius: var(--buttons-border-radius, var(--vgk-field-multiline-radius, 4px));
+    }
+  }
+
+  &.vanguard-input-small .MuiOutlinedInput-root {
+    height: var(--vgk-field-small-height, 32px);
+    min-height: var(--vgk-field-small-height, 32px);
+  }
+
+  &:not(.vanguard-label-outer):not(.vanguard-label-hidden) {
+    .MuiInputLabel-root:not(.MuiInputLabel-shrink) {
+      transform: translate(6px, 8px);
+      font-size: var(--vgk-field-font-size, 16px);
+      line-height: var(--vgk-field-line-height, 24px);
+    }
+
+    :is(.MuiOutlinedInput-notchedOutline:has(> legend[data-notched]), .MuiPickersOutlinedInput-notchedOutline[data-notched='true']) {
+      top: -5px;
+
+      > legend {
+        display: block;
+      }
+    }
+  }
+
+  .MuiPickersTextField-root[data-empty]:not([data-label]):not(:focus-within) .MuiPickersInputBase-sectionsContainer {
+    color: var(--vgk-field-placeholder-color, var(--dl-fg-muted));
+    opacity: 1;
+  }
+
+  > .vanguard-input-backdrop {
+    padding-block: var(--vgk-field-padding-block, 12px);
+    padding-inline: var(--vgk-field-padding-inline, 18px);
+
+    .vanguard-input-highlights {
+      font-size: var(--vgk-field-font-size, 16px);
+      line-height: var(--vgk-field-line-height, 24px);
+    }
+  }
+}
+
 [data-slot="textarea"] {
   @include design-language {
     .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)

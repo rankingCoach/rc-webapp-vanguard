@@ -6363,7 +6363,8 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "field.fill",
@@ -6403,7 +6404,7 @@
         }
       ],
       "shadcn": "transparent",
-      "shadcnDark": "oklch(1 0 0 / 7.5%)"
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
     },
     {
       "id": "field.shadow",
@@ -6467,7 +6468,187 @@
       "default": "0%",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "100%"
+    },
+    {
+      "id": "field.borderColor",
+      "kind": "token",
+      "var": "--vgk-field-border-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "id": "field.hoverBorderColor",
+      "kind": "token",
+      "var": "--vgk-field-hover-border-color",
+      "classic": "var(--vgk-field-border-color, transparent)",
+      "default": "var(--vgk-field-border-color, transparent)",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
       }
+    },
+    {
+      "id": "field.focusBorderColor",
+      "kind": "token",
+      "var": "--vgk-field-focus-border-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.708 0 0)",
+      "shadcnDark": "oklch(0.556 0 0)"
+    },
+    {
+      "id": "field.errorBorderColor",
+      "kind": "token",
+      "var": "--vgk-field-error-border-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.577 0.245 27.325)",
+      "shadcnDark": "oklch(0.704 0.191 22.216)"
+    },
+    {
+      "id": "field.disabledBorderColor",
+      "kind": "token",
+      "var": "--vgk-field-disabled-border-color",
+      "classic": "var(--vgk-field-border-color, transparent)",
+      "default": "var(--vgk-field-border-color, transparent)",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.focusRingColor",
+      "kind": "token",
+      "var": "--vgk-field-focus-ring-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+    },
+    {
+      "id": "field.errorRingColor",
+      "kind": "token",
+      "var": "--vgk-field-error-ring-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.577 0.245 27.325 / 20%)",
+      "shadcnDark": "oklch(0.704 0.191 22.216 / 20%)"
+    },
+    {
+      "id": "field.ringWidth",
+      "kind": "token",
+      "var": "--vgk-field-ring-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "3px"
+    },
+    {
+      "id": "field.height",
+      "kind": "token",
+      "var": "--vgk-field-height",
+      "classic": "auto",
+      "default": "auto",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "36px"
+    },
+    {
+      "id": "field.smallHeight",
+      "kind": "token",
+      "var": "--vgk-field-small-height",
+      "classic": "32px",
+      "default": "32px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      }
+    },
+    {
+      "id": "field.multilineMinHeight",
+      "kind": "token",
+      "var": "--vgk-field-multiline-min-height",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "64px"
+    },
+    {
+      "id": "field.fontSize",
+      "kind": "token",
+      "var": "--vgk-field-font-size",
+      "classic": "16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "14px"
+    },
+    {
+      "id": "field.lineHeight",
+      "kind": "token",
+      "var": "--vgk-field-line-height",
+      "classic": "24px",
+      "default": "24px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "field.paddingBlock",
+      "kind": "token",
+      "var": "--vgk-field-padding-block",
+      "classic": "12px",
+      "default": "12px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "4px"
+    },
+    {
+      "id": "field.paddingInline",
+      "kind": "token",
+      "var": "--vgk-field-padding-inline",
+      "classic": "18px",
+      "default": "18px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "12px"
+    },
+    {
+      "id": "field.placeholderColor",
+      "kind": "token",
+      "var": "--vgk-field-placeholder-color",
+      "classic": "var(--dl-fg-muted)",
+      "default": "var(--dl-fg-muted)",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "textarea.counterClearance",
