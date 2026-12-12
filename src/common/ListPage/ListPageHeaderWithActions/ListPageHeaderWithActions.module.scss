@@ -86,3 +86,12 @@
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container.line {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .checkboxesContainer.line {
+    border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+}

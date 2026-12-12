@@ -17,7 +17,7 @@ export const InfoBoxBody = (props: Props) => {
             <>
               {typeof textElement === 'string' ? (
                 <Text
-                  color={'var(--vanguard-info-box-description-color, var(--n700))'}
+                  color={'var(--vanguard-info-box-description-color, var(--n700, var(--info-box-body-ink)))'}
                   key={textElement + index}
                   type={TextTypes.textHelp}
                   replacements={replacements}
@@ -39,7 +39,7 @@ export const InfoBoxBody = (props: Props) => {
       {typeof description === 'string' ? (
         <Text
           testId={'info-box-description'}
-          color={'var(--vanguard-info-box-description-color, var(--n700))'}
+          color={'var(--vanguard-info-box-description-color, var(--n700, var(--info-box-body-ink)))'}
           type={TextTypes.textHelp}
           replacements={replacements}
           links={links}
