@@ -151,3 +151,12 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn'])
+  .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot='tag-delete'])) {
+  border: 1px solid var(--fn-divider-gl, var(--dl-line));
+
+  > [data-slot='text'] {
+    font-family: var(--text-typeface, system-ui);
+  }
+}
