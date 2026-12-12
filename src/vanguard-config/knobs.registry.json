@@ -3512,7 +3512,8 @@
       "default": "21px",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "20px"
     },
     {
       "id": "infoBox.titleColor",
@@ -3764,7 +3765,8 @@
       "default": "400",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "alert.textColor",
@@ -3797,7 +3799,8 @@
       "default": "21px",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "20px"
     },
     {
       "id": "alert.dangerIconColor",
@@ -3809,7 +3812,8 @@
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "cobrandVar": "--e500"
+      "cobrandVar": "--e500",
+      "shadcn": "var(--dl-err-fg)"
     },
     {
       "id": "alert.warnIconColor",
@@ -5128,8 +5132,7 @@
       "source": {
         "file": "src/core/Loader/Loader.scss"
       },
-      "shadcn": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
+      "shadcn": "var(--dl-sh-pop)"
     },
     {
       "id": "loader.ringOffset",

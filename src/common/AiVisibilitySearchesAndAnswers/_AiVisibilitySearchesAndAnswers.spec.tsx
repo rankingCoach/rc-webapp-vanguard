@@ -63,3 +63,15 @@ describe('AiVisibilitySearchesAndAnswers', () => {
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 });
+
+it('labels the pagination landmark with the host copy', () => {
+  render(
+    <AiVisibilitySearchesAndAnswers
+      categories={categories}
+      questions={questions}
+      renderQuestion={renderQuestion}
+      paginationLabel="Weitere Suchfragen"
+    />,
+  );
+  expect(screen.getByRole('navigation', { name: 'Weitere Suchfragen' })).toBeInTheDocument();
+});

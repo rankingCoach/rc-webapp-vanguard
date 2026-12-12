@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor, within } from 'storybook/test';
 
 import { page } from '../../test-utils/storybook-browser-events';
+import { Drawer as DrawerBase } from '../../primitives/react/Drawer/Drawer';
 import { AnchorTypes, Drawer } from '../Drawer/Drawer';
 import { Modal } from '../Modal/Modal';
 import { ModalProvider } from '../Modal/ModalContext';
@@ -24,6 +25,9 @@ const meta = {
       <Drawer open anchor={AnchorTypes.right} title="Right sheet">
         <span data-testid="right-sheet">Right sheet content</span>
       </Drawer>
+      <DrawerBase open variant="persistent" anchor="right">
+        <span data-testid="bare-drawer">Bare drawer</span>
+      </DrawerBase>
     </ModalProvider>
   ),
   beforeEach: ({ parameters }) => {
@@ -61,6 +65,9 @@ const checkSurfaces = (scheme: Scheme, designLanguage = false): Story['play'] =>
     const left = scope.getByTestId('left-sheet').closest('.MuiDrawer-paper')!;
     const right = scope.getByTestId('right-sheet').closest('.MuiDrawer-paper')!;
     const panels = { standalone, confirm, loading, left, right };
+    const bare = scope.getByTestId('bare-drawer').closest<HTMLElement>('.MuiDrawer-paper')!;
+    const header = scope.getByText('Left sheet').parentElement!.parentElement!;
+    const sticky = header.parentElement!;
     const compute = (panel: Element) => {
       const { backgroundColor, color, maxWidth, borderRadius, borderLeftWidth, borderRightWidth, boxShadow } =
         getComputedStyle(panel);
@@ -80,7 +87,10 @@ const checkSurfaces = (scheme: Scheme, designLanguage = false): Story['play'] =>
         borderLeftWidth: '0px',
         borderRightWidth: '0px',
       };
-      const sheet = { ...common, color: 'rgba(0, 0, 0, 0.87)', maxWidth: 'none' };
+      const drawerFill = scheme === 'dark' ? 'rgb(9, 13, 23)' : 'rgb(255, 255, 255)';
+      expect(getComputedStyle(bare).backgroundColor).toBe(drawerFill);
+      expect(getComputedStyle(sticky).backgroundColor).toBe(drawerFill);
+      const sheet = { ...common, backgroundColor: drawerFill, color: 'rgba(0, 0, 0, 0.87)', maxWidth: 'none' };
       expect(compute(standalone)).toEqual({ ...dialog, maxWidth: `${window.innerWidth}px` });
       expect(compute(confirm)).toEqual({ ...dialog, maxWidth: '480px' });
       expect(compute(loading)).toEqual({ ...dialog, maxWidth: '360px' });
@@ -115,7 +125,14 @@ const checkSurfaces = (scheme: Scheme, designLanguage = false): Story['play'] =>
       }));
       expect(paper.getBoundingClientRect().width).toBe(384);
     }
-    const header = scope.getByText('Left sheet').parentElement!.parentElement!;
+    expect(getComputedStyle(bare).backgroundColor).toBe(fill);
+    const previousPaperShadow = bare.style.getPropertyValue('--Paper-shadow');
+    bare.style.removeProperty('--Paper-shadow');
+    try {
+      await waitFor(() => expect(getComputedStyle(bare).boxShadow).toBe(shadow));
+    } finally {
+      bare.style.setProperty('--Paper-shadow', previousPaperShadow);
+    }
     expect(getComputedStyle(header).padding).toBe('16px');
     expect(getComputedStyle(left).borderLeftWidth).toBe('0px');
     expect(getComputedStyle(right).borderRightWidth).toBe('0px');
