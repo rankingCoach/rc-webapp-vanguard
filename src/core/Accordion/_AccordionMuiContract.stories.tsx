@@ -1,3 +1,4 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 /**
  * MUI contract (characterization) stories for Accordion, run in a real browser.
  *
@@ -241,4 +242,15 @@ export default {
     title: 'Vanguard/Accordion/MUI Contract',
     component: Accordion,
   }),
+};
+
+export const HostlessAccordionDivider: Story = {
+  render: () => <Harness />,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const { root } = parts(canvasElement);
+    const paint = readPresetStyles(() => getComputedStyle(root, '::before').backgroundColor);
+    expect(paint.shadcnLight).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark).toBe('oklch(0.145 0 0)');
+  },
 };

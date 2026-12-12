@@ -146,7 +146,8 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) {
   .ai-visibility-overall-card {
-    color: light-dark(var(--fn-bg, var(--dl-background)), var(--fn-fg-on-dark, var(--dl-fg)));
+    --overall-score-ink: light-dark(var(--fn-bg, var(--dl-background)), var(--fn-fg-on-dark, var(--dl-fg)));
+    color: var(--overall-score-ink);
   }
 
   .infoIcon {
