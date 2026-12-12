@@ -13,7 +13,10 @@ import {
 export type { VanguardBehaviourKnobs, VanguardComponentDefaults, VanguardKnobId } from './knobs.generated';
 export { VANGUARD_TOKEN_KNOBS } from './knobs.generated';
 
-/** Master knob. `classic`: the Vanguard 4 look and behaviour. `default`: the 5.0 default look (the design language). */
+/**
+ * Master knob. `classic`: the Vanguard 4 look and behaviour. `designLanguage`: the team design language (4.x/5.0 beta
+ * default). `default`: the 5.0 default look, shadcn-like (design-language structure + the shadcn overlay values).
+ */
 export type VanguardPreset = keyof typeof VANGUARD_PRESETS;
 
 export interface VanguardProjectConfig {
@@ -46,8 +49,8 @@ export interface ResolvedVanguardConfig {
  * default elsewhere.
  */
 export const defaultPreset = (): VanguardPreset => {
-  const presence = (VANGUARD_PRESET_SWITCH as { presence: VanguardPreset | null }).presence;
-  if (presence) return presence === 'default' ? 'classic' : 'default';
+  const sw = VANGUARD_PRESET_SWITCH as { presence: VanguardPreset | null; absent?: VanguardPreset | null };
+  if (sw.presence) return sw.absent ?? 'classic';
   return (import.meta.env.WORDPRESS_BUILD as boolean) ? 'classic' : 'default';
 };
 

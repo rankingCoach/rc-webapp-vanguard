@@ -1,10 +1,11 @@
 {
-  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design language's --dl-*, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `default` = the value of the 5.0 default look (D10: the design language, ported); equal to `classic` until the look flip. A token may declare overridesTheme for an intentional default-look override at a file, selector, and property. The var field is the classic theme variable. The knob accepts var(<theme var>) to restore that paint unless restore specifies a full CSS value or null for a blocked project override.",
+  "$comment": "Single source of the .vanguard knobs. Edit here, then run `node scripts/generate-vanguard-config.mjs` (docs/config.md). Token `classic` = the exact fallback text in the source file, or `unset` for a token the classic look never declares (the design language's --dl-*, declared under the switch only); prop `classic` = the in-code default; behaviour `classic` = the 4.x behaviour. `default` = the value of the design-language look (TS preset `designLanguage`; the 5.0 `default` preset is the shadcn overlay column, registry `overlays`); equal to `classic` until the look flip. A token may declare overridesTheme for an intentional default-look override at a file, selector, and property. The var field is the classic theme variable. The knob accepts var(<theme var>) to restore that paint unless restore specifies a full CSS value or null for a blocked project override.",
   "switch": {
-    "$comment": "How classic/default is selected in the DOM; the one place to change it. D10: the design language's body attribute (rc-webapp's flag sets it; equal to DESIGN_LANGUAGE_BODY_ATTRIBUTE in src/helpers/is-design-language.ts, gated). element: html | body. attribute: the attribute name. presence: null = value mode (attribute value = preset name; absent = the bundle default: default in the library, classic in WordPress); a preset name = presence mode (attribute present = that preset, absent = the other one), e.g. { element: body, attribute: data-design-language, presence: default }. Token declarations of every layer sit on this element.",
+    "$comment": "How the looks are selected in the DOM; the one place to change it. D10 + 1.3 Option A (2026-12-12): the design language's body attribute (rc-webapp's flag sets it; equal to DESIGN_LANGUAGE_BODY_ATTRIBUTE in src/helpers/is-design-language.ts, gated). element: html | body. attribute: the attribute name. presence: a preset name = presence mode: the attribute present selects that preset (any value, the legacy empty value included) unless its value names an overlay preset (registry `overlays.<column>.value`); `absent`: the preset of the absent attribute. presence null = value mode (attribute value = preset name; absent = the bundle default). Sass keys design-language structure on presence (`body[data-design-language]`), so every non-absent look keeps it. Token declarations of every layer sit on this element.",
     "element": "body",
     "attribute": "data-design-language",
-    "presence": "default"
+    "presence": "designLanguage",
+    "absent": "classic"
   },
   "scheme": {
     "$comment": "The host's colour-scheme switch, for channel pairs (token `channels: true` + `dark`): their dark triplet is declared under html[<attribute>=<dark>] and, while the OS prefers dark, html[<attribute>=<system>] (rc-webapp writes it; the Storybook toolbar too). Colour pairs use light-dark() and need no selector.",
@@ -17,8 +18,12 @@
     "$comment": "Fixed-by-design Sass rows of dark-fixed-colour-debt.json: row (as the gate keys it) -> reason (20+ chars). A row that keeps one colour in both schemes on purpose; a key matching no current row is red. Knobs use `darkFixed: <reason>` instead."
   },
   "overlays": {
-    "$comment": "Overlay presets: extra knob columns (key = column). A token knob's `<column>` value is declared after the default block, in the defaults layer, under <switch element>[<attribute>='<column>']: the design-language structure (presence rule) stays on, the overlay replaces values. `<column>Dark` pairs it (light-dark(), or scheme-scoped for channels); `<column>DarkFixed` = why a fixed colour paints the same in both schemes. Classic is untouched. Design note: v5/design/shadcn-preset.md.",
-    "shadcn": "shadcn/ui new-york-v4, neutral base (apps/v4 globals.css + registry/new-york-v4/ui); preview with body[data-design-language='shadcn']. Not a TS preset yet (1.3 pending)."
+    "$comment": "Overlay presets: extra knob columns (key = column; `preset` = the TS preset name, `value` = the switch attribute value that selects it). A token knob's `<column>` value is declared after the default block, in the defaults layer, under <switch element>[<attribute>='<value>']: the design-language structure (presence rule) stays on, the overlay replaces values. `<column>Dark` pairs it (light-dark(), or scheme-scoped for channels); `<column>DarkFixed` = why a fixed colour paints the same in both schemes. Classic is untouched. Design note: v5/design/shadcn-preset.md.",
+    "shadcn": {
+      "preset": "default",
+      "value": "shadcn",
+      "note": "shadcn/ui new-york-v4, neutral base (apps/v4 globals.css + registry/new-york-v4/ui). TS preset `default`; attribute value `shadcn` (Sass and Button.tsx key on it)."
+    }
   },
   "namespaces": {
     "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed.",

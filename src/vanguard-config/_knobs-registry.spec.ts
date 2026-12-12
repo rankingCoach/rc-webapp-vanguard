@@ -33,7 +33,12 @@ type Knob = {
 
 const root = path.resolve(__dirname, '../..');
 type Registry = {
-  switch: { element: 'html' | 'body'; attribute: string; presence: 'default' | 'classic' | null };
+  switch: {
+    element: 'html' | 'body';
+    attribute: string;
+    presence: 'designLanguage' | 'default' | 'classic' | null;
+    absent?: 'designLanguage' | 'default' | 'classic' | null;
+  };
   namespaces: Record<string, { strict: boolean; named: boolean } | string>;
   componentScoped: Record<string, { setBy: string } | string>;
   components: Record<string, { propsType: string; module: string }>;
@@ -270,7 +275,7 @@ describe('knob registry', () => {
 
   test('the switch is one generated constant that matches the registry', () => {
     expect(read('src/vanguard-config/knobs.generated.ts')).toContain(
-      `export const VANGUARD_PRESET_SWITCH = { element: '${registry.switch.element}', attribute: '${registry.switch.attribute}', presence: ${registry.switch.presence === null ? 'null' : `'${registry.switch.presence}'`} } as const;`,
+      `export const VANGUARD_PRESET_SWITCH = { element: '${registry.switch.element}', attribute: '${registry.switch.attribute}', presence: ${registry.switch.presence === null ? 'null' : `'${registry.switch.presence}'`}, absent: ${registry.switch.absent ? `'${registry.switch.absent}'` : 'null'}, values: {`,
     );
   });
 

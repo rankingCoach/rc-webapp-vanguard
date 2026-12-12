@@ -95,8 +95,13 @@ const channelRules = (registry, defaults, darkOf = (k) => k.dark) => {
  * structure (presence rule) stays on; the overlay only replaces values. `<column>Dark` pairs it like `dark` does.
  */
 const overlayColumns = (registry) => Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$'));
-/** The attribute value that selects an overlay look: the column name (the rename unit maps it to a preset). */
-const overlayValue = (registry, column) => column;
+/** An overlay's registry entry: `{ preset, value, note }`, or a bare note string (preset and value = the column). */
+const overlayEntry = (registry, column) => {
+  const entry = registry.overlays[column];
+  return typeof entry === 'string' ? { preset: column, value: column } : { preset: column, value: column, ...entry };
+};
+/** The switch attribute value that selects an overlay look. */
+const overlayValue = (registry, column) => overlayEntry(registry, column).value;
 const overlayRules = (registry, defaults) => {
   const sw = registry.switch;
   const lines = [];
@@ -133,7 +138,7 @@ const renderTs = (registry) => {
   const sw = registry.switch;
   lines.push('/** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */');
   lines.push(
-    `export const VANGUARD_PRESET_SWITCH = { element: ${lit(sw.element)}, attribute: ${lit(sw.attribute)}, presence: ${lit(sw.presence)} } as const;`,
+    `export const VANGUARD_PRESET_SWITCH = { element: ${lit(sw.element)}, attribute: ${lit(sw.attribute)}, presence: ${lit(sw.presence)}, absent: ${lit(sw.absent ?? null)}, values: { ${overlayColumns(registry).map((c) => `${overlayEntry(registry, c).preset}: ${lit(overlayValue(registry, c))}`).join(', ')} } } as const;`,
     '',
   );
   lines.push(`export type VanguardKnobId =${ids.length ? ids.map((id) => `\n  | ${lit(id)}`).join('') : ' never'};`, '');
@@ -160,21 +165,25 @@ const renderTs = (registry) => {
   lines.push('export interface VanguardBehaviourKnobs {');
   for (const k of behaviours) lines.push(`  ${lit(k.id)}: ${typeof k.classic};`);
   lines.push('}', '');
+  // an overlay column carries token values only: its props and behaviour are the design-language (`default`) column's
+  const pick = (k, column) => (k[column] === undefined ? k.default : k[column]);
   const preset = (column) => {
     const out = [];
     // components: only knobs that differ from the in-code default (= the default column)
     const comps = new Map();
     for (const k of props) {
-      if (same(k[column], k.default)) continue;
-      comps.set(k.component, [...(comps.get(k.component) ?? []), `${k.prop}: ${lit(k[column])}`]);
+      if (same(pick(k, column), k.default)) continue;
+      comps.set(k.component, [...(comps.get(k.component) ?? []), `${k.prop}: ${lit(pick(k, column))}`]);
     }
     out.push(`    components: { ${[...comps].map(([c, kv]) => `${c}: { ${kv.join(', ')} }`).join(', ')} },`);
-    out.push(`    behaviour: { ${behaviours.map((k) => `${lit(k.id)}: ${lit(k[column])}`).join(', ')} },`);
+    out.push(`    behaviour: { ${behaviours.map((k) => `${lit(k.id)}: ${lit(pick(k, column))}`).join(', ')} },`);
     return out;
   };
-  lines.push('/** The presets\' TS part. `default` components are empty: the in-code defaults are the default skin. */');
+  lines.push('/** The presets\' TS part. `designLanguage` (and overlay) components are empty: the in-code defaults are the design-language skin. */');
   lines.push('export const VANGUARD_PRESETS = {');
-  lines.push('  default: {', ...preset('default'), '  },');
+  // registry column `default` = the design-language look; overlay columns name their own preset (`default`: shadcn)
+  lines.push('  designLanguage: {', ...preset('default'), '  },');
+  for (const c of overlayColumns(registry)) lines.push(`  ${overlayEntry(registry, c).preset}: {`, ...preset(c), '  },');
   lines.push('  classic: {', ...preset('classic'), '  },');
   lines.push('} as const;', '');
   return lines.join('\n').replace(/\{ {2}\}/g, '{}').replace(/\{ \}/g, '{}');
@@ -186,7 +195,7 @@ export const switchSelectors = (sw, wordpress) => {
   if (sw.presence) {
     // presence mode (e.g. the design language's body[data-design-language]): same in both bundles
     const on = `${el}[${sw.attribute}]`;
-    return { scope: el, defaults: sw.presence === 'default' ? on : `${el}:not([${sw.attribute}])` };
+    return { scope: el, defaults: sw.presence !== 'classic' ? on : `${el}:not([${sw.attribute}])` };
   }
   // value mode: absent = the bundle default (library: default look, WordPress: classic, D7.3)
   return { scope: el, defaults: wordpress ? `${el}[${sw.attribute}='default']` : el, classicReset: wordpress ? null : `${el}[${sw.attribute}='classic']` };

@@ -73,6 +73,7 @@ const subscribeToDesignLanguageAttribute = (onChange: () => void): (() => void) 
  */
 export const useHasDesignLanguageAttribute = (): boolean => {
   // server render and hydration: the configured preset decides (no config = classic = false) (R1-10 F5)
-  const serverOn = useContext(VanguardConfigContext).preset === VANGUARD_PRESET_SWITCH.presence;
+  // every look but the absent one (classic) keeps the design-language structure (default = DL structure + shadcn values)
+  const serverOn = useContext(VanguardConfigContext).preset !== VANGUARD_PRESET_SWITCH.absent;
   return useSyncExternalStore(subscribeToDesignLanguageAttribute, isDesignLanguageAttributeSet, () => serverOn);
 };
