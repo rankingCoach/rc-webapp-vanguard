@@ -1,4 +1,4 @@
-import { formatLegacy, isForeignMoment, MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
+import { formatLegacy, isDateObject, isForeignMoment, MomentLike, parseLegacy } from '@helpers/_internal/legacy-date';
 import { formatDateForComparison } from '@vanguard/DateRangePicker/date-range-picker-utils/date-range-picker-utils';
 import { isAfter } from 'date-fns';
 
@@ -52,5 +52,5 @@ export const isValidDate = (date: Date | string): boolean => {
     const parsedDate = new Date(date);
     return !isNaN(parsedDate.getTime());
   }
-  return date instanceof Date && !isNaN(date.getTime());
+  return isDateObject(date) && !isNaN(date.getTime());
 };

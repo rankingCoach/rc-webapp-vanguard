@@ -1,5 +1,6 @@
 import './DateRangePickerBase.module.scss';
 
+import { isDateObject } from '@helpers/_internal/legacy-date';
 import { classNames } from '@helpers/classNames';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
@@ -52,7 +53,7 @@ export const DateRangePickerBase = (props: DateRangePickerBaseProps) => {
   const validatedValue = useMemo(() => {
     let start = value.startDate;
     let end = value.endDate;
-    const isInvalidDate = (date: Date | undefined) => date instanceof Date && isNaN(date.getTime());
+    const isInvalidDate = (date: Date | undefined) => isDateObject(date) && isNaN(date.getTime());
     if (isInvalidDate(start) || isInvalidDate(end)) {
       start = new Date();
       end = new Date();

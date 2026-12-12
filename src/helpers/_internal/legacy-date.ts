@@ -29,6 +29,10 @@ export const isForeignMoment = (value: unknown): value is ForeignMoment =>
 const isMomentLike = (value: unknown): value is MomentLike =>
   value != null && typeof value === 'object' && typeof (value as MomentLike).toDate === 'function';
 
+/** Recognizes native dates even when the host swaps Date or supplies one from another realm. */
+export const isDateObject = (value: unknown): value is Date =>
+  Object.prototype.toString.call(value) === '[object Date]';
+
 export const INVALID_DATE_STRING = 'Invalid date';
 export const isValidDate = (d: Date): boolean => !Number.isNaN(d.getTime());
 const invalid = (): Date => new Date(Number.NaN);
@@ -353,7 +357,7 @@ export const parseLegacy = (input?: unknown): Date => {
   if (input === undefined) return new Date();
   if (input === null) return invalid();
   if (isForeignMoment(input)) return input.isValid() ? new Date(input.valueOf()) : invalid();
-  if (input instanceof Date) return new Date(input.getTime());
+  if (isDateObject(input)) return new Date(input.getTime());
   if (typeof input === 'number') return new Date(input);
   if (isMomentLike(input)) return parseLegacy(input.toDate());
   if (typeof input === 'string') {
