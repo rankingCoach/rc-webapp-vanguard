@@ -133,7 +133,8 @@ const checkSurfaces = (scheme: Scheme, designLanguage = false): Story['play'] =>
     } finally {
       bare.style.setProperty('--Paper-shadow', previousPaperShadow);
     }
-    expect(getComputedStyle(header).padding).toBe('16px');
+    expect(getComputedStyle(sticky).padding).toBe('16px');
+    expect(getComputedStyle(header).padding).toBe('0px');
     expect(getComputedStyle(left).borderLeftWidth).toBe('0px');
     expect(getComputedStyle(right).borderRightWidth).toBe('0px');
 

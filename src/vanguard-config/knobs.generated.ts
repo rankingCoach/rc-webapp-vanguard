@@ -404,6 +404,9 @@ export type VanguardKnobId =
   | 'menu.itemFocusFill'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
+  | 'cardSurfaces.titleSize'
+  | 'cardSurfaces.titleLineHeight'
+  | 'cardSurfaces.titleWeight'
   | 'cardSurfaces.borderStyle'
   | 'dashboardCard.padding'
   | 'dashboardCard.radius'
@@ -561,6 +564,7 @@ export type VanguardKnobId =
   | 'chip.smallHeight'
   | 'chip.labelSize'
   | 'chip.labelLineHeight'
+  | 'chip.labelInlinePadding'
   | 'chip.labelWeight'
   | 'chip.radius'
   | 'chip.outlinedBorder'
@@ -1065,6 +1069,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'menu.itemFocusFill': '--vgk-menu-item-focus-fill',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
+  'cardSurfaces.titleSize': '--vgk-card-surfaces-title-size',
+  'cardSurfaces.titleLineHeight': '--vgk-card-surfaces-title-line-height',
+  'cardSurfaces.titleWeight': '--vgk-card-surfaces-title-weight',
   'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
   'dashboardCard.padding': '--vgk-dashboard-card-padding',
   'dashboardCard.radius': '--vgk-dashboard-card-radius',
@@ -1221,6 +1228,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'chip.smallHeight': '--vgk-chip-small-height',
   'chip.labelSize': '--vgk-chip-label-size',
   'chip.labelLineHeight': '--vgk-chip-label-line-height',
+  'chip.labelInlinePadding': '--vgk-chip-label-inline-padding',
   'chip.labelWeight': '--vgk-chip-label-weight',
   'chip.radius': '--vgk-chip-radius',
   'chip.outlinedBorder': '--vgk-chip-outlined-border',

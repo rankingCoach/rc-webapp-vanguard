@@ -688,6 +688,9 @@
     --vgk-menu-item-focus-fill: var(--dl-tint);
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
+    --vgk-card-surfaces-title-size: 16px;
+    --vgk-card-surfaces-title-line-height: 16px;
+    --vgk-card-surfaces-title-weight: 600;
     --vgk-card-surfaces-border-style: solid;
     --vgk-dashboard-card-padding: 24px;
     --vgk-dashboard-card-radius: var(--dl-r-xl);
@@ -754,6 +757,7 @@
     --vgk-chip-small-height: 20px;
     --vgk-chip-label-size: 0.75rem;
     --vgk-chip-label-line-height: 1rem;
+    --vgk-chip-label-inline-padding: 8px;
     --vgk-chip-label-weight: 500;
     --vgk-chip-outlined-border: var(--dl-line);
     --vgk-chip-outlined-fill: transparent;
