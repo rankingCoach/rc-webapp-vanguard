@@ -449,6 +449,33 @@ describe('preset switch = body[data-design-language]', () => {
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
   });
 
+  test('(e) owner nested in a non-owner (R1-24 F1): the owner leaving hands the switch back with the host value', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    const outer = render(<VanguardThemeProvider config={{ preset: 'classic' }}>o</VanguardThemeProvider>);
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    const inner = render(
+      <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>i</VanguardThemeProvider>,
+    );
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('shadcn');
+    inner.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    outer.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+  });
+
+  test('(e2) without a host value the non-owner takes the switch back after the owner leaves', () => {
+    const outer = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>o</VanguardThemeProvider>);
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    const inner = render(
+      <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>i</VanguardThemeProvider>,
+    );
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('shadcn');
+    inner.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    outer.unmount();
+    expect(body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
+  });
+
   test('value mode still works for another switch (html, attribute value names the preset)', () => {
     const sw: VanguardPresetSwitch = { element: 'html', attribute: 'data-vg-preset', presence: null };
     expect(readPresetSwitch(sw)).toBeNull();

@@ -169,6 +169,8 @@ type SwitchShare = {
   written: boolean;
   /** Someone else wrote the attribute since our last write, even the same value (R1-12 F6). */
   hostWrote: boolean;
+  /** The host's value: the attribute as nobody of this share wrote it (null = the host set none). R1-24 F1. */
+  hostValue: string | null;
   observer: MutationObserver | null;
 };
 const drivers = new Map<string, SwitchShare>();
@@ -199,6 +201,7 @@ export const acquirePresetSwitch = (
       wrote: null,
       written: false,
       hostWrote: false,
+      hostValue: snapshotSwitch(el, sw),
       observer: null,
     };
     if (typeof MutationObserver !== 'undefined') {
@@ -216,10 +219,12 @@ export const acquirePresetSwitch = (
     return own.hostWrote || snapshotSwitch(el, sw) !== own.wrote;
   };
   const apply = (p: VanguardPreset, claim: boolean) => {
-    const host = hostWrote();
-    // a value nobody of this share wrote is the host's: hands off unless claimed (W3)
-    if (!claim && snapshotSwitch(el, sw) !== null && !(own.written && !host)) return;
-    if (sw.presence) writePresence(el, sw, p);
+    if (hostWrote()) own.hostValue = snapshotSwitch(el, sw);
+    if (!claim && own.hostValue !== null) {
+      // the host's value wins over a non-owner (W3): kept, or put back after an owner's write (R1-24 F1)
+      if (snapshotSwitch(el, sw) === own.hostValue) return;
+      restoreSwitch(el, sw, own.hostValue);
+    } else if (sw.presence) writePresence(el, sw, p);
     else el.setAttribute(sw.attribute, p);
     own.observer?.takeRecords();
     own.wrote = snapshotSwitch(el, sw);
