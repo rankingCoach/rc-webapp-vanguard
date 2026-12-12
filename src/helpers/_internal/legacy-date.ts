@@ -30,8 +30,15 @@ const isMomentLike = (value: unknown): value is MomentLike =>
   value != null && typeof value === 'object' && typeof (value as MomentLike).toDate === 'function';
 
 /** Recognizes native dates even when the host swaps Date or supplies one from another realm. */
-export const isDateObject = (value: unknown): value is Date =>
-  Object.prototype.toString.call(value) === '[object Date]';
+export const isDateObject = (value: unknown): value is Date => {
+  if (value instanceof Date) return true;
+  try {
+    Date.prototype.getTime.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 export const INVALID_DATE_STRING = 'Invalid date';
 export const isValidDate = (d: Date): boolean => !Number.isNaN(d.getTime());
