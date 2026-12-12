@@ -906,6 +906,17 @@ const debtOf = (
 const DL = `--${'dl'}-`;
 const VGK = `--${'vgk'}-`;
 
+/**
+ * R1-29 F2: a name as the program sees it, escapes decoded (`useIsDefaultVanguardL\\u006fok` is the hook): identifiers
+ * and string/numeric keys by their value, `a.b` tags part by part; anything else (a computed key) by its text.
+ */
+const nameOf = (n: ts.Node): string =>
+  ts.isIdentifier(n) || ts.isPrivateIdentifier(n) || ts.isStringLiteralLike(n) || ts.isNumericLiteral(n)
+    ? n.text
+    : ts.isPropertyAccessExpression(n)
+      ? `${nameOf(n.expression)}.${n.name.text}`
+      : n.getText();
+
 /** Rows for fixture sheets + TSX with every model on (scripts = the files a keyframes name may appear in). */
 const fixtureRows = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
   const tsx = scanTsx(files);
@@ -1936,6 +1947,20 @@ export const Icon = (props) => {
         export const K = () => <><div className={styles.a}><i /></div><b className={styles.b} /></>;`;
       expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: dead }])).toEqual([]);
     });
+
+    test('unicode-escaped identifiers: names compare decoded (a shadowing parameter spelled with an escape)', () => {
+      // the escape is built at run time so neither this file's tooling nor a reader decodes it
+      const u = (hex: string) => `${'\\'}u${hex}`;
+      const text = `import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+        export function Demo(useIsDefaultVanguardL${u('006f')}ok: () => boolean) {
+          return <div style={{ color: useIsDefaultVanguardLook() ? 'red' : 'var(--host-ink)' }} />;
+        }`;
+      expect(text).toContain('L' + String.fromCharCode(92) + 'u006fok');
+      expect(fixtureRows([], [{ file: 'src/s.tsx', text }])).toEqual(['src/s.tsx :: style :: color :: --host-ink']);
+      // an escaped style key is the same custom property
+      const key = `export const K = () => <div style={{ '${u('002d')}-k': 'var(--host-k)', color: 'var(--k)' }} />;`;
+      expect(fixtureRows([], [{ file: 'src/k.tsx', text: key }])).toEqual(['src/k.tsx :: style :: --k :: --host-k']);
+    });
   });
 
   describe('R1-27 F4: counterexamples to the reach models stay debt', () => {
@@ -2708,7 +2733,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
   const styleIdents = new Set<string>();
   for (const { source } of sources) {
     visitAll(source, (node) => {
-      if (ts.isJsxAttribute(node) && node.name.getText(source) === 'style' && node.initializer) {
+      if (ts.isJsxAttribute(node) && nameOf(node.name) === 'style' && node.initializer) {
         visitAll(node.initializer, (n) => {
           if (ts.isIdentifier(n)) styleIdents.add(n.text);
         });
@@ -2752,11 +2777,11 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     }
     // module classes an opening element carries in its className (`styles.box`, also inside cx()/classNames() calls)
     const classesOf = (open: ts.JsxOpeningLikeElement): ClassScope => {
-      const tag = open.tagName.getText(source);
+      const tag = nameOf(open.tagName);
       if (!/^[a-z]/.test(tag) && !tag.startsWith('animated.') && !CLASS_ON_ROOT.some((c) => isComponent(tag, c.file)))
         return [];
       const attr = open.attributes.properties.find(
-        (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === 'className',
+        (a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && nameOf(a.name) === 'className',
       );
       const found = new Map<string, string[]>();
       // always applied: reached from the attribute only through call arguments (cx/classNames), arrays, templates and
@@ -2869,7 +2894,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         if (ts.isJsxFragment(n)) top = n;
         if (ts.isJsxElement(n)) {
           top = n;
-          const tag = n.openingElement.tagName.getText(source);
+          const tag = nameOf(n.openingElement.tagName);
           const intrinsic = /^[a-z]/.test(tag) || tag.startsWith('animated.') || /^(React\.)?Fragment$/.test(tag);
           // matched by the imported module, so an aliased import (`OwnCollapse as Collapse`) counts too
           if (!intrinsic && !CHILDREN_INLINE.some((c) => isComponent(tag, c.file))) break;
@@ -2877,8 +2902,8 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
         }
         if (ts.isJsxAttribute(n)) {
           const owner = n.parent.parent;
-          const prop = n.name.getText(source);
-          const tag = owner.tagName.getText(source);
+          const prop = nameOf(n.name);
+          const tag = nameOf(owner.tagName);
           const slot = slots.find((sl) => sl.component === tag && sl.prop === prop && isComponent(tag, sl.module));
           if (!slot) break;
           inner.push(...slot.scope.map((el) => [el]).reverse());
@@ -2891,12 +2916,12 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     // a style object's elements: the JSX attribute it sits in, or every `style={…ident…}` naming its variable
     const elementsOf = (obj: ts.Node): ts.JsxOpeningLikeElement[] => {
       for (let n: ts.Node | undefined = obj.parent; n && !ts.isSourceFile(n); n = n.parent) {
-        if (ts.isJsxAttribute(n)) return n.name.getText(source) === 'style' ? [n.parent.parent] : [];
+        if (ts.isJsxAttribute(n)) return nameOf(n.name) === 'style' ? [n.parent.parent] : [];
         if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) {
           const name = n.name.text;
           const uses: ts.JsxOpeningLikeElement[] = [];
           visitAll(source, (a) => {
-            if (ts.isJsxAttribute(a) && a.name.getText(source) === 'style' && a.initializer) {
+            if (ts.isJsxAttribute(a) && nameOf(a.name) === 'style' && a.initializer) {
               let named = false;
               visitAll(a.initializer, (i) => {
                 if (ts.isIdentifier(i) && i.text === name) named = true;
@@ -2918,10 +2943,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     const typedCss = (type: ts.TypeNode | undefined) => !!type && /CSSProperties/.test(type.getText(source));
     const isStyleObject = (obj: ts.Node): boolean => {
       for (let node: ts.Node | undefined = obj.parent; node && !ts.isSourceFile(node); node = node.parent) {
-        if (ts.isJsxAttribute(node)) return node.name.getText(source) === 'style';
+        if (ts.isJsxAttribute(node)) return nameOf(node.name) === 'style';
         if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && typedCss(node.type)) return true;
-        if (ts.isPropertyAssignment(node) && /style$/i.test(node.name.getText(source).replace(/['"]/g, '')))
-          return true;
+        if (ts.isPropertyAssignment(node) && /style$/i.test(nameOf(node.name))) return true;
         if (ts.isVariableDeclaration(node)) {
           return typedCss(node.type) || (ts.isIdentifier(node.name) && styleIdents.has(node.name.text));
         }
@@ -2981,9 +3005,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
           ts.isClassDeclaration(node) ||
           ts.isClassExpression(node)) &&
         node.name &&
-        LOOK_HOOKS.includes(node.name.getText(source))
+        LOOK_HOOKS.includes(nameOf(node.name))
       )
-        importedHooks.delete(node.name.getText(source));
+        importedHooks.delete(nameOf(node.name));
     });
     const isLookHookCall = (expr: ts.Expression | undefined) =>
       !!expr &&
@@ -3079,7 +3103,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
     };
     visitAll(source, (node) => {
       if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && isStyleObject(node.parent)) {
-        const key = node.name.getText(source).replace(/^['"`]|['"`]$/g, '');
+        const key = nameOf(node.name);
         if (key.startsWith('--')) {
           if (!HOST_NAME.test(key)) runtime.add(key);
         }
@@ -3092,9 +3116,9 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       // default look's foreground/muted fallbacks for --fn-fg / --fn-fg-light / --fn-fg-lightest.
       if (
         ts.isJsxAttribute(node) &&
-        node.name.getText(source) === 'color' &&
+        nameOf(node.name) === 'color' &&
         ts.isJsxAttributes(node.parent) &&
-        node.parent.parent.tagName.getText(source) === 'Text' &&
+        nameOf(node.parent.parent.tagName) === 'Text' &&
         node.initializer
       ) {
         const init = node.initializer;
@@ -3123,13 +3147,13 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       // ICON_PAINT: the core Icon's colour props (Icon.tsx: parseColor('--x') -> var(--x), default var(--n900), hover =
       // colour, hasCircle border from colour or fillColor) and StyledSVG's, painted through --vg-svg-* (mirror proof)
       if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && file !== ICON_FILE) {
-        const tag = node.tagName.getText(source);
+        const tag = nameOf(node.tagName);
         const via = isComponent(tag, ICON_FILE) ? 'Icon' : isComponent(tag, STYLED_SVG_FILE) ? 'StyledSVG' : null;
         if (via) {
           const props = node.attributes.properties;
           const spread = props.some(ts.isJsxSpreadAttribute);
           const attr = (name: string) =>
-            props.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === name);
+            props.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && nameOf(a.name) === name);
           const vals = (name: string): string[] | null => {
             const a = attr(name);
             if (!a) return null;
@@ -3241,7 +3265,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
     const classesIn = (open: ts.JsxOpeningLikeElement): string[] => {
       const out: string[] = [];
       for (const attr of open.attributes.properties) {
-        if (!ts.isJsxAttribute(attr) || attr.name.getText(source) !== 'className' || !attr.initializer) continue;
+        if (!ts.isJsxAttribute(attr) || nameOf(attr.name) !== 'className' || !attr.initializer) continue;
         const walk = (n: ts.Node) => {
           if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && modules.has(n.expression.text))
             out.push(`${modules.get(n.expression.text)}|${n.name.text}`);
@@ -3303,8 +3327,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
             continue;
           }
           const open = ts.isJsxElement(node) ? node.openingElement : (node as ts.JsxSelfClosingElement);
-          if (!intrinsic(open.tagName.getText(source)) || open.attributes.properties.some(ts.isJsxSpreadAttribute))
-            return null;
+          if (!intrinsic(nameOf(open.tagName)) || open.attributes.properties.some(ts.isJsxSpreadAttribute)) return null;
           out.push(...classesIn(open));
         }
       }
@@ -3320,10 +3343,9 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
           // the class must sit in an intrinsic element's className
           let attr: ts.Node | undefined = access.parent;
           while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
-          const open =
-            attr && ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' ? attr.parent.parent : null;
+          const open = attr && ts.isJsxAttribute(attr) && nameOf(attr.name) === 'className' ? attr.parent.parent : null;
           if (!open) loose.add(key);
-          if (!open || !intrinsic(open.tagName.getText(source))) unknown.add(key);
+          if (!open || !intrinsic(nameOf(open.tagName))) unknown.add(key);
           // R1-29 F2: children the JSX does not show (raw HTML, a `children` prop, a spread that may carry either)
           else if (
             open.attributes.properties.some(
@@ -3403,7 +3425,7 @@ const storyProofProblems = (proofs: StoryProof[], read: (file: string) => string
           init = init.expression;
         if (!ts.isObjectLiteralExpression(init)) continue;
         for (const member of init.properties) {
-          if (member.name?.getText(source) !== 'play') continue;
+          if (!member.name || nameOf(member.name) !== 'play') continue;
           if (ts.isMethodDeclaration(member)) body = member.body;
           else if (
             ts.isPropertyAssignment(member) &&
