@@ -1,6 +1,11 @@
 import { ConfirmModal } from '@vanguard/StandardModals/ConfirmModal/ConfirmModal';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, within } from 'storybook/test';
 import { ReviewCard } from './ReviewCard';
-import { Story } from './stories/_ReviewCard.default';
+import styles from './ReviewCard.module.scss';
+import headerStyles from './ReviewCardHeader/ReviewCardHeader.module.scss';
+import { ReviewCardSkeleton } from './ReviewCardSkeleton/ReviewCardSkeleton';
+import { mockReview, mockReviewLowRating, mockReviewNeutral, Story } from './stories/_ReviewCard.default';
 import { Compact as _Compact } from './stories/Compact.story';
 import { Default as _Default } from './stories/Default.story';
 import { DesignLanguageQuietActions as _DesignLanguageQuietActions } from './stories/DesignLanguageQuietActions.story';
@@ -38,3 +43,46 @@ export const Compact: Story = { ..._Compact };
 export const WithReplyPermissions: Story = { ..._WithReplyPermissions };
 export const OnPageSurface: Story = { ..._OnPageSurface };
 export const DesignLanguageQuietActions: Story = { ..._DesignLanguageQuietActions };
+
+export const HostlessReviewPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="review-paint">
+      <ReviewCard item={mockReviewLowRating} canReply={false} />
+      <ReviewCard item={mockReviewNeutral} canReply={false} />
+      <ReviewCard item={mockReview} canReply={false} />
+      <ReviewCard item={mockReview} canReply={false} theme="minimal" />
+      <ReviewCardSkeleton testId="review-loading" />
+      <ReviewCardSkeleton testId="review-loading-embedded" insideSurfaceCard />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('review-paint');
+    const canvas = within(wrapper);
+    const cards = [...wrapper.querySelectorAll(`.${styles.cardContainer}`)];
+    const header = wrapper.querySelector(`.${headerStyles.header}`)!;
+    const loading = canvas.getByTestId('review-loading');
+    const embedded = canvas.getByTestId('review-loading-embedded');
+    const read = () => ({
+      bars: cards.map((card) => getComputedStyle(card).boxShadow),
+      surfaces: [header, loading, embedded].map((node) => getComputedStyle(node).backgroundColor),
+      skeletonShadows: [loading, embedded].map((node) => getComputedStyle(node).boxShadow),
+    });
+    const paint = readPresetStyles(read);
+    for (const [actual, surface] of [[paint.shadcnLight, 'oklch(1 0 0)'], [paint.shadcnDark, 'oklch(0.205 0 0)']] as const) {
+      expect(actual.surfaces).toEqual([surface, surface, 'rgba(0, 0, 0, 0)']);
+      expect(actual.bars.slice(0, 3).every((bar) => bar !== 'none')).toBe(true);
+      expect(new Set(actual.bars.slice(0, 3)).size).toBe(3);
+      expect(actual.bars[3]).toBe('none');
+      expect(actual.skeletonShadows[0]).not.toBe('none');
+      expect(actual.skeletonShadows[1]).toBe('none');
+    }
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg-surface': '#123456', '--fn-shadow-rgb': '99, 88, 77', '--e500': '#234567', '--w500': '#345678', '--s500': '#456789',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+  },
+};

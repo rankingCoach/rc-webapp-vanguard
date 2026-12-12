@@ -160,3 +160,7 @@
   display: flex;
   align-items: center;
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) .header {
+  background: var(--fn-bg-surface, var(--dl-surface));
+}
