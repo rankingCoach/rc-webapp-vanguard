@@ -60,5 +60,8 @@ export const PrimaryRail: Story = {
       tickText: 'oklch(0.708 0 0)',
       valueInk: 'oklch(0.985 0 0)',
     });
+    const weights = readPresetStyles(() => getComputedStyle(markLabel).fontWeight);
+    expect(weights.shadcnLight).toBe('500');
+    expect(weights.shadcnDark).toBe('500');
   },
 };
