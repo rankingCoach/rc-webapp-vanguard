@@ -47,6 +47,17 @@ describe('subpath-imports: Vitest mocks', () => {
     expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['full-vitest-root-mock']);
   });
 
+  it.each(['mock', 'doMock', 'unmock'])('leaves a root mock using vi.%s(import(...)) intact for review', (method) => {
+    const input = viImport + `
+      import { Button, ButtonTypes } from 'vanguard';
+      vi.${method}(import('vanguard'), () => ({ Button: vi.fn() }));
+    `;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.counts).toEqual({});
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['vitest-root-module-promise']);
+  });
+
   it('keeps plain vi.hoisted spy properties by reference when splitting modules', () => {
     const { output, report } = migrate(viImport + `
       import { Button, Input } from 'vanguard';
