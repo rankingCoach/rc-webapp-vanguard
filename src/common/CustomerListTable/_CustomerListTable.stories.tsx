@@ -25,7 +25,7 @@ const fixture = (look: 'classic' | 'default'): StoryObj => {
         customersCount={42}
         customers={[
           {
-            key: 5,
+            id: 5,
             name: 'Alex',
             email: 'alex@example.test',
             date: '12 December',
@@ -33,7 +33,7 @@ const fixture = (look: 'classic' | 'default'): StoryObj => {
             status: { classic: 'sent', designLanguage: 'sent', label: 'Sent' },
           },
           {
-            key: 7,
+            id: 7,
             name: 'Rowan',
             email: 'rowan@example.test',
             status: { classic: 'not_sent', designLanguage: 'not_sent', label: 'Not sent' },
@@ -45,13 +45,17 @@ const fixture = (look: 'classic' | 'default'): StoryObj => {
     play: async ({ canvasElement }) => {
       const canvas = within(canvasElement);
       await expect(canvas.getByTestId('customer-list-count')).toHaveTextContent('Total contacts 42');
-      const row = within(canvas.getByTestId('customer-list-row-5'));
+      const row = within(canvas.getByTestId('customer-list-row-id-number-5'));
       await expect(row.getByText('Sent')).toBeVisible();
       const rowSelect = row.getByRole('checkbox');
       await expect(rowSelect).toBeChecked();
       await userEvent.click(row.getByText('alex@example.test'));
       await expect(changeSelection).toHaveBeenCalledOnce();
-      await expect(changeSelection).toHaveBeenCalledWith(5, false);
+      await expect(changeSelection).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 5, email: 'alex@example.test' }),
+        false,
+        0,
+      );
       const endMessage = canvas.queryByText('You’ve reached the end of the list.');
       if (look === 'classic') await expect(endMessage).toBeVisible();
       else await expect(endMessage).not.toBeInTheDocument();

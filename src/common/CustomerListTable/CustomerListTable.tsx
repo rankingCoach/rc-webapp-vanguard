@@ -13,7 +13,8 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import styles from './CustomerListTable.module.scss';
 
 export interface CustomerListRow {
-  key: number | string;
+  /** The customer ID when available. The table supplies an index key for rows without one. */
+  id?: number | string;
   email?: string;
   name?: string;
   date?: string;
@@ -38,7 +39,8 @@ export interface CustomerListTableProps {
   };
   selection?: 'all' | 'some' | 'none';
   onSelectAllChange?: (checked: boolean) => void;
-  onRowSelectionChange?: (key: CustomerListRow['key'], checked: boolean) => void;
+  /** Receives the clicked row and its index in the provided customers array. */
+  onRowSelectionChange?: (row: CustomerListRow, checked: boolean, index: number) => void;
   showSelector?: boolean;
   displayStatus?: boolean;
   displayDate?: boolean;
@@ -98,6 +100,8 @@ function TableHeader({
 
 function TableRow({
   customer,
+  rowKey,
+  index,
   showSelector,
   displayStatus,
   displayDate,
@@ -105,15 +109,17 @@ function TableRow({
   onRowSelectionChange,
 }: Pick<CustomerListTableProps, 'showSelector' | 'displayStatus' | 'displayDate' | 'onRowSelectionChange'> & {
   customer: CustomerListRow;
+  rowKey: string;
+  index: number;
   designLanguage: boolean;
 }) {
-  const { key, email, name, date, selected, status } = customer;
+  const { email, name, date, selected, status } = customer;
   const escapedName = name ? escapeHtmlText(name) : undefined;
   const escapedEmail = email ? escapeHtmlText(email) : undefined;
   const phoneLine = [escapedName, displayDate && date].filter(Boolean).join(' · ');
   return (
     <div
-      data-testid={'customer-list-row-' + key}
+      data-testid={'customer-list-row-' + rowKey}
       className={classNames(styles.customerItem, selected && styles.customerSelected, !(displayDate && displayStatus) && styles.twoColumns)}
     >
       {showSelector ? (
@@ -123,7 +129,7 @@ function TableRow({
           label={<Text textWrap="no-wrap" type={TextTypes.textHelp}>{escapedEmail}</Text>}
           checked={selected}
           translate={false}
-          onCheckedChange={(checked) => onRowSelectionChange?.(key, checked)}
+          onCheckedChange={(checked) => onRowSelectionChange?.(customer, checked, index)}
         />
       ) : (
         <Text textWrap="no-wrap" type={TextTypes.textHelp} className={styles.emailCell}>{escapedEmail}</Text>
@@ -238,17 +244,22 @@ export function CustomerListTable({
           refreshFunction={onRefresh}
           className={styles.overflow}
         >
-          {customers.map((customer) => (
-            <TableRow
-              key={customer.key}
-              customer={customer}
-              showSelector={showSelector}
-              displayDate={displayDate}
-              displayStatus={displayStatus}
-              onRowSelectionChange={onRowSelectionChange}
-              designLanguage={designLanguage}
-            />
-          ))}
+          {customers.map((customer, index) => {
+            const rowKey = customer.id == null ? `index-${index}` : `id-${typeof customer.id}-${customer.id}`;
+            return (
+              <TableRow
+                key={rowKey}
+                rowKey={rowKey}
+                index={index}
+                customer={customer}
+                showSelector={showSelector}
+                displayDate={displayDate}
+                displayStatus={displayStatus}
+                onRowSelectionChange={onRowSelectionChange}
+                designLanguage={designLanguage}
+              />
+            );
+          })}
         </InfiniteScroll>
       </div>
     </ComponentContainer>
