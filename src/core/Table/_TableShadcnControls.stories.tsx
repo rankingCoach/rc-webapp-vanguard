@@ -24,14 +24,14 @@ export const SortAndPager = {
         if (look === null) body.removeAttribute('data-design-language');
         else body.setAttribute('data-design-language', look);
         await waitFor(() => expect(canvas.getByText('Next').closest('[data-slot=cta-with-icon]')?.tagName).toBe('DIV'));
-        expect(canvas.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument();
+        expect(canvas.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
       }
       body.setAttribute('data-design-language', 'shadcn');
       const sort = canvas.getByRole('button', { name: 'Invoice' });
       await waitFor(() => expect(sort.querySelector('[data-slot=table-sort-icon]')).toBeInTheDocument());
       expect(sort.querySelector('[data-slot=table-sort-icon]')).toHaveAttribute('aria-hidden', 'true');
       expect(getComputedStyle(sort).height).toBe('32px');
-      const next = canvas.getByRole('button', { name: 'Next page' });
+      const next = canvas.getByRole('button', { name: 'Next' });
       const back = canvas.getByRole('button', { name: 'Back' });
       expect(back).toBeDisabled();
       expect(next).toBeEnabled();

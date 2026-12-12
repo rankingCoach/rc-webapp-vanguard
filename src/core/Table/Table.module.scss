@@ -23,6 +23,7 @@ body[data-design-language='shadcn'] {
 
   .table {
     @include default-look.typography(var(--vgk-table-text-size, inherit), var(--vgk-table-text-line-height, normal));
+    --vanguard-table-sticky-fill: initial;
     --vanguard-table-selection-width: var(--vgk-table-selection-column-width, 0);
 
     > caption {
@@ -53,7 +54,12 @@ body[data-design-language='shadcn'] {
       position: sticky;
       left: 0;
       z-index: 1;
-      background-color: var(--fn-bg, var(--dl-background));
+      --vanguard-table-sticky-fill: var(--fn-bg, var(--dl-background));
+      background-color: var(--vanguard-table-sticky-fill);
+    }
+
+    &[data-sticky-selection] > tbody > tr[data-selected] > [data-slot='table-selection-cell'] {
+      @include default-look.sticky-selection-layer;
     }
 
     &[data-sticky-selection] > :is(thead, tbody) > tr > :nth-child(2) {
@@ -61,7 +67,7 @@ body[data-design-language='shadcn'] {
     }
 
     > tbody > tr[data-selected] > :is([data-slot='table-cell'], [data-slot='table-selection-cell']) {
-      background-color: var(--vgk-table-selected-row-fill, transparent);
+      background-color: var(--vanguard-table-sticky-fill, var(--vgk-table-selected-row-fill, transparent));
     }
   }
 

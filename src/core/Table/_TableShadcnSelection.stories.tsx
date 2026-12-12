@@ -45,7 +45,7 @@ export const SelectAcrossPages = {
       await userEvent.keyboard(' ');
       await expect(header).toBeChecked();
       await expect(canvas.getByText('2 of 3 rows selected')).toBeInTheDocument();
-      await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
       const row = await canvas.findByRole('checkbox', { name: 'Select row Gamma' });
       await expect(canvas.queryByRole('checkbox', { name: 'Select row Zeta' })).not.toBeInTheDocument();
       await userEvent.click(row.closest('[data-slot=checkbox]')!);
@@ -95,6 +95,61 @@ export const ControlledSelection = {
       );
       expect(beta).not.toBeChecked();
       expect(canvas.getByText('1 of 3 rows selected')).toBeInTheDocument();
+    } finally {
+      if (previousLook === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', previousLook);
+    }
+  },
+};
+
+export const TranslucentStickySelection = {
+  render: () => (
+    <div style={{ width: 360 }}>
+      <Table
+        rowSelection={selection}
+        data={{
+          columns: [
+            { alias: 'item', text: 'Invoice', sticky: true, styles: { minWidth: 96 } },
+            { alias: 'detail', text: 'Detail', styles: { minWidth: 600 } },
+          ],
+          collections: [{ id: 'a', item: 'Alpha', detail: 'Content passing beneath the pinned columns' }],
+        }}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const { body } = document;
+    const previousLook = body.getAttribute('data-design-language');
+    const canvas = within(canvasElement);
+    const surface = 'rgb(246, 239, 230)';
+    const translucentFill = 'rgba(0, 0, 0, 0.1)';
+    try {
+      body.setAttribute('data-design-language', 'shadcn');
+      const table = canvas.getByRole('table');
+      const selectedRow = await canvas.findByRole('row', { selected: true });
+      const [checkbox, firstCell, secondCell] = within(selectedRow).getAllByRole('cell');
+      const container = table.closest<HTMLElement>('[data-slot=table-container]')!;
+      container.scrollLeft = 160;
+      await waitFor(() => expect(container.scrollLeft).toBe(160));
+      expect(secondCell.getBoundingClientRect().left).toBeLessThan(firstCell.getBoundingClientRect().right);
+
+      table.style.setProperty('--fn-bg', surface);
+      table.style.setProperty('--vgk-table-selected-row-fill', translucentFill);
+      expect(getComputedStyle(secondCell).backgroundColor).toBe(translucentFill);
+      expect(getComputedStyle(secondCell).backgroundImage).toBe('none');
+      for (const cell of [checkbox, firstCell]) {
+        expect(getComputedStyle(cell).backgroundColor).toBe(surface);
+        expect(getComputedStyle(cell).backgroundImage).toBe(`linear-gradient(${translucentFill}, ${translucentFill})`);
+      }
+
+      // The opaque stock fill covers the base exactly as it covers an ordinary cell.
+      table.style.removeProperty('--vgk-table-selected-row-fill');
+      const stockFill = getComputedStyle(secondCell).backgroundColor;
+      expect(stockFill).toMatch(/^oklch\([^/]+\)$/);
+      for (const cell of [checkbox, firstCell]) {
+        expect(getComputedStyle(cell).backgroundColor).toBe(surface);
+        expect(getComputedStyle(cell).backgroundImage).toBe(`linear-gradient(${stockFill}, ${stockFill})`);
+      }
     } finally {
       if (previousLook === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', previousLook);

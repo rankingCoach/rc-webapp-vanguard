@@ -38,3 +38,9 @@
   );
   background-color: color-mix(in srgb, var(--vanguard-table-hover-tone) #{$strength}, $base);
 }
+
+// Keep the pinned cell's surface opaque even with a translucent selection fill.
+@mixin sticky-selection-layer {
+  $fill: var(--vgk-table-selected-row-fill, transparent);
+  background-image: linear-gradient($fill, $fill);
+}

@@ -68,7 +68,8 @@ body[data-design-language='shadcn'] .table-cell {
 
   &.table-sticky {
     left: var(--vanguard-table-sticky-left, 0);
-    --vanguard-table-cell-fill: var(--fn-bg, var(--dl-background));
+    --vanguard-table-sticky-fill: var(--fn-bg, var(--dl-background));
+    --vanguard-table-cell-fill: var(--vanguard-table-sticky-fill);
     background-color: var(--vanguard-table-cell-fill);
   }
 
@@ -81,6 +82,10 @@ body[data-design-language='shadcn'] .table-cell {
       rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%
     );
   }
+}
+
+body[data-design-language='shadcn'] tr[data-selected] > .table-cell.table-sticky {
+  @include default-look.sticky-selection-layer;
 }
 
 body[data-design-language='shadcn'] tbody:last-of-type > tr:last-child > .table-cell {
