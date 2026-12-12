@@ -639,22 +639,37 @@ describe('three presets (1.3 Option A): classic | designLanguage | default (shad
   });
 });
 
+const W3_BEHAVIOUR = [
+  'flatPage.backLink',
+  'modal.headerIconCircle',
+  'infoBox.toneGlyphOnly',
+  'confirmModal.dangerSolid',
+] as const;
+type W3Snapshot = { behaviour: Record<string, unknown>; pictureWidth: unknown };
+/** What the last KnobsProbe render saw. */
+const w3Seen: { last?: W3Snapshot } = {};
+const KnobsProbe = () => {
+  const backLink = useVanguardBehaviour('flatPage.backLink');
+  const headerIconCircle = useVanguardBehaviour('modal.headerIconCircle');
+  const toneGlyphOnly = useVanguardBehaviour('infoBox.toneGlyphOnly');
+  const dangerSolid = useVanguardBehaviour('confirmModal.dangerSolid');
+  const { pictureWidth } = useComponentDefaults('PageSectionRecommended', {} as { pictureWidth?: number });
+  w3Seen.last = {
+    behaviour: {
+      'flatPage.backLink': backLink,
+      'modal.headerIconCircle': headerIconCircle,
+      'infoBox.toneGlyphOnly': toneGlyphOnly,
+      'confirmModal.dangerSolid': dangerSolid,
+    },
+    pictureWidth,
+  };
+  return null;
+};
+
 describe('W3: behaviour and component-default knobs follow the host switch under an explicit preset config', () => {
   const body = document.body;
-  const BEHAVIOUR = [
-    'flatPage.backLink',
-    'modal.headerIconCircle',
-    'infoBox.toneGlyphOnly',
-    'confirmModal.dangerSolid',
-  ] as const;
-  type Snapshot = { behaviour: Record<string, unknown>; pictureWidth: unknown };
-  let last: Snapshot | undefined;
-  const KnobsProbe = () => {
-    const behaviour = Object.fromEntries(BEHAVIOUR.map((k) => [k, useVanguardBehaviour(k)]));
-    const { pictureWidth } = useComponentDefaults('PageSectionRecommended', {} as { pictureWidth?: number });
-    last = { behaviour, pictureWidth };
-    return null;
-  };
+  const BEHAVIOUR = W3_BEHAVIOUR;
+  type Snapshot = W3Snapshot;
   const expected = (preset: keyof typeof VANGUARD_PRESETS): Snapshot => ({
     behaviour: Object.fromEntries(
       BEHAVIOUR.map((k) => [k, VANGUARD_PRESETS[preset].behaviour[k as keyof VanguardBehaviourKnobs]]),
@@ -682,21 +697,21 @@ describe('W3: behaviour and component-default knobs follow the host switch under
   ] as const)('preset classic + host attribute %j -> %s values', (attr, preset) => {
     if (attr !== null) body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, attr);
     mount({ preset: 'classic' });
-    expect(last).toEqual(expected(preset));
+    expect(w3Seen.last).toEqual(expected(preset));
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(attr);
   });
 
   test('host flips the attribute live under preset classic: the knobs follow', async () => {
     mount({ preset: 'classic' });
-    expect(last).toEqual(expected('classic'));
+    expect(w3Seen.last).toEqual(expected('classic'));
     await act(async () => body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, ''));
-    expect(last).toEqual(expected('designLanguage'));
+    expect(w3Seen.last).toEqual(expected('designLanguage'));
   });
 
   test('ownSwitch: the config wins over the host attribute', () => {
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
     mount({ preset: 'classic', ownSwitch: true });
-    expect(last).toEqual(expected('classic'));
+    expect(w3Seen.last).toEqual(expected('classic'));
     expect(body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
   });
 });
