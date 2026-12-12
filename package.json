@@ -1130,6 +1130,10 @@
       "types": "./dist/subpaths/common/PermissionNotice.d.ts",
       "import": "./dist/subpaths/common/PermissionNotice.js"
     },
+    "./common/PhoneNumbers": {
+      "types": "./dist/subpaths/common/PhoneNumbers.d.ts",
+      "import": "./dist/subpaths/common/PhoneNumbers.js"
+    },
     "./common/PlacePermissionSelect": {
       "types": "./dist/subpaths/common/PlacePermissionSelect.d.ts",
       "import": "./dist/subpaths/common/PlacePermissionSelect.js"
