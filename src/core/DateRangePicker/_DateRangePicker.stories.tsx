@@ -1,5 +1,6 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { readPresetStyles } from "@test-utils/storybook-preset-styles";
 import { userEvent as browserUserEvent } from "@test-utils/storybook-browser-events";
 import { DateRangePicker } from "./DateRangePicker";
 import { Story } from "./stories/_DateRangePicker.default";
@@ -81,4 +82,27 @@ export default {
       withRedux: true,
     },
   }),
+};
+
+export const PresetRangeFill: Story = {
+  render: () => (
+    <DateRangePicker testId="range-fill" startDate={new Date(2026, 2, 10)} endDate={new Date(2026, 2, 14)} />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('range-fill-left-reference-container'));
+    const popup = await waitFor(() => {
+      const panel = document.querySelector<HTMLElement>('.date-range-picker-dropdown');
+      expect(panel?.querySelector('.rdrInRange')).toBeTruthy();
+      return panel!;
+    });
+    popup.style.setProperty('--p100', '#badcee');
+    const read = () => ['.rdrStartEdge', '.rdrInRange', '.rdrEndEdge'].map((selector) =>
+      getComputedStyle(popup.querySelector(selector)!).backgroundColor,
+    );
+    const original = Array(3).fill('rgb(186, 220, 238)');
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: original, designLanguageDark: original,
+      shadcnLight: Array(3).fill('oklch(0.97 0 0)'), shadcnDark: Array(3).fill('oklch(0.269 0 0)'),
+    });
+  },
 };

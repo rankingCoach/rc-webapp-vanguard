@@ -397,3 +397,18 @@
   border: 1px dashed var(--fn-brd-gl);
   padding: 8px 16px;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .tableSelected,
+  .embedBlockFocus {
+    outline-color: var(--dl-accent);
+  }
+
+  .tableCellPrimarySelected {
+    border-color: var(--dl-accent);
+  }
+
+  .tableCellResizeRuler {
+    background-color: var(--dl-accent);
+  }
+}

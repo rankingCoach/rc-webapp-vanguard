@@ -48,12 +48,28 @@
     outline: $x0_25 solid rc_transparent(--p500, 0.35);
     outline-offset: $x0_125;
   }
+
+  body[data-design-language]:where([data-design-language='shadcn']) & {
+    &:hover {
+      border-color: var(--dl-accent);
+    }
+
+    &:focus-within {
+      outline-color: rc_transparent(--dl-accent, 0.35);
+    }
+  }
 }
 
 @mixin media-option-surface-selected {
   border-color: var(--p500);
   background: rc_transparent(--p500, 0.1);
   color: var(--p500);
+
+  body[data-design-language]:where([data-design-language='shadcn']) & {
+    border-color: var(--dl-accent);
+    background: var(--dl-tint);
+    color: var(--dl-accent);
+  }
 }
 
 // Visually hidden, not removed: the radio keeps its focus, arrow-key and screen-reader behaviour.

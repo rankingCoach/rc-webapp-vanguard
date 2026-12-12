@@ -439,6 +439,31 @@
           "file": "src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss",
           "selector": "body[data-design-language] .button.button:hover",
           "property": "background"
+        },
+        {
+          "var": "--fn-bg-surface",
+          "file": "src/core/DataTable/DataTable.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=shadcn]) .selected > .cell",
+          "property": "background"
+        },
+        {
+          "var": "--p100",
+          "file": "src/core/DataTable/DataTable.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=shadcn]) .selected > .cell",
+          "property": "background"
+        },
+        {
+          "var": "--p100",
+          "file": "src/core/TreeView/TreeView.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=shadcn]) .selected > .content",
+          "property": "background"
+        },
+        {
+          "var": "--p500",
+          "file": "src/common/MediaOptionTiles/MediaOptionTiles.module.scss",
+          "selector": "body[data-design-language]:where([data-design-language=shadcn]) .tileSelected",
+          "property": "background",
+          "restore": "color-mix(in srgb, var(--p500) 10%, transparent)"
         }
       ],
       "shadcn": "oklch(0.97 0 0)",
@@ -1773,6 +1798,29 @@
       "shadcn": "0px"
     },
     {
+      "id": "drawer.innerEdgeWidth",
+      "kind": "token",
+      "var": "--vgk-drawer-inner-edge-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "drawer.innerEdgeColor",
+      "kind": "token",
+      "var": "--vgk-drawer-inner-edge-color",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      },
+      "shadcn": "var(--dl-line)",
+      "cobrandVar": "--fn-divider-gl"
+    },
+    {
       "id": "drawer.paperShadow",
       "kind": "token",
       "var": "--vgk-drawer-paper-shadow",
@@ -2594,6 +2642,17 @@
         "file": "src/core/Modal/Modal.scss"
       },
       "shadcn": "24px"
+    },
+    {
+      "id": "modal.closeButtonOpacity",
+      "kind": "token",
+      "var": "--vgk-modal-close-button-opacity",
+      "classic": "1",
+      "default": "1",
+      "source": {
+        "file": "src/core/Modal/Modal.scss"
+      },
+      "shadcn": "0.7"
     },
     {
       "id": "modal.closeButtonPadding",
@@ -4420,6 +4479,40 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "shadcn": "1.25rem"
+    },
+    {
+      "id": "menu.itemRadius",
+      "kind": "token",
+      "var": "--vgk-menu-item-radius",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/MenuItem/MenuItem.scss"
+      },
+      "shadcn": "var(--dl-r-sm)"
+    },
+    {
+      "id": "menu.itemInlinePadding",
+      "kind": "token",
+      "var": "--vgk-menu-item-inline-padding",
+      "classic": "16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/MenuItem/MenuItem.scss"
+      },
+      "shadcn": "8px"
+    },
+    {
+      "id": "menu.itemFocusFill",
+      "kind": "token",
+      "var": "--vgk-menu-item-focus-fill",
+      "classic": "rgba(0, 0, 0, 0.12)",
+      "default": "rgba(0, 0, 0, 0.12)",
+      "source": {
+        "file": "src/core/MenuItem/MenuItem.scss"
+      },
+      "shadcn": "var(--dl-tint)",
+      "darkFixed": "The existing menu item uses the same legacy keyboard focus tint in both schemes."
     },
     {
       "id": "menu.paperRadius",
@@ -6977,6 +7070,28 @@
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
       "shadcn": "20px"
+    },
+    {
+      "id": "field.mobileFontSize",
+      "kind": "token",
+      "var": "--vgk-field-mobile-font-size",
+      "classic": "16px",
+      "default": "16px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
+      "id": "field.mobileLineHeight",
+      "kind": "token",
+      "var": "--vgk-field-mobile-line-height",
+      "classic": "24px",
+      "default": "24px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "24px"
     },
     {
       "id": "field.paddingBlock",

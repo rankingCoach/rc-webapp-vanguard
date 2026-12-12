@@ -74,3 +74,13 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .item:focus-visible > .content {
+    outline-color: var(--dl-accent);
+  }
+
+  .selected > .content {
+    background: var(--dl-tint);
+  }
+}

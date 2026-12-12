@@ -1,4 +1,6 @@
 import React from "react";
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import { StoryObj } from "@storybook/react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TextTypes } from "../Text/Text";
@@ -85,3 +87,38 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
     }
   },
 };
+
+const closeOpacity = (legacy: boolean): StoryObj<typeof Modal> => ({
+  args: { children: null },
+  render: () => (
+    <Modal fullscreen={false} onClose={() => {}} showCloseButton={!legacy}>
+      <ModalHeader title="Close button styles" closeFn={legacy ? () => {} : undefined} hideCloseButtonOnMobile={false}>
+        <button type="button">Content action</button>
+      </ModalHeader>
+    </Modal>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const close = canvas.getByTestId(legacy ? 'modal-close-header-cta_button' : 'modal-close-cta_button');
+    const action = canvas.getByRole('button', { name: 'Content action' });
+    await browserUserEvent.hover(action);
+    action.focus();
+    close.style.transition = 'none';
+    const read = () => getComputedStyle(close).opacity;
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: '1', designLanguageDark: '1', shadcnLight: '0.7', shadcnDark: '0.7',
+    });
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    try {
+      await browserUserEvent.hover(close);
+      await waitFor(() => expect(read()).toBe('1'));
+    } finally {
+      if (previous === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previous);
+    }
+  },
+});
+
+export const PresetCloseOpacity = closeOpacity(false);
+export const PresetLegacyCloseOpacity = closeOpacity(true);

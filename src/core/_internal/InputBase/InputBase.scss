@@ -601,13 +601,21 @@
 
 // Shadcn fields use the same controls and floating labels with an explicit border.
 body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
+  --vanguard-field-font-size: var(--vgk-field-font-size, 16px);
+  --vanguard-field-line-height: var(--vgk-field-line-height, 24px);
+
+  @media (width < 768px) {
+    --vanguard-field-font-size: var(--vgk-field-mobile-font-size, 16px);
+    --vanguard-field-line-height: var(--vgk-field-mobile-line-height, 24px);
+  }
+
   :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) {
     min-height: var(--vgk-field-height, auto);
     border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
     background: var(--vgk-field-fill, var(--dl-control-fill));
     box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
-    font-size: var(--vgk-field-font-size, 16px);
-    line-height: var(--vgk-field-line-height, 24px);
+    font-size: var(--vanguard-field-font-size);
+    line-height: var(--vanguard-field-line-height);
 
     :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
       height: auto;
@@ -616,6 +624,11 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
       font-size: inherit;
       line-height: inherit;
       letter-spacing: inherit;
+    }
+
+    .MuiPickersInputBase-sectionsContainer {
+      font-size: var(--vanguard-field-font-size);
+      line-height: var(--vanguard-field-line-height);
     }
 
     .MuiOutlinedInput-input::placeholder {
@@ -699,8 +712,8 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   &:not(.vanguard-label-outer):not(.vanguard-label-hidden) {
     .MuiInputLabel-root:not(.MuiInputLabel-shrink) {
       transform: translate(6px, 8px);
-      font-size: var(--vgk-field-font-size, 16px);
-      line-height: var(--vgk-field-line-height, 24px);
+      font-size: var(--vanguard-field-font-size);
+      line-height: var(--vanguard-field-line-height);
     }
 
     :is(.MuiOutlinedInput-notchedOutline:has(> legend[data-notched]), .MuiPickersOutlinedInput-notchedOutline[data-notched='true']) {
@@ -722,8 +735,8 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
     padding-inline: var(--vgk-field-padding-inline, 18px);
 
     .vanguard-input-highlights {
-      font-size: var(--vgk-field-font-size, 16px);
-      line-height: var(--vgk-field-line-height, 24px);
+      font-size: var(--vanguard-field-font-size);
+      line-height: var(--vanguard-field-line-height);
     }
   }
 }

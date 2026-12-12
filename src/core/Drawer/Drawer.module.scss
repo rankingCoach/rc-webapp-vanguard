@@ -177,3 +177,13 @@ h3 {
     height: 100%;
   }
 }
+
+#{$design-language-selector}[data-design-language='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) {
+  --vanguard-drawer-edge-color: var(--fn-divider-gl, var(--vgk-drawer-inner-edge-color, transparent));
+  --vanguard-drawer-inner-edge: var(--vgk-drawer-inner-edge-width, 0px) solid var(--vanguard-drawer-edge-color);
+
+  &[data-anchor='left'] { border-right: var(--vanguard-drawer-inner-edge); }
+  &[data-anchor='right'] { border-left: var(--vanguard-drawer-inner-edge); }
+  &[data-anchor='top'] { border-bottom: var(--vanguard-drawer-inner-edge); }
+  &[data-anchor='bottom'] { border-top: var(--vanguard-drawer-inner-edge); }
+}

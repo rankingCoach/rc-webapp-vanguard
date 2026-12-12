@@ -90,7 +90,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `toggleButtonGroup.labelColor` | `--vgk-toggle-button-group-label-color` | `#506586` | `#b9c5d8` | light-dark() |
 | `toggleButtonGroup.hoverColor` | `--vgk-toggle-button-group-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
 
-## Fixed by design: knobs (8)
+## Fixed by design: knobs (9)
 
 | Knob | Reason |
 | --- | --- |
@@ -99,6 +99,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.shDark` | The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes. |
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
+| `menu.itemFocusFill` | The existing menu item uses the same legacy keyboard focus tint in both schemes. |
 | `dateCalendar.dayHoverFill` | The existing design-language calendar uses the same legacy blue hover tint in both schemes. |
 | `dateCalendar.dayFocusFill` | The existing design-language calendar uses the same legacy blue focus tint in both schemes. |
 | `dateCalendar.selectedInk` | The existing design-language calendar uses white against its fixed blue selected fill. |

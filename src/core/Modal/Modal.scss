@@ -315,6 +315,14 @@
     border-radius: var(--vgk-modal-close-button-radius, 50%);
     border-width: var(--vgk-modal-close-button-border-width, 1px);
 
+    &:not(:disabled, .disabled) {
+      opacity: var(--vgk-modal-close-button-opacity, 1);
+
+      &:is(:hover, :focus-visible) {
+        opacity: 1;
+      }
+    }
+
     svg {
       width: var(--vgk-modal-close-glyph-size, 24px);
       height: var(--vgk-modal-close-glyph-size, 24px);

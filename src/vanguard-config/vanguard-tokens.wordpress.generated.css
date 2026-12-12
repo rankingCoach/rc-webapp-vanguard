@@ -566,6 +566,8 @@
     --dl-notice-radius: var(--dl-r-lg);
     --dl-notice-shadow: none;
     --vgk-drawer-paper-radius: 0px;
+    --vgk-drawer-inner-edge-width: 1px;
+    --vgk-drawer-inner-edge-color: var(--dl-line);
     --vgk-drawer-paper-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --vgk-drawer-close-size: 24px;
     --vgk-drawer-close-radius: 2px;
@@ -584,6 +586,7 @@
     --vgk-modal-header-title-line-height: 1;
     --vgk-modal-header-title-color: var(--dl-fg);
     --vgk-modal-close-button-size: 24px;
+    --vgk-modal-close-button-opacity: 0.7;
     --vgk-modal-close-button-radius: 2px;
     --vgk-modal-close-glyph-size: 16px;
     --vgk-modal-header-close-fill: transparent;
@@ -654,6 +657,9 @@
     --vgk-button-large-inline-padding: 1.5rem;
     --vgk-button-label-size: 0.875rem;
     --vgk-button-label-line-height: 1.25rem;
+    --vgk-menu-item-radius: var(--dl-r-sm);
+    --vgk-menu-item-inline-padding: 8px;
+    --vgk-menu-item-focus-fill: var(--dl-tint);
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
     --vgk-card-surfaces-border-style: solid;
@@ -778,6 +784,8 @@
     --vgk-field-multiline-min-height: 64px;
     --vgk-field-font-size: 14px;
     --vgk-field-line-height: 20px;
+    --vgk-field-mobile-font-size: 16px;
+    --vgk-field-mobile-line-height: 24px;
     --vgk-field-padding-block: 4px;
     --vgk-field-padding-inline: 12px;
     --vgk-field-placeholder-color: var(--dl-fg-muted);

@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
 import { expect, waitFor } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { Drawer } from './Drawer';
+import type { CSSProperties } from 'react';
+import { AnchorTypes, Drawer } from './Drawer';
 
 const meta = {
   title: 'Vanguard/Drawer close theme',
@@ -45,5 +47,48 @@ export const ResellerFill: Story = {
     await expect(close).toHaveStyle({ backgroundColor: '#b90000' });
     await userEvent.hover(close);
     await waitFor(() => expect(close).toHaveStyle({ backgroundColor: '#078b27' }));
+  },
+};
+
+export const PresetInnerEdge: Story = {
+  render: () => (
+    <>
+      <Drawer open variant="temporary" anchor={AnchorTypes.right}>Right sheet</Drawer>
+      <div style={{ '--fn-divider-gl': 'initial' } as CSSProperties}>
+        <Drawer open variant="persistent" anchor={AnchorTypes.left}>Left sheet</Drawer>
+        <Drawer open variant="persistent" anchor={AnchorTypes.bottom}>Bottom sheet</Drawer>
+      </div>
+      <div style={{ '--fn-divider-gl': '#123456' } as CSSProperties}>
+        <Drawer open variant="persistent" anchor={AnchorTypes.top}>Top sheet</Drawer>
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const paper = (anchor: AnchorTypes) => document.querySelector<HTMLElement>(`[data-slot="drawer-paper"][data-anchor="${anchor}"]`)!;
+    expect(canvasElement.contains(paper(AnchorTypes.left))).toBe(true);
+    paper(AnchorTypes.right).style.setProperty('--fn-divider-gl', 'initial');
+    const read = () => {
+      const right = getComputedStyle(paper(AnchorTypes.right));
+      const left = getComputedStyle(paper(AnchorTypes.left));
+      const top = getComputedStyle(paper(AnchorTypes.top));
+      const bottom = getComputedStyle(paper(AnchorTypes.bottom));
+      return [
+        [right.borderLeftWidth, right.borderLeftColor, right.borderRightWidth],
+        [left.borderRightWidth, left.borderRightColor, left.borderLeftWidth],
+        [top.borderBottomWidth, top.borderBottomColor, top.borderTopWidth],
+        [bottom.borderTopWidth, bottom.borderTopColor, bottom.borderBottomWidth],
+      ];
+    };
+    const original = ['1px', 'rgba(0, 0, 0, 0.12)', '0px'];
+    const preset = (color: string) => [
+      ['1px', color, '0px'], ['1px', color, '0px'], ['1px', 'rgb(18, 52, 86)', '0px'], ['1px', color, '0px'],
+    ];
+    const observed = readPresetStyles(read);
+    for (const look of [observed.designLanguageLight, observed.designLanguageDark]) {
+      expect(look[0][0]).toBe('0px');
+      expect(look.slice(1)).toEqual([original, original, original]);
+    }
+    expect(observed.shadcnLight).toEqual(preset('oklch(0.922 0 0)'));
+    expect(observed.shadcnDark).toEqual(preset('oklch(1 0 0 / 0.1)'));
   },
 };
