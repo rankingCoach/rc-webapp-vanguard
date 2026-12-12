@@ -233,6 +233,18 @@
       }
     },
     {
+      "id": "dropdownMenu.showArrow",
+      "kind": "behaviour",
+      "classic": true,
+      "default": true,
+      "shadcn": false,
+      "description": "Show the DropdownMenu pointer and restore the 20px anchor gap. Without the pointer, the gap is 4px.",
+      "source": {
+        "file": "src/core/DropdownMenu/DropdownMenu.tsx",
+        "match": "useVanguardBehaviour('dropdownMenu.showArrow')"
+      }
+    },
+    {
       "id": "pageSectionRecommended.pictureWidth",
       "kind": "prop",
       "component": "PageSectionRecommended",

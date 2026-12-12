@@ -212,7 +212,20 @@ export const ssrCases: Record<string, SsrCase> = {
   DragAndDropFile: bare(),
   Drawer: withChild(),
   DrawerRoot: bare(),
-  DropdownMenu: bare(),
+  DropdownMenu: {
+    el: (C, mod) => (
+      <>
+        <section aria-label="Classic dropdown">
+          <C open items={[]} />
+        </section>
+        <mod.VanguardThemeProvider config={{ preset: 'default', behaviour: { 'dropdownMenu.showArrow': true } }}>
+          <section aria-label="Configured dropdown">
+            <C open items={[]} />
+          </section>
+        </mod.VanguardThemeProvider>
+      </>
+    ),
+  },
   ExportXLS: props({ rows: [], fileName: 'a' }),
   FadeCarouselAuto: props({
     items: [{ label: 'a' }],

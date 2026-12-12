@@ -21,6 +21,7 @@ export type VanguardKnobId =
   | 'flatPage.backLink'
   | 'table.rendering'
   | 'breadcrumbs.separator'
+  | 'dropdownMenu.showArrow'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
   | 'dl.fontSans'
@@ -1653,6 +1654,7 @@ export interface VanguardBehaviourKnobs {
   'flatPage.backLink': boolean;
   'table.rendering': 'legacy' | 'modern';
   'breadcrumbs.separator': 'slash' | 'chevron';
+  'dropdownMenu.showArrow': boolean;
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
   'confirmModal.dangerSolid': boolean;
@@ -1663,14 +1665,14 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
   },
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
   },
 } as const;
