@@ -1,0 +1,76 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.footerButtons {
+  display: flex;
+  flex-direction: row;
+  margin-top: $x1;
+  justify-content: space-between;
+}
+
+.linksContainer {
+  display: flex;
+  flex-direction: column;
+  gap: $x2_5;
+}
+
+.linkRow {
+  display: flex;
+  gap: $x1;
+  align-items: flex-start;
+
+  .networkSelect {
+    flex: 0 0 150px;
+  }
+
+  .urlInput {
+    flex: 1;
+  }
+
+  .removeButton {
+    flex: 0 0 auto;
+  }
+
+  @include media('<=tablet') {
+    flex-direction: column;
+    gap: $x1;
+
+    .networkSelect {
+      flex: none;
+      width: 100%;
+    }
+
+    .urlInput {
+      flex: none;
+      width: 100%;
+    }
+
+    .removeButton {
+      align-self: flex-end;
+    }
+  }
+}
+
+.linkRowLabels {
+  display: flex;
+  gap: $x1;
+
+  .networkSelectLabel {
+    flex: 0 0 150px;
+    padding-bottom: $x1;
+  }
+
+  .urlInputLabel {
+    flex: 1;
+    padding-bottom: $x1;
+  }
+
+  @include media('<=tablet') {
+    display: none; // Hide labels on mobile since fields stack vertically
+  }
+}
+
+.add-another-button-wrapper {
+  width: fit-content;
+  margin-top: $x1;
+}

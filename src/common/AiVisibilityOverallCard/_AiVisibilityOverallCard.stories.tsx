@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { AiVisibilityOverallCard, type AiVisibilityOverallCardProps } from './AiVisibilityOverallCard';
 
 const base: AiVisibilityOverallCardProps = {
@@ -155,5 +157,88 @@ export const AuditRunning: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: 'Start analysis' })).toBeDisabled();
     await expect(canvas.getByText('A new audit is currently being generated')).toBeVisible();
+  },
+};
+
+const readInfoPaint = (control: HTMLElement) => {
+  const size = (node: Element) => {
+    const { width, height } = node.getBoundingClientRect();
+    return { width, height };
+  };
+  const css = getComputedStyle(control);
+  const svg = control.querySelector('svg')!;
+  const glyph = svg.querySelector('path') ?? svg;
+  return {
+    control: size(control),
+    icon: size(svg),
+    ink: css.color,
+    fill: getComputedStyle(glyph).fill,
+    background: css.backgroundColor,
+    fontFamily: css.fontFamily,
+    fontSize: css.fontSize,
+    lineHeight: css.lineHeight,
+    cursor: css.cursor,
+  };
+};
+
+export const ClassicInfoActionDirectChannel: Story = {
+  args: { infoLabel: 'À propos de la visibilité IA', onInfoClick: fn() },
+  globals: { theme: 'light' },
+  beforeEach: () => {
+    const restoreLook = look(false)();
+    const restoreTheme = withoutStorybookTheme();
+    return () => {
+      restoreTheme();
+      restoreLook();
+    };
+  },
+  render: (args) => (
+    <>
+      {/* Relevant compiled declarations from rc-webapp's Direct Channel theme. */}
+      <style>{`:root {
+        --theme-typeface: 'Inter', sans-serif;
+        --fn-bg: white;
+        --fn-bg-rgb: 255, 255, 255;
+        --fn-fg-on-dark: white;
+        --fn-bg-dark: #01040b;
+      }
+      body { font-family: var(--theme-typeface); }`}</style>
+      <button type="button">Before score</button>
+      <AiVisibilityOverallCard {...args} />
+    </>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const button = canvas.getByRole('button', { name: 'À propos de la visibilité IA' });
+    await waitFor(() => expect(button.querySelector('svg')).toBeInTheDocument());
+
+    // Reconstruct the pre-F12 span at 2670e694^ in the same flex and theme context.
+    const paint = readInfoPaint(button);
+    const span = document.createElement('span');
+    span.setAttribute('role', 'button');
+    span.style.cssText = 'display:flex;align-items:center;justify-content:center;width:24px;aspect-ratio:1;border-radius:50%;background:rgba(var(--fn-bg-rgb),0.2);cursor:pointer';
+    for (const child of button.childNodes) span.append(child.cloneNode(true));
+    button.replaceWith(span);
+    try {
+      const baseline = readInfoPaint(span);
+      expect(baseline.ink).toBe('rgb(255, 255, 255)');
+      expect(baseline.fontSize).toBe('16px');
+      expect(paint).toEqual(baseline);
+    } finally {
+      span.replaceWith(button);
+    }
+
+    await browserEvents.click(button);
+    expect(button.matches(':focus-visible')).toBe(false);
+    expect(getComputedStyle(button).outlineStyle).toBe('none');
+
+    await browserEvents.click(canvas.getByRole('button', { name: 'Before score' }));
+    await browserEvents.tab();
+    await expect(button).toHaveFocus();
+    expect(button.matches(':focus-visible')).toBe(true);
+    expect(getComputedStyle(button).outlineStyle).toBe('solid');
+    expect(getComputedStyle(button).outlineWidth).toBe('2px');
+    await browserEvents.keyboard('{Enter}');
+    await expect(args.onInfoClick).toHaveBeenCalledTimes(2);
   },
 };
