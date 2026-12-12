@@ -715,7 +715,9 @@ export type VanguardKnobId =
   | 'table.pageActionGap'
   | 'table.captionSpacing'
   | 'table.captionInk'
-  | 'table.emptyStateHeight';
+  | 'table.emptyStateHeight'
+  | 'dataTable.controlsGap'
+  | 'dataTable.controlsPaddingBlock';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1417,6 +1419,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'table.captionSpacing': '--vgk-table-caption-spacing',
   'table.captionInk': '--vgk-table-caption-ink',
   'table.emptyStateHeight': '--vgk-table-empty-state-height',
+  'dataTable.controlsGap': '--vgk-data-table-controls-gap',
+  'dataTable.controlsPaddingBlock': '--vgk-data-table-controls-padding-block',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */

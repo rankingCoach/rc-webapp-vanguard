@@ -153,6 +153,8 @@
     "dashboardCard.padding",
     "dashboardCard.radius",
     "dataTable.compactRowPadding",
+    "dataTable.controlsGap",
+    "dataTable.controlsPaddingBlock",
     "dataTable.headerDividerWidth",
     "dataTable.headerFill",
     "dataTable.headerHeight",

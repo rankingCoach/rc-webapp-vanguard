@@ -105,6 +105,19 @@ body[data-design-language]:where([data-design-language='shadcn']) .selected > .c
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vgk-data-table-controls-gap, 0);
+    padding-block: var(--vgk-data-table-controls-padding-block, 0);
+  }
+
+  .pagination > :only-child {
+    margin-inline-start: auto;
+  }
+
   .container.framed {
     @include default-look.frame(var(--vgk-table-frame-border-width, 0), var(--vgk-table-frame-radius, 0));
   }

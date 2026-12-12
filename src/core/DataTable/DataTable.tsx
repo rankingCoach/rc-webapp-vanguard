@@ -14,6 +14,10 @@ export interface DataTableProps {
   appearance?: 'plain' | 'framed';
   /** Accessible caption shown below the table in the default look. Use this or a caption child. */
   caption?: React.ReactNode;
+  /** Caller-controlled tools above the scroll viewport in the default look. */
+  toolbar?: React.ReactNode;
+  /** Caller-controlled pager or row count below the scroll viewport in the default look. */
+  pagination?: React.ReactNode;
   /** 'small' = compact rows (admin stats). Default 'medium'. */
   size?: 'small' | 'medium';
   /** Header row stays visible while the wrapper scrolls vertically (give the table a `maxHeight`). */
@@ -43,6 +47,8 @@ export const DataTable = (props: DataTableProps) => {
     children,
     appearance = 'plain',
     caption,
+    toolbar,
+    pagination,
     size = 'medium',
     stickyHeader = false,
     stickyFirstColumn = false,
@@ -54,7 +60,7 @@ export const DataTable = (props: DataTableProps) => {
     'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledBy,
   } = props;
-  return (
+  const table = (
     <div
       className={classNames(styles.container, appearance === 'framed' && styles.framed, 'vanguard-data-table-container', containerClassName)}
       style={maxHeight ? { maxHeight } : undefined}
@@ -81,6 +87,18 @@ export const DataTable = (props: DataTableProps) => {
         {children}
       </table>
     </div>
+  );
+
+  return (
+    <>
+      {defaultLook && toolbar != null && typeof toolbar !== 'boolean' && (
+        <div className={styles.controls} data-slot="data-table-toolbar">{toolbar}</div>
+      )}
+      {table}
+      {defaultLook && pagination != null && typeof pagination !== 'boolean' && (
+        <div className={classNames(styles.controls, styles.pagination)} data-slot="data-table-pagination">{pagination}</div>
+      )}
+    </>
   );
 };
 

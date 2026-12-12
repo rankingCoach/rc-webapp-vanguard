@@ -891,6 +891,8 @@
     --vgk-table-caption-spacing: 1rem;
     --vgk-table-caption-ink: var(--dl-fg-muted);
     --vgk-table-empty-state-height: 6rem;
+    --vgk-data-table-controls-gap: 8px;
+    --vgk-data-table-controls-padding-block: 16px;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
     --dl-accent-rgb: 229, 229, 229;
