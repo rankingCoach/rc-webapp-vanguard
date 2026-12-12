@@ -147,6 +147,8 @@ export const ssrCases: Record<string, SsrCase> = {
   DataTableFoot: withChild(),
   DataTableHead: withChild(),
   DataTableRow: withChild(),
+  DataTableRowsPerPage: props({ pageSize: 10, pageSizeOptions: [10, 25], onPageSizeChange: noop }),
+  DataTableSelectionCount: props({ selectedCount: 1, rowCount: 2 }),
   Fade: {
     el: (C) => (
       <C in timeout={0}>
@@ -283,6 +285,16 @@ export const ssrCases: Record<string, SsrCase> = {
   TableCell: withChild(),
   TableFooter: bare(),
   TableHeader: bare(),
+  TablePageSummary: props({ currentPage: 1, pageCount: 2 }),
+  TableToolbar: props({
+    testId: 'invoices',
+    options: { search: true, columnPicker: true },
+    searchText: '',
+    onSearchTextChange: noop,
+    columns: [{ alias: 'invoice', text: 'Invoice' }],
+    hiddenColumns: [],
+    onToggleColumn: noop,
+  }),
   CtaWithIcon: withChild(),
   TimePicker: bare(),
   ToggleButton: props({ value: 'a' }, 'x'),
@@ -353,6 +365,8 @@ export const ssrSlots: Record<string, string> = {
   DataTableFoot: 'data-table-foot',
   DataTableHead: 'data-table-head',
   DataTableRow: 'data-table-row',
+  DataTableRowsPerPage: 'data-table-rows-per-page',
+  DataTableSelectionCount: 'data-table-selection-count',
   DatePicker: 'date-field',
   DateRangeInput: 'text-field',
   DateRangeModal: 'date-range-modal',
@@ -442,6 +456,7 @@ export const ssrSlots: Record<string, string> = {
   TableCell: 'table-cell',
   TableFooter: 'table-footer',
   TableHeader: 'table-header',
+  TableToolbar: 'table-toolbar',
   Tabs: 'tabs',
   Tag: 'tag-container',
   TagList: 'tag-list',
