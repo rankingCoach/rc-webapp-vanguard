@@ -1,5 +1,7 @@
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardEnvironmentProvider } from '@vanguard/VanguardEnvironment/VanguardEnvironment';
 import React from 'react';
@@ -235,5 +237,56 @@ export const NoManageReputationRight: Story = {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByText('Reply to your new reviews')).toBeVisible(), { timeout: 5000 });
     await expect(canvas.queryByText('Turn on auto-replies')).toBeNull();
+  },
+};
+
+export const HostlessCardPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="recommendation-paint">
+      <style>{'[data-testid="recommendation-paint"] * { transition: none !important }'}</style>
+      <RecommendationCard title="Reply to reviews" description="Build trust." details="A suggested next step." />
+      <RecommendationCard title="Borderless" description="A plain card." noBorder />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('recommendation-paint');
+    const canvas = within(wrapper);
+    const [card, borderless] = wrapper.querySelectorAll('[data-slot="recommendation-card"]');
+    const close = getCloseButton(card as HTMLElement);
+    const learn = wrapper.querySelector('[data-slot="recommendation-card-toggle"]')!;
+    const read = () => ({
+      surface: getComputedStyle(card).backgroundColor,
+      border: getComputedStyle(card).borderTopColor,
+      shadow: getComputedStyle(card).boxShadow,
+      borderless: getComputedStyle(borderless).borderTopStyle,
+      description: getComputedStyle(canvas.getByText('Build trust.')).color,
+      close: getComputedStyle(close).backgroundColor,
+      toggle: getComputedStyle(learn).backgroundColor,
+      toggleInk: getComputedStyle(canvas.getByText('Learn more')).color,
+    });
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toMatchObject({
+      surface: 'oklch(1 0 0)', border: 'oklch(0.922 0 0)', borderless: 'none', description: 'oklch(0.556 0 0)',
+      close: 'oklch(0.97 0 0)', toggle: 'oklch(0.145 0 0)', toggleInk: 'oklch(1 0 0)',
+    });
+    expect(paint.shadcnDark).toMatchObject({
+      surface: 'oklch(0.205 0 0)', border: 'oklch(1 0 0 / 0.1)', borderless: 'none', description: 'oklch(0.708 0 0)',
+      close: 'oklch(0.269 0 0)', toggle: 'oklch(0.985 0 0)', toggleInk: 'oklch(0.145 0 0)',
+    });
+    expect(paint.shadcnLight.shadow).not.toBe('none');
+    await browserUserEvent.hover(close);
+    expect(readPresetStyles(() => getComputedStyle(close).backgroundColor).shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
+    await browserUserEvent.unhover(close);
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg': '#123456', '--a1-100': '#234567', '--a1100': '#345678', '--fn-fg-light': '#345678',
+      '--fn-bg-var': '#456789', '--fn-fg': '#56789a', '--text-color': '#90abc0',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.designLanguageLight.description).toBe('rgb(144, 171, 192)');
+    expect(hosted.designLanguageDark.description).toBe('rgb(144, 171, 192)');
+    expect(hosted.shadcnLight).toEqual({ ...hosted.designLanguageLight, description: 'rgb(52, 86, 120)' });
+    expect(hosted.shadcnDark).toEqual({ ...hosted.designLanguageDark, description: 'rgb(52, 86, 120)' });
   },
 };

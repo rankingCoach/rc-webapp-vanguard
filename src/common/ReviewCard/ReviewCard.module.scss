@@ -177,3 +177,18 @@
 .withoutReplies {
   margin-bottom: 36px;
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn'])
+  .cardContainer:where(:not(.hide-borders, .inside-surface-card, .minimalTheme *)) {
+  &.bad {
+    box-shadow: inset 0 2px 0 var(--e500, var(--dl-err-fg));
+  }
+
+  &.neutral {
+    box-shadow: inset 0 2px 0 var(--w500, var(--dl-warn-fg));
+  }
+
+  &.good {
+    box-shadow: inset 0 2px 0 var(--s500, var(--dl-ok-fg));
+  }
+}
