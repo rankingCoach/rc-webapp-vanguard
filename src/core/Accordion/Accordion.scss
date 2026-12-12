@@ -37,6 +37,24 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-root.Accordion-container::before {
+body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-root.Accordion-container {
   background-color: var(--fn-bg, var(--dl-background));
+  color: var(--fn-fg, var(--dl-fg));
+
+  &::before {
+    background-color: var(--fn-bg, var(--dl-background));
+  }
+
+  [data-slot='accordion-summary'] {
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:is(:focus-visible, .Mui-focusVisible) {
+      background-color: transparent;
+      box-shadow: var(--dl-ring);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
 }

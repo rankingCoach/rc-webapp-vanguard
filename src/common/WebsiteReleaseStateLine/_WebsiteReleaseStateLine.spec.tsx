@@ -1,10 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { WebsiteReleaseStateLine, type WebsiteReleaseState } from './WebsiteReleaseStateLine';
+import { WebsiteReleaseStateLine } from './WebsiteReleaseStateLine';
+import type { WebsiteReleaseState } from './website-release-state';
 
 const preview: WebsiteReleaseState = {
-  kind: 'previewOnly', previewUrl: 'https://preview.example/', liveUrl: 'https://live.example/',
-  canPublish: true, publishAllowed: true,
+  kind: 'previewOnly',
+  previewUrl: 'https://preview.example/',
+  liveUrl: 'https://live.example/',
+  canPublish: true,
+  publishAllowed: true,
 };
 
 test('keeps the existing live site and preview accessible until the host publishes', () => {

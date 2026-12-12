@@ -72,3 +72,18 @@ it('formats only the files written by the codemod and propagates formatter failu
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+it('writes the guide anchor of each listed site into the --json report', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-anchor-'));
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-anchor-json-'));
+  fs.writeFileSync(path.join(root, 'a.ts'), `import { Button } from 'vanguard/dist/index-Button.js';\n`);
+  const json = path.join(out, 'r.json');
+  const result = run('subpath-imports', root, '--json', json, '--quiet');
+  expect(result.status, result.stderr).toBe(0);
+  const report = JSON.parse(fs.readFileSync(json, 'utf8'));
+  expect(report.skipped).toEqual([
+    expect.objectContaining({ line: 1, reason: 'deep-dist-import', anchor: 'migration guide §4a' }),
+  ]);
+  fs.rmSync(root, { recursive: true });
+  fs.rmSync(out, { recursive: true });
+});
