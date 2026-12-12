@@ -1,6 +1,8 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { AiVisibilityUpsellTriggerSmall } from './AiVisibilityUpsellTriggerSmall';
+import styles from './AiVisibilityUpsellTriggerSmall.module.scss';
 
 const meta = {
   title: 'Components/AiVisibilityUpsellTriggerSmall',
@@ -35,4 +37,23 @@ export const DesignLanguage: Story = {
   beforeEach: look(true),
   globals: { theme: 'dark' },
   args: { onUpgrade: fn() },
+};
+
+export const HostlessUpsellPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const message = within(canvasElement).getByText('Get more searches, recurring analysis and history tracking');
+    const banner = message.closest(`.${styles.upsellTriggerSmall}`)!;
+    const paint = readPresetStyles(() => ({
+      fill: getComputedStyle(banner).backgroundColor,
+      shadow: getComputedStyle(banner).boxShadow,
+      ink: getComputedStyle(message).color,
+    }));
+    expect(paint.shadcnLight.fill).toBe('oklch(0.205 0 0)');
+    expect(paint.shadcnLight.ink).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark.fill).toBe('oklch(0.922 0 0)');
+    expect(paint.shadcnDark.ink).toBe('oklch(0.205 0 0)');
+    expect(paint.shadcnLight.shadow).not.toBe('none');
+    expect(paint.shadcnDark.shadow).not.toBe('none');
+  },
 };

@@ -1,3 +1,4 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { AccountInsightItem } from './AccountInsightItem';
@@ -37,3 +38,16 @@ const figure = (designLanguage: boolean, theme: 'light' | 'dark'): Story => ({
 
 export const Classic = figure(false, 'light');
 export const DesignLanguage = figure(true, 'dark');
+
+export const HostlessSummaryFigure: Story = {
+  args: { isSummaryFigure: true },
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = canvas.getByText('Clicks');
+    const value = canvas.getByText('250');
+    const ink = readPresetStyles(() => [getComputedStyle(label).color, getComputedStyle(value).color]);
+    expect(ink.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.145 0 0)']);
+    expect(ink.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.985 0 0)']);
+  },
+};
