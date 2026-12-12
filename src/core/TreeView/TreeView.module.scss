@@ -94,29 +94,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .selected > .content {
-    background: var(--fn-bg, var(--dl-tint));
-    box-shadow: inset 0 0 0 1px var(--fn-divider-gl, transparent);
-
-    @supports (background-color: color-mix(in srgb, black 6%, white)) {
-      // Stock's light link is near the contrast floor, so keep the wash light.
-      // An invalid brand drops the image without removing the surface or edge.
-      --vanguard-tree-selection-wash: color-mix(in srgb, var(--p500, var(--p100, transparent)) 6%, transparent);
-      background-image: linear-gradient(
-        var(--vanguard-tree-selection-wash, transparent),
-        var(--vanguard-tree-selection-wash, transparent)
-      );
-    }
-  }
-
-  @media (forced-colors: active) {
-    .selected:not(:focus-visible) > .content {
-      outline: 1px solid Highlight;
-      outline-offset: -1px;
-    }
+    background: var(--dl-tint);
   }
 
   .disabled > .content:hover {
     background: transparent;
-    box-shadow: none;
   }
 }
