@@ -56,6 +56,7 @@ export const EXTRA_ENTRY_MODULES = {
   EntityListPage: ['EntityListError/EntityListError.tsx'],
   LanguageSelect: ['use-language-options.ts'],
   ListingServiceConnectionStatus: ['ListingServiceConnectionPlaceholder/ListingServiceConnectionPlaceholder.tsx'],
+  ShortenUrlModal: ['ShortenUrlModal.formConfig.ts'],
   Tutorial: ['TutorialStep/TutorialStep.tsx'],
 };
 

@@ -5,11 +5,11 @@ import { describe, expect, test } from 'vitest';
 /**
  * W3 class-A swap: Vanguard compiles with `strictNullChecks: false`, rc-webapp strict. A view type that rc's own models
  * do not satisfy under strict settings passes Vanguard's typecheck and breaks rc's (LocationCategoriesList,
- * LocationServiceAreasList: rc's `objectType: string | null`). The fixture holds rc's model shapes; it must type-check
+ * LocationServiceAreasList: rc's `objectType: string | null`;
+ * BusinessLogoPicker: MediaManagerImage's `fileId`/`fileName: string | null`). The fixture holds rc's model shapes; it must type-check
  * with Vanguard's paths and rc's strictness.
  */
 const root = path.resolve(__dirname, '..');
-const fixture = path.join(root, 'scripts/fixtures/rc-location-models.tsx');
 
 const strictDiagnostics = (file: string) => {
   const config = ts.readConfigFile(path.join(root, 'tsconfig.app.json'), ts.sys.readFile).config;
@@ -29,7 +29,10 @@ const strictDiagnostics = (file: string) => {
 };
 
 describe('rc-webapp models satisfy the view props (strict)', () => {
-  test('LocationCategoriesList and LocationServiceAreasList accept rc DDD models', () => {
-    expect(strictDiagnostics(fixture)).toEqual([]);
+  test.each([
+    ['LocationCategoriesList, LocationServiceAreasList', 'rc-location-models.tsx'],
+    ['BusinessLogoPicker', 'rc-media-models.tsx'],
+  ])('%s accept rc DDD models (%s)', (_views, file) => {
+    expect(strictDiagnostics(path.join(root, 'scripts/fixtures', file))).toEqual([]);
   });
 });

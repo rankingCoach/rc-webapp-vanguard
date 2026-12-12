@@ -13,6 +13,7 @@ import type { ChartLegendSeries } from '@rankingcoach/vanguard/common/ChartLegen
 import type { ColumnDef, EntityListConfig, EntityListError } from '@rankingcoach/vanguard/common/EntityListPage';
 import type { useLanguageOptions } from '@rankingcoach/vanguard/common/LanguageSelect';
 import type { ListingServiceConnectionPlaceholder } from '@rankingcoach/vanguard/common/ListingServiceConnectionStatus';
+import type { MIN_URL_LENGTH_TOBE_SHORTENED } from '@rankingcoach/vanguard/common/ShortenUrlModal';
 import type { TutorialStep } from '@rankingcoach/vanguard/common/Tutorial';
 import type {
   BridgeStatus,
@@ -49,6 +50,7 @@ export type Round2Names = [
   ElementMeta,
   ElementSelection,
   typeof withEditorParams,
+  typeof MIN_URL_LENGTH_TOBE_SHORTENED,
 ];
 
 export const SubpathUsage = () => (

@@ -64,6 +64,7 @@ describe('common subpaths', () => {
     ['EntityListPage', ['EntityListError', 'ColumnDef', 'EntityListConfig']],
     ['WebsitePreview', ['BridgeStatus', 'ElementMeta', 'ElementSelection', 'withEditorParams']],
     ['ChartLegendLine', ['ChartLegendSeries']],
+    ['ShortenUrlModal', ['ShortenUrlModal', 'MIN_URL_LENGTH_TOBE_SHORTENED']],
     ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
