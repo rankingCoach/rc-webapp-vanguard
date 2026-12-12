@@ -18,6 +18,7 @@ const surface = {
   width: 360,
   '--buttons-border-radius': 'initial',
   '--fn-bg-surface': '#fff',
+  '--fn-fg-lightest': 'initial',
   '--e500': '#aa0050',
 } as CSSProperties;
 
@@ -216,6 +217,105 @@ const hostlessFieldInk = (theme: 'light' | 'dark', ink: string): Story => ({
 
 export const DefaultLightHostlessFieldInk = hostlessFieldInk('light', 'oklch(0.145 0 0)');
 export const DefaultDarkHostlessFieldInk = hostlessFieldInk('dark', 'oklch(0.985 0 0)');
+
+export const DefaultDarkHostlessFieldSecondaryInk: Story = {
+  globals: { theme: 'dark' },
+  beforeEach: withoutHostTheme,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>
+      <div data-testid="secondary-fields" style={{ display: 'grid', gap: 20, width: 360 }}>
+        <Input id="preset-input" label="Name" defaultValue="Apple" counter maxLength={20} infoText="Enter a name" />
+        <Input id="preset-input-disabled" label="Disabled name" disabled defaultValue="Unavailable" />
+        <Input
+          id="preset-input-invalid"
+          label="Invalid name"
+          defaultValue="Invalid"
+          counter
+          formconfig={{ _inputRef: { current: null }, hasError: true, errors: ['Error message'] }}
+        />
+        <Input id="preset-input-outer" label="Outer name" labelType="outer" defaultValue="Apple" />
+        <Textarea id="preset-textarea" placeholder="Unavailable" infoText="Notes help" disabled />
+        <Select id="preset-select" options={options} value="apple" />
+        <Select id="preset-select-small" options={options} value="apple" size="small" />
+        <Autocomplete id="preset-autocomplete" optionKey="title" options={options} controlled value={options[0]} />
+      </div>
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement: canvas }) => {
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute('data-color-scheme', 'dark');
+      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+    });
+    expectHostless();
+    const form = (name: string) => control(canvas, name).closest('.vanguard-input')!;
+    const labelInk = (name: string) => getComputedStyle(form(name).querySelector('.MuiInputLabel-root')!).color;
+    const readInk = () => ({
+      optional: getComputedStyle(form('input').querySelector('.vanguard-input-label-optional')!).color,
+      info: getComputedStyle(form('input').querySelector('.vanguard-input-info-text')!).color,
+      counter: getComputedStyle(form('input').querySelector('.vanguard-input-counter')!).color,
+      disabledText: getComputedStyle(control(canvas, 'input-disabled')).webkitTextFillColor,
+      disabledPlaceholder: getComputedStyle(control(canvas, 'textarea'), '::placeholder').webkitTextFillColor,
+      disabledInfo: getComputedStyle(form('textarea').querySelector('.vanguard-input-info-text')!).color,
+      error: getComputedStyle(form('input-invalid').querySelector('.vanguard-input-error-text')!).color,
+      errorCounter: getComputedStyle(form('input-invalid').querySelector('.vanguard-input-counter')!).color,
+      select: getComputedStyle(field(canvas, 'select').querySelector('.MuiSelect-icon')!).fill,
+      smallSelect: getComputedStyle(field(canvas, 'select-small').querySelector('.MuiSelect-icon svg path')!).fill,
+      clear: getComputedStyle(field(canvas, 'autocomplete').querySelector('.MuiAutocomplete-clearIndicator svg path')!).fill,
+      popup: getComputedStyle(field(canvas, 'autocomplete').querySelector('.MuiAutocomplete-popupIndicator svg path')!).fill,
+    });
+    const muted = 'oklch(0.708 0 0)';
+    const error = 'oklch(0.704 0.191 22.216)';
+    await waitFor(() => expect(readInk()).toEqual({
+      optional: muted, info: muted, counter: muted, disabledText: muted, disabledPlaceholder: muted, disabledInfo: muted,
+      error, errorCounter: error, select: muted, smallSelect: muted, clear: muted, popup: muted,
+    }));
+    await waitFor(() => expect(['input', 'input-disabled', 'input-invalid', 'input-outer'].map(labelInk)).toEqual([
+      muted, muted, muted, 'oklch(0.985 0 0)',
+    ]));
+
+    await userEvent.click(control(canvas, 'input'));
+    await waitFor(() => expect(labelInk('input')).toBe('oklch(0.985 0 0)'));
+    await userEvent.click(control(canvas, 'input-invalid'));
+    await waitFor(() => expect(labelInk('input-invalid')).toBe(error));
+
+    const fixture = canvas.querySelector<HTMLElement>('[data-testid="secondary-fields"]')!;
+    fixture.style.setProperty('--fn-fg-light', 'rgb(169, 180, 191)');
+    fixture.style.setProperty('--fn-fg-lightest', 'rgb(191, 182, 170)');
+    fixture.style.setProperty('--n400', 'rgb(170, 182, 191)');
+    fixture.style.setProperty('--e500', 'rgb(217, 96, 114)');
+    expect(readInk()).toMatchObject({
+      optional: 'rgb(191, 182, 170)',
+      info: 'rgb(169, 180, 191)',
+      smallSelect: 'rgb(169, 180, 191)',
+      clear: 'rgb(170, 182, 191)',
+      popup: 'rgb(170, 182, 191)',
+      error: 'rgb(217, 96, 114)',
+      errorCounter: 'rgb(217, 96, 114)',
+    });
+  },
+};
+
+export const DefaultHostlessPlaceholderPrecedence: Story = {
+  globals: { theme: 'dark' },
+  beforeEach: withoutHostTheme,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>
+      <Input id="preset-placeholder" placeholder="Search" />
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement: canvas }) => {
+    expectHostless();
+    const input = control(canvas, 'placeholder');
+    const wrapper = input.closest<HTMLElement>('.vanguard-input')!;
+    const ink = () => getComputedStyle(input, '::placeholder').color;
+    expect(ink()).toBe('oklch(0.708 0 0)');
+
+    wrapper.style.setProperty('--vgk-field-placeholder-color', 'gold');
+    expect(ink()).toBe('rgb(255, 215, 0)');
+    wrapper.style.setProperty('--fn-fg-lightest', 'rebeccapurple');
+    expect(ink()).toBe('rgb(102, 51, 153)');
+  },
+};
 
 const TextareaSizingFields = () => (
   <div style={{ display: 'grid', gap: 20, width: 360 }}>
