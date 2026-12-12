@@ -1,10 +1,11 @@
 // Ported from @mui/material@9.5.0 Select/SelectInput.js, Select/Select.js (MIT)
 
-import React, { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { isMouseEventInsideElement as inside } from '../../core/hit-test';
 import { areEqualValues, createTypeahead, TYPEAHEAD_RESET_MS, TypeaheadOption } from '../../core/typeahead';
 import { cx } from '../class-names';
 import { FocusSource, MenuPopup } from '../Menu/MenuPopup';
+import { mergeRefs } from '../render-element';
 import { useVanguardTypography } from '../typography-context';
 import { TextFieldFrame } from './TextFieldFrame';
 
@@ -130,6 +131,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     'aria-label': _nativeAriaLabel,
     'aria-describedby': _nativeDescribedby,
     onChange: nativeOnChange,
+    ref: nativeInputRef,
     ...nativeInputRest
   } = htmlInput;
   const labelSlot = slotProps?.inputLabel ?? {};
@@ -156,6 +158,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     onKeyDown: displayOnKeyDown,
     onFocus: displayOnFocus,
     onBlur: displayOnBlur,
+    ref: displayRefProp,
     ...displayProps
   } = SelectDisplayProps;
   const { startAdornment, endAdornment, className: inputClassName, ...inputRest } = inputSlot;
@@ -174,6 +177,13 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
   const [displayNode, setDisplayNode] = useState<HTMLDivElement | null>(null);
   const paperRef = useRef<HTMLDivElement | null>(null);
   const nativeRef = useRef<HTMLInputElement | null>(null);
+  const setDisplayRef = useMemo(() => {
+    const rememberDisplayNode = (node: HTMLDivElement | null) => {
+      if (node) setDisplayNode(node);
+    };
+    return mergeRefs<HTMLDivElement>(displayRef, rememberDisplayNode, displayRefProp);
+  }, [displayRefProp]);
+  const setNativeRef = useMemo(() => mergeRefs<HTMLInputElement>(nativeRef, nativeInputRef), [nativeInputRef]);
   const open = displayNode !== null && (isOpenControlled ? Boolean(openProp) : openState);
   const openRef = useRef(false);
   openRef.current = open;
@@ -568,6 +578,8 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
       : (menuSlotProps.root ?? {});
   const { slots: _rootSlots, slotProps: _rootSlotProps, onClose: rootOnClose, ...rootSlotRest } = rootSlot;
   const paperSlot = typeof menuSlotProps.paper === 'function' ? menuSlotProps.paper({}) : (menuSlotProps.paper ?? {});
+  const paperRefProp = paperSlot.ref;
+  const setPaperRef = useMemo(() => mergeRefs<HTMLDivElement>(paperRef, paperRefProp), [paperRefProp]);
   const listSlot = typeof menuSlotProps.list === 'function' ? menuSlotProps.list({}) : (menuSlotProps.list ?? {});
   return (
     <TextFieldFrame
@@ -645,9 +657,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
           }}
           paperProps={{
             ...paperSlot,
-            ref: (node: HTMLDivElement | null) => {
-              paperRef.current = node;
-            },
+            ref: setPaperRef,
             style: { minWidth, ...paperSlot.style },
           }}
           listProps={{
@@ -688,10 +698,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         // Placed before the SelectDisplayProps spread, where MUI's `{ id, ...SelectDisplayProps }` puts the key.
         id={SelectDisplayProps.id ?? id ?? (name ? `mui-component-select-${name}` : undefined)}
         {...displayProps}
-        ref={(node: HTMLDivElement | null) => {
-          displayRef.current = node;
-          if (node) setDisplayNode(node);
-        }}
+        ref={setDisplayRef}
         // MUI: clsx(SelectDisplayProps.className, classes.select, className).
         className={cx(
           SelectDisplayProps.className,
@@ -714,7 +721,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         aria-invalid={error}
         value={Array.isArray(value) ? value.join(',') : (value as string | number)}
         name={name}
-        ref={nativeRef}
+        ref={setNativeRef}
         aria-hidden
         onChange={(event) => {
           nativeOnChange?.(event);

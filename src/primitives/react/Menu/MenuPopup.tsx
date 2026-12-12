@@ -1,11 +1,12 @@
 // Ported from @mui/material@9.5.0 Menu/Menu.js, Popover/Popover.js (MIT)
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { popoverPopupVars } from '../../core/popup-vars';
 import { OriginH, OriginV, popoverPosition } from '../../core/position';
 import { GROW_HIDDEN_TRANSFORM, growTransition } from '../../core/transition';
 import { cx } from '../class-names';
 import { ModalCloseReason, ModalHost } from '../Modal/ModalHost';
+import { mergeRefs } from '../render-element';
 import { FocusSource, MenuList } from './MenuList';
 
 export type { FocusSource };
@@ -196,13 +197,8 @@ export const MenuPopup = (props: MenuPopupProps) => {
   const { className: paperClass, style: paperStyle, ref: paperRefProp, ...paperRest } = paperProps ?? {};
   const { className: listClass, style: listStyle, onKeyDown: _ok, ...listRest } = listProps ?? {};
 
-  const setPaperRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      paperRef.current = node;
-      setPaperNode(node);
-      if (typeof paperRefProp === 'function') paperRefProp(node);
-      else if (paperRefProp) (paperRefProp as React.RefObject<HTMLDivElement | null>).current = node;
-    },
+  const setPaperRef = useMemo(
+    () => mergeRefs<HTMLDivElement>(paperRef, setPaperNode, paperRefProp),
     [paperRefProp],
   );
 

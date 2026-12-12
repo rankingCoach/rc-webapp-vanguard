@@ -116,14 +116,25 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
       />
     );
   }
-  const resolve = <T,>(slot: T) => (typeof slot === 'function' ? (slot as (s: object) => T)({}) : slot);
+  const resolve = <T,>(slot: T, state = {}) => (typeof slot === 'function' ? (slot as (s: object) => T)(state) : slot);
   const nonOutlined = (mapped.variant ?? 'outlined') !== 'outlined';
   const ownProps = nonOutlined
     ? omit(mapped as Record<string, unknown>, ['variant'])
     : (mapped as Record<string, unknown>);
   if (mapped.select) {
     // Select mode runs on Vanguard's own core (no MUI): same post-mapping props, MUI-identical DOM/behaviour.
-    const resolvedSelect = resolve(select) as Record<string, unknown> | undefined;
+    const ownerState = {
+      ...mapped,
+      autoFocus: mapped.autoFocus ?? false,
+      color: mapped.color ?? 'primary',
+      disabled: mapped.disabled ?? false,
+      error: mapped.error ?? false,
+      fullWidth: mapped.fullWidth ?? false,
+      multiline: mapped.multiline ?? false,
+      required: mapped.required ?? false,
+      variant: mapped.variant ?? 'outlined',
+    };
+    const resolvedSelect = resolve(select, ownerState) as Record<string, unknown> | undefined;
     warnIgnoredMuiProps('TextField', [
       ...(nonOutlined ? ['variant'] : []),
       ...(resolvedSelect?.native ? ['SelectProps.native'] : []),
@@ -136,10 +147,11 @@ export const MuiTextField = (inProps: VanguardTextFieldProps) => {
         slots={mapped.slots as Record<string, unknown>}
         slotProps={{
           ...(mapped.slotProps as Record<string, unknown>),
-          input: mapInput(resolve(input) as never) as Record<string, unknown>,
+          input: mapInput(resolve(input, ownerState) as never) as Record<string, unknown>,
+          htmlInput: resolve(mapped.slotProps?.htmlInput, ownerState) as Record<string, unknown>,
           inputLabel: {
             ...(labelThemeDefaults.component ? { component: labelThemeDefaults.component } : {}),
-            ...(mapLabel(resolve(inputLabel) as never) as Record<string, unknown>),
+            ...(mapLabel(resolve(inputLabel, ownerState) as never) as Record<string, unknown>),
           },
           select: mapSelect(omit(resolvedSelect, ['native']) as never) as Record<string, unknown>,
         }}
