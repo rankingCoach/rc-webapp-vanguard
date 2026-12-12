@@ -8,6 +8,7 @@ import { ModalBody } from '@vanguard/Modal/ModalBody/ModalBody';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { LoadingModal } from '@vanguard/StandardModals/LoadingModal/LoadingModal';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
+import { useState } from 'react';
 
 export interface PublishingBoardPublishingModalProps {
   title: string;
@@ -36,7 +37,9 @@ const ClassicPublishingPanel = ({ title, message, loadingLabel }: PublishingBoar
 };
 
 export const PublishingBoardPublishingModal = (props: PublishingBoardPublishingModalProps) => {
-  const designLanguage = useHasDesignLanguageAttribute();
+  // The look is chosen once, when the modal opens (4.0 picked the dialog type at open): the host resolved its copy for
+  // that look, so a look switch while publishing must not swap the panel.
+  const [designLanguage] = useState(useHasDesignLanguageAttribute());
   if (!designLanguage) return <ClassicPublishingPanel {...props} />;
 
   return (

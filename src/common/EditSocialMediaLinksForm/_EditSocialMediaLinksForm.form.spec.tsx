@@ -23,7 +23,15 @@ const G = new ReduxGenerator<typeof initialState>();
 const slice = createSlice({ name: 'links', initialState, reducers: { ...G.genAll(initialState) } });
 const setters = { facebook: slice.actions.setFacebook, instagram: slice.actions.setInstagram } as const;
 const reducer = ((s: { f: Links }) => s.f) as never;
-const mkStore = () => configureStore({ reducer: combineReducers({ f: slice.reducer }) });
+const mkStore = (actions: string[] = []) =>
+  configureStore({
+    reducer: combineReducers({ f: slice.reducer }),
+    middleware: (defaults) =>
+      defaults().concat(() => (next) => (action) => {
+        actions.push((action as { type: string }).type);
+        return next(action);
+      }),
+  });
 
 type Seen = { status: FormStatus<unknown>; facebook: string };
 
@@ -81,5 +89,23 @@ describe('EditSocialMediaLinksForm inside a host Form (fieldNames)', () => {
     await user.clear(url);
     await user.type(url, 'https://facebook.com/cafe');
     expect(seen.at(-1)?.status).toMatchObject({ isValid: true, hasChanges: true });
+  });
+
+  // Review 28 F1: a network bound through fieldNames is written by its Form binding only; onUrlChange is for unbound
+  // networks. One keystroke, one write, either way.
+  it.each([
+    ['bound through fieldNames', true],
+    ['unbound (onUrlChange)', false],
+  ])('one keystroke in a %s URL writes the store once', async (_, withFieldNames) => {
+    const user = userEvent.setup();
+    const actions: string[] = [];
+    render(<Host seen={[]} withFieldNames={withFieldNames} />, { customStore: mkStore(actions) });
+    const url = screen.getByRole('textbox', { name: 'Facebook URL' });
+    await user.click(url);
+    actions.length = 0;
+
+    await user.type(url, 'x');
+
+    expect(actions.filter((type) => type === slice.actions.setFacebook.type)).toHaveLength(1);
   });
 });

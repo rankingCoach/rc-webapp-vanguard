@@ -32,7 +32,7 @@ export interface EditSocialMediaLinksFormProps {
   /**
    * The host Form's config key per network. Each URL Input binds to it through the Form context (`field`), so it
    * validates, reports changes, and reports its removal to the Form even though it mounts inside this view. A network
-   * with a field name ignores its `fieldBindings` entry.
+   * with a field name ignores its `fieldBindings` entry and does not call `onUrlChange`: the binding writes its value.
    */
   fieldNames?: Partial<Record<SocialMediaNetwork, string>>;
   showFooterButtons?: boolean;
@@ -117,7 +117,8 @@ export function EditSocialMediaLinksForm({
                     formconfig={fieldConfig}
                     value={urls[network] ?? ''}
                     valueAsDefaultValue={false}
-                    onValueChange={(value) => onUrlChange?.(network, value)}
+                    // A bound network is written by its Form binding; calling the host too would write it twice.
+                    onValueChange={fieldName ? undefined : (value) => onUrlChange?.(network, value)}
                     placeholder="Enter URL"
                     textFieldProps={{ slotProps: { htmlInput: { 'aria-label': `${label} URL` } } }}
                   />
