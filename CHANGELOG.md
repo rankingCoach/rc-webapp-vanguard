@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+* **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)

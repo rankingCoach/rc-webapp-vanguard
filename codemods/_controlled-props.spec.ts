@@ -14,6 +14,23 @@ const run = (input: string, options = {}) => {
 };
 const imp = (names: string, from = 'vanguard') => `import { ${names} } from '${from}';\n`;
 
+it('flags the explicit ignored component props and preserves existing MenuItem spreads', () => {
+  const input = imp('AppBar, Toolbar, MenuItem as Item') + `
+    <AppBar component="div" />;
+    <Toolbar {...rest} component={chooseTag()} />;
+    <Item component="a" />;
+    <Item {...(isActiveRoute && { selected: isActiveRoute(accountRoute), useActiveIcon: isActiveRoute(accountRoute) })} />;
+    <Item {...(isActiveRoute && { selected: isActiveRoute(navRoute), useActiveIcon: isActiveRoute(navRoute) })} />;
+  `;
+  const { output, report } = run(input);
+  expect(output).toBe(input);
+  expect(report.skipped.map(({ reason, detail }: Site) => [reason, detail.split(':')[0]])).toEqual([
+    ['manual-by-rule', 'AppBar.component'],
+    ['manual-by-rule', 'Toolbar.component'],
+    ['manual-by-rule', 'MenuItem.component'],
+  ]);
+});
+
 describe('controlled-props: input → output', () => {
   const cases: [string, string, string][] = [
     [

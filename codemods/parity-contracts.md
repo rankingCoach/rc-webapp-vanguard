@@ -91,6 +91,9 @@ The last column shows how each OLD callback argument is rebuilt from the new `(n
 | PopoverModal | `isOpen` → `open` | `onClose` → `onOpenChange` (on close only) | () |
 | Menu | – | `onClose` → `onOpenChange` (on close only) | event, details.reason |
 | Snackbar | – | `onClose` → `onOpenChange` (on close only) | event, details.reason |
+| AppBar | – | `component`: manual | remove the ignored root override and preserve any expression side effects |
+| Toolbar | – | `component`: manual | remove the ignored root override and preserve any expression side effects |
+| MenuItem | – | `component`: manual | remove the ignored root override and preserve any expression side effects |
 | Modal | – | `onClose`: unchanged (D8) | – |
 | Drawer | – | `onClose`: unchanged (D8) | – |
 <!-- rules-table:end -->

@@ -6,7 +6,7 @@ import { OwnToolbar } from '../../primitives/react/AppBar/AppBar';
 import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
-type Props = {} & ToolbarProps;
+type Props = Omit<ToolbarProps, 'component'>;
 
 /**
  * Props the own Toolbar models (rc-webapp's Navbar: className). MUI out (2026-11-29): any other prop (sx, component,

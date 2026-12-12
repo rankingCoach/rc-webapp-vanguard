@@ -9,7 +9,7 @@ import { MenuOption } from '../../primitives/react/Menu/MenuOption';
 import { sxToStyle } from '../../primitives/react/sx-compat';
 import { warnIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 
-// MUI out (2026-11-29): MUI MenuItem props with 0 real uses stay in the types and are ignored with a dev warning.
+// Ignore legacy MUI props at runtime and report them in development.
 const IGNORED_MUI_PROPS = [
   'autoFocus',
   'classes',
@@ -32,7 +32,7 @@ export type MenuItemProps = {
   iconProps?: Omit<IconProps, 'children'>;
   iconPosition?: MenuItemIconPosition;
   useActiveIcon?: boolean;
-} & Omit<MuiMenuItemProps, 'className'>;
+} & Omit<MuiMenuItemProps, 'className' | 'component'>;
 
 export const MenuItem = ({
   testId,
