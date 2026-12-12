@@ -320,21 +320,31 @@ Typographic scale sizes and fluid rules
     --vanguard-text-muted: var(--dl-fg-muted);
     --vanguard-text-ink: var(--fn-fg, var(--vanguard-text-foreground));
     --vanguard-text-emphasis: var(--fn-fg-cta, var(--dl-accent));
-    --vanguard-text-weight-regular: var(--theme-weight-regular, 400);
-    --vanguard-text-weight-medium: var(--theme-weight-medium, 500);
-    --vanguard-text-weight-bold: var(--theme-weight-bold, 600);
+    --vanguard-text-weight-regular: var(--theme-weight-regular, var(--vgk-text-body-regular-weight, normal));
+    --vanguard-text-weight-medium: var(--theme-weight-medium, var(--vgk-text-body-medium-weight, 500));
+    --vanguard-text-weight-bold: var(--theme-weight-bold, var(--vgk-text-body-bold-weight, bold));
     --vanguard-text-weight-default: var(--vanguard-text-weight-regular);
 
     &:is(.heading-1, .heading-2, .heading-3, .heading-4, .display-1, .display-2, .text-intro) {
-      --vanguard-text-weight-regular: var(--heading-weight-regular, 400);
-      --vanguard-text-weight-medium: var(--heading-weight-medium, 500);
-      --vanguard-text-weight-bold: var(--heading-weight-bold, 600);
-      --vanguard-text-weight-default: var(--vanguard-text-weight-bold);
+      --vanguard-text-weight-regular: var(--heading-weight-regular, var(--vgk-text-heading-regular-weight, normal));
+      --vanguard-text-weight-medium: var(--heading-weight-medium, var(--vgk-text-heading-medium-weight, 500));
+      --vanguard-text-weight-bold: var(--heading-weight-bold, var(--vgk-text-heading-bold-weight, bold));
+      --vanguard-text-weight-default: var(--heading-weight-bold, var(--vgk-text-heading-default-weight, normal));
     }
 
     &.paragraph:not(.text-intro, .text-caption) {
-      font-size: 14px;
-      line-height: 20px;
+      font-size: var(--vgk-text-paragraph-font-size, #{$x2});
+      line-height: var(--vgk-text-paragraph-line-height, calc(#{$x4} - #{$x0_5}));
+
+      // Help shares the default paragraph scale but has its own legacy metrics.
+      &:where(.text-help) {
+        font-size: var(--vgk-text-help-font-size, #{$x1_75});
+        line-height: var(--vgk-text-help-line-height, #{$x3});
+      }
+
+      &:where(.text-help.text-tight) {
+        line-height: var(--vgk-text-help-tight-line-height, #{$x2});
+      }
     }
 
     &.text-intro {

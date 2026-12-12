@@ -18,6 +18,18 @@ export type VanguardKnobId =
   | 'button.iconPosition'
   | 'button.textWrap'
   | 'button.rounded'
+  | 'text.paragraphFontSize'
+  | 'text.paragraphLineHeight'
+  | 'text.helpFontSize'
+  | 'text.helpLineHeight'
+  | 'text.helpTightLineHeight'
+  | 'text.bodyRegularWeight'
+  | 'text.bodyMediumWeight'
+  | 'text.bodyBoldWeight'
+  | 'text.headingRegularWeight'
+  | 'text.headingMediumWeight'
+  | 'text.headingBoldWeight'
+  | 'text.headingDefaultWeight'
   | 'textarea.minRows'
   | 'button.hoverIconGrow'
   | 'flatPage.backLink'
@@ -811,6 +823,18 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.letterSpacing': '--vgk-button-letter-spacing',
   'button.focusRingWidth': '--vgk-button-focus-ring-width',
   'button.focusRingOffset': '--vgk-button-focus-ring-offset',
+  'text.paragraphFontSize': '--vgk-text-paragraph-font-size',
+  'text.paragraphLineHeight': '--vgk-text-paragraph-line-height',
+  'text.helpFontSize': '--vgk-text-help-font-size',
+  'text.helpLineHeight': '--vgk-text-help-line-height',
+  'text.helpTightLineHeight': '--vgk-text-help-tight-line-height',
+  'text.bodyRegularWeight': '--vgk-text-body-regular-weight',
+  'text.bodyMediumWeight': '--vgk-text-body-medium-weight',
+  'text.bodyBoldWeight': '--vgk-text-body-bold-weight',
+  'text.headingRegularWeight': '--vgk-text-heading-regular-weight',
+  'text.headingMediumWeight': '--vgk-text-heading-medium-weight',
+  'text.headingBoldWeight': '--vgk-text-heading-bold-weight',
+  'text.headingDefaultWeight': '--vgk-text-heading-default-weight',
   'dl.accent': '--dl-accent',
   'dl.fontSans': '--dl-font-sans',
   'dl.accentFallback': '--dl-accent-fallback',
