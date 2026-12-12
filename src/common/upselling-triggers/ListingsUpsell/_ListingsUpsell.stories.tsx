@@ -1,8 +1,10 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { ListingUpsellDashboardCard } from './ListingUpsellDashboardCard/ListingUpsellDashboardCard';
+import dashboardStyles from './ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss';
 import { ListingsUpsellPageSection } from './ListingUpsellPageSection/ListingsUpsellPageSection';
 
 export default {
@@ -71,5 +73,39 @@ export const DashboardCardLoading: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByText('Find out how you can get listed')).toBeNull();
+  },
+};
+
+export const DashboardCardHostlessGradient: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <ListingUpsellDashboardCard {...cardProps} donut={donut} />
+      <div style={{ '--fn-bg': '#e5e9f1', '--sc-charts-03': '#125abc' } as React.CSSProperties}>
+        <ListingUpsellDashboardCard {...cardProps} donut={donut} />
+      </div>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const cards = Array.from(canvasElement.querySelectorAll(`.${dashboardStyles.container}`));
+    const paint = (node: Element) => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.backgroundImage];
+    };
+    const expected = (surface: string, accent: string) => {
+      const swatch = document.createElement('span');
+      const tint = `color-mix(in srgb, ${accent} 10%, transparent)`;
+      swatch.style.background = `linear-gradient(147deg, ${surface} 0%, ${surface} 55%, ${tint} 80%, ${tint} 100%), ${surface}`;
+      canvasElement.append(swatch);
+      const computed = paint(swatch);
+      swatch.remove();
+      return computed;
+    };
+    const observed = readPresetStyles(() => cards.map(paint));
+    const branded = expected('#e5e9f1', '#125abc');
+    expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+      [expected('oklch(1 0 0)', '#00ace7'), branded],
+      [expected('oklch(0.205 0 0)', '#34dfdf'), branded],
+    ]);
   },
 };
