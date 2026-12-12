@@ -604,6 +604,10 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   --vanguard-field-font-size: var(--vgk-field-font-size, 16px);
   --vanguard-field-line-height: var(--vgk-field-line-height, 24px);
 
+  &:not(.vanguard-input-loading) :is(.MuiOutlinedInput-input, .MuiPickersInputBase-sectionsContainer) {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
   @media (width < 768px) {
     --vanguard-field-font-size: var(--vgk-field-mobile-font-size, 16px);
     --vanguard-field-line-height: var(--vgk-field-mobile-line-height, 24px);

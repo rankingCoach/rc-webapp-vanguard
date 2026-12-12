@@ -9,6 +9,7 @@ import { DatePicker } from '../../DatePicker/DatePicker';
 import { Input } from '../../Input/Input';
 import { Select } from '../../Select/Select';
 import { Textarea } from '../../Textarea/Textarea';
+import { VanguardThemeProvider } from '../../VanguardThemeProvider/VanguardThemeProvider';
 
 const options = [{ key: 'apple', value: 'apple', title: 'Apple' }];
 const surface = {
@@ -47,10 +48,11 @@ const meta = { title: 'Vanguard/InputBase/Field presets', component: Fields } sa
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const look = (value: string) => () => {
+const look = (value: string | null) => () => {
   const body = document.body;
   const previous = body.getAttribute('data-design-language');
-  body.setAttribute('data-design-language', value);
+  if (value === null) body.removeAttribute('data-design-language');
+  else body.setAttribute('data-design-language', value);
   return () => {
     if (previous === null) body.removeAttribute('data-design-language');
     else body.setAttribute('data-design-language', previous);
@@ -155,11 +157,122 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
 export const ShadcnLightFieldStyles = shadcn('light');
 export const ShadcnDarkFieldStyles = shadcn('dark');
 
+const withoutHostTheme = () => {
+  const sheets = [...document.querySelectorAll<HTMLStyleElement>('style[data-vite-dev-id]')]
+    .filter((style) => style.dataset.viteDevId?.endsWith('/.storybook/theming.css'))
+    .map((style) => style.sheet!);
+  const previous = sheets.map((sheet) => sheet.disabled);
+  for (const sheet of sheets) sheet.disabled = true;
+  return () => sheets.forEach((sheet, index) => { sheet.disabled = previous[index]; });
+};
+
+const expectHostless = () => {
+  const root = getComputedStyle(document.body);
+  for (const name of ['--fn-fg', '--p500', '--buttons-border-radius']) {
+    expect(root.getPropertyValue(name)).toBe('');
+  }
+};
+
+const hostlessFieldInk = (theme: 'light' | 'dark', ink: string): Story => ({
+  globals: { theme },
+  beforeEach: withoutHostTheme,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>
+      <div style={{ display: 'grid', gap: 20, width: 360 }}>
+        <Input id="preset-input" defaultValue="Name" />
+        <Input id="preset-input-small" size="small" defaultValue="Search" />
+        <Input
+          id="preset-input-invalid"
+          defaultValue="Invalid"
+          formconfig={{ _inputRef: { current: null }, hasError: true, errors: ['Error message'] }}
+        />
+        <Select id="preset-select" options={options} value="apple" />
+        <Textarea id="preset-textarea" defaultValue="Notes" />
+        <Autocomplete id="preset-autocomplete" optionKey="title" options={options} controlled value={options[0]} />
+        <div data-testid="preset-date">
+          <DatePicker locale="en_US" label="Date" value={new Date(2024, 2, 15).getTime()} />
+        </div>
+      </div>
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement: canvas }) => {
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute('data-color-scheme', theme);
+      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+    });
+    expectHostless();
+    const colors = Object.fromEntries(
+      ['input', 'input-small', 'input-invalid', 'select', 'textarea', 'autocomplete']
+        .map((name) => [name, getComputedStyle(control(canvas, name)).color]),
+    );
+    expect({
+      ...colors,
+      date: getComputedStyle(dateField(canvas).querySelector('.MuiPickersInputBase-sectionsContainer')!).color,
+    }).toEqual({
+      input: ink, 'input-small': ink, 'input-invalid': ink, select: ink, textarea: ink, autocomplete: ink, date: ink,
+    });
+  },
+});
+
+export const DefaultLightHostlessFieldInk = hostlessFieldInk('light', 'oklch(0.145 0 0)');
+export const DefaultDarkHostlessFieldInk = hostlessFieldInk('dark', 'oklch(0.985 0 0)');
+
+const TextareaSizingFields = () => (
+  <div style={{ display: 'grid', gap: 20, width: 360 }}>
+    <Textarea id="preset-textarea-auto" defaultValue="One line" allowBreakLines />
+    <Textarea id="preset-textarea-min-rows" minRows={2} defaultValue="Two rows" />
+    <Textarea id="preset-textarea-fixed-rows" rows={4} defaultValue="Four rows" />
+  </div>
+);
+
+export const DefaultHostlessTextareaSizing: Story = {
+  globals: { theme: 'dark' },
+  beforeEach: withoutHostTheme,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>
+      <TextareaSizingFields />
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement: canvas }) => {
+    expectHostless();
+    const height = (name: string) => field(canvas, name).getBoundingClientRect().height;
+    await waitFor(() => expect(height('textarea-auto')).toBe(64));
+    expect(height('textarea-min-rows')).toBe(76);
+    expect(height('textarea-fixed-rows')).toBe(116);
+
+    await userEvent.click(control(canvas, 'textarea-auto'));
+    await userEvent.keyboard('{End}{Enter}Second{Enter}Third{Enter}Fourth');
+    await waitFor(() => expect(height('textarea-auto')).toBe(116));
+  },
+};
+
+export const LegacyTextareaSizing: Story = {
+  globals: { theme: 'light' },
+  render: () => <TextareaSizingFields />,
+  play: async ({ canvasElement: canvas }) => {
+    const names = ['textarea-auto', 'textarea-min-rows', 'textarea-fixed-rows'];
+    const height = () => names.map((name) => field(canvas, name).getBoundingClientRect().height);
+    const classic = look(null)();
+    try {
+      await waitFor(() => expect(height()).toEqual([96, 72, 120]));
+    } finally {
+      classic();
+    }
+
+    const designLanguage = look('')();
+    try {
+      await waitFor(() => expect(height()).toEqual([124, 100, 148]));
+    } finally {
+      designLanguage();
+    }
+  },
+};
+
 export const ShadcnOuterLabelAndHighlights: Story = {
   globals: { theme: 'light' },
   beforeEach: look('shadcn'),
   render: () => (
-    <div style={surface}>
+    <div style={{ ...surface, '--fn-fg': 'rgb(12, 34, 56)' } as CSSProperties}>
       <Input id="preset-outer" label="Word" labelType="outer" defaultValue="Apple" highlightWords={['Apple']} />
     </div>
   ),
@@ -168,6 +281,7 @@ export const ShadcnOuterLabelAndHighlights: Story = {
     const backdrop = canvas.querySelector('.vanguard-input-backdrop')!;
     const highlight = canvas.querySelector('.vanguard-input-highlights')!;
     const input = getComputedStyle(control(canvas, 'outer'));
+    expect(input.color).toBe('rgb(12, 34, 56)');
     expect({
       legend: getComputedStyle(root.querySelector('legend')!).display,
       padding: getComputedStyle(backdrop).padding,

@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 import {
   InputAdornmentProps,
   InputBaseControl,
@@ -38,14 +39,20 @@ export type TextareaProps = Omit<LegacyTextareaProps, 'value' | 'onChange'> & {
   onValueChange?: InputBaseValueChangeHandler;
 };
 
-export const Textarea = ({ value, ...props }: TextareaProps) => (
-  <TextareaControl
-    {...props}
-    value={value === null ? '' : value}
-    onChange={undefined}
-    boundValueSync={value === null && !props.valueAsDefaultValue ? 'skip' : undefined}
-  />
-);
+export const Textarea = ({ value, rows, minRows, ...props }: TextareaProps) => {
+  const preset = useVanguardPresetSwitch(undefined, rows === undefined && minRows === undefined);
+
+  return (
+    <TextareaControl
+      {...props}
+      rows={rows}
+      minRows={preset === 'default' ? 1 : minRows}
+      value={value === null ? '' : value}
+      onChange={undefined}
+      boundValueSync={value === null && !props.valueAsDefaultValue ? 'skip' : undefined}
+    />
+  );
+};
 
 /** @internal The WordPress adapter uses the same field and the 4.0 event path. */
 export const TextareaControl = (
