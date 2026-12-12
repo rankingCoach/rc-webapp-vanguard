@@ -17,6 +17,10 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
 
+### Added
+
+* Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
+
 ### Exports
 
 * **Closed export map:** `package.json` `exports` lists every supported path explicitly, with no wildcard (see the breaking
