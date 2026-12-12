@@ -7,6 +7,8 @@
  *     --write                 apply the changes (default: dry run, reads only, writes nothing)
  *     --json <file>           also write the full report as JSON (outside the target tree)
  *     --quiet                 counts only, no per-site list
+ *     --format <executable>   run a formatter on changed files after --write
+ *     --format-arg=<arg>      pass an argument before the file paths, repeatable
  *     --package <name>        module name(s) that mean Vanguard, repeatable (default: vanguard, @rankingcoach/vanguard)
  *     --to <prefix>           subpath-imports: prefix of emitted imports (default @rankingcoach/vanguard)
  *     --vanguard <root>       subpath-imports: Vanguard tree for the export map (default: this package; its
@@ -16,6 +18,7 @@
  *   node codemods/cli.mjs export-map <vanguardRoot> [--out <file>]
  *     build step: writes the subpath export map as JSON (default codemods/export-map.json), read when src/ is absent
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +27,7 @@ import { createReport, DEFAULT_PACKAGE_NAMES, formatReport, runOnFiles, ts, walk
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const usage = (command) => {
-  const common = '[--write] [--json <file>] [--quiet]';
+  const common = '[--write] [--json <file>] [--quiet] [--format <executable> [--format-arg=<arg> …]]';
   const commands = {
     'subpath-imports': `<dir|file> ${common} [--package <name>] [--to <prefix>] [--vanguard <root>]`,
     'controlled-props': `<dir|file> ${common} [--package <name>] [--only <component>]`,
@@ -38,12 +41,14 @@ const usage = (command) => {
 };
 
 const parseArgs = (argv) => {
-  const opts = { _: [], package: [], only: [] };
+  const opts = { _: [], package: [], only: [], formatArgs: [] };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--write' || a === '--quiet' || a === '--help') {
       opts[a.slice(2)] = true;
-    } else if (['--json', '--to', '--vanguard', '--out', '--package', '--only'].includes(a)) {
+    } else if (a.startsWith('--format-arg=')) {
+      opts.formatArgs.push(a.slice('--format-arg='.length));
+    } else if (['--json', '--to', '--vanguard', '--out', '--package', '--only', '--format'].includes(a)) {
       const value = argv[i + 1];
       if (value === undefined || value.startsWith('-')) {
         opts.error = `Missing value for ${a}`;
@@ -72,6 +77,10 @@ export const main = async (argv) => {
   if (opts.help) {
     console.log(usage(codemod));
     return 0;
+  }
+  if (opts.formatArgs.length && !opts.format) {
+    console.error('--format-arg requires --format');
+    return 1;
   }
   const root = target && path.resolve(target);
   const packageNames = opts.package.length ? opts.package : DEFAULT_PACKAGE_NAMES;
@@ -106,7 +115,11 @@ export const main = async (argv) => {
     console.error(`missing target: ${target ?? '(none)'}`);
     return 1;
   }
-  const report = runOnFiles(walk(root, exts), transform, createReport(codemod), { write: Boolean(opts.write) });
+  const writtenFiles = [];
+  const report = runOnFiles(walk(root, exts), transform, createReport(codemod), {
+    write: Boolean(opts.write),
+    onWrite: opts.format ? (file) => writtenFiles.push(file) : undefined,
+  });
   console.log(`${opts.write ? 'WRITE' : 'DRY RUN (nothing written)'}`);
   console.log(formatReport(report, root, { list: !opts.quiet }));
   if (opts.json) {
@@ -115,6 +128,15 @@ export const main = async (argv) => {
       opts.json,
       JSON.stringify({ codemod, root, files, filesChanged, counts, skipped, flagged }, null, 1),
     );
+  }
+  for (let start = 0; start < writtenFiles.length; start += 100) {
+    const batch = writtenFiles.slice(start, start + 100);
+    const result = spawnSync(opts.format, [...opts.formatArgs, ...batch], { stdio: 'inherit' });
+    if (result.status !== 0) {
+      const cause = result.error?.message ?? (result.signal ? `signal ${result.signal}` : `status ${result.status}`);
+      console.error(`Formatter exited with ${cause}`);
+      return 1;
+    }
   }
   return 0;
 };

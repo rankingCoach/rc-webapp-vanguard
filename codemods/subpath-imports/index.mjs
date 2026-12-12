@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
 import { subpathPlan } from '../lib/subpath-plan.mjs';
+import { rewriteVitestMocks } from './mocks.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 
@@ -230,5 +231,6 @@ export const createTransform =
     };
 
     visit(sf);
+    rewriteVitestMocks(sf, { edits, report, packageNames, to, exportMap });
     return edits.length ? applyEdits(text, edits) : text;
   };
