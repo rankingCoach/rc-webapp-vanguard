@@ -1,4 +1,5 @@
 import styles from './DropdownMenu.module.scss';
+import '../MenuItem/MenuItem.scss';
 import { classNames } from '@helpers/classNames';
 import { uuidv4 } from '@helpers/generate-uid';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';

@@ -22,6 +22,7 @@
     "--dl-ado-strong": [
       "--ado-face-gradient-start"
     ],
+    "--dl-background": [],
     "--dl-cloud-base": [
       "--cloud-base"
     ],
@@ -282,6 +283,7 @@
         "--dl-ado-strong": [
           "--ado-face-gradient-start"
         ],
+        "--dl-background": [],
         "--dl-cloud-base": [
           "--cloud-base"
         ],

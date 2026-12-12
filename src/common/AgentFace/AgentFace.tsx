@@ -402,6 +402,7 @@ export const AgentFace = (props: AgentFaceProps) => {
           }
           role="status"
           aria-live="polite"
+          data-placement={bubblePlacement}
         >
           {bubbleText}
         </div>

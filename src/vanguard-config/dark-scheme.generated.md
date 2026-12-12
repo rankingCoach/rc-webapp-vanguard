@@ -5,7 +5,7 @@
 Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by `html[data-color-scheme]`
 (`dark`, or `system` while the OS prefers dark). Fixed-by-design rows keep one colour in both schemes.
 
-## Pairs (80)
+## Pairs (81)
 
 | Knob | Variable | Light | Dark | Mechanism |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.fgMuted` | `--dl-fg-muted` | `#506586` | `#b9c5d8` | light-dark() |
 | `dl.surfaceVariant` | `--dl-surface-variant` | `#f2f5f9` | `#01040b` | light-dark() |
 | `dl.surface` | `--dl-surface` | `#ffffff` | `#18212f` | light-dark() |
+| `dl.background` | `--dl-background` | `#ffffff` | `#090d17` | light-dark() |
 | `dl.dangerActionHoverBase` | `--dl-danger-action-hover-base` | `#5c0a05` | `#ffece6` | light-dark() |
 | `dl.accentRgb` | `--dl-accent-rgb` | `var(--p500-rgb, 0, 106, 133)` | `var(--p500-rgb, 53, 140, 255)` | scheme-scoped channels |
 | `dl.accentStrongFallback` | `--dl-accent-strong-fallback` | `#00495d` | `#6db3ff` | light-dark() |
