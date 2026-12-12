@@ -1,0 +1,12 @@
+@import "@styles/design-language";
+
+.accent,
+.neutral {
+  display: contents;
+}
+
+.accent > span {
+  @include design-language {
+    color: light-dark(var(--dl-accent-strong), var(--fn-fg-cta, var(--dl-accent-strong-fallback)));
+  }
+}
