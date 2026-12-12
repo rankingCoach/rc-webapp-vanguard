@@ -31,6 +31,24 @@ export const Disabled: Story = {
   render: () => <Pagination count={5} page={3} disabled />,
 };
 
+export const LegacyDisabledAppearance: Story = {
+  render: () => (
+    <div style={{ '--fn-bg-cta': '#006a85', '--fn-fg-cta': '#006a85' } as CSSProperties}>
+      <Pagination count={5} page={3} disabled />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const currentPage = within(canvasElement).getByRole('button', { name: 'page 3' });
+    await expect(currentPage).toBeDisabled();
+    currentPage.style.transition = 'none';
+    const { designLanguageLight } = readPresetStyles(() => {
+      const style = getComputedStyle(currentPage);
+      return { fill: style.backgroundColor, ink: style.color };
+    });
+    expect(designLanguageLight).toEqual({ fill: 'rgba(0, 0, 0, 0.08)', ink: 'rgba(0, 0, 0, 0.26)' });
+  },
+};
+
 export const PresetAppearance: Story = {
   render: () => (
     <div id="pagination-presets">

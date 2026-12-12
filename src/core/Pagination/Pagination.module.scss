@@ -32,7 +32,9 @@
     [data-slot="pagination-item"]:not([data-selected]):hover {
       background: var(--fn-bg-hov-n-gl, var(--vgk-pagination-hover-fill, transparent));
     }
+  }
 
+  @at-root body[data-design-language='shadcn'] & {
     [data-slot="pagination-item"][data-selected] {
       background: var(--fn-bg-cta, var(--vgk-pagination-selected-fill, transparent));
       color: var(--fn-fg-cta, var(--vgk-pagination-selected-color, inherit));
