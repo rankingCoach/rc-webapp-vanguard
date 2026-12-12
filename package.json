@@ -1186,6 +1186,10 @@
       "types": "./dist/subpaths/common/PublishingBoardPlaceholder.d.ts",
       "import": "./dist/subpaths/common/PublishingBoardPlaceholder.js"
     },
+    "./common/PublishingBoardPublishingModal": {
+      "types": "./dist/subpaths/common/PublishingBoardPublishingModal.d.ts",
+      "import": "./dist/subpaths/common/PublishingBoardPublishingModal.js"
+    },
     "./common/PublishingBoardStatusDonut": {
       "types": "./dist/subpaths/common/PublishingBoardStatusDonut.d.ts",
       "import": "./dist/subpaths/common/PublishingBoardStatusDonut.js"
