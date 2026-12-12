@@ -27,3 +27,7 @@
   width: 100%;
   text-align: center;
 }
+
+body[data-design-language='shadcn'] .modal .body {
+  font-family: var(--text-typeface, var(--dl-font-sans));
+}

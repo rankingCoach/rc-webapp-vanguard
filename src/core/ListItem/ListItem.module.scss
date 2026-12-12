@@ -35,6 +35,10 @@
 
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  [data-slot='list-item-container'] {
+    font-family: var(--text-typeface, var(--dl-font-sans));
+  }
+
   .list-item-icon.selected {
     border: $x0_25 solid var(--i400, var(--dl-accent));
   }

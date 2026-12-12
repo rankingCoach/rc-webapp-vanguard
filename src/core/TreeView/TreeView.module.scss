@@ -78,6 +78,7 @@
 body[data-design-language]:where([data-design-language='shadcn']) {
   .tree {
     color: var(--fn-fg, var(--dl-fg));
+    font-family: var(--text-typeface, var(--dl-font-sans));
   }
 
   .indentGuide .group {
@@ -89,7 +90,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .item:focus-visible > .content {
-    outline-color: var(--dl-accent);
+    outline: 2px solid var(--p500, var(--dl-ring-color));
   }
 
   .selected > .content {

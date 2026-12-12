@@ -1,3 +1,7 @@
 .body {
   max-width: 984px;
 }
+
+body[data-design-language='shadcn'] .body {
+  font-family: var(--text-typeface, var(--dl-font-sans));
+}

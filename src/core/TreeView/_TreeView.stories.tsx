@@ -115,8 +115,8 @@ export const PresetSelectionAndFocus: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: reseller,
       designLanguageDark: reseller,
-      shadcnLight: ['oklch(0.205 0 0)', 'oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
-      shadcnDark: ['oklch(0.922 0 0)', 'oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
+      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
+      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
     });
   },
 };
@@ -160,5 +160,38 @@ export const TreeDebtPaint: Story = {
         disabled: "rgba(0, 0, 0, 0)",
       },
     });
+  },
+};
+
+export const HostlessFocusOutline: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <button>Before tree</button>
+      <TreeView aria-label="pages"><Items /></TreeView>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'Before tree' }).focus();
+    await browserEvents.tab();
+    await expect(canvas.getByTestId('tree-item-home')).toHaveFocus();
+    const content = canvas.getByTestId('tree-item-home-content');
+    const read = () => {
+      const paint = getComputedStyle(content);
+      return [paint.outlineWidth, paint.outlineStyle, paint.outlineColor, paint.outlineOffset];
+    };
+    const colors = readPresetStyles(read);
+    expect.soft(colors.shadcnLight).toEqual(['2px', 'solid', 'oklch(0.708 0 0 / 0.5)', '-2px']);
+    expect.soft(colors.shadcnDark).toEqual(['2px', 'solid', 'oklch(0.556 0 0 / 0.5)', '-2px']);
+
+    content.style.setProperty('--p500', '#123456');
+    try {
+      const hosted = readPresetStyles(read);
+      expect(hosted.shadcnLight).toEqual(['2px', 'solid', 'rgb(18, 52, 86)', '-2px']);
+      expect(hosted.shadcnDark).toEqual(hosted.shadcnLight);
+    } finally {
+      content.style.removeProperty('--p500');
+    }
   },
 };
