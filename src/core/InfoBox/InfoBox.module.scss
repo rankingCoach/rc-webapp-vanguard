@@ -83,7 +83,7 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
     box-sizing: border-box;
     min-height: var(--vgk-info-box-min-height, 0);
     padding: var(--vgk-info-box-padding, #{$x1} #{$x1} #{$x1} #{$x1_5});
-    border: var(--vgk-info-box-border, #{$x0_125}) solid var(--fn-divider-gl);
+    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl);
     border-radius: var(--vgk-info-box-radius, #{$x2});
     background: var(--vgk-info-box-fill, transparent);
     box-shadow: var(--vgk-info-box-shadow, none);
@@ -118,7 +118,7 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
         --vanguard-info-box-title-weight: var(--vgk-info-box-title-weight, 500);
         font-size: var(--vgk-info-box-title-font-size, #{$x2});
         line-height: var(--vgk-info-box-title-line-height, calc(#{$x4} - #{$x0_5}));
-        color: var(--fn-fg, var(--vgk-info-box-title-color, #263349));
+        color: var(--fn-fg, var(--vgk-info-box-title-ink, #263349));
       }
 
       > :global(.MuiCollapse-root) {
@@ -127,7 +127,7 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
       }
 
       .description {
-        --vanguard-info-box-description-color: var(--fn-fg, var(--vgk-info-box-description-color, #263349));
+        --vanguard-info-box-description-color: var(--fn-fg, var(--vgk-info-box-description-ink, #263349));
         margin-top: 0;
 
         :global(.rc-text) {
@@ -198,7 +198,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   --info-box-body-ink: var(--dl-fg-muted);
 
   .InfoBoxComponent {
-    border: var(--vgk-info-box-border, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
+    border: var(--vgk-info-box-border-width, #{$x0_125}) solid var(--fn-divider-gl, var(--dl-line));
 
     .warn-triangle::before {
       background: var(--w100, var(--dl-warn-soft));

@@ -42,7 +42,7 @@
     padding: var(--vgk-action-bar-padding, 16px 24px);
     border-radius: var(--vgk-action-bar-radius, 8px 8px 0 0);
     border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-action-bar-border-color, currentColor);
-    background: var(--fn-bg-surface, var(--vgk-action-bar-surface, #ffffff));
+    background: var(--fn-bg-surface, var(--vgk-action-bar-fill, #ffffff));
     box-shadow: var(--vgk-action-bar-shadow, none);
     transform: translateY(0);
 

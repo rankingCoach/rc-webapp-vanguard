@@ -34,7 +34,7 @@
     }
 
     &[data-variant="outlined"] {
-      border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border, transparent));
+      border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border-color, transparent));
       background-color: var(--vgk-chip-outlined-fill, transparent);
     }
 
@@ -76,7 +76,7 @@
   }
 
   &:global(.MuiChip-outlined) {
-    border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border, transparent));
+    border-color: var(--fn-brd-gl, var(--vgk-chip-outlined-border-color, transparent));
     color: var(--fn-fg, var(--dl-fg));
   }
 

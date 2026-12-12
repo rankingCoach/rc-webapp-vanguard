@@ -41,12 +41,12 @@
 
     &.ring {
       box-sizing: border-box;
-      width: var(--vgk-loading-modal-ring-size, auto);
-      height: var(--vgk-loading-modal-ring-size, auto);
-      border: var(--vgk-loading-modal-ring-width, 0) solid var(--vgk-loading-modal-ring-track, transparent);
-      border-top-color: var(--vgk-loading-modal-ring-accent, currentColor);
-      border-radius: var(--vgk-loading-modal-ring-radius, 0);
-      animation: loading-modal-ring var(--vgk-loading-modal-ring-duration, 0s) linear infinite;
+      width: var(--vgk-loading-modal-spinner-size, auto);
+      height: var(--vgk-loading-modal-spinner-size, auto);
+      border: var(--vgk-loading-modal-spinner-width, 0) solid var(--vgk-loading-modal-spinner-track, transparent);
+      border-top-color: var(--vgk-loading-modal-spinner-accent, currentColor);
+      border-radius: var(--vgk-loading-modal-spinner-radius, 0);
+      animation: loading-modal-ring var(--vgk-loading-modal-spinner-duration, 0s) linear infinite;
 
       > img {
         display: var(--vgk-loading-modal-image-display, inline);
@@ -61,7 +61,7 @@
 
 .modal > .title {
   @include design-language {
-    --loading-modal-title-color: var(--fn-fg, var(--vgk-loading-modal-title-color, #263349));
+    --loading-modal-title-color: var(--fn-fg, var(--vgk-loading-modal-title-ink, #263349));
     --loading-modal-title-weight: var(--vgk-loading-modal-title-weight, normal);
     margin: 0;
     margin-top: var(--vgk-loading-modal-title-margin-top, 0);
@@ -79,7 +79,7 @@
     margin: 0;
     font-size: var(--vgk-loading-modal-message-size, 1rem);
     line-height: var(--vgk-loading-modal-message-line-height, 1.75rem);
-    color: var(--fn-fg-light, var(--vgk-loading-modal-message-color, #506586));
+    color: var(--fn-fg-light, var(--vgk-loading-modal-message-ink, #506586));
   }
 }
 

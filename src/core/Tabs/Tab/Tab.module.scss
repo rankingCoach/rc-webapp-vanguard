@@ -280,7 +280,7 @@
   &.floating.selected:focus-visible {
     --vanguard-tabs-host-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color);
     --vanguard-tabs-focus-color: var(--button-muted-inverted-on-dark-focus-outline-color,
-      var(--vgk-tabs-selected-focus-color, var(--dl-ring-color)));
+      var(--vgk-tabs-selected-focus-ring-color, var(--dl-ring-color)));
   }
 
   &:disabled {

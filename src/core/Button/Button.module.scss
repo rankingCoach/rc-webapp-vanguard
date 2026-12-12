@@ -210,7 +210,7 @@
    // ====================== MODIFIERS - Types ======================
    &.button-default {
      @include buttonProps(default);
-     @include design-language-focus-color(var(--button-default-focus-outline-color, var(--vgk-button-default-focus-color, currentColor)));
+     @include design-language-focus-color(var(--button-default-focus-outline-color, var(--vgk-button-default-focus-ring-color, currentColor)));
  
      // The fill, focus ring and disabled state stay the default button's; only the label and icon colour change
      @each $name, $color in $default-text-colors {
@@ -239,7 +239,7 @@
      @include buttonProps(primary);
 
      &:where(:not(.inverted)) {
-       @include design-language-focus-color(var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor)));
+       @include design-language-focus-color(var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-ring-color, currentColor)));
      }
 
      &:not(.inverted):not(:disabled):not(.disabled) {
@@ -259,14 +259,14 @@
  
    &.button-secondary {
      @include buttonProps($name: secondary);
-     @include design-language-focus-color(var(--button-secondary-focus-outline-color, var(--vgk-button-secondary-focus-color, currentColor)));
+     @include design-language-focus-color(var(--button-secondary-focus-outline-color, var(--vgk-button-secondary-focus-ring-color, currentColor)));
    }
  
    &.button-shimmer {
      @include buttonProps($name: shimmer);
 
      &:where(:not(.inverted)) {
-       @include design-language-focus-color(var(--button-shimmer-focus-outline-color, var(--vgk-button-shimmer-focus-color, currentColor)));
+       @include design-language-focus-color(var(--button-shimmer-focus-outline-color, var(--vgk-button-shimmer-focus-ring-color, currentColor)));
      }
 
      border-radius: calc(var(--border-radius) * 3);
@@ -299,7 +299,7 @@
      --muted-ring: var(--button-muted-focus-outline-color, #0062ff);
 
      &:not(.inverted, .on-dark) {
-       @include design-language-focus-color(var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-color, #0062ff)));
+       @include design-language-focus-color(var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-ring-color, #0062ff)));
 
        &:not(:disabled):not(.disabled) {
          @include design-language {
@@ -696,7 +696,7 @@
    @each $type, $active-fill, $active-ink, $active-border in (
      (default, transparent, var(--vgk-button-link-hover-ink, currentColor), transparent),
      (primary, var(--vgk-button-primary-hover-fill, transparent), var(--vgk-button-primary-hover-ink, currentColor), transparent),
-     (secondary, var(--vgk-button-outline-hover-fill, transparent), var(--vgk-button-outline-hover-ink, currentColor), var(--vgk-button-outline-border, transparent))
+     (secondary, var(--vgk-button-outline-hover-fill, transparent), var(--vgk-button-outline-hover-ink, currentColor), var(--vgk-button-outline-border-color, transparent))
    ) {
      &:where(.button-#{$type}) {
        &:active:not(:disabled):not(.disabled) {
@@ -819,17 +819,17 @@
    &.button-secondary:where(:not(:disabled, .disabled)) {
      background-color: var(--button-secondary-background-color, var(--vgk-button-outline-fill, transparent));
      border: 1px solid;
-     border-color: var(--button-secondary-border-color, var(--vgk-button-outline-border, transparent));
+     border-color: var(--button-secondary-border-color, var(--vgk-button-outline-border-color, transparent));
      color: var(--button-secondary-text-color, var(--vgk-button-outline-ink, currentColor));
      box-shadow: var(--vgk-button-outline-shadow, none);
      .button-text { color: inherit; }
      &:is(:hover, :active) {
        background-color: var(--button-secondary-hover-background-color, var(--vgk-button-outline-hover-fill, transparent));
-       border-color: var(--button-secondary-hover-border-color, var(--vgk-button-outline-hover-border, transparent));
+       border-color: var(--button-secondary-hover-border-color, var(--vgk-button-outline-hover-border-color, transparent));
        color: var(--button-secondary-hover-text-color, var(--vgk-button-outline-hover-ink, currentColor));
      }
      &:focus-visible {
-       border-color: var(--button-secondary-focus-border-color, var(--vgk-button-outline-focus-border, currentColor));
+       border-color: var(--button-secondary-focus-border-color, var(--vgk-button-outline-focus-border-color, currentColor));
      }
    }
 

@@ -58,38 +58,38 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.ringGap` | `--dl-ring-gap` | `#ffffff` | `#f6f9fc` | light-dark() |
 | `dl.shellMutedFallback` | `--dl-shell-muted-fallback` | `#869cc0` | `#b9c5d8` | light-dark() |
 | `dl.cloudBaseFallback` | `--dl-cloud-base-fallback` | `#f5fcff` | `#090d17` | light-dark() |
-| `modal.fullscreenSurface` | `--vgk-modal-fullscreen-surface` | `#ffffff` | `#18212f` | light-dark() |
-| `modal.headerTitleColor` | `--vgk-modal-header-title-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `modal.footerSecondaryColor` | `--vgk-modal-footer-secondary-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `modal.footerSecondaryHoverColor` | `--vgk-modal-footer-secondary-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `textEditDrawer.titleColor` | `--vgk-text-edit-drawer-title-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `textEditDrawer.descriptionColor` | `--vgk-text-edit-drawer-description-color` | `#506586` | `#b9c5d8` | light-dark() |
+| `modal.fullscreenFill` | `--vgk-modal-fullscreen-fill` | `#ffffff` | `#18212f` | light-dark() |
+| `modal.headerTitleInk` | `--vgk-modal-header-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `modal.footerSecondaryInk` | `--vgk-modal-footer-secondary-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `modal.footerSecondaryHoverInk` | `--vgk-modal-footer-secondary-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `textEditDrawer.titleInk` | `--vgk-text-edit-drawer-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `textEditDrawer.descriptionInk` | `--vgk-text-edit-drawer-description-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `textEditDrawer.footerFill` | `--vgk-text-edit-drawer-footer-fill` | `#ffffff` | `#18212f` | light-dark() |
-| `textEditDrawer.cancelColor` | `--vgk-text-edit-drawer-cancel-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `textEditDrawer.cancelHoverColor` | `--vgk-text-edit-drawer-cancel-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `infoBox.titleColor` | `--vgk-info-box-title-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `infoBox.descriptionColor` | `--vgk-info-box-description-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `alert.textColor` | `--vgk-alert-text-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `alert.dangerIconColor` | `--vgk-alert-danger-icon-color` | `#f44034` | `#ff5242` | light-dark() |
-| `alert.warnIconColor` | `--vgk-alert-warn-icon-color` | `#db7d0a` | `#ef8700` | light-dark() |
-| `alert.successIconColor` | `--vgk-alert-success-icon-color` | `#1ba138` | `#36c34f` | light-dark() |
+| `textEditDrawer.cancelInk` | `--vgk-text-edit-drawer-cancel-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `textEditDrawer.cancelHoverInk` | `--vgk-text-edit-drawer-cancel-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `infoBox.titleInk` | `--vgk-info-box-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `infoBox.descriptionInk` | `--vgk-info-box-description-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `alert.textInk` | `--vgk-alert-text-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `alert.dangerIconInk` | `--vgk-alert-danger-icon-ink` | `#f44034` | `#ff5242` | light-dark() |
+| `alert.warnIconInk` | `--vgk-alert-warn-icon-ink` | `#db7d0a` | `#ef8700` | light-dark() |
+| `alert.successIconInk` | `--vgk-alert-success-icon-ink` | `#1ba138` | `#36c34f` | light-dark() |
 | `button.mutedFill` | `--vgk-button-muted-fill` | `rgba(185, 197, 216, 0.25)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
 | `button.mutedHoverFill` | `--vgk-button-muted-hover-fill` | `rgba(185, 197, 216, 0.16)` | `rgba(255, 255, 255, 0.1)` | light-dark() |
 | `button.mutedInk` | `--vgk-button-muted-ink` | `#263349` | `#f6f9fc` | light-dark() |
-| `actionBar.surface` | `--vgk-action-bar-surface` | `#ffffff` | `#18212f` | light-dark() |
-| `loader.discSurface` | `--vgk-loader-disc-surface` | `#ffffff` | `#18212f` | light-dark() |
-| `loadingModal.titleColor` | `--vgk-loading-modal-title-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `loadingModal.messageColor` | `--vgk-loading-modal-message-color` | `#506586` | `#b9c5d8` | light-dark() |
-| `standardModal.messageColor` | `--vgk-standard-modal-message-color` | `#263349` | `#f6f9fc` | light-dark() |
+| `actionBar.fill` | `--vgk-action-bar-fill` | `#ffffff` | `#18212f` | light-dark() |
+| `loader.discFill` | `--vgk-loader-disc-fill` | `#ffffff` | `#18212f` | light-dark() |
+| `loadingModal.titleInk` | `--vgk-loading-modal-title-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `loadingModal.messageInk` | `--vgk-loading-modal-message-ink` | `#506586` | `#b9c5d8` | light-dark() |
+| `standardModal.messageInk` | `--vgk-standard-modal-message-ink` | `#263349` | `#f6f9fc` | light-dark() |
 | `confirmModal.dangerFill` | `--vgk-confirm-modal-danger-fill` | `#f44034` | `#ff5242` | light-dark() |
 | `confirmModal.dangerLabel` | `--vgk-confirm-modal-danger-label` | `#ffffff` | `#090d17` | light-dark() |
-| `errorModal.messageColor` | `--vgk-error-modal-message-color` | `#263349` | `#f6f9fc` | light-dark() |
-| `errorModal.codeColor` | `--vgk-error-modal-code-color` | `#869cc0` | `#b9c5d8` | light-dark() |
-| `charts.axisLabelColor` | `--vgk-charts-axis-label-color` | `#506586` | `#b9c5d8` | light-dark() |
+| `errorModal.messageInk` | `--vgk-error-modal-message-ink` | `#263349` | `#f6f9fc` | light-dark() |
+| `errorModal.codeInk` | `--vgk-error-modal-code-ink` | `#869cc0` | `#b9c5d8` | light-dark() |
+| `charts.axisLabelInk` | `--vgk-charts-axis-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
 | `checkBox.borderColor` | `--vgk-check-box-border-color` | `#b9c5d8` | `#869cc0` | light-dark() |
 | `slider.thumbFill` | `--vgk-slider-thumb-fill` | `#ffffff` | `#18212f` | light-dark() |
-| `toggleButtonGroup.labelColor` | `--vgk-toggle-button-group-label-color` | `#506586` | `#b9c5d8` | light-dark() |
-| `toggleButtonGroup.hoverColor` | `--vgk-toggle-button-group-hover-color` | `#263349` | `#f6f9fc` | light-dark() |
+| `toggleButtonGroup.labelInk` | `--vgk-toggle-button-group-label-ink` | `#506586` | `#b9c5d8` | light-dark() |
+| `toggleButtonGroup.hoverInk` | `--vgk-toggle-button-group-hover-ink` | `#263349` | `#f6f9fc` | light-dark() |
 
 ## Fixed by design: knobs (9)
 

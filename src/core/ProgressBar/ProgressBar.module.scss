@@ -4,8 +4,8 @@
 }
 .root {
   @include design-language {
-    --vanguard-progress-track: var(--n200, var(--vgk-progress-bar-track-color, transparent));
-    --vanguard-progress-indicator: var(--i500, var(--vgk-progress-bar-indicator-color, transparent));
+    --vanguard-progress-track: var(--n200, var(--vgk-progress-bar-track-fill, transparent));
+    --vanguard-progress-indicator: var(--i500, var(--vgk-progress-bar-indicator-fill, transparent));
     max-height: var(--vgk-progress-bar-max-height, none);
     border-radius: var(--vgk-progress-bar-radius, 88px);
 

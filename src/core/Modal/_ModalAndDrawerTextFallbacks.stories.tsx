@@ -77,11 +77,11 @@ const checkText = (scheme: 'light' | 'dark', foreground: string, muted: string):
 
       // Give each hover knob a distinct value to verify the hover selector
       // actually reads it even when the preset's resting and hover colors match.
-      root.style.setProperty('--vgk-modal-footer-secondary-hover-color', '#789abc');
-      root.style.setProperty('--vgk-text-edit-drawer-cancel-hover-color', '#789abc');
+      root.style.setProperty('--vgk-modal-footer-secondary-hover-ink', '#789abc');
+      root.style.setProperty('--vgk-text-edit-drawer-cancel-hover-ink', '#789abc');
       await checkHover('rgb(120, 154, 188)');
-      root.style.removeProperty('--vgk-modal-footer-secondary-hover-color');
-      root.style.removeProperty('--vgk-text-edit-drawer-cancel-hover-color');
+      root.style.removeProperty('--vgk-modal-footer-secondary-hover-ink');
+      root.style.removeProperty('--vgk-text-edit-drawer-cancel-hover-ink');
       await checkHover(foreground);
 
       Object.entries(theme).forEach(([name, value]) => root.style.setProperty(name, value));
@@ -94,8 +94,8 @@ const checkText = (scheme: 'light' | 'dark', foreground: string, muted: string):
       }));
       await checkHover('rgb(86, 120, 154)');
     } finally {
-      root.style.removeProperty('--vgk-modal-footer-secondary-hover-color');
-      root.style.removeProperty('--vgk-text-edit-drawer-cancel-hover-color');
+      root.style.removeProperty('--vgk-modal-footer-secondary-hover-ink');
+      root.style.removeProperty('--vgk-text-edit-drawer-cancel-hover-ink');
       Object.keys(theme).forEach((name) => root.style.removeProperty(name));
     }
   };
