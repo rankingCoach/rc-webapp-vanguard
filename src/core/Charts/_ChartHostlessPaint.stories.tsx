@@ -14,8 +14,8 @@ type Story = StoryObj;
 /**
  * ApexCharts redraws (and replaces) the bar paths while it animates in, so a hover aimed at one path element can wait on
  * a detached node (measured: "element is not stable", then "detached from the DOM" for the whole timeout under load).
- * The story draws its charts without animation (ApexCharts' global `window.Apex` defaults) and re-queries the bar on
- * every hover attempt.
+ * The paint story draws its charts without animation (ApexCharts' global `window.Apex` defaults) and re-queries the
+ * bar on every hover attempt; ChartTooltipDefaultAnimation keeps the default animation and a single hover covered.
  */
 const withoutApexAnimation = () => {
   const host = window as unknown as { Apex?: Record<string, unknown> };
@@ -85,5 +85,56 @@ export const ChartDetails: Story = {
       tooltip: ['oklch(0.985 0 0)', 'oklch(0.145 0 0)'],
       legend: 'oklch(0.985 0 0)',
     });
+  },
+};
+
+/**
+ * The default ApexCharts animation, kept covered (review 39 F4): the chart animates in and may redraw its bars, so the
+ * play waits until the bar path is settled (the same connected element with the same path and box over consecutive
+ * checks), then hovers it ONCE and expects the tooltip to open.
+ */
+const settledBar = async (bar: HTMLElement) => {
+  let last: { el: Element; d: string | null; box: string } | null = null;
+  let stable = 0;
+  await waitFor(
+    async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      const el = bar.querySelector('.apexcharts-bar-area');
+      expect(el).toBeTruthy();
+      const r = (el as Element).getBoundingClientRect();
+      const now = {
+        el: el as Element,
+        d: (el as Element).getAttribute('d'),
+        box: [r.x, r.y, r.width, r.height].join(),
+      };
+      stable =
+        last && last.el === now.el && last.d === now.d && last.box === now.box && now.el.isConnected ? stable + 1 : 0;
+      last = now;
+      expect(stable).toBeGreaterThanOrEqual(3);
+    },
+    { timeout: 15000, interval: 0 },
+  );
+  return (last as { el: Element } | null)?.el as Element;
+};
+
+export const ChartTooltipDefaultAnimation: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ width: 440 }}>
+      <BarChart
+        testId="bar"
+        series={[{ name: 'Visits', data: [25, 50] }]}
+        categories={['Jan', 'Feb']}
+        customLegendItems={[]}
+        showLegend={false}
+        showBigLegend={false}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByTestId('bar');
+    const target = await settledBar(bar);
+    await userEvent.hover(target);
+    await waitFor(() => expect(bar.querySelector('.apexcharts-tooltip.apexcharts-active .tooltip')).toBeTruthy());
   },
 };
