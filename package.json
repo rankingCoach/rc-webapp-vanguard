@@ -838,6 +838,10 @@
       "types": "./dist/subpaths/common/DesignLanguageAccent.d.ts",
       "import": "./dist/subpaths/common/DesignLanguageAccent.js"
     },
+    "./common/Details": {
+      "types": "./dist/subpaths/common/Details.d.ts",
+      "import": "./dist/subpaths/common/Details.js"
+    },
     "./common/DiscountBadge": {
       "types": "./dist/subpaths/common/DiscountBadge.d.ts",
       "import": "./dist/subpaths/common/DiscountBadge.js"
