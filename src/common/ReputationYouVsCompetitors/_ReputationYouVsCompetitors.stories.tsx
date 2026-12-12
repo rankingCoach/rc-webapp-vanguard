@@ -191,3 +191,33 @@ export const LongCityAndCompetitorName: Story = {
     await waitFor(() => expectCardText(canvasElement, "The Very Long Named Family Run Independent"));
   },
 };
+
+export const RankBadgeInk: Story = {
+  args: { ...Default.args },
+  globals: { theme: "light" },
+  beforeEach: () => {
+    const previous = document.body.getAttribute("data-design-language");
+    document.body.removeAttribute("data-design-language");
+    return () => {
+      if (previous === null) document.body.removeAttribute("data-design-language");
+      else document.body.setAttribute("data-design-language", previous);
+    };
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("data-color-scheme", "light"));
+    const badge = canvasElement.querySelector<HTMLElement>("#rank_badge")!;
+    badge.style.setProperty("--fn-fg", "#263349");
+    badge.style.setProperty("--button-primary-text-color", "initial");
+
+    expect(getComputedStyle(badge).color).toBe("rgb(38, 51, 73)");
+
+    document.body.setAttribute("data-design-language", "");
+    expect(getComputedStyle(badge).color).toBe("rgb(255, 255, 255)");
+
+    document.body.setAttribute("data-design-language", "shadcn");
+    expect(getComputedStyle(badge).color).toBe("oklch(0.985 0 0)");
+
+    badge.style.setProperty("--button-primary-text-color", "rebeccapurple");
+    expect(getComputedStyle(badge).color).toBe("rgb(102, 51, 153)");
+  },
+};
