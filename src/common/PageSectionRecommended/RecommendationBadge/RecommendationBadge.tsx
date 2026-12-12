@@ -43,7 +43,7 @@ export const RecommendationBadge = (props: RecommendationBadgeProps) => {
 
   return (
     <ComponentContainer testId={testId} className={classNames(styles.container)}>
-      <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} textTight={true} color={'--fn-fg-on-dark'}>
+      <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} textTight={true} color={'var(--fn-fg-on-dark, inherit)'}>
         {title}
       </Text>
 

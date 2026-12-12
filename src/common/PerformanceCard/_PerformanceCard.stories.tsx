@@ -1,9 +1,12 @@
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { PerformanceCard, PerformanceCardItem } from './PerformanceCard';
+import styles from './PerformanceCard.module.scss';
+import bottomStyles from './PerformanceCardBottom/PerformanceCardBottom.module.scss';
 
 export default {
   ...SbDecorator({
@@ -95,5 +98,53 @@ export const DesignLanguageOff: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByTestId('PerformanceCard_bl1x')).toBeInTheDocument();
     await expect(canvas.queryByTestId('performance-card-total')).toBeNull();
+  },
+};
+
+export const HostlessStripPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="performance-paint">
+      <PerformanceCard item={{ ...LIVE_LINK, performance: undefined }} />
+      <PerformanceCard item={{ ...LIVE_LINK, id: 'embedded', performance: undefined }} insideSurfaceCard />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('performance-paint');
+    const canvas = within(wrapper);
+    const standalone = canvas.getByTestId('PerformanceCard_bl1x');
+    const embedded = canvas.getByTestId('PerformanceCard_embedded');
+    const read = () => [standalone, embedded].map((card) => [
+      getComputedStyle(card.querySelector(`.${styles.top}`)!).backgroundColor,
+      getComputedStyle(card.querySelector(`.${bottomStyles.bottom}`)!).backgroundColor,
+    ]);
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight[0][0]).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark[0][0]).toBe('oklch(0.145 0 0)');
+    expect(paint.shadcnLight[0][1]).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.shadcnDark[0][1]).not.toBe(paint.shadcnLight[0][1]);
+    expect(paint.shadcnLight[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.97 0 0)']);
+    expect(paint.shadcnDark[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.269 0 0)']);
+
+    wrapper.style.setProperty('--fn-bg', '#123456');
+    wrapper.style.setProperty('--fn-bg-var', '#234567');
+    wrapper.style.setProperty('--fn-bg-rgb', '47, 90, 130');
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+  },
+};
+
+export const HostlessShortLinkInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <PerformanceCard item={{ ...LIVE_LINK, performance: undefined }} />,
+  play: ({ canvasElement }) => {
+    const link = within(canvasElement).getByText(LIVE_LINK.shortLink);
+    const read = () => getComputedStyle(link).color;
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toBe('oklch(0.205 0 0)');
+    expect(paint.shadcnDark).toBe('oklch(0.922 0 0)');
+    link.style.setProperty('--p500', '#123456');
+    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
   },
 };

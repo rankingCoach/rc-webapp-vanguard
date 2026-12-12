@@ -23,3 +23,13 @@
   background: var(--fn-bg-var);
   border-radius: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .bottom {
+  --performance-strip-host-fill: rgba(var(--fn-bg-rgb), 0.6);
+  background: var(--performance-strip-host-fill,
+    color-mix(in srgb, var(--fn-bg, var(--dl-background)) 60%, transparent));
+
+  &.inside-surface-card {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+}
