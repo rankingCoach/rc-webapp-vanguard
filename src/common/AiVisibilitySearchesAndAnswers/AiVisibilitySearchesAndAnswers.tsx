@@ -1,4 +1,5 @@
 import { FlatPageSection } from '@common/FlatPage/FlatPageSection';
+import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Fragment, type ReactNode, useState } from 'react';
@@ -23,6 +24,7 @@ export interface AiVisibilitySearchesAndAnswersProps<Question extends AiVisibili
   categories: readonly { id: string; title: string }[];
   renderQuestion: (question: Question, presentation: AiVisibilityQuestionPresentation) => ReactNode;
   compact?: boolean;
+  paginationLabel?: string;
   onSeeFull?: () => void;
 }
 
@@ -31,6 +33,7 @@ export function AiVisibilitySearchesAndAnswers<Question extends AiVisibilitySear
   categories,
   renderQuestion,
   compact = false,
+  paginationLabel = translationService.get('Pagination').value,
   onSeeFull,
 }: AiVisibilitySearchesAndAnswersProps<Question>) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -95,7 +98,7 @@ export function AiVisibilitySearchesAndAnswers<Question extends AiVisibilitySear
       )}
 
       {!compact && pageCount > 1 && (
-        <nav className={styles.pages} aria-label="Pagination">
+        <nav className={styles.pages} aria-label={paginationLabel}>
           {Array.from({ length: pageCount }, (_, index) => {
             const page = index + 1;
             const selected = page === visiblePage;

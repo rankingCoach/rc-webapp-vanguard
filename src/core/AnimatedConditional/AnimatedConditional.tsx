@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animated } from 'react-spring';
 
 import {
@@ -37,9 +37,17 @@ export const AnimatedConditional = (props: AnimatedConditionalProps) => {
   const { fromWidth, toWidth } = props as AnimationGrowType;
   const { fromHeight, toHeight } = props as AnimationScaleOnHeight;
   const [visible, setVisible] = useState<boolean>(true);
+  const shouldShow = condition ?? false;
+  const transition = useMemo(() => ({ shouldShow }), [shouldShow]);
+  const activeTransition = useRef(transition);
+
+  useLayoutEffect(() => {
+    activeTransition.current = transition;
+  }, [transition]);
 
   const setVisibility = (value: boolean) => {
-    setVisible(value);
+    // A previous exit can resolve after a new enter has started.
+    if (activeTransition.current === transition) setVisible(value);
   };
 
   const renderAnimationTypeStyle = () => {
@@ -51,7 +59,7 @@ export const AnimatedConditional = (props: AnimatedConditionalProps) => {
       case 'growHeight':
         return animationConditionalgrowHeight(condition ?? false, fromHeight, toHeight);
       default:
-        return animationConditionalBaseAnimation(condition ?? false, setVisibility);
+        return animationConditionalBaseAnimation(transition.shouldShow, setVisibility);
     }
   };
 
