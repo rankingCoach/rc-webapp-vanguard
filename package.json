@@ -722,6 +722,10 @@
       "types": "./dist/subpaths/common/BusinessLogoSquareEditor.d.ts",
       "import": "./dist/subpaths/common/BusinessLogoSquareEditor.js"
     },
+    "./common/BusinessProfileCompleteness": {
+      "types": "./dist/subpaths/common/BusinessProfileCompleteness.d.ts",
+      "import": "./dist/subpaths/common/BusinessProfileCompleteness.js"
+    },
     "./common/CampaignUpsellingTrigger": {
       "types": "./dist/subpaths/common/CampaignUpsellingTrigger.d.ts",
       "import": "./dist/subpaths/common/CampaignUpsellingTrigger.js"
