@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Avatar } from './Avatar';
 
 const meta = { title: 'Vanguard/Avatar/Hostless', component: Avatar } satisfies Meta<typeof Avatar>;
@@ -56,6 +56,51 @@ export const HostlessInitialsInk: Story = {
       expect(hosted.shadcnDark).toBe('rgb(18, 52, 86)');
     } finally {
       host.style.removeProperty('--n000');
+    }
+  },
+};
+
+export const InitialsBacking: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <>
+      <Avatar name="Rowan Chen" clearIcon="initials" />
+      <Avatar name="Tariq Evans" bgColor="--p500" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const avatars = within(canvasElement).getAllByTestId('avatar-name-test-id');
+    const readFill = () => avatars.map((avatar) => getComputedStyle(avatar).backgroundColor);
+    const paint = readPresetStyles(readFill);
+    expect.soft(paint.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
+    expect.soft(paint.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
+
+    canvasElement.style.setProperty('--s400', 'rgb(81, 92, 103)');
+    canvasElement.style.setProperty('--p500', 'rgb(28, 39, 50)');
+    try {
+      const expected = ['rgb(81, 92, 103)', 'rgb(28, 39, 50)'];
+      const brand = readPresetStyles(readFill);
+      expect.soft(brand.shadcnLight).toEqual(expected);
+      expect.soft(brand.shadcnDark).toEqual(expected);
+      const legacy = () => avatars.map((avatar) => avatar.style.backgroundColor);
+      document.body.setAttribute('data-design-language', '');
+      await waitFor(() => expect(legacy()).toEqual(['var(--s400)', 'var(--p500)']));
+      expect(readFill()).toEqual(expected);
+      document.body.removeAttribute('data-design-language');
+      await waitFor(() => expect(legacy()).toEqual(['var(--s400)', 'var(--p500)']));
+      expect(readFill()).toEqual(expected);
+    } finally {
+      canvasElement.style.removeProperty('--s400');
+      canvasElement.style.removeProperty('--p500');
     }
   },
 };
