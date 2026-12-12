@@ -1,6 +1,10 @@
 @import '@styles/spacings';
 @import '@styles/design-language';
 
+@mixin quiet-overall-ink($ink) {
+  color: color-mix(in srgb, $ink 85%, transparent) !important;
+}
+
 // GST-24A: the overall card on ADO's surface, the dark recommended card of /ado (GST-15): the gradient
 // `--ado-surface-start` → `-end` at 135°, text `--ado-surface-text`, the dark shadow, radius 24 like the page cards. The
 // surface is the theme's and never changes with the score. Rendered only under the design language.
@@ -93,7 +97,7 @@
   margin-top: 1.25 * $x1;
   font-size: 13px !important;
   line-height: 20px !important;
-  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
 }
 
 // The score column: the score with its level pill above the two count tiles.
@@ -132,7 +136,7 @@
 
 // No overall score yet: the dash in the quiet text colour.
 .scoreMissing {
-  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
 }
 
 .scoreMax {
@@ -142,7 +146,7 @@
   line-height: 1 !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+  @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark)));
 }
 
 .pillSlot {
@@ -154,4 +158,25 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: $x1_5;
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .surface {
+    background: linear-gradient(
+      135deg,
+      var(--ado-surface-start, var(--dl-ado-strong)) 0%,
+      var(--ado-surface-end, var(--fn-bg-dark, light-dark(var(--dl-fg), var(--dl-background)))) 100%
+    );
+    color: var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+  }
+
+  .eyebrow {
+    color: var(--ado-accent-on-dark, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+  }
+
+  .basis,
+  .scoreMissing,
+  .scoreMax {
+    @include quiet-overall-ink(var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))));
+  }
 }

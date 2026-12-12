@@ -58,3 +58,13 @@
   --level: var(--dl-score-excellent);
   --level-fg: var(--dl-score-excellent-fg);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .pill {
+    background: light-dark(var(--fn-fg-on-dark, var(--dl-background)), var(--fn-bg-surface, var(--dl-surface)));
+    --ai-pill-host-shadow:
+      0 0 0 1px rgba(var(--fn-shadow-rgb), 0.08),
+      0 1px 3px rgba(var(--fn-shadow-rgb), 0.16);
+    box-shadow: var(--ai-pill-host-shadow, var(--dl-sh-card));
+  }
+}

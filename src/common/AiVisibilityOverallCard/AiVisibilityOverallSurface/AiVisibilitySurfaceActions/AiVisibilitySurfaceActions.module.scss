@@ -38,3 +38,9 @@
   line-height: 18px !important;
   color: inherit !important;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .notes {
+    color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)))) 85%, transparent);
+  }
+}

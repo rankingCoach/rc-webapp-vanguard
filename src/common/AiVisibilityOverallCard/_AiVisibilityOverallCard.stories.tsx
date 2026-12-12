@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { AiVisibilityOverallCard, type AiVisibilityOverallCardProps } from './AiVisibilityOverallCard';
 
 const base: AiVisibilityOverallCardProps = {
@@ -130,6 +130,28 @@ export const MediumScore: Story = {
   play: async ({ canvasElement }) => {
     await expectLevel(canvasElement, 'Stable');
     await within(canvasElement).findByTestId('ai-visibility-overall-run-audit');
+  },
+};
+export const HostlessSurface: Story = {
+  beforeEach: () => {
+    const restoreLook = look(true)();
+    const restoreTheme = withoutStorybookTheme();
+    return () => {
+      restoreTheme();
+      restoreLook();
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = await canvas.findByTestId('ai-visibility-overall-card');
+    const level = canvas.getByTestId('ai-visibility-overall-level');
+    const paint = readPresetStyles(() => ({
+      gradient: getComputedStyle(card).backgroundImage.startsWith('linear-gradient'),
+      ink: getComputedStyle(card).color,
+      pill: getComputedStyle(level).backgroundColor,
+    }));
+    expect.soft(paint.shadcnLight).toEqual({ gradient: true, ink: 'oklch(1 0 0)', pill: 'oklch(1 0 0)' });
+    expect(paint.shadcnDark).toEqual({ gradient: true, ink: 'oklch(0.985 0 0)', pill: 'oklch(0.205 0 0)' });
   },
 };
 export const LowScore: Story = {
