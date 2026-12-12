@@ -281,6 +281,15 @@ export const DesignLanguageSteps: Story = {
     await expect(current.getAttribute('aria-current')).toBe('step');
     await expect(within(frame).getByTestId('story-split-dialog-close')).toBeVisible();
     await expect(frame.closest('.rc-modal')?.getAttribute('aria-label')).toBe('Create a new boost');
+    const label = within(frame).getByText('Main goal', { selector: '[data-slot="text-field-label"]' });
+    // Exercise the data-slot contract independently of the current compatibility class.
+    const hadLegacyClass = label.classList.contains('MuiInputLabel-root');
+    label.classList.remove('MuiInputLabel-root');
+    try {
+      await expect(label).toHaveStyle({ paddingLeft: '0px', fontSize: '13px', lineHeight: '18px', fontWeight: '600' });
+    } finally {
+      if (hadLegacyClass) label.classList.add('MuiInputLabel-root');
+    }
   },
 };
 
