@@ -1,0 +1,11 @@
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.website {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
