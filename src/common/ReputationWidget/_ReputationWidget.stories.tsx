@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { ReputationWidget } from './ReputationWidget';
@@ -64,5 +65,37 @@ export const DesignLanguageCards: Story = {
     await expect(settings.getByText('30%')).toBeVisible();
     await userEvent.click(settings.getByRole('checkbox', { name: 'Show only 5 star reviews' }));
     await expect(args.ready?.ratings?.onChange).toHaveBeenCalledWith(true);
+  },
+};
+
+export const HostlessPanelPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div style={{ backgroundColor: 'rgb(135, 62, 92)' }}>
+      <div data-testid="classic-preview-reference" style={{ background: 'var(--fn-bg)' }} />
+      <div data-testid="default-preview-role" style={{ background: 'var(--dl-surface)' }} />
+      <ReputationWidget {...args} />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const preview = canvas.getByText('Latest customer reviews').parentElement!;
+    const fixture = canvas.getByTestId('classic-preview-reference').parentElement!;
+    const classic = canvas.getByTestId('classic-preview-reference');
+    const surface = canvas.getByTestId('default-preview-role');
+    const { body } = document;
+    const previousLook = body.getAttribute('data-design-language');
+    body.removeAttribute('data-design-language');
+    try {
+      expect(getComputedStyle(preview).backgroundColor).toBe(getComputedStyle(classic).backgroundColor);
+      fixture.style.setProperty('--fn-bg', 'rgb(236, 218, 180)');
+      expect(getComputedStyle(preview).backgroundColor).toBe('rgb(236, 218, 180)');
+    } finally {
+      fixture.style.removeProperty('--fn-bg');
+      if (previousLook !== null) body.setAttribute('data-design-language', previousLook);
+    }
+    const paints = readPresetStyles(() => getComputedStyle(preview).backgroundColor === getComputedStyle(surface).backgroundColor);
+    expect.soft(paints.shadcnLight).toBe(true);
+    expect(paints.shadcnDark).toBe(true);
   },
 };
