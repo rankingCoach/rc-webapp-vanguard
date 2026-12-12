@@ -1,0 +1,91 @@
+@import '@styles/spacings';
+
+.table {
+  width: 100%;
+
+  th,
+  td {
+    vertical-align: top;
+    padding-right: $byte;
+    padding-bottom: $byte;
+  }
+
+  td:nth-child(2) {
+    text-align: right;
+  }
+}
+
+.container {
+  padding-left: $byte;
+}
+
+.containerWithTopPadding {
+  padding-top: $byte;
+}
+
+.valueContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: $bit;
+}
+// Compact variant (dashboard listing cards): one line per field — status icon, field name, the value the directory
+// shows — with the names and the values each lined up in a column. No header row on screen, no dividers.
+.compact-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0 0 $x1;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    padding-bottom: 0;
+  }
+
+  .compact-status-cell {
+    width: 1%;
+    padding-right: $x1;
+  }
+
+  .compact-field-cell {
+    width: 1%;
+    padding-right: $x2;
+    white-space: nowrap;
+  }
+
+  .compact-value-cell {
+    overflow-wrap: anywhere;
+  }
+}
+
+// The hours follow the "Opening times ·" label, left-aligned, instead of filling the cell and lining up on its right
+// edge as they do in the list variant's value column. Doubled class: outranks OpeningTimes' own single-class rules.
+.opening-hours-in-table.opening-hours-in-table {
+  flex: 0 1 auto;
+  align-items: flex-start;
+}
+
+// Keeps the round status icon at its own size; as a block in the cell it stretched to the column width (an oval).
+.status-icon {
+  display: inline-flex;
+}
+
+.compact-location-name {
+  margin-bottom: $x1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: $x0_125;
+  height: $x0_125;
+  padding: 0;
+  margin: -$x0_125;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
