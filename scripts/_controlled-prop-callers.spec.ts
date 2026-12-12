@@ -16,7 +16,9 @@ describe('controlled-prop caller gate', () => {
     expect(renamedComponents()).toEqual(expect.arrayContaining(['Menu', 'Slider', 'ToggleButtonGroup']));
   });
 
-  it('src/** has no caller left that passes an old controlled-prop name', () => {
+  // Scans all of src/** with the codemod (~1.6 s alone); under a loaded machine it passed 5 s (2026-12-12), so it gets
+  // its own timeout. The assertion is unchanged.
+  it('src/** has no caller left that passes an old controlled-prop name', { timeout: 60_000 }, () => {
     const sites = findOldNameSites(path.join(repo, 'src'), renamedComponents());
     expect(sites).toEqual([]);
   });
