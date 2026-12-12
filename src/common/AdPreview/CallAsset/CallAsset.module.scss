@@ -1,0 +1,23 @@
+@import '@styles/spacings';
+
+$ad-preview-highlight-color: var(--a2-500);
+
+.highlight {
+  background-color: $ad-preview-highlight-color;
+  $paddingSize: $x0_25;
+
+  // Since we want the highlight to have a little margins,
+  // we added a padding but also a negative margin in order to have the spacing,
+  // but also keep the element in place.
+  padding-left: $paddingSize;
+  padding-right: $paddingSize;
+
+  margin-left: calc(-#{$paddingSize}) !important;
+  margin-right: calc(-#{$paddingSize}) !important;
+}
+
+.call-asset-container {
+  box-shadow: inset 0px 1px 0px var(--fn-divider-gl);
+  margin-top: $x0_5;
+  padding-top: $x1;
+}

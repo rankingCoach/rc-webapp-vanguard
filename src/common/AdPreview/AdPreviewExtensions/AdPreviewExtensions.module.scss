@@ -1,0 +1,84 @@
+@import '@styles/spacings';
+@import '@styles/mixins';
+@import '@styles/media-mixins';
+$ad-preview-blue-color: light-dark(var(--i900), var(--fn-fg-cta));
+$ad-preview-highlight-color: var(--a2-500);
+
+.local-section {
+  display: inline-flex;
+  color: $ad-preview-blue-color;
+  box-shadow: inset 0px 1px 0px var(--fn-divider-gl);
+  margin-top: $x0_5;
+  padding-top: $x1;
+
+  .location-icon {
+    margin-top: $x0_125 + $x0_25;
+  }
+}
+
+.sitelinks-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: $x1_75;
+
+  @include media('<mobile') {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .sitelink-section {
+    margin: 0 $x1_5;
+
+    .sitelink-text-section {
+      color: $ad-preview-blue-color;
+      font-size: $x2_5;
+      margin-top: $x1_5;
+      margin-bottom: $x1_5;
+      @include ellipsis;
+    }
+
+    .sitelink-description-section {
+      @include ellipsis;
+    }
+
+    .sitelink-description2-section {
+      margin-bottom: $x1_5;
+      @include ellipsis;
+    }
+
+    &.mobile {
+      margin: 0;
+      font-size: $x1_5;
+    }
+  }
+
+  &.mobile {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+
+    .sitelink-section {
+      margin: 0;
+
+      .sitelink-text-section {
+        font-size: $x1_5;
+        border: $x0_125 solid $ad-preview-blue-color;
+        padding: $x0_5 $x1;
+        border-radius: $x0_25;
+        margin-bottom: 0;
+        width: fit-content;
+      }
+    }
+  }
+}
+
+.highlight {
+  background-color: $ad-preview-highlight-color;
+  $paddingSize: $x0_25;
+
+  // Since we want the highlight to have a little margins,
+  // we added a padding but also a negative margin in order to have the spacing,
+  // but also keep the element in place.
+  padding-left: $paddingSize;
+  padding-right: $paddingSize;
+
+  margin-left: calc(-#{$paddingSize}) !important;
+  margin-right: calc(-#{$paddingSize}) !important;
+}

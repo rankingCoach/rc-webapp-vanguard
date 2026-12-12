@@ -1,0 +1,28 @@
+@import '@styles/spacings';
+@import '@styles/design-language';
+
+// The headlines and separators take the title line's type (blue, 20 / 28), not Vanguard Text's own.
+.root .headline:global(.rc-text),
+.root .separator:global(.rc-text) {
+  display: inline;
+  color: inherit;
+  font: inherit;
+}
+
+.root .separator:global(.rc-text) {
+  margin: 0 $x0_5;
+}
+
+// No headline written yet: one neutral bar holds the line.
+.placeholder {
+  display: inline-block;
+  vertical-align: middle;
+  width: 60%;
+  height: $x2;
+  border-radius: $x0_5;
+  background: var(--fn-bg-var);
+
+  @include design-language {
+    background: var(--fn-bg-var, var(--dl-tint));
+  }
+}

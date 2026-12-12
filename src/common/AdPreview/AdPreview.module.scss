@@ -1,0 +1,53 @@
+@import '@styles/spacings';
+@import '@styles/media-mixins';
+@import '@styles/design-language';
+$ad-preview-blue-color: light-dark(var(--i900), var(--fn-fg-cta));
+$ad-preview-highlight-color: var(--a2-500);
+
+.container {
+  display: flex;
+  flex-direction: column;
+  transition: height 0.25s ease-in;
+
+  &.bordered {
+    box-shadow:
+      0px 16px 24px rgba(var(--fn-shadow-rgb), 0.1),
+      0px 2px 4px rgba(var(--fn-shadow-rgb), 0.15);
+    border-radius: $x1;
+    padding: $x3;
+    background-color: var(--fn-bg-surface);
+  }
+
+  .url-section {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    font-size: $x1_75;
+
+    @include media('<=mobile') {
+      flex-wrap: wrap;
+    }
+  }
+
+  .title-section {
+    color: $ad-preview-blue-color;
+    font-size: $x2_5;
+    text-align: left;
+    line-height: $x3 + $x0_5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .highlight {
+    background-color: $ad-preview-highlight-color;
+    padding-left: 2px;
+    padding-right: 2px;
+
+    // Design language (SWP-55 note 5): the text in focus takes the highlight fill (yellow at 35 %, radius 3) in
+    // place of the violet mark.
+    @include design-language {
+      background-color: color-mix(in srgb, var(--dl-hi) 35%, transparent);
+      border-radius: 3px;
+    }
+  }
+}
