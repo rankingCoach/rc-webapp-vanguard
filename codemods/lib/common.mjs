@@ -39,6 +39,31 @@ export const parse = (file, text) =>
     file.endsWith('.tsx') || file.endsWith('.jsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
 
+const fileCheckers = new WeakMap();
+/**
+ * The declaration `identifier` resolves to by scope inside its own file (no lib, imports not followed): an import
+ * specifier, a parameter, a local. Undefined for a name the file does not declare (a global).
+ */
+export const declarationOf = (sf, identifier) => {
+  let checker = fileCheckers.get(sf);
+  if (!checker) {
+    const host = {
+      getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
+      getDefaultLibFileName: () => '',
+      writeFile: () => {},
+      getCurrentDirectory: () => '/',
+      getCanonicalFileName: (name) => name,
+      useCaseSensitiveFileNames: () => true,
+      getNewLine: () => '\n',
+      fileExists: (name) => name === sf.fileName,
+      readFile: () => undefined,
+    };
+    checker = ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], allowJs: true }, host).getTypeChecker();
+    fileCheckers.set(sf, checker);
+  }
+  return checker.getSymbolAtLocation(identifier)?.declarations?.[0];
+};
+
 /** Every file under `root` with one of `exts`, skipping node_modules and dot-directories. */
 export const walk = (root, exts) => {
   const out = [];

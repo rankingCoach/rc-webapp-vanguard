@@ -3,7 +3,6 @@ import {
   type VisibilityRankingKeyword,
 } from '@common/OnlineVisibilityReportRankingsTable/OnlineVisibilityReportRankingsTable';
 import { escapeHtmlText } from '@helpers/escape-html-text';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -90,31 +89,6 @@ const PlatformTable = ({
   );
 };
 
-/**
- * The host passes translated labels, and a string Tab label is translated again by Tab's Text. So the label goes in as a
- * node rendered once (translate off), with the ink and selected style Tab gives a floating single-icon string label
- * (Tab.tsx, floatingLabelColor / selectedLabelStyle).
- */
-const FloatingTabLabel = ({ label, selected }: { label: string; selected: boolean }) => {
-  const designLanguage = useHasDesignLanguageAttribute();
-  const color = selected
-    ? 'var(--button-muted-inverted-on-dark-text-color, #263349)'
-    : 'var(--button-muted-text-color, var(--vanguard-tabs-muted-ink, #263349))';
-  const style =
-    selected && designLanguage
-      ? {
-          display: 'block',
-          color: 'var(--button-muted-inverted-on-dark-text-color, var(--vanguard-tabs-selected-ink, #263349))',
-          fontWeight: 'var(--vanguard-tabs-selected-weight, 400)',
-        }
-      : undefined;
-  return (
-    <Text data-tab-label="" color={color} style={style} translate={false}>
-      {escapeHtmlText(label)}
-    </Text>
-  );
-};
-
 const RankingsTabs = ({
   maps, organic, ...copy
 }: RankingCopy & { maps: PlatformRankings; organic: PlatformRankings }) => {
@@ -123,11 +97,11 @@ const RankingsTabs = ({
     <Tabs
       tabs={[
         {
-          label: <FloatingTabLabel label={maps.label} selected={selected === 'maps'} />, value: 'maps', tabIcons: ['googlemaps'],
+          label: escapeHtmlText(maps.label), translateLabel: false, value: 'maps', tabIcons: ['googlemaps'],
           component: <div className={styles.panel}><PlatformTable platform={maps} {...copy} testId="PresenceRankings_MapsTable" /></div>,
         },
         {
-          label: <FloatingTabLabel label={organic.label} selected={selected === 'organic'} />, value: 'organic',
+          label: escapeHtmlText(organic.label), translateLabel: false, value: 'organic',
           tabIcons: ['googlesearch'],
           component: <div className={styles.panel}><PlatformTable platform={organic} {...copy} testId="PresenceRankings_OrganicTable" /></div>,
         },
