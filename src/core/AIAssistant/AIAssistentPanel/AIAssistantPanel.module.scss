@@ -102,3 +102,29 @@
     fill: var(--a1500);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --ai-assistant-writing-ink: var(--dl-data-alt);
+  --ai-assistant-muted-ink: var(--dl-fg-muted);
+
+  .container,
+  .dropdown {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    box-shadow:
+      0 16px 64px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
+      0 12px 20px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
+      0 6px 8px rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+  }
+
+  .container {
+    border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--dl-data-alt)));
+  }
+
+  .adjustItem :hover {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .animation path {
+    fill: var(--a1500, var(--dl-data-alt));
+  }
+}
