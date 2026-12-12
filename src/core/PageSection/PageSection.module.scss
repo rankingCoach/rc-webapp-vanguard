@@ -53,6 +53,23 @@
   background: linear-gradient(180deg, var(--fn-bg-var) 84.25%, var(--fn-bg) 100%);
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  $ground: var(--fn-bg, var(--dl-background));
+  $raised: var(--fn-bg-var, var(--dl-surface-variant));
+
+  .functionalBg {
+    background-color: $ground;
+  }
+
+  .gradientBgVarTop {
+    background: linear-gradient(180deg, $ground 0%, $raised 18.27%);
+  }
+
+  .gradientBgVarBottom {
+    background: linear-gradient(180deg, $raised 84.25%, $ground 100%);
+  }
+}
+
 .container {
   display: flex;
   flex-direction: column;
