@@ -136,6 +136,12 @@ export const HostlessCalendarPaint: Story = {
       const calendar = getComputedStyle(element('.rdrCalendarWrapper'));
       const day = element('.rdrDay:not(.rdrDayPassive, .rdrDayDisabled):has(> .rdrDayNumber:first-child)');
       const endpoint = element('.rdrStartEdge');
+      const endpointShape = ['.rdrStartEdge', '.rdrEndEdge'].map((selector) => {
+        const { width, height, borderRadius } = getComputedStyle(element(selector), '::after');
+        return [width, height, borderRadius];
+      });
+      const { borderRadius, borderTopWidth, padding } = getComputedStyle(panel);
+      const monthPadding = getComputedStyle(element('.rdrMonths')).padding;
       return {
         surface: calendar.backgroundColor,
         dayInk: getComputedStyle(day.querySelector('.rdr-day-number-rc-btn')!).color,
@@ -143,7 +149,9 @@ export const HostlessCalendarPaint: Story = {
         height: day.getBoundingClientRect().height,
         rangeHeight: element('.rdrInRange').getBoundingClientRect().height,
         endpointHeight: endpoint.getBoundingClientRect().height,
-        endpointDiscWidth: getComputedStyle(endpoint, '::after').width,
+        endpointShape,
+        panelShape: { borderRadius, borderTopWidth, padding },
+        calendarInset: monthPadding,
       };
     };
     const hostless = readPresetStyles(read);
@@ -158,15 +166,63 @@ export const HostlessCalendarPaint: Story = {
       rangeInk: 'oklch(0.985 0 0)',
     });
     const calendar = readPresetStyles(readCalendar);
-    const compact = { width: 32, height: 32, rangeHeight: 32, endpointHeight: 32, endpointDiscWidth: '28px' };
+    const compact = {
+      width: 32, height: 32, rangeHeight: 32, endpointHeight: 32,
+      endpointShape: [['32px', '32px', '8px'], ['32px', '32px', '8px']],
+      panelShape: { borderRadius: '8px', borderTopWidth: '1px', padding: '0px' },
+      calendarInset: '12px',
+    };
     expect([calendar.shadcnDark, calendar.shadcnLight]).toEqual([
       { ...compact, surface: 'oklch(0.205 0 0)', dayInk: 'oklch(0.985 0 0)' },
       { ...compact, surface: 'oklch(1 0 0)', dayInk: 'oklch(0.145 0 0)' },
     ]);
-    expect(calendar.designLanguageDark).toMatchObject({ height: 44, rangeHeight: 44, endpointDiscWidth: '40px' });
+    expect(calendar.designLanguageDark).toMatchObject({
+      height: 44, rangeHeight: 44, endpointShape: [['40px', '40px', '50%'], ['40px', '40px', '50%']],
+      panelShape: { borderRadius: '4px', borderTopWidth: '0px', padding: '8px 0px' },
+    });
+
+    const reference = document.createElement('span');
+    reference.style.position = 'absolute';
+    reference.style.boxShadow = 'var(--dl-sh-pop)';
+    panel.append(reference);
+    try {
+      const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow === getComputedStyle(reference).boxShadow);
+      expect([shadows.shadcnLight, shadows.shadcnDark]).toEqual([true, true]);
+    } finally {
+      reference.remove();
+    }
+
+    const restoration = {
+      '--vgk-date-range-picker-panel-radius': '4px',
+      '--vgk-date-range-picker-panel-border-width': '0px',
+      '--vgk-date-range-picker-panel-padding': '8px 0px',
+      '--vgk-date-range-picker-panel-shadow': 'var(--vanguard-date-range-picker-legacy-panel-shadow)',
+      '--vgk-date-range-picker-calendar-padding': '0px',
+      '--vgk-date-range-picker-endpoint-inset': '2px',
+      '--vgk-date-range-picker-endpoint-radius': '50%',
+    };
+    reference.style.boxShadow = 'var(--vanguard-date-range-picker-legacy-panel-shadow)';
+    panel.append(reference);
+    for (const [name, value] of Object.entries(restoration)) panel.style.setProperty(name, value);
+    try {
+      const geometry = readPresetStyles(readCalendar);
+      const shadow = readPresetStyles(() => getComputedStyle(panel).boxShadow === getComputedStyle(reference).boxShadow);
+      for (const preset of ['shadcnLight', 'shadcnDark'] as const) {
+        expect(geometry[preset]).toMatchObject({
+          endpointShape: [['28px', '28px', '50%'], ['28px', '28px', '50%']],
+          panelShape: { borderRadius: '4px', borderTopWidth: '0px', padding: '8px 0px' },
+          calendarInset: '0px',
+        });
+        expect(shadow[preset]).toBe(true);
+      }
+    } finally {
+      for (const name of Object.keys(restoration)) panel.style.removeProperty(name);
+      reference.remove();
+    }
 
     for (const [name, value] of Object.entries({
       '--fn-bg-surface': '#123456', '--fn-shadow': '#234567', '--fn-fg': '#345678',
+      '--fn-divider-gl': '#7b8190',
       '--fn-bg-cta': '#6789ab', '--fn-bg-cta-fg': '#789abc', '--fn-fg-cta': '#89abcd',
     })) panel.style.setProperty(name, value);
     const hosted = {
@@ -180,6 +236,7 @@ export const HostlessCalendarPaint: Story = {
     const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow);
     expect(shadows.shadcnLight).toBe(shadows.designLanguageLight);
     expect(shadows.shadcnDark).toBe(shadows.designLanguageDark);
+    expect(readPresetStyles(() => getComputedStyle(panel).borderTopColor).shadcnDark).toBe('rgb(123, 129, 144)');
     expect(readPresetStyles(readCalendar).shadcnDark).toMatchObject({
       surface: 'rgb(18, 52, 86)',
       dayInk: 'rgb(52, 86, 120)',

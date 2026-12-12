@@ -818,6 +818,13 @@
     --vgk-tabs-label-size: 0.875rem;
     --vgk-tabs-label-line-height: 1.25rem;
     --vgk-tabs-selected-shadow: var(--dl-sh-card);
+    --vgk-date-range-picker-panel-radius: var(--dl-r-md);
+    --vgk-date-range-picker-panel-border-width: 1px;
+    --vgk-date-range-picker-panel-padding: 0px;
+    --vgk-date-range-picker-panel-shadow: var(--dl-sh-pop);
+    --vgk-date-range-picker-calendar-padding: 12px;
+    --vgk-date-range-picker-endpoint-inset: 0px;
+    --vgk-date-range-picker-endpoint-radius: var(--dl-r-md);
     --vgk-date-calendar-day-size: 32px;
     --vgk-date-calendar-day-radius: var(--dl-r-md);
     --vgk-date-calendar-day-ink: var(--dl-fg);
