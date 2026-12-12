@@ -87,13 +87,20 @@ export const PresetRing: Story = {
       off: ['16px', '16px', '1px', 'solid'],
       on: ['16px', '16px', '1px', 'solid'],
       dot: true,
-      themed: baseline.themed,
     };
     expect(readPresetStyles(current)).toEqual({
       designLanguageLight: { ...baseline, offColor: 'rgb(38, 51, 73)' },
       designLanguageDark: { ...baseline, offColor: 'rgb(246, 249, 252)' },
-      shadcnLight: { ...shadcn, offColor: 'oklch(0.922 0 0)' },
-      shadcnDark: { ...shadcn, offColor: 'oklch(1 0 0 / 0.15)' },
+      shadcnLight: {
+        ...shadcn,
+        offColor: 'oklab(0.590803 -0.00385411 -0.0234963)',
+        themed: ['oklab(0.31952 -0.0143716 -0.0543552)', 'rgb(101, 67, 33)'],
+      },
+      shadcnDark: {
+        ...shadcn,
+        offColor: 'oklab(0.982758 -0.00168043 -0.00422043 / 0.6175)',
+        themed: ['oklab(0.68297 -0.0115552 -0.033465)', 'rgb(101, 67, 33)'],
+      },
     });
   },
 };

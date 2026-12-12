@@ -178,7 +178,9 @@ export const CheckBoxControl = (
   /**
    * UI: Get Label
    */
-  const labelInk = useIsDefaultVanguardLook()
+  const defaultLook = useIsDefaultVanguardLook();
+  const showMixed = defaultLook && intermediate;
+  const labelInk = defaultLook
     ? disabled
       ? 'var(--n500, var(--vanguard-checkbox-label-muted))'
       : isChecked
@@ -273,6 +275,7 @@ export const CheckBoxControl = (
       // UI SDK part + state attributes (present-or-absent); classes and DOM unchanged.
       data-slot="checkbox"
       data-checked={isChecked ? '' : undefined}
+      data-intermediate={showMixed ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={classNames(
         'vanguard-checkbox-container',
@@ -318,10 +321,10 @@ export const CheckBoxControl = (
           )}
         >
           <CheckBoxIcon
-            isChecked={isChecked}
+            isChecked={isChecked || showMixed}
             intermediate={intermediate}
             size={size}
-            isHovered={isHovered}
+            isHovered={defaultLook && disabled ? false : isHovered}
             hoverMode={hoverMode}
           />
         </div>
