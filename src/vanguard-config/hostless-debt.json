@@ -120,6 +120,7 @@
     "src/core/DateRangePicker/DateRangePickerBase/DateRangePickerBase.tsx :: style :: color :: --p500",
     "src/core/Divider/Divider.scss :: .rc-divider :: border-bottom :: --fn-divider-gl",
     "src/core/Documents/DocumentDisplay/DocumentDisplay.module.scss :: .image :: background-color :: --fn-bg-dark",
+    "src/core/Documents/DocumentDisplay/DocumentDisplay.tsx :: style :: color :: --n500",
     "src/core/Documents/DocumentUpload/DocumentUpload.module.scss :: .button :: background :: --fn-bg-var",
     "src/core/Documents/DocumentUpload/DocumentUpload.module.scss :: .button:hover :: background :: --fn-bg-hov-n-gl",
     "src/core/DragAndDropFile/DragAndDropFile.module.scss :: .dropzone :: border :: --fn-brd-gl",
