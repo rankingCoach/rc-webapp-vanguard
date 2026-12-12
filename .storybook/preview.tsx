@@ -1,5 +1,4 @@
 import type { Preview } from "@storybook/react-vite";
-// import "./theming/direct-channel/direct-channel.scss";
 import "./theming.css";
 // The design-language tokens (default preset) on body[data-design-language], as the library ships them: DL stories need no local copy.
 import "../src/vanguard-config/vanguard-tokens.generated.css";
@@ -7,6 +6,10 @@ import "../src/vanguard-config/vanguard-tokens.generated.css";
 import "../src/styles/mui-compat.scss";
 import { keepMuiCompatLast } from "../src/styles/keep-mui-compat-last";
 import { applyStoryColorScheme } from "./story-color-scheme";
+import { applyHostTheme, DEFAULT_HOST_THEME, hostThemeToolbarItems } from "./rc-host-theme";
+
+// rc-webapp co-brand themes (scripts/refresh-rc-themes.mjs); applied only when picked in the Host theme toolbar.
+const rcThemeCss = import.meta.glob<string>("./rc-themes/*.css", { query: "?raw", import: "default", eager: true });
 import React, { useEffect } from "react";
 import { ModalService } from "../src/core/Modal/ModalService";
 
@@ -71,10 +74,19 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+    hostTheme: {
+      description: "Host co-brand theme (rc-webapp). Stock Storybook is the default every story test runs with.",
+      defaultValue: DEFAULT_HOST_THEME,
+      toolbar: { title: "Host theme", icon: "paintbrush", items: hostThemeToolbarItems, dynamicTitle: true },
+    },
   },
   decorators: [
     (Story: any, context: any) => {
       const theme = context.globals.theme;
+      const hostTheme = context.globals.hostTheme ?? DEFAULT_HOST_THEME;
+      useEffect(() => {
+        applyHostTheme(hostTheme, rcThemeCss[`./rc-themes/${hostTheme}.css`]);
+      }, [hostTheme]);
       // Force light-dark() resolution regardless of the OS preference (and the html attribute the RGB aliases
       // follow), and make the canvas background follow the same theme token.
       useEffect(() => {

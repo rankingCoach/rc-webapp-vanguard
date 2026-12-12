@@ -1,0 +1,4 @@
+[
+  { "id": "direct-channel", "title": "Direct Channel (shipped)", "definition": "direct-channel" },
+  { "id": "direct-channel-dark", "title": "Direct Channel (dark enabled)", "definition": "direct-channel", "generateDark": true }
+]
