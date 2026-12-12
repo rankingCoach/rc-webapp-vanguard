@@ -79,6 +79,7 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             'react/jsx-dev-runtime',
+            'react-dom/server',
             '@emotion/react',
             '@mui/material/ButtonBase',
             '@mui/material/FormControl',
