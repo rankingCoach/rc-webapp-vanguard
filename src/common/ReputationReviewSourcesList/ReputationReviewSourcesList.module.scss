@@ -1,0 +1,47 @@
+@use '@styles/spacings' as *;
+@use '@styles/media-mixins' as *;
+@use '@styles/design-language' as dl;
+
+.row {
+  display: grid;
+  gap: $x3;
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: $x6;
+
+  @include media("<desktop") {
+    grid-template-columns: 1fr;
+  }
+}
+
+.title {
+  margin-bottom: $x2;
+}
+
+.cards-groups {
+  display: flex;
+  flex-direction: column;
+  gap: $x6;
+}
+
+.cards-row {
+  display: grid;
+  gap: $x3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include media("<desktop") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @include dl.design-language {
+    gap: $x2;
+    align-items: start;
+  }
+}
+
+.source-card {
+  min-width: 0;
+
+  @include dl.design-language {
+    height: auto;
+  }
+}
