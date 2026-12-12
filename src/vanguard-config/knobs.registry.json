@@ -2868,7 +2868,8 @@
       "default": "var(--dl-ring)",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1)"
     },
     {
       "id": "modal.headerCloseFill",
