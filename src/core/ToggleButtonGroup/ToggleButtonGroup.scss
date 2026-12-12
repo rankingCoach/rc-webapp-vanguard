@@ -157,12 +157,31 @@
 }
 
 #{$design-language-selector}:where([data-design-language='shadcn']) {
+  .ToggleButtonGroup-container .MuiToggleButton-root[aria-invalid='true'] {
+    --vanguard-toggle-invalid-ring: 0 0 0 3px var(--vgk-field-error-ring-color, transparent);
+  }
+
   .ToggleButtonGroup-container:not(.ToggleButtonGroup-segmented) {
+    .MuiToggleButtonGroup-root {
+      --vanguard-toggle-outline-radius: var(--buttons-border-radius, var(--dl-r-md));
+      border-radius: var(--vanguard-toggle-outline-radius);
+      box-shadow: var(--dl-sh-ctl);
+    }
+
     .MuiToggleButton-root {
-      border-color: var(--fn-brd-gl, var(--dl-line));
+      border-color: var(--fn-brd-gl, var(--vgk-field-border-color));
+
+      &:not(.MuiToggleButtonGroup-firstButton, .MuiToggleButtonGroup-middleButton, .MuiToggleButtonGroup-lastButton) {
+        border-radius: var(--vanguard-toggle-outline-radius);
+      }
 
       &:not(.Mui-selected) {
         color: var(--fn-fg, var(--dl-fg));
+      }
+
+      &:hover:not(.Mui-selected, .Mui-disabled) {
+        background-color: var(--button-default-hover-background-color, var(--dl-tint));
+        color: var(--fn-fg, var(--dl-selected-fg));
       }
 
       &.MuiToggleButton-sizeMedium {
@@ -174,13 +193,17 @@
         line-height: var(--vgk-toggle-button-group-item-line-height, 24.5px);
       }
 
-      &.MuiToggleButton-standard.Mui-selected:not(.Mui-disabled) {
+      &.MuiToggleButton-standard.Mui-selected {
         background-color: var(--dl-tint);
-        color: var(--fn-fg-cta, var(--dl-selected-fg));
+
+        &:not(.Mui-disabled) {
+          color: var(--fn-fg-cta, var(--dl-selected-fg));
+        }
       }
 
       &.Mui-disabled {
         color: var(--fn-fg-light, var(--dl-fg-muted));
+        opacity: 0.5;
       }
 
       [data-slot='icon'] .vg-styled-svg--fill path {
@@ -193,9 +216,37 @@
 
       &:focus-visible:not(.Mui-disabled) {
         outline: 2px solid transparent;
-        box-shadow: var(--dl-ring);
+        box-shadow: var(--vanguard-toggle-invalid-ring, var(--dl-ring));
         z-index: 1;
+
+        &:not([aria-invalid='true']) {
+          border-color: var(--button-muted-focus-outline-color, var(--vgk-field-focus-border-color));
+        }
       }
+
+      &[aria-invalid='true'] {
+        border-color: var(--e500, var(--dl-err-fg));
+      }
+    }
+
+    .MuiToggleButtonGroup-horizontal .MuiToggleButtonGroup-firstButton {
+      border-top-left-radius: var(--vanguard-toggle-outline-radius);
+      border-bottom-left-radius: var(--vanguard-toggle-outline-radius);
+    }
+
+    .MuiToggleButtonGroup-horizontal .MuiToggleButtonGroup-lastButton {
+      border-top-right-radius: var(--vanguard-toggle-outline-radius);
+      border-bottom-right-radius: var(--vanguard-toggle-outline-radius);
+    }
+
+    .MuiToggleButtonGroup-vertical .MuiToggleButtonGroup-firstButton {
+      border-top-left-radius: var(--vanguard-toggle-outline-radius);
+      border-top-right-radius: var(--vanguard-toggle-outline-radius);
+    }
+
+    .MuiToggleButtonGroup-vertical .MuiToggleButtonGroup-lastButton {
+      border-bottom-left-radius: var(--vanguard-toggle-outline-radius);
+      border-bottom-right-radius: var(--vanguard-toggle-outline-radius);
     }
 
     .MuiToggleButtonGroup-horizontal > :is(.MuiToggleButtonGroup-lastButton, .MuiToggleButtonGroup-middleButton) {
@@ -225,10 +276,15 @@
 
     &.Mui-focusVisible {
       outline: $x0_25 solid var(--button-muted-focus-outline-color, transparent);
+
+      &:not(.Mui-disabled) {
+        box-shadow: var(--vanguard-toggle-invalid-ring, var(--vgk-toggle-button-group-focus-ring, none));
+      }
     }
 
     &.Mui-disabled {
       color: var(--button-muted-text-color, var(--dl-fg-muted));
+      opacity: 0.5;
     }
   }
 }
