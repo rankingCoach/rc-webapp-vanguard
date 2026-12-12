@@ -200,13 +200,15 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
   }
 
   :global(.MuiYearCalendar-root) {
-    width: var(--vgk-date-picker-calendar-year-grid-width, 320px);
+    width: min(var(--vgk-date-picker-calendar-year-grid-width, 320px), 100%);
+    // ArrowUp and ArrowDown move three years. Reserve the existing gaps and room for the scrollbar.
+    display: grid;
+    grid-template-columns: repeat(3, min(var(--vgk-date-picker-calendar-year-cell-width, 72px), calc((100% - 60px) / 3)));
   }
 
   :global(.MuiYearCalendar-button),
   :global(.MuiYearCalendar-buttonFiller) {
-    // Year-grid keyboard movement assumes three columns. Leave room for the gaps and a scrollbar.
-    width: var(--vgk-date-picker-calendar-year-cell-width, 72px);
+    width: 100%;
   }
 
   :global(.MuiPickersCalendarHeader-switchViewIcon) {

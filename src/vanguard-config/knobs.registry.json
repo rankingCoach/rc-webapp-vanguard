@@ -8083,7 +8083,7 @@
       "id": "datePicker.calendarYearGridWidth",
       "kind": "token",
       "var": "--vgk-date-picker-calendar-year-grid-width",
-      "description": "Width of the desktop year grid.",
+      "description": "Preferred width of the desktop year grid. Exact legacy year grid also needs datePicker.calendarMinWidth.",
       "classic": "320px",
       "default": "320px",
       "source": {
@@ -8095,7 +8095,7 @@
       "id": "datePicker.calendarYearCellWidth",
       "kind": "token",
       "var": "--vgk-date-picker-calendar-year-cell-width",
-      "description": "Width of each desktop year button and matching filler.",
+      "description": "Preferred width of each desktop year button and matching filler. Exact legacy year grid also needs datePicker.calendarMinWidth.",
       "classic": "72px",
       "default": "72px",
       "source": {
