@@ -46,7 +46,8 @@ body[data-design-language='shadcn'] .screenSizeSelector {
         .MuiToggleButton-root {
             color: var(--fn-fg, var(--dl-fg));
 
-            &:hover {
+            &:hover,
+            &.MuiToggleButtonGroup-grouped:hover:not(.Mui-selected):not(.Mui-disabled) {
                 background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
             }
 
