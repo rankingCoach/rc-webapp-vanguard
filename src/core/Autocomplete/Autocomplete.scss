@@ -29,6 +29,13 @@
     }
   }
 
+  @at-root body[data-design-language='shadcn'] & {
+    .MuiAutocomplete-inputRoot .MuiAutocomplete-input {
+      padding-block: var(--vgk-field-padding-block, 12px) !important;
+      padding-inline-start: var(--vgk-field-padding-inline, 18px) !important;
+    }
+  }
+
   //.vanguard-input {
   //  .MuiOutlinedInput-root {
   //    .MuiOutlinedInput-input {

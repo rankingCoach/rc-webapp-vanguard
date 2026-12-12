@@ -674,10 +674,25 @@
     --vgk-tabs-track-blur: none;
     --vgk-tabs-selected-weight: 500;
     --vgk-tabs-selected-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --vgk-field-radius: var(--dl-r-md);
     --vgk-field-fill: light-dark(transparent, oklch(1 0 0 / 4.5%));
-    --vgk-field-hover-fill: light-dark(transparent, oklch(1 0 0 / 7.5%));
+    --vgk-field-hover-fill: light-dark(transparent, oklch(1 0 0 / 4.5%));
     --vgk-field-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --vgk-field-multiline-radius: var(--dl-r-md);
+    --vgk-field-label-patch-opacity: 100%;
+    --vgk-field-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
+    --vgk-field-focus-border-color: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+    --vgk-field-error-border-color: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+    --vgk-field-focus-ring-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --vgk-field-error-ring-color: light-dark(oklch(0.577 0.245 27.325 / 20%), oklch(0.704 0.191 22.216 / 20%));
+    --vgk-field-ring-width: 3px;
+    --vgk-field-height: 36px;
+    --vgk-field-multiline-min-height: 64px;
+    --vgk-field-font-size: 14px;
+    --vgk-field-line-height: 20px;
+    --vgk-field-padding-block: 4px;
+    --vgk-field-padding-inline: 12px;
+    --vgk-field-placeholder-color: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
     --vgk-radio-button-checked-color: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
     --vgk-radio-button-checked-hover-color: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
   }

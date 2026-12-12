@@ -524,6 +524,22 @@ export type VanguardKnobId =
   | 'field.errorSpread'
   | 'field.multilineRadius'
   | 'field.labelPatchOpacity'
+  | 'field.borderColor'
+  | 'field.hoverBorderColor'
+  | 'field.focusBorderColor'
+  | 'field.errorBorderColor'
+  | 'field.disabledBorderColor'
+  | 'field.focusRingColor'
+  | 'field.errorRingColor'
+  | 'field.ringWidth'
+  | 'field.height'
+  | 'field.smallHeight'
+  | 'field.multilineMinHeight'
+  | 'field.fontSize'
+  | 'field.lineHeight'
+  | 'field.paddingBlock'
+  | 'field.paddingInline'
+  | 'field.placeholderColor'
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
@@ -1041,6 +1057,22 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.errorSpread': '--vgk-field-error-spread',
   'field.multilineRadius': '--vgk-field-multiline-radius',
   'field.labelPatchOpacity': '--vgk-field-label-patch-opacity',
+  'field.borderColor': '--vgk-field-border-color',
+  'field.hoverBorderColor': '--vgk-field-hover-border-color',
+  'field.focusBorderColor': '--vgk-field-focus-border-color',
+  'field.errorBorderColor': '--vgk-field-error-border-color',
+  'field.disabledBorderColor': '--vgk-field-disabled-border-color',
+  'field.focusRingColor': '--vgk-field-focus-ring-color',
+  'field.errorRingColor': '--vgk-field-error-ring-color',
+  'field.ringWidth': '--vgk-field-ring-width',
+  'field.height': '--vgk-field-height',
+  'field.smallHeight': '--vgk-field-small-height',
+  'field.multilineMinHeight': '--vgk-field-multiline-min-height',
+  'field.fontSize': '--vgk-field-font-size',
+  'field.lineHeight': '--vgk-field-line-height',
+  'field.paddingBlock': '--vgk-field-padding-block',
+  'field.paddingInline': '--vgk-field-padding-inline',
+  'field.placeholderColor': '--vgk-field-placeholder-color',
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
