@@ -134,7 +134,7 @@ export const HostlessCards: Story = {
       fill: 'oklch(0.205 0 0)', gradient: true, statsGradient: true, statsInk: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'],
     });
     expect.soft(statsText.map((element) => element.style.color)).toEqual([
-      'var(--fn-fg-on-dark)', 'var(--fn-fg-on-dark)',
+      'var(--fn-fg-on-dark, var(--landing-stats-ink))', 'var(--fn-fg-on-dark, var(--landing-stats-ink))',
     ]);
 
     canvasElement.style.setProperty('--fn-fg-on-dark', 'rgb(141, 218, 183)');

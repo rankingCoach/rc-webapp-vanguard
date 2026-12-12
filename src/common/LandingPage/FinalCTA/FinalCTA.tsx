@@ -51,7 +51,7 @@ export const FinalCTA = (props: FinalCTAProps) => {
           {cta.label}
         </Button>
         {cta.error && (
-          <Text type={TextTypes.textHelp} color="var(--e500)">
+          <Text type={TextTypes.textHelp} color="var(--e500, var(--landing-cta-error-ink))">
             {cta.error}
           </Text>
         )}
