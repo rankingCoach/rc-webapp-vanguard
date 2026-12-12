@@ -52,7 +52,6 @@ export const BaseViteConfig: UserConfig = {
     // cssInjectedByJsPlugin({topExecutionPriority: false}),
     // onVIteBuildEnd(),
     vitePluginAssetAnalyzer(),
-    browserVendorGuards(__dirname),
     // D15: MUI-ported CSS appended last to vanguard.css (default and WordPress builds).
     muiCompatLast(),
     // Licence notices of every bundled npm package (the minifier drops legal comments).
@@ -255,7 +254,7 @@ export const LibraryOnlyConfig: UserConfig = {
   // The asset folder is consumed through the import.meta.glob URL modules (use-dynamic-import); copying it as a
   // public dir shipped every image a second time as an unused raw file.
   publicDir: false,
-  plugins: [lexicalProductionVariant(), deterministicChunkNumbering(), entryFileManifest()],
+  plugins: [browserVendorGuards(__dirname), lexicalProductionVariant(), deterministicChunkNumbering(), entryFileManifest()],
   build: {
     // 5.0 `./common/<Name>` subpaths: every src/common entry module is a lib entry too (most are not in the root
     // graph); scripts/build-subpaths.mjs writes the dist/subpaths/common forwarders from dist/.entry-files.json.

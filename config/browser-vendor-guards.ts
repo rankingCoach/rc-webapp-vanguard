@@ -56,15 +56,18 @@ const guard = (code: string, vendor: Vendor) => {
 };
 
 /** Preserve the browser initialization while letting the built root load without browser globals. */
-export const browserVendorGuards = (root: string): Plugin => {
+export const browserVendorGuards = (root: string, bundle: 'library' | 'wordpress' = 'library'): Plugin => {
   const require = createRequire(resolve(root, 'package.json'));
   const vendorById = new Map<string, Vendor>();
+  const applied = new Map<Vendor, number>();
 
   return {
     name: 'browser-vendor-guards',
     apply: 'build',
     enforce: 'pre',
     buildStart() {
+      vendorById.clear();
+      applied.clear();
       for (const vendor of vendors) {
         const manifest = require.resolve(`${vendor.name}/package.json`);
         const { version } = JSON.parse(readFileSync(manifest, 'utf8'));
@@ -80,8 +83,22 @@ export const browserVendorGuards = (root: string): Plugin => {
       }
     },
     transform(code, id) {
-      const vendor = vendorById.get(id);
-      return vendor ? { code: guard(code, vendor), map: null } : null;
+      const vendor = vendorById.get(normalizePath(id.split(/[?#]/, 1)[0]));
+      if (!vendor) return null;
+      const patched = guard(code, vendor);
+      applied.set(vendor, (applied.get(vendor) ?? 0) + 1);
+      return { code: patched, map: null };
+    },
+    buildEnd(error) {
+      if (error) return;
+      for (const vendor of vendors) {
+        const count = applied.get(vendor) ?? 0;
+        // The WordPress entry reaches Lottie and has no ApexCharts consumers.
+        const expected = bundle === 'library' || vendor.name === 'lottie-web';
+        if (count > 1 || (expected && count !== 1)) {
+          throw new Error(`[browser-vendor-guards] ${vendor.name}@${vendor.version}: expected 1 patch, applied ${count}`);
+        }
+      }
     },
   };
 };

@@ -114,6 +114,8 @@ test('the publish job verifies strict packed declarations before publishing', ()
   const check = workflow.indexOf('run: pnpm run verify:packed-declarations');
   expect(check).toBeGreaterThan(-1);
   expect(workflow.indexOf('run: npm publish')).toBeGreaterThan(check);
+  const verifier = fs.readFileSync(path.join(repo, '.github/scripts/verify-packed-declarations.mjs'), 'utf8');
+  expect(verifier).toContain("'scripts/_dist-root-node.spec.ts'");
 });
 
 // The release runner installs the same tarball into clean default and WordPress consumers.

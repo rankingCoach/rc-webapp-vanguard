@@ -100,6 +100,7 @@ if (process.argv[1] && fs.existsSync(process.argv[1]) && fs.realpathSync(process
       };
       execFileSync(process.execPath, [
         path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', 'scripts/_packed-declarations.spec.ts',
+        'scripts/_dist-root-node.spec.ts',
         '--project', 'scripts', '--maxWorkers=1',
       ], { cwd: root, env: environment, stdio: 'inherit' });
     } finally {
