@@ -4057,8 +4057,7 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
+      "shadcn": "none"
     },
     {
       "id": "button.mutedHoverShadow",
@@ -4069,8 +4068,7 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
+      "shadcn": "none"
     },
     {
       "id": "button.mutedBackdropBlur",
@@ -4095,6 +4093,343 @@
       "shadcn": "none"
     },
     {
+      "id": "button.primaryFill",
+      "kind": "token",
+      "var": "--vgk-button-primary-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-primary-background-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
+    },
+    {
+      "id": "button.primaryHoverFill",
+      "kind": "token",
+      "var": "--vgk-button-primary-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-primary-hover-background-color",
+      "shadcn": "color-mix(in oklab, oklch(0.205 0 0) 90%, transparent)",
+      "shadcnDark": "color-mix(in oklab, oklch(0.922 0 0) 90%, transparent)"
+    },
+    {
+      "id": "button.primaryInk",
+      "kind": "token",
+      "var": "--vgk-button-primary-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-primary-text-color",
+      "shadcn": "oklch(0.985 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
+    },
+    {
+      "id": "button.primaryHoverInk",
+      "kind": "token",
+      "var": "--vgk-button-primary-hover-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-primary-hover-text-color",
+      "shadcn": "oklch(0.985 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
+    },
+    {
+      "id": "button.outlineFill",
+      "kind": "token",
+      "var": "--vgk-button-outline-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-background-color",
+      "shadcn": "transparent",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+    },
+    {
+      "id": "button.outlineHoverFill",
+      "kind": "token",
+      "var": "--vgk-button-outline-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 7.5%)"
+    },
+    {
+      "id": "button.outlineInk",
+      "kind": "token",
+      "var": "--vgk-button-outline-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
+    },
+    {
+      "id": "button.outlineHoverInk",
+      "kind": "token",
+      "var": "--vgk-button-outline-hover-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-hover-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
+    },
+    {
+      "id": "button.outlineBorder",
+      "kind": "token",
+      "var": "--vgk-button-outline-border",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-border-color",
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "id": "button.outlineHoverBorder",
+      "kind": "token",
+      "var": "--vgk-button-outline-hover-border",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-hover-border-color",
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "id": "button.outlineFocusBorder",
+      "kind": "token",
+      "var": "--vgk-button-outline-focus-border",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-secondary-focus-border-color",
+      "shadcn": "oklch(0.708 0 0)",
+      "shadcnDark": "oklch(0.556 0 0)"
+    },
+    {
+      "id": "button.outlineShadow",
+      "kind": "token",
+      "var": "--vgk-button-outline-shadow",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "A subtle black shadow in both schemes matches the shadcn outline treatment."
+    },
+    {
+      "id": "button.mutedFill",
+      "kind": "token",
+      "var": "--vgk-button-muted-fill",
+      "classic": "rgba(185, 197, 216, 0.25)",
+      "default": "rgba(185, 197, 216, 0.25)",
+      "dark": "rgba(255, 255, 255, 0.1)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-muted-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
+    },
+    {
+      "id": "button.mutedHoverFill",
+      "kind": "token",
+      "var": "--vgk-button-muted-hover-fill",
+      "classic": "rgba(185, 197, 216, 0.16)",
+      "default": "rgba(185, 197, 216, 0.16)",
+      "dark": "rgba(255, 255, 255, 0.1)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-muted-hover-background-color",
+      "shadcn": "color-mix(in oklab, oklch(0.97 0 0) 80%, transparent)",
+      "shadcnDark": "color-mix(in oklab, oklch(0.269 0 0) 80%, transparent)"
+    },
+    {
+      "id": "button.mutedInk",
+      "kind": "token",
+      "var": "--vgk-button-muted-ink",
+      "classic": "#263349",
+      "default": "#263349",
+      "dark": "#f6f9fc",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-muted-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
+    },
+    {
+      "id": "button.linkInk",
+      "kind": "token",
+      "var": "--vgk-button-link-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-default-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
+    },
+    {
+      "id": "button.linkHoverInk",
+      "kind": "token",
+      "var": "--vgk-button-link-hover-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-default-hover-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
+    },
+    {
+      "id": "button.ghostInk",
+      "kind": "token",
+      "var": "--vgk-button-ghost-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
+    },
+    {
+      "id": "button.ghostHoverFill",
+      "kind": "token",
+      "var": "--vgk-button-ghost-hover-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "cobrandVar": "--button-default-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
+    },
+    {
+      "id": "button.mediumHeight",
+      "kind": "token",
+      "var": "--vgk-button-medium-height",
+      "classic": "calc(2 * var(--padding-y) + var(--label-height))",
+      "default": "calc(2 * var(--padding-y) + var(--label-height))",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "2.25rem"
+    },
+    {
+      "id": "button.smallHeight",
+      "kind": "token",
+      "var": "--vgk-button-small-height",
+      "classic": "calc(2 * var(--padding-y) + var(--label-height))",
+      "default": "calc(2 * var(--padding-y) + var(--label-height))",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "2rem"
+    },
+    {
+      "id": "button.largeHeight",
+      "kind": "token",
+      "var": "--vgk-button-large-height",
+      "classic": "calc(2 * var(--padding-y) + var(--label-height))",
+      "default": "calc(2 * var(--padding-y) + var(--label-height))",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "2.5rem"
+    },
+    {
+      "id": "button.mediumInlinePadding",
+      "kind": "token",
+      "var": "--vgk-button-medium-inline-padding",
+      "classic": "var(--padding-x)",
+      "default": "var(--padding-x)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "1rem"
+    },
+    {
+      "id": "button.smallInlinePadding",
+      "kind": "token",
+      "var": "--vgk-button-small-inline-padding",
+      "classic": "var(--padding-x)",
+      "default": "var(--padding-x)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "0.75rem"
+    },
+    {
+      "id": "button.largeInlinePadding",
+      "kind": "token",
+      "var": "--vgk-button-large-inline-padding",
+      "classic": "var(--padding-x)",
+      "default": "var(--padding-x)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "1.5rem"
+    },
+    {
+      "id": "button.labelSize",
+      "kind": "token",
+      "var": "--vgk-button-label-size",
+      "classic": "var(--text-size)",
+      "default": "var(--text-size)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "0.875rem"
+    },
+    {
+      "id": "button.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-button-label-line-height",
+      "classic": "calc(var(--label-height) + 7px)",
+      "default": "calc(var(--label-height) + 7px)",
+      "source": {
+        "file": "src/core/Button/Button.module.scss"
+      },
+      "shadcn": "1.25rem"
+    },
+    {
       "id": "menu.paperRadius",
       "kind": "token",
       "var": "--vgk-menu-paper-radius",
@@ -4115,6 +4450,98 @@
         "file": "src/core/Menu/Menu.module.scss"
       },
       "shadcn": "var(--dl-sh-pop)"
+    },
+    {
+      "id": "cardSurfaces.borderStyle",
+      "kind": "token",
+      "var": "--vgk-card-surfaces-border-style",
+      "classic": "none",
+      "default": "none",
+      "source": {
+        "file": "src/common/DashboardCard/DashboardCard.module.scss"
+      },
+      "shadcn": "solid"
+    },
+    {
+      "id": "dashboardCard.radius",
+      "kind": "token",
+      "var": "--vgk-dashboard-card-radius",
+      "classic": "16px",
+      "default": "var(--dl-r-lg)",
+      "source": {
+        "file": "src/common/DashboardCard/DashboardCard.module.scss"
+      },
+      "shadcn": "var(--dl-r-xl)"
+    },
+    {
+      "id": "dashboardCard.borderColor",
+      "kind": "token",
+      "var": "--vgk-dashboard-card-border-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/common/DashboardCard/DashboardCard.module.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
+    },
+    {
+      "id": "hoverableCard.radius",
+      "kind": "token",
+      "var": "--vgk-hoverable-card-radius",
+      "classic": "8px",
+      "default": "8px",
+      "source": {
+        "file": "src/common/HoverableCard/HoverableCard.module.scss"
+      },
+      "shadcn": "var(--dl-r-xl)"
+    },
+    {
+      "id": "hoverableCard.borderColor",
+      "kind": "token",
+      "var": "--vgk-hoverable-card-border-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/common/HoverableCard/HoverableCard.module.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
+    },
+    {
+      "id": "reviewCard.radius",
+      "kind": "token",
+      "var": "--vgk-review-card-radius",
+      "classic": "8px",
+      "default": "var(--dl-r-2xl)",
+      "source": {
+        "file": "src/common/ReviewCard/ReviewCard.module.scss"
+      },
+      "shadcn": "var(--dl-r-xl)"
+    },
+    {
+      "id": "reviewCard.borderColor",
+      "kind": "token",
+      "var": "--vgk-review-card-border-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/common/ReviewCard/ReviewCard.module.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
+    },
+    {
+      "id": "actionBar.borderColor",
+      "kind": "token",
+      "var": "--vgk-action-bar-border-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/ActionBar/ActionBar.module.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
     },
     {
       "id": "actionBar.bottomInset",
@@ -4891,7 +5318,8 @@
       "default": "88%",
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
-      }
+      },
+      "shadcn": "90%"
     },
     {
       "id": "errorModal.maxWidth",

@@ -23,6 +23,12 @@ export interface VanguardProjectConfig {
   components?: VanguardComponentDefaults;
   /** Behaviour flags with no prop of their own. */
   behaviour?: Partial<VanguardBehaviourKnobs>;
+  /**
+   * The provider owns the DOM switch (`body[data-design-language]`): it writes `preset` even over a value the host set
+   * (e.g. rc-webapp's design-language flag) and restores that value on unmount. Default false: a host-set value wins,
+   * the provider never removes or overwrites it, and the context reports the look the host selected.
+   */
+  ownSwitch?: boolean;
 }
 
 /** Identity with types: lets `.vanguard/vanguard.config.ts` be checked against the knobs of the installed version. */

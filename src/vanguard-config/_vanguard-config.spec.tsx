@@ -261,13 +261,16 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(false);
   });
 
-  test('preset -> attribute: default sets it, classic removes it, unmount restores the previous state', () => {
+  test('preset -> attribute: default sets it, classic (owning the switch) removes it, unmount restores the previous state', () => {
     const dl = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
     expect(on()).toBe(true);
     dl.unmount();
     expect(on()).toBe(false);
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
-    const classic = render(<VanguardThemeProvider config={{ preset: 'classic' }}>x</VanguardThemeProvider>);
+    // a host-set attribute is only removed by a provider that owns the switch (W3; (d) below)
+    const classic = render(
+      <VanguardThemeProvider config={{ preset: 'classic', ownSwitch: true }}>x</VanguardThemeProvider>,
+    );
     expect(on()).toBe(false);
     classic.unmount();
     expect(on()).toBe(true);
@@ -378,6 +381,66 @@ describe('preset switch = body[data-design-language]', () => {
     await Promise.resolve();
     stop();
     expect(calls).toEqual(['default', 'classic']);
+  });
+
+  // W3 (real app): a classic provider nested in rc-webapp switched the host's design-language flag off app-wide
+  test('W3 probe (a): a host-set attribute survives a classic provider, mount and unmount', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    const classic = render(
+      <VanguardThemeProvider config={{ preset: 'classic' }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    // CSS shows the host's look, so the context reports it too
+    expect(seen.at(-1)).toBe('default');
+    classic.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+  });
+
+  test('(a) a provider never overwrites a host value: a driving provider keeps a host value as is', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
+    const driver = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
+    driver.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
+  });
+
+  test('(b) only what the provider wrote is restored: its own write goes on unmount, a later host value stays', () => {
+    const a = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    expect(on()).toBe(true);
+    a.unmount();
+    expect(on()).toBe(false);
+    const b = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
+    b.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
+  });
+
+  test('(c) nested providers under a host value do not fight; the last unmount leaves the host state', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    const outer = render(<VanguardThemeProvider config={{ preset: 'classic' }}>o</VanguardThemeProvider>);
+    const inner = render(<VanguardThemeProvider config={{ preset: 'default' }}>i</VanguardThemeProvider>);
+    const innermost = render(<VanguardThemeProvider config={{ preset: 'classic' }}>c</VanguardThemeProvider>);
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    innermost.unmount();
+    inner.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+    outer.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
+  });
+
+  test('(d) ownSwitch: the provider claims the switch over a host value and restores that value on unmount', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
+    const owner = render(
+      <VanguardThemeProvider config={{ preset: 'classic', ownSwitch: true }}>
+        <PresetProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(on()).toBe(false);
+    expect(seen.at(-1)).toBe('classic');
+    owner.unmount();
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
   });
 
   test('value mode still works for another switch (html, attribute value names the preset)', () => {
