@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import postcss from 'postcss';
+import ts from 'typescript5';
 import { describe, expect, test } from 'vitest';
 import { readRegistry, renderAll } from '../../scripts/generate-vanguard-config.mjs';
 import { compileScssFile, repoRoot, stripCssComments } from './_spec-scss';
@@ -402,7 +403,14 @@ const overrides = (o: Entry, b: Entry): boolean => {
  * in the default look, whose var() chain ends in an undefined name, and that no unconditional default-look override for
  * the same subject + property (higher specificity, or same specificity later in the same sheet) resolves.
  */
-const debtOf = (sheets: Sheet[], defs: Map<string, Def[]>, runtime: Set<string>): Map<string, number> => {
+/** A var() read in a product TSX inline style (inline style wins over every sheet rule: no override clears it). */
+type InlineRead = { file: string; prop: string; value: string };
+const debtOf = (
+  sheets: Sheet[],
+  defs: Map<string, Def[]>,
+  runtime: Set<string>,
+  inline: InlineRead[] = [],
+): Map<string, number> => {
   const missing = unresolved(defs, runtime);
   const entries = entriesOf(sheets);
   const resolving = new Map<string, Entry[]>();
@@ -421,6 +429,13 @@ const debtOf = (sheets: Sheet[], defs: Map<string, Def[]>, runtime: Set<string>)
     if (candidates.some((o) => overrides(o, entry))) continue;
     for (const name of names) {
       const key = `${entry.file} :: ${entry.selector} :: ${entry.prop} :: ${name}`;
+      rows.set(key, (rows.get(key) ?? 0) + 1);
+    }
+  }
+  for (const read of inline) {
+    for (const name of missing(read.value, read.file)) {
+      if (name.includes('\u0000')) continue; // a name built at run time: unknown statically
+      const key = `${read.file} :: style :: ${read.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
     }
   }
@@ -465,6 +480,51 @@ describe('hostless fixtures', () => {
       ),
     ).toBe(true);
     expect([`${VGK}x`, `${DL}hi-fill`, '--modal-width', '--card-motion-y'].some((n) => HOST_NAME.test(n))).toBe(false);
+  });
+
+  test('TSX (R1-24 F6): inline style reads are scanned; only writes that reach an element define a name', () => {
+    const source = `
+      const NAME = '--set-ink';
+      const demo = { '--unused-ink': '#fff' };
+      const cast = { '--cast-ink': 'red' } as React.CSSProperties;
+      const used = { '--used-ink': 'red' };
+      const cfg = { shellStyle: { '--shell-ink': 'red' } };
+      const statusMap = { '--fn-bg': 'neutral' };
+      export const A = ({ c }: { c: string }) => (
+        <div style={used} ref={(el) => el?.style.setProperty(NAME, '1')}>
+          <span style={{ color: 'var(--missing-brand-ink)', '--inline-ink': 'red', background: \`var(--fb-ink, \${c})\` }} />
+          <i style={{ borderColor: 'var(--set-ink)', outlineColor: 'var(--unused-ink)' }} />
+        </div>
+      );`;
+    const layout = `export const layoutCss = { '--layout-gap': '8px' };
+      export const Icon = ({ w, tone }: { w?: number; tone: string }) => {
+        const vars: Record<string, string> = {};
+        if (w) vars['--icon-size'] = \`\${w}px\`;
+        return <svg style={{ ...(vars as CSSProperties), fill: \`var(--\${tone})\` }} />;
+      };`;
+    const panel = `import { layoutCss } from './layout';
+      export const P = () => <div style={{ ...layoutCss }} />;`;
+    const tsx = scanTsx([
+      { file: 'src/f.tsx', text: source },
+      { file: 'src/layout.tsx', text: layout },
+      { file: 'src/panel.tsx', text: panel },
+    ]);
+    expect([...tsx.runtime].sort()).toEqual([
+      '--cast-ink',
+      '--icon-size',
+      '--inline-ink',
+      '--layout-gap',
+      '--set-ink',
+      '--shell-ink',
+      '--used-ink',
+    ]);
+    const sheets = [{ file: 'src/s.scss', css: '.x { color: var(--demo-ink); }' }];
+    const rows = debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads);
+    expect([...rows.keys()].sort()).toEqual([
+      'src/f.tsx :: style :: color :: --missing-brand-ink',
+      'src/f.tsx :: style :: outlineColor :: --unused-ink',
+      'src/s.scss :: .x :: color :: --demo-ink',
+    ]);
   });
 
   test('schemes and keywords (R1-24 F5): a dark-only or `initial` definition does not resolve a light read', () => {
@@ -641,19 +701,109 @@ const shippedSheets = (): Sheet[] =>
 
 /** Host theme namespaces: product TS names them as colour keys and token props, never as definitions it owns. */
 const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
-/** Names product TypeScript sets at run time (inline style objects, setProperty), host theme names excluded. */
-const runtimeNames = (): Set<string> => {
-  const out = new Set<string>();
-  for (const file of fs.readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })) {
-    if (!/\.tsx?$/.test(file) || /(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\.|generated/.test(file)) continue;
-    const text = fs.readFileSync(path.join(repoRoot, 'src', file), 'utf8');
-    for (const m of text.matchAll(/(?:['"`](--[\w-]+)['"`]\s*[:\]]|setProperty\(\s*['"`](--[\w-]+))/g)) {
-      const name = m[1] ?? m[2];
-      if (!HOST_NAME.test(name)) out.add(name);
-    }
+/**
+ * Product TS/TSX (R1-24 F6), by AST: custom properties written where they reach an element, and var() reads in inline
+ * styles. A style object = an object literal under a JSX `style` attribute, cast/typed as CSSProperties (as, satisfies,
+ * variable or return type), a `…style`/`…Style` property, or a variable the file passes to `style`. Writes: its `--x`
+ * keys and `setProperty('--x' | CONST)`. Reads: string values with var() in a style object. Host names never count as
+ * writes. Limits [single]: data flow across files and through calls other than a returned typed object is not traced.
+ */
+const scanTsx = (files: { file: string; text: string }[]) => {
+  const runtime = new Set<string>();
+  const reads: InlineRead[] = [];
+  const visitAll = (node: ts.Node, fn: (n: ts.Node) => void) => {
+    fn(node);
+    node.forEachChild((child) => visitAll(child, fn));
+  };
+  const sources = files.map(({ file, text }) => ({
+    file,
+    source: ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX),
+  }));
+  // identifiers any file passes to a JSX `style` (an exported style object reaches elements in another file)
+  const styleIdents = new Set<string>();
+  for (const { source } of sources) {
+    visitAll(source, (node) => {
+      if (ts.isJsxAttribute(node) && node.name.getText(source) === 'style' && node.initializer) {
+        visitAll(node.initializer, (n) => {
+          if (ts.isIdentifier(n)) styleIdents.add(n.text);
+        });
+      }
+    });
   }
-  return out;
+  for (const { file, source } of sources) {
+    const consts = new Map<string, string>();
+    visitAll(source, (node) => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+        if (ts.isStringLiteralLike(node.initializer)) consts.set(node.name.text, node.initializer.text);
+      }
+    });
+    const typedCss = (type: ts.TypeNode | undefined) => !!type && /CSSProperties/.test(type.getText(source));
+    const isStyleObject = (obj: ts.Node): boolean => {
+      for (let node: ts.Node | undefined = obj.parent; node && !ts.isSourceFile(node); node = node.parent) {
+        if (ts.isJsxAttribute(node)) return node.name.getText(source) === 'style';
+        if ((ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) && typedCss(node.type)) return true;
+        if (ts.isPropertyAssignment(node) && /style$/i.test(node.name.getText(source).replace(/['"]/g, '')))
+          return true;
+        if (ts.isVariableDeclaration(node)) {
+          return typedCss(node.type) || (ts.isIdentifier(node.name) && styleIdents.has(node.name.text));
+        }
+        if (ts.isFunctionLike(node)) return typedCss(node.type);
+      }
+      return false;
+    };
+    const stringOf = (expr: ts.Expression): string | null => {
+      if (ts.isStringLiteralLike(expr)) return expr.text;
+      if (ts.isTemplateExpression(expr)) {
+        // a substitution is a run-time value: it stands in as a literal
+        // (inside a var() name it makes the name dynamic: such reads are skipped)
+        return expr.head.text + expr.templateSpans.map((span) => `\u0000${span.literal.text}`).join('');
+      }
+      return null;
+    };
+    visitAll(source, (node) => {
+      if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && isStyleObject(node.parent)) {
+        const key = node.name.getText(source).replace(/^['"`]|['"`]$/g, '');
+        if (key.startsWith('--')) {
+          if (!HOST_NAME.test(key)) runtime.add(key);
+        }
+        const value = stringOf(node.initializer);
+        if (value?.includes('var(')) reads.push({ file, prop: key, value });
+      }
+      // vars['--x'] = … on an object that reaches a style
+      if (
+        ts.isBinaryExpression(node) &&
+        node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        ts.isElementAccessExpression(node.left) &&
+        ts.isIdentifier(node.left.expression) &&
+        styleIdents.has(node.left.expression.text) &&
+        ts.isStringLiteralLike(node.left.argumentExpression) &&
+        node.left.argumentExpression.text.startsWith('--') &&
+        !HOST_NAME.test(node.left.argumentExpression.text)
+      ) {
+        runtime.add(node.left.argumentExpression.text);
+      }
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'setProperty' &&
+        node.arguments[0]
+      ) {
+        const arg = node.arguments[0];
+        const name = ts.isStringLiteralLike(arg) ? arg.text : ts.isIdentifier(arg) ? consts.get(arg.text) : undefined;
+        if (name?.startsWith('--') && !HOST_NAME.test(name)) runtime.add(name);
+      }
+    });
+  }
+  return { runtime, reads };
 };
+
+/** Product TS/TSX files (stories, specs, underscore files and generated code excluded). */
+const productTsx = () =>
+  fs
+    .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\.|generated|\.d\.ts$/.test(f))
+    .filter((f) => !/(^|\/)(stories|test-utils)\//.test(f))
+    .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') }));
 
 let scan: { rows: Map<string, number>; sheets: number } | null = null;
 const realScan = () => {
@@ -663,7 +813,8 @@ const realScan = () => {
     css: renderAll(readRegistry(repoRoot))['src/vanguard-config/vanguard-tokens.generated.css'] as string,
   };
   const sheets = [tokens, ...shippedSheets()];
-  scan = { rows: debtOf(sheets, definitionsOf(sheets), runtimeNames()), sheets: sheets.length };
+  const tsx = scanTsx(productTsx());
+  scan = { rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads), sheets: sheets.length };
   return scan;
 };
 
