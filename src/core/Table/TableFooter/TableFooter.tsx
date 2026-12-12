@@ -6,6 +6,7 @@ import { FooterPagination } from '@vanguard/Table/TableFooter/FooterPagination/F
 import { FooterShowMore } from '@vanguard/Table/TableFooter/FooterShowMore/FooterShowMore';
 import React, { Context, ReactNode, useContext } from 'react';
 
+import { TableSelectionContext } from '../TableSelectionContext';
 import { FooterShowLess } from './FooterShowLess/FooterShowLess';
 import styles from './TableFooter.module.scss';
 
@@ -17,7 +18,9 @@ export interface TableFooterProps {
 export const TableFooter = (props: TableFooterProps) => {
   const { children, provider = TableProvider } = props;
   const context = useContext<TableContextType>(provider);
-  const { data, selection } = context;
+  const { data } = context;
+  const ownSelection = useContext(TableSelectionContext);
+  const selection = provider === TableProvider ? ownSelection : undefined;
   const columns = data?.columns ?? [];
   const columnsCount = columns?.length + (selection ? 1 : 0);
 

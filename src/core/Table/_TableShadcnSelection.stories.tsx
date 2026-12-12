@@ -50,7 +50,7 @@ export const SelectAcrossPages = {
       await expect(canvas.queryByRole('checkbox', { name: 'Select row Zeta' })).not.toBeInTheDocument();
       await userEvent.click(row.closest('[data-slot=checkbox]')!);
       await expect(canvas.getByText('3 of 3 rows selected')).toBeInTheDocument();
-      await userEvent.click(canvas.getByRole('button', { name: 'Previous page' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
       await expect(await canvas.findByRole('checkbox', { name: 'Select row Alpha' })).toBeChecked();
       const search = canvas.getByPlaceholderText('Search');
       await userEvent.fill(search, 'Gamma');

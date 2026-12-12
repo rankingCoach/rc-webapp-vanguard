@@ -8,6 +8,7 @@ import { TableBodyRenderer } from '@vanguard/Table/TableBody/TableBodyRenderer/T
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React, { Context, ReactNode, useContext } from 'react';
 
+import { TableSelectionContext } from '../TableSelectionContext';
 import { UPSELLING_LINKS_DISABLED } from '../../../UPSELLING_LINKS_DISABLED';
 import styles from './TableBody.module.scss';
 
@@ -20,7 +21,9 @@ export type TableBodyProps = {
 export const TableBody = (props: TableBodyProps) => {
   const { provider = TableProvider, hasGreyBody } = props;
   const context = useContext<TableContextType>(provider as Context<any>);
-  const { data, pagination, selection } = context;
+  const { data, pagination } = context;
+  const ownSelection = useContext(TableSelectionContext);
+  const selection = provider === TableProvider ? ownSelection : undefined;
 
   const { blurredCta, blurredMessage, collections = [], replacements, hideBlurredMessage } = data ?? {};
   const columns = data?.columns ?? [];

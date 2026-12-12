@@ -5,6 +5,7 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableColumnProps, TableContextType, TableProvider } from '@vanguard/Table/Table';
 import React, { Context, ReactNode, useContext } from 'react';
 
+import { TableSelectionContext } from '../TableSelectionContext';
 import { FontWeights, Text, TextTypes } from '../../Text/Text';
 import styles from './TableHeader.module.scss';
 
@@ -33,7 +34,9 @@ export const TableHeader = (props: TableHeaderProps) => {
 
   const context = useContext<TableContextType>(provider);
   const defaultLook = useIsDefaultVanguardLook();
-  const { data, sort, onSortToggle, selection } = context;
+  const { data, sort, onSortToggle } = context;
+  const ownSelection = useContext(TableSelectionContext);
+  const selection = provider === TableProvider ? ownSelection : undefined;
   const columns = data?.columns ?? [];
   const options = data?.options ?? {};
   const columnsCount = columns?.length;
