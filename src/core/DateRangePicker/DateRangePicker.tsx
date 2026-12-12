@@ -357,6 +357,8 @@ export const DateRangePicker = (props: DateRangePickerProps) => {
         defaultSet = true;
         publishRange({ startDate, endDate }, 'AUTOMATIC');
       }
+    } else {
+      setStaticRangePickerValue('');
     }
     // no selected data? put today as a default
     if (!leftAbsoluteData.endDate && !leftAbsoluteData.startDate && !defaultSet) {

@@ -168,6 +168,7 @@ describe('DateRangePicker component tests', () => {
     expect(onValueChange).toHaveBeenCalledTimes(2);
     expect(onValueChange).toHaveBeenNthCalledWith(1, { startDate, endDate }, automatic);
     expect(onValueChange).toHaveBeenNthCalledWith(2, { startDate: today, endDate: today }, automatic);
+    expect(appScreen.getByTestId('rangeselector-reference-input')).toHaveValue('');
   });
 
   //
