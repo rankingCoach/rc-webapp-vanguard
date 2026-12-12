@@ -10,7 +10,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import { useThemeDefaultProps } from '../core/_internal/theme-default-props';
 import { useHasDesignLanguageAttribute } from '../helpers/is-design-language';
-import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS } from './knobs.generated';
+import { VANGUARD_PRESET_SWITCH, VANGUARD_PRESETS, type VanguardBehaviourKnobs } from './knobs.generated';
 import registry from './knobs.registry.json';
 import { defineVanguardConfig, resolveVanguardConfig, type VanguardProjectConfig } from './vanguard-config';
 import {
@@ -609,5 +609,67 @@ describe('three presets (1.3 Option A): classic | designLanguage | default (shad
     html({ preset: 'designLanguage' });
     html({ preset: 'classic' });
     expect(seen).toEqual([true, true, false]);
+  });
+});
+
+describe('W3: behaviour and component-default knobs follow the host switch under an explicit preset config', () => {
+  const body = document.body;
+  const BEHAVIOUR = [
+    'flatPage.backLink',
+    'modal.headerIconCircle',
+    'infoBox.toneGlyphOnly',
+    'confirmModal.dangerSolid',
+  ] as const;
+  type Snapshot = { behaviour: Record<string, unknown>; pictureWidth: unknown };
+  let last: Snapshot | undefined;
+  const KnobsProbe = () => {
+    const behaviour = Object.fromEntries(BEHAVIOUR.map((k) => [k, useVanguardBehaviour(k)]));
+    const { pictureWidth } = useComponentDefaults('PageSectionRecommended', {} as { pictureWidth?: number });
+    last = { behaviour, pictureWidth };
+    return null;
+  };
+  const expected = (preset: keyof typeof VANGUARD_PRESETS): Snapshot => ({
+    behaviour: Object.fromEntries(
+      BEHAVIOUR.map((k) => [k, VANGUARD_PRESETS[preset].behaviour[k as keyof VanguardBehaviourKnobs]]),
+    ),
+    pictureWidth: (VANGUARD_PRESETS[preset].components as { PageSectionRecommended?: { pictureWidth?: number } })
+      .PageSectionRecommended?.pictureWidth,
+  });
+  const mount = (config: VanguardProjectConfig) =>
+    render(
+      <VanguardThemeProvider config={config}>
+        <KnobsProbe />
+      </VanguardThemeProvider>,
+    );
+
+  test('the five knobs differ between classic and designLanguage (the test can see a pin)', () => {
+    expect(expected('classic')).not.toEqual(expected('designLanguage'));
+    expect(expected('classic').pictureWidth).toBe(204);
+    expect(expected('designLanguage').pictureWidth).toBeUndefined();
+  });
+
+  test.each([
+    ['', 'designLanguage'],
+    ['shadcn', 'default'],
+    [null, 'classic'],
+  ] as const)('preset classic + host attribute %j -> %s values', (attr, preset) => {
+    if (attr !== null) body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, attr);
+    mount({ preset: 'classic' });
+    expect(last).toEqual(expected(preset));
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(attr);
+  });
+
+  test('host flips the attribute live under preset classic: the knobs follow', async () => {
+    mount({ preset: 'classic' });
+    expect(last).toEqual(expected('classic'));
+    await act(async () => body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, ''));
+    expect(last).toEqual(expected('designLanguage'));
+  });
+
+  test('ownSwitch: the config wins over the host attribute', () => {
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
+    mount({ preset: 'classic', ownSwitch: true });
+    expect(last).toEqual(expected('classic'));
+    expect(body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe(false);
   });
 });
