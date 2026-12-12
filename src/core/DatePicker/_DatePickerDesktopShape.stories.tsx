@@ -130,6 +130,79 @@ export const RestoreLegacyCaptionFont: Story = {
   },
 };
 
+const calendarWithClassicOverride = (declarations: string): Story => ({
+  beforeEach: defaultLookHostless,
+  args: {
+    locale: 'en_US',
+    value: new Date(2026, 4, 15).getTime(),
+    minDate: new Date(2026, 0, 1).getTime(),
+    maxDate: new Date(2031, 11, 31).getTime(),
+  },
+  render: (args) => <div style={{ width: 360 }}><DatePicker {...args} /></div>,
+  play: async ({ canvasElement }) => {
+    const { dialog, paper, calendar } = await openPicker(canvasElement);
+    const fields = within(dialog);
+    const style = document.createElement('style');
+    style.textContent = `
+      @layer vanguard.defaults, vanguard.preset, vanguard.config;
+      @layer vanguard.config { [data-calendar-classic-override] { ${declarations} } }
+    `;
+    document.head.append(style);
+    dialog.setAttribute('data-calendar-classic-override', '');
+    try {
+      await waitFor(() => expect(getComputedStyle(paper).opacity).toBe('1'));
+      const withYearView = fields.getByRole('button', { name: /switch to year view/i });
+      const expectInside = (child: Element, parent: Element) => {
+        const inner = child.getBoundingClientRect();
+        const outer = parent.getBoundingClientRect();
+        expect(inner.left).toBeGreaterThanOrEqual(outer.left - 0.5);
+        expect(inner.right).toBeLessThanOrEqual(outer.right + 0.5);
+        expect(inner.top).toBeGreaterThanOrEqual(outer.top - 0.5);
+        expect(inner.bottom).toBeLessThanOrEqual(outer.bottom + 0.5);
+      };
+      for (const control of [withYearView, fields.getByRole('button', { name: /next month/i }), fields.getByRole('button', { name: /previous month/i })]) {
+        expectInside(control, calendar);
+      }
+      const lastWeek = calendar.querySelector('.MuiDayCalendar-weekContainer:last-child')!;
+      expectInside(lastWeek, calendar);
+
+      await userEvent.click(withYearView);
+      const yearGrid = await fields.findByRole('radiogroup');
+      const years = within(yearGrid).getAllByRole('button');
+      const [first, second, third, below, fifth, sixth] = years;
+      expect(years).toHaveLength(6);
+      for (const year of years) {
+        expectInside(year, yearGrid);
+        expectInside(year, calendar);
+      }
+      const point = (year: HTMLElement) => year.getBoundingClientRect();
+      const firstBox = point(first);
+      for (const [upper, lower] of [[first, below], [second, fifth], [third, sixth]]) {
+        expect(point(upper).top).toBeCloseTo(firstBox.top, 0);
+        expect(point(lower).top).toBeGreaterThan(firstBox.top);
+        expect(point(lower).left).toBeCloseTo(point(upper).left, 0);
+      }
+      await waitFor(() => expect(first).toHaveFocus());
+      await userEvent.keyboard('{ArrowDown}');
+      await waitFor(() => expect(below).toHaveFocus());
+    } finally {
+      dialog.removeAttribute('data-calendar-classic-override');
+      style.remove();
+      await userEvent.keyboard('{Escape}');
+    }
+  },
+});
+
+export const ClassicYearCellWidthAlone = calendarWithClassicOverride('--vgk-date-picker-calendar-year-cell-width: 72px;');
+export const ClassicYearGridWidthAlone = calendarWithClassicOverride('--vgk-date-picker-calendar-year-grid-width: 320px;');
+export const ClassicYearWidthsTogether = calendarWithClassicOverride(`
+  --vgk-date-picker-calendar-year-cell-width: 72px;
+  --vgk-date-picker-calendar-year-grid-width: 320px;
+`);
+export const NarrowYearCellsKeepThreeColumns = calendarWithClassicOverride('--vgk-date-picker-calendar-year-cell-width: 32px;');
+export const ClassicCalendarHeaderPaddingAlone = calendarWithClassicOverride('--vgk-date-picker-calendar-header-padding-inline: 24px 12px;');
+export const ClassicCalendarMaxHeightAlone = calendarWithClassicOverride('--vgk-date-picker-calendar-max-height: 336px;');
+
 export const RestoreLegacyCalendarDimensions: Story = {
   beforeEach: defaultLookHostless,
   args: { locale: 'en_US', value: start.getTime() },
@@ -143,6 +216,7 @@ export const RestoreLegacyCalendarDimensions: Story = {
       @layer vanguard.defaults, vanguard.preset, vanguard.config;
       @layer vanguard.config {
         [data-calendar-dimensions-config] {
+          --vgk-date-picker-calendar-min-width: 320px;
           --vgk-date-picker-calendar-max-height: 336px;
           --vgk-date-picker-calendar-header-padding-inline: 24px 12px;
           --vgk-date-picker-calendar-year-cell-width: 72px;
