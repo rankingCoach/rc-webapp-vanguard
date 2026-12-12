@@ -26,7 +26,7 @@ export const DateRangePickerNavigator = (
   const month = formatLegacy(focused, 'MMMM');
   const year = focused.getFullYear();
 
-  const defaults = getDefaultOptions();
+  const defaults: { weekStartsOn?: number; locale?: { options?: { weekStartsOn?: number } } } = getDefaultOptions();
   const firstDay =
     weekStartsOn ?? locale?.options?.weekStartsOn ?? defaults.weekStartsOn ?? defaults.locale?.options?.weekStartsOn ?? 0;
   const weekdays = weekdaysShortEn();
