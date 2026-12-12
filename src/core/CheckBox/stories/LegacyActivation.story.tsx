@@ -1,6 +1,6 @@
 import React, { type ChangeEvent } from 'react';
 import { expect, fn, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import { CheckBox as WordPressCheckBox } from '../../../index-wordpress';
 import type { Story } from './_CheckBox.default';

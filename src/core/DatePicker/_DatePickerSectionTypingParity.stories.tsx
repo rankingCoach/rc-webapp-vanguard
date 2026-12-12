@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React, { useCallback, useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import { DatePicker as FrozenDatePicker } from './_DatePicker.mui-reference';
 import { DatePickerOwnLegacy as DatePicker } from './_date-picker-own-fixture.reference';

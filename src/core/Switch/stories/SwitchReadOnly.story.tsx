@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, fn, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import { Switch } from '../Switch';
 import type { SwitchStory } from './_Switch.default';

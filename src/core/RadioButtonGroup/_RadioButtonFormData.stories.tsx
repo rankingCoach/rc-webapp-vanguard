@@ -2,7 +2,7 @@ import type { StoryObj } from '@storybook/react-vite';
 import { RadioButton } from '@vanguard/RadioButton/RadioButton';
 import { useState } from 'react';
 import { expect, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { RadioButtonGroup } from './RadioButtonGroup';
 
 export default { title: 'Vanguard/RadioButtonGroup/Native form compatibility' };

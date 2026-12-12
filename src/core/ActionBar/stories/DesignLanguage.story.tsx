@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { page } from 'vitest/browser';
+import { page } from '@test-utils/storybook-browser-events';
 import { ActionBar } from '../ActionBar';
 import type { Story } from './_ActionBar.default';
 

@@ -1,5 +1,5 @@
 import { expect, fn, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import type { NonCancelableChangeDetails } from '../../../primitives/core/change-details';
 import type { Story } from './_Textarea.default';

@@ -1,5 +1,5 @@
 import { expect, fn, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import { type ChangeDetails } from '../../../primitives/core/change-details';
 import { type SwitchStory } from './_Switch.default';

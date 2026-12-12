@@ -1,6 +1,6 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { userEvent as browserUserEvent } from "vitest/browser";
+import { userEvent as browserUserEvent } from "@test-utils/storybook-browser-events";
 import { DateRangePicker } from "./DateRangePicker";
 import { Story } from "./stories/_DateRangePicker.default";
 import { Default as _Default } from "./stories/Default.story";

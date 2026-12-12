@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { RadioButton, RadioData } from "../RadioButton";
 import { within, expect } from "storybook/test";
-import { userEvent as browserUserEvent } from "vitest/browser";
+import { userEvent as browserUserEvent } from "@test-utils/storybook-browser-events";
 import { Story } from "./_RadioButton.default";
 
 export const InteractiveGroup: Story = {

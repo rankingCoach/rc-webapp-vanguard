@@ -1,6 +1,6 @@
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { expect, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 import { ColorPicker } from './ColorPicker';
 import type { Story } from './stories/_ColorPicker.default';

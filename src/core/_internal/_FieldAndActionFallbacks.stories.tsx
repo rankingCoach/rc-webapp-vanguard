@@ -4,7 +4,7 @@ import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { Tag } from '@vanguard/TagList/Tag/Tag';
 import { Textarea } from '@vanguard/Textarea/Textarea';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { InputBase } from './InputBase/InputBase';
 
 export default { title: 'Vanguard/Field and action colour fallbacks' };

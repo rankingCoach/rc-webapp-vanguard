@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TextEditDrawer } from '@vanguard/CustomDrawers/TextEditDrawer/TextEditDrawer';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { ModalFooter } from './ModalFooter/ModalFooter';
 import { ModalHeader } from './Modalheader/ModalHeader';
 

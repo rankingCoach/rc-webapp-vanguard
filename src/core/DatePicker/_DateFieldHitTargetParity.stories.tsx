@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import moment from 'moment';
 import React, { useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { DateFieldReference } from './_DateField.mui-reference';
 import { DateFieldOwn } from './_date-picker-own-fixture.reference';
 
