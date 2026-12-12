@@ -2,12 +2,55 @@ import type { StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Input } from '@vanguard/Input/Input';
 import { Select } from '@vanguard/Select/Select';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 export default { title: 'Vanguard/InputBase/Input and Select states' };
 
 const options = [{ key: 'pear', value: 'pear', title: 'Pear' }];
 const smallShadow = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
+
+type DisabledInputClickArgs = {
+  onAncestorClick: ReturnType<typeof fn>;
+  onInputClick: ReturnType<typeof fn>;
+};
+
+export const DisabledInputInsideClickableRow: StoryObj<DisabledInputClickArgs> = {
+  args: { onAncestorClick: fn(), onInputClick: fn() },
+  render: ({ onAncestorClick, onInputClick }) => (
+    <div onClick={onAncestorClick}>
+      <Input disabled defaultValue="Disabled" onClick={onInputClick} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const { page } = await import('vitest/browser');
+    const input = within(canvasElement).getByDisplayValue('Disabled');
+    expect(input).toBeDisabled();
+    const { body } = document;
+    const previousLook = body.getAttribute('data-design-language');
+    const clicks = [];
+    try {
+      for (const look of ['classic', 'shadcn']) {
+        if (look === 'classic') body.removeAttribute('data-design-language');
+        else body.setAttribute('data-design-language', look);
+        args.onAncestorClick.mockClear();
+        args.onInputClick.mockClear();
+        await page.elementLocator(input).click({ force: true });
+        clicks.push({
+          look,
+          ancestor: args.onAncestorClick.mock.calls.length,
+          input: args.onInputClick.mock.calls.length,
+        });
+      }
+    } finally {
+      if (previousLook === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', previousLook);
+    }
+    expect(clicks).toEqual([
+      { look: 'classic', ancestor: 0, input: 0 },
+      { look: 'shadcn', ancestor: 0, input: 0 },
+    ]);
+  },
+};
 
 export const HostlessDisabledAndInvalid: StoryObj = {
   beforeEach: () => {
@@ -98,7 +141,7 @@ export const HostlessDisabledAndInvalid: StoryObj = {
             opacity: '0.5',
             shadow: smallShadow,
             cursor: 'not-allowed',
-            pointerEvents: kind === 'input' ? 'none' : 'auto',
+            pointerEvents: 'auto',
             edge: inputEdge,
           },
           disabledInvalidEdge: destructive,
