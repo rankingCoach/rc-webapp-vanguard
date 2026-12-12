@@ -149,6 +149,8 @@ export const Avatar = (props: AvatarProps) => {
   const bgColorToDisplay = bgColor ? bgColor : generateColorFromInitials(getNameInitials() ?? []);
   const nameToDisplay = fullName ? fullName : nameInitialsText();
   const textSizeAdjustment = 2 * Math.log1p(nameToDisplay.length);
+  const proportionalSize = textSizeAdjustment ? sizePixels / textSizeAdjustment : sizePixels;
+  const compactInitials = isDefaultLook && size === 'medium' && !showNotifications && !noHover && !fullName;
   return (
     <div
       data-testid={'avatar-name-test-id'}
@@ -157,6 +159,7 @@ export const Avatar = (props: AvatarProps) => {
       className={classNames(
         style.rcAvatar,
         style.rcAvatarName,
+        compactInitials ? style.compactInitials : undefined,
         noHover ? style.noHover : null,
         greyScale ? style.greyScale : undefined,
       )}
@@ -165,6 +168,7 @@ export const Avatar = (props: AvatarProps) => {
         width: sizePixels,
         height: sizePixels,
         borderRadius: '50%',
+        ...(compactInitials && { '--vanguard-avatar-proportional-size': `${proportionalSize}px` }),
       }}
     >
       {showNotifications && (
@@ -176,8 +180,8 @@ export const Avatar = (props: AvatarProps) => {
       )}
       <Text
         type={TextTypes.textHelp}
-        fontSize={textSizeAdjustment ? sizePixels / textSizeAdjustment : sizePixels}
-        fontWeight={FontWeights.bold}
+        fontSize={proportionalSize}
+        fontWeight={compactInitials ? FontWeights.regular : FontWeights.bold}
         color={'--n000'}
         translate={translate}
       >

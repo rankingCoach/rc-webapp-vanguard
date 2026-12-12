@@ -40,13 +40,37 @@ export const OutlineAndNotification: Story = {
 };
 
 export const HostlessInitialsInk: Story = {
-  beforeEach: withoutStorybookTheme,
-  render: () => <Avatar name="Rowan Chen" />,
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previous = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previous === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previous);
+      restoreTheme();
+    };
+  },
+  render: () => (
+    <>
+      <Avatar name="Rowan Chen" />
+      <span data-testid="ink-reference" style={{ color: 'color-mix(in oklab, var(--dl-fg-muted), var(--dl-fg) 12%)' }} />
+    </>
+  ),
   play: ({ canvasElement }) => {
     const initials = within(canvasElement).getByText('RC');
-    const ink = readPresetStyles(() => getComputedStyle(initials).color);
-    expect(ink.shadcnLight).toBe('oklch(0.145 0 0)');
-    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+    const reference = within(canvasElement).getByTestId('ink-reference');
+    const ink = readPresetStyles(() => [getComputedStyle(initials).color, getComputedStyle(reference).color]);
+    for (const [actual, expected] of [ink.shadcnLight, ink.shadcnDark]) expect(actual).toBe(expected);
+
+    const avatar = within(canvasElement).getByTestId('avatar-name-test-id');
+    avatar.style.setProperty('--vgk-avatar-initials-ink', 'var(--dl-fg)');
+    try {
+      const restored = readPresetStyles(() => getComputedStyle(initials).color);
+      expect(restored.shadcnLight).toBe('oklch(0.145 0 0)');
+      expect(restored.shadcnDark).toBe('oklch(0.985 0 0)');
+    } finally {
+      avatar.style.removeProperty('--vgk-avatar-initials-ink');
+    }
 
     const host = within(canvasElement).getByTestId('avatar-name-test-id').parentElement!;
     host.style.setProperty('--n000', '#123456');

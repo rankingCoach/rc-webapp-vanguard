@@ -4383,6 +4383,62 @@
       "shadcn": "var(--dl-accent-on)"
     },
     {
+      "id": "avatar.initialsBorderWidth",
+      "kind": "token",
+      "var": "--vgk-avatar-initials-border-width",
+      "classic": "1px",
+      "default": "1px",
+      "source": {
+        "file": "src/core/Avatar/Avatar.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "avatar.initialsPadding",
+      "kind": "token",
+      "var": "--vgk-avatar-initials-padding",
+      "classic": "8px 7.5px",
+      "default": "8px 7.5px",
+      "source": {
+        "file": "src/core/Avatar/Avatar.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "avatar.initialsSize",
+      "kind": "token",
+      "var": "--vgk-avatar-initials-size",
+      "classic": "var(--vanguard-avatar-proportional-size, 14px)",
+      "default": "var(--vanguard-avatar-proportional-size, 14px)",
+      "source": {
+        "file": "src/core/Avatar/Avatar.module.scss"
+      },
+      "shadcn": "14px",
+      "description": "Size of plain medium Avatar initials. Set initial to use the proportional size again."
+    },
+    {
+      "id": "avatar.initialsWeight",
+      "kind": "token",
+      "var": "--vgk-avatar-initials-weight",
+      "classic": "600",
+      "default": "600",
+      "source": {
+        "file": "src/core/Avatar/Avatar.module.scss"
+      },
+      "shadcn": "400"
+    },
+    {
+      "id": "avatar.initialsInk",
+      "kind": "token",
+      "var": "--vgk-avatar-initials-ink",
+      "classic": "var(--dl-fg)",
+      "default": "var(--dl-fg)",
+      "source": {
+        "file": "src/core/Avatar/Avatar.module.scss"
+      },
+      "shadcn": "color-mix(in oklab, var(--dl-fg-muted), var(--dl-fg) 12%)"
+    },
+    {
       "id": "statusBadge.gap",
       "kind": "token",
       "var": "--vgk-status-badge-gap",
