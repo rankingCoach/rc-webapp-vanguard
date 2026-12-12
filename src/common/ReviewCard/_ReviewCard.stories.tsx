@@ -86,3 +86,33 @@ export const HostlessReviewPaint: Story = {
     expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
   },
 };
+
+export const ExcludedReviewSurfaces: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="reviews">
+      <ReviewCard item={mockReview} canReply={false} theme="compact" />
+      <ReviewCard item={mockReview} canReply={false} theme="no-border" />
+      <ReviewCard item={mockReview} canReply={false} theme="minimal" />
+      <ReviewCard item={mockReview} canReply={false} insideSurfaceCard />
+      <span data-role="surface" style={{ backgroundColor: 'var(--dl-surface)', borderColor: 'var(--dl-line)', boxShadow: 'var(--dl-sh-card)' }} />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const review = within(canvasElement).getByTestId('reviews');
+    const cards = [...review.querySelectorAll(`.${styles.card}`)];
+    const read = () => {
+      const [compact, borderless, minimal, embedded] = cards.map((card) => getComputedStyle(card));
+      const surface = getComputedStyle(review.querySelector('[data-role="surface"]')!);
+      return {
+        actual: [compact.backgroundColor, compact.boxShadow, borderless.backgroundColor, borderless.boxShadow,
+          minimal.backgroundColor, minimal.borderTopColor, minimal.boxShadow, embedded.backgroundColor, embedded.boxShadow],
+        expected: [surface.backgroundColor, surface.boxShadow, surface.backgroundColor, 'none',
+          surface.backgroundColor, surface.borderTopColor, 'none', 'rgba(0, 0, 0, 0)', 'none'],
+      };
+    };
+    const { shadcnLight, shadcnDark } = readPresetStyles(read);
+    expect.soft(shadcnLight.actual).toEqual(shadcnLight.expected);
+    expect.soft(shadcnDark.actual).toEqual(shadcnDark.expected);
+  },
+};
