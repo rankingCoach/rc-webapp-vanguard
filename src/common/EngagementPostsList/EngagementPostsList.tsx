@@ -16,6 +16,7 @@ interface EngagementPostsListSlots {
     disabled?: boolean;
     loading?: boolean;
     testId: string;
+    translate: false;
   };
 }
 
@@ -67,6 +68,7 @@ export const EngagementPostsList = ({ renderList, filter, refresh }: EngagementP
     loading: refresh.loading,
     disabled: refresh.succeeded,
     testId: 'engagement-posts-refresh-button',
+    translate: false as const,
   } : undefined;
 
   return <>{renderList({ filterSlot, aboveListSection, headerRefreshAction })}</>;
