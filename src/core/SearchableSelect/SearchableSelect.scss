@@ -136,7 +136,15 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
   }
 
+  .vanguard-searchable-select-menu .MuiMenu-paper {
+    padding: var(--vgk-searchable-select-paper-padding, 4px 4px 8px);
+  }
+
   .vanguard-searchable-select-menu .MuiMenu-paper .MuiMenu-list {
+    &[role='listbox'] {
+      padding: var(--vgk-searchable-select-list-padding, 4px);
+    }
+
     &::-webkit-scrollbar-thumb {
       background: rc_transparent(--fn-bg-dark, 0.3, var(--dl-fg-muted));
     }
@@ -147,6 +155,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
 
     .MuiMenuItem-root {
+      padding-block: var(--vgk-searchable-select-option-padding-block, 8px);
       --searchable-select-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
       --searchable-select-interaction-fill: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--dl-tint)));
       background: var(--fn-bg-surface, var(--dl-surface));

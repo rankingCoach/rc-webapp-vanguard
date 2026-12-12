@@ -188,3 +188,56 @@ export const DarkCaretPaint: Story = {
     expect(getComputedStyle(caret).fill).toBe('rgb(225, 175, 125)');
   },
 };
+
+export const OpenListShape: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ width: 360 }}>
+      <SearchableSelect
+        options={[
+          ...testOptions,
+          { key: 'described', value: 'described', title: 'Described option', description: 'Additional detail' },
+        ]}
+        value="marvel.com"
+        displaySearchBarMinimumElements={1}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await browserEvents.click(within(canvasElement).getByRole('combobox'));
+    const list = await within(document.body).findByRole('listbox');
+    const paper = list.closest<HTMLElement>('[data-slot=menu-paper]')!;
+    const option = within(list).getByRole('option', { name: 'image.com' });
+    const described = within(list).getByRole('option', { name: /Described option/ });
+    const read = () => ({
+      row: [option.offsetHeight, getComputedStyle(option).padding],
+      inset: [getComputedStyle(paper).padding, getComputedStyle(list).padding],
+      edge: [getComputedStyle(paper).borderRadius, getComputedStyle(paper).borderTopWidth],
+    });
+    const shape = readPresetStyles(read);
+    expect(within(list).getByTestId('search-select-input-search')).toBeInTheDocument();
+    expect(within(list).getByTestId('search-selector-footer-menu')).toBeInTheDocument();
+    const compact = { row: [32, '6px 8px'], inset: ['4px', '0px'], edge: ['8px', '1px'] };
+    expect.soft(shape.shadcnLight).toEqual(compact);
+    expect(shape.shadcnDark).toEqual(compact);
+
+    const describedHeight = readPresetStyles(() => described.offsetHeight);
+    expect(describedHeight.shadcnLight).toBeGreaterThan(32);
+    expect(describedHeight.shadcnDark).toBeGreaterThan(32);
+
+    const restore = {
+      '--vgk-searchable-select-paper-padding': '4px 4px 8px',
+      '--vgk-searchable-select-list-padding': '4px',
+      '--vgk-searchable-select-option-padding-block': '8px',
+    };
+    for (const [name, value] of Object.entries(restore)) paper.style.setProperty(name, value);
+    try {
+      const restored = readPresetStyles(read);
+      const previous = { row: [36, '8px'], inset: ['4px 4px 8px', '4px'], edge: ['8px', '1px'] };
+      expect(restored.shadcnLight).toEqual(previous);
+      expect(restored.shadcnDark).toEqual(previous);
+    } finally {
+      for (const name of Object.keys(restore)) paper.style.removeProperty(name);
+    }
+  },
+};

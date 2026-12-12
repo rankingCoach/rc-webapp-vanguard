@@ -591,6 +591,9 @@
     --vgk-drawer-close-fill: transparent;
     --vgk-drawer-close-hover-fill: var(--dl-tint);
     --vgk-drawer-close-icon-size: 16px;
+    --vgk-searchable-select-paper-padding: 4px;
+    --vgk-searchable-select-list-padding: 0px;
+    --vgk-searchable-select-option-padding-block: 6px;
     --vgk-accordion-summary-padding-block: 16px;
     --vgk-accordion-summary-radius: var(--dl-r-md);
     --vgk-accordion-summary-font-size: 14px;
