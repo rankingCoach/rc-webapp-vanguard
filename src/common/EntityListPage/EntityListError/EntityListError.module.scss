@@ -31,3 +31,9 @@
   gap: $x1;
   margin-top: $x3;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .description {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+}
