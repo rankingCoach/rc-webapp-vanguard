@@ -1,0 +1,16 @@
+.container {
+  position: relative;
+  height: 100%;
+}
+
+.annotation {
+  position: absolute;
+  pointer-events: none;
+}
+
+// Desktop: a zero-width anchor at the line's x; the marker overflows it equally on both sides, i.e. stays centred.
+.annotationDesktop {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
