@@ -982,6 +982,10 @@
       "types": "./dist/subpaths/common/LocationServiceAreasList.d.ts",
       "import": "./dist/subpaths/common/LocationServiceAreasList.js"
     },
+    "./common/LocationSummaryPageHeaderPlaceholder": {
+      "types": "./dist/subpaths/common/LocationSummaryPageHeaderPlaceholder.d.ts",
+      "import": "./dist/subpaths/common/LocationSummaryPageHeaderPlaceholder.js"
+    },
     "./common/MediaCardSkeleton": {
       "types": "./dist/subpaths/common/MediaCardSkeleton.d.ts",
       "import": "./dist/subpaths/common/MediaCardSkeleton.js"
