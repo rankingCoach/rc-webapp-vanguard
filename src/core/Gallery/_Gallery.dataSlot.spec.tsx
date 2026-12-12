@@ -1,4 +1,5 @@
-import { render } from '@test-utils/test-utils';
+import { fireEvent, render, screen } from '@test-utils/test-utils';
+import userEvent from '@testing-library/user-event';
 import { useLazyImage } from '@custom-hooks/useLazyImage';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React from 'react';
@@ -20,6 +21,52 @@ const loadedImage = {
   setIsLazyLoading: vi.fn(),
   setIsLazyError: vi.fn(),
 };
+
+describe('Gallery media action click ownership', () => {
+  it('uses the action callback for the icon without a handler, as in 4.x', () => {
+    vi.mocked(useLazyImage).mockReturnValue(loadedImage);
+    const callback = vi.fn();
+    const icon = <button type="button" aria-label="Download icon" />;
+    render(<GalleryMediaItem mediaItem={mediaItem} actions={[{ callback, text: 'Download', icon }]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download icon' }));
+    expect(callback.mock.calls).toEqual([[mediaItem]]);
+  });
+
+  it('keeps caller-owned clicks separate and activates the action label once per key', async () => {
+    vi.mocked(useLazyImage).mockReturnValue(loadedImage);
+    const user = userEvent.setup();
+    const callback = vi.fn();
+    const onClick = vi.fn();
+    const onOuterClick = vi.fn();
+    const icon = (
+      <span>
+        <button type="button" aria-label="Download icon" onClick={onClick} />
+      </span>
+    );
+    render(
+      <div onClick={onOuterClick}>
+        <GalleryMediaItem mediaItem={mediaItem} actions={[{ callback, text: 'Download', icon }]} />
+      </div>,
+    );
+
+    const iconButton = screen.getByRole('button', { name: 'Download icon' });
+    const label = screen.getByRole('button', { name: 'Download' });
+    expect(iconButton.parentElement?.closest('[role="button"]')).toBeNull();
+    expect(label.contains(iconButton)).toBe(false);
+    await user.click(iconButton);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onOuterClick).toHaveBeenCalledTimes(1);
+    expect(callback).not.toHaveBeenCalled();
+
+    label.focus();
+    await user.keyboard('{Enter}');
+    expect(callback.mock.calls).toEqual([[mediaItem]]);
+    await user.keyboard(' ');
+    expect(callback.mock.calls).toEqual([[mediaItem], [mediaItem]]);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('Gallery data-slot contract', () => {
   it('slots the gallery consumer root, container and item wrapper', () => {
