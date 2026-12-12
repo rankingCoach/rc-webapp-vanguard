@@ -1,0 +1,28 @@
+@use '@styles/spacings' as *;
+
+// The invite and the settings page both use their surface's own text colour.
+.toggle {
+  gap: $x0_5;
+  padding: $x0_5;
+  border: $x0_125 solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: $x1_5;
+
+  :global([data-slot="toggle-button"]) {
+    margin: 0 !important;
+    border: none !important;
+    border-radius: $x1 !important;
+    padding: $x0_5 $x1_5;
+    color: inherit;
+    text-transform: none;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+
+    &:global([data-pressed]),
+    &:global([data-pressed]):hover {
+      color: inherit;
+      background: color-mix(in srgb, currentColor 24%, transparent);
+    }
+  }
+}
