@@ -106,7 +106,7 @@ const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme =>
   let scheme: Scheme = 'both';
   const fromSelector = selector ? SCHEME_IN_SELECTOR.exec(selector)?.[1] : undefined;
   if (fromSelector) scheme = fromSelector as Scheme;
-  for (let node = decl.parent?.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
+  for (let node: postcss.Node | undefined = decl.parent?.parent; node && node.type !== 'root'; node = node.parent) {
     if (node.type !== 'atrule' || (node as postcss.AtRule).name === 'layer') continue;
     const m = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec((node as postcss.AtRule).params.trim());
     if (!m) return 'conditional';
@@ -136,9 +136,9 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
     const add = (name: string, def: Def) => defs.set(name, [...(defs.get(name) ?? []), def]);
     const ast = postcss.parse(stripCssComments(css));
     ast.walkAtRules('property', (rule) => {
-      rule.walkDecls('initial-value', (decl) =>
-        add(rule.params.trim(), { value: decl.value, file: null, scheme: 'both' }),
-      );
+      rule.walkDecls('initial-value', (decl) => {
+        add(rule.params.trim(), { value: decl.value, file: null, scheme: 'both' });
+      });
     });
     ast.walkDecls((decl) => {
       if (!decl.prop.startsWith('--')) return;
@@ -575,7 +575,7 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
       if (!rule) return;
       let conditional = false;
       let keyframes: string | undefined;
-      for (let node = rule.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
+      for (let node: postcss.Node | undefined = rule.parent; node && node.type !== 'root'; node = node.parent) {
         if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
         if (node.type === 'atrule' && /keyframes$/i.test((node as postcss.AtRule).name))
           keyframes ??= (node as postcss.AtRule).params.trim();
