@@ -1,0 +1,15 @@
+@import "@styles/spacings";
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.number-indicator {
+  border-radius: 50%;
+  background: var(--n100, ButtonFace);
+  padding: 2px 6px;
+  min-width: 26px;
+  text-align: center;
+}
