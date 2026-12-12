@@ -2,12 +2,16 @@ import postcss from 'postcss';
 import registry from '../src/vanguard-config/knobs.registry.json';
 import {
   type Sheet,
+  cascadeWinner,
   conditionsCanOverlap,
   findCobrandOverrides,
   linePart,
   readDeclarations,
   sameElement,
+  selectorLineage,
+  sharesProperty,
   themeVars,
+  withoutSwitch,
 } from './_cobrand-overrides';
 
 const compact = (value: string) => value.trim().replace(/\s+/g, ' ');
@@ -85,14 +89,46 @@ export const prepareRestorations = (sheets: Sheet[]) => {
 
     const appliesToElement = (decl: (typeof declarations)[number]) =>
       conditionsCanOverlap(decl.conditions, target.conditions) && sameElement(decl.target, target.target);
-    const aliases = declarations.filter(
-      (decl) => decl.selector !== defaultRoot && decl.property.startsWith('--') && appliesToElement(decl),
-    );
-
-    const paint = (setting?: string) => {
+    const paintRules = declarations.filter((decl) => sharesProperty(decl.property, hit.property));
+    const customProperties = new Map<string, typeof declarations>();
+    for (const declaration of declarations) {
+      if (!declaration.property.startsWith('--') || declaration.selector === defaultRoot) continue;
+      const rules = customProperties.get(declaration.property) ?? [];
+      rules.push(declaration);
+      customProperties.set(declaration.property, rules);
+    }
+    const witnesses = new Map<string, { winner?: (typeof declarations)[number]; scopes: Map<string, string>[] }>();
+    const witness = (selector: string, conditions: string[]) => {
+      const key = JSON.stringify([selector, conditions]);
+      const previous = witnesses.get(key);
+      if (previous) return previous;
+      const { target } = withoutSwitch(selector);
+      const winner = cascadeWinner(paintRules, target, conditions, true);
+      const scopes = selectorLineage(target).map((ancestor) => {
+        const values = new Map<string, string>();
+        for (const [name, rules] of customProperties) {
+          const declaration = cascadeWinner(rules, ancestor, conditions, true);
+          if (declaration) values.set(name, declaration.value);
+        }
+        return values;
+      });
+      const resolved = { winner, scopes };
+      witnesses.set(key, resolved);
+      return resolved;
+    };
+    const paint = (setting?: string, selector = target.selector, conditions = target.conditions) => {
+      const { winner, scopes } = witness(selector, conditions);
+      if (!winner) return undefined;
       const values = inConfig(defaults, knob, setting);
-      for (const alias of aliases) values.set(alias.property, alias.value);
-      const value = substituteCssValue(hit.value, values);
+      for (const scope of scopes) {
+        const specified = new Map([...values, ...scope]);
+        for (const [name, value] of scope) {
+          const computed = substituteCssValue(value, specified, new Set([name]));
+          if (computed === undefined) values.delete(name);
+          else values.set(name, computed);
+        }
+      }
+      const value = substituteCssValue(winner.value, values);
       return value === undefined ? undefined : compact(value);
     };
 
@@ -108,6 +144,20 @@ export const prepareRestorations = (sheets: Sheet[]) => {
       classic = `${width} ${style} ${classic}`;
     }
 
-    return { classic: compact(classic), paint };
+    const blockedStates = (setting: string) =>
+      paintRules
+        .filter(
+          (rule) =>
+            rule.important &&
+            !rule.classicOnly &&
+            rule.selector !== target.selector &&
+            sameElement(target.target, rule.target) &&
+            conditionsCanOverlap(rule.conditions, target.conditions) &&
+            witness(rule.selector, [...rule.conditions, ...target.conditions]).winner === rule &&
+            paint(setting, rule.selector, [...rule.conditions, ...target.conditions]) !== compact(classic),
+        )
+        .map(({ file, selector, property }) => `${file} :: ${selector} :: ${property}`);
+
+    return { classic: compact(classic), paint, blockedStates };
   };
 };
