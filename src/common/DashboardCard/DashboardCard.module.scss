@@ -32,13 +32,20 @@
   // card holds. A flat card stays flat.
   @include design-language {
     --dashboard-card-title-color: var(--fn-fg);
-    border-radius: var(--surface-card-radius, var(--dl-r-lg));
+    border-radius: var(--surface-card-radius, var(--vgk-dashboard-card-radius, 16px));
+    border: 1px var(--vgk-card-surfaces-border-style, none) var(--vgk-dashboard-card-border-color, currentColor);
     box-shadow: var(--dl-sh-card);
     @include card-ground;
 
     &.flat {
       box-shadow: none;
     }
+  }
+
+  body[data-design-language]:where([data-design-language='shadcn']) & {
+    --dashboard-card-title-color: var(--fn-fg, var(--dl-fg));
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+    color: var(--fn-fg, var(--dl-fg));
   }
 }
 

@@ -69,3 +69,19 @@
     @include confirm-danger-action;
   }
 }
+
+#{$design-language-selector}[data-design-language='shadcn'] .confirm-modal .modal-footer.confirm-modal-danger {
+  [data-slot="button"][data-testid="modal-positive-cta_button"]:not(:disabled) {
+    &:is(:hover, :active) {
+      background-color: color-mix(
+        in oklab,
+        var(--confirm-danger-fill) var(--vgk-confirm-modal-danger-hover-weight, 88%),
+        var(--e900, transparent)
+      );
+    }
+
+    &:focus-visible {
+      outline-color: var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor));
+    }
+  }
+}
