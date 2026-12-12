@@ -20,11 +20,61 @@ afterEach(() => {
 });
 
 describe('Modal dialog semantics', () => {
+  test('expanded Modal only claims page modality when the host opts in', async () => {
+    const user = userEvent.setup();
+    const modal = (modalAria: boolean) => (
+      <>
+        <Modal aria-label="Editor" aria-modal={modalAria}><button>Inside editor</button></Modal>
+        <button>Outside editor</button>
+      </>
+    );
+    const { rerender } = render(modal(false));
+    const dialog = appScreen.getByRole('dialog', { name: 'Editor' });
+    expect(dialog).not.toHaveAttribute('aria-modal');
+    appScreen.getByRole('button', { name: 'Inside editor' }).focus();
+    await user.tab();
+    expect(appScreen.getByRole('button', { name: 'Outside editor' })).toHaveFocus();
+
+    rerender(modal(true));
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+  });
+
+  test('compact windows suppress host-provided aria-modal until expanded', () => {
+    const modal = (compact: boolean) => (
+      <ModalPresentation modalId="bam" allowCompact isCompact={compact} stacked={false} active>
+        <Modal fullscreen aria-label="Floating editor" aria-modal />
+      </ModalPresentation>
+    );
+    const { rerender } = render(modal(true));
+    const dialog = appScreen.getByRole('dialog', { name: 'Floating editor' });
+    expect(dialog).not.toHaveAttribute('aria-modal');
+
+    rerender(modal(false));
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+  });
+
+  test('ignores titles hidden by CSS and resolves the remaining heading after a class change', async () => {
+    const { container } = render(
+      <>
+        <style>{'.hide-dialog-title { display: none; }'}</style>
+        <Modal>
+          <div className="hide-dialog-title" data-testid="mobile-title-wrap"><h2>Mobile editor</h2></div>
+          <div data-testid="desktop-title-wrap"><h2>Desktop editor</h2></div>
+        </Modal>
+      </>,
+    );
+    expect(appScreen.getByRole('dialog', { name: 'Desktop editor' })).toBeInTheDocument();
+
+    within(container).getByTestId('mobile-title-wrap').classList.remove('hide-dialog-title');
+    within(container).getByTestId('desktop-title-wrap').style.display = 'none';
+    expect(await appScreen.findByRole('dialog', { name: 'Mobile editor' })).toBeInTheDocument();
+  });
+
   test('names the dialog after its visible header title and updates the relationship when the title changes', async () => {
     const { rerender } = render(<Modal><ModalHeader title="Rename campaign" /></Modal>);
     const dialog = appScreen.getByRole('dialog', { name: 'Rename campaign' });
     const heading = within(dialog).getByRole('heading', { name: 'Rename campaign' });
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).not.toHaveAttribute('aria-modal');
     expect(dialog).toHaveAttribute('aria-labelledby', heading.id);
 
     rerender(<Modal><ModalHeader><h2>Other title</h2></ModalHeader></Modal>);
@@ -37,7 +87,7 @@ describe('Modal dialog semantics', () => {
 
   test('renders exactly one named dialog for a confirmation', () => {
     render(<ConfirmModal title="Delete campaign" message="This cannot be undone." close={vi.fn()} />);
-    expect(appScreen.getByRole('dialog', { name: 'Delete campaign' })).toHaveAttribute('aria-modal', 'true');
+    expect(appScreen.getByRole('dialog', { name: 'Delete campaign' })).not.toHaveAttribute('aria-modal');
     expect(appScreen.getAllByRole('dialog')).toHaveLength(1);
   });
 
@@ -46,7 +96,7 @@ describe('Modal dialog semantics', () => {
     container.innerHTML = renderToString(
       <div>
         <Modal aria-labelledby="custom-title"><h2 id="custom-title">Custom title</h2></Modal>
-        <Modal aria-label="Export report"><p>Body</p></Modal>
+        <Modal aria-label="Export report" aria-modal><p>Body</p></Modal>
       </div>,
     );
     document.body.append(container);
@@ -66,7 +116,7 @@ describe('Modal dialog semantics', () => {
     );
     const outer = appScreen.getByRole('dialog', { name: 'Dialog' });
     const inner = within(outer).getByRole('dialog', { name: 'Nested form' });
-    expect(inner).toHaveAttribute('aria-modal', 'true');
+    expect(inner).not.toHaveAttribute('aria-modal');
     expect(appScreen.getAllByRole('dialog')).toHaveLength(2);
   });
 });
