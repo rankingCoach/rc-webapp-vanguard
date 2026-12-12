@@ -121,6 +121,16 @@ body[data-design-language='shadcn'] .table-head .table-cell {
   }
 }
 
-body[data-design-language='shadcn'] .sort-button:focus-visible {
-  outline: 3px solid var(--fn-brd-cta, var(--dl-ring-color));
+body[data-design-language='shadcn'] .sort-button {
+  min-height: var(--vgk-table-sort-height, 20px);
+  padding: var(--vgk-table-sort-padding, 0);
+  border-radius: var(--vgk-table-sort-radius, 0);
+
+  &:hover {
+    background-color: var(--button-muted-hover-background-color, var(--vgk-table-sort-hover-fill, transparent));
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--fn-brd-cta, var(--dl-ring-color));
+  }
 }

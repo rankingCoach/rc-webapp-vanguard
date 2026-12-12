@@ -707,7 +707,12 @@ export type VanguardKnobId =
   | 'dataTable.rowDividerWidth'
   | 'dataTable.lastRowDividerWidth'
   | 'dataTable.rowHoverFill'
-  | 'dataTable.rowHoverStrength';
+  | 'dataTable.rowHoverStrength'
+  | 'table.sortHeight'
+  | 'table.sortPadding'
+  | 'table.sortRadius'
+  | 'table.sortHoverFill'
+  | 'table.pageActionGap';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1401,6 +1406,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dataTable.lastRowDividerWidth': '--vgk-data-table-last-row-divider-width',
   'dataTable.rowHoverFill': '--vgk-data-table-row-hover-fill',
   'dataTable.rowHoverStrength': '--vgk-data-table-row-hover-strength',
+  'table.sortHeight': '--vgk-table-sort-height',
+  'table.sortPadding': '--vgk-table-sort-padding',
+  'table.sortRadius': '--vgk-table-sort-radius',
+  'table.sortHoverFill': '--vgk-table-sort-hover-fill',
+  'table.pageActionGap': '--vgk-table-page-action-gap',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */

@@ -9,6 +9,18 @@
 }
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='shadcn'] {
+  .page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--vgk-table-page-action-gap, 32px);
+  }
+
+  .page-summary {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
   .link-color {
     color: var(--brand-color, var(--dl-accent));
   }

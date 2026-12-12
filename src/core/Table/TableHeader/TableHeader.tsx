@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { TableColumnProps, TableContextType, TableProvider } from '@vanguard/Table/Table';
@@ -31,6 +32,7 @@ export const TableHeader = (props: TableHeaderProps) => {
   const { children, order = undefined, className = undefined, provider = TableProvider, hasGreyTheme } = props;
 
   const context = useContext<TableContextType>(provider);
+  const defaultLook = useIsDefaultVanguardLook();
   const { data, sort, onSortToggle } = context;
   const columns = data?.columns ?? [];
   const options = data?.options ?? {};
@@ -78,10 +80,10 @@ export const TableHeader = (props: TableHeaderProps) => {
                         onClick={() => onSortToggle?.(item.alias)}
                       >
                         {renderHeaderText(item.text)}
-                        <span className={styles.sortIcon} aria-hidden={true}>
-                          {sortDirection ? (
+                        <span className={styles.sortIcon} aria-hidden={true} data-slot={defaultLook ? 'table-sort-icon' : undefined}>
+                          {sortDirection || defaultLook ? (
                             <Icon type={IconSize.small}>
-                              {sortDirection === 'asc' ? IconNames.arrowUp : IconNames.arrowDown}
+                              {sortDirection === 'asc' ? IconNames.arrowUp : sortDirection === 'desc' ? IconNames.arrowDown : IconNames.sorting}
                             </Icon>
                           ) : null}
                         </span>
