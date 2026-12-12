@@ -80,8 +80,12 @@ const splitTop = (text: string, sep = ','): string[] => {
 
 /** Does one complex selector apply in the default look (attribute present, value = the default value if given)? */
 const selectorInDefault = (one: string): boolean => {
-  if (one.includes(`:not([${ATTR}])`)) return false;
-  for (const m of one.matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
+  // D20: `:not([attr])` and `:not([attr=default])` exclude the default look; `:not([attr=other])` holds in it
+  const negated = new RegExp(`:not\\(\\s*\\[${ATTR}(?:=['"]?([\\w-]*)['"]?)?\\]\\s*\\)`, 'g');
+  for (const m of one.matchAll(negated)) {
+    if (m[1] === undefined || m[1] === DEFAULT_VALUE) return false;
+  }
+  for (const m of one.replace(negated, '').matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
     if (m[1] !== DEFAULT_VALUE) return false;
   }
   return true;
@@ -500,7 +504,8 @@ const parseSelector = (selector: string, local = ''): Parsed => {
   const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
   const last = compounds.at(-1);
   if (!last) return { alternatives: [], pseudoEl: '', spec };
-  const scoped = compounds.slice(0, -1).filter((c) => !GLOBAL_SCOPE.test(c.text));
+  // D20: `:where(body[attr])` is the same global scope as `body[attr]` (classChain unwraps it for definitions too)
+  const scoped = compounds.slice(0, -1).filter((c) => !GLOBAL_SCOPE.test(c.text.replace(/^:where\((.*)\)$/, '$1')));
   // Root/body scope does not narrow the match. MUI-owned wrappers are the component's own structural DOM: kept apart
   // as `structural`, because they narrow nothing only for reads of the same component (`overrides`). An ancestor
   // :is()/:where() holds alternatives: each combination is its own chain.
@@ -951,6 +956,56 @@ describe('hostless fixtures', () => {
     expect(appliesInDefault(`body:not([${ATTR}]) .x`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, body:not([${ATTR}]) .y`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, .y`)).toBe(true);
+  });
+
+  describe('D20 (C1 unit 2): `:not([attr=default])` excludes the default look; `:where(body[attr])` is a global scope', () => {
+    const on = `body[${ATTR}='${DEFAULT_VALUE}']`;
+    const off = `body:not([${ATTR}='${DEFAULT_VALUE}'])`;
+    const f = 'src/k/K.module.scss';
+    const tokens = { file: 'tokens.css', css: `${on} { ${DL}line: red; }` };
+    const rows = (css: string) => {
+      const sheets = [tokens, { file: f, css }];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set(), []).keys()];
+    };
+    const read = `${f} :: .a :: border-bottom :: --h`;
+
+    test('scope: a negated default value never applies; a negated other value does', () => {
+      expect(appliesInDefault(`${off} .x`)).toBe(false);
+      expect(appliesInDefault(`:where(${off}) .x`)).toBe(false);
+      expect(appliesInDefault(`body:not([${ATTR}=other]) .x`)).toBe(true);
+      expect(appliesInDefault(`${off} .x, .y`)).toBe(true);
+    });
+
+    test('positive: a same-specificity `:where(body[attr=default])` override later in the sheet clears the read', () => {
+      expect(
+        rows(
+          `.a { border-bottom: 1px solid var(--h); } :where(${on}) .a { border-bottom: 1px solid var(--h, var(${DL}line)); }`,
+        ),
+      ).toEqual([]);
+    });
+
+    test('negative: an override or a definition under `body:not([attr=default])` does not hold in the default look', () => {
+      expect(rows(`.a { border-bottom: 1px solid var(--h); } ${off} .a { border-bottom: 1px solid red; }`)).toEqual([
+        read,
+      ]);
+      expect(rows(`${off} { --h: red; } .a { border-bottom: 1px solid var(--h); }`)).toEqual([read]);
+      // a read there is not a default-look read
+      expect(rows(`${off} .a { color: var(--h2); }`)).toEqual([]);
+    });
+
+    test('negative: the `:where` override must come later, on the same subject, and resolve', () => {
+      expect(
+        rows(`:where(${on}) .a { border-bottom: 1px solid red; } .a { border-bottom: 1px solid var(--h); }`),
+      ).toEqual([read]);
+      expect(
+        rows(`.a { border-bottom: 1px solid var(--h); } :where(${on}) .b { border-bottom: 1px solid red; }`),
+      ).toEqual([read]);
+      expect(
+        rows(
+          `.a { border-bottom: 1px solid var(--h); } :where(${on}) .a { border-bottom: 1px solid var(--h, var(--host-line)); }`,
+        ),
+      ).toEqual([read, `${f} :: :where(${on}) .a :: border-bottom :: --host-line`]);
+    });
   });
 
   test('global scope: root, body and body[attr] selectors; class selectors are local', () => {
