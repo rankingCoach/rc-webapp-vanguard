@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { resolveVanguardConfig } from '../../vanguard-config/vanguard-config';
+import { VanguardConfigContext } from '../../vanguard-config/vanguard-config-context';
 import { DateRangePicker } from '../DateRangePicker/DateRangePicker';
 import { DatePicker } from './DatePicker';
 
@@ -57,6 +59,9 @@ export const CompactDesktopCalendar: Story = {
       expect(style.day).toEqual([36, 36]);
     }
 
+    paper.style.setProperty('--text-typeface', 'Georgia');
+    expect(getComputedStyle(month).fontFamily).toBe('Georgia');
+
     const previousShape = {
       '--vgk-date-range-picker-panel-padding': '16px',
       '--vgk-date-range-picker-calendar-padding': '0px',
@@ -72,6 +77,7 @@ export const CompactDesktopCalendar: Story = {
       expect(getComputedStyle(day).marginInline).toBe('2px');
     } finally {
       for (const name of Object.keys(previousShape)) paper.style.removeProperty(name);
+      paper.style.removeProperty('--text-typeface');
     }
 
     // May 2026 occupies six weeks. The last row must fit even during the slide.
@@ -88,6 +94,38 @@ export const CompactDesktopCalendar: Story = {
     expect(yearGrid.scrollWidth).toBe(yearGrid.clientWidth);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const RestoreLegacyCaptionFont: Story = {
+  beforeEach: defaultLookHostless,
+  args: { locale: 'en_US', value: start.getTime() },
+  render: (args) => (
+    <VanguardConfigContext.Provider value={resolveVanguardConfig({
+      preset: 'default',
+      behaviour: { 'datePicker.legacyCaptionFont': true },
+    })}>
+      <DatePicker {...args} />
+    </VanguardConfigContext.Provider>
+  ),
+  play: async ({ canvasElement }) => {
+    const { paper, calendar } = await openPicker(canvasElement);
+    const month = calendar.querySelector('.MuiPickersCalendarHeader-label')!;
+    const read = () => {
+      const { fontSize, lineHeight, fontWeight, fontFamily } = getComputedStyle(month);
+      return [fontSize, lineHeight, fontWeight, fontFamily];
+    };
+    const previous = readPresetStyles(read).designLanguageLight;
+    paper.style.setProperty('--text-typeface', 'Georgia');
+    paper.style.setProperty('--vgk-date-picker-calendar-caption-scale', '16px/24px');
+    try {
+      const restored = readPresetStyles(read);
+      expect(restored.shadcnLight).toEqual(previous);
+      expect(restored.shadcnDark).toEqual(previous);
+    } finally {
+      paper.style.removeProperty('--text-typeface');
+      paper.style.removeProperty('--vgk-date-picker-calendar-caption-scale');
+    }
   },
 };
 

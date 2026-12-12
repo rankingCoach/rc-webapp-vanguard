@@ -677,6 +677,7 @@ export type VanguardKnobId =
   | 'datePicker.calendarHeight'
   | 'datePicker.calendarDayGutter'
   | 'datePicker.calendarCaptionScale'
+  | 'datePicker.legacyCaptionFont'
   | 'dateCalendar.daySize'
   | 'dateCalendar.dayRadius'
   | 'dateCalendar.dayInk'
@@ -1643,20 +1644,21 @@ export interface VanguardBehaviourKnobs {
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
   'confirmModal.dangerSolid': boolean;
+  'datePicker.legacyCaptionFont': boolean;
 }
 
 /** The presets' TS part. `designLanguage` (and overlay) components are empty: the in-code defaults are the design-language skin. */
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
   },
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
   },
 } as const;

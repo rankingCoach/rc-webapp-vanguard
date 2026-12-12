@@ -7739,6 +7739,18 @@
       "shadcn": "14px/20px"
     },
     {
+      "id": "datePicker.legacyCaptionFont",
+      "kind": "behaviour",
+      "description": "Use the legacy desktop DatePicker calendar caption font in the default look.",
+      "classic": true,
+      "default": true,
+      "shadcn": false,
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.tsx",
+        "match": "useVanguardBehaviour('datePicker.legacyCaptionFont')"
+      }
+    },
+    {
       "id": "dateCalendar.daySize",
       "kind": "token",
       "var": "--vgk-date-calendar-day-size",
