@@ -1,6 +1,6 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { readPresetStyles } from "@test-utils/storybook-preset-styles";
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import { userEvent as browserUserEvent } from "@test-utils/storybook-browser-events";
 import { DateRangePicker } from "./DateRangePicker";
 import { Story } from "./stories/_DateRangePicker.default";
@@ -104,5 +104,60 @@ export const PresetRangeFill: Story = {
       designLanguageLight: original, designLanguageDark: original,
       shadcnLight: Array(3).fill('oklch(0.97 0 0)'), shadcnDark: Array(3).fill('oklch(0.269 0 0)'),
     });
+  },
+};
+
+export const HostlessCalendarPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <DateRangePicker testId="hostless-range" startDate={new Date(2026, 2, 10)} endDate={new Date(2026, 2, 14)} />
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('hostless-range-left-reference-container'));
+    const panel = await waitFor(() => {
+      const popup = document.querySelector<HTMLElement>('.date-range-picker-dropdown');
+      expect(popup?.querySelector('.rdrInRange')).toBeTruthy();
+      return popup!;
+    });
+    const element = (selector: string) => {
+      const match = panel.querySelector(selector);
+      if (!match) throw new Error(`Missing calendar element: ${selector}`);
+      return match;
+    };
+    const read = () => ({
+      surface: getComputedStyle(panel).backgroundColor,
+      shadow: getComputedStyle(panel).boxShadow !== 'none',
+      calendar: getComputedStyle(element('.rdrCalendarWrapper')).color,
+      endpoint: getComputedStyle(element('.rdrStartEdge'), '::after').backgroundColor,
+      endpointInk: getComputedStyle(element('.rdrStartEdge ~ .rdrDayNumber span')).color,
+      rangeInk: getComputedStyle(element('.rdrInRange ~ .rdrDayNumber span')).color,
+    });
+    const hostless = readPresetStyles(read);
+    expect(hostless.shadcnLight).toEqual({
+      surface: 'oklch(1 0 0)', shadow: true, calendar: 'oklch(0.145 0 0)',
+      endpoint: 'oklch(0.205 0 0)', endpointInk: 'oklch(0.985 0 0)',
+      rangeInk: 'oklch(0.205 0 0)',
+    });
+    expect(hostless.shadcnDark).toEqual({
+      surface: 'oklch(0.205 0 0)', shadow: true, calendar: 'oklch(0.985 0 0)',
+      endpoint: 'oklch(0.922 0 0)', endpointInk: 'oklch(0.205 0 0)',
+      rangeInk: 'oklch(0.985 0 0)',
+    });
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg-surface': '#123456', '--fn-shadow': '#234567', '--fn-fg': '#345678',
+      '--fn-bg-cta': '#6789ab', '--fn-bg-cta-fg': '#789abc', '--fn-fg-cta': '#89abcd',
+    })) panel.style.setProperty(name, value);
+    const hosted = {
+      surface: 'rgb(18, 52, 86)', shadow: true, calendar: 'rgb(52, 86, 120)',
+      endpoint: 'rgb(103, 137, 171)', endpointInk: 'rgb(120, 154, 188)',
+      rangeInk: 'rgb(137, 171, 205)',
+    };
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: hosted, designLanguageDark: hosted, shadcnLight: hosted, shadcnDark: hosted,
+    });
+    const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow);
+    expect(shadows.shadcnLight).toBe(shadows.designLanguageLight);
+    expect(shadows.shadcnDark).toBe(shadows.designLanguageDark);
   },
 };
