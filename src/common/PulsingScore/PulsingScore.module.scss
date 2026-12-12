@@ -74,3 +74,26 @@
     font-size: clamp(1.2rem, 4vw, 1.4rem);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container {
+    color: var(--fn-fg-on-dark, light-dark(var(--dl-fg), var(--dl-background)));
+  }
+
+  @each $state, $channel, $fill in (
+    container --s400-rgb var(--dl-score-excellent),
+    med --w500-rgb var(--dl-score-stable),
+    low --e500-rgb var(--dl-score-bad)
+  ) {
+    .#{$state} {
+      --pulsing-score-host-fill: rgb(var(#{$channel}));
+      --pulsing-score-host-halo: rgba(var(#{$channel}), 0.15);
+      background-color: var(--pulsing-score-host-fill, $fill);
+
+      &::before,
+      &::after {
+        background-color: var(--pulsing-score-host-halo, color-mix(in srgb, $fill 15%, transparent));
+      }
+    }
+  }
+}

@@ -100,3 +100,15 @@ Content placeholder
   box-sizing: border-box;
   display: flex;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .notif-body {
+  background-color: var(--fn-bg-surface, var(--dl-surface));
+
+  &.own {
+    border-top: 3px solid var(--s500, var(--dl-ok-fg));
+  }
+
+  &.competitor {
+    border-top: 3px solid var(--w500, var(--dl-warn-fg));
+  }
+}

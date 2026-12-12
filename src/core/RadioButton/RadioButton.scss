@@ -211,3 +211,47 @@ body[data-design-language]:where([data-design-language='shadcn'])
   .RadioButton-input:not(:checked, :disabled, :focus-visible) ~ .RadioButton-label-text::before {
   box-shadow: var(--dl-sh-field);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .RadioButton-label-text::before {
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .RadioButton.bordered {
+    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .RadioButton.success {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+
+    &:hover {
+      border: $x0_125 solid var(--s400, var(--dl-ok-fg));
+    }
+
+    &.checked {
+      border: $x0_125 solid var(--s500, var(--dl-ok-fg));
+      background-color: var(--s100, var(--dl-ok-soft));
+    }
+  }
+
+  .RadioButton-label-text-success {
+    &::before {
+      background-color: var(--fn-bg-var, var(--dl-surface-variant));
+      border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    }
+
+    &.checked::before {
+      background: rc_transparent(--s500, 0.15, var(--dl-ok-fg));
+    }
+
+    &.checked::after {
+      border-bottom: $x0_25 solid var(--s500, var(--dl-ok-fg));
+      border-right: $x0_25 solid var(--s500, var(--dl-ok-fg));
+    }
+
+    &.disabled::before {
+      border: $x0_125 solid var(--fn-bg-var, var(--dl-surface-variant));
+      background: var(--fn-bg-var, var(--dl-surface-variant));
+    }
+  }
+}
