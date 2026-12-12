@@ -722,6 +722,7 @@ export type VanguardKnobId =
   | 'field.paddingBlock'
   | 'field.paddingInline'
   | 'field.placeholderInk'
+  | 'textarea.editorPaddingBlock'
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
@@ -1499,6 +1500,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.paddingBlock': '--vgk-field-padding-block',
   'field.paddingInline': '--vgk-field-padding-inline',
   'field.placeholderInk': '--vgk-field-placeholder-ink',
+  'textarea.editorPaddingBlock': '--vgk-textarea-editor-padding-block',
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',

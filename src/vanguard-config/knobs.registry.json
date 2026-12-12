@@ -8257,6 +8257,18 @@
       "shadcn": "var(--dl-fg-muted)"
     },
     {
+      "id": "textarea.editorPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-textarea-editor-padding-block",
+      "description": "Block padding of a standard default-look Textarea without a counter, including its highlights backdrop.",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "8px"
+    },
+    {
       "id": "textarea.counterClearance",
       "kind": "token",
       "var": "--vgk-textarea-counter-clearance",
