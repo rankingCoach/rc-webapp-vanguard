@@ -107,7 +107,7 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
             <Text type={TextTypes.textCaption} color="--fn-fg-light">
               Published as
             </Text>
-            <Text type={TextTypes.textCaption} color="--p500" testId={'ListingService_TitlePublishedAs'}>
+            <Text type={TextTypes.textCaption} color="var(--p500, var(--listing-service-account-ink))" testId={'ListingService_TitlePublishedAs'}>
               {publishedAs}
             </Text>
           </div>
@@ -118,7 +118,7 @@ export const ListingServiceTitle = (props: ListingServiceTitleProps) => {
             <Text type={TextTypes.textCaption} color="--fn-fg-light">
               Publishing as
             </Text>
-            <Text type={TextTypes.textCaption} color="--p500" testId={'ListingService_TitlePublishedAs'}>
+            <Text type={TextTypes.textCaption} color="var(--p500, var(--listing-service-account-ink))" testId={'ListingService_TitlePublishedAs'}>
               {publishingAs}
             </Text>
           </div>
