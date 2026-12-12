@@ -124,8 +124,58 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) {
   .search-input {
+    box-sizing: border-box;
+    height: 36px;
+    border-radius: 8px;
+    padding-inline: 12px 4px;
     background-color: var(--fn-bg-surface, var(--dl-surface));
     border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+
+    &:focus-within:not(.input-disabled) {
+      outline: 3px solid var(--fn-fg-light, var(--dl-fg-muted));
+      // The list starts at the frame edge and would cover the lower part of an outer ring.
+      outline-offset: -3px;
+
+      @media (forced-colors: active) {
+        outline-color: Highlight;
+      }
+    }
+
+    :global(.vanguard-input:not(.vanguard-input-grey) .MuiInputBase-root.MuiOutlinedInput-root) {
+      min-height: 0;
+      --vgk-field-fill: transparent;
+      --vgk-field-hover-fill: transparent;
+      --vgk-field-shadow: none;
+      --vgk-field-focus-ring-width: 0px;
+
+      &:global(.Mui-focused) {
+        box-shadow: none;
+        outline: none;
+      }
+
+      :global(.MuiOutlinedInput-input)::placeholder {
+        color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
+      }
+
+      :global([data-slot='icon']) svg path {
+        fill: var(--fn-fg-light, var(--dl-fg-muted));
+      }
+    }
+
+    > [role='button'] {
+      box-sizing: border-box;
+      max-inline-size: 28px;
+      max-block-size: 28px;
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      &:not(.adornment) svg path {
+        fill: var(--fn-fg, var(--dl-fg));
+      }
+    }
 
     &.input-disabled {
       --search-input-host-disabled-fill: rgba(var(--fn-bg-disabled-rgb), 0.05);
@@ -134,6 +184,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
 
     &.dropdown-open {
       border-bottom: none;
+      border-radius: 8px 8px 0 0;
 
       fieldset {
         @include dropdown-divider(var(--fn-fg-cta, var(--dl-accent-strong)));
@@ -146,6 +197,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background-color: var(--fn-bg-surface, var(--dl-surface));
     border: 1px solid var(--fn-brd-gl, var(--dl-line));
     border-top: none;
+    border-radius: 0 0 8px 8px;
     box-shadow: var(--search-input-host-shadow, var(--dl-sh-pop));
   }
 
