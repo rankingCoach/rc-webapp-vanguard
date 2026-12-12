@@ -16,6 +16,10 @@
   "darkFixedSass": {
     "$comment": "Fixed-by-design Sass rows of dark-fixed-colour-debt.json: row (as the gate keys it) -> reason (20+ chars). A row that keeps one colour in both schemes on purpose; a key matching no current row is red. Knobs use `darkFixed: <reason>` instead."
   },
+  "overlays": {
+    "$comment": "Overlay presets: extra knob columns (key = column). A token knob's `<column>` value is declared after the default block, in the defaults layer, under <switch element>[<attribute>='<column>']: the design-language structure (presence rule) stays on, the overlay replaces values. `<column>Dark` pairs it (light-dark(), or scheme-scoped for channels); `<column>DarkFixed` = why a fixed colour paints the same in both schemes. Classic is untouched. Design note: v5/design/shadcn-preset.md.",
+    "shadcn": "shadcn/ui new-york-v4, neutral base (apps/v4 globals.css + registry/new-york-v4/ui); preview with body[data-design-language='shadcn']. Not a TS preset yet (1.3 pending)."
+  },
   "namespaces": {
     "$comment": "CSS custom-property prefixes token knobs may use. strict: every mention of the prefix in src must be a registered knob. Non-strict prefixes (e.g. the design language's --dl-*) may be registered as knobs without renaming, other mentions are allowed.",
     "--vgk-": {
@@ -72,7 +76,8 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "0.5rem"
     },
     {
       "id": "button.cornerShape",
@@ -84,7 +89,8 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-corner-shape"
+      "cobrandVar": "--button-corner-shape",
+      "shadcn": "round"
     },
     {
       "id": "button.letterSpacing",
@@ -94,7 +100,8 @@
       "default": "0.04em",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "shadcn": "normal"
     },
     {
       "id": "button.focusRingWidth",
@@ -104,7 +111,8 @@
       "default": "2px",
       "source": {
         "file": "src/core/Button/_button-props.scss"
-      }
+      },
+      "shadcn": "3px"
     },
     {
       "id": "button.focusRingOffset",
@@ -114,7 +122,8 @@
       "default": "2px",
       "source": {
         "file": "src/core/Button/_button-props.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "button.type",
@@ -217,7 +226,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent:"
-      }
+      },
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "dl.accentFallback",
@@ -241,7 +252,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-fg:"
-      }
+      },
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "dl.fgMuted",
@@ -253,7 +266,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-fg-muted:"
-      }
+      },
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "dl.surfaceVariant",
@@ -265,7 +280,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-surface-variant:"
-      }
+      },
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "dl.surface",
@@ -277,7 +294,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-surface:"
-      }
+      },
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
     },
     {
       "id": "dl.dangerActionHoverBase",
@@ -302,7 +321,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-rgb:"
-      }
+      },
+      "shadcn": "23, 23, 23",
+      "shadcnDark": "229, 229, 229"
     },
     {
       "id": "dl.accentStrongFallback",
@@ -325,7 +346,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-strong:"
-      }
+      },
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "dl.ctlRadius",
@@ -337,7 +360,8 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ctl-radius:"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "var(--buttons-border-radius, 0.5rem)"
     },
     {
       "id": "dl.ctlCorner",
@@ -411,7 +435,9 @@
           "selector": "body[data-design-language] .button.button:hover",
           "property": "background"
         }
-      ]
+      ],
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "dl.tintHov",
@@ -457,7 +483,9 @@
           "selector": "body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover",
           "property": "background-color"
         }
-      ]
+      ],
+      "shadcn": "oklch(0.97 0 0 / 80%)",
+      "shadcnDark": "oklch(0.269 0 0 / 80%)"
     },
     {
       "id": "dl.onDarkSec",
@@ -504,7 +532,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected:"
-      }
+      },
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "dl.selectionInk",
@@ -527,7 +557,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected-fg:"
-      }
+      },
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "dl.selectionPressed",
@@ -550,7 +582,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-selected-press:"
-      }
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(0.371 0 0)"
     },
     {
       "id": "dl.lineFallback",
@@ -573,7 +607,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-line:"
-      }
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
     },
     {
       "id": "dl.hiFallback",
@@ -807,7 +843,9 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-err-fg:"
       },
-      "dark": "#fe6b5e"
+      "dark": "#fe6b5e",
+      "shadcn": "oklch(0.577 0.245 27.325)",
+      "shadcnDark": "oklch(0.704 0.191 22.216)"
     },
     {
       "id": "dl.errSoftBase",
@@ -819,7 +857,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-err-soft-base:"
-      }
+      },
+      "shadcn": "oklch(0.577 0.245 27.325)",
+      "shadcnDark": "oklch(0.704 0.191 22.216)"
     },
     {
       "id": "dl.errThemeColor",
@@ -1108,7 +1148,9 @@
           "property": "box-shadow",
           "restore": "0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"
         }
-      ]
+      ],
+      "shadcn": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "dl.shCtl",
@@ -1119,7 +1161,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl:"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "dl.shCtlHov",
@@ -1130,7 +1174,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-ctl-hov:"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "dl.shField",
@@ -1141,7 +1187,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-field:"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "dl.popShadowColor",
@@ -1176,7 +1224,9 @@
           ],
           "restore": "0 1rem 4rem color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 0.75rem 1.25rem color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 0.5rem 0.5rem color-mix(in srgb, var(--fn-shadow) 8%, transparent)"
         }
-      ]
+      ],
+      "shadcn": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "dl.shCta",
@@ -1187,7 +1237,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-sh-cta:"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "dl.overlayColor",
@@ -1199,7 +1250,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-overlay-color:"
-      }
+      },
+      "shadcn": "oklch(0 0 0)",
+      "shadcnDarkFixed": "shadcn overlay is black at 50% in both schemes"
     },
     {
       "id": "dl.veil",
@@ -1210,7 +1263,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-veil:"
-      }
+      },
+      "shadcn": "color-mix(in srgb, var(--dl-overlay-color) 50%, transparent)"
     },
     {
       "id": "dl.loaderOverlayColor",
@@ -1222,7 +1276,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-loader-overlay-color:"
-      }
+      },
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.145 0 0)"
     },
     {
       "id": "dl.loaderVeil",
@@ -1269,7 +1325,9 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring-gap:"
-      }
+      },
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "dl.ring",
@@ -1280,7 +1338,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring:"
-      }
+      },
+      "shadcn": "0 0 0 3px var(--dl-ring-gap)"
     },
     {
       "id": "dl.ringDark",
@@ -1303,7 +1362,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-xs:"
-      }
+      },
+      "shadcn": "4px"
     },
     {
       "id": "dl.rSm",
@@ -1314,7 +1374,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-sm:"
-      }
+      },
+      "shadcn": "0.375rem"
     },
     {
       "id": "dl.rMd",
@@ -1325,7 +1386,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-md:"
-      }
+      },
+      "shadcn": "0.5rem"
     },
     {
       "id": "dl.rLg",
@@ -1336,7 +1398,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-lg:"
-      }
+      },
+      "shadcn": "0.625rem"
     },
     {
       "id": "dl.rXl",
@@ -1347,7 +1410,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-xl:"
-      }
+      },
+      "shadcn": "0.875rem"
     },
     {
       "id": "dl.r2xl",
@@ -1358,7 +1422,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-r-2xl:"
-      }
+      },
+      "shadcn": "1.125rem"
     },
     {
       "id": "dl.rPill",
@@ -1616,7 +1681,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-skeleton-fill:"
-      }
+      },
+      "shadcn": "var(--dl-tint)"
     },
     {
       "id": "dl.skeletonShadow",
@@ -1627,7 +1693,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-skeleton-shadow:"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "dl.noticeFill",
@@ -1638,7 +1705,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-notice-fill:"
-      }
+      },
+      "shadcn": "var(--dl-surface)"
     },
     {
       "id": "dl.noticeRadius",
@@ -1649,7 +1717,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-notice-radius:"
-      }
+      },
+      "shadcn": "var(--dl-r-lg)"
     },
     {
       "id": "dl.noticeShadow",
@@ -1660,7 +1729,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-notice-shadow:"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "dl.noticeBlur",
@@ -1682,7 +1752,8 @@
       "default": "var(--dl-r-2xl)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "drawer.paperShadow",
@@ -1692,7 +1763,9 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "shadcn": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "drawer.veil",
@@ -1742,7 +1815,8 @@
       "default": "32px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "shadcn": "24px"
     },
     {
       "id": "drawer.closeRadius",
@@ -1753,7 +1827,8 @@
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "2px"
     },
     {
       "id": "drawer.closeFill",
@@ -1764,7 +1839,8 @@
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       },
-      "cobrandVar": "--button-muted-background-color"
+      "cobrandVar": "--button-muted-background-color",
+      "shadcn": "transparent"
     },
     {
       "id": "drawer.closeHoverFill",
@@ -1775,7 +1851,9 @@
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
       },
-      "cobrandVar": "--button-muted-hover-background-color"
+      "cobrandVar": "--button-muted-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "drawer.closeFocusRing",
@@ -1795,7 +1873,8 @@
       "default": "18px",
       "source": {
         "file": "src/core/Drawer/Drawer.module.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "drawer.layoutGap",
@@ -1835,7 +1914,8 @@
       "default": "38%",
       "source": {
         "file": "src/core/Modal/ModalRoot/ModalRoot.scss"
-      }
+      },
+      "shadcn": "50%"
     },
     {
       "id": "modal.border",
@@ -1845,7 +1925,8 @@
       "default": "0",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "1px solid var(--dl-line)"
     },
     {
       "id": "modal.radius",
@@ -1855,7 +1936,8 @@
       "default": "var(--dl-r-2xl)",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "var(--dl-r-lg)"
     },
     {
       "id": "modal.shadow",
@@ -1865,7 +1947,9 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "modal.headerPadding",
@@ -2065,7 +2149,8 @@
       "default": "0.75rem",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
-      }
+      },
+      "shadcn": "0.5rem"
     },
     {
       "id": "modal.footerButtonPaddingX",
@@ -2106,7 +2191,8 @@
       "default": "40px",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
-      }
+      },
+      "shadcn": "36px"
     },
     {
       "id": "modal.footerPhoneGroupDirection",
@@ -2168,7 +2254,9 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "cobrandVar": "--fn-bg-surface"
+      "cobrandVar": "--fn-bg-surface",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.145 0 0)"
     },
     {
       "id": "modal.fullscreenHeaderPadding",
@@ -2278,7 +2366,8 @@
       "default": "700",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      }
+      },
+      "shadcn": "600"
     },
     {
       "id": "modal.headerTitleSize",
@@ -2288,7 +2377,8 @@
       "default": "20px",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      }
+      },
+      "shadcn": "18px"
     },
     {
       "id": "modal.headerTitleLineHeight",
@@ -2298,7 +2388,8 @@
       "default": "28px",
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
-      }
+      },
+      "shadcn": "1"
     },
     {
       "id": "modal.headerTitleColor",
@@ -2310,7 +2401,9 @@
       "source": {
         "file": "src/core/Modal/Modalheader/ModalHeader.scss"
       },
-      "cobrandVar": "--heading-color"
+      "cobrandVar": "--heading-color",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "modal.headerDiscDisplay",
@@ -2484,7 +2577,8 @@
       "default": "32px",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "24px"
     },
     {
       "id": "modal.closeButtonPadding",
@@ -2504,7 +2598,8 @@
       "default": "50%",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "2px"
     },
     {
       "id": "modal.closeButtonBorderWidth",
@@ -2524,7 +2619,8 @@
       "default": "18px",
       "source": {
         "file": "src/core/Modal/Modal.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "modal.closeFocusRing",
@@ -2545,7 +2641,8 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "cobrandVar": "--button-default-background-color"
+      "cobrandVar": "--button-default-background-color",
+      "shadcn": "transparent"
     },
     {
       "id": "modal.headerCloseHoverFill",
@@ -2556,7 +2653,9 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "cobrandVar": "--button-default-hover-background-color"
+      "cobrandVar": "--button-default-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "modal.closeFill",
@@ -2567,7 +2666,8 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "cobrandVar": "--button-muted-background-color"
+      "cobrandVar": "--button-muted-background-color",
+      "shadcn": "transparent"
     },
     {
       "id": "modal.closeHoverFill",
@@ -2578,7 +2678,9 @@
       "source": {
         "file": "src/core/Modal/Modal.scss"
       },
-      "cobrandVar": "--button-muted-hover-background-color"
+      "cobrandVar": "--button-muted-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "modal.footerSecondaryFill",
@@ -2589,7 +2691,9 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "cobrandVar": "--button-default-background-color"
+      "cobrandVar": "--button-default-background-color",
+      "shadcn": "transparent",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
     },
     {
       "id": "modal.footerSecondaryHoverFill",
@@ -2600,7 +2704,9 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "cobrandVar": "--button-default-hover-background-color"
+      "cobrandVar": "--button-default-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "modal.footerSecondaryBorderColor",
@@ -2610,7 +2716,9 @@
       "default": "transparent",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
-      }
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
     },
     {
       "id": "modal.footerSecondaryHoverBorderColor",
@@ -2620,7 +2728,9 @@
       "default": "transparent",
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
-      }
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
     },
     {
       "id": "modal.footerSecondaryColor",
@@ -2632,7 +2742,9 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "cobrandVar": "--button-default-text-color"
+      "cobrandVar": "--button-default-text-color",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "modal.footerSecondaryHoverColor",
@@ -2644,7 +2756,9 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "cobrandVar": "--button-default-hover-text-color"
+      "cobrandVar": "--button-default-hover-text-color",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "modal.headerIconCircle",
@@ -3056,7 +3170,8 @@
       "default": "48px",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "infoBox.padding",
@@ -3076,7 +3191,8 @@
       "default": "0",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "1px"
     },
     {
       "id": "infoBox.radius",
@@ -3116,7 +3232,8 @@
       "default": "var(--dl-notice-blur)",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "infoBox.contentGap",
@@ -3146,7 +3263,8 @@
       "default": "18px",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "infoBox.bodyColumnGap",
@@ -3186,7 +3304,8 @@
       "default": "600",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "infoBox.titleFontSize",
@@ -3218,7 +3337,9 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "infoBox.descriptionColor",
@@ -3230,7 +3351,9 @@
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "infoBox.descriptionFontSize",
@@ -3342,7 +3465,8 @@
       "default": "48px",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "alert.padding",
@@ -3392,7 +3516,8 @@
           "property": "border",
           "restore": "1px solid var(--w500)"
         }
-      ]
+      ],
+      "shadcn": "1px solid var(--dl-line)"
     },
     {
       "id": "alert.radius",
@@ -3422,7 +3547,8 @@
       "default": "var(--dl-notice-blur)",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "alert.iconSize",
@@ -3432,7 +3558,8 @@
       "default": "18px",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "alert.iconOffset",
@@ -3464,7 +3591,9 @@
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "alert.fontSize",
@@ -3578,7 +3707,8 @@
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
       },
-      "cobrandVar": "--n200"
+      "cobrandVar": "--n200",
+      "shadcn": "color-mix(in srgb, var(--dl-accent) 20%, transparent)"
     },
     {
       "id": "progressBar.indicatorColor",
@@ -3599,7 +3729,8 @@
       "default": "6px",
       "source": {
         "file": "src/core/ProgressBar/ProgressBar.module.scss"
-      }
+      },
+      "shadcn": "8px"
     },
     {
       "id": "progressBar.radius",
@@ -3640,7 +3771,8 @@
       "default": "var(--dl-r-sm)",
       "source": {
         "file": "src/core/Skeleton/Skeleton.module.scss"
-      }
+      },
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "skeleton.shadow",
@@ -3670,7 +3802,8 @@
       "default": "0 9px",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "shadcn": "0 8px"
     },
     {
       "id": "tagList.gap",
@@ -3700,7 +3833,9 @@
       "default": "var(--dl-neutral-soft)",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "tagList.labelWeight",
@@ -3710,7 +3845,8 @@
       "default": "600",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "tagList.labelSize",
@@ -3740,7 +3876,9 @@
       "default": "var(--dl-ok-soft)",
       "source": {
         "file": "src/core/TagList/Tag/Tag.scss"
-      }
+      },
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "tagList.primaryInk",
@@ -3758,7 +3896,9 @@
           "selector": "body[data-design-language] .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]",
           "property": "color"
         }
-      ]
+      ],
+      "shadcn": "oklch(0.985 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
     },
     {
       "id": "statusBadge.gap",
@@ -3788,7 +3928,8 @@
       "default": "0 9px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      }
+      },
+      "shadcn": "0 8px"
     },
     {
       "id": "statusBadge.height",
@@ -3808,7 +3949,8 @@
       "default": "600",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "statusBadge.labelSize",
@@ -3849,7 +3991,9 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-default-focus-outline-color"
+      "cobrandVar": "--button-default-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "button.primaryFocusColor",
@@ -3860,7 +4004,9 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-primary-focus-outline-color"
+      "cobrandVar": "--button-primary-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "button.secondaryFocusColor",
@@ -3871,7 +4017,9 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-secondary-focus-outline-color"
+      "cobrandVar": "--button-secondary-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "button.shimmerFocusColor",
@@ -3882,7 +4030,9 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-shimmer-focus-outline-color"
+      "cobrandVar": "--button-shimmer-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "button.mutedFocusColor",
@@ -3893,7 +4043,9 @@
       "source": {
         "file": "src/core/Button/Button.module.scss"
       },
-      "cobrandVar": "--button-muted-focus-outline-color"
+      "cobrandVar": "--button-muted-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "button.mutedShadow",
@@ -3903,7 +4055,9 @@
       "default": "var(--dl-control-shadow)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "button.mutedHoverShadow",
@@ -3913,7 +4067,9 @@
       "default": "var(--dl-control-shadow-hov)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "button.mutedBackdropBlur",
@@ -3923,7 +4079,8 @@
       "default": "12px",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "button.primaryShadow",
@@ -3933,7 +4090,8 @@
       "default": "var(--dl-sh-cta)",
       "source": {
         "file": "src/core/Button/Button.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "menu.paperRadius",
@@ -3943,7 +4101,8 @@
       "default": "var(--dl-r-lg)",
       "source": {
         "file": "src/core/Menu/Menu.module.scss"
-      }
+      },
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "menu.paperShadow",
@@ -3953,7 +4112,8 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/Menu/Menu.module.scss"
-      }
+      },
+      "shadcn": "var(--dl-sh-pop)"
     },
     {
       "id": "actionBar.bottomInset",
@@ -4003,7 +4163,8 @@
       "default": "var(--dl-r-2xl)",
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
-      }
+      },
+      "shadcn": "var(--dl-r-xl)"
     },
     {
       "id": "actionBar.surface",
@@ -4015,7 +4176,9 @@
       "source": {
         "file": "src/core/ActionBar/ActionBar.module.scss"
       },
-      "cobrandVar": "--fn-bg-surface"
+      "cobrandVar": "--fn-bg-surface",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
     },
     {
       "id": "actionBar.shadow",
@@ -4034,7 +4197,9 @@
           "property": "box-shadow",
           "restore": "0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"
         }
-      ]
+      ],
+      "shadcn": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "actionBar.phoneInset",
@@ -4064,7 +4229,8 @@
       "default": "0.75rem",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
+      },
+      "shadcn": "0.5rem"
     },
     {
       "id": "actionBar.buttonPaddingX",
@@ -4105,7 +4271,8 @@
       "default": "40px",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
+      },
+      "shadcn": "36px"
     },
     {
       "id": "actionBar.phoneMessageGap",
@@ -4165,7 +4332,8 @@
       "default": "600",
       "source": {
         "file": "src/core/ActionBar/ActionBarTemplates/ActionBarMessage/ActionBarMessage.module.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "actionBar.titleSize",
@@ -4277,7 +4445,9 @@
       "source": {
         "file": "src/core/Loader/Loader.scss"
       },
-      "cobrandVar": "--fn-bg-surface"
+      "cobrandVar": "--fn-bg-surface",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
     },
     {
       "id": "loader.discShadow",
@@ -4287,7 +4457,9 @@
       "default": "var(--dl-sh-pop)",
       "source": {
         "file": "src/core/Loader/Loader.scss"
-      }
+      },
+      "shadcn": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "loader.ringOffset",
@@ -4529,7 +4701,9 @@
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "loadingModal.titleWeight",
@@ -4611,7 +4785,9 @@
       "source": {
         "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
       },
-      "cobrandVar": "--fn-fg-light"
+      "cobrandVar": "--fn-fg-light",
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "standardModal.maxWidth",
@@ -4653,7 +4829,9 @@
       "source": {
         "file": "src/core/StandardModals/StandardModal.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "standardModal.messageAlign",
@@ -4675,7 +4853,9 @@
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
       },
-      "cobrandVar": "--e500"
+      "cobrandVar": "--e500",
+      "shadcn": "oklch(0.577 0.245 27.325)",
+      "shadcnDark": "oklch(0.704 0.191 22.216 / 60%)"
     },
     {
       "id": "confirmModal.dangerLabel",
@@ -4687,7 +4867,9 @@
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
       },
-      "cobrandVar": "--fn-fg-on-dark"
+      "cobrandVar": "--fn-fg-on-dark",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDarkFixed": "shadcn destructive button label is text-white in both schemes"
     },
     {
       "id": "confirmModal.dangerShadow",
@@ -4697,7 +4879,8 @@
       "default": "none",
       "source": {
         "file": "src/core/StandardModals/ConfirmModal/ConfirmModal.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "confirmModal.dangerHoverWeight",
@@ -5001,7 +5184,9 @@
       "source": {
         "file": "src/core/Charts/Charts.scss"
       },
-      "cobrandVar": "--fn-fg-light"
+      "cobrandVar": "--fn-fg-light",
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "charts.axisLabelSize",
@@ -5022,7 +5207,9 @@
       "source": {
         "file": "src/core/Switch/Switch.scss"
       },
-      "cobrandVar": "--button-primary-background-color"
+      "cobrandVar": "--button-primary-background-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "switch.focusColor",
@@ -5033,7 +5220,9 @@
       "source": {
         "file": "src/core/Switch/Switch.scss"
       },
-      "cobrandVar": "--fn-bg-cta"
+      "cobrandVar": "--fn-bg-cta",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "switch.focusRing",
@@ -5053,7 +5242,8 @@
       "default": "5px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
-      }
+      },
+      "shadcn": "4px"
     },
     {
       "id": "checkBox.largeSize",
@@ -5063,7 +5253,8 @@
       "default": "18px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "checkBox.accent",
@@ -5074,7 +5265,9 @@
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
-      "cobrandVar": "--fn-bg-cta"
+      "cobrandVar": "--fn-bg-cta",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "checkBox.checkedHoverColor",
@@ -5085,7 +5278,9 @@
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
-      "cobrandVar": "--fn-bg-cta-hov"
+      "cobrandVar": "--fn-bg-cta-hov",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "checkBox.borderWidth",
@@ -5095,7 +5290,8 @@
       "default": "2px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
-      }
+      },
+      "shadcn": "1px"
     },
     {
       "id": "checkBox.borderColor",
@@ -5107,7 +5303,9 @@
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
-      "cobrandVar": "--fn-brd-gl"
+      "cobrandVar": "--fn-brd-gl",
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
     },
     {
       "id": "checkBox.radius",
@@ -5117,7 +5315,8 @@
       "default": "5px",
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
-      }
+      },
+      "shadcn": "4px"
     },
     {
       "id": "checkBox.focusRing",
@@ -5138,7 +5337,9 @@
       "source": {
         "file": "src/core/CheckBox/CheckBox.scss"
       },
-      "cobrandVar": "--fn-brd-gl"
+      "cobrandVar": "--fn-brd-gl",
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
     },
     {
       "id": "slider.railFill",
@@ -5149,7 +5350,9 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-var"
+      "cobrandVar": "--fn-bg-var",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "slider.trackFill",
@@ -5262,7 +5465,8 @@
       "default": "20px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "shadcn": "16px"
     },
     {
       "id": "slider.thumbBorderWidth",
@@ -5272,7 +5476,8 @@
       "default": "2px",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "shadcn": "1px"
     },
     {
       "id": "slider.thumbFill",
@@ -5284,7 +5489,9 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "cobrandVar": "--fn-bg-surface"
+      "cobrandVar": "--fn-bg-surface",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDarkFixed": "shadcn slider thumb is bg-white in both schemes"
     },
     {
       "id": "slider.thumbShadow",
@@ -5294,7 +5501,9 @@
       "default": "var(--dl-sh-ctl)",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "shadcn": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "slider.focusRing",
@@ -5304,7 +5513,8 @@
       "default": "var(--dl-ring)",
       "source": {
         "file": "src/core/Slider/Slider.scss"
-      }
+      },
+      "shadcn": "0 0 0 4px var(--dl-ring-gap)"
     },
     {
       "id": "chip.radius",
@@ -5325,7 +5535,9 @@
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       },
-      "cobrandVar": "--fn-brd-gl"
+      "cobrandVar": "--fn-brd-gl",
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
     },
     {
       "id": "chip.outlinedFill",
@@ -5335,7 +5547,8 @@
       "default": "var(--dl-tint)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
-      }
+      },
+      "shadcn": "transparent"
     },
     {
       "id": "chip.filledFill",
@@ -5346,7 +5559,9 @@
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       },
-      "cobrandVar": "--fn-bg-var"
+      "cobrandVar": "--fn-bg-var",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "chip.clickableFill",
@@ -5357,7 +5572,9 @@
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       },
-      "cobrandVar": "--button-muted-background-color"
+      "cobrandVar": "--button-muted-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "chip.clickableShadow",
@@ -5367,7 +5584,8 @@
       "default": "var(--dl-control-shadow)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "chip.clickableBlur",
@@ -5377,7 +5595,8 @@
       "default": "var(--dl-control-blur)",
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "chip.clickableHoverFill",
@@ -5388,7 +5607,9 @@
       "source": {
         "file": "src/core/Chip/Chip.module.scss"
       },
-      "cobrandVar": "--button-muted-hover-background-color"
+      "cobrandVar": "--button-muted-hover-background-color",
+      "shadcn": "oklch(0.97 0 0 / 80%)",
+      "shadcnDark": "oklch(0.269 0 0 / 80%)"
     },
     {
       "id": "chip.focusRing",
@@ -5408,7 +5629,8 @@
       "default": "4px",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
-      }
+      },
+      "shadcn": "0px"
     },
     {
       "id": "toggleButtonGroup.trackFill",
@@ -5419,7 +5641,8 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--button-muted-background-color"
+      "cobrandVar": "--button-muted-background-color",
+      "shadcn": "transparent"
     },
     {
       "id": "toggleButtonGroup.trackShadow",
@@ -5429,7 +5652,9 @@
       "default": "var(--dl-control-shadow)",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "toggleButtonGroup.trackBlur",
@@ -5439,7 +5664,8 @@
       "default": "var(--dl-control-blur)",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "toggleButtonGroup.labelColor",
@@ -5451,7 +5677,9 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--fn-fg-light"
+      "cobrandVar": "--fn-fg-light",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "toggleButtonGroup.hoverFill",
@@ -5462,7 +5690,9 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--button-default-hover-background-color"
+      "cobrandVar": "--button-default-hover-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "toggleButtonGroup.hoverColor",
@@ -5474,7 +5704,9 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "oklch(0.556 0 0)",
+      "shadcnDark": "oklch(0.708 0 0)"
     },
     {
       "id": "toggleButtonGroup.selectedFill",
@@ -5485,7 +5717,9 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--button-muted-inverted-on-dark-background-color"
+      "cobrandVar": "--button-muted-inverted-on-dark-background-color",
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "toggleButtonGroup.selectedColor",
@@ -5496,7 +5730,9 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--button-muted-inverted-on-dark-text-color"
+      "cobrandVar": "--button-muted-inverted-on-dark-text-color",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "toggleButtonGroup.selectedWeight",
@@ -5506,7 +5742,8 @@
       "default": "600",
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "toggleButtonGroup.focusRing",
@@ -5527,7 +5764,8 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "toggleButtonGroup.itemRadius",
@@ -5538,7 +5776,8 @@
       "source": {
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "tabs.selectedFill",
@@ -5549,7 +5788,9 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "cobrandVar": "--button-muted-inverted-on-dark-background-color"
+      "cobrandVar": "--button-muted-inverted-on-dark-background-color",
+      "shadcn": "oklch(1 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
     },
     {
       "id": "tabs.selectedColor",
@@ -5560,7 +5801,9 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "cobrandVar": "--button-muted-inverted-on-dark-text-color"
+      "cobrandVar": "--button-muted-inverted-on-dark-text-color",
+      "shadcn": "oklch(0.145 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
     },
     {
       "id": "tabs.selectedBlend",
@@ -5571,7 +5814,8 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "cobrandVar": "--button-muted-inverted-blend-mode"
+      "cobrandVar": "--button-muted-inverted-blend-mode",
+      "shadcn": "normal"
     },
     {
       "id": "tabs.trackFill",
@@ -5581,7 +5825,9 @@
       "default": "var(--dl-control-fill)",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
-      }
+      },
+      "shadcn": "oklch(0.97 0 0)",
+      "shadcnDark": "oklch(0.269 0 0)"
     },
     {
       "id": "tabs.trackShadow",
@@ -5591,7 +5837,8 @@
       "default": "var(--dl-control-shadow)",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "tabs.trackBlur",
@@ -5601,7 +5848,8 @@
       "default": "var(--dl-control-blur)",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
-      }
+      },
+      "shadcn": "none"
     },
     {
       "id": "tabs.selectedWeight",
@@ -5611,7 +5859,8 @@
       "default": "600",
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "tabs.selectedFocusColor",
@@ -5622,7 +5871,9 @@
       "source": {
         "file": "src/core/Tabs/Tabs.module.scss"
       },
-      "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color"
+      "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color",
+      "shadcn": "oklch(0.708 0 0 / 50%)",
+      "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
       "id": "colorPicker.swatchSize",
@@ -5701,7 +5952,9 @@
           "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
           "property": "background"
         }
-      ]
+      ],
+      "shadcn": "transparent",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
     },
     {
       "id": "field.hoverFill",
@@ -5719,7 +5972,9 @@
           "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
           "property": "background"
         }
-      ]
+      ],
+      "shadcn": "transparent",
+      "shadcnDark": "oklch(1 0 0 / 7.5%)"
     },
     {
       "id": "field.shadow",
@@ -5729,7 +5984,9 @@
       "default": "initial",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "shadcn": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
     },
     {
       "id": "field.transitionDuration",
@@ -5770,7 +6027,8 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "cobrandVar": "--buttons-border-radius"
+      "cobrandVar": "--buttons-border-radius",
+      "shadcn": "var(--dl-r-md)"
     },
     {
       "id": "field.labelPatchOpacity",
@@ -5841,7 +6099,9 @@
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
-      "cobrandVar": "--fn-bg-cta"
+      "cobrandVar": "--fn-bg-cta",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "radioButton.checkedHoverColor",
@@ -5852,7 +6112,9 @@
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
-      "cobrandVar": "--fn-bg-cta-hov"
+      "cobrandVar": "--fn-bg-cta-hov",
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.922 0 0)"
     },
     {
       "id": "radioButton.focusRing",

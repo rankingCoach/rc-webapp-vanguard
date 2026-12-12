@@ -66,8 +66,8 @@ export const knobValue = (k) =>
  * `scheme`: html[data-color-scheme] = dark, or = system while the OS prefers dark), still under the look switch and in
  * the defaults layer, so classic and a project's config layer are untouched.
  */
-const channelRules = (registry, defaults) => {
-  const channels = registry.knobs.filter((k) => k.kind === 'token' && k.channels && k.dark !== undefined);
+const channelRules = (registry, defaults, darkOf = (k) => k.dark) => {
+  const channels = registry.knobs.filter((k) => k.kind === 'token' && k.channels && darkOf(k) !== undefined);
   if (!channels.length) return [];
   const { element, attribute, dark, system } = registry.scheme;
   const root = element === 'html' ? ':root' : element;
@@ -75,7 +75,7 @@ const channelRules = (registry, defaults) => {
     defaults.startsWith(root)
       ? `${root}[${attribute}='${value}']${defaults.slice(root.length)}`
       : `${root}[${attribute}='${value}'] ${defaults}`;
-  const decls = (indent) => channels.map((k) => `${indent}${k.var}: ${k.dark};`);
+  const decls = (indent) => channels.map((k) => `${indent}${k.var}: ${darkOf(k)};`);
   return [
     `  ${on(dark)} {`,
     ...decls('    '),
@@ -88,6 +88,29 @@ const channelRules = (registry, defaults) => {
   ];
 };
 
+
+/**
+ * Overlay presets (registry `overlays`: column name → note), e.g. the shadcn-like look: a knob's `<column>` value is
+ * declared after the default block, in the defaults layer, under `<switch>[<attribute>='<column>']`. The design-language
+ * structure (presence rule) stays on; the overlay only replaces values. `<column>Dark` pairs it like `dark` does.
+ */
+const overlayRules = (registry, defaults) => {
+  const sw = registry.switch;
+  const lines = [];
+  for (const column of Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$'))) {
+    const knobs = registry.knobs.filter((k) => k.kind === 'token' && k[column] !== undefined);
+    if (!knobs.length) continue;
+    const on = `[${sw.attribute}]`;
+    const scope = defaults.includes(on)
+      ? defaults.replace(on, `[${sw.attribute}='${column}']`)
+      : `${defaults}[${sw.attribute}='${column}']`;
+    const darkOf = (k) => k[`${column}Dark`];
+    lines.push(`  ${scope} {`);
+    for (const k of knobs) lines.push(`    ${k.var}: ${knobValue({ default: k[column], dark: darkOf(k), channels: k.channels })};`);
+    lines.push('  }', ...channelRules(registry, scope, darkOf));
+  }
+  return lines;
+};
 
 /** Knobs whose default skin differs from classic, or that pair a dark value: the only ones that emit anything. */
 const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic) || k.dark !== undefined);
@@ -177,7 +200,7 @@ const renderCss = (registry, wordpress) => {
   if (tokens.length) {
     lines.push('@layer vanguard.defaults {', `  ${sel.defaults} {`);
     for (const k of tokens) lines.push(`    ${k.var}: ${knobValue(k)};`);
-    lines.push('  }', ...channelRules(registry, sel.defaults), '}');
+    lines.push('  }', ...channelRules(registry, sel.defaults), ...overlayRules(registry, sel.defaults), '}');
     if (sel.classicReset) {
       lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
       for (const k of tokens) lines.push(`    ${k.var}: initial;`);

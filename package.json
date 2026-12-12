@@ -662,6 +662,10 @@
       "types": "./dist/subpaths/common/AdoGlyph.d.ts",
       "import": "./dist/subpaths/common/AdoGlyph.js"
     },
+    "./common/AdPreview": {
+      "types": "./dist/subpaths/common/AdPreview.d.ts",
+      "import": "./dist/subpaths/common/AdPreview.js"
+    },
     "./common/AdsVatInfo": {
       "types": "./dist/subpaths/common/AdsVatInfo.d.ts",
       "import": "./dist/subpaths/common/AdsVatInfo.js"
@@ -713,6 +717,10 @@
     "./common/AiVisibilityUpsellTriggerSmall": {
       "types": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.js"
+    },
+    "./common/AssistantSettingsPagePlaceholder": {
+      "types": "./dist/subpaths/common/AssistantSettingsPagePlaceholder.d.ts",
+      "import": "./dist/subpaths/common/AssistantSettingsPagePlaceholder.js"
     },
     "./common/AutomatedRepliesTutorial": {
       "types": "./dist/subpaths/common/AutomatedRepliesTutorial.d.ts",
@@ -854,6 +862,10 @@
       "types": "./dist/subpaths/common/EngagementPlannerCalendarLoader.d.ts",
       "import": "./dist/subpaths/common/EngagementPlannerCalendarLoader.js"
     },
+    "./common/EngagementPlannerPreviewSlot": {
+      "types": "./dist/subpaths/common/EngagementPlannerPreviewSlot.d.ts",
+      "import": "./dist/subpaths/common/EngagementPlannerPreviewSlot.js"
+    },
     "./common/EngagementPlannerPreviewSlotItem": {
       "types": "./dist/subpaths/common/EngagementPlannerPreviewSlotItem.d.ts",
       "import": "./dist/subpaths/common/EngagementPlannerPreviewSlotItem.js"
@@ -910,9 +922,17 @@
       "types": "./dist/subpaths/common/GeneratedWithAIPill.d.ts",
       "import": "./dist/subpaths/common/GeneratedWithAIPill.js"
     },
+    "./common/GoogleAnalyticsInsightsFilters": {
+      "types": "./dist/subpaths/common/GoogleAnalyticsInsightsFilters.d.ts",
+      "import": "./dist/subpaths/common/GoogleAnalyticsInsightsFilters.js"
+    },
     "./common/GoogleInsightsDateRangeForm": {
       "types": "./dist/subpaths/common/GoogleInsightsDateRangeForm.d.ts",
       "import": "./dist/subpaths/common/GoogleInsightsDateRangeForm.js"
+    },
+    "./common/GoogleLogo": {
+      "types": "./dist/subpaths/common/GoogleLogo.d.ts",
+      "import": "./dist/subpaths/common/GoogleLogo.js"
     },
     "./common/GooglePartnerBadge": {
       "types": "./dist/subpaths/common/GooglePartnerBadge.d.ts",
@@ -1229,6 +1249,10 @@
     "./common/WaitRing": {
       "types": "./dist/subpaths/common/WaitRing.d.ts",
       "import": "./dist/subpaths/common/WaitRing.js"
+    },
+    "./common/WebReputationVsCompetitors": {
+      "types": "./dist/subpaths/common/WebReputationVsCompetitors.d.ts",
+      "import": "./dist/subpaths/common/WebReputationVsCompetitors.js"
     },
     "./common/WebsiteBuildProgressSummary": {
       "types": "./dist/subpaths/common/WebsiteBuildProgressSummary.d.ts",

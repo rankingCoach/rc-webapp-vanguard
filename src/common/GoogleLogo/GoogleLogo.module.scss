@@ -1,0 +1,32 @@
+@import '@styles/spacings';
+@import '@styles/surfaces';
+
+.logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+// The package's mark fills the box the component sizes (its own size class is not part of this app's styles).
+.mark {
+  display: inline-flex;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+// Google's colours stay on white in every theme (board con-09 note 2); the hairline separates the tile from a white card.
+.tile {
+  border-radius: $card-radius-compact;
+  background: var(--white, var(--n000));
+  box-shadow: inset 0 0 0 1px var(--fn-divider-gl);
+}
+
+.round {
+  border-radius: 50%;
+}

@@ -2,7 +2,8 @@
  * GATED consumer fixture, default entry: Tooltip and Autocomplete compound parts (arch stream gap 1). Autocomplete's
  * statics leave its props unchanged; Tooltip is a parts-only object; both compose as a consumer would write them.
  */
-import { Autocomplete, type AutocompleteProps, Tooltip } from '@rankingcoach/vanguard';
+import { Autocomplete, type AutocompleteProps } from '@rankingcoach/vanguard/Autocomplete';
+import { Tooltip } from '@rankingcoach/vanguard/Tooltip';
 import type React from 'react';
 import { memo } from 'react';
 import type { Equal, Expect } from './_helpers';

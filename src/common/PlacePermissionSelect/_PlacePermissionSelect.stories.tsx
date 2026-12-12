@@ -78,3 +78,31 @@ export const DarkDialogTrigger: Story = {
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
 };
+
+export const ResellerRadius: Story = {
+  play: async ({ canvasElement, args }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: args.label });
+    const attribute = 'data-design-language';
+    const body = document.body;
+    const previous = body.getAttribute(attribute);
+
+    trigger.style.setProperty('--buttons-border-radius', '60px');
+    trigger.style.setProperty('--dl-ctl-radius', '6px');
+
+    try {
+      body.removeAttribute(attribute);
+      await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('6px');
+
+      body.setAttribute(attribute, '');
+      await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('60px');
+
+      trigger.style.setProperty('--buttons-border-radius', 'initial');
+      await expect(getComputedStyle(trigger).borderTopLeftRadius).toBe('6px');
+    } finally {
+      if (previous === null) body.removeAttribute(attribute);
+      else body.setAttribute(attribute, previous);
+      trigger.style.removeProperty('--buttons-border-radius');
+      trigger.style.removeProperty('--dl-ctl-radius');
+    }
+  },
+};
