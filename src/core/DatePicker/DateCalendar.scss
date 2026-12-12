@@ -1,5 +1,6 @@
 // Calendar layout adapted from @mui/x-date-pickers@9.17.0 (MIT).
 @use '../../primitives/react/ButtonBase/button-base' as base;
+@import '@styles/design-language';
 
 .MuiDateCalendar-root:where([data-vg-core][data-slot='date-calendar']) {
   overflow: hidden;
@@ -141,6 +142,10 @@
     color: var(--vg-calendar-secondary);
     font: 400 var(--vg-calendar-caption) / 1.66 var(--vg-calendar-font);
     letter-spacing: 0.03333em;
+
+    @include design-language {
+      width: var(--vgk-date-calendar-day-size, 36px);
+    }
   }
 
   .MuiDayCalendar-slideTransition {
@@ -222,7 +227,7 @@
 
     @media (pointer: fine) {
       &:hover {
-        background-color: rgba(25, 118, 210, 0.04);
+        background-color: var(--vgk-date-calendar-day-hover-fill, rgba(25, 118, 210, 0.04));
       }
     }
 
@@ -262,6 +267,43 @@
     &.MuiPickerDay-today {
       outline: 1px solid var(--vg-calendar-secondary);
       outline-offset: -1px;
+    }
+
+    @include design-language {
+      width: var(--vgk-date-calendar-day-size, 36px);
+      height: var(--vgk-date-calendar-day-size, 36px);
+      border-radius: var(--vgk-date-calendar-day-radius, 18px);
+      color: var(--vgk-date-calendar-day-ink, var(--vg-calendar-text));
+
+      &:focus {
+        background-color: var(--vgk-date-calendar-day-focus-fill, rgba(25, 118, 210, 0.12));
+      }
+
+      &:focus-visible {
+        box-shadow: var(--vgk-date-calendar-day-focus-ring, none);
+      }
+
+      &.Mui-selected {
+        color: var(--vgk-date-calendar-selected-ink, #fff);
+        background-color: var(--vgk-date-calendar-selected-fill, var(--vg-calendar-primary));
+
+        &:focus,
+        &:hover {
+          background-color: var(--vgk-date-calendar-selected-hover-fill, var(--vg-calendar-primary-dark));
+        }
+      }
+
+      &.MuiPickerDay-dayOutsideMonth {
+        color: var(--vgk-date-calendar-day-outside-ink, var(--vg-calendar-secondary));
+      }
+
+      &.Mui-disabled {
+        color: var(--vgk-date-calendar-day-disabled-ink, var(--vg-calendar-disabled));
+      }
+
+      &:focus-visible:not(.MuiPickerDay-today) {
+        outline: var(--vgk-date-calendar-day-focus-outline, 0);
+      }
     }
   }
 

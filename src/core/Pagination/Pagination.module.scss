@@ -1,3 +1,5 @@
+@import '@styles/design-language';
+
 .pagination {
   :global(.MuiPaginationItem-root) {
     color: var(--fn-fg);
@@ -15,5 +17,31 @@
 
   :global(.MuiPaginationItem-root.Mui-selected:hover) {
     background: var(--fn-bg-cta-hov);
+  }
+
+  @include design-language {
+    &[data-size="medium"] [data-slot="pagination-item"] {
+      min-width: var(--vgk-pagination-item-size, 32px);
+      height: var(--vgk-pagination-item-size, 32px);
+    }
+
+    &[data-size="medium"][data-shape="circular"] [data-slot="pagination-item"] {
+      border-radius: var(--vgk-pagination-item-radius, 16px);
+    }
+
+    [data-slot="pagination-item"]:not([data-selected]):hover {
+      background: var(--fn-bg-hov-n-gl, var(--vgk-pagination-hover-fill, transparent));
+    }
+
+    [data-slot="pagination-item"][data-selected] {
+      background: var(--fn-bg-cta, var(--vgk-pagination-selected-fill, transparent));
+      color: var(--fn-fg-cta, var(--vgk-pagination-selected-color, inherit));
+      border: var(--vgk-pagination-selected-border, 0);
+      box-shadow: var(--vgk-pagination-selected-shadow, none);
+
+      &:hover {
+        background: var(--fn-bg-cta-hov, var(--vgk-pagination-selected-hover-fill, transparent));
+      }
+    }
   }
 }

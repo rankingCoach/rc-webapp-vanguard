@@ -127,6 +127,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       return typeof label === 'string' ? (
         <Text
           testId={testId}
+          data-tab-label=""
           className={classNames(styles.tabLabel)}
           color={labelColor}
           fontWeight={selected && !isFloating ? FontWeights.bold : FontWeights.regular}
@@ -149,7 +150,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           ))}
           {typeof label === 'string' ? (
             <div>
-              <Text className={classNames(ml1)} color={labelColor} {...selectedLabelStyle}>
+              <Text data-tab-label="" className={classNames(ml1)} color={labelColor} {...selectedLabelStyle}>
                 {label}
               </Text>
               <Render if={hasError}>
@@ -174,7 +175,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       return (
         <div data-testid={testId} className={classNames(dFlex, alignItemsCenter, gap1)}>
           <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={tabIcons[0]} />
-          {typeof label === 'string' ? <Text color={labelColor} {...selectedLabelStyle}>{label}</Text> : label}
+          {typeof label === 'string' ? <Text data-tab-label="" color={labelColor} {...selectedLabelStyle}>{label}</Text> : label}
           <Render if={hasError}>
             <Icon fillColor={'var(--e100)'} hasCircle={true} color={'var(--e500)'}>
               {IconNames.exclamation}
