@@ -1222,6 +1222,10 @@
       "types": "./dist/subpaths/common/SelectionPill.d.ts",
       "import": "./dist/subpaths/common/SelectionPill.js"
     },
+    "./common/ServiceAreas": {
+      "types": "./dist/subpaths/common/ServiceAreas.d.ts",
+      "import": "./dist/subpaths/common/ServiceAreas.js"
+    },
     "./common/ShortenUrlModal": {
       "types": "./dist/subpaths/common/ShortenUrlModal.d.ts",
       "import": "./dist/subpaths/common/ShortenUrlModal.js"
