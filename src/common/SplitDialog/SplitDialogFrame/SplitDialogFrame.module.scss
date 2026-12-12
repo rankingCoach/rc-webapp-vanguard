@@ -56,7 +56,7 @@
 
   // the form's fields take outer labels (P31): 13 / 600 in the text colour, flush with the field (Vanguard's outer label:
   // 16 / 500 with a 6 px indent)
-  :global(.SplitView-left-component .vanguard-label-outer .MuiInputLabel-root) {
+  :global(.SplitView-left-component .vanguard-label-outer [data-slot="text-field-label"]) {
     padding-left: 0;
     margin-bottom: $x1;
     font-size: 13px;
