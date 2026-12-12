@@ -56,6 +56,9 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 * Modal close buttons use the translated accessible name “Close” in every look. When a Modal supplies a built-in close,
   its header omits the duplicate button. Set `showCloseButton={false}` to keep a custom header close.
+* List disclosures, ActionCard actions, Gallery selection and actions, document upload placeholders, and TagList remove
+  controls are reachable with Tab and activate with Enter or Space in all looks.
+* A selected Select option displays its hover or keyboard focus tint while active in all looks.
 
 ### Fixed
 

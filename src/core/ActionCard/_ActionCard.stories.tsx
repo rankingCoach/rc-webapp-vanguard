@@ -1,5 +1,5 @@
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectFocusOutlineInEveryLook, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, fn, within } from 'storybook/test';
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { ActionCard } from "./ActionCard";
@@ -88,5 +88,39 @@ export const HostlessStatusInk: Story = {
     const ink = readPresetStyles(() => [getComputedStyle(warning).color, getComputedStyle(active).color]);
     expect(ink.shadcnLight).toEqual(['oklch(0.577 0.245 27.325)', 'rgb(19, 122, 42)']);
     expect(ink.shadcnDark).toEqual(['oklch(0.704 0.191 22.216)', 'rgb(54, 195, 79)']);
+  },
+};
+
+const inspect = fn();
+const unavailable = fn();
+
+export const KeyboardCardActions: Story = {
+  beforeEach: () => {
+    inspect.mockClear();
+    unavailable.mockClear();
+    return withoutStorybookTheme();
+  },
+  render: () => (
+    <>
+      <button type="button">Before card</button>
+      <ActionCard actions={[
+        { label: 'Unavailable action', cta: unavailable, disabled: true },
+        { label: 'Inspect', cta: inspect },
+      ]}>Ordinary card</ActionCard>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const action = canvas.getByText('Inspect').closest<HTMLElement>('[data-slot="action-card-action"]')!;
+    canvas.getByRole('button', { name: 'Before card' }).focus();
+    await userEvent.tab();
+    expectFocusOutlineInEveryLook(action);
+    expect(canvas.getByRole('button', { name: 'Inspect' })).toBe(action);
+    expect(canvas.getByRole('button', { name: 'Unavailable action' })).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{Enter}');
+    expect(inspect).toHaveBeenCalledTimes(1);
+    await userEvent.keyboard(' ');
+    expect(inspect).toHaveBeenCalledTimes(2);
+    expect(unavailable).not.toHaveBeenCalled();
   },
 };

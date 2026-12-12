@@ -1,4 +1,3 @@
-import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { OwnCollapse } from '@vanguard/Collapse/Collapse/own-collapse';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -24,6 +23,7 @@ export const ListShowMore = (props: ListShowMoreProps) => {
   if (listElements.length <= limit) {
     return null;
   }
+  const expanded = currentlyDisplayed >= listElements.length;
 
   return (
     <ComponentContainer data-slot="list-show-more">
@@ -49,29 +49,14 @@ export const ListShowMore = (props: ListShowMoreProps) => {
         </div>
       </OwnCollapse>
 
-      <AnimatedConditional condition={currentlyDisplayed < listElements.length} animation={'none'}>
-        <CtaWithIcon
-          onClick={(e) => {
-            setCurrentlyDisplayed(listElements.length);
-          }}
-          icon={IconNames.caretDown}
-          position={'left'}
-        >
-          <Text fontWeight={FontWeights.medium}>Show all features</Text>
-        </CtaWithIcon>
-      </AnimatedConditional>
-
-      <AnimatedConditional condition={currentlyDisplayed >= listElements.length} animation={'none'}>
-        <CtaWithIcon
-          onClick={(e) => {
-            setCurrentlyDisplayed(limit);
-          }}
-          icon={IconNames.caretUp}
-          position={'left'}
-        >
-          <Text fontWeight={FontWeights.medium}>Show less</Text>
-        </CtaWithIcon>
-      </AnimatedConditional>
+      <CtaWithIcon
+        aria-expanded={expanded}
+        onClick={() => setCurrentlyDisplayed(expanded ? limit : listElements.length)}
+        icon={expanded ? IconNames.caretUp : IconNames.caretDown}
+        position="left"
+      >
+        <Text fontWeight={FontWeights.medium}>{expanded ? 'Show less' : 'Show all features'}</Text>
+      </CtaWithIcon>
     </ComponentContainer>
   );
 };

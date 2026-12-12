@@ -4,6 +4,7 @@ import { classNames } from '@helpers/classNames';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React, { SyntheticEvent } from 'react';
+import { keyboardButton } from '../../../../primitives/react/ButtonBase/keyboard-button';
 
 import styles from './CtaWithIcon.module.scss';
 
@@ -23,6 +24,7 @@ const IconCmpRender = (rotateIcon: CtaWithIconProps['rotateIcon'], iconColor: Ct
 
 
 export interface CtaWithIconProps {
+  'aria-expanded'?: boolean;
   className?: string;
   disabled?: boolean;
   position?: 'left' | 'right';
@@ -35,6 +37,8 @@ export interface CtaWithIconProps {
 
 export const CtaWithIcon = (props: CtaWithIconProps) => {
   const { position, icon, iconColor, rotateIcon = false, className, disabled = false, children, onClick } = props;
+  const expanded = props['aria-expanded'];
+  const disclosure = expanded !== undefined;
 
   const onClickHandler = (evt: SyntheticEvent) => {
     if (disabled) return;
@@ -51,6 +55,11 @@ export const CtaWithIcon = (props: CtaWithIconProps) => {
     <div
       data-slot={'cta-with-icon'}
       data-disabled={dataFlag(disabled)}
+      role={disclosure ? 'button' : undefined}
+      aria-expanded={expanded}
+      aria-disabled={disclosure && disabled ? true : undefined}
+      tabIndex={disclosure && !disabled ? 0 : undefined}
+      {...(disclosure && !disabled ? keyboardButton : undefined)}
       onClick={onClickHandler}
       className={classNames(dFlex, alignItemsCenter, className, styles.container, disabled ? styles.disabled : '')}
     >

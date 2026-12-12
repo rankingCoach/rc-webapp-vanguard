@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectFocusOutlineInEveryLook, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { CSSProperties } from 'react';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { Tag } from './Tag/Tag';
+import { TagList } from './TagList';
 import { TagType } from './Tag/TagType.enum';
 
 const meta = { title: 'Vanguard/Tag/Hostless filled chip', component: Tag } satisfies Meta<typeof Tag>;
@@ -140,5 +141,47 @@ export const RemovableTagVariantDebtPaint: Story = {
         branded,
       },
     });
+  },
+};
+
+const removeTag = fn();
+const innerAction = fn();
+
+export const KeyboardRemovableTag: Story = {
+  beforeEach: () => {
+    removeTag.mockClear();
+    innerAction.mockClear();
+    return withoutStorybookTheme();
+  },
+  render: () => (
+    <>
+      <button type="button">Before tags</button>
+      <TagList tags={[{
+        id: 'city',
+        text: 'Berlin',
+        hasDeleteBtn: true,
+        deleteBtnCallback: removeTag,
+        hasInnerElement: true,
+        innerElement: <button type="button" onClick={innerAction}>Change radius</button>,
+      }]} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'Before tags' }).focus();
+    await userEvent.tab();
+    expect(canvas.getByRole('button', { name: 'Change radius' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(innerAction).toHaveBeenCalledTimes(2);
+    expect(removeTag).not.toHaveBeenCalled();
+    await userEvent.tab();
+    const remove = canvasElement.querySelector<HTMLElement>('[data-slot="tag-delete"]')!;
+    expectFocusOutlineInEveryLook(remove);
+    expect(canvas.getByRole('button', { name: 'Remove Berlin' })).toBe(remove);
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    expect(removeTag.mock.calls).toEqual([['city'], ['city']]);
+    expect(innerAction).toHaveBeenCalledTimes(2);
   },
 };

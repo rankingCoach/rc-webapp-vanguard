@@ -1,12 +1,12 @@
 import './PhotoPlaceholder.scss';
 
 import { classNames } from '@helpers/classNames';
-import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text } from '@vanguard/Text/Text';
 import React from 'react';
+import { keyboardButton } from '../../../../primitives/react/ButtonBase/keyboard-button';
 
 export type GalleryPlaceholderFormat = 'square' | 'wide';
 
@@ -29,9 +29,12 @@ export const PhotoPlaceholder = (props: Props) => {
   const secondIcon = icons?.[1];
 
   return (
-    <ComponentContainer
+    <div
       data-slot="photo-placeholder"
       data-variant={format}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      {...(onClick ? keyboardButton : undefined)}
       onClick={() => onClick && onClick()}
       className={classNames('PhotoPlaceholder-container', `format-${format}`)}
     >
@@ -56,6 +59,6 @@ export const PhotoPlaceholder = (props: Props) => {
       <Text fontWeight={FontWeights.bold} color={'var(--p500, var(--gallery-placeholder-ink))'}>
         {text ?? 'add photo/s'}
       </Text>
-    </ComponentContainer>
+    </div>
   );
 };

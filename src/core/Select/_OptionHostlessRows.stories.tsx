@@ -97,6 +97,7 @@ const optionRows = (autocomplete: boolean): Story => ({
     }
 
     if (!autocomplete) {
+      await browser.unhover(selected);
       listbox.style.setProperty('--fn-bg', '#394d61');
       try {
         const branded = readPresetStyles(() => getComputedStyle(selected).backgroundColor);
@@ -149,5 +150,56 @@ export const LegacyMenuAndGreySurface: Story = {
       canvasElement.style.removeProperty('--fn-bg');
       canvasElement.style.removeProperty('--fn-fg-cta');
     }
+  },
+};
+
+export const SelectedOptionRetainsInteractionTint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <button type="button">Before select</button>
+      <Select id="tinted-fruit-select" label="Fruit" options={options} value="cherry" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'Before select' }).focus();
+    await browser.tab();
+    expect(canvas.getByRole('combobox')).toHaveFocus();
+    await browser.keyboard('{Enter}');
+    const listbox = await within(document.body).findByRole('listbox');
+    const selected = within(listbox).getByRole('option', { name: 'Cherry', selected: true });
+    listbox.style.setProperty('--fn-bg', '#394d61');
+    const read = () => {
+      const background = () => getComputedStyle(selected).backgroundColor;
+      const paint = readPresetStyles(background);
+      const previousLook = document.body.getAttribute('data-design-language');
+      document.body.removeAttribute('data-design-language');
+      try {
+        return { classic: background(), ...paint };
+      } finally {
+        if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+      }
+    };
+    expect(selected).toHaveFocus();
+    const focused = read();
+    await browser.keyboard('{Home}');
+    expect(within(listbox).getByRole('option', { name: 'Apple' })).toHaveFocus();
+    expect(Object.values(read())).toEqual(Array(5).fill('rgb(57, 77, 97)'));
+    await browser.hover(selected);
+    const hovered = read();
+    expect(focused).toEqual({
+      classic: 'rgba(25, 118, 210, 0.2)',
+      designLanguageLight: 'rgba(25, 118, 210, 0.2)',
+      designLanguageDark: 'rgba(25, 118, 210, 0.2)',
+      shadcnLight: 'oklch(0.97 0 0)',
+      shadcnDark: 'oklch(0.269 0 0)',
+    });
+    expect(hovered).toEqual({
+      ...focused,
+      classic: 'rgba(25, 118, 210, 0.12)',
+      designLanguageLight: 'rgba(25, 118, 210, 0.12)',
+      designLanguageDark: 'rgba(25, 118, 210, 0.12)',
+    });
   },
 };

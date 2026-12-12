@@ -32,14 +32,24 @@ const describeTree = (el: Element): Node => ({
 type Step = { click: 'Show all features' | 'Show less' } | { advance: number };
 const run = (impl: Impl, steps: Step[]) => {
   const view = render(impl === 'mui' ? <ListShowMoreMui {...props} /> : <ListShowMore {...props} />);
-  const trace: unknown[] = [describeTree(view.container)];
+  const snapshot = () => {
+    if (impl === 'mui') {
+      // D22 gives the existing disclosure button semantics. The rest of the subtree still matches 4.x.
+      const disclosure = view.container.querySelector<HTMLElement>('[data-slot="cta-with-icon"]')!;
+      disclosure.setAttribute('role', 'button');
+      disclosure.setAttribute('aria-expanded', String(Boolean(view.queryByText('Show less'))));
+      disclosure.tabIndex = 0;
+    }
+    return describeTree(view.container);
+  };
+  const trace: unknown[] = [snapshot()];
   for (const step of steps) {
     if ('click' in step) fireEvent.click(screen.getByText(step.click));
     else
       act(() => {
         vi.advanceTimersByTime(step.advance);
       });
-    trace.push(describeTree(view.container));
+    trace.push(snapshot());
   }
   view.unmount();
   return trace;

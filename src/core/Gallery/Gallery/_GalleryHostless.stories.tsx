@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectFocusOutlineInEveryLook, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { ContentType } from '@vanguard/Documents/Document.types';
 import { IconNames } from '@vanguard/Icon';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -78,5 +78,64 @@ export const MediaTileInk: Story = {
     const wanted = { action: true, duration: true, label: true };
     expect.soft(inks.shadcnLight).toEqual(wanted);
     expect(inks.shadcnDark).toEqual(wanted);
+  },
+};
+
+const selectTile = fn();
+const viewDetails = fn();
+const iconAction = fn();
+const addPhoto = fn();
+
+export const KeyboardGalleryActions: Story = {
+  beforeEach: () => {
+    for (const action of [selectTile, viewDetails, iconAction, addPhoto]) action.mockClear();
+    return withoutStorybookTheme();
+  },
+  render: () => (
+    <>
+      <button type="button">Before gallery</button>
+      <GalleryMediaItem mediaItem={{ ...media, mediaItemLabel: 'Sample video' }} selectable onSelect={selectTile} />
+      <GalleryMediaItem mediaItem={media} actions={[{
+        text: 'Open details',
+        callback: viewDetails,
+        icon: <button type="button" onClick={iconAction}>Own icon action</button>,
+      }]} />
+      <PhotoPlaceholder visible text="Add photos" onClick={addPhoto} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const action = await canvas.findByText('Open details');
+    const tile = canvasElement.querySelector<HTMLElement>('[data-slot="gallery-media-item-container"]')!;
+    canvas.getByRole('button', { name: 'Before gallery' }).focus();
+    await browserEvents.tab();
+    expectFocusOutlineInEveryLook(tile);
+    expect(canvas.getByRole('button', { name: 'Sample video' })).toBe(tile);
+    expect(tile).toHaveAttribute('aria-pressed', 'false');
+    await browserEvents.keyboard('{Enter}');
+    await browserEvents.keyboard(' ');
+    expect(selectTile.mock.calls).toEqual([[true], [true]]);
+    await browserEvents.tab();
+    const native = canvas.getByRole('button', { name: 'Own icon action' });
+    expect(native).toHaveFocus();
+    expect(native.parentElement!.closest('[role="button"]')).toBeNull();
+    await browserEvents.keyboard('{Enter}');
+    await browserEvents.keyboard(' ');
+    expect(iconAction).toHaveBeenCalledTimes(2);
+    expect(viewDetails).not.toHaveBeenCalled();
+    await browserEvents.tab();
+    expectFocusOutlineInEveryLook(action);
+    expect(canvas.getByRole('button', { name: 'Open details' })).toBe(action);
+    const overlay = action.closest('[data-slot="gallery-media-item-options"]')!;
+    expect(getComputedStyle(overlay).opacity).toBe('1');
+    await browserEvents.keyboard('{Enter}');
+    await browserEvents.keyboard(' ');
+    expect(viewDetails).toHaveBeenCalledTimes(2);
+    await browserEvents.tab();
+    const placeholder = canvas.getByRole('button', { name: 'Add photos' });
+    expectFocusOutlineInEveryLook(placeholder);
+    await browserEvents.keyboard('{Enter}');
+    await browserEvents.keyboard(' ');
+    expect(addPhoto).toHaveBeenCalledTimes(2);
   },
 };

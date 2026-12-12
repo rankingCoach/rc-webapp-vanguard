@@ -1,8 +1,12 @@
 @import "@styles/color-functions";
 @import "./src/styles/spacings";
 @import "./src/styles/media-mixins";
+@import '@styles/interactive-focus';
 
 .media-item-container {
+  &[role='button'] {
+    @include interactive-focus;
+  }
   background-color: var(--fn-bg-var);
   border-radius: 4px;
   overflow: hidden;
@@ -37,6 +41,9 @@
       }
 
       .overlay-option-text {
+        > [data-gallery-action-label] {
+          @include interactive-focus(calc(-1 * var(--vgk-button-focus-ring-width, 2px)));
+        }
         align-items: center;
         display: flex;
         cursor: pointer;
@@ -73,6 +80,11 @@
         opacity: 1;
         background-color: rc_transparent(--fn-bg-cta, 0.3);
         border: $x0_25 solid var(--fn-bg-cta);
+      }
+
+      &:has(:focus-visible) {
+        opacity: 1;
+        transition: none;
       }
 
       .action-container {

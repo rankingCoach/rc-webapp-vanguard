@@ -1,4 +1,5 @@
 @import "./src/styles/spacings";
+@import '@styles/interactive-focus';
 
 .container {
   cursor: pointer;
@@ -7,6 +8,10 @@
   -moz-user-select: none;
   -webkit-user-select: none;
   -ms-user-select: none;
+
+  &[aria-expanded] {
+    @include interactive-focus;
+  }
 
   &.disabled {
     cursor: not-allowed !important;

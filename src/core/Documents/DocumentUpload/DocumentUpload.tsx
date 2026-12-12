@@ -16,6 +16,7 @@ import { Render } from '@vanguard/Render/Render';
 import { snackbarService } from '@vanguard/SnackbarRoot/SnackBarService';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React, { useState } from 'react';
+import { keyboardButton } from '../../../primitives/react/ButtonBase/keyboard-button';
 import { OwnCollapse as Collapse } from '../../Collapse/Collapse/own-collapse';
 import { DocumentDataType, DocumentFileMimeType } from '../Document.types';
 
@@ -128,14 +129,21 @@ export const DocumentUpload = (props: DocumentUploadProps) => {
 
 const UploadDocumentButton = (props: { onClick: () => void; text: string }) => {
   return (
-    <ComponentContainer testId={'UploadDocumentPlaceholder'} onClick={props.onClick} className={styles.button}>
+    <div
+      data-testid="UploadDocumentPlaceholder"
+      role="button"
+      tabIndex={0}
+      {...keyboardButton}
+      onClick={props.onClick}
+      className={styles.button}
+    >
       <Icon type={IconSize.large} hasCircle={true} color={'--n000'} fillColor={'--p500'} circleSize={40}>
         {IconNames.add}
       </Icon>
       <Text fontWeight={FontWeights.bold} color={'--p500'}>
         {props.text}
       </Text>
-    </ComponentContainer>
+    </div>
   );
 };
 

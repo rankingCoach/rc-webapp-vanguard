@@ -1,7 +1,8 @@
+import { userEvent } from '@test-utils/storybook-browser-events';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expectFocusOutlineInEveryLook, readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
-import { expect } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { DocumentDisplay } from './DocumentDisplay/DocumentDisplay';
 import { DocumentUpload } from './DocumentUpload/DocumentUpload';
 
@@ -61,5 +62,44 @@ export const InlineInks: Story = {
     const wanted = { fileName: true, placeholder: true, hostFileName: 'rgb(1, 2, 3)', hostPlaceholder: 'rgb(4, 5, 6)' };
     expect.soft(styles.shadcnLight).toEqual(wanted);
     expect(styles.shadcnDark).toEqual(wanted);
+  },
+};
+
+const formSubmit = fn();
+
+export const KeyboardUpload: StoryObj<typeof DocumentUpload> = {
+  args: { documentName: 'Invoice', onDocumentSelected: noop, onDocumentRemoved: noop },
+  beforeEach: () => {
+    formSubmit.mockClear();
+    return withoutStorybookTheme();
+  },
+  render: (args) => (
+    <form onSubmit={(event) => {
+      event.preventDefault();
+      formSubmit();
+    }}>
+      <button type="button">Before upload</button>
+      <DocumentUpload {...args} />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const open = fn((event: Event) => event.preventDefault());
+    input.addEventListener('click', open);
+    try {
+      const upload = canvas.getByTestId('UploadDocumentPlaceholder');
+      canvas.getByRole('button', { name: 'Before upload' }).focus();
+      await userEvent.tab();
+      expectFocusOutlineInEveryLook(upload);
+      expect(canvas.getByRole('button', { name: 'Upload Invoice' })).toBe(upload);
+      await userEvent.keyboard('{Enter}');
+      await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+      await userEvent.keyboard(' ');
+      await waitFor(() => expect(open).toHaveBeenCalledTimes(2));
+      expect(formSubmit).not.toHaveBeenCalled();
+    } finally {
+      input.removeEventListener('click', open);
+    }
   },
 };
