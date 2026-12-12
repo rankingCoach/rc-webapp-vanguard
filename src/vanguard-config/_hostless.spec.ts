@@ -786,6 +786,41 @@ describe('hostless fixtures', () => {
     expect(text.match(/style=\{getStyles\(\)\}/g)?.length).toBe(text.match(/getClasses\(\)\)?\}/g)?.length);
   });
 
+  test('TSX: a <Text color> or style value named by an identifier is read through its const string, both arms of ?: and a same-file function return', () => {
+    const source = `
+      const ink = 'var(--id-ink)';
+      const tail = \`var(--id-tail)\`;
+      const fixed = 'var(--id-ok, red)';
+      const pick = (on: boolean) => (on ? 'var(--id-on)' : ink);
+      const classicInk = useHasDesignLanguageAttribute() ? 'var(--id-ok, red)' : 'var(--id-classic)';
+      export const S = ({ on }: { on: boolean }) => {
+        const local = 'var(--id-local)' as const;
+        const designLanguage = useHasDesignLanguageAttribute();
+        return (
+          <div style={{ color: ink, background: on ? local : 'var(--id-else)', borderColor: fixed }}>
+            <Text color={ink}>a</Text>
+            <Text color={tail}>b</Text>
+            <Text color={on ? '--id-cond' : fixed}>c</Text>
+            <Text color={pick(on)}>d</Text>
+            <Text color={classicInk}>e</Text>
+            <Text color={designLanguage ? undefined : '--id-classic2'}>f</Text>
+            <Text color={!designLanguage ? '--id-classic3' : '--id-dl'}>g</Text>
+          </div>
+        );
+      };`;
+    const tsx = scanTsx([{ file: 'src/s.tsx', text: source }]);
+    expect([...debtOf([], definitionsOf([]), tsx.runtime, tsx.reads).keys()].sort()).toEqual([
+      'src/s.tsx :: style :: background :: --id-else',
+      'src/s.tsx :: style :: background :: --id-local',
+      'src/s.tsx :: style :: color :: --id-cond',
+      // the default look has the design-language attribute: only the flag's true arm runs
+      'src/s.tsx :: style :: color :: --id-dl',
+      'src/s.tsx :: style :: color :: --id-ink',
+      'src/s.tsx :: style :: color :: --id-on',
+      'src/s.tsx :: style :: color :: --id-tail',
+    ]);
+  });
+
   test('TSX: the <Text color> scan mirrors Text.tsx (proof)', () => {
     const text = fs.readFileSync(path.join(repoRoot, 'src/core/Text/Text.tsx'), 'utf8');
     for (const needle of [
@@ -1363,15 +1398,94 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       }
       return null;
     };
+    // same-file declarations by name: variables (their initializer) and functions (their returned expressions)
+    const declsOf = new Map<string, ts.Node[]>();
+    visitAll(source, (node) => {
+      if (
+        (ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node)) &&
+        node.name &&
+        ts.isIdentifier(node.name)
+      ) {
+        declsOf.set(node.name.text, [...(declsOf.get(node.name.text) ?? []), node]);
+      }
+    });
+    const returnsOf = (fn: ts.SignatureDeclaration): ts.Expression[] => {
+      if (ts.isArrowFunction(fn) && !ts.isBlock(fn.body)) return [fn.body];
+      const out: ts.Expression[] = [];
+      const walk = (n: ts.Node) => {
+        if (ts.isReturnStatement(n) && n.expression) out.push(n.expression);
+        if (!ts.isFunctionLike(n)) n.forEachChild(walk);
+      };
+      (fn as ts.FunctionLikeDeclaration).body?.forEachChild(walk);
+      return out;
+    };
+    // useHasDesignLanguageAttribute() is true in the default look (is-design-language.ts: every look but classic):
+    // the flag's value there, or null when the condition is anything else. A name counts only if its every same-file
+    // declaration is that call.
+    const dlFlag = (cond: ts.Expression): boolean | null => {
+      if (ts.isParenthesizedExpression(cond)) return dlFlag(cond.expression);
+      if (ts.isPrefixUnaryExpression(cond) && cond.operator === ts.SyntaxKind.ExclamationToken) {
+        const inner = dlFlag(cond.operand);
+        return inner === null ? null : !inner;
+      }
+      const isHook = (e: ts.Expression | undefined) =>
+        !!e && ts.isCallExpression(e) && e.expression.getText(source) === 'useHasDesignLanguageAttribute';
+      if (isHook(cond)) return true;
+      if (ts.isIdentifier(cond)) {
+        const decls = declsOf.get(cond.text) ?? [];
+        return decls.length > 0 && decls.every((d) => ts.isVariableDeclaration(d) && isHook(d.initializer))
+          ? true
+          : null;
+      }
+      return null;
+    };
+    // every string an expression can evaluate to: literals, both arms of ?: / ?? / ||, a same-file const's initializer
+    // and a same-file function's returns (a name is followed once). Anything else yields nothing [single: reading].
+    const valuesOf = (expr: ts.Expression, seen = new Set<ts.Node>()): string[] => {
+      if (seen.has(expr)) return [];
+      seen.add(expr);
+      if (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression(expr))
+        return valuesOf(expr.expression, seen);
+      if (ts.isNonNullExpression(expr)) return valuesOf(expr.expression, seen);
+      const literal = stringOf(expr);
+      if (literal !== null) return [literal];
+      if (ts.isConditionalExpression(expr)) {
+        const flag = dlFlag(expr.condition);
+        if (flag !== null) return valuesOf(flag ? expr.whenTrue : expr.whenFalse, seen);
+        return [...valuesOf(expr.whenTrue, seen), ...valuesOf(expr.whenFalse, seen)];
+      }
+      if (ts.isBinaryExpression(expr)) {
+        const op = expr.operatorToken.kind;
+        if (op === ts.SyntaxKind.QuestionQuestionToken || op === ts.SyntaxKind.BarBarToken)
+          return [...valuesOf(expr.left, seen), ...valuesOf(expr.right, seen)];
+        if (op === ts.SyntaxKind.AmpersandAmpersandToken) return valuesOf(expr.right, seen);
+        return [];
+      }
+      const named = (name: string, call: boolean) =>
+        (declsOf.get(name) ?? []).flatMap((decl) => {
+          if (seen.has(decl)) return [];
+          seen.add(decl);
+          if (ts.isFunctionDeclaration(decl)) return call ? returnsOf(decl).flatMap((e) => valuesOf(e, seen)) : [];
+          const init = (decl as ts.VariableDeclaration).initializer;
+          if (!init) return [];
+          if (ts.isArrowFunction(init) || ts.isFunctionExpression(init))
+            return call ? returnsOf(init).flatMap((e) => valuesOf(e, seen)) : [];
+          return call ? [] : valuesOf(init, seen);
+        });
+      if (ts.isIdentifier(expr)) return named(expr.text, false);
+      if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression)) return named(expr.expression.text, true);
+      return [];
+    };
     visitAll(source, (node) => {
       if (ts.isPropertyAssignment(node) && ts.isObjectLiteralExpression(node.parent) && isStyleObject(node.parent)) {
         const key = node.name.getText(source).replace(/^['"`]|['"`]$/g, '');
         if (key.startsWith('--')) {
           if (!HOST_NAME.test(key)) runtime.add(key);
         }
-        const value = stringOf(node.initializer);
-        if (value?.includes('var('))
-          reads.push({ file, prop: key, value, scope: sharedScope(elementsOf(node.parent)) });
+        for (const value of new Set(valuesOf(node.initializer))) {
+          if (value.includes('var('))
+            reads.push({ file, prop: key, value, scope: sharedScope(elementsOf(node.parent)) });
+        }
       }
       // <Text color="…">: Text writes the prop as its inline color (Text.tsx getStyles, parseCssVariable), adding the
       // default look's foreground/muted fallbacks for --fn-fg / --fn-fg-light / --fn-fg-lightest.
@@ -1384,8 +1498,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       ) {
         const init = node.initializer;
         const expr = ts.isJsxExpression(init) ? init.expression : init;
-        const raw = expr && ts.isStringLiteralLike(expr) ? expr.text : null;
-        if (raw !== null) {
+        for (const raw of new Set(expr ? valuesOf(expr) : [])) {
           const parsed = raw.startsWith('--') ? `var(${raw})` : raw;
           const value =
             parsed === 'var(--fn-fg)'

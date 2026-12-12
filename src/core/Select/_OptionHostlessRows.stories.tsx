@@ -4,6 +4,7 @@ import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-p
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Autocomplete } from '../Autocomplete/Autocomplete';
 import { Select } from './Select';
+import styles from './Select.module.scss';
 
 const meta = { title: 'Vanguard/Select/Hostless options' } satisfies Meta;
 export default meta;
@@ -110,3 +111,43 @@ const optionRows = (autocomplete: boolean): Story => ({
 
 export const SelectOptions = optionRows(false);
 export const AutocompleteOptions = optionRows(true);
+
+export const LegacyMenuAndGreySurface: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <div className="MuiPaper-root" style={{ color: 'rgb(135, 62, 92)' }}>
+        <div className="MuiList-root">
+          <div className="MuiMenuItem-root Mui-selected" data-testid="selected">
+            <span className="paragraph">Selected row</span>
+          </div>
+        </div>
+      </div>
+      <div className={styles.greyTheme} data-testid="grey" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const selected = canvas.getByTestId('selected');
+    const grey = canvas.getByTestId('grey');
+    const read = () => ({
+      selected: readPaint(selected, 'Selected row'),
+      grey: getComputedStyle(grey).backgroundColor,
+    });
+    const paint = readPresetStyles(read);
+    expect.soft(paint.shadcnLight).toEqual({ selected: accent.shadcnLight, grey: 'oklch(0.97 0 0)' });
+    expect.soft(paint.shadcnDark).toEqual({ selected: accent.shadcnDark, grey: 'oklch(0.269 0 0)' });
+
+    canvasElement.style.setProperty('--fn-bg', 'rgb(57, 77, 97)');
+    canvasElement.style.setProperty('--fn-fg-cta', 'rgb(141, 218, 183)');
+    try {
+      const brand = readPresetStyles(read);
+      const selectedPaint = ['rgb(57, 77, 97)', 'rgb(141, 218, 183)'];
+      expect.soft(brand.shadcnLight.selected).toEqual(selectedPaint);
+      expect(brand.shadcnDark.selected).toEqual(selectedPaint);
+    } finally {
+      canvasElement.style.removeProperty('--fn-bg');
+      canvasElement.style.removeProperty('--fn-fg-cta');
+    }
+  },
+};

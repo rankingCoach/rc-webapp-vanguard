@@ -119,3 +119,36 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .vanguard-searchable-select-input {
+    .MuiOutlinedInput-root:is(:focus, :hover, :target, :focus-visible, :visited) fieldset {
+      background-color: var(--fn-bg, var(--dl-surface));
+    }
+  }
+
+  .vanguard-searchable-select-menu .MuiMenu-paper .MuiMenu-list {
+    &::-webkit-scrollbar-thumb {
+      background: rc_transparent(--fn-bg-dark, 0.3, var(--dl-fg-muted));
+    }
+
+    .vanguard-searchable-select-input-menu-list-footer {
+      background: var(--fn-bg-surface, var(--dl-surface));
+      border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+    }
+
+    .MuiMenuItem-root {
+      background: var(--fn-bg-surface, var(--dl-surface));
+      color: var(--fn-fg, var(--dl-fg));
+
+      &:hover {
+        --searchable-select-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
+        background: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--dl-tint)));
+      }
+
+      &.Mui-selected {
+        color: var(--fn-fg-cta, var(--dl-selected-fg));
+      }
+    }
+  }
+}

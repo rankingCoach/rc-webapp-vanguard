@@ -28,3 +28,7 @@
     height: 100%;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .card {
+  background: var(--fn-bg-surface, var(--dl-surface));
+}

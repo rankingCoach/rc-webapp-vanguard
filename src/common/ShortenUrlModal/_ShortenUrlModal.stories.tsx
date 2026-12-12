@@ -1,5 +1,7 @@
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import React from 'react';
 import { expect, within } from 'storybook/test';
 import { ShortenUrlModal } from './ShortenUrlModal';
@@ -53,5 +55,22 @@ export const UrlShortened: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement.ownerDocument.body);
     await expect(await canvas.findByText('https://rcl.ink/abc')).toBeInTheDocument();
+  },
+};
+
+export const HostlessShortUrlPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: UrlShortened.render,
+  play: async ({ canvasElement }) => {
+    const url = await within(canvasElement.ownerDocument.body).findByText('https://rcl.ink/abc');
+    url.style.transition = 'none';
+    const readFill = () => getComputedStyle(url).backgroundColor;
+    const rest = readPresetStyles(readFill);
+    expect.soft(rest.shadcnLight).toBe('oklch(0.97 0 0)');
+    expect.soft(rest.shadcnDark).toBe('oklch(0.269 0 0)');
+    await userEvent.hover(url);
+    const hover = readPresetStyles(readFill);
+    expect.soft(hover.shadcnLight).not.toBe(rest.shadcnLight);
+    expect(hover.shadcnDark).not.toBe(rest.shadcnDark);
   },
 };

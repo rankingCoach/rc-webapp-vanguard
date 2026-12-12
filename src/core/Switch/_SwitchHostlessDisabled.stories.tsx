@@ -71,3 +71,22 @@ export const TrackShadowAndFocus: Story = {
     }
   },
 };
+
+export const TrackBorderAndThumbShadows: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <><Switch>Off</Switch><Switch checked>On</Switch><Switch disabled>Disabled</Switch></>,
+  play: ({ canvasElement }) => {
+    const [off, on, disabled] = canvasElement.querySelectorAll('input');
+    const styles = readPresetStyles(() => ({
+      offBorder: getComputedStyle(off).borderTopWidth,
+      shadows: [off, on, disabled].map((input) => getComputedStyle(input, '::before').boxShadow),
+    }));
+
+    for (const result of [styles.shadcnLight, styles.shadcnDark]) {
+      expect.soft(result.offBorder).toBe('1px');
+      expect.soft(result.shadows[0]).not.toBe('none');
+      expect.soft(result.shadows[1]).not.toBe('none');
+      expect.soft(result.shadows[2]).toBe('none');
+    }
+  },
+};

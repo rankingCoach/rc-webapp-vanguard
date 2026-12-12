@@ -108,19 +108,37 @@
   min-width: 0;
 }
 
+@mixin status-ink($ink) {
+  color: $ink !important;
+}
+
 // Vanguard's Text sets its weight inline
 .dlTitle {
   font-size: 16px !important;
   line-height: 22px !important;
   font-weight: 700 !important;
-  color: var(--fn-fg) !important;
+  @include status-ink(var(--fn-fg));
 }
 
 .dlSentence {
   font-size: 14px !important;
   line-height: 20px !important;
   font-weight: 400 !important;
-  color: var(--fn-fg-light) !important;
+  @include status-ink(var(--fn-fg-light));
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .dlTitle {
+    @include status-ink(var(--fn-fg, var(--dl-fg)));
+  }
+
+  .dlSentence {
+    @include status-ink(var(--fn-fg-light, var(--dl-fg-muted)));
+  }
+
+  .disapprovalLink {
+    --disapproval-link-ink: var(--dl-accent);
+  }
 }
 
 // The requested status: 13 / 600 in the warning text colour with the alert icon.

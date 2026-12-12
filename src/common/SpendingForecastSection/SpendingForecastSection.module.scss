@@ -5,3 +5,7 @@
   border: 1px solid var(--i100);
   border-radius: $x0_5;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .spending-forecast-container {
+  border: 1px solid var(--i100, var(--dl-line));
+}
