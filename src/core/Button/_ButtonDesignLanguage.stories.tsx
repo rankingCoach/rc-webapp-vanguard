@@ -58,7 +58,7 @@ const invertedFocus = (type: ButtonTypes.primary | ButtonTypes.shimmer): Story =
       [`--button-${type}-focus-outline-color`]: '#123456',
       [`--button-${type}-inverted-focus-outline-color`]: '#e0f0ff',
     } as CSSProperties}>
-      <Button type={type} inverted translate={false}>Inverted {type}</Button>
+      <Button type={type} inverted translate={false}>{`Inverted ${type}`}</Button>
     </div>
   ),
   play: async ({ canvasElement }) => {

@@ -1,36 +1,25 @@
-// import React, { ReactNode } from "react";
-// import { faker } from "@faker-js/faker";
-// import { ListItemsProps } from "@vanguard/ListItems/ListItems";
-// import { Rating } from "@vanguard/Rating/Rating";
-// import { dFlex } from "@globalStyles";
-//
-// export const ListItemsMock = () => {
-//   const mockData = [];
-//   const ListItemMock = () => {
-//     return {
-//       left: faker.number.int(9),
-//       title: faker.word.words(4),
-//       content: (
-//         <div className={dFlex}>
-//           <Rating
-//             valueSize={12}
-//             valueColor={"--n500"}
-//             value={parseFloat(String(faker.number.float(5)))}
-//             size={12}
-//             color={"#B6C1D3"}
-//           />
-//           &nbsp;&nbsp;{"(" + faker.number.int(200) + ")"}
-//         </div>
-//       ),
-//       last: faker.address.streetAddress() + faker.address.city() + faker.address.country(),
-//       right: <img src={faker.image.avatar()} />,
-//       highlited: faker.datatype.boolean(),
-//     };
-//   };
-//
-//   for (let i = 0; i <= 3; i++) {
-//     let item = ListItemMock();
-//     mockData.push(item);
-//   }
-//   return mockData;
-// };
+import { Rating } from '@vanguard/Rating/Rating';
+import type { ListItemType } from './ListItem/ListItem';
+
+const locations = [
+  { title: 'Market Street Coffee', address: '14 Market Street', rating: 4.8, reviews: 120 },
+  { title: 'North Park Coffee', address: '28 Park Avenue', rating: 4.5, reviews: 92 },
+  { title: 'Riverside Coffee', address: '4 River Road', rating: 4.6, reviews: 84 },
+  { title: 'Station Coffee', address: '31 Station Road', rating: 4.2, reviews: 65 },
+];
+
+export const ListItemsMock = (): ListItemType<string>[] =>
+  locations.map(({ title, address, rating, reviews }, index) => ({
+    id: title,
+    element: title,
+    left: index + 1,
+    title,
+    content: (
+      <>
+        <Rating value={rating} size={12} /> ({reviews})
+      </>
+    ),
+    last: address,
+    right: 'Coffee shop',
+    highlighted: index === 0,
+  }));

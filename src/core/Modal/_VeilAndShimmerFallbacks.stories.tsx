@@ -7,7 +7,7 @@ import { ModalProvider } from './ModalContext';
 import { ModalRoot } from './ModalRoot/ModalRoot';
 import { ModalService } from './ModalService';
 
-const meta = {
+const meta: Meta<typeof Loader> = {
   title: 'Vanguard/Modal/Veil and shimmer fallbacks',
   component: Loader,
   args: { loading: true },
@@ -30,7 +30,7 @@ const meta = {
       else body.setAttribute('data-design-language', previous);
     };
   },
-} satisfies Meta<typeof Loader>;
+};
 export default meta;
 type Story = StoryObj<typeof meta>;
 
