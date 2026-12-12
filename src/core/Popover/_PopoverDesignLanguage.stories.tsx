@@ -53,3 +53,34 @@ export const HostlessArrow: Story = {
     }
   },
 };
+
+export const HostlessDescriptionInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ padding: 80 }}>
+      <Popover theme="default" message="Account details" title="Account">
+        <button>Account information</button>
+      </Popover>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Account information' }));
+    const popup = await within(document.body).findByRole('tooltip');
+    const title = within(popup).getByText(/^Account$/);
+    const description = within(popup).getByText(/^Account details$/);
+    const readInk = () => [title, description].map((element) => getComputedStyle(element).color);
+    const ink = readPresetStyles(readInk);
+    expect.soft(ink.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
+    expect.soft(ink.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
+
+    const hostInk = 'rgb(65, 77, 89)';
+    popup.style.setProperty('--fn-fg', hostInk);
+    try {
+      const brand = readPresetStyles(readInk);
+      expect.soft(brand.shadcnLight).toEqual([hostInk, hostInk]);
+      expect(brand.shadcnDark).toEqual([hostInk, hostInk]);
+    } finally {
+      popup.style.removeProperty('--fn-fg');
+    }
+  },
+};

@@ -127,6 +127,11 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .status-badge[data-variant='small'] {
+    width: fit-content;
+    max-width: 100%;
+  }
+
   .glass {
     background-color: color-mix(
       in srgb,

@@ -182,6 +182,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-popo
   &.MuiTooltip-popper {
     --vg-popover-surface: var(--fn-bg-surface, var(--dl-surface));
     --vg-popover-ink: var(--fn-fg, var(--dl-fg));
+
+    &:not(.MuiTooltip-popper-dark) .MuiTooltip-tooltip > [data-slot='text'][data-type='text-help'] {
+      --vanguard-text-ink: var(--fn-fg, var(--dl-fg-muted));
+    }
   }
 
   // The explicitly dark tooltip keeps its inverse palette.

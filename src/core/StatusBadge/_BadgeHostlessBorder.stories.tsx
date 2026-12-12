@@ -129,3 +129,42 @@ export const ToneVariablesReachBadgePaint: Story = {
     }
   },
 };
+
+export const BadgeFitsItsContent: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <div data-testid="block" style={{ width: 388 }}>
+      <StatusBadge status="connected" text="Connected" />
+      <StatusBadge status="connected" text="Compact" size="compact" />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const block = canvasElement.querySelector('[data-testid=block]')!;
+    const badges = [...block.querySelectorAll('[data-slot=status-badge]')];
+    expect(badges).toHaveLength(2);
+    const readWidths = () => badges.map((badge) => {
+      const label = badge.querySelector('[data-slot=text]')!;
+      return {
+        width: badge.getBoundingClientRect().width,
+        labelWidth: label.getBoundingClientRect().width,
+      };
+    });
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.removeAttribute('data-design-language');
+    try {
+      expect(readWidths().map(({ width }) => width)).toEqual([388, 388]);
+    } finally {
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+    }
+
+    const paint = readPresetStyles(readWidths);
+    expect(paint.designLanguageLight.map(({ width }) => width)).toEqual([388, 388]);
+    expect(paint.designLanguageDark.map(({ width }) => width)).toEqual([388, 388]);
+    for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
+      for (const { width, labelWidth } of scheme) {
+        expect.soft(width).toBeLessThan(150);
+        expect.soft(width).toBeGreaterThan(labelWidth);
+      }
+    }
+  },
+};
