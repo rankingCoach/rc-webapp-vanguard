@@ -18,12 +18,14 @@
 
 [data-vg-table-rendering="modern"] {
   &.container {
+    @include default-look.capture-surrounding-font-metrics;
     @include default-look.frame(var(--vgk-table-frame-border-width, 0), var(--vgk-table-frame-radius, 0));
   }
 
   &.table {
     @include default-look.typography(var(--vgk-table-text-size, inherit), var(--vgk-table-text-line-height, normal));
     --vanguard-table-sticky-fill: initial;
+    --vanguard-table-sticky-left: 0px;
     --vanguard-table-selection-width: var(--vgk-table-selection-column-width, 0);
 
     > caption {

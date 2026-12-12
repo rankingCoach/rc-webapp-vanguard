@@ -6,6 +6,14 @@
   border-radius: $radius;
 }
 
+// Capture the surrounding metrics before an outer modern table applies its own typography.
+@mixin capture-surrounding-font-metrics {
+  &:not(:is([data-slot='table'], [data-slot='data-table'])[data-vg-table-rendering='modern'] *) {
+    --vanguard-table-surrounding-font-size: 1em;
+    --vanguard-table-surrounding-line-height: 1lh;
+  }
+}
+
 @mixin typography($size, $line-height) {
   font-family: var(--text-typeface, var(--dl-font-sans));
   font-size: $size;
@@ -46,10 +54,10 @@
   background-image: linear-gradient($fill, $fill);
 }
 
-@mixin selected-fill($fallback) {
+@mixin selected-fill($fallback, $host-tint: var(--fn-bg-hov-n-gl)) {
   // A reseller hover tint takes precedence. If the host variable is absent the first alias becomes invalid.
   --vanguard-table-host-tint: color-mix(in srgb,
-    var(--fn-bg-hov-n-gl) 50%, var(--fn-bg-surface, var(--dl-surface, light-dark(#fff, #18212f))));
+    #{$host-tint} 50%, var(--fn-bg-surface, var(--dl-surface, light-dark(#fff, #18212f))));
   --vanguard-table-host-selected-fill: var(--vanguard-table-host-tint, #{$fallback});
 }
 

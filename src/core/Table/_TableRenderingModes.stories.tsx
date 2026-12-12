@@ -10,7 +10,7 @@ const data = {
   collections: [{ id: 'a', item: 'Alpha' }, { id: 'b', item: 'Beta' }],
 };
 
-const fixture = (preset: 'classic' | 'default', mode: 'legacy' | 'modern') => (
+const fixture = (preset: 'classic' | 'designLanguage' | 'default', mode: 'legacy' | 'modern') => (
   <VanguardThemeProvider config={{ preset, ownSwitch: true, behaviour: { 'table.rendering': mode } }}>
     <Table
       caption="Invoices"
@@ -78,5 +78,64 @@ export const LegacyOnDefault = {
     } finally {
       accent.remove();
     }
+  },
+};
+
+export const ModernHeaderPaint = {
+  render: () => fixture('classic', 'modern'),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const header = within(canvasElement).getByRole('columnheader', { name: 'Invoice' });
+    const text = within(header).getByText('Invoice');
+    const ink = () => header.querySelector('svg path');
+    await waitFor(() => expect(ink()).toBeInTheDocument());
+
+    canvasElement.style.setProperty('--fn-fg', 'light-dark(#263349, #f6f9fc)');
+    canvasElement.style.setProperty('--n900', '#01040b');
+    try {
+      const paints = readPresetStyles(() => ({
+        glyph: getComputedStyle(ink()!).fill,
+        heading: getComputedStyle(header).color,
+        weight: getComputedStyle(text).fontWeight,
+      }));
+      for (const { glyph, heading, weight } of [paints.designLanguageLight, paints.designLanguageDark]) {
+        expect.soft(glyph).toBe(heading);
+        expect.soft(weight).toBe('500');
+      }
+    } finally {
+      canvasElement.style.removeProperty('--fn-fg');
+      canvasElement.style.removeProperty('--n900');
+    }
+  },
+};
+
+export const NestedModern = {
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'classic', ownSwitch: true, behaviour: { 'table.rendering': 'modern' } }}>
+      <Table
+        hideFooter
+        rowSelection={{ getRowId: (row) => row.id }}
+        data={{
+          columns: [{ alias: 'item', text: 'Outer', sticky: true }],
+          collections: [{
+            id: 'outer',
+            item: (
+              <Table hideFooter data={{
+                columns: [{ alias: 'item', text: 'Inner', sticky: true }],
+                collections: [{ id: 'inner', item: 'Nested invoice' }],
+              }} />
+            ),
+          }],
+        }}
+      />
+    </VanguardThemeProvider>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const outer = canvas.getByRole('columnheader', { name: 'Outer' });
+    const inner = await canvas.findByRole('columnheader', { name: 'Inner' });
+    const row = (await canvas.findByText('Nested invoice')).closest('td')!;
+    expect(getComputedStyle(outer).left).toBe('40px');
+    expect.soft(getComputedStyle(inner).left).toBe('0px');
+    expect.soft(getComputedStyle(row).left).toBe('0px');
   },
 };

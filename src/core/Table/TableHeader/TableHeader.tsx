@@ -17,11 +17,11 @@ export interface TableHeaderProps {
   hasGreyTheme?: boolean;
 }
 
-const renderHeaderText = (text: TableColumnProps['text']): ReactNode => {
+const renderHeaderText = (text: TableColumnProps['text'], modern: boolean): ReactNode => {
   if (typeof text === 'function') return text();
   if (typeof text === 'string') {
     return (
-      <Text type={TextTypes.text} fontWeight={FontWeights.bold}>
+      <Text type={TextTypes.text} fontWeight={FontWeights.bold} className={modern ? styles.headerTitle : undefined}>
         {text}
       </Text>
     );
@@ -83,17 +83,17 @@ export const TableHeader = (props: TableHeaderProps) => {
                         data-testid={`table-sort-${item.alias}`}
                         onClick={() => onSortToggle?.(item.alias)}
                       >
-                        {renderHeaderText(item.text)}
+                        {renderHeaderText(item.text, modern)}
                         <span className={styles.sortIcon} aria-hidden={true} data-slot={modern ? 'table-sort-icon' : undefined}>
                           {sortDirection || modern ? (
-                            <Icon type={IconSize.small}>
+                            <Icon type={IconSize.small} color={modern ? 'currentColor' : undefined}>
                               {sortDirection === 'asc' ? IconNames.arrowUp : sortDirection === 'desc' ? IconNames.arrowDown : IconNames.sorting}
                             </Icon>
                           ) : null}
                         </span>
                       </button>
                     ) : (
-                      renderHeaderText(item.text)
+                      renderHeaderText(item.text, modern)
                     )}
                   </div>
                 </th>

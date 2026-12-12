@@ -97,9 +97,9 @@
   );
   color: var(--fn-fg, var(--dl-fg));
 
-  > div > [data-slot='text'],
-  .sort-button > [data-slot='text'] {
-    --vanguard-text-weight-bold: var(--vgk-table-header-weight, 700);
+  .header-title {
+    // Text sets its legacy weight inline. Generated titles follow the modern header metric.
+    font-weight: inherit !important;
   }
 
   &.grey-theme {
@@ -145,11 +145,6 @@ body:not([data-design-language='shadcn']) .table-head[data-vg-table-rendering="m
   );
   border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
   color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
-
-  > div > [data-slot='text'],
-  .sort-button > [data-slot='text'] {
-    --vanguard-text-weight-bold: var(--vgk-table-header-weight, 500);
-  }
 
   &.grey-theme {
     background: var(--fn-bg-var, var(--dl-surface-variant, light-dark(#f6f9fc, #111827)));
