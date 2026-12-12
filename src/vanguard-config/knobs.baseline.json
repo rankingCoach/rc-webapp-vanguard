@@ -664,7 +664,11 @@
     "toggleButtonGroup.trackFill",
     "toggleButtonGroup.trackPadding",
     "toggleButtonGroup.trackRadius",
-    "toggleButtonGroup.trackShadow"
+    "toggleButtonGroup.trackShadow",
+    "tooltip.labelLineHeight",
+    "tooltip.labelSize",
+    "tooltip.labelWeight",
+    "tooltip.padding"
   ],
   "removed": {}
 }

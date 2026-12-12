@@ -842,6 +842,10 @@
     --vgk-radio-button-checked-hover-color: var(--dl-accent);
     --vgk-overlay-surfaces-border-color: var(--dl-line);
     --vgk-popover-radius: var(--dl-r-md);
+    --vgk-tooltip-padding: 0.375rem 0.75rem;
+    --vgk-tooltip-label-size: 0.75rem;
+    --vgk-tooltip-label-line-height: 1rem;
+    --vgk-tooltip-label-weight: 400;
     --vgk-popover-padding: 16px;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {

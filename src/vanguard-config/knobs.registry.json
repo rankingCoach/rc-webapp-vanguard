@@ -7708,6 +7708,50 @@
       "shadcn": "var(--dl-r-md)"
     },
     {
+      "id": "tooltip.padding",
+      "kind": "token",
+      "var": "--vgk-tooltip-padding",
+      "classic": "4px 8px",
+      "default": "4px 8px",
+      "shadcn": "0.375rem 0.75rem",
+      "source": {
+        "file": "src/primitives/react/Tooltip/Tooltip.scss"
+      }
+    },
+    {
+      "id": "tooltip.labelSize",
+      "kind": "token",
+      "var": "--vgk-tooltip-label-size",
+      "classic": "0.6875rem",
+      "default": "0.6875rem",
+      "shadcn": "0.75rem",
+      "source": {
+        "file": "src/primitives/react/Tooltip/Tooltip.scss"
+      }
+    },
+    {
+      "id": "tooltip.labelLineHeight",
+      "kind": "token",
+      "var": "--vgk-tooltip-label-line-height",
+      "classic": "normal",
+      "default": "normal",
+      "shadcn": "1rem",
+      "source": {
+        "file": "src/primitives/react/Tooltip/Tooltip.scss"
+      }
+    },
+    {
+      "id": "tooltip.labelWeight",
+      "kind": "token",
+      "var": "--vgk-tooltip-label-weight",
+      "classic": "500",
+      "default": "500",
+      "shadcn": "400",
+      "source": {
+        "file": "src/primitives/react/Tooltip/Tooltip.scss"
+      }
+    },
+    {
       "id": "popover.padding",
       "kind": "token",
       "var": "--vgk-popover-padding",
