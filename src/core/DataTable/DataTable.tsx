@@ -1,8 +1,8 @@
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
-import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import React, { createContext, useContext } from 'react';
 
+import { useTableRendering } from '../Table/table-rendering';
 import styles from './DataTable.module.scss';
 
 type Section = 'head' | 'body' | 'foot';
@@ -42,7 +42,8 @@ export interface DataTableProps {
  * as `<th scope="col">`; a body cell with `header` renders as `<th scope="row">`. Tables nest inside cells.
  */
 export const DataTable = (props: DataTableProps) => {
-  const defaultLook = useIsDefaultVanguardLook();
+  const modern = useTableRendering() === 'modern';
+  const rendering = modern ? 'modern' : undefined;
   const {
     children,
     appearance = 'plain',
@@ -66,6 +67,7 @@ export const DataTable = (props: DataTableProps) => {
       style={maxHeight ? { maxHeight } : undefined}
       data-testid={`${testId}-container`}
       data-slot={'data-table-container'}
+      data-vg-table-rendering={rendering}
     >
       <table
         className={classNames(
@@ -79,11 +81,12 @@ export const DataTable = (props: DataTableProps) => {
         style={minWidth ? { minWidth } : undefined}
         data-testid={testId}
         data-slot={'data-table'}
+        data-vg-table-rendering={rendering}
         data-size={size}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
       >
-        {defaultLook && caption != null && <caption data-slot="data-table-caption">{caption}</caption>}
+        {modern && caption != null && <caption data-slot="data-table-caption">{caption}</caption>}
         {children}
       </table>
     </div>
@@ -91,12 +94,12 @@ export const DataTable = (props: DataTableProps) => {
 
   return (
     <>
-      {defaultLook && toolbar != null && typeof toolbar !== 'boolean' && (
-        <div className={styles.controls} data-slot="data-table-toolbar">{toolbar}</div>
+      {modern && toolbar != null && typeof toolbar !== 'boolean' && (
+        <div className={styles.controls} data-slot="data-table-toolbar" data-vg-table-rendering="modern">{toolbar}</div>
       )}
       {table}
-      {defaultLook && pagination != null && typeof pagination !== 'boolean' && (
-        <div className={classNames(styles.controls, styles.pagination)} data-slot="data-table-pagination">{pagination}</div>
+      {modern && pagination != null && typeof pagination !== 'boolean' && (
+        <div className={classNames(styles.controls, styles.pagination)} data-slot="data-table-pagination" data-vg-table-rendering="modern">{pagination}</div>
       )}
     </>
   );

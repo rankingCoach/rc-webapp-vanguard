@@ -1,4 +1,5 @@
 import styles from './DataTableControls.module.scss';
+import { useTableRendering } from '../../Table/table-rendering';
 import { translationService } from '@services/translation.service';
 import { SelectControl, type SelectValueChangeDetails } from '@vanguard/Select/Select';
 
@@ -8,10 +9,11 @@ export type DataTableSelectionCountProps = {
 };
 
 export const DataTableSelectionCount = ({ selectedCount, rowCount }: DataTableSelectionCountProps) => {
+  const rendering = useTableRendering() === 'modern' ? 'modern' : undefined;
   const message = rowCount === 1 ? '%selected% of %total% row selected' : '%selected% of %total% rows selected';
 
   return (
-    <span className={styles.selectionCount} data-slot="data-table-selection-count" role="status">
+    <span className={styles.selectionCount} data-slot="data-table-selection-count" data-vg-table-rendering={rendering} role="status">
       {translationService.get(message, { selected: selectedCount, total: rowCount }).value}
     </span>
   );
@@ -30,11 +32,12 @@ export const DataTableRowsPerPage = ({
   onPageSizeChange,
   disabled,
 }: DataTableRowsPerPageProps) => {
+  const rendering = useTableRendering() === 'modern' ? 'modern' : undefined;
   const label = translationService.get('Rows per page').value;
   const sizes = [...new Set([...pageSizeOptions, pageSize])];
 
   return (
-    <div className={styles.rowsPerPage} data-slot="data-table-rows-per-page">
+    <div className={styles.rowsPerPage} data-slot="data-table-rows-per-page" data-vg-table-rendering={rendering}>
       <span className={styles.pageSizeLabel} aria-hidden="true">
         {label}
       </span>
