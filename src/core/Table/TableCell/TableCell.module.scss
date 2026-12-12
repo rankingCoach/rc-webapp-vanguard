@@ -50,3 +50,26 @@
     text-align: end; // This is a mistake, consider removing it
   }
 }
+
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
+body[data-design-language='shadcn'] .table-cell {
+  border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+
+  &.table-grey-body {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  &.table-sticky {
+    background-color: var(--fn-bg, var(--dl-background));
+  }
+
+  &.table-seam-shadow::after {
+    background: linear-gradient(
+      to right,
+      rc_transparent(--fn-shadow, 0.225, var(--dl-overlay-color)) 0,
+      rc_transparent(--fn-shadow, 0.15, var(--dl-overlay-color)) 0,
+      rc_transparent(--fn-shadow, 0.06, var(--dl-overlay-color)) $x0_25,
+      rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%
+    );
+  }
+}

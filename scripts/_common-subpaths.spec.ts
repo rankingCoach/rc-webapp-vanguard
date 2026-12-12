@@ -103,6 +103,17 @@ describe('common subpaths', () => {
     ['ListPage', ['ListPageSliceType', 'ListPageSwitchGroup', 'ListPageSwitchGroupProps']],
     ['WebsitePreview', ['SelectionActionsBar', 'SelectionActionsBarProps', 'SelectionActionsOverlay', 'SelectionActionsOverlayProps']],
     ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
+    // W3 next-tarball-prep-2 §5.1: rc's CompetitionChartMobile renders the scale and the annotation list (view leaves)
+    [
+      'CompetitionChart',
+      [
+        'CompetitionChart',
+        'CompetitionChartScale',
+        'CompetitionChartScaleProps',
+        'CompetitionChartAnnotationList',
+        'CompetitionChartAnnotationListProps',
+      ],
+    ],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
     const program = ts.createProgram(entries, {

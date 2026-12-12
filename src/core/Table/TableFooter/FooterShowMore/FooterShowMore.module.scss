@@ -7,3 +7,13 @@
     color: var(--fn-fg-lightest)!important;
   }
 }
+// Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
+body[data-design-language='shadcn'] {
+  .link-color {
+    color: var(--brand-color, var(--dl-accent));
+  }
+
+  .disabled.link-color {
+    color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important;
+  }
+}
