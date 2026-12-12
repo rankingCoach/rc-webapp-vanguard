@@ -36,21 +36,24 @@ describe('subpath-imports: Vitest mocks', () => {
     expect(migrate(output).output).toBe(output);
   });
 
-  it('retains the subpath’s other exports when moving a full root mock', () => {
-    const { output } = migrate(viImport + `
-      import { Button } from '@rankingcoach/vanguard/Button';
+  it('leaves a full root mock and its imports for review without loading real exports', () => {
+    const input = viImport + `
+      import { Button, ButtonTypes } from 'vanguard';
       vi.mock('vanguard', () => ({ Button: vi.fn() }));
-    `);
-    expect(output).toContain("vi.mock('@rankingcoach/vanguard/Button', async (importOriginal)");
-    expect(output).toContain("...(await importOriginal<typeof import('@rankingcoach/vanguard/Button')>())");
-    expect(output).toContain('Button: vi.fn()');
+    `;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.counts).toEqual({});
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['full-vitest-root-mock']);
   });
 
   it('keeps plain vi.hoisted spy properties by reference when splitting modules', () => {
     const { output, report } = migrate(viImport + `
       import { Button, Input } from 'vanguard';
       const spies = vi.hoisted(() => ({ click: vi.fn(), change: vi.fn() }));
-      vi.mock('vanguard', () => ({ Button: spies.click, Input: spies.change }));
+      vi.mock('vanguard', async (importOriginal) => ({
+        ...(await importOriginal<typeof import('vanguard')>()), Button: spies.click, Input: spies.change,
+      }));
     `);
     expect(output).toContain("typeof import('@rankingcoach/vanguard/Button')>()), Button: spies.click");
     expect(output).toContain("typeof import('@rankingcoach/vanguard/Input')>()), Input: spies.change");
@@ -70,12 +73,42 @@ describe('subpath-imports: Vitest mocks', () => {
     expect(report.skipped).toEqual([]);
   });
 
+  it('scopes an explicit Vitest importActual spread along with its factory', () => {
+    const { output, report } = migrate(viImport + `
+      import { Button } from '@rankingcoach/vanguard/Button';
+      import { Input } from '@rankingcoach/vanguard/Input';
+      vi.mock('vanguard', async () => {
+        const actual = await vi.importActual<typeof import('vanguard')>('vanguard');
+        return { ...actual, Button: () => 'button', Input: () => 'input' };
+      });
+    `);
+    for (const subpath of ['Button', 'Input']) {
+      const target = `'@rankingcoach/vanguard/${subpath}'`;
+      expect(output).toContain(`vi.mock(${target}`);
+      expect(output).toContain(`vi.importActual<typeof import(${target})>(${target})`);
+    }
+    expect(report.skipped).toEqual([]);
+  });
+
+  it.each([
+    ['ordered-vitest-root-mock', "vi.doMock('vanguard', () => ({ Button: vi.fn() }));"],
+    ['root-vitest-import-actual', "const root = await vi.importActual('vanguard');"],
+    ['jest-root-mock', "jest.mock('vanguard', () => ({ Button: jest.fn() }));"],
+    ['jest-root-mock', "const root = jest.requireActual('vanguard');"],
+    ['non-top-level-vitest-root-mock', "beforeEach(() => vi.mock('vanguard', () => ({ Button: vi.fn() })));"],
+  ])('reports %s where the original semantics need review', (reason, body) => {
+    const input = viImport + body;
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual([reason]);
+  });
+
   it.each([
     ['opaque-vitest-mock-factory', "vi.mock('vanguard', () => ({ ...makeMock() }));"],
     ['opaque-vitest-mock-factory', "vi.mock('vanguard', () => ({ Button: makeMock() }));"],
     ['unmapped-vitest-mock-exports', "vi.mock('vanguard', () => ({ Button: vi.fn(), RootOnly: () => null }));"],
     ['conflicting-vitest-mock', "vi.mock('vanguard', () => ({ Button: vi.fn() })); vi.mock('@rankingcoach/vanguard/Button', () => ({}));"],
-    ['live-root-vitest-mock', "vi.mock('vanguard', () => ({ Button: vi.fn() })); const root = await import('vanguard');"],
+    ['live-root-vitest-mock', "vi.mock('vanguard', async (actual) => ({ ...(await actual()), Button: vi.fn() })); const root = await import('vanguard');"],
   ])('keeps a root mock for review when reported as %s', (reason, body) => {
     const input = viImport + "import { Button } from '@rankingcoach/vanguard/Button';\n" + body;
     const { output, report } = migrate(input);
@@ -84,13 +117,13 @@ describe('subpath-imports: Vitest mocks', () => {
   });
 
   it('leaves mocks reached only through a test setup file for manual review', () => {
-    const input = viImport + "vi.mock('vanguard', () => ({ Button: vi.fn() }));";
+    const input = viImport + "vi.mock('vanguard', async (actual) => ({ ...(await actual()), Button: vi.fn() }));";
     const { output, report } = migrate(input);
     expect(output).toBe(input);
     expect(report.skipped.map((site: { reason: string }) => site.reason)).toContain('vitest-mock-reachable-only-via-setup-or-unknown');
   });
 
-  it.each(['partial', 'full'])('preserves actual subpath exports and observes both %s mocks through a consumer module', (kind) => {
+  it.each(['partial', 'explicit actual', 'full'])('preserves the real exports permitted by a %s mock', (kind) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-split-mocks-'));
     try {
       const fixture = path.join(dir, 'consumer.test.ts');
@@ -102,24 +135,32 @@ describe('subpath-imports: Vitest mocks', () => {
         type: 'module', exports: { '.': './index.js', './Button': './button.js', './Input': './input.js' },
       }));
       fs.writeFileSync(path.join(pkg, 'index.js'), "export * from './button.js'; export * from './input.js';");
-      fs.writeFileSync(path.join(pkg, 'button.js'), "export const Button = () => 'real button'; export const label = 'real label';");
+      fs.writeFileSync(path.join(pkg, 'button.js'), kind === 'full'
+        ? "throw new Error('unexpected real module initialization');\nexport const Button = () => 'real button';"
+        : "export const Button = () => 'real button'; export const label = 'real label';");
       fs.writeFileSync(path.join(pkg, 'input.js'), "export const Input = () => 'real input';");
-      fs.writeFileSync(path.join(dir, 'consumer.ts'), `
+      fs.writeFileSync(path.join(dir, 'consumer.ts'), kind === 'full' ? `
+        import { Button, Input } from '@rankingcoach/vanguard';
+        export const read = () => [Button(), Input()];
+      ` : `
         import { Button, label } from '@rankingcoach/vanguard/Button';
         import { Input } from '@rankingcoach/vanguard/Input';
         export const read = () => [Button(), label, Input()];
       `);
+      const actual = kind === 'explicit actual'
+        ? "vi.importActual<typeof import('@rankingcoach/vanguard')>('@rankingcoach/vanguard')"
+        : "importOriginal<typeof import('@rankingcoach/vanguard')>()";
       const input = `
         import { expect, it, vi } from 'vitest';
         import { read } from './consumer';
         ${kind === 'full' ? `vi.mock('@rankingcoach/vanguard', () => ({
           Button: () => 'mock button', Input: () => 'mock input',
-        }));` : `vi.mock('@rankingcoach/vanguard', async (importOriginal) => {
-          const actual = await importOriginal<typeof import('@rankingcoach/vanguard')>();
+        }));` : `vi.mock('@rankingcoach/vanguard', async (${kind === 'explicit actual' ? '' : 'importOriginal'}) => {
+          const actual = await ${actual};
           return { ...actual, Button: () => 'mock button', Input: () => 'mock input' };
         });`}
         it('reads the scoped mocks and retains actual exports', () => {
-          expect(read()).toEqual(['mock button', 'real label', 'mock input']);
+          expect(read()).toEqual(${kind === 'full' ? "['mock button', 'mock input']" : "['mock button', 'real label', 'mock input']"});
         });
       `;
       fs.writeFileSync(fixture, migrate(input, fixture).output);

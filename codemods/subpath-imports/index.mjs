@@ -10,13 +10,14 @@
  * that writes `dist/subpaths/*`), checked against package.json `exports`. Names without a subpath (the
  * ambient-activity singletons, styles) stay on the root import and are reported. Named re-exports from the root and
  * named `vanguard/dist/…` imports move by the same name map. Namespace, default, side-effect, `export *` and
- * dynamic imports of the root are reported and left untouched (manual: migration guide).
+ * unrecognized dynamic imports of the root are reported and left untouched (manual: migration guide).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/common.mjs';
 import { subpathPlan } from '../lib/subpath-plan.mjs';
+import { projectedSubpath } from './dynamic-imports.mjs';
 import { rewriteVitestMocks } from './mocks.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
@@ -148,6 +149,7 @@ export const createTransform =
     if (!packageNames.some((p) => text.includes(p))) return text;
     const sf = parse(file, text);
     const edits = [];
+    if (rewriteVitestMocks(sf, { edits, report, packageNames, to, exportMap })) return text;
     const visit = (node) => {
       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
         const spec = node.moduleSpecifier.text;
@@ -185,7 +187,16 @@ export const createTransform =
         ts.isStringLiteral(node.arguments[0]) &&
         isRoot(node.arguments[0].text, packageNames)
       ) {
-        report.skip(file, lineOf(text, node.getStart(sf)), 'dynamic-import-of-root');
+        const subpath = projectedSubpath(node, exportMap);
+        const spec = node.arguments[0];
+        if (subpath) {
+          const start = spec.getStart(sf);
+          const quote = text[start];
+          edits.push({ start, end: spec.end, text: `${quote}${to}/${subpath}${quote}` });
+          report.count('dynamic-import-subpath');
+        } else {
+          report.skip(file, lineOf(text, node.getStart(sf)), 'dynamic-import-of-root', 'identify the exports read from the root module');
+        }
       } else if (
         ts.isCallExpression(node) &&
         node.expression.kind === ts.SyntaxKind.ImportKeyword &&
@@ -259,6 +270,5 @@ export const createTransform =
     };
 
     visit(sf);
-    rewriteVitestMocks(sf, { edits, report, packageNames, to, exportMap });
     return edits.length ? applyEdits(text, edits) : text;
   };

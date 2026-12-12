@@ -1,7 +1,9 @@
 import path from 'node:path';
 import { applyEdits, lineOf, parse, ts } from '../lib/common.mjs';
+import { projectedSubpath } from './dynamic-imports.mjs';
 
 const mockMethods = new Set(['mock', 'doMock', 'unmock', 'doUnmock']);
+const jestMethods = new Set([...mockMethods, 'requireActual', 'requireMock']);
 const testFile = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
 const unwrap = (node) => ts.skipOuterExpressions(node, ts.OuterExpressionKinds.Parentheses);
 const staticName = (node) => node && (ts.isIdentifier(node) || ts.isStringLiteral(node)) ? node.text : undefined;
@@ -10,14 +12,25 @@ const visit = (node, fn) => {
   ts.forEachChild(node, (child) => visit(child, fn));
 };
 
-const vitestNames = (sf) => new Set(sf.statements.flatMap((stmt) => {
-  if (!ts.isImportDeclaration(stmt) || stmt.moduleSpecifier.text !== 'vitest') return [];
+const importedNames = (sf, source, name) => new Set(sf.statements.flatMap((stmt) => {
+  if (!ts.isImportDeclaration(stmt) || stmt.moduleSpecifier.text !== source || stmt.importClause?.isTypeOnly) return [];
   const bindings = stmt.importClause?.namedBindings;
   return bindings && ts.isNamedImports(bindings)
-    ? bindings.elements.filter((part) => !part.isTypeOnly && (part.propertyName ?? part.name).text === 'vi')
+    ? bindings.elements.filter((part) => !part.isTypeOnly && (part.propertyName ?? part.name).text === name)
       .map((part) => part.name.text)
     : [];
 }));
+
+const declaresName = (sf, name) => {
+  let local = false;
+  visit(sf, (node) => {
+    if (node.name && ts.isIdentifier(node.name) && node.name.text === name &&
+        (ts.isVariableDeclaration(node) || ts.isBindingElement(node) || ts.isParameter(node) ||
+         ts.isImportSpecifier(node) || ts.isImportClause(node) || ts.isNamespaceImport(node) ||
+         ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node))) local = true;
+  });
+  return local;
+};
 
 const globalConfigs = new Map();
 const usesGlobalVitest = (sf) => {
@@ -33,15 +46,7 @@ const usesGlobalVitest = (sf) => {
     });
     globalConfigs.set(config, enabled);
   }
-  if (!globalConfigs.get(config)) return false;
-  let local = false;
-  visit(sf, (node) => {
-    if (node.name && ts.isIdentifier(node.name) && node.name.text === 'vi' &&
-        (ts.isVariableDeclaration(node) || ts.isBindingElement(node) || ts.isParameter(node) ||
-         ts.isImportSpecifier(node) || ts.isImportClause(node) || ts.isNamespaceImport(node) ||
-         ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node))) local = true;
-  });
-  return !local;
+  return globalConfigs.get(config) && !declaresName(sf, 'vi');
 };
 
 const hoistedProperties = (sf, names) => {
@@ -88,18 +93,27 @@ const safeMockValue = (node, names, hoisted) => {
 };
 
 // Only project independent literal overrides and the standard, unmodified Vitest actual spread.
-const readFactory = (factory, names, hoisted, exportMap) => {
+const readFactory = (factory, names, hoisted, exportMap, mockSpecifier) => {
   if (!factory || (!ts.isArrowFunction(factory) && !ts.isFunctionExpression(factory)) ||
       factory.parameters.length > 1 || factory.asteriskToken) return undefined;
   const [parameter] = factory.parameters;
   if (parameter && (!ts.isIdentifier(parameter.name) || parameter.dotDotDotToken || parameter.initializer))
     return undefined;
+  let actualSpecifier;
   const isActual = (expr) => {
     const node = expr && unwrap(expr);
     if (!node || !ts.isAwaitExpression(node)) return false;
     const call = unwrap(node.expression);
-    return ts.isCallExpression(call) && ts.isIdentifier(call.expression) &&
-      call.expression.text === parameter?.name.text && call.arguments.length === 0;
+    if (!ts.isCallExpression(call)) return false;
+    const callee = call.expression;
+    if (ts.isIdentifier(callee)) return callee.text === parameter?.name.text && call.arguments.length === 0;
+    if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== 'importActual' ||
+        !ts.isIdentifier(callee.expression) || !names.has(callee.expression.text) ||
+        callee.expression.text === parameter?.name.text || call.arguments.length !== 1) return false;
+    const [arg] = call.arguments;
+    if (!ts.isStringLiteral(arg) || arg.text !== mockSpecifier) return false;
+    actualSpecifier = arg;
+    return true;
   };
   let actualBinding;
   let expression = factory.body;
@@ -125,7 +139,7 @@ const readFactory = (factory, names, hoisted, exportMap) => {
     const operand = unwrap(spread.expression);
     if (actualBinding ? !ts.isIdentifier(operand) || operand.text !== actualBinding : !isActual(operand))
       return undefined;
-  } else if (parameter) return undefined;
+  } else if (parameter || actualBinding) return undefined;
   const overrides = spread ? object.properties.slice(1) : [...object.properties];
   if (!overrides.length) return undefined;
   for (const prop of overrides) {
@@ -142,7 +156,7 @@ const readFactory = (factory, names, hoisted, exportMap) => {
     });
     if (readsActual) return undefined;
   }
-  return { object, spread, overrides };
+  return { object, spread, overrides, actualSpecifier };
 };
 
 const projects = new Map();
@@ -201,7 +215,10 @@ const reachableImports = (sf, { packageNames, exportMap }) => {
         follow(node.moduleSpecifier.text, named);
       } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword &&
           node.arguments.length === 1 && ts.isStringLiteral(node.arguments[0])) {
-        follow(node.arguments[0].text);
+        const spec = node.arguments[0].text;
+        const subpath = packageNames.includes(spec) && projectedSubpath(node, exportMap);
+        if (subpath) subpaths.add(subpath);
+        else follow(spec);
       }
     });
   };
@@ -210,29 +227,54 @@ const reachableImports = (sf, { packageNames, exportMap }) => {
 };
 
 export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, exportMap }) => {
-  if (!testFile.test(sf.fileName) || !sf.text.includes('.mock')) return;
-  const names = vitestNames(sf);
-  if (!names.size && usesGlobalVitest(sf)) names.add('vi');
+  if (!/\.(?:mock|doMock|unmock|doUnmock|importActual|requireActual|requireMock)\b/.test(sf.text)) return;
+  const names = importedNames(sf, 'vitest', 'vi');
+  const jestNames = importedNames(sf, '@jest/globals', 'jest');
+  if (testFile.test(sf.fileName)) {
+    if (!names.size && usesGlobalVitest(sf)) names.add('vi');
+    if (sf.text.includes('jest.') && !declaresName(sf, 'jest')) jestNames.add('jest');
+  }
+  if (!names.size && !jestNames.size) return;
   const hoisted = hoistedProperties(sf, names);
   const actions = [];
+  const rootActual = new Set();
+  let leaveFile = false;
+  const skipMock = (line, reason, detail) => {
+    leaveFile = true;
+    report.skip(sf.fileName, line, reason, detail);
+  };
   visit(sf, (node) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const { expression, name } = node.expression;
-    if (!ts.isIdentifier(expression) || !names.has(expression.text) || !mockMethods.has(name.text)) return;
+    if (!ts.isIdentifier(expression)) return;
     const [arg, factory] = node.arguments;
     if (!arg || !ts.isStringLiteral(arg)) return;
     const owner = packageNames.find((pkg) => arg.text === pkg || arg.text.startsWith(`${pkg}/`));
-    if (owner) actions.push({ node, arg, factory, suffix: arg.text.slice(owner.length), method: name.text });
+    if (!owner) return;
+    if (jestNames.has(expression.text) && owner === arg.text && jestMethods.has(name.text)) {
+      skipMock(lineOf(sf.text, node.getStart(sf)), 'jest-root-mock',
+        `jest.${name.text}: review the mock factory and Jest module resolution`);
+    } else if (names.has(expression.text)) {
+      if (mockMethods.has(name.text)) actions.push({ node, arg, factory, suffix: arg.text.slice(owner.length), method: name.text });
+      if (name.text === 'importActual' && owner === arg.text) rootActual.add(arg);
+    }
   });
   const roots = actions.filter((action) => !action.suffix);
   let reached;
   for (const action of roots) {
     const { node, arg, factory, method } = action;
-    if (method !== 'mock' || !ts.isExpressionStatement(node.parent) || node.parent.parent !== sf) continue;
     const line = lineOf(sf.text, node.getStart(sf));
-    const shape = readFactory(factory, names, hoisted, exportMap);
+    if (method !== 'mock') {
+      skipMock(line, 'ordered-vitest-root-mock', `vi.${method}: preserve mock and import ordering`);
+      continue;
+    }
+    if (!ts.isExpressionStatement(node.parent) || node.parent.parent !== sf) {
+      skipMock(line, 'non-top-level-vitest-root-mock', 'review the scope of this mock');
+      continue;
+    }
+    const shape = readFactory(factory, names, hoisted, exportMap, arg.text);
     if (!shape) {
-      report.skip(sf.fileName, line, 'opaque-vitest-mock-factory', arg.text);
+      skipMock(line, 'opaque-vitest-mock-factory', arg.text);
       continue;
     }
     const groups = new Map(), missing = [];
@@ -243,20 +285,24 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
       else groups.set(sub, [...(groups.get(sub) ?? []), prop]);
     }
     if (missing.length) {
-      report.skip(sf.fileName, line, 'unmapped-vitest-mock-exports', missing.join(', '));
+      skipMock(line, 'unmapped-vitest-mock-exports', missing.join(', '));
       continue;
     }
-    if (roots.length !== 1 || actions.some(({ suffix }) => groups.has(suffix.slice(1)))) {
-      report.skip(sf.fileName, line, 'conflicting-vitest-mock', arg.text);
+    if (leaveFile || roots.length !== 1 || actions.some(({ suffix }) => groups.has(suffix.slice(1)))) {
+      skipMock(line, 'conflicting-vitest-mock', arg.text);
+      continue;
+    }
+    if (!shape.spread) {
+      skipMock(line, 'full-vitest-root-mock', 'preserve absent exports and avoid initializing real modules');
       continue;
     }
     reached ??= reachableImports(sf, { packageNames, exportMap });
     if (reached.root) {
-      report.skip(sf.fileName, line, 'live-root-vitest-mock', arg.text);
+      skipMock(line, 'live-root-vitest-mock', arg.text);
       continue;
     }
     if (![...groups.keys()].some((sub) => reached.subpaths.has(sub))) {
-      report.skip(sf.fileName, line, 'vitest-mock-reachable-only-via-setup-or-unknown', [...groups.keys()].join(', '));
+      skipMock(line, 'vitest-mock-reachable-only-via-setup-or-unknown', [...groups.keys()].join(', '));
       continue;
     }
 
@@ -265,40 +311,35 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
     const last = object.properties.at(-1);
     const tail = sf.text.slice(last.end, object.end - 1);
     const quote = sf.text[arg.getStart(sf)];
-    const identifiers = new Set();
-    visit(factory, (node) => { if (ts.isIdentifier(node)) identifiers.add(node.text); });
-    let original = 'importOriginal';
-    while (identifiers.has(original)) original += '_';
     const lines = [...groups].map(([sub, props]) => {
       const target = `${quote}${to}/${sub}${quote}`;
-      const kept = spread ? [spread, ...props] : props;
-      const updatedTypes = [];
+      const kept = [spread, ...props];
+      const actualImports = shape.actualSpecifier ? [shape.actualSpecifier] : [];
       visit(factory, (child) => {
         if (ts.isImportTypeNode(child) && ts.isLiteralTypeNode(child.argument) &&
             ts.isStringLiteral(child.argument.literal) && packageNames.includes(child.argument.literal.text) &&
             !shape.overrides.some((prop) => prop.pos <= child.pos && child.end <= prop.end))
-          updatedTypes.push(child.argument.literal);
+          actualImports.push(child.argument.literal);
       });
-      const replaceTypes = (text, start, end) => applyEdits(text, updatedTypes
+      const replaceImports = (text, start, end) => applyEdits(text, actualImports
         .filter((literal) => literal.getStart(sf) >= start && literal.end <= end)
         .map((literal) => ({ start: literal.getStart(sf) - start, end: literal.end - start, text: target })));
-      const actualType = /\.[cm]?tsx?$/.test(sf.fileName) ? `<typeof import(${target})>` : '';
-      const supplyActual = spread ? '' : ` ...(await ${original}${actualType}()),`;
-      const objectText = '{' + supplyActual + kept.map((prop) =>
-        replaceTypes(prop.getFullText(sf), prop.getFullStart(), prop.end)).join(',') + tail + '}';
-      let before = replaceTypes(sf.text.slice(base, object.getStart(sf)), base, object.getStart(sf));
-      if (!spread) {
-        const parameter = factory.parameters.pos - base;
-        before = before.slice(0, parameter) + original + before.slice(parameter);
-        if (!factory.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword)) before = 'async ' + before;
-      }
-      const after = replaceTypes(sf.text.slice(object.end, factory.end), object.end, factory.end);
+      const objectText = '{' + kept.map((prop) =>
+        replaceImports(prop.getFullText(sf), prop.getFullStart(), prop.end)).join(',') + tail + '}';
+      const before = replaceImports(sf.text.slice(base, object.getStart(sf)), base, object.getStart(sf));
+      const after = replaceImports(sf.text.slice(object.end, factory.end), object.end, factory.end);
       return `${node.expression.getText(sf)}(${target}, ${before}${objectText}${after});`;
     });
     const start = node.parent.getStart(sf);
     const indent = sf.text.slice(sf.text.lastIndexOf('\n', start - 1) + 1, start).match(/^\s*$/)?.[0] ?? '';
     edits.push({ start, end: node.parent.end, text: lines.join(`\n${indent}`) });
+    if (shape.actualSpecifier) rootActual.delete(shape.actualSpecifier);
     report.count('vitest-root-mocks-rewritten');
     report.count('vitest-mock-subpaths', lines.length);
   }
+  for (const arg of rootActual) {
+    report.skip(sf.fileName, lineOf(sf.text, arg.getStart(sf)), 'root-vitest-import-actual',
+      'identify which real exports are needed before retargeting the import');
+  }
+  return leaveFile;
 };
