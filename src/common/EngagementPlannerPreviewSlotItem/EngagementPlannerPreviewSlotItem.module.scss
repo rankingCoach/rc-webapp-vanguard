@@ -1,0 +1,18 @@
+@import "@styles/spacings";
+
+.item {
+  min-width: 0;
+  padding: $x0_5 $x1;
+
+  &:not(:last-child) {
+    border-right: 1px solid var(--fn-divider-gl, var(--dl-line, GrayText));
+  }
+
+  &[data-date-state="past"] {
+    background-color: var(--fn-bg-var, var(--dl-surface-variant, Canvas));
+  }
+
+  &[data-date-state="today"] {
+    background-color: var(--w100, var(--dl-warn-soft, Canvas));
+  }
+}
