@@ -6459,6 +6459,17 @@
       ]
     },
     {
+      "id": "slider.rootHeight",
+      "kind": "token",
+      "var": "--vgk-slider-root-height",
+      "classic": "32px",
+      "default": "32px",
+      "shadcn": "24px",
+      "source": {
+        "file": "src/core/Slider/Slider.scss"
+      }
+    },
+    {
       "id": "slider.trackHeight",
       "kind": "token",
       "var": "--vgk-slider-track-height",

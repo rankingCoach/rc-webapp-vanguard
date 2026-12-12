@@ -394,6 +394,14 @@
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container:not(.vng-slider-size-small) {
+  height: var(--vgk-slider-root-height, 32px);
+
+  > .MuiSlider-root[data-slot='slider'] {
+    height: 100%;
+  }
+}
+
 body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container.vng-slider-primary {
   --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-tint));
 }
