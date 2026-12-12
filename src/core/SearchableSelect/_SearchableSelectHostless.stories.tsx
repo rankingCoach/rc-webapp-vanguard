@@ -147,3 +147,44 @@ export const ClosedTriggerBacking: Story = {
     expect(outlinePaint.shadcnDark).toBe('rgba(0, 0, 0, 0)');
   },
 };
+
+export const DarkCaretPaint: Story = {
+  beforeEach: OpenTriggerAndMenuPaint.beforeEach,
+  globals: { theme: 'dark' },
+  render: () => (
+    <div data-testid="caret-ground" style={{ backgroundColor: 'var(--dl-background)' }}>
+      <Example />
+      <span data-testid="caret-role" style={{ color: 'var(--dl-fg-muted)' }} />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByTestId('vanguard-searchable-select-input');
+    const caret = trigger.querySelector('[data-icon="caret-down"] svg path')!;
+    const ground = canvas.getByTestId('caret-ground');
+    const fill = getComputedStyle(caret).fill;
+    const backing = getComputedStyle(trigger).backgroundColor;
+    const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    const luminance = (...layers: string[]) => {
+      pixel.clearRect(0, 0, 1, 1);
+      for (const layer of layers) {
+        pixel.fillStyle = layer;
+        pixel.fillRect(0, 0, 1, 1);
+      }
+      const [r, g, b] = Array.from(pixel.getImageData(0, 0, 1, 1).data, (value) => {
+        const channel = value / 255;
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const layers = [getComputedStyle(ground).backgroundColor, backing];
+    const background = luminance(...layers);
+    const foreground = luminance(...layers, fill);
+    const contrast = (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+    expect(contrast, `Caret ${fill} on ${layers.join(' + ')} (contrast ${contrast.toFixed(2)}:1)`).toBeGreaterThanOrEqual(3);
+    expect(fill).toBe(getComputedStyle(canvas.getByTestId('caret-role')).color);
+
+    ground.style.setProperty('--n400', 'rgb(225, 175, 125)');
+    expect(getComputedStyle(caret).fill).toBe('rgb(225, 175, 125)');
+  },
+};

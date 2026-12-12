@@ -55,7 +55,8 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
   } = props;
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const openBackground = useIsDefaultVanguardLook() ? 'var(--n000, var(--dl-surface))' : 'var(--n000)';
+  const defaultLook = useIsDefaultVanguardLook();
+  const openBackground = defaultLook ? 'var(--n000, var(--dl-surface))' : 'var(--n000)';
   const [displayedOptions, setDisplayedOptions] = useState<O[]>([]);
   const [searchText, setSearchText] = useState<string>('');
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
@@ -101,7 +102,7 @@ export const SearchableSelect = <T extends string, O extends SelectOptionProp<T>
     setDisplayedOptions(filteredOptions);
   }, [searchText, options, search]);
 
-  const caretColor = parseColor('--n400');
+  const caretColor = defaultLook ? 'var(--n400, var(--dl-fg-muted))' : parseColor('--n400');
   const endAdornment = (
     <InputAdornment position="end">
       <span
