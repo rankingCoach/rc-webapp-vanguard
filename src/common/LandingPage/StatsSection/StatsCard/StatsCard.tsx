@@ -27,10 +27,10 @@ export const StatsCard = (props: StatsCardProps) => {
       )}
     >
       <div className={styles.content}>
-        <Text type={TextTypes.heading3} fontWeight={FontWeights.bold} color={'var(--fn-fg-on-dark)'}>
+        <Text type={TextTypes.heading3} fontWeight={FontWeights.bold} color={'var(--fn-fg-on-dark, var(--landing-stats-ink))'}>
           {title}
         </Text>
-        <Text type={TextTypes.textIntro} color={'var(--fn-fg-on-dark)'}>
+        <Text type={TextTypes.textIntro} color={'var(--fn-fg-on-dark, var(--landing-stats-ink))'}>
           {subtitle}
         </Text>
       </div>
