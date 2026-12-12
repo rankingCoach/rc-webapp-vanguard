@@ -562,6 +562,7 @@ export type VanguardKnobId =
   | 'slider.simpleTrackFill'
   | 'slider.simpleThumbBorderColor'
   | 'slider.primaryRailFill'
+  | 'slider.rootHeight'
   | 'slider.trackHeight'
   | 'slider.trackRadius'
   | 'slider.trackBorderWidth'
@@ -1281,6 +1282,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'slider.simpleTrackFill': '--vgk-slider-simple-track-fill',
   'slider.simpleThumbBorderColor': '--vgk-slider-simple-thumb-border-color',
   'slider.primaryRailFill': '--vgk-slider-primary-rail-fill',
+  'slider.rootHeight': '--vgk-slider-root-height',
   'slider.trackHeight': '--vgk-slider-track-height',
   'slider.trackRadius': '--vgk-slider-track-radius',
   'slider.trackBorderWidth': '--vgk-slider-track-border-width',
