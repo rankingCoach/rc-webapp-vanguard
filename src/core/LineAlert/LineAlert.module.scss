@@ -88,7 +88,7 @@ body[data-design-language='shadcn'] .line-alert {
     }
 
     .text {
-      color: var(--vanguard-snackbar-message-ink, var(--#{$textColor}, var(#{$role})));
+      color: var(--#{$textColor}, var(#{$role}));
     }
   }
 
@@ -111,7 +111,4 @@ body[data-design-language='shadcn'] .line-alert {
 
 body[data-design-language='shadcn'] [data-slot='snackbar-root'] .line-alert {
   border-radius: var(--vgk-snackbar-service-radius, var(--vgk-line-alert-radius, 0 6px 6px 0));
-  background-color: var(--vanguard-snackbar-paired-fill, var(--dl-surface));
-  color: var(--vanguard-snackbar-paired-ink, var(--dl-fg));
-  --vanguard-snackbar-message-ink: var(--vgk-snackbar-service-ink);
 }
