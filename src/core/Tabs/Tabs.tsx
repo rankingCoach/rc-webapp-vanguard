@@ -353,6 +353,7 @@ export const TabsControl = (props: TabsControlProps) => {
                   disabled={tab.disabled}
                   testId={testId ? `${testId}-${index}` : tab.testId}
                   label={tab.label}
+                  translateLabel={tab.translateLabel}
                   tabIcons={tab.tabIcons}
                   hasError={tab.hasError}
                   tabConfig={config}

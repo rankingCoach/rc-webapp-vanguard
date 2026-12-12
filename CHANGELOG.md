@@ -27,6 +27,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   a field name ignores its `fieldBindings` entry and does not call `onUrlChange`, so each change is written once.
 * EditCategories and EditServiceAreasForm `onSearchCancel`: called when the search field drops an uncommitted query on
   blur, so the host can cancel a pending lookup.
+* Tab `translateLabel` (also on a `Tabs` tab): `false` renders a host-translated string label as given, through the same
+  `Text` and with the same paint as a translated one.
 
 ### Fixed
 
@@ -36,8 +38,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * PublishingBoardPublishingModal keeps the look it opened with; a look switch while it is open no longer swaps the panel.
 * ReputationReviewBoosterSendInvitationModal reads `--fn-bg-var` and `--fn-bg-surface` bare in classic and design language,
   as 4.0 did (transparent without a host theme); the fallback surfaces apply in the default look only.
-* OnlineVisibilityReportRankings tabs layout renders the host-translated platform label once; Tab no longer translates
-  it a second time. The table name keeps the same string.
+* OnlineVisibilityReportRankings tabs layout renders the host-translated platform label once (`translateLabel={false}`),
+  with the ink and weight of Tab's string label in every look. The table name keeps the same string.
 
 ### Exports
 

@@ -29,6 +29,8 @@ export interface TabProps<T = any> extends Omit<React.HTMLAttributes<HTMLDivElem
   component?: React.ReactNode | null;
   /** Tab label. Strings are rendered (and translated) through vanguard `Text`; ReactNodes are rendered as-is. */
   label?: string | React.ReactNode;
+  /** `false`: a string label is already translated by the host and is rendered as given, with the same paint. */
+  translateLabel?: boolean;
   /** Value identifying the tab; compared with `Tabs.value`. Defaults to the tab's index in the `tabs` array. */
   value?: T;
   /** Disabled tabs are visible in the default look and hidden in classic and the team design language. */
@@ -64,6 +66,7 @@ export const omitProps = <P extends object, K extends PropertyKey>(source: P, ke
 const TAB_OWN_KEYS = [
   'component',
   'label',
+  'translateLabel',
   'value',
   'disabled',
   'tabIcons',
@@ -91,6 +94,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
     disabled,
     hasIndicator = false,
     label,
+    translateLabel = true,
     className,
   } = props;
   // Handlers are typed for `HTMLDivElement` (former MUI typing) but are attached to the button.
@@ -134,6 +138,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           className={classNames(styles.tabLabel)}
           color={labelColor}
           fontWeight={selected && !isFloating ? FontWeights.bold : FontWeights.regular}
+          translate={translateLabel}
           {...selectedLabelStyle}
         >
           {label}
@@ -153,7 +158,13 @@ export const Tab = (props: TabProps & InternalTabProps) => {
           ))}
           {typeof label === 'string' ? (
             <div>
-              <Text data-tab-label="" className={classNames(ml1)} color={labelColor} {...selectedLabelStyle}>
+              <Text
+                data-tab-label=""
+                className={classNames(ml1)}
+                color={labelColor}
+                translate={translateLabel}
+                {...selectedLabelStyle}
+              >
                 {label}
               </Text>
               <Render if={hasError}>
@@ -178,7 +189,13 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       return (
         <div data-testid={testId} className={classNames(dFlex, alignItemsCenter, gap1)}>
           <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={tabIcons[0]} />
-          {typeof label === 'string' ? <Text data-tab-label="" color={labelColor} {...selectedLabelStyle}>{label}</Text> : label}
+          {typeof label === 'string' ? (
+            <Text data-tab-label="" color={labelColor} translate={translateLabel} {...selectedLabelStyle}>
+              {label}
+            </Text>
+          ) : (
+            label
+          )}
           <Render if={hasError}>
             <Icon fillColor={'var(--e100)'} hasCircle={true} color={'var(--e500)'}>
               {IconNames.exclamation}
