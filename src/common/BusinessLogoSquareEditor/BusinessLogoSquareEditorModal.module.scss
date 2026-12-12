@@ -24,3 +24,9 @@
 :global(.rc-modal.modal-fullscreen) .modalBody {
   padding-bottom: $x4;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .modalTitle {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+}

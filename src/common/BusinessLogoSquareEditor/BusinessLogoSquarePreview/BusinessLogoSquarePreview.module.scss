@@ -56,3 +56,13 @@
   position: absolute;
   max-width: none;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .squareTransparent {
+    --logo-checker-ink: var(--fn-bg-disabled, var(--dl-line));
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+    background-image:
+      linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%),
+      linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%);
+  }
+}

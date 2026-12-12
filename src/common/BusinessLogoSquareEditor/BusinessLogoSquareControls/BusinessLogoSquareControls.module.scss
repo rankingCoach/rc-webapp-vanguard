@@ -79,3 +79,29 @@
     $x0_5 $x0_5;
   background-size: $x1 $x1;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .outcomeGlyph.outcomeGlyph,
+  .swatch {
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+  }
+
+  .swatchCustom {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    border-style: dashed;
+  }
+
+  .swatchSelected {
+    --logo-swatch-selection: var(--fn-bg-cta, var(--dl-accent));
+    border-color: var(--logo-swatch-selection);
+    box-shadow: 0 0 0 $x0_25 var(--logo-swatch-selection);
+  }
+
+  .swatchTransparent {
+    --logo-checker-ink: var(--fn-bg-disabled, var(--dl-line));
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+    background-image:
+      linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%),
+      linear-gradient(45deg, var(--logo-checker-ink) 25%, transparent 25%, transparent 75%, var(--logo-checker-ink) 75%);
+  }
+}

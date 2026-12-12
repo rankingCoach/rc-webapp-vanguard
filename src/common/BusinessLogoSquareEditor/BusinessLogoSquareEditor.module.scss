@@ -67,3 +67,9 @@
   gap: $x1;
   justify-content: flex-end;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .footer {
+    border-top: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+}
