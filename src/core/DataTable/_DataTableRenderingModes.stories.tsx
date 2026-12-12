@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { expect, within } from 'storybook/test';
 import { Button, ButtonSizes, ButtonTypes } from '../Button/Button';
 import { DataTableRowsPerPage, DataTableSelectionCount } from '../_internal/data-table-controls/DataTableControls';
+import { Table } from '../Table/Table';
 import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableRow } from './DataTable';
 
@@ -259,5 +260,58 @@ export const HostlessDarkRowContrast = {
       canvasElement.style.removeProperty('--fn-bg-surface');
       expected.remove();
     }
+  },
+};
+
+export const NestedLegacyTypography = {
+  beforeEach: withoutStorybookTheme,
+  render: () => {
+    const details = (label: string) => (
+      <VanguardThemeProvider config={{ behaviour: { 'table.rendering': 'legacy' } }}>
+        <DataTable testId={`${label}-inherited`}>
+          <DataTableBody><DataTableRow><DataTableCell>Inherited</DataTableCell></DataTableRow></DataTableBody>
+        </DataTable>
+        <div style={{ fontFamily: '"Courier New", monospace', fontSize: '1.25em', lineHeight: '1.5' }}>
+          <DataTable testId={`${label}-local`}>
+            <DataTableBody><DataTableRow><DataTableCell>Local</DataTableCell></DataTableRow></DataTableBody>
+          </DataTable>
+        </div>
+      </VanguardThemeProvider>
+    );
+
+    return (
+      <VanguardThemeProvider config={{ preset: 'classic', ownSwitch: true, behaviour: { 'table.rendering': 'modern' } }}>
+        <div style={{ fontFamily: 'Georgia, serif', fontSize: '18px', lineHeight: '27px' }}>
+          {details('standalone')}
+          <Table hideFooter data={{
+            columns: [{ alias: 'item', text: 'Item' }, { alias: 'notes', text: 'Notes' }],
+            collections: [{ id: 'a', item: details('nested'), notes: 'Modern peer' }],
+          }} />
+        </div>
+      </VanguardThemeProvider>
+    );
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const font = (element: HTMLElement) => {
+      const { fontFamily, fontSize, lineHeight } = getComputedStyle(element);
+      return { fontFamily, fontSize, lineHeight };
+    };
+    const inherited = await canvas.findByTestId('nested-inherited');
+    const local = await canvas.findByTestId('nested-local');
+    const read = () => ({
+      nested: { inherited: font(inherited), local: font(local) },
+      standalone: {
+        inherited: font(canvas.getByTestId('standalone-inherited')),
+        local: font(canvas.getByTestId('standalone-local')),
+      },
+    });
+    const classic = read();
+    const { designLanguageLight, shadcnLight } = readPresetStyles(read);
+    for (const { nested, standalone } of [classic, designLanguageLight, shadcnLight]) {
+      expect.soft(nested).toEqual(standalone);
+    }
+    const peer = (await canvas.findByText('Modern peer')).closest('td')!;
+    expect.soft(font(peer)).toMatchObject({ fontSize: '14px', lineHeight: '20px' });
   },
 };

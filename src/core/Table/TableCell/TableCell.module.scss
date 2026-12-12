@@ -137,6 +137,11 @@ body:not([data-design-language='shadcn']) {
   }
 }
 
+// A modern cell containing legacy table content keeps the surrounding line height along that path.
+.table-cell[data-vg-table-rendering='modern']:has(#{default-look.$legacy-data-table}) {
+  line-height: inherit;
+}
+
 // Legacy rendering in the default look uses role paint when the host token is absent.
 :where(body[data-design-language='shadcn']) .table-cell {
   border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
