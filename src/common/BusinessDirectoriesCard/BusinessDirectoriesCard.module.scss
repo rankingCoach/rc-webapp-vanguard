@@ -75,3 +75,7 @@
   gap: $x1;
   flex-shrink: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .container {
+  background: var(--fn-bg-surface, var(--dl-surface));
+}

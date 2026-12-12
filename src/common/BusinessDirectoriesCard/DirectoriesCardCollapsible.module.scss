@@ -18,3 +18,18 @@
   flex-direction: column;
   gap: $x2;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .card-border {
+    border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .container,
+  .content-in-card {
+    --directory-card-warning-ink: var(--w400);
+  }
+
+  .row {
+    --w400: var(--directory-card-warning-ink, var(--dl-warn-fg));
+  }
+}
