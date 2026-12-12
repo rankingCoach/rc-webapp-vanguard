@@ -903,6 +903,7 @@
     --vgk-field-padding-block: 4px;
     --vgk-field-padding-inline: 12px;
     --vgk-field-placeholder-ink: var(--dl-fg-muted);
+    --vgk-textarea-editor-padding-block: 8px;
     --vgk-pagination-item-size: 2.25rem;
     --vgk-pagination-item-radius: var(--dl-r-md);
     --vgk-pagination-hover-fill: var(--dl-tint);

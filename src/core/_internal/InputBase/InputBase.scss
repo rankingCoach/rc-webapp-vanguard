@@ -917,6 +917,13 @@ body[data-design-language='shadcn'] :is([data-slot='input'], [data-slot='select'
   }
 }
 
+body[data-design-language='shadcn'] [data-slot='textarea'] .vanguard-input:not(.vanguard-input-small, .vanguard-input-grey, :has(.vanguard-input-counter)) {
+  .MuiInputBase-multiline > .MuiOutlinedInput-input,
+  > .vanguard-input-backdrop {
+    padding-block: var(--vgk-textarea-editor-padding-block, 4px);
+  }
+}
+
 [data-slot="textarea"] {
   @include design-language {
     .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)
