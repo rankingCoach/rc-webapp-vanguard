@@ -36,3 +36,7 @@
     margin-left: 5px;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-root.Accordion-container::before {
+  background-color: var(--fn-bg, var(--dl-background));
+}

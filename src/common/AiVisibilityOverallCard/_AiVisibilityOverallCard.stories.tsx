@@ -154,6 +154,30 @@ export const HostlessSurface: Story = {
     expect(paint.shadcnDark).toEqual({ gradient: true, ink: 'oklch(0.985 0 0)', pill: 'oklch(0.205 0 0)' });
   },
 };
+export const LegacyInkDuringPresetSwitch: Story = {
+  beforeEach: () => {
+    const restoreLook = look(false)();
+    const restoreTheme = withoutStorybookTheme();
+    return () => {
+      restoreTheme();
+      restoreLook();
+    };
+  },
+  play: ({ canvasElement }) => {
+    const sources = within(canvasElement).getByText('Total sources');
+    const group = sources.parentElement!;
+    const originalColor = group.style.color;
+    group.style.color = 'var(--dl-accent)';
+    try {
+      // Read the mounted classic branch as CSS switches, before React swaps in the agent surface.
+      const ink = readPresetStyles(() => getComputedStyle(sources).color);
+      expect(ink.shadcnLight).toBe('oklch(1 0 0)');
+      expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+    } finally {
+      group.style.color = originalColor;
+    }
+  },
+};
 export const LowScore: Story = {
   ...dl,
   args: { percentage: 28 },

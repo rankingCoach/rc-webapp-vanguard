@@ -2,8 +2,6 @@
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
     "src/common/AgentShaderBackground/AgentShaderBackground.module.scss :: .fadeRoot::after :: background :: --ado-chat-background-rgb",
-    "src/common/AiVisibilityOverallCard/AiVisibilityOverallCard.tsx :: style :: color :: --fn-bg",
-    "src/common/AiVisibilityOverallCard/AiVisibilityOverallCard.tsx :: style :: color :: --fn-fg-on-dark",
     "src/common/BusinessConnectAccountsBoard/BusinessConnectAccountsBoard.module.scss :: .directories .directory :: border :: --fn-divider-gl",
     "src/common/BusinessDirectoriesList/BusinessDirectoriesFilters/BusinessDirectoriesFilterChip/BusinessDirectoriesFilterChip.tsx :: style :: color :: --fn-fg",
     "src/common/ComingSoonCard/ComingSoonCard.module.scss :: .card :: background-color :: --fn-bg",
@@ -41,8 +39,6 @@
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus :: caret-color :: --fn-fg-cta",
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --fn-bg",
     "src/common/upselling-triggers/ListingsUpsell/ListingUpsellDashboardCard/ListingUpsellDashboardCard.module.scss :: .container :: background :: --sc-charts-03",
-    "src/core/Accordion/Accordion.scss :: .MuiAccordion-root.Accordion-container::before :: background-color :: --fn-bg",
-    "src/core/AvatarStack/AvatarStack.module.scss :: .avatar :: background :: --fn-bg-hov-n-gl",
     "src/core/Breadcrumbs/Breadcrumbs.module.scss :: .breadcrumbs :: color :: --fn-fg-light",
     "src/core/CardMotion/CardMotion.module.scss :: from :: background :: --fn-bg",
     "src/core/CardMotion/CardMotion.module.scss :: from :: box-shadow :: --fn-bg",
