@@ -207,6 +207,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
 
   &[data-disabled] {
     --vanguard-checkbox-unchecked-border: var(--fn-brd-gl, var(--vgk-check-box-disabled-border-color, #b9c5d8));
+    --vanguard-checkbox-checked-hover: var(--vanguard-checkbox-accent);
   }
 
   .vanguard-checkbox {
@@ -214,7 +215,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
     box-shadow: var(--dl-sh-field);
   }
 
-  &:not([data-checked], [data-intermediate]) .vanguard-checkbox {
+  &:not([data-checked]) .vanguard-checkbox {
     background-color: var(--vgk-check-box-unchecked-fill, transparent);
     // Keep the host divider hue and strengthen it against the surface, even under disabled opacity.
     border-color: color-mix(
@@ -224,12 +225,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
     );
   }
 
-  &[data-intermediate]:not([data-checked]) .vanguard-checkbox {
-    border-color: var(--vanguard-checkbox-accent);
-  }
-
-  &.vanguard-checkbox-checked,
-  &[data-intermediate] {
+  &.vanguard-checkbox-checked {
     .vanguard-checkbox {
       background-color: var(--vanguard-checkbox-accent);
     }
@@ -240,7 +236,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-chec
     }
   }
 
-  &:is([data-checked], [data-intermediate]) .vanguard-checkbox [data-slot='styled-svg'] path {
+  &[data-checked] .vanguard-checkbox [data-slot='styled-svg'] path {
     fill: var(--n000, var(--vgk-check-box-checked-ink, currentColor));
   }
 }

@@ -77,7 +77,6 @@ export const DisabledCheckedAndLabelPaint: Story = {
       <span data-testid="muted-role" style={{ color: 'var(--dl-fg-muted)' }} />
       <span data-testid="ink-role" style={{ color: 'var(--dl-fg)' }} />
       <span data-testid="checked-role" style={{ backgroundColor: 'var(--vgk-check-box-accent)' }} />
-      <span data-testid="hover-role" style={{ backgroundColor: 'var(--vgk-check-box-checked-hover-color)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -91,7 +90,6 @@ export const DisabledCheckedAndLabelPaint: Story = {
       reference: ['muted-role', 'ink-role', 'muted-role'].map((id) => getComputedStyle(canvas.getByTestId(id)).color),
       square: getComputedStyle(square).backgroundColor,
       checked: getComputedStyle(canvas.getByTestId('checked-role')).backgroundColor,
-      hovered: getComputedStyle(canvas.getByTestId('hover-role')).backgroundColor,
     });
     const normal = readPresetStyles(read);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
@@ -101,8 +99,8 @@ export const DisabledCheckedAndLabelPaint: Story = {
     await browserEvents.hover(square);
     expect(canvas.getByTestId('disabled-checked').matches(':hover')).toBe(true);
     const hover = readPresetStyles(read);
-    expect.soft(hover.shadcnLight.square).toBe(hover.shadcnLight.hovered);
-    expect.soft(hover.shadcnDark.square).toBe(hover.shadcnDark.hovered);
+    expect.soft(hover.shadcnLight.square).toBe(normal.shadcnLight.square);
+    expect.soft(hover.shadcnDark.square).toBe(normal.shadcnDark.square);
 
     canvas.getByTestId('disabled-checked').style.setProperty('--n500', '#123456');
     expect(getComputedStyle(label('disabled-checked')).color).toBe('rgb(18, 52, 86)');

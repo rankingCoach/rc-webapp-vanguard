@@ -1,4 +1,9 @@
 import { DashboardCard } from '@common/DashboardCard/DashboardCard';
+import {
+  ReviewsTypesCheckboxGroup,
+  type ReviewsTypesSelection,
+} from '@common/ReviewsTypesCheckboxGroup/ReviewsTypesCheckboxGroup';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Button } from '@vanguard/Button/Button';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
@@ -11,6 +16,7 @@ import { TableSelectionCheckbox } from '@vanguard/Table/TableSelectionCheckbox';
 import { Tabs } from '@vanguard/Tabs/Tabs';
 import { TreeItem } from '@vanguard/TreeView/TreeItem';
 import { TreeView } from '@vanguard/TreeView/TreeView';
+import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 
 export default {
@@ -137,8 +143,57 @@ export const CheckBoxMarksAndContrast = {
       expect.soft(state.checked.visible, mode).toBe(true);
       expect.soft(state.mixed.visible, mode).toBe(true);
       expect.soft(state.mixed.path, mode).not.toBe(state.checked.path);
-      expect.soft(state['native-mixed'].visible, mode).toBe(true);
-      expect.soft(state['native-mixed'].path, mode).toBe(state.mixed.path);
+      expect.soft(state['native-mixed'].visible, mode).toBe(false);
+      expect.soft(state['native-mixed'].contrast, mode).toBeGreaterThanOrEqual(3);
+    }
+  },
+};
+
+const ReviewTypes = () => {
+  const [value, setValue] = useState<ReviewsTypesSelection>();
+  return <ReviewsTypesCheckboxGroup value={value} onChange={setValue} />;
+};
+
+export const AllReviewTypesOff = {
+  render: () => <ReviewTypes />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const view = within(canvasElement);
+    const all = view.getByText('All', { exact: true });
+    const mark = all.closest('[data-slot=checkbox]')!.querySelector('[data-slot=icon]')!;
+    await waitFor(() => expect(mark.querySelector('path')).toBeTruthy());
+    for (const input of view.getAllByRole('checkbox')) expect(input).not.toBeChecked();
+    const style = getComputedStyle(mark);
+    expect.soft([style.opacity, style.visibility]).toEqual(['0', 'hidden']);
+
+    await userEvent.click(all);
+    for (const input of view.getAllByRole('checkbox')) await expect(input).toBeChecked();
+    await waitFor(() => expect(getComputedStyle(mark).visibility).toBe('visible'));
+  },
+};
+
+export const DisabledCheckBoxHoverFill = {
+  render: () => (
+    <div data-audit-controls>
+      <style>{`[data-audit-controls] { --fn-bg-cta: #123456; --fn-bg-cta-hov: #abcdef; }
+        [data-audit-controls] .vanguard-checkbox { transition: none }`}</style>
+      <CheckBox testId="disabled-checked" label="Disabled checked" checked disabled />
+      <CheckBox testId="disabled-mixed" label="Disabled mixed" checked intermediate disabled />
+      <CheckBox testId="enabled-checked" label="Enabled checked" checked />
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const view = within(canvasElement);
+    for (const [testId, hoveredFill] of [
+      ['disabled-checked', 'rgb(18, 52, 86)'],
+      ['disabled-mixed', 'rgb(18, 52, 86)'],
+      ['enabled-checked', 'rgb(171, 205, 239)'],
+    ]) {
+      const wrapper = view.getByTestId(testId);
+      const square = wrapper.querySelector<HTMLElement>('.vanguard-checkbox')!;
+      expect(getComputedStyle(square).backgroundColor).toBe('rgb(18, 52, 86)');
+      await userEvent.hover(square);
+      expect(wrapper.matches(':hover')).toBe(true);
+      expect.soft(getComputedStyle(square).backgroundColor, testId).toBe(hoveredFill);
     }
   },
 };
@@ -225,16 +280,36 @@ export const BareCopyFont = {
     expect.soft(paint.shadcnDark).toEqual(paint.shadcnLight);
     expect.soft(paint.rc).toEqual(allFonts('Inter, sans-serif'));
 
-    // An ordinary host declaration wins even if it is loaded before Vanguard and uses no theme variable.
-    const host = document.createElement('style');
-    host.textContent = ':where(body) { font-family: Georgia, serif }';
-    document.head.prepend(host);
-    try {
-      expect(readPresetStyles(read).shadcnLight).toEqual(allFonts('Georgia, serif'));
-    } finally {
-      host.remove();
-    }
+    const hostFont = (css: string) => {
+      const host = document.createElement('style');
+      host.textContent = css;
+      document.head.prepend(host);
+      try {
+        return readPresetStyles(read).shadcnLight;
+      } finally {
+        host.remove();
+      }
+    };
+    const georgia = allFonts('Georgia, serif');
+    expect
+      .soft({
+        html: hostFont('html { font-family: Georgia, serif }'),
+        body: hostFont(':where(body) { font-family: Georgia, serif }'),
+        layeredBody: hostFont('@layer gallery-host { body { font-family: Georgia, serif } }'),
+      })
+      .toEqual({ html: georgia, body: georgia, layeredBody: georgia });
+
     const token = withSheet(':root { --text-typeface: Georgia, serif }', () => readPresetStyles(read));
-    expect(token.shadcnLight).toEqual(allFonts('Georgia, serif'));
+    expect(token.shadcnLight).toEqual(georgia);
+
+    const { designLanguageLight, designLanguageDark } = readPresetStyles(read);
+    expect(designLanguageLight).toEqual(allFonts('Times'));
+    expect(designLanguageDark).toEqual(designLanguageLight);
+    document.body.removeAttribute('data-design-language');
+    try {
+      expect(read()).toEqual(designLanguageLight);
+    } finally {
+      document.body.setAttribute('data-design-language', 'shadcn');
+    }
   },
 };
