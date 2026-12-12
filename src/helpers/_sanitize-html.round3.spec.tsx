@@ -205,7 +205,7 @@ describe('F1: the review 34 repros', () => {
     }
   });
 
-  it.each([true, false])('see-more length counts displayed characters (translate=%s)', (translate) => {
+  it.each([true, false])('see-more maxChar counts displayed characters (translate=%s)', (translate) => {
     const source = '&amp;'.repeat(30);
     expect(
       text(
@@ -214,13 +214,15 @@ describe('F1: the review 34 repros', () => {
         </Text>,
       ),
     ).toBe('&'.repeat(30));
+    // the maxLines marker keeps the 4.x measure: translate=false the string as passed (150 > 100), translate=true
+    // the decoded text (30), review 37 F1
     expect(
       text(
         <Text translate={translate} maxLines={2} seeMore={{ seeMoreContent: <span>more</span> }}>
           {source}
         </Text>,
       ),
-    ).toBe('&'.repeat(30));
+    ).toBe(`${'&'.repeat(30)}${translate ? '' : 'more'}`);
   });
 
   it('a case-insensitive highlight marks every occurrence once', () => {
@@ -258,7 +260,8 @@ describe('F1: the review 34 repros', () => {
         {'<b>a b</b> &amp;lt;'}
       </Text>,
     );
-    expect(container.querySelector('b')?.textContent).toBe('a b');
+    // review 35 F4: one animated word each, both bold
+    expect([...container.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['a ', 'b']);
     expect(container.textContent).toBe('a b &lt;');
   });
 });

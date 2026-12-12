@@ -52,12 +52,32 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
     inline tags join their text.
   * Each string is parsed once: escaped text such as `&lt;b&gt;` renders as literal text on every path. Before, a
     translated string without elements was decoded twice (also in 4.x).
-  * `highlightWords`, `allowNewLines`, see-more truncation (`maxChar`, and the 100-character `maxLines` threshold) and
-    `animateWords` work on the displayed text, after entities are decoded. A highlight cannot split an entity or match
-    inside a tag, `&#10;` breaks the line, and a truncation never cuts an entity or a tag. A case-insensitive highlight
-    marks every occurrence once. The collapsed text of a `seeMore` object with `seeLessContent` renders its markup
-    instead of showing it as literal source. As before, a translated string with elements renders without these
-    transforms.
+  * `highlightWords`, `allowNewLines`, `maxChar` truncation and `animateWords` work on the displayed text, after
+    entities are decoded. A highlight cannot split an entity or match inside a tag, `&#10;` breaks the line, and a
+    truncation never cuts an entity or a tag. As before, a translated string with elements renders without these
+    transforms. Plain strings render as in 4.0. Differences from 4.0, all intended:
+    * Animated rich text keeps its formatting, still one wrapper per word with the same stagger. A word inside `b`,
+      `i`, `span` and other inline formatting keeps it; a link or an element with an `id` stays whole. `A <b>bold
+      phrase</b> comes next`: 4.0 bolded only "bold"; 5.0 bolds "bold" and "phrase".
+    * A highlight no longer nests duplicates or matches its own generated attributes. `highlightWords={['red',
+      'color']}` with `highlightMode="text"` on `red blue`: 4.0 showed `<span>color</span>:#f00">red blue`; 5.0
+      shows `red` in red. In animated text, 4.0 showed a stray `style="…">` fragment.
+    * A case-insensitive highlight marks every occurrence once. `foo` on `Foo foo Foo`: 4.0 marked the first twice
+      and missed the last; 5.0 marks all three.
+    * Boolean `seeMore` counts displayed characters: strings with markup or entities cut later than in 4.0. Plain
+      strings keep the same cut, ellipsis and See More decision. `maxChar={30}` on `Testing qa is <b>ranked #27</b>
+      for Tracy…`: 4.0 cut inside `</b>` and lost the ellipsis; 5.0 shows `Testing qa is ranked #27 for T...`. When
+      the displayed text fits, no expander: `Prix&nbsp;: 10&nbsp;€` with `maxChar={11}`.
+    * The collapsed text of a `seeMore` object renders its markup. 4.0 showed the literal source
+      (`Testing <b>ranked #27</b>...`).
+    * Escaped markup stays literal on the translated path: a translation `&lt;b&gt;x&lt;/b&gt;` shows `<b>x</b>` as
+      text; 4.0 rendered bold.
+    * Placeholder links with `target: '_blank'` gain `rel="noopener noreferrer"`.
+    * A cut never leaves half of a surrogate pair: `A😀B` with `maxChar={2}` renders `A...`, not `A\ud83d...`.
+    * The `maxLines` overflow marker keeps the 4.0 measure on each path, longer than 100: with `translate={false}`
+      the string as passed, markup and entities included; translated, the decoded text (`&#65;` × 21 measures 21,
+      no marker). 4.0 measured after inserting highlight spans; 5.0 does not count them.
+  * Rendering a 2,000-character Text with five highlights takes 0.40× the 4.0 time (R1, server render).
   * Event handlers, other `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
   * Development builds warn once per removed tag name: `[vanguard] removed <tag> from rendered text`. Production builds
     are silent.

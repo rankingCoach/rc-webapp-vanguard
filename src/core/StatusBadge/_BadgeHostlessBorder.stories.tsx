@@ -50,7 +50,6 @@ export const PillBorders: Story = {
       expect(styles[scheme].map(({ height, width, ink }) => [height, width, ink]))
         .toEqual(Array.from({ length: 3 }, () => ['22px', '1px', ink]));
       expect(styles[scheme][0].fill).not.toBe(styles[scheme][1].fill);
-      expect(styles[scheme][2].fill).not.toBe('rgba(0, 0, 0, 0)');
       expect(styles[scheme].map(({ font }) => font)).toEqual(['system-ui', 'system-ui', 'system-ui']);
     }
   },
@@ -110,6 +109,11 @@ export const ToneVariablesReachBadgePaint: Story = {
     const expectedTones = tones.map(([, tone]) => tone);
     expect(badges.map((badge) => badge.dataset.tone)).toEqual([...expectedTones, ...expectedTones]);
     const paint = readPresetStyles(() => badges.map((badge) => {
+      const sample = document.createElement('span');
+      sample.style.backgroundColor = 'var(--dl-tag-fill)';
+      badge.append(sample);
+      const expectedFill = getComputedStyle(sample).backgroundColor;
+      sample.remove();
       const style = getComputedStyle(badge);
       return {
         fillToken: style.getPropertyValue('--dl-tag-fill').trim(),
@@ -117,13 +121,14 @@ export const ToneVariablesReachBadgePaint: Story = {
         fill: style.backgroundColor,
         ink: style.color,
         labelInk: getComputedStyle(badge.querySelector('[data-slot="text"]')!).color,
+        expectedFill,
       };
     }));
     for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
       for (const badge of scheme) {
         expect.soft(badge.fillToken).not.toBe('');
         expect.soft(badge.inkToken).not.toBe('');
-        expect.soft(badge.fill).not.toBe('rgba(0, 0, 0, 0)');
+        expect.soft(badge.fill).toBe(badge.expectedFill);
         expect.soft(badge.labelInk).toBe(badge.ink);
       }
     }
@@ -165,6 +170,98 @@ export const BadgeFitsItsContent: Story = {
         expect.soft(width).toBeLessThan(150);
         expect.soft(width).toBeGreaterThan(labelWidth);
       }
+    }
+  },
+};
+
+export const DefaultBadgeShapes: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <>
+      <StatusBadge status="connected" text="Connected" translate={false} />
+      <StatusBadge status="warning" text="Warning" translate={false} />
+      <StatusBadge status="danger" text="Danger" translate={false} />
+      <span data-testid="transparent-fill" style={{ backgroundColor: 'color-mix(in srgb, transparent, transparent)' }} />
+      <span data-testid="destructive-paint" style={{
+        backgroundColor: 'light-dark(var(--dl-err-fg), color-mix(in oklch, var(--dl-err-fg) 60%, transparent))',
+        color: 'light-dark(var(--dl-background), var(--dl-fg))',
+      }} />
+      <span data-testid="old-connected-fill" style={{ backgroundColor: 'var(--dl-ok-soft)' }} />
+      <span data-testid="old-danger-paint" style={{
+        backgroundColor: 'var(--dl-err-soft)', color: 'var(--dl-err-fg)', borderColor: 'var(--dl-line)',
+      }} />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const badges = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot=status-badge]')];
+    expect(badges).toHaveLength(3);
+    const measure = () => badges.map((badge) => {
+      const style = getComputedStyle(badge);
+      const label = getComputedStyle(badge.querySelector('[data-slot=text]')!);
+      return {
+        height: style.height,
+        radius: style.borderTopLeftRadius,
+        gap: style.columnGap,
+        padding: style.paddingInlineStart,
+        border: style.borderTopColor,
+        fill: style.backgroundColor,
+        ink: label.color,
+        font: [label.fontSize, label.fontWeight],
+      };
+    });
+    const reference = () => {
+      const destructive = getComputedStyle(canvasElement.querySelector('[data-testid=destructive-paint]')!);
+      return {
+        outlineFill: getComputedStyle(canvasElement.querySelector('[data-testid=transparent-fill]')!).backgroundColor,
+        destructiveFill: destructive.backgroundColor,
+        destructiveInk: destructive.color,
+      };
+    };
+    const actual = readPresetStyles(measure);
+    const expected = readPresetStyles(reference);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      const [connected, warning, danger] = actual[scheme];
+      for (const badge of [connected, warning, danger]) {
+        expect.soft(badge).toMatchObject({ height: '22px', radius: '999px', gap: '4px', padding: '8px', font: ['12px', '500'] });
+      }
+      expect.soft(connected.fill).toBe(expected[scheme].outlineFill);
+      expect.soft(warning.fill).toBe(expected[scheme].outlineFill);
+      expect.soft(danger).toMatchObject({
+        fill: expected[scheme].destructiveFill,
+        ink: expected[scheme].destructiveInk,
+        border: 'rgba(0, 0, 0, 0)',
+      });
+    }
+
+    canvasElement.style.setProperty('--s100', '#d2f3dd');
+    canvasElement.style.setProperty('--s900', '#174e2b');
+    canvasElement.style.setProperty('--e100', '#f4d0d0');
+    canvasElement.style.setProperty('--e500', '#8e2424');
+    canvasElement.style.setProperty('--fn-divider-gl', '#6a6a6a');
+    const hosted = readPresetStyles(measure);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(hosted[scheme][0]).toMatchObject({ fill: 'rgb(210, 243, 221)', ink: 'rgb(23, 78, 43)' });
+      expect(hosted[scheme][2]).toMatchObject({ fill: 'rgb(244, 208, 208)', ink: 'rgb(142, 36, 36)', border: 'rgb(106, 106, 106)' });
+    }
+
+    for (const token of ['--s100', '--s900', '--e100', '--e500', '--fn-divider-gl']) canvasElement.style.removeProperty(token);
+    canvasElement.style.setProperty('--vgk-status-badge-gap', '6px');
+    canvasElement.style.setProperty('--vgk-status-badge-outline-fill-opacity', '100%');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-fill', 'var(--dl-err-soft)');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-ink', 'var(--dl-err-fg)');
+    canvasElement.style.setProperty('--vgk-status-badge-danger-border-color', 'var(--dl-line)');
+    const restored = readPresetStyles(measure);
+    const prior = readPresetStyles(() => {
+      const connected = getComputedStyle(canvasElement.querySelector('[data-testid=old-connected-fill]')!);
+      const danger = getComputedStyle(canvasElement.querySelector('[data-testid=old-danger-paint]')!);
+      return {
+        connected: { fill: connected.backgroundColor },
+        danger: { fill: danger.backgroundColor, ink: danger.color, border: danger.borderTopColor },
+      };
+    });
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(restored[scheme][0]).toMatchObject({ ...prior[scheme].connected, gap: '6px' });
+      expect(restored[scheme][2]).toMatchObject({ ...prior[scheme].danger, gap: '6px' });
     }
   },
 };
