@@ -84,3 +84,23 @@ export const InfoBoxInkAndBorder: Story = {
     });
   },
 };
+
+export const AlertContainerTones: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Alert type="danger">Unable to publish</Alert>
+      <Alert type="info">Update scheduled</Alert>
+      <Alert type="success">Changes saved</Alert>
+      <Alert type="warn">Check your details</Alert>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const containers = canvasElement.querySelectorAll('[data-slot="alert"]');
+    expect(containers).toHaveLength(4);
+    const paints = readPresetStyles(() => Array.from(containers, (container) => getComputedStyle(container).color));
+    expect(new Set(paints.shadcnLight).size).toBe(4);
+    expect(new Set(paints.shadcnDark).size).toBe(4);
+    expect(paints.shadcnLight).not.toEqual(paints.shadcnDark);
+  },
+};

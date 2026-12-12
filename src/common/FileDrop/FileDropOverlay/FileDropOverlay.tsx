@@ -163,7 +163,7 @@ export const FileDropOverlay = (props: FileDropOverlayProps) => {
           <span className={styles.badge}>
             <span className={styles.badgeRipple} />
             <span className={styles.badgeRipple} />
-            <Icon forceSize={28} color="var(--fn-fg-on-dark)">
+            <Icon forceSize={28} color="var(--fn-fg-on-dark, var(--file-drop-inverse-ink))">
               {IconNames.upload}
             </Icon>
           </span>
@@ -171,7 +171,7 @@ export const FileDropOverlay = (props: FileDropOverlayProps) => {
         <Text
           type={TextTypes.heading3}
           fontWeight={FontWeights.bold}
-          color="var(--fn-fg-on-dark)"
+          color="var(--fn-fg-on-dark, var(--file-drop-inverse-ink))"
           textAlign="center"
           replacements={titleReplacements}
           context={titleContext}
@@ -179,14 +179,14 @@ export const FileDropOverlay = (props: FileDropOverlayProps) => {
           {title}
         </Text>
         <Render if={!!description}>
-          <Text color="var(--fn-fg-on-dark-light)" textAlign="center" replacements={descriptionReplacements}>
+          <Text color="var(--fn-fg-on-dark-light, var(--file-drop-muted-ink))" textAlign="center" replacements={descriptionReplacements}>
             {description ?? ''}
           </Text>
         </Render>
         <Render if={!!hint}>
           <Text
             type={TextTypes.textHelp}
-            color="var(--fn-fg-on-dark-light)"
+            color="var(--fn-fg-on-dark-light, var(--file-drop-muted-ink))"
             textAlign="center"
             replacements={hintReplacements}
           >

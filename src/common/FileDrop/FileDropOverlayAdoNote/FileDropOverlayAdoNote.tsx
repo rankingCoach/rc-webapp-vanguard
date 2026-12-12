@@ -16,10 +16,10 @@ export const FileDropOverlayAdoNote = (props: FileDropOverlayAdoNoteProps) => {
 
   return (
     <div className={styles.note} data-testid={testId}>
-      <Icon forceSize={14} color="var(--fn-fg-on-dark-light)">
+      <Icon forceSize={14} color="var(--fn-fg-on-dark-light, var(--file-drop-note-ink))">
         {IconNames.adoActive}
       </Icon>
-      <Text type={TextTypes.textHelp} color="var(--fn-fg-on-dark-light)">
+      <Text type={TextTypes.textHelp} color="var(--fn-fg-on-dark-light, var(--file-drop-note-ink))">
         {'Ado adds the description and tags automatically after you upload.'}
       </Text>
     </div>
