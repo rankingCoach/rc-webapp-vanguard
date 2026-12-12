@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import type { CSSProperties } from 'react';
 import { expect } from 'storybook/test';
 
 import { ListLoader } from './ListLoader';
@@ -37,5 +38,53 @@ export const LoaderPaint: Story = {
     const wanted = { panel: true, border: true, avatar: true, line: true };
     expect.soft(styles.shadcnLight).toEqual(wanted);
     expect(styles.shadcnDark).toEqual(wanted);
+  },
+};
+
+export const RuntimePulseEndPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => {
+    const pulse = {
+      '--loader-animation': 'animate',
+      animation: 'var(--loader-animation) 1s linear both paused',
+      backgroundColor: '#112233',
+      width: 40,
+      height: 6,
+    } as CSSProperties;
+    return (
+      <>
+        <ListLoader loadersCount={1} />
+        <div data-testid="runtime-pulse" style={pulse} />
+        <div data-testid="branded-pulse" style={{ ...pulse, '--fn-bg-var': '#123456' } as CSSProperties} />
+      </>
+    );
+  },
+  play: ({ canvasElement }) => {
+    const runtime = canvasElement.querySelector<HTMLElement>('[data-testid="runtime-pulse"]')!;
+    const branded = canvasElement.querySelector<HTMLElement>('[data-testid="branded-pulse"]')!;
+    const endColor = (line: HTMLElement) => {
+      const [animation] = line.getAnimations();
+      expect(animation).toBeDefined();
+      animation.currentTime = 1000;
+      return getComputedStyle(line).backgroundColor;
+    };
+    const measure = () => [endColor(runtime), endColor(branded)];
+    const previousLook = document.body.getAttribute('data-design-language');
+    let classic: string[];
+    try {
+      document.body.removeAttribute('data-design-language');
+      classic = measure();
+    } finally {
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+    }
+    const presets = readPresetStyles(measure);
+    const unchanged = ['rgba(0, 0, 0, 0)', 'rgb(18, 52, 86)'];
+    expect({ classic, ...presets }).toEqual({
+      classic: unchanged,
+      designLanguageLight: unchanged,
+      designLanguageDark: unchanged,
+      shadcnLight: ['oklch(0.97 0 0)', 'rgb(18, 52, 86)'],
+      shadcnDark: ['oklch(0.269 0 0)', 'rgb(18, 52, 86)'],
+    });
   },
 };
