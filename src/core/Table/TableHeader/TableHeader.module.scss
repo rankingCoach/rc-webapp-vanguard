@@ -1,3 +1,4 @@
+@use '../table-default-look' as default-look;
 @import "@styles/color-functions";
 @import "./src/styles/spacings";
 
@@ -88,7 +89,18 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='shadcn'] .table-head .table-cell {
-  border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
+  @include default-look.heading(
+    var(--vgk-table-header-height, auto),
+    var(--vgk-table-header-padding, 4px),
+    var(--vgk-table-header-weight, 700),
+    var(--vgk-table-header-divider-width, 2px)
+  );
+  color: var(--fn-fg, var(--dl-fg));
+
+  > div > [data-slot='text'],
+  .sort-button > [data-slot='text'] {
+    --vanguard-text-weight-bold: var(--vgk-table-header-weight, 700);
+  }
 
   &.grey-theme {
     background: var(--fn-bg-var, var(--dl-surface-variant));

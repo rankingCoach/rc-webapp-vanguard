@@ -1,3 +1,4 @@
+@use '../table-default-look' as default-look;
 @import "@styles/color-functions";
 @import "./src/styles/spacings";
 
@@ -53,14 +54,21 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='shadcn'] .table-cell {
-  border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  padding: var(--vgk-table-row-padding, 8px);
+  line-height: var(--vgk-table-text-line-height, 32px);
+  white-space: nowrap;
+  vertical-align: middle;
+  border-bottom: var(--vgk-table-row-divider-width, 1px) solid var(--fn-divider-gl, var(--dl-line));
+  --vanguard-table-cell-fill: transparent;
 
   &.table-grey-body {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    --vanguard-table-cell-fill: var(--fn-bg-var, var(--dl-surface-variant));
+    background-color: var(--vanguard-table-cell-fill);
   }
 
   &.table-sticky {
-    background-color: var(--fn-bg, var(--dl-background));
+    --vanguard-table-cell-fill: var(--fn-bg, var(--dl-background));
+    background-color: var(--vanguard-table-cell-fill);
   }
 
   &.table-seam-shadow::after {
@@ -72,4 +80,17 @@ body[data-design-language='shadcn'] .table-cell {
       rc_transparent(--fn-shadow, 0, var(--dl-overlay-color)) 100%
     );
   }
+}
+
+body[data-design-language='shadcn'] tbody:last-of-type > tr:last-child > .table-cell {
+  border-bottom-width: var(--vgk-table-last-row-divider-width, 1px);
+}
+
+body[data-design-language='shadcn'] tbody > tr:hover > .table-cell {
+  @include default-look.hover(
+    var(--vanguard-table-cell-fill, transparent),
+    var(--vgk-table-row-hover-fill, transparent),
+    var(--vgk-table-row-hover-strength, 0%),
+    var(--vgk-table-host-dark-hover-ink-mix, 0%)
+  );
 }

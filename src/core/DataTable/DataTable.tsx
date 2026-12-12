@@ -9,6 +9,8 @@ const SectionContext = createContext<Section>('body');
 
 export interface DataTableProps {
   children?: React.ReactNode;
+  /** Draw the frame in the default look. Plain remains the default for nested tables. */
+  appearance?: 'plain' | 'framed';
   /** 'small' = compact rows (admin stats). Default 'medium'. */
   size?: 'small' | 'medium';
   /** Header row stays visible while the wrapper scrolls vertically (give the table a `maxHeight`). */
@@ -35,6 +37,7 @@ export interface DataTableProps {
 export const DataTable = (props: DataTableProps) => {
   const {
     children,
+    appearance = 'plain',
     size = 'medium',
     stickyHeader = false,
     stickyFirstColumn = false,
@@ -48,7 +51,7 @@ export const DataTable = (props: DataTableProps) => {
   } = props;
   return (
     <div
-      className={classNames(styles.container, 'vanguard-data-table-container', containerClassName)}
+      className={classNames(styles.container, appearance === 'framed' && styles.framed, 'vanguard-data-table-container', containerClassName)}
       style={maxHeight ? { maxHeight } : undefined}
       data-testid={`${testId}-container`}
       data-slot={'data-table-container'}

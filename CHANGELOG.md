@@ -21,6 +21,7 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 ### Added
 
+* DataTable `appearance` can opt into a bordered frame in the default look.
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 * EditSocialMediaLinksForm `fieldNames`: each URL Input binds to the host `<Form>` config key through the Form context
   (`field`), so it validates, reports changes and reports its removal to that Form from inside the view. A network with
