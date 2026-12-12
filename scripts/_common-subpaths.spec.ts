@@ -244,6 +244,19 @@ describe('common subpaths', () => {
     }
   });
 
+  test('the WordPress entry exports Tooltip and its part prop types', () => {
+    const wordpress = (exportStatements(fs.readFileSync(path.join(root, 'src/index-wordpress.ts'), 'utf8')) as string[]).join(' ');
+    for (const name of [
+      'Tooltip',
+      'TooltipArrowProps',
+      'TooltipPopupProps',
+      'TooltipRootProps',
+      'TooltipTriggerProps',
+    ]) {
+      expect(wordpress, name).toMatch(new RegExp(`\\b${name}\\b`));
+    }
+  });
+
   test('export statements are read without comments and with whitespace collapsed', () => {
     expect(exportStatements("// x\nexport {\n  A,\n  B } from './a';\n/* y */export * from './b';\nconst c = 1;")).toEqual([
       "export { A, B } from './a'",

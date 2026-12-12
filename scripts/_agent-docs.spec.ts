@@ -172,7 +172,9 @@ describe('agent docs: compound parts', () => {
 
   it('says where the WordPress bundle exports the component without its parts', () => {
     expect(page('Autocomplete')).toMatch(/^- WordPress bundle: yes \(without the parts\)$/m);
-    for (const name of ['Menu', 'Modal', 'ToggleButtonGroup', 'Tooltip']) expect(page(name), name).toMatch(/^- WordPress bundle: no$/m);
+    // D21: the WordPress entry exports the Tooltip object, so its parts ship there too
+    expect(page('Tooltip')).toMatch(/^- WordPress bundle: yes$/m);
+    for (const name of ['Menu', 'Modal', 'ToggleButtonGroup']) expect(page(name), name).toMatch(/^- WordPress bundle: no$/m);
   });
 
   it('names only data-slot values that exist in src (either JSX or object-key form)', () => {
