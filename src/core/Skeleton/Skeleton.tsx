@@ -3,6 +3,7 @@ import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { CSSProperties } from 'react';
 import { animated, useSpring } from 'react-spring';
+import { useVanguardPresetSwitch } from '../../vanguard-config/vanguard-config-context';
 
 import styles from './Skeleton.module.scss';
 
@@ -39,6 +40,7 @@ export const Skeleton = (props: SkeletonProps) => {
     borderRadius = 4,
   } = props;
   const designLanguage = useHasDesignLanguageAttribute();
+  const useCssPulse = useVanguardPresetSwitch(undefined, true) === 'default';
   const defaultRadius = designLanguage && props.borderRadius === undefined
     ? 'var(--vanguard-skeleton-radius, 4px)'
     : borderRadius;
@@ -50,6 +52,7 @@ export const Skeleton = (props: SkeletonProps) => {
     'linear-gradient(45deg, var(--fn-skeleton-base) 45%, var(--fn-skeleton-shimmer) 55%, var(--fn-skeleton-base) 65%)';
 
   const bgStyle = useSpring({
+    pause: useCssPulse,
     loop: true,
     from: {
       transform: 'translate(-100%,0)',
@@ -78,6 +81,7 @@ export const Skeleton = (props: SkeletonProps) => {
   return (
     <ComponentContainer
       data-slot="skeleton"
+      data-no-animation={noAnimation ? '' : undefined}
       testId={testId}
       className={classNames(styles.container, className ?? '')}
       style={{
@@ -91,7 +95,7 @@ export const Skeleton = (props: SkeletonProps) => {
       <animated.div
         data-slot="skeleton-shimmer"
         className={styles.animated}
-        style={noAnimation ? bgStyleNoAnimation : bgStyle}
+        style={noAnimation || useCssPulse ? bgStyleNoAnimation : bgStyle}
       >
         {children}
       </animated.div>

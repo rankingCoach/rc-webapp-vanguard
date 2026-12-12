@@ -5117,8 +5117,7 @@
       "source": {
         "file": "src/core/Loader/Loader.scss"
       },
-      "shadcn": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-      "shadcnDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
+      "shadcn": "var(--dl-sh-pop)"
     },
     {
       "id": "loader.ringOffset",
