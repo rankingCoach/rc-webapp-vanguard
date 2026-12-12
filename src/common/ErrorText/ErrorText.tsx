@@ -1,3 +1,5 @@
+import './ErrorText.module.scss';
+
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Text } from '@vanguard/Text/Text';
 import React from 'react';
@@ -12,7 +14,7 @@ export const ErrorText = (props: ErrorTextProps) => {
 
   return (
     <AnimatedConditional className={className} condition={!!text && text.length > 0}>
-      <Text color={'--e500'}>{text}</Text>
+      <Text color={'var(--e500, var(--error-text-ink))'}>{text}</Text>
     </AnimatedConditional>
   );
 };
