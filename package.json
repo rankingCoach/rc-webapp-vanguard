@@ -874,6 +874,10 @@
       "types": "./dist/subpaths/common/FBAndIGConnectModal.d.ts",
       "import": "./dist/subpaths/common/FBAndIGConnectModal.js"
     },
+    "./common/FBAndIGTooltipMessage": {
+      "types": "./dist/subpaths/common/FBAndIGTooltipMessage.d.ts",
+      "import": "./dist/subpaths/common/FBAndIGTooltipMessage.js"
+    },
     "./common/FeatureBox": {
       "types": "./dist/subpaths/common/FeatureBox.d.ts",
       "import": "./dist/subpaths/common/FeatureBox.js"
