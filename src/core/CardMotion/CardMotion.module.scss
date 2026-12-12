@@ -69,3 +69,21 @@
     transform: translate3d(0, 0, 0);
   }
 }
+
+// Capture the host colours above the animated shell so the classic keyframes keep their inputs.
+body[data-design-language]:where([data-design-language='shadcn']) {
+  [data-slot='card-motion']:has(> .glowShell) {
+    --card-motion-host-glow-fill: var(--fn-bg);
+    --card-motion-host-glow-shadow: var(--fn-shadow);
+  }
+
+  .glowShell {
+    --fn-bg: var(--card-motion-host-glow-fill, var(--dl-surface));
+    --fn-shadow: var(--card-motion-host-glow-shadow, var(--dl-pop-shadow-color));
+  }
+
+  .contentIn {
+    --fn-bg: var(--card-motion-host-glow-fill);
+    --fn-shadow: var(--card-motion-host-glow-shadow);
+  }
+}

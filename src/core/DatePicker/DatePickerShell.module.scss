@@ -149,4 +149,12 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
   // The legacy DatePicker paper marks the radius important.
   border-radius: var(--dl-r-md) !important;
   padding: 16px;
+
+  :global(.MuiPickersCalendarHeader-switchViewIcon) {
+    font-size: var(--vg-calendar-icon, 1.5rem);
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) .mobilePaper {
+  color: var(--fn-fg, var(--dl-fg));
 }

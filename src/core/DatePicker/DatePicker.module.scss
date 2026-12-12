@@ -100,10 +100,12 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   .container :global {
     .vanguard-input .MuiPickersOutlinedInput-root {
       color: var(--fn-fg, var(--dl-fg));
+      font-weight: var(--theme-weight-regular, normal);
     }
   }
 
   .paper {
+    color: var(--fn-fg, var(--dl-fg));
     --vanguard-date-picker-shadow-ink: rgb(from var(--fn-shadow, var(--dl-pop-shadow-color)) r g b / calc(alpha * 0.1));
     box-shadow:
       0 4px 6px -1px var(--vanguard-date-picker-shadow-ink),

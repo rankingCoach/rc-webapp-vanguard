@@ -96,3 +96,20 @@
   gap: $x0_25;
   min-width: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .picture {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .scrim {
+    --competitor-picture-host-scrim: rgb(var(--fn-bg-dark-rgb));
+    --competitor-picture-scrim: var(--competitor-picture-host-scrim, var(--dl-overlay-color));
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--competitor-picture-scrim) 78%, transparent) 0%,
+      color-mix(in srgb, var(--competitor-picture-scrim) 30%, transparent) 38%,
+      transparent 60%
+    );
+  }
+}

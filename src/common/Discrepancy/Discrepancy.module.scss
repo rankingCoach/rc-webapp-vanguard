@@ -24,3 +24,13 @@
     margin-top: -$x4;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .header-middle-line-horizontal {
+    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .header-middle-button {
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+}

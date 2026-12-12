@@ -45,5 +45,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
 
   .button {
     --p500: var(--document-upload-host-accent, var(--dl-accent));
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+
+    &:hover {
+      background: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-tint-hov));
+    }
   }
 }

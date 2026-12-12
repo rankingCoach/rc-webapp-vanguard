@@ -62,3 +62,9 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .dot {
+  box-shadow:
+    0 0 0 1.5px var(--dl-hi-strong),
+    0 0 0 3.5px var(--fn-bg-surface, var(--dl-surface));
+}

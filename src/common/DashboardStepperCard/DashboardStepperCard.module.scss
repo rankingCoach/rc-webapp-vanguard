@@ -78,3 +78,26 @@
     display: none;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container {
+    background: var(--fn-bg, var(--dl-surface));
+    box-shadow: var(--shadow-large, var(--dl-sh-card));
+  }
+
+  .componentCard {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  .line {
+    background-color: var(--fn-brd-gl, var(--dl-line));
+
+    &.active {
+      background-color: var(--fn-bg-cta, var(--dl-accent));
+    }
+  }
+
+  .benefits {
+    background: var(--fn-fg, var(--dl-fg));
+  }
+}

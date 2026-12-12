@@ -36,3 +36,7 @@
   display: flex;
   justify-content: space-between;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .multi-select-drawer-option {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+}

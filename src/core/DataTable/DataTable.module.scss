@@ -102,3 +102,32 @@
 body[data-design-language]:where([data-design-language='shadcn']) .selected > .cell {
   background: var(--dl-tint);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .table {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .cell {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .head .cell {
+    border-bottom-width: 2px;
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .foot .cell {
+    border-bottom: 0;
+  }
+
+  .muted {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .hover:hover > .cell {
+    background: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
+  }
+}

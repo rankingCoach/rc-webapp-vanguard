@@ -68,8 +68,29 @@ body[data-design-language]:where([data-design-language='shadcn']) .menu {
   padding: 4px;
 }
 
-@each $side in top, right, bottom, left {
-  body[data-design-language]:where([data-design-language='shadcn']) [data-popper-placement*="#{$side}"] .arrow {
-    border-#{$side}-color: var(--fn-bg-surface, var(--dl-surface));
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .arrow {
+    --dropdown-menu-arrow-fill: var(--fn-bg-surface, var(--dl-surface));
+    border-color: var(--dropdown-menu-arrow-fill) transparent transparent transparent;
+  }
+
+  [data-popper-placement*="top"] .arrow {
+    filter: drop-shadow(0px 4px 2px rc_transparent(--fn-shadow, 0.1, var(--dl-pop-shadow-color)));
+    border-color: var(--dropdown-menu-arrow-fill) transparent transparent transparent;
+  }
+
+  [data-popper-placement*="bottom"] .arrow {
+    filter: drop-shadow(0px -2px 4px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    border-color: transparent transparent var(--dropdown-menu-arrow-fill) transparent;
+  }
+
+  [data-popper-placement*="left"] .arrow {
+    filter: drop-shadow(4px 0 2px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    border-color: transparent transparent transparent var(--dropdown-menu-arrow-fill);
+  }
+
+  [data-popper-placement*="right"] .arrow {
+    filter: drop-shadow(-4px 0px 2px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)));
+    border-color: transparent var(--dropdown-menu-arrow-fill) transparent transparent;
   }
 }
