@@ -9,7 +9,7 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) .content {
   > :global(.rc-text):not(.errorCodes) {
-    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-color, #263349)));
+    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, #263349)));
   }
 }
 
@@ -33,7 +33,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .content {
     > :global(.rc-text) {
       font-size: var(--vgk-error-modal-message-size, 1.25rem);
       line-height: var(--vgk-error-modal-message-line-height, 1.75rem);
-      color: var(--fn-fg, var(--vgk-error-modal-message-color, #263349));
+      color: var(--fn-fg, var(--vgk-error-modal-message-ink, #263349));
       text-align: var(--vgk-error-modal-message-align, center);
     }
 
@@ -41,7 +41,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .content {
       margin-top: var(--vgk-error-modal-code-margin, 1rem);
       font-size: var(--vgk-error-modal-code-size, 0.75rem);
       line-height: var(--vgk-error-modal-code-line-height, 1rem);
-      color: var(--fn-fg-lightest, var(--vgk-error-modal-code-color, #869cc0));
+      color: var(--fn-fg-lightest, var(--vgk-error-modal-code-ink, #869cc0));
     }
   }
 }

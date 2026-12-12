@@ -784,9 +784,9 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
         'button.primaryFill',
         'button.primaryHoverFill',
         'button.linkInk',
-        'switch.checkedColor',
+        'switch.checkedFill',
         'checkBox.accent',
-        'radioButton.checkedColor',
+        'radioButton.checkedInk',
         'slider.trackFill',
         'dateCalendar.selectedFill',
       ]),
@@ -811,9 +811,9 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
         'field.borderColor',
         'checkBox.borderColor',
         'checkBox.disabledBorderColor',
-        'radioButton.ringColor',
-        'button.outlineBorder',
-        'button.outlineHoverBorder',
+        'radioButton.outlineColor',
+        'button.outlineBorderColor',
+        'button.outlineHoverBorderColor',
         'modal.footerSecondaryBorderColor',
         'modal.footerSecondaryHoverBorderColor',
       ]),
@@ -835,7 +835,7 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
         'button.outlineHoverInk',
         'button.mutedInk',
         'button.ghostInk',
-        'toggleButtonGroup.selectedColor',
+        'toggleButtonGroup.selectedInk',
       ]),
     );
   });
@@ -844,6 +844,6 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     expect(retinted('--dl-tint')).toEqual(
       expect.arrayContaining(['button.mutedFill', 'button.mutedHoverFill', 'button.ghostHoverFill']),
     );
-    expect(retinted('--dl-fg')).toEqual(expect.arrayContaining(['alert.textColor', 'tabs.selectedColor']));
+    expect(retinted('--dl-fg')).toEqual(expect.arrayContaining(['alert.textInk', 'tabs.selectedInk']));
   });
 });

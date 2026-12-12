@@ -81,8 +81,8 @@
     }
 
     &:focus-visible {
-      outline-color: var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-color, currentColor));
-      border-color: var(--button-primary-focus-outline-color, oklch(from var(--vgk-button-primary-focus-color, currentColor) l c h / 1));
+      outline-color: var(--button-primary-focus-outline-color, var(--vgk-button-primary-focus-ring-color, currentColor));
+      border-color: var(--button-primary-focus-outline-color, oklch(from var(--vgk-button-primary-focus-ring-color, currentColor) l c h / 1));
     }
   }
 }

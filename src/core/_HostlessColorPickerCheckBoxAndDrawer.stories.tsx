@@ -27,7 +27,7 @@ export const HostlessLightAndDark: Story = {
         style={{
           color: 'var(--dl-surface-variant)',
           borderColor: 'var(--dl-line)',
-          backgroundColor: 'var(--vgk-check-box-checked-hover-color)',
+          backgroundColor: 'var(--vgk-check-box-checked-hover-fill)',
         }}
       />
     </>

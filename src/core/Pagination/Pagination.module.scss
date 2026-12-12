@@ -37,7 +37,7 @@
   @at-root body[data-design-language='shadcn'] & {
     [data-slot="pagination-item"][data-selected] {
       background: var(--fn-bg-cta, var(--vgk-pagination-selected-fill, transparent));
-      color: var(--fn-fg-cta, var(--vgk-pagination-selected-color, inherit));
+      color: var(--fn-fg-cta, var(--vgk-pagination-selected-ink, inherit));
       border: var(--vgk-pagination-selected-border, 0);
       box-shadow: var(--vgk-pagination-selected-shadow, none);
 
@@ -81,11 +81,11 @@
   // Use the reseller's outline palette together so the selected text and fill stay distinct.
   [data-slot="pagination-item"][data-selected] {
     background: var(--button-secondary-background-color, var(--vgk-pagination-selected-fill, transparent));
-    color: var(--button-secondary-text-color, var(--vgk-pagination-selected-color, inherit));
+    color: var(--button-secondary-text-color, var(--vgk-pagination-selected-ink, inherit));
 
     &:hover {
       background: var(--button-secondary-hover-background-color, var(--vgk-pagination-selected-hover-fill, transparent));
-      color: var(--button-secondary-hover-text-color, var(--button-secondary-text-color, var(--vgk-pagination-selected-color, inherit)));
+      color: var(--button-secondary-hover-text-color, var(--button-secondary-text-color, var(--vgk-pagination-selected-ink, inherit)));
     }
   }
 }

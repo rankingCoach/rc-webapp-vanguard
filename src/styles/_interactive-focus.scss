@@ -2,7 +2,7 @@
 @mixin interactive-focus($offset: var(--vgk-button-focus-ring-offset, 2px)) {
   &:focus-visible {
     outline: var(--vgk-button-focus-ring-width, 2px) solid
-      var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-color, #0062ff));
+      var(--button-muted-focus-outline-color, var(--vgk-button-muted-focus-ring-color, #0062ff));
     outline-offset: $offset;
   }
 }

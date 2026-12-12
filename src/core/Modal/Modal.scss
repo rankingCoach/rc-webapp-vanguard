@@ -250,7 +250,7 @@
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) {
-        background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-surface, transparent));
+        background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, transparent));
 
         > .modal-header {
           padding: var(--vgk-modal-fullscreen-header-padding, 32px 18px 0 18px);
@@ -268,7 +268,7 @@
         > .modal-footer {
           padding: var(--vgk-modal-fullscreen-footer-padding, 22px 32px);
           --modal-footer-fullscreen-padding: var(--vgk-modal-fullscreen-footer-padding, 16px 32px 32px 32px);
-          background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-surface, transparent));
+          background: var(--fn-bg-surface, var(--vgk-modal-fullscreen-fill, transparent));
           border-top: var(--vgk-modal-fullscreen-footer-border-width, 0) solid
             var(--vgk-modal-fullscreen-footer-border-color, transparent);
           backdrop-filter: var(--vgk-modal-fullscreen-footer-backdrop, blur(5px));
