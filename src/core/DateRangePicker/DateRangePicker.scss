@@ -592,6 +592,29 @@
 
 }
 
+body:not([data-design-language='shadcn']) .date-range-picker-dropdown {
+  :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
+    inset: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+
+  :is(.rdrStartEdge, .rdrEndEdge) {
+    border-radius: 0;
+  }
+
+  .rdrStartEdge {
+    border-start-start-radius: 50%;
+    border-end-start-radius: 50%;
+  }
+
+  .rdrEndEdge {
+    border-start-end-radius: 50%;
+    border-end-end-radius: 50%;
+  }
+}
+
 .date-range-picker-dropdown-content {
   // The preset list keeps its previous width; the calendar grows past it.
   min-width: 238px;
