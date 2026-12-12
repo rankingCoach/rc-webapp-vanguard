@@ -90,6 +90,9 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
         if (look === null) document.body.removeAttribute(attribute);
         else document.body.setAttribute(attribute, look);
         expect(readCloseGlyphs()).toHaveLength(1);
+        if (look === '') {
+          await Promise.allSettled(panel.getAnimations({ subtree: true }).map(animation => animation.finished));
+        }
         const box = panel.getBoundingClientRect();
         const { x, y, width, height } = icon.getBoundingClientRect();
         expect({ x: x - box.x, y: y - box.y, width, height }).toEqual(baseline);
