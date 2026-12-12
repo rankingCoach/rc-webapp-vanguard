@@ -33,7 +33,7 @@ const PAPER_SHADOW_1 =
 /**
  * Renders MUI 9.5 Accordion's DOM (Paper root > heading div > summary button + Collapse(timeout 'auto') > region >
  * details) with the same Mui* classes and aria for the props Vanguard forwards to MUI: `expanded` (Vanguard's own
- * state), `disableGutters` and `variant`. Every other MUI prop in the public type was never forwarded and stays
+ * state), `disableGutters` and `variant`. A disabled summary keeps its appearance and blocks user toggles. Other MUI props stay
  * ignored (locked by _Accordion.mui.spec). Emotion's rules are static in _Accordion.compat.scss (D15 last block).
  */
 export const Accordion = (props: AccordionProps) => {
@@ -42,6 +42,7 @@ export const Accordion = (props: AccordionProps) => {
     summaryChildren,
     detailsChildren,
     disableGutters = false,
+    disabled = false,
     variant,
     expanded,
     iconSize,
@@ -61,6 +62,8 @@ export const Accordion = (props: AccordionProps) => {
   }, [expanded]);
 
   const handleAccordionToggle = () => {
+    if (disabled) return;
+
     const newExpandedState = !isExpanded;
     setIsExpanded(newExpandedState);
 
@@ -105,6 +108,7 @@ export const Accordion = (props: AccordionProps) => {
           focusVisibleClassName={'Mui-focusVisible'}
           focusRipple={false}
           disableRipple
+          aria-disabled={disabled || undefined}
           aria-expanded={isExpanded}
           onClick={handleAccordionToggle}
           style={summaryCustomStyle as CSSProperties}

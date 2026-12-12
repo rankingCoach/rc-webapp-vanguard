@@ -1,5 +1,7 @@
+import type { StoryObj } from '@storybook/react-vite';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { StarRating } from './StarRating';
 
 export default { title: 'Vanguard/StarRating/Ink', beforeEach: withoutStorybookTheme };
@@ -44,5 +46,20 @@ export const FilledAndEmpty = {
       hostedFilled: 'rgb(18, 52, 86)',
       hostedEmpty: 'rgb(171, 205, 239)',
     });
+  },
+};
+
+export const DisabledInteraction: StoryObj<typeof StarRating> = {
+  args: { size: 24, value: 1, step: 1, readonly: false, disabled: true, onValueChange: fn() },
+  render: (args) => <StarRating {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const star = within(canvasElement).getByTestId('star-2');
+    const preview = star.querySelector('[data-slot="star-hover"]')!;
+    await userEvent.hover(star);
+    expect.soft(getComputedStyle(preview).width).toBe('0px');
+    expect(star).toHaveAttribute('aria-disabled', 'true');
+    const { page } = await import('vitest/browser');
+    await page.elementLocator(star).click({ force: true });
+    expect(args.onValueChange).not.toHaveBeenCalled();
   },
 };

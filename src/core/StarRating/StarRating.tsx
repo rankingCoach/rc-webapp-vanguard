@@ -28,7 +28,8 @@ export interface StarRatingProps {
 }
 
 export const StarRating = (props: StarRatingProps) => {
-  const { size, maxNumberOfStars = 5, isBlurred, readonly = true, step = 0.5, onValueChange } = props;
+  const { size, maxNumberOfStars = 5, isBlurred, readonly = true, disabled = false, step = 0.5, onValueChange } = props;
+  const interactive = !readonly && !disabled;
   let { value = 0, color, bgColor, bgHoverColor } = props;
   color = parseCssVariable(color);
   bgColor = parseCssVariable(bgColor);
@@ -57,7 +58,7 @@ export const StarRating = (props: StarRatingProps) => {
       : Math.min(Math.ceil((event.value + index) / step) * step, maxNumberOfStars);
 
   const handleChange = (value: StarValueChangedEvent, index: number, event: React.MouseEvent) => {
-    if (readonly || !onValueChange) return;
+    if (!interactive || !onValueChange) return;
 
     onValueChange(
       getRatingValueFromEvent(value, index),
@@ -70,20 +71,20 @@ export const StarRating = (props: StarRatingProps) => {
   };
 
   const handleHoverChange = (event: StarValueChangedEvent, index: number) => {
-    if (readonly || !isHoverInteractionEnabled) return;
+    if (!interactive || !isHoverInteractionEnabled) return;
 
     setHoverValue(getRatingValueFromEvent(event, index));
   };
 
   useEffect(() => {
-    if (!isContainerHovered) setHoverValue(0);
-  }, [isContainerHovered]);
+    if (!isContainerHovered || disabled) setHoverValue(0);
+  }, [isContainerHovered, disabled]);
 
   const starRatingClassName = useMemo(() => {
     const classes = [styles.starRating];
-    if (!readonly) classes.push(styles.starRatingInteractive);
+    if (interactive) classes.push(styles.starRatingInteractive);
     return classes.join(' ');
-  }, [readonly]);
+  }, [interactive]);
 
   return (
     <div data-slot={'star-rating'} data-readonly={dataFlag(readonly)} className={starRatingClassName} ref={container} data-testid="star-rating" data-rating={value}>
@@ -100,6 +101,7 @@ export const StarRating = (props: StarRatingProps) => {
             hoverValue={extractUniqueValue(hoverValue, index)}
             isBlurred={isBlurred}
             readonly={readonly}
+            disabled={disabled}
             onChange={(value, event) => handleChange(value, index, event)}
             onHoverUpdate={(e) => handleHoverChange(e, index)}
           />

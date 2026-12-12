@@ -242,7 +242,7 @@ describe('Accordion MUI contract: controlled expanded', () => {
   });
 });
 
-describe('Accordion MUI contract: MUI props in the public type that are NOT forwarded', () => {
+describe('Accordion MUI contract: forwarding and legacy props', () => {
   test('[bug-lock] MUI onChange is never called', async () => {
     // Baseline characterization: not a promised contract.
     // CURRENT BEHAVIOUR (suspected bug): onChange is in AccordionProps (from MUI) but Accordion.tsx drops it.
@@ -253,14 +253,14 @@ describe('Accordion MUI contract: MUI props in the public type that are NOT forw
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  test('[bug-lock] disabled does not disable the summary', async () => {
-    // Baseline characterization: not a promised contract.
-    // CURRENT BEHAVIOUR (suspected bug): disabled is in the public type but not forwarded to MUI.
+  test('disabled marks the summary unavailable and blocks pointer toggling', async () => {
     const user = userEvent.setup();
-    renderAccordion({ disabled: true });
-    expect(getSummary()).not.toHaveAttribute('aria-disabled');
+    const onExpandedChange = vi.fn();
+    renderAccordion({ disabled: true, onExpandedChange });
     await user.click(getSummary());
-    expect(getSummary()).toHaveAttribute('aria-expanded', 'true');
+    expect(getSummary()).toHaveAttribute('aria-expanded', 'false');
+    expect(getSummary()).toHaveAttribute('aria-disabled', 'true');
+    expect(onExpandedChange).not.toHaveBeenCalled();
   });
 
   test('[bug-lock] TransitionProps.unmountOnExit is ignored: details stay mounted while collapsed', () => {
