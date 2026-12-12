@@ -1,0 +1,89 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bar {
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+
+  .item {
+    height: 100%;
+    background: var(--fn-brd-gl);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+}
+
+.topItem {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+
+  :last-child {
+    margin-left: 2px;
+    margin-bottom: 2px;
+  }
+}
+
+.topLegend {
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.barWithLegend {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.inlineLegendRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.inlineGrid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+
+// Too narrow for the two columns (a small snapshot tile): one column — the headline with its count first (children 1
+// and 3), then Incomplete and Listed (children 2 and 4, the right column).
+@container (max-width: 300px) {
+  .inlineGrid {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :nth-child(2),
+    > :nth-child(4) {
+      order: 1;
+    }
+  }
+}
+
+.legendItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .circle {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    min-width: 12px;
+    min-height: 12px;
+  }
+}
