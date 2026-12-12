@@ -3,11 +3,11 @@
  * static members, so `Menu` keeps its exact props (ComponentProps unchanged) and keeps working when consumers wrap it
  * (memo, re-export, a forwarding component); the parts type-check as UI SDK-style composition.
  */
-import { Menu, type MenuProps } from '@rankingcoach/vanguard';
+import { Menu, type MenuProps } from '@rankingcoach/vanguard/Menu';
 import React, { memo } from 'react';
 import type { Equal, Expect } from './_helpers';
 
-export { Menu as ReexportedMenu } from '@rankingcoach/vanguard';
+export { Menu as ReexportedMenu } from '@rankingcoach/vanguard/Menu';
 
 export type MenuPartsChecks = [
   Expect<Equal<React.ComponentProps<typeof Menu>, MenuProps>>,
@@ -19,7 +19,7 @@ const ForwardingMenu = (props: MenuProps) => <Menu {...props} />;
 
 export const MenuPartsUsage = ({ anchor }: { anchor: HTMLElement | null }) => (
   <>
-    <MemoMenu open anchorEl={anchor} onClose={() => undefined} items={[{ key: 'a', children: 'A' }]} />
+    <MemoMenu open anchorEl={anchor} onOpenChange={() => undefined} items={[{ key: 'a', children: 'A' }]} />
     <ForwardingMenu open={false} anchorEl={anchor} />
     <Menu.Root onOpenChange={(open, details) => [open, details.reason, details.event]}>
       <Menu.Trigger render={<a href="#menu" className="trigger" />}>{'Actions'}</Menu.Trigger>

@@ -4,14 +4,17 @@
  * an "unused" `@ts-expect-error` (TS2578) = the prop degrades to `any` for a consumer without that package.
  * These are not installed in either scenario, so A and B should agree here.
  */
-import { DateRangeInput, DateRangePicker, DateTimePicker, PhoneNumber } from '@rankingcoach/vanguard';
+import { DateRangeInput } from '@rankingcoach/vanguard/DateRangeInput';
+import { DateRangePicker } from '@rankingcoach/vanguard/DateRangePicker';
+import { DateTimePicker } from '@rankingcoach/vanguard/DateTimePicker';
+import { PhoneNumber } from '@rankingcoach/vanguard/PhoneNumber';
 
 export const UndeclaredTypeProbes = () => (
   <>
     {/* @ts-expect-error [PhoneNumber.countryCode(libphonenumber-js)] not a CountryCode */}
     <PhoneNumber countryCode="XX" />
     {/* @ts-expect-error [DateTimePicker.onChange.dateTime(moment)] third arg is Moment | null | undefined */}
-    <DateTimePicker locale="en_US" onChange={(_d?: number, _t?: string, _m?: string) => undefined} />
+    <DateTimePicker locale="en_US" onValueChange={() => undefined} />
     {/* @ts-expect-error [DateRangeInput.datePicker(react-date-range)] months must be a number */}
     <DateRangeInput datePicker={{ months: 'two' }} />
     {/* @ts-expect-error [DateRangePicker.ranges(react-date-range)] StaticRange needs range + isSelected */}

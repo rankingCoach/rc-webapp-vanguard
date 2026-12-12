@@ -1,7 +1,7 @@
 /**
  * GATED consumer fixture for the default entry (`@rankingcoach/vanguard`).
  *
- * Consumer-style code: imports ONLY from the package root, exactly like rc-webapp does. Must compile with
+ * Consumer-style code importing from the package root. Must compile with
  * `tsc --noEmit` + `skipLibCheck: true` in BOTH scenarios (A: no @mui in the consumer, B: consumer has its own
  * @mui/material@5.16.14).
  *
@@ -13,6 +13,7 @@
 import {
   Accordion,
   AppBar,
+  Autocomplete,
   type AutocompleteProps,
   Button,
   type ButtonProps,
@@ -48,7 +49,7 @@ import {
   ProgressBar,
   SearchableSelect,
   Select,
-  type SelectOnChange,
+  type SelectProps,
   type SelectOptionProp,
   Slider,
   type SliderProps,
@@ -61,7 +62,6 @@ import {
   ToggleButtonGroup,
   Toolbar,
 } from '@rankingcoach/vanguard';
-import type { ChangeEvent, MouseEvent } from 'react';
 import { useRef, useState } from 'react';
 
 import type { Equal, Expect, NotAny } from './_helpers';
@@ -73,24 +73,25 @@ import { use } from './_helpers';
  */
 export type GatedTypeChecks = [
   Expect<Equal<ButtonProps['size'], ButtonSizes | undefined>>,
-  Expect<NotAny<InputProps['onChange']>>,
+  Expect<NotAny<InputProps['onValueChange']>>,
   Expect<NotAny<InputProps['label']>>,
   Expect<Equal<NonNullable<InputProps['type']>, 'text' | 'number' | 'email' | 'date' | 'password'>>,
   Expect<Equal<NonNullable<InputProps['size']>, 'small' | 'medium'>>,
-  Expect<Equal<Parameters<NonNullable<DatePickerProps['onChange']>>[0], number | null | undefined>>,
+  Expect<Equal<Parameters<NonNullable<DatePickerProps['onValueChange']>>[0], number | null | undefined>>,
   Expect<Equal<DatePickerProps['locale'], string>>,
-  Expect<Equal<NonNullable<SliderProps['onChange']>, (event: Event | null, value: number, activeThumb: number) => void>>,
+  Expect<Equal<Parameters<NonNullable<SliderProps['onValueChange']>>[0], number | number[] | undefined>>,
+  Expect<Equal<Parameters<NonNullable<SliderProps['onValueChange']>>[1]['activeThumb'], number | undefined>>,
   Expect<Equal<NonNullable<DrawerProps['title']>, string>>,
   Expect<NotAny<DrawerProps['onClose']>>,
   Expect<Equal<ReturnType<typeof DrawerService.open>, string>>,
   Expect<Equal<ReturnType<typeof snackbarService.open>, string>>,
-  Expect<
-    Equal<SelectOnChange, (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, selectedValue?: SelectOptionProp) => void>
-  >,
+  Expect<Equal<Parameters<NonNullable<SelectProps<'apple'>['onValueChange']>>[0], 'apple' | number>>,
+  Expect<Equal<Parameters<NonNullable<SelectProps<'apple'>['onValueChange']>>[1]['option'], SelectOptionProp<'apple'>>>,
   Expect<Equal<NonNullable<AutocompleteProps['hideCaret']>, boolean>>,
   Expect<Equal<NonNullable<PopoverProps['position']>, PopoverPosition>>,
-  Expect<Equal<Parameters<NonNullable<DateRangePickerProps['onChange']>>[1], 'MANUAL' | 'AUTOMATIC'>>,
-  Expect<Equal<Parameters<NonNullable<DateTimePickerProps['onChange']>>[0], number | undefined>>,
+  Expect<Equal<Parameters<NonNullable<DateRangePickerProps['onValueChange']>>[1]['origin'], 'MANUAL' | 'AUTOMATIC'>>,
+  Expect<Equal<Parameters<NonNullable<DateTimePickerProps['onValueChange']>>[0], Date | null>>,
+  Expect<Equal<Parameters<NonNullable<DateTimePickerProps['onValueChange']>>[1]['date'], number | undefined>>,
 ];
 
 /**
@@ -132,7 +133,7 @@ export const ConsumerPage = () => {
         size="small"
         value="a@b.c"
         inputRef={inputRef}
-        onChange={(e) => use(e.target.value)}
+        onValueChange={(value) => use(value)}
         textFieldProps={{
           InputProps: { endAdornment: <span>@</span>, readOnly: false },
           inputProps: { maxLength: 10, 'data-qa': 'email' },
@@ -142,13 +143,13 @@ export const ConsumerPage = () => {
           variant: 'outlined',
         }}
       />
-      <Textarea label="Bio" rows={3} maxRows={6} counter maxLength={200} onChange={(e) => use(e.target.value)} />
+      <Textarea label="Bio" rows={3} maxRows={6} counter maxLength={200} onValueChange={(value) => use(value)} />
       <Select
         id="fruit"
         label="Fruit"
         options={options}
         value="apple"
-        onChange={(e, selected?: SelectOptionProp) => use(e.target.value, selected?.value)}
+        onValueChange={(value, { option: selected }) => use(value, selected?.value)}
       />
       <SearchableSelect<'de' | 'fr'>
         options={[
@@ -159,13 +160,13 @@ export const ConsumerPage = () => {
         onSelection={(value) => use(value satisfies 'de' | 'fr')}
       />
       {/* Autocomplete usage lives in realistic-usage.tsx: it does not compile without MUI (see README). */}
-      <DatePicker locale="en_US" label="Start" value={date ?? undefined} disablePast onChange={(v) => setDate(v)} />
-      <DateTimePicker locale="en_US" date={Date.now()} time="10:00" disablePast onChange={(d, t) => use(d, t)} />
-      <TimePicker label="Time" hourListType="half" value="10:30" onChange={(_e, opt) => use(opt?.value)} />
+      <DatePicker locale="en_US" label="Start" value={date ?? undefined} disablePast onValueChange={(v) => setDate(v)} />
+      <DateTimePicker locale="en_US" date={Date.now()} time="10:00" disablePast onValueChange={(_value, { date: d, time: t }) => use(d, t)} />
+      <TimePicker label="Time" hourListType="half" value="10:30" onValueChange={(_value, { option: opt }) => use(opt?.value)} />
       <DateRangePicker
         startDate={new Date()}
         endDate={new Date()}
-        onChange={(dates, source) => use(dates.startDate, source)}
+        onValueChange={(dates, { origin: source }) => use(dates.startDate, source)}
       />
       <DateRangeInput
         label="Range"
@@ -178,25 +179,25 @@ export const ConsumerPage = () => {
       <DocumentUpload onDocumentSelected={(doc) => use(doc.fileName)} onDocumentRemoved={() => undefined} />
       <ListShowMore type="numerical" listElements={[{ content: 'One' }, { content: 'Two' }]} limit={1} />
       <ProgressBar progressValue={40} variant="determinate" />
-      <Slider value={5} min={0} max={10} step={1} marks={[{ value: 0, label: '0' }]} onChange={(_e, v) => use(v)} />
-      <Collapse isOpen={open} orientation="vertical">
+      <Slider value={5} min={0} max={10} step={1} marks={[{ value: 0, label: '0' }]} onValueChange={(v) => { if (typeof v !== 'number') return; return use(v); }} />
+      <Collapse open={open ?? false} orientation="vertical">
         <p>collapsible</p>
       </Collapse>
       <Popover message="Tooltip text" position="top" className={{ tooltip: 'my-tooltip' }}>
         <span>hover me</span>
       </Popover>
-      <PopoverModal isOpen={open} content={<div>popover modal</div>} anchorEl={anchorRef.current} placement="bottom" onClose={() => setOpen(false)} />
+      <PopoverModal open={open ?? false} content={<div>popover modal</div>} anchorEl={anchorRef.current} placement="bottom" onOpenChange={(open) => { if (!open) { setOpen(false); } }} />
       <DropdownMenu
         anchorEl={anchorRef}
-        isOpen={open}
-        toggleIsOpen={() => setOpen((o) => !o)}
+        open={open ?? false}
+        onOpenChange={(open) => { if (!open) { setOpen((o) => !o); } }}
         placement="bottom-start"
         items={[{ title: 'Edit', iconName: IconNames.edit, onClick: () => undefined }]}
       />
       <Menu
         open={open}
         anchorEl={anchorRef.current}
-        onClose={() => setOpen(false)}
+        onOpenChange={(open) => { if (!open) { setOpen(false); } }}
         testId="menu"
         items={[{ key: 'edit', children: 'Edit', onClick: () => undefined }]}
         PaperProps={{ elevation: 2 }}
@@ -235,7 +236,7 @@ export const ConsumerPage = () => {
         value={toggle}
         exclusive
         size="small"
-        onChange={(_e: MouseEvent<HTMLElement>, v: string | null) => setToggle(v)}
+        onValueChange={(v) => setToggle(v)}
       >
         <ToggleButton value="a" testId="toggle-a">
           A
@@ -247,7 +248,7 @@ export const ConsumerPage = () => {
         message="Saved"
         autoHideDuration={3000}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        onClose={() => setOpen(false)}
+        onOpenChange={(open) => { if (!open) { setOpen(false); } }}
       />
       <SnackbarRoot />
     </div>
@@ -272,6 +273,14 @@ export const InvalidUsage = () => (
     <Input size="large" />
     {/* @ts-expect-error [Input.labelType] not in the union */}
     <Input labelType="sideways" />
+    {/* @ts-expect-error [Input.onChange] the 5.0 default entry requires onValueChange */}
+    <Input onChange={() => undefined} />
+    {/* @ts-expect-error [Select.onChange] the 5.0 default entry requires onValueChange */}
+    <Select options={options} onChange={() => undefined} />
+    {/* @ts-expect-error [Autocomplete.onChange] the 5.0 default entry requires onValueChange */}
+    <Autocomplete options={[]} onChange={() => undefined} />
+    {/* @ts-expect-error [DatePicker.onChange] the 5.0 default entry requires onValueChange */}
+    <DatePicker locale="en_US" onChange={() => undefined} />
     {/* @ts-expect-error [Textarea.rows] must be a number */}
     <Textarea rows="3" />
     {/* @ts-expect-error [Select.options] option without key */}
@@ -309,11 +318,11 @@ export const InvalidUsage = () => (
     {/* @ts-expect-error [Popover.children] must be a single element */}
     <Popover>text</Popover>
     {/* @ts-expect-error [PopoverModal.placement] not in the union */}
-    <PopoverModal isOpen content="x" placement="left" />
+    <PopoverModal open content="x" placement="left" />
     {/* @ts-expect-error [DropdownMenu.placement] not in the union */}
-    <DropdownMenu isOpen toggleIsOpen={() => undefined} items={[]} placement="middle" />
+    <DropdownMenu open onOpenChange={() => undefined} items={[]} placement="middle" />
     {/* @ts-expect-error [DropdownMenu.items] item without title */}
-    <DropdownMenu isOpen toggleIsOpen={() => undefined} items={[{ selected: true }]} />
+    <DropdownMenu open onOpenChange={() => undefined} items={[{ selected: true }]} />
     {/* @ts-expect-error [Drawer.title] must be a string */}
     <Drawer title={42} />
     {/* @ts-expect-error [SearchableSelect.options] options required */}

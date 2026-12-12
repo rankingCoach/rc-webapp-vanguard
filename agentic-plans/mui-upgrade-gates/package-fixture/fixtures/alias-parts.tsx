@@ -4,19 +4,14 @@
  * keep their exact props (ComponentProps unchanged) and keep working when consumers wrap them (memo, re-export, a
  * forwarding component); the parts type-check as UI SDK-style composition.
  */
-import {
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  type ModalProps,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '@rankingcoach/vanguard';
+import { Modal, ModalBody, ModalFooter, ModalHeader, type ModalProps } from '@rankingcoach/vanguard/Modal';
+import { ToggleButton } from '@rankingcoach/vanguard/ToggleButton';
+import { ToggleButtonGroup } from '@rankingcoach/vanguard/ToggleButtonGroup';
 import React, { memo } from 'react';
 import type { Equal, Expect } from './_helpers';
 
-export { Modal as ReexportedModal, ToggleButtonGroup as ReexportedToggleButtonGroup } from '@rankingcoach/vanguard';
+export { Modal as ReexportedModal } from '@rankingcoach/vanguard/Modal';
+export { ToggleButtonGroup as ReexportedToggleButtonGroup } from '@rankingcoach/vanguard/ToggleButtonGroup';
 
 type GroupProps = React.ComponentProps<typeof ToggleButtonGroup>;
 
@@ -48,9 +43,9 @@ export const AliasPartsUsage = () => (
     </Modal.Root>
     {/* @ts-expect-error [Modal.Root.backdrop] 'dimmed' | 'immersive' only */}
     <Modal.Root backdrop="blurred" />
-    <MemoGroup value="a" exclusive onChange={() => undefined} />
+    <MemoGroup value="a" exclusive onValueChange={() => undefined} />
     <ForwardingGroup value={['a']} />
-    <ToggleButtonGroup.Root value="a" exclusive onChange={() => undefined} aria-label="g">
+    <ToggleButtonGroup.Root value="a" exclusive onValueChange={() => undefined} aria-label="g">
       <ToggleButtonGroup.Item value="a">{'A'}</ToggleButtonGroup.Item>
     </ToggleButtonGroup.Root>
   </>

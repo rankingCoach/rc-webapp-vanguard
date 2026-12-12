@@ -315,11 +315,16 @@ describe('installed Vanguard bundle', () => {
   });
   it('renders real Input and forwards native input props and change events', () => {
     const change = vi.fn();
-    renderWithProviders(<Input value="before" onChange={change} textFieldProps={{ inputProps: { 'aria-label': 'Fixture input', maxLength: 12 } }} />);
+    const changeProps = installedBundle === 'wordpress' ? { onChange: change } : { onValueChange: change };
+    renderWithProviders(<Input value="before" {...changeProps} textFieldProps={{ inputProps: { 'aria-label': 'Fixture input', maxLength: 12 } }} />);
     const input = screen.getByRole('textbox', { name: 'Fixture input' });
     expect(input.getAttribute('maxlength')).toBe('12');
     fireEvent.change(input, { target: { value: 'after' } });
-    expect(change).toHaveBeenCalled();
+    if (installedBundle === 'wordpress') {
+      expect(change).toHaveBeenCalledWith(expect.objectContaining({ target: input }));
+    } else {
+      expect(change).toHaveBeenCalledWith('after', expect.objectContaining({ reason: 'input-change' }));
+    }
   });
   it('renders Textarea from the installed bundle', () => {
     renderWithProviders(<Textarea value="Fixture biography" rows={3} />);
@@ -392,14 +397,22 @@ describe('installed Vanguard bundle', () => {
       { key: 'a', value: 'apple', title: 'Apple' },
       { key: 'b', value: 'banana', title: 'Banana' },
     ];
-    renderWithProviders(<Select options={options} value="apple" translateOptions={false} onChange={change} />);
+    const changeProps = installedBundle === 'wordpress' ? { onChange: change } : { onValueChange: change };
+    renderWithProviders(<Select options={options} value="apple" translateOptions={false} {...changeProps} />);
     const combo = screen.getByRole('combobox');
     expect(combo.getAttribute('data-slot')).toBe('select-trigger');
     await user.click(combo);
     const listbox = await screen.findByRole('listbox');
     await user.click(within(listbox).getByRole('option', { name: 'Banana' }));
     expect(change).toHaveBeenCalledTimes(1);
-    expect(change.mock.calls[0][1]).toMatchObject({ value: 'banana' });
+    if (installedBundle === 'wordpress') {
+      expect(change.mock.calls[0][1]).toMatchObject({ value: 'banana' });
+    } else {
+      expect(change).toHaveBeenCalledWith('banana', expect.objectContaining({
+        reason: 'item-press',
+        option: expect.objectContaining({ value: 'banana' }),
+      }));
+    }
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(screen.getByRole('combobox').textContent).toBe('Banana');
   });
@@ -411,7 +424,8 @@ describe('installed Vanguard bundle', () => {
       { key: 0, value: 'apple', title: 'Apple' },
       { key: 1, value: 'plum', title: 'Plum' },
     ];
-    renderWithProviders(<Autocomplete id="fruit" testId="fruit" options={options} optionKey="title" onChange={change} />);
+    const changeProps = installedBundle === 'wordpress' ? { onChange: change } : { onValueChange: change };
+    renderWithProviders(<Autocomplete id="fruit" testId="fruit" options={options} optionKey="title" {...changeProps} />);
     const input = screen.getByRole('combobox') as HTMLInputElement;
     expect(input.closest('.MuiAutocomplete-root')?.hasAttribute('data-vg-core')).toBe(true);
     await user.click(input);
@@ -422,7 +436,14 @@ describe('installed Vanguard bundle', () => {
       .getAllByRole('option')
       .find((o) => o.textContent === 'Plum') as HTMLElement;
     await user.click(plum);
-    expect(change).toHaveBeenCalled();
+    if (installedBundle === 'wordpress') {
+      expect(change).toHaveBeenCalledWith(expect.anything(), options[1], 'selectOption', expect.objectContaining({ option: options[1] }));
+    } else {
+      expect(change).toHaveBeenCalledWith(options[1], expect.objectContaining({
+        reason: 'item-press',
+        option: options[1],
+      }));
+    }
     expect(input.value).toBe('Plum');
   });
   // Popover runs on Vanguard's own Tooltip in both bundles (WordPress exports it): hover opens, leave closes.
@@ -526,11 +547,15 @@ if (process.env.BUNDLE !== 'wp') {
       dispatchEvent: () => false,
     });
     const date = (day: number) => new Date(2024, 2, day).getTime();
+    const change = vi.fn();
     const Controlled = () => {
       const [value, setValue] = useState<number | null | undefined>(date(15));
       const [locale, setLocale] = useState('en_US');
       return <>
-        <DatePicker value={value ?? undefined} locale={locale} onChange={setValue} />
+        <DatePicker value={value ?? undefined} locale={locale} onValueChange={(next, details) => {
+          change(next, details);
+          setValue(next);
+        }} />
         <button onClick={() => setValue(date(22))}>External date</button>
         <button onClick={() => setValue(date(20))}>Restore typed date</button>
         <button onClick={() => setLocale('de_DE')}>Change locale</button>
@@ -552,6 +577,7 @@ if (process.env.BUNDLE !== 'wp') {
       expect(document.activeElement).toBe(month);
       fireEvent.paste(month, { clipboardData: { getData: () => '03/20/2024' } });
       expect(input.value).toBe('03/20/2024');
+      expect(change).toHaveBeenCalledWith(date(20), expect.objectContaining({ reason: 'input-change' }));
       fireEvent.click(screen.getByRole('button', { name: 'External date' }));
       expect(input.value).toBe('03/22/2024');
       fireEvent.click(screen.getByRole('button', { name: 'Restore typed date' }));
