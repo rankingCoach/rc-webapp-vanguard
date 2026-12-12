@@ -103,8 +103,11 @@ $font: Roboto, Helvetica, Arial, sans-serif;
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .MuiSnackbarContent-root:where([data-vg-core]) {
+  border-radius: var(--vgk-snackbar-radius, 18px);
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);
+  background-color: var(--fn-bg-surface, var(--vgk-snackbar-fill, var(--dl-surface)));
+  color: var(--fn-fg, var(--vgk-snackbar-ink, var(--dl-fg)));
 }
 
 .MuiSnackbarContent-message:where([data-vg-core]) {

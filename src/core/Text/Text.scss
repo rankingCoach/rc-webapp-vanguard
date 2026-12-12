@@ -31,7 +31,6 @@ Typographic scale sizes and fluid rules
     --fluid-type-target: 8vw;
   }
 
-  &h1,
   &.heading-1 {
     --fluid-type-max: calc(#{$x6} - #{$x0_5});
     /* 44px */
@@ -40,7 +39,6 @@ Typographic scale sizes and fluid rules
     --fluid-type-target: 5vw;
   }
 
-  &h2,
   &.heading-2 {
     --fluid-type-max: #{$x5};
     /* 40px */
@@ -49,7 +47,6 @@ Typographic scale sizes and fluid rules
     --fluid-type-target: 5vw;
   }
 
-  &h3,
   &.heading-3 {
     --fluid-type-max: #{$x4};
     /* 32px */
@@ -58,7 +55,6 @@ Typographic scale sizes and fluid rules
     --fluid-type-target: 5vw;
   }
 
-  &h4,
   &.heading-4 {
     --fluid-type-max: calc(#{$x4} - #{$x0_5});
     /* 28px */
@@ -67,7 +63,6 @@ Typographic scale sizes and fluid rules
     --fluid-type-target: 5vw;
   }
 
-  &h5,
   &.text-intro {
     --fluid-type-max: #{$x2_5};
     /* 20px */
@@ -75,11 +70,6 @@ Typographic scale sizes and fluid rules
     /* 18px */
   }
 
-  &h1,
-  &h2,
-  &h3,
-  &h4,
-  &h5,
   &.display-1,
   &.display-2,
   &.heading-1,
@@ -131,10 +121,6 @@ Typographic scale sizes and fluid rules
   /* ==============
   Typographic scale colors & font families
   ==============*/
-  &h1,
-  &h2,
-  &h3,
-  &h4,
   &.display-1,
   &.display-2,
   &.heading-1,
@@ -168,7 +154,6 @@ Typographic scale sizes and fluid rules
 
   }
 
-  &h5,
   &p,
   &.text-intro,
   &.text-help,
