@@ -188,14 +188,6 @@
         line-height: var(--vgk-toggle-button-group-item-line-height, 24.5px);
       }
 
-      &.MuiToggleButton-standard.Mui-selected {
-        background-color: var(--dl-tint);
-
-        &:not(.Mui-disabled) {
-          color: var(--fn-fg-cta, var(--dl-selected-fg));
-        }
-      }
-
       &.Mui-disabled {
         color: var(--fn-fg-light, var(--dl-fg-muted));
         opacity: 0.5;

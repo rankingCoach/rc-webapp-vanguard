@@ -397,3 +397,56 @@ export const ConsumerHoverFills: Story = {
     ]);
   },
 };
+
+// The consumer hover selector repeats the selected condition, as the legacy
+// Scope pills do, so its paint wins regardless of stylesheet order.
+const selectedConsumerCss = `
+.selected-consumer .MuiToggleButton-root.Mui-selected,
+.selected-consumer .MuiToggleButton-root.Mui-selected:hover {
+  background-color: rgb(16, 68, 96);
+  color: rgb(241, 247, 255);
+}
+`;
+
+export const SelectedPaintUsesLegacySpecificity: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ '--dl-tint': '#eee', '--dl-selected-fg': '#222' } as React.CSSProperties}>
+      <ToggleButtonGroup aria-label="consumer" value="dark" exclusive className="selected-consumer">
+        <ToggleButton value="dark">Selected</ToggleButton>
+      </ToggleButtonGroup>
+      <ToggleButtonGroup aria-label="stock" value="dark" exclusive>
+        <ToggleButton value="dark">Selected</ToggleButton>
+      </ToggleButtonGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const button = (group: string) => within(canvas.getByRole('group', { name: group })).getByRole('button');
+    const stylesheet = document.createElement('style');
+    stylesheet.textContent = selectedConsumerCss;
+    const cases = [
+      { target: button('consumer'), expected: ['rgb(16, 68, 96)', 'rgb(241, 247, 255)'] },
+      { target: button('stock'), expected: ['rgb(238, 238, 238)', 'rgb(34, 34, 34)'] },
+    ];
+    try {
+      for (const mount of [() => document.head.prepend(stylesheet), () => canvasElement.append(stylesheet)]) {
+        mount();
+        for (const { target, expected } of cases) {
+          for (const hovered of [false, true]) {
+            if (hovered) await userEvent.hover(target);
+            else await userEvent.unhover(target);
+            const read = () => {
+              const { backgroundColor, color } = getComputedStyle(target);
+              return [backgroundColor, color];
+            };
+            const { shadcnLight, shadcnDark } = readPresetStyles(read);
+            expect.soft([shadcnLight, shadcnDark]).toEqual([expected, expected]);
+          }
+        }
+      }
+    } finally {
+      stylesheet.remove();
+    }
+  },
+};
