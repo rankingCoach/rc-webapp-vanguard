@@ -82,17 +82,19 @@ describe('resolveVanguardConfig', () => {
   });
 
   test('the TS presets differ exactly in the knobs whose default differs from classic', () => {
-    expect(VANGUARD_PRESETS.default.components).toEqual({});
+    expect(VANGUARD_PRESETS.designLanguage.components).toEqual({});
+    // the shadcn overlay carries token values only: its TS part is the design language's
+    expect(VANGUARD_PRESETS.default).toEqual(VANGUARD_PRESETS.designLanguage);
     expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
     const behaviourKnobs = registry.knobs.filter((k) => k.kind === 'behaviour');
     expect(VANGUARD_PRESETS.classic.behaviour).toEqual(
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.classic])),
     );
-    expect(VANGUARD_PRESETS.default.behaviour).toEqual(
+    expect(VANGUARD_PRESETS.designLanguage.behaviour).toEqual(
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.default])),
     );
     expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
-    expect(VANGUARD_PRESETS.default.behaviour['flatPage.backLink']).toBe(true);
+    expect(VANGUARD_PRESETS.designLanguage.behaviour['flatPage.backLink']).toBe(true);
   });
 });
 
@@ -204,7 +206,7 @@ describe('server render of body-hook branches (R1-10 F5)', () => {
   test('a default-preset config renders the design-language branch on the server; no config stays classic', () => {
     expect(
       renderToString(
-        <VanguardThemeProvider config={{ preset: 'default' }}>
+        <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
           <FlagText />
         </VanguardThemeProvider>,
       ),
@@ -248,8 +250,12 @@ describe('preset switch = body[data-design-language]', () => {
   const body = document.body;
   const on = () => body.hasAttribute(VANGUARD_PRESET_ATTRIBUTE);
 
-  test('the switch is the design-language body attribute, presence selects default', () => {
-    expect(VANGUARD_PRESET_SWITCH).toEqual({ element: 'body', attribute: 'data-design-language', presence: 'default' });
+  test('the switch is the design-language body attribute, presence selects designLanguage', () => {
+    expect(VANGUARD_PRESET_SWITCH).toMatchObject({
+      element: 'body',
+      attribute: 'data-design-language',
+      presence: 'designLanguage',
+    });
   });
 
   test('no config: the body is not touched', () => {
@@ -262,7 +268,7 @@ describe('preset switch = body[data-design-language]', () => {
   });
 
   test('preset -> attribute: default sets it, classic (owning the switch) removes it, unmount restores the previous state', () => {
-    const dl = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    const dl = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>x</VanguardThemeProvider>);
     expect(on()).toBe(true);
     dl.unmount();
     expect(on()).toBe(false);
@@ -277,9 +283,9 @@ describe('preset switch = body[data-design-language]', () => {
   });
 
   test('two driving providers share the attribute: it stays until the last one unmounts (R1-10 F1)', () => {
-    const a = render(<VanguardThemeProvider config={{ preset: 'default' }}>a</VanguardThemeProvider>);
+    const a = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>a</VanguardThemeProvider>);
     const b = render(
-      <VanguardThemeProvider config={{ preset: 'default' }}>
+      <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
@@ -288,18 +294,18 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(true);
     seen.length = 0;
     b.rerender(
-      <VanguardThemeProvider config={{ preset: 'default' }}>
+      <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen.at(-1)).toBe('default');
+    expect(seen.at(-1)).toBe('designLanguage');
     b.unmount();
     expect(on()).toBe(false);
   });
 
   test('the most recent driver wins; when it unmounts the remaining driver applies again (R1-10 F1)', () => {
     const outer = render(
-      <VanguardThemeProvider config={{ preset: 'default' }}>
+      <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
@@ -312,7 +318,7 @@ describe('preset switch = body[data-design-language]', () => {
   });
 
   test('a host write of the same value under the last driver is kept on unmount (R1-12 F6)', () => {
-    const driver = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    const driver = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>x</VanguardThemeProvider>);
     expect(on()).toBe(true);
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
     driver.unmount();
@@ -321,11 +327,11 @@ describe('preset switch = body[data-design-language]', () => {
 
   test('a host write under a driving provider: context follows the attribute, so CSS and context agree (R1-10 F1)', async () => {
     render(
-      <VanguardThemeProvider config={{ preset: 'default' }}>
+      <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
         <PresetProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen.at(-1)).toBe('default');
+    expect(seen.at(-1)).toBe('designLanguage');
     await act(async () => {
       body.removeAttribute(VANGUARD_PRESET_ATTRIBUTE);
       await Promise.resolve();
@@ -343,7 +349,7 @@ describe('preset switch = body[data-design-language]', () => {
     expect(on()).toBe(false);
     expect(seen.at(-1)).toBe('classic');
     await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, true));
-    expect(seen.at(-1)).toBe('default');
+    expect(seen.at(-1)).toBe('designLanguage');
     await act(async () => body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false));
     expect(seen.at(-1)).toBe('classic');
   });
@@ -355,12 +361,12 @@ describe('preset switch = body[data-design-language]', () => {
         <PresetProbe />
       </VanguardThemeProvider>,
     );
-    expect(seen[0]).toBe('default');
+    expect(seen[0]).toBe('designLanguage');
   });
 
   test("G1's useHasDesignLanguageAttribute agrees with the preset the provider sets", () => {
     render(
-      <VanguardThemeProvider config={{ preset: 'default' }}>
+      <VanguardThemeProvider config={{ preset: 'designLanguage' }}>
         <FlagProbe />
       </VanguardThemeProvider>,
     );
@@ -369,8 +375,8 @@ describe('preset switch = body[data-design-language]', () => {
 
   test('read / write / subscribe helpers on the switch', async () => {
     expect(readPresetSwitch()).toBe('classic');
-    const undo = writePresetSwitch('default');
-    expect(readPresetSwitch()).toBe('default');
+    const undo = writePresetSwitch('designLanguage');
+    expect(readPresetSwitch()).toBe('designLanguage');
     undo();
     expect(on()).toBe(false);
     const calls: (string | null)[] = [];
@@ -380,7 +386,7 @@ describe('preset switch = body[data-design-language]', () => {
     body.toggleAttribute(VANGUARD_PRESET_ATTRIBUTE, false);
     await Promise.resolve();
     stop();
-    expect(calls).toEqual(['default', 'classic']);
+    expect(calls).toEqual(['designLanguage', 'classic']);
   });
 
   // W3 (real app): a classic provider nested in rc-webapp switched the host's design-language flag off app-wide
@@ -393,25 +399,25 @@ describe('preset switch = body[data-design-language]', () => {
     );
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
     // CSS shows the host's look, so the context reports it too
-    expect(seen.at(-1)).toBe('default');
+    expect(seen.at(-1)).toBe('designLanguage');
     classic.unmount();
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
   });
 
   test('(a) a provider never overwrites a host value: a driving provider keeps a host value as is', () => {
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
-    const driver = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    const driver = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>x</VanguardThemeProvider>);
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
     driver.unmount();
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
   });
 
   test('(b) only what the provider wrote is restored: its own write goes on unmount, a later host value stays', () => {
-    const a = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    const a = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>x</VanguardThemeProvider>);
     expect(on()).toBe(true);
     a.unmount();
     expect(on()).toBe(false);
-    const b = render(<VanguardThemeProvider config={{ preset: 'default' }}>x</VanguardThemeProvider>);
+    const b = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>x</VanguardThemeProvider>);
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
     b.unmount();
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('host');
@@ -420,7 +426,7 @@ describe('preset switch = body[data-design-language]', () => {
   test('(c) nested providers under a host value do not fight; the last unmount leaves the host state', () => {
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, '');
     const outer = render(<VanguardThemeProvider config={{ preset: 'classic' }}>o</VanguardThemeProvider>);
-    const inner = render(<VanguardThemeProvider config={{ preset: 'default' }}>i</VanguardThemeProvider>);
+    const inner = render(<VanguardThemeProvider config={{ preset: 'designLanguage' }}>i</VanguardThemeProvider>);
     const innermost = render(<VanguardThemeProvider config={{ preset: 'classic' }}>c</VanguardThemeProvider>);
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
     innermost.unmount();
@@ -529,5 +535,79 @@ describe('Button through the engine', () => {
     );
     expect(off.container.querySelector(`.${styles.iconOnHoverContainer}`)).toBeNull();
     expect(off.container.querySelector('button')).not.toBeNull();
+  });
+});
+
+describe('three presets (1.3 Option A): classic | designLanguage | default (shadcn-like)', () => {
+  const body = document.body;
+  const value = () => body.getAttribute(VANGUARD_PRESET_ATTRIBUTE);
+
+  test('the switch: absent = classic, present = designLanguage, value shadcn = default', () => {
+    expect(VANGUARD_PRESET_SWITCH).toEqual({
+      element: 'body',
+      attribute: 'data-design-language',
+      presence: 'designLanguage',
+      absent: 'classic',
+      values: { default: 'shadcn' },
+    });
+    expect(Object.keys(VANGUARD_PRESETS).sort()).toEqual(['classic', 'default', 'designLanguage']);
+  });
+
+  test('read: absent, the legacy empty value, any other value, and shadcn', () => {
+    expect(readPresetSwitch()).toBe('classic');
+    for (const [attr, preset] of [
+      ['', 'designLanguage'],
+      ['true', 'designLanguage'],
+      ['designLanguage', 'designLanguage'],
+      ['shadcn', 'default'],
+    ] as const) {
+      body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, attr);
+      expect(readPresetSwitch(), attr).toBe(preset);
+    }
+  });
+
+  test('write: default writes shadcn, designLanguage writes the legacy empty value, classic removes; undo restores', () => {
+    const undoDefault = writePresetSwitch('default');
+    expect(value()).toBe('shadcn');
+    const undoDl = writePresetSwitch('designLanguage');
+    expect(value()).toBe('');
+    undoDl();
+    expect(value()).toBe('shadcn');
+    undoDefault();
+    expect(value()).toBeNull();
+    body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
+    const undoDl2 = writePresetSwitch('designLanguage');
+    expect(value()).toBe('host');
+    undoDl2();
+    expect(value()).toBe('host');
+  });
+
+  test('no config resolves classic; the provider drives default to shadcn and the body hooks see the design language', () => {
+    expect(resolveVanguardConfig().preset).toBe('classic');
+    const tree = render(
+      <VanguardThemeProvider config={{ preset: 'default' }}>
+        <PresetProbe />
+        <FlagProbe />
+      </VanguardThemeProvider>,
+    );
+    expect(value()).toBe('shadcn');
+    expect(seen).toContain('default');
+    expect(seen.at(-1)).toBe(true);
+    tree.unmount();
+    expect(value()).toBeNull();
+  });
+
+  test('server render: a default or designLanguage config renders the design-language branch; classic does not', () => {
+    const html = (config: VanguardProjectConfig) =>
+      renderToString(
+        <VanguardThemeProvider config={config}>
+          <FlagProbe />
+        </VanguardThemeProvider>,
+      );
+    seen.length = 0;
+    html({ preset: 'default' });
+    html({ preset: 'designLanguage' });
+    html({ preset: 'classic' });
+    expect(seen).toEqual([true, true, false]);
   });
 });
