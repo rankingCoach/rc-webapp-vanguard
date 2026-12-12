@@ -698,6 +698,10 @@
       "types": "./dist/subpaths/common/AiVisibilityCategoriesCard.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityCategoriesCard.js"
     },
+    "./common/AiVisibilityLoading": {
+      "types": "./dist/subpaths/common/AiVisibilityLoading.d.ts",
+      "import": "./dist/subpaths/common/AiVisibilityLoading.js"
+    },
     "./common/AiVisibilityUpsellTriggerSmall": {
       "types": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.js"
