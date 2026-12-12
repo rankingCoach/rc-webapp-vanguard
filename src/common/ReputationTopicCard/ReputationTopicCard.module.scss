@@ -82,6 +82,37 @@
                 display: flex;
                 justify-content: center;
 
+                button.topic-card-show-more {
+                    appearance: none;
+                    display: flex;
+                    align-items: center;
+                    border: 0;
+                    background: none;
+                    color: inherit;
+                    font: inherit;
+                    line-height: inherit;
+                    cursor: pointer;
+                    user-select: none;
+
+                    &:focus-visible {
+                        outline: 2px solid var(--p500, var(--dl-ring-color, Highlight));
+                        outline-offset: 2px;
+
+                        @media (forced-colors: active) {
+                            outline-color: Highlight;
+                        }
+                    }
+                }
+
+                .disclosure-icon {
+                    position: relative;
+                    transition: transform 0.2s ease-in-out;
+                }
+
+                .disclosure-icon-expanded {
+                    transform: rotate(180deg);
+                }
+
                 .topic-card-show-more {
                     margin-top: $x3;
                     justify-content: center;
