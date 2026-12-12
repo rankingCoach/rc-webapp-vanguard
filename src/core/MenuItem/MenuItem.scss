@@ -41,6 +41,10 @@
     fill: var(--vg-svg-hover-fill, var(--vg-svg-fill, currentColor));
   }
 
+  &.Mui-disabled {
+    opacity: var(--vgk-menu-item-disabled-opacity, 0.38);
+  }
+
   &:is(.Mui-focusVisible, :focus-visible):not(.Mui-disabled) {
     background-color: var(--vgk-menu-item-focus-fill, rgba(0, 0, 0, 0.12));
   }
