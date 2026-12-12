@@ -20,6 +20,8 @@
  * `open: true`: an open-family close callback; the new handler runs only when `open` turns false.
  * `keepValueControlled`: coalesce an undefined legacy value to `null` only when options exclude `null`.
  * `inlineSelectOptionReason`: map strict literal comparisons of the legacy third argument in an inline arrow only.
+ * `removeLiteral` (with `manual`): the prop is gone; a literal value on an element without a spread is deleted, any
+ *                  other value is left for a person (`manual`), as removing it could drop a side effect or a binding.
  */
 export const RULES = [
   // value family
@@ -145,7 +147,13 @@ export const RULES = [
   ...['AppBar', 'Toolbar', 'MenuItem'].map((component) => ({
     component,
     props: {},
-    handlers: [{ from: 'component', manual: 'remove the ignored root override and preserve any expression side effects' }],
+    handlers: [
+      {
+        from: 'component',
+        removeLiteral: true,
+        manual: 'remove the ignored root override and preserve any expression side effects',
+      },
+    ],
   })),
 ];
 

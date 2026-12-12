@@ -14,7 +14,8 @@ modules, `./style.css` and `./package.json`. Deep imports of built chunks or dec
 `vanguard-codemod subpath-imports <dir> --write`: it moves deep declaration imports to their subpath by source path and
 name, and reports every deep specifier it cannot move (chunk imports, dynamic imports, ambient `declare module`).
 AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/*`.
-* **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers.
+* **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers: `vanguard-codemod controlled-props` deletes a literal value
+(`component="div"`) on an element without a spread and reports any other value.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
 
 ### Added

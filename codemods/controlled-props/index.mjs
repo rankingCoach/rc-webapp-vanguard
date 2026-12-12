@@ -327,6 +327,20 @@ const boundVanguardComponent = (tag, checker, packageNames) => {
   return (binding.propertyName ?? binding.name).text;
 };
 
+/** `prop`, `prop="x"`, `prop={'x'}`, `prop={1}`, `prop={\`x\`}`: a value whose removal drops no side effect or binding. */
+const isLiteralAttribute = (attr) => {
+  if (!attr.initializer || ts.isStringLiteral(attr.initializer)) return true;
+  const expr = attr.initializer.expression && ts.skipOuterExpressions(attr.initializer.expression, ts.OuterExpressionKinds.Parentheses);
+  return Boolean(
+    expr &&
+      (ts.isStringLiteral(expr) ||
+        ts.isNoSubstitutionTemplateLiteral(expr) ||
+        ts.isNumericLiteral(expr) ||
+        expr.kind === ts.SyntaxKind.TrueKeyword ||
+        expr.kind === ts.SyntaxKind.FalseKeyword),
+  );
+};
+
 const namedHandlerReferenceReview = (ref, component, handler, checker, packageNames) => {
   let use = ref;
   while (ts.isParenthesizedExpression(use.parent)) use = use.parent;
@@ -826,6 +840,11 @@ export const createTransform =
       for (const handler of rule.handlers) {
         const attr = byName.get(handler.from);
         const where = `${component}.${handler.from}`;
+        if (handler.removeLiteral && attr && !attrs.some(ts.isJsxSpreadAttribute) && isLiteralAttribute(attr)) {
+          edits.push({ start: attr.getFullStart(), end: attr.getEnd(), text: '' });
+          report.count(`removed ${where}`);
+          continue;
+        }
         if (handler.manual) {
           if (attr || spread?.has(handler.from)) report.skip(file, line, 'manual-by-rule', `${where}: ${handler.manual}`);
           continue;
