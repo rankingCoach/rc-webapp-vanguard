@@ -3,7 +3,7 @@ import { appScreen, fireEvent, render, screen } from '@test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React from 'react';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { StatisticsBoardItem } from './StatisticsBoardItem';
 
 describe('StatisticsBoardItem component tests', () => {
@@ -121,5 +121,62 @@ describe('StatisticsBoardItem component tests', () => {
     );
     await userEvent.click(await appScreen.findByText('Reply'));
     expect(cardOnClick).toHaveBeenCalledTimes(1);
+  });
+  describe('navigation: onLinkNavigate owns every target, without it the item sets window.location as in 4.0', () => {
+    afterEach(() => {
+      window.location.hash = '';
+    });
+
+    test('a string cardOnClick goes to onLinkNavigate with its href, no location write', async () => {
+      const onLinkNavigate = vi.fn();
+      render(
+        <StatisticsBoardItem title="Posts" description="d" cardOnClick="#stats-card" onLinkNavigate={onLinkNavigate} />,
+      );
+      fireEvent.click(await appScreen.findByText('Posts'));
+      expect(onLinkNavigate).toHaveBeenCalledExactlyOnceWith('#stats-card');
+      expect(window.location.hash).toBe('');
+    });
+
+    test('a string ctaOnClick goes to onLinkNavigate with its href, no location write', async () => {
+      const onLinkNavigate = vi.fn();
+      render(
+        <StatisticsBoardItem
+          testId="cta"
+          title="Posts"
+          description="d"
+          ctaText="Create post"
+          ctaOnClick="#stats-cta"
+          onLinkNavigate={onLinkNavigate}
+        />,
+      );
+      fireEvent.click(await appScreen.findByTestId('cta_Button'));
+      expect(onLinkNavigate).toHaveBeenCalledExactlyOnceWith('#stats-cta');
+      expect(window.location.hash).toBe('');
+    });
+
+    test('a card click with linkHref hands onLinkNavigate the linkHref, no location write', async () => {
+      const onLinkNavigate = vi.fn();
+      render(
+        <StatisticsBoardItem title="Posts" description="d" linkHref="#stats-link" onLinkNavigate={onLinkNavigate} />,
+      );
+      fireEvent.click(await appScreen.findByText('Posts'));
+      expect(onLinkNavigate).toHaveBeenCalledExactlyOnceWith('#stats-link');
+      expect(window.location.hash).toBe('');
+    });
+
+    test.each([
+      ['cardOnClick', { cardOnClick: '#stats-card' }, '#stats-card'],
+      ['linkHref', { linkHref: '#stats-link' }, '#stats-link'],
+    ])('without onLinkNavigate a card click with %s sets window.location', async (_, extra, hash) => {
+      render(<StatisticsBoardItem title="Posts" description="d" {...extra} />);
+      fireEvent.click(await appScreen.findByText('Posts'));
+      expect(window.location.hash).toBe(hash);
+    });
+
+    test('without onLinkNavigate a string ctaOnClick sets window.location', async () => {
+      render(<StatisticsBoardItem testId="cta" title="Posts" description="d" ctaText="Go" ctaOnClick="#stats-cta" />);
+      fireEvent.click(await appScreen.findByTestId('cta_Button'));
+      expect(window.location.hash).toBe('#stats-cta');
+    });
   });
 });
