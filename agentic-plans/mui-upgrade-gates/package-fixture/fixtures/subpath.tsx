@@ -9,6 +9,18 @@ import type { hexToRgba as hexToRgbaDeclaration } from '@rankingcoach/vanguard/h
 import type { aiBudgetExceededMessage as aiBudgetExceededMessageDeclaration } from '@rankingcoach/vanguard/common/AIBudgetEnd';
 import type { ListingServiceDisconnectButton as ListingServiceDisconnectButtonDeclaration } from '@rankingcoach/vanguard/common/ListingServiceTitle';
 import type { buildQrCodeModuleRows as buildQrCodeModuleRowsDeclaration } from '@rankingcoach/vanguard/common/QrCodeSvg';
+import type { ChartLegendSeries } from '@rankingcoach/vanguard/common/ChartLegendLine';
+import type { ColumnDef, EntityListConfig, EntityListError } from '@rankingcoach/vanguard/common/EntityListPage';
+import type { useLanguageOptions } from '@rankingcoach/vanguard/common/LanguageSelect';
+import type { ListingServiceConnectionPlaceholder } from '@rankingcoach/vanguard/common/ListingServiceConnectionStatus';
+import type { MIN_URL_LENGTH_TOBE_SHORTENED } from '@rankingcoach/vanguard/common/ShortenUrlModal';
+import type { TutorialStep } from '@rankingcoach/vanguard/common/Tutorial';
+import type {
+  BridgeStatus,
+  ElementMeta,
+  ElementSelection,
+  withEditorParams,
+} from '@rankingcoach/vanguard/common/WebsitePreview';
 // @ts-expect-error [G5] deep declaration paths are closed
 import type { AIAssistantPanel as AIAssistantPanelDeclaration } from '@rankingcoach/vanguard/dist/types/core/AIAssistant/AIAssistentPanel/AIAssistantPanel.d.ts';
 
@@ -25,6 +37,21 @@ export type SubpathTypeChecks = [
   Expect<Equal<ReturnType<typeof buildQrCodeModuleRowsDeclaration>, string[]>>,
 ];
 export type DisconnectButtonProps = Parameters<typeof ListingServiceDisconnectButton>[0];
+// W3 round 2: names rc-webapp imports from inside these folders
+export type Round2Names = [
+  ChartLegendSeries,
+  ColumnDef<{ id: number }>,
+  EntityListConfig<never, { id: number }>,
+  typeof EntityListError,
+  typeof useLanguageOptions,
+  typeof ListingServiceConnectionPlaceholder,
+  typeof TutorialStep,
+  BridgeStatus,
+  ElementMeta,
+  ElementSelection,
+  typeof withEditorParams,
+  typeof MIN_URL_LENGTH_TOBE_SHORTENED,
+];
 
 export const SubpathUsage = () => (
   <>

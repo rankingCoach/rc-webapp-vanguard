@@ -25,10 +25,13 @@ const dirsOf = (dir) =>
         .map((entry) => entry.name)
     : [];
 
-/** The component file of src/common/<dir>: <Name>.tsx/.ts or an index, else null. */
+/**
+ * The entry file of src/common/<dir>: its index barrel when it has one (the folder's declared public surface, a
+ * superset of the component file), else <Name>.tsx/.ts, else null.
+ */
 const componentFileOf = (root, dir) => {
   const name = path.basename(dir);
-  for (const file of [`${name}.tsx`, `${name}.ts`, ...ENTRY_FILES]) {
+  for (const file of [...ENTRY_FILES, `${name}.tsx`, `${name}.ts`]) {
     if (fs.existsSync(path.join(root, dir, file))) return `${dir}/${file}`;
   }
   return null;
@@ -49,6 +52,12 @@ export const EXTRA_ENTRY_MODULES = {
   AIBudgetEnd: ['AIBudgetEnd.data.ts'],
   ListingServiceTitle: ['ListingServiceDisconnectButton/ListingServiceDisconnectButton.tsx'],
   QrCodeSvg: ['qr-code-module-rows.ts'],
+  ChartLegendLine: ['chart-legend-line.types.ts'],
+  EntityListPage: ['EntityListError/EntityListError.tsx'],
+  LanguageSelect: ['use-language-options.ts'],
+  ListingServiceConnectionStatus: ['ListingServiceConnectionPlaceholder/ListingServiceConnectionPlaceholder.tsx'],
+  ShortenUrlModal: ['ShortenUrlModal.formConfig.ts'],
+  Tutorial: ['TutorialStep/TutorialStep.tsx'],
 };
 
 const entriesOfDir = (root, dir) => {

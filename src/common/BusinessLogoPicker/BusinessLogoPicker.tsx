@@ -27,7 +27,7 @@ interface BusinessLogoPickerTile<Logo> {
 }
 
 /** The fields of a Media Manager logo the grid reads (rc-webapp: `MediaManagerImage`). */
-export type BusinessLogoPickerLogo = { fileId?: string; fileName?: string };
+export type BusinessLogoPickerLogo = { fileId?: string | null; fileName?: string | null };
 
 export interface BusinessLogoPickerProps<Logo extends BusinessLogoPickerLogo = BusinessLogoPickerLogo> {
   /** The logos of the current request (rc-webapp: `useMediaLogosListQuery(...).data?.items`). */

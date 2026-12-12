@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 
 /** The fields read from rc-webapp's `LocationServiceAreas` model (structural, so the model is assignable). */
 export type LocationServiceAreas = {
-  objectType?: string;
+  objectType?: string | null;
   elements?: { serviceAreaId?: number | null; serviceArea?: { name?: string | null } | null }[];
 };
 

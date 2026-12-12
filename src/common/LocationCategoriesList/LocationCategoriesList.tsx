@@ -10,7 +10,7 @@ import React from 'react';
 
 /** The fields read from rc-webapp's `LocationCategories` model (structural, so the model is assignable). */
 export type LocationCategories = {
-  objectType?: string;
+  objectType?: string | null;
   primary?: { id?: number | null; name?: string | null } | null;
   elements?: { id?: number | null; category?: { name?: string | null } | null }[];
 };

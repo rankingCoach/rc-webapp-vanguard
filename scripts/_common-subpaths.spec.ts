@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import sass from 'sass';
+import ts from 'typescript5';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM script, no declarations
 import { writeScssPartial } from './build-subpaths.mjs';
@@ -52,6 +53,34 @@ describe('common subpaths', () => {
     ['QrCodeSvg', 'src/common/QrCodeSvg/qr-code-module-rows.ts'],
   ])('the %s subpath also re-exports %s', (name, file) => {
     expect(plan.find((item) => item.name === name)?.entries).toContain(file);
+  });
+
+  // W3 class-A swap, round 2: names rc-webapp imports from inside these folders (and a folder's index.ts barrel is its
+  // public surface, so a barrel-declared name is reachable too)
+  test.each([
+    ['ListingServiceConnectionStatus', ['ListingServiceConnectionPlaceholder']],
+    ['Tutorial', ['TutorialStep']],
+    ['LanguageSelect', ['useLanguageOptions']],
+    ['EntityListPage', ['EntityListError', 'ColumnDef', 'EntityListConfig']],
+    ['WebsitePreview', ['BridgeStatus', 'ElementMeta', 'ElementSelection', 'withEditorParams']],
+    ['ChartLegendLine', ['ChartLegendSeries']],
+    ['ShortenUrlModal', ['ShortenUrlModal', 'MIN_URL_LENGTH_TOBE_SHORTENED']],
+    ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
+  ])('the %s subpath exports %j', (name, names) => {
+    const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
+    const program = ts.createProgram(entries, {
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      jsx: ts.JsxEmit.ReactJSX,
+      noEmit: true,
+      skipLibCheck: true,
+    });
+    const checker = program.getTypeChecker();
+    const exported = entries.flatMap((file: string) => {
+      const module = checker.getSymbolAtLocation(program.getSourceFile(file) as ts.SourceFile);
+      return module ? checker.getExportsOfModule(module).map((symbol) => symbol.name) : [];
+    });
+    expect(names.filter((n) => !exported.includes(n))).toEqual([]);
   });
 
   test('the SurfaceCard mixin partial ships as a Sass subpath', () => {
