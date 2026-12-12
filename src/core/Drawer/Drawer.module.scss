@@ -181,6 +181,7 @@ h3 {
 #{$design-language-selector}[data-design-language='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) {
   background-color: var(--fn-bg-surface, var(--dl-background));
   color: var(--fn-fg, var(--dl-fg));
+  font-family: var(--text-typeface, var(--dl-font-sans));
 
   &:is([data-anchor='left'], [data-anchor='right']) {
     box-sizing: border-box;

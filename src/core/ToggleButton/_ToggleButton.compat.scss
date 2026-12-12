@@ -95,3 +95,47 @@
     font-size: unquote("1.0714285714285714rem"); // exact MUI pxToRem(15), unrounded
   }
 }
+
+body[data-design-language='shadcn'] .MuiToggleButton-root:not([data-roving-item]) {
+  --vanguard-standalone-toggle-height: var(--vgk-toggle-button-group-item-height, 36px);
+  box-sizing: border-box;
+  height: var(--vanguard-standalone-toggle-height);
+  min-width: var(--vanguard-standalone-toggle-height);
+  padding: 0 var(--vgk-toggle-button-group-item-inline-padding, 8px);
+  border-color: var(--fn-brd-gl, var(--vgk-field-border-color, var(--dl-line)));
+  border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-item-radius, var(--dl-r-md)));
+  background-color: transparent;
+  color: var(--fn-fg, var(--dl-fg));
+  font-family: var(--text-typeface, var(--dl-font-sans));
+  font-size: 0.875rem;
+  line-height: var(--vgk-toggle-button-group-item-line-height, 20px);
+  letter-spacing: normal;
+  text-transform: none;
+
+  &.MuiToggleButton-sizeSmall {
+    --vanguard-standalone-toggle-height: var(--vgk-button-small-height, 32px);
+  }
+
+  &.MuiToggleButton-sizeLarge {
+    --vanguard-standalone-toggle-height: var(--vgk-button-large-height, 40px);
+  }
+
+  &:hover:not([data-disabled]) {
+    background-color: var(--button-default-hover-background-color, var(--dl-tint));
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--button-muted-inverted-on-dark-background-color, var(--dl-tint));
+    color: var(--fn-fg-cta, var(--dl-selected-fg));
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--e500, var(--dl-err-fg));
+  }
+
+  &[data-disabled] {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+    opacity: 0.5;
+    pointer-events: auto;
+  }
+}

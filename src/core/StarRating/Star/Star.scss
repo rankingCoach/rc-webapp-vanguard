@@ -40,6 +40,16 @@
   }
 }
 
+body[data-design-language='shadcn'] .rating {
+  [data-slot='star-result'] path {
+    fill: var(--vg-svg-fill, var(--dl-fg));
+  }
+
+  [data-slot='star-background'] path {
+    fill: var(--vg-svg-fill, var(--dl-fg-muted));
+  }
+}
+
 @keyframes fillup {
   from {
     width: 0;

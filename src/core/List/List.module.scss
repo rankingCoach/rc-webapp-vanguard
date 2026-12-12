@@ -12,4 +12,8 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) {
   --list-note-ink: var(--dl-fg-muted);
+
+  [data-slot='list'] {
+    font-family: var(--text-typeface, var(--dl-font-sans));
+  }
 }
