@@ -1230,6 +1230,10 @@
       "types": "./dist/subpaths/common/ReputationAnalysis.d.ts",
       "import": "./dist/subpaths/common/ReputationAnalysis.js"
     },
+    "./common/ReputationAtGlanceReport": {
+      "types": "./dist/subpaths/common/ReputationAtGlanceReport.d.ts",
+      "import": "./dist/subpaths/common/ReputationAtGlanceReport.js"
+    },
     "./common/ReputationReviewBoosterSendInvitationModal": {
       "types": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.d.ts",
       "import": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.js"
