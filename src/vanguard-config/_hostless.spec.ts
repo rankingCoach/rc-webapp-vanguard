@@ -308,7 +308,12 @@ const compoundsOf = (selector: string): string[] => {
 };
 
 /** A complex selector as the gate matches it: subject tokens, ancestor tokens (root/body scope dropped), specificity. */
-type Parsed = { alternatives: { subject: string[]; ancestors: string[] }[]; pseudoEl: string; spec: Spec };
+/** `structural`: tokens of MUI-owned wrapper ancestors, dropped from `ancestors` (see `overrides` for when they count). */
+type Parsed = {
+  alternatives: { subject: string[]; ancestors: string[]; structural: string[] }[];
+  pseudoEl: string;
+  spec: Spec;
+};
 /**
  * One element, two names: a component that renders MUI's class names AND its own data-slot attributes on the same node.
  * Each entry names the source that proves it (checked by a test); tokens are canonicalised to the MUI names.
@@ -339,13 +344,14 @@ const parseSelector = (selector: string, local = ''): Parsed => {
   const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
   const last = compounds.at(-1);
   if (!last) return { alternatives: [], pseudoEl: '', spec };
-  const ancestors = compounds
-    .slice(0, -1)
-    // Root/body scope and MUI-owned wrappers (the component's own structural DOM) do not narrow the match.
-    .filter((c) => !GLOBAL_SCOPE.test(c.text) && !c.parsed.alternatives.flat().some((t) => t.startsWith('.Mui')))
-    .flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
+  const scoped = compounds.slice(0, -1).filter((c) => !GLOBAL_SCOPE.test(c.text));
+  const isMui = (c: (typeof compounds)[number]) => c.parsed.alternatives.flat().some((t) => t.startsWith('.Mui'));
+  // Root/body scope does not narrow the match. MUI-owned wrappers are the component's own structural DOM: kept apart
+  // as `structural`, because they narrow nothing only for reads of the same component (`overrides`).
+  const ancestors = scoped.filter((c) => !isMui(c)).flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
+  const structural = scoped.filter(isMui).flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
   return {
-    alternatives: last.parsed.alternatives.map((subject) => ({ subject: canonical(subject), ancestors })),
+    alternatives: last.parsed.alternatives.map((subject) => ({ subject: canonical(subject), ancestors, structural })),
     pseudoEl: last.parsed.pseudoEl,
     spec,
   };
@@ -406,6 +412,8 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
 };
 
 const subset = (small: string[], big: string[]) => small.every((token) => big.includes(token));
+/** The component a sheet belongs to: `src/core/<Name>` / `src/common/<Name>`, else its folder. */
+const componentOf = (file: string) => /^src\/(?:core|common)\/[^/]+/.exec(file)?.[0] ?? path.dirname(file);
 /** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
 const overrides = (o: Entry, b: Entry): boolean => {
   if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
@@ -414,7 +422,14 @@ const overrides = (o: Entry, b: Entry): boolean => {
   if (bySpec < 0 || (bySpec === 0 && !(sameSheet && o.order > b.order))) return false;
   return b.parsed.alternatives.every((bAlt) =>
     o.parsed.alternatives.some(
-      (oAlt) => oAlt.subject.length > 0 && subset(oAlt.subject, bAlt.subject) && subset(oAlt.ancestors, bAlt.ancestors),
+      (oAlt) =>
+        oAlt.subject.length > 0 &&
+        subset(oAlt.subject, bAlt.subject) &&
+        subset(oAlt.ancestors, bAlt.ancestors) &&
+        // An override's MUI wrapper ancestor is structural only for its own component; another component's read
+        // needs that wrapper in its own chain (C4: a .MuiPopover-paper rule must not clear TagList's span.rc-text).
+        (componentOf(o.file) === componentOf(b.file) ||
+          subset(oAlt.structural, [...bAlt.ancestors, ...bAlt.structural])),
     ),
   );
 };
@@ -674,6 +689,28 @@ describe('hostless fixtures', () => {
         // :has(> .drawer) narrows the override: a bare MUI drawer paper stays debt.
         'src/e.module.scss :: .drawer :: color :: --host-fg',
         'src/g.scss :: .MuiDrawer-paper :: background-color :: --host-bg',
+      ]);
+    });
+
+    test('a MUI wrapper ancestor is structural only inside its own component: another component keeps its read', () => {
+      const sheets = [
+        tokens,
+        {
+          file: 'src/core/TagList/Tag/Tag.scss',
+          css: `.Tag-container .chip-filled span.rc-text { color: var(--host-fg); }`,
+        },
+        {
+          file: 'src/core/Popover/Popover.scss',
+          css: `body[${ATTR}='shadcn'] .MuiPopover-paper span.rc-text { color: var(${DL}ok); }`,
+        },
+        { file: 'src/core/Drawer/Drawer.scss', css: `.drawer-body span.rc-text { color: var(--host-fg); }` },
+        {
+          file: 'src/core/Drawer/parts/DrawerShadcn.scss',
+          css: `body[${ATTR}='shadcn'] .MuiDrawer-paper span.rc-text { color: var(${DL}ok); }`,
+        },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual([
+        'src/core/TagList/Tag/Tag.scss :: .Tag-container .chip-filled span.rc-text :: color :: --host-fg',
       ]);
     });
 
