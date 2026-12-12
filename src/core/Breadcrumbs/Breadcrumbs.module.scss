@@ -14,6 +14,12 @@ body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
   font-size: 0.875rem;
   line-height: 1.25rem;
 
+  @media (min-width: 640px) {
+    [data-slot='breadcrumbs-separator'][data-vg-breadcrumb-separator='chevron'] {
+      margin-inline: var(--vgk-breadcrumbs-separator-gap, 8px);
+    }
+  }
+
   [data-slot='breadcrumbs-item'] {
     > a[href] {
       color: inherit;

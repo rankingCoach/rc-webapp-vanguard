@@ -137,7 +137,22 @@ export const ssrCases: Record<string, SsrCase> = {
   HSBChart: props({ series: [{ name: 'a', data: [1, 2], color: 'red' }], categories: ['x', 'y'] }),
   LineChartBase: props({ series: [{ name: 'a', data: [[1, 2]] }] }),
   ClipboardText: props({ text: 'a' }),
-  Breadcrumbs: withChild(),
+  Breadcrumbs: {
+    el: (C, mod) => (
+      <>
+        <C aria-label="Classic breadcrumb">
+          <a href="/home">Home</a>
+          <span aria-current="page">Settings</span>
+        </C>
+        <mod.VanguardThemeProvider config={{ preset: 'default' }}>
+          <C aria-label="Default breadcrumb">
+            <a href="/home">Home</a>
+            <span aria-current="page">Settings</span>
+          </C>
+        </mod.VanguardThemeProvider>
+      </>
+    ),
+  },
   Chip: props({ label: 'a' }),
   Collapse: props({ open: true }, 'x'),
   // Data table

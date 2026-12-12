@@ -222,6 +222,17 @@
       }
     },
     {
+      "id": "breadcrumbs.separator",
+      "kind": "behaviour",
+      "classic": "slash",
+      "default": "slash",
+      "shadcn": "chevron",
+      "source": {
+        "file": "src/core/Breadcrumbs/Breadcrumbs.tsx",
+        "match": "useVanguardBehaviour('breadcrumbs.separator')"
+      }
+    },
+    {
       "id": "pageSectionRecommended.pictureWidth",
       "kind": "prop",
       "component": "PageSectionRecommended",
@@ -2103,6 +2114,17 @@
         "file": "src/core/Drawer/Drawer.module.scss"
       },
       "shadcn": "16px"
+    },
+    {
+      "id": "breadcrumbs.separatorGap",
+      "kind": "token",
+      "var": "--vgk-breadcrumbs-separator-gap",
+      "classic": "8px",
+      "default": "8px",
+      "shadcn": "10px",
+      "source": {
+        "file": "src/core/Breadcrumbs/Breadcrumbs.module.scss"
+      }
     },
     {
       "id": "searchableSelect.paperPadding",

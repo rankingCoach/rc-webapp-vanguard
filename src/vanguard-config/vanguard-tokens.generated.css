@@ -591,6 +591,7 @@
     --vgk-drawer-close-fill: transparent;
     --vgk-drawer-close-hover-fill: var(--dl-tint);
     --vgk-drawer-close-icon-size: 16px;
+    --vgk-breadcrumbs-separator-gap: 10px;
     --vgk-searchable-select-paper-padding: 4px;
     --vgk-searchable-select-list-padding: 0px;
     --vgk-searchable-select-option-padding-block: 6px;
