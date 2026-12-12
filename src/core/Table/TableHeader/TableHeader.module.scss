@@ -107,6 +107,7 @@ body[data-design-language='shadcn'] .table-head .table-cell {
   }
 
   &.table-sticky {
+    left: var(--vanguard-table-sticky-left, 0);
     background-color: var(--fn-bg, var(--dl-background));
   }
 

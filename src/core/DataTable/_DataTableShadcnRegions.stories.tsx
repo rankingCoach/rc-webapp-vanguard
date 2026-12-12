@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
+import { TablePageSummary, TableToolbar } from '@vanguard/Table';
+import { TableSelectionCheckbox } from '../Table/TableSelectionCheckbox';
+import { useRowSelection } from '../_internal/row-selection/use-row-selection';
+import { DataTableRowsPerPage, DataTableSelectionCount } from './index';
 import { DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableRow } from './DataTable';
 
 export default { title: 'Vanguard/DataTable/Shadcn Regions' };
@@ -64,5 +68,109 @@ export const ComposedControls = {
       if (previousLook === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', previousLook);
     }
+  },
+};
+
+const invoices = [{ id: 'alpha', item: 'Alpha', amount: '20' }, { id: 'beta', item: 'Beta', amount: '30' }];
+const columns = [{ alias: 'item', text: 'Invoice' }, { alias: 'amount', text: 'Amount' }] as const;
+const invoiceId = (row: typeof invoices[number]) => row.id;
+
+function InvoiceSelection() {
+  const [query, setQuery] = useState('');
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [pageSize, setPageSize] = useState(1);
+  const filtered = invoices.filter((row) => row.item.toLowerCase().includes(query.toLowerCase()));
+  const pageRows = filtered.slice(0, pageSize);
+  const selection = useRowSelection({ rows: invoices, pageRows, getRowId: invoiceId });
+  const shownColumns = columns.filter(({ alias }) => !hidden.includes(alias));
+
+  return (
+    <DataTable
+      appearance="framed"
+      toolbar={(
+        <TableToolbar
+          testId="invoice-toolbar"
+          options={{ search: true, columnPicker: true }}
+          searchText={query}
+          onSearchTextChange={setQuery}
+          columns={[...columns]}
+          hiddenColumns={hidden}
+          onToggleColumn={(alias) => setHidden((current) => current.includes(alias)
+            ? current.filter((key) => key !== alias)
+            : [...current, alias])}
+        />
+      )}
+      pagination={(
+        <>
+          <DataTableSelectionCount selectedCount={filtered.filter((row) => selection.isSelected(row.id)).length}
+            rowCount={filtered.length} />
+          <DataTableRowsPerPage pageSize={pageSize} pageSizeOptions={[1, 2]} onPageSizeChange={setPageSize} />
+          <TablePageSummary currentPage={1} pageCount={Math.ceil(filtered.length / pageSize)} />
+        </>
+      )}
+    >
+      <DataTableHead>
+        <DataTableRow>
+          <DataTableCell header>
+            <TableSelectionCheckbox
+              label="Select page invoices"
+              {...selection.headerState}
+              onCheckedChange={(next, details) => selection.toggleAllOnPage(next, details)}
+            />
+          </DataTableCell>
+          {shownColumns.map(({ alias, text }) => <DataTableCell key={alias}>{text}</DataTableCell>)}
+        </DataTableRow>
+      </DataTableHead>
+      <DataTableBody>
+        {pageRows.map((row) => (
+          <DataTableRow key={row.id} selected={selection.isSelected(row.id)}>
+            <DataTableCell>
+              <TableSelectionCheckbox
+                label={`Select ${row.item}`}
+                checked={selection.isSelected(row.id)}
+                onCheckedChange={(next, details) => selection.toggleRow(row.id, next, details)}
+              />
+            </DataTableCell>
+            {shownColumns.map(({ alias }) => <DataTableCell key={alias}>{row[alias]}</DataTableCell>)}
+          </DataTableRow>
+        ))}
+      </DataTableBody>
+    </DataTable>
+  );
+}
+
+export const ComposedSelectionAndPaging = {
+  beforeEach: () => {
+    const { body } = document;
+    const previousLook = body.getAttribute('data-design-language');
+    body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', previousLook);
+    };
+  },
+  render: () => <InvoiceSelection />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const { userEvent } = await import('vitest/browser');
+    const canvas = within(canvasElement);
+    const alpha = await canvas.findByRole('checkbox', { name: 'Select Alpha' });
+    await userEvent.click(alpha.closest('[data-slot=checkbox]')!);
+    expect(alpha.closest('tr')).toHaveAttribute('data-selected');
+    expect(canvas.getByText('1 of 2 rows selected')).toBeVisible();
+    expect(canvas.getByText('Page 1 of 2')).toBeVisible();
+
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Rows per page' }));
+    await userEvent.click(await within(document.body).findByRole('option', { name: '2' }));
+    expect(canvas.getByText('Page 1 of 1')).toBeVisible();
+    expect(canvas.getByRole('cell', { name: 'Beta' })).toBeVisible();
+    expect(canvas.getByRole('checkbox', { name: 'Select page invoices' })).toBePartiallyChecked();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show or hide columns' }));
+    await userEvent.click(await within(document.body).findByRole('menuitemcheckbox', { name: 'Amount' }));
+    expect(canvas.queryByRole('columnheader', { name: 'Amount' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await userEvent.fill(canvas.getByPlaceholderText('Search'), 'Beta');
+    expect(canvas.getByText('0 of 1 row selected')).toBeVisible();
+    expect(canvas.queryByRole('cell', { name: 'Alpha' })).not.toBeInTheDocument();
   },
 };

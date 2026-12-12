@@ -17,9 +17,9 @@ export interface TableFooterProps {
 export const TableFooter = (props: TableFooterProps) => {
   const { children, provider = TableProvider } = props;
   const context = useContext<TableContextType>(provider);
-  const { data } = context;
+  const { data, selection } = context;
   const columns = data?.columns ?? [];
-  const columnsCount = columns?.length;
+  const columnsCount = columns?.length + (selection ? 1 : 0);
 
   const limit = context.pagination?.limit ?? 1;
   const total = context.pagination?.total ?? 1;
@@ -29,6 +29,7 @@ export const TableFooter = (props: TableFooterProps) => {
       <tr data-slot={'table-footer-row'} className={styles.tableFooter}>
         <td data-slot={'table-footer-cell'} colSpan={columnsCount}>
           <div data-slot={'table-footer-controls'} className={classNames(dFlex, alignItemsCenter)}>
+            {selection?.summary}
             <AnimatedConditional condition={limit <= total && total > 6}>
               <div data-slot={'table-footer-more-controls'} className={styles.sideLeft}>
                 <FooterShowLess isHidden={limit < total} />

@@ -717,7 +717,13 @@ export type VanguardKnobId =
   | 'table.captionInk'
   | 'table.emptyStateHeight'
   | 'dataTable.controlsGap'
-  | 'dataTable.controlsPaddingBlock';
+  | 'dataTable.controlsPaddingBlock'
+  | 'table.selectionColumnWidth'
+  | 'table.selectionCellPadding'
+  | 'table.selectedRowFill'
+  | 'dataTable.pageSizeLabelGap'
+  | 'dataTable.pageSizeMinWidth'
+  | 'dataTable.pageSizeLabelWeight';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1421,6 +1427,12 @@ export const VANGUARD_TOKEN_KNOBS = {
   'table.emptyStateHeight': '--vgk-table-empty-state-height',
   'dataTable.controlsGap': '--vgk-data-table-controls-gap',
   'dataTable.controlsPaddingBlock': '--vgk-data-table-controls-padding-block',
+  'table.selectionColumnWidth': '--vgk-table-selection-column-width',
+  'table.selectionCellPadding': '--vgk-table-selection-cell-padding',
+  'table.selectedRowFill': '--vgk-table-selected-row-fill',
+  'dataTable.pageSizeLabelGap': '--vgk-data-table-page-size-label-gap',
+  'dataTable.pageSizeMinWidth': '--vgk-data-table-page-size-min-width',
+  'dataTable.pageSizeLabelWeight': '--vgk-data-table-page-size-label-weight',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */

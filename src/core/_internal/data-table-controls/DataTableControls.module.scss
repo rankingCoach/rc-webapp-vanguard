@@ -13,15 +13,15 @@ body[data-design-language='shadcn'] {
   .rows-per-page {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--vgk-data-table-page-size-label-gap, 0.5rem);
   }
 
   .page-size-label {
     color: var(--fn-fg, var(--dl-fg));
-    font-weight: 500;
+    font-weight: var(--vgk-data-table-page-size-label-weight, 500);
   }
 
   .page-size-select {
-    min-inline-size: 4.5rem;
+    min-inline-size: var(--vgk-data-table-page-size-min-width, 4.5rem);
   }
 }

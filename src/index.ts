@@ -400,7 +400,9 @@ export type {
   DataTableCellProps,
   DataTableProps,
   DataTableRowProps,
+  DataTableRowsPerPageProps,
   DataTableSectionProps,
+  DataTableSelectionCountProps,
 } from './core/DataTable';
 export {
   DataTable,
@@ -409,6 +411,8 @@ export {
   DataTableFoot,
   DataTableHead,
   DataTableRow,
+  DataTableRowsPerPage,
+  DataTableSelectionCount,
 } from './core/DataTable';
 
 // Fade
@@ -754,6 +758,8 @@ export type {
   TableOptionsProps,
   TableProps,
   TableRowProps,
+  TableRowSelectionChangeDetails,
+  TableRowSelectionOptions,
   TableSort,
   TableSortDirection,
 } from './core/Table';
@@ -761,14 +767,17 @@ export type { TableBodyProps } from './core/Table';
 export type { TableCellProps } from './core/Table';
 export type { TableFooterProps } from './core/Table';
 export type { TableHeaderProps } from './core/Table';
+export type { TablePageSummaryProps } from './core/Table';
 export type {
   TableToolbarColumnPicker,
   TableToolbarDownload,
   TableToolbarOptions,
+  TableToolbarProps,
   TableToolbarSearch,
 } from './core/Table';
 export type { CtaWithIconProps } from './core/Table';
 export { Table } from './core/Table';
+export { TablePageSummary, TableToolbar } from './core/Table';
 export { TableBody } from './core/Table';
 export { TableCell } from './core/Table';
 export { TableFooter } from './core/Table';

@@ -66,7 +66,7 @@ export type TableToolbarProps = {
   columns: TableColumnProps[];
   hiddenColumns: string[];
   onToggleColumn: (alias: string) => void;
-  onDownload: () => void;
+  onDownload?: () => void;
 };
 
 const searchOptions = (options: TableToolbarOptions): TableToolbarSearch =>
@@ -109,7 +109,7 @@ export const TableToolbar = (props: TableToolbarProps) => {
           />
         ) : null}
 
-        {options.download ? (
+        {options.download && onDownload ? (
           <Button
             testId={`${testId}-toolbar-download`}
             type={ButtonTypes.muted}

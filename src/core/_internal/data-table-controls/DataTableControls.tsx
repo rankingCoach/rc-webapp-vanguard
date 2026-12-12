@@ -2,7 +2,7 @@ import styles from './DataTableControls.module.scss';
 import { translationService } from '@services/translation.service';
 import { Select, type SelectValueChangeDetails } from '@vanguard/Select/Select';
 
-type DataTableSelectionCountProps = {
+export type DataTableSelectionCountProps = {
   selectedCount: number;
   rowCount: number;
 };
@@ -17,7 +17,7 @@ export const DataTableSelectionCount = ({ selectedCount, rowCount }: DataTableSe
   );
 };
 
-type DataTableRowsPerPageProps = {
+export type DataTableRowsPerPageProps = {
   pageSize: number;
   pageSizeOptions: readonly number[];
   onPageSizeChange: (pageSize: number, details: SelectValueChangeDetails) => void;

@@ -23,6 +23,19 @@ export interface FooterPaginationProps {
   isHidden?: boolean;
 }
 
+export interface TablePageSummaryProps {
+  currentPage: number;
+  pageCount: number;
+}
+
+export const TablePageSummary = ({ currentPage, pageCount }: TablePageSummaryProps) => (
+  pageCount > 0 ? (
+    <span className={styles.pageSummary} aria-live="polite">
+      {translationService.get('Page %page% of %total%', { page: currentPage, total: pageCount }).value}
+    </span>
+  ) : null
+);
+
 export const FooterPagination = (props: FooterPaginationProps) => {
   const { isHidden = false } = props;
   const defaultLook = useIsDefaultVanguardLook();
@@ -62,11 +75,7 @@ export const FooterPagination = (props: FooterPaginationProps) => {
     const currentPage = pageCount > 0 ? Math.min(pageCount, Math.floor(offset / limit) + 1) : 0;
     return (
       <div className={styles.pageActions} data-slot="table-page-actions">
-        {pageCount > 0 && (
-          <span className={styles.pageSummary} aria-live="polite">
-            {translationService.get('Page %page% of %total%', { page: currentPage, total: pageCount }).value}
-          </span>
-        )}
+        <TablePageSummary currentPage={currentPage} pageCount={pageCount} />
         <Button
           type={ButtonTypes.secondary}
           size={ButtonSizes.small}

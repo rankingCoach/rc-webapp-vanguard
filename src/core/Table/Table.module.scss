@@ -23,6 +23,7 @@ body[data-design-language='shadcn'] {
 
   .table {
     @include default-look.typography(var(--vgk-table-text-size, inherit), var(--vgk-table-text-line-height, normal));
+    --vanguard-table-selection-width: var(--vgk-table-selection-column-width, 0);
 
     > caption {
       @include default-look.caption(var(--vgk-table-caption-spacing, 0), var(--vgk-table-caption-ink, currentColor));
@@ -34,6 +35,35 @@ body[data-design-language='shadcn'] {
       text-align: center;
       vertical-align: middle;
     }
+
+    > :is(thead, tbody) > tr > [data-slot='table-selection-cell'] {
+      box-sizing: border-box;
+      width: var(--vanguard-table-selection-width);
+      min-width: var(--vanguard-table-selection-width);
+      padding: var(--vgk-table-selection-cell-padding, 0);
+      vertical-align: middle;
+      border-bottom: var(--vgk-table-row-divider-width, 1px) solid var(--fn-divider-gl, var(--dl-line));
+    }
+
+    > tbody:last-of-type > tr:last-child > [data-slot='table-selection-cell'] {
+      border-bottom-width: var(--vgk-table-last-row-divider-width, 1px);
+    }
+
+    &[data-sticky-selection] > :is(thead, tbody) > tr > [data-slot='table-selection-cell'] {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background-color: var(--fn-bg, var(--dl-background));
+    }
+
+    &[data-sticky-selection] > :is(thead, tbody) > tr > :nth-child(2) {
+      --vanguard-table-sticky-left: var(--vanguard-table-selection-width);
+    }
+
+    > tbody > tr[data-selected] > :is([data-slot='table-cell'], [data-slot='table-selection-cell']) {
+      background-color: var(--vgk-table-selected-row-fill, transparent);
+    }
   }
+
 }
 
