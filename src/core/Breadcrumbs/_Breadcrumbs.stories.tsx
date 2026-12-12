@@ -182,3 +182,43 @@ export const DefaultSeparatorShape: Story = {
     expect(next).toHaveFocus();
   },
 };
+
+export const RightToLeftSeparator: Story = {
+  beforeEach: DefaultSeparatorShape.beforeEach,
+  render: () => (
+    <VanguardThemeProvider config={{ preset: 'default' }}>
+      <div dir="rtl">
+        <Breadcrumbs aria-label="RTL path">
+          <a href="#home">Home</a>
+          <span aria-current="page">Settings</span>
+        </Breadcrumbs>
+        <div dir="ltr">
+          <Breadcrumbs aria-label="Nested LTR path">
+            <a href="#home">Home</a>
+            <span aria-current="page">Settings</span>
+          </Breadcrumbs>
+        </div>
+        <Breadcrumbs
+          aria-label="Custom RTL path"
+          separator={<svg width={14} height={14} viewBox="0 0 24 24"><path d="M4 4 20 12 4 20Z" /></svg>}
+        >
+          <a href="#home">Home</a>
+          <span aria-current="page">Settings</span>
+        </Breadcrumbs>
+      </div>
+    </VanguardThemeProvider>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const screenDirection = (name: string) => {
+      const glyph = canvas.getByRole('navigation', { name }).querySelector<SVGSVGElement>('[data-slot=breadcrumbs-separator] > svg')!;
+      const transform = glyph.getScreenCTM()!;
+      const origin = new DOMPoint(12, 12).matrixTransform(transform);
+      const rightEdge = new DOMPoint(16, 12).matrixTransform(transform);
+      return rightEdge.x < origin.x ? 'left' : 'right';
+    };
+    expect(screenDirection('Nested LTR path')).toBe('right');
+    expect(screenDirection('Custom RTL path')).toBe('right');
+    expect(screenDirection('RTL path')).toBe('left');
+  },
+};
