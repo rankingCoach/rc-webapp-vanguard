@@ -211,6 +211,20 @@
   --vanguard-tabs-accent-ink: var(--dl-accent);
   --vanguard-tabs-muted-ink: var(--dl-fg-muted);
 
+  &:focus-visible {
+    outline: 3px solid var(--fn-fg-cta, var(--dl-ring-color));
+    // Keep the focus ring visible within the horizontally scrolling tab strip.
+    outline-offset: -3px;
+  }
+
+  &.floating:focus-visible {
+    outline-color: var(--button-muted-focus-outline-color, var(--dl-ring-color));
+  }
+
+  &.floating.selected:focus-visible {
+    outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-color, var(--dl-ring-color)));
+  }
+
   &:is(.highlight, .underline) {
     color: var(--fn-fg, var(--vanguard-tabs-muted-ink));
 

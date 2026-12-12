@@ -828,11 +828,11 @@
     --vgk-pagination-item-size: 2.25rem;
     --vgk-pagination-item-radius: var(--dl-r-md);
     --vgk-pagination-hover-fill: var(--dl-tint);
-    --vgk-pagination-selected-fill: var(--dl-accent);
-    --vgk-pagination-selected-color: var(--dl-accent-on);
-    --vgk-pagination-selected-border: 1px solid var(--dl-line);
+    --vgk-pagination-selected-fill: light-dark(var(--dl-surface), var(--dl-input-fill));
+    --vgk-pagination-selected-color: var(--dl-fg);
+    --vgk-pagination-selected-border: 1px solid var(--button-secondary-border-color, var(--dl-input));
     --vgk-pagination-selected-shadow: var(--dl-sh-ctl);
-    --vgk-pagination-selected-hover-fill: color-mix(in oklab, var(--dl-accent) 90%, transparent);
+    --vgk-pagination-selected-hover-fill: var(--vgk-button-outline-hover-fill);
     --vgk-radio-button-ring-size: 1rem;
     --vgk-radio-button-ring: 1px solid;
     --vgk-radio-button-ring-color: var(--dl-input);

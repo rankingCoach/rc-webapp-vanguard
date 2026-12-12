@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Tabs } from './Tabs';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 const meta = {
   title: 'Vanguard/Tabs/Design Language',
@@ -137,5 +138,34 @@ export const HostlessTabPaint: Story = {
     expect(observed.designLanguageDark.selected).toEqual(observed.designLanguageLight.selected);
     expect(observed.shadcnLight).toEqual(fallback('oklch(0.205 0 0)', 'oklch(0.556 0 0)'));
     expect(observed.shadcnDark).toEqual(fallback('oklch(0.922 0 0)', 'oklch(0.708 0 0)'));
+  },
+};
+
+export const TabFocusRing: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: ({ tabs, value }) => (
+    <>
+      <Tabs tabs={tabs} value={value} theme="floating" />
+      <Tabs tabs={tabs} value={value} theme="highlight" />
+      <Tabs tabs={tabs} value={value} theme="underline" />
+      <div style={{ '--button-muted-inverted-on-dark-focus-outline-color': '#123456' } as CSSProperties}>
+        <Tabs tabs={tabs} value={value} theme="floating" />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const tabs = within(canvasElement).getAllByRole('tab', { selected: true });
+    await userEvent.tab();
+    for (const [index, tab] of tabs.entries()) {
+      tab.focus();
+      expect(tab.matches(':focus-visible')).toBe(true);
+      const observed = readPresetStyles(() => {
+        const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(tab);
+        return [outlineStyle, outlineWidth, outlineColor];
+      });
+      expect(observed.designLanguageLight.slice(0, 2)).toEqual(['none', '0px']);
+      expect(observed.shadcnLight).toEqual(['solid', '3px', index === 3 ? 'rgb(18, 52, 86)' : 'oklch(0.708 0 0 / 0.5)']);
+      expect(observed.shadcnDark).toEqual(['solid', '3px', index === 3 ? 'rgb(18, 52, 86)' : 'oklch(0.556 0 0 / 0.5)']);
+    }
   },
 };
