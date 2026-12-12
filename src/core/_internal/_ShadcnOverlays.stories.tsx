@@ -122,7 +122,6 @@ const story = (look: '' | 'shadcn', scheme: 'light' | 'dark', play: NonNullable<
 const designLanguageOverlays = (scheme: 'light' | 'dark') => story('', scheme, async ({ canvasElement }) => {
   const dark = scheme === 'dark';
   const base = dark ? '1 1 1' : '0.00392157 0.0156863 0.0431373';
-  const ink = dark ? 'rgb(246, 249, 252)' : 'rgb(38, 51, 73)';
   const surface = dark ? 'rgb(24, 33, 47)' : 'rgb(255, 255, 255)';
   const frame = {
     backgroundColor: surface,
@@ -161,8 +160,9 @@ const designLanguageOverlays = (scheme: 'light' | 'dark') => story('', scheme, a
     select: menuPaint,
     autocomplete: {
       ...frame,
-      borderTopColor: ink,
-      color: ink,
+      backgroundColor: 'rgb(255, 255, 255)',
+      borderTopColor: 'rgba(0, 0, 0, 0.87)',
+      color: 'rgba(0, 0, 0, 0.87)',
       boxShadow: 'rgba(0, 0, 0, 0.2) 0px 2px 1px -1px, rgba(0, 0, 0, 0.14) 0px 1px 1px 0px, rgba(0, 0, 0, 0.12) 0px 1px 3px 0px',
       padding: '8px 0px',
     },
@@ -190,6 +190,11 @@ const shadcnOverlays = (scheme: 'light' | 'dark') => story('shadcn', scheme, asy
   reference.style.padding = '4px';
   const list = paintOf(reference);
   const surface = { ...list, padding: '16px' };
+  // The compact calendar owns its content inset, and the paper shadow uses the host's tint.
+  const shadowTint = 'rgb(from var(--fn-shadow) r g b / 0.1)';
+  reference.style.boxShadow = `0 4px 6px -1px ${shadowTint}, 0 2px 4px -2px ${shadowTint}`;
+  const datePicker = { ...list, boxShadow: getComputedStyle(reference).boxShadow, padding: '0px' };
+  expect(datePicker.boxShadow).not.toBe('none');
 
   await expect(await sample(canvasElement)).toEqual({
     popover: surface,
@@ -197,7 +202,7 @@ const shadcnOverlays = (scheme: 'light' | 'dark') => story('shadcn', scheme, asy
     dropdown: list,
     select: list,
     autocomplete: list,
-    datePicker: surface,
+    datePicker,
   });
 });
 
