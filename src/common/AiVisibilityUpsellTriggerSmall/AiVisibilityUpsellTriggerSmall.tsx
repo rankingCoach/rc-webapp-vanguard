@@ -34,7 +34,7 @@ export const AiVisibilityUpsellTriggerSmall = ({
       <Text
         type={TextTypes.text}
         fontWeight={FontWeights.medium}
-        color="var(--fn-fg-on-dark)"
+        color="var(--fn-fg-on-dark, var(--ai-upsell-message-ink))"
         textAlign="center"
         className={styles.upsellMessage}
       >

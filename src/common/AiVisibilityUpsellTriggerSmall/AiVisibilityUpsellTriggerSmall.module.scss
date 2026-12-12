@@ -65,3 +65,10 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .upsell-trigger-small {
+  --ai-upsell-host-shadow: rgba(var(--fn-bg-cta-hov-rgb), 0.16);
+  --ai-upsell-message-ink: light-dark(var(--dl-background), var(--dl-surface));
+  background: var(--p600, var(--dl-accent));
+  box-shadow: 0 18px 40px var(--ai-upsell-host-shadow, color-mix(in srgb, var(--dl-pop-shadow-color) 16%, transparent));
+}
