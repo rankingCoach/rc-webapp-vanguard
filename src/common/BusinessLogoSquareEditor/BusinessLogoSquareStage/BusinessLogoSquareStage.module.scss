@@ -27,7 +27,7 @@
   z-index: 1;
   padding: $x0_5 $x1_5;
   pointer-events: none;
-  background: rc_transparent(--fn-bg-dark, 0.7);
+  background: rgba(var(--fn-bg-dark-rgb), 0.7);
   border-radius: $x2;
   transform: translateX(-50%);
   transition: opacity 0.3s ease;
@@ -35,6 +35,10 @@
 
 .dragHintDismissed {
   opacity: 0;
+}
+
+body[data-design-language] .dragHint {
+  background: rc_transparent(--fn-bg-dark, 0.7);
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
