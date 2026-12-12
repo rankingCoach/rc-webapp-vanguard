@@ -39,6 +39,26 @@ describe.skipIf(!required && Boolean(packedDistProblem()))('built Text chunk cle
         'First<BR>Next &lt;b&gt;literal&lt;/b&gt; <table><tr><td>cell</td></tr></table><span style="position:fixed;color:red">s</span>',
       ),
     );
-    expect(out).toContain('First<br/>Next &lt;b&gt;literal&lt;/b&gt; <!-- -->cell<span style="color:red">s</span>');
+    // review 34 F3: the unwrapped cell keeps a word boundary to the span after it
+    expect(out).toContain(
+      'First<br/>Next &lt;b&gt;literal&lt;/b&gt; <!-- -->cell<!-- --> <span style="color:red">s</span>',
+    );
+  });
+
+  // review 34 F1 (transforms on displayed text), F3 (block boundaries), F4 (CSS comments) on the built chunk
+  test.each([true, false])('round 3 (translate=%s)', async (translate) => {
+    const { Text } = await import(pathToFileURL(path.join(root, 'dist/subpaths/Text.js')).href);
+    const text = renderToString(
+      createElement(Text, { translate, highlightWords: ['&'], highlightColor: 'yellow', allowNewLines: true }, 'Tom &amp; Jerry&#10;next'),
+    );
+    expect(text).toContain('Tom <span style="background-color:yellow">&amp;</span> Jerry<br/>next');
+    const markup = renderToString(
+      createElement(
+        Text,
+        { translate },
+        '<table><tr><td>Name</td><td>Value</td></tr></table><span style="color:red; /* note */ font-weight:bold">s</span>',
+      ),
+    );
+    expect(markup).toContain('Name<!-- --> <!-- -->Value<!-- --> <span style="color:red;font-weight:bold">s</span>');
   });
 });
