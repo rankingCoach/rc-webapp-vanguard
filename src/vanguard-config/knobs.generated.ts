@@ -360,6 +360,10 @@ export type VanguardKnobId =
   | 'statusBadge.labelSize'
   | 'statusBadge.labelLineHeight'
   | 'statusBadge.dotSize'
+  | 'statusBadge.outlineFillOpacity'
+  | 'statusBadge.dangerFill'
+  | 'statusBadge.dangerInk'
+  | 'statusBadge.dangerBorderColor'
   | 'button.defaultFocusRingColor'
   | 'button.primaryFocusRingColor'
   | 'button.secondaryFocusRingColor'
@@ -1071,6 +1075,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'statusBadge.labelSize': '--vgk-status-badge-label-size',
   'statusBadge.labelLineHeight': '--vgk-status-badge-label-line-height',
   'statusBadge.dotSize': '--vgk-status-badge-dot-size',
+  'statusBadge.outlineFillOpacity': '--vgk-status-badge-outline-fill-opacity',
+  'statusBadge.dangerFill': '--vgk-status-badge-danger-fill',
+  'statusBadge.dangerInk': '--vgk-status-badge-danger-ink',
+  'statusBadge.dangerBorderColor': '--vgk-status-badge-danger-border-color',
   'button.defaultFocusRingColor': '--vgk-button-default-focus-ring-color',
   'button.primaryFocusRingColor': '--vgk-button-primary-focus-ring-color',
   'button.secondaryFocusRingColor': '--vgk-button-secondary-focus-ring-color',

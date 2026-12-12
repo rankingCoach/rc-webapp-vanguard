@@ -210,6 +210,22 @@ $status-badge-tones: (
 body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {
   border: 1px solid var(--fn-divider-gl, var(--dl-line));
 
+  @each $name in success, warning {
+    &[data-tone='#{$name}'] {
+      --dl-tag-fill: color-mix(
+        in srgb,
+        #{nth(map-get($status-badge-tones, $name), 1)} var(--vgk-status-badge-outline-fill-opacity, 100%),
+        transparent
+      );
+    }
+  }
+
+  &[data-tone='danger'] {
+    --dl-tag-fill: var(--vgk-status-badge-danger-fill, var(--dl-err-soft));
+    --dl-tag-fg: var(--vgk-status-badge-danger-ink, var(--dl-err-fg));
+    border-color: var(--fn-divider-gl, var(--vgk-status-badge-danger-border-color, var(--dl-line)));
+  }
+
   [data-slot='text'] {
     font-family: var(--text-typeface, system-ui);
   }
