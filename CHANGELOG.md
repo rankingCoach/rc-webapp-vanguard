@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased (5.0)
+## 5.0.0-rc.1 (unreleased)
 
 
 ### ⚠ BREAKING CHANGES
