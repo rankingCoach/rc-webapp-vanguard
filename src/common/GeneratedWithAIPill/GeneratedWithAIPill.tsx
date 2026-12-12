@@ -28,8 +28,8 @@ export const GeneratedWithAIPill = (props: GeneratedWithAIPillProps) => {
         contain ? styles.aiPillContain : undefined,
       )}
     >
-      <Icon color="var(--a1-500)">{IconNames.ai}</Icon>
-      <Text type={TextTypes.textHelp} color="var(--a1-500)">
+      <Icon color="var(--a1-500, var(--generated-ai-pill-ink))">{IconNames.ai}</Icon>
+      <Text type={TextTypes.textHelp} color="var(--a1-500, var(--generated-ai-pill-ink))">
         {text ?? 'Found by us'}
       </Text>
     </ComponentContainer>

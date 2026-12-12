@@ -23,3 +23,10 @@
         gap: $x0_5;
     }
 }
+body[data-design-language]:where([data-design-language='shadcn']) .image-container {
+    --media-badge-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
+
+    .media-type-info {
+        background: linear-gradient(180deg, rc_transparent(--fn-fg, 0, var(--dl-fg)) 21.79%, var(--fn-bg-dark, var(--dl-overlay-color)) 126.79%);
+    }
+}

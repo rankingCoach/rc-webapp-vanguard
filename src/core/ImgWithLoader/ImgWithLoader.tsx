@@ -63,10 +63,10 @@ export const ImgWithLoader = (props: ImgWithLoaderProps) => {
       >
         <Render if={showMediaType}>
           <div data-slot="img-with-loader-media-type" className={classNames(styles.mediaTypeInfo)}>
-            <Text color={'--fn-bg'} type={TextTypes.textCaption}>
+            <Text color={'var(--fn-bg, var(--media-badge-inverse-ink))'} type={TextTypes.textCaption}>
               {additionalText}
             </Text>
-            <Icon color={'--fn-bg'} type={IconSize.large}>
+            <Icon color={'var(--fn-bg, var(--media-badge-inverse-ink))'} type={IconSize.large}>
               {mediaType === 'video' ? IconNames.media : IconNames.image}
             </Icon>
           </div>
