@@ -14,3 +14,7 @@
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) .root {
+  --vanguard-progress-blurred-indicator: var(--dl-fg-muted);
+}

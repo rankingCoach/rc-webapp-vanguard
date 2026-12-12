@@ -61,6 +61,10 @@ export const isDesignLanguageOn = (
 const isDesignLanguageAttributeSet = (): boolean =>
   typeof document !== 'undefined' && document.body?.hasAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === true;
 
+const isDefaultVanguardLook = (): boolean =>
+  typeof document !== 'undefined' &&
+  document.body?.getAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === VANGUARD_PRESET_SWITCH.values.default;
+
 const subscribeToDesignLanguageAttribute = (onChange: () => void): (() => void) => {
   const observer = new MutationObserver(onChange);
   observer.observe(document.body, { attributes: true, attributeFilter: [DESIGN_LANGUAGE_BODY_ATTRIBUTE] });
@@ -76,4 +80,10 @@ export const useHasDesignLanguageAttribute = (): boolean => {
   // every look but the absent one (classic) keeps the design-language structure (default = DL structure + shadcn values)
   const serverOn = useContext(VanguardConfigContext).preset !== VANGUARD_PRESET_SWITCH.absent;
   return useSyncExternalStore(subscribeToDesignLanguageAttribute, isDesignLanguageAttributeSet, () => serverOn);
+};
+
+/** Whether the page has Vanguard's default appearance, including before hydration. */
+export const useIsDefaultVanguardLook = (): boolean => {
+  const serverDefault = useContext(VanguardConfigContext).preset === 'default';
+  return useSyncExternalStore(subscribeToDesignLanguageAttribute, isDefaultVanguardLook, () => serverDefault);
 };

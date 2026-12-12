@@ -840,6 +840,30 @@ describe('hostless fixtures', () => {
     }
   });
 
+  test('TSX: the default-look hook excludes inline values used only by the two older looks', () => {
+    const source = `
+      import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+      export const S = ({ unknown }) => {
+        return <div style={{
+          backgroundColor: useIsDefaultVanguardLook() ? 'var(--default-fill)' : 'var(--legacy-fill)',
+          color: !useIsDefaultVanguardLook() ? 'var(--legacy-ink)' : 'var(--default-ink)',
+          borderColor: unknown ? 'var(--maybe-first)' : 'var(--maybe-second)',
+        }} />;
+      };`;
+    const shadowsHook = `${source}
+      export const T = (useIsDefaultVanguardLook: () => boolean) =>
+        <div style={{ color: useIsDefaultVanguardLook() ? 'var(--shadow-first)' : 'var(--shadow-second)' }} />;`;
+    expect(scanTsx([{ file: 'src/s.tsx', text: source }]).reads.map((read) => read.value)).toEqual([
+      'var(--default-fill)',
+      'var(--default-ink)',
+      'var(--maybe-first)',
+      'var(--maybe-second)',
+    ]);
+    const shadowReads = scanTsx([{ file: 'src/s.tsx', text: shadowsHook }]).reads.map((read) => read.value);
+    expect(shadowReads).toContain('var(--shadow-first)');
+    expect(shadowReads).toContain('var(--shadow-second)');
+  });
+
   test("TSX: an inline read sees its own module sheet's definition when the element or a JSX ancestor carries that class", () => {
     const source = `
       import styles from './K.module.scss';
@@ -1419,6 +1443,27 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       (fn as ts.FunctionLikeDeclaration).body?.forEachChild(walk);
       return out;
     };
+    // Only the imported hook proves a direct default-look condition. Keep both arms if it might be shadowed.
+    const defaultLookHook = 'useIsDefaultVanguardLook';
+    const importsDefaultLookHook = source.statements.some((stmt) => {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) return false;
+      const bindings = stmt.importClause?.namedBindings;
+      return stmt.moduleSpecifier.text === '@helpers/is-design-language' && !!bindings &&
+        ts.isNamedImports(bindings) && bindings.elements.some((el) => !el.propertyName && el.name.text === defaultLookHook);
+    });
+    let shadowsDefaultLookHook = false;
+    visitAll(source, (node) => {
+      if (
+        (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node) ||
+          ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) ||
+          ts.isClassExpression(node)) &&
+        node.name?.getText(source) === defaultLookHook
+      )
+        shadowsDefaultLookHook = true;
+    });
+    const isDefaultLookCall = (expr: ts.Expression | undefined) =>
+      importsDefaultLookHook && !shadowsDefaultLookHook && !!expr && ts.isCallExpression(expr) &&
+      ts.isIdentifier(expr.expression) && expr.expression.text === defaultLookHook;
     // useHasDesignLanguageAttribute() is true in the default look (is-design-language.ts: every look but classic):
     // the flag's value there, or null when the condition is anything else. A name counts only if its every same-file
     // declaration is that call.
@@ -1430,7 +1475,7 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
       }
       const isHook = (e: ts.Expression | undefined) =>
         !!e && ts.isCallExpression(e) && e.expression.getText(source) === 'useHasDesignLanguageAttribute';
-      if (isHook(cond)) return true;
+      if (isHook(cond) || isDefaultLookCall(cond)) return true;
       if (ts.isIdentifier(cond)) {
         const decls = declsOf.get(cond.text) ?? [];
         return decls.length > 0 && decls.every((d) => ts.isVariableDeclaration(d) && isHook(d.initializer))

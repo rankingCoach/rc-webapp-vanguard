@@ -86,6 +86,8 @@
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 #{$design-language-selector}[data-design-language='shadcn'] {
+  --vanguard-split-panel-fill: var(--dl-surface);
+
   .SplitView-left-component {
     box-shadow: 8px 0 24px rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
       4px 0 8px rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color)),
