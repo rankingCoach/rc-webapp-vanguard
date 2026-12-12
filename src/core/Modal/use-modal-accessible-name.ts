@@ -7,7 +7,6 @@ const modalHeadings = [
   ...headings.split(', ').map(heading => `[data-slot="modal-header-title"] ${heading}`),
 ].join(', ');
 const dialogBoundary = '.rc-modal, [role="dialog"], [role="alertdialog"]';
-const nameSources = `${modalHeadings}, ${headings}, [data-modal-label]`;
 
 export const useModalAccessibleName = (
   panelRef: RefObject<HTMLDivElement | null>,
@@ -19,22 +18,13 @@ export const useModalAccessibleName = (
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const modal = panel?.closest('.rc-modal');
-    const view = panel?.ownerDocument.defaultView;
-    if (!panel || !modal || !view || explicitName) return;
+    if (!panel || !modal || explicitName) return;
 
-    const isRendered = (element: HTMLElement) => {
-      if (element.closest('[hidden], [aria-hidden="true"]')) return false;
-      const { visibility } = view.getComputedStyle(element);
-      if (visibility === 'hidden' || visibility === 'collapse') return false;
-      for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
-        if (view.getComputedStyle(ancestor).display === 'none') return false;
-      }
-      return true;
-    };
+    const belongsToModal = (element: HTMLElement) =>
+      element.closest(dialogBoundary) === modal && !element.closest('[hidden], [aria-hidden="true"]');
     const findInPanel = (selector: string, value: (element: HTMLElement) => string | undefined) =>
-      Array.from(panel.querySelectorAll<HTMLElement>(selector)).find(element =>
-        element.closest(dialogBoundary) === modal && value(element)?.trim() && isRendered(element),
-      );
+      Array.from(panel.querySelectorAll<HTMLElement>(selector))
+        .find(element => belongsToModal(element) && value(element)?.trim());
     const findHeading = (selector: string) => findInPanel(selector, element => element.textContent ?? undefined);
     let assignedTitle: HTMLElement | undefined;
 
@@ -57,24 +47,16 @@ export const useModalAccessibleName = (
     };
 
     update();
-    const observer = new MutationObserver(records => {
-      const mayAffectName = records.some(({ attributeName, target }) =>
-        (attributeName !== 'class' && attributeName !== 'style') ||
-        (target instanceof Element && (target.matches(nameSources) || target.querySelector(nameSources))),
-      );
-      if (mayAffectName) update();
-    });
-    observer.observe(modal, {
+    const observer = new MutationObserver(update);
+    observer.observe(panel, {
       childList: true,
       characterData: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['id', 'hidden', 'aria-hidden', 'data-modal-label', 'class', 'style'],
+      attributeFilter: ['id', 'hidden', 'aria-hidden', 'data-modal-label'],
     });
-    view.addEventListener('resize', update);
     return () => {
       observer.disconnect();
-      view.removeEventListener('resize', update);
       releaseId();
     };
   }, [explicitName, panelRef, titleId]);
