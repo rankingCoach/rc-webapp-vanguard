@@ -255,6 +255,31 @@ const compoundsOf = (selector: string): string[] => {
 
 /** A complex selector as the gate matches it: subject tokens, ancestor tokens (root/body scope dropped), specificity. */
 type Parsed = { alternatives: { subject: string[]; ancestors: string[] }[]; pseudoEl: string; spec: Spec };
+/**
+ * One element, two names: a component that renders MUI's class names AND its own data-slot attributes on the same node.
+ * Each entry names the source that proves it (checked by a test); tokens are canonicalised to the MUI names.
+ */
+const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: string; map: Record<string, string> }[] = [
+  {
+    evidence: {
+      file: 'src/core/Pagination/Pagination.tsx',
+      contains: [
+        "'MuiPaginationItem-root',",
+        "item.selected && 'Mui-selected'",
+        "data-slot={'pagination-item'}",
+        "data-selected={item.selected ? '' : undefined}",
+      ],
+    },
+    when: '[data-slot=pagination-item]',
+    map: { '[data-slot=pagination-item]': '.MuiPaginationItem-root', '[data-selected]': '.Mui-selected' },
+  },
+];
+const canonical = (tokens: string[]): string[] =>
+  SAME_ELEMENT.reduce(
+    (acc, { when, map }) => (acc.includes(when) ? [...new Set(acc.map((t) => map[t] ?? t))] : acc),
+    tokens,
+  );
+
 const parseSelector = (selector: string, local = ''): Parsed => {
   const compounds = compoundsOf(selector).map((text) => ({ text, parsed: parseCompound(text, local) }));
   const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
@@ -264,9 +289,9 @@ const parseSelector = (selector: string, local = ''): Parsed => {
     .slice(0, -1)
     // Root/body scope and MUI-owned wrappers (the component's own structural DOM) do not narrow the match.
     .filter((c) => !GLOBAL_SCOPE.test(c.text) && !c.parsed.alternatives.flat().some((t) => t.startsWith('.Mui')))
-    .flatMap((c) => c.parsed.alternatives[0] ?? []);
+    .flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
   return {
-    alternatives: last.parsed.alternatives.map((subject) => ({ subject, ancestors })),
+    alternatives: last.parsed.alternatives.map((subject) => ({ subject: canonical(subject), ancestors })),
     pseudoEl: last.parsed.pseudoEl,
     spec,
   };
@@ -488,6 +513,21 @@ describe('hostless fixtures', () => {
         'src/e.module.scss :: .drawer :: color :: --host-fg',
         'src/g.scss :: .MuiDrawer-paper :: background-color :: --host-bg',
       ]);
+    });
+
+    test('SAME_ELEMENT entries are proven by their source', () => {
+      for (const { evidence } of SAME_ELEMENT) {
+        const text = fs.readFileSync(path.join(repoRoot, evidence.file), 'utf8');
+        for (const needle of evidence.contains) expect(text, `${evidence.file}: ${needle}`).toContain(needle);
+      }
+    });
+
+    test('same element under two names (SAME_ELEMENT): data-slot override clears the MUI-class read', () => {
+      expect(
+        rowsOf(`.pagination .MuiPaginationItem-root.Mui-selected { background: var(--host-bg); }
+                .pagination .MuiPaginationItem-root { color: var(--host-fg); }
+                body[${ATTR}] .pagination [data-slot="pagination-item"][data-selected] { background: var(--host-bg, var(${DL}ok)); }`),
+      ).toEqual(['src/m.scss :: .pagination .MuiPaginationItem-root :: color :: --host-fg']);
     });
 
     test('same specificity: later rule in the same sheet wins, earlier does not', () => {
