@@ -342,12 +342,11 @@ export type TextMarkup = {
   plain: boolean;
   /** The cleaned markup as React nodes, after the transforms. */
   render: (transforms?: MarkupTransforms) => ReactNode;
-  /** The number of `<br>` elements: explicit line breaks. */
-  lineBreaks: number;
   /**
    * The words for word animation, transformed: one per space-separated word of the displayed text, a space kept at
    * its end. A word inside inline formatting keeps that formatting (the element is repeated per word); a link, an
-   * element with an `id`, a block or a void element stays whole in the word where it starts (review 35 F4).
+   * element with an `id`, an empty element, a block or a void element stays whole in the word where it starts
+   * (review 35 F4, review 36 F3).
    */
   words: (transforms?: MarkupTransforms) => ReactNode[];
 };
@@ -433,12 +432,6 @@ const truncateNodes = (nodes: ChildNode[], state: { left: number; done: boolean 
 const displayedText = (nodes: ChildNode[]): string =>
   nodes.map((node) => (isText(node) ? node.data : isTag(node) ? displayedText(node.children) : '')).join('');
 
-const countLineBreaks = (nodes: ChildNode[]): number =>
-  nodes.reduce(
-    (count, node) => count + (isTag(node) ? (node.name === 'br' ? 1 : countLineBreaks(node.children)) : 0),
-    0,
-  );
-
 /** Inline formatting that word animation repeats per word; anything else stays whole. */
 const PER_WORD_TAGS = new Set([
   'abbr',
@@ -500,7 +493,7 @@ const splitWords = (nodes: ChildNode[]): ChildNode[][] => {
           if (piece) current.push({ leaf: new Text(piece), chain });
           if (!last) finish();
         });
-      } else if (isTag(node) && PER_WORD_TAGS.has(node.name) && !('id' in node.attribs)) {
+      } else if (isTag(node) && PER_WORD_TAGS.has(node.name) && !('id' in node.attribs) && node.children.length > 0) {
         walk(node.children, [...chain, node]);
       } else if (isTag(node)) {
         current.push({ leaf: cloneNode(node, true), chain });
@@ -544,7 +537,6 @@ export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): Te
     text: displayedText(nodes),
     plain: nodes.length === 1 && isText(nodes[0]),
     render: (transforms = {}) => nodesToReact(prepare(transforms), transforms, new Set()),
-    lineBreaks: countLineBreaks(nodes),
     words: (transforms = {}) => {
       const firstDone = new Set<string>();
       return splitWords(prepare(transforms)).map((word) => nodesToReact(word, transforms, firstDone));
