@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { page, userEvent } from '@test-utils/storybook-browser-events';
 import { expect, waitFor } from 'storybook/test';
 import type { CSSProperties } from 'react';
 
@@ -173,5 +174,35 @@ export const ShadcnOuterLabelAndHighlights: Story = {
       font: getComputedStyle(highlight).fontSize,
       line: getComputedStyle(highlight).lineHeight,
     }).toEqual({ legend: 'none', padding: input.padding, font: input.fontSize, line: input.lineHeight });
+  },
+};
+
+export const PresetResponsiveTypography: Story = {
+  render: () => (
+    <div data-field-typography-probe="">
+      <style>{'[data-field-typography-probe] * { transition: none }'}</style>
+      <Fields />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const previous = { width: window.innerWidth, height: window.innerHeight };
+    const names = ['input', 'input-small', 'select', 'textarea', 'autocomplete'];
+    const read = () => [
+      ...names.map((name) => getComputedStyle(control(canvasElement, name)).fontSize),
+      getComputedStyle(dateField(canvasElement).querySelector('.MuiPickersInputBase-sectionsContainer')!).fontSize,
+    ];
+    const designLanguage = ['16px', '13px', '16px', '16px', '16px', '16px'];
+    const expected = (size: string) => ({
+      designLanguageLight: designLanguage, designLanguageDark: designLanguage,
+      shadcnLight: Array(6).fill(size), shadcnDark: Array(6).fill(size),
+    });
+    try {
+      await page.viewport(768, 900);
+      expect(readPresetStyles(read)).toEqual(expected('14px'));
+      await page.viewport(767, 900);
+      expect(readPresetStyles(read)).toEqual(expected('16px'));
+    } finally {
+      await page.viewport(previous.width, previous.height);
+    }
   },
 };

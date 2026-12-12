@@ -4,3 +4,22 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   background-clip: padding-box;
 }
+
+@import '@styles/design-language';
+
+// Menu actions use the compact preset. Select options keep their listbox sizing.
+#{$design-language-selector}[data-design-language='shadcn'] .MuiMenuItem-root:where([data-vg-core][role='menuitem']) {
+  border-radius: var(--vgk-menu-item-radius, 0px);
+
+  &:where(.MuiMenuItem-gutters) {
+    padding-inline: var(--vgk-menu-item-inline-padding, 16px);
+  }
+
+  &.Mui-selected {
+    background-color: var(--dl-selected);
+  }
+
+  &:is(.Mui-focusVisible, :focus-visible):not(.Mui-disabled) {
+    background-color: var(--vgk-menu-item-focus-fill, rgba(0, 0, 0, 0.12));
+  }
+}

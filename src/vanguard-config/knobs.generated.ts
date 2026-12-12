@@ -136,6 +136,8 @@ export type VanguardKnobId =
   | 'dl.noticeShadow'
   | 'dl.noticeBlur'
   | 'drawer.paperRadius'
+  | 'drawer.innerEdgeWidth'
+  | 'drawer.innerEdgeColor'
   | 'drawer.paperShadow'
   | 'drawer.veil'
   | 'drawer.emptyCloseDisplay'
@@ -215,6 +217,7 @@ export type VanguardKnobId =
   | 'modal.headerInfoDisc'
   | 'modal.headerInfoInk'
   | 'modal.closeButtonSize'
+  | 'modal.closeButtonOpacity'
   | 'modal.closeButtonPadding'
   | 'modal.closeButtonRadius'
   | 'modal.closeButtonBorderWidth'
@@ -376,6 +379,9 @@ export type VanguardKnobId =
   | 'button.largeInlinePadding'
   | 'button.labelSize'
   | 'button.labelLineHeight'
+  | 'menu.itemRadius'
+  | 'menu.itemInlinePadding'
+  | 'menu.itemFocusFill'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
   | 'cardSurfaces.borderStyle'
@@ -606,6 +612,8 @@ export type VanguardKnobId =
   | 'field.multilineMinHeight'
   | 'field.fontSize'
   | 'field.lineHeight'
+  | 'field.mobileFontSize'
+  | 'field.mobileLineHeight'
   | 'field.paddingBlock'
   | 'field.paddingInline'
   | 'field.placeholderColor'
@@ -757,6 +765,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.noticeShadow': '--dl-notice-shadow',
   'dl.noticeBlur': '--dl-notice-blur',
   'drawer.paperRadius': '--vgk-drawer-paper-radius',
+  'drawer.innerEdgeWidth': '--vgk-drawer-inner-edge-width',
+  'drawer.innerEdgeColor': '--vgk-drawer-inner-edge-color',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
   'drawer.emptyCloseDisplay': '--vgk-drawer-empty-close-display',
@@ -836,6 +846,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'modal.headerInfoDisc': '--vgk-modal-header-info-disc',
   'modal.headerInfoInk': '--vgk-modal-header-info-ink',
   'modal.closeButtonSize': '--vgk-modal-close-button-size',
+  'modal.closeButtonOpacity': '--vgk-modal-close-button-opacity',
   'modal.closeButtonPadding': '--vgk-modal-close-button-padding',
   'modal.closeButtonRadius': '--vgk-modal-close-button-radius',
   'modal.closeButtonBorderWidth': '--vgk-modal-close-button-border-width',
@@ -995,6 +1006,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.largeInlinePadding': '--vgk-button-large-inline-padding',
   'button.labelSize': '--vgk-button-label-size',
   'button.labelLineHeight': '--vgk-button-label-line-height',
+  'menu.itemRadius': '--vgk-menu-item-radius',
+  'menu.itemInlinePadding': '--vgk-menu-item-inline-padding',
+  'menu.itemFocusFill': '--vgk-menu-item-focus-fill',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
   'cardSurfaces.borderStyle': '--vgk-card-surfaces-border-style',
@@ -1224,6 +1238,8 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.multilineMinHeight': '--vgk-field-multiline-min-height',
   'field.fontSize': '--vgk-field-font-size',
   'field.lineHeight': '--vgk-field-line-height',
+  'field.mobileFontSize': '--vgk-field-mobile-font-size',
+  'field.mobileLineHeight': '--vgk-field-mobile-line-height',
   'field.paddingBlock': '--vgk-field-padding-block',
   'field.paddingInline': '--vgk-field-padding-inline',
   'field.placeholderColor': '--vgk-field-placeholder-color',
@@ -1260,6 +1276,10 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
     {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:focus-visible","property":"background"},
     {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
+    {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .selected > .cell","property":"background"},
+    {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .selected > .cell","property":"background"},
+    {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .selected > .content","property":"background"},
+    {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
   ],
   'dl.tintHov': [
     {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},

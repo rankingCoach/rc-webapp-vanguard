@@ -601,3 +601,9 @@
 .date-range-picker-popper {
   z-index: 10;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
+  :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
+    background-color: var(--dl-tint);
+  }
+}

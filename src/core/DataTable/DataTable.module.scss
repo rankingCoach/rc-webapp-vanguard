@@ -98,3 +98,7 @@
 .cell .table tr:last-child > .cell {
   border-bottom: 0;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .selected > .cell {
+  background: var(--dl-tint);
+}

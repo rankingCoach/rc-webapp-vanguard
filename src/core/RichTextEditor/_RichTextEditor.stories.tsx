@@ -1,7 +1,10 @@
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { expect, fireEvent, fn, mocked, userEvent, waitFor, within } from 'storybook/test';
 import { RichTextEditor } from './RichTextEditor';
+import { LexicalTheme } from './LexicalTheme/LexicalTheme';
 import { richTextEditorStore } from './stories/bootstrap/richtexteditor.test.slice';
 import { Story } from './stories/_RichTextEditor.default';
 import { RichTextEditorStory as _RichTextEditorStory } from './stories/RichTextEditorStory.story';
@@ -77,4 +80,20 @@ export default {
       customStore: richTextEditorStore,
     },
   }),
+};
+
+// Lexical adds the selection class to the table while its table selection is active.
+export const PresetTableSelection: Story = {
+  args: { defaultValue: '<table><tbody><tr><td>Selected cell</td></tr></tbody></table>' },
+  render: (args) => (
+    <div style={{ '--p500': '#123456' } as CSSProperties}><RichTextEditor {...args} /></div>
+  ),
+  play: async ({ canvasElement }) => {
+    const table = await within(canvasElement).findByRole('table');
+    table.classList.add(LexicalTheme.tableSelected);
+    expect(readPresetStyles(() => getComputedStyle(table).outlineColor)).toEqual({
+      designLanguageLight: 'rgb(18, 52, 86)', designLanguageDark: 'rgb(18, 52, 86)',
+      shadcnLight: 'oklch(0.205 0 0)', shadcnDark: 'oklch(0.922 0 0)',
+    });
+  },
 };

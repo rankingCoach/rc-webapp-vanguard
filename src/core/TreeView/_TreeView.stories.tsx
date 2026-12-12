@@ -1,8 +1,11 @@
 import type { StoryObj } from "@storybook/react";
+import { MediaOptionTiles } from "@common/MediaOptionTiles/MediaOptionTiles";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
+import { readPresetStyles } from "@test-utils/storybook-preset-styles";
 import React, { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
+import { DataTable, DataTableBody, DataTableCell, DataTableRow } from "../DataTable/DataTable";
 import { Icon } from "../Icon/Icon";
 import { IconNames } from "../Icon/IconNames";
 import { TreeItem } from "./TreeItem";
@@ -78,4 +81,41 @@ export default {
     title: "Vanguard/TreeView",
     component: TreeView,
   }),
+};
+
+export const PresetSelectionAndFocus: Story = {
+  render: () => (
+    <div style={{ '--p100': '#badcee', '--p500': '#123456' } as React.CSSProperties}>
+      <TreeView defaultValue="home"><Items /></TreeView>
+      <DataTable>
+        <DataTableBody>
+          <DataTableRow selected><DataTableCell>Selected row</DataTableCell></DataTableRow>
+        </DataTableBody>
+      </DataTable>
+      <MediaOptionTiles name="shape" groupLabel="Shape" value="square"
+        options={[{ value: 'square', labelText: 'Square', glyph: null }]}
+        onChange={() => {}}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByTestId('tree-item-home')).toHaveFocus();
+    const content = canvas.getByTestId('tree-item-home-content');
+    const cell = canvas.getByRole('cell', { name: 'Selected row' });
+    const tile = canvas.getByRole('radio', { name: 'Square' }).closest('label')!;
+    tile.style.transition = 'none';
+    const read = () => {
+      const tree = getComputedStyle(content);
+      return [tree.outlineColor, tree.backgroundColor, getComputedStyle(cell).backgroundColor, getComputedStyle(tile).borderTopColor];
+    };
+    const reseller = ['rgb(18, 52, 86)', 'rgb(186, 220, 238)', 'rgb(186, 220, 238)', 'rgb(18, 52, 86)'];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: reseller,
+      designLanguageDark: reseller,
+      shadcnLight: ['oklch(0.205 0 0)', 'oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
+      shadcnDark: ['oklch(0.922 0 0)', 'oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
+    });
+  },
 };
