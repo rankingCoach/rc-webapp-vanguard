@@ -83,3 +83,40 @@ $PADDING_X: 24px;
   align-items: center;
   justify-content: center;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .container {
+    color: var(--text-color, var(--dl-fg));
+  }
+
+  .scroller {
+    border-color: var(--fn-brd-gl, var(--dl-line));
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+
+    &:hover {
+      border-color: var(--fn-fg-cta, var(--dl-accent));
+
+      &.disabled {
+        border-color: var(--fn-brd-gl, var(--dl-line));
+      }
+    }
+
+    &.focused {
+      border-color: var(--fn-bg-cta, var(--dl-accent));
+    }
+
+    &.error {
+      border-color: var(--e500, var(--dl-err-fg));
+    }
+
+    &.disabled {
+      border-color: var(--fn-brd-gl, var(--dl-line));
+      background: var(--fn-bg-disabled, var(--dl-tint));
+      background-color: var(--fn-bg-disabled, var(--dl-tint));
+    }
+  }
+
+  .placeholder {
+    color: var(--fn-fg-lightest, var(--dl-fg-muted));
+  }
+}

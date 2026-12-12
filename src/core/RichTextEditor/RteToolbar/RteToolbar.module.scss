@@ -48,3 +48,21 @@
   width: 1px;
   background-color: var(--fn-divider-gl);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .button {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+
+    &.disabled {
+      color: var(--fn-fg-lightest, var(--dl-fg-muted));
+    }
+
+    &.active {
+      background: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-accent));
+    }
+  }
+
+  .divider {
+    background-color: var(--fn-divider-gl, var(--dl-line));
+  }
+}

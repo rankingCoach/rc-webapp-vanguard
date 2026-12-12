@@ -78,7 +78,8 @@ const originOf = (url?: string): string | null => {
   if (!url) return null;
   try {
     const { origin } = new URL(url);
-    // An opaque origin (a `data:` or `blob:` page) is "null": no message can be addressed to it.
+    // An opaque origin (a `data:` or `about:` URL) is "null": no message can be addressed to it.
+    // A `blob:` URL carries the origin of the page that created it, so it is trusted like that page.
     return origin === 'null' ? null : origin;
   } catch {
     return null;

@@ -111,3 +111,17 @@
 .filtersInnerPadding {
   padding: $x0_25 0 $x1;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .toolbar {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+
+    &.toolbarWithoutDivider {
+      border-bottom: 0;
+    }
+  }
+
+  .toolbarSticky {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+}

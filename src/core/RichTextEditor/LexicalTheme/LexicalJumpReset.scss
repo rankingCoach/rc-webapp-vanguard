@@ -16,3 +16,18 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .vanguard-rich-text-editor-jump-reset {
+  &,
+  p {
+    color: var(--text-color, var(--dl-fg));
+  }
+
+  a {
+    color: var(--fn-fg-cta, var(--dl-accent));
+
+    &:hover {
+      color: var(--fn-fg-cta-hov, var(--dl-accent-strong));
+    }
+  }
+}

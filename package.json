@@ -894,6 +894,14 @@
       "types": "./dist/subpaths/common/EditOpeningTimes.d.ts",
       "import": "./dist/subpaths/common/EditOpeningTimes.js"
     },
+    "./common/EditPhoneNumbersForm": {
+      "types": "./dist/subpaths/common/EditPhoneNumbersForm.d.ts",
+      "import": "./dist/subpaths/common/EditPhoneNumbersForm.js"
+    },
+    "./common/EditServiceAreasForm": {
+      "types": "./dist/subpaths/common/EditServiceAreasForm.d.ts",
+      "import": "./dist/subpaths/common/EditServiceAreasForm.js"
+    },
     "./common/EditSocialMediaLinksForm": {
       "types": "./dist/subpaths/common/EditSocialMediaLinksForm.d.ts",
       "import": "./dist/subpaths/common/EditSocialMediaLinksForm.js"
@@ -1217,6 +1225,10 @@
     "./common/ReputationAnalysis": {
       "types": "./dist/subpaths/common/ReputationAnalysis.d.ts",
       "import": "./dist/subpaths/common/ReputationAnalysis.js"
+    },
+    "./common/ReputationReviewBoosterSendInvitationModal": {
+      "types": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.d.ts",
+      "import": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.js"
     },
     "./common/ReputationYouVsCompetitors": {
       "types": "./dist/subpaths/common/ReputationYouVsCompetitors.d.ts",

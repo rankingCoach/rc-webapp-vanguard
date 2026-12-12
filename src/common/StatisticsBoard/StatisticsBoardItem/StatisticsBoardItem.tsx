@@ -35,7 +35,11 @@ type CardProps = {
   total?: number | string;
   linkText?: string;
   linkHref?: string;
-  onLinkNavigate?: () => void;
+  /**
+   * Owns every navigation of the item: the link, a string `cardOnClick` and a string `ctaOnClick` each hand it their
+   * href (e.g. to the host router). Without it those set `window.location.href` (4.0).
+   */
+  onLinkNavigate?: (href?: string) => void;
   title: string;
   description: string;
   iconName?: IconNames;
@@ -93,9 +97,17 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
   /**
    * Functions
    */
+  const navigateTo = (href: string) => {
+    if (onLinkNavigate) {
+      onLinkNavigate(href);
+    } else {
+      window.location.href = href;
+    }
+  };
+
   const navigateLink = () => {
     if (onLinkNavigate) {
-      onLinkNavigate();
+      onLinkNavigate(linkHref);
     } else if (linkHref) {
       window.location.href = linkHref;
     }
@@ -110,7 +122,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
       const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
       if (!opensElsewhere) {
         event.preventDefault();
-        onLinkNavigate();
+        onLinkNavigate(linkHref);
       }
       return;
     }
@@ -121,7 +133,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
 
   const onCardClick = () => {
     if (typeof cardOnClick === 'string') {
-      window.location.href = cardOnClick ?? '#';
+      navigateTo(cardOnClick ?? '#');
       return;
     }
     navigateLink();
@@ -131,7 +143,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
 
   const onCtaClick = () => {
     if (typeof ctaOnClick === 'string') {
-      window.location.href = ctaOnClick ?? '#';
+      navigateTo(ctaOnClick ?? '#');
       return;
     }
 
