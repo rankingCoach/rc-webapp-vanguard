@@ -726,3 +726,69 @@ describe('overlay preset: shadcn column under [data-design-language=shadcn]', ()
     expect(problems).toEqual([]);
   });
 });
+
+describe('one focus-ring source in the shadcn look (review 4.2)', () => {
+  const RING_LITERAL = /oklch\(0\.708 0 0 \/ 50%\)|oklch\(0\.556 0 0 \/ 50%\)/;
+  test('the ring colour literal lives in the dl.ringColor role only; --dl-ring reads the role', () => {
+    const holders = tokens.filter((k) => RING_LITERAL.test(`${k.shadcn ?? ''} ${k.shadcnDark ?? ''}`)).map((k) => k.id);
+    expect(holders).toEqual(['dl.ringColor']);
+    expect(tokens.find((k) => k.id === 'dl.ring')?.shadcn).toContain('var(--dl-ring-color)');
+  });
+
+  test('the field focus ring defaults to the role; field.focusRingColor stays an override', () => {
+    const scss = fs.readFileSync(path.join(repoRoot, 'src/core/_internal/InputBase/InputBase.scss'), 'utf8');
+    expect(scss).toContain('var(--vgk-field-focus-ring-color, var(--dl-ring-color))');
+    const knob = tokens.find((k) => k.id === 'field.focusRingColor');
+    expect(knob?.shadcn).toBeUndefined();
+  });
+});
+
+describe('shadcn look re-tints through its roles (review 4.1)', () => {
+  /** A token as the shadcn look computes it, with `var(--x[, fb])` chains resolved through the sheet's own tokens. */
+  const deep = (tokens: Record<string, string>, value: string, seen = new Set<string>()): string =>
+    value.replace(/var\((--[\w-]+)(?:,[^()]*(?:\([^()]*\)[^()]*)*)?\)/g, (call, name: string) =>
+      tokens[name] !== undefined && !seen.has(name) ? deep(tokens, tokens[name], new Set([...seen, name])) : call,
+    );
+  const retinted = (role: string) => {
+    const css = renderAll(registry)['src/vanguard-config/vanguard-tokens.generated.css'] as string;
+    const tokens = { ...resolvedTokens(css, 'shadcn', 'light'), [role]: 'SENTINEL' };
+    const all = registry.knobs.filter((k) => k.kind === 'token');
+    return all
+      .filter((k) => k.var !== role && deep(tokens, tokens[k.var!] ?? '').includes('SENTINEL'))
+      .map((k) => k.id);
+  };
+
+  test('changing --dl-accent in the shadcn look re-tints the primary family (button, switch, checkbox, radio, slider, calendar)', () => {
+    expect(retinted('--dl-accent')).toEqual(
+      expect.arrayContaining([
+        'button.primaryFill',
+        'button.primaryHoverFill',
+        'button.linkInk',
+        'switch.checkedColor',
+        'checkBox.accent',
+        'radioButton.checkedColor',
+        'slider.trackFill',
+        'dateCalendar.selectedFill',
+      ]),
+    );
+  });
+
+  test('changing --dl-line re-tints every card and overlay border', () => {
+    expect(retinted('--dl-line')).toEqual(
+      expect.arrayContaining([
+        'dashboardCard.borderColor',
+        'hoverableCard.borderColor',
+        'reviewCard.borderColor',
+        'actionBar.borderColor',
+        'overlaySurfaces.borderColor',
+      ]),
+    );
+  });
+
+  test('changing --dl-tint / --dl-fg re-tints the muted and ink families', () => {
+    expect(retinted('--dl-tint')).toEqual(
+      expect.arrayContaining(['button.mutedFill', 'button.mutedHoverFill', 'button.ghostHoverFill']),
+    );
+    expect(retinted('--dl-fg')).toEqual(expect.arrayContaining(['alert.textColor', 'tabs.selectedColor']));
+  });
+});

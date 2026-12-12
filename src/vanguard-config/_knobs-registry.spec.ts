@@ -28,6 +28,9 @@ type Knob = {
   classic: unknown;
   default: unknown;
   dark?: string;
+  shadcn?: string;
+  /** Why a knob sets nothing in any look: a consumer override hook only (review 4.5). */
+  consumerOnly?: string;
   source: { file: string; match?: string };
 };
 
@@ -229,7 +232,7 @@ describe('knob registry', () => {
     const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()] as const);
     const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
-    expect(knobbed.length).toBe(115);
+    expect(knobbed.length).toBe(116);
 
     // The computed colour alias is invalid when the RGB token is absent, so the subsequent fallback can pair by scheme.
     const declarations = new Map(declared);
@@ -312,7 +315,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 115 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 116 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -320,8 +323,26 @@ describe('switch selectors', () => {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(115);
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(116);
       expect(css).not.toContain('vanguard.preset {');
     }
+  });
+});
+
+describe('consumer-only knobs (review 4.5): marked, and the marker stays true', () => {
+  const MARKED = ['field.hoverBorderColor', 'field.disabledBorderColor', 'field.smallHeight', 'field.focusRingColor'];
+  const all = (readRegistry(root) as unknown as { knobs: Knob[] }).knobs;
+  test('the review 4.5 rows carry a consumerOnly reason (a sentence)', () => {
+    for (const id of MARKED) expect(all.find((k) => k.id === id)?.consumerOnly, id).toMatch(/^\S.{19,}$/);
+  });
+  test('a consumerOnly row sets nothing in any look: default = classic, no dark, no overlay value', () => {
+    const stale = all
+      .filter((k) => k.consumerOnly !== undefined)
+      .filter(
+        (k) =>
+          JSON.stringify(k.default) !== JSON.stringify(k.classic) || k.dark !== undefined || k.shadcn !== undefined,
+      )
+      .map((k) => k.id);
+    expect(stale).toEqual([]);
   });
 });

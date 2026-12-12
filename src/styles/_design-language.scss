@@ -143,6 +143,7 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
   --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
+  --dl-ring-color: var(--dl-accent);
   --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
   --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
 

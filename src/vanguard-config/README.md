@@ -104,6 +104,24 @@ Raw channel lists (`r, g, b`) add `channels: true`: their dark triplet is declar
 switch. A row that keeps one colour in both schemes on purpose is marked with a reason (knob `darkFixed`, registry
 `darkFixedSass`); `dark-scheme.generated.md` lists every pair and marker.
 
+## Knob naming (review 4.4; ids and vars are public API from 5.0)
+
+Id = `<component>.<part><State?><Suffix>`, var = `--vgk-<component-kebab>-<rest-kebab>`. The suffix says what the value
+paints:
+
+1. `Fill`: background paint of an area (not `Surface`, `Bg`, or `Color` on a filled track or state).
+2. `Ink`: text, glyph or icon colour (not `Color`).
+3. `Border`: the full border shorthand; `BorderColor` / `BorderWidth`: one part of it.
+4. `FocusRing`: the full focus box-shadow; `FocusRingColor` / `FocusRingWidth`: one part of it. `ErrorRing*` likewise.
+5. "Ring" means those box-shadow state rings only: spinners are `spinner*`, the radio circle is `outline*`.
+6. `Color` stays only for data-series colours (`charts.series*Color`). `dl.*` roles keep their role vocabulary.
+7. Shared values come from a role (`var(--dl-accent)`, `--dl-fg`, `--dl-line`, `--dl-tint`, `--dl-ring-color` …), not a
+   repeated literal, so one role re-tints the look.
+8. A knob no look sets (a consumer override hook) carries `consumerOnly: "<reason>"`.
+
+Existing ids that break the rule are renamed once, as the last registry change before 5.0, from the generated map
+(`design/knob-rename-map.py` → `knob-rename-map.json`); new knobs follow the rule now.
+
 ## The DOM switch
 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider

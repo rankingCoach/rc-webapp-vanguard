@@ -147,6 +147,9 @@
       "--p500-rgb",
       "--p500"
     ],
+    "--dl-ring-color": [
+      "--p500"
+    ],
     "--dl-ring-dark": [
       "--ado-face-gradient-start",
       "--ado-accent-on-dark"
@@ -376,6 +379,7 @@
         "--dl-r-xl": [],
         "--dl-r-xs": [],
         "--dl-ring": [],
+        "--dl-ring-color": [],
         "--dl-ring-dark": [
           "--ado-face-gradient-start",
           "--ado-accent-on-dark"
