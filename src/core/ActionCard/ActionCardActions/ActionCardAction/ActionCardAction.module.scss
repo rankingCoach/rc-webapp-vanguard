@@ -105,3 +105,25 @@ $loader-timing: 850ms;
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .action {
+    background: var(--fn-bg, var(--dl-surface));
+
+    &:hover {
+      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-fg-muted));
+    }
+  }
+
+  .action-disabled:hover {
+    background-color: var(--fn-bg, var(--dl-surface));
+  }
+
+  .loader-spinner:before {
+    background: conic-gradient(
+      transparent 60deg,
+      var(--i100, var(--dl-surface-variant)) 180deg,
+      var(--i400, var(--dl-accent))
+    );
+  }
+}

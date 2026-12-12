@@ -149,3 +149,36 @@
 .showMoreAction {
   margin-left: auto;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .modalTitle {
+    --heading-color: var(--fn-fg, var(--fn-fg-light, var(--dl-fg-muted)));
+    color: var(--heading-color);
+  }
+
+  .intro {
+    border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .gridScroll {
+    scrollbar-color: var(--fn-divider-gl, var(--dl-line)) transparent;
+  }
+
+  .footer {
+    border-top: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .tile {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+
+    &:hover {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
+
+  .stateIcon {
+    background: rc_transparent(--p500, 0.1, var(--dl-accent));
+  }
+}

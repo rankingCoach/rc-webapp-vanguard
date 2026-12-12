@@ -1,3 +1,6 @@
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, fn } from 'storybook/test';
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { ActionCard } from "./ActionCard";
 import { Story } from "./stories/_ActionCard.default.tsx";
@@ -22,4 +25,49 @@ export default {
     title: "vanguard/ActionCard",
     component: ActionCard,
   }),
+};
+export const HostlessPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ width: 400 }}>
+      <ActionCard actions={[
+        { label: 'Enabled action', cta: fn() },
+        { label: 'Disabled action', cta: fn(), disabled: true },
+        { label: 'Loading action', cta: fn(), loading: true },
+      ]}>Ordinary card</ActionCard>
+      <ActionCard transparent>Translucent card</ActionCard>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const [regular, translucent] = canvasElement.querySelectorAll('[data-slot="action-card"]');
+    const actions = regular.querySelector('[data-slot="action-card-actions"]')!;
+    const [enabled, disabled] = actions.querySelectorAll<HTMLElement>('[data-slot="action-card-action"]');
+    const spinner = actions.querySelector('[data-slot="action-card-action-loader"]')!;
+    enabled.style.transition = 'none';
+    disabled.style.transition = 'none';
+    await userEvent.unhover(enabled);
+    const read = () => ({
+      regular: getComputedStyle(regular).backgroundColor,
+      translucent: getComputedStyle(translucent).backgroundColor,
+      enabled: getComputedStyle(enabled).backgroundColor,
+      disabled: getComputedStyle(disabled).backgroundColor,
+      divider: getComputedStyle(actions).boxShadow,
+      spinner: getComputedStyle(spinner, '::before').backgroundImage,
+    });
+    const rest = readPresetStyles(read);
+    await userEvent.hover(enabled);
+    const hover = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(rest[scheme].regular).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].translucent).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].translucent).not.toBe(rest[scheme].regular);
+      expect(rest[scheme].enabled).toBe(rest[scheme].regular);
+      expect(rest[scheme].disabled).toBe(rest[scheme].regular);
+      expect(rest[scheme].divider).not.toBe('none');
+      expect(rest[scheme].spinner).toContain('conic-gradient(');
+      expect(hover[scheme].enabled).not.toBe('rgba(0, 0, 0, 0)');
+      expect(hover[scheme].enabled).not.toBe(rest[scheme].enabled);
+    }
+    expect(rest.shadcnLight.regular).not.toBe(rest.shadcnDark.regular);
+  },
 };
