@@ -1,8 +1,6 @@
 {
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
-    "src/common/BusinessConnectAccountsBoard/BusinessConnectAccountsBoard.module.scss :: .directories .directory :: border :: --fn-divider-gl",
-    "src/common/BusinessDirectoriesList/BusinessDirectoriesFilters/BusinessDirectoriesFilterChip/BusinessDirectoriesFilterChip.tsx :: style :: color :: --fn-fg",
     "src/common/InvoiceAddress/InvoiceAddress.module.scss :: .invoice-address .address :: color :: --fn-fg-light",
     "src/common/ListingServiceConnectionDetails/ListingServiceConnectionDetails.module.scss :: .listing-container :: border :: --fn-brd-gl",
     "src/common/ListingServiceTitle/ListingServiceTitle.tsx :: style :: color :: --p500",
