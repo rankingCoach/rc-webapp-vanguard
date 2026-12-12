@@ -22,6 +22,8 @@ import debt from './hostless-debt.json';
 type Registry = { switch: { element: string; attribute: string }; overlays?: Record<string, unknown> };
 const registry = readRegistry(repoRoot) as Registry;
 const ATTR = registry.switch.attribute;
+/** The element carrying the switch (registry: html | body); only a negation there excludes the default look. */
+const SWITCH_ELEMENT: string = registry.switch.element;
 const OVERLAY_VALUES = Object.entries(registry.overlays ?? {})
   .filter(([key]) => !key.startsWith('$'))
   .map(([key, entry]) => (typeof entry === 'object' && entry && 'value' in entry ? String(entry.value) : key));
@@ -81,11 +83,13 @@ const splitTop = (text: string, sep = ','): string[] => {
 /** Does one complex selector apply in the default look (attribute present, value = the default value if given)? */
 const selectorInDefault = (one: string): boolean => {
   // D20: `:not([attr])` and `:not([attr=default])` exclude the default look; `:not([attr=other])` holds in it.
-  // R32 F4: only on the root/body scope compound (bare or in :where/:is), which carries the look switch; a negation on
-  // a descendant compound tests that element's own attribute and holds for a plain element.
+  // R32 F4 / R33 F7: only on the compound of the element that carries the switch (registry.switch.element; bare or in
+  // :where/:is). A negation on any other compound (a descendant, or html/:root while the switch is on body) tests an
+  // element without the attribute and holds.
   const negated = new RegExp(`:not\\(\\s*\\[${ATTR}(?:=['"]?([\\w-]*)['"]?)?\\]\\s*\\)`, 'g');
+  const carrier = SWITCH_ELEMENT === 'html' ? /^(?::root|html)(?![\w-])/ : /^body(?![\w-])/;
   for (const compound of compoundsOf(one)) {
-    if (!/^(?::root|html|body)(?![\w-])/.test(compound.replace(/^:(?:where|is)\((.*)\)$/, '$1'))) continue;
+    if (!carrier.test(compound.replace(/^:(?:where|is)\((.*)\)$/, '$1'))) continue;
     for (const m of compound.matchAll(negated)) {
       if (m[1] === undefined || m[1] === DEFAULT_VALUE) return false;
     }
@@ -981,7 +985,7 @@ describe('hostless fixtures', () => {
       expect(appliesInDefault(`${off} .x, .y`)).toBe(true);
     });
 
-    test('R32 F4: only a negation on the root/body scope compound excludes the default look; a child negation does not', () => {
+    test('R32 F4 / R33 F7: only a negation on the switch carrier (body) excludes the default look; a child or html negation does not', () => {
       // a plain .card in a default-look body matches: the child carries no preset attribute of its own
       const child = `${on} .card:not([${ATTR}='${DEFAULT_VALUE}'])`;
       expect(appliesInDefault(`${child} .x`)).toBe(true);
@@ -991,7 +995,16 @@ describe('hostless fixtures', () => {
       expect(appliesInDefault(`${off} .x`)).toBe(false);
       expect(appliesInDefault(`:where(${off}) .x`)).toBe(false);
       expect(appliesInDefault(`:is(${off}) .x`)).toBe(false);
-      expect(appliesInDefault(`html:not([${ATTR}]) .x`)).toBe(false);
+      // R33 F7: the switch lives on registry.switch.element (body in 5.0). A negation on another root compound tests an
+      // element that never carries the attribute, so it holds: R1's selector matches a .card in a default-look body.
+      expect(SWITCH_ELEMENT).toBe('body');
+      expect(appliesInDefault(`html:not([${ATTR}]) .card`)).toBe(true);
+      expect(rows(`html:not([${ATTR}]) .card { color: var(--host-ink); }`)).toEqual([
+        `${f} :: html:not([${ATTR}]) .card :: color :: --host-ink`,
+      ]);
+      expect(appliesInDefault(`:root:not([${ATTR}='${DEFAULT_VALUE}']) .x`)).toBe(true);
+      expect(appliesInDefault(`:where(html:not([${ATTR}])) .x`)).toBe(true);
+      expect(appliesInDefault(`html body:not([${ATTR}]) .x`)).toBe(false);
       // comma lists are judged per selector
       expect(appliesInDefault(`${off} .x, ${child}`)).toBe(true);
       expect(appliesInDefault(`${off} .x, :where(${off}) .y`)).toBe(false);
