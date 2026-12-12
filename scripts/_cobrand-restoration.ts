@@ -2,10 +2,12 @@ import postcss from 'postcss';
 import registry from '../src/vanguard-config/knobs.registry.json';
 import {
   type Sheet,
+  type Selector,
   cascadeWinner,
   conditionsCanOverlap,
   findCobrandOverrides,
   linePart,
+  outerVariable,
   readDeclarations,
   sameElement,
   selectorLineage,
@@ -55,6 +57,7 @@ export const substituteCssValue = (
 };
 
 type Override = ReturnType<typeof findCobrandOverrides>[number];
+type StateSetting = { hit: Override; knob: string; value: string };
 const { element, attribute } = registry.switch;
 const defaultRoot = `${element}[${attribute}]`;
 const inConfig = (defaults: Map<string, string>, knob: string, setting?: string) => {
@@ -68,7 +71,7 @@ const inConfig = (defaults: Map<string, string>, knob: string, setting?: string)
   return inherited;
 };
 
-export const prepareRestorations = (sheets: Sheet[]) => {
+export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting[] = []) => {
   const declarations = readDeclarations(sheets);
   const defaults = new Map(
     declarations
@@ -98,11 +101,10 @@ export const prepareRestorations = (sheets: Sheet[]) => {
       customProperties.set(declaration.property, rules);
     }
     const witnesses = new Map<string, { winner?: (typeof declarations)[number]; scopes: Map<string, string>[] }>();
-    const witness = (selector: string, conditions: string[]) => {
-      const key = JSON.stringify([selector, conditions]);
+    const witness = (target: Selector, conditions: string[]) => {
+      const key = JSON.stringify([target, conditions]);
       const previous = witnesses.get(key);
       if (previous) return previous;
-      const { target } = withoutSwitch(selector);
       const winner = cascadeWinner(paintRules, target, conditions, true);
       const scopes = selectorLineage(target).map((ancestor) => {
         const values = new Map<string, string>();
@@ -116,10 +118,11 @@ export const prepareRestorations = (sheets: Sheet[]) => {
       witnesses.set(key, resolved);
       return resolved;
     };
-    const paint = (setting?: string, selector = target.selector, conditions = target.conditions) => {
-      const { winner, scopes } = witness(selector, conditions);
+    const paint = (setting?: string, selector?: string, conditions = target.conditions, knobVar = knob) => {
+      const stateTarget = selector ? withoutSwitch(selector).target : (hit.aliasWitness ?? target.target);
+      const { winner, scopes } = witness(stateTarget, conditions);
       if (!winner) return undefined;
-      const values = inConfig(defaults, knob, setting);
+      const values = inConfig(defaults, knobVar, setting);
       for (const scope of scopes) {
         const specified = new Map([...values, ...scope]);
         for (const [name, value] of scope) {
@@ -144,19 +147,41 @@ export const prepareRestorations = (sheets: Sheet[]) => {
       classic = `${width} ${style} ${classic}`;
     }
 
-    const blockedStates = (setting: string) =>
-      paintRules
-        .filter(
-          (rule) =>
-            rule.important &&
-            !rule.classicOnly &&
-            rule.selector !== target.selector &&
-            sameElement(target.target, rule.target) &&
-            conditionsCanOverlap(rule.conditions, target.conditions) &&
-            witness(rule.selector, [...rule.conditions, ...target.conditions]).winner === rule &&
-            paint(setting, rule.selector, [...rule.conditions, ...target.conditions]) !== compact(classic),
-        )
-        .map(({ file, selector, property }) => `${file} :: ${selector} :: ${property}`);
+    const blockedStates = (setting: string) => paintRules.flatMap((rule) => {
+      if (
+        rule.classicOnly ||
+        rule === target ||
+        !sameElement(hit.aliasWitness ?? target.target, rule.target) ||
+        !conditionsCanOverlap(rule.conditions, target.conditions)
+      ) return [];
+      const conditions = [...rule.conditions, ...target.conditions];
+      const { winner, scopes } = witness(rule.target, conditions);
+      if (winner !== rule) return [];
+      const original = cascadeWinner(paintRules, rule.target, conditions, false);
+      const classicState = original
+        ? compact(substituteCssValue(original.value, new Map()) ?? original.value)
+        : compact(classic);
+      if (paint(setting, rule.selector, conditions) === classicState) return [];
+
+      // Some states have their own reseller-first paint. The broader knob does not set that theme value.
+      const outer = outerVariable(rule.value);
+      if (outer && themeVars.has(outer)) return [];
+      if (outer?.startsWith('--dl-')) {
+        const role = scopes.findLast((scope) => scope.has(outer))?.get(outer) ?? defaults.get(outer);
+        if (role && themeVars.has(outerVariable(role) ?? '')) return [];
+      }
+
+      // An independently declared state is covered only when its own setting restores its classic winner.
+      if (stateSettings.some(({ hit, knob, value }) =>
+        hit.file === rule.file &&
+        hit.selector === rule.selector &&
+        hit.property === rule.property &&
+        hit.value === rule.value &&
+        JSON.stringify(hit.conditions) === JSON.stringify(rule.conditions) &&
+        paint(value, rule.selector, conditions, knob) === classicState,
+      )) return [];
+      return [`${rule.file} :: ${rule.selector} :: ${rule.property}`];
+    });
 
     return { classic: compact(classic), paint, blockedStates };
   };
