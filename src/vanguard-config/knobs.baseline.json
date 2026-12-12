@@ -409,6 +409,7 @@
     "loadingModal.titleMarginTop",
     "loadingModal.titleSize",
     "loadingModal.titleWeight",
+    "menu.itemDisabledOpacity",
     "menu.itemFocusFill",
     "menu.itemInlinePadding",
     "menu.itemLabelLineHeight",

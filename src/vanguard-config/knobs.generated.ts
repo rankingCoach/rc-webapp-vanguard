@@ -393,6 +393,7 @@ export type VanguardKnobId =
   | 'menu.itemInlinePadding'
   | 'menu.itemLabelSize'
   | 'menu.itemLabelLineHeight'
+  | 'menu.itemDisabledOpacity'
   | 'menu.itemFocusFill'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
@@ -1040,6 +1041,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'menu.itemInlinePadding': '--vgk-menu-item-inline-padding',
   'menu.itemLabelSize': '--vgk-menu-item-label-size',
   'menu.itemLabelLineHeight': '--vgk-menu-item-label-line-height',
+  'menu.itemDisabledOpacity': '--vgk-menu-item-disabled-opacity',
   'menu.itemFocusFill': '--vgk-menu-item-focus-fill',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
