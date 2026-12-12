@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { RadioButton } from './RadioButton';
 
 const meta = { title: 'Vanguard/RadioButton/Design Language', component: RadioButton } satisfies Meta<typeof RadioButton>;
@@ -95,5 +95,36 @@ export const PresetRing: Story = {
       shadcnLight: { ...shadcn, offColor: 'oklch(0.922 0 0)' },
       shadcnDark: { ...shadcn, offColor: 'oklch(1 0 0 / 0.15)' },
     });
+  },
+};
+
+export const HostlessDialShadowAndFocus: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div id="radio-hostless-shadow">
+      <style>{'#radio-hostless-shadow .RadioButton-label-text::before { transition: none }'}</style>
+      <RadioButton {...common} inputName="off" labelText="Available" checked={false} value="off" />
+      <RadioButton {...common} inputName="disabled" labelText="Disabled" disabled checked={false} value="disabled" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dial = (label: string) => getComputedStyle(canvas.getByText(label).closest('.RadioButton-label-text')!, '::before');
+    const resting = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
+    expect.soft(readPresetStyles(() => [dial('Available').boxShadow, dial('Disabled').boxShadow])).toEqual({
+      designLanguageLight: ['none', 'none'],
+      designLanguageDark: ['none', 'none'],
+      shadcnLight: [resting, 'none'],
+      shadcnDark: [resting, 'none'],
+    });
+
+    await userEvent.tab();
+    expect(canvas.getByRole('radio', { name: 'Available' })).toHaveFocus();
+    const focus = readPresetStyles(() => [dial('Available').boxShadow, dial('Available').outlineStyle]);
+    for (const style of [focus.shadcnLight, focus.shadcnDark]) {
+      expect(style[0]).not.toBe(resting);
+      expect(style[0]).not.toBe('none');
+      expect(style[1]).toBe('solid');
+    }
   },
 };

@@ -661,6 +661,7 @@
     "toggleButtonGroup.itemLineHeight",
     "toggleButtonGroup.itemRadius",
     "toggleButtonGroup.labelColor",
+    "toggleButtonGroup.segmentedLabelSize",
     "toggleButtonGroup.selectedColor",
     "toggleButtonGroup.selectedFill",
     "toggleButtonGroup.selectedWeight",

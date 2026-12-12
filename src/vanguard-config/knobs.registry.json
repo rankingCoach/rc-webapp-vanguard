@@ -6668,6 +6668,17 @@
       "shadcn": "20px"
     },
     {
+      "id": "toggleButtonGroup.segmentedLabelSize",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-segmented-label-size",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      },
+      "classic": "12px",
+      "default": "12px",
+      "shadcn": "14px"
+    },
+    {
       "id": "toggleButtonGroup.trackPadding",
       "kind": "token",
       "var": "--vgk-toggle-button-group-track-padding",
