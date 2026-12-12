@@ -57,3 +57,17 @@ export const ClassicCropHintRgb: Story = {
     expect(getComputedStyle(hint).backgroundColor).toBe('rgba(18, 52, 86, 0.7)');
   },
 };
+
+export const HostlessCropHintInk: Story = {
+  ...ClassicCropHintRgb,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText('Cropped to fill'));
+    const crop = await canvas.findByTestId('businessLogoCropStage');
+    const hint = within(crop).getByText('Drag to reposition');
+    const ink = readPresetStyles(() => getComputedStyle(hint).color);
+    expect(ink.shadcnLight).toBe('oklch(1 0 0)');
+    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+  },
+};
