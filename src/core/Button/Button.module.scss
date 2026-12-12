@@ -793,7 +793,6 @@
      // Missing host colors leave these captures invalid, so var() falls back to 0.5.
      // A present color is invalid for opacity, which then computes to its initial value of 1.
      opacity: var(--vanguard-button-disabled-host-fill, var(--vanguard-button-disabled-rgb-fill, 0.5));
-     pointer-events: none;
 
      .button-icon svg path {
        fill: currentColor;
