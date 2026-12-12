@@ -132,7 +132,7 @@ const UploadDocumentButton = (props: { onClick: () => void; text: string }) => {
       <Icon type={IconSize.large} hasCircle={true} color={'--n000'} fillColor={'--p500'} circleSize={40}>
         {IconNames.add}
       </Icon>
-      <Text fontWeight={FontWeights.bold} color={'var(--p500, var(--dl-accent))'}>
+      <Text fontWeight={FontWeights.bold} color={'--p500'}>
         {props.text}
       </Text>
     </ComponentContainer>
