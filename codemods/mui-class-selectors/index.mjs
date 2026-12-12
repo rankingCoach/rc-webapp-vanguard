@@ -2,7 +2,8 @@
  * Codemod `mui-class-selectors` (5.0 gap G7): `.Mui*` class selectors in consumer styles → the data-attribute
  * selectors of ./map.mjs. Covers .scss/.css files and string/template literals in .ts/.tsx (querySelector,
  * styled strings). Unmapped classes, state classes whose compound names no mapped part, and bare class names
- * in code (`className="Mui-selected"`, not a selector) are listed, never changed.
+ * in code (`className="Mui-selected"`, not a selector) are listed, never changed. Reads of the design-language tokens
+ * 5.0 removed (coverage C2 rows 12/13) are listed too: they have no 1:1 role to move to.
  */
 import { applyEdits, lineOf, parse, ts } from '../lib/common.mjs';
 import { SLOT_MAP, STATE_MAP, slotOf } from './map.mjs';
@@ -99,7 +100,10 @@ const record = (report, file, text, offset, result) => {
   for (const s of result.skips) report.skip(file, lineOf(text, offset), s.reason, `.${s.cls}`);
 };
 
+const REMOVED_TOKENS = /--dl-(?:data-alt-strong|tint-press)(?![\w-])/g;
+
 export const createTransform = () => (file, text, report) => {
+  for (const m of text.matchAll(REMOVED_TOKENS)) report.skip(file, lineOf(text, m.index), 'removed-token', m[0]);
   if (!text.includes('Mui')) return text;
   if (/\.(s?css|sass|less)$/.test(file)) {
     const result = rewriteSelectors(text);
