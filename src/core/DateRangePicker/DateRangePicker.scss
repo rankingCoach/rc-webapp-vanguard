@@ -603,6 +603,8 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
+  --date-range-day-size: var(--vgk-date-calendar-day-size, 32px);
+
   background: var(--fn-bg-surface, var(--dl-surface));
   box-shadow:
     0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
@@ -613,6 +615,30 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
   .rdrDay,
   .rdrMonthAndYearPickers select {
     color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .rdrCalendarWrapper {
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .rdrMonth {
+    box-sizing: content-box;
+    width: calc(7 * var(--date-range-day-size));
+  }
+
+  .rdrDay {
+    width: var(--date-range-day-size);
+    height: var(--date-range-day-size);
+    line-height: var(--date-range-day-size);
+  }
+
+  .rdrDayNumber {
+    inset: 0;
+
+    span {
+      max-width: 100%;
+      color: var(--fn-fg, var(--dl-fg));
+    }
   }
 
   .rdrDateDisplayItem {
@@ -655,6 +681,9 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
 
   .rdrDayToday {
     .rdrDayNumber {
+      width: var(--date-range-day-size);
+      height: var(--date-range-day-size);
+      padding: 0;
       background-color: var(--fn-bg-var, var(--dl-tint));
 
       &:hover {
@@ -707,12 +736,23 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
   }
 
   :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
+    top: 0;
+    bottom: auto;
+    height: var(--date-range-day-size);
     background-color: var(--dl-tint);
   }
 
-  .rdrStartEdge:after,
-  .rdrEndEdge:after {
-    background-color: var(--fn-bg-cta, var(--dl-accent));
+  :is(.rdrStartEdge, .rdrEndEdge) {
+    inset-inline: 0;
+    width: var(--date-range-day-size);
+    padding: 0;
+
+    &:after {
+      inset: 2px;
+      width: auto;
+      height: auto;
+      background-color: var(--fn-bg-cta, var(--dl-accent));
+    }
   }
 
   .rdrDayStartPreview,

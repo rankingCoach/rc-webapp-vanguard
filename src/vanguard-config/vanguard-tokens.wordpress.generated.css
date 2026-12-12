@@ -719,6 +719,8 @@
     --vgk-confirm-modal-danger-label: oklch(1 0 0);
     --vgk-confirm-modal-danger-shadow: none;
     --vgk-confirm-modal-danger-hover-weight: 90%;
+    --vgk-error-modal-max-width: min(512px, calc(100vw - 32px));
+    --vgk-error-modal-message-color: var(--dl-fg-muted);
     --vgk-charts-series-one-color: #8ec5ff;
     --vgk-charts-series-one-rgb: 142, 197, 255;
     --vgk-charts-series-two-color: #2b7fff;

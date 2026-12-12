@@ -55,6 +55,13 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .barChart-container .apexcharts-tooltip.apexcharts-theme-light {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
   .totalValue {
     color: var(--fn-fg-light, var(--dl-fg-muted));
   }

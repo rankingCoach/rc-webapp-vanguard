@@ -1,6 +1,6 @@
 import { alignItemsCenter, dFlexColumn, pb4 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { deviceService } from '@services/device.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Modal, ModalProps } from '@vanguard/Modal/Modal';
@@ -18,6 +18,7 @@ type Props = StandardModalProps<null> & ModalProps;
 export const SuccessModal = (props: Props) => {
   const { title, message, ctaPositive } = props;
   const designLanguage = useHasDesignLanguageAttribute();
+  const defaultLook = useIsDefaultVanguardLook();
   const card = designLanguage && (props.fullscreen ?? deviceService.isMobile());
 
   return (
@@ -40,7 +41,12 @@ export const SuccessModal = (props: Props) => {
         <ModalBody>
           {typeof message === 'string' ? (
             <div className={classNames(dFlexColumn, alignItemsCenter, pb4)}>
-              <Text type={TextTypes.textIntro} textAlign={'center'} fontWeight={FontWeights.medium}>
+              <Text
+                type={defaultLook ? TextTypes.text : TextTypes.textIntro}
+                textAlign={'center'}
+                fontWeight={defaultLook ? FontWeights.regular : FontWeights.medium}
+                {...(defaultLook ? { color: 'var(--fn-fg-light, var(--dl-fg-muted))' } : {})}
+              >
                 {message}
               </Text>
             </div>

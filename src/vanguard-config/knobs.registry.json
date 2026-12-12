@@ -5666,7 +5666,8 @@
       "default": "min(480px, calc(100vw - 32px))",
       "source": {
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.tsx"
-      }
+      },
+      "shadcn": "min(512px, calc(100vw - 32px))"
     },
     {
       "id": "errorModal.messageWeight",
@@ -5728,7 +5729,8 @@
       "source": {
         "file": "src/core/StandardModals/ErrorModal/ErrorModal.module.scss"
       },
-      "cobrandVar": "--fn-fg"
+      "cobrandVar": "--fn-fg",
+      "shadcn": "var(--dl-fg-muted)"
     },
     {
       "id": "errorModal.messageAlign",
