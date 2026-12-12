@@ -922,6 +922,10 @@
       "types": "./dist/subpaths/common/GeneratedWithAIPill.d.ts",
       "import": "./dist/subpaths/common/GeneratedWithAIPill.js"
     },
+    "./common/GoogleAnalyticsInsightsFilters": {
+      "types": "./dist/subpaths/common/GoogleAnalyticsInsightsFilters.d.ts",
+      "import": "./dist/subpaths/common/GoogleAnalyticsInsightsFilters.js"
+    },
     "./common/GoogleInsightsDateRangeForm": {
       "types": "./dist/subpaths/common/GoogleInsightsDateRangeForm.d.ts",
       "import": "./dist/subpaths/common/GoogleInsightsDateRangeForm.js"
