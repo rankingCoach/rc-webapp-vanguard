@@ -15,3 +15,13 @@
     border-color: var(--e500);
   }
 }
+
+body[data-design-language='shadcn'] .input {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+  border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
+  color: var(--fn-fg, var(--dl-fg));
+
+  &.error {
+    border-color: var(--e500, var(--dl-err-fg));
+  }
+}

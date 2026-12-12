@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Tabs } from './Tabs';
+import styles from './Tabs.module.scss';
 import { userEvent } from '@test-utils/storybook-browser-events';
 
 const meta = {
@@ -12,6 +13,86 @@ const meta = {
 } satisfies Meta<typeof Tabs>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const TabsDebtPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => {
+    const tabs = [
+      { label: 'Error', value: 'error', hasError: true },
+      { label: 'Other', value: 'other' },
+    ];
+    return (
+      <>
+        <div data-testid="highlight"><Tabs tabs={tabs} value="error" theme="highlight" /></div>
+        <div data-testid="underline"><Tabs tabs={tabs} value="error" theme="underline" /></div>
+        <div data-testid="overflow" style={{ width: 240 }}>
+          <Tabs tabs={Array.from({ length: 10 }, (_, index) => ({ label: `Overflow ${index}` }))} />
+        </div>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const highlight = within(canvas.getByTestId('highlight'));
+    const underline = within(canvas.getByTestId('underline'));
+    const error = highlight.getByRole('tab', { name: 'Error' });
+    const selected = underline.getByRole('tab', { name: 'Error' });
+    const hoverHighlight = highlight.getByRole('tab', { name: 'Other' });
+    const hoverUnderline = underline.getByText('Other');
+    const shadow = await waitFor(() => {
+      const element = canvas.getByTestId('overflow').querySelector(`.${styles.scrollShadow}`);
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    const probe = document.createElement('span');
+    probe.style.boxShadow = '2px 0 4px 0 color(srgb 0 0 0 / 0.08), 8px 0 16px 4px color(srgb 0 0 0 / 0.05)';
+    canvasElement.append(probe);
+    const expectedShadow = getComputedStyle(probe).boxShadow;
+    probe.remove();
+
+    await userEvent.hover(hoverHighlight);
+    const paint = readPresetStyles(() => ({
+      error: [getComputedStyle(error).borderTopWidth, getComputedStyle(error).borderTopColor],
+      selected: [
+        getComputedStyle(selected).borderTopColor,
+        getComputedStyle(selected).borderBottomColor,
+        getComputedStyle(selected).borderBottomWidth,
+      ],
+      highlightHover: getComputedStyle(hoverHighlight).backgroundColor,
+      scrollShadow: getComputedStyle(shadow).boxShadow,
+    }));
+    await userEvent.hover(hoverUnderline);
+    const label = readPresetStyles(() => getComputedStyle(hoverUnderline).backgroundColor);
+    const hoverFill = (color: string) => {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = `color-mix(in srgb, ${color} 15%, transparent)`;
+      canvasElement.append(swatch);
+      const background = getComputedStyle(swatch).backgroundColor;
+      swatch.remove();
+      return background;
+    };
+
+    expect({
+      light: { ...paint.shadcnLight, underlineHover: label.shadcnLight },
+      dark: { ...paint.shadcnDark, underlineHover: label.shadcnDark },
+    }).toEqual({
+      light: {
+        error: ['1px', 'oklch(0.577 0.245 27.325)'],
+        selected: ['oklch(0.205 0 0)', 'oklch(0.205 0 0)', '2px'],
+        highlightHover: hoverFill('oklch(0.556 0 0)'),
+        underlineHover: 'oklch(0.97 0 0)',
+        scrollShadow: expectedShadow,
+      },
+      dark: {
+        error: ['1px', 'oklch(0.704 0.191 22.216)'],
+        selected: ['oklch(0.922 0 0)', 'oklch(0.922 0 0)', '2px'],
+        highlightHover: hoverFill('oklch(0.708 0 0)'),
+        underlineHover: 'oklch(0.269 0 0)',
+        scrollShadow: expectedShadow,
+      },
+    });
+  },
+};
 
 export const FloatingSelected: Story = {
   beforeEach: () => {
