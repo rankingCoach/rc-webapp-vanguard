@@ -1,0 +1,82 @@
+@import "@styles/spacings";
+
+.historyCard {
+  display: flex;
+  flex-direction: column;
+  padding: $x3;
+  gap: $x1;
+  border-radius: $x2;
+  background: var(--product-color50, var(--fn-bg-surface));
+  width: 100%;
+  transition:
+    box-shadow 0.3s ease-in-out,
+    transform 0.3s ease-in-out,
+    opacity 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+.conversationHeaderInfo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x1;
+}
+
+.header {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timeAgo {
+  display: flex;
+  flex-direction: row;
+  gap: $x1;
+}
+
+.productName {
+  display: inline;
+  padding: $x0_25 ($x0_5 + $x0_25);
+  background-color: var(--product-color200, var(--fn-bg-low));
+  border-radius: $x2;
+}
+
+.genericChat {
+  background-color: rgba(var(--fn-bg-var-rgb), 0.25);
+}
+
+// Muted marker on SCHEDULE-spawned run conversations ("Automatische Aufgabe").
+.scheduledTaskChip {
+  display: inline-flex;
+  align-items: center;
+  padding: $x0_25 $x1;
+  border-radius: 999px;
+  background: var(--fn-bg-low);
+  white-space: nowrap;
+}
+
+.headerActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: $x0_5;
+}
+
+.titleInput {
+  width: 100%;
+  font: inherit;
+  font-weight: 700;
+  color: var(--fn-fg);
+  background: var(--fn-bg);
+  border: 1px solid var(--fn-brd-gl);
+  border-radius: $x1;
+  padding: $x0_5 $x1;
+  outline: 2px solid transparent;
+
+  &:focus {
+    border-color: var(--fn-fg-cta);
+    box-shadow: 0 0 0 2px var(--fn-fg-cta);
+  }
+}
