@@ -36,7 +36,6 @@ export type VanguardKnobId =
   | 'dl.glassHov'
   | 'dl.tint'
   | 'dl.tintHov'
-  | 'dl.tintPress'
   | 'dl.onDarkSec'
   | 'dl.onDarkSecHov'
   | 'dl.selectionSurface'
@@ -84,7 +83,6 @@ export type VanguardKnobId =
   | 'dl.data'
   | 'dl.dataAlt'
   | 'dl.dataAltRgb'
-  | 'dl.dataAltStrong'
   | 'dl.dataThirdFallback'
   | 'dl.dataThird'
   | 'dl.dataThirdRgb'
@@ -558,7 +556,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.glassHov': '--dl-glass-hov',
   'dl.tint': '--dl-tint',
   'dl.tintHov': '--dl-tint-hov',
-  'dl.tintPress': '--dl-tint-press',
   'dl.onDarkSec': '--dl-on-dark-sec',
   'dl.onDarkSecHov': '--dl-on-dark-sec-hov',
   'dl.selectionSurface': '--dl-selection-surface',
@@ -606,7 +603,6 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.data': '--dl-data',
   'dl.dataAlt': '--dl-data-alt',
   'dl.dataAltRgb': '--dl-data-alt-rgb',
-  'dl.dataAltStrong': '--dl-data-alt-strong',
   'dl.dataThirdFallback': '--dl-data-third-fallback',
   'dl.dataThird': '--dl-data-third',
   'dl.dataThirdRgb': '--dl-data-third-rgb',

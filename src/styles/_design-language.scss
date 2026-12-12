@@ -27,8 +27,6 @@ $field-radius-multiline: $x2_5;
 // the body tokens below and the chart re-point on the root element (design-language-global.scss).
 $dl-data-alt: #7b4fd6;
 $dl-data-alt-rgb: 123, 79, 214;
-// text in the hue on white (8 : 1)
-$dl-data-alt-strong: #5b35b5;
 $dl-data-third: var(--ado-glow-accent, var(--dl-data-third-fallback));
 $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
 
@@ -59,7 +57,6 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-glass-hov: light-dark(rgba(255, 255, 255, 0.94), rgba(24, 33, 47, 0.94));
   --dl-tint: light-dark(rgba(80, 101, 134, 0.08), rgba(185, 197, 216, 0.08));
   --dl-tint-hov: light-dark(rgba(80, 101, 134, 0.14), rgba(185, 197, 216, 0.14));
-  --dl-tint-press: light-dark(rgba(80, 101, 134, 0.2), rgba(185, 197, 216, 0.2));
   --dl-on-dark-sec: var(--ado-surface-secondary, rgba(255, 255, 255, 0.16));
   --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
   --dl-selection-surface: light-dark(#ddf0f5, #263349);
@@ -122,7 +119,6 @@ $dl-data-third-rgb: var(--ado-glow-accent-rgb, 0, 172, 231);
   --dl-data: var(--dl-accent);
   --dl-data-alt: light-dark(#{$dl-data-alt}, #93a1ff);
   --dl-data-alt-rgb: #{$dl-data-alt-rgb};
-  --dl-data-alt-strong: light-dark(#{$dl-data-alt-strong}, #93a1ff);
   --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
   --dl-data-third: #{$dl-data-third};
   --dl-data-third-rgb: #{$dl-data-third-rgb};

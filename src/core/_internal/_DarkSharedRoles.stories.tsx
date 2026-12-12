@@ -39,8 +39,6 @@ const controlStates = (scheme: Scheme): StoryObj => ({
       <HoverableCard title="Card" onClick={() => undefined} buttonProps={{ children: 'Inspect' }}>
         Card details
       </HoverableCard>
-      {/* tintPress is exported for hosts and currently has no internal production reader. */}
-      <div data-testid="pressed-role" style={{ backgroundColor: 'var(--dl-tint-press)' }}>Pressed tint</div>
       <button type="button">Before color field</button>
       <ColorPicker testId="ring" label="Accent color" color="#336699" />
     </div>
@@ -53,7 +51,6 @@ const controlStates = (scheme: Scheme): StoryObj => ({
     await expect(getComputedStyle(button).backgroundColor).toBe('rgba(' + channels + ', 0.08)');
     await userEvent.hover(button);
     await waitFor(() => expect(getComputedStyle(button).backgroundColor).toBe('rgba(' + channels + ', 0.14)'));
-    await expect(getComputedStyle(canvas.getByTestId('pressed-role')).backgroundColor).toBe('rgba(' + channels + ', 0.2)');
 
     canvas.getByRole('button', { name: 'Before color field' }).focus();
     await userEvent.keyboard('{Tab}');
