@@ -818,6 +818,10 @@
       "types": "./dist/subpaths/common/EngagementBoxCard.d.ts",
       "import": "./dist/subpaths/common/EngagementBoxCard.js"
     },
+    "./common/EngagementBoxCards": {
+      "types": "./dist/subpaths/common/EngagementBoxCards.d.ts",
+      "import": "./dist/subpaths/common/EngagementBoxCards.js"
+    },
     "./common/EngagementPlannerCalendarLoader": {
       "types": "./dist/subpaths/common/EngagementPlannerCalendarLoader.d.ts",
       "import": "./dist/subpaths/common/EngagementPlannerCalendarLoader.js"
