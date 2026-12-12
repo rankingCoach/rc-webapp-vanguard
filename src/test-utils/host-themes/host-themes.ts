@@ -80,10 +80,13 @@ const assertApplied = (
   if (hostSheets[theme] && !(host.isConnected && applies(host))) fail('the host sheet is not applied');
 };
 
-export const readHostThemes = <T>(
-  read: () => T,
-  { themes = HOST_THEMES, schemes = ['light', 'dark'] }: HostThemeOptions = {},
-): Partial<Record<HostThemeKey, T>> => {
+type Mode = { theme: HostTheme; scheme: ColorScheme; key: HostThemeKey };
+
+/**
+ * Sets up a run over `themes` × `schemes`: validates, saves every sheet, media and scheme it will touch, and yields
+ * a session whose enter() applies one theme (asserted) and modes() lists the keys; close() restores everything.
+ */
+const openHostThemes = ({ themes = HOST_THEMES, schemes = ['light', 'dark'] }: HostThemeOptions) => {
   // The spec project (jsdom) blanks CSS content: measuring there would silently measure no host theme.
   const empty = themes.filter((theme) => hostSheets[theme] === '');
   if (empty.length)
@@ -105,37 +108,88 @@ export const readHostThemes = <T>(
   toolbarTheme?.setAttribute('media', 'not all');
   const host = document.createElement('style');
   host.setAttribute('data-host-theme', '');
+  const modes: Mode[] = themes.flatMap((theme) =>
+    schemes.map((scheme) => ({
+      theme,
+      scheme,
+      key: `${theme}${scheme === 'light' ? 'Light' : 'Dark'}` as HostThemeKey,
+    })),
+  );
+  let current: HostTheme | undefined;
+  return {
+    modes,
+    /** Applies the mode (theme sheets, then scheme) and asserts its sheets apply. */
+    enter: ({ theme, scheme }: Mode) => {
+      if (theme !== current) {
+        for (const owner of owners) if (owner.sheet) owner.sheet.disabled = theme !== 'storybook';
+        host.textContent = hostSheets[theme] ?? '';
+        if (host.textContent) document.head.append(host);
+        else host.remove();
+        current = theme;
+      }
+      assertApplied(theme, owners, host, toolbarTheme);
+      applyColorScheme(scheme);
+    },
+    close: () => {
+      host.remove();
+      for (const { owner, media, disabled } of saved) {
+        if (media === null) owner.removeAttribute('media');
+        else owner.setAttribute('media', media);
+        if (owner.sheet && disabled !== undefined) owner.sheet.disabled = disabled;
+      }
+      if (toolbarMedia === null) toolbarTheme?.removeAttribute('media');
+      else toolbarTheme?.setAttribute('media', toolbarMedia);
+      if (previousScheme === null) root.removeAttribute('data-color-scheme');
+      else root.setAttribute('data-color-scheme', previousScheme);
+      root.style.colorScheme = previousColorScheme;
+    },
+  };
+};
+
+const prefixed = (key: HostThemeKey, error: unknown) => {
+  if (error instanceof Error) error.message = `${key}: ${error.message}`;
+  return error;
+};
+
+export const readHostThemes = <T>(read: () => T, options: HostThemeOptions = {}): Partial<Record<HostThemeKey, T>> => {
+  const session = openHostThemes(options);
   const results: Partial<Record<HostThemeKey, T>> = {};
   try {
-    for (const theme of themes) {
-      for (const owner of owners) if (owner.sheet) owner.sheet.disabled = theme !== 'storybook';
-      host.textContent = hostSheets[theme] ?? '';
-      if (host.textContent) document.head.append(host);
-      else host.remove();
-      assertApplied(theme, owners, host, toolbarTheme);
-      for (const scheme of schemes) {
-        applyColorScheme(scheme);
-        const key = `${theme}${scheme === 'light' ? 'Light' : 'Dark'}` as HostThemeKey;
-        try {
-          results[key] = read();
-        } catch (error) {
-          if (error instanceof Error) error.message = `${key}: ${error.message}`;
-          throw error;
-        }
+    for (const mode of session.modes) {
+      session.enter(mode);
+      try {
+        results[mode.key] = read();
+      } catch (error) {
+        throw prefixed(mode.key, error);
       }
     }
   } finally {
-    host.remove();
-    for (const { owner, media, disabled } of saved) {
-      if (media === null) owner.removeAttribute('media');
-      else owner.setAttribute('media', media);
-      if (owner.sheet && disabled !== undefined) owner.sheet.disabled = disabled;
+    session.close();
+  }
+  return results;
+};
+
+/**
+ * readHostThemes for reads that must await (rendered-glyph screenshots). Each mode stays applied across the await;
+ * nothing else may change host sheets or the scheme meanwhile (the sweep and stories run one read at a time).
+ */
+export const readHostThemesAsync = async <T>(
+  read: () => Promise<T>,
+  options: HostThemeOptions = {},
+): Promise<Partial<Record<HostThemeKey, T>>> => {
+  const session = openHostThemes(options);
+  const results: Partial<Record<HostThemeKey, T>> = {};
+  try {
+    for (const mode of session.modes) {
+      session.enter(mode);
+      try {
+        results[mode.key] = await read();
+      } catch (error) {
+        throw prefixed(mode.key, error);
+      }
     }
-    if (toolbarMedia === null) toolbarTheme?.removeAttribute('media');
-    else toolbarTheme?.setAttribute('media', toolbarMedia);
-    if (previousScheme === null) root.removeAttribute('data-color-scheme');
-    else root.setAttribute('data-color-scheme', previousScheme);
-    root.style.colorScheme = previousColorScheme;
+  } finally {
+    session.close();
   }
   return results;
 };
@@ -143,9 +197,3 @@ export const readHostThemes = <T>(
 /** readContrast(element) under every host theme and scheme. */
 export const readContrastInHostThemes = (element: Element, options: HostThemeOptions & ContrastOptions = {}) =>
   readHostThemes((): ContrastReading => readContrast(element, options), options);
-
-/** readHostThemes for reads that must await (rendered-glyph screenshots): each mode stays applied across the await. */
-export const readHostThemesAsync = async <T>(
-  _read: () => Promise<T>,
-  _options: HostThemeOptions = {},
-): Promise<Partial<Record<HostThemeKey, T>>> => ({});

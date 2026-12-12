@@ -30,12 +30,15 @@ expect.soft(ratio, `${text} on ${backing}`).toBeGreaterThanOrEqual(4.5);
 ## Under every host theme
 
 ```ts
-import { readContrastInHostThemes, readHostThemes } from '@test-utils/host-themes/host-themes';
+import { readContrastInHostThemes, readHostThemes, readHostThemesAsync } from '@test-utils/host-themes/host-themes';
 
 const readings = readContrastInHostThemes(label); // { hostlessLight, hostlessDark, storybookLight, …, directChannelDarkEnabledDark }
 for (const [mode, { ratio }] of Object.entries(readings)) expect.soft(ratio, mode).toBeGreaterThanOrEqual(4.5);
 
 readHostThemes(() => getComputedStyle(content).backgroundColor, { themes: ['hostless', 'directChannelShipped'], schemes: ['light'] });
+
+// Reads that await (rendered glyphs): each mode stays applied across the await.
+const glyphs = await readHostThemesAsync(() => readContrastOrGlyphs(label));
 ```
 
 | theme | what it is |
