@@ -7191,6 +7191,83 @@
       }
     },
     {
+      "id": "dateRangePicker.panelRadius",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-panel-radius",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "dateRangePicker.panelBorderWidth",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-panel-border-width",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "dateRangePicker.panelPadding",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-panel-padding",
+      "classic": "8px 0px",
+      "default": "8px 0px",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "dateRangePicker.panelShadow",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-panel-shadow",
+      "classic": "var(--vanguard-date-range-picker-legacy-panel-shadow)",
+      "default": "var(--vanguard-date-range-picker-legacy-panel-shadow)",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "var(--dl-sh-pop)"
+    },
+    {
+      "id": "dateRangePicker.calendarPadding",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-calendar-padding",
+      "classic": "0px",
+      "default": "0px",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "12px"
+    },
+    {
+      "id": "dateRangePicker.endpointInset",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-endpoint-inset",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "dateRangePicker.endpointRadius",
+      "kind": "token",
+      "var": "--vgk-date-range-picker-endpoint-radius",
+      "classic": "50%",
+      "default": "50%",
+      "source": {
+        "file": "src/core/DateRangePicker/DateRangePicker.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
       "id": "dateCalendar.daySize",
       "kind": "token",
       "var": "--vgk-date-calendar-day-size",

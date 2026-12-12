@@ -610,11 +610,24 @@ body[data-design-language]:where([data-design-language='shadcn'])
 body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
   --date-range-day-size: var(--vgk-date-calendar-day-size, 32px);
 
+  // Keep the host shadow when supplied. Without it, the project can select the previous role-backed shadow.
+  --vanguard-date-range-picker-host-panel-shadow:
+    0 12px 40px #{rc_transparent(--fn-shadow, 0.08)},
+    0 8px 14px #{rc_transparent(--fn-shadow, 0.05)},
+    0 4px 4px #{rc_transparent(--fn-shadow, 0.03)};
+  --vanguard-date-range-picker-legacy-panel-shadow:
+    0 12px 40px #{rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color))},
+    0 8px 14px #{rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color))},
+    0 4px 4px #{rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color))};
+
   background: var(--fn-bg-surface, var(--dl-surface));
-  box-shadow:
-    0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),
-    0 8px 14px rc_transparent(--fn-shadow, 0.05, var(--dl-pop-shadow-color)),
-    0 4px 4px rc_transparent(--fn-shadow, 0.03, var(--dl-pop-shadow-color));
+  border: var(--vgk-date-range-picker-panel-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));
+  border-radius: var(--vgk-date-range-picker-panel-radius, 4px);
+  padding: var(--vgk-date-range-picker-panel-padding, 8px 0px);
+  box-shadow: var(
+    --vanguard-date-range-picker-host-panel-shadow,
+    var(--vgk-date-range-picker-panel-shadow, var(--vanguard-date-range-picker-legacy-panel-shadow))
+  );
 
   .rdrCalendarWrapper,
   .rdrDay,
@@ -625,6 +638,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
   .rdrCalendarWrapper {
     background-color: var(--fn-bg-surface, var(--dl-surface));
     font-family: var(--text-typeface, var(--dl-font-sans));
+  }
+
+  .rdrMonths {
+    padding: var(--vgk-date-range-picker-calendar-padding, 0px);
   }
 
   .rdrMonth {
@@ -754,9 +771,10 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
     padding: 0;
 
     &:after {
-      inset: 2px;
+      inset: var(--vgk-date-range-picker-endpoint-inset, 2px);
       width: auto;
       height: auto;
+      border-radius: var(--vgk-date-range-picker-endpoint-radius, 50%);
       background-color: var(--fn-bg-cta, var(--dl-accent));
     }
   }
