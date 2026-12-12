@@ -15,5 +15,6 @@ describe('ListItem data-slot contract', () => {
     expect(slot(container, 'list-item-content').tagName).toBe('DIV');
     expect(slot(container, 'list-item').classList.contains('mine')).toBe(true);
     expect(container.querySelector('[data-testid="iconList"]')?.hasAttribute('data-slot')).toBe(false);
+    expect(container.querySelector('[data-testid="iconList"]')).toHaveAttribute('data-list-item-type', 'alphabetical');
   });
 });

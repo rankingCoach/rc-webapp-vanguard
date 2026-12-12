@@ -819,6 +819,18 @@
     --vgk-tabs-label-size: 0.875rem;
     --vgk-tabs-label-line-height: 1.25rem;
     --vgk-tabs-selected-shadow: var(--dl-sh-card);
+    --vgk-list-item-row-padding: 12px 16px;
+    --vgk-list-item-row-border-width: 1px;
+    --vgk-list-item-row-radius: var(--dl-r-md);
+    --vgk-list-item-row-margin-bottom: 0px;
+    --vgk-list-item-media-min-size: 32px;
+    --vgk-list-item-media-border-width: 1px;
+    --vgk-list-item-media-radius: var(--dl-r-sm);
+    --vgk-list-item-media-gap: 10px;
+    --vgk-list-item-media-fill: var(--dl-tint);
+    --vgk-list-item-label-size: 14px;
+    --vgk-list-item-label-line-height: 1.375;
+    --vgk-list-item-label-weight: 500;
     --vgk-date-range-picker-panel-radius: var(--dl-r-md);
     --vgk-date-range-picker-panel-border-width: 1px;
     --vgk-date-range-picker-panel-padding: 0px;
