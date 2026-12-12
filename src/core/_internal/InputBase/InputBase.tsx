@@ -34,6 +34,7 @@ import { Skeleton } from '../../../primitives/react/Skeleton/Skeleton';
 import { useResolvedFormConfig } from '../../Form/use-resolved-form-config';
 import type { VanguardTextFieldProps } from '../mui-legacy-props';
 import { MuiTextField as TextField } from './MuiTextField';
+import { chainTextFieldHandler, mergeTextFieldSlots } from './merge-text-field-props';
 import { useNumberInputGuard } from './use-number-input-guard';
 
 const BottomContainerRender = (
@@ -691,25 +692,13 @@ export const InputBaseControl = (
     return showAdornment(endAdornment);
   };
 
-  if (adornment) {
-    textFieldProps.InputProps = {
-      ...textFieldProps.InputProps,
-      ...{ startAdornment: showStartAdornment() },
-    };
-  }
-
-  if (endAdornment) {
-    textFieldProps.InputProps = {
-      ...textFieldProps.InputProps,
-      ...{ endAdornment: showEndAdornment() },
-    };
-  }
-
-  if (formFieldType == 'InputNumber' && roundedNumericCTAType) {
-    textFieldProps.InputProps = {
-      ...textFieldProps.InputProps,
-      ...{ endAdornment: roundedNumericTypeCTA },
-    };
+  const ownAdornments = {
+    ...(adornment ? { startAdornment: showStartAdornment() } : {}),
+    ...(endAdornment ? { endAdornment: showEndAdornment() } : {}),
+    ...(formFieldType === 'InputNumber' && roundedNumericCTAType ? { endAdornment: roundedNumericTypeCTA } : {}),
+  };
+  if (Object.keys(ownAdornments).length) {
+    textFieldProps.InputProps = { ...textFieldProps.InputProps, ...ownAdornments };
   }
 
   /**
@@ -845,25 +834,19 @@ export const InputBaseControl = (
    * Input Type: Select
    * -------
    */
-  const getSelectProps = () => {
-    if (!select) return null;
+  const getSelectSlotDefaults = () => {
+    if (!select) return undefined;
 
     return {
-      select,
-      SelectProps: {
-        renderValue: selectRenderValue,
-        ...(onBeforeSelectValueChange ? { onBeforeValueChange: onBeforeSelectValueChange } : {}),
-        onOpen: onSelectMenuOpen,
-        onClose: onSelectMenuClose,
-        ...(isSmall ? { IconComponent: SmallSelectChevron } : {}),
-        MenuProps: {
-          // Override MUI's static theme.zIndex.modal so the dropdown stacks above
-          // any modal/drawer it was opened from (see OverlayStackingService).
-          sx: {
-            zIndex: selectMenuZIndex,
-          },
-          slotProps: { paper: { style: { maxHeight: menuItemHeight * maxMenuItemsUntilScroll } } },
-        },
+      renderValue: selectRenderValue,
+      ...(onBeforeSelectValueChange ? { onBeforeValueChange: onBeforeSelectValueChange } : {}),
+      onOpen: onSelectMenuOpen,
+      onClose: onSelectMenuClose,
+      ...(isSmall ? { IconComponent: SmallSelectChevron } : {}),
+      MenuProps: {
+        // Keep the dropdown above the modal or drawer that opened it.
+        style: { zIndex: selectMenuZIndex },
+        slotProps: { paper: { style: { maxHeight: menuItemHeight * maxMenuItemsUntilScroll } } },
       },
     };
   };
@@ -1002,6 +985,19 @@ export const InputBaseControl = (
     resizeBackdrop();
   };
 
+  const fieldHandlers = {
+    onFocus: chainTextFieldHandler(onFocusFn, textFieldProps.onFocus),
+    onBlur: chainTextFieldHandler(onBlurFn, textFieldProps.onBlur),
+    onKeyUp: chainTextFieldHandler(onKeyUpFn, textFieldProps.onKeyUp),
+    onKeyDown: chainTextFieldHandler(onKeyDownFn, textFieldProps.onKeyDown),
+    onInput: chainTextFieldHandler(onInputFn, textFieldProps.onInput),
+    onChange: chainTextFieldHandler(onChangeFn, textFieldProps.onChange),
+    onPaste: chainTextFieldHandler((_event: React.ClipboardEvent<HTMLDivElement>) => onPasteFn(), textFieldProps.onPaste),
+  };
+  const slotProps = mergeTextFieldSlots(
+    textFieldProps, getSelectSlotDefaults(), ownAdornments, onScrollFn, fieldHandlers, Boolean(textFieldProps.select ?? select),
+  );
+
   /**
    * -------------------------------------------------------------------------------------------------------------------
    * Return View
@@ -1089,22 +1085,11 @@ export const InputBaseControl = (
         disabled={disabled}
         role={'textbox'}
         {...getTextareaProps()}
-        {...getSelectProps()}
-        onFocus={(e) => onFocusFn(e)}
-        onBlur={(e) => onBlurFn(e)}
-        onKeyUp={(e) => onKeyUpFn(e)}
-        onKeyDown={(e) => onKeyDownFn(e)}
-        onInput={(e) => onInputFn(e)}
-        onChange={(e) => onChangeFn(e)}
-        onPaste={() => onPasteFn()}
+        select={select || undefined}
         inputRef={inputRef}
         {...textFieldProps}
-        inputProps={{
-          ...(textFieldProps.inputProps ?? {}),
-          onScroll: () => {
-            onScrollFn();
-          },
-        }}
+        {...fieldHandlers}
+        slotProps={slotProps}
       >
         {children}
       </TextField>

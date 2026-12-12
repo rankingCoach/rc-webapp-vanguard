@@ -126,7 +126,12 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
   const inputSlot = slotProps?.input ?? {};
   const htmlInput = slotProps?.htmlInput ?? {};
   // MUI SelectInput takes aria-label / aria-describedby for the display; the rest lands on the native input.
-  const { 'aria-label': _nativeAriaLabel, 'aria-describedby': _nativeDescribedby, ...nativeInputRest } = htmlInput;
+  const {
+    'aria-label': _nativeAriaLabel,
+    'aria-describedby': _nativeDescribedby,
+    onChange: nativeOnChange,
+    ...nativeInputRest
+  } = htmlInput;
   const labelSlot = slotProps?.inputLabel ?? {};
   const selectSlot = slotProps?.select ?? {};
   const helperSlot = slotProps?.formHelperText ?? {};
@@ -146,6 +151,13 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     autoWidth = false,
     readOnly = false,
   } = selectSlot;
+  const {
+    onMouseDown: displayOnMouseDown,
+    onKeyDown: displayOnKeyDown,
+    onFocus: displayOnFocus,
+    onBlur: displayOnBlur,
+    ...displayProps
+  } = SelectDisplayProps;
   const { startAdornment, endAdornment, className: inputClassName, ...inputRest } = inputSlot;
 
   // ---- value (useControlled semantics: controlled iff `value` was defined at mount)
@@ -310,7 +322,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
   };
 
   const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-    SelectDisplayProps.onMouseDown?.(event);
+    displayOnMouseDown?.(event);
     if (event.button !== 0) return;
     event.preventDefault();
     if (!displayRef.current) return;
@@ -386,16 +398,18 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
       event.preventDefault();
       update(true, event);
     }
-    SelectDisplayProps.onKeyDown?.(event);
+    displayOnKeyDown?.(event);
   };
 
   const handleDisplayFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    displayOnFocus?.(event);
     setFocused(true);
     onFocus?.(event);
     inputRest.onFocus?.(event);
   };
 
   const handleDisplayBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    displayOnBlur?.(event);
     resetTypeahead();
     if (!open) {
       setFocused(false);
@@ -542,7 +556,10 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
     open: _mo,
     ...menuRest
   } = MenuProps;
-  const closeMenu = (event: React.SyntheticEvent | Event) => update(false, event);
+  const closeMenu = (event: React.SyntheticEvent | Event, reason: string) => {
+    update(false, event);
+    menuOnClose?.(event, reason);
+  };
   // Modal root slot (MUI parity): may be a function of the owner state and may replace `onClose`
   // (the legacy `disableEscapeKeyDown` alias is mapped onto it).
   const rootSlot: AnyProps =
@@ -606,7 +623,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
           id={`menu-${name || ''}`}
           anchorEl={anchorElement}
           open={open}
-          onClose={rootOnClose ?? menuOnClose ?? closeMenu}
+          onClose={rootOnClose ?? closeMenu}
           marginThreshold={marginThreshold}
           disableScrollLock={disableScrollLock}
           // MUI Select spreads MenuProps into Menu: `autoFocus: false` turns off the menu's own initial focus too
@@ -670,7 +687,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         // MUI SelectInput buttonId: SelectDisplayProps.id (TextField / Select put `id` there), else the name fallback.
         // Placed before the SelectDisplayProps spread, where MUI's `{ id, ...SelectDisplayProps }` puts the key.
         id={SelectDisplayProps.id ?? id ?? (name ? `mui-component-select-${name}` : undefined)}
-        {...SelectDisplayProps}
+        {...displayProps}
         ref={(node: HTMLDivElement | null) => {
           displayRef.current = node;
           if (node) setDisplayNode(node);
@@ -700,6 +717,7 @@ export const SelectTextField = (props: SelectTextFieldProps) => {
         ref={nativeRef}
         aria-hidden
         onChange={(event) => {
+          nativeOnChange?.(event);
           const child = childrenArray.find((c) => c.props.value === event.target.value);
           if (child === undefined || onBeforeValueChange?.(child.props.value, event.nativeEvent, 'input-change') === false)
             return;

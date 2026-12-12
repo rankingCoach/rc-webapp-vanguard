@@ -11,6 +11,7 @@ import {
   InputSelectProps,
   InputSizeProps,
   InputValueProps,
+  type rcInputBaseProps,
 } from '@vanguard/_internal/InputBase/InputBase';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
@@ -66,6 +67,7 @@ export type SelectProps<T extends string = any> = {
   valueAsDefaultValue?: boolean;
   freeSolo?: boolean; // New prop to enable freeSolo functionality
 } & InputPopoverProps &
+  Pick<rcInputBaseProps, 'textFieldProps'> &
   InputValueProps &
   InputLabelProps &
   Omit<InputEventsProps, 'onChange'> &
