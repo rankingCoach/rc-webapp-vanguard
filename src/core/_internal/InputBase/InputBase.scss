@@ -652,7 +652,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
     &.Mui-focused {
       background: var(--vgk-field-fill, var(--dl-control-fill));
       box-shadow:
-        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-focus-ring-color, transparent),
+        0 0 0 var(--vgk-field-ring-width, 0px) var(--vgk-field-focus-ring-color, var(--dl-ring-color)),
         var(--vgk-field-shadow, var(--dl-field-shadow));
       outline: 2px solid transparent;
 

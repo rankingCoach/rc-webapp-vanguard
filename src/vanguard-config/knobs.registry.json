@@ -1331,6 +1331,17 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring-gap:"
+      }
+    },
+    {
+      "id": "dl.ringColor",
+      "kind": "token",
+      "var": "--dl-ring-color",
+      "classic": "unset",
+      "default": "var(--dl-accent)",
+      "source": {
+        "file": "src/styles/_design-language.scss",
+        "match": "--dl-ring-color:"
       },
       "shadcn": "oklch(0.708 0 0 / 50%)",
       "shadcnDark": "oklch(0.556 0 0 / 50%)"
@@ -1345,7 +1356,7 @@
         "file": "src/styles/_design-language.scss",
         "match": "--dl-ring:"
       },
-      "shadcn": "0 0 0 3px var(--dl-ring-gap)"
+      "shadcn": "0 0 0 3px var(--dl-ring-color)"
     },
     {
       "id": "dl.ringDark",
@@ -3998,8 +4009,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-default-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "button.primaryFocusColor",
@@ -4011,8 +4021,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "button.secondaryFocusColor",
@@ -4024,8 +4033,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "button.shimmerFocusColor",
@@ -4037,8 +4045,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-shimmer-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "button.mutedFocusColor",
@@ -4050,8 +4057,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "button.mutedShadow",
@@ -5670,8 +5676,7 @@
         "file": "src/core/Switch/Switch.scss"
       },
       "cobrandVar": "--fn-bg-cta",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "switch.focusRing",
@@ -6064,7 +6069,7 @@
       "source": {
         "file": "src/core/Slider/Slider.scss"
       },
-      "shadcn": "0 0 0 4px var(--dl-ring-gap)"
+      "shadcn": "0 0 0 4px var(--dl-ring-color)"
     },
     {
       "id": "chip.mediumHeight",
@@ -6477,8 +6482,7 @@
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-focus-outline-color",
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      "shadcn": "var(--dl-ring-color)"
     },
     {
       "id": "tabs.trackPadding",
@@ -6931,13 +6935,11 @@
       "id": "field.focusRingColor",
       "kind": "token",
       "var": "--vgk-field-focus-ring-color",
-      "classic": "transparent",
-      "default": "transparent",
+      "classic": "var(--dl-ring-color)",
+      "default": "var(--dl-ring-color)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      },
-      "shadcn": "oklch(0.708 0 0 / 50%)",
-      "shadcnDark": "oklch(0.556 0 0 / 50%)"
+      }
     },
     {
       "id": "field.errorRingColor",

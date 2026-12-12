@@ -86,6 +86,7 @@
     --dl-sh-dark: 0 16px 32px -16px
     color-mix(in srgb, var(--ado-surface-start, var(--ado-face-gradient-start, #00495d)) 70%, transparent);
     --dl-ring-gap: light-dark(#ffffff, #f6f9fc);
+    --dl-ring-color: var(--dl-accent);
     --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
     --dl-ring-dark: 0 0 0 2px var(--ado-face-gradient-start, #00495d), 0 0 0 4px var(--ado-accent-on-dark, #7cffff);
     --dl-r-xs: 6px;
@@ -551,8 +552,8 @@
     --dl-overlay-color: oklch(0 0 0);
     --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 50%, transparent);
     --dl-loader-overlay-color: light-dark(oklch(1 0 0), oklch(0.145 0 0));
-    --dl-ring-gap: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
-    --dl-ring: 0 0 0 3px var(--dl-ring-gap);
+    --dl-ring-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --dl-ring: 0 0 0 3px var(--dl-ring-color);
     --dl-r-xs: 4px;
     --dl-r-sm: 0.375rem;
     --dl-r-md: 0.5rem;
@@ -617,11 +618,11 @@
     --vgk-tag-list-primary-ink: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
     --vgk-status-badge-padding: 0 8px;
     --vgk-status-badge-label-weight: 500;
-    --vgk-button-default-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
-    --vgk-button-primary-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
-    --vgk-button-secondary-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
-    --vgk-button-shimmer-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
-    --vgk-button-muted-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --vgk-button-default-focus-color: var(--dl-ring-color);
+    --vgk-button-primary-focus-color: var(--dl-ring-color);
+    --vgk-button-secondary-focus-color: var(--dl-ring-color);
+    --vgk-button-shimmer-focus-color: var(--dl-ring-color);
+    --vgk-button-muted-focus-color: var(--dl-ring-color);
     --vgk-button-muted-shadow: none;
     --vgk-button-muted-hover-shadow: none;
     --vgk-button-muted-backdrop-blur: 0px;
@@ -686,7 +687,7 @@
     --vgk-charts-series-three-rgb: var(--ado-glow-accent-rgb, 21, 93, 252);
     --vgk-charts-axis-label-color: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
     --vgk-switch-checked-color: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
-    --vgk-switch-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --vgk-switch-focus-color: var(--dl-ring-color);
     --vgk-switch-small-height: 18px;
     --vgk-switch-small-width: 32px;
     --vgk-switch-small-thumb-width: 16px;
@@ -709,7 +710,7 @@
     --vgk-slider-thumb-border-width: 1px;
     --vgk-slider-thumb-fill: oklch(1 0 0);
     --vgk-slider-thumb-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    --vgk-slider-focus-ring: 0 0 0 4px var(--dl-ring-gap);
+    --vgk-slider-focus-ring: 0 0 0 4px var(--dl-ring-color);
     --vgk-chip-medium-height: 22px;
     --vgk-chip-small-height: 20px;
     --vgk-chip-label-size: 0.75rem;
@@ -741,7 +742,7 @@
     --vgk-tabs-track-shadow: none;
     --vgk-tabs-track-blur: none;
     --vgk-tabs-selected-weight: 500;
-    --vgk-tabs-selected-focus-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
+    --vgk-tabs-selected-focus-color: var(--dl-ring-color);
     --vgk-tabs-track-padding: 0.1875rem;
     --vgk-tabs-track-radius: var(--dl-r-lg);
     --vgk-tabs-trigger-min-height: 1.875rem;
@@ -771,7 +772,6 @@
     --vgk-field-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 15%));
     --vgk-field-focus-border-color: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
     --vgk-field-error-border-color: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
-    --vgk-field-focus-ring-color: light-dark(oklch(0.708 0 0 / 50%), oklch(0.556 0 0 / 50%));
     --vgk-field-error-ring-color: light-dark(oklch(0.577 0.245 27.325 / 20%), oklch(0.704 0.191 22.216 / 20%));
     --vgk-field-ring-width: 3px;
     --vgk-field-height: 36px;

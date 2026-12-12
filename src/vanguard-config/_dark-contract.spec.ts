@@ -726,3 +726,19 @@ describe('overlay preset: shadcn column under [data-design-language=shadcn]', ()
     expect(problems).toEqual([]);
   });
 });
+
+describe('one focus-ring source in the shadcn look (review 4.2)', () => {
+  const RING_LITERAL = /oklch\(0\.708 0 0 \/ 50%\)|oklch\(0\.556 0 0 \/ 50%\)/;
+  test('the ring colour literal lives in the dl.ringColor role only; --dl-ring reads the role', () => {
+    const holders = tokens.filter((k) => RING_LITERAL.test(`${k.shadcn ?? ''} ${k.shadcnDark ?? ''}`)).map((k) => k.id);
+    expect(holders).toEqual(['dl.ringColor']);
+    expect(tokens.find((k) => k.id === 'dl.ring')?.shadcn).toContain('var(--dl-ring-color)');
+  });
+
+  test('the field focus ring defaults to the role; field.focusRingColor stays an override', () => {
+    const scss = fs.readFileSync(path.join(repoRoot, 'src/core/_internal/InputBase/InputBase.scss'), 'utf8');
+    expect(scss).toContain('var(--vgk-field-focus-ring-color, var(--dl-ring-color))');
+    const knob = tokens.find((k) => k.id === 'field.focusRingColor');
+    expect(knob?.shadcn).toBeUndefined();
+  });
+});
