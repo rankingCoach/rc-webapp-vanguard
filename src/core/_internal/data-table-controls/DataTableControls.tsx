@@ -1,6 +1,6 @@
 import styles from './DataTableControls.module.scss';
 import { translationService } from '@services/translation.service';
-import { Select, type SelectValueChangeDetails } from '@vanguard/Select/Select';
+import { SelectControl, type SelectValueChangeDetails } from '@vanguard/Select/Select';
 
 export type DataTableSelectionCountProps = {
   selectedCount: number;
@@ -38,7 +38,9 @@ export const DataTableRowsPerPage = ({
       <span className={styles.pageSizeLabel} aria-hidden="true">
         {label}
       </span>
-      <Select
+      <SelectControl
+        controlledValue
+        boundValueSync="include-zero"
         className={styles.pageSizeSelect}
         size="small"
         labelType="hidden"

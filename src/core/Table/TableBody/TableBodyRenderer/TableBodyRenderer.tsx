@@ -1,7 +1,8 @@
-import { TableColumnProps, TableOptionsProps, TableRowProps, type TableSelectionPresentation } from '@vanguard/Table/Table';
+import { TableColumnProps, TableOptionsProps, TableRowProps } from '@vanguard/Table/Table';
 import { TableCell } from '@vanguard/Table/TableCell/TableCell';
 import React from 'react';
 
+import type { TableSelectionPresentation } from '../../TableSelectionContext';
 import styles from './TableBodyRenderer.module.scss';
 
 export interface TableBodyRendererProps {
