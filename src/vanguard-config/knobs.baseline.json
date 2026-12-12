@@ -771,6 +771,7 @@
     "textarea.counterInlineInset",
     "textarea.counterLineHeight",
     "textarea.editorPaddingBlock",
+    "textarea.minRows",
     "toggleButtonGroup.focusRing",
     "toggleButtonGroup.hoverFill",
     "toggleButtonGroup.hoverInk",

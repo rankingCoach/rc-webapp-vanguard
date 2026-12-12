@@ -183,7 +183,7 @@ const renderTs = (registry) => {
     out.push(`    behaviour: { ${behaviours.map((k) => `${lit(k.id)}: ${lit(pick(k, column))}`).join(', ')} },`);
     return out;
   };
-  lines.push('/** The presets\' TS part. `designLanguage` (and overlay) components are empty: the in-code defaults are the design-language skin. */');
+  lines.push('/** The presets\' TS part. Each preset lists the component props that differ from their in-code defaults. */');
   lines.push('export const VANGUARD_PRESETS = {');
   // registry column `default` = the design-language look; overlay columns name their own preset (`default`: shadcn)
   lines.push('  designLanguage: {', ...preset('default'), '  },');
