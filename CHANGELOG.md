@@ -49,7 +49,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * Header, PageSection and FlatPageSection `translateTitle`: `false` prints a host-translated title as given, through the
   same `Text`.
 * ListPage `headerRefreshAction.translate`: `false` uses a host-translated `label` as given for the tooltip and the
-  accessible name.
+  accessible name. The label is trusted markup either way: the tooltip renders its tags and the accessible name is its
+  text content (no literal tags).
 
 ### Fixed
 

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent as browserEvents } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+// Include the shared listbox rules that also ship in the monolithic app stylesheet.
+import '../Select/Select.module.scss';
 import { SearchableSelect } from './SearchableSelect';
 import { testOptions } from './stories/_SearchableSelect.default';
 
@@ -85,6 +87,39 @@ export const SelectedRowFill: Story = {
     const paint = readPresetStyles(read);
     expect.soft(paint.shadcnLight).toBe('oklch(0.97 0 0)');
     expect(paint.shadcnDark).toBe('oklch(0.269 0 0)');
+  },
+};
+
+export const HostedSelectedRowInteraction: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: Example,
+  play: async ({ canvasElement }) => {
+    await browserEvents.click(within(canvasElement).getByRole('combobox'));
+    const list = await within(document.body).findByRole('listbox');
+    list.style.setProperty('--fn-bg', 'rgb(20, 40, 60)');
+    list.style.setProperty('--fn-bg-hov-n-gl', 'rgb(255, 0, 0)');
+    const options = within(list);
+    const previous = options.getByRole('option', { name: 'grenierbrasserie.com' });
+    const selected = options.getByRole('option', { name: 'marvel.com', selected: true });
+    selected.style.transition = 'none';
+    const readShadcnFill = () => {
+      const { shadcnLight, shadcnDark } = readPresetStyles(() => getComputedStyle(selected).backgroundColor);
+      return [shadcnLight, shadcnDark];
+    };
+    const interactiveFill = 'color(srgb 1 0 0 / 0.15)';
+
+    await browserEvents.hover(previous);
+    expect(readShadcnFill()).toEqual(['rgb(20, 40, 60)', 'rgb(20, 40, 60)']);
+    await browserEvents.hover(selected);
+    expect(selected.matches(':hover')).toBe(true);
+    expect.soft(readShadcnFill()).toEqual([interactiveFill, interactiveFill]);
+
+    await browserEvents.hover(previous);
+    previous.focus();
+    await browserEvents.keyboard('{ArrowDown}');
+    await expect(selected).toHaveFocus();
+    expect(selected.matches(':focus-visible')).toBe(true);
+    expect(readShadcnFill()).toEqual([interactiveFill, interactiveFill]);
   },
 };
 
