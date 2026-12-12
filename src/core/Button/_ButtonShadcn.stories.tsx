@@ -368,3 +368,116 @@ export const HostlessButtonStates = {
     await userEvent.unhover(hosted);
   },
 };
+
+export const HostlessDisabledLabelsAndPaint = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div>
+      {[ButtonTypes.default, ButtonTypes.primary, ButtonTypes.secondary].map((type) => (
+        <Button key={type} type={type} disabled>{`Disabled ${type}`}</Button>
+      ))}
+      <div style={{
+        '--button-primary-disabled-text-color': '#123456',
+        '--button-primary-disabled-background-color': '#143355',
+        '--button-primary-disabled-border-color': '#345678',
+      } as CSSProperties}>
+        <Button type={ButtonTypes.primary} disabled>Hosted disabled primary label</Button>
+      </div>
+    </div>
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const buttons = [ButtonTypes.default, ButtonTypes.primary, ButtonTypes.secondary]
+      .map((type) => byButton(canvasElement, `Disabled ${type}`));
+    const hosted = byButton(canvasElement, 'Hosted disabled primary label');
+    for (const button of [...buttons, hosted]) button.style.transition = 'none';
+    const result = readPresetStyles(() => ({
+      labels: buttons.map((button) => getComputedStyle(label(button)).color),
+      fills: buttons.map((button) => getComputedStyle(button).backgroundColor),
+      borders: buttons.slice(1).map((button) => getComputedStyle(button).borderTopWidth),
+      mutedInk: paint(buttons[0], 'var(--dl-fg-muted)'),
+      halfInk: paint(buttons[0], 'color-mix(in srgb, var(--dl-fg-muted) 50%, transparent)'),
+      halfFill: paint(buttons[0], 'color-mix(in srgb, var(--dl-tint) 50%, transparent)'),
+      hosted: [
+        getComputedStyle(label(hosted)).color,
+        getComputedStyle(hosted).backgroundColor,
+        getComputedStyle(hosted).borderTopColor,
+      ],
+      hostedFill: paint(hosted, 'color-mix(in srgb, #143355 50%, transparent)'),
+    }));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      const current = result[scheme];
+      expect.soft(current.labels).toEqual([current.halfInk, current.mutedInk, current.halfInk]);
+      expect.soft(current.fills).toEqual(['rgba(0, 0, 0, 0)', current.halfFill, current.halfFill]);
+      expect.soft(current.borders).toEqual(['1px', '1px']);
+      expect(current.hosted).toEqual(['rgb(18, 52, 86)', current.hostedFill, 'rgb(52, 86, 120)']);
+    }
+  },
+};
+
+export const HostlessAdoLinkBorder = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Ado link</Button>,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const button = byButton(canvasElement, 'Ado link');
+    button.style.transition = 'none';
+    const border = () => readPresetStyles(() => getComputedStyle(button).borderTopWidth);
+    const check = () => {
+      const current = border();
+      expect(current.shadcnLight).toBe('1px');
+      expect(current.shadcnDark).toBe('1px');
+    };
+    check();
+    await userEvent.hover(button);
+    check();
+    await userEvent.unhover(button);
+  },
+};
+
+export const ClassicStateBaseline = {
+  beforeEach: () => {
+    const { body } = document;
+    const previous = body.getAttribute('data-design-language');
+    body.removeAttribute('data-design-language');
+    return () => {
+      if (previous !== null) body.setAttribute('data-design-language', previous);
+    };
+  },
+  render: () => (
+    <div style={{
+      '--button-default-background-color': '#234567',
+      '--button-default-disabled-text-color': '#567890',
+      '--button-default-border-color': '#325467',
+      '--button-primary-border-color': '#234567',
+      '--button-primary-disabled-text-color': '#123456',
+      '--button-primary-disabled-background-color': '#354687',
+      '--button-primary-disabled-border-color': '#234567',
+      '--button-secondary-disabled-text-color': '#456789',
+      '--button-secondary-disabled-background-color': '#56789a',
+      '--button-secondary-disabled-border-color': '#6789ab',
+      '--button-primary-inverted-background-color': '#cadbee',
+      '--button-primary-inverted-text-color': '#345678',
+      '--ado-base': '#456789',
+    } as CSSProperties}>
+      <Button type={ButtonTypes.default} disabled>Disabled default</Button>
+      <Button type={ButtonTypes.primary} disabled>Disabled primary</Button>
+      <Button type={ButtonTypes.secondary} disabled>Disabled secondary</Button>
+      <Button type={ButtonTypes.primary} inverted>Inverted primary</Button>
+      <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Ado link</Button>
+    </div>
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    expect(document.body).not.toHaveAttribute('data-design-language');
+    const readFace = (name: string) => {
+      const button = byButton(canvasElement, name);
+      const { backgroundColor, borderTopColor, borderTopWidth } = getComputedStyle(button);
+      return [backgroundColor, borderTopColor, borderTopWidth, getComputedStyle(label(button)).color];
+    };
+    const half = (value: string) =>
+      paint(canvasElement, `color-mix(in srgb, ${value} 50%, transparent)`);
+    expect(readFace('Disabled default')).toEqual(['rgb(35, 69, 103)', 'rgb(50, 84, 103)', '1px', half('#567890')]);
+    expect(readFace('Disabled primary')).toEqual([half('#354687'), 'rgb(35, 69, 103)', '1px', 'rgb(18, 52, 86)']);
+    expect(readFace('Disabled secondary')).toEqual([half('#56789a'), 'rgb(103, 137, 171)', '1px', half('#456789')]);
+    expect(readFace('Inverted primary')).toEqual(['rgb(202, 219, 238)', 'rgba(0, 0, 0, 0)', '1px', 'rgb(52, 86, 120)']);
+    expect(readFace('Ado link')).toEqual(['rgb(35, 69, 103)', 'rgb(50, 84, 103)', '1px', 'rgb(69, 103, 137)']);
+  },
+};

@@ -101,6 +101,28 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     .vanguard-input .MuiPickersOutlinedInput-root {
       color: var(--fn-fg, var(--dl-fg));
       font-weight: var(--theme-weight-regular, normal);
+      background: var(--fn-bg, var(--vgk-field-fill, var(--dl-control-fill)));
+
+      .MuiPickersOutlinedInput-notchedOutline {
+        border-color: var(--fn-brd-gl, var(--vgk-field-border-color, transparent));
+      }
+
+      &:hover .MuiPickersOutlinedInput-notchedOutline {
+        border-color: var(--fn-fg-cta, var(--vgk-field-hover-border-color, var(--vgk-field-border-color, transparent)));
+      }
+
+      &.Mui-focused .MuiPickersOutlinedInput-notchedOutline {
+        border-color: var(--fn-bg-cta, var(--vgk-field-focus-border-color, transparent));
+      }
+
+      &.Mui-error .MuiPickersOutlinedInput-notchedOutline {
+        border-color: var(--e500, var(--vgk-field-error-border-color, transparent));
+      }
+
+      &.Mui-disabled .MuiPickersOutlinedInput-notchedOutline {
+        border-color: var(--fn-brd-gl, var(--vgk-field-disabled-border-color, var(--vgk-field-border-color, transparent)));
+        background: var(--fn-bg-disabled, var(--dl-tint));
+      }
     }
   }
 

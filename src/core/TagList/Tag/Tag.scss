@@ -167,6 +167,14 @@ body[data-design-language]:where([data-design-language='shadcn'])
 }
 
 body[data-design-language='shadcn'] .Tag-container {
+  .tag.tag-default {
+    background-color: rc_transparent(--fn-bg-hov-n-gl, 16%, var(--dl-fg-muted));
+  }
+
+  .tag.tag-primary {
+    background-color: rc_transparent(--s400, 8%, var(--dl-accent));
+  }
+
   .chip {
     background: var(--fn-bg-surface, var(--dl-surface));
 

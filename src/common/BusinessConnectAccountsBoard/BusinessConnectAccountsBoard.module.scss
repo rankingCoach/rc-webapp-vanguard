@@ -82,3 +82,7 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .directories .directory {
+  border: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
+}

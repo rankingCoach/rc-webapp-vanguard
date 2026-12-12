@@ -3,6 +3,7 @@ import './CheckBox.scss';
 import { useHover } from '@custom-hooks/use-hover';
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { CheckBoxIcon } from '@vanguard/CheckBox/CheckBoxIcon/CheckBoxIcon';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -177,19 +178,24 @@ export const CheckBoxControl = (
   /**
    * UI: Get Label
    */
-  const getLabel = (label: string | ReactNode, isChecked: boolean) => {
+  const labelInk = useIsDefaultVanguardLook()
+    ? disabled
+      ? 'var(--n500, var(--vanguard-checkbox-label-muted))'
+      : isChecked
+        ? 'var(--n900, var(--vanguard-checkbox-label-ink))'
+        : 'var(--n600, var(--vanguard-checkbox-label-muted))'
+    : disabled
+      ? '--n500'
+      : isChecked
+        ? '--n900'
+        : '--n600';
+
+  const getLabel = (label: string | ReactNode) => {
     if (typeof label === 'string') {
-      let color = '--n600';
-      if (isChecked) {
-        color = '--n900';
-      }
-      if (disabled) {
-        color = '--n500';
-      }
       return (
         <Text
           className={labelClassName}
-          color={color}
+          color={labelInk}
           translate={translate}
           replacements={replacements}
           wordBreak={labelWordBreak}
@@ -320,7 +326,7 @@ export const CheckBoxControl = (
           />
         </div>
       </div>
-      {label && <div className={'vanguard-checkbox-label'}>{getLabel(label, isChecked)}</div>}
+      {label && <div className={'vanguard-checkbox-label'}>{getLabel(label)}</div>}
     </ComponentContainer>
   );
 };

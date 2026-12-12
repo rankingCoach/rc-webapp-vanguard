@@ -599,6 +599,95 @@
   }
 }
 
+// The legacy class chain also reaches host fields without the owned InputBase marker. Keep these
+// defaults below the specialized field rules, including their disabled, loading, and error states.
+body[data-design-language='shadcn'] :where(.vanguard-input) {
+  .MuiInputLabel-root.MuiInputLabel-shrink {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  &.vanguard-label-outer,
+  &.vanguard-label-hidden {
+    .MuiInputLabel-root.MuiInputLabel-shrink {
+      background: none;
+    }
+  }
+
+  .MuiOutlinedInput-root {
+    background: var(--fn-bg, var(--dl-surface));
+    font-weight: var(--theme-weight-regular, 400);
+
+    .MuiOutlinedInput-input {
+      color: var(--fn-fg, var(--dl-fg));
+
+      &::placeholder {
+        color: var(--fn-fg-lightest, var(--vgk-field-placeholder-color, var(--dl-fg-muted))) !important;
+      }
+    }
+
+    &.Mui-disabled fieldset {
+      background: var(--fn-bg-disabled, var(--dl-surface-variant));
+    }
+
+    &:hover.Mui-disabled fieldset {
+      border-color: var(--fn-brd-gl, var(--dl-line));
+    }
+  }
+
+  .vanguard-input-backdrop .vanguard-input-highlights {
+    font-weight: var(--theme-weight-regular, 400);
+
+    .vanguard-input-mark-blue {
+      background-color: var(--i100, var(--dl-selected));
+    }
+
+    .vanguard-input-mark-green {
+      background-color: var(--s100, var(--dl-ok-soft));
+    }
+
+    .vanguard-input-mark-red {
+      background-color: var(--e100, var(--dl-err-soft));
+    }
+  }
+
+  &.vanguard-input-grey {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  &.vanguard-input-small {
+    .MuiOutlinedInput-root {
+      --vanguard-input-small-hover: var(--button-muted-hover-background-color, var(--dl-control-fill-hov));
+      background: var(--button-muted-background-color, var(--dl-control-fill));
+
+      .MuiOutlinedInput-input {
+        color: var(--fn-fg, var(--dl-fg));
+      }
+
+      &:hover:not(.Mui-disabled):not(.Mui-focused) {
+        background:
+          linear-gradient(var(--vanguard-input-small-hover), var(--vanguard-input-small-hover)),
+          var(--button-muted-background-color, var(--dl-control-fill));
+      }
+
+      &.Mui-focused {
+        box-shadow: inset 0 0 0 $x0_25 var(--ado-base, var(--dl-ring-color));
+      }
+
+      &.Mui-error {
+        box-shadow: inset 0 0 0 $x0_25 var(--e500, var(--dl-err-fg));
+      }
+    }
+
+    .MuiSelect-select.MuiOutlinedInput-input {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
+}
+
+body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
+  background-color: color-mix(in srgb, var(--fn-bg, var(--dl-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
+}
+
 body[data-design-language='shadcn'] .vanguard-input {
   --vanguard-field-secondary-ink: var(--fn-fg-light, var(--dl-fg-muted));
   --vanguard-field-error-ink: var(--e500, var(--dl-err-fg));

@@ -182,3 +182,41 @@ export const HostlessVariantPaint: Story = {
     expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
   },
 };
+
+export const StandardDisabledRings: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div id="standard-radio-rings">
+      <style>{'#standard-radio-rings *::before { transition: none }'}</style>
+      <RadioButton {...common} inputName="off" labelText="Available ring" value="off" checked={false} />
+      <RadioButton {...common} inputName="on" labelText="Selected ring" value="on" />
+      <RadioButton {...common} inputName="disabled-off" labelText="Disabled off" value="disabled-off" disabled checked={false} />
+      <RadioButton {...common} inputName="disabled-on" labelText="Disabled on" value="disabled-on" disabled />
+      <span data-testid="disabled-role" style={{ borderColor: 'var(--dl-line)' }} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const names = ['Available ring', 'Selected ring', 'Disabled off', 'Disabled on'];
+    const label = (name: string) => canvas.getByText(name).closest<HTMLElement>('.RadioButton-label-text')!;
+    const read = () => ({
+      rings: names.map((name) => {
+        const { borderTopWidth, borderTopColor } = getComputedStyle(label(name), '::before');
+        return [borderTopWidth, borderTopColor];
+      }),
+      disabled: getComputedStyle(canvas.getByTestId('disabled-role')).borderTopColor,
+    });
+    const normal = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect.soft(normal[scheme].rings.slice(2)).toEqual([
+        ['5px', normal[scheme].disabled],
+        ['5px', normal[scheme].disabled],
+      ]);
+      for (const [width] of normal[scheme].rings.slice(0, 2)) expect.soft(width).toBe('1px');
+    }
+    await userEvent.hover(label('Selected ring'));
+    const hovered = readPresetStyles(read);
+    expect(hovered.shadcnLight.rings[1][0]).toBe('1px');
+    expect(hovered.shadcnDark.rings[1][0]).toBe('1px');
+  },
+};
