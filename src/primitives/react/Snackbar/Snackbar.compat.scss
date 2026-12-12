@@ -106,8 +106,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .MuiSnackbarCo
   border-radius: var(--vgk-snackbar-radius, 18px);
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);
-  background-color: var(--vanguard-snackbar-paired-fill, var(--vgk-snackbar-fill, var(--dl-surface)));
-  color: var(--vanguard-snackbar-paired-ink, var(--vgk-snackbar-ink, var(--dl-fg)));
 }
 
 .MuiSnackbarContent-message:where([data-vg-core]) {
@@ -125,15 +123,4 @@ body[data-design-language]:where([data-design-language='shadcn']) .MuiSnackbarCo
 // ---------------------------------------------------------------- Inside VanguardThemeProvider (pxToRem x 16/14)
 .MuiSnackbarContent-root:where([data-vg-core].vg-typography-vanguard) {
   font-size: 1rem;
-}
-
-@supports (color: color-mix(in srgb, black, white)) {
-  body[data-design-language]:where([data-design-language='shadcn']) {
-    .MuiSnackbarContent-root:where([data-vg-core]),
-    [data-slot='snackbar-root'] [data-slot='line-alert'] {
-      // The zero-weight term leaves the paint intact but requires its partner to resolve.
-      --vanguard-snackbar-paired-fill: color-mix(in srgb, var(--fn-fg) 0%, var(--fn-bg-surface));
-      --vanguard-snackbar-paired-ink: color-mix(in srgb, var(--fn-bg-surface) 0%, var(--fn-fg));
-    }
-  }
 }

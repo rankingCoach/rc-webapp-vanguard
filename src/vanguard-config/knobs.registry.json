@@ -4193,32 +4193,6 @@
       }
     },
     {
-      "id": "snackbar.fill",
-      "kind": "token",
-      "var": "--vgk-snackbar-fill",
-      "description": "Fallback fill for a plain Snackbar panel, after the host surface. Set #323232 for the previous fill when there is no host surface.",
-      "classic": "unset",
-      "default": "unset",
-      "shadcn": "initial",
-      "overlayOnly": "Only the default toast appearance reads this token.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "snackbar.ink",
-      "kind": "token",
-      "var": "--vgk-snackbar-ink",
-      "description": "Fallback message ink for a plain Snackbar panel, after the host foreground. Set white for the previous ink when there is no host foreground.",
-      "classic": "unset",
-      "default": "unset",
-      "shadcn": "initial",
-      "overlayOnly": "Only the default toast appearance reads this token.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
       "id": "snackbar.serviceRadius",
       "kind": "token",
       "var": "--vgk-snackbar-service-radius",
@@ -4226,19 +4200,6 @@
       "classic": "unset",
       "default": "unset",
       "shadcn": "18px",
-      "overlayOnly": "Only the default toast appearance reads this token.",
-      "source": {
-        "file": "src/vanguard-config/knobs.registry.json"
-      }
-    },
-    {
-      "id": "snackbar.serviceInk",
-      "kind": "token",
-      "var": "--vgk-snackbar-service-ink",
-      "description": "Message ink of service toasts. The default inherits the host foreground. Set initial to restore the severity-specific ink.",
-      "classic": "unset",
-      "default": "unset",
-      "shadcn": "currentColor",
       "overlayOnly": "Only the default toast appearance reads this token.",
       "source": {
         "file": "src/vanguard-config/knobs.registry.json"
