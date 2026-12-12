@@ -1,0 +1,86 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, waitFor, within } from 'storybook/test';
+import { InfoBox } from '../InfoBox/InfoBox';
+import { Alert } from './Alert';
+
+const meta = { title: 'Vanguard/Notices/Hostless' } satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+export const AlertText: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Alert type="info">Settings updated</Alert>
+      <Alert type="danger">Unable to update settings</Alert>
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const info = canvas.getByText('Settings updated');
+    const danger = canvas.getByText('Unable to update settings');
+    expect(getComputedStyle(danger).getPropertyValue('--e900').trim()).toBe('');
+    const styles = readPresetStyles(() => {
+      const title = getComputedStyle(info);
+      return {
+        type: [title.fontSize, title.fontWeight, title.lineHeight],
+        danger: getComputedStyle(danger).color,
+        glyph: getComputedStyle(danger.closest('[data-slot="alert"]')!, '::before').backgroundColor,
+        family: title.fontFamily,
+      };
+    });
+    expect(styles.designLanguageLight).toMatchObject({ type: ['14px', '400', '21px'], danger: 'rgb(38, 51, 73)' });
+    expect(styles.designLanguageDark).toMatchObject({ type: ['14px', '400', '21px'], danger: 'rgb(246, 249, 252)' });
+    const light = 'oklch(0.577 0.245 27.325)';
+    const dark = 'oklch(0.704 0.191 22.216)';
+    expect(styles.shadcnLight).toEqual({ type: ['14px', '500', '20px'], danger: light, glyph: light, family: 'system-ui' });
+    expect(styles.shadcnDark).toEqual({ type: ['14px', '500', '20px'], danger: dark, glyph: dark, family: 'system-ui' });
+  },
+};
+
+export const InfoBoxInkAndBorder: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <InfoBox testId="info" type="info" title="Update scheduled" description="Changes will appear later." />
+      <InfoBox testId="warn" type="warn" title="Review your choice" description="Some settings may be affected." />
+      <InfoBox testId="danger" type="danger" title="Update failed" description="Try again later." />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const scopes = ['info', 'warn', 'danger'].map((testId) => within(canvas.getByTestId(testId)));
+    const box = scopes[0].getByTestId('info-box-content');
+    const title = scopes[0].getByTestId('info-box-title');
+    const description = scopes[0].getByTestId('info-box-description');
+    const glyphs = () => scopes.map((scope) => scope.getByTestId('info-box-icon').querySelector('svg path'));
+    await waitFor(() => expect(glyphs().every(Boolean)).toBe(true));
+    expect(getComputedStyle(box).getPropertyValue('--fn-divider-gl').trim()).toBe('');
+    const styles = readPresetStyles(() => {
+      const frame = getComputedStyle(box);
+      return {
+        border: [frame.borderTopWidth, frame.borderTopColor],
+        titleHeight: getComputedStyle(title).lineHeight,
+        descriptionInk: getComputedStyle(description).color,
+        glyphs: glyphs().map((glyph) => getComputedStyle(glyph!).fill),
+      };
+    });
+    expect(styles.designLanguageLight.border[0]).toBe('0px');
+    expect(styles.designLanguageDark.border[0]).toBe('0px');
+    expect(styles.designLanguageLight.titleHeight).toBe('21px');
+    expect(styles.designLanguageDark.titleHeight).toBe('21px');
+    expect(styles.shadcnLight).toEqual({
+      border: ['1px', 'oklch(0.922 0 0)'],
+      titleHeight: '20px',
+      descriptionInk: 'oklch(0.556 0 0)',
+      glyphs: ['oklch(0.205 0 0)', 'rgb(154, 88, 6)', 'oklch(0.577 0.245 27.325)'],
+    });
+    expect(styles.shadcnDark).toEqual({
+      border: ['1px', 'oklch(1 0 0 / 0.1)'],
+      titleHeight: '20px',
+      descriptionInk: 'oklch(0.708 0 0)',
+      glyphs: ['oklch(0.922 0 0)', 'rgb(239, 135, 0)', 'oklch(0.704 0.191 22.216)'],
+    });
+  },
+};

@@ -614,13 +614,17 @@
     --vgk-info-box-blur: none;
     --vgk-info-box-icon-size: 16px;
     --vgk-info-box-title-weight: 500;
+    --vgk-info-box-title-line-height: 20px;
     --vgk-info-box-title-color: var(--dl-fg);
     --vgk-info-box-description-color: var(--dl-fg-muted);
     --vgk-alert-min-height: 0px;
     --vgk-alert-border: 1px solid var(--dl-line);
     --vgk-alert-blur: none;
     --vgk-alert-icon-size: 16px;
+    --vgk-alert-text-weight: 500;
     --vgk-alert-text-color: var(--dl-fg);
+    --vgk-alert-line-height: 20px;
+    --vgk-alert-danger-icon-color: var(--dl-err-fg);
     --vgk-progress-bar-track-color: color-mix(in srgb, var(--dl-accent) 20%, transparent);
     --vgk-progress-bar-max-height: 8px;
     --vgk-skeleton-radius: var(--dl-r-md);
