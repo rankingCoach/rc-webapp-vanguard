@@ -814,6 +814,10 @@
       "types": "./dist/subpaths/common/ConnectionChip.d.ts",
       "import": "./dist/subpaths/common/ConnectionChip.js"
     },
+    "./common/CustomerListTable": {
+      "types": "./dist/subpaths/common/CustomerListTable.d.ts",
+      "import": "./dist/subpaths/common/CustomerListTable.js"
+    },
     "./common/DashboardCard": {
       "types": "./dist/subpaths/common/DashboardCard.d.ts",
       "import": "./dist/subpaths/common/DashboardCard.js"
