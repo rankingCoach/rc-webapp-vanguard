@@ -2,6 +2,8 @@ import { RatingDistribution, RatingDistributionProps } from "./RatingDistributio
 import React from "react";
 import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorator";
 import { mapStorybookActionToProps } from "@test-utils/map-storybook-action-to-props";
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, within } from 'storybook/test';
 
 export default {
   ...SbDecorator({
@@ -81,4 +83,23 @@ export const RatingDistributionStory = (props: RatingDistributionProps) => {
       <RatingDistribution {...propsMock}>ImplementME</RatingDistribution>
     </div>
   );
+};
+
+export const HostlessRatingInk = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <RatingDistribution showTotalNumberOfRatings ratingDistributionData={[{ ratingsNumber: 12, starsNumber: 4, color: '#333' }]} />
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const total = canvas.getByTestId('TotalNumberOfRatings_testId');
+    const count = canvas.getByText('12', { exact: true });
+    const read = () => [getComputedStyle(total).color, getComputedStyle(count).color];
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect(paint.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
+    total.style.setProperty('--n400', '#123456');
+    count.style.setProperty('--n600', '#234567');
+    expect(readPresetStyles(read).shadcnLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103)']);
+  },
 };

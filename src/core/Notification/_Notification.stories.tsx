@@ -87,3 +87,17 @@ export const HostlessSurfacePaint = {
     expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
   },
 };
+
+export const HostlessMetadataInk = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Notification isCompetitor={false} title="Your update" date="2026-01-01" />,
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const date = canvasElement.querySelector<HTMLElement>('.notif-date')!;
+    const read = () => getComputedStyle(date).color;
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toBe('oklch(0.556 0 0)');
+    expect(paint.shadcnDark).toBe('oklch(0.708 0 0)');
+    date.style.setProperty('--n400', '#123456');
+    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+  },
+};

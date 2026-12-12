@@ -39,7 +39,7 @@ const NotificationHeader = (props: NotificationProps) => {
               <div data-slot={'notification-header-meta'} className={'notif-bottom-texts'}>
                 <Text
                   textWrap={'no-wrap'}
-                  color={'--n400'}
+                  color={'var(--n400, var(--vanguard-text-muted))'}
                   className={'notif-date notif-text'}
                   type={TextTypes.textCaption}
                 >
