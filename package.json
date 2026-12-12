@@ -734,6 +734,10 @@
       "types": "./dist/subpaths/common/CampaignUpsellingTrigger.d.ts",
       "import": "./dist/subpaths/common/CampaignUpsellingTrigger.js"
     },
+    "./common/CapabilityIcon": {
+      "types": "./dist/subpaths/common/CapabilityIcon.d.ts",
+      "import": "./dist/subpaths/common/CapabilityIcon.js"
+    },
     "./common/CardSection": {
       "types": "./dist/subpaths/common/CardSection.d.ts",
       "import": "./dist/subpaths/common/CardSection.js"
