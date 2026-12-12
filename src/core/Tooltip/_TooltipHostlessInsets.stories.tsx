@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Popover } from '../Popover/Popover';
 import { Tooltip } from './Tooltip';
 
@@ -46,3 +46,39 @@ const tooltipInsets = (parts: boolean): Story => ({
 
 export const DarkPopoverTooltip = tooltipInsets(false);
 export const TooltipParts = tooltipInsets(true);
+
+export const TooltipArrow: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <Tooltip.Root open>
+      <Tooltip.Trigger>Details</Tooltip.Trigger>
+      <Tooltip.Popup>More details<Tooltip.Arrow /></Tooltip.Popup>
+    </Tooltip.Root>
+  ),
+  play: async () => {
+    const popper = await within(document.body).findByRole('tooltip');
+    const surface = popper.querySelector<HTMLElement>('[data-slot=tooltip]')!;
+    const arrow = surface.querySelector('[data-slot=tooltip-arrow]')!;
+    await waitFor(() => expect(arrow).toBeVisible());
+    const readPaint = () => [
+      getComputedStyle(surface).backgroundColor,
+      getComputedStyle(arrow, '::before').backgroundColor,
+    ];
+    const paint = readPresetStyles(readPaint);
+    const legacy = ['rgba(97, 97, 97, 0.92)', 'rgba(97, 97, 97, 0.9)'];
+    expect(paint.designLanguageLight).toEqual(legacy);
+    expect(paint.designLanguageDark).toEqual(legacy);
+    expect.soft(paint.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
+    expect.soft(paint.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
+
+    const hostSurface = 'rgb(64, 83, 105)';
+    popper.style.setProperty('--fn-bg-dark', hostSurface);
+    try {
+      const brand = readPresetStyles(readPaint);
+      expect.soft(brand.shadcnLight).toEqual([hostSurface, hostSurface]);
+      expect(brand.shadcnDark).toEqual([hostSurface, hostSurface]);
+    } finally {
+      popper.style.removeProperty('--fn-bg-dark');
+    }
+  },
+};
