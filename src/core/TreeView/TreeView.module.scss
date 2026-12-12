@@ -94,17 +94,29 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .selected > .content {
-    --vanguard-tree-selection-fill: var(--p100, var(--dl-tint));
-    background: var(--vanguard-tree-selection-fill);
+    background: var(--fn-bg, var(--dl-tint));
+    box-shadow: inset 0 0 0 1px var(--fn-divider-gl, transparent);
 
-    // XYZ Y is relative luminance. At 0.179 black and white give nearly
-    // equal contrast, so choose white below that point and black above it.
-    $white-ink: "round(up, clamp(0, 0.179 - y, 1), 1)";
-    color: color(from var(--vanguard-tree-selection-fill) xyz-d65
-      calc(0.95047 * #{$white-ink}) #{$white-ink} calc(1.08883 * #{$white-ink}));
+    @supports (background-color: color-mix(in srgb, black 6%, white)) {
+      // Stock's light link is near the contrast floor, so keep the wash light.
+      // An invalid brand drops the image without removing the surface or edge.
+      --vanguard-tree-selection-wash: color-mix(in srgb, var(--p500, var(--p100, transparent)) 6%, transparent);
+      background-image: linear-gradient(
+        var(--vanguard-tree-selection-wash, transparent),
+        var(--vanguard-tree-selection-wash, transparent)
+      );
+    }
+  }
+
+  @media (forced-colors: active) {
+    .selected:not(:focus-visible) > .content {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
   }
 
   .disabled > .content:hover {
     background: transparent;
+    box-shadow: none;
   }
 }
