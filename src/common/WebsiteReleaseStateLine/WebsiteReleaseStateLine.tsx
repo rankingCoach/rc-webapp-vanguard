@@ -82,7 +82,7 @@ export const WebsiteReleaseStateLine = (props: WebsiteReleaseStateLineProps) => 
     <div className={classNames(styles.line, compact && styles.compact)} data-testid="website-release-state">
       <div className={styles.status}>
         <StatusBadge status={badge.status} text={badge.text} variant="small" />
-        <Text type={TextTypes.textHelp} color="var(--fn-fg-light)">
+        <Text type={TextTypes.textHelp} color="var(--fn-fg-light, var(--website-release-muted-ink))">
           {describeWebsiteReleaseState(release)}
         </Text>
       </div>
@@ -141,12 +141,12 @@ export const WebsiteReleaseStateLine = (props: WebsiteReleaseStateLineProps) => 
         </div>
       ) : null}
       {publishError ? (
-        <Text type={TextTypes.textHelp} color="var(--e500)" translate={false}>
+        <Text type={TextTypes.textHelp} color="var(--e500, var(--website-release-error-ink))" translate={false}>
           {publishError}
         </Text>
       ) : null}
       {release.kind !== "notBuilt" && !release.publishAllowed && release.kind !== "liveUpToDate" ? (
-        <Text type={TextTypes.textHelp} color="var(--fn-fg-lightest)">
+        <Text type={TextTypes.textHelp} color="var(--fn-fg-lightest, var(--website-release-muted-ink))">
           Publishing is not included in your plan yet.
         </Text>
       ) : null}

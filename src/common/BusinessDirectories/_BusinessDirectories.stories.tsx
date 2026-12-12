@@ -1,3 +1,5 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import styles from './BusinessDirectories.module.scss';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import { BusinessDirectories, ListingCheckerContent } from './BusinessDirectories';
@@ -73,5 +75,51 @@ export const Loading: Story = {
   args: { loaded: false },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getAllByTestId('Skeleton')).toHaveLength(4);
+  },
+};
+
+export const HostlessStatusPaint: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: (args) => (
+    <>
+      <BusinessDirectories {...args} />
+      <BusinessDirectories {...args} isConnected dataSource="listingService" />
+      <ListingCheckerContent {...checkerStats} inlineCountAndLegend />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const bars = canvasElement.querySelectorAll(`.${styles.bar}`);
+    const dots = canvasElement.querySelectorAll(`.${styles.circle}`);
+    expect(bars).toHaveLength(3);
+    expect(dots).toHaveLength(9);
+    const counts = within(canvasElement).getAllByText('3 (30%)');
+    expect(counts).toHaveLength(2);
+    for (const count of counts) expect(getComputedStyle(count).getPropertyValue('--fn-fg-light').trim()).toBe('');
+    const read = () => ({
+      bars: Array.from(bars, (bar) => Array.from(bar.children, (segment) => getComputedStyle(segment).backgroundColor)),
+      dots: Array.from(dots, (dot) => getComputedStyle(dot).backgroundColor),
+      countInk: counts.map((count) => getComputedStyle(count).color),
+    });
+    const looks = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const colors of looks[scheme].bars) {
+        expect(colors).toHaveLength(3);
+        expect(new Set(colors).size).toBe(3);
+        expect(colors).not.toContain('rgba(0, 0, 0, 0)');
+      }
+      expect(new Set(looks[scheme].dots)).toEqual(new Set(looks[scheme].bars[0]));
+      expect(looks[scheme].dots).not.toContain('rgba(0, 0, 0, 0)');
+    }
+    expect(looks.shadcnLight.countInk).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect(looks.shadcnDark.countInk).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
   },
 };

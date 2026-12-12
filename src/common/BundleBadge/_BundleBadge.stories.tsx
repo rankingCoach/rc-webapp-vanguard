@@ -1,3 +1,6 @@
+import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import styles from './BundleBadge.module.scss';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
 import { expect, fn, waitFor, within } from 'storybook/test';
@@ -43,5 +46,37 @@ export const BundleBadgeLongHeadline: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByText('See all bundle options')).toBeVisible(), { timeout: 5000 });
+  },
+};
+
+export const HostlessBadgePaint: Story = {
+  ...BundleBadgeStory,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
+    const ring = canvasElement.querySelector(`.${styles.bundleRing}`)!;
+    const inner = canvasElement.querySelector(`.${styles.bundleInner}`)!;
+    const headline = within(canvasElement).getByText('Get more for less');
+    const read = () => ({
+      ringWidth: getComputedStyle(ring).borderTopWidth,
+      inner: getComputedStyle(inner).backgroundColor,
+      buttonFill: getComputedStyle(button).backgroundColor,
+      buttonInk: getComputedStyle(button).color,
+      headlineInk: getComputedStyle(headline).color,
+    });
+    await browserInput.unhover(button);
+    const rest = readPresetStyles(read);
+    await browserInput.hover(button);
+    const hover = readPresetStyles(read);
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(rest[scheme].ringWidth).not.toBe('0px');
+      expect(rest[scheme].inner).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].buttonFill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].buttonInk).not.toBe(rest[scheme].buttonFill);
+      expect(hover[scheme].buttonFill).toBe(rest[scheme].buttonFill);
+    }
+    expect(rest.shadcnLight.inner).not.toBe(rest.shadcnDark.inner);
+    expect(rest.shadcnLight.headlineInk).toBe('oklch(0.205 0 0)');
+    expect(rest.shadcnDark.headlineInk).toBe('oklch(0.922 0 0)');
   },
 };

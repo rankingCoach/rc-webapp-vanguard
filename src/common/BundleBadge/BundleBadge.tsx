@@ -64,7 +64,7 @@ export const BundleBadge = (props: BundleBadgeProps) => {
           <Render if={!!logo}>
             <StyledSVG src={logo} className={styles.logoClass} width={32} height={32} />
           </Render>
-          <Text className={styles.bundleHeadline} fontWeight={FontWeights.medium} color={'var(--p500)'}>
+          <Text className={styles.bundleHeadline} fontWeight={FontWeights.medium} color={'var(--p500, var(--bundle-badge-headline-ink))'}>
             {centerHeadline}
           </Text>
         </div>

@@ -1,3 +1,6 @@
+import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import styles from './AIAssistantPanel.module.scss';
 /**
  * MUI contract (characterization) stories for AIAssistantPanel, run in a real browser.
  *
@@ -205,4 +208,47 @@ export default {
     // Textarea (InputBase) needs a redux store, same as the existing AIAssistant stories.
     opts: { customStore: aiAssistantStore },
   }),
+};
+
+export const HostlessPanelPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Harness initial="adjust" />,
+  play: async ({ canvasElement }) => {
+    const { main } = layers(canvasElement);
+    const find = (name: string) => canvasElement.querySelector<HTMLElement>(`.${name}`)!;
+    const writing = canvasElement.querySelectorAll(`.${styles.container}`)[0];
+    const dropdown = find(styles.dropdown);
+    const adjustItem = within(main).getByText('Shorten');
+    const writingLabel = within(writing as HTMLElement).getByText(/^writing$/i);
+    const escapeLabel = within(writing as HTMLElement).getByText('ESC');
+    await expectShown(main);
+    await waitFor(() => expect(writing.querySelector(`.${styles.animation} path`)).toBeInTheDocument(), SETTLE);
+
+    const adjustContent = adjustItem.closest(`.${styles.content}`)!;
+    await browserInput.hover(adjustContent);
+    const paints = readPresetStyles(() => {
+      const boxes = [main, dropdown, writing].map((el) => {
+        const { backgroundColor, boxShadow, borderTopWidth } = getComputedStyle(el);
+        return { backgroundColor, boxShadow, borderTopWidth };
+      });
+      const hover = getComputedStyle(adjustContent).backgroundColor;
+      const animationFill = getComputedStyle(writing.querySelector(`.${styles.animation} path`)!).fill;
+      const text = [writingLabel, escapeLabel, adjustItem].map((element) => getComputedStyle(element).color);
+      return { boxes, hover, animationFill, text };
+    });
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const box of paints[scheme].boxes) {
+        expect(box.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+        expect(box.boxShadow).not.toBe('none');
+      }
+      expect(paints[scheme].boxes[0].borderTopWidth).not.toBe('0px');
+      expect(paints[scheme].hover).not.toBe('rgba(0, 0, 0, 0)');
+      expect(paints[scheme].animationFill).not.toBe('rgb(0, 0, 0)');
+      expect(paints[scheme].text[0]).toBe(paints[scheme].animationFill);
+      expect(paints[scheme].text.slice(1)).toEqual([paints[scheme].text[1], paints[scheme].text[1]]);
+    }
+    expect(paints.shadcnLight.boxes[0].backgroundColor).not.toBe(paints.shadcnDark.boxes[0].backgroundColor);
+    expect(paints.shadcnLight.text[1]).toBe('oklch(0.556 0 0)');
+    expect(paints.shadcnDark.text[1]).toBe('oklch(0.708 0 0)');
+  },
 };

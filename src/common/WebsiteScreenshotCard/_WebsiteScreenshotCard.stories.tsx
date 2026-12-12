@@ -1,12 +1,14 @@
 import { GeneratedWithAIPill } from '@common/GeneratedWithAIPill/GeneratedWithAIPill';
 import { StoryObj } from '@storybook/react';
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Popover } from '@vanguard/Popover/Popover';
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { WebsiteScreenshotCard } from './WebsiteScreenshotCard';
+import styles from './WebsiteScreenshotCard.module.scss';
 
 export default {
   ...SbDecorator({
@@ -80,6 +82,60 @@ export const Loading: Story = {
     testId: 'website-screenshot-card',
   },
   render: (args) => inGridColumn(<WebsiteScreenshotCard {...args} />),
+};
+
+export const HostlessOverlayPaint: Story = {
+  ...FallbackInitials,
+  args: { ...FallbackInitials.args, fallbackColor: '#36485b', cornerAction: undefined },
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement, args }) => {
+    expect(getComputedStyle(document.body).getPropertyValue('--fn-fg-on-dark')).toBe('');
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId('website-screenshot-card');
+    const scrim = card.querySelector(`.${styles.scrim}`)!;
+    const name = canvas.getByText(args.name);
+    const initials = canvas.getByText(args.fallbackInitials!);
+    const label = canvas.getByText(args.linkLabel!);
+    const read = () => [
+      getComputedStyle(card).backgroundColor, getComputedStyle(scrim).backgroundImage,
+      ...[initials, name, label].map((element) => getComputedStyle(element).color),
+    ];
+    const reference = canvasElement.ownerDocument.createElement('span');
+    card.append(reference);
+    const gradient = (color: string) => {
+      const stops = [[90, 0], [55, 30], [35, 50], [0, 70]].map(([opacity, position]) =>
+        `color-mix(in srgb, ${color} ${opacity}%, transparent) ${position}%`,
+      );
+      reference.style.backgroundImage = `linear-gradient(to top, ${stops.join(', ')})`;
+      return getComputedStyle(reference).backgroundImage;
+    };
+    const muted = (color: string) => {
+      reference.style.color = `color-mix(in srgb, ${color} 70%, transparent)`;
+      return getComputedStyle(reference).color;
+    };
+
+    try {
+      const overlay = gradient('oklch(0 0 0)');
+      const lightInk = 'oklch(1 0 0)';
+      const darkInk = 'oklch(0.985 0 0)';
+      const observed = readPresetStyles(read);
+      expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+        [lightInk, overlay, lightInk, lightInk, muted(lightInk)],
+        ['oklch(0.205 0 0)', overlay, darkInk, darkInk, muted(darkInk)],
+      ]);
+
+      for (const [name, value] of Object.entries({
+        '--fn-bg-surface': '#fff0db', '--fn-bg-dark-rgb': '23, 45, 67',
+        '--fn-fg-on-dark': '#fff5e3', '--fn-fg-on-dark-rgb': '255, 245, 227',
+      })) card.style.setProperty(name, value);
+      expect(readPresetStyles(read).shadcnLight).toEqual([
+        'rgb(255, 240, 219)', gradient('rgb(23, 45, 67)'),
+        'rgb(255, 245, 227)', 'rgb(255, 245, 227)', muted('rgb(255, 245, 227)'),
+      ]);
+    } finally {
+      reference.remove();
+    }
+  },
 };
 
 /**

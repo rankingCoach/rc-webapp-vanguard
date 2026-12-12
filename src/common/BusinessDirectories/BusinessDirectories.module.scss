@@ -87,3 +87,13 @@
     min-height: 12px;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --business-directories-not-listed: var(--dl-err-fg);
+  --business-directories-incomplete: var(--dl-warn-fg);
+  --business-directories-listed: var(--dl-ok-fg);
+
+  .bar .item {
+    background: var(--fn-brd-gl, var(--dl-line));
+  }
+}
