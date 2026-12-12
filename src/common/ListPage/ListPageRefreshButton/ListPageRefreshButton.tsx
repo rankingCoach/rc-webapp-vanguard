@@ -3,10 +3,13 @@ import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon';
 import { Popover } from '@vanguard/Popover/Popover';
+import { Text, TextTypes } from '@vanguard/Text/Text';
 
 export interface ListPageRefreshAction {
-  /** Translation key of the tooltip and the accessible name, e.g. "Refresh posts". */
+  /** Translation key of the tooltip and the accessible name, e.g. "Refresh posts"; caller text when `translate` is false. */
   label: string;
+  /** Whether `label` is a translation key (default `true`). `false` uses caller text that is already translated. */
+  translate?: boolean;
   onClick: () => void;
   loading?: boolean;
   disabled?: boolean;
@@ -23,10 +26,28 @@ export interface ListPageRefreshButtonProps {
  */
 export const ListPageRefreshButton = (props: ListPageRefreshButtonProps) => {
   const { action } = props;
-  const { label, onClick, loading = false, disabled = false, testId = 'list-page-refresh-button' } = action;
+  const {
+    label,
+    onClick,
+    loading = false,
+    disabled = false,
+    testId = 'list-page-refresh-button',
+    translate = true,
+  } = action;
 
   return (
-    <Popover message={label} position="top">
+    <Popover
+      message={
+        translate ? (
+          label
+        ) : (
+          <Text type={TextTypes.textHelp} translate={false}>
+            {label}
+          </Text>
+        )
+      }
+      position="top"
+    >
       <span className={styles.anchor}>
         <Button
           type={ButtonTypes.muted}
@@ -36,7 +57,7 @@ export const ListPageRefreshButton = (props: ListPageRefreshButtonProps) => {
           isLoading={loading}
           disabled={disabled}
           onClick={onClick}
-          ariaLabel={translationService.get(label).value}
+          ariaLabel={translate ? translationService.get(label).value : label}
           testId={testId}
         />
       </span>

@@ -96,7 +96,7 @@ export const ReputationAtGlanceReport = ({
     );
   }
 
-  const section: PageSectionProps = sectionHeaderVisible ? { title, headerType: HeaderTypes.sectionHeader } : {};
+  const section: PageSectionProps = sectionHeaderVisible ? { title, headerType: HeaderTypes.sectionHeader, translateTitle: false } : {};
   return (
     <PageSection {...section} testId={containerId} background={background}>
       {isLoading ? placeholder : description}

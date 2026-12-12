@@ -46,6 +46,10 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   blur, so the host can cancel a pending lookup.
 * Tab `translateLabel` (also on a `Tabs` tab): `false` renders a host-translated string label as given, through the same
   `Text` and with the same paint as a translated one.
+* Header, PageSection and FlatPageSection `translateTitle`: `false` prints a host-translated title as given, through the
+  same `Text`.
+* ListPage `headerRefreshAction.translate`: `false` uses a host-translated `label` as given for the tooltip and the
+  accessible name.
 
 ### Fixed
 
@@ -57,6 +61,12 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   as 4.0 did (transparent without a host theme); the fallback surfaces apply in the default look only.
 * OnlineVisibilityReportRankings tabs layout renders the host-translated platform label once (`translateLabel={false}`),
   with the ink and weight of Tab's string label in every look. The table name keeps the same string.
+* ReputationReviewSourcesList cards layout prints a group `title` once, as the panel layout does; FlatPageSection no
+  longer translates it a second time.
+* EngagementPostsList design-language header refresh shows and announces `refresh.label` once, as the classic button
+  does; ListPageRefreshButton no longer translates it a second time.
+* ReputationAtGlanceReport panel layout prints `title` once, as the cards layout does; the section header no longer
+  translates it a second time.
 
 ### Exports
 

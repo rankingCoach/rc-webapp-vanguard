@@ -43,6 +43,8 @@ export type PageSectionWithTitle = PageSectionBaseProps & {
   description?: string;
   replacements?: TextReplacements;
   headerType?: HeaderTypes;
+  /** See Header `translateTitle` (default `true`). */
+  translateTitle?: boolean;
 };
 
 export type PageSectionWithoutTitle = PageSectionBaseProps & {
@@ -50,6 +52,7 @@ export type PageSectionWithoutTitle = PageSectionBaseProps & {
   description?: never;
   replacements?: never;
   headerType?: never;
+  translateTitle?: never;
 };
 
 export type PageSectionProps = PageSectionWithTitle | PageSectionWithoutTitle;
@@ -60,6 +63,7 @@ export const PageSection = (props: PageSectionProps) => {
     description,
     replacements,
     headerType = HeaderTypes.sectionHeader,
+    translateTitle,
     headerActionArea,
     children,
     testId,
@@ -79,6 +83,7 @@ export const PageSection = (props: PageSectionProps) => {
               description={description}
               replacements={replacements}
               testId={testId}
+              translateTitle={translateTitle}
             />
           </Render>
 

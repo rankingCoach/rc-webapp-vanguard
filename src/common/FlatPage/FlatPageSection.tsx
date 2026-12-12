@@ -5,6 +5,8 @@ import React from 'react';
 
 export type FlatPageSectionProps = {
   title?: string;
+  /** See Header `translateTitle` (default `true`). */
+  translateTitle?: boolean;
   description?: string;
   replacements?: TextReplacements;
   headerActionArea?: React.ReactNode;
@@ -17,13 +19,24 @@ export type FlatPageSectionProps = {
 
 /** Titled group inside a FlatPage: compact header, transparent, unpadded. Cards inside provide the surfaces. */
 export const FlatPageSection = (props: FlatPageSectionProps) => {
-  const { title, description, replacements, headerActionArea, children, testId, className, innerRef, isVisible } =
-    props;
+  const {
+    title,
+    translateTitle,
+    description,
+    replacements,
+    headerActionArea,
+    children,
+    testId,
+    className,
+    innerRef,
+    isVisible,
+  } = props;
 
   if (title) {
     return (
       <PageSection
         title={title}
+        translateTitle={translateTitle}
         description={description}
         replacements={replacements}
         headerType={HeaderTypes.compactSectionHeader}

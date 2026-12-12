@@ -19,10 +19,12 @@ export interface HeaderProps {
   type: HeaderTypes;
   replacements?: TextReplacements;
   testId?: string;
+  /** Whether `title` is a translation key (default `true`). `false` prints caller text that is already translated. */
+  translateTitle?: boolean;
 }
 
 export const Header = (props: HeaderProps) => {
-  const { title, description, type, replacements, testId } = props;
+  const { title, description, type, replacements, testId, translateTitle = true } = props;
 
   const getTitleTextType = (): TextTypes => {
     switch (type) {
@@ -79,7 +81,7 @@ export const Header = (props: HeaderProps) => {
 
   return (
     <ComponentContainer data-slot="header" data-type={type} className={classNames(styles.header, getClassName())} testId={testId + "_Header"}>
-      <Text type={getTitleTextType()} fontWeight={FontWeights.bold} replacements={replacements}>
+      <Text type={getTitleTextType()} fontWeight={FontWeights.bold} replacements={replacements} translate={translateTitle}>
         {title}
       </Text>
       {description ? <Text type={getDescriptionTextType()} replacements={replacements}>{description}</Text> : null}

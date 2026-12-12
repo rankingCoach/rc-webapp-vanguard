@@ -33,7 +33,7 @@ export const ReputationReviewSourcesList = ({ layout = 'panel', groups, loading,
             </div>
           );
           return title ? (
-            <FlatPageSection key={id} title={title}>{cards}</FlatPageSection>
+            <FlatPageSection key={id} title={escapeHtmlText(title)} translateTitle={false}>{cards}</FlatPageSection>
           ) : <Fragment key={id}>{cards}</Fragment>;
         })}
       </div>
