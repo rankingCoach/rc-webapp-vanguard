@@ -111,6 +111,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
 
   .table {
     @include default-look.typography(var(--vgk-data-table-text-size, inherit), var(--vgk-data-table-text-line-height, normal));
+
+    > caption {
+      @include default-look.caption(var(--vgk-table-caption-spacing, 0), var(--vgk-table-caption-ink, currentColor));
+    }
   }
 
   .cell {

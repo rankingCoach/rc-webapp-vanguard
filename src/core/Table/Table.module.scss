@@ -23,6 +23,17 @@ body[data-design-language='shadcn'] {
 
   .table {
     @include default-look.typography(var(--vgk-table-text-size, inherit), var(--vgk-table-text-line-height, normal));
+
+    > caption {
+      @include default-look.caption(var(--vgk-table-caption-spacing, 0), var(--vgk-table-caption-ink, currentColor));
+    }
+
+    > tbody > tr > [data-slot='table-empty-cell'] {
+      box-sizing: border-box;
+      height: var(--vgk-table-empty-state-height, auto);
+      text-align: center;
+      vertical-align: middle;
+    }
   }
 }
 

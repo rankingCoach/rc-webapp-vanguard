@@ -8166,6 +8166,39 @@
       "source": {
         "file": "src/core/Table/TableFooter/FooterPagination/FooterPagination.module.scss"
       }
+    },
+    {
+      "id": "table.captionSpacing",
+      "kind": "token",
+      "var": "--vgk-table-caption-spacing",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "1rem",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.captionInk",
+      "kind": "token",
+      "var": "--vgk-table-caption-ink",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "shadcn": "var(--dl-fg-muted)",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.emptyStateHeight",
+      "kind": "token",
+      "var": "--vgk-table-empty-state-height",
+      "classic": "auto",
+      "default": "auto",
+      "shadcn": "6rem",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
     }
   ]
 }
