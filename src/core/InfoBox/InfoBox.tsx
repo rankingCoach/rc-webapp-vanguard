@@ -217,20 +217,22 @@ export const InfoBox = (props: InfoBoxProps) => {
             </Render>
           </div>
 
-          <AnimatedConditional condition={dismissible} animation={dismissible === undefined ? 'none' : undefined}>
-            <div className={classNames(styles.firstLine, ml2, !title && styles.noTitle)}>
-              <Button
-                testId={'info-box-cta'}
-                type={ButtonTypes.muted}
-                size={ButtonSizes.small}
-                onClick={() => {
-                  closeInfoBox(false);
-                }}
-                icon={IconNames.close}
-                rounded={true}
-              />
-            </div>
-          </AnimatedConditional>
+          {dismissible !== undefined && (
+            <AnimatedConditional condition={dismissible}>
+              <div className={classNames(styles.firstLine, ml2, !title && styles.noTitle)}>
+                <Button
+                  testId={'info-box-cta'}
+                  type={ButtonTypes.muted}
+                  size={ButtonSizes.small}
+                  onClick={() => {
+                    closeInfoBox(false);
+                  }}
+                  icon={IconNames.close}
+                  rounded={true}
+                />
+              </div>
+            </AnimatedConditional>
+          )}
         </div>
       </ComponentContainer>
     </Collapse>
