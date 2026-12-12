@@ -2,6 +2,7 @@ import './RadioButton.scss';
 
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextReplacements } from '@vanguard/Text/Text';
 import React, { ReactNode } from 'react';
@@ -59,6 +60,8 @@ export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<Va
     disabled,
     children,
   } = props;
+  const isDefaultLook = useIsDefaultVanguardLook();
+  const compactLabel = isDefaultLook && nativeGroupName !== undefined && theme === 'standard' && !checked;
 
   return (
     <ComponentContainer
@@ -92,6 +95,7 @@ export const RadioButtonControl = <ValueType,>(props: RadioButtonControlProps<Va
               capitalize={capitalizeOption}
               translate={translate}
               replacements={replacements}
+              className={compactLabel ? 'RadioButton-standard-group-label' : undefined}
               fontWeight={checked ? FontWeights.medium : FontWeights.regular}
             >
               {labelText}
