@@ -1,0 +1,17 @@
+@use '@styles/spacings' as *;
+
+.refresh-posts-button-container {
+  display: flex;
+  justify-content: center;
+  padding: $x3 $x3 0;
+}
+
+.filter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hint {
+  padding-top: 5px;
+}
