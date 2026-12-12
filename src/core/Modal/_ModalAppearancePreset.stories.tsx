@@ -1,6 +1,6 @@
 import React from "react";
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
-import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { page as browserPage, userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import { StoryObj } from "@storybook/react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { TextTypes } from "../Text/Text";
@@ -79,6 +79,59 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
       await expect(legacy).toHaveFocus();
       await expect(getComputedStyle(legacy).outlineStyle).toBe("solid");
       await expect(getComputedStyle(legacy).boxShadow).not.toBe("none");
+
+      const closeGlyphs = await waitFor(() => {
+        const icons = [managed, legacy].map((button) => button.querySelector('svg'));
+        expect(icons.every(Boolean)).toBe(true);
+        return icons as SVGElement[];
+      });
+      const readCloseGlyphs = () => closeGlyphs.flatMap((icon, index) => {
+        if (!icon.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
+        const { x, y, width, height } = icon.getBoundingClientRect();
+        return width > 0 && height > 0 ? [{ control: index === 0 ? 'modal' : 'header', x, y, width, height }] : [];
+      });
+      const positive = within(dialog).getByRole('button', { name: 'Remove' });
+      for (const look of [null, '']) {
+        if (look === null) document.body.removeAttribute(attribute);
+        else document.body.setAttribute(attribute, look);
+        expect(readCloseGlyphs()).toHaveLength(2);
+        expect(within(dialog).getAllByRole('button')).toEqual([managed, legacy, negative, positive]);
+        expect(managed).not.toHaveAccessibleName();
+        expect(legacy).not.toHaveAccessibleName();
+        managed.focus();
+        await browserUserEvent.tab();
+        expect(legacy).toHaveFocus();
+      }
+
+      const checkDefault = () => {
+        const panel = managed.closest<HTMLElement>('.modal-content')!;
+        const wrapper = managed.closest<HTMLElement>('.modal-close-btn')!;
+        const panelBox = panel.getBoundingClientRect();
+        const buttonBox = managed.getBoundingClientRect();
+        const { top, right } = getComputedStyle(wrapper);
+        expect(readCloseGlyphs()).toEqual([expect.objectContaining({ control: 'modal', width: 16, height: 16 })]);
+        const [icon] = readCloseGlyphs();
+        expect(buttonBox.top - panelBox.top - panel.clientTop).toBeCloseTo(parseFloat(top), 0);
+        expect(panelBox.left + panel.clientLeft + panel.clientWidth - buttonBox.right).toBeCloseTo(parseFloat(right), 0);
+        expect(icon.x + icon.width / 2).toBeCloseTo(buttonBox.x + buttonBox.width / 2, 0);
+        expect(icon.y + icon.height / 2).toBeCloseTo(buttonBox.y + buttonBox.height / 2, 0);
+      };
+      const measure = () => readPresetStyles(() => {
+        if (document.body.getAttribute(attribute) === 'shadcn') checkDefault();
+      });
+      measure();
+      const restoreTheme = withoutStorybookTheme();
+      try {
+        measure();
+      } finally {
+        restoreTheme();
+      }
+      document.body.setAttribute(attribute, 'shadcn');
+      managed.focus();
+      await browserUserEvent.tab();
+      expect(negative).toHaveFocus();
+      expect(within(dialog).getAllByRole('button')).toEqual([managed, negative, positive]);
+
     } finally {
       dialog.style.removeProperty("--e500");
       dialog.style.removeProperty("--button-default-background-color");
@@ -122,3 +175,40 @@ const closeOpacity = (legacy: boolean): StoryObj<typeof Modal> => ({
 
 export const PresetCloseOpacity = closeOpacity(false);
 export const PresetLegacyCloseOpacity = closeOpacity(true);
+
+
+export const PresetMobileCloseFallback: StoryObj<typeof Modal> = {
+  args: { children: null },
+  render: () => (
+    <Modal fullscreen={false} onClose={() => {}} hideCloseButtonOnMobile testId="mobile-close-dialog">
+      <ModalHeader title="Mobile dialog" closeFn={() => {}} hideCloseButtonOnMobile={false} />
+    </Modal>
+  ),
+  play: async ({ canvasElement }) => {
+    const attribute = 'data-design-language';
+    const previous = document.body.getAttribute(attribute);
+    const { innerWidth, innerHeight } = window;
+    const dialog = within(canvasElement).getByTestId('mobile-close-dialog');
+    const header = within(dialog).getByTestId('modal-close-header-cta_button');
+    const managed = within(dialog).getByTestId('modal-close-cta_button');
+    document.body.setAttribute(attribute, 'shadcn');
+    try {
+      await browserPage.viewport(600, 800);
+      await waitFor(() => {
+        expect(header).toBeVisible();
+        expect(managed).not.toBeVisible();
+        expect(within(dialog).getAllByRole('button')).toEqual([header]);
+      });
+      await browserPage.viewport(1200, 800);
+      await waitFor(() => {
+        expect(managed).toBeVisible();
+        expect(header).not.toBeVisible();
+        expect(within(dialog).getAllByRole('button')).toEqual([managed]);
+      });
+    } finally {
+      await browserPage.viewport(innerWidth, innerHeight);
+      if (previous === null) document.body.removeAttribute(attribute);
+      else document.body.setAttribute(attribute, previous);
+    }
+  },
+};
