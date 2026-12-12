@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { CheckBox } from './CheckBox';
 
 const meta = { title: 'Vanguard/CheckBox/Design Language', component: CheckBox } satisfies Meta<typeof CheckBox>;

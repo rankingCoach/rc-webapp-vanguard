@@ -17,7 +17,7 @@ import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 
 type Scheme = 'light' | 'dark';
 

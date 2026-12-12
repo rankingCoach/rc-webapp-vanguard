@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { Chip } from './Chip';
 
 const meta = { title: 'Vanguard/Chip/Design Language', component: Chip, args: { label: 'Chip' } } satisfies Meta<typeof Chip>;

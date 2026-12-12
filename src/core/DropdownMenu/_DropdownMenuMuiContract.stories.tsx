@@ -3,7 +3,7 @@ import { SbDecorator } from '@test-utils/get-storybook-decorator';
 import { OVERLAY_BASE_Z_INDEX } from '@vanguard/OverlayStacking/OverlayStackingService';
 import React, { useRef, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { userEvent as browserUserEvent } from 'vitest/browser';
+import { userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import { DropdownMenu, DropdownMenuProps } from './DropdownMenu';
 
 /**

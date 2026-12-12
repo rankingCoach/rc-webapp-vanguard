@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { ToggleButton } from '../ToggleButton/ToggleButton';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 

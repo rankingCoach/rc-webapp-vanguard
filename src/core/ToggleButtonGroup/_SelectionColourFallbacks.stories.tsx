@@ -3,7 +3,7 @@ import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { Slider } from '@vanguard/Slider/Slider';
 import { ToggleButton } from '@vanguard/ToggleButton/ToggleButton';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 
 export default { title: 'Vanguard/ToggleButtonGroup/Selection colour fallbacks' };

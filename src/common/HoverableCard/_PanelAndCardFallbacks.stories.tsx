@@ -3,7 +3,7 @@ import { CompetitorsMapContext } from '@common/CompetitorsMap/use-competitors-ma
 import type { StoryObj } from '@storybook/react-vite';
 import { Text } from '@vanguard/Text/Text';
 import { expect, waitFor, within } from 'storybook/test';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { HoverableCard } from './HoverableCard';
 
 export default { title: 'Vanguard/HoverableCard/Panel and card fallbacks' };

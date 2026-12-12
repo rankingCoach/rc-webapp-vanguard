@@ -1,6 +1,6 @@
 import { expect, waitFor, within } from 'storybook/test';
 import type { CSSProperties } from 'react';
-import { userEvent } from 'vitest/browser';
+import { userEvent } from '@test-utils/storybook-browser-events';
 import { InfoBox } from '../InfoBox';
 import { ButtonTypes } from '@vanguard/Button/Button';
 import { getHoverLayer, getLayerStyle } from '@vanguard/Button/stories/_mutedSurfaces';
