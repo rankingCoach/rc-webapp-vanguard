@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
+import { Tabs } from '@vanguard/Tabs/Tabs';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
@@ -63,5 +64,42 @@ describe('host-translated platform labels are rendered once', () => {
     expect(screen.getAllByText('Maps locale').length).toBeGreaterThan(0);
     expect(screen.queryByText('Other copy')).not.toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Maps locale' })).toBeInTheDocument();
+  });
+});
+
+// R1 review 29 F4: the once-rendered label keeps the paint of the 4.x string label. Tab's string path (same config,
+// same icons, no dictionary) is the reference; the label element's inline style must match, selected and unselected.
+describe('tab labels paint as the string label path', () => {
+  const labelStyles = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll('[data-tab-label]')).map((label) => label.getAttribute('style'));
+  const reference = () =>
+    render(
+      <Tabs
+        tabs={[
+          { label: props.maps.label, value: 'maps', tabIcons: ['googlemaps'] },
+          { label: props.organic.label, value: 'organic', tabIcons: ['googlesearch'] },
+        ]}
+        value="maps"
+        tabConfig={{ theme: 'floating', tabHeight: 'small' }}
+      />,
+    ).container;
+  const switchLook = (on: boolean) =>
+    act(() => {
+      if (on) document.body.setAttribute('data-design-language', '');
+      else document.body.removeAttribute('data-design-language');
+    });
+  afterEach(() => switchLook(false));
+
+  test.each([
+    ['classic', false],
+    ['design language', true],
+  ])('%s: selected and unselected labels', async (_, designLanguage) => {
+    switchLook(designLanguage);
+    const expected = labelStyles(reference());
+    expect(expected).toHaveLength(2);
+    expect(expected[0]).toContain('color');
+    expect(expected[1]).toContain('color');
+    const view = render(<OnlineVisibilityReportRankings {...props} layout="tabs" />).container;
+    expect(labelStyles(view)).toEqual(expected);
   });
 });

@@ -634,3 +634,39 @@ describe('controlled-props: 5.0 contracts listed for review', () => {
     ]);
   });
 });
+
+// R1 review 29 F1: the JSX tag is resolved to its binding before any change; a local that shadows the Vanguard import
+// (parameter, local const, destructured prop) is not that component, whatever transform would apply.
+describe('controlled-props: a local binding that shadows the Vanguard import is left alone', () => {
+  it.each([
+    ['removal', 'MenuItem', '<MenuItem component="a" />'],
+    ['prop rename', 'Collapse', '<Collapse isOpen={open} />'],
+    ['handler rename', 'Input', '<Input onChange={(e) => save(e.target.value)} />'],
+    ['open-family handler', 'Snackbar', '<Snackbar onClose={() => hide()} />'],
+    ['review', 'Slider', '<Slider value={[a, b]} onChangeCommitted={commit} />'],
+    ['excluded count', 'Modal', '<Modal onClose={close} />'],
+  ])('%s: %s', (_, component, jsx) => {
+    for (const scope of [
+      `export function Preview(${component}: any) { return ${jsx}; }`,
+      `export function Preview() { const ${component} = (p: any) => null; return ${jsx}; }`,
+      `export const Preview = ({ ${component} }: { ${component}: any }) => ${jsx};`,
+    ]) {
+      const input = `${imp(component, '@rankingcoach/vanguard')}${scope}\n`;
+      const { output, report } = run(input);
+      expect(output, scope).toBe(input);
+      expect(report.counts, scope).toEqual({});
+      expect(report.skipped.map(({ reason, detail }: Site) => [reason, detail]), scope).toEqual([
+        ['shadowed-vanguard-component', component],
+      ]);
+    }
+  });
+
+  it('still migrates the import in the same file outside the shadowing scope', () => {
+    const { output } = run(`${imp('MenuItem')}
+      export function Preview(MenuItem: any) { return <MenuItem component="a" />; }
+      export const Real = () => <MenuItem component="a" />;
+    `);
+    expect(output).toContain('export function Preview(MenuItem: any) { return <MenuItem component="a" />; }');
+    expect(output).toContain('export const Real = () => <MenuItem />;');
+  });
+});

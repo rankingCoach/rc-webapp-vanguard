@@ -183,3 +183,26 @@ describe('subpath-imports: Vitest mocks', () => {
     }
   });
 });
+
+// R1 review 29 F1 (same pass): a `vi` / `jest` that a local binding shadows is not Vitest or Jest; its calls neither
+// block nor join the migration of the real mocks in the file.
+describe('subpath-imports: Vitest and Jest calls are resolved to their binding', () => {
+  const rootMock = `
+      import { Button } from 'vanguard';
+      vi.mock('vanguard', async (importOriginal) => ({
+        ...(await importOriginal<typeof import('vanguard')>()),
+        Button: vi.fn(),
+      }));
+  `;
+  it.each([
+    ['a module-promise subpath mock', `function helper(vi: any) { vi.mock(import('vanguard/Button')); }`],
+    ['a jest root mock', `import { jest } from '@jest/globals';\nfunction helper(jest: any) { jest.mock('vanguard'); }`],
+    ['a subpath mock', `function helper(vi: any) { vi.mock('vanguard/Button', () => ({})); }`],
+    ['an importActual of the root', `function helper() { const vi = loader; return vi.importActual('vanguard'); }`],
+  ])('%s on a shadowed binding', (_, local) => {
+    const { output, report } = migrate(`${viImport}${local}\n${rootMock}`);
+    expect(output).not.toContain("vi.mock('vanguard',");
+    expect(output).toContain("vi.mock('@rankingcoach/vanguard/Button', async (importOriginal)");
+    expect(report.skipped).toEqual([]);
+  });
+});

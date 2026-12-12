@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom/vitest';
+import {
+  EditSocialMediaLinksForm,
+  type SocialMediaNetwork,
+} from '@common/EditSocialMediaLinksForm/EditSocialMediaLinksForm';
 import { useFormConfig } from '@custom-hooks/useFormConfig';
 import { ReduxGenerator, withInitialState } from '@helpers/redux-common';
 import { combineReducers, configureStore, createSlice } from '@reduxjs/toolkit';
@@ -9,9 +13,11 @@ import { Form, type FormStatus } from '@vanguard/Form/Form';
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { describe, expect, it } from 'vitest';
-import { EditSocialMediaLinksForm, type SocialMediaNetwork } from './EditSocialMediaLinksForm';
 
 /**
+ * Host-Form integration of a common view: it builds the host's store (useFormConfig takes a slice), so it lives with
+ * Form, outside src/common, whose boundary forbids store imports (scripts/_common-boundary.spec.ts).
+ *
  * Review 27 F1: the view's URL Inputs mount inside the view, out of reach of the host Form's child walk. With
  * `fieldNames` they bind through the Form context (`field`), so typing validates against the host config and a removed
  * row reaches the Form (its binding's childRemoved), which re-runs the host's onChange as rc 4.0 did.
