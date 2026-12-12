@@ -116,7 +116,12 @@ export const main = async (argv) => {
     return 1;
   }
   const writtenFiles = [];
-  const report = runOnFiles(walk(root, exts), transform, createReport(codemod), {
+  const files = walk(root, exts);
+  if (codemod === 'subpath-imports') {
+    const { tsconfigFiles } = await import('./subpath-imports/ts-paths.mjs');
+    files.push(...tsconfigFiles(root).filter((file) => !files.includes(file)));
+  }
+  const report = runOnFiles(files, transform, createReport(codemod), {
     write: Boolean(opts.write),
     onWrite: opts.format ? (file) => writtenFiles.push(file) : undefined,
   });

@@ -787,6 +787,25 @@ export const createTransform =
     const rewrittenDeclarations = new Set();
     let writes;
 
+    // Coverage C2 rows 30, 35, 80, 81: 5.0 contracts a person settles; listed, never changed.
+    const reviewContracts = (component, byName, line) => {
+      if (component === 'Slider' && byName.has('onChangeCommitted')) {
+        const value = jsxExpression(byName.get('value')) ?? jsxExpression(byName.get('defaultValue'));
+        const commit = jsxExpression(byName.get('onChangeCommitted'));
+        if (!scalarSliderValue(value, commit, (checker ??= checkerFor(sf))))
+          report.skip(file, line, 'slider-commit-payload', 'Slider.onChangeCommitted: the value is number | number[]');
+      }
+      if (component === 'EditSocialMediaLinksForm' && byName.has('fieldNames'))
+        for (const prop of ['onUrlChange', 'fieldBindings'])
+          if (byName.has(prop)) report.skip(file, line, 'field-names-take-over', `${component}: ${prop}`);
+      if (
+        (component === 'EditCategories' || component === 'EditServiceAreasForm') &&
+        byName.has('onSearchChange') &&
+        !byName.has('onSearchCancel')
+      )
+        report.skip(file, line, 'search-cancel-not-wired', `${component}.onSearchChange`);
+    };
+
     const handleElement = (el) => {
       if (!ts.isIdentifier(el.tagName)) return;
       const component = locals.get(el.tagName.text);
@@ -801,6 +820,8 @@ export const createTransform =
         report.skip(file, line, 'shadowed-vanguard-component', `${component}.onChange`);
         return;
       }
+      // Not an old name: the caller gate (checkSameName) does not list these.
+      if (!checkSameName) reviewContracts(component, byName, line);
       if (!rule) {
         for (const prop of EXCLUDED[component] ?? [])
           if (byName.has(prop)) report.count(`excluded:${component}.${prop}`);

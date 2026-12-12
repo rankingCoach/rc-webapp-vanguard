@@ -82,8 +82,24 @@ it('writes the guide anchor of each listed site into the --json report', () => {
   expect(result.status, result.stderr).toBe(0);
   const report = JSON.parse(fs.readFileSync(json, 'utf8'));
   expect(report.skipped).toEqual([
-    expect.objectContaining({ line: 1, reason: 'deep-dist-import', anchor: 'migration guide §4a' }),
+    expect.objectContaining({ line: 1, reason: 'deep-dist-import', anchor: 'migration-guide-4-to-5.md#package-entry-points-and-removed-types' }),
   ]);
   fs.rmSync(root, { recursive: true });
   fs.rmSync(out, { recursive: true });
+});
+
+it('subpath-imports reads the tsconfig files next to the nearest config above the target and below it', () => {
+  const app = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-tsconfig-'));
+  fs.mkdirSync(path.join(app, 'src/nested'), { recursive: true });
+  const alias = (key: string) => `{ "compilerOptions": { "paths": { "${key}": ["./node_modules/@rankingcoach/vanguard/*"] } } }\n`;
+  fs.writeFileSync(path.join(app, 'tsconfig.json'), `{ "extends": "./tsconfig.default.json" }\n`);
+  fs.writeFileSync(path.join(app, 'tsconfig.default.json'), alias('vanguard/*'));
+  fs.writeFileSync(path.join(app, 'src/nested/tsconfig.spec.json'), alias('@rankingcoach/vanguard/*'));
+  fs.writeFileSync(path.join(app, 'src/a.ts'), `export const a = 1;\n`);
+  const result = run('subpath-imports', path.join(app, 'src'));
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stdout).toContain('ts-paths-alias: 2');
+  expect(result.stdout).toContain(`${path.join('..', 'tsconfig.default.json')}:1 ts-paths-alias (vanguard/* →`);
+  expect(result.stdout).toContain(`${path.join('nested', 'tsconfig.spec.json')}:1 ts-paths-alias (@rankingcoach/vanguard/* →`);
+  fs.rmSync(app, { recursive: true });
 });

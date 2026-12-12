@@ -131,6 +131,72 @@ describe('subpath-imports: transform (input → output)', () => {
     ]);
   });
 
+  // Coverage C2 rows 4/5: reachable only through ./dist/* in 4.0, not exported in 5.0; named so the site says why.
+  it('names deep imports of AIAssistantPanel and AutocompleteWithAnchor as not exported in 5.0', () => {
+    const input = [
+      `import { AIAssistantPanel } from 'vanguard/dist/types/core/AIAssistant/AIAssistentPanel/AIAssistantPanel';`,
+      `import { AutocompleteWithAnchor } from '@rankingcoach/vanguard/dist/types/core/AutocompleteWithAnchor/AutocompleteWithAnchor';`,
+      `const m = import('vanguard/dist/index-AutocompleteWithAnchor.js');`,
+      `export { AIAssistantPanel as Panel } from 'vanguard/dist/types/core/AIAssistant/AIAssistentPanel/AIAssistantPanel';`,
+      `declare module 'vanguard/dist/types/core/AutocompleteWithAnchor/AutocompleteWithAnchor' {}`,
+      `import { Button } from 'vanguard/dist/index-Button.js';`,
+    ].join('\n');
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((s: { reason: string; detail: string }) => [s.reason, s.detail])).toEqual([
+      ['not-exported-in-5', 'AIAssistantPanel'],
+      ['not-exported-in-5', 'AutocompleteWithAnchor'],
+      ['not-exported-in-5', 'AutocompleteWithAnchor'],
+      ['not-exported-in-5', 'AIAssistantPanel'],
+      ['not-exported-in-5', 'AutocompleteWithAnchor'],
+      ['deep-dist-import', 'vanguard/dist/index-Button.js'],
+    ]);
+  });
+
+  // Coverage C2 row 6: SelectOnChange left the default bundle (WordPress keeps it); its (event, option) shape has no
+  // 5.0 type to move to, so the site names the replacement for a person.
+  it('reports SelectOnChange from the root or a deep path as a removed type and still moves the other names', () => {
+    const { output, report } = run(
+      [
+        `import { Select, type SelectOnChange } from 'vanguard';`,
+        `import type { SelectOnChange as OnChange } from 'vanguard/dist/types/core/Select/Select';`,
+      ].join('\n'),
+    );
+    expect(output).toBe(
+      [
+        `import { Select } from '@rankingcoach/vanguard/Select';`,
+        `import { type SelectOnChange } from 'vanguard';`,
+        `import type { SelectOnChange as OnChange } from 'vanguard/dist/types/core/Select/Select';`,
+      ].join('\n'),
+    );
+    expect(report.skipped.map((s: { reason: string; detail: string }) => [s.reason, s.detail])).toEqual([
+      ['removed-type', "SelectOnChange: NonNullable<SelectProps['onValueChange']>"],
+      ['removed-type', "SelectOnChange: NonNullable<SelectProps['onValueChange']>"],
+    ]);
+  });
+
+  // Coverage C2 row 19: a tsconfig `paths` alias onto files resolves `vanguard/Select` as a file path, never through the
+  // package `exports`; reported, the config is not edited.
+  it('reports a tsconfig paths alias under the package name and leaves the file as it is', () => {
+    const tsconfig = `{
+  // JSONC, as tsc reads it
+  "compilerOptions": {
+    "paths": {
+      "@src/*": ["./src/*"],
+      "vanguard": ["./node_modules/@rankingcoach/vanguard"],
+      "vanguard/*": ["./node_modules/@rankingcoach/vanguard/*"],
+    }
+  }
+}
+`;
+    const report = createReport('subpath-imports');
+    const output = createTransform(exportMap)('/x/tsconfig.default.json', tsconfig, report);
+    expect(output).toBe(tsconfig);
+    expect(report.skipped.map((s: { line: number; reason: string; detail: string }) => [s.line, s.reason, s.detail])).toEqual([
+      [7, 'ts-paths-alias', 'vanguard/* → ./node_modules/@rankingcoach/vanguard/*'],
+    ]);
+  });
+
   it('honours --to', () => {
     expect(run(`import { Text } from 'vanguard';`, { to: 'vanguard' }).output).toBe(
       `import { Text } from 'vanguard/Text';`,

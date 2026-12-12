@@ -19,6 +19,7 @@ import { applyEdits, DEFAULT_PACKAGE_NAMES, lineOf, parse, ts } from '../lib/com
 import { subpathPlan } from '../lib/subpath-plan.mjs';
 import { projectedSubpath } from './dynamic-imports.mjs';
 import { rewriteVitestMocks } from './mocks.mjs';
+import { reportTsPathAliases, TSCONFIG } from './ts-paths.mjs';
 
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 
@@ -137,6 +138,11 @@ export const loadExportMap = (vanguardRoot, file = DEFAULT_EXPORT_MAP_JSON) => {
 
 const isRoot = (spec, packageNames) => packageNames.includes(spec);
 
+// Coverage C2 rows 4/5: reachable only through `./dist/*` in 4.0 and not exported in 5.0 (CHANGELOG, Exports).
+const NOT_EXPORTED_IN_5 = /\b(AIAssistantPanel|AutocompleteWithAnchor)\b/;
+// Coverage C2 row 6: left the default bundle with no type of the same shape; the replacement a person writes.
+const REMOVED_TYPES = { SelectOnChange: "NonNullable<SelectProps['onValueChange']>" };
+
 /**
  * @param {{ map: Map<string,string>, ambiguous: Set<string> }} exportMap
  * @param {{ packageNames?: string[], to?: string }} options `to`: prefix of the emitted subpath imports
@@ -147,6 +153,10 @@ export const createTransform =
   (exportMap, { packageNames = DEFAULT_PACKAGE_NAMES, to = '@rankingcoach/vanguard' } = {}) =>
   (file, text, report) => {
     if (!packageNames.some((p) => text.includes(p))) return text;
+    if (TSCONFIG.test(path.basename(file))) {
+      reportTsPathAliases(file, text, report, packageNames);
+      return text;
+    }
     const sf = parse(file, text);
     const edits = [];
     if (rewriteVitestMocks(sf, { edits, report, packageNames, to, exportMap })) return text;
@@ -167,11 +177,11 @@ export const createTransform =
         const spec = node.moduleSpecifier.text;
         const elements = node.exportClause && ts.isNamedExports(node.exportClause) ? node.exportClause.elements : [];
         const subOf = deepSubOf(spec);
-        if (!spec.includes('/dist/types/') || !elements.some(subOf)) report.skip(file, line, 'deep-dist-import', spec);
+        if (!spec.includes('/dist/types/') || !elements.some(subOf)) skipDeep(line, spec, 'deep-dist-import', elements);
         else rewriteNamed(node, line, elements, node.isTypeOnly ? 'export type' : 'export', 'deep-dist-import', subOf);
       } else if (ts.isModuleDeclaration(node) && ts.isStringLiteral(node.name) && isDeep(node.name.text)) {
         // An ambient `declare module '<pkg>/dist/…'` types a path the closed exports no longer resolve (G5).
-        report.skip(file, lineOf(text, node.getStart(sf)), 'deep-dist-declaration', node.name.text);
+        skipDeep(lineOf(text, node.getStart(sf)), node.name.text, 'deep-dist-declaration');
       } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
         if (isRoot(node.moduleSpecifier.text, packageNames)) {
           const line = lineOf(text, node.getStart(sf));
@@ -204,7 +214,7 @@ export const createTransform =
         ts.isStringLiteral(node.arguments[0]) &&
         isDeep(node.arguments[0].text)
       ) {
-        report.skip(file, lineOf(text, node.getStart(sf)), 'deep-dist-import', node.arguments[0].text);
+        skipDeep(lineOf(text, node.getStart(sf)), node.arguments[0].text, 'deep-dist-import');
       }
       ts.forEachChild(node, visit);
     };
@@ -216,6 +226,16 @@ export const createTransform =
       if (!clause.namedBindings || ts.isNamespaceImport(clause.namedBindings))
         return report.skip(file, line, 'namespace-import');
       rewriteNamed(node, line, clause.namedBindings.elements, clause.isTypeOnly ? 'import type' : 'import');
+    };
+
+    // A deep specifier that stays: a component 5.0 does not export, a removed type, or the generic reason.
+    const skipDeep = (line, spec, reason, elements = []) => {
+      const gone = NOT_EXPORTED_IN_5.exec(spec);
+      if (gone) return report.skip(file, line, 'not-exported-in-5', gone[1]);
+      const names = elements.map((el) => (el.propertyName ?? el.name).text);
+      if (names.length && names.every((name) => Object.hasOwn(REMOVED_TYPES, name)))
+        for (const name of names) report.skip(file, line, 'removed-type', `${name}: ${REMOVED_TYPES[name]}`);
+      else report.skip(file, line, reason, spec);
     };
 
     // `vanguard/dist/types/<src path>` (W3 spike): a name moves only when the subpath exports it from that very file
@@ -232,7 +252,7 @@ export const createTransform =
           ? clause.namedBindings.elements
           : [];
       const subOf = deepSubOf(spec);
-      if (!spec.includes('/dist/types/') || !elements.some(subOf)) return report.skip(file, line, 'deep-dist-import', spec);
+      if (!spec.includes('/dist/types/') || !elements.some(subOf)) return skipDeep(line, spec, 'deep-dist-import', elements);
       rewriteNamed(node, line, elements, clause.isTypeOnly ? 'import type' : 'import', 'deep-dist-import', subOf);
     };
 
@@ -247,12 +267,15 @@ export const createTransform =
         if (sub) groups.set(sub, [...(groups.get(sub) ?? []), specText]);
         else {
           residual.push(specText);
-          report.skip(
-            file,
-            line,
-            residualReason ?? (exportMap.ambiguous.has(imported) ? 'name-in-several-subpaths' : 'name-without-subpath'),
-            imported,
-          );
+          if (Object.hasOwn(REMOVED_TYPES, imported))
+            report.skip(file, line, 'removed-type', `${imported}: ${REMOVED_TYPES[imported]}`);
+          else
+            report.skip(
+              file,
+              line,
+              residualReason ?? (exportMap.ambiguous.has(imported) ? 'name-in-several-subpaths' : 'name-without-subpath'),
+              imported,
+            );
         }
       }
       if (groups.size === 0) return;

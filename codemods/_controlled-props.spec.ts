@@ -582,3 +582,55 @@ describe('controlled-props: contract doc', () => {
     for (const { component } of RULES) expect(new RegExp(`\\b${component}\\b`).test(index), component).toBe(true);
   });
 });
+
+// Coverage C2 rows 30, 35, 80, 81: 5.0 contracts the codemod cannot settle; each site is listed, nothing changes.
+describe('controlled-props: 5.0 contracts listed for review', () => {
+  const reviewed = (input: string) => {
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    return report.skipped.map(({ reason, detail }: Site) => [reason, detail]);
+  };
+
+  it('lists Slider onChangeCommitted unless the slider is provably scalar', () => {
+    expect(
+      reviewed(`${imp('Slider')}
+        <Slider value={[a, b]} onChangeCommitted={(e, v) => save(v)} />;
+        <Slider defaultValue={range} onChangeCommitted={commit} />;
+        <Slider value={3} onChangeCommitted={(e, v) => save(v)} />;
+        <Slider value={level} onChangeCommitted={(e: Event, v: number) => save(v)} />;
+        <Slider value={level} />;
+      `),
+    ).toEqual([
+      ['slider-commit-payload', 'Slider.onChangeCommitted: the value is number | number[]'],
+      ['slider-commit-payload', 'Slider.onChangeCommitted: the value is number | number[]'],
+    ]);
+  });
+
+  it('lists EditSocialMediaLinksForm sites where fieldNames take over fieldBindings or onUrlChange', () => {
+    expect(
+      reviewed(`${imp('EditSocialMediaLinksForm', '@rankingcoach/vanguard/common/EditSocialMediaLinksForm')}
+        <EditSocialMediaLinksForm fieldNames={names} onUrlChange={setUrl} />;
+        <EditSocialMediaLinksForm fieldNames={names} fieldBindings={bindings} />;
+        <EditSocialMediaLinksForm fieldNames={names} />;
+        <EditSocialMediaLinksForm fieldBindings={bindings} onUrlChange={setUrl} />;
+      `),
+    ).toEqual([
+      ['field-names-take-over', 'EditSocialMediaLinksForm: onUrlChange'],
+      ['field-names-take-over', 'EditSocialMediaLinksForm: fieldBindings'],
+    ]);
+  });
+
+  it('lists EditCategories and EditServiceAreasForm searches without onSearchCancel', () => {
+    expect(
+      reviewed(`${imp('EditCategories', 'vanguard/common/EditCategories')}${imp('EditServiceAreasForm as Areas', 'vanguard/common/EditServiceAreasForm')}
+        <EditCategories onSearchChange={search} />;
+        <EditCategories onSearchChange={search} onSearchCancel={cancel} />;
+        <Areas onSearchChange={search} />;
+        <Areas />;
+      `),
+    ).toEqual([
+      ['search-cancel-not-wired', 'EditCategories.onSearchChange'],
+      ['search-cancel-not-wired', 'EditServiceAreasForm.onSearchChange'],
+    ]);
+  });
+});

@@ -16,7 +16,8 @@ name, and reports every deep specifier it cannot move (chunk imports, dynamic im
 AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/*`.
 * **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers: `vanguard-codemod controlled-props` deletes a literal value
 (`component="div"`) on an element without a spread and reports any other value.
-* Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
+* Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`. `vanguard-codemod mui-class-selectors` lists every read of
+  them (`removed-token`).
 
 ### Added
 
@@ -74,8 +75,15 @@ namespaced `@use`, so the importing file gains only the mixins.
 
 * The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review.
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
-* Each skipped or flagged site names the migration guide section that covers it (`→ migration guide §4a`; in the
-  `--json` report, `anchor`).
+* Each skipped or flagged site names the migration guide section that covers it
+  (`→ migration-guide-4-to-5.md#package-entry-points-and-removed-types`; in the `--json` report, `anchor`).
+* `subpath-imports` names what it cannot move: deep imports of AIAssistantPanel and AutocompleteWithAnchor
+  (`not-exported-in-5`), `SelectOnChange` (`removed-type`, with its replacement), and a tsconfig `paths` alias under the
+  package name (`ts-paths-alias`; it reads the tsconfig files beside the nearest config and inside the target).
+* `controlled-props` lists 5.0 contracts it cannot settle: Slider `onChangeCommitted` unless the slider is provably
+  scalar (`slider-commit-payload`), EditSocialMediaLinksForm `fieldNames` beside `fieldBindings` or `onUrlChange`
+  (`field-names-take-over`), and EditCategories or EditServiceAreasForm `onSearchChange` without `onSearchCancel`
+  (`search-cancel-not-wired`).
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)
 
