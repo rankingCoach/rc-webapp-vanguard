@@ -217,3 +217,27 @@ export const HostlessOutlineMetrics: Story = {
     for (const font of [...lightFonts, ...darkFonts]) expect(font).toBe('ui-sans-serif, system-ui, sans-serif');
   },
 };
+
+export const EllipsisDoesNotPaintOnHover: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ '--fn-bg-hov-n-gl': '#fbddce' } as React.CSSProperties}>
+      <Pagination count={12} page={1} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const ellipsis = canvasElement.querySelector<HTMLElement>('[data-slot="pagination-ellipsis"]')!;
+    await browserEvents.hover(ellipsis);
+    expect(ellipsis.matches(':hover')).toBe(true);
+    const read = () => getComputedStyle(ellipsis).backgroundColor;
+    const { shadcnLight, shadcnDark } = readPresetStyles(read);
+    expect.soft(shadcnLight).toBe('rgba(0, 0, 0, 0)');
+    expect.soft(shadcnDark).toBe('rgba(0, 0, 0, 0)');
+    const page = within(canvasElement).getByRole('button', { name: 'Go to page 2' });
+    page.style.transition = 'none';
+    await browserEvents.hover(page);
+    const active = readPresetStyles(() => getComputedStyle(page).backgroundColor);
+    expect(active.shadcnLight).toBe('rgb(251, 221, 206)');
+    expect(active.shadcnDark).toBe('rgb(251, 221, 206)');
+  },
+};
