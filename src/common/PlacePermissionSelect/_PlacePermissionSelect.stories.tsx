@@ -18,7 +18,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Rest: Story = {};
+export const Rest: Story = {
+  play: async ({ args, canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: args.label, expanded: false });
+    await expect(trigger).toHaveAccessibleDescription(args.valueLabel);
+  },
+};
 
 export const Saving: Story = {
   args: { status: 'saving' },

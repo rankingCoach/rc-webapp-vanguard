@@ -43,3 +43,15 @@ it('preserves the saving and saved indicators and the disabled state', () => {
   fireEvent.keyDown(button, { key: 'ArrowDown' });
   expect(onOpenChange).not.toHaveBeenCalled();
 });
+
+it('describes the selected permission on the closed trigger and updates it with the value', () => {
+  const onOpenChange = vi.fn();
+  const { rerender } = render(
+    <PlacePermissionSelect {...labels} valueLabel="Ask first" open={false} onOpenChange={onOpenChange} />,
+  );
+  const trigger = screen.getByRole('button', { name: labels.label, expanded: false });
+  expect(trigger).toHaveAccessibleDescription('Ask first');
+
+  rerender(<PlacePermissionSelect {...labels} open={false} onOpenChange={onOpenChange} />);
+  expect(trigger).toHaveAccessibleDescription(labels.valueLabel);
+});
