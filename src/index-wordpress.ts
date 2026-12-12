@@ -214,3 +214,12 @@ export type {
   TableToolbarSearch,
 } from './core/Table/TableToolbar/TableToolbar';
 export { TableToolbar } from './core/Table/TableToolbar/TableToolbar';
+
+// D21 (5.0): Tooltip compound parts. Listed in scripts/wordpress-5.0-additions.json.
+export type {
+  TooltipArrowProps,
+  TooltipPopupProps,
+  TooltipRootProps,
+  TooltipTriggerProps,
+} from './core/Tooltip/Tooltip';
+export { Tooltip } from './core/Tooltip/Tooltip';

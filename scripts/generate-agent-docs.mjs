@@ -529,7 +529,7 @@ Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 
 - Some components also expose their parts as static members (UI SDK anatomy): \`<Menu.Root><Menu.Trigger>Open</Menu.Trigger><Menu.Popup><Menu.Item>…</Menu.Item></Menu.Popup></Menu.Root>\`. The component itself is unchanged (same props, same DOM): use the parts only for a composition its props cannot express.
 - Parts reuse the component's existing elements and \`data-slot\`s; a part name (\`Popup\`) and its slot (\`menu-popup\`) may differ. Some parts are plain aliases of existing exports (\`Modal.Header === ModalHeader\`): either name works.
 - \`render\` prop (Menu.Trigger, Tooltip.Trigger): \`render={<a href="…" />}\` or \`render={(props, state) => …}\` renders the part as your element. Menu.Trigger merges its props, ref and data attributes into yours: classes joined (part first), style merged (yours last), your handlers run first and \`event.preventDefault()\` in yours skips the part's, the part's \`data-*\` attributes win, your other props win, both refs get the node; children are yours if given, else the part's. There is no \`asChild\`.
-- Components with parts (each page has a Parts table): Autocomplete, Menu, Modal, ToggleButtonGroup, Tooltip (parts only, no \`<Tooltip>\` component; \`Popover\` stays the ready-made tooltip). The parts ship in the root entry; the WordPress bundle's \`Autocomplete\` has none.
+- Components with parts (each page has a Parts table): Autocomplete, Menu, Modal, ToggleButtonGroup, Tooltip (parts only, no \`<Tooltip>\` component; \`Popover\` stays the ready-made tooltip). The parts ship in the root entry; in the WordPress bundle \`Tooltip\` has them and \`Autocomplete\` has none.
 
 ## Forms
 
