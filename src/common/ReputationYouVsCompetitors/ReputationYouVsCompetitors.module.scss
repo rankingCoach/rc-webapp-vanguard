@@ -126,7 +126,7 @@
 .rankingContainer.rankingContainer {
   @include design-language {
     :global(.rc-text) :global(#rank_badge) {
-      color: var(--button-primary-text-color, var(--dl-accent-on));
+      color: var(--button-primary-text-color, var(--vgk-button-primary-ink, #ffffff));
 
       &::after {
         border-color: transparent;
