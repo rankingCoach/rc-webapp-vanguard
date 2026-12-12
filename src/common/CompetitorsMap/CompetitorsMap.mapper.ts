@@ -23,7 +23,7 @@ const getCompanyName = (item: LocationCompetitor): string =>
 
 export const mapCompetitors = (
   competitorsUnmapped: LocationCompetitor[],
-  ownLocationRankState?: OwnLocationRankState | null,
+  ownLocationRankState?: OwnLocationRankState | string | null,
 ): CompetitorMapItem[] => {
   const result: CompetitorMapItem[] = [];
   const ownLocationRanked = isOwnLocationRanked(ownLocationRankState);
