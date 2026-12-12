@@ -129,15 +129,27 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       color: inherit !important;
     }
 
-    // The existing button fill is important in all three states.
+    // Keep the host fill. A separate wash preserves contrast even if that fill cannot paint.
     &,
     &:active,
     &:hover {
-      background: color-mix(
-        in srgb,
-        var(--e500, var(--dl-err-fg)) 68%,
-        var(--n900, light-dark(var(--dl-fg), var(--dl-background)))
-      ) !important;
+      background: var(--e500, var(--dl-err-fg)) !important;
+    }
+
+    @supports (isolation: isolate) {
+      position: relative;
+      isolation: isolate;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-color: var(--dl-pop-shadow-color);
+        opacity: 0.6;
+      }
     }
   }
 }

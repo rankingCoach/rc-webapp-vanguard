@@ -167,14 +167,21 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 
   .cta {
-    @include cta-background(var(--fn-bg-surface, var(--dl-surface)));
+    @include cta-background(transparent);
 
-    &:is(:hover, :active) {
-      @include cta-background(color-mix(in srgb, var(--i100, var(--dl-tint)) 12%, transparent));
-      @include cta-color(var(--fn-fg, var(--dl-fg)));
+    &:hover {
+      @include cta-color(inherit);
+    }
+
+    &:not(:disabled) {
+      @include cta-color(inherit);
 
       :global([data-slot='text']) {
         color: inherit !important;
+      }
+
+      &:is(:hover, :active) {
+        @include cta-background(color-mix(in srgb, currentColor 8%, transparent));
       }
     }
   }

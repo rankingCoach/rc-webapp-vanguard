@@ -12,11 +12,13 @@ export type ActionButtonProps = {
 
 export const ActionButton = (props: ActionButtonProps) => {
   const { testId, disabled, icon, ...rest } = props;
+  const hasTextColor = 'textColor' in props && props.textColor !== undefined;
+  const usesLocalInk = props.color === undefined && props.hoverColor === undefined && !hasTextColor;
 
   return (
     <Button
       testId={`${testId}_Button`}
-      className={classNames(styles.cta, props.hoverColor === undefined ? styles.defaultInteractionInk : undefined)}
+      className={classNames(styles.cta, usesLocalInk ? styles.defaultInteractionInk : undefined)}
       iconLeft={icon ?? IconNames.add}
       iconLargeOnHover={true}
       iconColor={disabled ? '--n300' : '--p400'}
