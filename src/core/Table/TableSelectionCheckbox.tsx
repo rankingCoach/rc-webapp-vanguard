@@ -16,23 +16,18 @@ export const TableSelectionCheckbox = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   useLayoutEffect(() => {
-    const input = inputRef.current;
-    if (input) {
-      input.setAttribute('aria-label', label);
-      input.indeterminate = indeterminate;
-    }
-  }, [label, indeterminate]);
+    inputRef.current?.setAttribute('aria-label', label);
+  }, [label]);
 
   return (
     <CheckBox
-      checked={checked}
+      checked={indeterminate || checked}
       disabled={disabled}
       intermediate={indeterminate}
       inputRef={inputRef}
       onCheckedChange={(next, details) => {
-        onCheckedChange?.(next, details);
-        // The browser clears its mixed state on press, even if a controlled host keeps its value.
-        if (inputRef.current) inputRef.current.indeterminate = indeterminate;
+        // A mixed page selects the remaining rows on press, even though its checkbox draws the checked state.
+        onCheckedChange?.(indeterminate || next, details);
       }}
     />
   );
