@@ -8080,6 +8080,18 @@
       "shadcn": "min(72px, calc((100% - 60px) / 3))"
     },
     {
+      "id": "datePicker.calendarSlideLayout",
+      "kind": "behaviour",
+      "description": "Desktop DatePicker month slide layout. Stacked uses the legacy fixed-height transition; flow grows to fit the visible months.",
+      "classic": "stacked",
+      "default": "stacked",
+      "shadcn": "flow",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.tsx",
+        "match": "useVanguardBehaviour('datePicker.calendarSlideLayout')"
+      }
+    },
+    {
       "id": "datePicker.legacyCaptionFont",
       "kind": "behaviour",
       "description": "Use the legacy desktop DatePicker calendar caption font in the default look.",

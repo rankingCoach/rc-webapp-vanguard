@@ -176,25 +176,27 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
     margin-inline: var(--vanguard-date-picker-day-gutter);
   }
 
-  :global(.MuiDayCalendar-slideTransition) {
-    min-height: 0;
-  }
-
-  :global(.MuiDayCalendar-slideTransition:not([data-reduced-motion])) {
-    // Both animated months share one grid cell. The taller month keeps its last row visible while sliding.
-    display: grid;
-    overflow: clip;
-    overflow-clip-margin: 3px;
-
-    > :global(.MuiDayCalendar-monthContainer) {
-      position: relative;
-      inset: auto;
-      grid-area: 1 / 1;
+  &:where(.flowingCalendar) {
+    :global(.MuiDayCalendar-slideTransition) {
+      min-height: 0;
     }
-  }
 
-  :global(.MuiDayCalendar-monthContainer) {
-    overflow: visible;
+    :global(.MuiDayCalendar-slideTransition:not([data-reduced-motion])) {
+      // Both animated months share one grid cell. The taller month keeps its last row visible while sliding.
+      display: grid;
+      overflow: clip;
+      overflow-clip-margin: 3px;
+
+      > :global(.MuiDayCalendar-monthContainer) {
+        position: relative;
+        inset: auto;
+        grid-area: 1 / 1;
+      }
+    }
+
+    :global(.MuiDayCalendar-monthContainer) {
+      overflow: visible;
+    }
   }
 
   :global(.MuiYearCalendar-root) {
