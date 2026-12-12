@@ -16,10 +16,12 @@ export type CampaignUpsellingTriggerProps = {
   upgrade?: CampaignUpsellingTriggerUpgrade | null;
   /** `cards`: rounded like the cards around it (the ribbon still reaches outside). */
   layout?: 'panel' | 'cards';
+  /** "Learn more" hands the host the upgrade link (e.g. its router). Without it the trigger sets `location.href` (4.0). */
+  onUpgradeNavigate?: (upgradeLink: string) => void;
 };
 
 export const CampaignUpsellingTrigger = (props: CampaignUpsellingTriggerProps) => {
-  const { upgrade, layout = 'panel' } = props;
+  const { upgrade, layout = 'panel', onUpgradeNavigate } = props;
 
   if (!upgrade?.available) {
     return null;
@@ -40,7 +42,12 @@ export const CampaignUpsellingTrigger = (props: CampaignUpsellingTriggerProps) =
         hasBadge={true}
         buttonText={'Learn more'}
         onClick={() => {
-          location.href = upgrade.upgradeLink ?? '#';
+          const upgradeLink = upgrade.upgradeLink ?? '#';
+          if (onUpgradeNavigate) {
+            onUpgradeNavigate(upgradeLink);
+            return;
+          }
+          location.href = upgradeLink;
         }}
       />
     </FrostedGlass>
