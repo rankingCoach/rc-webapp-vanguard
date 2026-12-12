@@ -77,6 +77,7 @@ export const DefaultLookVariants: StoryObj = {
         color: 'var(--vgk-field-disabled-border-color, var(--vgk-field-border-color, transparent))',
         borderColor: 'var(--vgk-field-error-border-color, transparent)',
       }} />
+      <span data-testid="field-shadow" style={{ boxShadow: 'var(--vgk-field-shadow, var(--dl-field-shadow))' }} />
       <span data-testid="grey-ground" style={{ color: 'var(--dl-surface)', backgroundColor: 'var(--dl-surface-variant)' }} />
       <span data-testid="highlight-backgrounds" style={{
         color: 'var(--dl-err-soft)',
@@ -103,7 +104,7 @@ export const DefaultLookVariants: StoryObj = {
     const highlights = tests.getByTestId('highlight-backgrounds');
     const disabledField = field(canvas, 'disabled-variant');
     const readonlyField = field(canvas, 'readonly-variant');
-    await userEvent.hover(disabled);
+    await userEvent.hover(disabledField);
     expect(disabled).toBeDisabled();
     expect(readonly).toHaveAttribute('readonly');
     expect(readonlyField).toContainElement(tests.getByTestId('currency-mark'));
@@ -112,7 +113,7 @@ export const DefaultLookVariants: StoryObj = {
     const paints = readPresetStyles(() => ({
       disabledInk: getComputedStyle(disabled).webkitTextFillColor === getComputedStyle(text).borderColor,
       disabledBorder: getComputedStyle(outline(canvas, 'disabled-variant')).borderTopColor === getComputedStyle(borders).color,
-      disabledShadow: getComputedStyle(disabledField).boxShadow === 'none',
+      disabledShadow: getComputedStyle(disabledField).boxShadow === getComputedStyle(tests.getByTestId('field-shadow')).boxShadow,
       errorBorder: getComputedStyle(outline(canvas, 'error-variant')).borderTopColor === getComputedStyle(borders).borderColor,
       readonlyInk: getComputedStyle(readonly).color === getComputedStyle(text).color,
       selectInk: getComputedStyle(control(canvas, 'compact-select')).color === getComputedStyle(text).color,

@@ -897,6 +897,30 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   }
 }
 
+body[data-design-language='shadcn'] :is([data-slot='input'], [data-slot='select']) > .vanguard-input:not(.vanguard-input-grey) {
+  .MuiOutlinedInput-root.Mui-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: var(--vgk-field-shadow, var(--dl-field-shadow));
+
+    > .MuiOutlinedInput-input {
+      cursor: inherit;
+    }
+
+    > input.MuiOutlinedInput-input {
+      pointer-events: none;
+    }
+
+    &.Mui-error > fieldset {
+      border-color: var(--vgk-field-error-border-color, transparent);
+    }
+  }
+
+  .MuiFormHelperText-root.Mui-error {
+    color: var(--vanguard-field-error-ink);
+  }
+}
+
 [data-slot="textarea"] {
   @include design-language {
     .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)

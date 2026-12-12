@@ -7372,7 +7372,7 @@
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
       "shadcn": "oklch(0.577 0.245 27.325 / 20%)",
-      "shadcnDark": "oklch(0.704 0.191 22.216 / 20%)"
+      "shadcnDark": "oklch(0.704 0.191 22.216 / 40%)"
     },
     {
       "id": "field.ringWidth",
