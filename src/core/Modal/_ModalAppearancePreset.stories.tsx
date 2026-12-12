@@ -332,3 +332,97 @@ export const CssHiddenManagedClose: StoryObj<typeof Modal> = {
     }
   },
 };
+
+const closeLateCss = fn();
+
+export const LateCssHiddenManagedClose: StoryObj<typeof Modal> = {
+  args: { children: null },
+  render: () => (
+    <React.StrictMode>
+      <style>{'.late-close-chrome > .modal-close-btn button { transition: none; }'}</style>
+      <Modal
+        fullscreen={false}
+        modalContentClassName="late-close-chrome"
+        testId="late-css-close-dialog"
+        onClose={closeLateCss}
+        closeOnEsc={false}
+        closeOnOutsideClick={false}
+      >
+        <ModalHeader title="Late close chrome" closeFn={closeLateCss} />
+        <button type="button">Panel action</button>
+      </Modal>
+    </React.StrictMode>
+  ),
+  play: async ({ canvasElement }) => {
+    const controls = within(within(canvasElement).getByTestId('late-css-close-dialog'));
+    const managed = controls.getByRole('button', { name: 'Close' });
+    const panelAction = controls.getByRole('button', { name: 'Panel action' });
+    closeLateCss.mockClear();
+    await new Promise<void>(resolve => {
+      const resize = new ResizeObserver(() => {
+        resize.disconnect();
+        resolve();
+      });
+      resize.observe(managed);
+    });
+
+    for (const [index, activate] of [
+      () => panelAction.focus(),
+      () => browserUserEvent.click(controls.getByText('Late close chrome')),
+      () => browserUserEvent.keyboard('{ArrowRight}'),
+    ].entries()) {
+      if (index === 2) panelAction.focus();
+      else panelAction.blur();
+      const bounds = managed.getBoundingClientRect();
+      const sheet = document.createElement('style');
+      sheet.textContent = '.late-close-chrome > .modal-close-btn button { visibility: hidden; }';
+      document.head.append(sheet);
+      try {
+        expect(getComputedStyle(managed).visibility).toBe('hidden');
+        expect(managed.getBoundingClientRect().toJSON()).toEqual(bounds.toJSON());
+        expect(controls.queryByRole('button', { name: 'Close' })).toBeNull();
+        await activate();
+        const header = await controls.findByRole('button', { name: 'Close' });
+        expect(header).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+        expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([header]);
+        header.focus();
+        await browserUserEvent.keyboard('{Enter}');
+        expect(closeLateCss).toHaveBeenCalledTimes(index + 1);
+      } finally {
+        sheet.remove();
+      }
+      panelAction.focus();
+      await waitFor(() => {
+        expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([managed]);
+      });
+    }
+
+    for (const [event, css] of [
+      ['transitionend', 'transition: visibility 40ms linear; visibility: hidden;'],
+      ['animationend', 'animation: late-close-hide 40ms linear forwards;'],
+    ] as const) {
+      panelAction.blur();
+      const ended = fn();
+      managed.addEventListener(event, ended, { once: true });
+      const sheet = document.createElement('style');
+      sheet.textContent = `
+        @keyframes late-close-hide { from { visibility: visible; } to { visibility: hidden; } }
+        .late-close-chrome > .modal-close-btn button[data-slot="button"] { ${css} }
+      `;
+      document.head.append(sheet);
+      try {
+        await waitFor(() => expect(ended).toHaveBeenCalledOnce());
+        const header = await controls.findByRole('button', { name: 'Close' });
+        expect(header).toHaveAttribute('data-testid', 'modal-close-header-cta_button');
+        expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([header]);
+      } finally {
+        sheet.remove();
+        managed.removeEventListener(event, ended);
+      }
+      panelAction.focus();
+      await waitFor(() => {
+        expect(controls.getAllByRole('button', { name: 'Close' })).toEqual([managed]);
+      });
+    }
+  },
+};

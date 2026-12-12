@@ -124,8 +124,10 @@ export const Modal = (props: Props) => {
   const [managedCloseHidden, setManagedCloseHidden] = useState(false);
 
   useLayoutEffect(() => {
-    const button = managedCloseRef.current?.querySelector('button');
-    if (!shouldRenderCloseBtn || !button) {
+    const close = managedCloseRef.current;
+    const panel = close?.parentElement;
+    const button = close?.querySelector('button');
+    if (!shouldRenderCloseBtn || !close || !panel || !button) {
       setManagedCloseHidden(false);
       return;
     }
@@ -143,26 +145,37 @@ export const Modal = (props: Props) => {
 
     let hidden = isHidden();
     setManagedCloseHidden(hidden);
-    const updateVisibility = () => {
+    const updateVisibility = (synchronous: boolean) => {
       const next = isHidden();
       if (next === hidden) return;
       hidden = next;
-      // The host can reveal the managed button independently of React.
-      // Switch the header before the browser paints the two controls together.
-      flushSync(() => setManagedCloseHidden(next));
+      if (synchronous) {
+        // Observers run outside React events. Commit before the next paint.
+        flushSync(() => setManagedCloseHidden(next));
+      } else {
+        setManagedCloseHidden(next);
+      }
     };
+    const afterObservation = () => updateVisibility(true);
+    const afterPanelSignal = () => updateVisibility(false);
+    const panelSignals = ['pointerdown', 'keydown', 'focusin'] as const;
+    const closeSignals = ['transitionend', 'animationend'] as const;
 
     // Preserve the managed chrome on the server and first hydration render.
     // Read the CSS before paint and watch for host class or layout changes.
-    const attributes = new MutationObserver(updateVisibility);
+    const attributes = new MutationObserver(afterObservation);
     for (const element of ancestors) attributes.observe(element, { attributes: true });
-    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updateVisibility);
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(afterObservation);
     resize?.observe(button);
-    window.addEventListener('resize', updateVisibility);
+    window.addEventListener('resize', afterObservation);
+    for (const event of panelSignals) panel.addEventListener(event, afterPanelSignal, true);
+    for (const event of closeSignals) close.addEventListener(event, afterPanelSignal);
     return () => {
       attributes.disconnect();
       resize?.disconnect();
-      window.removeEventListener('resize', updateVisibility);
+      window.removeEventListener('resize', afterObservation);
+      for (const event of panelSignals) panel.removeEventListener(event, afterPanelSignal, true);
+      for (const event of closeSignals) close.removeEventListener(event, afterPanelSignal);
     };
   }, [shouldRenderCloseBtn, hasOuterContent]);
   const managedClose = !shouldRenderCloseBtn ? 'unavailable' : managedCloseHidden ? 'hidden-by-css' : 'visible';
