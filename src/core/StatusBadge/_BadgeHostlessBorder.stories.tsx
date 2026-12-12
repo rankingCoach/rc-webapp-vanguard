@@ -198,3 +198,56 @@ export const LargeBadgesKeepSemanticInk: Story = {
     expect(readPresetStyles(read).shadcnLight).toEqual(both(['rgb(35, 114, 84)', 'rgb(166, 83, 8)', 'rgb(157, 41, 75)']));
   },
 };
+
+export const LargeReverseBadgesKeepHostDiscPaint: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <>
+      <StatusBadge status="ado" variant="big" iconVariant="reverse" text="New" />
+      <StatusBadge status="live" variant="big" iconVariant="reverse" text="Live" />
+      <span data-testid="ado-disc-reference" />
+      <span data-testid="live-disc-reference" />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const disc = (status: string) => canvasElement.querySelector<HTMLElement>(`[data-status="${status}"] [data-slot="icon"]`);
+    await waitFor(() => {
+      expect(disc('ado')).toBeInTheDocument();
+      expect(disc('live')).toBeInTheDocument();
+    });
+    const ado = disc('ado')!;
+    const live = disc('live')!;
+    const adoReference = canvasElement.querySelector<HTMLElement>('[data-testid="ado-disc-reference"]')!;
+    const liveReference = canvasElement.querySelector<HTMLElement>('[data-testid="live-disc-reference"]')!;
+    const measure = () => ({
+      ado: getComputedStyle(ado).backgroundColor,
+      live: getComputedStyle(live).backgroundColor,
+      adoReference: getComputedStyle(adoReference).backgroundColor,
+      liveReference: getComputedStyle(liveReference).backgroundColor,
+    });
+    const expectDiscs = () => {
+      const { shadcnLight, shadcnDark } = readPresetStyles(measure);
+      for (const paint of [shadcnLight, shadcnDark]) {
+        expect.soft(paint.ado).toBe(paint.adoReference);
+        expect.soft(paint.live).toBe(paint.liveReference);
+      }
+    };
+
+    canvasElement.style.setProperty('--ado-base', '#005b75');
+    canvasElement.style.setProperty('--s100', '#ccebdc');
+    adoReference.style.backgroundColor = 'color-mix(in srgb, #005b75 12%, transparent)';
+    liveReference.style.backgroundColor = '#ccebdc';
+    expectDiscs();
+
+    ado.style.setProperty('--status-badge-ado-background-color', '#cce0ed');
+    adoReference.style.backgroundColor = '#cce0ed';
+    expectDiscs();
+
+    ado.style.removeProperty('--status-badge-ado-background-color');
+    canvasElement.style.removeProperty('--ado-base');
+    canvasElement.style.removeProperty('--s100');
+    adoReference.style.backgroundColor = 'var(--dl-tint)';
+    liveReference.style.backgroundColor = 'var(--dl-ok-soft)';
+    expectDiscs();
+  },
+};
