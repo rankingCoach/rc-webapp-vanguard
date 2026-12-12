@@ -28,4 +28,17 @@ describe.skipIf(!required && Boolean(packedDistProblem()))('built Text chunk cle
     expect(out).toContain('<a>link</a>');
     expect(out).toContain('<img src="x"/>');
   });
+
+  // review 33 F1, F3, F4, F5 on the built chunk
+  test.each([true, false])('round 2 (translate=%s)', async (translate) => {
+    const { Text } = await import(pathToFileURL(path.join(root, 'dist/subpaths/Text.js')).href);
+    const out = renderToString(
+      createElement(
+        Text,
+        { translate },
+        'First<BR>Next &lt;b&gt;literal&lt;/b&gt; <table><tr><td>cell</td></tr></table><span style="position:fixed;color:red">s</span>',
+      ),
+    );
+    expect(out).toContain('First<br/>Next &lt;b&gt;literal&lt;/b&gt; <!-- -->cell<span style="color:red">s</span>');
+  });
 });
