@@ -1372,6 +1372,58 @@
       "shadcnDark": "oklch(0.556 0 0 / 50%)"
     },
     {
+      "id": "dl.accentOn",
+      "kind": "token",
+      "var": "--dl-accent-on",
+      "classic": "unset",
+      "default": "unset",
+      "overlayOnly": "role of the overlay looks only: ink on the accent fill (shadcn --primary-foreground); the design language never sets it",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      },
+      "shadcn": "oklch(0.985 0 0)",
+      "shadcnDark": "oklch(0.205 0 0)"
+    },
+    {
+      "id": "dl.tintOn",
+      "kind": "token",
+      "var": "--dl-tint-on",
+      "classic": "unset",
+      "default": "unset",
+      "overlayOnly": "role of the overlay looks only: ink on the tint fill (shadcn --secondary-foreground / --accent-foreground); the design language never sets it",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      },
+      "shadcn": "oklch(0.205 0 0)",
+      "shadcnDark": "oklch(0.985 0 0)"
+    },
+    {
+      "id": "dl.input",
+      "kind": "token",
+      "var": "--dl-input",
+      "classic": "unset",
+      "default": "unset",
+      "overlayOnly": "role of the overlay looks only: control border (shadcn --input); the design language never sets it",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "id": "dl.inputFill",
+      "kind": "token",
+      "var": "--dl-input-fill",
+      "classic": "unset",
+      "default": "unset",
+      "overlayOnly": "role of the overlay looks only: control fill (shadcn bg-transparent, dark:bg-input/30); the design language never sets it",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      },
+      "shadcn": "transparent",
+      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+    },
+    {
       "id": "dl.ring",
       "kind": "token",
       "var": "--dl-ring",
@@ -2764,8 +2816,7 @@
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
       "cobrandVar": "--button-default-background-color",
-      "shadcn": "transparent",
-      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+      "shadcn": "var(--dl-input-fill)"
     },
     {
       "id": "modal.footerSecondaryHoverFill",
@@ -2788,8 +2839,7 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "modal.footerSecondaryHoverBorderColor",
@@ -2800,8 +2850,7 @@
       "source": {
         "file": "src/core/Modal/ModalFooter/ModalFooter.scss"
       },
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "modal.footerSecondaryColor",
@@ -3961,8 +4010,7 @@
           "property": "color"
         }
       ],
-      "shadcn": "oklch(0.985 0 0)",
-      "shadcnDark": "oklch(0.205 0 0)"
+      "shadcn": "var(--dl-accent-on)"
     },
     {
       "id": "statusBadge.gap",
@@ -4184,8 +4232,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-text-color",
-      "shadcn": "oklch(0.985 0 0)",
-      "shadcnDark": "oklch(0.205 0 0)"
+      "shadcn": "var(--dl-accent-on)"
     },
     {
       "id": "button.primaryHoverInk",
@@ -4197,8 +4244,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-primary-hover-text-color",
-      "shadcn": "oklch(0.985 0 0)",
-      "shadcnDark": "oklch(0.205 0 0)"
+      "shadcn": "var(--dl-accent-on)"
     },
     {
       "id": "button.outlineFill",
@@ -4210,8 +4256,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-background-color",
-      "shadcn": "transparent",
-      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+      "shadcn": "var(--dl-input-fill)"
     },
     {
       "id": "button.outlineHoverFill",
@@ -4236,8 +4281,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-text-color",
-      "shadcn": "oklch(0.205 0 0)",
-      "shadcnDark": "oklch(0.985 0 0)"
+      "shadcn": "var(--dl-tint-on)"
     },
     {
       "id": "button.outlineHoverInk",
@@ -4249,8 +4293,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-hover-text-color",
-      "shadcn": "oklch(0.205 0 0)",
-      "shadcnDark": "oklch(0.985 0 0)"
+      "shadcn": "var(--dl-tint-on)"
     },
     {
       "id": "button.outlineBorder",
@@ -4262,8 +4305,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-border-color",
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "button.outlineHoverBorder",
@@ -4275,8 +4317,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-secondary-hover-border-color",
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "button.outlineFocusBorder",
@@ -4340,8 +4381,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--button-muted-text-color",
-      "shadcn": "oklch(0.205 0 0)",
-      "shadcnDark": "oklch(0.985 0 0)"
+      "shadcn": "var(--dl-tint-on)"
     },
     {
       "id": "button.linkInk",
@@ -4377,8 +4417,7 @@
         "file": "src/core/Button/Button.module.scss"
       },
       "cobrandVar": "--fn-fg",
-      "shadcn": "oklch(0.205 0 0)",
-      "shadcnDark": "oklch(0.985 0 0)"
+      "shadcn": "var(--dl-tint-on)"
     },
     {
       "id": "button.ghostHoverFill",
@@ -5920,8 +5959,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "checkBox.radius",
@@ -5954,8 +5992,7 @@
         "file": "src/core/CheckBox/CheckBox.scss"
       },
       "cobrandVar": "--fn-brd-gl",
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "slider.railFill",
@@ -6393,8 +6430,7 @@
         "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
       },
       "cobrandVar": "--button-muted-inverted-on-dark-text-color",
-      "shadcn": "oklch(0.205 0 0)",
-      "shadcnDark": "oklch(0.985 0 0)"
+      "shadcn": "var(--dl-tint-on)"
     },
     {
       "id": "toggleButtonGroup.selectedWeight",
@@ -6782,8 +6818,7 @@
       "source": {
         "file": "src/core/DatePicker/DateCalendar.scss"
       },
-      "shadcn": "oklch(0.985 0 0)",
-      "shadcnDark": "oklch(0.205 0 0)",
+      "shadcn": "var(--dl-accent-on)",
       "darkFixed": "The existing design-language calendar uses white against its fixed blue selected fill."
     },
     {
@@ -6837,8 +6872,7 @@
           "property": "background"
         }
       ],
-      "shadcn": "transparent",
-      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+      "shadcn": "var(--dl-input-fill)"
     },
     {
       "id": "field.hoverFill",
@@ -6857,8 +6891,7 @@
           "property": "background"
         }
       ],
-      "shadcn": "transparent",
-      "shadcnDark": "oklch(1 0 0 / 4.5%)"
+      "shadcn": "var(--dl-input-fill)"
     },
     {
       "id": "field.shadow",
@@ -6934,8 +6967,7 @@
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
-      "shadcn": "oklch(0.922 0 0)",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)"
     },
     {
       "id": "field.hoverBorderColor",
@@ -7300,9 +7332,8 @@
       "source": {
         "file": "src/core/RadioButton/RadioButton.scss"
       },
-      "shadcn": "oklch(0.922 0 0)",
-      "cobrandVar": "--fn-brd-gl",
-      "shadcnDark": "oklch(1 0 0 / 15%)"
+      "shadcn": "var(--dl-input)",
+      "cobrandVar": "--fn-brd-gl"
     },
     {
       "id": "radioButton.checkedBorder",

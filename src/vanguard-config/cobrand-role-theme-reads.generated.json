@@ -274,6 +274,7 @@
       "default": {
         "--dl-accent": [],
         "--dl-accent-fallback": [],
+        "--dl-accent-on": [],
         "--dl-accent-rgb": [],
         "--dl-accent-soft": [],
         "--dl-accent-strong": [],
@@ -341,6 +342,8 @@
           "--ado-highlight-strong"
         ],
         "--dl-hi-strong-fallback": [],
+        "--dl-input": [],
+        "--dl-input-fill": [],
         "--dl-line": [],
         "--dl-line-fallback": [],
         "--dl-loader-overlay-color": [],
@@ -446,6 +449,7 @@
         "--dl-surface-variant": [],
         "--dl-tint": [],
         "--dl-tint-hov": [],
+        "--dl-tint-on": [],
         "--dl-veil": [],
         "--dl-warn-fg": [],
         "--dl-warn-soft": [

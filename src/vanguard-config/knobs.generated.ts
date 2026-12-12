@@ -103,6 +103,10 @@ export type VanguardKnobId =
   | 'dl.shDark'
   | 'dl.ringGap'
   | 'dl.ringColor'
+  | 'dl.accentOn'
+  | 'dl.tintOn'
+  | 'dl.input'
+  | 'dl.inputFill'
   | 'dl.ring'
   | 'dl.ringDark'
   | 'dl.rXs'
@@ -733,6 +737,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'dl.shDark': '--dl-sh-dark',
   'dl.ringGap': '--dl-ring-gap',
   'dl.ringColor': '--dl-ring-color',
+  'dl.accentOn': '--dl-accent-on',
+  'dl.tintOn': '--dl-tint-on',
+  'dl.input': '--dl-input',
+  'dl.inputFill': '--dl-input-fill',
   'dl.ring': '--dl-ring',
   'dl.ringDark': '--dl-ring-dark',
   'dl.rXs': '--dl-r-xs',

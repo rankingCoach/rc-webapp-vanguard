@@ -6,6 +6,7 @@ import {
   BASELINE,
   knobValue,
   LAYERS,
+  REGISTRY,
   readRegistry,
   renderAll,
   switchSelectors,
@@ -31,6 +32,8 @@ type Knob = {
   shadcn?: string;
   /** Why a knob sets nothing in any look: a consumer override hook only (review 4.5). */
   consumerOnly?: string;
+  /** A role only overlay looks set (G19): unset in classic and the design language, anchored in the registry. */
+  overlayOnly?: string;
   source: { file: string; match?: string };
 };
 
@@ -101,7 +104,11 @@ describe('knob registry', () => {
       expect(ns, `${k.var} must start with one of ${namespaces.map(([p]) => p)}`).toBeDefined();
       // named namespaces (--vgk-) derive the name from the id; others (--dl-) keep the existing name
       if (ns![1].named) expect(k.var).toBe(`${ns![0]}${kebab(k.id)}`);
-      if (k.classic === UNSET) {
+      if (k.overlayOnly !== undefined) {
+        // no Sass declaration: the registry overlay column is its only source
+        expect(k.source.file).toBe(REGISTRY);
+        expect([k.classic, k.default, typeof k.shadcn]).toEqual([UNSET, UNSET, 'string']);
+      } else if (k.classic === UNSET) {
         expect(ns![1].named, 'only existing names (--dl-*) may be unset in classic').toBe(false);
         expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
       } else {
@@ -230,7 +237,9 @@ describe('knob registry', () => {
       { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
     ).css;
     const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()] as const);
-    const knobbed = knobs.filter((k) => k.var?.startsWith('--dl-')).map((k) => [k.var, knobValue(k)]);
+    const knobbed = knobs
+      .filter((k) => k.var?.startsWith('--dl-') && k.overlayOnly === undefined)
+      .map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
     expect(knobbed.length).toBe(116);
 
@@ -315,7 +324,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 116 --dl-* tokens only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 116 --dl-* tokens (+ 4 overlay-only roles) only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
@@ -323,7 +332,7 @@ describe('switch selectors', () => {
       const css = read(rel);
       expect(css).toContain('@layer vanguard.defaults {\n  body[data-design-language] {\n    --dl-accent: ');
       // distinct names: a channel pair also declares its dark triplet in a scheme-scoped rule
-      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(116);
+      expect(new Set(css.match(/^ {4}--dl-[\w-]+/gm)).size).toBe(120);
       expect(css).not.toContain('vanguard.preset {');
     }
   });
