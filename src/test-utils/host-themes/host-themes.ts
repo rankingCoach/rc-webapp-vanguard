@@ -1,3 +1,5 @@
+import directChannel from '../../../.storybook/rc-themes/direct-channel.css?raw';
+import directChannelDark from '../../../.storybook/rc-themes/direct-channel-dark.css?raw';
 import { type ContrastOptions, type ContrastReading, readContrast } from '../contrast';
 
 /**
@@ -9,9 +11,9 @@ import { type ContrastOptions, type ContrastReading, readContrast } from '../con
  * - directChannelShipped: rc-webapp's Direct Channel theme as it ships ($generateDark: false); theming.css disabled.
  * - directChannelDarkEnabled: the same theme with $generateDark: true (light-dark() tokens, [data-color-scheme]).
  *
- * The two Direct Channel sheets are compiled from rc-webapp's read-only sources into ./generated/ (never committed)
- * by compile-host-themes.mjs. Without them those modes throw HostThemeUnavailableError, or are left out with
- * `skipUnavailable`. The colour scheme is switched like the Storybook toolbar does (root color-scheme +
+ * The Direct Channel sheets are the tracked rc-webapp compiles the Storybook "Host theme" toolbar also shows
+ * (.storybook/rc-themes/, refreshed by scripts/refresh-rc-themes.mjs). A sheet picked in that toolbar is switched off
+ * while the runner measures. The colour scheme is switched like the Storybook toolbar does (root color-scheme +
  * data-color-scheme); body[data-design-language] stays as the story set it.
  */
 type ColorScheme = 'light' | 'dark';
@@ -29,21 +31,15 @@ export class HostThemeUnavailableError extends Error {
   override name = 'HostThemeUnavailableError';
 }
 
-// Keys keep the './' prefix only for a plain folder name (a dot-folder came back as '.generated/…' and missed).
-// The spec project (jsdom) blanks CSS content, so availability is the key, and an empty sheet throws at run time.
-const generated = import.meta.glob<string>('./generated/*.css', { query: '?raw', import: 'default', eager: true });
+/** Which .storybook/rc-themes/<id>.css each rc host theme measures. */
+export const HOST_THEME_SOURCES = {
+  directChannelShipped: 'direct-channel',
+  directChannelDarkEnabled: 'direct-channel-dark',
+} as const;
 const hostSheets: Partial<Record<HostTheme, string>> = {
-  directChannelShipped: generated['./generated/direct-channel-shipped.css'],
-  directChannelDarkEnabled: generated['./generated/direct-channel-dark-enabled.css'],
+  directChannelShipped: directChannel,
+  directChannelDarkEnabled: directChannelDark,
 };
-const needsSheet = (theme: HostTheme) => theme === 'directChannelShipped' || theme === 'directChannelDarkEnabled';
-
-/** Which host themes this checkout can run (the Direct Channel ones need the compiled sheets). */
-export const availableHostThemes = (): HostTheme[] =>
-  HOST_THEMES.filter((theme) => !needsSheet(theme) || hostSheets[theme] !== undefined);
-
-const COMPILE_HINT =
-  'Compile them: HOST_THEME_SASS=<sass >= 1.79 package dir> node src/test-utils/host-themes/compile-host-themes.mjs <rc-webapp>/html/theming';
 
 const storybookThemeSheets = () =>
   Array.from(document.styleSheets).filter(
@@ -55,18 +51,13 @@ const storybookThemeSheets = () =>
 export type HostThemeOptions = {
   themes?: readonly HostTheme[];
   schemes?: readonly ColorScheme[];
-  /** Leave out themes whose sheet was not compiled instead of throwing. */
-  skipUnavailable?: boolean;
 };
 
 export const readHostThemes = <T>(
   read: () => T,
-  { themes = HOST_THEMES, schemes = ['light', 'dark'], skipUnavailable = false }: HostThemeOptions = {},
+  { themes = HOST_THEMES, schemes = ['light', 'dark'] }: HostThemeOptions = {},
 ): Partial<Record<HostThemeKey, T>> => {
-  const missing = themes.filter((theme) => needsSheet(theme) && hostSheets[theme] === undefined);
-  if (missing.length && !skipUnavailable) {
-    throw new HostThemeUnavailableError(`No compiled sheet for ${missing.join(', ')}. ${COMPILE_HINT}`);
-  }
+  // The spec project (jsdom) blanks CSS content: measuring there would silently measure no host theme.
   const empty = themes.filter((theme) => hostSheets[theme] === '');
   if (empty.length)
     throw new HostThemeUnavailableError(`The sheet for ${empty.join(', ')} loaded empty (not a browser run?)`);
@@ -80,12 +71,14 @@ export const readHostThemes = <T>(
     );
   }
   const previouslyDisabled = sheets.map((sheet) => sheet.disabled);
+  const toolbarTheme = document.querySelector<HTMLStyleElement>('style[data-rc-host-theme]');
+  const toolbarMedia = toolbarTheme?.getAttribute('media') ?? null;
+  toolbarTheme?.setAttribute('media', 'not all');
   const host = document.createElement('style');
   host.setAttribute('data-host-theme', '');
   const results: Partial<Record<HostThemeKey, T>> = {};
   try {
     for (const theme of themes) {
-      if (missing.includes(theme)) continue;
       for (const sheet of sheets) sheet.disabled = theme !== 'storybook';
       host.textContent = hostSheets[theme] ?? '';
       if (host.textContent) document.head.append(host);
@@ -106,6 +99,8 @@ export const readHostThemes = <T>(
     sheets.forEach((sheet, index) => {
       sheet.disabled = previouslyDisabled[index];
     });
+    if (toolbarMedia === null) toolbarTheme?.removeAttribute('media');
+    else toolbarTheme?.setAttribute('media', toolbarMedia);
     if (previousScheme === null) root.removeAttribute('data-color-scheme');
     else root.setAttribute('data-color-scheme', previousScheme);
     root.style.colorScheme = previousColorScheme;

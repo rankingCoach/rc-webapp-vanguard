@@ -1,13 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { expect, within } from 'storybook/test';
 import { ContrastVerdictError, contrastRatio, readContrast, toSrgb } from './contrast';
-import {
-  availableHostThemes,
-  HOST_THEMES,
-  HostThemeUnavailableError,
-  readContrastInHostThemes,
-  readHostThemes,
-} from './host-themes/host-themes';
+import { HOST_THEMES, readContrastInHostThemes, readHostThemes } from './host-themes/host-themes';
 import { withoutStorybookTheme } from './storybook-preset-styles';
 
 /** Self-tests for the contrast helper and the host-theme runner (test utils only; no component is measured). */
@@ -207,30 +201,22 @@ export const HostThemeRunner = {
       disabled: Array.from(document.styleSheets).map((sheet) => sheet.disabled),
       ink: getComputedStyle(element).color,
     };
-    const compiled = availableHostThemes().length === HOST_THEMES.length;
-    if (!compiled) {
-      // A checkout without the compiled rc sheets says how to get them instead of measuring less.
-      expect(() => readHostThemes(() => 0)).toThrow(HostThemeUnavailableError);
-      expect(() => readHostThemes(() => 0)).toThrow(/compile-host-themes\.mjs/);
-    }
-    const ink = readHostThemes(() => getComputedStyle(element).color, { skipUnavailable: true });
-    expect(Object.keys(ink)).toEqual(availableHostThemes().flatMap((theme) => [`${theme}Light`, `${theme}Dark`]));
-    if (compiled) {
-      // Direct Channel ships without dark tokens; the dark-enabled build flips --fn-fg with the scheme.
-      expect(ink.directChannelShippedLight).toBe('rgb(38, 51, 73)');
-      expect(ink.directChannelShippedDark).toBe('rgb(38, 51, 73)');
-      expect(ink.directChannelDarkEnabledLight).toBe('rgb(38, 51, 73)');
-      expect(ink.directChannelDarkEnabledDark).toBe('rgb(246, 249, 252)');
-      const fills = readHostThemes(
-        () => getComputedStyle(canvasElement.querySelector('[data-testid="hosted-outer"]')!).backgroundColor,
-      );
-      expect(fills.directChannelShippedLight).toBe('rgb(221, 240, 245)');
-      expect(fills.storybookLight).not.toBe(fills.directChannelShippedLight);
-      const readings = readContrastInHostThemes(element);
-      expect(Object.keys(readings)).toHaveLength(HOST_THEMES.length * 2);
-      for (const reading of Object.values(readings)) expect(reading.ratio).toBeGreaterThanOrEqual(1);
-      expect(readings.directChannelDarkEnabledDark!.text).toBe('rgb(246, 249, 252)');
-    }
+    const ink = readHostThemes(() => getComputedStyle(element).color);
+    expect(Object.keys(ink)).toEqual(HOST_THEMES.flatMap((theme) => [`${theme}Light`, `${theme}Dark`]));
+    // Direct Channel ships without dark tokens; the dark-enabled build flips --fn-fg with the scheme.
+    expect(ink.directChannelShippedLight).toBe('rgb(38, 51, 73)');
+    expect(ink.directChannelShippedDark).toBe('rgb(38, 51, 73)');
+    expect(ink.directChannelDarkEnabledLight).toBe('rgb(38, 51, 73)');
+    expect(ink.directChannelDarkEnabledDark).toBe('rgb(246, 249, 252)');
+    const fills = readHostThemes(
+      () => getComputedStyle(canvasElement.querySelector('[data-testid="hosted-outer"]')!).backgroundColor,
+    );
+    expect(fills.directChannelShippedLight).toBe('rgb(221, 240, 245)');
+    expect(fills.storybookLight).not.toBe(fills.directChannelShippedLight);
+    const readings = readContrastInHostThemes(element);
+    expect(Object.keys(readings)).toHaveLength(HOST_THEMES.length * 2);
+    for (const reading of Object.values(readings)) expect(reading.ratio).toBeGreaterThanOrEqual(1);
+    expect(readings.directChannelDarkEnabledDark!.text).toBe('rgb(246, 249, 252)');
     // Errors name the mode they happened in.
     expect(() =>
       readHostThemes(

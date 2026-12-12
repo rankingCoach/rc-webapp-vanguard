@@ -45,21 +45,10 @@ Each theme runs in light and dark (root `color-scheme` + `data-color-scheme`, as
 them); `body[data-design-language]` stays as the story set it, so combine with `readPresetStyles` inside `read` for
 looks. Everything (sheets, scheme, injected style) is restored afterwards; an error is prefixed with its mode.
 
-## The Direct Channel sheets (not in git)
+## The rc sheets
 
-They are compiled from rc-webapp's read-only theme sources into `src/test-utils/host-themes/generated/`, which
-ignores itself:
-
-```sh
-HOST_THEME_SASS=<dir of a sass >= 1.79 package> \
-  node src/test-utils/host-themes/compile-host-themes.mjs <rc-webapp>/html/theming
-```
-
-rc's theme needs Dart Sass >= 1.79 (`color.to-space`); this repo pins 1.62, so point `HOST_THEME_SASS` at
-rc-webapp's `node_modules/sass` (1.79.6) or the `sass@1.97.3` that `npm exec` caches (what C1's audit uses). Same
-inputs as `inventory/c1-shadcn-audit/audit.py`. Without the sheets, the two Direct Channel themes throw
-`HostThemeUnavailableError` with this command; `{ skipUnavailable: true }` leaves them out and
-`availableHostThemes()` lists what this checkout can run.
-
-The tracked `theming/direct-channel/direct-channel.min.css` is **not** used: it is not today's Direct Channel
-(`--p100: #f1f9ff`, the stock Storybook tint, against `#ddf0f5` compiled from rc-webapp).
+The Direct Channel themes are the tracked rc-webapp compiles in `.storybook/rc-themes/` that the Storybook
+**Host theme** toolbar also offers (`direct-channel`, `direct-channel-dark`); refresh them with
+`scripts/refresh-rc-themes.mjs` (see the README). A sheet picked in that toolbar is switched off while the runner
+measures. In the spec project (jsdom) CSS content is blank, so the runner throws `HostThemeUnavailableError` there
+instead of measuring nothing.
