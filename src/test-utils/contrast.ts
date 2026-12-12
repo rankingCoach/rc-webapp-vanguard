@@ -36,6 +36,11 @@ export class ContrastVerdictError extends Error {
   override name = 'ContrastVerdictError';
 }
 
+/** Paint outside the DOM ancestor chain (a pseudo-element, a positioned layer) sits behind or over the text. */
+export class ContrastLayerError extends ContrastVerdictError {
+  override name = 'ContrastLayerError';
+}
+
 const describe = (node: Element) => {
   const id = node.id ? `#${node.id}` : '';
   const testId = node.getAttribute('data-testid');

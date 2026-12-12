@@ -1,7 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { expect, within } from 'storybook/test';
-import { ContrastVerdictError, contrastRatio, readContrast, toSrgb } from './contrast';
-import { HOST_THEMES, readContrastInHostThemes, readHostThemes } from './host-themes/host-themes';
+import { applyHostTheme, DEFAULT_HOST_THEME } from '../../.storybook/rc-host-theme';
+import { ContrastLayerError, ContrastVerdictError, contrastRatio, readContrast, toSrgb } from './contrast';
+import { readContrastOrGlyphs } from './contrast-glyphs';
+import {
+  HOST_THEMES,
+  HostThemeUnavailableError,
+  readContrastInHostThemes,
+  readHostThemes,
+} from './host-themes/host-themes';
 import { withoutStorybookTheme } from './storybook-preset-styles';
 
 /** Self-tests for the contrast helper and the host-theme runner (test utils only; no component is measured). */
@@ -232,5 +239,91 @@ export const HostThemeRunner = {
     expect(Array.from(document.styleSheets).map((sheet) => sheet.disabled)).toEqual(before.disabled);
     expect(document.querySelector('style[data-host-theme]')).toBeNull();
     expect(getComputedStyle(element).color).toBe(before.ink);
+  },
+};
+
+// Review 48 F5: paint the helper cannot composite must never certify. A pseudo-element or a positioned element
+// painting behind (or over) the text declines the DOM verdict; the async reader then measures the rendered glyphs.
+const layerFixtures = `
+  [data-testid="pseudo-backing-outer"] { position: relative; isolation: isolate; background: #fff; }
+  [data-testid="pseudo-backing-outer"]::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #000; }
+  [data-testid="pseudo-text"]::before { content: '• '; }
+`;
+
+export const PaintLayersOutsideTheChain = {
+  render: () => (
+    <>
+      <style>{layerFixtures}</style>
+      <Swatch id="pseudo-backing" style={{ color: '#000' }} />
+      <div style={{ position: 'relative', background: '#fff', padding: 4 }}>
+        <div style={{ position: 'absolute', inset: 0, background: '#000' }} />
+        <span data-testid="sibling-backing" style={{ position: 'relative', color: '#000', padding: 4 }}>
+          Aa
+        </span>
+      </div>
+      <Swatch id="pseudo-text" style={{ color: '#000', background: '#fff' }} />
+    </>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement);
+    const pseudo = canvas.getByTestId('pseudo-backing');
+    const sibling = canvas.getByTestId('sibling-backing');
+    // Black on the black ::before is invisible: no 21:1 from the white ancestor.
+    expect(() => readContrast(pseudo)).toThrow(ContrastLayerError);
+    expect(() => readContrast(pseudo)).toThrow(/pseudo-backing-outer"?>?::before paints/);
+    expect(() => readContrast(sibling)).toThrow(ContrastLayerError);
+    // A text-only pseudo-element paints no backing and keeps the DOM verdict.
+    expect(readContrast(canvas.getByTestId('pseudo-text')).ratio).toBe(21);
+
+    const glyphs = await readContrastOrGlyphs(pseudo);
+    expect(glyphs.method).toBe('glyph');
+    expect(glyphs.ratio).toBeLessThan(1.5);
+    expect((await readContrastOrGlyphs(sibling)).ratio).toBeLessThan(1.5);
+    expect(await readContrastOrGlyphs(canvas.getByTestId('pseudo-text'))).toMatchObject({ method: 'dom', ratio: 21 });
+  },
+};
+
+// Review 48 F4: with an rc theme picked in the toolbar (stock sheet media="not all"), the stock pass must still
+// measure the stock theme, and must refuse to report when the stock theme is not actually applied.
+const rcThemeCss = import.meta.glob<string>('../../.storybook/rc-themes/*.css', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+export const StockPassUnderToolbarTheme = {
+  render: () => <Swatch id="toolbar" style={{ color: 'var(--fn-fg)' }} />,
+  play: async () => {
+    const root = document.documentElement;
+    const p100 = () => getComputedStyle(root).getPropertyValue('--p100').trim();
+    const stockP100 = p100();
+    expect(stockP100).not.toBe('');
+    const stockMedia = () =>
+      Array.from(document.querySelectorAll('style[data-vite-dev-id]'))
+        .filter((style) => (style.getAttribute('data-vite-dev-id') ?? '').includes('/.storybook/theming.css'))
+        .map((style) => style.getAttribute('media'));
+    try {
+      applyHostTheme('direct-channel', rcThemeCss['../../.storybook/rc-themes/direct-channel.css']);
+      expect(stockMedia().every((media) => media === 'not all')).toBe(true);
+      const reads = readHostThemes(p100, { themes: ['storybook', 'hostless'], schemes: ['light'] });
+      expect(reads.storybookLight).toBe(stockP100);
+      // The toolbar state comes back as it was.
+      expect(stockMedia().every((media) => media === 'not all')).toBe(true);
+      expect(document.querySelector('style[data-rc-host-theme]')?.getAttribute('media') ?? null).toBeNull();
+    } finally {
+      applyHostTheme(DEFAULT_HOST_THEME, undefined);
+    }
+
+    // A stock pass whose stock tokens do not reach the page is refused, not reported.
+    const mask = document.createElement('style');
+    mask.textContent = ':root { --p100: initial !important; }';
+    document.head.append(mask);
+    try {
+      expect(() => readHostThemes(p100, { themes: ['storybook'], schemes: ['light'] })).toThrow(
+        HostThemeUnavailableError,
+      );
+    } finally {
+      mask.remove();
+    }
   },
 };
