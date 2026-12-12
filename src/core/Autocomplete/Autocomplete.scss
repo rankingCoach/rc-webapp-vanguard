@@ -114,6 +114,9 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .MuiAutocomplete-paper:where([data-vg-core]) {
+  // Default-look paper: no MUI elevation overlay unless a host sets one. Kept here, not in Autocomplete.compat.scss: the
+  // compat block holds MUI's own rules only (D15), and this selector in both put a compat rule before the marker.
+  background-image: var(--Paper-overlay, none);
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
   border-radius: var(--dl-r-md);
   box-shadow: var(--dl-sh-pop);
