@@ -1,0 +1,235 @@
+@use "@styles/spacings" as *;
+@use "@styles/media-mixins" as *;
+@use "@styles/design-language" as dl;
+
+.message-container {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant, #f2f5f9));
+  padding: $x2 $x4;
+  align-items: center;
+  gap: $x0_5 + $x0_25;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+  @include media("<mobile") {
+    display: flex;
+    flex-direction: column;
+    gap: $x1;
+  }
+}
+
+.message {
+  // Mirror the email's MJML logo rule without accepting stored style sheets.
+  :global(.logo-img) img {
+    margin-bottom: -$x5;
+  }
+
+  background-color: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  border-radius: $x1;
+  display: flex;
+  flex-direction: column;
+  padding: $x2;
+  gap: $x0_25;
+  height: 100%;
+}
+
+.tone-selector-container {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+
+  .tone-selector {
+    width: 261px;
+  }
+}
+
+// Design language (SWP-53 note 2): the tone row, then the form and the e-mail side by side (one column below 768 px,
+// where the segment shows one of them)
+.design-language-body {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.tone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x2;
+
+  @include media("<mobile") {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+}
+
+.tone-label {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: var(--fn-fg, var(--dl-fg, CanvasText)) !important;
+}
+
+.tone-select {
+  width: 260px;
+
+  @include media("<mobile") {
+    width: 100%;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: $x3;
+
+  @include media("<mobile") {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.phone-hidden {
+  @include media("<mobile") {
+    display: none !important;
+  }
+}
+
+.segment {
+  display: none;
+
+  @media (max-width: 767px) {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: $x0_25;
+    padding: $x0_5;
+    border-radius: 999px;
+    @include dl.design-language {
+      border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, 999px));
+    }
+    background: var(--dl-tint, rgba(80, 101, 134, 0.08));
+  }
+}
+
+.option {
+  min-height: $x4;
+  padding: 0 $x2;
+  border: 0;
+  border-radius: 999px;
+  @include dl.design-language {
+    border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, 999px));
+  }
+  background: transparent;
+  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText));
+  cursor: pointer;
+
+  :global(.rc-text) {
+    font-size: 13px !important;
+    line-height: 18px !important;
+    font-weight: 600 !important;
+    color: inherit !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--dl-ring-color, Highlight);
+    outline-offset: 2px;
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+.selected {
+  background: var(--dl-selected, #ddf0f5);
+  color: var(--dl-selected-fg, #00495d);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+  padding: 20px;
+  border-radius: $x2;
+  background: var(--fn-bg-var, var(--dl-surface-variant, #f2f5f9));
+}
+
+.overline {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fn-fg-light, var(--dl-fg-muted, GrayText)) !important;
+}
+
+// The e-mail in its own look; the template's logo rule as in the classic preview
+.email {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_25;
+  padding: $x2;
+  border-radius: $x1_5;
+  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  box-shadow: var(--dl-sh-card, none);
+  overflow: hidden;
+
+  :global(.logo-img) img {
+    margin-bottom: -$x5;
+  }
+}
+
+.loading {
+  gap: $x1_5;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  padding: $x1 $x3 $x3;
+
+  :global(button.material-ripple) {
+    --padding-y: 0.75rem;
+    --padding-x: 1rem;
+    --text-size: 0.875rem;
+    min-height: $x5;
+  }
+}
+
+.start {
+  display: flex;
+  gap: $x1;
+  margin-right: auto;
+}
+
+.end {
+  display: flex;
+  justify-content: flex-end;
+  gap: $x1;
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  .actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: $x1 $x2 $x2;
+
+    :global(button.material-ripple) {
+      --padding-y: 1rem;
+      width: 100%;
+      min-height: $x6;
+    }
+
+    :global([class*="button-container_"]) {
+      width: 100%;
+    }
+  }
+
+  .start,
+  .end {
+    flex-direction: column-reverse;
+    margin: 0;
+  }
+}
