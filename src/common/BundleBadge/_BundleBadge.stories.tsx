@@ -1,3 +1,4 @@
+import { expectActionContrast } from '@test-utils/storybook-action-contrast';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import styles from './BundleBadge.module.scss';
@@ -78,5 +79,15 @@ export const HostlessBadgePaint: Story = {
     expect(rest.shadcnLight.inner).not.toBe(rest.shadcnDark.inner);
     expect(rest.shadcnLight.headlineInk).toBe('oklch(0.205 0 0)');
     expect(rest.shadcnDark.headlineInk).toBe('oklch(0.922 0 0)');
+  },
+};
+
+export const InteractionContrast: Story = {
+  ...BundleBadgeStory,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
+    const label = within(button).getByText('Learn more');
+    await expectActionContrast(canvasElement, button, label);
   },
 };

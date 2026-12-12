@@ -23,10 +23,14 @@
 
 
 body[data-design-language]:where([data-design-language='shadcn']) .cta {
-  background: var(--fn-bg, var(--dl-background)) !important;
+  background: var(--fn-bg-surface, var(--dl-background)) !important;
 
-  &:hover {
-    background: var(--i100, var(--dl-tint)) !important;
-    color: var(--fn-fg-cta, var(--dl-accent-strong)) !important;
+  &:is(:hover, :active) {
+    background: color-mix(in srgb, var(--i100, var(--dl-tint)) 12%, transparent) !important;
+    color: var(--fn-fg, var(--dl-fg)) !important;
+
+    &.defaultInteractionInk :global([data-slot='text']) {
+      color: inherit !important;
+    }
   }
 }

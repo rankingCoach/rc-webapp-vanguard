@@ -1,3 +1,4 @@
+import { classNames } from '@helpers/classNames';
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { FontWeights, TextTypes } from '@vanguard/Text/Text';
@@ -15,7 +16,7 @@ export const ActionButton = (props: ActionButtonProps) => {
   return (
     <Button
       testId={`${testId}_Button`}
-      className={styles.cta}
+      className={classNames(styles.cta, props.hoverColor === undefined ? styles.defaultInteractionInk : undefined)}
       iconLeft={icon ?? IconNames.add}
       iconLargeOnHover={true}
       iconColor={disabled ? '--n300' : '--p400'}
