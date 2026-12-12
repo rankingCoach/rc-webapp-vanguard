@@ -628,6 +628,19 @@
      line-height: var(--vgk-button-label-line-height, calc(var(--label-height) + 7px));
    }
 
+   &:is(.button-primary, .button-shimmer, .button-muted).inverted {
+     // Inverted controls keep a light fill in both schemes.
+     --vanguard-button-light-surface-ink: var(--vgk-button-inverted-ink, currentColor);
+
+     &:is(.button-primary, .button-shimmer) {
+       --inverted-base: var(--ado-base, var(--vanguard-button-light-surface-ink));
+     }
+
+     &.button-muted.on-dark {
+       --muted-fg: var(--button-muted-inverted-on-dark-text-color, var(--vanguard-button-light-surface-ink));
+     }
+   }
+
    &.button-primary:where(:not(.inverted, :disabled, .disabled)) {
      background-color: var(--button-primary-background-color, var(--vgk-button-primary-fill, transparent));
      --vanguard-button-shadcn-border-color: var(--button-primary-border-color, transparent);

@@ -148,6 +148,11 @@ export type VanguardKnobId =
   | 'drawer.paperWidth'
   | 'drawer.paperMaxWidth'
   | 'drawer.headerPadding'
+  | 'drawer.headerGap'
+  | 'drawer.titleSize'
+  | 'drawer.titleLineHeight'
+  | 'drawer.titleWeight'
+  | 'drawer.descriptionLineHeight'
   | 'drawer.paperShadow'
   | 'drawer.veil'
   | 'drawer.emptyCloseDisplay'
@@ -366,6 +371,7 @@ export type VanguardKnobId =
   | 'button.primaryFill'
   | 'button.primaryHoverFill'
   | 'button.primaryInk'
+  | 'button.invertedInk'
   | 'button.primaryHoverInk'
   | 'button.outlineFill'
   | 'button.outlineHoverFill'
@@ -801,6 +807,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.paperWidth': '--vgk-drawer-paper-width',
   'drawer.paperMaxWidth': '--vgk-drawer-paper-max-width',
   'drawer.headerPadding': '--vgk-drawer-header-padding',
+  'drawer.headerGap': '--vgk-drawer-header-gap',
+  'drawer.titleSize': '--vgk-drawer-title-size',
+  'drawer.titleLineHeight': '--vgk-drawer-title-line-height',
+  'drawer.titleWeight': '--vgk-drawer-title-weight',
+  'drawer.descriptionLineHeight': '--vgk-drawer-description-line-height',
   'drawer.paperShadow': '--vgk-drawer-paper-shadow',
   'drawer.veil': '--vgk-drawer-veil',
   'drawer.emptyCloseDisplay': '--vgk-drawer-empty-close-display',
@@ -1017,6 +1028,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.primaryFill': '--vgk-button-primary-fill',
   'button.primaryHoverFill': '--vgk-button-primary-hover-fill',
   'button.primaryInk': '--vgk-button-primary-ink',
+  'button.invertedInk': '--vgk-button-inverted-ink',
   'button.primaryHoverInk': '--vgk-button-primary-hover-ink',
   'button.outlineFill': '--vgk-button-outline-fill',
   'button.outlineHoverFill': '--vgk-button-outline-hover-fill',

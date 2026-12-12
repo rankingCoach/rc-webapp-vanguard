@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
-import { expect, waitFor } from 'storybook/test';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import type { CSSProperties } from 'react';
 import { AnchorTypes, Drawer } from './Drawer';
@@ -90,5 +90,38 @@ export const PresetInnerEdge: Story = {
     }
     expect(observed.shadcnLight).toEqual(preset('oklch(0.922 0 0)'));
     expect(observed.shadcnDark).toEqual(preset('oklch(1 0 0 / 0.1)'));
+  },
+};
+
+export const HostlessSheetTitle: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ '--heading-typeface': 'monospace' } as CSSProperties}>
+      <Drawer open title="Sheet settings" description="Choose a preference.">Settings content</Drawer>
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole('heading', { name: 'Sheet settings' });
+    const description = canvas.getByText('Choose a preference.');
+    const header = title.closest('[data-slot="header"]')!;
+    const read = () => {
+      const heading = getComputedStyle(title);
+      const copy = getComputedStyle(description);
+      return {
+        title: [heading.fontSize, heading.lineHeight, heading.fontWeight, heading.fontFamily],
+        description: [copy.fontSize, copy.lineHeight, copy.color],
+        gap: getComputedStyle(header).gap,
+        padding: getComputedStyle(header.parentElement!).padding,
+      };
+    };
+    const observed = readPresetStyles(read);
+    expect(observed.designLanguageDark.title).toEqual(observed.designLanguageLight.title);
+    const expected = (ink: string) => ({
+      title: ['16px', '24px', '600', 'monospace'],
+      description: ['14px', '20px', ink], gap: '6px', padding: '16px',
+    });
+    expect(observed.shadcnLight).toEqual(expected('oklch(0.556 0 0)'));
+    expect(observed.shadcnDark).toEqual(expected('oklch(0.708 0 0)'));
   },
 };
