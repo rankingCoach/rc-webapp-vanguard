@@ -34,3 +34,11 @@
   color: var(--ado-shader-light-end-col2);
   --text-color: var(--ado-shader-light-end-col2);
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .stepNumber {
+  --mobile-step-ink: var(--ado-shader-light-end-col2, light-dark(var(--dl-ado-strong), var(--dl-data-third)));
+  --mobile-step-host-fill: rgba(var(--ado-shader-light-end-col2-rgb), 0.18);
+  background: var(--mobile-step-host-fill, color-mix(in srgb, var(--mobile-step-ink) 18%, transparent));
+  color: var(--mobile-step-ink);
+  --text-color: var(--mobile-step-ink);
+}

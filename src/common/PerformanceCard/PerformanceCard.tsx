@@ -94,7 +94,7 @@ export const PerformanceCard = (props: PerformanceCardProps) => {
           </Text>
           <div>
             <Text fontWeight={FontWeights.bold}>{shortLinkText}</Text>
-            <Text type={TextTypes.textHelp} color={'--p500'} translate={false}>
+            <Text type={TextTypes.textHelp} color={'var(--p500, var(--performance-short-link-ink))'} translate={false}>
               {shortLink}
             </Text>
           </div>

@@ -52,3 +52,11 @@
     border-radius: 0;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .card {
+  --performance-short-link-ink: var(--dl-accent);
+
+  &:where(:not(.inside-surface-card)) .top {
+    background: var(--fn-bg, var(--dl-background));
+  }
+}
