@@ -142,6 +142,11 @@ export const RULES = [
     props: {},
     handlers: [{ from: 'onClose', to: 'onOpenChange', args: ['event', 'details.reason'], open: true }],
   },
+  ...['AppBar', 'Toolbar', 'MenuItem'].map((component) => ({
+    component,
+    props: {},
+    handlers: [{ from: 'component', manual: 'remove the ignored root override and preserve any expression side effects' }],
+  })),
 ];
 
 /** Excluded by owner decision D8 (2026-12-11): ModalResponse callbacks stay. */
