@@ -33,3 +33,18 @@
   line-height: 24px;
 }
 
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .list-item-icon.selected {
+    border: $x0_25 solid var(--i400, var(--dl-accent));
+  }
+
+  .list-item-comming-soon {
+    color: var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg)));
+    background: var(--a1300, var(--dl-overlay-color));
+    box-shadow:
+      0 2px 4px -1px rc_transparent(--fn-shadow, 0.16, var(--dl-shadow-color)),
+      0 4px 5px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
+      0 1px 10px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color));
+  }
+}
