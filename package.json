@@ -1006,6 +1006,10 @@
       "types": "./dist/subpaths/common/PermissionNotice.d.ts",
       "import": "./dist/subpaths/common/PermissionNotice.js"
     },
+    "./common/PlacePermissionSelect": {
+      "types": "./dist/subpaths/common/PlacePermissionSelect.d.ts",
+      "import": "./dist/subpaths/common/PlacePermissionSelect.js"
+    },
     "./common/Portal": {
       "types": "./dist/subpaths/common/Portal.d.ts",
       "import": "./dist/subpaths/common/Portal.js"
