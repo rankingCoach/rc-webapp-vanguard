@@ -142,7 +142,7 @@ export const CalendarWeekdayGeometry: Story = {
         rowGap: firstWeek[0].getBoundingClientRect().top - weekdayRow.bottom,
       };
     };
-    const check = (daySize: number) => {
+    const check = (daySize: number, calendarPaddingTop: number) => {
       const geometry = readPresetStyles(() => ({
         ...readGeometry(),
         dayWidth: firstWeek[0].getBoundingClientRect().width,
@@ -152,15 +152,15 @@ export const CalendarWeekdayGeometry: Story = {
       ] as const) {
         expect.soft(dayWidth, `${mode}: day width`).toBe(daySize);
         expect.soft(columnError, `${mode}: weekday and date column center error`).toBeLessThan(1);
-        expect.soft(rowGap, `${mode}: gap below weekdays`).toBeCloseTo(0, 0);
+        expect.soft(rowGap, `${mode}: gap below weekdays equals calendar top padding`).toBeCloseTo(calendarPaddingTop, 0);
       }
     };
-    check(32);
+    check(32, 12);
 
     panel.style.setProperty('--vgk-date-calendar-day-size', '40px');
     panel.style.setProperty('--vgk-date-range-picker-calendar-padding', '5px 13px 9px 16px');
     try {
-      check(40);
+      check(40, 5);
     } finally {
       panel.style.removeProperty('--vgk-date-calendar-day-size');
       panel.style.removeProperty('--vgk-date-range-picker-calendar-padding');
@@ -231,7 +231,7 @@ export const HostlessCalendarPaint: Story = {
       width: 32, height: 32, rangeHeight: 32, endpointHeight: 32,
       endpointShape: [['32px', '32px', '8px'], ['32px', '32px', '8px']],
       panelShape: { borderRadius: '8px', borderTopWidth: '1px', padding: '0px' },
-      calendarInset: '0px 12px 12px',
+      calendarInset: '12px',
     };
     expect([calendar.shadcnDark, calendar.shadcnLight]).toEqual([
       { ...compact, surface: 'oklch(0.205 0 0)', dayInk: 'oklch(0.985 0 0)' },
