@@ -37,7 +37,7 @@ export const ListingServiceConnectionStatus = (props: ListingServiceConnectionSt
       <div
         data-slot={'listing-service-connection-status'}
         className={classNames(dFlex, alignItemsCenter, justifyContentBetween)}
-        style={hasBorderBottom ? { borderBottom: '1px solid var(--n100)' } : {}}
+        style={hasBorderBottom ? { borderBottom: '1px solid var(--n100, var(--listing-connection-line))' } : {}}
       >
         <div data-slot={'listing-service-connection-status-account'} className={classNames(dFlex, alignItemsCenter, pb2)}>
           {picture ? (
