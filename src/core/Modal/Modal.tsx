@@ -27,6 +27,8 @@ type Props = {
   'aria-label'?: string;
   /** Id of the visible title when the host owns the heading. */
   'aria-labelledby'?: string;
+  /** Set only when the host prevents interaction outside this dialog. Compact windows ignore it. */
+  'aria-modal'?: boolean;
   disableOutsideClick?: boolean;
   /**
    * Close handler owned by the modal. When provided, the modal renders its own
@@ -293,7 +295,7 @@ export const Modal = (props: Props) => {
     <div
       ref={modalElement}
       role="dialog"
-      aria-modal="true"
+      aria-modal={props['aria-modal'] && !isCompact && (!stacked || active) ? true : undefined}
       aria-labelledby={titleId}
       aria-label={titleId ? label : label || automaticName.label || translationService.get(props.title || 'Dialog').value}
       onClick={(e) => {
