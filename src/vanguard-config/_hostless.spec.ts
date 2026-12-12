@@ -724,7 +724,43 @@ const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INS
  * the same subject + property (higher specificity, or same specificity later in the same sheet) resolves.
  */
 /** A var() read in a product TSX inline style (inline style wins over every sheet rule: no override clears it). */
-type InlineRead = { file: string; prop: string; value: string; scope?: ClassScope };
+/** `via`: the component the colour prop paints through (ICON_PAINT); absent = a plain inline style. */
+type InlineRead = { file: string; prop: string; value: string; scope?: ClassScope; via?: 'Icon' | 'StyledSVG' };
+/**
+ * ICON_PAINT. StyledSVG writes its colour props as `--vg-svg-*` and StyledSVG.compat.scss paints with them. These names
+ * count as defined only because every writer is proven (VG_SVG_WRITERS) and the callers' values are read instead
+ * (Icon / StyledSVG reads, `via`). A sheet rule only counts as rescuing those reads when it does not rely on them.
+ */
+const VG_SVG_NAMES = [
+  '--vg-svg-fill',
+  '--vg-svg-hover-fill',
+  '--vg-svg-rect-fill',
+  '--vg-svg-size',
+  '--vg-svg-fill-opacity',
+  '--vg-svg-repeat',
+];
+const VG_SVG_WRITERS = ['src/core/SearchableSelect/SearchableSelect.tsx', 'src/core/StyledSVG/StyledSVG.tsx'];
+/** Files whose code names a `--vg-svg-*` property in a string (a write, setProperty, or a read: all count). */
+const vgSvgWriters = (files: { file: string; text: string }[]): string[] =>
+  files
+    .filter(({ file, text }) => {
+      if (!text.includes('--vg-svg-')) return false;
+      let found = false;
+      const visit = (n: ts.Node) => {
+        if (ts.isStringLiteralLike(n) && /^--vg-svg-/.test(n.text)) found = true;
+        if (!found) n.forEachChild(visit);
+      };
+      visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+      return found;
+    })
+    .map((f) => f.file)
+    .sort();
+/** The compat rule each `via` property must beat (StyledSVG.compat.scss, appended last: equal specificity loses). */
+const VG_SVG_BASE: Record<string, { spec: Spec; target: string; state: string[] }> = {
+  fill: { spec: [0, 1, 1], target: 'path', state: [] },
+  'hover-fill': { spec: [0, 2, 1], target: 'path', state: [':hover', '.hover'] },
+  'rect-fill': { spec: [0, 1, 1], target: 'rect', state: [] },
+};
 const debtOf = (
   sheets: Sheet[],
   defs: Map<string, Def[]>,
@@ -739,7 +775,15 @@ const debtOf = (
   const readerOf = (read: InlineRead) =>
     read.scope?.length ? `${read.file}\u0001${JSON.stringify(read.scope)}` : read.file;
   const scopes = new Map(inline.map((read) => [readerOf(read), read.scope ?? []]));
-  const missing = unresolved(defs, runtime, inherits, (reader) => scopes.get(reader) ?? []);
+  const scopeOf = (reader: string) => scopes.get(reader) ?? [];
+  const missing = unresolved(defs, new Set([...runtime, ...VG_SVG_NAMES]), inherits, scopeOf);
+  // a rescue must resolve without the --vg-svg-* names it would otherwise lean on
+  const missingBare = unresolved(
+    defs,
+    new Set([...runtime].filter((n) => !VG_SVG_NAMES.includes(n))),
+    inherits,
+    scopeOf,
+  );
   const entries = entriesOf(sheets);
   const resolving = new Map<string, Entry[]>();
   const reads: { entry: Entry; names: string[] }[] = [];
@@ -801,10 +845,55 @@ const debtOf = (
       rows.set(key, (rows.get(key) ?? 0) + 1);
     }
   }
+  // ICON_PAINT rescue: a default-look `fill` rule on the glyph's paths (rects) that beats the compat rule, whose every token
+  // the Icon / StyledSVG elements or the read's placed ancestors carry, and whose value resolves on its own.
+  const vgSvgRescued = (read: InlineRead): boolean => {
+    const base = VG_SVG_BASE[read.prop];
+    if (!read.via || !base) return false;
+    const known = new Set([
+      base.target,
+      'svg',
+      '.vg-styled-svg',
+      '.vg-styled-svg--size',
+      `.vg-styled-svg--${read.prop}`,
+      '[data-slot=styled-svg]',
+      ...base.state,
+      ...(read.via === 'Icon'
+        ? [
+            'span',
+            '[data-slot=icon]',
+            '[data-icon]',
+            '[data-size]',
+            '.vg-styled-svg--fill',
+            '.vg-styled-svg--hover-fill',
+          ]
+        : []),
+    ]);
+    const placed = (token: string) => {
+      const m = /^\.(.+)\|([\w-]+)$/.exec(token);
+      return !!m && (read.scope ?? []).some((sc) => sc.sheet === m[1] && sc.classes.includes(camel(m[2])));
+    };
+    return entries.some(
+      (e) =>
+        e.prop === 'fill' &&
+        !e.conditional &&
+        !e.keyframes &&
+        e.parsed.pseudoEl === '' &&
+        cmpSpec(e.parsed.spec, base.spec) > 0 &&
+        e.parsed.alternatives.some(
+          (alt) =>
+            !alt.strict &&
+            alt.subject.includes(base.target) &&
+            [...alt.subject, ...alt.ancestors, ...alt.structural].every((t) => known.has(t) || placed(t)),
+        ) &&
+        missingBare(e.value, e.file).length === 0,
+    );
+  };
   for (const read of inline) {
+    if (vgSvgRescued(read)) continue;
     for (const name of missing(read.value, readerOf(read))) {
       if (name.includes('\u0000')) continue; // a name built at run time: unknown statically
-      const key = `${read.file} :: style :: ${read.prop} :: ${name}`;
+      const key = `${read.file} :: ${read.via ?? 'style'} :: ${read.prop} :: ${name}`;
       rows.set(key, (rows.get(key) ?? 0) + 1);
     }
   }
@@ -1385,6 +1474,187 @@ describe('hostless fixtures', () => {
     );
   });
 
+  describe('ICON_PAINT: the core Icon / StyledSVG colour props paint through --vg-svg-*', () => {
+    const icon = "import { Icon } from '@vanguard/Icon/Icon';\nimport styles from './I.module.scss';\n";
+    const compatBase = {
+      file: 'src/core/StyledSVG/StyledSVG.compat.scss',
+      css: `.vg-styled-svg--fill path { fill: var(--vg-svg-fill); }
+        .vg-styled-svg--hover-fill:hover path, .vg-styled-svg--hover-fill.hover path { fill: var(--vg-svg-hover-fill); }
+        .vg-styled-svg--rect-fill rect { fill: var(--vg-svg-rect-fill); }`,
+    };
+    const tokens = { file: 'tokens.css', css: `body[${ATTR}] { ${DL}ok: red; }` };
+    const rowsOf = (jsx: string, sheets: Sheet[] = [], head = icon) => {
+      const all = [tokens, compatBase, ...sheets];
+      const tsx = scanTsx([
+        { file: 'src/i/I.tsx', text: `${head}export const I = ({ on, p }) => (<div>${jsx}</div>);` },
+      ]);
+      return [...debtOf(all, definitionsOf(all), tsx.runtime, tsx.reads).keys()].sort();
+    };
+    const row = (prop: string, name: string, via = 'Icon') => `src/i/I.tsx :: ${via} :: ${prop} :: ${name}`;
+
+    test('reads: a host colour name, the --n900 default, the hasCircle border, both ?: arms', () => {
+      expect(rowsOf('<Icon color="--n500">x</Icon>')).toEqual([row('fill', '--n500'), row('hover-fill', '--n500')]);
+      expect(rowsOf('<Icon>x</Icon>')).toEqual([row('fill', '--n900'), row('hover-fill', '--n900')]);
+      expect(rowsOf('<Icon color={\'--e500\'} hoverColor="var(--p500)" hasCircle={true}>x</Icon>')).toEqual([
+        row('border', '--e500'),
+        row('fill', '--e500'),
+        row('hover-fill', '--p500'),
+      ]);
+      expect(rowsOf("<Icon color={on ? '--s500' : 'var(--n400)'}>x</Icon>")).toEqual([
+        row('fill', '--n400'),
+        row('fill', '--s500'),
+        row('hover-fill', '--n400'),
+        row('hover-fill', '--s500'),
+      ]);
+      // fillColor replaces the circle's border and fills it; with an opacity the value is transformed: not read
+      expect(rowsOf('<Icon color="red" hasCircle fillColor="--n100">x</Icon>')).toEqual([
+        row('background-color', '--n100'),
+        row('border', '--n100'),
+      ]);
+      expect(rowsOf('<Icon color="red" hasCircle fillColor="--n100" fillOpacity={0.5}>x</Icon>')).toEqual([]);
+    });
+
+    test('no reads: a fallback, a Vanguard name, a plain colour, an unknown value, hasCircle false, another Icon', () => {
+      expect(
+        rowsOf(
+          `<Icon color="var(--n500, red)">x</Icon><Icon color={'${DL}ok'}>x</Icon><Icon color="#fff" hasCircle={false}>x</Icon>
+           <Icon color={p}>x</Icon><Icon {...p}>x</Icon>`,
+        ),
+      ).toEqual([]);
+      expect(rowsOf('<Icon color="--n500">x</Icon>', [], "import { Icon } from './LocalIcon';\n")).toEqual([]);
+    });
+
+    test('StyledSVG used directly: color, hovercolor, backgroundcolor as written', () => {
+      const head = "import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';\n";
+      expect(
+        rowsOf(
+          '<StyledSVG src="a" color="var(--n500)" hovercolor="var(--p500)" backgroundcolor="var(--n100)" />',
+          [],
+          head,
+        ),
+      ).toEqual([
+        row('fill', '--n500', 'StyledSVG'),
+        row('hover-fill', '--p500', 'StyledSVG'),
+        row('rect-fill', '--n100', 'StyledSVG'),
+      ]);
+    });
+
+    test('central rescue: a default-look compat rule with a resolving fallback clears every Icon fill (hover by its own rule)', () => {
+      const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+      const fill = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill, currentColor); }`,
+      };
+      const hover = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--hover-fill:is(:hover, .hover) path { fill: var(--vg-svg-hover-fill, var(--vg-svg-fill, currentColor)); }`,
+      };
+      const jsx = '<Icon color="--n500" hasCircle>x</Icon>';
+      // the default-look fill rule (0,2,2) also beats the compat hover rule (0,2,1): on hover the glyph keeps its fill
+      expect(rowsOf(jsx, [fill])).toEqual([row('border', '--n500')]);
+      // a hover rule alone clears only hover
+      expect(rowsOf(jsx, [hover])).toEqual([row('border', '--n500'), row('fill', '--n500')]);
+      expect(rowsOf(jsx, [fill, hover])).toEqual([row('border', '--n500')]);
+      // the fallback itself must resolve, and the var it falls back from does not count as defined there
+      const bad = {
+        file: compatBase.file,
+        css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill, var(--n100)); }`,
+      };
+      const none = { file: compatBase.file, css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill); }` };
+      expect(rowsOf(jsx, [bad])).toEqual([row('border', '--n500'), row('fill', '--n500'), row('hover-fill', '--n500')]);
+      expect(rowsOf(jsx, [none])).toEqual([
+        row('border', '--n500'),
+        row('fill', '--n500'),
+        row('hover-fill', '--n500'),
+      ]);
+    });
+
+    test('scoped rescue: a default-look path fill whose classes the Icon or its placed ancestors carry, beating the compat rule', () => {
+      const jsx = '<span className={styles.box}><Icon className={styles.glyph} color="--n500">x</Icon></span>';
+      const sheet = (css: string) => [{ file: 'src/i/I.module.scss', css }];
+      expect(rowsOf(jsx, sheet(`.glyph svg path { fill: var(${DL}ok); }`))).toEqual([row('hover-fill', '--n500')]);
+      expect(rowsOf(jsx, sheet(`.box [data-slot='icon'] path { fill: currentColor; }`))).toEqual([
+        row('hover-fill', '--n500'),
+      ]);
+      // not placed / state-only / lower specificity / unresolved / a global class the scan cannot place
+      // (an unresolved rescue value is also its own sheet row: only the Icon rows are asserted here)
+      for (const css of [
+        `.other path { fill: currentColor; }`,
+        `.glyph:hover path { fill: currentColor; }`,
+        `path { fill: currentColor; }`,
+        `.glyph path { fill: var(--n100); }`,
+        `:global(.chevron) path { fill: currentColor; }`,
+        `.glyph > path { fill: currentColor; }`,
+      ])
+        expect(
+          rowsOf(jsx, sheet(css)).filter((r) => r.startsWith('src/i/I.tsx')),
+          css,
+        ).toEqual([row('fill', '--n500'), row('hover-fill', '--n500')]);
+    });
+
+    test('ICON_PAINT mirrors Icon.tsx, StyledSVG.tsx and the compat rules (source proof)', () => {
+      const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), 'utf8');
+      for (const [file, needles] of [
+        [
+          ICON_FILE,
+          [
+            '    color = parseColor(color);',
+            "    color = 'var(--n900)';",
+            '    hoverColor = parseColor(hoverColor);',
+            '    hoverColor = color;',
+            '      border: `2px solid ${color}`,',
+            '      fillColor = parseColor(fillColor);',
+            '      const fillColorWithOpacity = fillOpacity ? applyOpacity(fillColor, fillOpacity) : fillColor;',
+            '        backgroundColor: fillColorWithOpacity,',
+            '        border: `2px solid ${fillColorWithOpacity}`,',
+            '        hovercolor={hoverColor}',
+            '        color={color}',
+          ],
+        ],
+        [
+          STYLED_SVG_FILE,
+          [
+            "if (set(color)) vars['--vg-svg-fill'] = String(color);",
+            "if (set(backgroundcolor)) vars['--vg-svg-rect-fill'] = String(backgroundcolor);",
+            "if (set(hovercolor)) vars['--vg-svg-hover-fill'] = String(hovercolor);",
+          ],
+        ],
+        [
+          'src/core/StyledSVG/StyledSVG.compat.scss',
+          [
+            '.vg-styled-svg--fill path {\n  fill: var(--vg-svg-fill);',
+            '.vg-styled-svg--rect-fill rect {\n  fill: var(--vg-svg-rect-fill);',
+            '.vg-styled-svg--hover-fill:hover path,\n.vg-styled-svg--hover-fill.hover path {\n  fill: var(--vg-svg-hover-fill);',
+          ],
+        ],
+      ] as const)
+        for (const needle of needles) expect(read(file), file).toContain(needle);
+      // parseColor('--x') is var(--x) when the name does not resolve (no host theme)
+      expect(read('src/helpers/color-helpers.ts')).toContain('    return `var(${color})`; // else wrap');
+    });
+
+    test('VG_SVG_WRITERS: the product files naming --vg-svg-* are exactly the proven ones', () => {
+      const all = fs
+        .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+        .filter((f) => /\.tsx?$/.test(f) && !/(^|\/)_|\.stories\.|\.story\.|\.spec\.|\.test\.|\.d\.ts$/.test(f))
+        .filter((f) => !/(^|\/)(stories|test-utils)\//.test(f))
+        .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') }));
+      expect(vgSvgWriters(all)).toEqual(VG_SVG_WRITERS);
+    });
+
+    test('VG_SVG_WRITERS: only the proven files write --vg-svg-* (their callers are read instead)', () => {
+      expect(vgSvgWriters([{ file: 'src/a.tsx', text: "const s = { '--vg-svg-fill': c };" }])).toEqual(['src/a.tsx']);
+      expect(
+        vgSvgWriters([
+          { file: 'src/a.tsx', text: "v['--vg-svg-hover-fill'] = c; el.style.setProperty('--vg-svg-fill', c);" },
+        ]),
+      ).toEqual(['src/a.tsx']);
+      expect(vgSvgWriters([{ file: 'src/a.tsx', text: "const q = '.vg-styled-svg--fill'; // --vg-svg-fill" }])).toEqual(
+        [],
+      );
+    });
+  });
+
   describe('R1-28 F2: counterexamples to the new proofs stay debt', () => {
     const rowsOf = (sheets: Sheet[], files: { file: string; text: string }[] = [], scripts: string[] = []) => {
       const tsx = scanTsx(files);
@@ -1948,6 +2218,15 @@ const shippedSheets = (): Sheet[] =>
  * that element like an intrinsic tag. Others may split them across nodes: their className never scopes a read.
  */
 const CLASS_ON_ROOT: { name: string; file: string; contains: string[] }[] = [
+  // Icon's root span takes className and the inline style; the glyph's svg and paths sit inside it (ICON_PAINT)
+  {
+    name: 'Icon',
+    file: 'src/core/Icon/Icon.tsx',
+    contains: [
+      "className={classNames(className, spin ? styles.spin : '')}",
+      '        ...style,\n        ...extraStyles,',
+    ],
+  },
   {
     name: 'ComponentContainer',
     file: 'src/core/ComponentContainer/ComponentContainer.tsx',
@@ -2055,6 +2334,8 @@ const SLOTS: Slot[] = [
     ],
   },
 ];
+const ICON_FILE = 'src/core/Icon/Icon.tsx';
+const STYLED_SVG_FILE = 'src/core/StyledSVG/StyledSVG.tsx';
 /** Text's root element: `rc-text` class and the inline style together, in every render branch (proof test). */
 const TEXT_ROOT = {
   sheet: 'src/core/Text/Text.scss',
@@ -2494,6 +2775,50 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
               ? [...scopeAt(node.parent.parent), { sheet: TEXT_ROOT.sheet, classes: [camel('rc-text')] }]
               : [];
             reads.push({ file, prop: 'color', value, scope });
+          }
+        }
+      }
+      // ICON_PAINT: the core Icon's colour props (Icon.tsx: parseColor('--x') -> var(--x), default var(--n900), hover =
+      // colour, hasCircle border from colour or fillColor) and StyledSVG's, painted through --vg-svg-* (mirror proof)
+      if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && file !== ICON_FILE) {
+        const tag = node.tagName.getText(source);
+        const via = isComponent(tag, ICON_FILE) ? 'Icon' : isComponent(tag, STYLED_SVG_FILE) ? 'StyledSVG' : null;
+        if (via) {
+          const props = node.attributes.properties;
+          const spread = props.some(ts.isJsxSpreadAttribute);
+          const attr = (name: string) =>
+            props.find((a): a is ts.JsxAttribute => ts.isJsxAttribute(a) && a.name.getText(source) === name);
+          const vals = (name: string): string[] | null => {
+            const a = attr(name);
+            if (!a) return null;
+            const init = a.initializer;
+            const expr = init && ts.isJsxExpression(init) ? init.expression : init;
+            return expr ? [...new Set(valuesOf(expr))] : [];
+          };
+          const scope = scopeAt(node);
+          const push = (prop: string, values: string[]) => {
+            for (const value of values) if (value.includes('var(')) reads.push({ file, prop, value, scope, via });
+          };
+          if (via === 'StyledSVG') {
+            push('fill', vals('color') ?? []);
+            push('hover-fill', vals('hovercolor') ?? []);
+            push('rect-fill', vals('backgroundcolor') ?? []);
+          } else {
+            const parse = (v: string) => (v.startsWith('--') ? `var(${v})` : v);
+            const color = (vals('color') ?? (spread ? [] : ['var(--n900)'])).map(parse);
+            push('fill', color);
+            push('hover-fill', (vals('hoverColor') ?? color).map(parse));
+            const circle = attr('hasCircle');
+            const circleInit = circle?.initializer;
+            const circleExpr = circleInit && ts.isJsxExpression(circleInit) ? circleInit.expression : undefined;
+            if (circle && circleExpr?.kind !== ts.SyntaxKind.FalseKeyword) {
+              const fill = vals('fillColor');
+              if (fill === null) push('border', color);
+              else if (!attr('fillOpacity')) {
+                push('border', fill.map(parse));
+                push('background-color', fill.map(parse));
+              }
+            }
           }
         }
       }
