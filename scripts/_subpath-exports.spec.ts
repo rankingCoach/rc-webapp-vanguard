@@ -9,7 +9,8 @@ import counts from './entry-counts.json' with { type: 'json' };
 
 /**
  * Entry points (arch stream step 2, review row 18), additive: one explicit subpath per exported component directory
- * of src/index.ts (`@rankingcoach/vanguard/<Dir>`), next to the unchanged root barrel, `./style.css` and `./dist/*`.
+ * of src/index.ts (`@rankingcoach/vanguard/<Dir>`), next to the unchanged root barrel and `./style.css`. No `./dist/*`
+ * wildcard (G5, 5.0: exports closed; scripts/_exports-closed.spec.ts).
  * No wildcard subpath is added (D12 keeps those removed). The built forwarders are checked against the built barrel.
  */
 // VG_SUBPATHS_ROOT: check another built root (e.g. an unpacked tarball with this package.json), as _package-exports does.
@@ -36,10 +37,10 @@ describe('subpath exports', () => {
       require: './dist/index.js',
     });
     expect(pkg.exports['./style.css']).toBe('./dist/vanguard.css');
-    expect(pkg.exports['./dist/*']).toBe('./dist/*');
+    expect(pkg.exports['./dist/*']).toBeUndefined();
     const wildcards = Object.keys(pkg.exports).filter((k) => k.includes('*'));
-    expect(wildcards).toEqual(['./dist/*']);
-    const subpaths = Object.keys(pkg.exports).filter((k) => !['.', './style.css', './dist/*', './package.json'].includes(k));
+    expect(wildcards).toEqual([]);
+    const subpaths = Object.keys(pkg.exports).filter((k) => !['.', './style.css', './package.json'].includes(k));
     expect(subpaths.sort()).toEqual([...plan.map((p) => `./${p.name}`), ...Object.keys(commonExports(root))].sort());
     for (const [key, value] of Object.entries(commonExports(root))) expect(pkg.exports[key], key).toEqual(value);
   });

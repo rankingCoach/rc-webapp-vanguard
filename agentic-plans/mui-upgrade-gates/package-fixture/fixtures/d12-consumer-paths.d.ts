@@ -1,9 +1,3 @@
-// Mirrors the committed rc-webapp ambient declarations for Vanguard's stylesheet and overlay chunk.
+// Mirrors rc-webapp's ambient declaration for Vanguard's stylesheet. The overlay chunk declaration is gone with the
+// `./dist/*` export (G5); rc-webapp imports `@rankingcoach/vanguard/OverlayStacking` instead.
 declare module '*.css' {}
-
-declare module 'vanguard/dist/index-OverlayStackingService.js' {
-  export {
-    OVERLAY_BASE_Z_INDEX,
-    OverlayStackingService,
-  } from 'vanguard/dist/types/core/OverlayStacking/OverlayStackingService';
-}

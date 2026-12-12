@@ -59,7 +59,8 @@ JS
       result=0
       if [ "$bundle" = default ]; then
         # Assert the installed runtime artifacts that TypeScript sees through rc-webapp's ambient declarations.
-        node -e 'for (const path of ["style.css", "dist/index-OverlayStackingService.js"]) console.log(require.resolve(`@rankingcoach/vanguard/${path}`));' > d12-runtime-paths.log 2>&1 || result=1
+        # G5: public paths resolve, the closed `./dist/*` does not.
+        node --input-type=module -e 'for (const p of ["style.css", "OverlayStacking"]) console.log(import.meta.resolve(`@rankingcoach/vanguard/${p}`)); try { import.meta.resolve("@rankingcoach/vanguard/dist/index.js"); console.error("dist/* still exported"); process.exit(1); } catch (e) { console.log(e.code); }' > d12-runtime-paths.log 2>&1 || result=1
       fi
       node_modules/.bin/tsc -p "tsconfig.$bundle.gated.json" > types-gated.log 2>&1 || result=1
       if [ "$bundle-$peer" = default-mui ]; then

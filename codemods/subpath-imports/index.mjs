@@ -154,6 +154,22 @@ export const createTransform =
         const line = lineOf(text, node.getStart(sf));
         if (isRoot(spec, packageNames)) handleImport(node, line);
         else if (packageNames.some((p) => spec.startsWith(`${p}/dist/`))) handleDeepImport(node, line, spec);
+      } else if (
+        ts.isExportDeclaration(node) &&
+        node.moduleSpecifier &&
+        ts.isStringLiteral(node.moduleSpecifier) &&
+        isDeep(node.moduleSpecifier.text)
+      ) {
+        // G5: `export { A } from '<pkg>/dist/types/<src path>'` moves like a deep import; anything else is reported.
+        const line = lineOf(text, node.getStart(sf));
+        const spec = node.moduleSpecifier.text;
+        const elements = node.exportClause && ts.isNamedExports(node.exportClause) ? node.exportClause.elements : [];
+        const subOf = deepSubOf(spec);
+        if (!spec.includes('/dist/types/') || !elements.some(subOf)) report.skip(file, line, 'deep-dist-import', spec);
+        else rewriteNamed(node, line, elements, node.isTypeOnly ? 'export type' : 'export', 'deep-dist-import', subOf);
+      } else if (ts.isModuleDeclaration(node) && ts.isStringLiteral(node.name) && isDeep(node.name.text)) {
+        // An ambient `declare module '<pkg>/dist/…'` types a path the closed exports no longer resolve (G5).
+        report.skip(file, lineOf(text, node.getStart(sf)), 'deep-dist-declaration', node.name.text);
       } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
         if (isRoot(node.moduleSpecifier.text, packageNames)) {
           const line = lineOf(text, node.getStart(sf));
@@ -170,6 +186,14 @@ export const createTransform =
         isRoot(node.arguments[0].text, packageNames)
       ) {
         report.skip(file, lineOf(text, node.getStart(sf)), 'dynamic-import-of-root');
+      } else if (
+        ts.isCallExpression(node) &&
+        node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+        node.arguments[0] &&
+        ts.isStringLiteral(node.arguments[0]) &&
+        isDeep(node.arguments[0].text)
+      ) {
+        report.skip(file, lineOf(text, node.getStart(sf)), 'deep-dist-import', node.arguments[0].text);
       }
       ts.forEachChild(node, visit);
     };
@@ -185,14 +209,18 @@ export const createTransform =
 
     // `vanguard/dist/types/<src path>` (W3 spike): a name moves only when the subpath exports it from that very file
     // (R1 review 16 F2: keyed by source path + name); anything else stays and is reported for a person.
+    const isDeep = (spec) => packageNames.some((p) => spec.startsWith(`${p}/dist/`));
+    const deepSubOf = (spec) => {
+      const srcPath = spec.replace(/^.*?\/dist\/types\//, '').replace(/(\/index)?(\.d)?(\.tsx?|\.js)?$/, '');
+      return (el) => exportMap.deep?.get(`${srcPath}#${(el.propertyName ?? el.name).text}`);
+    };
     const handleDeepImport = (node, line, spec) => {
       const clause = node.importClause;
       const elements =
         clause && !clause.name && clause.namedBindings && ts.isNamedImports(clause.namedBindings)
           ? clause.namedBindings.elements
           : [];
-      const srcPath = spec.replace(/^.*?\/dist\/types\//, '').replace(/(\/index)?(\.d)?(\.tsx?|\.js)?$/, '');
-      const subOf = (el) => exportMap.deep?.get(`${srcPath}#${(el.propertyName ?? el.name).text}`);
+      const subOf = deepSubOf(spec);
       if (!spec.includes('/dist/types/') || !elements.some(subOf)) return report.skip(file, line, 'deep-dist-import', spec);
       rewriteNamed(node, line, elements, clause.isTypeOnly ? 'import type' : 'import', 'deep-dist-import', subOf);
     };

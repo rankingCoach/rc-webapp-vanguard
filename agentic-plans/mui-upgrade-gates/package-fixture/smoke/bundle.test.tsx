@@ -13,7 +13,7 @@ const muiPopperRequests = await vi.hoisted(async () => {
   if (process.env.BUNDLE === 'wp') return undefined;
   const { createRequire, registerHooks } = await import('node:module');
   const { pathToFileURL } = await import('node:url');
-  const entry = createRequire(`${process.cwd()}/package.json`).resolve('@rankingcoach/vanguard/dist/index.js');
+  const entry = createRequire(`${process.cwd()}/package.json`).resolve('@rankingcoach/vanguard'); // dist/index.js (G5: no ./dist/*)
   const controlUrl = new URL('./index-MuiPopperFallback.js', pathToFileURL(entry));
   // Run import.meta.resolve in the native ESM loader. Vitest rewrites its own import.meta, while require.resolve
   // does not traverse the ESM hook on Node 22.
