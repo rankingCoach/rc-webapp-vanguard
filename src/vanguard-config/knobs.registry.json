@@ -7546,8 +7546,8 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "var(--dl-accent)",
-      "cobrandVar": "--fn-bg-cta"
+      "shadcn": "var(--dl-surface)",
+      "shadcnDark": "var(--dl-input-fill)"
     },
     {
       "id": "pagination.selectedColor",
@@ -7558,8 +7558,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "var(--dl-accent-on)",
-      "cobrandVar": "--fn-fg-cta"
+      "shadcn": "var(--dl-fg)"
     },
     {
       "id": "pagination.selectedBorder",
@@ -7570,7 +7569,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "1px solid var(--dl-line)"
+      "shadcn": "1px solid var(--button-secondary-border-color, var(--dl-input))"
     },
     {
       "id": "pagination.selectedShadow",
@@ -7592,8 +7591,7 @@
       "source": {
         "file": "src/core/Pagination/Pagination.module.scss"
       },
-      "shadcn": "color-mix(in oklab, var(--dl-accent) 90%, transparent)",
-      "cobrandVar": "--fn-bg-cta-hov"
+      "shadcn": "var(--vgk-button-outline-hover-fill)"
     },
     {
       "id": "radioButton.ringSize",

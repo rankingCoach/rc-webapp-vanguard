@@ -39,10 +39,12 @@ export const PresetAppearance: Story = {
         '--fn-bg-cta': 'initial',
         '--fn-bg-hov-n-gl': 'initial',
         '--fn-fg-cta': 'initial',
+        '--button-secondary-background-color': 'initial',
+        '--button-secondary-text-color': 'initial',
       } as CSSProperties}>
         <Pagination count={5} page={2} testId="pagination-clean" />
       </div>
-      <div style={{ '--fn-bg-cta': '#123456' } as CSSProperties}>
+      <div style={{ '--fn-bg-cta': '#123456', '--button-secondary-background-color': '#234567' } as CSSProperties}>
         <Pagination count={5} page={2} testId="pagination-themed" />
       </div>
     </div>
@@ -65,7 +67,7 @@ export const PresetAppearance: Story = {
     const shadcn = {
       active: ['36px', '36px', '8px', '1px', 'solid'],
       shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
-      themedFill: 'rgb(18, 52, 86)',
+      themedFill: 'rgb(35, 69, 103)',
     };
     expect(readPresetStyles(() => {
       const current = getComputedStyle(active);
@@ -83,14 +85,14 @@ export const PresetAppearance: Story = {
       designLanguageDark: { ...baseline, border: 'rgb(246, 249, 252)' },
       shadcnLight: {
         ...shadcn,
-        fill: 'oklch(0.205 0 0)',
-        border: 'oklch(0.922 0 0)',
+        fill: 'oklch(1 0 0)',
+        border: 'rgb(185, 197, 216)',
         ghost: ['36px', '36px', '8px', 'oklch(0.97 0 0)'],
       },
       shadcnDark: {
         ...shadcn,
-        fill: 'oklch(0.922 0 0)',
-        border: 'oklch(1 0 0 / 0.1)',
+        fill: 'oklch(1 0 0 / 0.045)',
+        border: 'rgb(38, 51, 73)',
         ghost: ['36px', '36px', '8px', 'oklch(0.269 0 0)'],
       },
     });
@@ -104,12 +106,15 @@ export default {
   }),
 };
 
-export const HostlessPrimaryPaint: Story = {
+export const HostlessOutlinePaint: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (
     <>
       <Pagination count={5} page={2} testId="hostless-pagination" />
-      <div style={{ '--fn-bg-cta': '#123456', '--fn-fg-cta': '#abcdef' } as CSSProperties}>
+      <div style={{
+        '--fn-bg-cta': '#123456', '--fn-fg-cta': '#abcdef',
+        '--button-secondary-background-color': '#654321', '--button-secondary-text-color': '#fedcba',
+      } as CSSProperties}>
         <Pagination count={5} page={2} testId="reseller-pagination" />
       </div>
     </>
@@ -126,11 +131,89 @@ export const HostlessPrimaryPaint: Story = {
       return [css.backgroundColor, css.color];
     });
     const reseller = ['rgb(18, 52, 86)', 'rgb(171, 205, 239)'];
+    const outline = ['rgb(101, 67, 33)', 'rgb(254, 220, 186)'];
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: [['rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'], reseller],
       designLanguageDark: [['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'], reseller],
-      shadcnLight: [['oklch(0.205 0 0)', 'oklch(0.985 0 0)'], reseller],
-      shadcnDark: [['oklch(0.922 0 0)', 'oklch(0.205 0 0)'], reseller],
+      shadcnLight: [['oklch(1 0 0)', 'oklch(0.145 0 0)'], outline],
+      shadcnDark: [['oklch(1 0 0 / 0.045)', 'oklch(0.985 0 0)'], outline],
     });
+  },
+};
+
+export const DirectChannelSelectedInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      {/* Relevant declarations compiled from rc-webapp's Direct Channel theme (dark generation disabled). */}
+      <style>{`:root {
+        --fn-bg-cta: #006a85;
+        --fn-fg-cta: #006a85;
+        --fn-bg-cta-hov: #00495d;
+        --button-secondary-background-color: white;
+        --button-secondary-text-color: #263349;
+        --button-secondary-border-color: #b9c5d8;
+        --button-secondary-hover-background-color: #f6f9fc;
+        --button-secondary-hover-text-color: #006a85;
+      }`}</style>
+      <Pagination count={5} page={2} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const currentPage = within(canvasElement).getByRole('button', { name: 'page 2' });
+    currentPage.style.transition = 'none';
+    const paint = () => {
+      const css = getComputedStyle(currentPage);
+      return [css.backgroundColor, css.color, css.borderTopColor];
+    };
+    const outline = ['rgb(255, 255, 255)', 'rgb(38, 51, 73)', 'rgb(185, 197, 216)'];
+    const legacy = Array(3).fill('rgb(0, 106, 133)');
+    expect(readPresetStyles(paint)).toEqual({
+      designLanguageLight: legacy, designLanguageDark: legacy,
+      shadcnLight: outline, shadcnDark: outline,
+    });
+    await browserEvents.hover(currentPage);
+    const hover = ['rgb(246, 249, 252)', 'rgb(0, 106, 133)', 'rgb(185, 197, 216)'];
+    const hovered = readPresetStyles(paint);
+    expect(hovered.shadcnLight).toEqual(hover);
+    expect(hovered.shadcnDark).toEqual(hover);
+  },
+};
+
+export const HostlessOutlineMetrics: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <Pagination count={5} page={1} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const active = canvas.getByRole('button', { name: 'page 1' });
+    const inactive = canvas.getByRole('button', { name: 'Go to page 2' });
+    active.style.transition = 'none';
+    await browserEvents.tab();
+    active.focus();
+    expect(active.matches(':focus-visible')).toBe(true);
+    const computed = readPresetStyles(() => {
+      const current = getComputedStyle(active);
+      return {
+        fill: current.backgroundColor,
+        border: current.borderTopColor,
+        ring: [current.outlineStyle, current.outlineWidth, current.outlineColor],
+        activeWeight: current.fontWeight,
+        inactiveWeight: getComputedStyle(inactive).fontWeight,
+        families: [current.fontFamily, getComputedStyle(inactive).fontFamily],
+      };
+    });
+    expect(computed.designLanguageLight.activeWeight).toBe('400');
+    expect(computed.designLanguageDark.ring.slice(0, 2)).toEqual(['none', '0px']);
+    const { families: lightFonts, ...light } = computed.shadcnLight;
+    const { families: darkFonts, ...dark } = computed.shadcnDark;
+    expect(light).toEqual({
+      fill: 'oklch(1 0 0)', border: 'oklch(0.922 0 0)', ring: ['solid', '3px', 'oklch(0.708 0 0 / 0.5)'],
+      activeWeight: '500', inactiveWeight: '500',
+    });
+    expect(dark).toEqual({
+      fill: 'oklch(1 0 0 / 0.045)', border: 'oklch(1 0 0 / 0.15)', ring: ['solid', '3px', 'oklch(0.556 0 0 / 0.5)'],
+      activeWeight: '500', inactiveWeight: '500',
+    });
+    for (const font of [...lightFonts, ...darkFonts]) expect(font).toBe('ui-sans-serif, system-ui, sans-serif');
   },
 };

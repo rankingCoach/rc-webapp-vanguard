@@ -45,3 +45,29 @@
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) .pagination {
+  :global(.MuiPaginationItem-root) {
+    color: var(--fn-fg, var(--dl-fg));
+    font-family: var(--text-typeface, var(--dl-font-sans));
+  }
+
+  [data-slot="pagination-item"] {
+    font-weight: var(--theme-weight-medium, 500);
+
+    &:focus-visible {
+      outline: 3px solid var(--dl-ring-color);
+    }
+  }
+
+  // Use the reseller's outline palette together so the selected text and fill stay distinct.
+  [data-slot="pagination-item"][data-selected] {
+    background: var(--button-secondary-background-color, var(--vgk-pagination-selected-fill, transparent));
+    color: var(--button-secondary-text-color, var(--vgk-pagination-selected-color, inherit));
+
+    &:hover {
+      background: var(--button-secondary-hover-background-color, var(--vgk-pagination-selected-hover-fill, transparent));
+      color: var(--button-secondary-hover-text-color, var(--button-secondary-text-color, var(--vgk-pagination-selected-color, inherit)));
+    }
+  }
+}
