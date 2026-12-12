@@ -4307,6 +4307,42 @@
       "source": { "file": "src/core/TrendIndicator/TrendIndicator.module.scss" }
     },
     {
+      "id": "starRating.readonlyGap",
+      "kind": "token",
+      "var": "--vgk-star-rating-readonly-gap",
+      "classic": "0px",
+      "default": "0px",
+      "shadcn": "2px",
+      "source": { "file": "src/core/StarRating/StarRating.module.scss" }
+    },
+    {
+      "id": "starRating.readonlyBorderWidth",
+      "kind": "token",
+      "var": "--vgk-star-rating-readonly-border-width",
+      "classic": "2px",
+      "default": "2px",
+      "shadcn": "0px",
+      "source": { "file": "src/core/StarRating/StarRating.module.scss" }
+    },
+    {
+      "id": "starRating.emptyInk",
+      "kind": "token",
+      "var": "--vgk-star-rating-empty-ink",
+      "classic": "var(--dl-fg-muted)",
+      "default": "var(--dl-fg-muted)",
+      "shadcn": "none",
+      "source": { "file": "src/core/StarRating/Star/Star.scss" }
+    },
+    {
+      "id": "starRating.glyphStrokeWidth",
+      "kind": "token",
+      "var": "--vgk-star-rating-glyph-stroke-width",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "2",
+      "source": { "file": "src/core/StarRating/Star/Star.scss" }
+    },
+    {
       "id": "button.defaultFocusRingColor",
       "kind": "token",
       "var": "--vgk-button-default-focus-ring-color",

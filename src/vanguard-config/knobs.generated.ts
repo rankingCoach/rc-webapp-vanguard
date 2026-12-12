@@ -369,6 +369,10 @@ export type VanguardKnobId =
   | 'trendDelta.borderWidth'
   | 'trendDelta.radius'
   | 'trendDelta.labelLineHeight'
+  | 'starRating.readonlyGap'
+  | 'starRating.readonlyBorderWidth'
+  | 'starRating.emptyInk'
+  | 'starRating.glyphStrokeWidth'
   | 'button.defaultFocusRingColor'
   | 'button.primaryFocusRingColor'
   | 'button.secondaryFocusRingColor'
@@ -1090,6 +1094,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'trendDelta.borderWidth': '--vgk-trend-delta-border-width',
   'trendDelta.radius': '--vgk-trend-delta-radius',
   'trendDelta.labelLineHeight': '--vgk-trend-delta-label-line-height',
+  'starRating.readonlyGap': '--vgk-star-rating-readonly-gap',
+  'starRating.readonlyBorderWidth': '--vgk-star-rating-readonly-border-width',
+  'starRating.emptyInk': '--vgk-star-rating-empty-ink',
+  'starRating.glyphStrokeWidth': '--vgk-star-rating-glyph-stroke-width',
   'button.defaultFocusRingColor': '--vgk-button-default-focus-ring-color',
   'button.primaryFocusRingColor': '--vgk-button-primary-focus-ring-color',
   'button.secondaryFocusRingColor': '--vgk-button-secondary-focus-ring-color',
