@@ -958,6 +958,10 @@
       "types": "./dist/subpaths/common/LiteralSelectOption.d.ts",
       "import": "./dist/subpaths/common/LiteralSelectOption.js"
     },
+    "./common/LocalVisibilityVsCompetitorsContent": {
+      "types": "./dist/subpaths/common/LocalVisibilityVsCompetitorsContent.d.ts",
+      "import": "./dist/subpaths/common/LocalVisibilityVsCompetitorsContent.js"
+    },
     "./common/LocationCard": {
       "types": "./dist/subpaths/common/LocationCard.d.ts",
       "import": "./dist/subpaths/common/LocationCard.js"
