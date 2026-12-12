@@ -1,0 +1,135 @@
+@import '@styles/spacings';
+
+.ai-visibility-overall-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: $x4;
+  gap: $x3;
+  border-radius: $x3;
+  transition: background 0.2s ease;
+  --overall-score-ink: light-dark(var(--fn-bg), var(--fn-fg-on-dark));
+  color: var(--overall-score-ink);
+  flex-wrap: wrap;
+}
+
+.left-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $x1;
+  flex: 1;
+  max-width: 620px;
+  min-width: 300px;
+}
+
+.title-container {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.infoIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $x3;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(var(--fn-bg-rgb), 0.2);
+  cursor: pointer;
+}
+
+.lastAuditedAt {
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+}
+
+.lastAuditedAtRow {
+  display: flex;
+  flex-direction: row;
+  gap: $x0_5;
+  flex-wrap: wrap;
+}
+
+.metadata-container {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  margin-top: $x1;
+}
+
+.rightSide {
+  display: flex;
+  flex-direction: column;
+  gap: $x3;
+  flex-shrink: 0;
+  margin: 0 auto;
+  justify-content: space-between;
+  min-width: 310px;
+
+  @media (max-width: 500px) {
+    min-width: 0;
+  }
+}
+
+.scoreStatsRow {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $x3;
+}
+
+.scoreContainer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $x3;
+}
+
+.trendContainer {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.statsContainer {
+  display: flex;
+  gap: $x4;
+  justify-content: flex-end;
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $x0_5;
+}
+
+.statValue {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  line-height: 1;
+
+  svg {
+    opacity: 0.6;
+  }
+}
+
+.statLabel {
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.upperContainer {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
+
+.schedule-button {
+  align-self: flex-start;
+}

@@ -4,7 +4,6 @@ import React, {useEffect, useState } from "react";
 import {disableControls, SbDecorator} from "@test-utils/get-storybook-decorator";
 import {mapStorybookActionToProps} from "@test-utils/map-storybook-action-to-props";
 import {TableData} from "@vanguard/Table/Table.mock";
-import {useTableData} from "@vanguard/Table/hooks/use-table-data";
 import {TablePaginationProps} from "@vanguard/Table/TableFooter/FooterPagination/FooterPagination";
 
 export default SbDecorator({
