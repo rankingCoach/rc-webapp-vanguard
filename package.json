@@ -662,6 +662,10 @@
       "types": "./dist/subpaths/common/AdoGlyph.d.ts",
       "import": "./dist/subpaths/common/AdoGlyph.js"
     },
+    "./common/AdPreview": {
+      "types": "./dist/subpaths/common/AdPreview.d.ts",
+      "import": "./dist/subpaths/common/AdPreview.js"
+    },
     "./common/AdsVatInfo": {
       "types": "./dist/subpaths/common/AdsVatInfo.d.ts",
       "import": "./dist/subpaths/common/AdsVatInfo.js"
