@@ -40,6 +40,25 @@ import { ModalService } from '@vanguard/Modal';
 ModalService.open(<MyModal close={() => {}} />, { /* modal options */ });
 ```
 
+### Closing a modal with custom chrome
+
+In the default look, a panel with both a built-in close and a direct
+`ModalHeader` close shows the built-in close. When
+`hideCloseButtonOnMobile` hides the built-in close, the header close can
+still appear on mobile if the header allows it.
+
+If your layout hides or covers `.modal-close-btn` and relies on a header
+close, pass `showCloseButton={false}` to `Modal`. Keep `onClose` for the
+modal's Escape and outside-click handling, as configured by its props.
+Pass your close handler to the header's `closeFn`.
+
+```tsx
+<Modal onClose={close} showCloseButton={false}>
+  <ModalHeader title="Dialog title" closeFn={close} hideCloseButtonOnMobile={false} />
+  <ModalBody>Dialog content</ModalBody>
+</Modal>
+```
+
 ### Opt-in compact mode
 
 Open a fullscreen modal with `{ allowCompact: true }` to enable a floating,
