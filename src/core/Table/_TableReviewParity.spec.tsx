@@ -56,12 +56,24 @@ it('does not validate provisional IDs during loading and keeps the initial selec
   expect(await screen.findByRole('checkbox', { name: 'Select row Invoice A' })).toBeChecked();
 });
 
-it('uses the visible Back label in its default-look accessible name', () => {
+it('uses the localized visible Back and Next labels as their default-look accessible names', () => {
   document.body.setAttribute(attribute, 'shadcn');
-  render(<Table clientPagination={{ pageSize: 1 }} data={{
-    columns: [{ alias: 'item', text: 'Invoice' }],
-    collections: [{ item: 'Invoice A' }, { item: 'Invoice B' }],
-  }} />);
-  const label = screen.getByText('Back');
-  expect(label.closest('button')).toHaveAccessibleName(label.textContent!);
+  vi.stubGlobal('TranslationsData', {
+    Back: 'Zurück',
+    'Previous page': 'Vorherige Seite',
+    Next: 'Weiter',
+    'Next page': 'Nächste Seite',
+  });
+  try {
+    render(<Table clientPagination={{ pageSize: 1 }} data={{
+      columns: [{ alias: 'item', text: 'Invoice' }],
+      collections: [{ item: 'Invoice A' }, { item: 'Invoice B' }],
+    }} />);
+    for (const text of ['Zurück', 'Weiter']) {
+      const label = screen.getByText(text);
+      expect(label.closest('button')).toHaveAccessibleName(text);
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

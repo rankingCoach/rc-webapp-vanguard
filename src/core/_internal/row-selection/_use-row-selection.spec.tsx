@@ -116,6 +116,54 @@ describe('useRowSelection', () => {
     expect(result.current.headerState.checked).toBe(true);
   });
 
+  it.each([
+    ['disabled', 'toggleAllOnPage', 'page'],
+    ['isBlurred', 'toggleAll', 'all'],
+  ] as const)('drops a selected %s row from a %s request', (flag, toggle, scope) => {
+    const onSelectedIdsChange = vi.fn();
+    const { result, rerender } = setup({ rows: [a, b], onSelectedIdsChange });
+    act(() => { result.current.toggleRow('a', true); });
+    expect(result.current.selectedIds).toEqual(['a']);
+
+    rerender({ ...options, rows: [{ ...a, [flag]: true }, b], onSelectedIdsChange });
+    expect(result.current.headerState.checked).toBe(false);
+    expect(onSelectedIdsChange).toHaveBeenCalledTimes(1);
+
+    act(() => { expect(result.current[toggle](true)).toBe(true); });
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(['b'], expect.objectContaining({ scope }));
+    expect(result.current.selectedIds).toEqual(['b']);
+  });
+
+  it('keeps absent server-page IDs and leaves controlled state alone until a request', () => {
+    const selectedIds = Object.freeze(['a', 'other-page']);
+    const onSelectedIdsChange = vi.fn();
+    const { result } = setup({ rows: [{ ...a, disabled: true }, b], selectedIds, onSelectedIdsChange });
+
+    expect(result.current.isSelectable('a')).toBe(false);
+    expect(result.current.isSelected('a')).toBe(false);
+    expect(result.current.selectedIds).toEqual(['other-page']);
+    expect(result.current.headerState.checked).toBe(false);
+    expect(onSelectedIdsChange).not.toHaveBeenCalled();
+
+    act(() => { result.current.toggleRow('b', true); });
+    expect(onSelectedIdsChange).toHaveBeenCalledExactlyOnceWith(
+      ['other-page', 'b'],
+      expect.objectContaining({ scope: 'row', rowId: 'b' }),
+    );
+    expect(result.current.isSelected('b')).toBe(false);
+    expect(selectedIds).toEqual(['a', 'other-page']);
+  });
+
+  it('retains a selection from the previous server page in a new page request', () => {
+    const onSelectedIdsChange = vi.fn();
+    const { result, rerender } = setup({ rows: [a], defaultSelectedIds: ['a'], onSelectedIdsChange });
+    rerender({ ...options, rows: [b], onSelectedIdsChange });
+
+    expect(result.current.headerState.checked).toBe(false);
+    act(() => { result.current.toggleAllOnPage(true); });
+    expect(onSelectedIdsChange).toHaveBeenCalledExactlyOnceWith(['a', 'b'], expect.objectContaining({ scope: 'page' }));
+  });
+
   it('uses the controlled value even when empty and waits for the caller to publish a change', () => {
     const selectedIds: readonly string[] = Object.freeze([]);
     const onSelectedIdsChange = vi.fn();

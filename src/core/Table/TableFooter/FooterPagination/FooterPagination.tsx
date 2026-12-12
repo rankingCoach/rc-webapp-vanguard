@@ -87,7 +87,6 @@ export const FooterPagination = (props: FooterPaginationProps) => {
         <Button
           type={ButtonTypes.secondary}
           size={ButtonSizes.small}
-          ariaLabel={translationService.get('Next page').value}
           disabled={!onNextPage || currentPage === 0 || currentPage >= pageCount || (maxPage !== undefined && maxPage > 0 && currentPage >= maxPage)}
           onClick={() => onNextPage?.(offset)}
         >

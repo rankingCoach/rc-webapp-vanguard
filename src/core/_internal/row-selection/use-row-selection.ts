@@ -53,25 +53,27 @@ export function useRowSelection<Row>({
   const [uncontrolled, setUncontrolled] = useState(() => new Set(defaultSelectedIds));
   // Several requests can run before React flushes the render. Start each from the last accepted local selection.
   const pendingUncontrolled = useRef(uncontrolled);
-  const selected = useMemo(
+  const storedSelection = useMemo(
     () => (controlledIds === undefined ? uncontrolled : new Set(controlledIds)),
     [controlledIds, uncontrolled],
   );
-  const selectedIds = useMemo(() => [...selected] as readonly string[], [selected]);
 
-  const { availableIds, pageIds } = useMemo(() => {
+  const { availableIds, pageIds, ineligibleIds } = useMemo(() => {
+    const presentIds = new Set<string>();
     const collect = (view: readonly Row[], within?: ReadonlySet<string>) => {
       const ids = new Set<string>();
       const ambiguous = new Set<string>();
       for (const row of view) {
-        if (canSelectRow?.(row) === false) continue;
+        const eligible = canSelectRow?.(row) !== false;
+        if (!eligible && within) continue;
         const id = getRowId(row);
         if (typeof id !== 'string' || id.trim().length === 0) {
-          if (isDevBuild())
+          if (eligible && isDevBuild())
             throw new Error('useRowSelection: getRowId must return a non-empty string for each selectable row.');
           continue;
         }
-        if ((within && !within.has(id)) || ambiguous.has(id)) continue;
+        if (!within) presentIds.add(id);
+        if (!eligible || (within && !within.has(id)) || ambiguous.has(id)) continue;
         if (ids.has(id)) {
           if (isDevBuild())
             throw new Error('useRowSelection: getRowId returned a duplicate row id for selectable rows.');
@@ -84,10 +86,21 @@ export function useRowSelection<Row>({
       return ids;
     };
     const availableIds = collect(rows);
-    return { availableIds, pageIds: pageRows ? collect(pageRows, availableIds) : availableIds };
+    return {
+      availableIds,
+      pageIds: pageRows ? collect(pageRows, availableIds) : availableIds,
+      // IDs missing from the dataset may belong to a different server page.
+      ineligibleIds: new Set([...presentIds].filter((id) => !availableIds.has(id))),
+    };
   }, [rows, pageRows, getRowId, canSelectRow]);
 
-  const readSelection = () => (controlledIds === undefined ? pendingUncontrolled.current : selected);
+  const selected = useMemo(
+    () => new Set([...storedSelection].filter((id) => !ineligibleIds.has(id))),
+    [storedSelection, ineligibleIds],
+  );
+  const selectedIds = useMemo(() => [...selected] as readonly string[], [selected]);
+
+  const readSelection = () => (controlledIds === undefined ? pendingUncontrolled.current : storedSelection);
 
   const change = (
     ids: Iterable<string>,
@@ -96,13 +109,13 @@ export function useRowSelection<Row>({
     interaction?: RowSelectionInteraction,
   ) => {
     const current = readSelection();
-    const shouldSelect = checked ?? Array.from(ids).some((id) => !current.has(id));
-    const next = new Set(current);
+    const next = new Set([...current].filter((id) => !ineligibleIds.has(id)));
+    const shouldSelect = checked ?? Array.from(ids).some((id) => !next.has(id));
     for (const id of ids) {
       if (shouldSelect) next.add(id);
       else next.delete(id);
     }
-    if (next.size === current.size) return false;
+    if (next.size === current.size && [...next].every((id) => current.has(id))) return false;
 
     const details = Object.assign(
       interaction ? createChangeDetails('press', interaction) : createChangeDetails('imperative'),
