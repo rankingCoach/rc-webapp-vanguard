@@ -1,0 +1,10 @@
+@import "@styles/spacings";
+
+.form {
+  .footerButtons {
+    display: flex;
+    flex-direction: row;
+    margin-top: $x4;
+    justify-content: space-between;
+  }
+}
