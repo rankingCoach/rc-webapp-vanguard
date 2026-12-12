@@ -36,6 +36,13 @@ describe('Modal parts', () => {
     { name: 'immersive with outer content', props: { backdrop: 'immersive', fullscreen: false, outerContent: 'nav' } },
   ];
 
+  const dialogHtml = ({ container, getByRole }: ReturnType<typeof render>) => {
+    const title = getByRole('heading', { name: 'Title' });
+    expect(title.id).not.toBe('');
+    expect(getByRole('dialog', { name: 'Title' })).toHaveAttribute('aria-labelledby', title.id);
+    return container.innerHTML.replaceAll(title.id, 'MODAL_TITLE_ID');
+  };
+
   it.each(shapes)('render the same markup as today’s exports ($name)', ({ props }) => {
     const composed = render(
       <Modal.Root {...props}>
@@ -47,7 +54,7 @@ describe('Modal parts', () => {
         />
       </Modal.Root>,
     );
-    const composedHtml = composed.container.innerHTML;
+    const composedHtml = dialogHtml(composed);
     composed.unmount();
     const today = render(
       <Modal {...props}>
@@ -59,7 +66,7 @@ describe('Modal parts', () => {
         />
       </Modal>,
     );
-    expect(composedHtml).toBe(today.container.innerHTML);
+    expect(composedHtml).toBe(dialogHtml(today));
     expect(composedHtml).toContain('data-slot="modal-header"');
     expect(composedHtml).toContain('data-slot="modal-footer"');
   });
