@@ -218,3 +218,40 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .Cropper-modal .modal-body {
+  .CropperBase-container {
+    .cropper-crop-box {
+      &:before,
+      &:after {
+        background: rc_transparent(--fn-bg, 0.1, var(--dl-background));
+      }
+
+      &:before {
+        border-left: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--dl-line));
+      }
+
+      &:after {
+        border-right: var(--rc-cropper-border-width, 0) dashed var(--fn-fg-on-dark, var(--dl-line));
+      }
+    }
+
+    .cropper-point {
+      border: var(--fn-fg-on-dark, var(--dl-surface)) 2px solid;
+      background-color: var(--fn-bg-cta, var(--dl-accent));
+    }
+
+    .cropper-view-box {
+      box-shadow: 0 0 0 1px var(--fn-fg-on-dark, var(--dl-line));
+      background: var(--fn-bg-surface, var(--dl-surface));
+    }
+
+    .cropper-modal {
+      background-color: rc_transparent(--fn-shadow, 0.45, var(--dl-overlay-color));
+    }
+  }
+
+  .Cropper-slider-container .Cropper-slider button {
+    background: var(--fn-bg-on-dark, var(--dl-overlay-color));
+  }
+}

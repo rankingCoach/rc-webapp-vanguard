@@ -80,3 +80,33 @@
     box-shadow: 0 0 0 2px var(--fn-fg-cta);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .historyCard {
+    background: var(--product-color50, var(--fn-bg-surface, var(--dl-surface)));
+  }
+
+  .productName {
+    background-color: var(--product-color200, var(--fn-bg-low, var(--dl-tint)));
+  }
+
+  .genericChat {
+    --chat-history-host-generic-fill: rgba(var(--fn-bg-var-rgb), 0.25);
+    background-color: var(--chat-history-host-generic-fill, color-mix(in srgb, var(--dl-surface-variant) 25%, transparent));
+  }
+
+  .scheduledTaskChip {
+    background: var(--fn-bg-low, var(--dl-tint));
+  }
+
+  .titleInput {
+    color: var(--fn-fg, var(--dl-fg));
+    background: var(--fn-bg, var(--dl-background));
+    border: 1px solid var(--fn-brd-gl, var(--dl-line));
+
+    &:focus {
+      border-color: var(--fn-fg-cta, var(--dl-ring-color));
+      box-shadow: 0 0 0 2px var(--fn-fg-cta, var(--dl-ring-color));
+    }
+  }
+}
