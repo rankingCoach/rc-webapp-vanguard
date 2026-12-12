@@ -21,3 +21,12 @@
 }
 
 
+
+body[data-design-language]:where([data-design-language='shadcn']) .cta {
+  background: var(--fn-bg, var(--dl-background)) !important;
+
+  &:hover {
+    background: var(--i100, var(--dl-tint)) !important;
+    color: var(--fn-fg-cta, var(--dl-accent-strong)) !important;
+  }
+}

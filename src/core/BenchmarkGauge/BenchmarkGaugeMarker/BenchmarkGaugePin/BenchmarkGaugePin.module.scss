@@ -64,3 +64,12 @@
   transform: scale(1);
   transition-delay: 0.16s;
 }
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .defaultPin {
+    border: $x0_5 solid var(--fn-bg, var(--dl-background));
+  }
+
+  .defaultPinGrown {
+    border: $x0_25 + $x0_125 solid var(--fn-bg, var(--dl-background));
+  }
+}

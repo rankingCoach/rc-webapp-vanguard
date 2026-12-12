@@ -1,3 +1,5 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { avatarCheckBoxStore } from "./bootstrap/AvatarCheckBox.slice";
 import { AvatarCheckbox } from "../AvatarCheckbox";
@@ -30,4 +32,28 @@ export default {
       customStore: avatarCheckBoxStore,
     },
   }),
+};
+
+export const HostlessBorderPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <AvatarCheckbox checked={false} />
+      <AvatarCheckbox checked />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const frames = canvasElement.querySelectorAll<HTMLElement>('[data-slot="avatar-checkbox"]');
+    expect(frames).toHaveLength(2);
+    for (const frame of frames) frame.style.transition = 'none';
+    const paints = readPresetStyles(() => Array.from(frames, (frame) => ({
+      width: getComputedStyle(frame).borderTopWidth,
+      color: getComputedStyle(frame).borderTopColor,
+      checkboxWidth: getComputedStyle(frame.querySelector('[data-slot="avatar-checkbox-check"]')!).borderTopWidth,
+    })));
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      expect(paints[scheme].map(({ width, checkboxWidth }) => [width, checkboxWidth])).toEqual([['2px', '2px'], ['2px', '2px']]);
+      expect(paints[scheme][0].color).not.toBe(paints[scheme][1].color);
+    }
+  },
 };
