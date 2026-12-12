@@ -377,6 +377,30 @@
   }
 }
 
+#{$design-language-selector}:where([data-design-language='shadcn']) {
+  .modal-header .modal-header-close-btn,
+  .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
+    &:focus-visible:not(:hover, :disabled, .disabled) {
+      opacity: var(--vgk-modal-close-button-opacity, 0.7);
+    }
+  }
+
+  .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
+    color: var(--button-muted-text-color, var(--dl-fg-muted));
+
+    &:focus-visible {
+      --modal-close-reseller-ring:
+        0 0 0 2px var(--fn-bg-surface, var(--dl-background)),
+        0 0 0 4px var(--button-muted-focus-outline-color);
+      box-shadow: var(--modal-close-reseller-ring, var(--vgk-modal-close-focus-ring, 0 0 0 2px currentColor));
+
+      &::after {
+        box-shadow: none;
+      }
+    }
+  }
+}
+
 // Opt-in fullscreen ↔ floating presentation, migrated from rc-webapp's AgentModal.
 // No sizing, positioning or transitions change for existing modal consumers.
 .rc-modal.modal-compact-enabled {

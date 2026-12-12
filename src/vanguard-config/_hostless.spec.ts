@@ -2583,7 +2583,11 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
   test('report (HOSTLESS_REPORT=<path.md> writes the debt grouped by component)', () => {
     const out = process.env.HOSTLESS_REPORT;
     if (!out) return;
-    const { rows, sheets } = realScan();
+    const scanned = realScan();
+    const { sheets } = scanned;
+    // story-proven rows are not debt: never seeded, reported on their own
+    const proven = new Set(PROVEN_BY_STORY.map((p) => p.row));
+    const rows = new Map([...scanned.rows].filter(([key]) => !proven.has(key)));
     if (process.env.HOSTLESS_SEED) {
       const json = { $comment: debt.$comment, rows: [...rows.keys()].sort() };
       fs.writeFileSync(
@@ -2642,6 +2646,12 @@ describe('hostless gate: preset default stands alone (hostless-debt.json only sh
         .sort((a, b) => b[1] - a[1])
         .slice(0, 40)
         .map(([n, k], i) => `| ${i + 1} | \`${n}\` | ${k} |`),
+      '',
+      '## Proven by story (PROVEN_BY_STORY, not debt)',
+      '',
+      '| # | row | story | play |',
+      '| --- | --- | --- | --- |',
+      ...PROVEN_BY_STORY.map((p, i) => `| ${i + 1} | \`${p.row}\` | ${p.story} | ${p.play} |`),
       '',
     ];
     fs.writeFileSync(out, lines.join('\n'));

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect } from 'storybook/test';
+import { userEvent } from '@test-utils/storybook-browser-events';
+import { expect, within } from 'storybook/test';
 import { Modal } from './Modal';
 import { defaultModalPresentation, ModalPresentationContext } from './ModalPresentationContext';
 import './ModalRoot/ModalRoot.scss';
@@ -146,5 +147,65 @@ export const ManagedAndImmersivePanels: Story = {
     const { shadcnLight, shadcnDark } = readPresetStyles(read);
     expect.soft(shadcnLight.actual).toEqual(shadcnLight.want);
     expect.soft(shadcnDark.actual).toEqual(shadcnDark.want);
+  },
+};
+
+export const StandaloneClosePaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <button type="button">Before close</button>
+      <Modal fullscreen={false} onClose={() => {}}>Modal body</Modal>
+      <span data-testid="close-ring" style={{
+        boxShadow: '0 0 0 2px var(--dl-background), 0 0 0 4px oklch(from var(--dl-ring-color) l c h / 1)',
+      }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const close = canvas.getByTestId('modal-close-cta_button');
+    close.style.transition = 'none';
+    canvas.getByRole('button', { name: 'Before close' }).focus();
+    await userEvent.tab();
+    expect(close).toHaveFocus();
+    expect(close.matches(':focus-visible')).toBe(true);
+    const result = readPresetStyles(() => {
+      const { color, opacity, boxShadow, backgroundColor } = getComputedStyle(close);
+      return {
+        color, opacity, boxShadow, backgroundColor,
+        expectedRing: getComputedStyle(canvas.getByTestId('close-ring')).boxShadow,
+      };
+    });
+    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      const { expectedRing, ...paint } = result[scheme];
+      expect(paint).toEqual({
+        color: scheme === 'shadcnDark' ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)',
+        opacity: '0.7',
+        boxShadow: expectedRing,
+        backgroundColor: TRANSPARENT,
+      });
+    }
+
+    const host = close.closest<HTMLElement>('.rc-modal')!;
+    const hostTokens = {
+      '--button-muted-text-color': '#123456',
+      '--button-muted-focus-outline-color': '#234567',
+      '--fn-bg-surface': '#345678',
+    };
+    for (const [name, value] of Object.entries(hostTokens)) host.style.setProperty(name, value);
+    try {
+      const hosted = readPresetStyles(() => {
+        const { color, boxShadow } = getComputedStyle(close);
+        return { color, boxShadow };
+      });
+      const expected = {
+        color: 'rgb(18, 52, 86)',
+        boxShadow: 'rgb(52, 86, 120) 0px 0px 0px 2px, rgb(35, 69, 103) 0px 0px 0px 4px',
+      };
+      expect(hosted.shadcnLight).toEqual(expected);
+      expect(hosted.shadcnDark).toEqual(expected);
+    } finally {
+      for (const name of Object.keys(hostTokens)) host.style.removeProperty(name);
+    }
   },
 };

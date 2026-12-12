@@ -207,6 +207,22 @@ body[data-design-language='shadcn'] .scroll-shadow {
 }
 
 #{$design-language-selector}:where([data-design-language='shadcn']) {
+  .tabs-container {
+    overflow: visible;
+  }
+
+  // Keep the existing tab geometry and make room for the external focus ring inside the clipping viewport.
+  .scroller {
+    margin: -3px;
+    padding: 3px;
+    scroll-padding-inline: 3px;
+  }
+
+  .tabs-container.floating [data-slot="tab"][aria-selected="true"]:focus-visible {
+    outline-color: var(--button-muted-inverted-on-dark-focus-outline-color,
+      var(--vanguard-tabs-focus-edge, oklch(from var(--dl-ring-color) l c h / 1)));
+  }
+
   &:where(:root[data-color-scheme='dark'] *) {
     @include floating-tab-indicator-border;
   }

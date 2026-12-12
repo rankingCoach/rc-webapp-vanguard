@@ -166,3 +166,9 @@ body[data-design-language]:where([data-design-language='shadcn'])
   line-height: var(--vgk-tooltip-label-line-height, normal);
   font-weight: var(--vgk-tooltip-label-weight, 500);
 }
+
+body[data-design-language]:where([data-design-language='shadcn'])
+  .MuiTooltip-popper:not(.vanguard-popover)
+  .MuiTooltip-arrow[data-vg-core] {
+  color: var(--fn-bg-dark, var(--dl-fg));
+}

@@ -26,17 +26,32 @@ export const DisabledTracks: Story = {
     expect(on).toBeChecked();
     off.style.transition = 'none';
     on.style.transition = 'none';
-    const styles = readPresetStyles(() => [off, on].map((element) => {
+    const readTracks = () => [off, on].map((element) => {
       const css = getComputedStyle(element);
       return [css.backgroundColor, css.borderTopStyle, css.borderTopWidth];
-    }));
+    });
+    const styles = readPresetStyles(readTracks);
     const legacy = ['rgba(0, 0, 0, 0)', 'none', '0px'];
     expect(styles.designLanguageLight).toEqual([legacy, legacy]);
     expect(styles.designLanguageDark).toEqual([legacy, legacy]);
-    const light = ['oklch(0.922 0 0)', 'solid', '1px'];
-    const dark = ['oklch(1 0 0 / 0.1)', 'solid', '1px'];
-    expect(styles.shadcnLight).toEqual([light, light]);
-    expect(styles.shadcnDark).toEqual([dark, dark]);
+    expect.soft(styles.shadcnLight).toEqual([
+      ['oklch(0.922 0 0)', 'solid', '1px'],
+      ['oklch(0.205 0 0)', 'solid', '1px'],
+    ]);
+    expect.soft(styles.shadcnDark).toEqual([
+      ['oklch(1 0 0 / 0.12)', 'solid', '1px'],
+      ['oklch(0.922 0 0)', 'solid', '1px'],
+    ]);
+
+    const trackColor = 'rgb(141, 130, 120)';
+    canvasElement.style.setProperty('--button-primary-disabled-background-color', trackColor);
+    try {
+      const brand = readPresetStyles(readTracks);
+      expect.soft(brand.shadcnLight).toEqual([[trackColor, 'solid', '1px'], [trackColor, 'solid', '1px']]);
+      expect(brand.shadcnDark).toEqual(brand.shadcnLight);
+    } finally {
+      canvasElement.style.removeProperty('--button-primary-disabled-background-color');
+    }
   },
 };
 
