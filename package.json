@@ -1069,6 +1069,10 @@
       "types": "./dist/subpaths/common/ShortenUrlModal.d.ts",
       "import": "./dist/subpaths/common/ShortenUrlModal.js"
     },
+    "./common/SocialUpsellTrigger": {
+      "types": "./dist/subpaths/common/SocialUpsellTrigger.d.ts",
+      "import": "./dist/subpaths/common/SocialUpsellTrigger.js"
+    },
     "./common/SpendingForecastSection": {
       "types": "./dist/subpaths/common/SpendingForecastSection.d.ts",
       "import": "./dist/subpaths/common/SpendingForecastSection.js"
