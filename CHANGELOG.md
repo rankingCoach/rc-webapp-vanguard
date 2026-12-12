@@ -75,8 +75,8 @@ namespaced `@use`, so the importing file gains only the mixins.
 
 * The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review.
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
-* Each skipped or flagged site names the migration guide section that covers it (`→ migration guide §4a`; in the
-  `--json` report, `anchor`).
+* Each skipped or flagged site names the migration guide section that covers it
+  (`→ migration-guide-4-to-5.md#package-entry-points-and-removed-types`; in the `--json` report, `anchor`).
 * `subpath-imports` names what it cannot move: deep imports of AIAssistantPanel and AutocompleteWithAnchor
   (`not-exported-in-5`), `SelectOnChange` (`removed-type`, with its replacement), and a tsconfig `paths` alias under the
   package name (`ts-paths-alias`; it reads the tsconfig files beside the nearest config and inside the target).

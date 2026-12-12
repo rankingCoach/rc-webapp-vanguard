@@ -82,7 +82,7 @@ it('writes the guide anchor of each listed site into the --json report', () => {
   expect(result.status, result.stderr).toBe(0);
   const report = JSON.parse(fs.readFileSync(json, 'utf8'));
   expect(report.skipped).toEqual([
-    expect.objectContaining({ line: 1, reason: 'deep-dist-import', anchor: 'migration guide §4a' }),
+    expect.objectContaining({ line: 1, reason: 'deep-dist-import', anchor: 'migration-guide-4-to-5.md#package-entry-points-and-removed-types' }),
   ]);
   fs.rmSync(root, { recursive: true });
   fs.rmSync(out, { recursive: true });

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createReport, formatReport, guideAnchor, runOnFiles } from './lib/common.mjs';
+import { createReport, formatReport, GUIDE_SECTIONS, guideAnchor, REASON_SECTIONS, runOnFiles } from './lib/common.mjs';
 
 describe('runOnFiles: output that no longer parses is never written', () => {
   it('lists the file as output-does-not-parse and leaves it untouched, also with --write', () => {
@@ -23,30 +23,44 @@ describe('runOnFiles: output that no longer parses is never written', () => {
   });
 });
 
-describe('guide anchors: every listed site names where the migration guide covers it', () => {
+describe('guide anchors: every listed site names the migration guide section that covers it', () => {
+  const g = (id: string) => `migration-guide-4-to-5.md#${id}`;
   it.each([
-    ['subpath-imports', 'name-without-subpath', 'migration guide §4'],
-    ['subpath-imports', 'deep-dist-import', 'migration guide §4a'],
-    ['subpath-imports', 'deep-dist-declaration', 'migration guide §4a'],
-    ['subpath-imports', 'namespace-import', 'migration guide §4a'],
-    ['subpath-imports', 'dynamic-import-of-root', 'migration guide §4a'],
-    ['subpath-imports', 'full-vitest-root-mock', 'migration guide §4b'],
-    ['subpath-imports', 'opaque-vitest-mock-factory', 'migration guide §4b'],
-    ['subpath-imports', 'jest-root-mock', 'migration guide §4b'],
-    ['subpath-imports', 'not-exported-in-5', 'migration guide §4a'],
-    ['subpath-imports', 'removed-type', 'migration guide §5'],
-    ['subpath-imports', 'ts-paths-alias', 'migration guide §4'],
-    ['controlled-props', 'manual-by-rule', 'migration guide §5'],
-    ['controlled-props', 'native-event', 'migration guide §5'],
-    ['controlled-props', 'mock-props-escape', 'migration guide §4b'],
-    ['controlled-props', 'slider-commit-payload', 'v4-to-v5-coverage.md row 30'],
-    ['controlled-props', 'field-names-take-over', 'v4-to-v5-coverage.md row 35'],
-    ['controlled-props', 'search-cancel-not-wired', 'v4-to-v5-coverage.md rows 80–81'],
-    ['mui-class-selectors', 'unmapped-class', 'migration guide §5'],
-    ['mui-class-selectors', 'removed-token', 'v4-to-v5-coverage.md rows 12–13'],
+    ['subpath-imports', 'name-without-subpath', g('4-use-public-import-paths')],
+    ['subpath-imports', 'deep-dist-import', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'deep-dist-declaration', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'namespace-import', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'not-exported-in-5', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'removed-type', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'ts-paths-alias', g('package-entry-points-and-removed-types')],
+    ['subpath-imports', 'dynamic-import-of-root', g('shared-helpers-lazy-imports-and-mocks')],
+    ['subpath-imports', 'full-vitest-root-mock', g('shared-helpers-lazy-imports-and-mocks')],
+    ['subpath-imports', 'opaque-vitest-mock-factory', g('shared-helpers-lazy-imports-and-mocks')],
+    ['subpath-imports', 'jest-root-mock', g('shared-helpers-lazy-imports-and-mocks')],
+    ['controlled-props', 'spread-props', g('5-migrate-controlled-props-and-selectors')],
+    ['controlled-props', 'manual-by-rule', g('timepicker-avatarcheckbox-togglebutton-tabs-starrating-datetimepicker-richtexteditor-togglerwithtext-treeview-and-menu')],
+    ['controlled-props', 'native-event', g('change-details-autocomplete-slider-radiobuttongroup-and-missing-values')],
+    ['controlled-props', 'uses-old-argument-3-with-no-5.0-equivalent', g('change-details-autocomplete-slider-radiobuttongroup-and-missing-values')],
+    ['controlled-props', 'slider-commit-payload', g('change-details-autocomplete-slider-radiobuttongroup-and-missing-values')],
+    ['controlled-props', 'mock-props-escape', g('shared-helpers-lazy-imports-and-mocks')],
+    ['controlled-props', 'field-names-take-over', g('forms-pending-searches-and-the-host-environment')],
+    ['controlled-props', 'search-cancel-not-wired', g('forms-pending-searches-and-the-host-environment')],
+    ['mui-class-selectors', 'unmapped-class', g('stylesheets-selectors-and-removed-tokens')],
+    ['mui-class-selectors', 'removed-token', g('stylesheets-selectors-and-removed-tokens')],
     ['t', 'output-does-not-parse', undefined],
   ])('%s %s → %s', (codemod, reason, anchor) => {
     expect(guideAnchor(codemod, reason)).toBe(anchor);
+  });
+
+  it('prints only ids of the closed section list', () => {
+    const ids = new Set(Object.values(GUIDE_SECTIONS));
+    const reasons = [...Object.keys(REASON_SECTIONS), 'mock-x', 'jest-x', 'uses-old-argument-2-x', 'other'];
+    for (const codemod of ['subpath-imports', 'controlled-props', 'mui-class-selectors'])
+      for (const reason of reasons) {
+        const [file, id] = String(guideAnchor(codemod, reason)).split('#');
+        expect(file).toBe('migration-guide-4-to-5.md');
+        expect(ids.has(id), `${codemod} ${reason} → ${id}`).toBe(true);
+      }
   });
 
   it('formatReport appends the anchor to each listed site', () => {
@@ -54,7 +68,9 @@ describe('guide anchors: every listed site names where the migration guide cover
     report.skip('/r/a.ts', 3, 'deep-dist-import', 'vanguard/dist/index-Button.js');
     report.flag('/r/b.ts', 7, 'name-without-subpath', 'x');
     const out = formatReport(report, '/r');
-    expect(out).toContain('    a.ts:3 deep-dist-import (vanguard/dist/index-Button.js) → migration guide §4a');
-    expect(out).toContain('    b.ts:7 name-without-subpath (x) → migration guide §4');
+    expect(out).toContain(
+      '    a.ts:3 deep-dist-import (vanguard/dist/index-Button.js) → migration-guide-4-to-5.md#package-entry-points-and-removed-types',
+    );
+    expect(out).toContain('    b.ts:7 name-without-subpath (x) → migration-guide-4-to-5.md#4-use-public-import-paths');
   });
 });

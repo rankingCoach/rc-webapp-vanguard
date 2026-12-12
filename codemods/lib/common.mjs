@@ -71,35 +71,56 @@ export const applyEdits = (text, edits) => {
 export const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
 
 /**
- * Where the Vanguard 4 → 5 migration guide (migration-guide-4-to-5.md) covers a listed site, by codemod and
- * reason: mock and double sites §4b, deep and unprojectable root imports §4a, other import sites §4, controlled props
- * and selectors §5. `REASON_ANCHORS` names a reason the guide covers elsewhere, or the coverage-audit row
- * (v4-to-v5-coverage.md) while the guide has no section for it yet. Undefined for a codemod-internal reason.
+ * Where the Vanguard 4 → 5 migration guide covers a listed site: `migration-guide-4-to-5.md#<section id>`, by codemod
+ * and reason, following the row → section map of the coverage audit (v4-to-v5-coverage.md). `GUIDE_SECTIONS` is the
+ * closed set of ids the report can print. Undefined for a codemod-internal reason (`output-does-not-parse`).
  */
-export const REASON_ANCHORS = {
-  'not-exported-in-5': `migration guide §4a`,
-  'removed-type': `migration guide §5`,
-  'removed-token': 'v4-to-v5-coverage.md rows 12–13',
-  'slider-commit-payload': 'v4-to-v5-coverage.md row 30',
-  'field-names-take-over': 'v4-to-v5-coverage.md row 35',
-  'search-cancel-not-wired': 'v4-to-v5-coverage.md rows 80–81',
+export const GUIDE_FILE = 'migration-guide-4-to-5.md';
+export const GUIDE_SECTIONS = {
+  imports: '4-use-public-import-paths',
+  entryPoints: 'package-entry-points-and-removed-types',
+  mocks: 'shared-helpers-lazy-imports-and-mocks',
+  styles: 'stylesheets-selectors-and-removed-tokens',
+  props: '5-migrate-controlled-props-and-selectors',
+  changeDetails: 'change-details-autocomplete-slider-radiobuttongroup-and-missing-values',
+  perComponent:
+    'timepicker-avatarcheckbox-togglebutton-tabs-starrating-datetimepicker-richtexteditor-togglerwithtext-treeview-and-menu',
+  forms: 'forms-pending-searches-and-the-host-environment',
 };
-const GUIDE = 'migration guide';
-const DEEP_OR_UNPROJECTED = new Set([
+const S = GUIDE_SECTIONS;
+// Coverage rows 1–6 and 19: deep, removed and unresolvable entry points.
+const ENTRY_POINT_REASONS = [
   'deep-dist-import',
   'deep-dist-declaration',
   'default-import',
   'namespace-import',
   'side-effect-import',
   're-export-from-root',
-  'dynamic-import-of-root',
-]);
+  'not-exported-in-5',
+  'removed-type',
+  'ts-paths-alias',
+];
+export const REASON_SECTIONS = {
+  ...Object.fromEntries(ENTRY_POINT_REASONS.map((reason) => [reason, S.entryPoints])),
+  'dynamic-import-of-root': S.mocks, // row 18
+  'removed-token': S.styles, // rows 12–13
+  'manual-by-rule': S.perComponent, // rows 49, 71–73
+  'native-event': S.changeDetails, // row 28
+  'radio-undefined-with-possible-null-option': S.changeDetails, // row 31
+  'slider-commit-payload': S.changeDetails, // row 30
+  'field-names-take-over': S.forms, // row 35
+  'search-cancel-not-wired': S.forms, // rows 80–81
+};
+const CODEMOD_SECTIONS = { 'subpath-imports': S.imports, 'controlled-props': S.props, 'mui-class-selectors': S.styles };
 export const guideAnchor = (codemod, reason) => {
-  if (Object.hasOwn(REASON_ANCHORS, reason)) return REASON_ANCHORS[reason];
-  if (/(^mock-|vitest|jest)/.test(reason)) return `${GUIDE} §4b`;
-  if (codemod === 'subpath-imports') return `${GUIDE} ${DEEP_OR_UNPROJECTED.has(reason) ? '§4a' : '§4'}`;
-  if (codemod === 'controlled-props' || codemod === 'mui-class-selectors') return `${GUIDE} §5`;
-  return undefined;
+  const section = Object.hasOwn(REASON_SECTIONS, reason)
+    ? REASON_SECTIONS[reason]
+    : /(^mock-|vitest|jest)/.test(reason) // rows 17, 18, 33
+      ? S.mocks
+      : /^uses-old-argument-/.test(reason) // row 29
+        ? S.changeDetails
+        : CODEMOD_SECTIONS[codemod];
+  return section && `${GUIDE_FILE}#${section}`;
 };
 
 /** Report: counts per rule plus the list of sites left for a person. */
