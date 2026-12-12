@@ -1,0 +1,78 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { CustomerListTable, type CustomerListRow } from './CustomerListTable';
+
+const customers: CustomerListRow[] = [
+  {
+    key: 5,
+    email: 'alex@example.test',
+    name: 'Alex',
+    date: '12 December',
+    selected: true,
+    status: { label: 'Sent', classic: 'sent', designLanguage: 'sent' },
+  },
+  {
+    key: 7,
+    email: 'rowan@example.test',
+    name: 'Rowan',
+    selected: false,
+    status: { label: 'Not sent', classic: 'not_sent', designLanguage: 'not_sent', hideClassicIcon: true },
+  },
+];
+
+describe('CustomerListTable', () => {
+  it('displays the total count and delegates single-row and header selection', async () => {
+    const user = userEvent.setup();
+    const onRowSelectionChange = vi.fn();
+    const onSelectAllChange = vi.fn();
+    render(
+      <CustomerListTable
+        customers={customers}
+        customersCount={42}
+        selection="some"
+        onRowSelectionChange={onRowSelectionChange}
+        onSelectAllChange={onSelectAllChange}
+      />,
+    );
+
+    expect(screen.getByTestId('customer-list-count')).toHaveTextContent('Total contacts 42');
+    const alex = within(screen.getByTestId('customer-list-row-5'));
+    expect(alex.getByText('12 December')).toBeInTheDocument();
+    expect(alex.getByText('Sent')).toBeInTheDocument();
+    expect(alex.getByRole('checkbox')).toBeChecked();
+    await user.click(alex.getByRole('checkbox'));
+    expect(onRowSelectionChange).toHaveBeenCalledExactlyOnceWith(5, false);
+
+    const selectAll = within(screen.getByTestId('customer-list-select-all')).getByRole('checkbox');
+    expect(selectAll).toBePartiallyChecked();
+    await user.click(selectAll);
+    expect(onSelectAllChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the count, selection and optional columns when requested', () => {
+    render(
+      <CustomerListTable
+        customers={customers}
+        showCustomersTableTop={false}
+        showSelector={false}
+        displayDate={false}
+        displayStatus={false}
+        showEndOfListMessage={false}
+      />,
+    );
+    expect(screen.getByText('alex@example.test')).toBeVisible();
+    expect(screen.queryByTestId('customer-list-count')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByText('Date')).not.toBeInTheDocument();
+    expect(screen.queryByText('Status')).not.toBeInTheDocument();
+    expect(screen.queryByText('You’ve reached the end of the list.')).not.toBeInTheDocument();
+  });
+
+  it('still renders the four-row loading placeholder', () => {
+    render(<CustomerListTable customers={[]} hasMore />);
+    const placeholder = screen.getByTestId('customer-list-placeholder');
+    expect(placeholder.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(4);
+  });
+});
