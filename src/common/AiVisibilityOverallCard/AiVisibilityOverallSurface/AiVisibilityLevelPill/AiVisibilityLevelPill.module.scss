@@ -1,0 +1,60 @@
+@import '@styles/spacings';
+
+// GST-24A `.aivd-pill`: 26 high, a white fill of its own with a hairline and a soft drop, the dot 8 px.
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75 * $x1;
+  height: $x3 + $x0_25;
+  padding: 0 $x1_5 0 ($x1 + $x0_125);
+  border-radius: 999px;
+  background: light-dark(var(--fn-fg-on-dark), var(--fn-bg-surface));
+  box-shadow:
+    0 0 0 1px rgba(var(--fn-shadow-rgb), 0.08),
+    0 1px 3px rgba(var(--fn-shadow-rgb), 0.16);
+  color: var(--level-fg);
+  white-space: nowrap;
+}
+
+.dot {
+  display: block;
+  flex: none;
+  width: $x1;
+  height: $x1;
+  border-radius: 50%;
+  background: var(--level);
+}
+
+.label {
+  font-size: 12.5px !important;
+  line-height: 16px !important;
+  font-weight: 700 !important;
+  color: inherit !important;
+}
+
+// The score scale (src/styles/_design-language.scss `--dl-score-*`), the same steps as the category cards.
+.bad {
+  --level: var(--dl-score-bad);
+  --level-fg: var(--dl-score-bad-fg);
+}
+
+.unstable {
+  --level: var(--dl-score-unstable);
+  --level-fg: var(--dl-score-unstable-fg);
+}
+
+.stable {
+  --level: var(--dl-score-stable);
+  --level-fg: var(--dl-score-stable-fg);
+}
+
+.good {
+  --level: var(--dl-score-good);
+  --level-fg: var(--dl-score-good-fg);
+}
+
+.excellent {
+  --level: var(--dl-score-excellent);
+  --level-fg: var(--dl-score-excellent-fg);
+}
