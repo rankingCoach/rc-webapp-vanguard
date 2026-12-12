@@ -57,3 +57,11 @@
     border-top: 1px solid transparent;
   }
 }
+
+// Keep the default look at the MUI hover selector's (0,2,0) specificity.
+// This comes after ToggleButton's compat hover, leaving consumer rules free to win.
+:where(body[data-design-language='shadcn']) :where(.ToggleButtonGroup-container:not(.ToggleButtonGroup-segmented))
+  .MuiToggleButton-root:hover:where(:not(.Mui-selected, .Mui-disabled)) {
+  background-color: var(--button-default-hover-background-color, var(--dl-tint));
+  color: var(--fn-fg, var(--dl-selected-fg));
+}
