@@ -1,22 +1,60 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript5';
 import { describe, expect, test } from 'vitest';
 import baseline from './packed-declarations.baseline.json';
 
-// Install the same tarball into two clean consumer projects with React & React DOM types.
-// Before installing the WordPress copy, write {"mode":"wordpress"} to its .vanguardrc.
-// Pass both project directories via VG_PACKED_DEFAULT_CONSUMER and VG_PACKED_WORDPRESS_CONSUMER.
+const repo = path.resolve(__dirname, '..');
+const baselinePath = 'scripts/packed-declarations.baseline.json';
+const baselineOrigin = 'ab4f632f';
+const variants = ['default', 'wordpress'] as const;
+const git = (...arguments_: string[]) => execFileSync('git', arguments_, { cwd: repo, encoding: 'utf8' }).trim();
+
+test('the packed diagnostic baseline only shrinks', () => {
+  const history = git('log', '--first-parent', '--reverse', '--format=%H', `${baselineOrigin}..HEAD`, '--', baselinePath);
+  const commits = [baselineOrigin, ...history.split('\n').filter(Boolean)];
+  const versions: [string, typeof baseline][] = commits.map((commit) => [
+    commit,
+    JSON.parse(git('show', `${commit}:${baselinePath}`)),
+  ]);
+  versions.push(['working tree', baseline]);
+
+  for (let index = 1; index < versions.length; index += 1) {
+    const [label, current] = versions[index];
+    const [, previous] = versions[index - 1];
+    for (const variant of variants) {
+      const available = [...previous[variant]];
+      const added: string[] = [];
+      for (const diagnostic of current[variant]) {
+        const found = available.indexOf(diagnostic);
+        if (found === -1) added.push(diagnostic);
+        else available.splice(found, 1);
+      }
+      expect(added, `Packed diagnostics added to ${variant} baseline at ${label}`).toEqual([]);
+    }
+  }
+});
+
+test('the publish job verifies strict packed declarations before publishing', () => {
+  const workflow = fs.readFileSync(path.join(repo, '.github/workflows/publish.yml'), 'utf8');
+  const check = workflow.indexOf('run: pnpm run verify:packed-declarations');
+  expect(check).toBeGreaterThan(-1);
+  expect(workflow.indexOf('run: npm publish')).toBeGreaterThan(check);
+});
+
+// The release runner installs the same tarball into clean default and WordPress consumers.
+const required = process.env.VG_PACKED_DECLARATIONS_REQUIRED === '1';
 const consumers = {
   default: process.env.VG_PACKED_DEFAULT_CONSUMER,
   wordpress: process.env.VG_PACKED_WORDPRESS_CONSUMER,
 };
 
-describe.skipIf(!consumers.default && !consumers.wordpress)('strict packed declarations', () => {
-  test.each(['default', 'wordpress'] as const)('checks the %s published entry graph', (variant) => {
+describe.skipIf(!required && !consumers.default && !consumers.wordpress)('strict packed declarations', () => {
+  test.each(variants)('checks the %s published entry graph', (variant) => {
     const consumer = consumers[variant];
     if (!consumer) throw new Error('Provide both clean consumer project directories');
-    const root = path.resolve(consumer);
+    const root = fs.realpathSync(consumer);
     const packageRoot = path.join(root, 'node_modules/@rankingcoach/vanguard');
     const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
     expect(fs.existsSync(path.join(packageRoot, 'dist/subpaths'))).toBe(variant === 'default');

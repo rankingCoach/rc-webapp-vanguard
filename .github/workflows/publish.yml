@@ -88,6 +88,8 @@ jobs:
           echo "version=$V dist-tag=$T"
           echo "dist=$T" >> "$GITHUB_OUTPUT"
 
+      - run: pnpm run verify:packed-declarations
+
       # no NODE_AUTH_TOKEN: npm exchanges the OIDC token for a short-lived publish token;
       # provenance attestation is added automatically
       - run: npm publish --access public --tag "${{ steps.tag.outputs.dist }}"
