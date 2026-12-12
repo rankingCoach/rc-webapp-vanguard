@@ -150,6 +150,8 @@ if (process.env.BUNDLE === 'wp') {
         'parseFullLinks', 'setVanguardErrorLogger', 'useFormConfig', 'useFormStore', 'useModalContext',
         // Redux removal (Option A): the store contract's provider and hook.
         'VanguardStoreProvider', 'useVanguardStore',
+        // 5.0 WordPress additions (U2 table parts, U2b Tooltip).
+        'DataTableRowsPerPage', 'DataTableSelectionCount', 'TablePageSummary', 'TableToolbar', 'Tooltip',
       ].sort());
     });
 
