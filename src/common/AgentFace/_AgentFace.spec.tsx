@@ -201,4 +201,17 @@ describe('AgentFace', () => {
     expect(geometries.size).toBeGreaterThan(1);
     expect(firstGeometry).not.toBeNull();
   });
+
+  // rc-webapp asserts the placement without reaching into this stylesheet (W3 §1.2): the classes stay as they were
+  it.each([
+    ['above', []],
+    ['aboveRight', [styles.bubbleAboveRight]],
+    ['left', [styles.bubbleLeft]],
+  ] as const)('marks a %s bubble with data-placement and keeps its placement class', (placement, classes) => {
+    const { getByRole } = render(<AgentFace bubbleText={'Hi'} bubblePlacement={placement} />);
+    const bubble = getByRole('status');
+
+    expect(bubble.getAttribute('data-placement')).toBe(placement);
+    expect([...bubble.classList].filter((c) => c !== styles.bubble && c !== styles.bubbleInteractive)).toEqual(classes);
+  });
 });
