@@ -87,7 +87,23 @@ body[data-design-language]:where([data-design-language='shadcn']) .Alert-contain
     font-family: var(--text-typeface, system-ui);
   }
 
-  &.rc-alert-danger [data-slot='text'] {
-    --vanguard-alert-text-color: var(--e900, var(--dl-err-fg));
+  &.rc-alert-danger {
+    color: var(--e900, var(--dl-err-fg));
+
+    [data-slot='text'] {
+      --vanguard-alert-text-color: var(--e900, var(--dl-err-fg));
+    }
+  }
+
+  &.rc-alert-info {
+    color: var(--p500, var(--dl-accent));
+  }
+
+  &.rc-alert-success {
+    color: var(--s500, var(--dl-ok-fg));
+  }
+
+  &.rc-alert-warn {
+    color: var(--w900, var(--dl-warn-fg));
   }
 }
