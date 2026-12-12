@@ -19,6 +19,28 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`. `vanguard-codemod mui-class-selectors` lists every read of
   them (`removed-token`).
 
+### Security
+
+* **Text:** every markup sink of Text now runs one allow-list cleaner: the translated path (default), `translate={false}`,
+  the see-more variants and `animateWords`. Before, the translated path rendered any tag. The `translate={false}`
+  allow-list never ran, because it was gated on an `instanceof` check that is false for the parser's nodes, and the
+  built Text chunk failed to server-render markup. The same htmlparser2 parse runs on the server and in the browser.
+  * Kept tags: `a abbr b blockquote br code del div em h1–h6 hr i img ins li mark ol p pre s small span strong sub sup
+    table thead tbody td th tr u ul`.
+  * Kept attributes:
+    * `class`, `id`, `title`, `dir`, `lang` on any kept tag.
+    * `style` on `b strong i em u s span mark small code sub sup`, unless it contains `url(`, `expression(`, `@import`,
+      `javascript:`, `behavior` or a backslash.
+    * On `a`: `href` (http, https, mailto, tel or relative), `target` (`_blank`/`_self`; `_blank` adds
+      `rel="noopener noreferrer"`), `rel` and `name`.
+    * `img` keeps only `src` (http, https or relative), `alt`, `title`, `width`, `height` and `class`.
+  * Removed with their content: `script style iframe object embed noscript template frame frameset base meta svg math
+    video audio source picture`, and an HTML `<link>` with `rel` or `href`.
+  * Any other tag is removed and its text kept, including a `<link>`/`<linkN>` placeholder without a `links` entry.
+    Event handlers, `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
+  * Development builds warn once per removed tag name: `[vanguard] removed <tag> from rendered text`. Production builds
+    are silent.
+
 ### Added
 
 * DataTable `appearance` can opt into a bordered frame in the default look.
