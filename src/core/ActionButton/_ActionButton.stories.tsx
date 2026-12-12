@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button, ButtonTypes, ButtonTextColors } from '@vanguard/Button/Button';
-import { expectActionContrast } from '@test-utils/storybook-action-contrast';
+import { expectActionContrast, expectActionFocusShadow } from '@test-utils/storybook-action-contrast';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
 import { expect, within } from 'storybook/test';
@@ -30,19 +30,24 @@ export const HostlessActionPaint: Story = {
   beforeEach: withoutStorybookTheme,
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: 'Add Item' });
+    const label = within(button).getByText('Add Item');
     button.style.transition = 'none';
     await browserInput.unhover(button);
     const read = () => ({
       fill: getComputedStyle(button).backgroundColor,
       ink: getComputedStyle(button).color,
+      shadow: getComputedStyle(button).boxShadow,
+      decoration: getComputedStyle(label).textDecorationLine,
     });
     const rest = readPresetStyles(read);
     await browserInput.hover(button);
     const hover = readPresetStyles(read);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
       expect(rest[scheme].fill).toBe('rgba(0, 0, 0, 0)');
-      expect(hover[scheme].fill).not.toBe('rgba(0, 0, 0, 0)');
-      expect(hover[scheme].fill).not.toBe(rest[scheme].fill);
+      expect(hover[scheme].fill).toBe(rest[scheme].fill);
+      expect(hover[scheme].ink).toBe(rest[scheme].ink);
+      expect(hover[scheme].shadow).toBe(rest[scheme].shadow);
+      expect(hover[scheme].decoration).toBe('underline');
       expect(hover[scheme].ink).not.toBe(hover[scheme].fill);
     }
   },
@@ -83,7 +88,7 @@ export const OppositeSurfaceContrast: Story = {
   play: async ({ canvasElement }) => {
     const surface = within(canvasElement).getByTestId('local-surface');
     const button = within(surface).getByRole('button', { name: 'Add Item' });
-    await expectActionContrast(surface, button, within(button).getByText('Add Item'), { oppositeSurface: true });
+    await expectActionContrast(surface, button, within(button).getByText('Add Item'), { localSurface: 'opposite' });
   },
 };
 
@@ -108,5 +113,23 @@ export const ExplicitAdoInk: Story = {
     const actual = readInk(action);
     expect(actual.shadcnLight).toBe(expected.shadcnLight);
     expect(actual.shadcnDark).toBe(expected.shadcnDark);
+  },
+};
+
+export const NearThresholdContrast: Story = {
+  ...OppositeSurfaceContrast,
+  play: async ({ canvasElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Add Item' });
+    await expectActionContrast(surface, button, within(button).getByText('Add Item'), { localSurface: 'nearThreshold' });
+  },
+};
+
+export const HostFocusShadow: Story = {
+  ...OppositeSurfaceContrast,
+  play: async ({ canvasElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Add Item' });
+    await expectActionFocusShadow(surface, button);
   },
 };
