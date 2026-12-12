@@ -1,3 +1,6 @@
+// The compiled gate samples selector paths, including an alias path that fits in a descendant gap.
+// Restoration also checks narrower stylesheet rules that win the same property's cascade. The proof covers
+// the sampled paths and conditions. It does not compose unrelated inferred ancestors or model host DOM and CSS.
 import { expect, test } from 'vitest';
 import {
   type ThemeOverride,
@@ -138,17 +141,18 @@ test('a same-rule alias can preserve the classic theme color alongside a separat
   ]);
 });
 
-test('finds a knob behind local aliases across a bundle, including an inherited alias', () => {
+test.each(['.panel .axis', '.axis'])('finds the knob inherited from .panel on %s', (axis) => {
   const ink = `--${'vgk'}-charts-axis-label-color`;
   const sheets = [
     { file: 'aliases.scss', css: `body[data-design-language] .panel { --local-ink: var(${ink}, red); }` },
     {
       file: 'paint.scss',
-      css: `.panel .axis { color: var(--fn-fg-light); }
-      body[data-design-language] .panel .axis { --axis-ink: var(--local-ink); color: var(--axis-ink); }`,
+      css: `${axis} { color: var(--fn-fg-light); }
+      body[data-design-language] ${axis} { --axis-ink: var(--local-ink); color: var(--axis-ink); }`,
     },
   ];
-  expect(findCobrandOverrides(sheets)).toEqual([
+  const hits = findCobrandOverrides(sheets);
+  expect(hits).toEqual([
     expect.objectContaining({
       file: 'paint.scss',
       property: 'color',
@@ -156,9 +160,19 @@ test('finds a knob behind local aliases across a bundle, including an inherited 
       theme: '--fn-fg-light',
     }),
   ]);
+  expect(prepareRestorations(sheets)(hits[0], ink).paint('var(--fn-fg-light)')).toBe('var(--fn-fg-light)');
 });
 
-test('restoration reads the cascade winner, including a narrower important state', () => {
+test('an inherited alias needs room for its ancestor and cannot replace a local alias', () => {
+  const ink = `--${'vgk'}-charts-axis-label-color`;
+  const css = `body[data-design-language] .panel { --local-ink: var(${ink}, red); }
+    .axis { color: var(--fn-fg-light); }
+    body[data-design-language] > .axis { color: var(--local-ink, var(--fn-fg-light)); }
+    body[data-design-language] .axis.local { --local-ink: var(--fn-fg-light); color: var(--local-ink); }`;
+  expect(findCobrandOverrides([{ file: 'paint.scss', css }])).toEqual([]);
+});
+
+test.each([' !important', ''])('restoration checks a narrower state with priority %j', (priority) => {
   const ink = `--${'vgk'}-charts-axis-label-color`;
   const selector = 'body[data-design-language] .axis';
   const active = `${selector}[data-state=active]`;
@@ -167,7 +181,7 @@ test('restoration reads the cascade winner, including a narrower important state
       file: 'paint.scss',
       css: `.axis { color: var(--fn-fg-light); }
     ${selector} { color: var(${ink}, red); }
-    ${active} { color: green !important; }`,
+    ${active} { color: green${priority}; }`,
     },
   ];
   const [hit] = findCobrandOverrides(sheets);
@@ -213,12 +227,16 @@ const declared = (registry.knobs as RegistryKnob[]).flatMap((knob) =>
 
 const prepareAudit = async () => {
   const bundles = await compileBundleStyles();
-  return Object.entries(bundles).map(([bundle, sheets]) => ({
-    bundle,
-    sheets,
-    hits: findCobrandOverrides(sheets),
-    restore: prepareRestorations(sheets),
-  }));
+  const declarations = new Map(declared.map((entry) => [hitKey(entry), entry]));
+  return Object.entries(bundles).map(([bundle, sheets]) => {
+    const hits = findCobrandOverrides(sheets);
+    const stateSettings = hits.flatMap((hit) => {
+      const entry = declarations.get(hitKey(hit));
+      if (!entry?.knobVar || entry.restore === null) return [];
+      return [{ hit, knob: entry.knobVar, value: entry.restore ?? `var(${entry.theme})` }];
+    });
+    return { bundle, sheets, hits, restore: prepareRestorations(sheets, stateSettings) };
+  });
 };
 let audit: ReturnType<typeof prepareAudit> | undefined;
 const compiled = () => (audit ??= prepareAudit());
