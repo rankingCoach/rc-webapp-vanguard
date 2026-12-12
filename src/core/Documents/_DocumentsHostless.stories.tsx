@@ -38,7 +38,7 @@ export const InlineInks: Story = {
   play: ({ canvasElement }) => {
     const ink = (selector: string) => getComputedStyle(canvasElement.querySelector(selector)!).color;
     const fileName = (root: string) =>
-      `[data-testid="${root}"] [data-slot="document-display"] .MuiCollapse-root .rc-text`;
+      `[data-testid="${root}"] [data-slot="document-display"] .MuiCollapse-root .rc-text.text-caption`;
     const placeholder = (root: string) => `[data-testid="${root}"] [data-testid="UploadDocumentPlaceholder"] .rc-text`;
     const styles = readPresetStyles(() => {
       const roles = getComputedStyle(canvasElement.querySelector('[data-testid="roles"]')!);
