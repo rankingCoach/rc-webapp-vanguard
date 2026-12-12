@@ -1,5 +1,6 @@
 import styles from './AiVisibilityOverallCard.module.scss';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -100,14 +101,14 @@ export const AiVisibilityOverallCard = ({
               position={'top'}
               maxWidth={'240px'}
             >
-              <span
-                role="button"
+              <button
+                type="button"
                 className={styles.infoIcon}
-                aria-label="See more about AI Visibility"
+                aria-label={infoLabel ?? translationService.get('See more about AI Visibility').value}
                 onClick={onInfoClick}
               >
                 <Icon color="var(--overall-score-ink)">{IconNames.info}</Icon>
-              </span>
+              </button>
             </Popover>
           </div>
           <Text type={TextTypes.textHelp} color="var(--overall-score-ink)" translate={false}>

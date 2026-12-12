@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { render, screen, fireEvent } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { AiVisibilityOverallCard, type AiVisibilityOverallCardProps } from './AiVisibilityOverallCard';
@@ -46,4 +47,15 @@ test('shows the next available date and suppresses the audit action in cooldown 
   rerender(<AiVisibilityOverallCard {...base} isAuditingWithExistingAudit onRunAudit={onRunAudit} />);
   expect(screen.getByRole('button', { name: 'Run audit' })).toBeDisabled();
   expect(screen.getByText('A new audit is currently being generated')).toBeVisible();
+});
+
+test('uses the supplied name for the keyboard-accessible classic info action', async () => {
+  const onInfoClick = vi.fn();
+  const user = userEvent.setup();
+  render(<AiVisibilityOverallCard {...base} infoLabel="Über KI-Sichtbarkeit" onInfoClick={onInfoClick} />);
+  const button = screen.getByRole('button', { name: 'Über KI-Sichtbarkeit' });
+  await user.tab();
+  expect(button).toHaveFocus();
+  await user.keyboard('{Enter}');
+  expect(onInfoClick).toHaveBeenCalledOnce();
 });
