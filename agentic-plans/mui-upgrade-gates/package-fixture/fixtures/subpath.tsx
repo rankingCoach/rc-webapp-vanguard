@@ -5,6 +5,10 @@
  */
 import type { VerificationPinInput as VerificationPinInputDeclaration } from '@rankingcoach/vanguard/common/VerificationPinInput';
 import type { hexToRgba as hexToRgbaDeclaration } from '@rankingcoach/vanguard/helpers';
+// rc-webapp `_common` deep modules, re-exported by their folder's subpath (G1 export gaps)
+import type { aiBudgetExceededMessage as aiBudgetExceededMessageDeclaration } from '@rankingcoach/vanguard/common/AIBudgetEnd';
+import type { ListingServiceDisconnectButton as ListingServiceDisconnectButtonDeclaration } from '@rankingcoach/vanguard/common/ListingServiceTitle';
+import type { buildQrCodeModuleRows as buildQrCodeModuleRowsDeclaration } from '@rankingcoach/vanguard/common/QrCodeSvg';
 // @ts-expect-error [G5] deep declaration paths are closed
 import type { AIAssistantPanel as AIAssistantPanelDeclaration } from '@rankingcoach/vanguard/dist/types/core/AIAssistant/AIAssistentPanel/AIAssistantPanel.d.ts';
 
@@ -13,8 +17,14 @@ import type { Equal, Expect } from './_helpers';
 export type DeepPanelIsGone = AIAssistantPanelDeclaration;
 declare const VerificationPinInput: typeof VerificationPinInputDeclaration;
 declare const hexToRgba: typeof hexToRgbaDeclaration;
+declare const ListingServiceDisconnectButton: typeof ListingServiceDisconnectButtonDeclaration;
 
-export type SubpathTypeChecks = [Expect<Equal<typeof hexToRgba, (hexColor: string, alpha: number) => string>>];
+export type SubpathTypeChecks = [
+  Expect<Equal<typeof hexToRgba, (hexColor: string, alpha: number) => string>>,
+  Expect<Equal<typeof aiBudgetExceededMessageDeclaration, string>>,
+  Expect<Equal<ReturnType<typeof buildQrCodeModuleRowsDeclaration>, string[]>>,
+];
+export type DisconnectButtonProps = Parameters<typeof ListingServiceDisconnectButton>[0];
 
 export const SubpathUsage = () => (
   <>

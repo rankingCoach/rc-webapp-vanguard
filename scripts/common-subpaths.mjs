@@ -41,9 +41,20 @@ const NOT_PUBLIC = /\.(spec|stories|d)\.|\.stories\.|\.module\./;
  * The entry modules of a src/common folder: its component file; else (a multi-module folder such as FileDrop or
  * upselling-triggers) every public top-level module plus, per public subfolder, the same rule again.
  */
+/**
+ * Side modules a component subpath also re-exports, because rc-webapp imports them next to the component (W3 swap of
+ * rc `_common`): src/common/<Name>-relative paths.
+ */
+export const EXTRA_ENTRY_MODULES = {
+  AIBudgetEnd: ['AIBudgetEnd.data.ts'],
+  ListingServiceTitle: ['ListingServiceDisconnectButton/ListingServiceDisconnectButton.tsx'],
+  QrCodeSvg: ['qr-code-module-rows.ts'],
+};
+
 const entriesOfDir = (root, dir) => {
   const component = componentFileOf(root, dir);
-  if (component) return [component];
+  const extras = (EXTRA_ENTRY_MODULES[path.basename(dir)] ?? []).map((file) => `${dir}/${file}`);
+  if (component) return [component, ...extras];
   const files = fs
     .readdirSync(path.join(root, dir), { withFileTypes: true })
     .filter((entry) => entry.isFile() && PUBLIC_MODULE.test(entry.name) && !NOT_PUBLIC.test(entry.name))
@@ -111,6 +122,20 @@ export const scssSubpaths = (root) =>
     .sort()
     .map((file) => ({ subpath: `./${file.replace(/^src\//, '')}`, file }));
 
+/**
+ * Sass partials consumers `@import` for a mixin (W3: rc-webapp's 11 SurfaceCard importers). Shipped by
+ * scripts/build-subpaths.mjs as a self-contained partial: its Vanguard style imports become a namespaced `@use` of
+ * shipped copies, so importing it defines only its own mixin in the consumer's file.
+ */
+export const SCSS_PARTIALS = ['SurfaceCard/_surface-card.scss'];
+
+/** `{ subpath: './common/<dir>/<name>.scss', file: 'src/common/<dir>/_<name>.scss' }` per shipped partial. */
+export const scssPartialSubpaths = () =>
+  SCSS_PARTIALS.map((rel) => ({
+    subpath: `./common/${rel.replace(/(^|\/)_([^/]+)$/, '$1$2')}`,
+    file: `src/common/${rel}`,
+  }));
+
 /** package.json `exports` entries for the common subpaths (component folders, then CSS modules). */
 export const commonExports = (root) => ({
   ...Object.fromEntries(
@@ -123,6 +148,9 @@ export const commonExports = (root) => ({
   ),
   ...Object.fromEntries(
     scssSubpaths(root).map(({ subpath, file }) => [subpath, `./dist/subpaths/${file.replace(/^src\//, '')}`]),
+  ),
+  ...Object.fromEntries(
+    scssPartialSubpaths(root).map(({ subpath, file }) => [subpath, `./dist/subpaths/${file.replace(/^src\//, '')}`]),
   ),
 });
 
