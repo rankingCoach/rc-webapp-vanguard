@@ -1,0 +1,241 @@
+@import '@styles/spacings';
+@import '@styles/surfaces';
+@import '@styles/design-language';
+
+// The days lay out by the room the form gets, not the screen: the same form sits in a wide dialog and in a chat widget.
+.business-profile-edit-ot {
+  --edit-opening-times-divider: var(--fn-divider-gl, currentColor);
+  --edit-opening-times-border: var(--fn-brd-gl, currentColor);
+  --edit-opening-times-accent: var(--fn-fg-cta, currentColor);
+  --edit-opening-times-accent-on: var(--fn-bg-surface, Canvas);
+  --edit-opening-times-muted: var(--fn-fg-light, currentColor);
+  --edit-opening-times-surface: var(--fn-bg-var, transparent);
+
+  @include design-language {
+    --edit-opening-times-divider: var(--fn-divider-gl, var(--dl-line));
+    --edit-opening-times-border: var(--fn-brd-gl, var(--dl-line));
+    --edit-opening-times-accent: var(--fn-fg-cta, var(--dl-accent));
+    --edit-opening-times-accent-on: var(--fn-bg-surface, var(--dl-background));
+    --edit-opening-times-muted: var(--fn-fg-light, var(--dl-fg-muted));
+    --edit-opening-times-surface: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  container: opening-times / inline-size;
+  width: 100%;
+}
+
+.section {
+  margin-bottom: $x2;
+}
+.week {
+  margin-bottom: $x2;
+}
+.notice {
+  margin-bottom: $x3;
+}
+.alwaysOpen {
+  margin-top: $x4;
+  margin-bottom: $x2;
+}
+.notes {
+  margin-top: $x1;
+}
+
+// A distinct root keeps cached pre-redesign descendant rules from matching this layout. One flow for every width
+// (the wide settings modal and the narrow chat widget alike): the toggle row wraps on its own before anything grows
+// a second row, and a closed day never renders more than that one row.
+.dayEditor {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+  padding: $x1 0;
+  border-bottom: $x0_125 solid var(--edit-opening-times-divider);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1_5 $x2;
+  min-height: $x6;
+}
+
+.dayLabel {
+  flex: none;
+  width: $x1 * 15;
+}
+
+// Right-aligned end of the header row — the switch's column stays fixed whether or not the 24h chip is shown.
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  margin-left: auto;
+}
+
+// The "24h" toggle chip, next to the Open switch — unchecked: outlined/muted; checked: filled accent.
+.allDayChip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: $x3;
+  padding: 0 $x1;
+  border: $x0_125 solid var(--edit-opening-times-border);
+  border-radius: $x2;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--edit-opening-times-accent);
+  }
+
+  &:focus-visible {
+    outline: $x0_25 solid var(--edit-opening-times-accent);
+    outline-offset: $x0_25;
+  }
+}
+
+.allDayChipSelected {
+  border-color: var(--edit-opening-times-accent);
+  background: var(--edit-opening-times-accent);
+}
+
+// Standard visually-hidden technique: stays in the accessibility tree, removed from the visual layout.
+.visuallyHidden {
+  position: absolute;
+  width: $x0_125;
+  height: $x0_125;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dates {
+  // From/To now fill the remaining width next to the fixed-width +/− action (no cap, no wasted space).
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  min-width: 0;
+}
+
+.timePickers {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  flex: 1;
+  min-width: 0;
+}
+
+// The add ("+") / remove ("−") action, at the end of the From–To row instead of its own button row.
+.intervalAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: $x3;
+  height: $x3;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--edit-opening-times-surface);
+  }
+
+  &:focus-visible {
+    outline: $x0_25 solid var(--edit-opening-times-accent);
+    outline-offset: 0;
+  }
+}
+
+// Narrower than 360px the day label drops its fixed width, so the toggle row still fits the switch beside it.
+@container opening-times (max-width: 360px) {
+  .dayLabel {
+    width: auto;
+  }
+}
+
+.copyTargets {
+  width: 100%;
+  max-width: $x1 * 70;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: $x1_5;
+  border: 0;
+  border-radius: $card-radius-compact;
+  background: var(--edit-opening-times-surface);
+  display: flex;
+  flex-direction: column;
+  gap: $x1_5;
+
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+.presets,
+.copyActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x1;
+}
+
+.copyActions {
+  justify-content: flex-end;
+}
+
+.dayChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $x1;
+}
+
+.dayChoice {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  min-height: $x4;
+  cursor: pointer;
+
+  input {
+    width: $x2_5;
+    height: $x2_5;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--edit-opening-times-accent);
+    cursor: pointer;
+  }
+}
+
+@container opening-times (max-width: 360px) {
+  .dayChoices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.timePicker {
+  flex: 1;
+  min-width: 0;
+}
