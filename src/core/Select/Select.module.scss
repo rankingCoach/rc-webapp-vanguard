@@ -1,5 +1,8 @@
 @mixin selected-option-background($fill) {
-  background-color: $fill !important;
+  // Let Select's enabled options use the existing interaction paint while preserving the legacy Menu reach.
+  &:not(:where([data-slot='menu-option'][role='option']:not(.Mui-disabled):is(:hover, :focus-visible, .Mui-focusVisible))) {
+    background-color: $fill !important;
+  }
 }
 
 :global {
@@ -7,11 +10,11 @@
     .MuiList-root {
       .MuiMenuItem-root {
         &.Mui-selected {
+          @include selected-option-background(var(--fn-bg));
+
           span.paragraph {
             color: var(--fn-fg-cta);
           }
-
-          @include selected-option-background(var(--fn-bg));
         }
       }
     }

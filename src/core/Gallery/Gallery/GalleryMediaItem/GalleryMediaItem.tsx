@@ -3,6 +3,7 @@ import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
 import { secondsToTimeDuration } from '@helpers/data-formatters';
 import { updateImageUrlWithBaseRequest } from '@helpers/update-image-url-with-base-request';
+import { translationService } from '@services/translation.service';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { GalleryPlaceholderFormat } from '@vanguard/Gallery/Gallery/PhotoPlaceholder/PhotoPlaceholder';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -11,6 +12,7 @@ import { Render } from '@vanguard/Render/Render';
 import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
+import { keyboardButton } from '../../../../primitives/react/ButtonBase/keyboard-button';
 
 import { MediaItemFile } from '../Gallery';
 import { GalleryMediaItemType } from '../gallery-media-item-type';
@@ -71,11 +73,20 @@ export const GalleryMediaItem = (props: Props) => {
   /**
    * Return view
    */
+  const canSelect = Boolean(selectable && onSelect);
+  const selectionLabel = canSelect
+    ? mediaItem.mediaItemLabel || mediaItem.mediaItemName || translationService.get('Select media').value
+    : undefined;
   return (
-    <ComponentContainer
+    <div
       data-slot="gallery-media-item-container"
       className={styles.mediaItemContainer}
       style={{ width, height }}
+      role={canSelect ? 'button' : undefined}
+      tabIndex={canSelect ? 0 : undefined}
+      aria-pressed={canSelect ? Boolean(isSelected) : undefined}
+      aria-label={selectionLabel}
+      {...(canSelect ? keyboardButton : undefined)}
       onClick={() => {
         selectable && onSelect && onSelect(!isSelected);
       }}
@@ -100,8 +111,15 @@ export const GalleryMediaItem = (props: Props) => {
                 <div
                   data-slot="gallery-media-item-action"
                   data-disabled={dataFlag(action.disabled)}
-                  onClick={() => {
+                  onClick={(event) => {
                     if (action.disabled) {
+                      return;
+                    }
+                    // A caller can supply its own interactive icon. It owns its click, including native key activation.
+                    const control = (event.target as Element).closest(
+                      'button, a[href], input, select, textarea, [role="button"], [role="link"]',
+                    );
+                    if (control && event.currentTarget.contains(control) && !control.hasAttribute('data-gallery-action-label')) {
                       return;
                     }
                     action.callback && action.callback(mediaItem);
@@ -115,7 +133,15 @@ export const GalleryMediaItem = (props: Props) => {
                       {action.icon as IconNames}
                     </Icon>
                   )}
-                  <Text fontWeight={FontWeights.bold} color={'var(--n100, var(--gallery-tile-inverse-ink))'}>
+                  <Text
+                    data-gallery-action-label=""
+                    role="button"
+                    tabIndex={action.disabled ? -1 : 0}
+                    aria-disabled={action.disabled || undefined}
+                    {...(!action.disabled ? keyboardButton : undefined)}
+                    fontWeight={FontWeights.bold}
+                    color={'var(--n100, var(--gallery-tile-inverse-ink))'}
+                  >
                     {action.text}
                   </Text>
                 </div>
@@ -138,6 +164,6 @@ export const GalleryMediaItem = (props: Props) => {
           </div>
         </Render>
       </div>
-    </ComponentContainer>
+    </div>
   );
 };

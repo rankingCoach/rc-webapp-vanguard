@@ -4,12 +4,14 @@ import { px1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
+import { translationService } from '@services/translation.service';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
 import { TagType } from '@vanguard/TagList/Tag/TagType.enum';
 import React from 'react';
+import { keyboardButton } from '../../../primitives/react/ButtonBase/keyboard-button';
 
 import { ComponentContainer } from '../../ComponentContainer/ComponentContainer';
 import { FontWeights, Text } from '../../Text/Text';
@@ -88,6 +90,11 @@ export const Tag = (props: TagProps) => {
             <div
               data-slot={'tag-delete'}
               className={'tag-btn-delete'}
+              role="button"
+              tabIndex={deleteBtnCallback ? 0 : -1}
+              aria-disabled={deleteBtnCallback ? undefined : true}
+              aria-label={translationService.get(text ? 'Remove %tag%' : 'Remove tag', { tag: text ?? '' }).value}
+              {...(deleteBtnCallback ? keyboardButton : undefined)}
               onClick={() => {
                 // @todo Move delete event to the Tag itself??
                 deleteBtnCallback && deleteBtnCallback(id);

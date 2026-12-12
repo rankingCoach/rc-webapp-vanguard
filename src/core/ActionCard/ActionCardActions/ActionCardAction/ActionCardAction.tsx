@@ -4,6 +4,7 @@ import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
+import { keyboardButton } from '../../../../primitives/react/ButtonBase/keyboard-button';
 
 import styles from './ActionCardAction.module.scss';
 
@@ -71,9 +72,13 @@ export const ActionCardAction = (props: ActionCardActionProps) => {
       data-disabled={dataFlag(disabled)}
       data-loading={dataFlag(loading)}
       data-testid={testId}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled || undefined}
+      {...(!disabled ? keyboardButton : undefined)}
       style={{ width: `${width}%` }}
       onClick={() => {
-        if (cta && typeof cta === 'function') {
+        if (!disabled && typeof cta === 'function') {
           cta();
         }
       }}

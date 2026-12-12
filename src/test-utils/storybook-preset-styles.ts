@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test';
+
 /** Measure the same mounted story in both preview looks and colour schemes. */
 export const readPresetStyles = <T>(read: () => T) => {
   const { body, documentElement: root } = document;
@@ -37,4 +39,28 @@ export const withoutStorybookTheme = () => {
     return () => { sheet.disabled = disabled; };
   });
   return () => restore.forEach((reenable) => reenable());
+};
+
+/** Probe classic and both opted-in presets on the same focused element. */
+export const expectFocusOutlineInEveryLook = (element: HTMLElement) => {
+  expect(element).toHaveFocus();
+  expect(element.matches(':focus-visible')).toBe(true);
+  element.style.transition = 'none';
+  const read = () => {
+    const { outlineStyle, outlineWidth, outlineColor } = getComputedStyle(element);
+    return [outlineStyle, outlineWidth, outlineColor];
+  };
+  const paints = Object.values(readPresetStyles(read));
+  const previousLook = document.body.getAttribute('data-design-language');
+  document.body.removeAttribute('data-design-language');
+  try {
+    paints.push(read());
+  } finally {
+    if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+  }
+  for (const [style, width, color] of paints) {
+    expect(style).toBe('solid');
+    expect(parseFloat(width)).toBeGreaterThan(0);
+    expect(color).not.toBe('rgba(0, 0, 0, 0)');
+  }
 };

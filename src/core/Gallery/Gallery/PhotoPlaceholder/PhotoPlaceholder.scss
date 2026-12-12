@@ -1,4 +1,9 @@
+@import '@styles/interactive-focus';
+
 .PhotoPlaceholder-container {
+  &[role='button'] {
+    @include interactive-focus;
+  }
   border-radius: 4px;
   display: flex;
   align-items: center;

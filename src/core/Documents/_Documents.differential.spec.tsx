@@ -97,6 +97,12 @@ describe('Documents own core equals MUI', () => {
     const go = (impl: Impl) => {
       const U = (impl === 'mui' ? DocumentUploadMuiReference : DocumentUpload) as React.ElementType;
       const view = render(<U onChange={() => undefined} />);
+      if (impl === 'mui') {
+        // D22 gives the existing upload placeholder button semantics. Compare the rest of the DOM to 4.x.
+        const placeholder = view.getByTestId('UploadDocumentPlaceholder');
+        placeholder.setAttribute('role', 'button');
+        placeholder.tabIndex = 0;
+      }
       const html = snapshot();
       view.unmount();
       view.container.remove();

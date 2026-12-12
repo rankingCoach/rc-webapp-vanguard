@@ -1,6 +1,7 @@
 @import '@styles/color-functions';
 @import '@styles/spacings';
 @import '@styles/design-language';
+@import '@styles/interactive-focus';
 .Tag-container {
   display: flex;
   flex-direction: row;
@@ -37,6 +38,7 @@
    * Tag Icon Button
    */
   .tag-btn-delete {
+    @include interactive-focus;
     border-radius: 50%;
     background-color: var(--fn-bg);
     border: unset;

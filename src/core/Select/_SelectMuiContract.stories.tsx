@@ -54,7 +54,11 @@ export const SelectedOptionStyling: Story = {
     const listbox = await body().findByRole('listbox', {}, SETTLE);
     const selected = within(listbox).getByRole('option', { name: /Cherry/ });
     await expect(selected.getAttribute('aria-selected')).toBe('true');
-    // `.MuiMenuItem-root.Mui-selected { background-color: var(--fn-bg) !important }` (MUI default: primary alpha)
+    await waitFor(() => expect(document.activeElement).toBe(selected), SETTLE);
+    const apple = within(listbox).getByRole('option', { name: /Apple/ });
+    await userEvent.keyboard('{Home}');
+    await expect(apple).toHaveFocus();
+    // At rest Vanguard uses the host surface. The selected option may use a tint while focused or hovered.
     // resolved outside waitFor: the probe mutates the DOM and would re-trigger waitFor's MutationObserver
     const fnBg = resolveCss(document.body, 'backgroundColor', 'var(--fn-bg)');
     await waitFor(() => expect(cs(selected).backgroundColor).toBe(fnBg), SETTLE);
@@ -63,10 +67,7 @@ export const SelectedOptionStyling: Story = {
     await expect(title.tagName).toBe('SPAN');
     await expect(cs(title).color).toBe(resolveCss(document.body, 'color', 'var(--fn-fg-cta)'));
     // non-selected options keep the default text colour
-    const apple = within(listbox).getByRole('option', { name: /Apple/ });
     await expect(cs(within(apple).getByText('Apple')).color).not.toBe(cs(title).color);
-    // selected option is focused on open
-    await waitFor(() => expect(document.activeElement).toBe(selected), SETTLE);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body().queryByRole('listbox')).toBeNull(), SETTLE);
   },
