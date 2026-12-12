@@ -1816,6 +1816,27 @@ describe('hostless fixtures', () => {
       // without the write the chain is Vanguard-defined and the step unreachable
       expect(fixtureRows([{ file: 'src/g.scss', css }])).toEqual([]);
     });
+
+    test('DEAD_CHILD: dangerouslySetInnerHTML on A, or B used outside a className, keeps `.a > .b` debt', () => {
+      const sheet = { file: 'src/k/K.module.scss', css: '.a > .b { color: var(--host-ink); }' };
+      const row = 'src/k/K.module.scss :: .a > .b :: color :: --host-ink';
+      const html = `import styles from './K.module.scss';
+        export const K = () => <div className={styles.a} dangerouslySetInnerHTML={{ __html: '<span></span>' }} />;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: html }])).toEqual([row]);
+      // styles.b outside any className (here a string built for markup) may land anywhere
+      const raw = `import styles from './K.module.scss';
+        const markup = '<span class="' + styles.b + '"></span>';
+        export const K = () => <div className={styles.a}><i title={markup} /></div>;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: raw }])).toEqual([row]);
+      // the review's case: both at once
+      const both = `import styles from './K.module.scss';
+        export const K = () => <div className={styles.a} dangerouslySetInnerHTML={{ __html: '<span class="' + styles.b + '"></span>' }} />;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: both }])).toEqual([row]);
+      // control: B only in a className, never under A
+      const dead = `import styles from './K.module.scss';
+        export const K = () => <><div className={styles.a}><i /></div><b className={styles.b} /></>;`;
+      expect(fixtureRows([sheet], [{ file: 'src/k/K.tsx', text: dead }])).toEqual([]);
+    });
   });
 
   describe('R1-27 F4: counterexamples to the reach models stay debt', () => {
@@ -2917,10 +2938,12 @@ const stringsOf = (files: { file: string; text: string }[]): string[] =>
  * A can carry. `unknown` holds classes whose elements are not all known (A on a component, or `styles` escaping as a
  * whole, `<sheet>|*`), and elements with a child that is not provably an intrinsic element without a spread.
  */
-type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string> };
+type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string>; loose?: Set<string> };
 const childClassesOf = (files: { file: string; text: string }[]): ChildClasses => {
   const known = new Map<string, Set<string>>();
   const unknown = new Set<string>();
+  // R1-29 F2: classes used outside any className (`'<i class="' + styles.b + '">'`): their elements are not in the JSX
+  const loose = new Set<string>();
   for (const { file, text } of files) {
     const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const modules = new Map<string, string>();
@@ -3018,7 +3041,17 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
           while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
           const open =
             attr && ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' ? attr.parent.parent : null;
+          if (!open) loose.add(key);
           if (!open || !intrinsic(open.tagName.getText(source))) unknown.add(key);
+          // R1-29 F2: children the JSX does not show (raw HTML, a `children` prop, a spread that may carry either)
+          else if (
+            open.attributes.properties.some(
+              (a) =>
+                ts.isJsxSpreadAttribute(a) ||
+                ['dangerouslySetInnerHTML', 'children'].includes((a.name as ts.Identifier).text),
+            )
+          )
+            unknown.add(key);
           else {
             const kids = ts.isJsxOpeningElement(open) ? childClasses(open.parent.children) : [];
             if (!kids) unknown.add(key);
@@ -3030,7 +3063,7 @@ const childClassesOf = (files: { file: string; text: string }[]): ChildClasses =
     };
     visit(source);
   }
-  return { known, unknown };
+  return { known, unknown, loose };
 };
 /** Whether a module-sheet entry's every alternative ends `A > B` with B never on a direct child of an A element. */
 const deadChild = (entry: Entry, children: ChildClasses): boolean => {
@@ -3045,7 +3078,8 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
     const subject = own(alt.steps[n - 1].tokens);
     return own(alt.steps[n - 2].tokens).some((a) => {
       const kids = children.known.get(a);
-      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b));
+      // R1-29 F2: B used outside any className may sit on any child
+      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b) && !children.loose?.has(b));
     });
   });
 };
