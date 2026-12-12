@@ -21,6 +21,10 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 
+### Fixed
+
+* InfoBox omits the briefly focusable dismiss button when dismissal is not requested.
+
 ### Exports
 
 * **Closed export map:** `package.json` `exports` lists every supported path explicitly, with no wildcard (see the breaking
