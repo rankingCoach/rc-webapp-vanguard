@@ -142,13 +142,14 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   // Text heading and display types render inside an h1–h4: nested headings in the markup are unwrapped (review 33 F4)
   const markupOptions = { inHeading: type.indexOf('heading') >= 0 || type.indexOf('display') >= 0 };
   // Each string is parsed and cleaned once, and every transform below (highlight, newlines, see-more truncation, word
-  // animation) works on its displayed text, never on the source (review 33 F3, review 34 F1). A translation with
-  // elements renders as markup without the transforms, as in 4.x; any other string is text.
+  // animation) works on its displayed text, never on the source (review 33 F3, review 34 F1). A translation whose source
+  // had any element or comment, even one the cleaner unwraps, renders as markup without the transforms, as in 4.x
+  // (review 37 F2); any other string is text.
   const source: string = translate
     ? translationData.value
     : translationService.justReplace(toTranslate, replacements);
   const markup = parseTextMarkup(source, markupOptions);
-  const textMarkup = !translate || markup.plain ? markup : null;
+  const textMarkup = !translate || markup.sourceText ? markup : null;
   if (!textMarkup) {
     translated = markup.render();
   }
