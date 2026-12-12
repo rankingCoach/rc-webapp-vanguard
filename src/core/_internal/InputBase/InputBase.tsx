@@ -62,6 +62,7 @@ const BottomContainerRender = (
   };
 
   // Info Text
+  const errorInk = 'var(--vanguard-field-error-ink, var(--e500))';
   let helperText: string | ReactNode = '';
   if (hasError) {
     helperText = (
@@ -69,7 +70,7 @@ const BottomContainerRender = (
         className={'vanguard-input-error-text'}
         testId="vanguard-input-error-text"
         fontWeight={FontWeights.regular}
-        color={'--e500'}
+        color={errorInk}
         replacements={textReplacements}
         aria-live="polite"
         aria-atomic="true"
@@ -92,7 +93,7 @@ const BottomContainerRender = (
       <Text
         className={'vanguard-input-counter'}
         fontWeight={FontWeights.regular}
-        color={hasError ? '--e500' : ''}
+        color={hasError ? errorInk : ''}
         translate={false}
       >
         {length ? length : '0'}

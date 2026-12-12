@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { fireEvent, render } from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
 import { createTransform } from './controlled-props/index.mjs';
-import { createReport } from './lib/common.mjs';
+import { createReport, ts } from './lib/common.mjs';
 
 const run = (source: string) => {
   const report = createReport('controlled-props');
@@ -45,6 +48,53 @@ describe('controlled-props: live Vitest doubles', () => {
     expect(output).toContain("reason: 'press'");
     expect(output).toContain('get canceled()');
     expect(report.skipped).toEqual([]);
+  });
+
+  it('reports Space, pointer and programmatic activation with distinct sources', () => {
+    const { output, report } = run(`
+      vi.mock('@rankingcoach/vanguard/CheckBox', () => ({
+        CheckBox: ({ checked, onChange }: any) => <button type="button" onClick={onChange} />,
+      }));
+    `);
+    expect(report.skipped).toEqual([]);
+    const { outputText } = ts.transpileModule(output, {
+      compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS },
+      fileName: 'mock.tsx',
+    });
+    const loadMock = vi.fn();
+    new Function('require', 'exports', 'React', outputText)(() => ({ vi: { mock: loadMock } }), {}, React);
+    const { CheckBox } = loadMock.mock.calls[0][1]();
+    const onCheckedChange = vi.fn();
+    const view = render(React.createElement(CheckBox, { checked: false, onCheckedChange }));
+    try {
+      const button = view.getByRole('button');
+      button.focus();
+      fireEvent.keyDown(button, { key: ' ', code: 'Space' });
+      const nativeClickAllowed = fireEvent.keyUp(button, { key: ' ', code: 'Space' });
+      if (nativeClickAllowed) fireEvent.click(button, { detail: 0 });
+      fireEvent.click(button, { detail: 1 });
+      fireEvent.click(button, { detail: 0 });
+      expect(onCheckedChange.mock.calls.map(([value, details]) => [value, details.reason, details.source])).toEqual([
+        [true, 'press', 'keyboard'],
+        [true, 'press', 'mouse'],
+        [true, 'press', 'virtual'],
+      ]);
+      expect(onCheckedChange.mock.calls[0][1].event).toBeInstanceOf(KeyboardEvent);
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it('leaves a checkbox double with its own keyboard handler for review', () => {
+    const { input, output, report } = run(`
+      vi.mock('@rankingcoach/vanguard/CheckBox', () => ({
+        CheckBox: ({ checked, onChange }: any) => (
+          <button type="button" onClick={onChange} onKeyUp={otherHandler} />
+        ),
+      }));
+    `);
+    expect(output).toBe(input);
+    expect(report.skipped.map(({ reason }: { reason: string }) => reason)).toEqual(['mock-checkbox-keyboard-unresolved']);
   });
 
   it('keeps escaped callback bindings and nonliteral factories for manual review', () => {

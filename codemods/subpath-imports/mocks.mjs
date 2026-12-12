@@ -247,10 +247,24 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const { expression, name } = node.expression;
     if (!ts.isIdentifier(expression)) return;
-    const [arg, factory] = node.arguments;
+    const [first, factory] = node.arguments;
+    const target = first && ts.skipOuterExpressions(first, ts.OuterExpressionKinds.Parentheses);
+    const modulePromise = target && ts.isCallExpression(target) && target.expression.kind === ts.SyntaxKind.ImportKeyword;
+    const arg = modulePromise ? target.arguments[0] : target;
     if (!arg || !ts.isStringLiteral(arg)) return;
     const owner = packageNames.find((pkg) => arg.text === pkg || arg.text.startsWith(`${pkg}/`));
     if (!owner) return;
+    if (modulePromise) {
+      if (!names.has(expression.text) || !mockMethods.has(name.text)) return;
+      if (arg.text === owner) {
+        skipMock(lineOf(sf.text, node.getStart(sf)), 'vitest-root-module-promise',
+          `vi.${name.text}(import(${arg.getText(sf)})): migrate the mock and its imports together`);
+      } else {
+        // An existing subpath mock still conflicts with a split mock for that subpath.
+        actions.push({ suffix: arg.text.slice(owner.length) });
+      }
+      return;
+    }
     if (jestNames.has(expression.text) && owner === arg.text && jestMethods.has(name.text)) {
       skipMock(lineOf(sf.text, node.getStart(sf)), 'jest-root-mock',
         `jest.${name.text}: review the mock factory and Jest module resolution`);
