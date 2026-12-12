@@ -77,6 +77,18 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
   }
 
+  .rc-avatar-name.compactInitials {
+    border-width: var(--vgk-avatar-initials-border-width, 1px);
+    padding: var(--vgk-avatar-initials-padding, 8px 7.5px);
+    --n000: var(--avatar-host-initials-ink, var(--vgk-avatar-initials-ink, var(--dl-fg)));
+
+    > [data-slot='text'] {
+      // Text's proportional size is inline in every look.
+      font-size: var(--vgk-avatar-initials-size, var(--vanguard-avatar-proportional-size, 14px)) !important;
+      --vanguard-text-weight-regular: var(--theme-weight-regular, var(--vgk-avatar-initials-weight, 600));
+    }
+  }
+
   .no-hover {
     @include static-outline(var(--fn-brd-gl, var(--dl-line)));
   }

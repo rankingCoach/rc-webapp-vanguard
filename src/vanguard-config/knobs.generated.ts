@@ -374,6 +374,11 @@ export type VanguardKnobId =
   | 'tagList.labelLineHeight'
   | 'tagList.primaryFill'
   | 'tagList.primaryInk'
+  | 'avatar.initialsBorderWidth'
+  | 'avatar.initialsPadding'
+  | 'avatar.initialsSize'
+  | 'avatar.initialsWeight'
+  | 'avatar.initialsInk'
   | 'statusBadge.gap'
   | 'statusBadge.radius'
   | 'statusBadge.padding'
@@ -1148,6 +1153,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'tagList.labelLineHeight': '--vgk-tag-list-label-line-height',
   'tagList.primaryFill': '--vgk-tag-list-primary-fill',
   'tagList.primaryInk': '--vgk-tag-list-primary-ink',
+  'avatar.initialsBorderWidth': '--vgk-avatar-initials-border-width',
+  'avatar.initialsPadding': '--vgk-avatar-initials-padding',
+  'avatar.initialsSize': '--vgk-avatar-initials-size',
+  'avatar.initialsWeight': '--vgk-avatar-initials-weight',
+  'avatar.initialsInk': '--vgk-avatar-initials-ink',
   'statusBadge.gap': '--vgk-status-badge-gap',
   'statusBadge.radius': '--vgk-status-badge-radius',
   'statusBadge.padding': '--vgk-status-badge-padding',

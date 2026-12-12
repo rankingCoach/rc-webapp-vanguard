@@ -663,6 +663,11 @@
     --vgk-tag-list-label-weight: 500;
     --vgk-tag-list-primary-fill: var(--dl-accent);
     --vgk-tag-list-primary-ink: var(--dl-accent-on);
+    --vgk-avatar-initials-border-width: 0px;
+    --vgk-avatar-initials-padding: 0px;
+    --vgk-avatar-initials-size: 14px;
+    --vgk-avatar-initials-weight: 400;
+    --vgk-avatar-initials-ink: color-mix(in oklab, var(--dl-fg-muted), var(--dl-fg) 12%);
     --vgk-status-badge-gap: 4px;
     --vgk-status-badge-padding: 0 8px;
     --vgk-status-badge-label-weight: 500;
