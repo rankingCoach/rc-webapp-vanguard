@@ -1005,6 +1005,10 @@
       "types": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.d.ts",
       "import": "./dist/subpaths/common/PresenceInsightsBodyPlaceholder.js"
     },
+    "./common/PublishingBoardCTA": {
+      "types": "./dist/subpaths/common/PublishingBoardCTA.d.ts",
+      "import": "./dist/subpaths/common/PublishingBoardCTA.js"
+    },
     "./common/PublishingBoardPlaceholder": {
       "types": "./dist/subpaths/common/PublishingBoardPlaceholder.d.ts",
       "import": "./dist/subpaths/common/PublishingBoardPlaceholder.js"
