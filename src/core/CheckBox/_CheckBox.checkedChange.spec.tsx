@@ -65,3 +65,52 @@ describe('CheckBox onCheckedChange', () => {
     expect(screen.getByRole('status').textContent).toBe('true');
   });
 });
+
+describe.each([
+  ['classic', null],
+  ['designLanguage', ''],
+  ['default', 'shadcn'],
+] as const)('CheckBox native mixed state in %s', (_look, attribute) => {
+  const setLook = () => {
+    if (attribute === null) document.body.removeAttribute('data-design-language');
+    else document.body.setAttribute('data-design-language', attribute);
+  };
+
+  it('follows controlled checked and intermediate props and retains the state when a request is declined', () => {
+    setLook();
+    const onCheckedChange = vi.fn();
+    const { rerender } = render(<CheckBox checked intermediate onCheckedChange={onCheckedChange} />);
+
+    expect(input()).toBePartiallyChecked();
+    expect(input()).not.toHaveAttribute('aria-checked');
+    fireEvent.click(input());
+    expect(onCheckedChange).toHaveBeenCalledExactlyOnceWith(false, expect.objectContaining({ reason: 'press' }));
+    expect(input()).toBePartiallyChecked();
+
+    rerender(<CheckBox checked={false} intermediate onCheckedChange={onCheckedChange} />);
+    expect(input()).not.toBePartiallyChecked();
+    expect(input()).not.toBeChecked();
+    rerender(<CheckBox checked intermediate onCheckedChange={onCheckedChange} />);
+    expect(input()).toBePartiallyChecked();
+    rerender(<CheckBox checked onCheckedChange={onCheckedChange} />);
+    expect(input()).not.toBePartiallyChecked();
+    expect(input()).toBeChecked();
+  });
+
+  it('follows uncontrolled checked state and retains a mixed state across a canceled press', () => {
+    setLook();
+    const onCheckedChange = vi.fn<CheckedChangeHandler<ChangeDetails<'press'>>>();
+    onCheckedChange.mockImplementationOnce((_checked, details) => details.cancel());
+    render(<CheckBox defaultChecked intermediate onCheckedChange={onCheckedChange} />);
+
+    expect(input()).toBePartiallyChecked();
+    fireEvent.click(input());
+    expect(input()).toBePartiallyChecked();
+
+    fireEvent.click(input());
+    expect(input()).not.toBePartiallyChecked();
+    expect(input()).not.toBeChecked();
+    fireEvent.click(input());
+    expect(input()).toBePartiallyChecked();
+  });
+});

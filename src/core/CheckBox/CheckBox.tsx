@@ -1,10 +1,11 @@
 import './CheckBox.scss';
 
 import { useHover } from '@custom-hooks/use-hover';
+import { useLayoutEffect } from '@custom-hooks/use-layout-effect';
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
 import { classNames } from '@helpers/classNames';
-import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { parseCssVariable } from '@helpers/css-variables-parser';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { CheckBoxIcon } from '@vanguard/CheckBox/CheckBoxIcon/CheckBoxIcon';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, {
@@ -41,7 +42,8 @@ export interface CheckBoxProps {
   defaultChecked?: boolean;
   hovered?: boolean;
   disabled?: boolean; // @todo implement Disabled state
-  intermediate?: boolean; //if true, then icon is a '-' sign
+  /** Shows and exposes the mixed state when the checkbox is checked. */
+  intermediate?: boolean;
 
   className?: string;
   labelClassName?: string;
@@ -137,6 +139,7 @@ export const CheckBoxControl = (
   const boundChecked = binding.value;
   const uncontrolledChecked = boundChecked == null ? localChecked : Boolean(boundChecked);
   const isChecked = legacy ? localChecked : checked === undefined ? uncontrolledChecked : Boolean(checked);
+  const isMixed = isChecked && intermediate;
   const forwardedClick = useRef<MouseEvent | null>(null);
   const spaceReleased = useRef(false);
   const [isHovered, setIsHovered] = useState<boolean | undefined>(hovered);
@@ -156,6 +159,11 @@ export const CheckBoxControl = (
    */
   const localInputRef = useRef<HTMLInputElement>(null);
   const [checkboxRef, setCheckboxRef] = useState(binding.inputRef ?? inputRef ?? localInputRef);
+
+  useLayoutEffect(() => {
+    const input = checkboxRef.current;
+    if (input) input.indeterminate = isMixed;
+  }, [checkboxRef, isMixed]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: item 2 behaviour-neutral refactor keeps the pre-existing dependency list (form state now read through `binding`)
   useEffect(() => {
@@ -179,7 +187,6 @@ export const CheckBoxControl = (
    * UI: Get Label
    */
   const defaultLook = useIsDefaultVanguardLook();
-  const showMixed = defaultLook && intermediate;
   const labelInk = defaultLook
     ? disabled
       ? 'var(--n500, var(--vanguard-checkbox-label-muted))'
@@ -242,6 +249,9 @@ export const CheckBoxControl = (
    * Function: Toggle Checkbox
    */
   const toggleCheckbox = (event: ChangeEvent<HTMLInputElement>) => {
+    // Native activation clears indeterminate before React commits a change.
+    if (isMixed) event.currentTarget.indeterminate = true;
+
     if (legacy) {
       setLocalChecked((prev) => !prev);
       binding.writeScalar(!isChecked);
@@ -275,7 +285,6 @@ export const CheckBoxControl = (
       // UI SDK part + state attributes (present-or-absent); classes and DOM unchanged.
       data-slot="checkbox"
       data-checked={isChecked ? '' : undefined}
-      data-intermediate={showMixed ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       className={classNames(
         'vanguard-checkbox-container',
@@ -321,7 +330,7 @@ export const CheckBoxControl = (
           )}
         >
           <CheckBoxIcon
-            isChecked={isChecked || showMixed}
+            isChecked={isChecked}
             intermediate={intermediate}
             size={size}
             isHovered={defaultLook && disabled ? false : isHovered}

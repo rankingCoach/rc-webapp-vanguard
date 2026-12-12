@@ -10,8 +10,9 @@
 @use "./partials/sizes" as *;
 
 @layer vanguard.defaults {
-  :where(body[data-design-language='shadcn']) {
-    font-family: var(--text-typeface, var(--dl-font-sans));
+  :where(html:has(> body[data-design-language='shadcn'])) {
+    // The preset token is set on body, so the root needs the same fallback stack.
+    font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
   }
 }
 
