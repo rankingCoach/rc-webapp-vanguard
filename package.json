@@ -758,6 +758,10 @@
       "types": "./dist/subpaths/common/ChartLegendLine.d.ts",
       "import": "./dist/subpaths/common/ChartLegendLine.js"
     },
+    "./common/ChatHistoryCard": {
+      "types": "./dist/subpaths/common/ChatHistoryCard.d.ts",
+      "import": "./dist/subpaths/common/ChatHistoryCard.js"
+    },
     "./common/ComingSoonCard": {
       "types": "./dist/subpaths/common/ComingSoonCard.d.ts",
       "import": "./dist/subpaths/common/ComingSoonCard.js"
