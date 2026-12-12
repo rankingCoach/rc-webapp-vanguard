@@ -113,3 +113,13 @@
   align-items: center;
   gap: $x1;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .MuiAutocomplete-paper:where([data-vg-core]) {
+  border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
+  border-radius: var(--dl-r-md);
+  box-shadow: var(--dl-sh-pop);
+
+  > [data-slot="autocomplete-listbox"] {
+    padding: 4px;
+  }
+}

@@ -736,6 +736,9 @@
     --vgk-field-placeholder-color: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
     --vgk-radio-button-checked-color: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
     --vgk-radio-button-checked-hover-color: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+    --vgk-overlay-surfaces-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+    --vgk-popover-radius: var(--dl-r-md);
+    --vgk-popover-padding: 16px;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
     --dl-accent-rgb: 229, 229, 229;

@@ -56,3 +56,20 @@
     left: -12px;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .menu {
+  background-color: var(--fn-bg-surface, var(--dl-surface));
+  color: var(--fn-fg, var(--dl-fg));
+  border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
+  border-radius: var(--dl-r-md);
+  box-shadow: var(--dl-sh-pop);
+  // The classic drop-shadow follows the arrow. The shadcn paper supplies its own shadow.
+  filter: none;
+  padding: 4px;
+}
+
+@each $side in top, right, bottom, left {
+  body[data-design-language]:where([data-design-language='shadcn']) [data-popper-placement*="#{$side}"] .arrow {
+    border-#{$side}-color: var(--fn-bg-surface, var(--dl-surface));
+  }
+}

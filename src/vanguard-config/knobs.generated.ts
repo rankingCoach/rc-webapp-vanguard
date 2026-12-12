@@ -582,7 +582,10 @@ export type VanguardKnobId =
   | 'textarea.counterLineHeight'
   | 'radioButton.checkedColor'
   | 'radioButton.checkedHoverColor'
-  | 'radioButton.focusRing';
+  | 'radioButton.focusRing'
+  | 'overlaySurfaces.borderColor'
+  | 'popover.radius'
+  | 'popover.padding';
 
 /** Token knobs: knob id → CSS custom property (set it in `.vanguard/tokens.css`). */
 export const VANGUARD_TOKEN_KNOBS = {
@@ -1151,6 +1154,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.checkedColor': '--vgk-radio-button-checked-color',
   'radioButton.checkedHoverColor': '--vgk-radio-button-checked-hover-color',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
+  'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
+  'popover.radius': '--vgk-popover-radius',
+  'popover.padding': '--vgk-popover-padding',
 } as const;
 
 /** Intentional default-look overrides of classic theme values, with their compiled read sites. */
