@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getOwnBusiness, hasCompetitorCoordinates, mapCompetitors } from './CompetitorsMap.mapper';
-import { type CompetitorsMapCompetitor as LocationCompetitor, isOwnLocationRanked } from './CompetitorsMap.types';
+import { isOwnLocationRanked, type CompetitorsMapCompetitor as LocationCompetitor } from './CompetitorsMap.types';
 
 describe('competitor coordinates', () => {
   it('keeps an ungeocoded own business in the ranking without creating a map position', () => {
