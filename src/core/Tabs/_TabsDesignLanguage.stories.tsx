@@ -169,3 +169,36 @@ export const TabFocusRing: Story = {
     }
   },
 };
+
+export const HostlessSelectedGeometry: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <Tabs theme="floating" value="overview" tabs={[
+      { label: <span>Overview content</span>, value: 'overview' },
+      { label: 'Details', value: 'details' },
+    ]} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const label = canvas.getByText('Overview content');
+    const list = canvas.getByRole('tablist');
+    const indicator = await waitFor(() => {
+      const active = list.querySelector<HTMLElement>('[aria-hidden="true"]');
+      expect(active).not.toBeNull();
+      return active!;
+    });
+    const read = () => [
+      getComputedStyle(label).fontSize,
+      getComputedStyle(indicator).borderTopWidth,
+      getComputedStyle(indicator).borderTopStyle,
+    ];
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: ['16px', '0px', 'none'],
+      designLanguageDark: ['16px', '0px', 'none'],
+      shadcnLight: ['14px', '0px', 'none'],
+      shadcnDark: ['14px', '1px', 'solid'],
+    });
+    indicator.style.setProperty('--fn-brd-gl', '#123456');
+    expect(readPresetStyles(() => getComputedStyle(indicator).borderTopColor).shadcnDark).toBe('rgb(18, 52, 86)');
+  },
+};
