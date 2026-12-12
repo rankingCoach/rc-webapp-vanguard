@@ -14,13 +14,17 @@ import { NO_CONFIG, VanguardConfigContext } from './vanguard-config-context-valu
 
 /**
  * The DOM switch between the looks (registry `switch`, generated): element, attribute, and `presence` (null = the
- * attribute's value names the preset; a preset name = the attribute's presence selects it, its absence the other one,
- * as the design language's `body[data-design-language]` does). The token CSS and the provider both read this one value.
+ * attribute's value names the preset; a preset name = the attribute's presence selects it, as the design language's
+ * `body[data-design-language]` does, any value incl. the legacy empty one), `absent` (the preset of the absent
+ * attribute, presence mode) and `values` (preset → attribute value for the overlay presets, e.g. default → shadcn).
+ * The token CSS and the provider both read this one value.
  */
 export type VanguardPresetSwitch = {
   readonly element: 'html' | 'body';
   readonly attribute: string;
   readonly presence: VanguardPreset | null;
+  readonly absent?: VanguardPreset | null;
+  readonly values?: Partial<Record<VanguardPreset, string>>;
 };
 export const VANGUARD_PRESET_ATTRIBUTE = VANGUARD_PRESET_SWITCH.attribute;
 
@@ -31,24 +35,19 @@ export { VanguardConfigContext } from './vanguard-config-context-value';
  * app that only sets the switch (rc-webapp's flag) gets the default look's behaviour. Knobs equal in both presets never
  * subscribe (zero cost). With a config the context decides (the provider drives or follows the switch itself).
  */
-const SWITCH_PRESETS = {
-  classic: Object.freeze(resolveVanguardConfig({ preset: 'classic' })),
-  default: Object.freeze(resolveVanguardConfig({ preset: 'default' })),
-} as const;
-const SWITCHED_BEHAVIOUR = new Set(
-  Object.keys(VANGUARD_PRESETS.default.behaviour).filter(
-    (k) =>
-      VANGUARD_PRESETS.default.behaviour[k as keyof VanguardBehaviourKnobs] !==
-      VANGUARD_PRESETS.classic.behaviour[k as keyof VanguardBehaviourKnobs],
-  ),
-);
-const SWITCHED_COMPONENTS = new Set(
-  [...Object.keys(VANGUARD_PRESETS.default.components), ...Object.keys(VANGUARD_PRESETS.classic.components)].filter(
-    (c) =>
-      JSON.stringify((VANGUARD_PRESETS.default.components as Record<string, unknown>)[c]) !==
-      JSON.stringify((VANGUARD_PRESETS.classic.components as Record<string, unknown>)[c]),
-  ),
-);
+const PRESET_NAMES = Object.keys(VANGUARD_PRESETS) as VanguardPreset[];
+const SWITCH_PRESETS = Object.fromEntries(
+  PRESET_NAMES.map((p) => [p, Object.freeze(resolveVanguardConfig({ preset: p }))]),
+) as Record<VanguardPreset, ResolvedVanguardConfig>;
+/** Keys whose value differs between any two presets: only those follow the switch without a config. */
+const differing = (pick: (p: VanguardPreset) => Record<string, unknown>) =>
+  new Set(
+    [...new Set(PRESET_NAMES.flatMap((p) => Object.keys(pick(p))))].filter(
+      (k) => new Set(PRESET_NAMES.map((p) => JSON.stringify(pick(p)[k]))).size > 1,
+    ),
+  );
+const SWITCHED_BEHAVIOUR = differing((p) => VANGUARD_PRESETS[p].behaviour as Record<string, unknown>);
+const SWITCHED_COMPONENTS = differing((p) => VANGUARD_PRESETS[p].components as Record<string, unknown>);
 const useSwitchPresetWithoutConfig = (config: ResolvedVanguardConfig, switched: boolean): VanguardPreset | null => {
   const follow = switched && config === NO_CONFIG;
   return useSyncExternalStore(
@@ -96,7 +95,28 @@ export const useVanguardPreset = (): VanguardPreset => useContext(VanguardConfig
 
 const useClientLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect;
 const SWITCH = VANGUARD_PRESET_SWITCH as VanguardPresetSwitch;
-const otherPreset = (preset: VanguardPreset): VanguardPreset => (preset === 'default' ? 'classic' : 'default');
+/** Presence mode: the preset of the absent attribute. */
+const absentPreset = (sw: VanguardPresetSwitch): VanguardPreset => sw.absent ?? 'classic';
+/** Presence mode: the overlay preset a value names, or null (any other value = the presence preset). */
+const valuePreset = (sw: VanguardPresetSwitch, value: string): VanguardPreset | null =>
+  (Object.entries(sw.values ?? {}).find(([, v]) => v === value)?.[0] as VanguardPreset | undefined) ?? null;
+/**
+ * Presence mode: writes the switch for `preset`. Absent preset: removed. Overlay preset: its value. Presence preset: the
+ * legacy empty value, unless a value that already selects it is there (kept, e.g. a host's).
+ */
+const writePresence = (el: HTMLElement, sw: VanguardPresetSwitch, preset: VanguardPreset) => {
+  if (preset === absentPreset(sw)) {
+    el.removeAttribute(sw.attribute);
+    return;
+  }
+  const value = sw.values?.[preset];
+  if (value !== undefined) {
+    el.setAttribute(sw.attribute, value);
+    return;
+  }
+  const current = el.getAttribute(sw.attribute);
+  if (current === null || valuePreset(sw, current) !== null) el.setAttribute(sw.attribute, '');
+};
 const switchElement = (sw: VanguardPresetSwitch): HTMLElement | null =>
   typeof document === 'undefined' ? null : sw.element === 'body' ? document.body : document.documentElement;
 
@@ -104,9 +124,12 @@ const switchElement = (sw: VanguardPresetSwitch): HTMLElement | null =>
 export const readPresetSwitch = (sw: VanguardPresetSwitch = SWITCH): VanguardPreset | null => {
   const el = switchElement(sw);
   if (!el) return null;
-  if (sw.presence) return el.hasAttribute(sw.attribute) ? sw.presence : otherPreset(sw.presence);
+  if (sw.presence) {
+    const current = el.getAttribute(sw.attribute);
+    return current === null ? absentPreset(sw) : (valuePreset(sw, current) ?? sw.presence);
+  }
   const value = el.getAttribute(sw.attribute);
-  return value === 'default' || value === 'classic' ? value : null;
+  return value !== null && (PRESET_NAMES as string[]).includes(value) ? (value as VanguardPreset) : null;
 };
 
 /** Points the DOM switch at `preset`; returns the undo (restores the previous state if nobody changed it since). */
@@ -114,11 +137,11 @@ export const writePresetSwitch = (preset: VanguardPreset, sw: VanguardPresetSwit
   const el = switchElement(sw);
   if (!el) return () => {};
   if (sw.presence) {
-    const had = el.hasAttribute(sw.attribute);
-    const want = preset === sw.presence;
-    el.toggleAttribute(sw.attribute, want);
+    const had = el.getAttribute(sw.attribute);
+    writePresence(el, sw, preset);
+    const wrote = el.getAttribute(sw.attribute);
     return () => {
-      if (el.hasAttribute(sw.attribute) === want) el.toggleAttribute(sw.attribute, had);
+      if (el.getAttribute(sw.attribute) === wrote) restoreSwitch(el, sw, had);
     };
   }
   const previous = el.getAttribute(sw.attribute);
@@ -196,7 +219,7 @@ export const acquirePresetSwitch = (
     const host = hostWrote();
     // a value nobody of this share wrote is the host's: hands off unless claimed (W3)
     if (!claim && snapshotSwitch(el, sw) !== null && !(own.written && !host)) return;
-    if (sw.presence) el.toggleAttribute(sw.attribute, p === sw.presence);
+    if (sw.presence) writePresence(el, sw, p);
     else el.setAttribute(sw.attribute, p);
     own.observer?.takeRecords();
     own.wrote = snapshotSwitch(el, sw);

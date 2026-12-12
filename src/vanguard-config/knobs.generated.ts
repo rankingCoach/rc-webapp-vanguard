@@ -4,7 +4,7 @@ import type { ButtonProps } from '../core/Button/Button';
 import type { RecommendationCardProps } from '../common/PageSectionRecommended/PageSectionRecommended';
 
 /** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */
-export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'default' } as const;
+export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'designLanguage', absent: 'classic', values: { default: 'shadcn' } } as const;
 
 export type VanguardKnobId =
   | 'button.radius'
@@ -1333,8 +1333,12 @@ export interface VanguardBehaviourKnobs {
   'confirmModal.dangerSolid': boolean;
 }
 
-/** The presets' TS part. `default` components are empty: the in-code defaults are the default skin. */
+/** The presets' TS part. `designLanguage` (and overlay) components are empty: the in-code defaults are the design-language skin. */
 export const VANGUARD_PRESETS = {
+  designLanguage: {
+    components: {},
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },
+  },
   default: {
     components: {},
     behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true },

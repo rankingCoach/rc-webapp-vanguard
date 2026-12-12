@@ -58,7 +58,11 @@ const registry = JSON.parse(
 );
 /** The switch selector of presence mode: the default look's rules start with it. */
 export const SWITCH_SELECTOR = `${registry.switch.element}[${registry.switch.attribute}]`;
-const overlaySelectors = Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$')).flatMap((key) =>
+// an overlay entry names its attribute value (`value`); a bare note string means the column name
+const overlayValues = Object.entries(registry.overlays ?? {})
+  .filter(([key]) => !key.startsWith('$'))
+  .map(([key, entry]) => (typeof entry === 'object' && entry?.value) || key);
+const overlaySelectors = overlayValues.flatMap((key) =>
   [`'${key}'`, `"${key}"`, key].map((value) => `${registry.switch.element}[${registry.switch.attribute}=${value}]`),
 );
 

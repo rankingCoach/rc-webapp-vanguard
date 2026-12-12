@@ -109,10 +109,15 @@ switch. A row that keeps one colour in both schemes on purpose is marked with a 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider
 both read it (`VANGUARD_PRESET_SWITCH`).
 
-1. Today (D10), presence mode on the design language's attribute: `{ "element": "body", "attribute":
-   "data-design-language", "presence": "default" }`: attribute present = default look, absent = classic, in both
-   bundles. rc-webapp's flag sets it; `DESIGN_LANGUAGE_BODY_ATTRIBUTE` (`src/helpers/is-design-language.ts`) and
-   `$design-language-selector` (`src/styles/_design-language.scss`) are gated to be the same switch.
+1. Today (D10 + 1.3 Option A), three presets on the design language's attribute: `{ "element": "body", "attribute":
+   "data-design-language", "presence": "designLanguage", "absent": "classic" }` plus the overlay `shadcn` (registry
+   `overlays.shadcn`: `{ "preset": "default", "value": "shadcn" }`). Attribute absent = `classic`; present with any
+   value (rc-webapp's flag writes the empty value) = `designLanguage`; value `shadcn` = `default` (the shadcn-like look:
+   design-language structure + the overlay token values). Same in both bundles. `DESIGN_LANGUAGE_BODY_ATTRIBUTE`
+   (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_design-language.scss`) are gated
+   to be the same switch. Sass for the default look only: `body[data-design-language='shadcn'] …`.
+   A provider writes the switch only while it is absent or holds a provider's own write: a host-set value wins, unless
+   the config says `ownSwitch: true` (then the provider claims it and restores the host value on unmount).
 2. Value mode also works: e.g. `{ "element": "html", "attribute": "data-vg-preset", "presence": null }`, the value names
    the preset, absent = the bundle default (library: default look; WordPress: classic, D7.3). A registry edit plus a
    regenerate; no code change.
@@ -165,7 +170,7 @@ html/react/.vanguard/
 import { defineVanguardConfig } from '@rankingcoach/vanguard/config';
 
 export default defineVanguardConfig({
-  preset: 'classic', // omit to follow the app's switch (its design-language flag on <body>)
+  preset: 'classic', // 'classic' | 'designLanguage' | 'default'; omit to follow the app's switch (its flag on <body>)
   components: { Button: { size: 'large' } },
   behaviour: { 'button.hoverIconGrow': false },
 });
