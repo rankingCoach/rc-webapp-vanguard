@@ -148,10 +148,66 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
 
 body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper {
   background-color: var(--fn-bg-surface, var(--dl-surface));
-  border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
+  border: var(--vgk-date-range-picker-panel-border-width, 1px) solid var(--vgk-overlay-surfaces-border-color, currentColor);
   // The legacy DatePicker paper marks the radius important.
-  border-radius: var(--dl-r-md) !important;
-  padding: 16px;
+  border-radius: var(--vgk-date-range-picker-panel-radius, var(--dl-r-md)) !important;
+  padding: var(--vgk-date-range-picker-panel-padding, 0px);
+
+  :global(.MuiDateCalendar-root[data-slot='date-calendar']) {
+    --vanguard-date-picker-day-gutter: var(--vgk-date-picker-calendar-day-gutter, 2px);
+    --vanguard-date-picker-week-width: calc(7 * (var(--vgk-date-calendar-day-size, 32px) + 2 * var(--vanguard-date-picker-day-gutter)));
+
+    box-sizing: content-box;
+    width: max(var(--vgk-date-picker-calendar-min-width, 320px), var(--vanguard-date-picker-week-width));
+    height: var(--vgk-date-picker-calendar-height, 336px);
+    max-height: none;
+    padding: var(--vgk-date-range-picker-calendar-padding, 12px);
+  }
+
+  :global(.MuiPickersCalendarHeader-root) {
+    // At the compact width the calendar inset already provides space for the heading.
+    padding-inline: clamp(0px, 100% - 280px, 24px) clamp(0px, 100% - 280px, 12px);
+  }
+
+  :global(.MuiPickersCalendarHeader-labelContainer) {
+    font: 500 var(--vgk-date-picker-calendar-caption-scale, 16px/24px) var(--text-typeface, var(--dl-font-sans));
+  }
+
+  :global(.MuiPickerDay-root),
+  :global(.MuiDayCalendar-weekDayLabel) {
+    margin-inline: var(--vanguard-date-picker-day-gutter);
+  }
+
+  :global(.MuiDayCalendar-slideTransition) {
+    min-height: 0;
+  }
+
+  :global(.MuiDayCalendar-slideTransition:not([data-reduced-motion])) {
+    // Both animated months share one grid cell. The taller month keeps its last row visible while sliding.
+    display: grid;
+    overflow: clip;
+    overflow-clip-margin: 3px;
+
+    > :global(.MuiDayCalendar-monthContainer) {
+      position: relative;
+      inset: auto;
+      grid-area: 1 / 1;
+    }
+  }
+
+  :global(.MuiDayCalendar-monthContainer) {
+    overflow: visible;
+  }
+
+  :global(.MuiYearCalendar-root) {
+    width: 100%;
+  }
+
+  :global(.MuiYearCalendar-button),
+  :global(.MuiYearCalendar-buttonFiller) {
+    // Year-grid keyboard movement assumes three columns. Leave room for the gaps and a scrollbar.
+    width: min(72px, calc((100% - 60px) / 3));
+  }
 
   :global(.MuiPickersCalendarHeader-switchViewIcon) {
     font-size: var(--vg-calendar-icon, 1.5rem);

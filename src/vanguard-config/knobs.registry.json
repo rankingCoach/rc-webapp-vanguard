@@ -7336,6 +7336,7 @@
     },
     {
       "id": "dateRangePicker.panelRadius",
+      "description": "DateRangePicker panel radius. Also drives DatePicker desktop popup.",
       "kind": "token",
       "var": "--vgk-date-range-picker-panel-radius",
       "classic": "4px",
@@ -7347,6 +7348,7 @@
     },
     {
       "id": "dateRangePicker.panelBorderWidth",
+      "description": "DateRangePicker panel border width. Also drives DatePicker desktop popup.",
       "kind": "token",
       "var": "--vgk-date-range-picker-panel-border-width",
       "classic": "0px",
@@ -7358,6 +7360,7 @@
     },
     {
       "id": "dateRangePicker.panelPadding",
+      "description": "DateRangePicker panel inset. Also drives DatePicker desktop popup.",
       "kind": "token",
       "var": "--vgk-date-range-picker-panel-padding",
       "classic": "8px 0px",
@@ -7380,6 +7383,7 @@
     },
     {
       "id": "dateRangePicker.calendarPadding",
+      "description": "DateRangePicker calendar inset. Also drives DatePicker desktop popup calendar.",
       "kind": "token",
       "var": "--vgk-date-range-picker-calendar-padding",
       "classic": "0px",
@@ -7410,6 +7414,54 @@
         "file": "src/core/DateRangePicker/DateRangePicker.scss"
       },
       "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "datePicker.calendarMinWidth",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-min-width",
+      "description": "Minimum single-date desktop calendar content width.",
+      "classic": "320px",
+      "default": "320px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "datePicker.calendarHeight",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-height",
+      "description": "Single-date desktop calendar height.",
+      "classic": "336px",
+      "default": "336px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "auto"
+    },
+    {
+      "id": "datePicker.calendarDayGutter",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-day-gutter",
+      "description": "Single-date desktop calendar inline margin on each side of a day or weekday.",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "datePicker.calendarCaptionScale",
+      "kind": "token",
+      "var": "--vgk-date-picker-calendar-caption-scale",
+      "description": "Single-date desktop calendar month heading size and line height as CSS size/line-height.",
+      "classic": "16px/24px",
+      "default": "16px/24px",
+      "source": {
+        "file": "src/core/DatePicker/DatePickerShell.module.scss"
+      },
+      "shadcn": "14px/20px"
     },
     {
       "id": "dateCalendar.daySize",
