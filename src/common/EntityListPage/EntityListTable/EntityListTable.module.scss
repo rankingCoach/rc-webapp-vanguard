@@ -1,3 +1,4 @@
+@import "@styles/color-functions";
 @import "@styles/spacings";
 
 // How far the sticky column carries its own background past its right edge. Nothing may
@@ -366,4 +367,70 @@ $sticky-column-right-bleed: $x5;
 
 .indexCell {
   color: var(--fn-fg-light);
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .stickyHeader {
+    background: var(--fn-bg, var(--dl-surface));
+  }
+
+  .stickyHeader,
+  .row {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .headerCell,
+  .searchClearBtn,
+  .cellMuted,
+  .indexCell {
+    color: var(--fn-fg-light, var(--dl-fg-muted));
+  }
+
+  .headerButton:hover,
+  .searchClearBtn:hover {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .imageFallback {
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+
+  .stickyRight {
+    --entity-list-sticky-fill: var(--fn-bg, var(--dl-surface));
+    background: var(--entity-list-sticky-fill);
+    box-shadow: $sticky-column-right-bleed 0 0 var(--entity-list-sticky-fill);
+  }
+
+  .rowClickable:hover {
+    --entity-list-host-hover-tint: rgba(var(--fn-bg-hov-n-gl-rgb), 0.15);
+    --entity-list-hover-tint: var(--entity-list-host-hover-tint, var(--dl-tint-hov));
+    background: var(--entity-list-hover-tint);
+
+    .stickyRight {
+      background:
+        linear-gradient(var(--entity-list-hover-tint), var(--entity-list-hover-tint)),
+        var(--entity-list-sticky-fill);
+      box-shadow:
+        $sticky-column-right-bleed 0 0 var(--entity-list-hover-tint),
+        $sticky-column-right-bleed 0 0 var(--entity-list-sticky-fill);
+    }
+  }
+
+  .stickyEdge::after {
+    background: var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .stickyEdge::before {
+    --entity-list-host-edge-ink: rgb(var(--fn-shadow-rgb));
+    --entity-list-edge-ink: var(--entity-list-host-edge-ink, var(--dl-shadow-color));
+    background: linear-gradient(
+      to left,
+      rc_transparent(--entity-list-edge-ink, 0.15) 0%,
+      rc_transparent(--entity-list-edge-ink, 0.1) 16%,
+      rc_transparent(--entity-list-edge-ink, 0.06) 36%,
+      rc_transparent(--entity-list-edge-ink, 0.03) 58%,
+      rc_transparent(--entity-list-edge-ink, 0.01) 80%,
+      rc_transparent(--entity-list-edge-ink, 0) 100%
+    );
+  }
 }
