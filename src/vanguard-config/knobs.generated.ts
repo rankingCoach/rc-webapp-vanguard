@@ -165,6 +165,9 @@ export type VanguardKnobId =
   | 'drawer.closeHoverFill'
   | 'drawer.closeFocusRing'
   | 'drawer.closeIconSize'
+  | 'searchableSelect.paperPadding'
+  | 'searchableSelect.listPadding'
+  | 'searchableSelect.optionPaddingBlock'
   | 'accordion.summaryPaddingBlock'
   | 'accordion.summaryRadius'
   | 'accordion.summaryFontSize'
@@ -925,6 +928,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'drawer.closeHoverFill': '--vgk-drawer-close-hover-fill',
   'drawer.closeFocusRing': '--vgk-drawer-close-focus-ring',
   'drawer.closeIconSize': '--vgk-drawer-close-icon-size',
+  'searchableSelect.paperPadding': '--vgk-searchable-select-paper-padding',
+  'searchableSelect.listPadding': '--vgk-searchable-select-list-padding',
+  'searchableSelect.optionPaddingBlock': '--vgk-searchable-select-option-padding-block',
   'accordion.summaryPaddingBlock': '--vgk-accordion-summary-padding-block',
   'accordion.summaryRadius': '--vgk-accordion-summary-radius',
   'accordion.summaryFontSize': '--vgk-accordion-summary-font-size',

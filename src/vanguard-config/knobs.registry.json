@@ -2105,6 +2105,39 @@
       "shadcn": "16px"
     },
     {
+      "id": "searchableSelect.paperPadding",
+      "kind": "token",
+      "var": "--vgk-searchable-select-paper-padding",
+      "classic": "4px 4px 8px",
+      "default": "4px 4px 8px",
+      "source": {
+        "file": "src/core/SearchableSelect/SearchableSelect.scss"
+      },
+      "shadcn": "4px"
+    },
+    {
+      "id": "searchableSelect.listPadding",
+      "kind": "token",
+      "var": "--vgk-searchable-select-list-padding",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/SearchableSelect/SearchableSelect.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "searchableSelect.optionPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-searchable-select-option-padding-block",
+      "classic": "8px",
+      "default": "8px",
+      "source": {
+        "file": "src/core/SearchableSelect/SearchableSelect.scss"
+      },
+      "shadcn": "6px"
+    },
+    {
       "id": "accordion.summaryPaddingBlock",
       "kind": "token",
       "var": "--vgk-accordion-summary-padding-block",
