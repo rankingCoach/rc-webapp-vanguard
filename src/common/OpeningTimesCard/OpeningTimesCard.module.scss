@@ -1,0 +1,31 @@
+@import "@styles/spacings";
+
+.content,
+.hours {
+  display: flex;
+  flex-direction: column;
+}
+
+.content,
+.schedule {
+  gap: $x2;
+}
+
+.schedule {
+  display: flex;
+
+  @media (max-width: 576px) {
+    flex-direction: column;
+    max-width: unset;
+  }
+}
+
+.hours {
+  max-width: 380px;
+  gap: $x1;
+}
+
+.hours,
+.description {
+  flex: 1;
+}
