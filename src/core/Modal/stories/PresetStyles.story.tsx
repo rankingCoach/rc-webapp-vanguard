@@ -9,13 +9,14 @@ import { Story, closeAllModals } from "./_Modal.default";
 export const PresetStyles: Story = {
   args: {},
   render: () => {
-    const open = (bottom: boolean, wrapped: boolean) => {
+    const open = (bottom: boolean, wrapped: boolean, headerOnly = false) => {
       ModalService.open(
         <Modal
           fullscreen={false}
           modalPosition={bottom ? "bottom" : "center"}
           outerContent={wrapped ? <span /> : undefined}
           onClose={() => {}}
+          showCloseButton={!headerOnly}
           hideCloseButtonOnMobile={false}
           testId={bottom ? (wrapped ? "preset-wrapped-bottom-modal" : "preset-bottom-modal") : "preset-modal"}
         >
@@ -28,6 +29,7 @@ export const PresetStyles: Story = {
     return (
       <>
         <button onClick={() => open(false, true)}>Open wrapped dialog</button>
+        <button onClick={() => open(false, true, true)}>Open header-only dialog</button>
         <button onClick={() => open(true, false)}>Open bottom dialog</button>
         <button onClick={() => open(true, true)}>Open wrapped bottom dialog</button>
       </>
@@ -49,7 +51,6 @@ export const PresetStyles: Story = {
       const bodyStyle = () => getComputedStyle(panel.querySelector<HTMLElement>(".modal-body")!);
       const titleStyle = () => getComputedStyle(panel.querySelector<HTMLElement>(".modal-header-title-container")!);
       const managedClose = getComputedStyle(header.getByTestId("modal-close-cta").closest(".modal-close-btn")!);
-      const headerClose = getComputedStyle(header.getByTestId("modal-close-header-cta_button"));
       const classicVeil = getComputedStyle(veil).backgroundColor;
       const classicShadow = getComputedStyle(panel).boxShadow;
 
@@ -57,8 +58,8 @@ export const PresetStyles: Story = {
       await expect(headerStyle().padding).toBe("32px 18px 0px");
       await expect(bodyStyle().padding).toBe("0px 32px");
       await expect(titleStyle().gap).toBe("16px");
-      await expect([managedClose.top, managedClose.right, headerClose.top, headerClose.right]).toEqual([
-        "8px", "8px", "8px", "8px",
+      await expect([managedClose.top, managedClose.right]).toEqual([
+        "8px", "8px",
       ]);
 
       document.body.setAttribute(attribute, "");
@@ -86,10 +87,19 @@ export const PresetStyles: Story = {
       await expect(titleStyle().alignItems).toBe("flex-start");
       await expect(titleStyle().gap).toBe("12px");
       await waitFor(() =>
-        expect([managedClose.top, managedClose.right, headerClose.top, headerClose.right]).toEqual([
-          "16px", "16px", "16px", "16px",
+        expect([managedClose.top, managedClose.right]).toEqual([
+          "16px", "16px",
         ]),
       );
+
+      await closeAllModals();
+      document.body.removeAttribute(attribute);
+      await userEvent.click(canvas.getByRole('button', { name: 'Open header-only dialog' }));
+      const headerOnly = within(await screen.findByTestId('preset-modal'));
+      const headerClose = getComputedStyle(headerOnly.getByTestId('modal-close-header-cta_button'));
+      expect([headerClose.top, headerClose.right]).toEqual(['8px', '8px']);
+      document.body.setAttribute(attribute, '');
+      await waitFor(() => expect([headerClose.top, headerClose.right]).toEqual(['16px', '16px']));
 
       await closeAllModals();
       await userEvent.click(canvas.getByRole("button", { name: "Open bottom dialog" }));
