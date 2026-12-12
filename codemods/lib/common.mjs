@@ -80,6 +80,9 @@ export const REASON_ANCHORS = {
   'not-exported-in-5': `migration guide §4a`,
   'removed-type': `migration guide §5`,
   'removed-token': 'v4-to-v5-coverage.md rows 12–13',
+  'slider-commit-payload': 'v4-to-v5-coverage.md row 30',
+  'field-names-take-over': 'v4-to-v5-coverage.md row 35',
+  'search-cancel-not-wired': 'v4-to-v5-coverage.md rows 80–81',
 };
 const GUIDE = 'migration guide';
 const DEEP_OR_UNPROJECTED = new Set([

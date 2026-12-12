@@ -80,6 +80,10 @@ namespaced `@use`, so the importing file gains only the mixins.
 * `subpath-imports` names what it cannot move: deep imports of AIAssistantPanel and AutocompleteWithAnchor
   (`not-exported-in-5`), `SelectOnChange` (`removed-type`, with its replacement), and a tsconfig `paths` alias under the
   package name (`ts-paths-alias`; it reads the tsconfig files beside the nearest config and inside the target).
+* `controlled-props` lists 5.0 contracts it cannot settle: Slider `onChangeCommitted` unless the slider is provably
+  scalar (`slider-commit-payload`), EditSocialMediaLinksForm `fieldNames` beside `fieldBindings` or `onUrlChange`
+  (`field-names-take-over`), and EditCategories or EditServiceAreasForm `onSearchChange` without `onSearchCancel`
+  (`search-cancel-not-wired`).
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)
 
