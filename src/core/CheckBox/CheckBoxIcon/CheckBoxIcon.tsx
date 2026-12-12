@@ -1,4 +1,5 @@
 import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import React, { useEffect, useState } from 'react';
@@ -16,6 +17,7 @@ export interface CheckBoxIconProps {
 export const CheckBoxIcon = (props: CheckBoxIconProps) => {
   const { isChecked, intermediate, isHovered, hoverMode, size } = props;
   const [show, setShow] = useState(true);
+  const showMark = useIsDefaultVanguardLook() ? isChecked || (isHovered && hoverMode === 'check') : show;
 
   useEffect(() => {
     let timer: any = -1;
@@ -46,7 +48,7 @@ export const CheckBoxIcon = (props: CheckBoxIconProps) => {
     <Icon
       type={IconSize.small}
       color={getIconColor()}
-      className={classNames(styles.checkboxIcon, show ? styles.show : undefined)}
+      className={classNames(styles.checkboxIcon, showMark ? styles.show : undefined)}
       forceSize={size === 'small' ? 10 : undefined}
     >
       {getIconName()}

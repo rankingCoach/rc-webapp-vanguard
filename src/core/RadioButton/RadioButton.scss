@@ -224,6 +224,15 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       border: $x0_25 solid var(--fn-brd-gl, var(--dl-line));
     }
 
+    &:not(.checked):not(.disabled)::before {
+      --vanguard-radio-ring-base: var(--fn-brd-gl, var(--vgk-radio-button-ring-color, currentColor));
+      border-color: color-mix(
+        in oklab,
+        var(--vanguard-radio-ring-base),
+        var(--fn-fg, var(--dl-fg)) 55%
+      );
+    }
+
     &.checked::before {
       border: $x0_5 + $x0_125 solid var(--fn-bg-cta, var(--dl-accent));
     }

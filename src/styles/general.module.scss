@@ -9,6 +9,12 @@
 @use "./partials/cols" as *;
 @use "./partials/sizes" as *;
 
+@layer vanguard.defaults {
+  :where(body[data-design-language='shadcn']) {
+    font-family: var(--text-typeface, var(--dl-font-sans));
+  }
+}
+
 :root {
   @each $spacer, $multiplier in $spacingMultiplier {
     --#{$spacer}: calc(#{$defaultSpacing} * #{$multiplier});
