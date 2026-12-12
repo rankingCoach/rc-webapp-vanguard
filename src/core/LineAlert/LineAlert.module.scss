@@ -51,7 +51,11 @@ body[data-design-language='shadcn'] .line-alert {
 
   min-height: var(--vgk-line-alert-min-height, 50px);
   padding: var(--vgk-line-alert-padding, 8px 12px 8px 8px);
-  --vanguard-line-alert-frame-ink: var(--fn-divider-gl, var(--vgk-line-alert-border-color, var(--vanguard-line-alert-status-edge)));
+  // The host divider wins for an outlined frame. An initial border-color setting restores the status edge.
+  --vanguard-line-alert-host-frame-ink:
+    color-mix(in srgb, var(--vgk-line-alert-border-color) 0%, var(--fn-divider-gl));
+  --vanguard-line-alert-frame-ink:
+    var(--vanguard-line-alert-host-frame-ink, var(--vgk-line-alert-border-color, var(--vanguard-line-alert-status-edge)));
   border-block: solid var(--vanguard-line-alert-frame-ink);
   border-right: solid var(--vanguard-line-alert-frame-ink);
   border-radius: var(--vgk-line-alert-radius, 0 6px 6px 0);

@@ -63,22 +63,26 @@ export const CompactOutlinedNotice: Story = {
       '--vgk-alert-text-weight': '400',
       '--vgk-alert-icon-size': '24px',
     };
+    warning.style.setProperty('--fn-divider-gl', '#606060');
+    warning.style.setProperty('--w500', '#9a5700');
     for (const [name, value] of Object.entries(restoration)) warning.style.setProperty(name, value);
     try {
       const probe = () => [
         read()[1],
         getComputedStyle(warning).boxShadow !== 'none',
-        getComputedStyle(warning).borderLeftColor === getComputedStyle(warning.querySelector('[data-slot=text]')!).color,
+        getComputedStyle(warning).borderLeftColor,
       ];
       const restored = readPresetStyles(probe);
       const old = {
         height: 66, radius: '0px 6px 6px 0px', border: '0px 0px 0px 3px', padding: '8px 12px 8px 8px',
         gap: '8px', type: ['14px', '20px', '400'], icon: '24px', iconPadding: '0px',
       };
-      expect(restored.shadcnLight).toEqual([old, true, true]);
-      expect(restored.shadcnDark).toEqual([old, true, true]);
+      expect(restored.shadcnLight).toEqual([old, true, 'rgb(154, 87, 0)']);
+      expect(restored.shadcnDark).toEqual([old, true, 'rgb(154, 87, 0)']);
     } finally {
       for (const name of Object.keys(restoration)) warning.style.removeProperty(name);
+      warning.style.removeProperty('--fn-divider-gl');
+      warning.style.removeProperty('--w500');
     }
 
     info.style.setProperty('--vgk-line-alert-circle-padding', '2px');
@@ -88,12 +92,19 @@ export const CompactOutlinedNotice: Story = {
 
     info.style.setProperty('--fn-divider-gl', 'rgb(70, 80, 90)');
     info.style.setProperty('--fn-bg-surface', 'rgb(210, 220, 230)');
+    // Compare the painted color rather than CSSOM's rounding of the mixed sRGB channels.
+    const pixel = document.createElement('canvas');
+    pixel.width = 1;
+    pixel.height = 1;
+    const context = pixel.getContext('2d')!;
     const host = readPresetStyles(() => {
       const { borderTopColor, backgroundColor } = getComputedStyle(info);
-      return [borderTopColor, backgroundColor];
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = borderTopColor;
+      context.fillRect(0, 0, 1, 1);
+      return [[...context.getImageData(0, 0, 1, 1).data], backgroundColor];
     });
-    expect(host.shadcnLight).toEqual(['rgb(70, 80, 90)', 'rgb(210, 220, 230)']);
+    expect(host.shadcnLight).toEqual([[70, 80, 90, 255], 'rgb(210, 220, 230)']);
     expect(host.shadcnDark).toEqual(host.shadcnLight);
-
   },
 };
