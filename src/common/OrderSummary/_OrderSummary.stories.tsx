@@ -111,3 +111,22 @@ export const HostlessSummaryPaint = {
     expect(readPresetStyles(read).shadcnLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103) 0px -1px 0px 0px inset', 'rgb(52, 86, 120)']);
   },
 };
+
+export const HostlessDiscountInk = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <OrderSummary orderItems={[{
+      name: 'Monthly subscription', type: 'subscription', priceWithCurrency: '$60',
+      discount: { name: 'Welcome discount', priceWithDiscount: '$40' },
+    }]} vat={{ percentage: 20, vatWithCurrency: '$8' }} totalWithCurrency="$48" />
+  ),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const discount = within(canvasElement).getByText('Welcome discount');
+    const read = () => getComputedStyle(discount).color;
+    const paint = readPresetStyles(read);
+    expect(paint.shadcnLight).toBe('rgb(19, 122, 42)');
+    expect(paint.shadcnDark).toBe('rgb(54, 195, 79)');
+    discount.style.setProperty('--s500', '#123456');
+    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+  },
+};

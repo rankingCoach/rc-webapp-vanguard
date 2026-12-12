@@ -22,7 +22,7 @@ export const PulsingScore = (props: PulsingScoreProps) => {
       )}
     >
       <Text
-        color={'--fn-fg-on-dark'}
+        color={'var(--fn-fg-on-dark, inherit)'}
         type={small ? TextTypes.heading4 : TextTypes.heading3}
         fontWeight={FontWeights.medium}
         textTight={true}
