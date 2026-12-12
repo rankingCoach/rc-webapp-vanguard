@@ -886,6 +886,10 @@
       "types": "./dist/subpaths/common/EditCategories.d.ts",
       "import": "./dist/subpaths/common/EditCategories.js"
     },
+    "./common/EditContactPersonForm": {
+      "types": "./dist/subpaths/common/EditContactPersonForm.d.ts",
+      "import": "./dist/subpaths/common/EditContactPersonForm.js"
+    },
     "./common/EditDetailsForm": {
       "types": "./dist/subpaths/common/EditDetailsForm.d.ts",
       "import": "./dist/subpaths/common/EditDetailsForm.js"
