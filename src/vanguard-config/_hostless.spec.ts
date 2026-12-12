@@ -332,6 +332,28 @@ const SAME_ELEMENT: { evidence: { file: string; contains: string[] }; when: stri
     when: '[data-slot=pagination-item]',
     map: { '[data-slot=pagination-item]': '.MuiPaginationItem-root', '[data-selected]': '.Mui-selected' },
   },
+  {
+    // The own-core picker field root always carries both MUI X names (outlined is the only variant it renders).
+    evidence: {
+      file: 'src/core/DatePicker/DateField.tsx',
+      contains: [
+        "const pickersInput = 'MuiPickersInputBase-';",
+        "pickersInput + 'root',",
+        "'MuiPickersOutlinedInput-root',",
+      ],
+    },
+    when: '.MuiPickersInputBase-root',
+    map: { '.MuiPickersInputBase-root': '.MuiPickersOutlinedInput-root' },
+  },
+  {
+    // …and its outline is a <fieldset> element.
+    evidence: {
+      file: 'src/core/DatePicker/DateField.tsx',
+      contains: ['<fieldset aria-hidden="true" className="MuiPickersOutlinedInput-notchedOutline"'],
+    },
+    when: '.MuiPickersOutlinedInput-notchedOutline',
+    map: { fieldset: '.MuiPickersOutlinedInput-notchedOutline' },
+  },
 ];
 const canonical = (tokens: string[]): string[] =>
   SAME_ELEMENT.reduce(
@@ -340,18 +362,39 @@ const canonical = (tokens: string[]): string[] =>
   );
 
 const parseSelector = (selector: string, local = ''): Parsed => {
-  const compounds = compoundsOf(selector).map((text) => ({ text, parsed: parseCompound(text, local) }));
+  // CSS modules: a bare `:global` / `:local` compound switches the mode for the rest of the selector.
+  let mode = local;
+  const compounds = compoundsOf(selector).flatMap((text) => {
+    if (text === ':global' || text === ':local') {
+      mode = text === ':global' ? '' : local;
+      return [];
+    }
+    return [{ text, parsed: parseCompound(text, mode) }];
+  });
   const spec = compounds.reduce<Spec>((acc, c) => addSpec(acc, c.parsed.spec), [0, 0, 0]);
   const last = compounds.at(-1);
   if (!last) return { alternatives: [], pseudoEl: '', spec };
   const scoped = compounds.slice(0, -1).filter((c) => !GLOBAL_SCOPE.test(c.text));
-  const isMui = (c: (typeof compounds)[number]) => c.parsed.alternatives.flat().some((t) => t.startsWith('.Mui'));
   // Root/body scope does not narrow the match. MUI-owned wrappers are the component's own structural DOM: kept apart
-  // as `structural`, because they narrow nothing only for reads of the same component (`overrides`).
-  const ancestors = scoped.filter((c) => !isMui(c)).flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
-  const structural = scoped.filter(isMui).flatMap((c) => canonical(c.parsed.alternatives[0] ?? []));
+  // as `structural`, because they narrow nothing only for reads of the same component (`overrides`). An ancestor
+  // :is()/:where() holds alternatives: each combination is its own chain.
+  type Chain = { ancestors: string[]; structural: string[] };
+  const chains = scoped.reduce<Chain[]>(
+    (acc, c) =>
+      acc.flatMap((chain) =>
+        c.parsed.alternatives.map((option) => {
+          const tokens = canonical(option);
+          return tokens.some((t) => t.startsWith('.Mui'))
+            ? { ancestors: chain.ancestors, structural: [...chain.structural, ...tokens] }
+            : { ancestors: [...chain.ancestors, ...tokens], structural: chain.structural };
+        }),
+      ),
+    [{ ancestors: [], structural: [] }],
+  );
   return {
-    alternatives: last.parsed.alternatives.map((subject) => ({ subject: canonical(subject), ancestors, structural })),
+    alternatives: last.parsed.alternatives.flatMap((subject) =>
+      chains.map((chain) => ({ subject: canonical(subject), ...chain })),
+    ),
     pseudoEl: last.parsed.pseudoEl,
     spec,
   };
@@ -727,6 +770,45 @@ describe('hostless fixtures', () => {
                 .pagination .MuiPaginationItem-root { color: var(--host-fg); }
                 body[${ATTR}] .pagination [data-slot="pagination-item"][data-selected] { background: var(--host-bg, var(${DL}ok)); }`),
       ).toEqual(['src/m.scss :: .pagination .MuiPaginationItem-root :: color :: --host-fg']);
+    });
+
+    test('same element under two names (SAME_ELEMENT): own-core picker field root and its fieldset outline', () => {
+      expect(
+        rowsOf(`.c .vanguard-input .MuiPickersOutlinedInput-root { background: var(--host-bg); }
+                .c .vanguard-input .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
+                .c .MuiPickersOutlinedInput-root .other { color: var(--host-fg); }
+                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) { background: var(${DL}ok); }
+                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }`),
+      ).toEqual(['src/m.scss :: .c .MuiPickersOutlinedInput-root .other :: color :: --host-fg']);
+    });
+
+    test('CSS modules: a bare :global switches the rest of the selector to global names', () => {
+      const sheets = [
+        tokens,
+        {
+          file: 'src/p.module.scss',
+          css: `.container :global .vanguard-input .field { background: var(--host-bg); }
+                                          .container :global .vanguard-input :local .own { color: var(--host-fg); }`,
+        },
+        {
+          file: 'src/i.scss',
+          css: `body[${ATTR}='shadcn'] .vanguard-input .field { background: var(${DL}ok); }
+                                    body[${ATTR}='shadcn'] .vanguard-input .own { color: var(${DL}ok); }`,
+        },
+      ];
+      expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()]).toEqual([
+        // :local switches back: .own is the module's own class, which another sheet never matches
+        'src/p.module.scss :: .container :global .vanguard-input :local .own :: color :: --host-fg',
+      ]);
+    });
+
+    test('an ancestor :is() holds alternatives: any one of them can reach the read', () => {
+      expect(
+        rowsOf(`.c .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
+                .c .x-root .x-outline { border-color: var(--host-x); }
+                body[${ATTR}='shadcn'] .c :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }
+                body[${ATTR}='shadcn'] .c :is(.y-root, .z-root) .x-outline { border-color: var(${DL}ok); }`),
+      ).toEqual(['src/m.scss :: .c .x-root .x-outline :: border-color :: --host-x']);
     });
 
     test('same specificity: later rule in the same sheet wins, earlier does not', () => {
