@@ -246,3 +246,6 @@ Linting, formatting and import sorting run through **Biome** (`biome.json`) — 
 
 ## Testing individual components
 vitest run --project storybook src/core/Component/_Component.stories.tsx
+
+## Storybook host themes (rc-webapp)
+The **Host theme** toolbar offers rc-webapp's co-brand themes from `.storybook/rc-themes/` (list: `rc-themes.json`; the stock Storybook theme stays the default). Refresh them from an rc-webapp checkout with `node scripts/refresh-rc-themes.mjs <rc-webapp>/html/theming` (needs Dart Sass ≥ 1.79: rc-webapp's own `node_modules/sass`, or `RC_THEMES_SASS=<sass package dir>`).

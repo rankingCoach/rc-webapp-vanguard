@@ -36,6 +36,10 @@ const mockAliases = createMockAliases(SRC_BASE, ignoredFolders);
 const config: StorybookConfig = {
   stories: [
     "../src/core/**/_*.stories.@(js|jsx|mjs|ts|tsx)",
+    // Hook stories (use-stepper); outside every glob since d1d7be0a, so vitest never collected them.
+    "../src/custom-hooks/**/_*.stories.@(js|jsx|mjs|ts|tsx)",
+    // Self-tests of browser-only test utils (contrast helper, host-theme runner).
+    "../src/test-utils/**/_*.stories.@(js|jsx|mjs|ts|tsx)",
     // Every common story except the ones the CSF indexer rejects (see ./common-stories.ts); ported stories appear
     // without a config edit. Replaces the explicit list of 26527b31/022083c3.
     ...indexableCommonStoryFiles(path.resolve(__dirname, "..")).map((file) => `../${file}`),

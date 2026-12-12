@@ -15,6 +15,18 @@ import { commonStoryFiles, NOT_INDEXABLE_COMMON_STORIES } from '../.storybook/co
 const root = path.resolve(__dirname, '..');
 const csfTools = () => import('storybook/internal/csf-tools');
 
+const STORY_FILE = /^_.*\.stories\.(js|jsx|mjs|ts|tsx)$/;
+/** Repo-relative story files under `dir`, minus the not-indexable list. */
+const storyFilesUnder = (dir: string): string[] => {
+  const excluded = new Set(NOT_INDEXABLE_COMMON_STORIES);
+  return fs
+    .readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
+    .filter((file) => STORY_FILE.test(path.basename(file)))
+    .map((file) => `${dir}/${file.split(path.sep).join('/')}`)
+    .filter((file) => !excluded.has(file))
+    .sort();
+};
+
 const parses = async (file: string): Promise<string | null> => {
   const { loadCsf } = await csfTools();
   try {
@@ -47,13 +59,14 @@ describe('common stories in the Storybook index', () => {
     expect(NOT_INDEXABLE_COMMON_STORIES).toEqual([...new Set(NOT_INDEXABLE_COMMON_STORIES)].sort());
   });
 
-  test('the real index builds and contains every common story file', { timeout: 120_000 }, async () => {
+  test('the real index builds and contains every story file under src', { timeout: 120_000 }, async () => {
     // @ts-expect-error internal entry point without declarations for this subpath in the spec project
     const { buildIndex } = await import('storybook/internal/core-server');
     process.env.STORYBOOK_DISABLE_TELEMETRY = '1';
     const index = await buildIndex({ configDir: path.join(root, '.storybook'), packageJson: { version: '0' } });
     const indexed = new Set(Object.values(index.entries).map((entry) => (entry as { importPath: string }).importPath));
-    const missing = commonStoryFiles(root).filter((file) => !indexed.has(`./${file}`));
+    // Every `_*.stories.*` under src, not only the common ones: src/custom-hooks was outside the globs since d1d7be0a.
+    const missing = storyFilesUnder('src').filter((file) => !indexed.has(`./${file}`));
     expect(missing).toEqual([]);
     expect([...indexed].some((file) => file.startsWith('./src/core/'))).toBe(true);
   });
