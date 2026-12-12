@@ -26,18 +26,28 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   allow-list never ran, because it was gated on an `instanceof` check that is false for the parser's nodes, and the
   built Text chunk failed to server-render markup. The same htmlparser2 parse runs on the server and in the browser.
   * Kept tags: `a abbr b blockquote br code del div em h1–h6 hr i img ins li mark ol p pre s small span strong sub sup
-    table thead tbody td th tr u ul`.
+    u ul`.
   * Kept attributes:
-    * `class`, `id`, `title`, `dir`, `lang` on any kept tag.
-    * `style` on `b strong i em u s span mark small code sub sup`, unless it contains `url(`, `expression(`, `@import`,
-      `javascript:`, `behavior` or a backslash.
-    * On `a`: `href` (http, https, mailto, tel or relative), `target` (`_blank`/`_self`; `_blank` adds
-      `rel="noopener noreferrer"`), `rel` and `name`.
-    * `img` keeps only `src` (http, https or relative), `alt`, `title`, `width`, `height` and `class`.
+    * `class`, `id`, `title`, `dir`, `lang` and `data-testid` on any kept tag. No other `data-*` attribute is kept.
+    * `style` on `b strong i em u s span mark small code sub sup`. Only these text-formatting properties are kept:
+      `color`, `background-color`, `font-weight`, `font-style`, `font-size`, `text-decoration` (and `-line`,
+      `-color`, `-style`), `text-align`, `white-space`, `vertical-align`, `letter-spacing`, `line-height`,
+      `word-break`, `overflow-wrap`. A value is dropped if it contains `url(`, `image-set(`, `image(`, `cross-fade(`,
+      `element(`, `expression(`, `@import`, `javascript:`, `behavior` or a backslash. `var(--x)` and `var(--x, …)` with
+      a safe fallback are kept.
+    * On `a`: `href` (http, https, mailto, tel or relative), `target` (`_blank`/`_self`; `_blank` always gets
+      `rel="noopener noreferrer"`), `rel` and `name`. Links that Text builds from `links` placeholders (`<link>`,
+      `<linkN>` or any other key) follow the same policy.
+    * `img` keeps only `src` (http, https or relative), `alt`, `title`, `width`, `height`, `class` and `data-testid`.
   * Removed with their content: `script style iframe object embed noscript template frame frameset base meta svg math
     video audio source picture`, and an HTML `<link>` with `rel` or `href`.
-  * Any other tag is removed and its text kept, including a `<link>`/`<linkN>` placeholder without a `links` entry.
-    Event handlers, `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
+  * Any other tag is removed and its text kept. This covers table tags (a browser's parse restructures tables before
+    hydration, and no Text caller uses them), a link nested in a link, a heading nested in a heading (or in a heading
+    or display Text), and a `<link>`/`<linkN>` placeholder without a `links` entry. Tag names match in any case. Void
+    elements (`br`, `hr`, `img`) never take the text after them.
+  * Each string is parsed once: escaped text such as `&lt;b&gt;` renders as literal text on every path. Before, a
+    translated string without elements was decoded twice (also in 4.x).
+  * Event handlers, other `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
   * Development builds warn once per removed tag name: `[vanguard] removed <tag> from rendered text`. Production builds
     are silent.
 

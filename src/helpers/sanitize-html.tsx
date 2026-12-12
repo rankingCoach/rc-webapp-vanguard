@@ -1,9 +1,9 @@
-import { devWarn, isDevBuild } from '../core/_internal/dev-build';
 import render from 'dom-serializer';
 import { type ChildNode, type Element, isTag, isText } from 'domhandler';
 import { domToReact } from 'html-react-parser';
 import { parseDocument } from 'htmlparser2';
 import type { ReactNode } from 'react';
+import { devWarn, isDevBuild } from '../core/_internal/dev-build';
 
 /*
  * Text markup cleaner (owner D22). Every markup sink of Text (translated and `translate={false}`, see-more variants,
@@ -64,27 +64,85 @@ const TEXT_ALLOWED_TAGS = new Set([
   'strong',
   'sub',
   'sup',
-  'table',
-  'tbody',
-  'td',
-  'th',
-  'thead',
-  'tr',
   'u',
   'ul',
 ]);
 
-const GLOBAL_ATTRIBUTES = new Set(['class', 'id', 'title', 'dir', 'lang']);
-const IMG_ATTRIBUTES = new Set(['src', 'alt', 'title', 'width', 'height', 'class']);
+/*
+ * Tables are not kept (review 33 F4): a browser's HTML parse inserts tbody and moves misplaced content out of tables
+ * (foster parenting) before React hydrates, so table markup cannot hydrate reliably. No Text caller uses tables (U1
+ * scan); table tags are unwrapped like any other tag outside the list, which is also what a browser does with a stray
+ * tr or td outside a table.
+ */
+const VOID_TAGS = new Set(['br', 'hr', 'img']);
+const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+/** `data-testid` is the only data attribute: QA test ids are mandatory in rc; libraries act on other data attributes. */
+const GLOBAL_ATTRIBUTES = new Set(['class', 'id', 'title', 'dir', 'lang', 'data-testid']);
+const IMG_ATTRIBUTES = new Set(['src', 'alt', 'title', 'width', 'height', 'class', 'data-testid']);
 const INLINE_STYLE_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'span', 'mark', 'small', 'code', 'sub', 'sup']);
+/** Text formatting only (review 33 F5): nothing that positions, sizes boxes, or paints outside the text. */
+const STYLE_PROPERTIES = new Set([
+  'color',
+  'background-color',
+  'font-weight',
+  'font-style',
+  'font-size',
+  'text-decoration',
+  'text-decoration-line',
+  'text-decoration-color',
+  'text-decoration-style',
+  'text-align',
+  'white-space',
+  'vertical-align',
+  'letter-spacing',
+  'line-height',
+  'word-break',
+  'overflow-wrap',
+]);
+/** Resource-bearing or escaped values. `var(--x)` and `var(--x, <fallback>)` pass unless the fallback carries one. */
+const UNSAFE_STYLE_VALUE =
+  /(url|image-set|image|cross-fade|element|expression)\s*\(|@import|javascript\s*:|behavior|\\|[<>]/i;
 const LINK_SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
 const IMG_SCHEMES = new Set(['http', 'https']);
-const UNSAFE_STYLE = /(url|expression)\s*\(|@import|javascript\s*:|behavior|\\/i;
 
 /** A relative URL (no scheme) or one of `schemes`. Control characters and spaces are ignored, as browsers do. */
 const isSafeUrl = (value: string, schemes: Set<string>) => {
-  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.replace(/[\u0000-\u0020\u007f]/g, ''));
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: browsers strip control characters and spaces from URLs
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value.replace(/[\u0000- \u007f]/g, ''));
   return !scheme || schemes.has(scheme[1].toLowerCase());
+};
+
+/**
+ * The anchor policy shared by cleaned markup and Text's `links` placeholders: `href` only with http, https, mailto, tel
+ * or a relative URL; `target` only `_blank` or `_self`; a `_blank` target always gets `rel="noopener noreferrer"`.
+ */
+export const safeAnchorAttributes = ({ href, target, rel }: { href?: string; target?: string; rel?: string }) => {
+  const kept: { href?: string; target?: string; rel?: string } = {};
+  if (typeof href === 'string' && isSafeUrl(href, LINK_SCHEMES)) kept.href = href;
+  const normalizedTarget = typeof target === 'string' ? target.toLowerCase() : undefined;
+  if (normalizedTarget === '_blank' || normalizedTarget === '_self') kept.target = normalizedTarget;
+  const relTokens = new Set((rel ?? '').split(/\s+/).filter(Boolean));
+  if (kept.target === '_blank') {
+    relTokens.add('noopener');
+    relTokens.add('noreferrer');
+  }
+  if (relTokens.size > 0) kept.rel = [...relTokens].join(' ');
+  return kept;
+};
+
+/** Keeps the allowed text-formatting declarations of a style attribute; undefined when none is left. */
+const safeStyle = (value: string) => {
+  const declarations: string[] = [];
+  for (const declaration of value.split(';')) {
+    const colon = declaration.indexOf(':');
+    if (colon < 0) continue;
+    const property = declaration.slice(0, colon).trim().toLowerCase();
+    const propertyValue = declaration.slice(colon + 1).trim();
+    if (STYLE_PROPERTIES.has(property) && propertyValue && !UNSAFE_STYLE_VALUE.test(propertyValue)) {
+      declarations.push(`${property}:${propertyValue}`);
+    }
+  }
+  return declarations.length > 0 ? declarations.join(';') : undefined;
 };
 
 const textAttributes = (tag: string, attribs: Record<string, string>) => {
@@ -96,20 +154,21 @@ const textAttributes = (tag: string, attribs: Record<string, string>) => {
     } else if (GLOBAL_ATTRIBUTES.has(name)) {
       kept[name] = value;
     } else if (name === 'style') {
-      if (INLINE_STYLE_TAGS.has(tag) && !UNSAFE_STYLE.test(value)) kept[name] = value;
-    } else if (tag === 'a') {
-      if (name === 'href' && isSafeUrl(value, LINK_SCHEMES)) kept[name] = value;
-      if (name === 'target' && ['_blank', '_self'].includes(value.toLowerCase())) kept[name] = value.toLowerCase();
-      if (name === 'rel' || name === 'name') kept[name] = value;
+      const style = INLINE_STYLE_TAGS.has(tag) ? safeStyle(value) : undefined;
+      if (style) kept[name] = style;
+    } else if (tag === 'a' && name === 'name') {
+      kept[name] = value;
     }
   }
-  if (tag === 'a' && kept.target === '_blank') {
-    const rel = new Set((kept.rel ?? '').split(/\s+/).filter(Boolean));
-    rel.add('noopener');
-    rel.add('noreferrer');
-    kept.rel = [...rel].join(' ');
+  if (tag !== 'a') return kept;
+  const merged = { ...kept, ...safeAnchorAttributes({ href: attribs.href, target: attribs.target, rel: attribs.rel }) };
+  // source attribute order, then a rel the policy added
+  const ordered: Record<string, string> = {};
+  for (const rawName of Object.keys(attribs)) {
+    const name = rawName.toLowerCase();
+    if (name in merged) ordered[name] = merged[name as keyof typeof merged] as string;
   }
-  return kept;
+  return Object.assign(ordered, merged);
 };
 
 const warnedTags = new Set<string>();
@@ -119,7 +178,10 @@ const warnRemoved = (tag: string) => {
   devWarn(`[vanguard] removed <${tag}> from rendered text`);
 };
 
-const cleanTextNodes = (nodes: ChildNode[], parent: Element | null): ChildNode[] => {
+/** Where a node sits: inside a link, inside a heading (the markup's own or Text's heading element). */
+type TextContext = { inLink: boolean; inHeading: boolean };
+
+const cleanTextNodes = (nodes: ChildNode[], parent: Element | null, context: TextContext): ChildNode[] => {
   const result: ChildNode[] = [];
   for (const node of nodes) {
     if (isText(node)) {
@@ -133,42 +195,63 @@ const cleanTextNodes = (nodes: ChildNode[], parent: Element | null): ChildNode[]
       warnRemoved(tag);
       continue;
     }
-    if (!TEXT_ALLOWED_TAGS.has(tag)) {
-      warnRemoved(tag);
-      result.push(...cleanTextNodes(node.children, parent));
+    // A browser closes an open link or heading when another one starts, so nested ones would not hydrate: unwrap them.
+    const nested = (tag === 'a' && context.inLink) || (HEADING_TAGS.has(tag) && context.inHeading);
+    if (!TEXT_ALLOWED_TAGS.has(tag) || nested) {
+      if (!nested) warnRemoved(tag);
+      result.push(...cleanTextNodes(node.children, parent, context));
       continue;
     }
+    const childContext = {
+      inLink: context.inLink || tag === 'a',
+      inHeading: context.inHeading || HEADING_TAGS.has(tag),
+    };
+    const children = cleanTextNodes(node.children, node, childContext);
     node.name = tag;
     node.attribs = textAttributes(tag, node.attribs);
-    node.children = cleanTextNodes(node.children, node);
     node.parent = parent;
+    // a void element never carries children (review 33 F1): anything parsed inside it follows it
+    node.children = VOID_TAGS.has(tag) ? [] : children;
     result.push(node);
+    if (VOID_TAGS.has(tag)) {
+      for (const child of children) child.parent = parent;
+      result.push(...children);
+    }
   }
   return result;
 };
 
+export type MarkupOptions = {
+  /** The markup renders inside a heading element (Text heading and display types): nested headings are unwrapped. */
+  inHeading?: boolean;
+};
+
 /**
- * Renders a Text markup string as React nodes after the Text cleaner. Tags are matched case-insensitively and parsed
- * with `lowerCaseTags: false`, so `<Link>` placeholders reach the links flow as written. Keys come from position.
+ * Renders a Text markup string as React nodes after the Text cleaner. Parsed with htmlparser2's default lower-case tag
+ * names, so void elements close in any source case (review 33 F1). Case is not needed for `links` placeholders:
+ * parseFullLinks matches `<key>` on the string before parsing, and the anchor's key is its text content. Keys come
+ * from position.
  */
-export const markupToReactNode = (markup: string): ReactNode => {
-  const doc = parseDocument(markup, { lowerCaseTags: false });
+export const markupToReactNode = (markup: string, options: MarkupOptions = {}): ReactNode => {
+  const doc = parseDocument(markup);
+  const context = { inLink: false, inHeading: options.inHeading === true };
   // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
-  return domToReact(cleanTextNodes(doc.children, null) as Parameters<typeof domToReact>[0]);
+  return domToReact(cleanTextNodes(doc.children, null, context) as Parameters<typeof domToReact>[0]);
 };
 
 /**
  * Cleans a Text markup string and returns it as React nodes (`{ children }`, spread onto the Text element).
  * @param str The markup, translated and with replacements applied
+ * @param options Where the markup renders
  */
-export const sanitizeHTMLToReactNode = function (str: string | []): { children: ReactNode } {
+export const sanitizeHTMLToReactNode = function (str: string | [], options?: MarkupOptions): { children: ReactNode } {
   if (!str) return { children: null };
 
   if (typeof str !== 'string') {
     return str as never;
   }
 
-  return { children: markupToReactNode(str) };
+  return { children: markupToReactNode(str, options) };
 };
 
 /**

@@ -3,7 +3,7 @@ import './Text.scss';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
-import { markupToReactNode, sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
+import { markupToReactNode, safeAnchorAttributes, sanitizeHTMLToReactNode } from '@helpers/sanitize-html';
 import { translationHelper } from '@helpers/translation-helper';
 import { translationService } from '@services/translation.service';
 import { rcWindow } from '@stores/window.store';
@@ -148,9 +148,16 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
     };
   }, [replacements, children, context, writingStyle, links]);
 
-  translated = translate
-    ? markupToReactNode(translationData.value)
-    : translationService.justReplace(toTranslate, replacements);
+  // Text heading and display types render inside an h1–h4: nested headings in the markup are unwrapped (review 33 F4)
+  const markupOptions = { inHeading: type.indexOf('heading') >= 0 || type.indexOf('display') >= 0 };
+  if (translate) {
+    const parsedTranslation = markupToReactNode(translationData.value, markupOptions);
+    // A translation without elements stays the raw string, parsed once below like translate={false}: parsing it here
+    // and again later decoded entities twice, so `&lt;b&gt;` rendered bold (review 33 F3; 4.x did the same)
+    translated = typeof parsedTranslation === 'string' ? translationData.value : parsedTranslation;
+  } else {
+    translated = translationService.justReplace(toTranslate, replacements);
+  }
 
   if (typeof translated === 'string' && highlightWords?.length) {
     const spanStyle = {
@@ -344,14 +351,14 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
     }
 
     if (typeof translated === 'string') {
-      const content: any = sanitizeHTMLToReactNode(translated as string);
+      const content: any = sanitizeHTMLToReactNode(translated as string, markupOptions);
       if (typeof seeMore === 'boolean' && seeMore) {
         const seeMoreText = expanded ? boldAndTranslated('See Less') : boldAndTranslated('See More');
         const truncatedText = expanded ? translated : `${translated.slice(0, maxChar)}...`;
         if (showSeeMore) {
           content.children = (
             <>
-              {sanitizeHTMLToReactNode(truncatedText).children} <a onClick={toggleExpanded}>{seeMoreText}</a>
+              {sanitizeHTMLToReactNode(truncatedText, markupOptions).children} <a onClick={toggleExpanded}>{seeMoreText}</a>
             </>
           );
         }
@@ -365,7 +372,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
         if (seeMore) {
           content.children = (
             <span className={'see-more'} style={{ WebkitLineClamp: maxLines }}>
-              {sanitizeHTMLToReactNode(translated).children}
+              {sanitizeHTMLToReactNode(translated, markupOptions).children}
               {translated.length > 100 && (
                 <span className={'see-more-content'}>
                   {
@@ -389,7 +396,7 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
           if (seeMore) {
             content.children = (
               <span onClick={toggleExpanded}>
-                {sanitizeHTMLToReactNode(translated).children}{' '}
+                {sanitizeHTMLToReactNode(translated, markupOptions).children}{' '}
                 {
                   // @ts-ignore
                   seeMoreVisible && seeMore.seeLessContent
@@ -441,9 +448,9 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
             (translated ?? [])[index] = React.createElement(
               'a',
               {
-                href: linkElement.href,
+                // the cleaner's anchor policy (review 33 F2): href scheme check, target, rel for new tabs
+                ...safeAnchorAttributes({ href: linkElement.href, target: linkElement.target }),
                 key: index,
-                target: linkElement.target,
                 style: { cursor: 'pointer' },
               },
               React.createElement('em', {}, translatedLinkText.value),
