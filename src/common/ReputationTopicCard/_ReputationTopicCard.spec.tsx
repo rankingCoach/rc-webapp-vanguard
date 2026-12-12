@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 
 import { ReputationTopicCard } from './ReputationTopicCard';
@@ -34,4 +35,19 @@ test('simplified card keeps summary, gauge and examples while hiding topic headi
   expect(screen.getByText('Rating gauge')).toBeInTheDocument();
   expect(screen.getByText('Positive examples')).toBeInTheDocument();
   expect(screen.getByText('Subtopics breakdown')).not.toBeVisible();
+});
+
+
+test('makes the disclosure enter the tab order and respond to Enter and Space', async () => {
+  render(<ReputationTopicCard {...copy} />);
+  const button = screen.getByRole('button', { name: 'Show more' });
+  await userEvent.tab();
+  expect(button).toHaveFocus();
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.keyboard('{Enter}');
+  expect(button).toHaveAccessibleName('Show less');
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  await userEvent.keyboard(' ');
+  expect(button).toHaveAccessibleName('Show more');
+  expect(button).toHaveAttribute('aria-expanded', 'false');
 });
