@@ -9,6 +9,8 @@
   // never wider than its column: a 300 px card in a narrower chat column (a phone) would stick out of it
   min-width: min(300px, 100%);
   background-color: var(--fn-bg-surface);
+  // rc-webapp sizes every box border-box; without it the padding overflows a content-box host
+  box-sizing: border-box;
   height: 100%;
   width: 100%;
   padding: 16px 24px 24px 24px;
