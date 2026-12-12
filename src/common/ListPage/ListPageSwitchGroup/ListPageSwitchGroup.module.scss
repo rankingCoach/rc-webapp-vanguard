@@ -21,3 +21,7 @@
   padding: 5px 8px;
 }
 
+
+body[data-design-language]:where([data-design-language='shadcn']) .checkbox {
+  background-color: var(--fn-bg-var, var(--dl-surface-variant));
+}
