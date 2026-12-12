@@ -98,52 +98,84 @@ const isGlobal = (selector: string) =>
   });
 
 /** A definition: value + the file it is scoped to (null = global: root/body selector or @property). */
-type Def = { value: string; file: string | null };
+/** The colour scheme a definition holds in: both, one of them, or neither unconditionally (other @media/@supports). */
+type Scheme = 'both' | 'light' | 'dark' | 'conditional';
+const SCHEME_IN_SELECTOR = /\[data-color-scheme=['"]?(light|dark)['"]?\]/;
+const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme => {
+  let scheme: Scheme = 'both';
+  const fromSelector = selector ? SCHEME_IN_SELECTOR.exec(selector)?.[1] : undefined;
+  if (fromSelector) scheme = fromSelector as Scheme;
+  for (let node = decl.parent?.parent; node && node.type !== 'root'; node = node.parent as postcss.Container) {
+    if (node.type !== 'atrule' || (node as postcss.AtRule).name === 'layer') continue;
+    const m = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec((node as postcss.AtRule).params.trim());
+    if (!m) return 'conditional';
+    if (scheme !== 'both' && scheme !== m[1]) return 'conditional';
+    scheme = m[1] as Scheme;
+  }
+  return scheme;
+};
+
+/** A definition: value, the file it is scoped to (null = global: root/body selector or @property), its scheme. */
+type Def = { value: string; file: string | null; scheme: Scheme };
 /** Custom property definitions in the default look. Element-scoped ones count only for reads in the same sheet. */
 const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
   const defs = new Map<string, Def[]>();
   for (const { file, css } of sheets) {
-    const add = (name: string, value: string, global: boolean) =>
-      defs.set(name, [...(defs.get(name) ?? []), { value, file: global ? null : file }]);
+    const add = (name: string, def: Def) => defs.set(name, [...(defs.get(name) ?? []), def]);
     const ast = postcss.parse(stripCssComments(css));
     ast.walkAtRules('property', (rule) => {
-      rule.walkDecls('initial-value', (decl) => add(rule.params.trim(), decl.value, true));
+      rule.walkDecls('initial-value', (decl) =>
+        add(rule.params.trim(), { value: decl.value, file: null, scheme: 'both' }),
+      );
     });
     ast.walkDecls((decl) => {
       if (!decl.prop.startsWith('--')) return;
       const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
       if (rule && !appliesInDefault(rule.selector)) return;
-      add(decl.prop, decl.value, !rule || isGlobal(rule.selector));
+      const scheme = schemeOf(decl, rule?.selector ?? null);
+      if (scheme === 'conditional') return;
+      add(decl.prop, { value: decl.value, file: !rule || isGlobal(rule.selector) ? null : file, scheme });
     });
   }
   return defs;
 };
 
-/** Undefined names a value ends in (empty = it resolves). `runtime`: names set inline by product code. */
+/** CSS-wide keywords that leave an unregistered custom property guaranteed-invalid or unknown (from the parent). */
+const NON_VALUE = /^\s*(?:initial|inherit|unset|revert|revert-layer)\s*$/i;
+
+/**
+ * Undefined names a value ends in (empty = it resolves in BOTH schemes). A definition holds in its scheme only; a
+ * CSS-wide keyword never resolves. `runtime`: names set inline by product code.
+ */
 const unresolved = (defs: Map<string, Def[]>, runtime: Set<string>) => {
   const memo = new Map<string, boolean>();
-  const visible = (name: string, file: string) =>
-    (defs.get(name) ?? []).filter((d) => d.file === null || d.file === file).map((d) => d.value);
-  const defined = (name: string, file: string, stack: Set<string>): boolean => {
+  const visible = (name: string, file: string, scheme: 'light' | 'dark') =>
+    (defs.get(name) ?? [])
+      .filter((d) => (d.file === null || d.file === file) && (d.scheme === 'both' || d.scheme === scheme))
+      .map((d) => d.value)
+      .filter((v) => !NON_VALUE.test(v));
+  const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
     if (runtime.has(name)) return true;
-    const key = `${file}\u0000${name}`;
+    const key = `${scheme}\u0000${file}\u0000${name}`;
     if (memo.has(key)) return memo.get(key) as boolean;
     if (stack.has(name)) return false;
     const next = new Set([...stack, name]);
-    const ok = visible(name, file).some((v) => missing(v, file, next).length === 0);
+    const ok = visible(name, file, scheme).some((v) => missingIn(v, file, scheme, next).length === 0);
     if (!stack.size) memo.set(key, ok);
     return ok;
   };
-  const missing = (value: string, file: string, stack: Set<string> = new Set()): string[] =>
+  const missingIn = (value: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): string[] =>
     varCalls(value).flatMap(({ name, fallback }) => {
-      if (defined(name, file, stack)) return [];
-      if (fallback !== null) return missing(fallback, file, stack);
+      if (defined(name, file, scheme, stack)) return [];
+      if (fallback !== null) return missingIn(fallback, file, scheme, stack);
       // Defined only by values that end in host names: report those host names (the actionable root).
-      const values = stack.has(name) ? [] : visible(name, file);
-      if (!values.length) return [name];
-      return values.flatMap((v) => missing(v, file, new Set([...stack, name])));
+      const values = stack.has(name) ? [] : visible(name, file, scheme);
+      const roots = values.flatMap((v) => missingIn(v, file, scheme, new Set([...stack, name])));
+      return roots.length ? roots : [name];
     });
-  return missing;
+  return (value: string, file: string): string[] => [
+    ...new Set([...missingIn(value, file, 'light', new Set()), ...missingIn(value, file, 'dark', new Set())]),
+  ];
 };
 
 /** Specificity [ids, classes|attrs|pseudo-classes, types|pseudo-elements]. */
@@ -433,6 +465,30 @@ describe('hostless fixtures', () => {
       ),
     ).toBe(true);
     expect([`${VGK}x`, `${DL}hi-fill`, '--modal-width', '--card-motion-y'].some((n) => HOST_NAME.test(n))).toBe(false);
+  });
+
+  test('schemes and keywords (R1-24 F5): a dark-only or `initial` definition does not resolve a light read', () => {
+    const sheets = [
+      {
+        file: 'src/s.scss',
+        css: `:root[data-color-scheme="dark"] { --dark-ink: red; }
+              @media (prefers-color-scheme: dark) { :root { --media-ink: red; } }
+              @media (width < 768px) { :root { --narrow-ink: red; } }
+              :root { --init-ink: initial; --pair-ink: black; }
+              :root[data-color-scheme='dark'] { --pair-ink: white; --light-gap: white; }
+              .x { color: var(--dark-ink); background-color: var(--media-ink); border-color: var(--narrow-ink);
+                   outline-color: var(--init-ink); caret-color: var(--pair-ink); fill: var(--light-gap); }`,
+      },
+    ];
+    expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual(
+      [
+        'src/s.scss :: .x :: color :: --dark-ink',
+        'src/s.scss :: .x :: background-color :: --media-ink',
+        'src/s.scss :: .x :: border-color :: --narrow-ink',
+        'src/s.scss :: .x :: outline-color :: --init-ink',
+        'src/s.scss :: .x :: fill :: --light-gap',
+      ].sort(),
+    );
   });
 
   describe('cascade: a default-look override for the same subject + property clears a base read', () => {
