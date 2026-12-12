@@ -1,3 +1,5 @@
+import React from 'react';
+import { Button, ButtonTypes, ButtonTextColors } from '@vanguard/Button/Button';
 import { expectActionContrast } from '@test-utils/storybook-action-contrast';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
@@ -38,12 +40,11 @@ export const HostlessActionPaint: Story = {
     await browserInput.hover(button);
     const hover = readPresetStyles(read);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
-      expect(rest[scheme].fill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].fill).toBe('rgba(0, 0, 0, 0)');
       expect(hover[scheme].fill).not.toBe('rgba(0, 0, 0, 0)');
       expect(hover[scheme].fill).not.toBe(rest[scheme].fill);
       expect(hover[scheme].ink).not.toBe(hover[scheme].fill);
     }
-    expect(rest.shadcnLight.fill).not.toBe(rest.shadcnDark.fill);
   },
 };
 
@@ -68,5 +69,44 @@ export const ExplicitHoverInk: Story = {
     const paint = readPresetStyles(() => getComputedStyle(label).color);
     expect(paint.shadcnLight).toBe('rgb(18, 52, 86)');
     expect(paint.shadcnDark).toBe('rgb(18, 52, 86)');
+  },
+};
+
+export const OppositeSurfaceContrast: Story = {
+  ...WithText,
+  beforeEach: withoutStorybookTheme,
+  render: (args) => (
+    <div data-testid="local-surface">
+      <ActionButton {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Add Item' });
+    await expectActionContrast(surface, button, within(button).getByText('Add Item'), { oppositeSurface: true });
+  },
+};
+
+export const ExplicitAdoInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div style={{ '--ado-base': '#793d98' } as React.CSSProperties}>
+      <ActionButton textColor={ButtonTextColors.ado}>Ado action</ActionButton>
+      <Button type={ButtonTypes.default} textColor={ButtonTextColors.ado}>Reference Ado action</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const action = canvas.getByRole('button', { name: 'Ado action' });
+    const reference = canvas.getByRole('button', { name: 'Reference Ado action' });
+    const readInk = (button: HTMLElement) => readPresetStyles(
+      () => getComputedStyle(button.querySelector('[data-slot="text"]')!).color,
+    );
+    await browserInput.hover(reference);
+    const expected = readInk(reference);
+    await browserInput.hover(action);
+    const actual = readInk(action);
+    expect(actual.shadcnLight).toBe(expected.shadcnLight);
+    expect(actual.shadcnDark).toBe(expected.shadcnDark);
   },
 };

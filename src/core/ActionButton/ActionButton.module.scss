@@ -23,13 +23,21 @@
 
 
 body[data-design-language]:where([data-design-language='shadcn']) .cta {
-  background: var(--fn-bg-surface, var(--dl-background)) !important;
+  background: transparent !important;
 
-  &:is(:hover, :active) {
-    background: color-mix(in srgb, var(--i100, var(--dl-tint)) 12%, transparent) !important;
+  // Explicit Button ink keeps its existing cascade. Built-in action ink follows the local surface below.
+  &:hover {
     color: var(--fn-fg, var(--dl-fg)) !important;
+  }
 
-    &.defaultInteractionInk :global([data-slot='text']) {
+  &:is(:hover, :active):not(:disabled) {
+    background: color-mix(in srgb, currentColor 8%, transparent) !important;
+  }
+
+  &.defaultInteractionInk:not(:disabled) {
+    color: inherit !important;
+
+    :global([data-slot='text']) {
       color: inherit !important;
     }
   }

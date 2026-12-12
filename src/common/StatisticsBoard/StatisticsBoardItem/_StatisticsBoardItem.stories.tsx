@@ -131,8 +131,8 @@ export const HostlessPaint = {
     empty.style.transition = "none";
     cta.style.transition = "none";
     const rest = readPresetStyles(() => [getComputedStyle(cta).backgroundColor, getComputedStyle(empty).backgroundColor]);
-    expect.soft(rest.shadcnLight[0]).toBe("oklch(1 0 0)");
-    expect.soft(rest.shadcnDark[0]).toBe("oklch(0.205 0 0)");
+    expect.soft(rest.shadcnLight[0]).toBe("rgba(0, 0, 0, 0)");
+    expect.soft(rest.shadcnDark[0]).toBe("rgba(0, 0, 0, 0)");
     expect.soft(rest.shadcnLight[1]).toMatch(/\/ 0\.5\)$/);
     expect.soft(rest.shadcnDark[1]).toMatch(/\/ 0\.5\)$/);
 
@@ -152,5 +152,19 @@ export const InteractionContrast = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const button = within(canvasElement).getByRole('button', { name: 'Create' });
     await expectActionContrast(canvasElement, button, within(button).getByText('Create'));
+  },
+};
+
+export const OppositeSurfaceContrast = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="local-surface">
+      <StatisticsBoardItem title="Filled" description="Ready" ctaText="Create" ctaOnClick={() => {}} />
+    </div>
+  ),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Create' });
+    await expectActionContrast(surface, button, within(button).getByText('Create'), { oppositeSurface: true });
   },
 };

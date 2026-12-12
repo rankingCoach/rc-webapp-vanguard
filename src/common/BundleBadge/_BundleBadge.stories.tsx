@@ -1,3 +1,4 @@
+import { renderedGlyphContrast } from '@test-utils/storybook-glyph-paint';
 import { expectActionContrast } from '@test-utils/storybook-action-contrast';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
@@ -55,6 +56,7 @@ export const HostlessBadgePaint: Story = {
   beforeEach: withoutStorybookTheme,
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
+    button.style.transition = 'none';
     const ring = canvasElement.querySelector(`.${styles.bundleRing}`)!;
     const inner = canvasElement.querySelector(`.${styles.bundleInner}`)!;
     const headline = within(canvasElement).getByText('Get more for less');
@@ -72,7 +74,7 @@ export const HostlessBadgePaint: Story = {
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
       expect(rest[scheme].ringWidth).not.toBe('0px');
       expect(rest[scheme].inner).not.toBe('rgba(0, 0, 0, 0)');
-      expect(rest[scheme].buttonFill).not.toBe('rgba(0, 0, 0, 0)');
+      expect(rest[scheme].buttonFill, `${scheme} backing`).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].buttonInk).not.toBe(rest[scheme].buttonFill);
       expect(hover[scheme].buttonFill).toBe(rest[scheme].buttonFill);
     }
@@ -89,5 +91,34 @@ export const InteractionContrast: Story = {
     const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
     const label = within(button).getByText('Learn more');
     await expectActionContrast(canvasElement, button, label);
+  },
+};
+
+export const MalformedHostFill: Story = {
+  ...BundleBadgeStory,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    canvasElement.style.cssText = 'background:#fff;--fn-fg-on-dark:white;--e500:#f44034';
+    const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
+    const label = within(button).getByText('Learn more');
+    const before = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    try {
+      await browserInput.hover(button);
+      for (const [token, values] of [
+        ['--n900', [' ', 'not-a-color']],
+        ['--e500', [' ', 'not-a-color']],
+      ] as const) {
+        for (const value of values) {
+          canvasElement.style.setProperty(token, value);
+          expect(await renderedGlyphContrast(label), `${token}: ${JSON.stringify(value)}`).toBeGreaterThanOrEqual(4.5);
+        }
+        canvasElement.style.removeProperty(token);
+      }
+    } finally {
+      if (before === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', before);
+      canvasElement.removeAttribute('style');
+    }
   },
 };
