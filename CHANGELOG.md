@@ -34,7 +34,8 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
       `-color`, `-style`), `text-align`, `white-space`, `vertical-align`, `letter-spacing`, `line-height`,
       `word-break`, `overflow-wrap`. A value is dropped if it contains `url(`, `image-set(`, `image(`, `cross-fade(`,
       `element(`, `expression(`, `@import`, `javascript:`, `behavior` or a backslash. `var(--x)` and `var(--x, …)` with
-      a safe fallback are kept.
+      a safe fallback are kept. CSS comments separate tokens, as in CSS, so `color:red; /* note */ font-weight:bold`
+      keeps both properties and a comment cannot join a property name or a function name.
     * On `a`: `href` (http, https, mailto, tel or relative), `target` (`_blank`/`_self`; `_blank` always gets
       `rel="noopener noreferrer"`), `rel` and `name`. Links that Text builds from `links` placeholders (`<link>`,
       `<linkN>` or any other key) follow the same policy.
@@ -44,9 +45,17 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
   * Any other tag is removed and its text kept. This covers table tags (a browser's parse restructures tables before
     hydration, and no Text caller uses them), a link nested in a link, a heading nested in a heading (or in a heading
     or display Text), and a `<link>`/`<linkN>` placeholder without a `links` entry. Tag names match in any case. Void
-    elements (`br`, `hr`, `img`) never take the text after them.
+    elements (`br`, `hr`, `img`) never take the text after them. Removed block tags (table cells and rows, sections,
+    definition lists, nested headings) keep a single space between their text and the text around them; removed
+    inline tags join their text.
   * Each string is parsed once: escaped text such as `&lt;b&gt;` renders as literal text on every path. Before, a
     translated string without elements was decoded twice (also in 4.x).
+  * `highlightWords`, `allowNewLines`, see-more truncation (`maxChar`, and the 100-character `maxLines` threshold) and
+    `animateWords` work on the displayed text, after entities are decoded. A highlight cannot split an entity or match
+    inside a tag, `&#10;` breaks the line, and a truncation never cuts an entity or a tag. A case-insensitive highlight
+    marks every occurrence once. The collapsed text of a `seeMore` object with `seeLessContent` renders its markup
+    instead of showing it as literal source. As before, a translated string with elements renders without these
+    transforms.
   * Event handlers, other `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
   * Development builds warn once per removed tag name: `[vanguard] removed <tag> from rendered text`. Production builds
     are silent.

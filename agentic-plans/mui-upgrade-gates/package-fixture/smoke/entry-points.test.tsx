@@ -52,7 +52,10 @@ describe('per-component entry points', () => {
 
   it('default: compound parts are one object through the root and the subpath, every static identical; wordpress: Autocomplete without parts', async () => {
     if (installedBundle === 'wordpress') {
-      for (const name of ['Menu', 'Modal', 'ToggleButtonGroup', 'Tooltip']) expect(rootExports[name], name).toBeUndefined();
+      for (const name of ['Menu', 'Modal', 'ToggleButtonGroup']) expect(rootExports[name], name).toBeUndefined();
+      // Tooltip is in the WordPress entry since 5.0 (U2b), with the same compound parts as the default entry.
+      expect(Object.keys(rootExports.Tooltip).sort(), 'Tooltip: statics').toEqual(PARTS.Tooltip);
+      for (const part of PARTS.Tooltip) expect(typeof rootExports.Tooltip[part], `Tooltip.${part}`).toBe('function');
       expect(typeof rootExports.Autocomplete).toBe('function');
       expect(Object.keys(rootExports.Autocomplete)).toEqual([]);
       return;
