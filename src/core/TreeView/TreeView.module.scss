@@ -76,11 +76,27 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .tree {
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .indentGuide .group {
+    border-left: 1px solid var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .content:hover {
+    background: var(--fn-bg-hov-n-gl, var(--dl-tint));
+  }
+
   .item:focus-visible > .content {
     outline-color: var(--dl-accent);
   }
 
   .selected > .content {
     background: var(--dl-tint);
+  }
+
+  .disabled > .content:hover {
+    background: transparent;
   }
 }

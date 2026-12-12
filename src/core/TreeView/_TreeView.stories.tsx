@@ -1,7 +1,8 @@
 import type { StoryObj } from "@storybook/react";
 import { MediaOptionTiles } from "@common/MediaOptionTiles/MediaOptionTiles";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
-import { readPresetStyles } from "@test-utils/storybook-preset-styles";
+import { userEvent as browserEvents } from "@test-utils/storybook-browser-events";
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import React, { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
 
@@ -116,6 +117,48 @@ export const PresetSelectionAndFocus: Story = {
       designLanguageDark: reseller,
       shadcnLight: ['oklch(0.205 0 0)', 'oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
       shadcnDark: ['oklch(0.922 0 0)', 'oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
+    });
+  },
+};
+
+export const TreeDebtPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <TreeView aria-label="pages" defaultExpanded={["home"]} showIndentGuide>
+      <Items />
+    </TreeView>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole("group");
+    const about = canvas.getByTestId("tree-item-about-content");
+    const disabled = canvas.getByTestId("tree-item-legal-content");
+
+    await browserEvents.hover(about);
+    const paint = readPresetStyles(() => ({
+      ink: getComputedStyle(canvas.getByText("About")).color,
+      guide: [getComputedStyle(group).borderLeftWidth, getComputedStyle(group).borderLeftColor],
+      hover: getComputedStyle(about).backgroundColor,
+    }));
+    await browserEvents.hover(disabled);
+    const disabledPaint = readPresetStyles(() => getComputedStyle(disabled).backgroundColor);
+
+    expect({
+      light: { ...paint.shadcnLight, disabled: disabledPaint.shadcnLight },
+      dark: { ...paint.shadcnDark, disabled: disabledPaint.shadcnDark },
+    }).toEqual({
+      light: {
+        ink: "oklch(0.145 0 0)",
+        guide: ["1px", "oklch(0.922 0 0)"],
+        hover: "oklch(0.97 0 0)",
+        disabled: "rgba(0, 0, 0, 0)",
+      },
+      dark: {
+        ink: "oklch(0.985 0 0)",
+        guide: ["1px", "oklch(1 0 0 / 0.1)"],
+        hover: "oklch(0.269 0 0)",
+        disabled: "rgba(0, 0, 0, 0)",
+      },
     });
   },
 };
