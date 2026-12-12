@@ -458,6 +458,10 @@ export type VanguardKnobId =
   | 'actionBar.radius'
   | 'actionBar.fill'
   | 'actionBar.shadow'
+  | 'actionCard.radius'
+  | 'actionCard.borderWidth'
+  | 'actionCard.shadow'
+  | 'actionCard.bodyPadding'
   | 'actionBar.phoneInset'
   | 'actionBar.messageGap'
   | 'actionBar.buttonPaddingY'
@@ -1226,6 +1230,10 @@ export const VANGUARD_TOKEN_KNOBS = {
   'actionBar.radius': '--vgk-action-bar-radius',
   'actionBar.fill': '--vgk-action-bar-fill',
   'actionBar.shadow': '--vgk-action-bar-shadow',
+  'actionCard.radius': '--vgk-action-card-radius',
+  'actionCard.borderWidth': '--vgk-action-card-border-width',
+  'actionCard.shadow': '--vgk-action-card-shadow',
+  'actionCard.bodyPadding': '--vgk-action-card-body-padding',
   'actionBar.phoneInset': '--vgk-action-bar-phone-inset',
   'actionBar.messageGap': '--vgk-action-bar-message-gap',
   'actionBar.buttonPaddingY': '--vgk-action-bar-button-padding-y',
