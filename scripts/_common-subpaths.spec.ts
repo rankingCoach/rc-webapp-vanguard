@@ -65,6 +65,17 @@ describe('common subpaths', () => {
     ['WebsitePreview', ['BridgeStatus', 'ElementMeta', 'ElementSelection', 'withEditorParams']],
     ['ChartLegendLine', ['ChartLegendSeries']],
     ['ShortenUrlModal', ['ShortenUrlModal', 'MIN_URL_LENGTH_TOBE_SHORTENED']],
+    [
+      'BusinessLogoSquareEditor',
+      [
+        'BusinessLogoSquareEditorModal',
+        'renderBusinessLogoSquareAsDataUrl',
+        'BUSINESS_LOGO_SOURCE_SIZE',
+        'BusinessLogoSquareTransformation',
+      ],
+    ],
+    ['ListPage', ['ListPageEmpty', 'ListPageHeaderWithActions']],
+    ['ReviewCard', ['ReviewCardSkeleton']],
     ['WebReputationVsCompetitors', ['WebReputationVsCompetitors', 'WebReputationVsCompetitorsLoading']],
   ])('the %s subpath exports %j', (name, names) => {
     const entries = plan.find((item) => item.name === name)?.entries.map((file: string) => path.join(root, file)) ?? [];
@@ -143,10 +154,12 @@ describe('common subpaths', () => {
     expect(rootIndexClashes(root)).toEqual([]);
   });
 
-  test('the logo editor common subpath includes the editor and its modal', () => {
+  test('the logo editor common subpath includes the editor, its render/transformation modules and its modal', () => {
     const logo = plan.find((item) => item.name === 'BusinessLogoSquareEditor');
     expect(logo?.entries).toEqual([
       'src/common/BusinessLogoSquareEditor/BusinessLogoSquareEditor.tsx',
+      'src/common/BusinessLogoSquareEditor/render-business-logo-square.ts',
+      'src/common/BusinessLogoSquareEditor/business-logo-square-transformation.ts',
       'src/common/BusinessLogoSquareEditor/BusinessLogoSquareEditorModal.tsx',
     ]);
   });
