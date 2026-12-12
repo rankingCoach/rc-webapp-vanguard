@@ -914,6 +914,10 @@
       "types": "./dist/subpaths/common/GoogleInsightsDateRangeForm.d.ts",
       "import": "./dist/subpaths/common/GoogleInsightsDateRangeForm.js"
     },
+    "./common/GoogleLogo": {
+      "types": "./dist/subpaths/common/GoogleLogo.d.ts",
+      "import": "./dist/subpaths/common/GoogleLogo.js"
+    },
     "./common/GooglePartnerBadge": {
       "types": "./dist/subpaths/common/GooglePartnerBadge.d.ts",
       "import": "./dist/subpaths/common/GooglePartnerBadge.js"
