@@ -168,8 +168,9 @@ const designLanguageOverlays = (scheme: 'light' | 'dark') => story('', scheme, a
     },
     datePicker: {
       ...frame,
-      borderTopColor: ink,
-      color: ink,
+      backgroundColor: 'rgb(255, 255, 255)',
+      borderTopColor: 'rgba(0, 0, 0, 0.87)',
+      color: 'rgba(0, 0, 0, 0.87)',
       boxShadow: `color(srgb ${base} / 0.08) 0px 8px 24px 0px, color(srgb ${base} / 0.05) 0px 4px 8px 0px, color(srgb ${base} / 0.03) 0px 2px 2px 0px`,
       padding: '0px',
     },
