@@ -80,10 +80,15 @@ const splitTop = (text: string, sep = ','): string[] => {
 
 /** Does one complex selector apply in the default look (attribute present, value = the default value if given)? */
 const selectorInDefault = (one: string): boolean => {
-  // D20: `:not([attr])` and `:not([attr=default])` exclude the default look; `:not([attr=other])` holds in it
+  // D20: `:not([attr])` and `:not([attr=default])` exclude the default look; `:not([attr=other])` holds in it.
+  // R32 F4: only on the root/body scope compound (bare or in :where/:is), which carries the look switch; a negation on
+  // a descendant compound tests that element's own attribute and holds for a plain element.
   const negated = new RegExp(`:not\\(\\s*\\[${ATTR}(?:=['"]?([\\w-]*)['"]?)?\\]\\s*\\)`, 'g');
-  for (const m of one.matchAll(negated)) {
-    if (m[1] === undefined || m[1] === DEFAULT_VALUE) return false;
+  for (const compound of compoundsOf(one)) {
+    if (!/^(?::root|html|body)(?![\w-])/.test(compound.replace(/^:(?:where|is)\((.*)\)$/, '$1'))) continue;
+    for (const m of compound.matchAll(negated)) {
+      if (m[1] === undefined || m[1] === DEFAULT_VALUE) return false;
+    }
   }
   for (const m of one.replace(negated, '').matchAll(new RegExp(`\\[${ATTR}=['"]?([\\w-]*)['"]?\\]`, 'g'))) {
     if (m[1] !== DEFAULT_VALUE) return false;
@@ -974,6 +979,22 @@ describe('hostless fixtures', () => {
       expect(appliesInDefault(`:where(${off}) .x`)).toBe(false);
       expect(appliesInDefault(`body:not([${ATTR}=other]) .x`)).toBe(true);
       expect(appliesInDefault(`${off} .x, .y`)).toBe(true);
+    });
+
+    test('R32 F4: only a negation on the root/body scope compound excludes the default look; a child negation does not', () => {
+      // a plain .card in a default-look body matches: the child carries no preset attribute of its own
+      const child = `${on} .card:not([${ATTR}='${DEFAULT_VALUE}'])`;
+      expect(appliesInDefault(`${child} .x`)).toBe(true);
+      expect(rows(`${child} { color: var(--host-ink); }`)).toEqual([`${f} :: ${child} :: color :: --host-ink`]);
+      expect(appliesInDefault(`.x:not([${ATTR}])`)).toBe(true);
+      // the scope compound still decides, bare or wrapped, in any position of the chain's root
+      expect(appliesInDefault(`${off} .x`)).toBe(false);
+      expect(appliesInDefault(`:where(${off}) .x`)).toBe(false);
+      expect(appliesInDefault(`:is(${off}) .x`)).toBe(false);
+      expect(appliesInDefault(`html:not([${ATTR}]) .x`)).toBe(false);
+      // comma lists are judged per selector
+      expect(appliesInDefault(`${off} .x, ${child}`)).toBe(true);
+      expect(appliesInDefault(`${off} .x, :where(${off}) .y`)).toBe(false);
     });
 
     test('positive: a same-specificity `:where(body[attr=default])` override later in the sheet clears the read', () => {
