@@ -892,7 +892,8 @@
       "source": {
         "file": "src/styles/_design-language.scss",
         "match": "--dl-accent-theme-color:"
-      }
+      },
+      "shadcn": "var(--dl-accent)"
     },
     {
       "id": "dl.accentSoft",

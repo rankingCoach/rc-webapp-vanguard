@@ -529,6 +529,7 @@
     --dl-line: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
     --dl-err-fg: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
     --dl-err-soft-base: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+    --dl-accent-theme-color: var(--dl-accent);
     --dl-sh-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
     --dl-sh-ctl: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --dl-sh-ctl-hov: 0 1px 2px 0 rgb(0 0 0 / 0.05);

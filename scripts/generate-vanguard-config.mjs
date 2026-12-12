@@ -94,16 +94,19 @@ const channelRules = (registry, defaults, darkOf = (k) => k.dark) => {
  * declared after the default block, in the defaults layer, under `<switch>[<attribute>='<column>']`. The design-language
  * structure (presence rule) stays on; the overlay only replaces values. `<column>Dark` pairs it like `dark` does.
  */
+const overlayColumns = (registry) => Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$'));
+/** The attribute value that selects an overlay look: the column name (the rename unit maps it to a preset). */
+const overlayValue = (registry, column) => column;
 const overlayRules = (registry, defaults) => {
   const sw = registry.switch;
   const lines = [];
-  for (const column of Object.keys(registry.overlays ?? {}).filter((key) => !key.startsWith('$'))) {
+  for (const column of overlayColumns(registry)) {
     const knobs = registry.knobs.filter((k) => k.kind === 'token' && k[column] !== undefined);
     if (!knobs.length) continue;
     const on = `[${sw.attribute}]`;
     const scope = defaults.includes(on)
-      ? defaults.replace(on, `[${sw.attribute}='${column}']`)
-      : `${defaults}[${sw.attribute}='${column}']`;
+      ? defaults.replace(on, `[${sw.attribute}='${overlayValue(registry, column)}']`)
+      : `${defaults}[${sw.attribute}='${overlayValue(registry, column)}']`;
     const darkOf = (k) => k[`${column}Dark`];
     lines.push(`  ${scope} {`);
     for (const k of knobs) lines.push(`    ${k.var}: ${knobValue({ default: k[column], dark: darkOf(k), channels: k.channels })};`);
@@ -260,10 +263,24 @@ const renderRoleThemeReads = (registry) => {
   const dark = orderedRoleThemeReads(new Map(tokens.map((knob) => [knob.var,
     knob.channels && knob.dark !== undefined ? knob.dark : knobValue(knob),
   ])));
+  const darkOnly = (l, d) => Object.fromEntries(Object.entries(d).filter(([role, reads]) => !same(l[role], reads)));
+  // overlay looks (registry `overlays`): the design-language values with the column's on top, pinned separately
+  const overlays = {};
+  for (const column of overlayColumns(registry)) {
+    const own = registry.knobs.filter((k) => k.kind === 'token' && k[column] !== undefined);
+    const withOwn = (base, pick) => new Map([...base, ...own.map((k) => [k.var, pick(k)])]);
+    const base = new Map(tokens.map((knob) => [knob.var, knobValue(knob)]));
+    const baseDark = new Map(tokens.map((knob) => [knob.var, knob.channels && knob.dark !== undefined ? knob.dark : knobValue(knob)]));
+    const value = (k) => knobValue({ default: k[column], dark: k[`${column}Dark`], channels: k.channels });
+    const l = orderedRoleThemeReads(withOwn(base, value));
+    const d = orderedRoleThemeReads(withOwn(baseDark, (k) => (k.channels && k[`${column}Dark`] !== undefined ? k[`${column}Dark`] : value(k))));
+    overlays[overlayValue(registry, column)] = { default: l, dark: darkOnly(l, d) };
+  }
   return JSON.stringify({
-    $comment: `${HEADER} Review changes to the ordered reseller reads. The dark section lists scheme-scoped differences.`,
+    $comment: `${HEADER} Review changes to the ordered reseller reads. The dark section lists scheme-scoped differences; overlays: per overlay look (attribute value), the same pair.`,
     default: light,
-    dark: Object.fromEntries(Object.entries(dark).filter(([role, reads]) => !same(light[role], reads))),
+    dark: darkOnly(light, dark),
+    ...(Object.keys(overlays).length ? { overlays } : {}),
   }, null, 2) + '\n';
 };
 
