@@ -79,6 +79,7 @@ export const lineOf = (text, pos) => text.slice(0, pos).split('\n').length;
 export const REASON_ANCHORS = {
   'not-exported-in-5': `migration guide §4a`,
   'removed-type': `migration guide §5`,
+  'removed-token': 'v4-to-v5-coverage.md rows 12–13',
 };
 const GUIDE = 'migration guide';
 const DEEP_OR_UNPROJECTED = new Set([

@@ -40,6 +40,7 @@ describe('guide anchors: every listed site names where the migration guide cover
     ['controlled-props', 'native-event', 'migration guide §5'],
     ['controlled-props', 'mock-props-escape', 'migration guide §4b'],
     ['mui-class-selectors', 'unmapped-class', 'migration guide §5'],
+    ['mui-class-selectors', 'removed-token', 'v4-to-v5-coverage.md rows 12–13'],
     ['t', 'output-does-not-parse', undefined],
   ])('%s %s → %s', (codemod, reason, anchor) => {
     expect(guideAnchor(codemod, reason)).toBe(anchor);

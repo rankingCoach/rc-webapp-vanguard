@@ -16,7 +16,8 @@ name, and reports every deep specifier it cannot move (chunk imports, dynamic im
 AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/*`.
 * **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers: `vanguard-codemod controlled-props` deletes a literal value
 (`component="div"`) on an element without a spread and reports any other value.
-* Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
+* Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`. `vanguard-codemod mui-class-selectors` lists every read of
+  them (`removed-token`).
 
 ### Added
 
