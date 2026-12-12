@@ -790,6 +790,10 @@
       "types": "./dist/subpaths/common/CardSection.d.ts",
       "import": "./dist/subpaths/common/CardSection.js"
     },
+    "./common/Categories": {
+      "types": "./dist/subpaths/common/Categories.d.ts",
+      "import": "./dist/subpaths/common/Categories.js"
+    },
     "./common/ChangePasswordModal": {
       "types": "./dist/subpaths/common/ChangePasswordModal.d.ts",
       "import": "./dist/subpaths/common/ChangePasswordModal.js"
