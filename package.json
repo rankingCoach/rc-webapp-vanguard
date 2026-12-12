@@ -918,6 +918,10 @@
       "types": "./dist/subpaths/common/EditSocialMediaLinksForm.d.ts",
       "import": "./dist/subpaths/common/EditSocialMediaLinksForm.js"
     },
+    "./common/EditWebsiteForm": {
+      "types": "./dist/subpaths/common/EditWebsiteForm.d.ts",
+      "import": "./dist/subpaths/common/EditWebsiteForm.js"
+    },
     "./common/EmptyStateBlock": {
       "types": "./dist/subpaths/common/EmptyStateBlock.d.ts",
       "import": "./dist/subpaths/common/EmptyStateBlock.js"
