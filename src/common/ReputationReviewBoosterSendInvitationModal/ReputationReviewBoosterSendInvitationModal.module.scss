@@ -36,7 +36,7 @@
 // has no host theme, so it supplies the surfaces.
 body[data-design-language]:where([data-design-language='shadcn']) {
   .message-container {
-    background-color: var(--fn-bg-var, var(--dl-surface-variant, #f2f5f9));
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
   }
 
   .message {
@@ -163,7 +163,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   gap: $x1_5;
   padding: 20px;
   border-radius: $x2;
-  background: var(--fn-bg-var, var(--dl-surface-variant, #f2f5f9));
+  background: var(--fn-bg-var, var(--dl-surface-variant));
 }
 
 .overline {

@@ -30,8 +30,8 @@ describe('ReputationReviewBoosterSendInvitationModal surfaces', () => {
   });
 
   test('the fallback paint exists only under the default look', () => {
-    const fallbacks = backgrounds().filter(({ value }) => /#f2f5f9|Canvas/.test(value));
-    expect(fallbacks.length).toBeGreaterThan(0);
+    const fallbacks = backgrounds().filter(({ value }) => /--dl-surface/.test(value));
+    expect(fallbacks.length).toBe(2);
     for (const { selector } of fallbacks) expect(selector).toMatch(DEFAULT_LOOK);
   });
 });
