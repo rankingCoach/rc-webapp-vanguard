@@ -1,7 +1,6 @@
 {
   "$comment": "Hostless debt (5.0): `<compiled sheet> :: <--name>` = a read that, in preset default with NO host theme, ends in a name nothing in Vanguard defines and has no fallback. Shrink-only: _hostless.spec.ts fails on a new row and on a fixed row still listed. Fix = a var() fallback or a Vanguard definition under the shadcn/design-language selector. Report: v5/design/hostless-debt.md.",
   "rows": [
-    "src/common/InvoiceAddress/InvoiceAddress.module.scss :: .invoice-address .address :: color :: --fn-fg-light",
     "src/common/ListingServiceConnectionDetails/ListingServiceConnectionDetails.module.scss :: .listing-container :: border :: --fn-brd-gl",
     "src/common/ListingServiceTitle/ListingServiceTitle.tsx :: style :: color :: --p500",
     "src/common/ReviewCard/ReviewCard.module.scss :: .card :: background :: --fn-bg-surface",
@@ -87,8 +86,6 @@
     "src/core/DatePicker/DatePicker.module.scss :: .container :global .vanguard-input .MuiPickersOutlinedInput-root:hover .MuiPickersOutlinedInput-notchedOutline :: border-color :: --fn-fg-cta",
     "src/core/DateRangePicker/DateRangePickerBase/DateRangePickerBase.tsx :: style :: color :: --p500",
     "src/core/Documents/DocumentDisplay/DocumentDisplay.tsx :: style :: color :: --n500",
-    "src/core/Icon/Icon.module.scss :: .icon :: font-family :: --icon-font-family",
-    "src/core/Label/Label.tsx :: style :: color :: --n700",
     "src/core/List/List.tsx :: style :: color :: --n500",
     "src/core/ListLoader/ListLoader.scss :: to :: background-color :: --fn-bg-var",
     "src/core/Modal/Modal.scss :: .rc-modal .modal-content :: background :: --fn-bg-surface",
