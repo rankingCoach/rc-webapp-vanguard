@@ -225,6 +225,11 @@
     outline-color: var(--button-muted-inverted-on-dark-focus-outline-color, var(--vgk-tabs-selected-focus-color, var(--dl-ring-color)));
   }
 
+  &.has-error {
+    border: 1px solid var(--e500, var(--dl-err-fg));
+    color: var(--e500, var(--dl-err-fg));
+  }
+
   &:is(.highlight, .underline) {
     color: var(--fn-fg, var(--vanguard-tabs-muted-ink));
 
@@ -233,15 +238,25 @@
     }
   }
 
-  &.highlight.selected {
-    background-color: rc_transparent(--fn-bg-cta, 0.1, var(--dl-accent));
+  &.highlight {
+    &:hover {
+      background-color: rc_transparent(--fn-bg-hov-n-gl, 0.15, var(--dl-fg-muted));
+    }
+
+    &.selected {
+      background-color: rc_transparent(--fn-bg-cta, 0.1, var(--dl-accent));
+    }
   }
 
   &.underline {
     border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
 
+    &:hover .tab-label {
+      background-color: var(--fn-bg-var, var(--dl-tint));
+    }
+
     &.selected {
-      border-bottom-color: var(--fn-bg-cta, var(--dl-accent));
+      border-color: var(--fn-bg-cta, var(--dl-accent));
     }
   }
 

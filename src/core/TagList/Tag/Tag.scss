@@ -165,3 +165,35 @@ body[data-design-language]:where([data-design-language='shadcn'])
   .Tag-container .chip-filled span.rc-text {
   color: var(--button-muted-text-color, var(--dl-fg));
 }
+
+body[data-design-language='shadcn'] .Tag-container {
+  .chip {
+    background: var(--fn-bg-surface, var(--dl-surface));
+
+    &.tag-primary {
+      background: var(--a1-100, var(--dl-tint));
+    }
+  }
+
+  .chip-filled {
+    background-color: var(--button-muted-background-color, var(--dl-tint));
+  }
+
+  .tag-btn-delete {
+    background-color: var(--fn-bg, var(--dl-surface));
+
+    svg {
+      color: var(--fn-fg-light, var(--dl-fg-muted));
+      fill: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+
+    &:hover {
+      background-color: var(--fn-bg-hov-n-gl, var(--dl-accent));
+
+      svg {
+        color: var(--fn-fg-on-dark, var(--dl-surface));
+        fill: var(--fn-fg-on-dark, var(--dl-surface));
+      }
+    }
+  }
+}
