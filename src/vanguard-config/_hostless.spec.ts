@@ -1543,6 +1543,105 @@ describe('hostless fixtures', () => {
       expect(rowsOf('<Icon color="--n500">x</Icon>', [], "import { Icon } from './LocalIcon';\n")).toEqual([]);
     });
 
+    test('hasCircle look guard: a proven default-look branch in Icon.tsx replaces the circle reads with its own', () => {
+      // C3's shape (g2-parity-wave1 Icon.tsx): a never-reassigned const `hook() && hasCircle`, last in `if (hasCircle)`,
+      // literal paint through an alias whose fallback is what the default look gets for a host value
+      const iconSource = (edit: (text: string) => string = (t) => t) =>
+        edit(`import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
+export const Icon = (props) => {
+  const { hasCircle } = props;
+  const defaultLookCircle = useIsDefaultVanguardLook() && hasCircle;
+  let { color, fillColor } = props;
+  let extraStyles = { display: 'inlineBlock' };
+  if (hasCircle) {
+    let circleInk = color;
+    extraStyles = { ...extraStyles, border: \`2px solid \${color}\` };
+    if (fillColor) {
+      circleInk = fillColor;
+      extraStyles = { ...extraStyles, backgroundColor: fillColor };
+    }
+    if (defaultLookCircle) {
+      extraStyles['--vanguard-icon-circle-paint'] = circleInk;
+      if (fillColor) {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, var(${DL}ok))';
+        extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(${DL}ok))';
+      } else {
+        extraStyles.border = '2px solid var(--vanguard-icon-circle-paint, currentColor)';
+      }
+    }
+  }
+  return <span style={{ ...extraStyles }} />;
+};`);
+      const all = [tokens, compatBase];
+      const rowsWith = (jsx: string, iconText: string) => {
+        const tsx = scanTsx([
+          { file: ICON_FILE, text: iconText },
+          { file: 'src/i/I.tsx', text: `${icon}export const I = () => (<div>${jsx}</div>);` },
+        ]);
+        return [...debtOf(all, definitionsOf(all), tsx.runtime, tsx.reads).keys()]
+          .filter((k) => k.startsWith('src/i/'))
+          .sort();
+      };
+      const outlined = '<Icon color="--e500" hasCircle>x</Icon>';
+      const filled = '<Icon color="red" hasCircle fillColor="--n100" fillOpacity={0.5}>x</Icon>';
+      const glyph = [row('fill', '--e500'), row('hover-fill', '--e500')];
+      expect(rowsWith(outlined, iconSource())).toEqual(glyph);
+      expect(rowsWith(filled, iconSource())).toEqual([]);
+      // the guarded literal is itself a read: a fallback that does not resolve stays a row (opacity or not)
+      const hostTint = iconSource((t) => t.replaceAll(`var(${DL}ok)`, 'var(--host-tint)'));
+      expect(rowsWith(filled, hostTint)).toEqual([
+        row('background-color', '--host-tint'),
+        row('border', '--host-tint'),
+      ]);
+      // not proven: the use site's circle reads stay unconditional
+      const unproven = [
+        (t: string) => t.replace('const defaultLookCircle', 'let defaultLookCircle'),
+        (t: string) =>
+          t
+            .replace('useIsDefaultVanguardLook }', 'useIsDefaultVanguardLook as useLook }')
+            .replace('useIsDefaultVanguardLook()', 'useLook()'),
+        (t: string) => t.replace('useIsDefaultVanguardLook() && hasCircle', 'useIsDefaultVanguardLook() || hasCircle'),
+        (t: string) => t.replace('  return <span', '  extraStyles.border = `2px solid ${color}`;\n  return <span'),
+        (t: string) =>
+          t.replace(
+            "'2px solid var(--vanguard-icon-circle-paint, currentColor)'",
+            "'2px solid var(--vanguard-icon-circle-paint)'",
+          ),
+        (t: string) =>
+          t.replace(
+            '  const { hasCircle } = props;',
+            '  const { hasCircle } = props;\n  const useIsDefaultVanguardLook = () => true;',
+          ),
+        (t: string) => t.replace("from '@helpers/is-design-language'", "from './look'"),
+      ];
+      for (const edit of unproven)
+        expect(rowsWith(outlined, iconSource(edit)), edit.toString()).toEqual([row('border', '--e500'), ...glyph]);
+    });
+
+    test('hasCircle look guard: the real Icon.tsx is proven exactly when it carries the default-look branch', () => {
+      // C3's proof idea (inventory/c3-icon-default-look): the product renderer itself, and its counterexamples
+      const renderer = fs.readFileSync(path.join(repoRoot, ICON_FILE), 'utf8');
+      if (!renderer.includes('useIsDefaultVanguardLook')) {
+        // before C3's Icon fix lands: no guard, the use site's colours are read
+        expect(circleGuardOf(renderer)).toBeUndefined();
+        return;
+      }
+      expect(circleGuardOf(renderer)).toEqual({
+        outlinedBorder: '2px solid currentColor',
+        filledBorder: '2px solid var(--dl-tint)',
+        filledBackground: 'var(--dl-tint)',
+      });
+      for (const [from, to] of [
+        ['useIsDefaultVanguardLook() && hasCircle', 'hasCircle'],
+        ['const defaultLookCircle', 'let defaultLookCircle'],
+        [
+          "extraStyles.backgroundColor = 'var(--vanguard-icon-circle-paint, var(--dl-tint))'",
+          'extraStyles.backgroundColor = circleInk',
+        ],
+      ])
+        expect(circleGuardOf(renderer.replace(from, to)), from).toBeUndefined();
+    });
+
     test('StyledSVG used directly: color, hovercolor, backgroundcolor as written', () => {
       const head = "import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';\n";
       expect(
@@ -2416,7 +2515,185 @@ const HOST_NAME = /^--(?:fn-|button-|Paper-|[a-z]{1,2}\d|a2-\d)/;
  * keys and `setProperty('--x' | CONST)`. Reads: string values with var() in a style object. Host names never count as
  * writes. Limits [single]: data flow across files and through calls other than a returned typed object is not traced.
  */
+/**
+ * ICON_PAINT hasCircle look guard, parsed from Icon.tsx: `const F = useIsDefaultVanguardLook() && hasCircle` (the hook
+ * imported unaliased from @helpers/is-design-language, never shadowed; F declared once, never assigned) guards the last
+ * statement of the top-level `if (hasCircle)`: `if (F) { s['--alias'] = …; if (fillColor) { s.border = '…';
+ * s.backgroundColor = '…'; } else { s.border = '…'; } }`, string literals that read the alias with a fallback, and no
+ * write to `s` follows. Returns the default-look values with the alias replaced by its fallback (a custom property
+ * holding an absent host var is guaranteed-invalid), or undefined when any part is not proven.
+ */
+type CircleGuard = { outlinedBorder: string; filledBorder: string; filledBackground: string };
+const circleGuardOf = (text: string | undefined): CircleGuard | undefined => {
+  if (!text) return undefined;
+  const source = ts.createSourceFile(ICON_FILE, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const HOOK = 'useIsDefaultVanguardLook';
+  const all: ts.Node[] = [];
+  const collect = (n: ts.Node) => {
+    all.push(n);
+    n.forEachChild(collect);
+  };
+  collect(source);
+  const imported = source.statements.some(
+    (st) =>
+      ts.isImportDeclaration(st) &&
+      ts.isStringLiteral(st.moduleSpecifier) &&
+      st.moduleSpecifier.text === '@helpers/is-design-language' &&
+      !!st.importClause?.namedBindings &&
+      ts.isNamedImports(st.importClause.namedBindings) &&
+      st.importClause.namedBindings.elements.some((el) => !el.propertyName && el.name.text === HOOK),
+  );
+  const declaredNames = (name: string) =>
+    all.filter(
+      (n) =>
+        (ts.isVariableDeclaration(n) ||
+          ts.isParameter(n) ||
+          ts.isBindingElement(n) ||
+          ts.isFunctionDeclaration(n) ||
+          ts.isFunctionExpression(n) ||
+          ts.isClassDeclaration(n) ||
+          ts.isImportSpecifier(n)) &&
+        !!n.name &&
+        ts.isIdentifier(n.name) &&
+        n.name.text === name,
+    );
+  if (!imported || declaredNames(HOOK).length !== 1) return undefined;
+  const isAssign = (n: ts.Node) =>
+    ts.isBinaryExpression(n) &&
+    n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+    n.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+  const flag = all.find(
+    (n): n is ts.VariableDeclaration =>
+      ts.isVariableDeclaration(n) &&
+      ts.isIdentifier(n.name) &&
+      (ts.getCombinedNodeFlags(n) & ts.NodeFlags.Const) !== 0 &&
+      !!n.initializer &&
+      ts.isBinaryExpression(n.initializer) &&
+      n.initializer.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
+      ts.isCallExpression(n.initializer.left) &&
+      ts.isIdentifier(n.initializer.left.expression) &&
+      n.initializer.left.expression.text === HOOK &&
+      n.initializer.left.arguments.length === 0 &&
+      ts.isIdentifier(n.initializer.right) &&
+      n.initializer.right.text === 'hasCircle',
+  );
+  if (!flag || !ts.isIdentifier(flag.name)) return undefined;
+  const F = flag.name.text;
+  if (declaredNames(F).length !== 1) return undefined;
+  const writesTo = (n: ts.Node, name: string) => {
+    let hit = false;
+    const walk = (m: ts.Node) => {
+      if (
+        isAssign(m) &&
+        ts.isIdentifier((m as ts.BinaryExpression).left) &&
+        ((m as ts.BinaryExpression).left as ts.Identifier).text === name
+      )
+        hit = true;
+      if (
+        (ts.isPrefixUnaryExpression(m) || ts.isPostfixUnaryExpression(m)) &&
+        ts.isIdentifier(m.operand) &&
+        m.operand.text === name
+      )
+        hit = true;
+      m.forEachChild(walk);
+    };
+    walk(n);
+    return hit;
+  };
+  if (writesTo(source, F)) return undefined;
+  const outer = all.find(
+    (n): n is ts.IfStatement =>
+      ts.isIfStatement(n) &&
+      ts.isIdentifier(n.expression) &&
+      n.expression.text === 'hasCircle' &&
+      !n.elseStatement &&
+      ts.isBlock(n.thenStatement) &&
+      ts.isBlock(n.parent),
+  );
+  if (!outer || !ts.isBlock(outer.thenStatement) || !ts.isBlock(outer.parent)) return undefined;
+  const guard = outer.thenStatement.statements.at(-1);
+  if (
+    !guard ||
+    !ts.isIfStatement(guard) ||
+    guard.elseStatement ||
+    !ts.isIdentifier(guard.expression) ||
+    guard.expression.text !== F ||
+    !ts.isBlock(guard.thenStatement) ||
+    guard.thenStatement.statements.length !== 2
+  )
+    return undefined;
+  const [aliasWrite, split] = guard.thenStatement.statements;
+  // s['--alias'] = …
+  if (
+    !ts.isExpressionStatement(aliasWrite) ||
+    !isAssign(aliasWrite.expression) ||
+    !ts.isElementAccessExpression((aliasWrite.expression as ts.BinaryExpression).left)
+  )
+    return undefined;
+  const target = (aliasWrite.expression as ts.BinaryExpression).left as ts.ElementAccessExpression;
+  if (!ts.isIdentifier(target.expression) || !ts.isStringLiteralLike(target.argumentExpression)) return undefined;
+  const S = target.expression.text;
+  const alias = target.argumentExpression.text;
+  if (!alias.startsWith('--')) return undefined;
+  // the alias replaced by its fallback; undefined when a use has none
+  const unwrap = (value: string): string | undefined => {
+    let out = value;
+    for (let at = out.indexOf(`var(${alias}`); at >= 0; at = out.indexOf(`var(${alias}`)) {
+      let depth = 0;
+      let end = -1;
+      for (let i = at; i < out.length; i++) {
+        if (out[i] === '(') depth++;
+        if (out[i] === ')' && --depth === 0) {
+          end = i;
+          break;
+        }
+      }
+      const inner = out.slice(at + `var(${alias}`.length, end);
+      if (end < 0 || !inner.startsWith(',')) return undefined;
+      out = out.slice(0, at) + inner.slice(1).trim() + out.slice(end + 1);
+    }
+    return out === value ? undefined : out;
+  };
+  // { s.border = '…'; s.backgroundColor = '…' } in that exact form
+  const literals = (st: ts.Statement | undefined, props: string[]): string[] | undefined => {
+    if (!st || !ts.isBlock(st) || st.statements.length !== props.length) return undefined;
+    const out = st.statements.map((x, i) => {
+      if (!ts.isExpressionStatement(x) || !isAssign(x.expression)) return undefined;
+      const { left, right } = x.expression as ts.BinaryExpression;
+      if (
+        !ts.isPropertyAccessExpression(left) ||
+        !ts.isIdentifier(left.expression) ||
+        left.expression.text !== S ||
+        left.name.text !== props[i] ||
+        !ts.isStringLiteralLike(right)
+      )
+        return undefined;
+      return unwrap(right.text);
+    });
+    return out.every((v) => v !== undefined) ? (out as string[]) : undefined;
+  };
+  if (!ts.isIfStatement(split) || !ts.isIdentifier(split.expression) || split.expression.text !== 'fillColor')
+    return undefined;
+  const filled = literals(split.thenStatement, ['border', 'backgroundColor']);
+  const outlined = literals(split.elseStatement, ['border']);
+  if (!filled || !outlined) return undefined;
+  // nothing writes the style object after the guarded branch
+  const after = outer.parent.statements.slice(outer.parent.statements.indexOf(outer) + 1);
+  const writesS = (n: ts.Node): boolean => {
+    if (isAssign(n)) {
+      let base: ts.Expression = (n as ts.BinaryExpression).left;
+      while (ts.isPropertyAccessExpression(base) || ts.isElementAccessExpression(base)) base = base.expression;
+      if (ts.isIdentifier(base) && base.text === S) return true;
+    }
+    return !!n.forEachChild((c) => (writesS(c) ? true : undefined));
+  };
+  if (after.some(writesS)) return undefined;
+  return { outlinedBorder: outlined[0], filledBorder: filled[0], filledBackground: filled[1] };
+};
+
 const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS) => {
+  // ICON_PAINT: the default-look circle paint Icon.tsx proves (undefined: the use site's colours are read)
+  const circleGuard = circleGuardOf(files.find((f) => f.file === ICON_FILE)?.text);
   const runtime = new Set<string>();
   const reads: InlineRead[] = [];
   const visitAll = (node: ts.Node, fn: (n: ts.Node) => void) => {
@@ -2878,7 +3155,11 @@ const scanTsx = (files: { file: string; text: string }[], slots: Slot[] = SLOTS)
             const circleExpr = circleInit && ts.isJsxExpression(circleInit) ? circleInit.expression : undefined;
             if (circle && circleExpr?.kind !== ts.SyntaxKind.FalseKeyword) {
               const fill = vals('fillColor');
-              if (fill === null) push('border', color);
+              if (circleGuard && fill === null) push('border', [circleGuard.outlinedBorder]);
+              else if (circleGuard) {
+                push('border', [circleGuard.filledBorder]);
+                push('background-color', [circleGuard.filledBackground]);
+              } else if (fill === null) push('border', color);
               else if (!attr('fillOpacity')) {
                 push('border', fill.map(parse));
                 push('background-color', fill.map(parse));
