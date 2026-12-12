@@ -1246,6 +1246,10 @@
       "types": "./dist/subpaths/common/WaitRing.d.ts",
       "import": "./dist/subpaths/common/WaitRing.js"
     },
+    "./common/WebReputationVsCompetitors": {
+      "types": "./dist/subpaths/common/WebReputationVsCompetitors.d.ts",
+      "import": "./dist/subpaths/common/WebReputationVsCompetitors.js"
+    },
     "./common/WebsiteBuildProgressSummary": {
       "types": "./dist/subpaths/common/WebsiteBuildProgressSummary.d.ts",
       "import": "./dist/subpaths/common/WebsiteBuildProgressSummary.js"
