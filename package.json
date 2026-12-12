@@ -1078,6 +1078,10 @@
       "types": "./dist/subpaths/common/RecommendationCard.d.ts",
       "import": "./dist/subpaths/common/RecommendationCard.js"
     },
+    "./common/ReputationAnalysis": {
+      "types": "./dist/subpaths/common/ReputationAnalysis.d.ts",
+      "import": "./dist/subpaths/common/ReputationAnalysis.js"
+    },
     "./common/ResellerLogo": {
       "types": "./dist/subpaths/common/ResellerLogo.d.ts",
       "import": "./dist/subpaths/common/ResellerLogo.js"
