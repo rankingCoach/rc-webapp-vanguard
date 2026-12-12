@@ -36,6 +36,27 @@ interface Props {
   height?: number;
 }
 
+const ownedIconClicks = new WeakSet<React.MouseEvent<Element>>();
+
+/** Record when a supplied icon handler actually runs without stopping the click from bubbling. */
+const trackIconClicks = (icon: React.ReactNode): React.ReactNode => {
+  if (Array.isArray(icon)) return icon.map(trackIconClicks);
+  if (!React.isValidElement<React.DOMAttributes<Element>>(icon)) return icon;
+
+  const { children, onClick } = icon.props;
+  const trackedChildren = trackIconClicks(children);
+  if (!onClick && trackedChildren === children) return icon;
+
+  return React.cloneElement(icon, {
+    children: trackedChildren,
+    onClick: onClick && ((...args) => {
+      const [event] = args;
+      if (event?.nativeEvent) ownedIconClicks.add(event);
+      onClick(...args);
+    }),
+  });
+};
+
 export const GalleryMediaItem = (props: Props) => {
   const { mediaItem, actions = [], format = 'square', onSelect } = props;
   let { width, height, selectable, isSelected } = props;
@@ -112,22 +133,12 @@ export const GalleryMediaItem = (props: Props) => {
                   data-slot="gallery-media-item-action"
                   data-disabled={dataFlag(action.disabled)}
                   onClick={(event) => {
-                    if (action.disabled) {
-                      return;
-                    }
-                    // A caller can supply its own interactive icon. It owns its click, including native key activation.
-                    const control = (event.target as Element).closest(
-                      'button, a[href], input, select, textarea, [role="button"], [role="link"]',
-                    );
-                    if (control && event.currentTarget.contains(control) && !control.hasAttribute('data-gallery-action-label')) {
-                      return;
-                    }
-                    action.callback && action.callback(mediaItem);
+                    if (!action.disabled && !ownedIconClicks.has(event)) action.callback?.(mediaItem);
                   }}
                   className={classNames(styles.overlayOptionText, action.disabled ? styles.disabled : '')}
                 >
                   {typeof action.icon === 'object' ? (
-                    action.icon
+                    trackIconClicks(action.icon)
                   ) : (
                     <Icon type={IconSize.small} color={'--n100'}>
                       {action.icon as IconNames}
