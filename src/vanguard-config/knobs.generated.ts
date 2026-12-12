@@ -347,6 +347,13 @@ export type VanguardKnobId =
   | 'alert.infoIconInk'
   | 'alert.successIconInk'
   | 'alert.fill'
+  | 'lineAlert.minHeight'
+  | 'lineAlert.padding'
+  | 'lineAlert.borderWidth'
+  | 'lineAlert.borderColor'
+  | 'lineAlert.radius'
+  | 'lineAlert.shadow'
+  | 'lineAlert.circlePadding'
   | 'progressBar.trackFill'
   | 'progressBar.indicatorFill'
   | 'progressBar.maxHeight'
@@ -1108,6 +1115,13 @@ export const VANGUARD_TOKEN_KNOBS = {
   'alert.infoIconInk': '--vgk-alert-info-icon-ink',
   'alert.successIconInk': '--vgk-alert-success-icon-ink',
   'alert.fill': '--vgk-alert-fill',
+  'lineAlert.minHeight': '--vgk-line-alert-min-height',
+  'lineAlert.padding': '--vgk-line-alert-padding',
+  'lineAlert.borderWidth': '--vgk-line-alert-border-width',
+  'lineAlert.borderColor': '--vgk-line-alert-border-color',
+  'lineAlert.radius': '--vgk-line-alert-radius',
+  'lineAlert.shadow': '--vgk-line-alert-shadow',
+  'lineAlert.circlePadding': '--vgk-line-alert-circle-padding',
   'progressBar.trackFill': '--vgk-progress-bar-track-fill',
   'progressBar.indicatorFill': '--vgk-progress-bar-indicator-fill',
   'progressBar.maxHeight': '--vgk-progress-bar-max-height',

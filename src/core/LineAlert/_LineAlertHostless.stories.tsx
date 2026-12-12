@@ -4,7 +4,7 @@ import { expect, waitFor } from 'storybook/test';
 import { LineAlert } from './LineAlert';
 
 /**
- * Hostless LineAlert: with no host theme the default look paints the fill, bar, text and shadow from Vanguard's roles
+ * Hostless LineAlert: with no host theme the default look paints the surface, outline and text from Vanguard's roles
  * (host variable first); the design-language look keeps reading the host only.
  */
 const meta = { title: 'Vanguard/LineAlert/Hostless' } satisfies Meta;
@@ -35,6 +35,7 @@ export const Hostless: Story = {
         </div>
       ))}
       <span data-probe="surface" style={{ color: 'var(--dl-surface)' }} />
+      <span data-probe="frame" style={{ color: 'var(--dl-line)' }} />
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -60,21 +61,41 @@ export const Hostless: Story = {
           shadow: css.boxShadow,
         };
       });
-    const want = () =>
+    const want = (stripe = false) =>
       types.map((type) => ({
         type,
-        bar: probe(type),
-        barWidth: '3px',
+        bar: probe(stripe ? type : 'frame'),
+        barWidth: stripe ? '3px' : '1px',
         fill: probe('surface'),
         ink: probe(type),
       }));
     const styles = readPresetStyles(() => ({ got: read(), want: want() }));
     for (const look of [styles.shadcnLight, styles.shadcnDark]) {
       expect.soft(look.got.map(({ shadow, ...rest }) => rest)).toEqual(look.want);
-      for (const { shadow } of look.got) expect.soft(shadow).not.toBe('none');
+      for (const { shadow } of look.got) expect.soft(shadow).toBe('none');
     }
     // design-language look: still host-only, so without a host theme the fill stays unpainted
     expect.soft(styles.designLanguageLight.got[0].fill).toBe('rgba(0, 0, 0, 0)');
+
+    const stripe = {
+      '--vgk-line-alert-border-color': 'initial',
+      '--vgk-line-alert-border-width': '0 0 0 3px',
+      '--vgk-line-alert-shadow': '13px 5px 19px 5px rgb(from var(--dl-overlay-color) r g b / calc(alpha * 0.13))',
+    };
+    for (const type of types) {
+      for (const [name, value] of Object.entries(stripe)) alert(type).style.setProperty(name, value);
+    }
+    try {
+      const restored = readPresetStyles(() => ({ got: read(), want: want(true) }));
+      for (const look of [restored.shadcnLight, restored.shadcnDark]) {
+        expect.soft(look.got.map(({ shadow, ...rest }) => rest)).toEqual(look.want);
+        for (const { shadow } of look.got) expect.soft(shadow).not.toBe('none');
+      }
+    } finally {
+      for (const type of types) {
+        for (const name of Object.keys(stripe)) alert(type).style.removeProperty(name);
+      }
+    }
 
     const readIcons = () => icons.map(({ icon, path }) => ({
       fill: getComputedStyle(path).fill,

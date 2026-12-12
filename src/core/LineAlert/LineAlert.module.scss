@@ -46,11 +46,37 @@ $borderWidth: 3px;
 }
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
 body[data-design-language='shadcn'] .line-alert {
-  -webkit-box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
-  box-shadow: 13px 5px 19px 5px rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color));
+  --vanguard-line-alert-host-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13)};
+  --vanguard-line-alert-legacy-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color))};
+
+  min-height: var(--vgk-line-alert-min-height, 50px);
+  padding: var(--vgk-line-alert-padding, 8px 12px 8px 8px);
+  --vanguard-line-alert-frame-ink: var(--fn-divider-gl, var(--vgk-line-alert-border-color, var(--vanguard-line-alert-status-edge)));
+  border-block: solid var(--vanguard-line-alert-frame-ink);
+  border-right: solid var(--vanguard-line-alert-frame-ink);
+  border-radius: var(--vgk-line-alert-radius, 0 6px 6px 0);
+  -webkit-box-shadow: var(--vanguard-line-alert-host-shadow, var(--vgk-line-alert-shadow, var(--vanguard-line-alert-legacy-shadow)));
+  box-shadow: var(--vanguard-line-alert-host-shadow, var(--vgk-line-alert-shadow, var(--vanguard-line-alert-legacy-shadow)));
+  gap: var(--vgk-alert-gap, normal);
+
+  .text {
+    --vanguard-text-weight-default: var(--theme-weight-regular, var(--vgk-alert-text-weight, bold));
+  }
+
+  &:not(.warning) > [data-slot='icon'] {
+    // Keep Icon's semantic circle and 16px glyph inside the 20px text row.
+    padding: var(--vgk-line-alert-circle-padding, 2px) !important;
+  }
+
+  &.warning > [data-slot='icon'] svg {
+    width: var(--vgk-alert-icon-size, 0);
+    height: var(--vgk-alert-icon-size, 0);
+  }
 
   @mixin hostlessType($color, $textColor, $role, $iconColor: $color) {
-    border-left: $borderWidth solid var(--#{$color}, var(#{$role}));
+    --vanguard-line-alert-status-edge: var(--#{$color}, var(#{$role}));
+    border-left: solid var(--vanguard-line-alert-frame-ink);
+    border-width: var(--vgk-line-alert-border-width, 0 0 0 3px);
     background-color: var(--fn-bg-surface, var(--dl-surface));
 
     > [data-slot='icon'] {
