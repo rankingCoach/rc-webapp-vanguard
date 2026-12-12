@@ -24,12 +24,15 @@ const themeVars = [
   'primary-hover-text-color',
   'primary-hover-border-color',
   'primary-focus-outline-color',
+  'default-focus-outline-color',
+  'muted-focus-outline-color',
   'secondary-background-color',
   'secondary-text-color',
   'secondary-border-color',
   'secondary-hover-background-color',
   'secondary-hover-text-color',
   'secondary-hover-border-color',
+  'secondary-focus-border-color',
   'default-background-color',
   'default-text-color',
   'default-border-color',
@@ -62,7 +65,7 @@ const Matrix = ({ fallback = false }: { fallback?: boolean }) => (
     <Button type={ButtonTypes.default} textColor={ButtonTextColors.neutral}>
       Ghost
     </Button>
-    <Button size={ButtonSizes.small}>Small</Button>
+    <Button size={ButtonSizes.small} icon={IconNames.add}>Small</Button>
     <Button size={ButtonSizes.large}>Large</Button>
     <Button size={ButtonSizes.extraLarge}>Extra large</Button>
   </div>
@@ -78,6 +81,7 @@ const paint = (node: HTMLElement, value: string) => {
 };
 const byButton = (canvas: HTMLElement, name: string) => within(canvas).getByRole('button', { name });
 const label = (button: HTMLElement) => button.querySelector<HTMLElement>('[data-slot="text"]')!;
+const contentGap = (button: HTMLElement) => getComputedStyle(label(button).parentElement!).gap;
 
 export const DesignLanguageReference = {
   beforeEach: useLook(''),
@@ -92,6 +96,7 @@ export const DesignLanguageReference = {
     await expect(getComputedStyle(button).backgroundColor).toBe('rgb(0, 98, 255)');
     await expect(getComputedStyle(label(button)).color).toBe('rgb(255, 255, 255)');
     await expect(getComputedStyle(button).borderRadius).toBe('4px');
+    await expect(contentGap(byButton(canvasElement, 'Small'))).toBe('4px');
     await expect(getComputedStyle(outline).backgroundColor).toBe('rgb(255, 255, 255)');
     await expect(getComputedStyle(outline).borderTopColor).toBe('rgb(185, 197, 216)');
     await expect(getComputedStyle(muted, '::after').backgroundColor).toBe('rgba(185, 197, 216, 0.25)');
@@ -147,6 +152,7 @@ const checkFallback = async (canvas: HTMLElement, dark: boolean) => {
   await expect(getComputedStyle(link).backgroundColor).toBe('rgba(0, 0, 0, 0)');
   await expect(getComputedStyle(ghost).backgroundColor).toBe('rgba(0, 0, 0, 0)');
 
+  const focusBorder = paint(primary, dark ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)');
   const focusColor = paint(primary, dark ? 'oklch(0.556 0 0 / 50%)' : 'oklch(0.708 0 0 / 50%)');
   const hoverFill = paint(primary, `color-mix(in oklab, ${primaryFill} 90%, transparent)`);
   const ghostHover = paint(ghost, accent);
@@ -163,7 +169,19 @@ const checkFallback = async (canvas: HTMLElement, dark: boolean) => {
     const style = getComputedStyle(primary);
     expect(style.outlineWidth).toBe('3px');
     expect(style.outlineColor).toBe(focusColor);
+    expect(style.borderTopColor).toBe(focusBorder);
   });
+  for (const button of [muted, outline, link, ghost]) {
+    await userEvent.tab();
+    await expect(button).toHaveFocus();
+    await waitFor(() => {
+      if (button === muted) {
+        expect(getComputedStyle(button, '::after').boxShadow).toBe(focusBorder + ' 0px 0px 0px 1px inset');
+      } else {
+        expect(getComputedStyle(button).borderTopColor).toBe(focusBorder);
+      }
+    });
+  }
   await userEvent.hover(primary);
   await waitFor(() => expect(getComputedStyle(primary).backgroundColor).toBe(hoverFill));
   await userEvent.hover(outline);
@@ -194,6 +212,14 @@ export const ShadcnDark = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => checkFallback(canvasElement, true),
 };
 
+export const SmallIconSpacing = {
+  beforeEach: useLook('shadcn'),
+  render: () => <Matrix fallback />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(contentGap(byButton(canvasElement, 'Small'))).toBe('8px');
+  },
+};
+
 export const ShadcnWithReseller = {
   beforeEach: useLook('shadcn'),
   globals: { theme: 'light' },
@@ -204,6 +230,7 @@ export const ShadcnWithReseller = {
           '--button-primary-background-color': '#123456',
           '--button-primary-text-color': '#abcdef',
           '--button-primary-hover-background-color': '#476583',
+          '--button-primary-focus-outline-color': '#725318',
           '--buttons-border-radius': '10px',
         } as CSSProperties
       }
@@ -216,6 +243,9 @@ export const ShadcnWithReseller = {
     await expect(getComputedStyle(primary).backgroundColor).toBe('rgb(18, 52, 86)');
     await expect(getComputedStyle(label(primary)).color).toBe('rgb(171, 205, 239)');
     await expect(getComputedStyle(primary).borderRadius).toBe('10px');
+    await userEvent.tab();
+    await expect(primary).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(primary).borderTopColor).toBe('rgb(114, 83, 24)'));
     await userEvent.hover(primary);
     await waitFor(() => expect(getComputedStyle(primary).backgroundColor).toBe('rgb(71, 101, 131)'));
     await userEvent.unhover(primary);
