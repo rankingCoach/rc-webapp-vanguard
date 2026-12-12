@@ -57,6 +57,7 @@ export const PresetAppearance: Story = {
         '--fn-bg-cta': 'initial',
         '--fn-bg-hov-n-gl': 'initial',
         '--fn-fg-cta': 'initial',
+        '--fn-bg-cta-fg': 'initial',
         '--button-secondary-background-color': 'initial',
         '--button-secondary-text-color': 'initial',
       } as CSSProperties}>
@@ -130,7 +131,7 @@ export const HostlessOutlinePaint: Story = {
     <>
       <Pagination count={5} page={2} testId="hostless-pagination" />
       <div style={{
-        '--fn-bg-cta': '#123456', '--fn-fg-cta': '#abcdef',
+        '--fn-bg-cta': '#123456', '--fn-fg-cta': '#abcdef', '--fn-bg-cta-fg': '#fedcba',
         '--button-secondary-background-color': '#654321', '--button-secondary-text-color': '#fedcba',
       } as CSSProperties}>
         <Pagination count={5} page={2} testId="reseller-pagination" />
@@ -148,7 +149,7 @@ export const HostlessOutlinePaint: Story = {
       const css = getComputedStyle(button);
       return [css.backgroundColor, css.color];
     });
-    const reseller = ['rgb(18, 52, 86)', 'rgb(171, 205, 239)'];
+    const reseller = ['rgb(18, 52, 86)', 'rgb(254, 220, 186)'];
     const outline = ['rgb(101, 67, 33)', 'rgb(254, 220, 186)'];
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: [['rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'], reseller],
@@ -167,6 +168,7 @@ export const DirectChannelSelectedInk: Story = {
       <style>{`:root {
         --fn-bg-cta: #006a85;
         --fn-fg-cta: #006a85;
+        --fn-bg-cta-fg: white;
         --fn-bg-cta-hov: #00495d;
         --button-secondary-background-color: white;
         --button-secondary-text-color: #263349;
@@ -185,7 +187,18 @@ export const DirectChannelSelectedInk: Story = {
       return [css.backgroundColor, css.color, css.borderTopColor];
     };
     const outline = ['rgb(255, 255, 255)', 'rgb(38, 51, 73)', 'rgb(185, 197, 216)'];
-    const legacy = Array(3).fill('rgb(0, 106, 133)');
+    const legacy = ['rgb(0, 106, 133)', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)'];
+    const readClassic = () => {
+      const body = canvasElement.ownerDocument.body;
+      const previous = body.getAttribute('data-design-language');
+      body.removeAttribute('data-design-language');
+      try {
+        return paint();
+      } finally {
+        if (previous !== null) body.setAttribute('data-design-language', previous);
+      }
+    };
+    expect(readClassic()).toEqual(legacy);
     expect(readPresetStyles(paint)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
       shadcnLight: outline, shadcnDark: outline,
@@ -193,6 +206,10 @@ export const DirectChannelSelectedInk: Story = {
     await browserEvents.hover(currentPage);
     const hover = ['rgb(246, 249, 252)', 'rgb(0, 106, 133)', 'rgb(185, 197, 216)'];
     const hovered = readPresetStyles(paint);
+    const legacyHover = ['rgb(0, 73, 93)', legacy[1], legacy[2]];
+    expect(readClassic()).toEqual(legacyHover);
+    expect(hovered.designLanguageLight).toEqual(legacyHover);
+    expect(hovered.designLanguageDark).toEqual(legacyHover);
     expect(hovered.shadcnLight).toEqual(hover);
     expect(hovered.shadcnDark).toEqual(hover);
   },
