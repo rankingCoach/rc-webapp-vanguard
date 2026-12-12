@@ -23,6 +23,7 @@ export type VanguardKnobId =
   | 'flatPage.backLink'
   | 'table.rendering'
   | 'breadcrumbs.separator'
+  | 'avatarStack.layout'
   | 'dropdownMenu.showArrow'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
@@ -1663,6 +1664,7 @@ export interface VanguardBehaviourKnobs {
   'flatPage.backLink': boolean;
   'table.rendering': 'legacy' | 'modern';
   'breadcrumbs.separator': 'slash' | 'chevron';
+  'avatarStack.layout': 'distributed' | 'compact';
   'dropdownMenu.showArrow': boolean;
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
@@ -1674,14 +1676,14 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
   },
   default: {
     components: { Textarea: { minRows: 1 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'avatarStack.layout': 'compact', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'avatarStack.layout': 'distributed', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
   },
 } as const;

@@ -250,6 +250,18 @@
       }
     },
     {
+      "id": "avatarStack.layout",
+      "kind": "behaviour",
+      "classic": "distributed",
+      "default": "distributed",
+      "shadcn": "compact",
+      "description": "Use compact overlapping avatars in the default look, or distributed to restore the previous implicit-width layout. An explicit stackWidth always uses distributed layout.",
+      "source": {
+        "file": "src/core/AvatarStack/AvatarStack.tsx",
+        "match": "useVanguardBehaviour('avatarStack.layout')"
+      }
+    },
+    {
       "id": "dropdownMenu.showArrow",
       "kind": "behaviour",
       "classic": true,
