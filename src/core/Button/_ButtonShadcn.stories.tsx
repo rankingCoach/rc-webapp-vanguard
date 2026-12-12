@@ -1,16 +1,17 @@
 import type { CSSProperties } from 'react';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Button, ButtonSizes, ButtonTextColors, ButtonTypes } from './Button';
 
 export default { title: 'Vanguard/Button/Shadcn Preset', component: Button };
 
-const useLook = (value: string) => () => {
+const useLook = (value: string | null) => () => {
   const { body } = document;
   const previous = body.getAttribute('data-design-language');
-  body.setAttribute('data-design-language', value);
+  if (value === null) body.removeAttribute('data-design-language');
+  else body.setAttribute('data-design-language', value);
   return () => {
     if (previous === null) body.removeAttribute('data-design-language');
     else body.setAttribute('data-design-language', previous);
@@ -396,6 +397,7 @@ export const HostlessDisabledLabelsAndPaint = {
       borders: buttons.slice(1).map((button) => getComputedStyle(button).borderTopWidth),
       primaryOpacity: getComputedStyle(buttons[1]).opacity,
       primaryPointerEvents: getComputedStyle(buttons[1]).pointerEvents,
+      primaryCursor: getComputedStyle(buttons[1]).cursor,
       halfInk: paint(buttons[0], 'color-mix(in srgb, var(--dl-fg-muted) 50%, transparent)'),
       halfFill: paint(buttons[0], 'color-mix(in srgb, var(--dl-tint) 50%, transparent)'),
       hosted: [
@@ -412,11 +414,13 @@ export const HostlessDisabledLabelsAndPaint = {
         ink: current.labels[1],
         opacity: current.primaryOpacity,
         pointerEvents: current.primaryPointerEvents,
+        cursor: current.primaryCursor,
       }).toEqual({
         fill: dark ? 'oklch(0.922 0 0)' : 'oklch(0.205 0 0)',
         ink: dark ? 'oklch(0.205 0 0)' : 'oklch(0.985 0 0)',
         opacity: '0.5',
-        pointerEvents: 'none',
+        pointerEvents: 'auto',
+        cursor: 'not-allowed',
       });
       expect.soft([current.labels[0], current.labels[2]]).toEqual([current.halfInk, current.halfInk]);
       expect.soft([current.fills[0], current.fills[2]]).toEqual(['rgba(0, 0, 0, 0)', current.halfFill]);
@@ -560,6 +564,37 @@ export const DisabledResellerRgbFallback = {
     }
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
       expect(result[scheme].opacities).toEqual(['1', '1', '1', '1', '1', '0.5']);
+    }
+  },
+};
+
+export const DisabledPrimaryInsideClickableRow = {
+  args: { onRowClick: fn() },
+  render: ({ onRowClick }: { onRowClick: () => void }) => (
+    <div onClick={onRowClick}>
+      <Button type={ButtonTypes.primary} disabled>Delete</Button>
+    </div>
+  ),
+  play: async ({ args, canvasElement }: {
+    args: { onRowClick: ReturnType<typeof fn> };
+    canvasElement: HTMLElement;
+  }) => {
+    const { page } = await import('vitest/browser');
+    const button = byButton(canvasElement, 'Delete');
+    expect(button).toBeDisabled();
+    for (const look of [null, 'shadcn']) {
+      const restoreLook = useLook(look)();
+      try {
+        args.onRowClick.mockClear();
+        // Click the native button's padding with the browser's real hit testing.
+        await page.elementLocator(button).click({
+          force: true,
+          position: { x: 8, y: Math.floor(button.offsetHeight / 2) },
+        });
+        expect(args.onRowClick, look ?? 'classic').not.toHaveBeenCalled();
+      } finally {
+        restoreLook();
+      }
     }
   },
 };
