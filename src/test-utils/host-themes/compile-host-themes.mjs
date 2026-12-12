@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Compiles rc-webapp's Direct Channel co-brand theme twice, as it ships ($generateDark: false) and dark-enabled
- * ($generateDark: true), into ./.generated/ for readHostThemes (host-themes.ts). The output is never committed: the
+ * ($generateDark: true), into ./generated/ for readHostThemes (host-themes.ts). The output is never committed: the
  * folder ignores itself, and rc-webapp's sources are only read.
  *
  *   HOST_THEME_SASS=<dir of sass >= 1.79> node src/test-utils/host-themes/compile-host-themes.mjs <rc-webapp>/html/theming
@@ -48,7 +48,7 @@ if (entry.trim() !== '@import "../../default-theme.scss";') throw new Error(`${d
 const direct = rest.join('\n');
 expectOnce(direct, '$generateDark: false;', directPath);
 
-const out = path.join(here, '.generated');
+const out = path.join(here, 'generated'); // plain name: a dot-folder changes import.meta.glob's key format
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, '.gitignore'), '*\n');
 const variants = {

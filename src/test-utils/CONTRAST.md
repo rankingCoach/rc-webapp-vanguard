@@ -47,7 +47,7 @@ looks. Everything (sheets, scheme, injected style) is restored afterwards; an er
 
 ## The Direct Channel sheets (not in git)
 
-They are compiled from rc-webapp's read-only theme sources into `src/test-utils/host-themes/.generated/`, which
+They are compiled from rc-webapp's read-only theme sources into `src/test-utils/host-themes/generated/`, which
 ignores itself:
 
 ```sh
