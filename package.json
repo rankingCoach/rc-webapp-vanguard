@@ -762,6 +762,10 @@
       "types": "./dist/subpaths/common/DashboardCard.d.ts",
       "import": "./dist/subpaths/common/DashboardCard.js"
     },
+    "./common/DashboardStepperCard": {
+      "types": "./dist/subpaths/common/DashboardStepperCard.d.ts",
+      "import": "./dist/subpaths/common/DashboardStepperCard.js"
+    },
     "./common/DesignLanguageAccent": {
       "types": "./dist/subpaths/common/DesignLanguageAccent.d.ts",
       "import": "./dist/subpaths/common/DesignLanguageAccent.js"
