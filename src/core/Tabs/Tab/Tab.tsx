@@ -1,7 +1,7 @@
 import { dataFlag } from '@helpers/data-attributes';
 import { alignItemsCenter, dFlex, gap1, ml1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
-import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
+import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ValueOfAvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -113,6 +113,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
   } = tabConfig || {};
   const isFloating = theme === 'floating';
   const designLanguage = useHasDesignLanguageAttribute();
+  const nativeDisabled = useIsDefaultVanguardLook() && disabled;
   // Floating: the selected tab is a muted inverted + onDark button, the others plain muted buttons
   const floatingLabelColor = selected
     ? 'var(--button-muted-inverted-on-dark-text-color, #263349)'
@@ -210,7 +211,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
 
   return (
     <button
-      tabIndex={selected && !disabled ? 0 : -1}
+      tabIndex={selected && !nativeDisabled ? 0 : -1}
       data-slot={'tab'}
       data-selected={dataFlag(selected)}
       data-variant={theme}
@@ -218,7 +219,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
       {...buttonProps}
       type="button"
       role="tab"
-      disabled={disabled}
+      disabled={nativeDisabled}
       aria-selected={selected}
       className={classNames(
         styles.tab,
