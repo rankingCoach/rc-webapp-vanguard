@@ -18,7 +18,6 @@
 
 [data-vg-table-rendering="modern"] {
   &.container {
-    @include default-look.capture-surrounding-font-metrics;
     @include default-look.frame(var(--vgk-table-frame-border-width, 0), var(--vgk-table-frame-radius, 0));
   }
 
@@ -84,10 +83,12 @@ body:not([data-design-language='shadcn']) {
   }
 
   .table[data-vg-table-rendering="modern"] {
-    font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
-    font-size: var(--vgk-table-text-size, 0.875rem);
-    line-height: var(--vgk-table-text-line-height, 1.25rem);
-    color: var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)));
+    @include default-look.typography(
+      var(--vgk-table-text-size, 0.875rem),
+      var(--vgk-table-text-line-height, 1.25rem),
+      var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif)),
+      var(--fn-fg, var(--dl-fg, light-dark(#263349, #f6f9fc)))
+    );
     --vanguard-table-selection-width: var(--vgk-table-selection-column-width, 40px);
 
     > caption {
