@@ -16,7 +16,6 @@
     "src/common/SplitDialog/SplitDialogHead/SplitDialogHead.module.scss :: body[data-design-language] .close:focus-visible",
     "src/common/SplitDialog/SplitDialogSegment/SplitDialogSegment.module.scss :: .option:focus-visible",
     "src/common/ToggleChip/ToggleChip.module.scss :: body[data-design-language] .chip:focus-visible",
-    "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus",
     "src/common/VerificationPinInput/VerificationPinInput.module.scss :: .input:focus-visible",
     "src/common/VerificationPinInput/VerificationPinInputIMask/VerificationPinInputIMask.module.scss :: .mask:focus-visible",
     "src/core/DateRangePicker/DateRangePicker.scss :: .date-range-picker-dropdown .rdrDay:focus",
