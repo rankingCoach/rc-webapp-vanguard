@@ -1,4 +1,5 @@
 @use '../../primitives/react/ButtonBase/button-base' as base;
+@use '@styles/design-language' as dl;
 
 $picker-font: Roboto, Helvetica, Arial, sans-serif;
 
@@ -11,6 +12,25 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   // The frozen desktop Paper uses the bundled MUI light palette, including in a dark Vanguard canvas.
   background-color: #fff;
   color: rgba(0, 0, 0, 0.87);
+
+  @include dl.design-language {
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+    color: var(--fn-fg, var(--dl-fg));
+
+    :global([data-slot='date-calendar']) {
+      --vg-calendar-text: var(--fn-fg, var(--dl-fg));
+      --vg-calendar-secondary: var(--fn-fg-light, var(--dl-fg-muted));
+      --vg-calendar-disabled: color-mix(in srgb, var(--vg-calendar-secondary) 50%, transparent);
+
+      :global(.MuiIconButton-root) {
+        color: var(--vg-calendar-secondary);
+
+        &:global(.Mui-disabled) {
+          color: var(--vg-calendar-disabled);
+        }
+      }
+    }
+  }
 
   :global(.MuiPickersCalendarHeader-switchViewIcon) {
     font-size: var(--vg-calendar-icon);
