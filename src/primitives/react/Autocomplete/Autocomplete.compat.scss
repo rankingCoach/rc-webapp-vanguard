@@ -200,6 +200,10 @@ $font: Roboto, Helvetica, Arial, sans-serif;
   overflow: auto;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .MuiAutocomplete-paper:where([data-vg-core]) {
+  background-image: var(--Paper-overlay, none);
+}
+
 .MuiAutocomplete-loading:where([data-vg-core]),
 .MuiAutocomplete-noOptions:where([data-vg-core]) {
   color: rgba(0, 0, 0, 0.6);

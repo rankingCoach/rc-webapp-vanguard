@@ -16,6 +16,11 @@
   flex-shrink: 0;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .MuiAppBar-root:where([data-vg-core]) {
+  box-shadow: var(--Paper-shadow, none);
+  background-image: var(--Paper-overlay, none);
+}
+
 .MuiAppBar-root:where([data-vg-core].MuiAppBar-colorPrimary) {
   --AppBar-background: #1976d2;
   --AppBar-color: #fff;

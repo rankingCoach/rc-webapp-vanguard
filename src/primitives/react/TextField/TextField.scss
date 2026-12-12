@@ -588,6 +588,11 @@ label[data-shrink='false'] + .MuiInputBase-formControl .MuiInputBase-input:where
   }
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) .MuiPopover-paper:where([data-vg-core]) {
+  box-shadow: var(--Paper-shadow, none);
+  background-image: var(--Paper-overlay, none);
+}
+
 // MUI List (any own-core MenuList, e.g. DropdownMenu's): emotion's one class, padding variant included. Same
 // specificity as the module skin's `.menu` it used to beat by order (D15: this block is last).
 .MuiList-root:where([data-vg-core]) {
