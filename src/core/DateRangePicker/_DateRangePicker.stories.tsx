@@ -341,3 +341,51 @@ export const DefaultCalendarTypeAndTriggerIcons: Story = {
     expect(hosted).toEqual({ font: 'Georgia, serif', icons: ['rgb(18, 52, 86)', 'rgb(18, 52, 86)'] });
   },
 };
+
+const marchRange = {
+  testId: 'march-range',
+  startDate: new Date(2026, 2, 10, 12),
+  endDate: new Date(2026, 2, 14, 12),
+};
+
+const openMarchRange = async (canvasElement: HTMLElement) => {
+  await browserUserEvent.click(within(canvasElement).getByTestId('march-range-left-reference-container'));
+  return waitFor(() => {
+    const calendar = document.querySelector<HTMLElement>('.date-range-picker-dropdown .rdrCalendarWrapper');
+    expect(calendar?.querySelector('.rdrInRange')).toBeTruthy();
+    return calendar!;
+  });
+};
+
+const inCalendarLooks = async (check: (look: string) => void | Promise<void>) => {
+  const body = document.body;
+  const previous = body.getAttribute('data-design-language');
+  try {
+    for (const [label, look] of [['Classic', null], ['designLanguage', ''], ['default', 'shadcn']] as const) {
+      if (look === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', look);
+      await check(label);
+    }
+  } finally {
+    if (previous === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', previous);
+  }
+};
+
+const dayOf = (day: Element) => Number(day.querySelector('.rdr-day-number-rc-btn')?.textContent);
+
+export const WeekdayLabelsFollowCalendarOrder: Story = {
+  render: () => <DateRangePicker {...marchRange} />,
+  play: async ({ canvasElement }) => {
+    const calendar = await openMarchRange(canvasElement);
+    const weekdays = calendar.querySelector('[data-slot="date-range-weekdays"]')!;
+    const days = [...calendar.querySelectorAll('.rdrDays .rdrDay')];
+    const marchFirst = days.find(day => !day.classList.contains('rdrDayPassive') && dayOf(day) === 1)!;
+    await inCalendarLooks(look => {
+      expect(days.indexOf(marchFirst) % 7, look).toBe(6);
+      expect([...weekdays.children].map(label => label.textContent?.trim()), look).toEqual([
+        'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
+      ]);
+    });
+  },
+};
