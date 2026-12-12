@@ -99,10 +99,21 @@ Pairs resolve by the inherited `color-scheme` (`light-dark()`); channel pairs by
 | `dl.ringDark` | The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark. |
 | `dl.adoStrong` | Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes. |
 
-## Host readers (0)
+## Host readers (11)
 
 | Knob | Read by |
 | --- | --- |
+| `dl.scoreBad` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill. |
+| `dl.scoreBadFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill. |
+| `dl.scoreUnstable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill. |
+| `dl.scoreUnstableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill. |
+| `dl.scoreStable` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill. |
+| `dl.scoreStableFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill. |
+| `dl.scoreGood` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill. |
+| `dl.scoreGoodFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill. |
+| `dl.scoreExcellent` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill. |
+| `dl.scoreExcellentFg` | rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill. |
+| `dl.shellMutedFallback` | rc-webapp html/react/src/components/layout/SideBar/SideBarCollapseControl/SideBarCollapseControl.module.scss:14 reads --dl-shell-muted, which uses this role as its Vanguard fallback. |
 
 ## Fixed by design: Sass rows (0)
 
