@@ -654,6 +654,10 @@
       "types": "./dist/subpaths/common/AccountInsightItem.d.ts",
       "import": "./dist/subpaths/common/AccountInsightItem.js"
     },
+    "./common/Address": {
+      "types": "./dist/subpaths/common/Address.d.ts",
+      "import": "./dist/subpaths/common/Address.js"
+    },
     "./common/AdminOnly": {
       "types": "./dist/subpaths/common/AdminOnly.d.ts",
       "import": "./dist/subpaths/common/AdminOnly.js"
