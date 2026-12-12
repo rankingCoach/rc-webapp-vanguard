@@ -168,12 +168,9 @@ export const Text = (props: TextProps & Omit<React.HTMLAttributes<HTMLElement>, 
   };
   // see-more lengths count displayed characters
   const showSeeMore = !!maxChar && !!textMarkup && textMarkup.text.length > maxChar;
-  // The maxLines overflow marker is never shown less often than in 4.x (review 35 F1): the 4.x rule (source length
-  // over 100), the displayed length over 100, or more explicit lines (br, or newlines with allowNewLines) than maxLines.
-  const explicitLines =
-    (textMarkup?.lineBreaks ?? 0) + (allowNewLines ? (textMarkup?.text.split('\n').length ?? 1) : 1);
-  const showLinesMarker =
-    !!textMarkup && (source.length > 100 || textMarkup.text.length > 100 || explicitLines > (maxLines ?? Infinity));
+  // The maxLines overflow marker keeps the 4.x measure exactly: the length of the string as passed, markup and
+  // entities included (review 35 F1, review 36 F1). 4.x also counted the highlight spans it had inserted.
+  const showLinesMarker = !!textMarkup && source.length > 100;
 
   useMemo(() => {
     if (translate) {
