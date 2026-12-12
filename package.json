@@ -714,6 +714,10 @@
       "types": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.js"
     },
+    "./common/AssistantSettingsPagePlaceholder": {
+      "types": "./dist/subpaths/common/AssistantSettingsPagePlaceholder.d.ts",
+      "import": "./dist/subpaths/common/AssistantSettingsPagePlaceholder.js"
+    },
     "./common/AutomatedRepliesTutorial": {
       "types": "./dist/subpaths/common/AutomatedRepliesTutorial.d.ts",
       "import": "./dist/subpaths/common/AutomatedRepliesTutorial.js"
