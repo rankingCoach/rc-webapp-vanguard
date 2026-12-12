@@ -151,8 +151,9 @@ const cleanTextNodes = (nodes: ChildNode[], parent: Element | null): ChildNode[]
  * Renders a Text markup string as React nodes after the Text cleaner. Tags are matched case-insensitively and parsed
  * with `lowerCaseTags: false`, so `<Link>` placeholders reach the links flow as written. Keys come from position.
  */
-export const markupToReactNode = (markup: string): ReturnType<typeof domToReact> => {
+export const markupToReactNode = (markup: string): ReactNode => {
   const doc = parseDocument(markup, { lowerCaseTags: false });
+  // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
   return domToReact(cleanTextNodes(doc.children, null) as Parameters<typeof domToReact>[0]);
 };
 
