@@ -714,6 +714,10 @@
       "types": "./dist/subpaths/common/AiVisibilityPending.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityPending.js"
     },
+    "./common/AiVisibilitySearchesAndAnswers": {
+      "types": "./dist/subpaths/common/AiVisibilitySearchesAndAnswers.d.ts",
+      "import": "./dist/subpaths/common/AiVisibilitySearchesAndAnswers.js"
+    },
     "./common/AiVisibilityUpsellTriggerSmall": {
       "types": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.d.ts",
       "import": "./dist/subpaths/common/AiVisibilityUpsellTriggerSmall.js"
