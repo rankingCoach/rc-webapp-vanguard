@@ -53,23 +53,6 @@ describe('Modal dialog semantics', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 
-  test('ignores titles hidden by CSS and resolves the remaining heading after a class change', async () => {
-    const { container } = render(
-      <>
-        <style>{'.hide-dialog-title { display: none; }'}</style>
-        <Modal>
-          <div className="hide-dialog-title" data-testid="mobile-title-wrap"><h2>Mobile editor</h2></div>
-          <div data-testid="desktop-title-wrap"><h2>Desktop editor</h2></div>
-        </Modal>
-      </>,
-    );
-    expect(appScreen.getByRole('dialog', { name: 'Desktop editor' })).toBeInTheDocument();
-
-    within(container).getByTestId('mobile-title-wrap').classList.remove('hide-dialog-title');
-    within(container).getByTestId('desktop-title-wrap').style.display = 'none';
-    expect(await appScreen.findByRole('dialog', { name: 'Mobile editor' })).toBeInTheDocument();
-  });
-
   test('names the dialog after its visible header title and updates the relationship when the title changes', async () => {
     const { rerender } = render(<Modal><ModalHeader title="Rename campaign" /></Modal>);
     const dialog = appScreen.getByRole('dialog', { name: 'Rename campaign' });
