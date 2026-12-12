@@ -1,0 +1,23 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+@import "@styles/design-language";
+
+.container {
+  background-color: var(--fn-bg, var(--dl-background, Canvas));
+  gap: $x8;
+}
+
+.cards-layout,
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.cards-layout {
+  @include design-language {
+    @include media("<tablet") {
+      --surface-card-padding: #{$x2};
+    }
+  }
+}
