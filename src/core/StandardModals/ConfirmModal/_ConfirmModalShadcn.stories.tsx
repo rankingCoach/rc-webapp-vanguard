@@ -42,6 +42,7 @@ const checkPaint = async (canvasElement: HTMLElement, dark: boolean) => {
   await waitFor(() => {
     const style = getComputedStyle(action);
     expect(style.outlineWidth).toBe('3px');
+    expect(style.borderTopColor).toBe(dark ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)');
     expect(style.outlineColor).toBe(dark ? 'oklch(0.556 0 0 / 0.5)' : 'oklch(0.708 0 0 / 0.5)');
   });
 
