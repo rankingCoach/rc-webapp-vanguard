@@ -1,6 +1,7 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { classNames } from '@helpers/classNames';
 import { generateColorFromInitials } from '@helpers/color-helpers';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { getNameInitials as getNameInitialsHelper } from '@helpers/string-helpers';
 import { updateImageUrlWithBaseRequest } from '@helpers/update-image-url-with-base-request';
 import { AvatarIconMap, KeyOfAvatarIconMap } from '@vanguard/Avatar/Avatar.enum';
@@ -43,6 +44,7 @@ export const Avatar = (props: AvatarProps) => {
     clearIcon,
   } = props;
   const { icon = '', image } = props;
+  const isDefaultLook = useIsDefaultVanguardLook();
   const SvgName = `${AvatarIconMap[icon]}`;
   const showNotifications = hasNotifications && size !== 'small';
   let { SvgIcon, loading, error } = useDynamicImport(`avatarIcons/listings/${SvgName}.svg`, {
@@ -159,7 +161,7 @@ export const Avatar = (props: AvatarProps) => {
         greyScale ? style.greyScale : undefined,
       )}
       style={{
-        backgroundColor: `var(${bgColorToDisplay})`,
+        backgroundColor: isDefaultLook ? `var(${bgColorToDisplay}, var(--dl-tint))` : `var(${bgColorToDisplay})`,
         width: sizePixels,
         height: sizePixels,
         borderRadius: '50%',
