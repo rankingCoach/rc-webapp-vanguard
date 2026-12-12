@@ -1,0 +1,46 @@
+@import "@styles/spacings";
+
+.form {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .phoneNumbersTitle {
+    padding-bottom: $x1;
+  }
+
+  .inputWithDeleteButton {
+    display: flex;
+    flex-direction: row;
+    gap: $x1;
+
+    .inputField {
+      width: 100%;
+    }
+  }
+
+  .addButtonsContainer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .chatSection {
+    display: flex;
+    gap: $x2;
+    flex-direction: column;
+
+    .whatsappSection {
+      display: flex;
+      flex-direction: column;
+      gap: $x2;
+    }
+  }
+
+  .footerButtons {
+    display: flex;
+    flex-direction: row;
+    margin-top: $x4;
+    justify-content: space-between;
+  }
+}
