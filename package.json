@@ -1258,6 +1258,10 @@
       "types": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.d.ts",
       "import": "./dist/subpaths/common/ReputationReviewBoosterSendInvitationModal.js"
     },
+    "./common/ReputationReviewSourcesList": {
+      "types": "./dist/subpaths/common/ReputationReviewSourcesList.d.ts",
+      "import": "./dist/subpaths/common/ReputationReviewSourcesList.js"
+    },
     "./common/ReputationTopicCard": {
       "types": "./dist/subpaths/common/ReputationTopicCard.d.ts",
       "import": "./dist/subpaths/common/ReputationTopicCard.js"
