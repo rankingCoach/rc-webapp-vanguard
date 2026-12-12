@@ -233,6 +233,18 @@
       }
     },
     {
+      "id": "dropdownMenu.showArrow",
+      "kind": "behaviour",
+      "classic": true,
+      "default": true,
+      "shadcn": false,
+      "description": "Show the DropdownMenu pointer and restore the 20px anchor gap. Without the pointer, the gap is 4px.",
+      "source": {
+        "file": "src/core/DropdownMenu/DropdownMenu.tsx",
+        "match": "useVanguardBehaviour('dropdownMenu.showArrow')"
+      }
+    },
+    {
       "id": "pageSectionRecommended.pictureWidth",
       "kind": "prop",
       "component": "PageSectionRecommended",
@@ -4149,6 +4161,71 @@
         "file": "src/core/LineAlert/LineAlert.module.scss"
       },
       "shadcn": "var(--dl-line)"
+    },
+    {
+      "id": "snackbar.radius",
+      "kind": "token",
+      "var": "--vgk-snackbar-radius",
+      "description": "Corner radius of a plain Snackbar panel. Set 4px for the previous corners.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "18px",
+      "overlayOnly": "Only the default toast appearance reads this token.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "snackbar.fill",
+      "kind": "token",
+      "var": "--vgk-snackbar-fill",
+      "description": "Fallback fill for a plain Snackbar panel, after the host surface. Set #323232 for the previous fill when there is no host surface.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "initial",
+      "overlayOnly": "Only the default toast appearance reads this token.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "snackbar.ink",
+      "kind": "token",
+      "var": "--vgk-snackbar-ink",
+      "description": "Fallback message ink for a plain Snackbar panel, after the host foreground. Set white for the previous ink when there is no host foreground.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "initial",
+      "overlayOnly": "Only the default toast appearance reads this token.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "snackbar.serviceRadius",
+      "kind": "token",
+      "var": "--vgk-snackbar-service-radius",
+      "description": "Corner radius of service toasts. Set var(--vgk-line-alert-radius) to restore the previous LineAlert radius.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "18px",
+      "overlayOnly": "Only the default toast appearance reads this token.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "snackbar.serviceInk",
+      "kind": "token",
+      "var": "--vgk-snackbar-service-ink",
+      "description": "Message ink of service toasts. The default inherits the host foreground. Set initial to restore the severity-specific ink.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "currentColor",
+      "overlayOnly": "Only the default toast appearance reads this token.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
     },
     {
       "id": "lineAlert.radius",
@@ -8257,6 +8334,18 @@
       "shadcn": "var(--dl-fg-muted)"
     },
     {
+      "id": "textarea.editorPaddingBlock",
+      "kind": "token",
+      "var": "--vgk-textarea-editor-padding-block",
+      "description": "Block padding of a standard default-look Textarea without a counter, including its highlights backdrop.",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/_internal/InputBase/InputBase.scss"
+      },
+      "shadcn": "8px"
+    },
+    {
       "id": "textarea.counterClearance",
       "kind": "token",
       "var": "--vgk-textarea-counter-clearance",
@@ -8475,6 +8564,19 @@
       },
       "cobrandVar": "--fn-bg-cta-hov",
       "shadcn": "var(--dl-accent)"
+    },
+    {
+      "id": "radioButton.optionLabelWeight",
+      "kind": "token",
+      "var": "--vgk-radio-button-option-label-weight",
+      "description": "Font weight for unselected standard RadioButtonGroup labels. In the default look, the host medium weight supplies the value when the override is unset.",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "initial",
+      "overlayOnly": "Only default-look standard group labels read this override. The host medium weight is resolved on the label.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
     },
     {
       "id": "radioButton.focusRing",

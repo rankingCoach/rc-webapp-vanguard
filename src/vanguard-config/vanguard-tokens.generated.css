@@ -652,6 +652,11 @@
     --vgk-line-alert-padding: 12px 16px;
     --vgk-line-alert-border-width: 1px;
     --vgk-line-alert-border-color: var(--dl-line);
+    --vgk-snackbar-radius: 18px;
+    --vgk-snackbar-fill: initial;
+    --vgk-snackbar-ink: initial;
+    --vgk-snackbar-service-radius: 18px;
+    --vgk-snackbar-service-ink: currentColor;
     --vgk-line-alert-radius: var(--dl-r-lg);
     --vgk-line-alert-shadow: var(--dl-notice-shadow);
     --vgk-line-alert-circle-padding: 0px;
@@ -903,6 +908,7 @@
     --vgk-field-padding-block: 4px;
     --vgk-field-padding-inline: 12px;
     --vgk-field-placeholder-ink: var(--dl-fg-muted);
+    --vgk-textarea-editor-padding-block: 8px;
     --vgk-pagination-item-size: 2.25rem;
     --vgk-pagination-item-radius: var(--dl-r-md);
     --vgk-pagination-hover-fill: var(--dl-tint);
@@ -918,6 +924,7 @@
     --vgk-radio-button-checked-dot: radial-gradient(circle, currentColor 0 4px, transparent 4px);
     --vgk-radio-button-checked-ink: var(--dl-accent);
     --vgk-radio-button-checked-hover-ink: var(--dl-accent);
+    --vgk-radio-button-option-label-weight: initial;
     --vgk-overlay-surfaces-border-color: var(--dl-line);
     --vgk-popover-radius: var(--dl-r-md);
     --vgk-tooltip-padding: 0.375rem 0.75rem;

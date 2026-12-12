@@ -21,6 +21,7 @@ export type VanguardKnobId =
   | 'flatPage.backLink'
   | 'table.rendering'
   | 'breadcrumbs.separator'
+  | 'dropdownMenu.showArrow'
   | 'pageSectionRecommended.pictureWidth'
   | 'dl.accent'
   | 'dl.fontSans'
@@ -353,6 +354,11 @@ export type VanguardKnobId =
   | 'lineAlert.padding'
   | 'lineAlert.borderWidth'
   | 'lineAlert.borderColor'
+  | 'snackbar.radius'
+  | 'snackbar.fill'
+  | 'snackbar.ink'
+  | 'snackbar.serviceRadius'
+  | 'snackbar.serviceInk'
   | 'lineAlert.radius'
   | 'lineAlert.shadow'
   | 'lineAlert.circlePadding'
@@ -722,6 +728,7 @@ export type VanguardKnobId =
   | 'field.paddingBlock'
   | 'field.paddingInline'
   | 'field.placeholderInk'
+  | 'textarea.editorPaddingBlock'
   | 'textarea.counterClearance'
   | 'textarea.counterInlineInset'
   | 'textarea.counterBlockInset'
@@ -742,6 +749,7 @@ export type VanguardKnobId =
   | 'radioButton.checkedDot'
   | 'radioButton.checkedInk'
   | 'radioButton.checkedHoverInk'
+  | 'radioButton.optionLabelWeight'
   | 'radioButton.focusRing'
   | 'overlaySurfaces.borderColor'
   | 'popover.radius'
@@ -1132,6 +1140,11 @@ export const VANGUARD_TOKEN_KNOBS = {
   'lineAlert.padding': '--vgk-line-alert-padding',
   'lineAlert.borderWidth': '--vgk-line-alert-border-width',
   'lineAlert.borderColor': '--vgk-line-alert-border-color',
+  'snackbar.radius': '--vgk-snackbar-radius',
+  'snackbar.fill': '--vgk-snackbar-fill',
+  'snackbar.ink': '--vgk-snackbar-ink',
+  'snackbar.serviceRadius': '--vgk-snackbar-service-radius',
+  'snackbar.serviceInk': '--vgk-snackbar-service-ink',
   'lineAlert.radius': '--vgk-line-alert-radius',
   'lineAlert.shadow': '--vgk-line-alert-shadow',
   'lineAlert.circlePadding': '--vgk-line-alert-circle-padding',
@@ -1499,6 +1512,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'field.paddingBlock': '--vgk-field-padding-block',
   'field.paddingInline': '--vgk-field-padding-inline',
   'field.placeholderInk': '--vgk-field-placeholder-ink',
+  'textarea.editorPaddingBlock': '--vgk-textarea-editor-padding-block',
   'textarea.counterClearance': '--vgk-textarea-counter-clearance',
   'textarea.counterInlineInset': '--vgk-textarea-counter-inline-inset',
   'textarea.counterBlockInset': '--vgk-textarea-counter-block-inset',
@@ -1519,6 +1533,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'radioButton.checkedDot': '--vgk-radio-button-checked-dot',
   'radioButton.checkedInk': '--vgk-radio-button-checked-ink',
   'radioButton.checkedHoverInk': '--vgk-radio-button-checked-hover-ink',
+  'radioButton.optionLabelWeight': '--vgk-radio-button-option-label-weight',
   'radioButton.focusRing': '--vgk-radio-button-focus-ring',
   'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
   'popover.radius': '--vgk-popover-radius',
@@ -1651,6 +1666,7 @@ export interface VanguardBehaviourKnobs {
   'flatPage.backLink': boolean;
   'table.rendering': 'legacy' | 'modern';
   'breadcrumbs.separator': 'slash' | 'chevron';
+  'dropdownMenu.showArrow': boolean;
   'modal.headerIconCircle': boolean;
   'infoBox.toneGlyphOnly': boolean;
   'confirmModal.dangerSolid': boolean;
@@ -1661,14 +1677,14 @@ export interface VanguardBehaviourKnobs {
 export const VANGUARD_PRESETS = {
   designLanguage: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': true },
   },
   default: {
     components: {},
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': true, 'table.rendering': 'modern', 'breadcrumbs.separator': 'chevron', 'dropdownMenu.showArrow': false, 'modal.headerIconCircle': false, 'infoBox.toneGlyphOnly': true, 'confirmModal.dangerSolid': true, 'datePicker.legacyCaptionFont': false },
   },
   classic: {
     components: { PageSectionRecommended: { pictureWidth: 204 } },
-    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
+    behaviour: { 'button.hoverIconGrow': true, 'flatPage.backLink': false, 'table.rendering': 'legacy', 'breadcrumbs.separator': 'slash', 'dropdownMenu.showArrow': true, 'modal.headerIconCircle': true, 'infoBox.toneGlyphOnly': false, 'confirmModal.dangerSolid': false, 'datePicker.legacyCaptionFont': true },
   },
 } as const;
