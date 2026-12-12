@@ -614,6 +614,9 @@
     --vgk-button-muted-hover-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --vgk-button-muted-backdrop-blur: 0px;
     --vgk-button-primary-shadow: none;
+    --vgk-overlay-surfaces-border-color: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+    --vgk-popover-radius: var(--dl-r-md);
+    --vgk-popover-padding: 16px;
     --vgk-menu-paper-radius: var(--dl-r-md);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
     --vgk-action-bar-radius: var(--dl-r-xl);

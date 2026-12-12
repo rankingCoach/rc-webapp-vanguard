@@ -349,6 +349,9 @@ export type VanguardKnobId =
   | 'button.mutedHoverShadow'
   | 'button.mutedBackdropBlur'
   | 'button.primaryShadow'
+  | 'overlaySurfaces.borderColor'
+  | 'popover.radius'
+  | 'popover.padding'
   | 'menu.paperRadius'
   | 'menu.paperShadow'
   | 'actionBar.bottomInset'
@@ -867,6 +870,9 @@ export const VANGUARD_TOKEN_KNOBS = {
   'button.mutedHoverShadow': '--vgk-button-muted-hover-shadow',
   'button.mutedBackdropBlur': '--vgk-button-muted-backdrop-blur',
   'button.primaryShadow': '--vgk-button-primary-shadow',
+  'overlaySurfaces.borderColor': '--vgk-overlay-surfaces-border-color',
+  'popover.radius': '--vgk-popover-radius',
+  'popover.padding': '--vgk-popover-padding',
   'menu.paperRadius': '--vgk-menu-paper-radius',
   'menu.paperShadow': '--vgk-menu-paper-shadow',
   'actionBar.bottomInset': '--vgk-action-bar-bottom-inset',

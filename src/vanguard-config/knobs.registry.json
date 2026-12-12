@@ -4095,6 +4095,40 @@
       "shadcn": "none"
     },
     {
+      "id": "overlaySurfaces.borderColor",
+      "kind": "token",
+      "var": "--vgk-overlay-surfaces-border-color",
+      "classic": "currentColor",
+      "default": "currentColor",
+      "source": {
+        "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
+      },
+      "shadcn": "oklch(0.922 0 0)",
+      "shadcnDark": "oklch(1 0 0 / 10%)"
+    },
+    {
+      "id": "popover.radius",
+      "kind": "token",
+      "var": "--vgk-popover-radius",
+      "classic": "4px",
+      "default": "4px",
+      "source": {
+        "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
+      },
+      "shadcn": "var(--dl-r-md)"
+    },
+    {
+      "id": "popover.padding",
+      "kind": "token",
+      "var": "--vgk-popover-padding",
+      "classic": "8px 16px",
+      "default": "8px 16px",
+      "source": {
+        "file": "src/core/Popover/PopoverPopper/PopoverPopper.scss"
+      },
+      "shadcn": "16px"
+    },
+    {
       "id": "menu.paperRadius",
       "kind": "token",
       "var": "--vgk-menu-paper-radius",
