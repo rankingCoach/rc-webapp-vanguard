@@ -7,7 +7,7 @@ import { useThemeDefaultProps } from '../_internal/theme-default-props';
 import { dropIgnoredMuiProps } from '../_internal/warn-ignored-mui-props';
 import { ComponentContainer } from '../ComponentContainer/ComponentContainer';
 
-type Props = {} & AppBarProps;
+type Props = Omit<AppBarProps, 'component'>;
 
 /**
  * Props the own AppBar models (rc-webapp's Navbar: ref, className, position, style). MUI out (2026-11-29): any other

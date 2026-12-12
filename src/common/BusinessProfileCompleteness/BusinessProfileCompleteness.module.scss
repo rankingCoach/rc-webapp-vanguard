@@ -1,0 +1,57 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  height: 100%;
+}
+
+.score {
+  padding: 20px;
+}
+
+.bgRed {
+  background: linear-gradient(
+      147deg,
+      var(--fn-bg) 0%,
+      var(--fn-bg) 25%,
+      rgba(var(--sc-charts-03-rgb), 0.1) 70%,
+      rgba(var(--sc-charts-03-rgb), 0.1) 100%
+    ),
+    var(--fn-bg);
+}
+
+.bgYellow {
+  background: linear-gradient(
+      147deg,
+      var(--fn-bg) 0%,
+      var(--fn-bg) 25%,
+      rgba(var(--sc-charts-04-rgb), 0.1) 70%,
+      rgba(var(--sc-charts-04-rgb), 0.1) 100%
+    ),
+    var(--fn-bg);
+}
+
+.bgBlue {
+  background: linear-gradient(
+      147deg,
+      var(--fn-bg) 0%,
+      var(--fn-bg) 25%,
+      rgba(var(--sc-charts-01-rgb), 0.1) 70%,
+      rgba(var(--sc-charts-01-rgb), 0.1) 100%
+    ),
+    var(--fn-bg);
+}
+
+.bgGreen {
+  background: linear-gradient(
+      147deg,
+      var(--fn-bg) 0%,
+      var(--fn-bg) 25%,
+      rgba(var(--sc-charts-02-rgb), 0.1) 70%,
+      rgba(var(--sc-charts-02-rgb), 0.1) 100%
+    ),
+    var(--fn-bg);
+}

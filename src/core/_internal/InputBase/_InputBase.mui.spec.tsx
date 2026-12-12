@@ -571,16 +571,13 @@ describe('InputBase: textFieldProps legacy keys reach the DOM', () => {
     expect(screen.getByRole('textbox', { name: 'Custom name' })).toBe(input);
   });
 
-  test('[bug-lock] inputProps.onScroll from the consumer is replaced by InputBase', () => {
-    // Baseline characterization: not a promised contract.
-    // CURRENT BEHAVIOUR (suspected bug): InputBase always overwrites inputProps.onScroll.
+  test('inputProps.onScroll runs alongside InputBase scroll sync', () => {
     const onScroll = vi.fn();
     const { container } = renderBase({ highlightUrl: true, textFieldProps: { inputProps: { onScroll } } });
     const input = getInput(container);
     setScroll(input, 3);
     fireEvent.scroll(input);
-    expect(onScroll).not.toHaveBeenCalled();
-    // InputBase's own scroll sync ran instead
+    expect(onScroll).toHaveBeenCalledTimes(1);
     expect(highlights(container).style.transform).toBe('translate(0px, -3px)');
   });
 
@@ -652,21 +649,18 @@ describe('InputBase: textFieldProps legacy keys reach the DOM', () => {
     warn.mockRestore();
   });
 
-  test('[bug-lock] SelectProps.MenuProps reaches the menu, but replaces InputBase SelectProps entirely', async () => {
-    // Baseline characterization: not a promised contract.
-    // CURRENT BEHAVIOUR (suspected bug): textFieldProps is spread after the internal SelectProps, so a
-    // consumer SelectProps drops renderValue/onOpen/onClose, the paper height cap and the
-    // OverlayStackingService registration (menu falls back to MUI's static modal z-index 1300).
+  test('SelectProps and legacy MenuProps preserve rendering, menu sizing and overlay stacking', async () => {
     const user = userEvent.setup();
     const onOpen = vi.fn();
     const onClose = vi.fn();
+    const menuOnClose = vi.fn();
     renderBase({
       select: true,
       label: 'Pick',
       value: 'a',
       selectRenderValue: (key: string) => `rendered:${key}`,
       textFieldProps: {
-        SelectProps: { onOpen, onClose, MenuProps: { PaperProps: { 'data-testid': 'menu-paper' } as any } },
+        SelectProps: { onOpen, onClose, MenuProps: { onClose: menuOnClose, PaperProps: { 'data-testid': 'menu-paper' } as any } },
       },
       children: [
         <MenuItem key="a" value="a">
@@ -675,16 +669,16 @@ describe('InputBase: textFieldProps legacy keys reach the DOM', () => {
       ],
     });
     const combo = screen.getByRole('combobox');
-    // selectRenderValue is lost: MUI renders the MenuItem children
-    expect(combo.textContent).toBe('A');
+    expect(combo.textContent).toBe('rendered:a');
     await user.click(combo);
     const paper = await screen.findByTestId('menu-paper');
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(paper.style.maxHeight).toBe('');
-    expect(getComputedStyle(paper.closest('.MuiMenu-root') as HTMLElement).zIndex).toBe('1300');
-    expect(nextOverlayZ()).toBe(OVERLAY_BASE_Z_INDEX + 1);
+    expect(paper.style.maxHeight).toBe('252px');
+    expect(getComputedStyle(paper.closest('.MuiMenu-root') as HTMLElement).zIndex).toBe(String(OVERLAY_BASE_Z_INDEX + 1));
+    expect(nextOverlayZ()).toBe(OVERLAY_BASE_Z_INDEX + 2);
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(menuOnClose).toHaveBeenCalledTimes(1);
   });
 
   test('textFieldProps variant=filled is ignored since the MUI removal: the outlined field stays and warns', () => {
@@ -755,6 +749,32 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
   });
 
   describe('inputProps', () => {
+    test('modern input slot functions preserve legacy attributes, adornments and scroll handlers', () => {
+      const legacyScroll = vi.fn();
+      const slotScroll = vi.fn();
+      const { container } = renderBase({
+        highlightUrl: true,
+        textFieldProps: {
+          InputProps: { readOnly: true },
+          inputProps: { inputMode: 'numeric', onScroll: legacyScroll },
+          slotProps: {
+            input: () => ({ startAdornment: <span data-testid="slot-adornment">S</span> }),
+            htmlInput: () => ({ maxLength: 4, onScroll: slotScroll }),
+          },
+        },
+      });
+      const input = getInput(container);
+      expect(input.readOnly).toBe(true);
+      expect(input).toHaveAttribute('inputmode', 'numeric');
+      expect(input).toHaveAttribute('maxlength', '4');
+      expect(screen.getByTestId('slot-adornment').nextElementSibling).toBe(input);
+      setScroll(input, 9);
+      fireEvent.scroll(input);
+      expect(legacyScroll).toHaveBeenCalledTimes(1);
+      expect(slotScroll).toHaveBeenCalledTimes(1);
+      expect(highlights(container).style.transform).toBe('translate(0px, -9px)');
+    });
+
     test('textFieldProps.inputProps keys land on the input AND InputBase keeps its scroll sync', () => {
       const { container } = renderBase({
         highlightUrl: true,
@@ -834,9 +854,7 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
   });
 
   describe('event handlers', () => {
-    test('[bug-lock] textFieldProps.onChange replaces InputBase onChange: vanguard onChange, counter and formconfig dispatch are lost', async () => {
-      // Baseline characterization: not a promised contract.
-      // CURRENT BEHAVIOUR (suspected bug): `{...textFieldProps}` is spread after `onChange={onChangeFn}`.
+    test('textFieldProps.onChange runs alongside the field callback, counter and form dispatch', async () => {
       const user = userEvent.setup();
       const vanguardOnChange = vi.fn();
       const seen: string[] = [];
@@ -851,13 +869,12 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
       });
       await user.type(getInput(container), 'ab');
       expect(seen).toEqual(['a', 'ab']);
-      expect(vanguardOnChange).not.toHaveBeenCalled();
-      expect(formconfig.setStateValue).not.toHaveBeenCalled();
-      expect(container.querySelector('.vanguard-input-counter')?.textContent).toBe('0');
+      expect(vanguardOnChange).toHaveBeenCalledTimes(2);
+      expect(formconfig.setStateValue).toHaveBeenLastCalledWith('ab');
+      expect(container.querySelector('.vanguard-input-counter')?.textContent).toBe('2');
     });
 
-    test('[bug-lock] textFieldProps.InputProps.onChange replaces both the TextField and the vanguard onChange', async () => {
-      // Baseline characterization: not a promised contract.
+    test('InputProps.onChange runs alongside the TextField and Vanguard callbacks', async () => {
       const user = userEvent.setup();
       const vanguardOnChange = vi.fn();
       const tfpOnChange = vi.fn();
@@ -868,8 +885,8 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
       });
       await user.type(getInput(container), 'x');
       expect(inputPropsOnChange).toHaveBeenCalledTimes(1);
-      expect(tfpOnChange).not.toHaveBeenCalled();
-      expect(vanguardOnChange).not.toHaveBeenCalled();
+      expect(tfpOnChange).toHaveBeenCalledTimes(1);
+      expect(vanguardOnChange).toHaveBeenCalledTimes(1);
     });
 
     test('textFieldProps.inputProps.onChange runs first, then the vanguard onChange, with the same event', async () => {
@@ -890,8 +907,7 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
       expect(events[0]).toBe(events[1]);
     });
 
-    test('[bug-lock] textFieldProps.onFocus / onBlur replace the vanguard onFocus / onBlur', async () => {
-      // Baseline characterization: not a promised contract.
+    test('textFieldProps.onFocus and onBlur also run the Vanguard callbacks', async () => {
       const user = userEvent.setup();
       const vg = { onFocus: vi.fn(), onBlur: vi.fn() };
       const tfp = { onFocus: vi.fn(), onBlur: vi.fn() };
@@ -901,12 +917,11 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
       expect(tfp.onFocus).toHaveBeenCalledTimes(1);
       expect(tfp.onBlur).toHaveBeenCalledTimes(1);
       expect(tfp.onFocus.mock.calls[0][0].target).toBe(getInput(container));
-      expect(vg.onFocus).not.toHaveBeenCalled();
-      expect(vg.onBlur).not.toHaveBeenCalled();
+      expect(vg.onFocus).toHaveBeenCalledTimes(1);
+      expect(vg.onBlur).toHaveBeenCalledTimes(1);
     });
 
-    test('[bug-lock] textFieldProps.onKeyDown replaces InputBase keydown: Enter and "e" are no longer blocked', () => {
-      // Baseline characterization: not a promised contract.
+    test('textFieldProps.onKeyDown runs alongside the InputBase keyboard guards', () => {
       const vgKeyDown = vi.fn();
       const tfpKeyDown = vi.fn();
       const { container } = renderBase({
@@ -916,11 +931,11 @@ describe('InputBase: textFieldProps precedence vs InputBase defaults', () => {
         textFieldProps: { onKeyDown: tfpKeyDown },
       });
       const input = getInput(container);
-      expect(fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })).toBe(true);
-      expect(fireEvent.keyDown(input, { key: 'e' })).toBe(true);
+      expect(fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' })).toBe(false);
+      expect(fireEvent.keyDown(input, { key: 'e' })).toBe(false);
       expect(tfpKeyDown).toHaveBeenCalledTimes(2);
       expect(tfpKeyDown.mock.calls[0][0].key).toBe('Enter');
-      expect(vgKeyDown).not.toHaveBeenCalled();
+      expect(vgKeyDown).toHaveBeenCalledTimes(2);
     });
 
     test('without textFieldProps handlers InputBase keydown still blocks Enter and "e" (reference)', () => {

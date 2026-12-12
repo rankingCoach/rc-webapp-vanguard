@@ -1,0 +1,88 @@
+@import "@styles/spacings";
+
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 32px;
+  width: 100%;
+}
+
+.unrankedContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $x1;
+}
+
+.hr {
+  width: 100%;
+  height: 1px;
+  background-color: var(--fn-brd-gl);
+}
+
+.rankingContainer {
+  :global(.rc-text) {
+    :global(#rank_badge) {
+      font-weight: bold;
+      position: relative;
+      width: 32px;
+      height: 32px;
+      display: inline-block;
+      margin-left: 4px;
+      margin-right: 4px;
+      z-index: 0;
+
+      &:after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        border: 2px solid var(--fn-bg-var);
+        background: var(--fn-brd-gl);
+        border-radius: 50%;
+        width: 32px;
+        height: 32px;
+        left: 0;
+        top: -2px;
+      }
+
+      &:before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 60% 20% -20%;
+        background: var(--fn-bg-hov-n-gl);
+        clip-path: polygon(0% 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+      }
+    }
+  }
+
+  &.goldenRank {
+    :global(.rc-text) {
+      :global(#rank_badge) {
+        color: light-dark(var(--fn-fg, CanvasText), var(--fn-bg, Canvas));
+        &:after {
+          border: 2px solid var(--a2400);
+          background: var(--a2500);
+        }
+
+        &:before {
+          background: var(--w400);
+        }
+      }
+    }
+  }
+}

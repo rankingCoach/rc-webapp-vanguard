@@ -2,8 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased
+## Unreleased (5.0)
 
+
+### ⚠ BREAKING CHANGES
+
+* **exports:** the `./dist/*` wildcard export is removed (G5). The resolvable paths are now the root, the named subpaths
+(`@rankingcoach/vanguard/<Dir>`, `/common/<Name>`, `/helpers`, `/hooks`, `/config`, `/_internal`), the shipped CSS
+modules, `./style.css` and `./package.json`. Deep imports of built chunks or declarations
+(`@rankingcoach/vanguard/dist/index-Button.js`, `…/dist/types/core/…`) no longer resolve. Run
+`vanguard-codemod subpath-imports <dir> --write`: it moves deep declaration imports to their subpath by source path and
+name, and reports every deep specifier it cannot move (chunk imports, dynamic imports, ambient `declare module`).
+AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/*`.
+* **Breaking props:** AppBar, Toolbar and MenuItem drop the previously ignored `component` prop from their public types. Remove explicit `component` attributes from these callers.
 * Removed unused design-language tokens `--dl-data-alt-strong` and `--dl-tint-press`.
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)

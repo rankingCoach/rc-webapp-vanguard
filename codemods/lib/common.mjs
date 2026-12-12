@@ -114,7 +114,7 @@ export const formatReport = (report, root, { list = true } = {}) => {
 };
 
 /** Runs `transform(file, text, report)` over files; writes only when `write` is true. */
-export const runOnFiles = (files, transform, report, { write = false } = {}) => {
+export const runOnFiles = (files, transform, report, { write = false, onWrite } = {}) => {
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
     report.files += 1;
@@ -130,7 +130,10 @@ export const runOnFiles = (files, transform, report, { write = false } = {}) => 
     }
     if (next !== text) {
       report.filesChanged += 1;
-      if (write) fs.writeFileSync(file, next);
+      if (write) {
+        fs.writeFileSync(file, next);
+        onWrite?.(file);
+      }
     }
   }
   return report;

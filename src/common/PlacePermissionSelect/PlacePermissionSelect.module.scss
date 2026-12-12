@@ -1,0 +1,73 @@
+@import "@styles/spacings";
+
+// 32 px, white inside the tile it stands in (SWP-88 "Place row"); the menu opens below.
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: $x4;
+  padding: 0 $x1_5;
+  border: 0;
+  border-radius: var(--dl-ctl-radius, #{$x2});
+  color: var(--fn-fg, var(--dl-fg, CanvasText));
+  text-align: left;
+  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+    box-shadow: 0 0 0 1px var(--fn-divider-gl, var(--dl-line, GrayText));
+  }
+
+  &:focus-visible,
+  &[aria-expanded="true"] {
+    outline: none;
+    box-shadow: var(--dl-ring, 0 0 0 2px var(--fn-fg-cta, LinkText));
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--fn-fg-light, var(--dl-fg-muted, CanvasText));
+}
+
+.saved {
+  display: inline-flex;
+  flex: none;
+  color: var(--dl-ok-fg, var(--s500, CanvasText));
+}
+
+.spinner {
+  flex: none;
+  box-sizing: border-box;
+  width: $x1_75;
+  height: $x1_75;
+  border: 2px solid var(--fn-divider-gl, var(--dl-line, GrayText));
+  border-top-color: var(--dl-accent, var(--p500, LinkText));
+  border-radius: 50%;
+  animation: place-permission-spin 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes place-permission-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

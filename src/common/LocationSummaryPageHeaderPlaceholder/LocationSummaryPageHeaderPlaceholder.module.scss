@@ -1,0 +1,92 @@
+@import '@styles/media-mixins';
+@import '@styles/spacings';
+$info-on-cover-logo-size: 16 * $x1;
+$info-on-cover-logo-hang: $x5;
+$info-on-cover-logo-hang-mobile: $x8 + $x2;
+$info-on-cover-radius: $x2;
+
+.headerPlaceholder {
+  border-top-left-radius: $x1;
+  border-top-right-radius: $x1;
+  overflow: hidden;
+  background: var(--fn-bg-surface, var(--dl-surface, Canvas));
+  padding-bottom: 32px;
+}
+
+.tall {
+  .cover {
+    height: 320px;
+  }
+}
+
+.short {
+  .cover {
+    height: 200px;
+  }
+}
+
+.title, .subtitle {
+  margin-left: $x5;
+  margin-right: $x5;
+  margin-top: $x2;
+
+  @include media('<mobile') {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+.title {
+  height: 30px;
+  width: 50%;
+  @include media('<mobile') {
+    width: 80%;
+  }
+}
+
+.subtitle {
+  height: $x1_5;
+  width: 20%;
+  margin-top: $x1;
+
+  @include media('<mobile') {
+    width: 60%;
+  }
+}
+
+// Layout `infoOnCover`: the same card, cover and hanging logo as the loaded header (cover height set inline from props).
+.infoOnCoverRoot {
+  padding-bottom: $info-on-cover-logo-hang;
+
+  @include media('<mobile') {
+    padding-bottom: $info-on-cover-logo-hang-mobile;
+  }
+}
+
+.infoOnCoverCard {
+  position: relative;
+}
+
+.infoOnCoverCover {
+  overflow: hidden;
+  border-radius: $info-on-cover-radius;
+}
+
+// Where LocationSummaryPageHeaderCoverInfo puts the logo, hanging below the cover: at its padding-left on desktop,
+// centered on mobile.
+.infoOnCoverLogo {
+  position: absolute;
+  left: $x5;
+  bottom: -$info-on-cover-logo-hang;
+  overflow: hidden;
+  width: $info-on-cover-logo-size;
+  height: $info-on-cover-logo-size;
+  border: $x0_25 solid var(--fn-bg-surface, var(--dl-surface, Canvas));
+  border-radius: $x1;
+
+  @include media('<mobile') {
+    left: 50%;
+    bottom: -$info-on-cover-logo-hang-mobile;
+    transform: translateX(-50%);
+  }
+}

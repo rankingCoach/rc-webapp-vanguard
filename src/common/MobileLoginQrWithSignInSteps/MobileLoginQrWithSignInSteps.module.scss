@@ -1,0 +1,60 @@
+@import "@styles/spacings";
+
+// The row width under which the code and its steps no longer fit beside each other: code + gap + the steps' own
+// measure, 20 * $x1 + $x3 + 36ch ≈ 160 + 24 + 288 = 472px. (Written out: `ch` is a font-relative unit SCSS cannot add
+// to the rest.)
+$scan-row-stack-below: 59 * $x1;
+
+// Measured by the row's own width, not the window's: the settings page column and the invite modal's offer column are
+// far apart at the same window width, and how much room the row has is all that decides whether the pair fits.
+.container {
+  container-type: inline-size;
+  // Size containment gives the element no width of its own; it takes the column's.
+  width: 100%;
+}
+
+// The steps belong to the code, not to the phone beside them, so they sit right next to it: the code's column is no
+// wider than the code itself and the gap is the one between the two parts of one instruction.
+.scanRow {
+  display: flex;
+  align-items: flex-start;
+  gap: $x3;
+}
+
+// Capped at the code's own width: its caption and countdown wrap under the code instead of widening the column and
+// pushing the steps away from what they describe.
+.qrPanel {
+  --mobile-login-qr-size: #{20 * $x1};
+  max-width: var(--mobile-login-qr-size);
+  overflow-wrap: anywhere;
+}
+
+// The steps' own measure; the code's caption wraps, the steps keep a readable line beside it.
+.steps {
+  --mobile-app-step-list-gap: #{$x2};
+  min-width: 0;
+  max-width: 36ch;
+}
+
+// Stacked, the code is a 160px block on a column with nothing beside it, so it centres rather than hugging the edge;
+// the steps keep the column's left edge, so the list still reads as a list. With nothing beside it, the caption no
+// longer needs the code's width: it gets the steps' measure, centred under the code, instead of a 160px column of
+// short lines.
+@container (width < #{$scan-row-stack-below}) {
+  .scanRow {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  // Two classes, so the override wins over the panel's own `align-items` whichever stylesheet loads last.
+  .scanRow .qrPanel {
+    max-width: 36ch;
+    align-items: center;
+    text-align: center;
+    overflow-wrap: normal;
+  }
+
+  .steps {
+    align-self: stretch;
+  }
+}

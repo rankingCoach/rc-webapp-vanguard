@@ -1,0 +1,32 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.ai-visibility-loading {
+  display: flex;
+  flex-direction: column;
+  padding-top: $x3;
+  gap: $x4;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $x2;
+}
+
+.categories-grid {
+  display: grid;
+  gap: $x2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include media("<tablet") {
+    grid-template-columns: 1fr;
+  }
+}
+
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: $x2;
+  width: 100%;
+}

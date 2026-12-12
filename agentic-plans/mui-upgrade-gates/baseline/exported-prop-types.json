@@ -31,6 +31,24 @@
       ]
     },
     "removedProps": {
+      "AppBar": [
+        {
+          "prop": "component",
+          "reason": "G11 (5.0): the own AppBar already ignores MUI root overrides"
+        }
+      ],
+      "Toolbar": [
+        {
+          "prop": "component",
+          "reason": "G11 (5.0): the own Toolbar already ignores MUI root overrides"
+        }
+      ],
+      "MenuItem": [
+        {
+          "prop": "component",
+          "reason": "G11 (5.0): the own MenuItem already ignores MUI root overrides"
+        }
+      ],
       "Menu": [
         {
           "prop": "onClose",

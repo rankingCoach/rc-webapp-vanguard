@@ -74,9 +74,10 @@ describe('AppBar / Toolbar own core equal MUI', () => {
     expect(own.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(true);
     expect(own.container.querySelector('.MuiToolbar-root')?.hasAttribute('data-vg-core')).toBe(true);
     own.unmount();
+    const legacyToolbarProps = { component: 'nav' };
     const mui = render(
       <AppBar sx={{ zIndex: 5 }}>
-        <Toolbar component="nav">{'Nav'}</Toolbar>
+        <Toolbar {...legacyToolbarProps}>{'Nav'}</Toolbar>
       </AppBar>,
     );
     expect(mui.container.querySelector('header')?.hasAttribute('data-vg-core')).toBe(true);

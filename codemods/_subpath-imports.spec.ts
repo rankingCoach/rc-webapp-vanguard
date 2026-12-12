@@ -114,6 +114,23 @@ describe('subpath-imports: transform (input → output)', () => {
     expect(report.skipped.map((s: { reason: string }) => s.reason)).toEqual(['deep-dist-import']);
   });
 
+  // G5 (exports closed): every remaining deep dist specifier is rewritten or reported, never silently left.
+  it('reports deep dist chunk imports, re-exports, dynamic imports and ambient module declarations', () => {
+    const input = [
+      `import { Button } from '@rankingcoach/vanguard/dist/index-Button.js';`,
+      `export { Text } from 'vanguard/dist/types/core/Text/Text';`,
+      `const m = import('vanguard/dist/index-Modal.js');`,
+      `declare module 'vanguard/dist/index-OverlayStackingService.js' {}`,
+    ].join('\n');
+    const { output, report } = run(input);
+    expect(output).toBe(input.replace(`export { Text } from 'vanguard/dist/types/core/Text/Text';`, `export { Text } from '@rankingcoach/vanguard/Text';`));
+    expect(report.skipped.map((s: { reason: string }) => s.reason)).toEqual([
+      'deep-dist-import',
+      'deep-dist-import',
+      'deep-dist-declaration',
+    ]);
+  });
+
   it('honours --to', () => {
     expect(run(`import { Text } from 'vanguard';`, { to: 'vanguard' }).output).toBe(
       `import { Text } from 'vanguard/Text';`,
