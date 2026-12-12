@@ -112,7 +112,7 @@ export const HostlessSheetTitle: Story = {
         title: [heading.fontSize, heading.lineHeight, heading.fontWeight, heading.fontFamily],
         description: [copy.fontSize, copy.lineHeight, copy.color],
         gap: getComputedStyle(header).gap,
-        padding: getComputedStyle(header.parentElement!).padding,
+        padding: getComputedStyle(header.parentElement!.parentElement!).padding,
       };
     };
     const observed = readPresetStyles(read);
@@ -123,5 +123,35 @@ export const HostlessSheetTitle: Story = {
     });
     expect(observed.shadcnLight).toEqual(expected('oklch(0.556 0 0)'));
     expect(observed.shadcnDark).toEqual(expected('oklch(0.708 0 0)'));
+  },
+};
+
+export const SheetHeaderInset: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <Drawer open variant="temporary" showCloseButton title="Sheet inset">
+      Settings
+    </Drawer>
+  ),
+  play: async () => {
+    const title = await within(document.body).findByRole('heading', { name: 'Sheet inset' });
+    const inner = title.closest('[data-slot="header"]')!.parentElement!;
+    const header = inner.parentElement!;
+    const close = within(header).getByRole('button');
+    const read = () => {
+      const edges = header.getBoundingClientRect();
+      return {
+        padding: getComputedStyle(header).padding,
+        titlePadding: getComputedStyle(inner).padding,
+        titleInset: Math.round(title.getBoundingClientRect().left - edges.left),
+        closeInset: Math.round(edges.right - close.getBoundingClientRect().right),
+      };
+    };
+    const observed = readPresetStyles(read);
+    expect(observed.designLanguageLight.padding).toBe('0px');
+    expect(observed.designLanguageDark).toEqual(observed.designLanguageLight);
+    const inset = { padding: '16px', titlePadding: '0px', titleInset: 16, closeInset: 16 };
+    expect(observed.shadcnLight).toEqual(inset);
+    expect(observed.shadcnDark).toEqual(inset);
   },
 };

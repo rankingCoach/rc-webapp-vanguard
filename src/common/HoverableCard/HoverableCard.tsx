@@ -70,7 +70,7 @@ export const HoverableCard = (props: HoverableCardProps) => {
   const {
     className,
     title,
-    titleWeight = FontWeights.regular,
+    titleWeight,
     subtitles,
     onClick,
     children,
@@ -117,7 +117,12 @@ export const HoverableCard = (props: HoverableCardProps) => {
     >
       <div data-slot={'hoverable-card-header'} className={styles.header}>
         <div>
-          <Text className={styles.title} testId={'title'} fontWeight={titleWeight} replacements={replacements}>
+          <Text
+            className={classNames(styles.title, titleWeight === undefined && styles.defaultTitleWeight)}
+            testId={'title'}
+            fontWeight={titleWeight ?? FontWeights.regular}
+            replacements={replacements}
+          >
             {title}
           </Text>
 

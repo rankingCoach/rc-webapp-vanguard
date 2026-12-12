@@ -60,3 +60,13 @@
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) .chip {
+  [data-slot="chip-label"] {
+    padding-inline: var(--vgk-chip-label-inline-padding, 8px);
+  }
+
+  &[data-variant="filled"] {
+    border: 1px solid transparent;
+  }
+}

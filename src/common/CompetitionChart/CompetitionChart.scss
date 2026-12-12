@@ -1,0 +1,18 @@
+.competition-chart-container {
+  padding-left: 8px;
+  padding-right: 8px;
+  position: relative;
+}
+
+.competition-chart-apexchart {
+  padding-top: 120px;
+  position: relative;
+}
+
+
+.competition-chart-apexchart {
+  .apexcharts-xaxis-annotations,
+  .apexcharts-marker[default-marker-size="5"] {
+    display: none;
+  }
+}

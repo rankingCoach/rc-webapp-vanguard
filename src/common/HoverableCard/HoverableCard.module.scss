@@ -141,5 +141,14 @@
         background-color: var(--fn-bg, var(--dl-surface));
         color: var(--fn-fg, var(--dl-fg));
         box-shadow: var(--dl-sh-card);
+
+        .title {
+            font-size: var(--vgk-card-surfaces-title-size, 16px);
+            line-height: var(--vgk-card-surfaces-title-line-height, 16px);
+
+            &.default-title-weight {
+                font-weight: var(--theme-weight-bold, var(--vgk-card-surfaces-title-weight, 600)) !important;
+            }
+        }
     }
 }

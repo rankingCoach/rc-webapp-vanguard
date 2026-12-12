@@ -1,0 +1,61 @@
+.container {
+  position: relative;
+}
+
+.grid {
+  position: absolute;
+  bottom: 32px;
+  width: 0;
+  height: 128px;
+  border: 1px dashed var(--n300, GrayText);
+  opacity: 0.6;
+  transform: translateX(-50%);
+}
+
+.gridMobile {
+  position: absolute;
+  width: 128px;
+  height: 0;
+  border: 1px dashed var(--n300, GrayText);
+  opacity: 0.6;
+}
+
+.star, .mobile-star {
+  display: flex;
+  align-items: flex-start;
+}
+
+
+.container {
+  .point {
+    position: absolute;
+
+    .star {
+      transform: translateX(-50%);
+    }
+
+    .mobile-star {
+      transform: translateX(100px);
+    }
+
+    &:first-child {
+      .star {
+        transform: translateX(-25%);
+      }
+
+      .mobile-star {
+        transform: translateX(100px);
+      }
+    }
+
+    &:last-child {
+      .star {
+        transform: translateX(-65%);
+      }
+
+      .mobile-star {
+        transform: translateX(100px);
+      }
+    }
+  }
+}

@@ -50,6 +50,13 @@
     &:not(.noPadding) {
       padding: var(--vgk-dashboard-card-padding, 16px 24px 24px 24px);
     }
+
+    .title > :global([data-slot='text']):first-child {
+      font-size: var(--vgk-card-surfaces-title-size, 16px);
+      line-height: var(--vgk-card-surfaces-title-line-height, 16px);
+      // The title passes a fontWeight prop to Text for the legacy looks.
+      font-weight: var(--theme-weight-bold, var(--vgk-card-surfaces-title-weight, 600)) !important;
+    }
   }
 }
 
