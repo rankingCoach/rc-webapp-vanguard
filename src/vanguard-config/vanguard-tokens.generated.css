@@ -528,6 +528,18 @@
     --vgk-button-letter-spacing: normal;
     --vgk-button-focus-ring-width: 3px;
     --vgk-button-focus-ring-offset: 0px;
+    --vgk-text-paragraph-font-size: 14px;
+    --vgk-text-paragraph-line-height: 20px;
+    --vgk-text-help-font-size: 14px;
+    --vgk-text-help-line-height: 20px;
+    --vgk-text-help-tight-line-height: 20px;
+    --vgk-text-body-regular-weight: 400;
+    --vgk-text-body-medium-weight: 500;
+    --vgk-text-body-bold-weight: 600;
+    --vgk-text-heading-regular-weight: 400;
+    --vgk-text-heading-medium-weight: 500;
+    --vgk-text-heading-bold-weight: 600;
+    --vgk-text-heading-default-weight: 600;
     --dl-accent: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
     --dl-font-sans: ui-sans-serif, system-ui, sans-serif;
     --dl-fg: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));

@@ -195,6 +195,152 @@
       }
     },
     {
+      "id": "text.paragraphFontSize",
+      "kind": "token",
+      "var": "--vgk-text-paragraph-font-size",
+      "cobrand": "shape",
+      "classic": "#{$x2}",
+      "default": "#{$x2}",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "14px"
+    },
+    {
+      "id": "text.paragraphLineHeight",
+      "kind": "token",
+      "var": "--vgk-text-paragraph-line-height",
+      "cobrand": "shape",
+      "classic": "calc(#{$x4} - #{$x0_5})",
+      "default": "calc(#{$x4} - #{$x0_5})",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "text.helpFontSize",
+      "kind": "token",
+      "var": "--vgk-text-help-font-size",
+      "cobrand": "shape",
+      "classic": "#{$x1_75}",
+      "default": "#{$x1_75}",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "14px"
+    },
+    {
+      "id": "text.helpLineHeight",
+      "kind": "token",
+      "var": "--vgk-text-help-line-height",
+      "cobrand": "shape",
+      "classic": "#{$x3}",
+      "default": "#{$x3}",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "text.helpTightLineHeight",
+      "kind": "token",
+      "var": "--vgk-text-help-tight-line-height",
+      "cobrand": "shape",
+      "classic": "#{$x2}",
+      "default": "#{$x2}",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "20px"
+    },
+    {
+      "id": "text.bodyRegularWeight",
+      "kind": "token",
+      "var": "--vgk-text-body-regular-weight",
+      "cobrand": "shape",
+      "classic": "normal",
+      "default": "normal",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "400"
+    },
+    {
+      "id": "text.bodyMediumWeight",
+      "kind": "token",
+      "var": "--vgk-text-body-medium-weight",
+      "cobrand": "shape",
+      "classic": "500",
+      "default": "500",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "500"
+    },
+    {
+      "id": "text.bodyBoldWeight",
+      "kind": "token",
+      "var": "--vgk-text-body-bold-weight",
+      "cobrand": "shape",
+      "classic": "bold",
+      "default": "bold",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "600"
+    },
+    {
+      "id": "text.headingRegularWeight",
+      "kind": "token",
+      "var": "--vgk-text-heading-regular-weight",
+      "cobrand": "shape",
+      "classic": "normal",
+      "default": "normal",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "400"
+    },
+    {
+      "id": "text.headingMediumWeight",
+      "kind": "token",
+      "var": "--vgk-text-heading-medium-weight",
+      "cobrand": "shape",
+      "classic": "500",
+      "default": "500",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "shadcn": "500"
+    },
+    {
+      "id": "text.headingBoldWeight",
+      "kind": "token",
+      "var": "--vgk-text-heading-bold-weight",
+      "cobrand": "shape",
+      "classic": "bold",
+      "default": "bold",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "cobrandVar": "--heading-weight-bold",
+      "shadcn": "600"
+    },
+    {
+      "id": "text.headingDefaultWeight",
+      "kind": "token",
+      "var": "--vgk-text-heading-default-weight",
+      "cobrand": "shape",
+      "classic": "normal",
+      "default": "normal",
+      "source": {
+        "file": "src/core/Text/Text.scss"
+      },
+      "cobrandVar": "--heading-weight-bold",
+      "shadcn": "600"
+    },
+    {
       "id": "textarea.minRows",
       "kind": "prop",
       "component": "Textarea",
