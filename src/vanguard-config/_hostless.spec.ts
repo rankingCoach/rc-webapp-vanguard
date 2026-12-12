@@ -1629,14 +1629,9 @@ export const Icon = (props) => {
         expect(rowsWith(outlined, iconSource(edit)), edit.toString()).toEqual([row('border', '--e500'), ...glyph]);
     });
 
-    test('hasCircle look guard: the real Icon.tsx is proven exactly when it carries the default-look branch', () => {
+    test('hasCircle look guard: the real Icon.tsx carries the proven default-look branch (source proof)', () => {
       // C3's proof idea (inventory/c3-icon-default-look): the product renderer itself, and its counterexamples
       const renderer = fs.readFileSync(path.join(repoRoot, ICON_FILE), 'utf8');
-      if (!renderer.includes('useIsDefaultVanguardLook')) {
-        // before C3's Icon fix lands: no guard, the use site's colours are read
-        expect(circleGuardOf(renderer)).toBeUndefined();
-        return;
-      }
       expect(circleGuardOf(renderer)).toEqual({
         outlinedBorder: '2px solid currentColor',
         filledBorder: '2px solid var(--dl-tint)',
