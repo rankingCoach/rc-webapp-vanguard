@@ -86,7 +86,7 @@ export const DashboardStepperCard = (props: DashboardStepperCardProps) => {
 
       <div>
         <div className={styles.textContainer}>
-          <Text uppercase={true} color="--fn-fg-cta" fontWeight={FontWeights.bold}>
+          <Text uppercase={true} color="var(--fn-fg-cta, var(--dl-accent))" fontWeight={FontWeights.bold}>
             {"Next Recommended Step"}
           </Text>
 
