@@ -80,6 +80,15 @@
     color: var(--fn-fg, var(--dl-fg));
   }
 
+  &:global(.MuiChip-deletable):not([data-disabled]) {
+    &:focus-visible,
+    &:global(.Mui-focusVisible) {
+      box-shadow: var(--vgk-chip-focus-ring, none);
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+
   :global(.MuiChip-deleteIcon) {
     color: var(--fn-fg-light, var(--dl-fg-muted));
   }
