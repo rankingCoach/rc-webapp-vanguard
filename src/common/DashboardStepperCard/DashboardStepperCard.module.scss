@@ -1,0 +1,80 @@
+@import "@styles/spacings";
+@import "@styles/media-mixins";
+
+.container {
+  border-radius: 16px;
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  justify-content: space-between;
+  transition: all 0.3s ease-in-out;
+  background: var(--fn-bg);
+  box-shadow: var(--shadow-large);
+}
+
+.line {
+  width: 32px;
+  height: 8px;
+  background-color: var(--fn-brd-gl);
+  border-radius: 8px;
+  cursor: pointer;
+
+  &.active {
+    background-color: var(--fn-bg-cta);
+  }
+
+  &.loading {
+    cursor: default;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.benefits {
+  background: var(--fn-fg);
+  padding: 4px 16px;
+  border-radius: 24px;
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  cursor: pointer;
+  display: flex;
+}
+
+.textContainer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 22px;
+  transition: all 0.3s ease-in-out;
+  max-width: 55%;
+
+  @include media("<tablet") {
+    max-width: 80%;
+  }
+}
+
+.componentCard {
+  z-index: 0;
+  background: var(--fn-bg);
+  border-radius: 13px;
+  position: absolute;
+  top: 88px;
+  right: 64px;
+  width: 302px;
+  height: 498px;
+
+  @include media("<tablet") {
+    right: 32px;
+  }
+
+  @include media("<tablet") {
+    display: none;
+  }
+}
