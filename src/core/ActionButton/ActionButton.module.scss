@@ -30,10 +30,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .cta {
     color: var(--fn-fg, var(--dl-fg)) !important;
   }
 
-  &:is(:hover, :active):not(:disabled) {
-    background: color-mix(in srgb, currentColor 8%, transparent) !important;
-  }
-
   &.defaultInteractionInk:not(:disabled) {
     color: inherit !important;
 

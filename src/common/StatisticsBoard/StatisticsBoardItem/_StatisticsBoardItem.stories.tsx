@@ -1,4 +1,4 @@
-import { expectActionContrast } from '@test-utils/storybook-action-contrast';
+import { expectActionContrast, expectActionFocusShadow } from '@test-utils/storybook-action-contrast';
 import { StatisticsBoardItem, StatisticsBoardItemProps } from "./StatisticsBoardItem";
 import React from "react";
 import { expect, waitFor, within } from "storybook/test";
@@ -165,6 +165,24 @@ export const OppositeSurfaceContrast = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const surface = within(canvasElement).getByTestId('local-surface');
     const button = within(surface).getByRole('button', { name: 'Create' });
-    await expectActionContrast(surface, button, within(button).getByText('Create'), { oppositeSurface: true });
+    await expectActionContrast(surface, button, within(button).getByText('Create'), { localSurface: 'opposite' });
+  },
+};
+
+export const NearThresholdContrast = {
+  ...OppositeSurfaceContrast,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Create' });
+    await expectActionContrast(surface, button, within(button).getByText('Create'), { localSurface: 'nearThreshold' });
+  },
+};
+
+export const HostFocusShadow = {
+  ...OppositeSurfaceContrast,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const surface = within(canvasElement).getByTestId('local-surface');
+    const button = within(surface).getByRole('button', { name: 'Create' });
+    await expectActionFocusShadow(surface, button);
   },
 };

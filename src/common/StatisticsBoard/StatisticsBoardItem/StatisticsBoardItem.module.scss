@@ -179,10 +179,6 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       :global([data-slot='text']) {
         color: inherit !important;
       }
-
-      &:is(:hover, :active) {
-        @include cta-background(color-mix(in srgb, currentColor 8%, transparent));
-      }
     }
   }
 }
