@@ -1,3 +1,5 @@
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expect } from "storybook/test";
 
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { AIOrb } from "./AIOrb";
@@ -25,4 +27,26 @@ export default {
     title: "Vanguard/AIOrb",
     component: AIOrb,
   }),
+};
+export const HostlessWaitingGlow: Story = {
+  ..._Default,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const orb = canvasElement.querySelector('[data-slot="ai-orb"]')!;
+    const halo = orb.firstElementChild!;
+    const paint = readPresetStyles(() => getComputedStyle(halo).backgroundColor);
+    expect(paint.shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.shadcnDark).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.shadcnLight).not.toBe(paint.shadcnDark);
+
+    const host = orb.parentElement!;
+    host.style.setProperty('--p500', '#123456');
+    try {
+      const hosted = readPresetStyles(() => getComputedStyle(orb).getPropertyValue('--ai-orb-base-color').trim());
+      expect(hosted.shadcnLight).toBe('#123456');
+      expect(hosted.shadcnDark).toBe('#123456');
+    } finally {
+      host.style.removeProperty('--p500');
+    }
+  },
 };

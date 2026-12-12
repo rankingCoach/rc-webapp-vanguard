@@ -225,3 +225,13 @@ $ado-face-rotation: 15deg;
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .content {
+    --agent-incentive-host-title-ink: var(--ado-face-feature);
+  }
+
+  .copy {
+    --ado-face-feature: var(--agent-incentive-host-title-ink, light-dark(var(--dl-background), var(--dl-fg)));
+  }
+}
