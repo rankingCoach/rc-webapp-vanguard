@@ -48,3 +48,17 @@
     }
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) .tooltip {
+  background: var(--fn-bg-dark, var(--dl-fg));
+  box-shadow:
+    0 8px 24px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color)),
+    0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
+    0 2px 2px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color));
+
+  &,
+  .tooltip-title,
+  .tooltip-row .tooltip-text-name {
+    color: var(--fn-fg-on-dark, var(--dl-background));
+  }
+}
