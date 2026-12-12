@@ -182,6 +182,17 @@
 
 // The standard dialog panel, including the variant with an outer-content wrapper.
 .rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
+  #{$design-language-selector}[data-design-language='shadcn'] & {
+    > .modal-content,
+    > .modal-content-wrapper > .modal-content {
+      &:not(:has(.SplitView-left-component)) {
+        background-color: var(--fn-bg-surface, var(--dl-background));
+        color: var(--fn-fg, var(--dl-fg));
+        max-width: min(100vw, var(--vgk-modal-panel-max-width, 100vw));
+      }
+    }
+  }
+
   @include design-language {
     > .modal-content,
     > .modal-content-wrapper > .modal-content {

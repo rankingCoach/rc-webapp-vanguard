@@ -20,6 +20,11 @@ const CardSurfaces = () => (
   <div className="react-container" data-testid="card-surfaces">
     <DashboardCard title="Dashboard">Dashboard card content</DashboardCard>
     <HoverableCard title="Profile" onClick={() => undefined}>Profile card content</HoverableCard>
+    <div data-testid="no-padding-card"><DashboardCard noPadding>Content</DashboardCard></div>
+    <div data-testid="custom-padding-card"><DashboardCard padding="12px">Content</DashboardCard></div>
+    <div className="SplitView-left-component" data-testid="split-pane-card">
+      <HoverableCard title="Split profile" onClick={() => undefined}>Content</HoverableCard>
+    </div>
     <div data-testid="review-surface"><ReviewCard item={review} canReply={false} /></div>
     <ActionBar show templateProps={{ template: 'message', type: 'info', title: 'Changes ready' }} />
     <span data-testid="paint-reference" hidden />
@@ -48,8 +53,16 @@ const sample = (canvas: ReturnType<typeof within>) => Object.fromEntries(
 const setup = (look: '' | 'shadcn') => () => {
   const name = 'data-design-language';
   const previous = document.body.getAttribute(name);
+  const hostTheme = [...document.styleSheets].find((sheet) =>
+    sheet.ownerNode instanceof HTMLStyleElement &&
+    sheet.ownerNode.dataset.viteDevId?.endsWith('/.storybook/theming.css'),
+  );
+  if (!hostTheme) throw new Error('Storybook host theme stylesheet is missing');
+  const previouslyDisabled = hostTheme.disabled;
+  if (look === 'shadcn') hostTheme.disabled = true;
   document.body.setAttribute(name, look);
   return () => {
+    hostTheme.disabled = previouslyDisabled;
     if (previous === null) document.body.removeAttribute(name);
     else document.body.setAttribute(name, previous);
   };
@@ -65,6 +78,15 @@ const story = (look: '' | 'shadcn', scheme: 'light' | 'dark', play: NonNullable<
   },
 });
 
+const checkInsets = (canvas: ReturnType<typeof within>, dashboardInset: string, hoverableInset: string) => {
+  const { dashboard, hoverable } = cards(canvas);
+  expect(getComputedStyle(dashboard).padding).toBe(dashboardInset);
+  expect(getComputedStyle(hoverable).padding).toBe(hoverableInset);
+  expect(getComputedStyle(canvas.getByTestId('no-padding-card').firstElementChild!).padding).toBe('0px');
+  expect(getComputedStyle(canvas.getByTestId('custom-padding-card').firstElementChild!).padding).toBe('12px');
+  expect(getComputedStyle(canvas.getByTestId('split-pane-card').firstElementChild!).padding).toBe('12px 12px 12px 16px');
+};
+
 const designLanguageCards = (scheme: 'light' | 'dark') => story('', scheme, async ({ canvasElement }) => {
   const dark = scheme === 'dark';
   const base = dark ? '1 1 1' : '0.00392157 0.0156863 0.0431373';
@@ -79,7 +101,9 @@ const designLanguageCards = (scheme: 'light' | 'dark') => story('', scheme, asyn
   };
   const cardShadow = `color(srgb ${base} / 0.05) 0px 4px 12px 0px`;
 
-  await expect(sample(within(canvasElement))).toEqual({
+  const canvas = within(canvasElement);
+  checkInsets(canvas, '16px 24px 24px', '20px');
+  await expect(sample(canvas)).toEqual({
     dashboard: { ...frame, borderTopLeftRadius: '16px', boxShadow: cardShadow },
     hoverable: {
       ...frame,
@@ -102,7 +126,8 @@ export const DesignLanguageDark = designLanguageCards('dark');
 const shadcnCards = (scheme: 'light' | 'dark') => story('shadcn', scheme, async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const root = canvas.getByTestId('card-surfaces');
-  for (const token of ['--fn-bg', '--fn-bg-surface', '--fn-fg']) root.style.setProperty(token, 'initial');
+  expect(getComputedStyle(root).getPropertyValue('--fn-bg-surface')).toBe('');
+  checkInsets(canvas, '24px', '24px');
 
   const reference = canvas.getByTestId('paint-reference');
   reference.style.backgroundColor = scheme === 'light' ? 'oklch(1 0 0)' : 'oklch(0.205 0 0)';

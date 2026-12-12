@@ -46,6 +46,10 @@
     --dashboard-card-title-color: var(--fn-fg, var(--dl-fg));
     background-color: var(--fn-bg-surface, var(--dl-surface));
     color: var(--fn-fg, var(--dl-fg));
+
+    &:not(.noPadding) {
+      padding: var(--vgk-dashboard-card-padding, 16px 24px 24px 24px);
+    }
   }
 }
 

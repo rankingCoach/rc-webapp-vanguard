@@ -179,6 +179,34 @@ h3 {
 }
 
 #{$design-language-selector}[data-design-language='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) {
+  background-color: var(--fn-bg-surface, var(--dl-background));
+  color: var(--fn-fg, var(--dl-fg));
+
+  &:is([data-anchor='left'], [data-anchor='right']) {
+    box-sizing: border-box;
+    width: var(--vgk-drawer-paper-width, auto);
+
+    @media (min-width: 640px) {
+      max-width: var(--vgk-drawer-paper-max-width, none);
+    }
+
+    > .drawer {
+      inline-size: 100%;
+    }
+  }
+
+  > .drawer {
+    background-color: var(--fn-bg-surface, var(--dl-background));
+
+    > .headerSticky {
+      background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background)));
+    }
+
+    .header {
+      padding: var(--vgk-drawer-header-padding, 8px 16px);
+    }
+  }
+
   --vanguard-drawer-edge-color: var(--fn-divider-gl, var(--vgk-drawer-inner-edge-color, transparent));
   --vanguard-drawer-inner-edge: var(--vgk-drawer-inner-edge-width, 0px) solid var(--vanguard-drawer-edge-color);
 
