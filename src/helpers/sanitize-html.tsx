@@ -341,8 +341,9 @@ export type TextMarkup = {
   /** No elements: the markup is one text node. */
   plain: boolean;
   /**
-   * The source, before cleaning, was one text node: no element or comment, even one the cleaner removed or unwrapped.
-   * html-react-parser returned a string for exactly these, so 4.x applied its transforms only to them (review 37 F2).
+   * The source, before cleaning, was one text node once top-level comments and directives are dropped: no element,
+   * even one the cleaner removed or unwrapped, and no comment between two text runs. html-react-parser returned a string
+   * for exactly these, so 4.x applied its transforms only to them (review 37 F2, review 38 F1).
    */
   sourceText: boolean;
   /** The cleaned markup as React nodes, after the transforms. */
@@ -528,7 +529,9 @@ const nodesToReact = (nodes: ChildNode[], transforms: MarkupTransforms, firstDon
 export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): TextMarkup => {
   const context = { inLink: false, inHeading: options.inHeading === true };
   const parsed = parseDocument(markup).children;
-  const sourceText = parsed.length === 1 && isText(parsed[0]);
+  // html-react-parser's domToReact keeps text and elements (tag, script, style) and skips every other node type
+  const rendered = parsed.filter((node) => isText(node) || isTag(node));
+  const sourceText = rendered.length === 1 && isText(rendered[0]);
   const nodes = withBoundaries(cleanTextNodes(parsed, null, context), null);
   const prepare = (transforms: MarkupTransforms) => {
     if (transforms.ellipsisAt === undefined) return nodes;
