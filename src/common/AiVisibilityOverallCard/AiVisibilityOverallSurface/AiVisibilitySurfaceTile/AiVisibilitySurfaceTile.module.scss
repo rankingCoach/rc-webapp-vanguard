@@ -33,3 +33,9 @@
   font-variant-numeric: tabular-nums;
   color: inherit !important;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .tile {
+    color: var(--ado-surface-text, var(--fn-fg-on-dark, light-dark(var(--dl-background), var(--dl-fg))));
+  }
+}

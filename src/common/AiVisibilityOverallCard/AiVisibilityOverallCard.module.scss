@@ -143,3 +143,14 @@
 .schedule-button {
   align-self: flex-start;
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .ai-visibility-overall-card {
+    color: light-dark(var(--fn-bg, var(--dl-background)), var(--fn-fg-on-dark, var(--dl-fg)));
+  }
+
+  .infoIcon {
+    --ai-info-host-fill: rgba(var(--fn-bg-rgb), 0.2);
+    background: var(--ai-info-host-fill, color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 20%, transparent));
+  }
+}
