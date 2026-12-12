@@ -74,12 +74,16 @@ export const HostlessPaperSurface: Story = {
   play: async ({ canvasElement }) => {
     const paper = await openPaper(canvasElement);
     const read = () => getComputedStyle(paper).backgroundColor;
-    expect(readPresetStyles(read).shadcnLight).toBe('oklch(1 0 0)');
-    expect(readPresetStyles(read).shadcnDark).toBe('oklch(0.205 0 0)');
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: 'rgb(255, 255, 255)',
+      designLanguageDark: 'rgb(255, 255, 255)',
+      shadcnLight: 'oklch(1 0 0)',
+      shadcnDark: 'oklch(0.205 0 0)',
+    });
     paper.style.setProperty('--fn-bg-surface', 'pink');
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: 'rgb(255, 255, 255)',
-      designLanguageDark: 'rgb(255, 192, 203)',
+      designLanguageDark: 'rgb(255, 255, 255)',
       shadcnLight: 'rgb(255, 192, 203)',
       shadcnDark: 'rgb(255, 192, 203)',
     });
