@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { readPresetStyles } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Chip } from './Chip';
 
 const meta = { title: 'Vanguard/Chip/Design Language', component: Chip, args: { label: 'Chip' } } satisfies Meta<typeof Chip>;
@@ -93,6 +93,31 @@ export const PresetBadgeMetrics: Story = {
       designLanguageDark: designLanguage,
       shadcnLight: { ...shadcn, outline: ['1px', 'oklch(0.922 0 0)'] },
       shadcnDark: { ...shadcn, outline: ['1px', 'oklch(1 0 0 / 0.1)'] },
+    });
+  },
+};
+
+export const HostlessBadgeEdges: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Chip label="Filled" variant="filled" />
+      <Chip label="Outlined" variant="outlined" />
+      <Chip label="Small filled" variant="filled" size="small" />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const read = () => ['Filled', 'Outlined', 'Small filled'].map((title) => {
+      const label = canvas.getByText(title);
+      const chip = getComputedStyle(label.closest('[data-slot="chip"]')!);
+      return [getComputedStyle(label).padding, chip.borderTopWidth, chip.borderTopStyle];
+    });
+    const legacy = [['0px 12px', '0px', 'none'], ['0px 11px', '1px', 'solid'], ['0px 8px', '0px', 'none']];
+    const shadcn = Array(3).fill(['0px 8px', '1px', 'solid']);
+    expect(readPresetStyles(read)).toEqual({
+      designLanguageLight: legacy, designLanguageDark: legacy,
+      shadcnLight: shadcn, shadcnDark: shadcn,
     });
   },
 };

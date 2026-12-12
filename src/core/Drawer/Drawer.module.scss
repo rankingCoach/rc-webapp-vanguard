@@ -202,8 +202,12 @@ h3 {
       background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background)));
     }
 
-    .header {
+    > .headerContainer:has(> .header) {
       padding: var(--vgk-drawer-header-padding, 8px 16px);
+    }
+
+    .header {
+      padding: 0;
 
       > :global([data-slot='header']) {
         gap: var(--vgk-drawer-header-gap, 6px);

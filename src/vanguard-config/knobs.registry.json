@@ -4757,6 +4757,42 @@
       "shadcn": "var(--dl-sh-pop)"
     },
     {
+      "id": "cardSurfaces.titleSize",
+      "kind": "token",
+      "var": "--vgk-card-surfaces-title-size",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "16px",
+      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "cardSurfaces.titleLineHeight",
+      "kind": "token",
+      "var": "--vgk-card-surfaces-title-line-height",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "16px",
+      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
+      "id": "cardSurfaces.titleWeight",
+      "kind": "token",
+      "var": "--vgk-card-surfaces-title-weight",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "600",
+      "overlayOnly": "DashboardCard and HoverableCard title typography in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
+    },
+    {
       "id": "cardSurfaces.borderStyle",
       "kind": "token",
       "var": "--vgk-card-surfaces-border-style",
@@ -6473,6 +6509,18 @@
         "file": "src/core/Chip/Chip.module.scss"
       },
       "shadcn": "1rem"
+    },
+    {
+      "id": "chip.labelInlinePadding",
+      "kind": "token",
+      "var": "--vgk-chip-label-inline-padding",
+      "classic": "unset",
+      "default": "unset",
+      "shadcn": "8px",
+      "overlayOnly": "Badge label inset in the default preset.",
+      "source": {
+        "file": "src/vanguard-config/knobs.registry.json"
+      }
     },
     {
       "id": "chip.labelWeight",
