@@ -11,4 +11,21 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
   color: var(--fn-fg-light, var(--dl-fg-muted));
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  [data-slot='breadcrumbs-item'] {
+    > a[href] {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--fn-fg, var(--dl-fg));
+      }
+    }
+
+    > [aria-current='page'] {
+      color: var(--fn-fg, var(--dl-fg));
+    }
+  }
 }

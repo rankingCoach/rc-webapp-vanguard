@@ -1,4 +1,5 @@
 import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { userEvent } from "@test-utils/storybook-browser-events";
 import type { StoryObj } from "@storybook/react";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import React from "react";
@@ -55,5 +56,65 @@ export const HostlessBreadcrumbInk: Story = {
     const ink = readPresetStyles(() => getComputedStyle(breadcrumb).color);
     expect(ink.shadcnLight).toBe('oklch(0.556 0 0)');
     expect(ink.shadcnDark).toBe('oklch(0.708 0 0)');
+  },
+};
+
+export const HostlessLinkAndPagePaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <Breadcrumbs aria-label="Plain path">
+        <a href="#home">Home</a>
+        <a href="#admin">Admin</a>
+        <span aria-current="page">Current page</span>
+      </Breadcrumbs>
+      <Breadcrumbs aria-label="Text path">
+        <a href="#settings">Settings</a>
+        <Text translate={false}>Text page</Text>
+      </Breadcrumbs>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trail = canvas.getByRole('navigation', { name: 'Plain path' });
+    const home = within(trail).getByRole('link', { name: 'Home' });
+    const current = within(trail).getByText('Current page');
+    const textPage = canvas.getByText('Text page');
+    const readInk = () => readPresetStyles(() => {
+      const css = getComputedStyle(home);
+      const nav = getComputedStyle(trail);
+      return {
+        link: [css.color, css.textDecorationLine],
+        current: [getComputedStyle(current).color, getComputedStyle(textPage).color],
+        type: [nav.fontSize, nav.lineHeight],
+      };
+    });
+    const paint = readInk();
+    expect.soft(paint.shadcnLight).toEqual({
+      link: ['oklch(0.556 0 0)', 'none'], current: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)'], type: ['14px', '20px'],
+    });
+    expect.soft(paint.shadcnDark).toEqual({
+      link: ['oklch(0.708 0 0)', 'none'], current: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'], type: ['14px', '20px'],
+    });
+
+    await userEvent.hover(home);
+    const hover = readInk();
+    expect.soft(hover.shadcnLight.link).toEqual(['oklch(0.145 0 0)', 'none']);
+    expect.soft(hover.shadcnDark.link).toEqual(['oklch(0.985 0 0)', 'none']);
+
+    trail.style.setProperty('--fn-fg-light', 'rgb(81, 92, 103)');
+    trail.style.setProperty('--fn-fg', 'rgb(28, 39, 50)');
+    try {
+      const brandHover = readInk();
+      expect.soft(brandHover.shadcnLight.link[0]).toBe('rgb(28, 39, 50)');
+      expect.soft(brandHover.shadcnDark.current[0]).toBe('rgb(28, 39, 50)');
+      await userEvent.unhover(home);
+      const brandRest = readInk();
+      expect.soft(brandRest.shadcnLight.link[0]).toBe('rgb(81, 92, 103)');
+      expect(brandRest.shadcnDark.link[0]).toBe('rgb(81, 92, 103)');
+    } finally {
+      trail.style.removeProperty('--fn-fg-light');
+      trail.style.removeProperty('--fn-fg');
+    }
   },
 };
