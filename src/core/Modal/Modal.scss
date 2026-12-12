@@ -378,17 +378,6 @@
 }
 
 #{$design-language-selector}:where([data-design-language='shadcn']) {
-  // The modal-owned close takes precedence over a direct header's legacy close when both would be visible.
-  .modal-content:has(> .modal-close-btn:not(.modal-close-btn-hidden-mobile)) > .modal-header > :has(> .modal-header-close-btn) {
-    display: none;
-  }
-
-  @include media('>=tablet') {
-    .modal-content:has(> .modal-close-btn.modal-close-btn-hidden-mobile) > .modal-header > :has(> .modal-header-close-btn) {
-      display: none;
-    }
-  }
-
   .modal-header .modal-header-close-btn,
   .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
     &:focus-visible:not(:hover, :disabled, .disabled) {

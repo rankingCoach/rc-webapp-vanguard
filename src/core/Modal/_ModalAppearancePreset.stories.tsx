@@ -2,7 +2,7 @@ import React from "react";
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { page as browserPage, userEvent as browserUserEvent } from '@test-utils/storybook-browser-events';
 import { StoryObj } from "@storybook/react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { TextTypes } from "../Text/Text";
 import { Modal } from "./Modal";
 import { ModalFooter } from "./ModalFooter/ModalFooter";
@@ -28,7 +28,6 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
     const dialog = within(canvasElement).getByTestId("appearance-dialog");
     const title = within(dialog).getByRole("heading", { name: "Remove item" });
     const disc = dialog.querySelector<HTMLElement>('[data-slot="modal-header-icon"]')!;
-    const legacy = within(dialog).getByTestId("modal-close-header-cta_button");
     const managed = within(dialog).getByTestId("modal-close-cta_button");
     const negative = within(dialog).getByRole("button", { name: "Cancel" });
     const glyph = await waitFor(() => {
@@ -44,7 +43,6 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
     try {
       await expect(getComputedStyle(title).fontSize).not.toBe("20px");
       await expect(getComputedStyle(ring).borderTopWidth).toBe("2px");
-      await expect(legacy.offsetWidth).toBe(40);
 
       document.body.setAttribute(attribute, "");
       await expect(getComputedStyle(title).fontSize).toBe("20px");
@@ -57,9 +55,8 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
       dialog.style.setProperty("--e500", "#102030");
       await expect(getComputedStyle(glyph.querySelector("path")!).fill).toBe("rgb(16, 32, 48)");
       await expect(getComputedStyle(disc).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-      await waitFor(() => expect([legacy.offsetWidth, managed.offsetWidth]).toEqual([32, 32]));
+      await waitFor(() => expect(managed.offsetWidth).toBe(32));
       await expect(getComputedStyle(managed.querySelector("svg")!).width).toBe("18px");
-      await expect(getComputedStyle(legacy).borderTopWidth).toBe("0px");
 
       dialog.style.setProperty("--button-default-background-color", "initial");
       const expectedTint = document.createElement("span");
@@ -74,42 +71,42 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
         expectedTint.remove();
       }
 
-      await userEvent.tab();
-      legacy.focus();
-      await expect(legacy).toHaveFocus();
-      await expect(getComputedStyle(legacy).outlineStyle).toBe("solid");
-      await expect(getComputedStyle(legacy).boxShadow).not.toBe("none");
-
-      const closeGlyphs = await waitFor(() => {
-        const icons = [managed, legacy].map((button) => button.querySelector('svg'));
-        expect(icons.every(Boolean)).toBe(true);
-        return icons as SVGElement[];
+      const icon = await waitFor(() => {
+        const svg = managed.querySelector('svg');
+        expect(svg).not.toBeNull();
+        return svg!;
       });
-      const readCloseGlyphs = () => closeGlyphs.flatMap((icon, index) => {
-        if (!icon.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
-        const { x, y, width, height } = icon.getBoundingClientRect();
-        return width > 0 && height > 0 ? [{ control: index === 0 ? 'modal' : 'header', x, y, width, height }] : [];
+      const readCloseGlyphs = () => [...dialog.querySelectorAll('[data-icon="close"] svg')].flatMap((glyph) => {
+        if (!glyph.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return [];
+        const { x, y, width, height } = glyph.getBoundingClientRect();
+        return width > 0 && height > 0 ? [{ x, y, width, height }] : [];
       });
       const positive = within(dialog).getByRole('button', { name: 'Remove' });
-      for (const look of [null, '']) {
+      const panel = managed.closest<HTMLElement>('.modal-content')!;
+      for (const [look, baseline] of [
+        [null, { x: 251.921875, y: 20, width: 16, height: 16 }],
+        ['', { x: 185.9375, y: 23, width: 18, height: 18 }],
+      ] as const) {
         if (look === null) document.body.removeAttribute(attribute);
         else document.body.setAttribute(attribute, look);
-        expect(readCloseGlyphs()).toHaveLength(2);
-        expect(within(dialog).getAllByRole('button')).toEqual([managed, legacy, negative, positive]);
-        expect(managed).not.toHaveAccessibleName();
-        expect(legacy).not.toHaveAccessibleName();
+        expect(readCloseGlyphs()).toHaveLength(1);
+        const box = panel.getBoundingClientRect();
+        const { x, y, width, height } = icon.getBoundingClientRect();
+        expect({ x: x - box.x, y: y - box.y, width, height }).toEqual(baseline);
+        expect(within(dialog).queryByTestId('modal-close-header-cta_button')).not.toBeInTheDocument();
+        expect(within(dialog).getAllByRole('button')).toEqual([managed, negative, positive]);
+        expect(managed).toHaveAccessibleName('Close');
         managed.focus();
         await browserUserEvent.tab();
-        expect(legacy).toHaveFocus();
+        expect(negative).toHaveFocus();
       }
 
       const checkDefault = () => {
-        const panel = managed.closest<HTMLElement>('.modal-content')!;
         const wrapper = managed.closest<HTMLElement>('.modal-close-btn')!;
         const panelBox = panel.getBoundingClientRect();
         const buttonBox = managed.getBoundingClientRect();
         const { top, right } = getComputedStyle(wrapper);
-        expect(readCloseGlyphs()).toEqual([expect.objectContaining({ control: 'modal', width: 16, height: 16 })]);
+        expect(readCloseGlyphs()).toEqual([expect.objectContaining({ width: 16, height: 16 })]);
         const [icon] = readCloseGlyphs();
         expect(buttonBox.top - panelBox.top - panel.clientTop).toBeCloseTo(parseFloat(top), 0);
         expect(panelBox.left + panel.clientLeft + panel.clientWidth - buttonBox.right).toBeCloseTo(parseFloat(right), 0);
@@ -166,6 +163,18 @@ const closeOpacity = (legacy: boolean): StoryObj<typeof Modal> => ({
     try {
       await browserUserEvent.hover(close);
       await waitFor(() => expect(read()).toBe('1'));
+      if (legacy) {
+        document.body.removeAttribute('data-design-language');
+        expect(close.offsetWidth).toBe(40);
+        document.body.setAttribute('data-design-language', '');
+        expect(close.offsetWidth).toBe(32);
+        expect(getComputedStyle(close).borderTopWidth).toBe('0px');
+        await browserUserEvent.tab();
+        close.focus();
+        expect(close).toHaveFocus();
+        expect(getComputedStyle(close).outlineStyle).toBe('solid');
+        expect(getComputedStyle(close).boxShadow).not.toBe('none');
+      }
     } finally {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -189,20 +198,20 @@ export const PresetMobileCloseFallback: StoryObj<typeof Modal> = {
     const previous = document.body.getAttribute(attribute);
     const { innerWidth, innerHeight } = window;
     const dialog = within(canvasElement).getByTestId('mobile-close-dialog');
-    const header = within(dialog).getByTestId('modal-close-header-cta_button');
-    const managed = within(dialog).getByTestId('modal-close-cta_button');
     document.body.setAttribute(attribute, 'shadcn');
     try {
       await browserPage.viewport(600, 800);
       await waitFor(() => {
+        const header = within(dialog).getByTestId('modal-close-header-cta_button');
         expect(header).toBeVisible();
-        expect(managed).not.toBeVisible();
+        expect(within(dialog).queryByTestId('modal-close-cta_button')).not.toBeInTheDocument();
         expect(within(dialog).getAllByRole('button')).toEqual([header]);
       });
       await browserPage.viewport(1200, 800);
       await waitFor(() => {
+        const managed = within(dialog).getByTestId('modal-close-cta_button');
         expect(managed).toBeVisible();
-        expect(header).not.toBeVisible();
+        expect(within(dialog).queryByTestId('modal-close-header-cta_button')).not.toBeInTheDocument();
         expect(within(dialog).getAllByRole('button')).toEqual([managed]);
       });
     } finally {

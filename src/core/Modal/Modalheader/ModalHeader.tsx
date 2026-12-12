@@ -1,14 +1,16 @@
 import './ModalHeader.scss';
 
+import { translationService } from '@services/translation.service';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import { useVanguardBehaviour } from '../../../vanguard-config/vanguard-config-context';
-import React, { useCallback } from 'react';
+import React, { useCallback, useContext } from 'react';
 
 import { IconNames } from '../../Icon/IconNames';
+import { ModalCloseContext } from '../ModalCloseContext';
 import { ModalResponse } from '../ModalResponse';
 
 export type ModalType = 'danger' | 'info' | 'warn' | 'success' | 'default';
@@ -54,6 +56,7 @@ export const ModalHeader = (props: ModalHeaderProps) => {
     replacements,
   } = props;
 
+  const hasManagedClose = useContext(ModalCloseContext);
   const showIconCircle = useVanguardBehaviour('modal.headerIconCircle');
   const getHeaderData = useCallback(
     (type?: ModalType) => {
@@ -132,13 +135,14 @@ export const ModalHeader = (props: ModalHeaderProps) => {
         {children}
       </div>
 
-      {!hideHeaderCloseBtn && closeFn && typeof closeFn === 'function' ? (
+      {!hideHeaderCloseBtn && !hasManagedClose && closeFn && typeof closeFn === 'function' ? (
         <Button
           className={classNames(
             'modal-header-close-btn',
             hideCloseButtonOnMobile ? 'modal-header-close-btn-hidden-mobile' : '',
           )}
           testId={'modal-close-header-cta'}
+          ariaLabel={translationService.get('Close').value}
           type={ButtonTypes.default}
           size={ButtonSizes.medium}
           iconLeft={IconNames.close}

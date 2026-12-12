@@ -1,13 +1,16 @@
 import './Modal.scss';
 
+import { useMediaQuery } from '@custom-hooks/use-media-query';
 import { useOnEscapeKyePress } from '@custom-hooks/use-on-escape-kye-press';
 import { classNames } from '@helpers/classNames';
+import { translationService } from '@services/translation.service';
 import { deviceService } from '@services/device.service.ts';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import type { ModalOpts } from '@vanguard/Modal/ModalService';
 import React, { useCallback, useContext, useEffect, useRef } from 'react';
 
+import { ModalCloseContext } from './ModalCloseContext';
 import { ModalLifecycleContext } from './ModalLifecycleContext';
 import { modalLayoutCss } from './modal-layout';
 import { ModalResponse } from './ModalResponse';
@@ -110,7 +113,10 @@ export const Modal = (props: Props) => {
   /**
    * Close behavior
    */
-  const shouldRenderCloseBtn = !!onClose && showCloseButton;
+  const hasManagedClose = !!onClose && showCloseButton;
+  // Match Modal.scss's media('<tablet') for the built-in close.
+  const hideManagedClose = useMediaQuery(hasManagedClose && hideCloseButtonOnMobile ? '(max-width: 1024px)' : 'not all');
+  const shouldRenderCloseBtn = hasManagedClose && !hideManagedClose;
   const shouldCloseOnEsc = !!onClose && closeOnEsc && (!stacked || active);
   const shouldCloseOnOutsideClick = !!onClose && closeOnOutsideClick;
 
@@ -194,6 +200,7 @@ export const Modal = (props: Props) => {
         <div className={classNames('modal-close-btn', hideCloseButtonOnMobile ? 'modal-close-btn-hidden-mobile' : '')}>
           <Button
             testId={'modal-close-cta'}
+            ariaLabel={translationService.get('Close').value}
             type={ButtonTypes.muted}
             size={ButtonSizes.large}
             icon={IconNames.close}
@@ -203,7 +210,7 @@ export const Modal = (props: Props) => {
           />
         </div>
       ) : null}
-      {children}
+      <ModalCloseContext.Provider value={shouldRenderCloseBtn}>{children}</ModalCloseContext.Provider>
     </div>
   );
 
@@ -227,7 +234,7 @@ export const Modal = (props: Props) => {
         <div className={'modal-content-wrapper'}>
           {panel}
           <div className={'modal-outer-content'} onClick={(e) => e.stopPropagation()}>
-            {outerContent}
+            <ModalCloseContext.Provider value={false}>{outerContent}</ModalCloseContext.Provider>
           </div>
         </div>
       )}
