@@ -44,3 +44,7 @@
     transform: rotate(360deg);
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .icon { font-family: var(--icon-font-family, var(--dl-font-sans, system-ui)); }
+}

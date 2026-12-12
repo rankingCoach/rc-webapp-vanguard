@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { page } from '@test-utils/storybook-browser-events';
-import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
@@ -350,5 +350,24 @@ export const ClassicPhoneListingAction: Story = {
     const link = standalone.getByRole('link', { name: 'View listing' });
     await expect(link).toHaveAttribute('href', 'https://example.test/standalone');
     await expect(link).toHaveAttribute('target', '_blank');
+  },
+};
+
+export const HostlessDirectoryFilterCount: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <ListFixture entries={listed} layout="cards" />,
+  play: ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: /^Published/ });
+    const caption = Array.from(button.querySelectorAll('[data-slot="text"]')).find((text) => /^\d+$/.test(text.textContent ?? ''))!;
+    const previousColor = button.style.color;
+    button.style.color = 'var(--dl-accent)';
+    let ink;
+    try {
+      ink = readPresetStyles(() => getComputedStyle(caption).color);
+    } finally {
+      button.style.color = previousColor;
+    }
+    expect(ink.shadcnLight).toBe('oklch(0.145 0 0)');
+    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
   },
 };

@@ -1,2 +1,5 @@
 
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --label-ink: var(--dl-fg);
+}
