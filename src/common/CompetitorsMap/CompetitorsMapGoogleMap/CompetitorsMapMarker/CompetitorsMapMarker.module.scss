@@ -20,7 +20,7 @@
   bottom: -($x1 + $x0_25);
   margin-left: $x0_5;
   min-width: 150px;
-  box-shadow: 0 0 ($x0_5 + $x0_25) rc_transparent(--fn-shadow, 0.1);
+  box-shadow: 0 0 ($x0_5 + $x0_25) rgba(var(--fn-shadow-rgb), 0.1);
   border-radius: $x1;
   padding: $x0_5 ($x0_5 + $x0_25);
   background: var(--fn-bg);
@@ -72,6 +72,22 @@
       font-weight: 400;
       font-size: $x1_75;
       line-height: $x2;
+    }
+  }
+}
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .info-box {
+    background: var(--fn-bg, var(--dl-surface));
+    --competitors-map-marker-shadow-ink: rgb(var(--fn-shadow-rgb));
+    box-shadow: 0 0 ($x0_5 + $x0_25) color-mix(in srgb,
+      var(--competitors-map-marker-shadow-ink, var(--fn-shadow, var(--dl-pop-shadow-color))) 10%, transparent);
+  }
+
+  .competitor-map-marker-container .rating {
+    .score,
+    .count {
+      color: var(--fn-fg-light, var(--dl-fg-muted));
     }
   }
 }

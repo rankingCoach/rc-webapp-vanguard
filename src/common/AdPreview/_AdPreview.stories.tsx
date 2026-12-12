@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { expect, within } from 'storybook/test';
 import { AdPreview, type AdPreviewProps } from './AdPreview';
+import callStyles from './CallAsset/CallAsset.module.scss';
+import extensionStyles from './AdPreviewExtensions/AdPreviewExtensions.module.scss';
 import type { AdPreviewAsset, AssetsProp } from './types';
 
 const adProps = {
@@ -72,5 +75,53 @@ export const Mobile: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Call +1 859-309-3039')).toBeVisible();
     await expect(canvas.queryByText('Find a time')).toBeNull();
+  },
+};
+
+export const HostlessPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="ad-paint-probe">
+      <AdPreview adProps={adProps} isBordered mobileView assetsProps={{ ...baseAssets, highlightedProp: 'sitelinkText' }} />
+      <AdPreview adProps={adProps} mobileView assetsProps={{ ...baseAssets, highlightedProp: 'callPhoneNumber' }} />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('ad-paint-probe');
+    const canvas = within(wrapper);
+    const [preview] = canvas.getAllByTestId('ad-preview-component');
+    const [title] = canvas.getAllByTestId('ad-preview-title');
+    const [sitelink] = canvas.getAllByText('Appointments');
+    const [address] = canvas.getAllByText('362 East Main Street');
+    const local = address.closest(`.${extensionStyles.localSection}`)!;
+    const [, call] = canvas.getAllByText('Call +1 859-309-3039');
+    const callContainer = call.closest(`.${callStyles.callAssetContainer}`)!;
+    const read = () => ({
+      surface: getComputedStyle(preview).backgroundColor,
+      ink: [title, local, sitelink].map((node) => getComputedStyle(node).color),
+      border: getComputedStyle(sitelink).borderTopWidth,
+      shadows: [preview, local, callContainer].map((node) => getComputedStyle(node).boxShadow),
+      highlights: [sitelink, call].map((node) => getComputedStyle(node).backgroundColor),
+    });
+    const looks = readPresetStyles(read);
+    for (const [actual, surface, ink] of [
+      [looks.shadcnLight, 'oklch(1 0 0)', 'oklch(0.205 0 0)'],
+      [looks.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.922 0 0)'],
+    ] as const) {
+      expect(actual.surface).toBe(surface);
+      expect(actual.ink).toEqual([ink, ink, ink]);
+      expect(actual.border).toBe('1px');
+      expect(actual.shadows.every((value) => value !== 'none')).toBe(true);
+      expect(actual.highlights.every((value) => value !== 'rgba(0, 0, 0, 0)')).toBe(true);
+    }
+
+    for (const [name, value] of Object.entries({
+      '--i900': '#123456', '--fn-fg-cta': '#456789', '--a2-500': '#234567',
+      '--fn-bg-surface': '#345678', '--fn-shadow-rgb': '52, 86, 120', '--fn-divider-gl': '#56789a',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.shadcnLight.highlights).toEqual(['rgb(35, 69, 103)', 'rgb(35, 69, 103)']);
   },
 };

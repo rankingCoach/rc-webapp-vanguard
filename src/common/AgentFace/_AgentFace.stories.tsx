@@ -1,5 +1,8 @@
 import { SbDecorator } from '@test-utils/get-storybook-decorator';
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect, within } from 'storybook/test';
 import { AgentFace } from './AgentFace';
+import styles from './AgentFace.module.scss';
 import { ALL_MOODS, Story } from './stories/_AgentFace.default';
 import { AmbientIdle as _AmbientIdle } from './stories/AmbientIdle.story';
 import { ChatFlow as _ChatFlow } from './stories/ChatFlow.story';
@@ -122,3 +125,52 @@ export const IdleMotion: Story = { ..._IdleMotion };
 export const WaveTuning: Story = { ..._WaveTuning };
 export const Debug: Story = { ..._Debug };
 export const AmbientIdle: Story = { ..._AmbientIdle };
+
+export const HostlessPaint: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div data-testid="agent-face-paint-probe" style={{ padding: 140 }}>
+      <AgentFace mood="happy" size={80} bubbleText="Ready" />
+      <AgentFace mood="voice" size={80} bubbleText="Listening" bubblePlacement="aboveRight" />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const wrapper = within(canvasElement).getByTestId('agent-face-paint-probe');
+    const canvas = within(wrapper);
+    const bubbles = [canvas.getByText('Ready'), canvas.getByText('Listening')];
+    const first = (className: string) => wrapper.querySelector(`.${className}`)!;
+    const read = () => ({
+      gradient: [styles.gradStart, styles.gradEnd].map((name) => getComputedStyle(first(name)).stopColor),
+      face: [
+        getComputedStyle(first(styles.eye)).fill,
+        getComputedStyle(wrapper.querySelector(`.${styles.voice} .${styles.voiceBar}`)!).stroke,
+      ],
+      bubbles: bubbles.map((bubble) => {
+        const style = getComputedStyle(bubble);
+        return { fill: style.backgroundColor, ink: style.color, gradient: style.backgroundImage, shadow: style.boxShadow };
+      }),
+    });
+    const looks = readPresetStyles(read);
+    for (const [actual, glow, feature] of [
+      [looks.shadcnLight, 'rgb(0, 172, 231)', 'oklch(1 0 0)'],
+      [looks.shadcnDark, 'rgb(52, 223, 223)', 'oklch(0.985 0 0)'],
+    ] as const) {
+      expect(actual.gradient).toEqual(['rgb(0, 73, 93)', glow]);
+      expect(actual.face).toEqual([feature, feature]);
+      for (const bubble of actual.bubbles) {
+        expect(bubble.fill).toBe('rgb(0, 73, 93)');
+        expect(bubble.ink).toBe(feature);
+        expect(bubble.gradient).toContain('radial-gradient(');
+        expect(bubble.shadow).not.toBe('none');
+      }
+    }
+
+    for (const [name, value] of Object.entries({
+      '--ado-face-gradient-start': '#123456', '--ado-face-gradient-end': '#234567', '--ado-face-feature': '#345678',
+      '--ado-face-gradient-start-rgb': '22, 33, 44', '--ado-face-gradient-end-rgb': '55, 66, 77',
+    })) wrapper.style.setProperty(name, value);
+    const hosted = readPresetStyles(read);
+    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+  },
+};

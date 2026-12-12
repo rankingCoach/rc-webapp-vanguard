@@ -51,3 +51,18 @@ $ad-preview-highlight-color: var(--a2-500);
     }
   }
 }
+
+#{$design-language-selector}:where([data-design-language='shadcn']) .container {
+  &.bordered {
+    --ad-preview-shadow-far: rgba(var(--fn-shadow-rgb), 0.1);
+    --ad-preview-shadow-near: rgba(var(--fn-shadow-rgb), 0.15);
+    background-color: var(--fn-bg-surface, var(--dl-surface));
+    box-shadow:
+      0 16px 24px var(--ad-preview-shadow-far, color-mix(in srgb, var(--dl-pop-shadow-color) 10%, transparent)),
+      0 2px 4px var(--ad-preview-shadow-near, color-mix(in srgb, var(--dl-pop-shadow-color) 15%, transparent));
+  }
+
+  .title-section {
+    color: light-dark(var(--i900, var(--dl-accent)), var(--fn-fg-cta, var(--dl-accent)));
+  }
+}

@@ -18,7 +18,7 @@
     padding: $x3 $x4;
     overflow: hidden;
     word-break: break-word;
-    box-shadow: 0 $x2 $x8 rc_transparent(--fn-shadow, 0.03), 0px $x1_5 $x2_5 rc_transparent(--fn-shadow, 0.05), 0px $x1 $x1 rc_transparent(--fn-shadow, 0.08);
+    box-shadow: 0 $x2 $x8 rgba(var(--fn-shadow-rgb), 0.03), 0px $x1_5 $x2_5 rgba(var(--fn-shadow-rgb), 0.05), 0px $x1 $x1 rgba(var(--fn-shadow-rgb), 0.08);
     border-radius: $x1;
   }
 }
@@ -153,7 +153,7 @@
 // A pill radius: a circle for one- and two-digit ranks, a rounded pill when a three-digit rank widens it.
 .left_content_circle {
   padding: 0 $x0_5;
-  background-color: rc_transparent(--fn-bg-disabled, 0.05);
+  background-color: rgba(var(--fn-bg-disabled-rgb), 0.05);
   border-radius: $x3;
 }
 
@@ -183,18 +183,18 @@
 
   li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom) {
     border-radius: $x1_5;
-    background-color: rc_transparent(--n300, 0.15);
+    background-color: rgba(var(--n300-rgb), 0.15);
 
     &:hover {
       border-radius: $x1_5;
-      background-color: rc_transparent(--n300, 0.3);
+      background-color: rgba(var(--n300-rgb), 0.3);
     }
 
     &[class*="clicked_"] {
       background-color: var(--i100);
 
       &:hover {
-        background-color: rc_transparent(--i500, 0.15);
+        background-color: rgba(var(--i500-rgb), 0.15);
       }
     }
   }
@@ -226,6 +226,46 @@
       -webkit-mask: none;
       mask: none;
     }
+  }
+}
+
+#{$design-language-selector}[data-design-language='shadcn'] {
+  .container:where(:not(.stacked)) {
+    @include media('>=tablet') {
+      --competitors-map-sidebar-fill: var(--fn-bg-surface, var(--fn-bg, var(--dl-surface)));
+      --competitors-map-sidebar-shadow-rgb-color: rgb(var(--fn-shadow-rgb));
+      $shadow-ink: var(--competitors-map-sidebar-shadow-rgb-color, var(--fn-shadow));
+      --competitors-map-sidebar-host-shadow:
+        0 #{$x2} #{$x8} color-mix(in srgb, #{$shadow-ink} 3%, transparent),
+        0 #{$x1_5} #{$x2_5} color-mix(in srgb, #{$shadow-ink} 5%, transparent),
+        0 #{$x1} #{$x1} color-mix(in srgb, #{$shadow-ink} 8%, transparent);
+      --competitors-map-sidebar-shadow: var(--competitors-map-sidebar-host-shadow, var(--dl-sh-pop));
+    }
+
+    background: var(--competitors-map-sidebar-fill, transparent);
+    box-shadow: var(--competitors-map-sidebar-shadow, none);
+  }
+
+  .own,
+  .own-stuck-top,
+  .own-stuck-bottom {
+    --competitors-map-own-strength: 10%;
+    --competitors-map-own-host-fill: color-mix(in srgb, var(--p500) var(--competitors-map-own-strength),
+      var(--fn-bg, var(--dl-surface)));
+
+    &,
+    &:hover {
+      background: var(--competitors-map-own-host-fill, var(--fn-bg, var(--dl-selected)));
+    }
+
+    &:hover {
+      --competitors-map-own-strength: 14%;
+    }
+  }
+
+  .left_content_circle {
+    --competitors-map-rank-fill: rgba(var(--fn-bg-disabled-rgb), 0.05);
+    background-color: var(--competitors-map-rank-fill, rc_transparent(--fn-bg-disabled, 0.05, var(--dl-fg-muted)));
   }
 }
 

@@ -1361,7 +1361,6 @@ export const VANGUARD_THEME_OVERRIDES = {
   ],
   'dl.tintHov': [
     {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},
-    {"var":"--n300","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color","restore":"color-mix(in srgb, var(--n300) 30%, transparent)"},
     {"var":"--fn-bg","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
     {"var":"--fn-bg-hov-n-gl","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color","restore":"color-mix(in srgb, var(--fn-bg-hov-n-gl) 15%, transparent)"},
     {"var":"--fn-bg-var","file":"src/common/HoverableCard/HoverableCard.module.scss","selector":"body[data-design-language] .SplitView-left-component .hoverable-card.hoverable-card.hover-enabled:hover","property":"background-color"},
@@ -1374,9 +1373,6 @@ export const VANGUARD_THEME_OVERRIDES = {
   ],
   'dl.shCard': [
     {"var":"--fn-shadow","file":"src/common/DashboardCard/DashboardCard.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px 2px 2px 0px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 4px 8px 0px color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 8px 24px 0px color-mix(in srgb, var(--fn-shadow) 2%, transparent)"},
-  ],
-  'dl.shPop': [
-    {"var":"--fn-shadow","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .container:not(.stacked)","property":"box-shadow","conditions":["@media (min-width: 1025px)"],"restore":"0 1rem 4rem color-mix(in srgb, var(--fn-shadow) 3%, transparent), 0px 0.75rem 1.25rem color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px 0.5rem 0.5rem color-mix(in srgb, var(--fn-shadow) 8%, transparent)"},
   ],
   'dl.controlFill': [
     {"var":"--a1100","file":"src/common/AiVisibilityCategoriesCard/AiVisibilityCategoriesCard.module.scss","selector":"body[data-design-language] .recommendationTag","property":"background"},
