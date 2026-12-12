@@ -14,7 +14,7 @@ const dom = (element: ReactElement) => {
 const text = (element: ReactElement) => dom(element).textContent ?? '';
 const marker = (container: HTMLElement) => container.querySelector('.see-more-content')?.textContent ?? null;
 
-describe('R35 F1: the maxLines overflow marker is never shown less often than in 4.x', () => {
+describe('R35 F1 / R36 F1: the maxLines overflow marker uses the 4.x measure (source length > 100)', () => {
   it('the rc review card: six bold lines joined by <br>, maxLines 4', () => {
     const description = Array.from({ length: 6 }, (_, i) => `<b>Review line ${i}</b>`).join('<br>');
     expect(description).toHaveLength(140);
@@ -44,36 +44,34 @@ describe('R35 F1: the maxLines overflow marker is never shown less often than in
     },
   );
 
-  it.each([
-    ['a<br>b<br>c<br>d', 4, null],
-    ['a<br>b<br>c<br>d<br>e', 4, 'more'],
-    ['a<br/>b', 1, 'more'],
-    ['a<br>b', 2, null],
-  ] as const)('explicit line breaks: %j with maxLines %i', (value, maxLines, expected) => {
+  it('R36 F1: newlines that do not break (seeMore turns allowNewLines off) add no marker', () => {
     const container = dom(
-      <Text translate={false} maxLines={maxLines} seeMore={{ seeMoreContent: <span>more</span> }}>
-        {value}
+      <Text translate={false} allowNewLines maxLines={4} seeMore={{ seeMoreContent: '...' }}>
+        {'a\nb\nc\nd\ne'}
       </Text>,
     );
-    expect(marker(container)).toBe(expected);
+    expect(marker(container)).toBeNull();
   });
 
-  it.each([
-    [3, null],
-    [2, 'more'],
-  ] as const)('newlines with allowNewLines count as lines (maxLines %i)', (maxLines, expected) => {
-    const container = dom(
-      <Text translate={false} allowNewLines maxLines={maxLines} seeMore={{ seeMoreContent: <span>more</span> }}>
-        {'a\nb\nc'}
-      </Text>,
-    );
-    expect(marker(container)).toBe(expected);
+  // review 36 F1: the 4.x measure exactly, the string as passed with its markup
+  it.each([true, false])('markup around the 100-unit source threshold (translate=%s)', (translate) => {
+    for (const length of [99, 100, 101]) {
+      const value = `<b>${'x'.repeat(length - 7)}</b>`;
+      expect(value).toHaveLength(length);
+      const container = dom(
+        <Text translate={translate} maxLines={2} seeMore={{ seeMoreContent: <span>more</span> }}>
+          {value}
+        </Text>,
+      );
+      // a translated string with elements renders without the see-more variants, as in 4.x
+      expect(marker(container), `length ${length}`).toBe(!translate && length > 100 ? 'more' : null);
+    }
   });
 
-  it('displayed length over 100 also shows it (an entity-heavy string the 4.x rule would show anyway)', () => {
+  it('entities count in source units, as in 4.x', () => {
     const container = dom(
       <Text translate={false} maxLines={2} seeMore={{ seeMoreContent: <span>more</span> }}>
-        {'&#233;'.repeat(101)}
+        {'&amp;'.repeat(21)}
       </Text>,
     );
     expect(marker(container)).toBe('more');
@@ -198,6 +196,16 @@ describe('R35 F4: animated words keep their formatting, one wrapper per word as 
     );
     expect(container.firstElementChild?.innerHTML).toContain('<b>x </b>');
     expect([...container.querySelectorAll('b > i')].map((i) => i.textContent)).toEqual(['y ', 'z']);
+  });
+
+  it('R36 F3: an empty inline element stays, in the next word', () => {
+    const container = dom(
+      <Text translate={false} animateWords={{ animation: 'fade-up' }}>
+        {'Read <span title="detail"></span>now'}
+      </Text>,
+    );
+    expect(container.querySelectorAll('span[title="detail"]')).toHaveLength(1);
+    expect(words(container).map((word) => word.text)).toEqual(['Read ', 'now']);
   });
 
   it('a highlight in animated text marks the word without a stray style fragment', () => {
