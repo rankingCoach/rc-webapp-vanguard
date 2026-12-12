@@ -3501,7 +3501,8 @@
       "default": "21px",
       "source": {
         "file": "src/core/InfoBox/InfoBox.module.scss"
-      }
+      },
+      "shadcn": "20px"
     },
     {
       "id": "infoBox.titleColor",
@@ -3753,7 +3754,8 @@
       "default": "400",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "500"
     },
     {
       "id": "alert.textColor",
@@ -3786,7 +3788,8 @@
       "default": "21px",
       "source": {
         "file": "src/core/Alert/Alert.scss"
-      }
+      },
+      "shadcn": "20px"
     },
     {
       "id": "alert.dangerIconColor",
@@ -3798,7 +3801,8 @@
       "source": {
         "file": "src/core/Alert/Alert.scss"
       },
-      "cobrandVar": "--e500"
+      "cobrandVar": "--e500",
+      "shadcn": "var(--dl-err-fg)"
     },
     {
       "id": "alert.warnIconColor",
