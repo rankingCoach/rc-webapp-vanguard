@@ -785,6 +785,41 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     );
   });
 
+  test('G19 roles: --dl-input, --dl-input-fill, --dl-accent-on, --dl-tint-on re-tint their rows', () => {
+    expect(retinted('--dl-input')).toEqual(
+      expect.arrayContaining([
+        'field.borderColor',
+        'checkBox.borderColor',
+        'checkBox.disabledBorderColor',
+        'radioButton.ringColor',
+        'button.outlineBorder',
+        'button.outlineHoverBorder',
+        'modal.footerSecondaryBorderColor',
+        'modal.footerSecondaryHoverBorderColor',
+      ]),
+    );
+    expect(retinted('--dl-input-fill')).toEqual(
+      expect.arrayContaining(['field.fill', 'field.hoverFill', 'button.outlineFill', 'modal.footerSecondaryFill']),
+    );
+    expect(retinted('--dl-accent-on')).toEqual(
+      expect.arrayContaining([
+        'button.primaryInk',
+        'button.primaryHoverInk',
+        'tagList.primaryInk',
+        'dateCalendar.selectedInk',
+      ]),
+    );
+    expect(retinted('--dl-tint-on')).toEqual(
+      expect.arrayContaining([
+        'button.outlineInk',
+        'button.outlineHoverInk',
+        'button.mutedInk',
+        'button.ghostInk',
+        'toggleButtonGroup.selectedColor',
+      ]),
+    );
+  });
+
   test('changing --dl-tint / --dl-fg re-tints the muted and ink families', () => {
     expect(retinted('--dl-tint')).toEqual(
       expect.arrayContaining(['button.mutedFill', 'button.mutedHoverFill', 'button.ghostHoverFill']),
