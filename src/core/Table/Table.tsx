@@ -8,10 +8,13 @@ import { TablePaginationProps } from '@vanguard/Table/TableFooter/FooterPaginati
 import { TableFooter } from '@vanguard/Table/TableFooter/TableFooter';
 import { TableHeader } from '@vanguard/Table/TableHeader/TableHeader';
 import { TextReplacements } from '@vanguard/Text/Text';
-import React, { createContext, ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
+import React, { createContext, ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { DataTableSelectionCount } from '../_internal/data-table-controls/DataTableControls';
+import { type RowSelectionOptions, useRowSelection } from '../_internal/row-selection/use-row-selection';
 import { TablePlaceholder, TableRowPlaceholder } from './common/TablePlaceholder/TablePlaceholder';
 import styles from './Table.module.scss';
+import { TableSelectionCheckbox } from './TableSelectionCheckbox';
 import { filterRowsByText, rowsToCsv, saveCsvFile } from './TableToolbar/table-toolbar-data';
 import { TableToolbar, TableToolbarOptions } from './TableToolbar/TableToolbar';
 
@@ -82,6 +85,9 @@ export type TableRowProps = {
   [key: string]: any;
 } & {};
 
+export type TableRowSelectionOptions = RowSelectionOptions<TableRowProps>;
+export type { RowSelectionChangeDetails as TableRowSelectionChangeDetails } from '../_internal/row-selection/use-row-selection';
+
 export type TableProps = {
   containerClassName?: string;
   className?: string;
@@ -111,7 +117,15 @@ export type TableProps = {
   caption?: ReactNode;
   /** Default-look empty row content. Pass null to leave the empty body as-is. */
   emptyState?: ReactNode;
+  /** Opt into default-look row checkboxes, keyed by stable IDs across filters, sorts and pages. */
+  rowSelection?: TableRowSelectionOptions;
 } & BlurredMessageProps;
+
+export type TableSelectionPresentation = {
+  header: ReactNode;
+  summary: ReactNode;
+  row: (row: TableRowProps) => { id?: string; selected: boolean; checkbox: ReactNode } | undefined;
+};
 
 export type TableContextType = {
   sort?: TableSort | null;
@@ -122,8 +136,11 @@ export type TableContextType = {
   onPrevPage?: (payload: number) => void;
   onShowMore?: (payload?: number) => void;
   onShowLess?: (payload?: number) => void;
+  selection?: TableSelectionPresentation;
 };
 export const TableProvider = createContext<TableContextType>({});
+const noSelectionRows: readonly TableRowProps[] = [];
+const unusedRowId = () => '';
 
 const compareCellValues = (left: unknown, right: unknown): number => {
   if (typeof left === 'number' && typeof right === 'number') {
@@ -191,6 +208,7 @@ export const Table = (props: TableProps) => {
     toolbar,
     caption,
     emptyState,
+    rowSelection,
   } = props;
   const totalCount = pagination.total;
 
@@ -258,6 +276,64 @@ export const Table = (props: TableProps) => {
   const effectiveClientOffset = Math.min(clientOffset, clientLastOffset);
   const rowsData =
     pageSize > 0 ? sortedRows.slice(effectiveClientOffset, effectiveClientOffset + pageSize) : sortedRows;
+  const selectionEnabled = defaultLook && rowSelection !== undefined && columnsData.length > 0;
+  const getRowId = rowSelection?.getRowId ?? unusedRowId;
+  const canSelectRow = rowSelection?.canSelectRow;
+  const canSelect = useCallback(
+    (row: TableRowProps) => !row.isBlurred && canSelectRow?.(row) !== false,
+    [canSelectRow],
+  );
+  const selectionModel = useRowSelection({
+    ...rowSelection,
+    getRowId,
+    canSelectRow: canSelect,
+    rows: selectionEnabled ? (data.collections ?? noSelectionRows) : noSelectionRows,
+    pageRows: selectionEnabled ? rowsData : noSelectionRows,
+  });
+  let selection: TableSelectionPresentation | undefined;
+  if (selectionEnabled) {
+    const filteredIds = new Set(filteredRows.filter(canSelect).map(getRowId).filter(selectionModel.isSelectable));
+    const selectedCount = selectionModel.selectedIds.filter((id) => filteredIds.has(id)).length;
+    const { checked, indeterminate, disabled } = selectionModel.headerState;
+    selection = {
+      header: (
+        <TableSelectionCheckbox
+          label={translationService.get('Select all rows on this page').value}
+          checked={checked}
+          indeterminate={indeterminate}
+          disabled={disabled}
+          onCheckedChange={(next, details) => {
+            if (!selectionModel.toggleAllOnPage(next, details)) details.cancel();
+          }}
+        />
+      ),
+      summary: <DataTableSelectionCount selectedCount={selectedCount} rowCount={filteredIds.size} />,
+      row: (row) => {
+        if (row.isBlurred) return undefined;
+        const id = canSelect(row) ? getRowId(row) : undefined;
+        const eligible = id !== undefined && selectionModel.isSelectable(id);
+        const selected = eligible && selectionModel.isSelected(id);
+        const firstValue = row[columnsData[0].alias];
+        const label = typeof firstValue === 'string' || typeof firstValue === 'number' ? firstValue : id;
+        return {
+          id: eligible ? id : undefined,
+          selected,
+          checkbox: (
+            <TableSelectionCheckbox
+              label={label == null
+                ? translationService.get('Select row').value
+                : translationService.get('Select row %row%', { row: label }).value}
+              checked={selected}
+              disabled={!eligible}
+              onCheckedChange={(next, details) => {
+                if (!eligible || !selectionModel.toggleRow(id, next, details)) details.cancel();
+              }}
+            />
+          ),
+        };
+      },
+    };
+  }
   const clientPaginationData: TablePaginationProps | undefined =
     pageSize > 0
       ? {
@@ -324,6 +400,7 @@ export const Table = (props: TableProps) => {
     onShowLess,
     sort,
     onSortToggle,
+    selection,
   };
 
   const toolbarView = toolbar ? (
@@ -360,7 +437,11 @@ export const Table = (props: TableProps) => {
     <TableProvider.Provider value={{ ...context }}>
       {toolbarView}
       <ComponentContainer data-slot={'table-container'} className={classNames(styles.container, containerClassName)} testId={testId}>
-        <table data-slot={'table'} className={classNames(styles.table, className)}>
+        <table
+          data-slot={'table'}
+          data-sticky-selection={selection && columnsData[0]?.sticky ? '' : undefined}
+          className={classNames(styles.table, className)}
+        >
           {defaultLook && caption != null && <caption data-slot="table-caption">{caption}</caption>}
           <Render if={columnsData.length > 0}>
             <TableHeader
@@ -371,7 +452,7 @@ export const Table = (props: TableProps) => {
             {defaultLook && rowsData.length === 0 && emptyState !== null ? (
               <tbody data-slot="table-body">
                 <tr data-slot="table-empty-row">
-                  <td colSpan={columnsData.length} data-slot="table-empty-cell">
+                  <td colSpan={columnsData.length + (selection ? 1 : 0)} data-slot="table-empty-cell">
                     {emptyState ?? translationService.get('No results.').value}
                   </td>
                 </tr>
@@ -381,7 +462,7 @@ export const Table = (props: TableProps) => {
                 fallback={
                   <tbody>
                     <tr>
-                      <td>
+                      <td colSpan={selection ? columnsData.length + 1 : undefined}>
                         <TableRowPlaceholder />
                       </td>
                     </tr>
@@ -396,6 +477,7 @@ export const Table = (props: TableProps) => {
             </Render>
           </Render>
         </table>
+        {hideFooter && selection?.summary}
       </ComponentContainer>
     </TableProvider.Provider>
   );

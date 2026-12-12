@@ -26,6 +26,18 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
 * DataTable `pagination` renders caller-controlled paging or selection summary below the scroll viewport in the default look.
 * Table and DataTable `caption` add a native caption below the table in the default look.
 * Table `emptyState` supplies the content of the default-look empty row. Pass `null` to omit the row.
+* Table `rowSelection` adds default-look checkboxes and a filtered selection count. Set `getRowId` to a unique, stable
+  string key, and optionally `canSelectRow` to exclude a row. The header toggles eligible rows on the current page.
+  Supply `selectedIds` for controlled selection or `defaultSelectedIds` for a local initial value.
+  `onSelectedIdsChange(next, details)` reports a row or page request with its native event and input source and supports
+  `details.cancel()`. Selection persists across filters and page changes. For server paging, the count describes the
+  eligible rows supplied to Table. With DataTable, compose checkbox cells and set `DataTableRow.selected` from caller state.
+* `DataTableSelectionCount` announces `selectedCount` out of `rowCount` in the pagination region.
+* `DataTableRowsPerPage` renders a controlled `pageSize` using `pageSizeOptions`. Its `onPageSizeChange` forwards
+  the Select change details, and `disabled` locks the control. The caller owns page reset and row slicing.
+* `TablePageSummary` announces the one-based `currentPage` out of `pageCount` and omits the message at zero pages.
+* `TableToolbar` is available for composed DataTable controls. Search and column visibility stay caller-controlled
+  through the toolbar props. Pass `onDownload` to show the optional CSV action.
 * Autocomplete exposes the existing `getOptionDisabled` callback in its public props type.
 * EditSocialMediaLinksForm `fieldNames`: each URL Input binds to the host `<Form>` config key through the Form context
   (`field`), so it validates, reports changes and reports its removal to that Form from inside the view. A network with

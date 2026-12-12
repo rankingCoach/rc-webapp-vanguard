@@ -33,7 +33,7 @@ export const TableHeader = (props: TableHeaderProps) => {
 
   const context = useContext<TableContextType>(provider);
   const defaultLook = useIsDefaultVanguardLook();
-  const { data, sort, onSortToggle } = context;
+  const { data, sort, onSortToggle, selection } = context;
   const columns = data?.columns ?? [];
   const options = data?.options ?? {};
   const columnsCount = columns?.length;
@@ -41,6 +41,7 @@ export const TableHeader = (props: TableHeaderProps) => {
   return (
     <thead data-slot={'table-header'} className={classNames('vanguard-table-head', 'table-head', className, styles.tableHead)}>
       <tr data-slot={'table-row'}>
+        {selection && <th scope="col" data-slot="table-selection-cell">{selection.header}</th>}
         {columns?.length
           ? columns.map((item: any, i: number) => {
               const orderClass = ''; //order && order === item.alias ? styles.columnSortDesc : styles.columnSortAsc;

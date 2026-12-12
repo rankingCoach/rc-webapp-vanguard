@@ -20,7 +20,7 @@ export type TableBodyProps = {
 export const TableBody = (props: TableBodyProps) => {
   const { provider = TableProvider, hasGreyBody } = props;
   const context = useContext<TableContextType>(provider as Context<any>);
-  const { data, pagination } = context;
+  const { data, pagination, selection } = context;
 
   const { blurredCta, blurredMessage, collections = [], replacements, hideBlurredMessage } = data ?? {};
   const columns = data?.columns ?? [];
@@ -34,7 +34,7 @@ export const TableBody = (props: TableBodyProps) => {
       //TODO maybe scramble the keyword
       return x;
     });
-  const columnsCount = columns?.length;
+  const columnsCount = columns?.length + (selection ? 1 : 0);
 
   /**
    * Added so message has a place to be visible
@@ -57,6 +57,7 @@ export const TableBody = (props: TableBodyProps) => {
         options={options}
         hideBlurred={hideBlurredMessage}
         hasGreyBody={hasGreyBody}
+        selection={selection}
       />
       <Render if={hasBlurredRows}>
         <tbody data-slot={'table-body-blurred'} className={classNames(styles.tableBody, styles.blurredTable)}>
@@ -88,6 +89,7 @@ export const TableBody = (props: TableBodyProps) => {
           options={options}
           hideBlurred={hideBlurredMessage}
           hasGreyBody={hasGreyBody}
+          selection={selection}
         />
       </Render>
     </>

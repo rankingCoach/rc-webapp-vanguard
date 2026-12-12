@@ -893,6 +893,12 @@
     --vgk-table-empty-state-height: 6rem;
     --vgk-data-table-controls-gap: 8px;
     --vgk-data-table-controls-padding-block: 16px;
+    --vgk-table-selection-column-width: 40px;
+    --vgk-table-selection-cell-padding: 8px;
+    --vgk-table-selected-row-fill: var(--dl-tint);
+    --vgk-data-table-page-size-label-gap: 0.5rem;
+    --vgk-data-table-page-size-min-width: 4.5rem;
+    --vgk-data-table-page-size-label-weight: 500;
   }
   :root[data-color-scheme='dark'] body[data-design-language='shadcn'] {
     --dl-accent-rgb: 229, 229, 229;

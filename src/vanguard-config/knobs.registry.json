@@ -8221,6 +8221,72 @@
       "source": {
         "file": "src/core/DataTable/DataTable.module.scss"
       }
+    },
+    {
+      "id": "table.selectionColumnWidth",
+      "kind": "token",
+      "var": "--vgk-table-selection-column-width",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "40px",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.selectionCellPadding",
+      "kind": "token",
+      "var": "--vgk-table-selection-cell-padding",
+      "classic": "0",
+      "default": "0",
+      "shadcn": "8px",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "table.selectedRowFill",
+      "kind": "token",
+      "var": "--vgk-table-selected-row-fill",
+      "classic": "transparent",
+      "default": "transparent",
+      "shadcn": "var(--dl-tint)",
+      "source": {
+        "file": "src/core/Table/Table.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.pageSizeLabelGap",
+      "kind": "token",
+      "var": "--vgk-data-table-page-size-label-gap",
+      "classic": "0.5rem",
+      "default": "0.5rem",
+      "shadcn": "0.5rem",
+      "source": {
+        "file": "src/core/_internal/data-table-controls/DataTableControls.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.pageSizeMinWidth",
+      "kind": "token",
+      "var": "--vgk-data-table-page-size-min-width",
+      "classic": "4.5rem",
+      "default": "4.5rem",
+      "shadcn": "4.5rem",
+      "source": {
+        "file": "src/core/_internal/data-table-controls/DataTableControls.module.scss"
+      }
+    },
+    {
+      "id": "dataTable.pageSizeLabelWeight",
+      "kind": "token",
+      "var": "--vgk-data-table-page-size-label-weight",
+      "classic": "500",
+      "default": "500",
+      "shadcn": "500",
+      "source": {
+        "file": "src/core/_internal/data-table-controls/DataTableControls.module.scss"
+      }
     }
   ]
 }

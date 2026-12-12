@@ -18,6 +18,9 @@ body[data-design-language='shadcn'] {
   }
 
   .page-summary {
+    font-family: var(--text-typeface, var(--dl-font-sans));
+    font-size: var(--vgk-data-table-text-size, 0.875rem);
+    line-height: var(--vgk-data-table-text-line-height, 1.25rem);
     color: var(--fn-fg-light, var(--dl-fg-muted));
   }
 
