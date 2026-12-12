@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent } from '@test-utils/storybook-browser-events';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { Switch } from './Switch';
 
 const meta = { title: 'Vanguard/Switch/Hostless disabled', component: Switch } satisfies Meta<typeof Switch>;
@@ -87,6 +87,43 @@ export const TrackBorderAndThumbShadows: Story = {
       expect.soft(result.shadows[0]).not.toBe('none');
       expect.soft(result.shadows[1]).not.toBe('none');
       expect.soft(result.shadows[2]).toBe('none');
+    }
+  },
+};
+
+export const DisabledLabelInk: Story = {
+  beforeEach: () => {
+    const restoreTheme = withoutStorybookTheme();
+    const previousLook = document.body.getAttribute('data-design-language');
+    document.body.setAttribute('data-design-language', 'shadcn');
+    return () => {
+      if (previousLook === null) document.body.removeAttribute('data-design-language');
+      else document.body.setAttribute('data-design-language', previousLook);
+      restoreTheme();
+    };
+  },
+  render: () => <><Switch disabled labelPos="left">Left</Switch><Switch disabled>Right</Switch></>,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const labels = ['Left', 'Right'].map((name) => canvas.getByText(name));
+    const readInk = () => labels.map((label) => getComputedStyle(label).color);
+    const paint = readPresetStyles(readInk);
+    expect.soft(paint.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect.soft(paint.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
+
+    canvasElement.style.setProperty('--button-primary-disabled-background-color', 'rgb(141, 130, 120)');
+    try {
+      const brand = readPresetStyles(readInk);
+      const ink = ['rgb(141, 130, 120)', 'rgb(141, 130, 120)'];
+      expect.soft(brand.shadcnLight).toEqual(ink);
+      expect.soft(brand.shadcnDark).toEqual(ink);
+      document.body.removeAttribute('data-design-language');
+      await waitFor(() => expect(labels.map((label) => label.style.color)).toEqual([
+        'var(--button-primary-disabled-background-color)', 'var(--button-primary-disabled-background-color)',
+      ]));
+      expect(readInk()).toEqual(ink);
+    } finally {
+      canvasElement.style.removeProperty('--button-primary-disabled-background-color');
     }
   },
 };

@@ -44,3 +44,7 @@
     padding-bottom: $x5;
   }
 }
+
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --landing-cta-error-ink: var(--dl-err-fg);
+}

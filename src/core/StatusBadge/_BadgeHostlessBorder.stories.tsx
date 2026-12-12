@@ -86,3 +86,46 @@ export const GlassAndLargeBadgeSurfaces: Story = {
     }
   },
 };
+
+const tones = [
+  ['connected', 'success'],
+  ['warning', 'warning'],
+  ['danger', 'danger'],
+  ['ARCHIVED', 'neutral'],
+  ['publishing', 'accent'],
+] as const;
+
+export const ToneVariablesReachBadgePaint: Story = {
+  beforeEach: PillBorders.beforeEach,
+  render: () => (
+    <>
+      {tones.map(([status, tone]) => <StatusBadge key={status} status={status} text={tone} />)}
+      {tones.map(([status, tone]) => (
+        <StatusBadge key={`compact-${status}`} status={status} text={tone} size="compact" hideIcon={status !== 'publishing'} />
+      ))}
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const badges = [...canvasElement.querySelectorAll<HTMLElement>('[data-slot="status-badge"]')];
+    const expectedTones = tones.map(([, tone]) => tone);
+    expect(badges.map((badge) => badge.dataset.tone)).toEqual([...expectedTones, ...expectedTones]);
+    const paint = readPresetStyles(() => badges.map((badge) => {
+      const style = getComputedStyle(badge);
+      return {
+        fillToken: style.getPropertyValue('--dl-tag-fill').trim(),
+        inkToken: style.getPropertyValue('--dl-tag-fg').trim(),
+        fill: style.backgroundColor,
+        ink: style.color,
+        labelInk: getComputedStyle(badge.querySelector('[data-slot="text"]')!).color,
+      };
+    }));
+    for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
+      for (const badge of scheme) {
+        expect.soft(badge.fillToken).not.toBe('');
+        expect.soft(badge.inkToken).not.toBe('');
+        expect.soft(badge.fill).not.toBe('rgba(0, 0, 0, 0)');
+        expect.soft(badge.labelInk).toBe(badge.ink);
+      }
+    }
+  },
+};
