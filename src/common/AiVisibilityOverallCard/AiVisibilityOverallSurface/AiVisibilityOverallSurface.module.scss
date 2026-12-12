@@ -1,0 +1,157 @@
+@import '@styles/spacings';
+@import '@styles/design-language';
+
+// GST-24A: the overall card on ADO's surface, the dark recommended card of /ado (GST-15): the gradient
+// `--ado-surface-start` → `-end` at 135°, text `--ado-surface-text`, the dark shadow, radius 24 like the page cards. The
+// surface is the theme's and never changes with the score. Rendered only under the design language.
+.surface {
+  @include dark-ground;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x5;
+  padding: $x4;
+  border-radius: $card-radius-page;
+  background: linear-gradient(
+    135deg,
+    var(--ado-surface-start, var(--dl-ado-strong)) 0%,
+    var(--ado-surface-end, var(--fn-bg-dark)) 100%
+  );
+  box-shadow: var(--dl-sh-dark);
+  color: var(--ado-surface-text, var(--fn-fg-on-dark));
+}
+
+// The text column: eyebrow, title, verdict, basis, and the action row at its foot.
+.main {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// The eyebrow with ADO's glyph, as on the recommended card.
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75 * $x1;
+  min-height: $x2;
+  color: var(--ado-accent-on-dark, var(--fn-fg-on-dark));
+}
+
+.eyebrowText {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit !important;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+  margin-top: $x1;
+}
+
+.title {
+  font-family: var(--heading-typeface, inherit) !important;
+  font-size: 22px !important;
+  line-height: 28px !important;
+  font-weight: 700 !important;
+  color: inherit !important;
+}
+
+.info {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $x3;
+  height: $x3;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ado-surface-secondary, var(--dl-on-dark-sec));
+  color: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: var(--dl-ring-dark);
+  }
+}
+
+.verdict {
+  max-width: 570px;
+  margin-top: 1.25 * $x1;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  color: inherit !important;
+}
+
+// The basis: one quiet line, the surface text at 85 % as the card's description.
+.basis {
+  margin-top: 1.25 * $x1;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+}
+
+// The score column: the score with its level pill above the two count tiles.
+.side {
+  display: flex;
+  flex: 0 1 344px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $x3;
+  min-width: 0;
+}
+
+.scoreRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.75 * $x1;
+}
+
+.score {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+// The largest type on the card, in the surface's text colour: no status colour.
+.scoreNumber {
+  font-family: var(--heading-typeface, inherit) !important;
+  font-size: 84px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: inherit !important;
+}
+
+// No overall score yet: the dash in the quiet text colour.
+.scoreMissing {
+  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+}
+
+.scoreMax {
+  margin-left: $x0_5;
+  font-family: var(--heading-typeface, inherit) !important;
+  font-size: 24px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent) !important;
+}
+
+.pillSlot {
+  display: inline-flex;
+  margin-bottom: 1.25 * $x1;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $x1_5;
+}

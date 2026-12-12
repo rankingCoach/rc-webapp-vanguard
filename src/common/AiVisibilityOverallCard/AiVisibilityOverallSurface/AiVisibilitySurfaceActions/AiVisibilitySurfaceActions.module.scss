@@ -1,0 +1,40 @@
+@import '@styles/spacings';
+
+// GST-24A: the row sits at the foot of the text column, the sentence next to the pill.
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $x2;
+  margin-top: auto;
+  padding-top: $x3;
+}
+
+// The card's main action: `--ado-surface-action-bg / -fg`, a pill in every theme (ADO's parts stay round).
+.mainAction {
+  --button-muted-inverted-background-color: var(--ado-surface-action-bg, var(--fn-fg-on-dark));
+  --button-muted-inverted-hover-background-color: color-mix(
+    in srgb,
+    var(--ado-surface-action-bg, var(--fn-fg-on-dark)) 88%,
+    var(--fn-fg-on-dark)
+  );
+  --button-muted-inverted-blend-mode: normal;
+  --button-muted-inverted-text-color: var(--ado-surface-action-fg, var(--dl-ado-strong));
+  flex: none;
+  border-radius: 999px !important;
+  corner-shape: round;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_5;
+  max-width: 300px;
+  color: color-mix(in srgb, var(--ado-surface-text, var(--fn-fg-on-dark)) 85%, transparent);
+}
+
+.note {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: inherit !important;
+}

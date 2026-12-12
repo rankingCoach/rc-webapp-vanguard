@@ -1,0 +1,26 @@
+.dotsChart {
+  display: grid;
+  grid-template-columns: repeat(25, 8px);
+  gap: 3px;
+
+  @media (max-width: 330px) {
+    grid-template-columns: repeat(25, 7px);
+    gap: 2px;
+  }
+}
+
+.dotsChartDotEmpty {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  background: rgba(var(--fn-bg-rgb), 0.2);
+}
+
+.dotsChartDotFilled {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  background: var(--fn-bg);
+}

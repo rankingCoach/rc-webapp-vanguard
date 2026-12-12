@@ -1,0 +1,35 @@
+@import '@styles/spacings';
+
+// GST-24A `.aivd-tile`: the surface's quiet fill (`--ado-surface-secondary`, RC white 12 %), text in the surface's text
+// colour.
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: $x0_25;
+  min-width: 0;
+  padding: $x1_5 $x2;
+  border-radius: $x2;
+  background: var(--ado-surface-secondary, var(--dl-on-dark-sec));
+  color: var(--ado-surface-text, var(--fn-fg-on-dark));
+}
+
+.label {
+  font-size: 12px !important;
+  line-height: 16px !important;
+  white-space: nowrap;
+  color: inherit !important;
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.number {
+  font-size: 22px !important;
+  line-height: 28px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  color: inherit !important;
+}

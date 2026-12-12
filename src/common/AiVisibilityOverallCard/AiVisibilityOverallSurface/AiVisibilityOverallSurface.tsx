@@ -1,0 +1,179 @@
+import styles from './AiVisibilityOverallSurface.module.scss';
+import { AdoGlyph } from '@common/AdoGlyph/AdoGlyph';
+import { classNames } from '@helpers/classNames';
+import { Icon, IconSize } from '@vanguard/Icon/Icon';
+import { IconNames } from '@vanguard/Icon/IconNames';
+import { Popover } from '@vanguard/Popover/Popover';
+import { Text, FontWeights, TextTypes } from '@vanguard/Text/Text';
+import type { AuditDisplayTime, AuditScheduleState } from '../types';
+import { AiVisibilityLevelPill } from './AiVisibilityLevelPill/AiVisibilityLevelPill';
+import { AiVisibilitySurfaceActions } from './AiVisibilitySurfaceActions/AiVisibilitySurfaceActions';
+import { AiVisibilitySurfaceTile } from './AiVisibilitySurfaceTile/AiVisibilitySurfaceTile';
+
+const INFO_MESSAGE = 'Learn how AI Visibility works and how this score is interpreted.';
+
+export interface AiVisibilityOverallSurfaceProps {
+  description: string;
+  /** The final overall score, for the level pill; null when the audit carries no overall score. */
+  score: number | null;
+  /** The score while it counts up to `score`. */
+  animatedScore: number;
+  totalSources: number;
+  totalMentions: number;
+  enginesCount: number;
+  areasCount: number;
+  singleModelName: string;
+  lastAnalysis?: AuditDisplayTime | null;
+  infoLabel?: string;
+  auditState: AuditScheduleState;
+  isAuditingWithExistingAudit: boolean;
+  isRunAuditDisabled: boolean;
+  onRunAudit: () => void;
+  onInfoClick: () => void;
+}
+
+/**
+ * The AI visibility header under the design language (GST-24A, GST-24D): ADO's surface, built like the recommended
+ * card of /ado (GST-15). The surface never changes colour with the score; the level shows only in the white pill.
+ */
+export const AiVisibilityOverallSurface = (props: AiVisibilityOverallSurfaceProps) => {
+  const {
+    description,
+    score,
+    animatedScore,
+    totalSources,
+    totalMentions,
+    enginesCount,
+    areasCount,
+    singleModelName,
+    lastAnalysis,
+    infoLabel = INFO_MESSAGE,
+    auditState,
+    isAuditingWithExistingAudit,
+    isRunAuditDisabled,
+    onRunAudit,
+    onInfoClick,
+  } = props;
+  const hasTiles = totalSources > 0 || totalMentions > 0;
+
+  return (
+    <section className={styles.surface} data-testid="ai-visibility-overall-card">
+      <div className={styles.main}>
+        {lastAnalysis && (
+          <div className={styles.eyebrow} title={lastAnalysis.absoluteTitle}>
+            <AdoGlyph size={14} />
+            <Text
+              type={TextTypes.textCaption}
+              fontWeight={FontWeights.bold}
+              color="inherit"
+              className={styles.eyebrowText}
+              replacements={{ time: lastAnalysis.text }}
+              testId="ai-visibility-overall-last-analysis"
+            >
+              {'Last analysis: %time%'}
+            </Text>
+          </div>
+        )}
+        <div className={styles.titleRow}>
+          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} color="inherit" className={styles.title}>
+            {'Overall AI Visibility'}
+          </Text>
+          <Popover message={INFO_MESSAGE} position={'top'} maxWidth={'240px'}>
+            <button
+              type="button"
+              className={styles.info}
+              aria-label={infoLabel}
+              onClick={onInfoClick}
+              data-testid="ai-visibility-overall-info"
+            >
+              <Icon type={IconSize.small} color="currentColor">
+                {IconNames.info}
+              </Icon>
+            </button>
+          </Popover>
+        </div>
+        {description && (
+          <Text
+            type={TextTypes.text}
+            color="inherit"
+            translate={false}
+            className={styles.verdict}
+            testId="ai-visibility-overall-verdict"
+          >
+            {description}
+          </Text>
+        )}
+        {enginesCount === 1 && (
+          <Text
+            type={TextTypes.textHelp}
+            color="inherit"
+            className={styles.basis}
+            replacements={{ areas: String(areasCount), model: singleModelName }}
+          >
+            {'Based on %areas% visibility areas only from %model%.'}
+          </Text>
+        )}
+        {enginesCount > 1 && (
+          <Text
+            type={TextTypes.textHelp}
+            color="inherit"
+            className={styles.basis}
+            replacements={{ enginesCount: String(enginesCount) }}
+          >
+            {'Based on 4 visibility areas across %enginesCount% AI models'}
+          </Text>
+        )}
+        <AiVisibilitySurfaceActions
+          auditState={auditState}
+          isAuditingWithExistingAudit={isAuditingWithExistingAudit}
+          isRunAuditDisabled={isRunAuditDisabled}
+          onRunAudit={onRunAudit}
+        />
+      </div>
+      <div className={styles.side}>
+        <div className={styles.scoreRow}>
+          <span className={styles.score} data-testid="ai-visibility-overall-score">
+            <Text
+              color="inherit"
+              translate={false}
+              display="inline"
+              className={classNames(styles.scoreNumber, score === null && styles.scoreMissing)}
+            >
+              {score === null ? '–' : animatedScore}
+            </Text>
+            {score !== null && (
+              <Text color="inherit" translate={false} display="inline" className={styles.scoreMax}>
+                {'/100'}
+              </Text>
+            )}
+          </span>
+          {score !== null && (
+            <span className={styles.pillSlot}>
+              <AiVisibilityLevelPill score={score} testId="ai-visibility-overall-level" />
+            </span>
+          )}
+        </div>
+        {hasTiles && (
+          <div className={styles.tiles}>
+            {totalSources > 0 && (
+              <AiVisibilitySurfaceTile
+                label={'Total sources'}
+                icon={IconNames.language}
+                value={totalSources}
+                testId="ai-visibility-overall-sources"
+              />
+            )}
+            {totalMentions > 0 && (
+              <AiVisibilitySurfaceTile
+                label={'Total mentions'}
+                icon={IconNames.message}
+                value={totalMentions}
+                testId="ai-visibility-overall-mentions"
+              />
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
