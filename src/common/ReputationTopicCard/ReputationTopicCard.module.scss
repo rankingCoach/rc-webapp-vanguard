@@ -1,0 +1,265 @@
+@use "@styles/spacings" as *;
+@use "@styles/media-mixins" as *;
+@use "@styles/design-language" as dl;
+
+.topic-card {
+    padding-top: $x5;
+    padding-bottom: $x5;
+    position: relative;
+
+    .topic-card-content {
+        position: relative;
+        z-index: 1;
+
+        .topic-card-header {
+            display: flex;
+            gap: $x1;
+            align-items: center;
+            justify-content: center;
+
+            .topic-card-header-text {
+                background: -webkit-linear-gradient(45deg, var(--p600, var(--dl-accent-strong, LinkText)), var(--p300, var(--dl-accent, LinkText)));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+        }
+
+        .topic-card-summary {
+            display: flex;
+            padding: $x4 calc(3 * $x4);
+            gap: $x4;
+            align-items: flex-start;
+
+            @include media('<mobile') {
+                flex-direction: column;
+                align-items: center;
+                padding: $x4 0
+            }
+
+            .styled-summary {
+                background: linear-gradient(272deg, var(--fn-fg, var(--dl-fg, CanvasText)) 2.85%, var(--fn-fg-lightest, var(--dl-fg-muted, GrayText)) 98.54%);
+                background-clip: text;
+                font-weight: bold;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+        }
+
+        .topic-card-examples {
+            display: flex;
+            gap: $x3;
+            justify-content: center;
+
+            @include media('<mobile') {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .topic-card-subtopics-container {
+            padding-top: $x3;
+
+            .topic-card-subtopics {
+                margin-top: $x1;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: $x1;
+
+                *:only-child {
+                    grid-column: 2;
+                }
+
+                @include media('<tablet') {
+                    grid-template-columns: repeat(1, 1fr);
+
+                    *:only-child {
+                        grid-column: 1;
+                    }
+                }
+            }
+
+            .topic-card-show-more-container {
+                display: flex;
+                justify-content: center;
+
+                .topic-card-show-more {
+                    margin-top: $x3;
+                    justify-content: center;
+                    position: relative;
+                    width: fit-content;
+                    padding: 0 $x1;
+                    border-radius: $x1;
+
+                    overflow: hidden;
+
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        inset: 0;
+                        transform: scale(0.75);
+                        overflow: hidden;
+                        transition: 200ms ease-in all;
+                    }
+
+                    &:hover::before {
+                        background-color: rgba(var(--fn-bg-hov-n-gl-rgb, 185, 197, 216), 0.15);
+                        transform: scale(1);
+                        transition: 150ms ease-in all;
+                    }
+                }
+            }
+        }
+
+    }
+
+    // Cards layout, phones only: the SurfaceCard already pads the card, so drop the extra top space and left-align the header.
+    @include media('<mobile') {
+        &.topic-card-cards {
+            padding-top: 0;
+
+            .topic-card-content .topic-card-header {
+                align-items: flex-start;
+                justify-content: space-between;
+
+                // Same height as the heading's first line, so the icon centres on it.
+                .topic-card-header-icon {
+                    display: flex;
+                    align-items: center;
+                    height: $x4;
+                }
+
+                .topic-card-header-text {
+                    flex: 1;
+                    min-width: 0;
+                }
+            }
+        }
+    }
+
+    .topic-card-background {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.1;
+        filter: blur(30px);
+        padding-left: 100px;
+    }
+}
+
+// Design language (SWP-17 note 8): an icon tile and a plain card title on the left, the gauge beside the summary, the
+// three example blocks as flat tiles in one row, the subtopics as flat tiles, "Show more" a quiet text button. The
+// blurred background icon goes. Doubled classes outrank the nested rules above.
+.topic-card.topic-card {
+    @include dl.design-language {
+        padding-top: 0;
+        padding-bottom: 0;
+
+        .topic-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: $x2_5;
+
+            .topic-card-header {
+                justify-content: flex-start;
+                align-items: center;
+                gap: $x1_5;
+
+                .topic-card-header-icon {
+                    display: grid;
+                    place-items: center;
+                    width: $x5;
+                    min-width: $x5 !important;
+                    height: $x5;
+                    border-radius: var(--dl-r-md);
+                    background: var(--dl-accent-soft);
+                }
+
+                .topic-card-header-text {
+                    background: none;
+                    -webkit-text-fill-color: currentColor;
+                    color: var(--fn-fg, var(--dl-fg, CanvasText)) !important;
+                    font-size: 18px !important;
+                    line-height: 24px !important;
+                    flex: 0 1 auto;
+                }
+            }
+
+            .topic-card-summary {
+                padding: 0;
+                gap: $x4;
+                align-items: center;
+
+                .topic-card-gauge {
+                    flex: none;
+                }
+
+                > span:global(.rc-text) {
+                    font-size: 16px !important;
+                    line-height: 24px !important;
+                }
+            }
+
+            .topic-card-examples {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: $x2;
+                align-items: start;
+
+                @include media('<tablet') {
+                    grid-template-columns: minmax(0, 1fr);
+                }
+            }
+
+            .topic-card-subtopics-container {
+                display: flex;
+                flex-direction: column;
+                gap: $x1;
+                padding-top: 0;
+
+                .topic-card-subtopics-title {
+                    font-size: 13px !important;
+                    line-height: 18px !important;
+                }
+
+                .topic-card-subtopics {
+                    margin-top: 0;
+
+                    *:only-child {
+                        grid-column: auto;
+                    }
+                }
+
+                .topic-card-show-more-container {
+                    justify-content: flex-start;
+
+                    .topic-card-show-more {
+                        margin-top: 0;
+                        height: $x4;
+                        padding: 0 $x1_5;
+                        border-radius: var(--dl-r-pill);
+                        color: var(--dl-accent-strong);
+
+                        &::before {
+                            display: none;
+                        }
+
+                        &:hover {
+                            background: var(--dl-tint);
+                        }
+
+                        span:global(.rc-text) {
+                            color: var(--dl-accent-strong) !important;
+                            font-weight: 600 !important;
+                        }
+                    }
+                }
+            }
+        }
+
+        .topic-card-background {
+            display: none;
+        }
+    }
+}
