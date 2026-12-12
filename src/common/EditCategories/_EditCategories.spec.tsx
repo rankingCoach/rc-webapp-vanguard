@@ -95,3 +95,56 @@ test('does not request additions at the category limit', async () => {
   expect(onAddRejected).toHaveBeenCalledExactlyOnceWith('limit');
   expect(onAdd).not.toHaveBeenCalled();
 });
+
+// Review 27 F3: restrict-to-options resets the textbox on blur; the controlled query must follow that reset as 4.0's
+// uncontrolled field did, without a new search, and tell the host to cancel a queued lookup.
+test('drops an uncommitted query on blur without searching, and asks the host to cancel the lookup', async () => {
+  const user = userEvent.setup();
+  const onSearchChange = vi.fn();
+  const onSearchCancel = vi.fn();
+  render(
+    <EditCategoriesBody
+      categories={[primary]}
+      options={[]}
+      maxCategories={10}
+      onSearchChange={onSearchChange}
+      onSearchCancel={onSearchCancel}
+    />,
+  );
+  const input = screen.getByRole('combobox', { name: 'Search category' });
+
+  await user.type(input, 'bak');
+  expect(input).toHaveValue('bak');
+  expect(onSearchChange).toHaveBeenLastCalledWith('bak');
+  const searches = onSearchChange.mock.calls.length;
+  await user.tab();
+
+  expect(input).toHaveValue('');
+  expect(onSearchChange).toHaveBeenCalledTimes(searches);
+  expect(onSearchCancel).toHaveBeenCalledTimes(1);
+});
+
+test('a selection is not a dropped query: no cancel request', async () => {
+  const user = userEvent.setup();
+  const onAdd = vi.fn();
+  const onSearchCancel = vi.fn();
+  render(
+    <EditCategoriesBody
+      categories={[primary]}
+      options={[secondary]}
+      maxCategories={10}
+      onAdd={onAdd}
+      onSearchCancel={onSearchCancel}
+    />,
+  );
+  const search = screen.getByRole('combobox', { name: 'Search category' });
+
+  await user.type(search, 'Ele');
+  await user.click(
+    await screen.findByRole('option', { name: (_name, option) => option?.textContent === 'Electronics shop' }),
+  );
+
+  expect(onAdd).toHaveBeenCalledExactlyOnceWith(secondary.id);
+  expect(search).toHaveValue('');
+  expect(onSearchCancel).not.toHaveBeenCalled();
+});

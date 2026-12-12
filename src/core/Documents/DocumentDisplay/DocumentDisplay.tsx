@@ -1,6 +1,7 @@
 import styles from './DocumentDisplay.module.scss';
 import { px2 } from '@globalStyles';
 import { downloadFile, inspectFileMimeTypeFromURL } from '@helpers/download-helpers';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -36,6 +37,9 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
     fileMimeType: fileMimeTypeProp,
   } = props;
 
+  const fileNameInk = useIsDefaultVanguardLook()
+    ? 'var(--n500, var(--vanguard-document-name-ink))'
+    : '--n500';
   const [format, setFormat] = useState<DocumentFileMimeType>(fileMimeTypeProp);
   useEffect(() => {
     if (fileMimeTypeProp == 'unknown') {
@@ -108,7 +112,7 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
         <div style={{ maxWidth: width }}>
           <Text
             type={TextTypes.textCaption}
-            color={'--n500'}
+            color={fileNameInk}
             className={px2}
             textWrap={'wrap'}
           >

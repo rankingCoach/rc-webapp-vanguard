@@ -5,8 +5,6 @@
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container :: color :: --fn-fg",
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus :: border :: --fn-fg-cta",
     "src/common/VerificationCodeInput/VerificationCodeInput.module.scss :: .verification-code-input > .input-container:focus :: caret-color :: --fn-fg-cta",
-    "src/core/DateRangePicker/DateRangePickerBase/DateRangePickerBase.tsx :: style :: color :: --p500",
-    "src/core/Documents/DocumentDisplay/DocumentDisplay.tsx :: style :: color :: --n500",
     "src/core/ListLoader/ListLoader.scss :: to :: background-color :: --fn-bg-var",
     "src/core/StatusBadge/StatusBadge.tsx :: style :: backgroundColor :: --dl-tag-fill",
     "src/core/StatusBadge/StatusBadge.tsx :: style :: color :: --dl-tag-fg",
