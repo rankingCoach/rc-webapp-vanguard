@@ -70,10 +70,11 @@ describe('Text markup allow-list', () => {
     expect(html(`<${tag}><li>one</li></${tag}>`)).toBe(`<${tag}><li>one</li></${tag}>`);
   });
 
-  // review 33 F4 (decision): tables cannot hydrate reliably after a browser's parse, and no Text caller uses them
+  // review 33 F4 (decision): tables cannot hydrate reliably after a browser's parse, and no Text caller uses them;
+  // review 34 F3: cells and rows keep a word boundary
   it('unwraps a table and keeps its text', () => {
     const table = '<table><thead><tr><th>h</th></tr></thead><tbody><tr><td>c</td></tr></tbody></table>';
-    expect(html(table)).toBe('h<!-- -->c');
+    expect(html(table)).toBe('h<!-- --> <!-- -->c');
   });
 
   it.each(['br', 'hr'])('keeps void <%s>', (tag) => {

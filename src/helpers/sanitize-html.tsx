@@ -1,5 +1,5 @@
 import render from 'dom-serializer';
-import { type ChildNode, type Element, isTag, isText } from 'domhandler';
+import { type ChildNode, type Element, isTag, isText, Text } from 'domhandler';
 import { domToReact } from 'html-react-parser';
 import { parseDocument } from 'htmlparser2';
 import type { ReactNode } from 'react';
@@ -76,6 +76,45 @@ const TEXT_ALLOWED_TAGS = new Set([
  */
 const VOID_TAGS = new Set(['br', 'hr', 'img']);
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+/**
+ * Block-level tags the cleaner unwraps (tables, sectioning, definition lists, nested headings). A browser shows their
+ * content on its own line or cell, so it keeps a word boundary to the text around it: one space where neither side
+ * already has whitespace, nothing at the start or end (review 34 F3). Inline unwraps (`font`, `label`, a nested link)
+ * join their text as a browser does.
+ */
+const BLOCK_UNWRAPPED_TAGS = new Set([
+  ...HEADING_TAGS,
+  'address',
+  'article',
+  'aside',
+  'caption',
+  'center',
+  'dd',
+  'details',
+  'dialog',
+  'dl',
+  'dt',
+  'fieldset',
+  'figcaption',
+  'figure',
+  'footer',
+  'form',
+  'header',
+  'hgroup',
+  'legend',
+  'main',
+  'menu',
+  'nav',
+  'section',
+  'summary',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+]);
 /** `data-testid` is the only data attribute: QA test ids are mandatory in rc; libraries act on other data attributes. */
 const GLOBAL_ATTRIBUTES = new Set(['class', 'id', 'title', 'dir', 'lang', 'data-testid']);
 const IMG_ATTRIBUTES = new Set(['src', 'alt', 'title', 'width', 'height', 'class', 'data-testid']);
@@ -185,6 +224,47 @@ const warnRemoved = (tag: string) => {
 /** Where a node sits: inside a link, inside a heading (the markup's own or Text's heading element). */
 type TextContext = { inLink: boolean; inHeading: boolean };
 
+/** Marks the edge of an unwrapped block in a cleaned node list until `withBoundaries` resolves it. */
+const BOUNDARY = { type: 'boundary' } as unknown as ChildNode;
+
+/** The displayed text at one edge of a node; a void element counts as whitespace (a break, a rule, an image). */
+const edgeText = (node: ChildNode, edge: 'start' | 'end'): string => {
+  if (isText(node)) return node.data;
+  if (!isTag(node)) return '';
+  if (VOID_TAGS.has(node.name)) return ' ';
+  const children = edge === 'start' ? node.children : [...node.children].reverse();
+  for (const child of children) {
+    const text = edgeText(child, edge);
+    if (text) return text;
+  }
+  return '';
+};
+
+/** Replaces block boundaries by one space where the text on both sides would otherwise touch. */
+const withBoundaries = (nodes: ChildNode[], parent: Element | null): ChildNode[] => {
+  const result: ChildNode[] = [];
+  let before = '';
+  let boundary = false;
+  for (const node of nodes) {
+    if (node === BOUNDARY) {
+      boundary = true;
+      continue;
+    }
+    const start = edgeText(node, 'start');
+    if (start && boundary && before && !/\s$/.test(before) && !/^\s/.test(start)) {
+      const space = new Text(' ');
+      space.parent = parent;
+      result.push(space);
+    }
+    if (start) {
+      boundary = false;
+      before = edgeText(node, 'end');
+    }
+    result.push(node);
+  }
+  return result;
+};
+
 const cleanTextNodes = (nodes: ChildNode[], parent: Element | null, context: TextContext): ChildNode[] => {
   const result: ChildNode[] = [];
   for (const node of nodes) {
@@ -203,14 +283,17 @@ const cleanTextNodes = (nodes: ChildNode[], parent: Element | null, context: Tex
     const nested = (tag === 'a' && context.inLink) || (HEADING_TAGS.has(tag) && context.inHeading);
     if (!TEXT_ALLOWED_TAGS.has(tag) || nested) {
       if (!nested) warnRemoved(tag);
+      const block = BLOCK_UNWRAPPED_TAGS.has(tag);
+      if (block) result.push(BOUNDARY);
       result.push(...cleanTextNodes(node.children, parent, context));
+      if (block) result.push(BOUNDARY);
       continue;
     }
     const childContext = {
       inLink: context.inLink || tag === 'a',
       inHeading: context.inHeading || HEADING_TAGS.has(tag),
     };
-    const children = cleanTextNodes(node.children, node, childContext);
+    const children = withBoundaries(cleanTextNodes(node.children, node, childContext), node);
     node.name = tag;
     node.attribs = textAttributes(tag, node.attribs);
     node.parent = parent;
@@ -240,7 +323,7 @@ export const markupToReactNode = (markup: string, options: MarkupOptions = {}): 
   const doc = parseDocument(markup);
   const context = { inLink: false, inHeading: options.inHeading === true };
   // typed as ReactNode so the published declarations do not import html-react-parser (not a declared dependency)
-  return domToReact(cleanTextNodes(doc.children, null, context) as Parameters<typeof domToReact>[0]);
+  return domToReact(withBoundaries(cleanTextNodes(doc.children, null, context), null) as Parameters<typeof domToReact>[0]);
 };
 
 /**
