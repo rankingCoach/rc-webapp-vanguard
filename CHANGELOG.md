@@ -74,8 +74,9 @@ AIAssistantPanel and AutocompleteWithAnchor were reachable only through `./dist/
       text; 4.0 rendered bold.
     * Placeholder links with `target: '_blank'` gain `rel="noopener noreferrer"`.
     * A cut never leaves half of a surrogate pair: `A😀B` with `maxChar={2}` renders `A...`, not `A\ud83d...`.
-    * The `maxLines` overflow marker keeps the 4.0 measure: the string as passed, markup and entities included,
-      longer than 100. 4.0 measured after inserting highlight spans; 5.0 does not count them.
+    * The `maxLines` overflow marker keeps the 4.0 measure on each path, longer than 100: with `translate={false}`
+      the string as passed, markup and entities included; translated, the decoded text (`&#65;` × 21 measures 21,
+      no marker). 4.0 measured after inserting highlight spans; 5.0 does not count them.
   * Rendering a 2,000-character Text with five highlights takes 0.40× the 4.0 time (R1, server render).
   * Event handlers, other `data-*`, `srcset`, `formaction` and unsafe URLs are dropped.
   * Development builds warn once per removed tag name: `[vanguard] removed <tag> from rendered text`. Production builds

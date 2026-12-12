@@ -340,6 +340,11 @@ export type TextMarkup = {
   text: string;
   /** No elements: the markup is one text node. */
   plain: boolean;
+  /**
+   * The source, before cleaning, was one text node: no element or comment, even one the cleaner removed or unwrapped.
+   * html-react-parser returned a string for exactly these, so 4.x applied its transforms only to them (review 37 F2).
+   */
+  sourceText: boolean;
   /** The cleaned markup as React nodes, after the transforms. */
   render: (transforms?: MarkupTransforms) => ReactNode;
   /**
@@ -522,7 +527,9 @@ const nodesToReact = (nodes: ChildNode[], transforms: MarkupTransforms, firstDon
  */
 export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): TextMarkup => {
   const context = { inLink: false, inHeading: options.inHeading === true };
-  const nodes = withBoundaries(cleanTextNodes(parseDocument(markup).children, null, context), null);
+  const parsed = parseDocument(markup).children;
+  const sourceText = parsed.length === 1 && isText(parsed[0]);
+  const nodes = withBoundaries(cleanTextNodes(parsed, null, context), null);
   const prepare = (transforms: MarkupTransforms) => {
     if (transforms.ellipsisAt === undefined) return nodes;
     const state = { left: transforms.ellipsisAt, done: false };
@@ -536,6 +543,7 @@ export const parseTextMarkup = (markup: string, options: MarkupOptions = {}): Te
   return {
     text: displayedText(nodes),
     plain: nodes.length === 1 && isText(nodes[0]),
+    sourceText,
     render: (transforms = {}) => nodesToReact(prepare(transforms), transforms, new Set()),
     words: (transforms = {}) => {
       const firstDone = new Set<string>();
