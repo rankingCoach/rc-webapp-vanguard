@@ -234,7 +234,7 @@ const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme =>
   let scheme: Scheme = 'both';
   const fromSelector = selector ? SCHEME_IN_SELECTOR.exec(selector)?.[1] : undefined;
   if (fromSelector) scheme = fromSelector as Scheme;
-  for (let node: postcss.Node | undefined = decl.parent?.parent; node && node.type !== 'root'; node = node.parent) {
+  for (let node: postcss.Node | undefined = decl.parent; node && node.type !== 'root'; node = node.parent) {
     if (node.type !== 'atrule' || (node as postcss.AtRule).name === 'layer') continue;
     const m = /^\(\s*prefers-color-scheme\s*:\s*(light|dark)\s*\)$/.exec((node as postcss.AtRule).params.trim());
     if (!m) return 'conditional';
@@ -249,7 +249,49 @@ const schemeOf = (decl: postcss.Declaration, selector: string | null): Scheme =>
  * `chain`: when an element-scoped rule's selector is a descendant chain of single classes (leading global scope aside,
  * no `>`/`+`/`~`), those classes outermost first; the last is the element that holds the definition.
  */
-type Def = { value: string; file: string | null; scheme: Scheme; chain?: string[] };
+type Def = {
+  value: string;
+  file: string | null;
+  scheme: Scheme;
+  chain?: string[];
+  /** R36 F5: cascade layer path (null = unlayered) and importance, so a CSS-wide keyword that wins can void a value */
+  layer?: string | null;
+  important?: boolean;
+};
+/** One name per anonymous @layer block: every block is a layer of its own. */
+type Anonymous = Map<postcss.Node, number>;
+/** The cascade layer path of a node (null = unlayered). */
+const layerOf = (node: postcss.Node, anonymous: Anonymous): string | null => {
+  const layers: string[] = [];
+  for (let up: postcss.Node | undefined = node.parent; up && up.type !== 'root'; up = up.parent) {
+    if (up.type !== 'atrule' || (up as postcss.AtRule).name !== 'layer') continue;
+    const name = (up as postcss.AtRule).params.trim();
+    if (!name && !anonymous.has(up)) anonymous.set(up, anonymous.size + 1);
+    layers.unshift(name || `<anonymous ${anonymous.get(up)}>`);
+  }
+  return layers.length ? layers.join('.') : null;
+};
+/** The style rule a declaration belongs to: its parent, or the nearest rule around a nested at-rule (R36 F5). */
+const ruleOf = (decl: postcss.Declaration): postcss.Rule | null => {
+  for (let up: postcss.Node | undefined = decl.parent; up && up.type !== 'root'; up = up.parent)
+    if (up.type === 'rule') return up as postcss.Rule;
+  return null;
+};
+/**
+ * R36 F5: may `keyword` (a CSS-wide keyword definition) beat `value` on the same element by cascade origin and layer,
+ * whatever the specificity and order? Important beats normal; between layers (layer order is not modelled) an
+ * unlayered normal declaration beats a layered one, a layered important one beats an unlayered one, and two different
+ * layers may go either way. In one layer the definitions stay existential (any value that resolves counts).
+ */
+const mayBeat = (keyword: Def, value: Def): boolean => {
+  if (!!keyword.important !== !!value.important) return !!keyword.important;
+  const k = keyword.layer ?? null;
+  const v = value.layer ?? null;
+  if (k === v) return false;
+  if (k === null) return !keyword.important;
+  if (v === null) return !!keyword.important;
+  return true;
+};
 const camel = (name: string) => name.replace(/-([a-z0-9])/g, (_m, c: string) => c.toUpperCase());
 const classChain = (selector: string): string[] | undefined => {
   if (/[>+~]/.test(selector)) return undefined;
@@ -260,6 +302,7 @@ const classChain = (selector: string): string[] | undefined => {
 /** Custom property definitions in the default look. Element-scoped ones count only for reads in the same sheet. */
 const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
   const defs = new Map<string, Def[]>();
+  const anonymous: Anonymous = new Map();
   for (const { file, css } of sheets) {
     const add = (name: string, def: Def) => defs.set(name, [...(defs.get(name) ?? []), def]);
     const ast = postcss.parse(stripCssComments(css));
@@ -270,13 +313,26 @@ const definitionsOf = (sheets: Sheet[]): Map<string, Def[]> => {
     });
     ast.walkDecls((decl) => {
       if (!decl.prop.startsWith('--')) return;
-      const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
-      if (rule && !splitTop(rule.selector).some(certainInDefault)) return;
-      const scheme = schemeOf(decl, rule?.selector ?? null);
-      if (scheme === 'conditional') return;
-      const global = !rule || isGlobal(rule.selector);
-      const chain = rule && !global && !rule.selector.includes(',') ? classChain(rule.selector) : undefined;
-      add(decl.prop, { value: decl.value, file: global ? null : file, scheme, ...(chain ? { chain } : {}) });
+      // R36 F5: the enclosing rule even across a nested at-rule; no rule at all = not a declaration browsers apply
+      const rule = ruleOf(decl);
+      if (!rule) return;
+      const layer = layerOf(decl, anonymous);
+      const important = decl.important;
+      // R36 F5: native nesting resolved, then each selector that certainly holds in the default look
+      for (const selector of nestedSelectors(rule).selectors.filter(certainInDefault)) {
+        const scheme = schemeOf(decl, selector);
+        if (scheme === 'conditional') continue;
+        const global = isGlobal(selector);
+        const chain = global ? undefined : classChain(selector);
+        add(decl.prop, {
+          value: decl.value,
+          file: global ? null : file,
+          scheme,
+          layer,
+          important,
+          ...(chain ? { chain } : {}),
+        });
+      }
     });
   }
   return defs;
@@ -324,17 +380,16 @@ const unresolved = (
   const visible = (name: string, reader: string, scheme: 'light' | 'dark') => {
     // reader = file, or file + U+0001 + scope key for a class-scoped inline read
     const file = reader.split('\u0001')[0];
-    return (defs.get(name) ?? [])
-      .filter(
-        (d) =>
-          (d.file === null ||
-            d.file === file ||
-            inherited(name, file, d.file) ||
-            (!!d.chain && inChain(d.chain, d.file, scopeOf(reader)))) &&
-          (d.scheme === 'both' || d.scheme === scheme),
-      )
-      .map((d) => d.value)
-      .filter((v) => !NON_VALUE.test(v));
+    const seen = (defs.get(name) ?? []).filter(
+      (d) =>
+        (d.file === null ||
+          d.file === file ||
+          inherited(name, file, d.file) ||
+          (!!d.chain && inChain(d.chain, d.file, scopeOf(reader)))) &&
+        (d.scheme === 'both' || d.scheme === scheme),
+    );
+    const keywords = seen.filter((d) => NON_VALUE.test(d.value));
+    return seen.filter((d) => !NON_VALUE.test(d.value) && !keywords.some((k) => mayBeat(k, d))).map((d) => d.value);
   };
   const defined = (name: string, file: string, scheme: 'light' | 'dark', stack: Set<string>): boolean => {
     if (runtime.has(name)) return true;
@@ -370,11 +425,13 @@ const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-
  * One compound: its matching tokens (alternatives when it holds :is()/:where()), pseudo-element and specificity.
  * `local`: a CSS-module sheet, whose own classes are hashed per sheet (tokens `.<sheet>|name`); `:global()` unwraps.
  */
-type Compound = { alternatives: string[][]; pseudoEl: string; spec: Spec };
+/** `lossy`: an :is()/:where() argument was complex; only its subject is kept, so the compound reaches wider (R36 F4). */
+type Compound = { alternatives: string[][]; pseudoEl: string; spec: Spec; lossy?: boolean };
 const parseCompound = (text: string, local = ''): Compound => {
   let alternatives: string[][] = [[]];
   let pseudoEl = '';
   let spec: Spec = [0, 0, 0];
+  let lossy = false;
   const push = (token: string) => {
     alternatives = alternatives.map((alt) => [...alt, token]);
   };
@@ -433,6 +490,8 @@ const parseCompound = (text: string, local = ''): Compound => {
         // some variants does not cover them, R1-27); :is()/:where() hold alternatives.
         if (name === 'has' || name === 'not') push(`:${name}(${args.replace(/\s+/g, '')})`);
         if (name === 'is' || name === 'where') {
+          // R36 F4: `:is(.host .card)` keeps `.card` only: the `.host` requirement is lost, so it never narrows proof
+          if (parts.some((p) => p.lossy || p.alternatives.some((alt) => alt.steps.length > 1))) lossy = true;
           const options = parts.flatMap((p) => p.alternatives.map((alt) => alt.subject));
           alternatives = alternatives.flatMap((alt) => options.map((opt) => [...alt, ...opt]));
         }
@@ -447,7 +506,7 @@ const parseCompound = (text: string, local = ''): Compound => {
       spec = addSpec(spec, [0, 0, 1]);
     } else i += 1;
   }
-  return { alternatives, pseudoEl, spec };
+  return { alternatives, pseudoEl, spec, lossy };
 };
 
 /** The combinator before each compound of `compoundsOf(selector)` (' ' descendant; '' before the first). */
@@ -509,6 +568,8 @@ type Parsed = {
   alternatives: Alternative[];
   pseudoEl: string;
   spec: Spec;
+  /** some compound dropped a complex :is()/:where() argument's ancestors (R36 F4): it may not clear a read */
+  lossy?: boolean;
 };
 /**
  * One element, two names: a component that renders MUI's class names AND its own data-slot attributes on the same node.
@@ -665,6 +726,7 @@ const parseSelector = (selector: string, local = ''): Parsed => {
     ),
     pseudoEl: last.parsed.pseudoEl,
     spec,
+    lossy: compounds.some((c) => c.parsed.lossy),
   };
 };
 
@@ -725,23 +787,17 @@ const nestedSelectors = (rule: postcss.Rule): { selectors: string[]; specs: (Spe
 const entriesOf = (sheets: Sheet[]): Entry[] => {
   const out: Entry[] = [];
   let order = 0;
-  // one name per anonymous @layer block: every block is a layer of its own
-  const anonymous = new Map<postcss.Node, number>();
+  const anonymous: Anonymous = new Map();
   for (const { file, css } of sheets) {
     postcss.parse(stripCssComments(css)).walkDecls((decl) => {
       order += 1;
       if (decl.prop.startsWith('--')) return;
-      const rule = decl.parent?.type === 'rule' ? (decl.parent as postcss.Rule) : null;
+      // R36 F5: a declaration under an at-rule nested in a rule belongs to that rule (and the at-rule conditions it)
+      const rule = ruleOf(decl);
       if (!rule) return;
       let conditional = false;
       let keyframes: string | undefined;
-      const layers: string[] = [];
-      for (let node: postcss.Node | undefined = rule.parent; node && node.type !== 'root'; node = node.parent) {
-        if (node.type === 'atrule' && (node as postcss.AtRule).name === 'layer') {
-          const name = (node as postcss.AtRule).params.trim();
-          if (!name && !anonymous.has(node)) anonymous.set(node, anonymous.size + 1);
-          layers.unshift(name || `<anonymous ${anonymous.get(node)}>`);
-        }
+      for (let node: postcss.Node | undefined = decl.parent; node && node.type !== 'root'; node = node.parent) {
         if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
         if (node.type === 'atrule' && /keyframes$/i.test((node as postcss.AtRule).name))
           keyframes ??= (node as postcss.AtRule).params.trim();
@@ -761,7 +817,7 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
           parsed: spec && cmpSpec(spec, parsed.spec) > 0 ? { ...parsed, spec } : parsed,
           // R34 F6 rule 5: an uncertain carrier condition never clears a read
           conditional: conditional || selector.includes('data-color-scheme') || !certainInDefault(one),
-          layer: layers.length ? layers.join('.') : null,
+          layer: layerOf(decl, anonymous),
           important: decl.important,
           keyframes,
         });
@@ -863,7 +919,8 @@ const directInside = (b: Entry, subject: string[], table: AlwaysInside[]) =>
   table.filter((entry) => entry.direct && insideOf(b, subject, [entry]).length).map((entry) => entry.wrappers);
 /** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
 const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INSIDE): boolean => {
-  if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
+  if (o.conditional || o.parsed.lossy || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl)
+    return false;
   // R35 F3 cascade origin: an important read loses only to an important override, and then layers invert (not
   // modelled: same layer only); a normal layered override never beats a read outside its layer (layer order is not
   // modelled), while an unlayered one beats a layered read and falls through to the usual test (sound: a subset).
@@ -1056,6 +1113,7 @@ const debtOf = (
       (e) =>
         e.prop === 'fill' &&
         !e.conditional &&
+        !e.parsed.lossy &&
         !e.keyframes &&
         e.parsed.pseudoEl === '' &&
         cmpSpec(e.parsed.spec, base.spec) > 0 &&
@@ -1321,6 +1379,111 @@ describe('hostless fixtures', () => {
         `${f} :: #a .card :: color :: --host-ink`,
         `${f} :: .b .card :: color :: --host-ink`,
       ]);
+    });
+  });
+
+  describe('R36 F4/F5: complex :is() reach and custom-property definitions under layers and nesting', () => {
+    const f = 'src/k/k.scss';
+    const rows = (css: string) => {
+      const sheets = [{ file: f, css }];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set(), []).keys()];
+    };
+    const host = `${f} :: .card :: color :: --host-ink`;
+    const card = `${f} :: .card :: color :: --card-ink`;
+
+    test("F4 (R1's input): a nested complex :is(& .card) override keeps its .host ancestor and clears nothing", () => {
+      expect(rows('.card { color: var(--host-ink) } .host { :is(& .card) { color: red } }')).toEqual([host]);
+      expect(rows('.card { color: var(--host-ink) } :is(.host .card) { color: red }')).toEqual([host]);
+      expect(rows('.card { color: var(--host-ink) } .card:is(.host .card) { color: red }')).toEqual([host]);
+      // a complex :is() argument that does not narrow (one alternative is the bare subject) still clears nothing: unknown
+      expect(rows('.card { color: var(--host-ink) } .card { color: red }')).toEqual([]);
+    });
+
+    test('F4 reach oracle: a credited override matches every element the read matches (jsdom matches())', () => {
+      const doc = document.implementation.createHTMLDocument('');
+      doc.body.innerHTML =
+        '<div class="card"></div><div class="host"><div class="card"></div></div><div class="a"><div class="card"></div></div>' +
+        '<div class="host a"><div class="card"></div></div><div class="host"><div class="a"><div class="card"></div></div></div>';
+      const elements = [...doc.querySelectorAll('*')];
+      const reads = ['.card', '.host .card', '.a .card', '.host .a .card'];
+      const overrides = [
+        '.card',
+        '.host .card',
+        ':is(.host .card)',
+        ':is(.host, .a) .card',
+        '.card:is(.host .card)',
+        ':is(.host .card, .card)',
+        ':is(.a .card, .host .card)',
+        ':where(.host .card)',
+        ':where(.host) .card',
+        '.host :is(.card)',
+        ':is(.host) :is(.a .card)',
+        '.host :is(.a .card)',
+        ':is(.host .a) .card',
+      ];
+      const unsound: string[] = [];
+      let credited = 0;
+      for (const b of reads) {
+        for (const o of overrides) {
+          // the override is later, and as specific as the read (one extra class makes it at least as specific)
+          const css = `${b} { color: var(--host-ink); } ${o}.card, ${o} { color: red; }`;
+          if (rows(css).length) continue;
+          credited += 1;
+          const missed = elements.filter((el) => el.matches(b) && !el.matches(o) && !el.matches(`${o}.card`));
+          if (missed.length) unsound.push(`${b} <- ${o}`);
+        }
+      }
+      expect(unsound).toEqual([]);
+      expect(credited).toBeGreaterThan(5);
+    });
+
+    test("F5 (R1's input): important layered definitions invert, so the earlier layer's `initial` wins", () => {
+      expect(
+        rows(
+          '@layer a, b; @layer a { .card { --card-ink: initial !important; color: var(--card-ink); } } @layer b { .card { --card-ink: red !important; } }',
+        ),
+      ).toEqual([card]);
+      // normal layers: the later-ranked layer's `initial` beats the earlier layer's red
+      expect(
+        rows(
+          '@layer a, b; @layer a { .card { --card-ink: red; color: var(--card-ink); } } @layer b { .card { --card-ink: initial; } }',
+        ),
+      ).toEqual([card]);
+      // an unlayered `initial` beats a layered red; an important `initial` beats a normal red
+      expect(
+        rows('@layer a { .card { --card-ink: red; color: var(--card-ink); } } .card { --card-ink: initial; }'),
+      ).toEqual([card]);
+      expect(
+        rows('.card { --card-ink: red; color: var(--card-ink); } .card { --card-ink: initial !important; }'),
+      ).toEqual([card]);
+      // controls: a layered `initial` loses to an unlayered red; a normal `initial` loses to an important red
+      expect(
+        rows('.card { --card-ink: red; color: var(--card-ink); } @layer a { .card { --card-ink: initial; } }'),
+      ).toEqual([]);
+      expect(
+        rows('.card { --card-ink: red !important; color: var(--card-ink); } .card { --card-ink: initial; }'),
+      ).toEqual([]);
+    });
+
+    test("F5 (R1's input): a definition nested in a classic-only rule is not a default-look definition", () => {
+      expect(
+        rows(
+          `body:not([${ATTR}=${DEFAULT_VALUE}]) {\n  :root { --card-ink: red; }\n}\n.card { color: var(--card-ink); }`,
+        ),
+      ).toEqual([card]);
+      expect(
+        rows(`body:not([${ATTR}=${DEFAULT_VALUE}]) { --card-ink: red; } .card { color: var(--card-ink); }`),
+      ).toEqual([card]);
+      // a declaration under a nested at-rule belongs to the enclosing rule
+      expect(
+        rows(
+          `body:not([${ATTR}=${DEFAULT_VALUE}]) { @media screen { --card-ink: red; } } .card { color: var(--card-ink); }`,
+        ),
+      ).toEqual([card]);
+      // control: nested in a default-look scope it is global
+      expect(
+        rows(`body[${ATTR}=${DEFAULT_VALUE}] { :root { --card-ink: red; } } .card { color: var(--card-ink); }`),
+      ).toEqual([]);
     });
   });
 
