@@ -153,6 +153,7 @@ const checkedFromTargetBinding = (fn, param, handler, checker) => {
     if (deferredTargetRead(fn, ref)) return { manual: 'deferred-event-target-read' };
     const access = memberAccess(ref, 'checked');
     if (!access || access.questionDotToken || ts.isWriteAccess(access) || ts.isDeleteExpression(access.parent)) return undefined;
+    if (!readsValueOnEntry(fn, access)) return { manual: 'late-event-target-read' };
     accesses.push(access);
   }
   return accesses.length ? { accesses } : undefined;
@@ -252,6 +253,10 @@ const rewriteInline = (fn, handler, sf, checker, scalarSlider) => {
       const rest = [];
       for (const ref of refs) {
         const access = handler.target ? targetAccess(ref, handler.target) : null;
+        if (access && handler.target === 'checked') {
+          if (deferredTargetRead(fn, ref)) return { manual: 'deferred-event-target-read' };
+          if (!readsValueOnEntry(fn, access)) return { manual: 'late-event-target-read' };
+        }
         if (access) bodyEdits.push({ node: access, name: () => targetName() });
         else rest.push(ref);
       }
@@ -357,7 +362,7 @@ const readsValueOnEntry = (fn, access) => {
   const first = ts.isBlock(fn.body) ? fn.body.statements[0] : fn.body;
   for (let child = access; child !== first; child = child.parent) {
     const parent = child.parent;
-    if (parent === fn.body || parent === fn) return false;
+    if ((parent === fn.body && parent !== first) || parent === fn) return false;
     if (ts.isCallExpression(parent) && ts.isIdentifier(parent.expression)) {
       const index = parent.arguments.indexOf(child);
       if (index >= 0 && parent.arguments.slice(0, index).every((arg) => ts.isIdentifier(arg) || ts.isLiteralExpression(arg)))
@@ -611,8 +616,8 @@ const projectCallbackBody = (expr, checker, seen = new Set()) => {
   return undefined;
 };
 
-const readsInvocationArguments = (expr, checker, signatures, recoveredBodies) => {
-  const callbacks = [callbackAt(expr, checker), ...signatures.map((signature) => signature.getDeclaration()), ...recoveredBodies];
+const readsInvocationArguments = (expr, checker, signatures, implementation) => {
+  const callbacks = [callbackAt(expr, checker), ...signatures.map((signature) => signature.getDeclaration()), implementation];
   const reads = (node) => {
     if (ts.isFunctionLike(node) && !ts.isArrowFunction(node)) return undefined;
     if (ts.isIdentifier(node) && node.text === 'arguments' &&
@@ -631,7 +636,10 @@ const literalSpreadProps = (attributes) => {
     for (const property of object.properties) {
       if (ts.isSpreadAssignment(property)) collect(property.expression);
       else {
-        const name = propertyName(property.name);
+        const key = property.name;
+        const name = key && ts.isComputedPropertyName(key)
+          ? ts.isStringLiteralLike(key.expression) && key.expression.text
+          : propertyName(key);
         if (name) props.set(name, ts.isPropertyAssignment(property) ? property.initializer : property.name);
       }
     }
@@ -779,8 +787,8 @@ export const createTransform =
         return;
       }
       const hasRewrite = Object.keys(rule.props).length > 0 || rule.handlers.some((handler) => !handler.manual);
-      if (hasRewrite && attrs.some(ts.isJsxSpreadAttribute)) {
-        const spread = literalSpreadProps(attrs);
+      const spread = attrs.some(ts.isJsxSpreadAttribute) ? literalSpreadProps(attrs) : undefined;
+      if (hasRewrite && spread) {
         const removedNames = [...Object.keys(rule.props), ...rule.handlers.filter((h) => h.from !== h.to).map((h) => h.from)];
         const relevant = removedNames.filter((name) => byName.has(name) || spread.has(name));
         for (const { from, to } of rule.handlers) {
@@ -811,12 +819,12 @@ export const createTransform =
       }
       for (const handler of rule.handlers) {
         const attr = byName.get(handler.from);
-        if (!attr) continue;
         const where = `${component}.${handler.from}`;
         if (handler.manual) {
-          report.skip(file, line, 'manual-by-rule', `${where}: ${handler.manual}`);
+          if (attr || spread?.has(handler.from)) report.skip(file, line, 'manual-by-rule', `${where}: ${handler.manual}`);
           continue;
         }
+        if (!attr) continue;
         const rival = rule.handlers.find((h) => h !== handler && h.to === handler.to && byName.has(h.from));
         if ((handler.to !== handler.from && byName.has(handler.to)) || rival) {
           report.skip(file, line, 'old-and-new-prop-both-set', `${where}/${handler.to}`);
@@ -886,28 +894,34 @@ export const createTransform =
             const binding = ts.skipOuterExpressions(expr);
             let signatures = checker.getNonNullableType(checker.getTypeAtLocation(expr)).getCallSignatures();
             let recoveredZeroArity = false;
-            let recoveredBodies = [];
+            let project;
             if (handler.args.length && !signatures.length) {
-              const project = projectAt(expr, sf);
+              project = projectAt(expr, sf);
               if (project) {
                 const projectType = project.checker.getNonNullableType(project.checker.getTypeAtLocation(project.node));
                 const resolved = constituents(projectType).map((part) => part.getCallSignatures());
                 if (resolved.every((calls) => calls.length && adapterArguments(handler.args, calls).length === 0)) {
                   signatures = resolved.flat();
-                  const implementation = projectCallbackBody(project.node, project.checker);
-                  recoveredBodies = implementation ? [implementation] : signatures.map((sig) => sig.getDeclaration());
-                  if (recoveredBodies.some((body) => !body?.body)) {
-                    report.skip(file, line, 'callback-implementation-unresolved', where);
-                    continue;
-                  }
                   recoveredZeroArity = true;
                 }
               }
             }
             const adapter = { ...handler, args: adapterArguments(handler.args, signatures) };
-            if (adapter.args.length < handler.args.length && readsInvocationArguments(expr, checker, signatures, recoveredBodies)) {
-              report.skip(file, line, 'callback-reads-arguments', where);
-              continue;
+            if (adapter.args.length < handler.args.length) {
+              const declarations = signatures.map((sig) => sig.getDeclaration());
+              let implementation;
+              if (declarations.some((declaration) => !declaration?.body)) {
+                project ??= projectAt(expr, sf);
+                implementation = project ? projectCallbackBody(project.node, project.checker) : projectCallbackBody(expr, checker);
+                if (!implementation) {
+                  report.skip(file, line, 'callback-implementation-unresolved', where);
+                  continue;
+                }
+              }
+              if (readsInvocationArguments(expr, checker, signatures, implementation)) {
+                report.skip(file, line, 'callback-reads-arguments', where);
+                continue;
+              }
             }
             const eventPolicy = /\.[cm]?tsx?$/.test(file) ? legacyEventPolicy(adapter.args, signatures) : undefined;
             let capture = !ts.isIdentifier(binding) && (handler.open || eventPolicy?.cast || recoveredZeroArity);

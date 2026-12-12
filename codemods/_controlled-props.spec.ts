@@ -31,6 +31,22 @@ it('flags the explicit ignored component props and preserves existing MenuItem s
   ]);
 });
 
+it('flags the removed component prop in a literal JSX spread', () => {
+  const input = imp('Toolbar') + `
+    <Toolbar {...{ className: 'nav', component: 'nav' }} />;
+    <Toolbar {...{ ...{ component: preserveSideEffect() }, className: 'nav' }} />;
+    <Toolbar {...{ ['component']: 'nav' }} />;
+    <Toolbar {...{ className: 'nav' }} />;
+  `;
+  const { output, report } = run(input);
+  expect(output).toBe(input);
+  expect(report.skipped.map(({ reason, detail }: Site) => [reason, detail.split(':')[0]])).toEqual([
+    ['manual-by-rule', 'Toolbar.component'],
+    ['manual-by-rule', 'Toolbar.component'],
+    ['manual-by-rule', 'Toolbar.component'],
+  ]);
+});
+
 describe('controlled-props: input → output', () => {
   const cases: [string, string, string][] = [
     [
@@ -267,11 +283,20 @@ describe('controlled-props: input → output', () => {
 });
 
 describe('controlled-props: adapter arity', () => {
-  it('passes no arguments to a zero-argument prop after migration', () => {
+  it('keeps a zero-argument prop for review when its implementation is unknown', () => {
     const input = `${imp('CheckBox')}interface Props { toggle: () => void }
 function Demo({ toggle }: Props) { return <CheckBox onChange={toggle} />; }`;
-    expect(run(input).output).toBe(`${imp('CheckBox')}interface Props { toggle: () => void }
-function Demo({ toggle }: Props) { return <CheckBox onCheckedChange={() => toggle?.()} />; }`);
+    const { output, report } = run(input);
+    expect(output).toBe(input);
+    expect(report.skipped.map((site: Site) => site.reason)).toEqual(['callback-implementation-unresolved']);
+  });
+
+  it('passes no arguments to a known zero-argument implementation after migration', () => {
+    const input = `${imp('CheckBox')}const toggle: () => void = () => undefined;
+<CheckBox onChange={toggle} />;`;
+    const { output, report } = run(input);
+    expect(output).toContain('<CheckBox onCheckedChange={() => toggle()} />;');
+    expect(report.skipped).toEqual([]);
   });
 
   it('keeps only the event for a handler with one declared parameter', () => {
