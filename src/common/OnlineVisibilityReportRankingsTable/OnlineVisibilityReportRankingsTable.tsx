@@ -1,11 +1,12 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
+import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableRow } from '@vanguard/DataTable/DataTable';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Skeleton } from '@vanguard/Skeleton/Skeleton';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import styles from './OnlineVisibilityReportRankingsTable.module.scss';
 
@@ -26,6 +27,28 @@ export interface OnlineVisibilityReportRankingsTableProps {
   keywords: readonly VisibilityRankingKeyword[];
   isLoading?: boolean;
 }
+
+const PositionChange = ({ delta, isBlurred }: Pick<VisibilityRankingKeyword, 'delta' | 'isBlurred'>) => {
+  const hasChange = delta !== 0;
+  const [hasShown, setHasShown] = useState(hasChange);
+  if (hasChange && !hasShown) setHasShown(true);
+
+  return (
+    <AnimatedConditional condition={hasChange} className={styles.badgeContainer}>
+      {hasShown && (
+        <StatusBadge
+          className="keyword-ranking-position-badge"
+          status={delta > 0 ? 'success' : 'danger'}
+          numberValue={delta}
+          isBlurred={isBlurred}
+          text={delta > 0 ? '+' : ''}
+          iconVariant="reverse"
+          icon={delta > 0 ? IconNames.arrowUp : IconNames.arrowDown}
+        />
+      )}
+    </AnimatedConditional>
+  );
+};
 
 export const OnlineVisibilityReportRankingsTable = ({
   providerIcon, title, locationName, tableLabel, columnLabel, keywords, isLoading,
@@ -104,17 +127,7 @@ export const OnlineVisibilityReportRankingsTable = ({
                   </DataTableCell>
 
                   <DataTableCell align="right">
-                    {keyword.delta !== 0 && <div className={styles.badgeContainer}>
-                      <StatusBadge
-                        className={"keyword-ranking-position-badge"}
-                        status={keyword.delta > 0 ? "success" : "danger"}
-                        numberValue={keyword.delta}
-                        isBlurred={keyword.isBlurred}
-                        text={keyword.delta > 0 ? "+" : ""}
-                        iconVariant={"reverse"}
-                        icon={keyword.delta > 0 ? IconNames.arrowUp : IconNames.arrowDown}
-                      />
-                    </div>}
+                    <PositionChange delta={keyword.delta} isBlurred={keyword.isBlurred} />
                   </DataTableCell>
                 </DataTableRow>
               );
