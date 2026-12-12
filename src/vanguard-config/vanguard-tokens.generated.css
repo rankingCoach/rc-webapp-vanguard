@@ -647,6 +647,13 @@
     --vgk-alert-text-ink: var(--dl-fg);
     --vgk-alert-line-height: 20px;
     --vgk-alert-danger-icon-ink: var(--dl-err-fg);
+    --vgk-line-alert-min-height: 0px;
+    --vgk-line-alert-padding: 12px 16px;
+    --vgk-line-alert-border-width: 1px;
+    --vgk-line-alert-border-color: var(--dl-line);
+    --vgk-line-alert-radius: var(--dl-r-lg);
+    --vgk-line-alert-shadow: var(--dl-notice-shadow);
+    --vgk-line-alert-circle-padding: 0px;
     --vgk-progress-bar-track-fill: color-mix(in srgb, var(--dl-accent) 20%, transparent);
     --vgk-progress-bar-max-height: 8px;
     --vgk-skeleton-radius: var(--dl-r-md);

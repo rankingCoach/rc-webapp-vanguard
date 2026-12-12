@@ -4085,6 +4085,83 @@
       ]
     },
     {
+      "id": "lineAlert.minHeight",
+      "kind": "token",
+      "var": "--vgk-line-alert-min-height",
+      "classic": "50px",
+      "default": "50px",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
+      "id": "lineAlert.padding",
+      "kind": "token",
+      "var": "--vgk-line-alert-padding",
+      "classic": "8px 12px 8px 8px",
+      "default": "8px 12px 8px 8px",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "12px 16px"
+    },
+    {
+      "id": "lineAlert.borderWidth",
+      "kind": "token",
+      "var": "--vgk-line-alert-border-width",
+      "classic": "0 0 0 3px",
+      "default": "0 0 0 3px",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "1px"
+    },
+    {
+      "id": "lineAlert.borderColor",
+      "kind": "token",
+      "var": "--vgk-line-alert-border-color",
+      "classic": "var(--vanguard-line-alert-status-edge)",
+      "default": "var(--vanguard-line-alert-status-edge)",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "var(--dl-line)"
+    },
+    {
+      "id": "lineAlert.radius",
+      "kind": "token",
+      "var": "--vgk-line-alert-radius",
+      "classic": "0 6px 6px 0",
+      "default": "0 6px 6px 0",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "var(--dl-r-lg)"
+    },
+    {
+      "id": "lineAlert.shadow",
+      "kind": "token",
+      "var": "--vgk-line-alert-shadow",
+      "classic": "var(--vanguard-line-alert-legacy-shadow)",
+      "default": "var(--vanguard-line-alert-legacy-shadow)",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "var(--dl-notice-shadow)"
+    },
+    {
+      "id": "lineAlert.circlePadding",
+      "kind": "token",
+      "var": "--vgk-line-alert-circle-padding",
+      "classic": "2px",
+      "default": "2px",
+      "source": {
+        "file": "src/core/LineAlert/LineAlert.module.scss"
+      },
+      "shadcn": "0px"
+    },
+    {
       "id": "progressBar.trackFill",
       "kind": "token",
       "var": "--vgk-progress-bar-track-fill",
