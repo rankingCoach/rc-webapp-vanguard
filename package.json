@@ -1125,6 +1125,10 @@
       "types": "./dist/subpaths/common/VerificationPinInput.d.ts",
       "import": "./dist/subpaths/common/VerificationPinInput.js"
     },
+    "./common/ViewInsightsBtn": {
+      "types": "./dist/subpaths/common/ViewInsightsBtn.d.ts",
+      "import": "./dist/subpaths/common/ViewInsightsBtn.js"
+    },
     "./common/WaitRing": {
       "types": "./dist/subpaths/common/WaitRing.d.ts",
       "import": "./dist/subpaths/common/WaitRing.js"
