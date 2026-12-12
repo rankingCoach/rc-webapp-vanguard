@@ -9,6 +9,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { DataTable, DataTableBody, DataTableCell, DataTableRow } from "../DataTable/DataTable";
 import { Icon } from "../Icon/Icon";
 import { IconNames } from "../Icon/IconNames";
+import { VanguardThemeProvider } from "../VanguardThemeProvider/VanguardThemeProvider";
 import { TreeItem } from "./TreeItem";
 import { TreeView } from "./TreeView";
 
@@ -85,14 +86,17 @@ export default {
 };
 
 export const PresetSelectionAndFocus: Story = {
+  beforeEach: withoutStorybookTheme,
   render: () => (
-    <div style={{ '--p100': '#badcee', '--p500': '#123456' } as React.CSSProperties}>
+    <div data-testid="theme-tokens" style={{ '--p100': '#badcee', '--p500': '#123456' } as React.CSSProperties}>
       <TreeView defaultValue="home"><Items /></TreeView>
-      <DataTable>
-        <DataTableBody>
-          <DataTableRow selected><DataTableCell>Selected row</DataTableCell></DataTableRow>
-        </DataTableBody>
-      </DataTable>
+      <VanguardThemeProvider config={{ behaviour: { 'table.rendering': 'legacy' } }}>
+        <DataTable>
+          <DataTableBody>
+            <DataTableRow selected><DataTableCell>Selected row</DataTableCell></DataTableRow>
+          </DataTableBody>
+        </DataTable>
+      </VanguardThemeProvider>
       <MediaOptionTiles name="shape" groupLabel="Shape" value="square"
         options={[{ value: 'square', labelText: 'Square', glyph: null }]}
         onChange={() => {}}
@@ -111,13 +115,30 @@ export const PresetSelectionAndFocus: Story = {
       const tree = getComputedStyle(content);
       return [tree.outlineColor, tree.backgroundColor, getComputedStyle(cell).backgroundColor, getComputedStyle(tile).borderTopColor];
     };
-    const reseller = ['rgb(18, 52, 86)', 'rgb(186, 220, 238)', 'rgb(186, 220, 238)', 'rgb(18, 52, 86)'];
+    const brandedFill = 'rgb(186, 220, 238)';
+    const reseller = ['rgb(18, 52, 86)', brandedFill, brandedFill, 'rgb(18, 52, 86)'];
+    // Keep the table in legacy mode while readPresetStyles changes only the CSS look.
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: reseller,
       designLanguageDark: reseller,
-      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
-      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
+      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', brandedFill, 'oklch(0.205 0 0)'],
+      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', brandedFill, 'oklch(0.922 0 0)'],
     });
+
+    const fixture = canvas.getByTestId('theme-tokens');
+    fixture.style.removeProperty('--p100');
+    fixture.style.removeProperty('--p500');
+    try {
+      const neutral = readPresetStyles(() => {
+        expect(getComputedStyle(cell).getPropertyValue('--p100').trim()).toBe('');
+        return [getComputedStyle(content).backgroundColor, getComputedStyle(cell).backgroundColor];
+      });
+      expect(neutral.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
+      expect(neutral.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
+    } finally {
+      fixture.style.setProperty('--p100', '#badcee');
+      fixture.style.setProperty('--p500', '#123456');
+    }
   },
 };
 
