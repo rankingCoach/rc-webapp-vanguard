@@ -733,6 +733,7 @@ const debtOf = (
   inherits: Inherits = INHERITS,
   alwaysInside: AlwaysInside[] = ALWAYS_INSIDE,
   scripts?: string[],
+  children?: ChildClasses,
 ): Map<string, number> => {
   // An inline read is resolved as its own reader (file + element classes), so scoped definitions stay per element.
   const readerOf = (read: InlineRead) =>
@@ -770,6 +771,7 @@ const debtOf = (
   const rows = new Map<string, number>();
   for (const { entry, names } of reads) {
     if (entry.keyframes && !entry.file.endsWith('.module.scss') && unreachable(entry.keyframes)) continue;
+    if (children && deadChild(entry, children)) continue;
     const candidates = [entry.prop, ...(LONGHANDS[entry.prop] ?? []), ...shorthandOf(entry.prop)].flatMap(
       (p) => resolving.get(p) ?? [],
     );
@@ -1237,6 +1239,64 @@ describe('hostless fixtures', () => {
     expect(rows([{ file: 'src/k.module.scss', css: `${frames} ${users}` }], [])).toEqual([
       'src/k.module.scss :: to :: background-color :: --host-x',
     ]);
+  });
+
+  test('DEAD_CHILD: `.a > .b` in a module sheet never matches when no element with .a has a direct child with .b', () => {
+    const css = `.a > .b { color: var(--host-b); } .a > .c { color: var(--host-c); } .a .b { border-color: var(--host-d); }`;
+    const sheets = [{ file: 'src/k/K.module.scss', css }];
+    const rows = (text: string) => {
+      const files = [{ file: 'src/k/K.tsx', text: `import styles from './K.module.scss';\n${text}` }];
+      return [
+        ...debtOf(
+          sheets,
+          definitionsOf(sheets),
+          new Set(),
+          [],
+          INHERITS,
+          ALWAYS_INSIDE,
+          [],
+          childClassesOf(files),
+        ).keys(),
+      ].sort();
+    };
+    const b = 'src/k/K.module.scss :: .a > .b :: color :: --host-b';
+    const c = 'src/k/K.module.scss :: .a > .c :: color :: --host-c';
+    const d = 'src/k/K.module.scss :: .a .b :: border-color :: --host-d';
+    const tree = (child: string) => `export const K = ({ items, on }) => (
+      <div className={cx(styles.a, 'x')}>
+        text
+        {items.map((i) => (<div ref={r} key={i}><Input className={styles.b} /></div>))}
+        {on ? <span className={styles.c} /> : null}
+        <>{on && <i />}</>
+        ${child}
+      </div>);`;
+    // .b sits one level deeper (inside the keyless div); a descendant selector still reads
+    expect(rows(tree(''))).toEqual([d, c]);
+    // a component child renders an unknown root; a spread may carry any class; {children} is unknown
+    expect(rows(tree('<Box />'))).toEqual([d, b, c]);
+    expect(rows(tree('<p {...rest} />'))).toEqual([d, b, c]);
+    expect(rows(tree('{children}'))).toEqual([d, b, c]);
+    // .a handed to a component, or the styles object escaping, makes every .a element unknown
+    expect(rows(`${tree('')}\nexport const L = () => <Box className={styles.a} />;`)).toEqual([d, b, c]);
+    expect(rows(`${tree('')}\nconst all = styles;`)).toEqual([d, b, c]);
+    // a non-relative import of the same sheet is not followed: unknown
+    expect(
+      [
+        ...debtOf(
+          sheets,
+          definitionsOf(sheets),
+          new Set(),
+          [],
+          INHERITS,
+          ALWAYS_INSIDE,
+          [],
+          childClassesOf([
+            { file: 'src/k/K.tsx', text: `import styles from './K.module.scss';\n${tree('')}` },
+            { file: 'src/m/M.tsx', text: "import s from '@common/k/K.module.scss';" },
+          ]),
+        ).keys(),
+      ].sort(),
+    ).toEqual([d, b, c]);
   });
 
   test('INHERITS: a reader sheet sees the listed names a proven ancestor sheet defines on its own elements', () => {
@@ -2279,6 +2339,144 @@ const stringsOf = (files: { file: string; text: string }[]): string[] =>
     return out;
   });
 
+/**
+ * DEAD_CHILD: for each module class A (`<sheet>|<camelName>`), the module classes any direct child of an element carrying
+ * A can carry. `unknown` holds classes whose elements are not all known (A on a component, or `styles` escaping as a
+ * whole, `<sheet>|*`), and elements with a child that is not provably an intrinsic element without a spread.
+ */
+type ChildClasses = { known: Map<string, Set<string>>; unknown: Set<string> };
+const childClassesOf = (files: { file: string; text: string }[]): ChildClasses => {
+  const known = new Map<string, Set<string>>();
+  const unknown = new Set<string>();
+  for (const { file, text } of files) {
+    const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const modules = new Map<string, string>();
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) || !ts.isStringLiteral(stmt.moduleSpecifier)) continue;
+      const spec = stmt.moduleSpecifier.text;
+      if (!spec.endsWith('.module.scss')) continue;
+      // a sheet imported by a path not followed here: every one of that name is unknown
+      if (!/^\.{1,2}\//.test(spec) || !stmt.importClause?.name) unknown.add(`*/${path.basename(spec)}|*`);
+      else modules.set(stmt.importClause.name.text, path.normalize(path.join(path.dirname(file), spec)));
+    }
+    if (!modules.size) continue;
+    const intrinsic = (tag: string) => /^[a-z]/.test(tag);
+    const classesIn = (open: ts.JsxOpeningLikeElement): string[] => {
+      const out: string[] = [];
+      for (const attr of open.attributes.properties) {
+        if (!ts.isJsxAttribute(attr) || attr.name.getText(source) !== 'className' || !attr.initializer) continue;
+        const walk = (n: ts.Node) => {
+          if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && modules.has(n.expression.text))
+            out.push(`${modules.get(n.expression.text)}|${n.name.text}`);
+          n.forEachChild(walk);
+        };
+        walk(attr.initializer);
+      }
+      return out;
+    };
+    // the JSX elements an expression can put in place, or null when unknown
+    const tops = (e: ts.Expression): ts.Node[] | null => {
+      if (ts.isParenthesizedExpression(e)) return tops(e.expression);
+      if (ts.isJsxElement(e) || ts.isJsxSelfClosingElement(e) || ts.isJsxFragment(e)) return [e];
+      if (ts.isStringLiteralLike(e) || ts.isNumericLiteral(e)) return [];
+      if ([ts.SyntaxKind.NullKeyword, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(e.kind))
+        return [];
+      if (ts.isConditionalExpression(e)) {
+        const [x, y] = [tops(e.whenTrue), tops(e.whenFalse)];
+        return x && y ? [...x, ...y] : null;
+      }
+      if (ts.isBinaryExpression(e) && e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
+        return tops(e.right);
+      if (
+        ts.isCallExpression(e) &&
+        ts.isPropertyAccessExpression(e.expression) &&
+        e.expression.name.text === 'map' &&
+        e.arguments.length === 1 &&
+        ts.isArrowFunction(e.arguments[0])
+      ) {
+        const fn = e.arguments[0];
+        if (!ts.isBlock(fn.body)) return tops(fn.body);
+        const out: ts.Node[] = [];
+        let ok = true;
+        const walk = (n: ts.Node) => {
+          if (ts.isReturnStatement(n)) {
+            const t = n.expression ? tops(n.expression) : [];
+            if (t) out.push(...t);
+            else ok = false;
+          }
+          if (!ts.isFunctionLike(n)) n.forEachChild(walk);
+        };
+        fn.body.forEachChild(walk);
+        return ok ? out : null;
+      }
+      return null;
+    };
+    // module classes on the direct DOM children of `el`, or null when unknown
+    const childClasses = (children: ts.NodeArray<ts.JsxChild>): string[] | null => {
+      const out: string[] = [];
+      for (const child of children) {
+        if (ts.isJsxText(child)) continue;
+        const nodes = ts.isJsxExpression(child) ? (child.expression ? tops(child.expression) : []) : [child];
+        if (!nodes) return null;
+        for (const node of nodes) {
+          if (ts.isJsxFragment(node)) {
+            const inner = childClasses(node.children);
+            if (!inner) return null;
+            out.push(...inner);
+            continue;
+          }
+          const open = ts.isJsxElement(node) ? node.openingElement : (node as ts.JsxSelfClosingElement);
+          if (!intrinsic(open.tagName.getText(source)) || open.attributes.properties.some(ts.isJsxSpreadAttribute))
+            return null;
+          out.push(...classesIn(open));
+        }
+      }
+      return out;
+    };
+    const visit = (n: ts.Node) => {
+      if (ts.isIdentifier(n) && modules.has(n.text) && !ts.isImportClause(n.parent)) {
+        const sheet = modules.get(n.text) as string;
+        const access = ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n ? n.parent : null;
+        if (!access) unknown.add(`${sheet}|*`);
+        else {
+          const key = `${sheet}|${access.name.text}`;
+          // the class must sit in an intrinsic element's className
+          let attr: ts.Node | undefined = access.parent;
+          while (attr && !ts.isJsxAttribute(attr) && !ts.isStatement(attr)) attr = attr.parent;
+          const open =
+            attr && ts.isJsxAttribute(attr) && attr.name.getText(source) === 'className' ? attr.parent.parent : null;
+          if (!open || !intrinsic(open.tagName.getText(source))) unknown.add(key);
+          else {
+            const kids = ts.isJsxOpeningElement(open) ? childClasses(open.parent.children) : [];
+            if (!kids) unknown.add(key);
+            else known.set(key, new Set([...(known.get(key) ?? []), ...kids]));
+          }
+        }
+      }
+      n.forEachChild(visit);
+    };
+    visit(source);
+  }
+  return { known, unknown };
+};
+/** Whether a module-sheet entry's every alternative ends `A > B` with B never on a direct child of an A element. */
+const deadChild = (entry: Entry, children: ChildClasses): boolean => {
+  const sheet = entry.file;
+  if (!sheet.endsWith('.module.scss')) return false;
+  if (children.unknown.has(`${sheet}|*`) || children.unknown.has(`*/${path.basename(sheet)}|*`)) return false;
+  const own = (tokens: string[]) =>
+    tokens.filter((t) => t.startsWith(`.${sheet}|`)).map((t) => `${sheet}|${camel(t.slice(sheet.length + 2))}`);
+  return entry.parsed.alternatives.every((alt) => {
+    const n = alt.steps.length;
+    if (n < 2 || alt.steps[n - 1].comb !== '>') return false;
+    const subject = own(alt.steps[n - 1].tokens);
+    return own(alt.steps[n - 2].tokens).some((a) => {
+      const kids = children.known.get(a);
+      return !children.unknown.has(a) && !!kids && subject.some((b) => !kids.has(b));
+    });
+  });
+};
+
 /** Product TS/TSX files (stories, specs, underscore files and generated code excluded). */
 const productTsx = () =>
   fs
@@ -2298,8 +2496,15 @@ const realScan = () => {
   const product = productTsx();
   const tsx = scanTsx(product);
   const scripts = stringsOf(product);
+  // every importer of a module sheet counts for DEAD_CHILD, stories and specs included
+  const children = childClassesOf(
+    fs
+      .readdirSync(path.join(repoRoot, 'src'), { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.d.ts'))
+      .map((f) => ({ file: path.join('src', f), text: fs.readFileSync(path.join(repoRoot, 'src', f), 'utf8') })),
+  );
   scan = {
-    rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads, INHERITS, ALWAYS_INSIDE, scripts),
+    rows: debtOf(sheets, definitionsOf(sheets), tsx.runtime, tsx.reads, INHERITS, ALWAYS_INSIDE, scripts, children),
     sheets: sheets.length,
   };
   return scan;
