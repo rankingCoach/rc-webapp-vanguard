@@ -45,3 +45,15 @@
     }
   }
 }
+body[data-design-language]:where([data-design-language='shadcn']) {
+  --gallery-placeholder-ink: var(--dl-accent);
+
+  .PhotoPlaceholder-container,
+  .PhotoPlaceholder-container:hover {
+    background: var(--fn-bg-var, var(--dl-surface-variant));
+  }
+
+  .PhotoPlaceholder-container .PhotoPlaceholder-multiple-icons-container {
+    background-color: var(--fn-bg-cta, var(--dl-accent));
+  }
+}

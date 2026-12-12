@@ -109,3 +109,30 @@
     }
   }
 }
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .media-item-container {
+    --gallery-tile-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
+    background-color: var(--fn-bg-var, var(--dl-surface-variant));
+
+    .media-item .overlay-options {
+      background-color: color-mix(in srgb, var(--fn-shadow, var(--dl-overlay-color)) 60%, transparent);
+
+      .overlay-option-text:hover {
+        background-color: color-mix(in srgb, var(--fn-bg-hov-i-gl, var(--dl-surface)) 20%, transparent);
+      }
+
+      &.is-selected {
+        background-color: color-mix(in srgb, var(--fn-bg-cta, var(--dl-accent)) 30%, transparent);
+        border: $x0_25 solid var(--fn-bg-cta, var(--dl-accent));
+      }
+
+      .action-container .action-divider {
+        border-bottom: 1px solid color-mix(in srgb, var(--fn-bg, var(--dl-surface)) 30%, transparent);
+      }
+    }
+
+    .media-item .video-metadata-container {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--fn-fg, var(--dl-fg)) 0%, transparent) 0%, var(--fn-bg-dark, var(--dl-overlay-color)) 126.79%);
+    }
+  }
+}

@@ -64,3 +64,23 @@
     width: 50%;
   }
 }
+body[data-design-language]:where([data-design-language='shadcn']) .list-loader {
+  .animationLoading {
+    background: var(--fn-bg-surface, var(--dl-surface));
+    border-color: var(--fn-divider-gl, var(--dl-line));
+  }
+
+  .avatar,
+  .animated-line {
+    background-color: var(--fn-brd-gl, var(--dl-skeleton-fill));
+    animation-name: list-loader-shadcn-pulse;
+  }
+}
+
+@layer vanguard.defaults {
+  @keyframes list-loader-shadcn-pulse {
+    to {
+      background-color: var(--fn-bg-var, var(--dl-surface-variant));
+    }
+  }
+}
