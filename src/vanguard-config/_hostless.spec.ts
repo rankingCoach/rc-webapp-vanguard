@@ -143,7 +143,7 @@ const carrierEval = (compound: string, state: string | null = DEFAULT_VALUE): Ca
       vs.push('U');
     } else if (ch === '[') {
       const end = compound.indexOf(']', i);
-      const m = /^\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:'([^']*)'|"([^"]*)"|([^\s\]]*))\s*(?:[is])?\s*)?\]$/.exec(
+      const m = /^\[\s*([\w-]+)\s*(?:([~|^$*]?=)\s*(?:'([^']*)'|"([^"]*)"|([^\s\]]*))\s*([is])?\s*)?\]$/i.exec(
         compound.slice(i, end + 1),
       );
       i = end + 1;
@@ -151,7 +151,23 @@ const carrierEval = (compound: string, state: string | null = DEFAULT_VALUE): Ca
       else {
         must = true;
         const value = m[3] ?? m[4] ?? m[5];
-        vs.push(m[2] === undefined ? (state === null ? 'F' : 'T') : m[2] === '=' ? (value === state ? 'T' : 'F') : 'U');
+        // R35 F2: the `i` flag folds ASCII case (no flag: data-* values are case-sensitive). The `s` flag is unknown:
+        // jsdom's engine folds case for it inside :is() (and rejects it bare), so the oracle cannot check a model of it.
+        const flag = m[6]?.toLowerCase();
+        const fold = (x: string) => (flag === 'i' ? x.toLowerCase() : x);
+        vs.push(
+          flag === 's'
+            ? 'U'
+            : m[2] === undefined
+              ? state === null
+                ? 'F'
+                : 'T'
+              : m[2] === '='
+                ? state !== null && fold(value) === fold(state)
+                  ? 'T'
+                  : 'F'
+                : 'U',
+        );
       }
     } else if (ch === ':') {
       const element = compound[i + 1] === ':';
@@ -674,12 +690,43 @@ type Entry = {
   selector: string;
   parsed: Parsed;
   conditional: boolean;
+  /** R35 F3: the cascade layer path (null = unlayered; an anonymous layer gets a name of its own) */
+  layer: string | null;
+  important: boolean;
   /** the @keyframes name this declaration is a step of */
   keyframes?: string;
+};
+/**
+ * R35 F3: a rule's selectors with native-nesting parents resolved. An inner selector with `&` puts each parent alternative
+ * there, one without `&` is a descendant of it. `specs`: the CSS specificity of each (`&` is `:is(<parent list>)`, so it
+ * weighs the parent list's most specific alternative, which a per-alternative expansion would understate).
+ */
+const nestedSelectors = (rule: postcss.Rule): { selectors: string[]; specs: (Spec | null)[] } => {
+  const own = splitTop(rule.selector);
+  // an at-rule (@media, @layer) between two rules keeps the nesting
+  let up: postcss.Node | undefined = rule.parent;
+  while (up && up.type === 'atrule') up = up.parent;
+  const outer = up?.type === 'rule' ? (up as postcss.Rule) : null;
+  if (!outer) return { selectors: own, specs: own.map(() => null) };
+  const p = nestedSelectors(outer).selectors;
+  const list = p.join(', ');
+  const into = (one: string, with_: string) => (one.includes('&') ? one.replaceAll('&', with_) : `${with_} ${one}`);
+  const selectors: string[] = [];
+  const specs: (Spec | null)[] = [];
+  for (const one of own) {
+    const spec = parseSelector(into(one, `:is(${list})`)).spec;
+    for (const alt of p) {
+      selectors.push(into(one, alt));
+      specs.push(p.length > 1 ? spec : null);
+    }
+  }
+  return { selectors, specs };
 };
 const entriesOf = (sheets: Sheet[]): Entry[] => {
   const out: Entry[] = [];
   let order = 0;
+  // one name per anonymous @layer block: every block is a layer of its own
+  const anonymous = new Map<postcss.Node, number>();
   for (const { file, css } of sheets) {
     postcss.parse(stripCssComments(css)).walkDecls((decl) => {
       order += 1;
@@ -688,26 +735,37 @@ const entriesOf = (sheets: Sheet[]): Entry[] => {
       if (!rule) return;
       let conditional = false;
       let keyframes: string | undefined;
+      const layers: string[] = [];
       for (let node: postcss.Node | undefined = rule.parent; node && node.type !== 'root'; node = node.parent) {
+        if (node.type === 'atrule' && (node as postcss.AtRule).name === 'layer') {
+          const name = (node as postcss.AtRule).params.trim();
+          if (!name && !anonymous.has(node)) anonymous.set(node, anonymous.size + 1);
+          layers.unshift(name || `<anonymous ${anonymous.get(node)}>`);
+        }
         if (node.type === 'atrule' && (node as postcss.AtRule).name !== 'layer') conditional = true;
         if (node.type === 'atrule' && /keyframes$/i.test((node as postcss.AtRule).name))
           keyframes ??= (node as postcss.AtRule).params.trim();
       }
-      for (const one of splitTop(rule.selector)) {
-        if (!selectorInDefault(one)) continue;
+      const nested = nestedSelectors(rule);
+      nested.selectors.forEach((one, k) => {
+        if (!selectorInDefault(one)) return;
         const selector = one.replace(/\s+/g, ' ');
+        const parsed = parseSelector(selector, file.endsWith('.module.scss') ? file : '');
+        const spec = nested.specs[k];
         out.push({
           file,
           order,
           prop: decl.prop.toLowerCase(),
           value: decl.value,
           selector,
-          parsed: parseSelector(selector, file.endsWith('.module.scss') ? file : ''),
+          parsed: spec && cmpSpec(spec, parsed.spec) > 0 ? { ...parsed, spec } : parsed,
           // R34 F6 rule 5: an uncertain carrier condition never clears a read
           conditional: conditional || selector.includes('data-color-scheme') || !certainInDefault(one),
+          layer: layers.length ? layers.join('.') : null,
+          important: decl.important,
           keyframes,
         });
-      }
+      });
     });
   }
   return out;
@@ -806,6 +864,11 @@ const directInside = (b: Entry, subject: string[], table: AlwaysInside[]) =>
 /** Does override `o` win over read `b` for every element `b` matches (cascade approximation)? */
 const overrides = (o: Entry, b: Entry, alwaysInside: AlwaysInside[] = ALWAYS_INSIDE): boolean => {
   if (o.conditional || !sameProperty(o.prop, b.prop) || o.parsed.pseudoEl !== b.parsed.pseudoEl) return false;
+  // R35 F3 cascade origin: an important read loses only to an important override, and then layers invert (not
+  // modelled: same layer only); a normal layered override never beats a read outside its layer (layer order is not
+  // modelled), while an unlayered one beats a layered read and falls through to the usual test (sound: a subset).
+  if (b.important && (!o.important || o.layer !== b.layer)) return false;
+  if (o.layer !== null && o.layer !== b.layer) return false;
   const sameSheet = o.file === b.file;
   const bySpec = cmpSpec(o.parsed.spec, b.parsed.spec);
   if (bySpec < 0 || (bySpec === 0 && !(sameSheet && o.order > b.order))) return false;
@@ -1087,6 +1150,11 @@ describe('hostless fixtures', () => {
       `:not([${A}])`,
       `:not([${A}='${DEFAULT_VALUE}'])`,
       `:not([${A}='other'])`,
+      // R35 F2: the `i` case flag. (No `s`: jsdom rejects it bare and matches every element with it inside :is(), so
+      // the oracle cannot judge it; the classifier keeps `s` unknown, pinned in the R35 F2 test.)
+      `[${A}='${DEFAULT_VALUE.toUpperCase()}' i]`,
+      `[${A}='OTHER' i]`,
+      `:not([${A}='${DEFAULT_VALUE.toUpperCase()}' i])`,
     ];
     const compounds = types.flatMap((t) => conds.map((c) => `${t}${c}`)).filter(Boolean);
     const wrapped = (x: string, y: string) => [
@@ -1172,6 +1240,18 @@ describe('hostless fixtures', () => {
       expect(appliesInDefault(`:is(body:not([${A}]), .x) .card`)).toBe(true);
     });
 
+    test("R35 F2: R1's case-flag examples follow the flag", () => {
+      const UP = DEFAULT_VALUE.toUpperCase();
+      expect(appliesInDefault(`body[${A}='${UP}' i] .card`)).toBe(true);
+      expect(certainInDefault(`body[${A}='${UP}' i] .card`)).toBe(true);
+      expect(appliesInDefault(`body:not([${A}='${UP}' i]) .card`)).toBe(false);
+      expect(certainInDefault(`body:not([${A}='${UP}' i]) .card`)).toBe(false);
+      // `s` is unknown: it counts as a read and never clears one
+      expect(appliesInDefault(`body[${A}='${UP}' s] .card`)).toBe(true);
+      expect(certainInDefault(`body[${A}='${DEFAULT_VALUE}' s] .card`)).toBe(false);
+      expect(appliesInDefault(`body[${A}='${UP}'] .card`)).toBe(false);
+    });
+
     test('product fact the rules rely on: only the switch carrier ever carries the attribute', () => {
       // outside specs/stories/test helpers, product code names the attribute only as the constant it writes on body
       const files = fs
@@ -1190,6 +1270,57 @@ describe('hostless fixtures', () => {
         `export const DESIGN_LANGUAGE_BODY_ATTRIBUTE = '${A}';`,
       );
       expect(SWITCH_ELEMENT).toBe('body');
+    });
+  });
+
+  describe('R35 F3: the override model follows cascade layers, !important and native nesting', () => {
+    const f = 'src/k/k.scss';
+    const rows = (css: string) => {
+      const sheets = [{ file: f, css }];
+      return [...debtOf(sheets, definitionsOf(sheets), new Set(), []).keys()];
+    };
+    const read = `${f} :: .card :: color :: --host-ink`;
+    const base = '.card { color: var(--host-ink); }';
+
+    test('baseline: a later same-specificity unlayered rule clears the read; nothing else is a row', () => {
+      expect(rows(base)).toEqual([read]);
+      expect(rows(`${base} .card { color: red; }`)).toEqual([]);
+    });
+
+    test('a later rule inside @layer never clears an earlier unlayered read (unlayered beats layered)', () => {
+      expect(rows(`${base} @layer defaults { .card { color: red; } }`)).toEqual([read]);
+      expect(rows(`${base} @layer { .card { color: red; } }`)).toEqual([read]);
+      expect(rows(`@layer { ${base} } @layer { .card { color: red; } }`)).toEqual([read]);
+      expect(rows(`@layer { ${base} .card { color: red; } }`)).toEqual([]);
+      // a read in one layer, an override in another: layer order is not modelled, so no credit
+      expect(rows(`@layer a { ${base} } @layer b { .card { color: red; } }`)).toEqual([
+        `${f} :: .card :: color :: --host-ink`,
+      ]);
+      // same layer: the ordinary specificity/order rule; unlayered over layered: wins
+      expect(rows(`@layer a { ${base} .card { color: red; } }`)).toEqual([]);
+      expect(rows(`@layer a { ${base} } .card { color: red; }`)).toEqual([]);
+    });
+
+    test('!important: a read marked important is cleared only by an important override', () => {
+      const imp = '.card { color: var(--host-ink) !important; }';
+      expect(rows(`${imp} .card { color: red; }`)).toEqual([read]);
+      expect(rows(`${imp} .card { color: red !important; }`)).toEqual([]);
+    });
+
+    test('native nesting: an inner rule carries its parent selector', () => {
+      expect(rows(`${base} .host { .card { color: red; } }`)).toEqual([read]);
+      expect(rows(`${base} .host { & .card { color: red; } }`)).toEqual([read]);
+      // `&` alone is the parent itself: `.card { & { … } }` is `.card`
+      expect(rows(`${base} .card { & { color: red; } }`)).toEqual([]);
+      // a nested read is keyed and scoped by its full selector
+      expect(rows('.host { .card { color: var(--host-ink); } }')).toEqual([
+        `${f} :: .host .card :: color :: --host-ink`,
+      ]);
+      // the parent's specificity counts (`:is()` semantics): `#a .card` from `#a, .b { .card {} }` beats `.b .card`
+      expect(rows('#a, .b { .card { color: var(--host-ink); } } .b .card { color: red; }')).toEqual([
+        `${f} :: #a .card :: color :: --host-ink`,
+        `${f} :: .b .card :: color :: --host-ink`,
+      ]);
     });
   });
 
