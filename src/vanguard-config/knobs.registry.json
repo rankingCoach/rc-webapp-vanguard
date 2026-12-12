@@ -4148,7 +4148,8 @@
       "default": "6px",
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
-      }
+      },
+      "shadcn": "4px"
     },
     {
       "id": "statusBadge.radius",
@@ -4221,6 +4222,44 @@
       "source": {
         "file": "src/core/StatusBadge/StatusBadge.module.scss"
       }
+    },
+    {
+      "id": "statusBadge.outlineFillOpacity",
+      "kind": "token",
+      "var": "--vgk-status-badge-outline-fill-opacity",
+      "classic": "100%",
+      "default": "100%",
+      "shadcn": "0%",
+      "source": { "file": "src/core/StatusBadge/StatusBadge.module.scss" }
+    },
+    {
+      "id": "statusBadge.dangerFill",
+      "kind": "token",
+      "var": "--vgk-status-badge-danger-fill",
+      "classic": "var(--dl-err-soft)",
+      "default": "var(--dl-err-soft)",
+      "shadcn": "var(--dl-err-fg)",
+      "shadcnDark": "color-mix(in oklch, var(--dl-err-fg) 60%, transparent)",
+      "source": { "file": "src/core/StatusBadge/StatusBadge.module.scss" }
+    },
+    {
+      "id": "statusBadge.dangerInk",
+      "kind": "token",
+      "var": "--vgk-status-badge-danger-ink",
+      "classic": "var(--dl-err-fg)",
+      "default": "var(--dl-err-fg)",
+      "shadcn": "var(--dl-background)",
+      "shadcnDark": "var(--dl-fg)",
+      "source": { "file": "src/core/StatusBadge/StatusBadge.module.scss" }
+    },
+    {
+      "id": "statusBadge.dangerBorderColor",
+      "kind": "token",
+      "var": "--vgk-status-badge-danger-border-color",
+      "classic": "var(--dl-line)",
+      "default": "var(--dl-line)",
+      "shadcn": "transparent",
+      "source": { "file": "src/core/StatusBadge/StatusBadge.module.scss" }
     },
     {
       "id": "button.defaultFocusRingColor",
