@@ -33,3 +33,27 @@ describe('StyledSVG data-slot', () => {
     expect(container.firstElementChild?.getAttribute('data-slot')).toBe('icon');
   });
 });
+
+describe('StyledSVG accessible text', () => {
+  it('renders markup-like title and description props as literal text', async () => {
+    const title = '<b>x</b><script>y</script>';
+    const description = 'Read the <em>description</em>.';
+    const { container } = render(<StyledSVG role="img" src={SVG_SRC} title={title} description={description} />);
+
+    const svg = await svgIn(container);
+    expect(svg).toHaveAccessibleName(title);
+    expect(svg.querySelector('title')?.textContent).toBe(title);
+    expect(svg.querySelector('desc')?.textContent).toBe(description);
+    expect(svg.querySelector('title *, desc *')).toBeNull();
+  });
+
+  it('preserves entity spellings in props supplied as plain text', async () => {
+    const title = 'Research &amp; Development';
+    const description = 'Use &lt; and &gt; as text.';
+    const { container } = render(<StyledSVG role="img" src={SVG_SRC} title={title} description={description} />);
+
+    const svg = await svgIn(container);
+    expect(svg).toHaveAccessibleName(title);
+    expect(svg.querySelector('desc')?.textContent).toBe(description);
+  });
+});
