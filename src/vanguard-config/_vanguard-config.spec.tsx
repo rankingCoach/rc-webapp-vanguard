@@ -81,9 +81,9 @@ describe('resolveVanguardConfig', () => {
     expect(defineVanguardConfig(c)).toBe(c);
   });
 
-  test('the TS presets differ exactly in the knobs whose default differs from classic', () => {
+  test('the TS presets expose the expected component overrides and behaviour defaults', () => {
     expect(VANGUARD_PRESETS.designLanguage.components).toEqual({});
-    expect(VANGUARD_PRESETS.default.components).toEqual(VANGUARD_PRESETS.designLanguage.components);
+    expect(VANGUARD_PRESETS.default.components).toEqual({ Textarea: { minRows: 1 } });
     expect(VANGUARD_PRESETS.classic.components).toEqual({ PageSectionRecommended: { pictureWidth: 204 } });
     const behaviourKnobs = registry.knobs.filter((k) => k.kind === 'behaviour');
     expect(VANGUARD_PRESETS.classic.behaviour).toEqual(

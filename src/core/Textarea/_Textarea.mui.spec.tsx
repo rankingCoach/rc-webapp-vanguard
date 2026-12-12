@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '../../../test-utils/test-utils';
 import { Textarea as WordPressTextarea } from '../../index-wordpress';
 import type { NonCancelableChangeDetails, ValueChangeHandler } from '../../primitives/core/change-details';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { getRowsBasedOnContent, Textarea } from './Textarea';
 
 vi.mock('lottie-web', () => ({ default: {} }));
@@ -195,6 +196,32 @@ describe('Textarea', () => {
   test('isLoading renders min(minRows,maxRows)+1 skeleton lines', () => {
     const { container } = render(<Textarea isLoading minRows={2} maxRows={5} />);
     expect(container.querySelector('.vanguard-input-skeleton')?.children).toHaveLength(3);
+  });
+
+  test.each([
+    ['classic', 4],
+    ['designLanguage', 4],
+    ['default', 2],
+  ] as const)('preserves the unconfigured %s loading height', (preset, lines) => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ preset, ownSwitch: true }}>
+        <Textarea isLoading />
+      </VanguardThemeProvider>,
+    );
+    expect(container.querySelector('.vanguard-input-skeleton')?.children).toHaveLength(lines);
+  });
+
+  test('uses the project minimum in the default look and gives the instance minimum precedence', () => {
+    const { container } = render(
+      <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true, components: { Textarea: { minRows: 3 } } }}>
+        <Textarea isLoading />
+        <Textarea isLoading minRows={2} />
+        <WordPressTextarea isLoading />
+      </VanguardThemeProvider>,
+    );
+    expect(
+      Array.from(container.querySelectorAll('.vanguard-input-skeleton'), (skeleton) => skeleton.children.length),
+    ).toEqual([4, 3, 4]);
   });
 
   test('adornment is rendered as MUI startAdornment', () => {
