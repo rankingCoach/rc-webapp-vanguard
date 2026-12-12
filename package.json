@@ -706,6 +706,10 @@
       "types": "./dist/subpaths/common/BundleBadge.d.ts",
       "import": "./dist/subpaths/common/BundleBadge.js"
     },
+    "./common/BusinessConnectAccountsBoard": {
+      "types": "./dist/subpaths/common/BusinessConnectAccountsBoard.d.ts",
+      "import": "./dist/subpaths/common/BusinessConnectAccountsBoard.js"
+    },
     "./common/BusinessDirectoriesListPlaceholder": {
       "types": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.d.ts",
       "import": "./dist/subpaths/common/BusinessDirectoriesListPlaceholder.js"
