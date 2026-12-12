@@ -1,4 +1,6 @@
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 
@@ -31,5 +33,42 @@ it('rejects unknown flags at the root and after a valid command and target', () 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('Unknown option: --unexpected');
     expect(result.stderr).toContain('Usage: vanguard-codemod');
+  }
+});
+
+it('formats only the files written by the codemod and propagates formatter failures', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vanguard-format-'));
+  try {
+    const changed = path.join(root, 'changed file.css');
+    const untouched = path.join(root, 'untouched.css');
+    const formatter = path.join(root, 'formatter.mjs');
+    const source = '.MuiSlider-thumb { color: red; }';
+    const migrated = '[data-slot="slider-thumb"] { color: red; }';
+    fs.writeFileSync(changed, source);
+    fs.writeFileSync(untouched, '.untouched {}');
+    fs.writeFileSync(formatter, `
+      import fs from 'node:fs';
+      const [mode, ...files] = process.argv.slice(2);
+      if (mode === '--fail') process.exit(7);
+      for (const file of files) fs.appendFileSync(file, mode);
+    `);
+    const args = ['mui-class-selectors', root, '--format', process.execPath, `--format-arg=${formatter}`];
+    const dry = run(...args, '--format-arg=--formatted');
+    expect(dry.status, dry.stderr).toBe(0);
+    expect(fs.readFileSync(changed, 'utf8')).toBe(source);
+
+    const write = run(...args, '--write', '--format-arg=--formatted');
+    expect(write.status, write.stderr).toBe(0);
+    expect(fs.readFileSync(changed, 'utf8')).toBe(`${migrated}--formatted`);
+    expect(fs.readFileSync(untouched, 'utf8')).toBe('.untouched {}');
+    expect(run(...args, '--write', '--format-arg=--fail').status).toBe(0);
+
+    fs.writeFileSync(changed, source);
+    const failure = run(...args, '--write', '--format-arg=--fail');
+    expect(failure.status).toBe(1);
+    expect(failure.stderr).toContain('Formatter exited with status 7');
+    expect(fs.readFileSync(changed, 'utf8')).toBe(migrated);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
