@@ -831,6 +831,7 @@
     --vgk-chip-clickable-blur: none;
     --vgk-chip-clickable-hover-fill: var(--dl-tint-hov);
     --vgk-toggle-button-group-item-height: 36px;
+    --vgk-toggle-button-group-large-pill-item-height: 36px;
     --vgk-toggle-button-group-item-inline-padding: 8px;
     --vgk-toggle-button-group-item-line-height: 20px;
     --vgk-toggle-button-group-segmented-label-size: 14px;
@@ -856,6 +857,7 @@
     --vgk-tabs-selected-focus-ring-color: var(--dl-ring-color);
     --vgk-tabs-track-padding: 0.1875rem;
     --vgk-tabs-track-radius: var(--dl-r-lg);
+    --vgk-tabs-non-floating-min-height: 36px;
     --vgk-tabs-trigger-min-height: 1.875rem;
     --vgk-tabs-trigger-padding: 0.25rem 0.5rem;
     --vgk-tabs-trigger-radius: var(--dl-r-md);
@@ -923,6 +925,7 @@
     --vgk-field-placeholder-ink: var(--dl-fg-muted);
     --vgk-textarea-editor-padding-block: 8px;
     --vgk-pagination-item-size: 2.25rem;
+    --vgk-pagination-numeral-font-size: 14px;
     --vgk-pagination-item-radius: var(--dl-r-md);
     --vgk-pagination-hover-fill: var(--dl-tint);
     --vgk-pagination-selected-fill: light-dark(var(--dl-surface), var(--dl-input-fill));

@@ -7353,6 +7353,18 @@
       "shadcn": "36px"
     },
     {
+      "id": "toggleButtonGroup.largePillItemHeight",
+      "kind": "token",
+      "var": "--vgk-toggle-button-group-large-pill-item-height",
+      "classic": "44px",
+      "default": "44px",
+      "shadcn": "36px",
+      "description": "Height of large, rounded segmented items in the default look. Set to 44px for the previous footprint.",
+      "source": {
+        "file": "src/core/ToggleButtonGroup/ToggleButtonGroup.scss"
+      }
+    },
+    {
       "id": "toggleButtonGroup.itemInlinePadding",
       "kind": "token",
       "var": "--vgk-toggle-button-group-item-inline-padding",
@@ -7652,6 +7664,18 @@
         "file": "src/core/Tabs/Tabs.module.scss"
       },
       "shadcn": "var(--dl-r-lg)"
+    },
+    {
+      "id": "tabs.nonFloatingMinHeight",
+      "kind": "token",
+      "var": "--vgk-tabs-non-floating-min-height",
+      "classic": "48px",
+      "default": "48px",
+      "shadcn": "36px",
+      "description": "Minimum height of the highlight and underline track and its standard tabs in the default look. Set to 48px for the previous footprint.",
+      "source": {
+        "file": "src/core/Tabs/Tabs.module.scss"
+      }
     },
     {
       "id": "tabs.triggerMinHeight",
@@ -8625,6 +8649,18 @@
         "file": "src/core/Pagination/Pagination.module.scss"
       },
       "shadcn": "2.25rem"
+    },
+    {
+      "id": "pagination.numeralFontSize",
+      "kind": "token",
+      "var": "--vgk-pagination-numeral-font-size",
+      "classic": "16px",
+      "default": "16px",
+      "shadcn": "14px",
+      "description": "Font size of medium page numerals in the default look. Set to 16px for the previous Vanguard typography size.",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      }
     },
     {
       "id": "pagination.itemRadius",

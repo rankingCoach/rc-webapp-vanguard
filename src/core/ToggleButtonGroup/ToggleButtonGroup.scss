@@ -116,6 +116,20 @@
   }
 }
 
+:where(body[data-design-language='shadcn']) .ToggleButtonGroup-segmented-large:where(.ToggleButtonGroup-segmented-rounded) {
+  .MuiToggleButtonGroup-root .MuiToggleButton-root {
+    --vanguard-toggle-pill-height: var(--vgk-toggle-button-group-large-pill-item-height, 44px);
+    --vanguard-toggle-pill-inset: max(0px, calc((var(--vanguard-toggle-pill-height) - 20px) / 2));
+    height: var(--vanguard-toggle-pill-height);
+    min-width: var(--vanguard-toggle-pill-height);
+    padding-block: var(--vanguard-toggle-pill-inset);
+
+    &.ToggleButton-icon-only {
+      padding: var(--vanguard-toggle-pill-inset);
+    }
+  }
+}
+
 .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root {
   @include design-language {
     padding: var(--vgk-toggle-button-group-track-padding, #{$x0_25});
