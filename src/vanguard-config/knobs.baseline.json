@@ -367,6 +367,7 @@
     "drawer.veil",
     "dropdownMenu.showArrow",
     "editModal.bodyChildInset",
+    "emptyStateBlock.layout",
     "errorModal.codeInk",
     "errorModal.codeLineHeight",
     "errorModal.codeMargin",
@@ -807,7 +808,8 @@
     "trendDelta.gap",
     "trendDelta.labelLineHeight",
     "trendDelta.padding",
-    "trendDelta.radius"
+    "trendDelta.radius",
+    "verificationCodeInput.layout"
   ],
   "removed": {}
 }

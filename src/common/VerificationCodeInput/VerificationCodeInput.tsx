@@ -1,7 +1,10 @@
 import { FormConfigElement } from '@custom-hooks/useFormConfig';
+import { classNames } from '@helpers/classNames';
+import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Input } from '@vanguard/Input/Input';
 import React, { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { useVanguardBehaviour } from '../../vanguard-config/vanguard-config-context';
 
 import styles from './VerificationCodeInput.module.scss';
 
@@ -15,6 +18,9 @@ export interface VerificationCodeInputProps {
 
 export const VerificationCodeInput = (props: VerificationCodeInputProps) => {
   const { codeLength, onlyNumeric = true, onCodeChanged, formConfig } = props;
+  const defaultLook = useIsDefaultVanguardLook();
+  const layout = useVanguardBehaviour('verificationCodeInput.layout');
+  const segmented = defaultLook && layout === 'segmented';
   const [values, setValues] = useState(props.values);
 
   for (let i = values.length; i < codeLength; i++) {
@@ -107,7 +113,7 @@ export const VerificationCodeInput = (props: VerificationCodeInputProps) => {
 
   return (
     <ComponentContainer>
-      <div className={styles.verificationCodeInput}>
+      <div className={classNames(styles.verificationCodeInput, segmented && styles.segmented)}>
         {values.map((value, index) => (
           <div ref={inputRefs[index]} key={`${index}-${value}`}>
             <Input

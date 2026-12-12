@@ -10,3 +10,37 @@
     width: 45px;
   }
 
+body[data-design-language='shadcn'] .segmented {
+  gap: 0;
+
+  .input-container {
+    height: var(--vgk-field-height, 36px);
+    width: var(--vgk-field-height, 36px);
+  }
+
+  .input-container :global(.MuiInputBase-root.MuiOutlinedInput-root) {
+    > :global(input.MuiOutlinedInput-input) {
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    &:global(.Mui-focused) {
+      z-index: 1;
+    }
+  }
+
+  > :not(:first-child) .input-container :global(.MuiInputBase-root.MuiOutlinedInput-root) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+
+    > :global(.MuiOutlinedInput-notchedOutline) {
+      border-inline-start-width: 0;
+    }
+  }
+
+  > :not(:last-child) .input-container :global(.MuiInputBase-root.MuiOutlinedInput-root) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
