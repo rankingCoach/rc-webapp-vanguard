@@ -147,17 +147,23 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
 
     .MuiMenuItem-root {
+      --searchable-select-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
+      --searchable-select-interaction-fill: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--dl-tint)));
       background: var(--fn-bg-surface, var(--dl-surface));
       color: var(--fn-fg, var(--dl-fg));
 
       &:hover {
-        --searchable-select-host-hover: #{rc_transparent(--fn-bg-hov-n-gl, 0.15)};
-        background: var(--searchable-select-host-hover, var(--fn-bg-surface, var(--dl-tint)));
+        background: var(--searchable-select-interaction-fill);
       }
 
       &.Mui-selected {
         background-color: var(--fn-bg, var(--dl-selected));
         color: var(--fn-fg-cta, var(--dl-selected-fg));
+
+        &:is(:hover, :focus-visible, .Mui-focusVisible):not(.Mui-disabled) {
+          // The shared Select stylesheet can also set an important fill on this listbox option.
+          background-color: var(--searchable-select-interaction-fill) !important;
+        }
       }
     }
   }
