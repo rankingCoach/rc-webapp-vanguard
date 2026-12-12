@@ -3,6 +3,8 @@ import { LineAlert } from '@vanguard/LineAlert/LineAlert';
 import { snackbarService, type SnackbarType } from '@vanguard/SnackbarRoot/SnackBarService';
 import { SnackbarRoot } from '@vanguard/SnackbarRoot/SnackbarRoot';
 import { expect, waitFor, within } from 'storybook/test';
+import rcShipped from '../../../.storybook/rc-themes/direct-channel.css?raw';
+import rcDarkEnabled from '../../../.storybook/rc-themes/direct-channel-dark.css?raw';
 import { Snackbar } from './Snackbar';
 
 export default { title: 'Vanguard/Snackbar/Toast shape' };
@@ -10,37 +12,18 @@ export default { title: 'Vanguard/Snackbar/Toast shape' };
 const severities: SnackbarType[] = ['info', 'success', 'danger', 'warning'];
 const settle = { timeout: 5000 };
 
-// Surface, foreground and severity variables from the RC Direct Channel palettes.
-// Shipped RC retains its light palette in dark mode. The dark-enabled fixture supplies light-dark() values.
-const rcShipped = {
-  '--fn-bg-surface': '#fff',
-  '--fn-fg': '#263349',
-  '--p500': '#006a85',
-  '--i500': '#0062ff',
-  '--s500': '#1ba138',
-  '--s900': '#0f4418',
-  '--e500': '#f44034',
-  '--w500': '#db7d0a',
-};
-const rcDarkEnabled = {
-  ...rcShipped,
-  '--fn-bg-surface': 'light-dark(#fff, #18212f)',
-  '--fn-fg': 'light-dark(#263349, #f6f9fc)',
-  '--i500': 'light-dark(#0062ff, #3696ff)',
-  '--s500': 'light-dark(#1ba138, #36c34f)',
-  '--s900': 'light-dark(#0f4418, #e8fce8)',
-  '--e500': 'light-dark(#f44034, #ff5242)',
-  '--w500': 'light-dark(#db7d0a, #ef8700)',
-};
-function contrast(bg: string, fg: string) {
+function rgbOf(paint: string) {
   const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+  context.fillStyle = paint;
+  context.fillRect(0, 0, 1, 1);
+  const { data } = context.getImageData(0, 0, 1, 1);
+  expect(data[3], paint).toBe(255);
+  return Array.from(data.subarray(0, 3));
+}
+
+function contrast(bg: string, fg: string) {
   const luminance = (paint: string) => {
-    context.clearRect(0, 0, 1, 1);
-    context.fillStyle = paint;
-    context.fillRect(0, 0, 1, 1);
-    const { data } = context.getImageData(0, 0, 1, 1);
-    expect(data[3], paint).toBe(255);
-    const [red, green, blue] = Array.from(data.subarray(0, 3), (byte) => {
+    const [red, green, blue] = rgbOf(paint).map((byte) => {
       const s = byte / 255;
       return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
     });
@@ -63,22 +46,28 @@ function sample(surface: HTMLElement, text: HTMLElement, glyph?: SVGPathElement)
   };
 }
 
-function expectedSurface(fixture: HTMLElement) {
+function expectedSurface(fixture: HTMLElement, useHost: boolean) {
   const leaf = document.createElement('span');
-  leaf.style.backgroundColor = 'var(--fn-bg-surface, var(--dl-surface))';
-  leaf.style.color = 'var(--fn-fg, var(--dl-fg))';
+  leaf.style.backgroundColor = useHost ? 'var(--fn-bg-surface)' : 'var(--dl-surface)';
+  leaf.style.color = useHost ? 'var(--fn-fg)' : 'var(--dl-fg)';
   fixture.append(leaf);
   const { backgroundColor: fill, color: text } = getComputedStyle(leaf);
   leaf.remove();
   return { fill, text, radius: '18px' };
 }
 
-function toastStory(host: string, colors?: Record<string, string>) {
+function toastStory(host: string, palette?: string | Record<string, string>) {
+  const colors = typeof palette === 'string' ? undefined : palette;
   return {
     beforeEach: () => {
       const previousLook = document.body.getAttribute('data-design-language');
       document.body.setAttribute('data-design-language', 'shadcn');
-      const restoreTheme = colors ? withoutStorybookTheme() : undefined;
+      const restoreTheme = palette ? withoutStorybookTheme() : undefined;
+      const themeSheet = document.createElement('style');
+      if (typeof palette === 'string') {
+        themeSheet.textContent = palette;
+        document.head.append(themeSheet);
+      }
       // Icon resolves host color tokens from the document root when it renders.
       const hostStyle = document.documentElement.style;
       const previous = Object.keys(colors ?? {}).map((key) => ({
@@ -92,6 +81,7 @@ function toastStory(host: string, colors?: Record<string, string>) {
           if (value) hostStyle.setProperty(key, value, priority);
           else hostStyle.removeProperty(key);
         }
+        themeSheet.remove();
         restoreTheme?.();
         if (previousLook === null) document.body.removeAttribute('data-design-language');
         else document.body.setAttribute('data-design-language', previousLook);
@@ -107,17 +97,20 @@ function toastStory(host: string, colors?: Record<string, string>) {
       const fixture = within(canvasElement).getByTestId('toast-fixture');
       const plainToast = within(fixture).getByRole('alert');
       const results: string[] = [];
+      const expectedHostTokens = ['--fn-bg-surface', '--fn-fg'].map((name) => !colors || Boolean(colors[name]));
       function measure(label: string, surface: HTMLElement, text: HTMLElement, glyph?: SVGPathElement) {
         const values = readPresetStyles(() => ({
-          expected: expectedSurface(fixture),
+          expected: expectedSurface(fixture, expectedHostTokens.every(Boolean)),
           actual: sample(surface, text, glyph),
         }));
         for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
           const { actual, expected } = values[scheme];
           const key = `${label} / ${host} / ${scheme}`;
-          expect.soft(actual, key).toMatchObject(expected);
           const textRatio = contrast(actual.fill, actual.text);
           expect.soft(textRatio, `${key} text`).toBeGreaterThanOrEqual(4.5);
+          expect.soft(actual.radius, key).toBe(expected.radius);
+          expect.soft(rgbOf(actual.fill), `${key} fill`).toEqual(rgbOf(expected.fill));
+          expect.soft(rgbOf(actual.text), `${key} ink`).toEqual(rgbOf(expected.text));
           let iconRatio: number | undefined;
           if (glyph) {
             expect(actual.icon, `${key} glyph paint`).toBeTruthy();
@@ -129,7 +122,9 @@ function toastStory(host: string, colors?: Record<string, string>) {
         }
       }
 
-      expect(Boolean(getComputedStyle(fixture).getPropertyValue('--fn-bg-surface').trim())).toBe(host !== 'hostless');
+      const style = getComputedStyle(fixture);
+      expect(['--fn-bg-surface', '--fn-fg'].map((name) => Boolean(style.getPropertyValue(name).trim())))
+        .toEqual(expectedHostTokens);
       measure('message', plainToast, within(plainToast).getByText('Changes saved'));
       for (const type of severities) {
         const message = `Toast sample: ${type}`;
@@ -157,6 +152,8 @@ export const StockTheme = toastStory('stock Storybook');
 export const RcShipped = toastStory('RC shipped', rcShipped);
 export const RcDarkEnabled = toastStory('RC dark-enabled', rcDarkEnabled);
 export const Hostless = toastStory('hostless', {});
+export const FillOnly = toastStory('partial host fill', { '--fn-bg-surface': '#fff' });
+export const InkOnly = toastStory('partial host ink', { '--fn-fg': '#fff' });
 
 export const RestorePreviousToastShape = {
   ...Hostless,
