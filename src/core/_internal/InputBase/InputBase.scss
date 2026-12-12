@@ -957,3 +957,23 @@ body[data-design-language='shadcn'] [data-slot='textarea'] .vanguard-input:not(.
     }
   }
 }
+
+// Visible Input and Textarea prompts need the stronger host ink on dark surfaces.
+// The compat rule that hides an unfocused floating-label prompt still wins.
+@mixin dark-field-placeholder-contrast {
+  :is([data-slot='input'], [data-slot='textarea']) > .vanguard-input:not(.vanguard-input-loading)
+    .MuiOutlinedInput-input:not(:disabled)::placeholder {
+    color: var(--fn-fg-light, var(--fn-fg, var(--vgk-field-placeholder-ink, var(--dl-fg-muted, CanvasText)))) !important;
+    opacity: 1;
+  }
+}
+
+html[data-color-scheme='dark'] {
+  @include dark-field-placeholder-contrast;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-color-scheme='system'] {
+    @include dark-field-placeholder-contrast;
+  }
+}

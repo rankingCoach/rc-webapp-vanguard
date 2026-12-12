@@ -103,7 +103,7 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
     const dark = theme === 'dark';
     const stroke = dark ? 'oklch(1 0 0 / 0.15)' : 'oklch(0.922 0 0)';
     const fill = dark ? 'oklch(1 0 0 / 0.045)' : 'rgba(0, 0, 0, 0)';
-    const muted = dark ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)';
+    const placeholderInk = dark ? 'rgb(185, 197, 216)' : 'oklch(0.556 0 0)';
     const ring = dark ? 'oklch(0.556 0 0)' : 'oklch(0.708 0 0)';
     const ringShadow = ring.replace(')', ' / 0.5) 0px 0px 0px 3px');
     const destructive = dark ? 'oklch(0.704 0.191 22.216)' : 'oklch(0.577 0.245 27.325)';
@@ -155,7 +155,7 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
       expect(getComputedStyle(inputField).backgroundColor).toBe(fill);
       expect(getComputedStyle(inputField).boxShadow).toContain(ringShadow);
     });
-    expect.soft(getComputedStyle(input, '::placeholder').color).toBe(muted);
+    expect.soft(getComputedStyle(input, '::placeholder').color).toBe(placeholderInk);
     expect.soft(label).toHaveAttribute('data-shrink', 'true');
     expect.soft(label.getBoundingClientRect().top).toBeLessThan(inputField.getBoundingClientRect().top);
     expect(legend.getBoundingClientRect().width).toBeGreaterThan(0);
@@ -320,7 +320,20 @@ export const DefaultHostlessPlaceholderPrecedence: Story = {
     wrapper.style.setProperty('--vgk-field-placeholder-ink', 'gold');
     expect(ink()).toBe('rgb(255, 215, 0)');
     wrapper.style.setProperty('--fn-fg-lightest', 'rebeccapurple');
-    expect(ink()).toBe('rgb(102, 51, 153)');
+    expect(ink()).toBe('rgb(255, 215, 0)');
+
+    const root = document.documentElement;
+    const previousScheme = root.getAttribute('data-color-scheme');
+    try {
+      root.setAttribute('data-color-scheme', 'light');
+      expect(ink()).toBe('rgb(102, 51, 153)');
+    } finally {
+      if (previousScheme === null) root.removeAttribute('data-color-scheme');
+      else root.setAttribute('data-color-scheme', previousScheme);
+    }
+
+    wrapper.style.setProperty('--fn-fg-light', 'lightblue');
+    expect(ink()).toBe('rgb(173, 216, 230)');
   },
 };
 
