@@ -1,3 +1,4 @@
+import { expectActionContrast } from '@test-utils/storybook-action-contrast';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { userEvent as browserInput } from '@test-utils/storybook-browser-events';
 import { expect, within } from 'storybook/test';
@@ -43,5 +44,29 @@ export const HostlessActionPaint: Story = {
       expect(hover[scheme].ink).not.toBe(hover[scheme].fill);
     }
     expect(rest.shadcnLight.fill).not.toBe(rest.shadcnDark.fill);
+  },
+};
+
+export const InteractionContrast: Story = {
+  ...WithText,
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Add Item' });
+    const label = within(button).getByText('Add Item');
+    await expectActionContrast(canvasElement, button, label);
+  },
+};
+
+export const ExplicitHoverInk: Story = {
+  ...WithText,
+  args: { ...WithText.args, hoverColor: 'rgb(18, 52, 86)' },
+  beforeEach: withoutStorybookTheme,
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Add Item' });
+    const label = within(button).getByText('Add Item');
+    await browserInput.hover(button);
+    const paint = readPresetStyles(() => getComputedStyle(label).color);
+    expect(paint.shadcnLight).toBe('rgb(18, 52, 86)');
+    expect(paint.shadcnDark).toBe('rgb(18, 52, 86)');
   },
 };

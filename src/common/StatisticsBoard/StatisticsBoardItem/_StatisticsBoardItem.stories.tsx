@@ -1,3 +1,4 @@
+import { expectActionContrast } from '@test-utils/storybook-action-contrast';
 import { StatisticsBoardItem, StatisticsBoardItemProps } from "./StatisticsBoardItem";
 import React from "react";
 import { expect, waitFor, within } from "storybook/test";
@@ -142,5 +143,14 @@ export const HostlessPaint = {
     });
     expect.soft(hovered.shadcnLight).toEqual(["oklch(1 0 0)", "oklch(0.922 0 0)"]);
     expect(hovered.shadcnDark).toEqual(["oklch(0.205 0 0)", "oklch(1 0 0 / 0.1)"]);
+  },
+};
+
+export const InteractionContrast = {
+  beforeEach: withoutStorybookTheme,
+  render: () => <StatisticsBoardItem title="Filled" description="Ready" ctaText="Create" ctaOnClick={() => {}} />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: 'Create' });
+    await expectActionContrast(canvasElement, button, within(button).getByText('Create'));
   },
 };
