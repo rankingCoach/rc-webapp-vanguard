@@ -642,8 +642,13 @@
     --vgk-tag-list-label-weight: 500;
     --vgk-tag-list-primary-fill: var(--dl-accent);
     --vgk-tag-list-primary-ink: var(--dl-accent-on);
+    --vgk-status-badge-gap: 4px;
     --vgk-status-badge-padding: 0 8px;
     --vgk-status-badge-label-weight: 500;
+    --vgk-status-badge-outline-fill-opacity: 0%;
+    --vgk-status-badge-danger-fill: light-dark(var(--dl-err-fg), color-mix(in oklch, var(--dl-err-fg) 60%, transparent));
+    --vgk-status-badge-danger-ink: light-dark(var(--dl-background), var(--dl-fg));
+    --vgk-status-badge-danger-border-color: transparent;
     --vgk-button-default-focus-ring-color: var(--dl-ring-color);
     --vgk-button-primary-focus-ring-color: var(--dl-ring-color);
     --vgk-button-secondary-focus-ring-color: var(--dl-ring-color);
