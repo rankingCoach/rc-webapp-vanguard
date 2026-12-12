@@ -45,7 +45,7 @@ const fixture = (look: 'classic' | 'default'): StoryObj => {
     play: async ({ canvasElement }) => {
       const canvas = within(canvasElement);
       await expect(canvas.getByTestId('customer-list-count')).toHaveTextContent('Total contacts 42');
-      const row = within(canvas.getByTestId('customer-list-row-id-number-5'));
+      const row = within(canvas.getByTestId('customer-list-row-5'));
       await expect(row.getByText('Sent')).toBeVisible();
       const rowSelect = row.getByRole('checkbox');
       await expect(rowSelect).toBeChecked();

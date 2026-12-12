@@ -100,7 +100,6 @@ function TableHeader({
 
 function TableRow({
   customer,
-  rowKey,
   index,
   showSelector,
   displayStatus,
@@ -109,7 +108,6 @@ function TableRow({
   onRowSelectionChange,
 }: Pick<CustomerListTableProps, 'showSelector' | 'displayStatus' | 'displayDate' | 'onRowSelectionChange'> & {
   customer: CustomerListRow;
-  rowKey: string;
   index: number;
   designLanguage: boolean;
 }) {
@@ -119,7 +117,7 @@ function TableRow({
   const phoneLine = [escapedName, displayDate && date].filter(Boolean).join(' · ');
   return (
     <div
-      data-testid={'customer-list-row-' + rowKey}
+      data-testid={`customer-list-row-${customer.id ?? index}`}
       className={classNames(styles.customerItem, selected && styles.customerSelected, !(displayDate && displayStatus) && styles.twoColumns)}
     >
       {showSelector ? (
@@ -249,7 +247,6 @@ export function CustomerListTable({
             return (
               <TableRow
                 key={rowKey}
-                rowKey={rowKey}
                 index={index}
                 customer={customer}
                 showSelector={showSelector}
