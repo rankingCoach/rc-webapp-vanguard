@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { applyEdits, lineOf, parse, ts } from '../lib/common.mjs';
+import { applyEdits, declarationOf, lineOf, parse, ts } from '../lib/common.mjs';
 import { projectedSubpath } from './dynamic-imports.mjs';
 
 const mockMethods = new Set(['mock', 'doMock', 'unmock', 'doUnmock']);
@@ -243,10 +243,19 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
     leaveFile = true;
     report.skip(sf.fileName, line, reason, detail);
   };
+  // R1 review 29 F1: the spelling must also resolve to the import (or, with no import, to the global): a parameter or
+  // local named `vi` / `jest` is not Vitest or Jest.
+  const resolvesTo = (identifier, source) => {
+    const declaration = declarationOf(sf, identifier);
+    return !declaration || (ts.isImportSpecifier(declaration) && declaration.parent.parent.parent.moduleSpecifier.text === source);
+  };
   visit(sf, (node) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
     const { expression, name } = node.expression;
     if (!ts.isIdentifier(expression)) return;
+    const isVi = names.has(expression.text) && resolvesTo(expression, 'vitest');
+    const isJest = jestNames.has(expression.text) && resolvesTo(expression, '@jest/globals');
+    if (!isVi && !isJest) return;
     const [first, factory] = node.arguments;
     const target = first && ts.skipOuterExpressions(first, ts.OuterExpressionKinds.Parentheses);
     const modulePromise = target && ts.isCallExpression(target) && target.expression.kind === ts.SyntaxKind.ImportKeyword;
@@ -255,7 +264,7 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
     const owner = packageNames.find((pkg) => arg.text === pkg || arg.text.startsWith(`${pkg}/`));
     if (!owner) return;
     if (modulePromise) {
-      if (!names.has(expression.text) || !mockMethods.has(name.text)) return;
+      if (!isVi || !mockMethods.has(name.text)) return;
       if (arg.text === owner) {
         skipMock(lineOf(sf.text, node.getStart(sf)), 'vitest-root-module-promise',
           `vi.${name.text}(import(${arg.getText(sf)})): migrate the mock and its imports together`);
@@ -265,10 +274,10 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
       }
       return;
     }
-    if (jestNames.has(expression.text) && owner === arg.text && jestMethods.has(name.text)) {
+    if (isJest && owner === arg.text && jestMethods.has(name.text)) {
       skipMock(lineOf(sf.text, node.getStart(sf)), 'jest-root-mock',
         `jest.${name.text}: review the mock factory and Jest module resolution`);
-    } else if (names.has(expression.text)) {
+    } else if (isVi) {
       if (mockMethods.has(name.text)) actions.push({ node, arg, factory, suffix: arg.text.slice(owner.length), method: name.text });
       if (name.text === 'importActual' && owner === arg.text) rootActual.add(arg);
     }

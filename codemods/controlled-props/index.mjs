@@ -814,10 +814,10 @@ export const createTransform =
       const line = lineOf(text, el.getStart(sf));
       const attrs = el.attributes.properties;
       const byName = new Map(attrs.filter(ts.isJsxAttribute).map((a) => [a.name.getText(sf), a]));
-      const callback = PRIVATE_HANDLER_COMPONENTS.has(component) && jsxExpression(byName.get('onChange'));
-      if (callback && ts.isIdentifier(ts.skipOuterExpressions(callback, ts.OuterExpressionKinds.Parentheses)) &&
-          boundVanguardComponent(el.tagName, (checker ??= checkerFor(sf)), packageNames) !== component) {
-        report.skip(file, line, 'shadowed-vanguard-component', `${component}.onChange`);
+      // R1 review 29 F1: the spelling matches an import; the tag must also resolve to it, or a local binding
+      // (parameter, const, destructured prop) shadows the Vanguard component and nothing here applies to it.
+      if (boundVanguardComponent(el.tagName, (checker ??= checkerFor(sf)), packageNames) !== component) {
+        report.skip(file, line, 'shadowed-vanguard-component', component);
         return;
       }
       // Not an old name: the caller gate (checkSameName) does not list these.

@@ -84,6 +84,9 @@ namespaced `@use`, so the importing file gains only the mixins.
   scalar (`slider-commit-payload`), EditSocialMediaLinksForm `fieldNames` beside `fieldBindings` or `onUrlChange`
   (`field-names-take-over`), and EditCategories or EditServiceAreasForm `onSearchChange` without `onSearchCancel`
   (`search-cancel-not-wired`).
+* Both commands resolve names by scope, not spelling: `controlled-props` changes a JSX element only when its tag is
+  the Vanguard import (a parameter or local of the same name is listed as `shadowed-vanguard-component`), and
+  `subpath-imports` treats `vi.*` / `jest.*` as Vitest or Jest only when the name is the import or the global.
 
 ## [4.0.0](https://github.com/rankingCoach/rc-webapp-vanguard/compare/v3.0.0...v4.0.0) (2026-12-03)
 
