@@ -3,6 +3,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 // @ts-expect-error plain ESM script, no declarations
 import { commonSubpathPlan, exportStatements, rootIndexClashes, wordpressDrift } from './common-subpaths.mjs';
+// @ts-expect-error plain ESM script, no declarations
+import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
 import counts from './entry-counts.json' with { type: 'json' };
 
 /**
@@ -58,6 +60,29 @@ describe('common subpaths', () => {
   test('a common directory named like a core one is never re-exported from the root index', () => {
     expect(plan.filter((item) => item.clashesWithCore).map((item) => item.name)).toContain('PageSection');
     expect(rootIndexClashes(root)).toEqual([]);
+  });
+
+  test('the logo editor common subpath includes the editor and its modal', () => {
+    const logo = plan.find((item) => item.name === 'BusinessLogoSquareEditor');
+    expect(logo?.entries).toEqual([
+      'src/common/BusinessLogoSquareEditor/BusinessLogoSquareEditor.tsx',
+      'src/common/BusinessLogoSquareEditor/BusinessLogoSquareEditorModal.tsx',
+    ]);
+  });
+
+  test('the hooks subpath exports the currency formatter', () => {
+    const rootPlan: { name: string; values: string[] }[] = subpathPlan(root);
+    expect(rootPlan.find((entry) => entry.name === 'hooks')?.values).toContain('useFormatNumberWithCurrency');
+  });
+
+  test('the legacy Select change type is public only through WordPress', () => {
+    for (const file of ['src/index.ts', 'src/core/Select/index.ts']) {
+      const statements = exportStatements(fs.readFileSync(path.join(root, file), 'utf8')) as string[];
+      expect(statements.filter((statement) => /\bSelectOnChange\b/.test(statement)), file).toEqual([]);
+    }
+
+    const wordpress = exportStatements(fs.readFileSync(path.join(root, 'src/index-wordpress.ts'), 'utf8')) as string[];
+    expect(wordpress.join(' ')).toMatch(/\bSelectOnChange\b/);
   });
 
   test('the WordPress entry keeps exactly its 4.0 export statements', () => {
