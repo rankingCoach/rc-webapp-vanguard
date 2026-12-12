@@ -97,6 +97,10 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .icon {
+    color: var(--n500, var(--dl-fg-muted));
+  }
+
   .container :global {
     .vanguard-input .MuiPickersOutlinedInput-root {
       color: var(--fn-fg, var(--dl-fg));

@@ -211,6 +211,10 @@
   --vanguard-tabs-accent-ink: var(--dl-accent);
   --vanguard-tabs-muted-ink: var(--dl-fg-muted);
 
+  [data-slot='icon'][data-icon='exclamation'] {
+    color: var(--e500, var(--dl-err-fg));
+  }
+
   &.has-error {
     border: 1px solid var(--e500, var(--dl-err-fg));
     color: var(--e500, var(--dl-err-fg));
