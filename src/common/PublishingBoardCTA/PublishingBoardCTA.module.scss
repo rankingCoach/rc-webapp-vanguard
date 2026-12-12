@@ -1,0 +1,38 @@
+@import '@styles/media-mixins';
+@import "@styles/spacings";
+
+.container {
+  display: flex;
+  gap: $x1;
+  flex-direction: column;
+}
+
+// Card layout: the end of the CTA row, which closes the card after the body and its notices (body 0, notices 1, CTA row:
+// the Facebook "New Page Experience" notice 2, the CTAs 3); buttons at their own width, primary last, in the card's
+// bottom-end corner even when a taller notice shares the row.
+.in-card {
+  order: 3;
+  grid-column: 2;
+  justify-self: end;
+  align-self: end;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+
+  // Hidden CTAs leave the container empty; without this it would still add a grid gap at the bottom of the card.
+  &:empty {
+    display: none;
+  }
+
+  @include media("<tablet") {
+    grid-column: 1 / -1;
+  }
+
+  // Desktop: the card's CTA row (rows: see .service-content), from the body column to the right edge, in the first row
+  // free after the body, the status block and the notices. The card grid has no row gap there, so the row keeps its own
+  // distance from what is above it.
+  @include media(">=desktop") {
+    grid-column: 2 / -1;
+    margin-top: $x2;
+  }
+}
