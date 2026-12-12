@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createReport } from './lib/common.mjs';
+import { createReport, formatReport, GUIDE_SECTIONS, inertMocks } from './lib/common.mjs';
 import { createTransform } from './subpath-imports/index.mjs';
 
 const map = { map: new Map([['Button', 'Button'], ['ButtonTypes', 'Button'], ['Input', 'Input']]), ambiguous: new Set<string>() };
@@ -36,15 +36,18 @@ describe('subpath-imports: Vitest mocks', () => {
     expect(migrate(output).output).toBe(output);
   });
 
-  it('leaves a full root mock and its imports for review without loading real exports', () => {
+  // W3 package 6: a full root mock was left as written here, and went inert once its imports moved to subpaths.
+  it('splits a full root mock along with its imports, still without loading real exports', () => {
     const input = viImport + `
       import { Button, ButtonTypes } from 'vanguard';
       vi.mock('vanguard', () => ({ Button: vi.fn() }));
     `;
     const { output, report } = migrate(input);
-    expect(output).toBe(input);
-    expect(report.counts).toEqual({});
-    expect(report.skipped.map((site: { reason: string }) => site.reason)).toEqual(['full-vitest-root-mock']);
+    expect(output).toContain("import { Button, ButtonTypes } from '@rankingcoach/vanguard/Button';");
+    expect(output).toContain("vi.mock('@rankingcoach/vanguard/Button', () => ({ Button: vi.fn() }));");
+    expect(output).not.toContain("'vanguard'");
+    expect(report.counts['vitest-mock-subpaths']).toBe(1);
+    expect(report.skipped).toEqual([]);
   });
 
   it.each(['mock', 'doMock', 'unmock'])('leaves a root mock using vi.%s(import(...)) intact for review', (method) => {
@@ -102,7 +105,7 @@ describe('subpath-imports: Vitest mocks', () => {
   });
 
   it.each([
-    ['ordered-vitest-root-mock', "vi.doMock('vanguard', () => ({ Button: vi.fn() }));"],
+    ['ordered-vitest-root-mock', "vi.doUnmock('vanguard');"],
     ['root-vitest-import-actual', "const root = await vi.importActual('vanguard');"],
     ['jest-root-mock', "jest.mock('vanguard', () => ({ Button: jest.fn() }));"],
     ['jest-root-mock', "const root = jest.requireActual('vanguard');"],
@@ -150,8 +153,11 @@ describe('subpath-imports: Vitest mocks', () => {
         ? "throw new Error('unexpected real module initialization');\nexport const Button = () => 'real button';"
         : "export const Button = () => 'real button'; export const label = 'real label';");
       fs.writeFileSync(path.join(pkg, 'input.js'), "export const Input = () => 'real input';");
+      // The consumer is already on subpaths, as the same codemod run leaves it; for the full mock, the real Button
+      // module must still not initialize.
       fs.writeFileSync(path.join(dir, 'consumer.ts'), kind === 'full' ? `
-        import { Button, Input } from '@rankingcoach/vanguard';
+        import { Button } from '@rankingcoach/vanguard/Button';
+        import { Input } from '@rankingcoach/vanguard/Input';
         export const read = () => [Button(), Input()];
       ` : `
         import { Button, label } from '@rankingcoach/vanguard/Button';
@@ -204,5 +210,61 @@ describe('subpath-imports: Vitest and Jest calls are resolved to their binding',
     expect(output).not.toContain("vi.mock('vanguard',");
     expect(output).toContain("vi.mock('@rankingcoach/vanguard/Button', async (importOriginal)");
     expect(report.skipped).toEqual([]);
+  });
+});
+
+// W3 (package 6): rc specs kept `vi.mock('vanguard', …)` after their components moved to subpath imports, and the mocks
+// stopped intercepting anything. A factory whose keys are static is now split per subpath; anything else is listed in a
+// separate, always printed section.
+describe('subpath-imports: root mocks that would go inert', () => {
+  it('splits a full root mock with static keys per subpath, keeping each key and its value', () => {
+    const input = viImport + `
+      import { Button } from '@rankingcoach/vanguard/Button';
+      import { Input } from '@rankingcoach/vanguard/Input';
+      vi.mock('vanguard', () => ({ Button: vi.fn(), ButtonTypes: { link: 'mock-link' }, Input: () => 'mock input' }));
+    `;
+    const { output, report } = migrate(input);
+    expect(output).not.toContain("vi.mock('vanguard'");
+    expect(output).toContain("vi.mock('@rankingcoach/vanguard/Button', () => ({ Button: vi.fn(), ButtonTypes: { link: 'mock-link' } }));");
+    expect(output).toContain("vi.mock('@rankingcoach/vanguard/Input', () => ({ Input: () => 'mock input' }));");
+    expect(report.counts['vitest-mock-subpaths']).toBe(2);
+    expect(report.skipped).toEqual([]);
+    expect(migrate(output).output).toBe(output);
+  });
+
+  it('splits vi.doMock in place, so it stays ordered before the imports it affects', () => {
+    const input = viImport + `
+      import { Button } from '@rankingcoach/vanguard/Button';
+      import { Input } from '@rankingcoach/vanguard/Input';
+      beforeEach(() => {
+        vi.doMock('vanguard', async (importOriginal) => ({ ...(await importOriginal()), Button: vi.fn(), Input: vi.fn() }));
+      });
+    `;
+    const { output, report } = migrate(input);
+    expect(output).not.toContain("vi.doMock('vanguard'");
+    expect(output).toContain(
+      "beforeEach(() => {\n        vi.doMock('@rankingcoach/vanguard/Button', async (importOriginal) => ({ ...(await importOriginal()), Button: vi.fn() }));\n" +
+        "        vi.doMock('@rankingcoach/vanguard/Input', async (importOriginal) => ({ ...(await importOriginal()), Input: vi.fn() }));\n      });",
+    );
+    expect(report.skipped).toEqual([]);
+    expect(migrate(output).output).toBe(output);
+  });
+
+  it('lists every root mock it leaves in its own section, printed even in a quiet report', () => {
+    const input = viImport + "import { Button } from '@rankingcoach/vanguard/Button';\nvi.mock('vanguard', () => ({ ...makeMock() }));\n";
+    const { output, report } = migrate(input);
+    expect(output).toBe(input);
+    const text = formatReport(report, '/fixture', { list: false });
+    expect(text.split('\n').slice(1, 3)).toEqual([
+      'mocks that no longer intercept anything: 1',
+      `  test.spec.ts:3 opaque-vitest-mock-factory (vanguard) → migration-guide-4-to-5.md#${GUIDE_SECTIONS.mocks}`,
+    ]);
+    expect(inertMocks(report)).toEqual([expect.objectContaining({ line: 3, reason: 'opaque-vitest-mock-factory' })]);
+  });
+
+  it('keeps that section out of a report with no root mock left', () => {
+    const { report } = migrate("import { Button } from 'vanguard/dist/index-Button.js';\n");
+    expect(formatReport(report, '/fixture')).not.toContain('mocks that no longer intercept anything');
+    expect(inertMocks(report)).toEqual([]);
   });
 });

@@ -167,6 +167,23 @@ export const createReport = (codemod) => ({
   },
 });
 
+/**
+ * Skip reasons of a root `vanguard` mock left as written. Once the code under test imports subpaths, such a mock no
+ * longer intercepts anything: listed apart, first, in every report.
+ */
+export const INERT_MOCK_REASONS = new Set([
+  'vitest-root-module-promise',
+  'jest-root-mock',
+  'ordered-vitest-root-mock',
+  'non-top-level-vitest-root-mock',
+  'opaque-vitest-mock-factory',
+  'unmapped-vitest-mock-exports',
+  'conflicting-vitest-mock',
+  'live-root-vitest-mock',
+  'vitest-mock-reachable-only-via-setup-or-unknown',
+]);
+export const inertMocks = (report) => report.skipped.filter(({ reason }) => INERT_MOCK_REASONS.has(reason));
+
 const groupCount = (list) =>
   Object.entries(
     list.reduce((acc, { reason }) => {
@@ -178,6 +195,15 @@ const groupCount = (list) =>
 export const formatReport = (report, root, { list = true } = {}) => {
   const rel = (f) => path.relative(root, f) || f;
   const lines = [`${report.codemod}: ${report.files} files read, ${report.filesChanged} would change`];
+  const site = (s) => {
+    const anchor = guideAnchor(report.codemod, s.reason);
+    return `${rel(s.file)}:${s.line} ${s.reason}${s.detail ? ` (${s.detail})` : ''}${anchor ? ` → ${anchor}` : ''}`;
+  };
+  const inert = inertMocks(report);
+  if (inert.length) {
+    lines.push(`mocks that no longer intercept anything: ${inert.length}`);
+    for (const s of inert) lines.push(`  ${site(s)}`);
+  }
   for (const [rule, n] of Object.entries(report.counts).sort((a, b) => b[1] - a[1])) lines.push(`  ${rule}: ${n}`);
   for (const [title, items] of [
     ['skipped (left untouched)', report.skipped],
@@ -186,10 +212,7 @@ export const formatReport = (report, root, { list = true } = {}) => {
     lines.push(`${title}: ${items.length}`);
     for (const [reason, n] of groupCount(items)) lines.push(`  ${reason}: ${n}`);
     if (list)
-      for (const s of items) {
-        const anchor = guideAnchor(report.codemod, s.reason);
-        lines.push(`    ${rel(s.file)}:${s.line} ${s.reason}${s.detail ? ` (${s.detail})` : ''}${anchor ? ` → ${anchor}` : ''}`);
-      }
+      for (const s of items) lines.push(`    ${site(s)}`);
   }
   return lines.join('\n');
 };

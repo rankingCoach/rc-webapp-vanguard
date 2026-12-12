@@ -287,11 +287,12 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
   for (const action of roots) {
     const { node, arg, factory, method } = action;
     const line = lineOf(sf.text, node.getStart(sf));
-    if (method !== 'mock') {
+    // vi.doMock is split in place, so each subpath mock keeps its position before the imports it affects.
+    if (method !== 'mock' && method !== 'doMock') {
       skipMock(line, 'ordered-vitest-root-mock', `vi.${method}: preserve mock and import ordering`);
       continue;
     }
-    if (!ts.isExpressionStatement(node.parent) || node.parent.parent !== sf) {
+    if (!ts.isExpressionStatement(node.parent) || (method === 'mock' && node.parent.parent !== sf)) {
       skipMock(line, 'non-top-level-vitest-root-mock', 'review the scope of this mock');
       continue;
     }
@@ -315,10 +316,6 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
       skipMock(line, 'conflicting-vitest-mock', arg.text);
       continue;
     }
-    if (!shape.spread) {
-      skipMock(line, 'full-vitest-root-mock', 'preserve absent exports and avoid initializing real modules');
-      continue;
-    }
     reached ??= reachableImports(sf, { packageNames, exportMap });
     if (reached.root) {
       skipMock(line, 'live-root-vitest-mock', arg.text);
@@ -336,7 +333,7 @@ export const rewriteVitestMocks = (sf, { edits, report, packageNames, to, export
     const quote = sf.text[arg.getStart(sf)];
     const lines = [...groups].map(([sub, props]) => {
       const target = `${quote}${to}/${sub}${quote}`;
-      const kept = [spread, ...props];
+      const kept = spread ? [spread, ...props] : props;
       const actualImports = shape.actualSpecifier ? [shape.actualSpecifier] : [];
       visit(factory, (child) => {
         if (ts.isImportTypeNode(child) && ts.isLiteralTypeNode(child.argument) &&
