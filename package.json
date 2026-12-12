@@ -862,6 +862,10 @@
       "types": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.d.ts",
       "import": "./dist/subpaths/common/EditModalFullscreenOnMobileOnly.js"
     },
+    "./common/EditOpeningTimes": {
+      "types": "./dist/subpaths/common/EditOpeningTimes.d.ts",
+      "import": "./dist/subpaths/common/EditOpeningTimes.js"
+    },
     "./common/EmptyStateBlock": {
       "types": "./dist/subpaths/common/EmptyStateBlock.d.ts",
       "import": "./dist/subpaths/common/EmptyStateBlock.js"
