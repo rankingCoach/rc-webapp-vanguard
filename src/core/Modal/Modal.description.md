@@ -48,6 +48,13 @@ automatically supplies the close when it has a `closeFn`. The fallback
 also works for a header portaled from the panel. A nested Modal owns
 its own close. Both controls use the translated accessible name “Close”.
 
+If a late stylesheet change affects only computed visibility, the modal
+rechecks on the next pointer press, key press, or focus entering the
+panel, or when the managed close finishes a CSS transition or animation.
+Until one of those signals arrives, hiding or revealing the managed
+close can temporarily leave zero or two visible controls. To select
+the header close immediately, use the explicit prop below.
+
 Set `showCloseButton={false}` to choose custom header chrome explicitly.
 Keep `onClose` for the modal's configured Escape and outside-click
 handling, and pass the header's close handler as `closeFn`. If you
