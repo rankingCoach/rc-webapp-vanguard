@@ -1,0 +1,12 @@
+// The package's mark fills the box the component sizes (its own size class is not part of this app's styles).
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  line-height: 0;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
