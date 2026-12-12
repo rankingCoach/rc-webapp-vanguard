@@ -1,0 +1,21 @@
+.container {
+  display: flex;
+  align-items: center;
+  border-radius: 5000px;
+  transition: all 0.3s;
+  width: fit-content;
+  padding: 4px 16px;
+  margin-left: 4px;
+
+  &[role='button'] {
+    cursor: pointer;
+
+    &:hover {
+      background: light-dark(var(--n200), var(--fn-bg-var));
+    }
+  }
+
+  .element {
+    margin-left: -10px;
+  }
+}

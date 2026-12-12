@@ -28,7 +28,7 @@ const switchAttribute = `[${attribute}]`;
 const designLanguage = `${element}${switchAttribute}`;
 type Variable = { name: string; parents: string[]; slots: string[] };
 
-const outerVariable = (value: string) => /^var\(\s*(--[\w-]+)/.exec(value.trim())?.[1];
+export const outerVariable = (value: string) => /^var\(\s*(--[\w-]+)/.exec(value.trim())?.[1];
 
 const variables = (value: string, slots: string[]): Variable[] => {
   const calls: Variable[] = [];
@@ -296,6 +296,28 @@ export const selectorLineage = ({ compounds, joins }: Selector): Selector[] => {
   return lineage;
 };
 
+// Fill descendant gaps with an alias's ancestor path. A child or sibling edge leaves no gap to fill.
+const implicitAliasTargets = (owner: Selector, alias: Selector): Selector[] => {
+  const lineage = selectorLineage(owner);
+  if (lineage.some((ancestor) => sameElement(alias, ancestor))) return [];
+  return lineage.slice(0, -1).flatMap((prefix) => {
+    const gap = prefix.compounds.length - 1;
+    if (owner.joins[gap] !== ' ') return [];
+    return alias.compounds.flatMap((_, start) => {
+      const inserted = alias.compounds.slice(start);
+      if (inserted.some((compound) => compound.includes('html') || compound.includes('body'))) return [];
+      const aliasPrefix = { compounds: alias.compounds.slice(0, start), joins: alias.joins.slice(0, start - 1) };
+      if (start > 0 && !sameElement(aliasPrefix, prefix)) return [];
+      const joins = start > 0 ? alias.joins.slice(start - 1) : [' ', ...alias.joins];
+      if (!joins.every((join) => join === ' ' || join === '>')) return [];
+      return [{
+        compounds: [...prefix.compounds, ...inserted, ...owner.compounds.slice(gap + 1)],
+        joins: [...prefix.joins, ...joins, ...owner.joins.slice(gap)],
+      }];
+    });
+  });
+};
+
 export const cascadeWinner = (candidates: Declaration[], target: Selector, conditions: string[], switched: boolean) =>
   candidates.reduce<Declaration | undefined>((winner, candidate) => {
     if (
@@ -346,27 +368,47 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
     entries.push(decl);
     aliasesByProperty.set(decl.property, entries);
   }
-  const aliasAt = (name: string, owner: Declaration, switched: boolean) => {
+  const aliasAt = (name: string, owner: Selector, conditions: string[], switched: boolean) => {
     const aliases = aliasesByProperty.get(name);
     if (!aliases) return undefined;
-    for (const target of selectorLineage(owner.target).toReversed()) {
-      const alias = cascadeWinner(aliases, target, owner.conditions, switched);
-      if (alias) return alias;
+    for (const target of selectorLineage(owner).toReversed()) {
+      const alias = cascadeWinner(aliases, target, conditions, switched);
+      if (alias) return { alias, target };
     }
     return undefined;
   };
-  const expand = (read: Variable, owner: Declaration, switched: boolean, seen: Set<Declaration>): Variable[] => {
+  const expand = (
+    read: Variable, owner: Selector, conditions: string[], switched: boolean, seen: Set<Declaration>,
+  ): Variable[] => {
     if (knobIds.has(read.name) || themeVars.has(read.name)) return [read];
-    const alias = aliasAt(read.name, owner, switched);
-    if (!alias || seen.has(alias)) return [read];
+    const scope = aliasAt(read.name, owner, conditions, switched);
+    if (!scope || seen.has(scope.alias)) return [read];
+    const { alias, target } = scope;
     const pending = new Set([...seen, alias]);
     // Inherited custom properties resolve their own references on the element that set them.
     return [
       read,
       ...variables(alias.value, read.slots).flatMap((nested) =>
-        expand({ ...nested, parents: [...read.parents, ...nested.parents] }, alias, switched, pending),
+        expand({ ...nested, parents: [...read.parents, ...nested.parents] }, target, conditions, switched, pending),
       ),
     ];
+  };
+  const readsAt = (decl: Declaration, target: Selector) =>
+    declarationVariables(decl).flatMap((read) => expand(read, target, decl.conditions, decl.switched, new Set([decl])));
+  const inheritedWitnesses = (decl: Declaration) => {
+    const names = new Set(declarationVariables(decl).map(({ name }) => name));
+    const targets = new Map<string, Selector>();
+    for (const name of names) {
+      if (knobIds.has(name) || themeVars.has(name)) continue;
+      for (const alias of aliasesByProperty.get(name) ?? []) {
+        if (alias.classicOnly || !alias.conditions.every((condition) => decl.conditions.includes(condition))) continue;
+        for (const { name: nested } of variables(alias.value, [])) names.add(nested);
+        for (const target of implicitAliasTargets(decl.target, alias.target)) {
+          targets.set(JSON.stringify(target), target);
+        }
+      }
+    }
+    return [...targets.values()];
   };
   const roles = new Map<string, Set<string | undefined>>();
   for (const decl of declarations) {
@@ -384,7 +426,7 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
 
   const readsByDeclaration = declarations.map((decl) => ({
     decl,
-    vars: declarationVariables(decl).flatMap((read) => expand(read, decl, decl.switched, new Set([decl]))),
+    vars: readsAt(decl, decl.target),
   }));
   type WithReads = (typeof readsByDeclaration)[number];
   const candidates = new Map<string, WithReads[]>();
@@ -415,8 +457,14 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
   }
 
   type Disposition = 'override' | 'disjoint slots' | 'theme retained' | 'theme-first role';
-  const hits = readsByDeclaration.flatMap(({ decl, vars }) => {
-    if (!decl.switched) return [];
+  const paintWitnesses = readsByDeclaration.flatMap(({ decl, vars }) => decl.switched
+    ? [
+        { decl, vars, target: decl.target },
+        ...inheritedWitnesses(decl).map((target) => ({ decl, vars: readsAt(decl, target), target })),
+      ]
+    : [],
+  );
+  const hits = paintWitnesses.flatMap(({ decl, vars, target }) => {
     const knobs = vars.filter(
       ({ name, parents }) => knobIds.has(name) && !parents.some((parent) => themeVars.has(parent)),
     );
@@ -424,7 +472,7 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
 
     const bases = new Set(longhands(decl.property).flatMap((property) => candidates.get(property) ?? []));
     return [...bases].flatMap(({ decl: base, vars: classicVars }) => {
-      if (base === decl || (base.important && !decl.important) || !sameElement(base.target, decl.target)) return [];
+      if (base === decl || (base.important && !decl.important) || !sameElement(base.target, target)) return [];
       // A more specific default rule can also override the reseller-first declaration for the broader state.
       if (
         base.switched &&
@@ -466,6 +514,7 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
             conditions: decl.conditions,
             property: decl.property,
             value: decl.value,
+            aliasWitness: target === decl.target ? undefined : target,
             knob: knobIds.get(knob.name)!,
             theme: theme.name,
             kind,
@@ -480,7 +529,11 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
   const result = new Map<string, (typeof hits)[number]>();
   for (const hit of hits) {
     const key = hitKey(hit);
-    if (!result.has(key) || hit.disposition === 'override') result.set(key, hit);
+    const prior = result.get(key);
+    if (
+      !prior ||
+      (hit.disposition === 'override' && (prior.disposition !== 'override' || (!hit.aliasWitness && !prior.aliasWitness)))
+    ) result.set(key, hit);
   }
   return [...result.values()];
 };

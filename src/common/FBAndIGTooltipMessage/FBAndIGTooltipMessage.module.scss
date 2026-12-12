@@ -1,0 +1,19 @@
+@import "@styles/spacings";
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x1;
+}
+
+.popover {
+  color: var(--n000, var(--fn-fg-on-dark, white));
+}
+
+.sheet {
+  color: light-dark(
+    var(--n700, var(--dl-fg, CanvasText)),
+    var(--fn-fg, var(--dl-fg, CanvasText))
+  );
+}

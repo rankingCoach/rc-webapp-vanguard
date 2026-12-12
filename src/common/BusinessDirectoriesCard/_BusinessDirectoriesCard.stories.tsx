@@ -1,0 +1,82 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { IconNames } from '@vanguard/Icon/IconNames';
+import { BusinessDirectoriesCard, type BusinessDirectoriesCardProps } from './BusinessDirectoriesCard';
+
+const base: BusinessDirectoriesCardProps = {
+  name: 'Local Directory',
+  icon: '',
+  status: 'incomplete',
+  statusDetails: {
+    statusText: 'Your business profile is incomplete.',
+    statusBadgeStatus: 'warning',
+    readableStatus: 'Incomplete',
+    statusTextIcon: IconNames.exclamation,
+    iconCircleColor: '--w100',
+    iconColor: '--w600',
+  },
+  divergences: [
+    { fieldReadable: 'Name', inSync: true, theirValue: 'Coffee House' },
+    { fieldReadable: 'Phone', inSync: false },
+    { fieldReadable: 'Website', inSync: true, theirValue: 'example.com' },
+  ],
+};
+const meta = {
+  title: 'Components/BusinessDirectoriesCard',
+  component: BusinessDirectoriesCard,
+  args: base,
+} satisfies Meta<typeof BusinessDirectoriesCard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const look = (enabled: boolean) => () => {
+  const { body } = document;
+  const previous = body.getAttribute('data-design-language');
+  if (enabled) body.setAttribute('data-design-language', '');
+  else body.removeAttribute('data-design-language');
+  return () => {
+    if (previous === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', previous);
+  };
+};
+
+export const Classic: Story = {
+  beforeEach: look(false),
+  args: { layout: 'panel' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole('button', { name: 'Show directory details' });
+    await expect(canvas.getByText('Incomplete', { exact: true })).toBeVisible();
+    await expect(within(canvas.getByRole('table')).getByText('Name', { exact: true })).toBeVisible();
+    await userEvent.click(toggle);
+    await waitFor(() => expect(canvas.getByText('Your business profile is incomplete.')).toBeVisible());
+    await expect(canvas.getByText('Website', { exact: true })).toBeVisible();
+  },
+};
+export const DesignLanguage: Story = {
+  beforeEach: look(true),
+  globals: { theme: 'dark' },
+  args: {
+    layout: 'cards',
+    partners: [
+      { alias: 'one', name: 'Partner One', icon: '' },
+      { alias: 'two', name: 'Partner Two', icon: '' },
+      { alias: 'three', name: 'Partner Three', icon: '' },
+      { alias: 'four', name: 'Partner Four', icon: '' },
+    ],
+    link: 'https://example.com',
+    onOpenListing: fn(),
+    onShowPartners: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const table = canvas.getByTestId('DirectoriesCardDivergences_Table');
+    await expect(within(table).queryByRole('rowheader', { name: 'Website' })).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Show directory details' }));
+    await expect(within(table).getByRole('rowheader', { name: 'Website' })).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'View listing' }));
+    await expect(args.onOpenListing).toHaveBeenCalledOnce();
+    await userEvent.click(canvas.getByRole('button', { name: 'View extended network' }));
+    await expect(args.onShowPartners).toHaveBeenCalledOnce();
+  },
+};
