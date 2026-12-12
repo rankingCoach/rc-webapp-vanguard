@@ -78,7 +78,11 @@ export const WebsiteBuildProgressSummary = (props: WebsiteBuildProgressSummaryPr
       ) : null}
 
       {showStatus && quality != null ? (
-        <Text type={TextTypes.textCaption} color="var(--fn-fg-light)" testId="website-build-progress-quality">
+        <Text
+          type={TextTypes.textCaption}
+          color="var(--fn-fg-light, var(--website-build-muted-ink))"
+          testId="website-build-progress-quality"
+        >
           {quality}
         </Text>
       ) : null}
@@ -131,11 +135,14 @@ export const WebsiteBuildProgressSummary = (props: WebsiteBuildProgressSummaryPr
                   {IconNames.clock}
                 </Icon>
               )}
-              <Text type={TextTypes.textCaption} color="var(--fn-fg-light)" translate={false}>
+              <Text type={TextTypes.textCaption} color="var(--fn-fg-light, var(--website-build-muted-ink))" translate={false}>
                 {page.label}
               </Text>
               {page.state !== "done" && page.state !== "writing" ? (
-                <Text type={TextTypes.textCaption} color="light-dark(var(--fn-fg-lightest), var(--fn-fg-light))">
+                <Text
+                  type={TextTypes.textCaption}
+                  color="light-dark(var(--fn-fg-lightest, var(--website-build-muted-ink)), var(--fn-fg-light, var(--website-build-muted-ink)))"
+                >
                   {PAGE_STATE_LABELS[page.state]}
                 </Text>
               ) : null}

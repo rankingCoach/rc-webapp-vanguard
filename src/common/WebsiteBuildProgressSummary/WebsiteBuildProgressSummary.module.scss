@@ -65,3 +65,24 @@
     opacity: 0.35;
   }
 }
+
+body[data-design-language='shadcn'] {
+  .summary {
+    --website-build-muted-ink: var(--dl-fg-muted);
+  }
+
+  .phase {
+    border: 1px solid light-dark(var(--n200, var(--dl-line)), var(--fn-divider-gl, var(--dl-line)));
+    color: var(--fn-fg-light, var(--website-build-muted-ink));
+  }
+
+  .phaseActive {
+    border-color: var(--fn-fg, var(--dl-fg));
+    color: var(--fn-fg, var(--dl-fg));
+  }
+
+  .phaseDone {
+    border-color: transparent;
+    background: light-dark(var(--n100, var(--dl-tint)), var(--fn-bg-var, var(--dl-tint)));
+  }
+}

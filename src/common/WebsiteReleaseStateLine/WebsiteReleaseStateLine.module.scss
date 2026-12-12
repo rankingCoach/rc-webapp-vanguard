@@ -31,3 +31,15 @@
   border-bottom: 1px solid var(--fn-divider-gl);
   background: var(--fn-bg-surface);
 }
+
+body[data-design-language='shadcn'] {
+  .line {
+    --website-release-muted-ink: var(--dl-fg-muted);
+    --website-release-error-ink: var(--dl-err-fg);
+  }
+
+  .compact {
+    border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
+    background: var(--fn-bg-surface, var(--dl-surface));
+  }
+}

@@ -1,8 +1,9 @@
+import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { WebsiteReleaseStateLine } from './WebsiteReleaseStateLine';
-import type { WebsiteReleaseState } from './website-release-state';
+import { describeWebsiteReleaseState, type WebsiteReleaseState } from './website-release-state';
 
 const look = (enabled: boolean) => () => {
   const { body } = document;
@@ -112,3 +113,40 @@ export const CompactBandWithError: Story = {
 
 export const ClassicPreview: Story = { ...PreviewWithLivePredecessor, beforeEach: look(false) };
 export const DesignLanguageDark: Story = { ...CompactBandWithError, globals: { theme: 'dark' } };
+
+export const HostlessCompactPaint: Story = {
+  ...CompactBandWithError,
+  args: {
+    ...CompactBandWithError.args,
+    release: { ...base, publishAllowed: false, canPublish: false },
+  },
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement, args }) => {
+    expect(getComputedStyle(document.body).getPropertyValue('--fn-bg-surface')).toBe('');
+    const canvas = within(canvasElement);
+    const root = canvas.getByTestId('website-release-state');
+    const description = canvas.getByText(describeWebsiteReleaseState(args.release));
+    const error = canvas.getByText(args.publishError!);
+    const plan = canvas.getByText('Publishing is not included in your plan yet.');
+    const read = () => {
+      const { backgroundColor, borderBottomWidth, borderBottomColor } = getComputedStyle(root);
+      return [
+        backgroundColor, borderBottomWidth, borderBottomColor,
+        ...[description, error, plan].map((element) => getComputedStyle(element).color),
+      ];
+    };
+    const observed = readPresetStyles(read);
+    expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+      ['oklch(1 0 0)', '1px', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)', 'oklch(0.577 0.245 27.325)', 'oklch(0.556 0 0)'],
+      ['oklch(0.205 0 0)', '1px', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)', 'oklch(0.704 0.191 22.216)', 'oklch(0.708 0 0)'],
+    ]);
+
+    for (const [name, value] of Object.entries({
+      '--fn-bg-surface': '#fff0db', '--fn-divider-gl': '#deb493', '--fn-fg-light': '#455667',
+      '--e500': '#e45072', '--fn-fg-lightest': '#6b7888',
+    })) root.style.setProperty(name, value);
+    expect(readPresetStyles(read).shadcnLight).toEqual([
+      'rgb(255, 240, 219)', '1px', 'rgb(222, 180, 147)', 'rgb(69, 86, 103)', 'rgb(228, 80, 114)', 'rgb(107, 120, 136)',
+    ]);
+  },
+};
