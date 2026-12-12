@@ -62,6 +62,10 @@
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) {
+  .rc-avatar-name {
+    --n000: var(--avatar-host-initials-ink, var(--dl-fg));
+  }
+
   :is(.rc-avatar-default, .rc-avatar-name, .rc-avatar-image) {
     border: 1px solid var(--fn-brd-gl, var(--dl-line));
 
@@ -80,4 +84,10 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   .rc-avatar-notification {
     background: var(--a3500, var(--dl-err-fg));
   }
+}
+
+// Capture the nearest host ink before the initials avatar supplies a default.
+body[data-design-language]:where([data-design-language='shadcn']),
+body[data-design-language]:where([data-design-language='shadcn']) :has(> .rc-avatar-name) {
+  --avatar-host-initials-ink: var(--n000);
 }
