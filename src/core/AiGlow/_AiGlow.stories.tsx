@@ -1,3 +1,5 @@
+import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
+import { expect } from "storybook/test";
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { AiGlow } from "@vanguard/AiGlow/AiGlow";
 import { Story } from "./stories/_AiGlow.default";
@@ -56,4 +58,21 @@ export default {
       fullScreen: true,
     },
   }),
+};
+
+export const HostlessGlowPaint: Story = {
+  ..._Default,
+  beforeEach: withoutStorybookTheme,
+  play: ({ canvasElement }) => {
+    const glow = canvasElement.querySelector('[data-slot="ai-glow"]')!;
+    const child = glow.firstElementChild!;
+    const paint = readPresetStyles(() => ({
+      fill: getComputedStyle(glow).backgroundColor,
+      stroke: getComputedStyle(child).boxShadow,
+    }));
+    expect(paint.shadcnLight.fill).toBe('oklch(1 0 0)');
+    expect(paint.shadcnDark.fill).toBe('oklch(0.145 0 0)');
+    expect(paint.shadcnLight.stroke).not.toBe('none');
+    expect(paint.shadcnDark.stroke).not.toBe('none');
+  },
 };

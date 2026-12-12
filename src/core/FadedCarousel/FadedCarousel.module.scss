@@ -90,3 +90,16 @@
   padding-bottom: $x1_5;
 }
 
+body[data-design-language]:where([data-design-language='shadcn']) {
+  .before {
+    background: linear-gradient(90deg, var(--fn-bg, var(--dl-surface)) 50.33%, transparent 100%);
+  }
+
+  .after {
+    background: linear-gradient(90deg, transparent 0%, var(--fn-bg, var(--dl-surface)) 50.6%);
+  }
+
+  .arrowBorder {
+    border: $x0_5 solid rc_transparent(--fn-bg, 0.7, var(--dl-surface)) !important;
+  }
+}

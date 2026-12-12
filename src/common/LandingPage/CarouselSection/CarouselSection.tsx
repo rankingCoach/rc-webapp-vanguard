@@ -43,7 +43,9 @@ export const CarouselSection = (props: CarouselSectionProps) => {
                 className={styles.bullet}
                 style={{
                   width: isActive ? '40px' : '8px',
-                  background: isActive ? 'var(--fn-fg-lightest)' : 'var(--fn-divider-gl)',
+                  background: isActive
+                    ? 'var(--fn-fg-lightest, var(--landing-carousel-active-bullet))'
+                    : 'var(--fn-divider-gl, var(--landing-carousel-inactive-bullet))',
                 }}
               />
             )}

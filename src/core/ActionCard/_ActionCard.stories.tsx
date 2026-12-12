@@ -1,8 +1,9 @@
 import { userEvent } from '@test-utils/storybook-browser-events';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { ActionCard } from "./ActionCard";
+import { ActionCardInfo } from "./ActionCardInfo/ActionCardInfo";
 import { Story } from "./stories/_ActionCard.default.tsx";
 import { Default as _Default } from "./stories/Default.story";
 import { WithActions as _WithActions } from "./stories/WithActions.story";
@@ -69,5 +70,23 @@ export const HostlessPaint: Story = {
       expect(hover[scheme].enabled).not.toBe(rest[scheme].enabled);
     }
     expect(rest.shadcnLight.regular).not.toBe(rest.shadcnDark.regular);
+  },
+};
+
+export const HostlessStatusInk: Story = {
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <>
+      <ActionCardInfo text="Review this ad" />
+      <ActionCardInfo adGroupNotRunning />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const warning = canvas.getByText('Review this ad');
+    const active = canvas.getByText('This ad is active but not running while the campaign is paused.');
+    const ink = readPresetStyles(() => [getComputedStyle(warning).color, getComputedStyle(active).color]);
+    expect(ink.shadcnLight).toEqual(['oklch(0.577 0.245 27.325)', 'rgb(19, 122, 42)']);
+    expect(ink.shadcnDark).toEqual(['oklch(0.704 0.191 22.216)', 'rgb(54, 195, 79)']);
   },
 };
