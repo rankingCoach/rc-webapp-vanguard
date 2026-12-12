@@ -199,6 +199,11 @@ h3 {
   > .drawer {
     background-color: var(--fn-bg-surface, var(--dl-background));
 
+    // Managed layouts already own their header and content spacing.
+    &:has(> .headerContainer > .header):not(:has([data-slot='drawer-layout'], [data-slot='text-edit-drawer'])) {
+      row-gap: var(--vgk-drawer-section-gap, 8px);
+    }
+
     > .headerSticky {
       background-color: var(--drawer-header-bg, var(--fn-bg-surface, var(--dl-background)));
     }

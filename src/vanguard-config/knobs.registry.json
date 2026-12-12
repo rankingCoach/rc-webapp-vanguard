@@ -2105,6 +2105,17 @@
       "shadcn": "16px"
     },
     {
+      "id": "drawer.sectionGap",
+      "kind": "token",
+      "var": "--vgk-drawer-section-gap",
+      "classic": "8px",
+      "default": "8px",
+      "shadcn": "16px",
+      "source": {
+        "file": "src/core/Drawer/Drawer.module.scss"
+      }
+    },
+    {
       "id": "drawer.layoutGap",
       "kind": "token",
       "var": "--vgk-drawer-layout-gap",

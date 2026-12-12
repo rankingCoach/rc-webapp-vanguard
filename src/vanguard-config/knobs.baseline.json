@@ -334,6 +334,7 @@
     "drawer.paperRadius",
     "drawer.paperShadow",
     "drawer.paperWidth",
+    "drawer.sectionGap",
     "drawer.titleLineHeight",
     "drawer.titleSize",
     "drawer.titleWeight",
