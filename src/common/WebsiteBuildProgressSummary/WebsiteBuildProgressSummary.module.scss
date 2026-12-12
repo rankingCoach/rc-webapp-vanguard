@@ -1,0 +1,67 @@
+@import "@styles/spacings";
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: $x1;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: $x1;
+}
+
+.phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $x1;
+}
+
+.phase {
+  display: inline-flex;
+  align-items: center;
+  gap: calc($x1 / 2);
+  padding: calc($x1 / 2) $x1;
+  border-radius: $x2;
+  border: 1px solid light-dark(var(--n200), var(--fn-divider-gl));
+  color: var(--fn-fg-light);
+}
+
+.phaseActive {
+  border-color: var(--fn-fg);
+  color: var(--fn-fg);
+}
+
+.phaseDone {
+  border-color: transparent;
+  background: light-dark(var(--n100), var(--fn-bg-var));
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc($x1 / 2) $x1;
+}
+
+.page {
+  display: inline-flex;
+  align-items: center;
+  gap: calc($x1 / 2);
+}
+
+// The page being written right now: a quiet pulse on its marker instead of a spinner.
+.writing {
+  display: inline-flex;
+  animation: writingPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes writingPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
