@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { page } from '@test-utils/storybook-browser-events';
 import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { VanguardThemeProvider } from '@vanguard/VanguardThemeProvider/VanguardThemeProvider';
 import { useState } from 'react';
@@ -296,4 +297,58 @@ export const HostlessDarkPhone: Story = {
   parameters: { look: 'default' },
   globals: { theme: 'dark' },
   beforeEach: withoutStorybookTheme,
+};
+
+export const ClassicPhoneListingAction: Story = {
+  render: () => (
+    <>
+      <BusinessDirectoriesList
+        layout="cards"
+        phoneLayout
+        hideFilters
+        groups={[
+          {
+            title: 'Search',
+            directories: [
+              entry('host-action', 'Host listing', 'published', {
+                link: 'https://example.test/host',
+                onOpenListing: () => {},
+              }),
+              entry('standalone', 'Standalone listing', 'published', { link: 'https://example.test/standalone' }),
+            ],
+          },
+        ]}
+      />
+      <Button
+        testId="classic-listing-button-reference"
+        type={ButtonTypes.default}
+        size={ButtonSizes.large}
+        icon={IconNames.newTab}
+        iconPosition="right"
+      >
+        View listing
+      </Button>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hostRow = within(canvas.getByTestId('directory-row-host-action'));
+    await userEvent.click(hostRow.getByTestId('directory-row-toggle'));
+    const control = hostRow.getByRole('button', { name: 'View listing' });
+    const reference = within(canvas.getByTestId('classic-listing-button-reference')).getByRole('button', {
+      name: 'View listing',
+    });
+    const readStyle = (element: HTMLElement) => {
+      const { color, fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height } =
+        getComputedStyle(element);
+      return { color, fontFamily, fontSize, fontWeight, lineHeight, padding, backgroundColor, height };
+    };
+    await expect(readStyle(control)).toEqual(readStyle(reference));
+
+    const standalone = within(canvas.getByTestId('directory-row-standalone'));
+    await userEvent.click(standalone.getByTestId('directory-row-toggle'));
+    const link = standalone.getByRole('link', { name: 'View listing' });
+    await expect(link).toHaveAttribute('href', 'https://example.test/standalone');
+    await expect(link).toHaveAttribute('target', '_blank');
+  },
 };

@@ -314,7 +314,14 @@ export const WithExistingNotes: Story = {
   args: { ...InChatWidget.args, openingHoursNotes: 'Closed on national holidays.' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByDisplayValue('Closed on national holidays.')).toBeVisible();
+    const notes = canvas.getByDisplayValue('Closed on national holidays.');
+    await expect(notes).toBeVisible();
+    const textarea = notes.closest<HTMLElement>('[data-slot="textarea"]')!;
+    const spacing = textarea.parentElement!;
+    // rc placed $x1 on the Textarea root. The host field slot now receives the same inset from its wrapper.
+    await expect(textarea.tagName).toBe('DIV');
+    await expect(getComputedStyle(spacing).marginTop).toBe('8px');
+    await expect(textarea.getBoundingClientRect().top).toBe(spacing.getBoundingClientRect().top);
     await userEvent.click(canvas.getByRole('button', { name: 'Additional information regarding opening times' }));
     await expect(
       canvas.getByRole('button', { name: 'Additional information regarding opening times' }),
