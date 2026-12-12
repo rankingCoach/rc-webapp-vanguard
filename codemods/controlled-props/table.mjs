@@ -18,7 +18,11 @@ export const renderRulesTable = () => {
         .join(', ') || '–';
     if (!handlers.length) rows.push(`| ${component} | ${renames} | – | – |`);
     for (const h of handlers) {
-      const cb = h.manual ? `\`${h.from}\`: manual` : `\`${h.from}\` → \`${h.to}\`${h.open ? ' (on close only)' : ''}`;
+      const cb = h.removeLiteral
+        ? `\`${h.from}\`: removed when literal, else manual`
+        : h.manual
+          ? `\`${h.from}\`: manual`
+          : `\`${h.from}\` → \`${h.to}\`${h.open ? ' (on close only)' : ''}`;
       const args = h.manual ? h.manual : argText(h.args);
       rows.push(`| ${component} | ${renames} | ${cb} | ${args} |`);
     }
