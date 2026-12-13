@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, justifyContentBetween, pb2, pl2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -36,19 +34,19 @@ export const ListingServiceConnectionStatus = (props: ListingServiceConnectionSt
     <ComponentContainer data-slot={'listing-service-connection-status-container'}>
       <div
         data-slot={'listing-service-connection-status'}
-        className={classNames(dFlex, alignItemsCenter, justifyContentBetween)}
+        className={styles.connection}
         style={hasBorderBottom ? { borderBottom: '1px solid var(--n100, var(--listing-connection-line))' } : {}}
       >
-        <div data-slot={'listing-service-connection-status-account'} className={classNames(dFlex, alignItemsCenter, pb2)}>
+        <div data-slot={'listing-service-connection-status-account'} className={styles.account}>
           {picture ? (
             <img data-slot={'listing-service-connection-status-avatar'} src={picture} alt={fullName} className={styles.avatar} />
           ) : (
             <Avatar name={fullName} size={'medium-large'} noHover={true} />
           )}
 
-          <div data-slot={'listing-service-connection-status-details'} className={pl2}>
+          <div data-slot={'listing-service-connection-status-details'} className={styles.accountDetails}>
             <Text fontWeight={FontWeights.bold}>{fullName}</Text>
-            <div className={classNames(dFlex, alignItemsCenter)} style={{ gap: 4 }}>
+            <div className={styles.status} style={{ gap: 4 }}>
               {isLoading && (
                 <Icon spin={true} type={IconSize.small}>
                   {IconNames.refresh}

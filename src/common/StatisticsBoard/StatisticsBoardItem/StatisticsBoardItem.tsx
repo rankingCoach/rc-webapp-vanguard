@@ -1,5 +1,4 @@
 import { ComingSoonCard } from '@common/ComingSoonCard/ComingSoonCard';
-import { alignItemsCenter, dFlex, gap1, mb1, pb0_5, pb1_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonTypes, ButtonSizes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -202,7 +201,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
       )}
 
       <div className={classNames(styles.card, variant === 'colorful' && styles.colorful)} onClick={onCardClick}>
-        <div className={classNames(dFlex, gap1, alignItemsCenter, mb1)}>
+        <div className={styles.metricHeader}>
           <span
             style={iconRotate !== 0 ? { transform: `rotate(${iconRotate}deg)`, display: 'inline-flex' } : undefined}
           >
@@ -230,7 +229,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
             fontWeight={FontWeights.medium}
             type={TextTypes.textHelp}
             color={variant === 'colorful' ? iconFillColor : '--fn-fg'}
-            className={classNames(styles.text, pb0_5)}
+            className={classNames(styles.text, styles.metricCaption)}
           >
             {title}
           </Text>
@@ -241,7 +240,7 @@ export const StatisticsBoardItem = (props: StatisticsBoardItemProps) => {
             fontWeight={FontWeights.regular}
             type={empty ? TextTypes.textHelp : TextTypes.textCaption}
             color={empty ? '--fn-fg' : '--fn-fg-light'}
-            className={classNames(styles.text, pb1_5)}
+            className={classNames(styles.text, styles.metricDescription)}
           >
             {description}
           </Text>

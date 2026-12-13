@@ -1,6 +1,5 @@
 import styles from './PageSectionRecommended.module.scss';
 import { PageSection, PageSectionBackground } from '@common/PageSection/PageSection';
-import { justifyContentCenter, mb2, mr4, mt3, mt4, pb2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -76,14 +75,14 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
         data-slot={'page-section-recommended'}
         className={classNames(
           styles.container,
-          hasBadge && !hasDesignLanguage ? mt4 : undefined,
+          hasBadge && !hasDesignLanguage ? styles.withLegacyBadge : undefined,
           hasBadge && !hasPicture && !hasDesignLanguage && styles.textClearOfBadge,
         )}
       >
         {hasPicture && (
           <div
             data-slot={'page-section-recommended-image'}
-            className={classNames(justifyContentCenter, mr4, hasDesignLanguage && styles.picture)}
+            className={classNames(styles.pictureContent, hasDesignLanguage && styles.picture)}
             style={{ maxWidth: pictureWidth, minWidth: pictureWidth }}
           >
             {typeof imageUrl === 'string' ? <StyledSVG src={imageUrl} /> : <LottieAnimationLoader src={imageUrl} />}
@@ -97,7 +96,7 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
             </div>
           )}
           {title && (
-            <div data-slot={'page-section-recommended-title'} className={classNames(mb2)}>
+            <div data-slot={'page-section-recommended-title'} className={styles.recommendedTitle}>
               {Array.isArray(title) ? (
                 title?.map((textElement: string, index: number) => {
                   return (
@@ -113,7 +112,6 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
                 })
               ) : (
                 <Text
-                  className={classNames(mb2)}
                   type={TextTypes.textIntro}
                   fontWeight={FontWeights.bold}
                   replacements={replacements}
@@ -127,13 +125,13 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
           {description && Array.isArray(description) ? (
             description?.map((textElement: string, index: number) => {
               return (
-                <Text key={textElement + index} className={classNames(pb2)} replacements={replacements}>
+                <Text key={textElement + index} className={styles.descriptionText} replacements={replacements}>
                   {textElement}
                 </Text>
               );
             })
           ) : (
-            <Text className={classNames(pb2)} replacements={replacements}>
+            <Text className={styles.descriptionText} replacements={replacements}>
               {description}
             </Text>
           )}
@@ -153,7 +151,7 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
           )}
 
           {children && (
-            <div data-slot={'page-section-recommended-children'} className={mt3}>
+            <div data-slot={'page-section-recommended-children'} className={styles.childrenContent}>
               {children}
             </div>
           )}

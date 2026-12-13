@@ -1,7 +1,6 @@
 import styles from './ReviewCardHeader.module.scss';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
 import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
-import { dFlex, mr0_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { translationService } from '@services/translation.service';
 import { Avatar } from '@vanguard/Avatar';
@@ -132,10 +131,10 @@ export const ReviewCardHeader = (props: ReviewCardHeaderProps) => {
           {author}
         </Text>
 
-        <div className={dFlex}>
+        <div className={styles.fromRow}>
           <Text
             type={TextTypes.textHelp}
-            className={classNames(mr0_5, insideSurfaceCard && styles.fromPrefix)}
+            className={insideSurfaceCard ? styles.fromPrefix : undefined}
             color={'var(--fn-fg-lightest)'}
           >
             From

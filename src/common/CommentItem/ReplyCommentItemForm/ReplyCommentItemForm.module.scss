@@ -1,2 +1,23 @@
+.reply-editor {
+  display: flex;
+  gap: 8px;
+}
+
+.reply-content {
+  flex-grow: 1;
+}
+
+.reply-header {
+  margin-bottom: 16px;
+}
 
 
+.reply-input {
+  margin-bottom: 16px;
+}
+
+.reply-actions {
+  justify-content: space-between;
+  display: flex;
+  margin-top: 16px;
+}

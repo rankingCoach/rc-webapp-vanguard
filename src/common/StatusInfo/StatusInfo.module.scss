@@ -2,6 +2,7 @@
 @import '@styles/media-mixins';
 
 .statusInfoContainer {
+  padding-bottom: 24px;
   display: flex;
   flex-direction: row;
 
@@ -25,6 +26,9 @@
 }
 
 .description {
+  padding-right: 16px;
+  padding-left: 16px;
+  width: 100%;
   @include media('<tablet') {
     text-align: center;
     padding-left: 0px;
@@ -33,6 +37,7 @@
 }
 
 .requestedStatusWarning {
+  margin-top: 8px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -177,4 +182,34 @@ body[data-design-language]:where([data-design-language='shadcn']) {
 
 body[data-design-language='shadcn'] .requestedStatusWarning > [data-slot='icon'] {
   color: var(--w500, var(--dl-warn-fg));
+}
+
+.reason-text {
+  padding-top: 8px;
+}
+
+.standalone-top {
+  padding-top: 64px;
+}
+
+.reason-list {
+  padding-left: 24px;
+}
+
+.permission-notice {
+  margin-top: 24px;
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary-action {
+  width: 100%;
+}
+
+.secondary-action {
+  margin-top: 8px;
 }

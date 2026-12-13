@@ -3,17 +3,7 @@ import { IconNames, IconNamesArr } from "@vanguard/Icon/IconNames";
 import React from "react";
 import { classNames } from "../../helpers/classNames";
 import { Text } from "@vanguard/Text/Text";
-import {
-  alignItemsCenter,
-  dFlex,
-  dFlexColumn,
-  flexWrap,
-  gap1,
-  justifyContentCenter,
-  mb2,
-  mt2,
-  p1,
-} from "@globalStyles";
+import styles from './_IconShowcase.module.scss';
 import description from "./Icon.description.md?raw";
 
 export default {
@@ -31,22 +21,22 @@ export default {
 const IconStory = (props: IconProps) => {
   delete props.style;
   return (
-    <div className={classNames(dFlex, flexWrap, alignItemsCenter)}>
+    <div className={styles.gallery}>
       {[...IconNamesArr].sort().map((icnName) => {
         return (
           <React.Fragment key={icnName}>
-            <div className={classNames(dFlexColumn, mb2, p1)}>
+            <div className={styles.example}>
               <Text>{icnName}</Text>
               <div
                 style={{ border: "1px dashed black", minWidth: 120 }}
-                className={classNames(dFlex, alignItemsCenter, justifyContentCenter, gap1, p1)}
+                className={styles.samples}
               >
-                <div className={mt2}>
+                <div className={styles.sizePreview}>
                   <Icon {...props} type={IconSize.small} color={props.color}>
                     {icnName}
                   </Icon>
                 </div>
-                <div className={mt2}>
+                <div className={styles.sizePreview}>
                   <Icon {...props} type={IconSize.large} color={props.color}>
                     {icnName}
                   </Icon>

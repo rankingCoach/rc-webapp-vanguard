@@ -36,3 +36,8 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background-color: rc_transparent(--fn-bg-dark, 0.7, var(--dl-overlay-color));
   }
 }
+
+.document-name {
+  padding-left: 16px;
+  padding-right: 16px;
+}

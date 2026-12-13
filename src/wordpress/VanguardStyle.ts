@@ -1,0 +1,32 @@
+import './VanguardStyle.scss';
+
+/** @deprecated Use component-owned styles in new code. */
+export const VanguardStyle = Object.freeze({
+  alignContentCenter: 'align-content-center_Ko',
+  alignItemsCenter: 'align-items-center_vy',
+  alignItemsStart: 'align-items-start_YQ',
+  dFlex: 'd-flex_LP',
+  dFlexColumn: 'd-flex-column_eP',
+  flexGrow1: 'flex-grow-1_So',
+  flexGrow4: 'flex-grow-4_kP',
+  flexWrap: 'flex-wrap_F-',
+  gap1: 'gap-1_fd',
+  gap4: 'gap-4_sr',
+  gap8: 'gap-8_pF',
+  gap9: 'gap-9_4U',
+  justifyContentCenter: 'justify-content-center_zU',
+  justifyContentEnd: 'justify-content-end_5e',
+  justifyContentStart: 'justify-content-start_OQ',
+  mb0: 'mb-0_xG',
+  mb1: 'mb-1_61',
+  mb2: 'mb-2_BS',
+  mb3: 'mb-3_uF',
+  mb4: 'mb-4_DE',
+  mr3: 'mr-3_7H',
+  mt1: 'mt-1_Yq',
+  mt2: 'mt-2_a8',
+  mt3: 'mt-3_0E',
+  mt4: 'mt-4_ff',
+  p0_5: 'p-0_5_7E',
+  textAlignCenter: 'text-align-center_t9',
+} as const);

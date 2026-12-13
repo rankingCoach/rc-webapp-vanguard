@@ -1,6 +1,5 @@
 import { cardSectionFullWidth } from '@common/CardSection/CardSection';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { dFlex, justifyContentCenter, mb6, mt6 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
@@ -105,7 +104,7 @@ export const ReputationAtGlanceReport = ({
     <PageSection {...section} testId={containerId} background={background}>
       {isLoading ? placeholder : description}
       {ranking && <div className={styles.ranking}>{ranking}</div>}
-      <div className={mb6}>
+      <div className={styles.analysisSection}>
         <Render if={!isLoading} className={styles.reputationReport}>
           {analysisHeadingVisible && (
             <Text
@@ -123,7 +122,7 @@ export const ReputationAtGlanceReport = ({
       </div>
       {!isLoading && table}
       {insights && (
-        <div className={classNames(dFlex, justifyContentCenter, mt6)}>
+        <div className={styles.detailsAction}>
           <Button
             size={ButtonSizes.extraLarge}
             iconRight={IconNames.arrowRight}

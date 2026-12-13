@@ -1,6 +1,5 @@
 import React from 'react';
-import { classNames } from '@helpers/classNames';
-import { dFlexColumn, gap1, mb2 } from '@globalStyles';
+import layoutStyles from "./EditGallery.module.scss";
 import { Gallery, type GalleryChange, type MediaItemFile } from '@vanguard/Gallery/Gallery/Gallery';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
@@ -14,7 +13,7 @@ export const EditGallery = (props: EditGalleryProps) => {
 
   return (
     <>
-      <div className={classNames(dFlexColumn, mb2, gap1)}>
+      <div className={layoutStyles.intro}>
         <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold}>
           Photo gallery
         </Text>
@@ -51,12 +50,12 @@ export const EditGallery = (props: EditGalleryProps) => {
           </Text>
         </div>
 
-        <Text type={TextTypes.textCaption} className={mb2}>
+        <Text type={TextTypes.textCaption}>
           File size must be between 10kb and 5MB.
         </Text>
       </div>
 
-      <div className={classNames(dFlexColumn, mb2)}>
+      <div className={layoutStyles.gallery}>
         <Gallery mediaItems={photos} onChange={onChange} editMode={true} />
       </div>
     </>

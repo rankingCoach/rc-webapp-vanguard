@@ -24,3 +24,16 @@ body[data-design-language='shadcn'] .container .carousel-photo {
   border-left: 1px solid var(--fn-bg-var, var(--dl-surface-variant));
   background-color: rc_transparent(--fn-bg-dark, 0.7, var(--dl-overlay-color));
 }
+
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  width: 100%;
+}
+
+.carousel-body {
+  flex-direction: column;
+  display: flex;
+}

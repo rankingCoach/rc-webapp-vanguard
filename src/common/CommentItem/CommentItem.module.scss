@@ -1,0 +1,29 @@
+.comment-header {
+  align-items: center;
+  flex-direction: row;
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.message {
+  padding-left: 32px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+  padding-bottom: 16px;
+  padding-left: 32px;
+}
+
+.reply-form {
+  padding-top: 4px;
+  padding-bottom: 16px;
+  padding-left: 32px;
+}
+
+.replies {
+  padding-left: 32px;
+}

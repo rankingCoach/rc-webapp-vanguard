@@ -45,8 +45,6 @@ export default defineConfig({
       '@config': path.resolve(dirname, 'config'),
       '@custom-hooks': path.resolve(dirname, 'src/custom-hooks'),
       '@styles': path.resolve(dirname, 'src/styles'),
-      '@globalStyles.module.scss': path.resolve(dirname, 'src/styles/general.module.scss'),
-      '@globalStyles': path.resolve(dirname, 'src/styles/general.module.tsx'),
     },
   },
   test: {

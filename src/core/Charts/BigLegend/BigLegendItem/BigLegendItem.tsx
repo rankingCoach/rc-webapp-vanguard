@@ -1,7 +1,6 @@
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { withChartSeriesFallback } from '../../chart-series-colors';
 import { useFormatNumberWithCurrency } from '@custom-hooks/use-format-number-with-currency';
-import { dFlex, dFlexRow } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Avatar } from '@vanguard/Avatar/Avatar';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -259,7 +258,7 @@ export const BigLegendItem = (props: BigLegendItemProps) => {
             )}
 
             {showOutOfSeries && (
-              <span className={classNames(dFlex, dFlexRow)}>
+              <span className={styles.total}>
                 <Text
                   textTight={true}
                   fontWeight={FontWeights.regular}

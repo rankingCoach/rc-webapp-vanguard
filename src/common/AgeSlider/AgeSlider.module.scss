@@ -3,3 +3,11 @@
 .input {
   width: $x9 + $x4;
 }
+
+.age-fields {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+}

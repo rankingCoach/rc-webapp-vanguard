@@ -1,5 +1,5 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
-import { alignItemsCenter, dFlex, gap1 } from '@globalStyles';
+import layoutStyles from "./AdsVatInfo.module.scss";
 import { classNames } from '@helpers/classNames';
 import { IconSize } from '@vanguard/Icon/Icon';
 import { InfoBox } from '@vanguard/InfoBox/InfoBox';
@@ -32,7 +32,7 @@ export const AdsVatInfo = ({
   );
 
   return (
-    <div className={classNames(dFlex, alignItemsCenter, gap1, className)}>
+    <div className={classNames(layoutStyles.notice, className)}>
       {paymentFeeNotice ? (
         <InfoBox type="info" description={paymentFeeNotice.text} replacements={paymentFeeNotice.replacements} />
       ) : type === 'info-box' ? (

@@ -13,3 +13,21 @@
   text-align: left !important;
   color: var(--fn-fg-light, #506586) !important;
 }
+
+.compact-form {
+  width: 100%;
+}
+
+.shorten-body {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.shorten-form {
+  padding-right: 16px;
+  padding-bottom: 16px;
+  padding-left: 16px;
+  width: 100%;
+}

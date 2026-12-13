@@ -1,0 +1,32 @@
+.palette-group {
+  margin-top: 16px;
+}
+
+.swatches {
+  align-items: flex-end;
+  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16px;
+  margin-right: 16px;
+}
+
+.swatch {
+  flex-direction: column;
+  display: flex;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.sample {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  display: flex;
+}
+
+.contrast-sample {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}

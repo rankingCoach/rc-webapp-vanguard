@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlex, dFlexColumn, mb0_25, mt0_25 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './DonutChartStatistics.module.scss';
 import { DonutChart, DonutChartProps } from '@vanguard/Charts/DonutChart/DonutChart';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
@@ -52,14 +51,13 @@ export const DonutChartStatistics = (props: DonutChartStatisticsProps) => {
 
   const renderChildrenFn = (index: number, series: number, label?: string) => {
     return (
-      <div className={classNames(dFlex, dFlexColumn, alignItemsCenter)}>
+      <div className={styles.centerLabel}>
         <Text fontWeight={FontWeights.medium} type={TextTypes.textCaption} replacements={replacements}>
           {label}
         </Text>
         <Text
           fontWeight={FontWeights.bold}
           type={TextTypes.heading3}
-          className={classNames(mt0_25, mb0_25)}
           translate={false}
         >
           {formatNumber(series, roundNumbers)}
@@ -84,14 +82,13 @@ export const DonutChartStatistics = (props: DonutChartStatisticsProps) => {
 
   const renderChildrenNotHoveredFn = () => {
     return (
-      <div className={classNames(dFlex, dFlexColumn, alignItemsCenter)}>
+      <div className={styles.centerLabel}>
         <Text fontWeight={FontWeights.medium} type={TextTypes.textCaption} replacements={replacements}>
           {totalText}
         </Text>
         <Text
           fontWeight={FontWeights.bold}
           type={TextTypes.heading3}
-          className={classNames(mt0_25, mb0_25)}
           translate={false}
         >
           {formatNumber(total, roundNumbers)}

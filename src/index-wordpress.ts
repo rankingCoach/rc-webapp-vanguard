@@ -3,9 +3,10 @@
 // Export ORDER is load-bearing: Rollup emits vanguard.css in module order, so reordering exports reorders the CSS
 // cascade (6d1ba080 flipped .rc-text vs utility margins). biome.json turns organizeImports off for this file.
 
+import './styles/root-styles.scss';
 import { withLazy } from './helpers/with-lazy';
 
-export * as VanguardStyle from './styles/general.module.tsx';
+export { VanguardStyle } from './wordpress/VanguardStyle';
 
 // Export styles helpers
 export type { ComponentContainerProps } from './core/ComponentContainer/ComponentContainer.tsx';

@@ -208,3 +208,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background-color: var(--search-input-host-highlight, var(--dl-tint));
   }
 }
+
+.search-field {
+  width: 100%;
+}

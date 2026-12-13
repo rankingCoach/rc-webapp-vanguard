@@ -88,3 +88,13 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   flex-direction: column;
   align-items: flex-start !important;
 }
+
+.option {
+  display: flex;
+  gap: 8px;
+}
+
+.option-label {
+  display: flex;
+  gap: 8px;
+}

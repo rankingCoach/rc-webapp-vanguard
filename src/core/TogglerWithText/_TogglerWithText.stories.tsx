@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlex, gap1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './_TogglerWithText.module.scss';
 import type { StoryObj } from '@storybook/react';
 import { SbDecorator, disableControls } from '@test-utils/get-storybook-decorator';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
@@ -33,7 +32,7 @@ export const TogglerWithNode: Story = {
     left: {
       value: 'Annual',
       component: (
-        <div className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div className={styles.comparisonRow}>
           <Text>Annual</Text>
           <Text color="--a3500" type={TextTypes.textHelp} fontWeight={FontWeights.bold}>Save 33%</Text>
         </div>

@@ -1,4 +1,3 @@
-import { justifyContentCenter, mt1, mt2 } from '@globalStyles';
 import { Autocomplete } from '@vanguard/Autocomplete/Autocomplete';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Form, type FormStatus } from '@vanguard/Form';
@@ -91,7 +90,7 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
     <>
       <Form config={formConfig} onChange={onFormChange}>
         <RadioButtonGroup<ServiceAreaMode>
-          formClassName={justifyContentCenter}
+          formClassName={styles.areaModeOptions}
           options={[
             { labelText: localLabel, value: 'locally' },
             { labelText: nationwideLabel, value: 'nationwide' },
@@ -111,7 +110,7 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
 
         {mode === 'locally' ? (
           <>
-            <Text fontWeight={FontWeights.medium} className={mt2}>
+            <Text fontWeight={FontWeights.medium}>
               {searchLabel}
             </Text>
             <Autocomplete
@@ -153,7 +152,7 @@ export function EditServiceAreasForm<TSuggestion extends ServiceAreaSuggestion, 
             />
             {areas.length > 0 && (
               <TagList
-                className={mt1}
+                className={styles.selectedAreas}
                 tags={areas.map(({ id, name }) => ({
                   id,
                   text: name,

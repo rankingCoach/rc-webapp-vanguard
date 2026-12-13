@@ -1,7 +1,6 @@
 import styles from './ModalStepper.module.scss';
 import { SetupSliceType } from '@custom-hooks/use-stepper/helpers/types';
 import { useStepper } from '@custom-hooks/use-stepper/use-stepper';
-import { alignItemsCenter, dFlex, justifyContentBetween, mb2, mt6 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { useScrollToTop } from '@helpers/scroll-to-top';
@@ -128,7 +127,7 @@ export const ModalStepper = (props: ModalStepperProps) => {
         <ModalBody innerRef={ref} padding={padding} mode={modalBodyMode}>
           {currentStepOpts?.component}
         </ModalBody>
-        <div ref={ref} className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}>
+        <div ref={ref} className={styles.bottomStepper}>
           <div style={{ padding: '16px 32px 32px 32px' }} className={styles.bottomStepperSteps}>
             <Text color={'var(--n400, var(--vanguard-text-muted))'} translate={false}>
               {activeStepInStepper}/{innerVisibleSteps.length}
@@ -167,9 +166,8 @@ export const ModalStepper = (props: ModalStepperProps) => {
         <Render if={!currentStepOpts?.hidePagination && !hidePagination}>
           <div
             className={classNames(
-              dFlex,
-              mb2,
-              currentStepOpts?.noMarginTop ? undefined : mt6,
+              styles.stepper,
+              currentStepOpts?.noMarginTop ? undefined : styles.stepperInset,
               currentStepOpts?.padded ? styles.padded : undefined,
               styles[`stepperPosition${capitalizeFirstLetter(stepperStepsPosition ?? '')}`],
             )}

@@ -1,5 +1,4 @@
-import { mt2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './ModalService.module.scss';
 import { uuidv4 } from '@helpers/generate-uid';
 import { PUB_SUB_EVENTS, pubSubService } from '@helpers/pub-sub';
 import { deviceService } from '@services/device.service';
@@ -126,7 +125,7 @@ const WrapperModal = <ResponseModel,>(
         </Render>
 
         <Render if={!!message && typeof message === 'string'}>
-          <div className={classNames(mt2)}>
+          <div className={styles.message}>
             <Text fontWeight={FontWeights.regular}>{message}</Text>
           </div>
         </Render>

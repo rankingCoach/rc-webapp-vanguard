@@ -101,3 +101,16 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background: var(--fn-fg, var(--dl-fg));
   }
 }
+
+.steps {
+  display: flex;
+  gap: 8px;
+}
+
+.step-actions {
+  display: flex;
+}
+
+.step-action {
+  margin-top: 16px;
+}

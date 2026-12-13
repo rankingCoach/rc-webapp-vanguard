@@ -2,10 +2,17 @@
 @import '../../styles/spacings';
 
 .spending-forecast-container {
+  align-items: center;
+  display: flex;
+  padding: 12px;
   border: 1px solid var(--i100);
   border-radius: $x0_5;
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .spending-forecast-container {
   border: 1px solid var(--i100, var(--dl-line));
+}
+
+.forecast-details {
+  padding-left: 12px;
 }

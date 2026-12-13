@@ -9,8 +9,6 @@ import {
   BusinessDirectoriesListPlaceholder,
 } from '@common/BusinessDirectoriesListPlaceholder/BusinessDirectoriesListPlaceholder';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { mb2, mb4 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text } from '@vanguard/Text/Text';
 import {
@@ -92,7 +90,7 @@ export function BusinessDirectoriesList({
             const shownDirectories = directories.filter(({ display }) => display !== false);
             return (
               <div key={title} className={cards ? styles.group : undefined}>
-                <div className={cards ? undefined : mb2}>
+                <div className={cards ? undefined : styles.directoryGroupTitle}>
                   <Text
                     fontWeight={cards ? FontWeights.bold : FontWeights.medium}
                     className={cards ? styles.groupTitle : undefined}
@@ -107,7 +105,7 @@ export function BusinessDirectoriesList({
                     ))}
                   </SurfaceCard>
                 ) : (
-                  <div className={cards ? styles.cards : classNames(styles.row, mb4)}>
+                  <div className={cards ? styles.cards : styles.row}>
                     {shownDirectories.map((directory) =>
                       cards ? (
                         <BusinessDirectoriesCard key={directory.alias} {...directory} layout="cards" />

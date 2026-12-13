@@ -2,7 +2,6 @@ import styles from './ReviewCardReply.module.scss';
 import { getReplyState } from '@common/ReviewCard/use-get-reply-state';
 import { useGetRight } from '@custom-hooks/use-account-rights';
 import { useFormatDateBasedOnLocale } from '@custom-hooks/use-format-date-based-on-locale';
-import { alignItemsCenter, alignItemsStart, dFlex, flexGrow1, gap2, pl5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button';
@@ -112,7 +111,7 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
         </div>
 
         <div className={classNames(styles.replyMessage, styles.replyMessageCompact)}>
-          <Text className={classNames(alignItemsStart, dFlex, flexGrow1)} translate={false}>
+          <Text className={styles.replyText} translate={false}>
             {text}
           </Text>
         </div>
@@ -148,13 +147,13 @@ export const ReviewCardReply = (props: ReviewCardReplyProps) => {
       </div>
 
       <div className={styles.replyMessage}>
-        <Text className={classNames(alignItemsStart, dFlex, flexGrow1)} translate={false}>
+        <Text className={styles.replyText} translate={false}>
           {text}
         </Text>
       </div>
       {!isEmailRender && !hasDesignLanguage && (
         <ActionsWrapper>
-          <div className={classNames(dFlex, alignItemsCenter, gap2, pl5)}>
+          <div className={styles.replyControls}>
             <Render if={canEditReply}>
               <Button
                 type={ButtonTypes.default}

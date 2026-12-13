@@ -1,4 +1,3 @@
-import { pt1 } from '@globalStyles';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { CtaWithIcon } from '@vanguard/Table/common/CtaWithIcon/CtaWithIcon';
 import { FontWeights, Text } from '@vanguard/Text/Text';
@@ -13,7 +12,7 @@ export const DisapprovalReasons = ({ disapprovalReasons, onReadReason }: Disappr
   <>
     {disapprovalReasons?.map((reason, index) => (
       <div key={index}>
-        <Text fontWeight={FontWeights.medium} className={pt1}>
+        <Text fontWeight={FontWeights.medium} className={styles.reasonText}>
           {reason}
         </Text>
         {onReadReason && (

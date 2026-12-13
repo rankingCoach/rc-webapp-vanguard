@@ -21,3 +21,24 @@ body[data-design-language]:where([data-design-language='shadcn']) .shortUrl {
     background-color: var(--fn-bg-hov-n-gl, var(--dl-tint-hov));
   }
 }
+
+.result-body {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.result-links {
+  align-items: center;
+  flex-direction: column;
+  display: flex;
+}
+
+.original-link {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  gap: 4px;
+}

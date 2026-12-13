@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, pb1, pl1_5 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -20,9 +18,9 @@ export const UpsellingTrigger = (props: UpsellingTriggerProps) => {
 
   return (
     <ComponentContainer data-slot={'upselling-trigger-container'}>
-      <div data-slot={'upselling-trigger'} className={classNames(dFlex, alignItemsCenter, styles.upsellingContainer)}>
+      <div data-slot={'upselling-trigger'} className={styles.upsellingContainer}>
         <div data-slot={'upselling-trigger-content'}>
-          <div className={classNames(pl1_5, pb1)}>
+          <div className={styles.upsellingCopy}>
             <Text testId="title" type={TextTypes.text} fontWeight={FontWeights.bold}>
               Get more engagement and increase your budget
             </Text>

@@ -1,4 +1,3 @@
-import { mr2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -52,7 +51,7 @@ export const ImgWithLoader = (props: ImgWithLoaderProps) => {
         <Skeleton
           type={SkeletonTypes.fill}
           style={{ height: height ?? '192px', width: width ?? '100%', minWidth: 'calc(33.33% - 16px)' }}
-          className={classNames(mr2)}
+          className={styles.skeleton}
         />
       </div>
 

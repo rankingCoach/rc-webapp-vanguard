@@ -78,11 +78,6 @@ export const BaseViteConfig: UserConfig = {
     },
   ],
   css: {
-    preprocessorOptions: {
-      scss: {
-        //additionalData: `@use "@/styles/general.module.scss";`, // Auto-import styles if needed globally
-      },
-    },
     modules: {
       localsConvention: "camelCase",
       generateScopedName: "[local]_[hash:base64:2]",

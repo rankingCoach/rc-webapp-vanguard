@@ -5,6 +5,7 @@ $ad-preview-blue-color: light-dark(var(--i900), var(--fn-fg-cta));
 $ad-preview-highlight-color: var(--a2-500);
 
 .local-section {
+  align-items: flex-start;
   display: inline-flex;
   color: $ad-preview-blue-color;
   box-shadow: inset 0px 1px 0px var(--fn-divider-gl);
@@ -104,4 +105,15 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   .highlight {
     background-color: var(--a2-500, color-mix(in srgb, var(--dl-hi) 35%, transparent));
   }
+}
+
+.callouts {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+
+
+.location-icon {
+  margin-right: 8px;
 }

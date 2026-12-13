@@ -138,7 +138,7 @@ describe.skipIf(!required && !hasConsumers && Boolean(packedDistProblem()))('str
     if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
   });
 
-  test.each(variants)('checks the %s published entry graph', (variant) => {
+  test.each(variants)('checks the %s published entry graph', async (variant) => {
     const consumer = consumers[variant];
     if (!consumer) throw new Error('Provide both clean consumer project directories');
     const root = fs.realpathSync(consumer);
@@ -182,6 +182,24 @@ describe.skipIf(!required && !hasConsumers && Boolean(packedDistProblem()))('str
         : file && path.relative(root, file.fileName);
       return `${location ?? '<compiler>'}: TS${code}: ${ts.flattenDiagnosticMessageText(messageText, '\n')}`;
     });
+    const entryImport = program.getSourceFile(file)?.statements[0];
+    if (!entryImport || !ts.isImportDeclaration(entryImport)) throw new Error('Missing packed root import');
+    const checker = program.getTypeChecker();
+    const entrySymbol = checker.getSymbolAtLocation(entryImport.moduleSpecifier);
+    if (!entrySymbol) throw new Error('Unresolved packed root import');
+    const styleExport = checker.getExportsOfModule(entrySymbol).find(({ name }) => name === 'VanguardStyle');
+    if (variant === 'wordpress') {
+      if (!styleExport) throw new Error('The packed WordPress entry must export VanguardStyle');
+      const style = checker.getAliasedSymbol(styleExport);
+      const styleType = checker.getTypeOfSymbol(style);
+      const { VanguardStyle } = await import('../src/wordpress/VanguardStyle');
+      expect(styleType.getProperties().map(({ name }) => name).sort()).toEqual(Object.keys(VanguardStyle).sort());
+      expect(checker.getIndexInfosOfType(styleType)).toEqual([]);
+      expect(style.getJsDocTags().some(({ name }) => name === 'deprecated')).toBe(true);
+    } else {
+      expect(styleExport).toBeUndefined();
+    }
+
     // Exact equality rejects new diagnostics, including duplicates, and requires removing resolved baseline entries.
     expect(diagnostics.sort()).toEqual(baseline[variant]);
   }, 30_000);

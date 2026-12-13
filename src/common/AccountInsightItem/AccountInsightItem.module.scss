@@ -39,3 +39,14 @@ body[data-design-language]:where([data-design-language='shadcn']) .summary-figur
     color: var(--fn-fg, var(--dl-fg)) !important;
   }
 }
+
+.figure {
+  flex-direction: column;
+  display: flex;
+  gap: 4px;
+}
+
+.label {
+  display: flex;
+  gap: 4px;
+}

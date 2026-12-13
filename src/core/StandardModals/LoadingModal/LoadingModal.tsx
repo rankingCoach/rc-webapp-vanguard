@@ -1,5 +1,4 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { mb2, mb5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { AIOrb, AIOrbSize, AIOrbStatus } from '@vanguard/AIOrb/AIOrb';
@@ -45,7 +44,7 @@ export const LoadingModal = (props: Props) => {
         <div className={classNames(styles.imgContainer, loadingAnimation !== 'ai' ? styles.ring : '')}>
           <Render if={loadingAnimation !== 'ai'}>
             <img
-              className={classNames(styles.loadingImg, mb5, loadingAnimation === 'rocket' && styles.rocket)}
+              className={classNames(styles.loadingImg, loadingAnimation === 'rocket' && styles.rocket)}
               src={SvgIcon || undefined}
               alt="loading..."
             />
@@ -56,7 +55,7 @@ export const LoadingModal = (props: Props) => {
         </div>
 
         <Text
-          className={classNames(mb2, styles.title)}
+          className={styles.title}
           type={TextTypes.textIntro}
           style={{
             color: 'var(--loading-modal-title-color, var(--fn-fg-cta, var(--dl-fg)))',

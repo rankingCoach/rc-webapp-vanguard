@@ -1,7 +1,8 @@
 @import "@styles/color-functions";
 .autocomplete-content{
+  padding: 8px;
   // The inline width is set to the anchor's clientWidth (content width). Use
-  // border-box so the padding (p1) is folded into that width and the popover
+  // border-box so the padding is folded into that width and the popover
   // matches the anchor instead of overflowing it.
   box-sizing: border-box;
   z-index: 50;

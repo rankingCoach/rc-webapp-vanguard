@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { TableContextType, TableProvider } from '@vanguard/Table/Table';
 import { FooterPagination } from '@vanguard/Table/TableFooter/FooterPagination/FooterPagination';
@@ -33,7 +31,7 @@ export const TableFooter = (props: TableFooterProps) => {
     <tfoot data-vg-table-rendering={modern ? 'modern' : undefined} data-slot={'table-footer'}>
       <tr data-slot={'table-footer-row'} className={styles.tableFooter}>
         <td data-slot={'table-footer-cell'} colSpan={columnsCount}>
-          <div data-slot={'table-footer-controls'} className={classNames(dFlex, alignItemsCenter)}>
+          <div data-slot={'table-footer-controls'} className={styles.controls}>
             {selection?.summary}
             <AnimatedConditional condition={limit <= total && total > 6}>
               <div data-slot={'table-footer-more-controls'} className={styles.sideLeft}>
@@ -41,7 +39,7 @@ export const TableFooter = (props: TableFooterProps) => {
                 <FooterShowMore isHidden={limit === total} />
               </div>
             </AnimatedConditional>
-            <div data-slot={'table-footer-pagination'} className={classNames(dFlex, alignItemsCenter, styles.sideRight)}>
+            <div data-slot={'table-footer-pagination'} className={styles.sideRight}>
               <FooterPagination />
             </div>
           </div>

@@ -57,3 +57,18 @@ body[data-design-language]:where([data-design-language='shadcn']) .card {
   border: 1px solid var(--accent1-100, var(--dl-line));
   box-shadow: 0px 0px 0px 3px rc_transparent(--a1100, 0.25, var(--dl-ring-color));
 }
+
+.card-content {
+  padding-top: 24px;
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+.title {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.description {
+  padding-bottom: 12px;
+}

@@ -1,6 +1,7 @@
 @import '@styles/media-mixins';
 
 .labelAndCheckboxes {
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
 }
@@ -24,4 +25,15 @@
 
 body[data-design-language]:where([data-design-language='shadcn']) .checkbox {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
+}
+
+.option-switch {
+  margin-right: 24px;
+}
+
+.option-label {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding-left: 8px;
 }

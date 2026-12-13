@@ -81,3 +81,14 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       0 1px 10px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color));
   }
 }
+
+.row {
+  align-items: center;
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.content {
+  align-items: center;
+  display: flex;
+}

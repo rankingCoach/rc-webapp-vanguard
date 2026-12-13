@@ -1,5 +1,4 @@
 import { dataFlag } from '@helpers/data-attributes';
-import { alignItemsCenter, dFlex, ml0_5, mr0_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -48,8 +47,8 @@ export const CtaWithIcon = (props: CtaWithIconProps) => {
 
   const IconCmp = IconCmpRender.bind(null, rotateIcon, iconColor, disabled);
 
-  const leftArrow = typeof icon === 'object' ? icon : <IconCmp className={mr0_5} iconType={icon as IconNames} />;
-  const rightArrow = typeof icon === 'object' ? icon : <IconCmp className={ml0_5} iconType={icon as IconNames} />;
+  const leftArrow = typeof icon === 'object' ? icon : <IconCmp className={styles.startIcon} iconType={icon as IconNames} />;
+  const rightArrow = typeof icon === 'object' ? icon : <IconCmp className={styles.endIcon} iconType={icon as IconNames} />;
 
   return (
     <div
@@ -61,7 +60,7 @@ export const CtaWithIcon = (props: CtaWithIconProps) => {
       tabIndex={disclosure && !disabled ? 0 : undefined}
       {...(disclosure && !disabled ? keyboardButton : undefined)}
       onClick={onClickHandler}
-      className={classNames(dFlex, alignItemsCenter, className, styles.container, disabled ? styles.disabled : '')}
+      className={classNames(className, styles.container, disabled ? styles.disabled : '')}
     >
       {position == 'left' ? leftArrow : null}
       {children}

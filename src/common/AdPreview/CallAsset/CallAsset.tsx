@@ -1,4 +1,3 @@
-import { alignItemsCenter, dFlex, mr1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -20,9 +19,9 @@ export const CallAsset = ({ assets, mobileView = false }: CallAssetProps) => {
   const highlighted = assets?.highlightedProp === 'callPhoneNumber' && callAsset.id === assets.highlightedAssetId;
 
   return (
-    <ComponentContainer className={classNames(dFlex, alignItemsCenter, mobileView && styles.callAssetContainer)}>
+    <ComponentContainer className={classNames(styles.callDetails, mobileView && styles.callAssetContainer)}>
       <AnimatedConditional condition={mobileView}>
-        <Icon className={mr1}>{IconNames.phone}</Icon>
+        <Icon className={styles.phoneIcon}>{IconNames.phone}</Icon>
       </AnimatedConditional>
       <Text
         type={TextTypes.textHelp}

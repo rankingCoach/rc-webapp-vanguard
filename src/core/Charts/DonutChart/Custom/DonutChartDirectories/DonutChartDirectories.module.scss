@@ -28,3 +28,15 @@
     margin-right: unset;
   }
 }
+
+.center-label {
+  align-items: center;
+  flex-direction: column;
+  display: flex;
+}
+
+.total-row {
+  align-items: flex-end;
+  justify-content: center;
+  display: flex;
+}

@@ -1,7 +1,5 @@
 import styles from './DirectoriesCardCollapsible.module.scss';
 import { TextIcon } from '@common/TextIcon/TextIcon';
-import { alignItemsCenter, dFlex, dFlexColumn, gap2, justifyContentCenter, p1, w100 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconSize } from '@vanguard/Icon/Icon';
@@ -79,13 +77,13 @@ export const DirectoriesCardCollapsible = (props: DirectoriesCardCollapsibleProp
     <ComponentContainer className={isInCard ? undefined : styles.container}>
       {!hideBorder && <div className={styles.cardBorder} />}
 
-      <div className={isInCard ? styles.contentInCard : classNames(dFlexColumn, p1, gap2)}>
+      <div className={isInCard ? styles.contentInCard : styles.expandedContent}>
         {!isInCard && <DirectoriesCardStatusText statusDetails={statusDetails} />}
 
         <Render if={hasErrorSolutions}>
-          <div className={classNames(dFlexColumn, gap2)}>
+          <div className={styles.solutions}>
             {(statusDetails.errorSolutions ?? []).map((curatedError, index) => (
-              <div key={index} className={classNames(dFlexColumn)}>
+              <div key={index} className={styles.solution}>
                 <Text color={'--fn-fg'} type={TextTypes.textHelp} textTight={true} fontWeight={FontWeights.bold}>
                   {directoryErrorActionLead(curatedError.action)}
                 </Text>
@@ -159,7 +157,7 @@ export const DirectoriesCardCollapsible = (props: DirectoriesCardCollapsibleProp
         </Render>
 
         <Render if={status === 'published' && !!publishDelay}>
-          <div className={classNames(dFlex)}>
+          <div className={styles.detailsRow}>
             <Text
               color={'--fn-fg-light'}
               type={TextTypes.textHelp}
@@ -199,7 +197,7 @@ export const DirectoriesCardCollapsible = (props: DirectoriesCardCollapsibleProp
       </div>
 
       <Render if={showReportProblem}>
-        <div className={classNames(dFlex, alignItemsCenter, justifyContentCenter, w100)}>
+        <div className={styles.reportAction}>
           <Button size={ButtonSizes.extraLarge} onClick={onReportProblem} type={ButtonTypes.default}>
             Report a problem
           </Button>

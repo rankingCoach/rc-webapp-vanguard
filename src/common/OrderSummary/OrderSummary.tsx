@@ -1,4 +1,3 @@
-import { dFlex, dFlexColumn, mt1, pl1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -53,7 +52,7 @@ export const OrderSummary = (props: OrderSummaryProps) => {
         <div className={styles.orderSummaryItems}>
           {orderItems.map((orderItem, idx) => {
             return (
-              <div className={classNames(dFlex, dFlexColumn)} key={idx}>
+              <div className={styles.orderItem} key={idx}>
                 <div className={styles.orderSummaryItem}>
                   <Text fontWeight={FontWeights.bold}>{orderItem.name}</Text>
                   <Text
@@ -81,7 +80,7 @@ export const OrderSummary = (props: OrderSummaryProps) => {
                     <Text fontWeight={FontWeights.regular} type={TextTypes.textHelp}>
                       {orderItem.description.name}
                     </Text>
-                    <div className={classNames(dFlex, dFlexColumn, pl1)}>
+                    <div className={styles.itemDetails}>
                       {orderItem.description.details &&
                         orderItem.description.details.map((detail, idx) => {
                           return (
@@ -96,7 +95,7 @@ export const OrderSummary = (props: OrderSummaryProps) => {
                   ''
                 )}
                 {orderItem.additionalProjects && orderItem.type == 'subscription' ? (
-                  <div className={classNames(styles.orderSummaryItem, mt1)}>
+                  <div className={classNames(styles.orderSummaryItem, styles.additionalProjects)}>
                     <Text fontWeight={FontWeights.regular} type={TextTypes.textHelp}>
                       {orderItem.additionalProjects.name}
                     </Text>

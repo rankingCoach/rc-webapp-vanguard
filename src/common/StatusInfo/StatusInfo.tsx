@@ -1,6 +1,5 @@
 import styles from './StatusInfo.module.scss';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
-import { dFlex, dFlexColumn, gap1, mt1, mt3, pb3, pl2, pl3, pr2, pt8, w100 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { TriangleAlert } from 'lucide-react';
@@ -176,8 +175,7 @@ export const StatusInfo = (props: StatusInfoProps) => {
       <div
         className={classNames(
           styles.statusInfoContainer,
-          inCard ? styles.inCardTop : pt8,
-          pb3,
+          inCard ? styles.inCardTop : styles.standaloneTop,
           forceMobile ? styles.forceMobile : undefined,
         )}
       >
@@ -185,11 +183,11 @@ export const StatusInfo = (props: StatusInfoProps) => {
         {inCard ? <div className={styles.badgeInCard}>{statusBadge}</div> : statusBadge}
 
         <div className={classNames(styles.statusDetails)}>
-          <div className={classNames(styles.description, pl2, pr2, w100)}>
+          <div className={styles.description}>
             <Text fontWeight={FontWeights.medium} replacements={replacements}>
               {title}
             </Text>
-            <AnimatedConditional condition={disapprovalReasons?.length != 0} className={classNames(pl3)}>
+            <AnimatedConditional condition={disapprovalReasons?.length != 0} className={styles.reasonList}>
               <DisapprovalReasons disapprovalReasons={disapprovalReasons} onReadReason={onReadDisapprovalReason} />
             </AnimatedConditional>
             <Text
@@ -202,7 +200,7 @@ export const StatusInfo = (props: StatusInfoProps) => {
               {description}
             </Text>
             <AnimatedConditional condition={showRequestedStatusWarning}>
-              <div className={classNames(styles.requestedStatusWarning, mt1)}>
+              <div className={styles.requestedStatusWarning}>
                 <Icon className={styles.warningIcon} color={'var(--w500)'}>
                   {IconNames.warning}
                 </Icon>
@@ -223,12 +221,12 @@ export const StatusInfo = (props: StatusInfoProps) => {
                 {description2}
               </Text>
             </AnimatedConditional>
-            <AnimatedConditional className={mt3} condition={!manageRights && !hidePermissionsNotice}>
+            <AnimatedConditional className={styles.permissionNotice} condition={!manageRights && !hidePermissionsNotice}>
               <PermissionNotice />
             </AnimatedConditional>
           </div>
 
-          <div className={classNames(dFlex, dFlexColumn, gap1)}>
+          <div className={styles.statusActions}>
             <AnimatedConditional
               condition={!loading && manageRights && status != 'DISAPPROVED' && !showRequestedStatusWarning}
             >
@@ -241,12 +239,12 @@ export const StatusInfo = (props: StatusInfoProps) => {
                     : ({ type: ButtonTypes.primary, size: ButtonSizes.extraLarge } as const))}
                   textWrap={'no-wrap'}
                   uppercase={false}
-                  className={w100}
+                  className={styles.primaryAction}
                 >
                   {button}
                 </Button>
               </AnimatedConditional>
-              <AnimatedConditional condition={showSecondButton} className={mt1}>
+              <AnimatedConditional condition={showSecondButton} className={styles.secondaryAction}>
                 <Button
                   disabled={disabled}
                   onClick={secondButtonCta}

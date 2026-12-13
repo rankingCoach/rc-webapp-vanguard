@@ -1,4 +1,3 @@
-import { pb3 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Modal } from '@vanguard/Modal/Modal';
@@ -75,7 +74,7 @@ export const BigAssEditModal = (props: Props) => {
   return (
     <Modal testId={testId} fullscreen={true}>
       <ModalHeader>
-        <Text type={TextTypes.heading1} className={pb3}>
+        <Text type={TextTypes.heading1} className={styles.title}>
           {title}
         </Text>
         <Text type={TextTypes.textIntro}>{description}</Text>

@@ -1,0 +1,24 @@
+.gallery {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.example {
+  flex-direction: column;
+  display: flex;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.samples {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  padding: 8px;
+  gap: 8px;
+}
+
+.size-preview {
+  margin-top: 16px;
+}

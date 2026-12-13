@@ -3,7 +3,7 @@ import './Cropper.scss';
 
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
 import { useToggle } from '@custom-hooks/useToggle';
-import { dFlexColumn, gap2, mt2 } from '@globalStyles';
+import styles from './Cropper.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
 import { InternalFile } from '@vanguard/FileSelect/MediaItemSelectInput';
@@ -352,7 +352,7 @@ export const RcCropper = (props: RcCropperProps) => {
         </div>
 
         <Collapse open={cropperDetailsOpen}>
-          <div className={classNames(dFlexColumn, gap2, mt2)}>
+          <div className={styles.controls}>
             <Text>
               To ensure the image is presented in the best possible way, you can use the zoom feature, enabling you to
               fit more or less content in to the crop area

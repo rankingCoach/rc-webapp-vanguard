@@ -1,4 +1,3 @@
-import { alignItemsCenter, dFlex } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import {
   TableColumnProps,
@@ -90,8 +89,7 @@ export const TableCell = (props: TableCellProps) => {
       <div
         data-slot={'table-cell-inner'}
         className={classNames(
-          dFlex,
-          alignItemsCenter,
+          styles.content,
           column?.center ? styles.tableCentered : undefined,
           column?.end ? styles.tableEnd : undefined,
         )}

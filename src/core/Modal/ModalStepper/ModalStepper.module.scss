@@ -25,3 +25,18 @@
   padding-right: clamp(1rem, -36.463rem + 58.54vw, 25rem);
   padding-left: clamp(1rem, -36.463rem + 58.54vw, 25rem);
 }
+
+.bottom-stepper {
+  align-items: center;
+  justify-content: space-between;
+  display: flex;
+}
+
+.stepper {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.stepper-inset {
+  margin-top: 48px;
+}

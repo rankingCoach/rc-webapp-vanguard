@@ -1,16 +1,3 @@
-import {
-  dFlex,
-  flexWrap,
-  gap1,
-  justifyContentBetween,
-  justifyContentCenter,
-  justifyContentEnd,
-  justifyContentStart,
-  ml2,
-  mr2,
-  mt1,
-  pt2,
-} from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
@@ -116,11 +103,11 @@ export const InfoBox = (props: InfoBoxProps) => {
   const getInfoBoxPositionStyle = (infoBoxPosition?: InfoBoxPosition) => {
     switch (infoBoxPosition) {
       case 'start':
-        return justifyContentStart;
+        return styles.positionStart;
       case 'end':
-        return justifyContentEnd;
+        return styles.positionEnd;
       case 'center':
-        return justifyContentCenter;
+        return styles.positionCenter;
     }
   };
 
@@ -150,7 +137,7 @@ export const InfoBox = (props: InfoBoxProps) => {
           className={styles.InfoBoxComponent}
           style={{ maxWidth: maxWidth, width: width, borderRadius: borderRadius }}
         >
-          <div className={classNames(styles.firstLine, mr2, !title && styles.noTitle)}>
+          <div className={classNames(styles.firstLine, styles.iconColumn, !title && styles.noTitle)}>
             {/* warn sits in a filled triangle (styles), the other types in Icon's filled circle */}
             <Icon
               testId={'info-box-icon'}
@@ -179,13 +166,13 @@ export const InfoBox = (props: InfoBoxProps) => {
             </AnimatedConditional>
 
             <Collapse open={!!description}>
-              <div className={classNames(styles.description, !!title ? mt1 : undefined)}>
+              <div className={classNames(styles.description, !!title ? styles.descriptionWithTitle : undefined)}>
                 <InfoBoxBody description={description} replacements={replacements} links={links} />
               </div>
             </Collapse>
 
             <Render if={!!negative || !!positive}>
-              <div className={classNames(styles.actions, dFlex, justifyContentBetween, flexWrap, pt2, gap1)}>
+              <div className={styles.actions}>
                 <Render if={!!positive}>
                   <Button
                     type={positive?.type ?? ButtonTypes.primary}
@@ -219,7 +206,7 @@ export const InfoBox = (props: InfoBoxProps) => {
 
           {dismissible !== undefined && (
             <AnimatedConditional condition={dismissible}>
-              <div className={classNames(styles.firstLine, ml2, !title && styles.noTitle)}>
+              <div className={classNames(styles.firstLine, styles.dismissColumn, !title && styles.noTitle)}>
                 <Button
                   testId={'info-box-cta'}
                   type={ButtonTypes.muted}

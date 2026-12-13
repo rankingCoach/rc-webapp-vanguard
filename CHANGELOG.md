@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### ⚠ BREAKING CHANGES
 
+* **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
 * **exports:** the `./dist/*` wildcard export is removed (G5). The resolvable paths are now the root, the named subpaths
 (`@rankingcoach/vanguard/<Dir>`, `/common/<Name>`, `/helpers`, `/hooks`, `/config`, `/_internal`), the shipped CSS
 modules, `./style.css` and `./package.json`. Deep imports of built chunks or declarations

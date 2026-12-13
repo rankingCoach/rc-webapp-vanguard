@@ -1,6 +1,5 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { alignItemsCenter, dFlexColumn, justifyContentCenter, mb1_5, mt1_5 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './ImgLoader.module.scss';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
@@ -16,12 +15,11 @@ export const ImgLoader = (props: ImgLoaderProps) => {
   const { SvgIcon, loading, error } = useDynamicImport('gifs/loading.gif');
   return (
     <ComponentContainer data-slot="img-loader-container">
-      <div data-slot="img-loader" className={classNames(dFlexColumn, alignItemsCenter, justifyContentCenter)}>
+      <div data-slot="img-loader" className={styles.loader}>
         <img data-slot="img-loader-image" style={{ width: 200, height: 200 }} src={SvgIcon} />
 
         <Text
           testId={'title'}
-          className={classNames(mb1_5, mt1_5)}
           replacements={replacements}
           type={TextTypes.textIntro}
           fontWeight={FontWeights.bold}
@@ -30,7 +28,7 @@ export const ImgLoader = (props: ImgLoaderProps) => {
           {title}
         </Text>
 
-        <Text testId={'description'} className={mb1_5} replacements={replacements} translate={false}>
+        <Text testId={'description'} replacements={replacements} translate={false}>
           {description}
         </Text>
       </div>

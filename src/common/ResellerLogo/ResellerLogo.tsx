@@ -1,5 +1,5 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { mt1 } from '@globalStyles';
+import layoutStyles from "./ResellerLogo.module.scss";
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { StyledSVG } from '@vanguard/StyledSVG/StyledSVG';
@@ -50,7 +50,7 @@ export const ResellerLogo = (props: ResellerLogoProps) => {
       <div style={{ width: width ? width : '100px', height: height ? height : '24px' }}>
         {!loading && <StyledSVG src={SvgIcon} height={height} width={width} />}
       </div>
-      {pills && <TagList className={classNames(pillsClassName ?? '', mt1)} variant={'chip'} tags={pills} />}
+      {pills && <TagList className={classNames(pillsClassName ?? '', layoutStyles.resellerPills)} variant={'chip'} tags={pills} />}
     </ComponentContainer>
   );
 };

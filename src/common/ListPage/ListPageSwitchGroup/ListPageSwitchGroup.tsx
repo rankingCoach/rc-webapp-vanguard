@@ -8,8 +8,6 @@ import {
   ListPageSwitchFilter,
   ListPageSwitchFilterOption,
 } from '@common/ListPage/ListPageFilters/ListPageSwitchFilter';
-import { alignItemsCenter, dFlex, gap1_5, mr3, mt2, pl1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
@@ -45,7 +43,7 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
       : filter.disabled && filter.disabled(reducerValue?.['filters']);
 
   return (
-    <div className={classNames(styles.labelAndCheckboxes, mt2)}>
+    <div className={styles.labelAndCheckboxes}>
       <Text type={TextTypes.text} fontWeight={FontWeights.bold}>
         {filter.name}
       </Text>
@@ -60,13 +58,13 @@ export const ListPageSwitchGroup = (props: ListPageSwitchGroupProps) => {
               disabled={isDisabled}
               // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
-              className={mr3}
+              className={styles.optionSwitch}
               checked={value ?? false}
               onCheckedChange={(checked) => {
                 handleFilterChanges(option, checked);
               }}
             >
-              <div className={classNames(dFlex, alignItemsCenter, gap1_5, pl1)}>
+              <div className={styles.optionLabel}>
                 <Text
                   color={'--fn-fg-light'}
                   textTight={true}

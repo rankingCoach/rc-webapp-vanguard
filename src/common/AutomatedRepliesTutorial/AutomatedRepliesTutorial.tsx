@@ -5,7 +5,6 @@ import React from 'react';
 import styles from './AutomatedRepliesTutorial.module.scss';
 
 import { classNames } from '@helpers/classNames';
-import { dFlex, dFlexMobileColumn, gap2, mb1, mb2, mt1, w100 } from '@globalStyles';
 
 export interface AutomatedRepliesTutorialProps {
   theme?: 'cards' | 'default';
@@ -43,12 +42,12 @@ export const AutomatedRepliesTutorial = (props: AutomatedRepliesTutorialProps) =
     <ComponentContainer className={classNames(styles.tutorialContainer, styles[theme])}>
       {elements.map((element, index) => (
         <div key={index} className={classNames(styles.tutorialCard, styles[`card${index + 1}`])}>
-          <img src={element.gif} alt={element.title} className={classNames(w100, styles.cardAnimation, mb2)} />
+          <img src={element.gif} alt={element.title} className={styles.cardAnimation} />
           <div className={classNames(styles.tutorialCardDetails)}>
             <Text type={TextTypes.textCaption} color={'--fn-fg-lightest'}>
               {element.subtitle}
             </Text>
-            <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} className={classNames(mt1, mb1)}>
+            <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold}>
               {element.title}
             </Text>
             <Text>{element.description}</Text>

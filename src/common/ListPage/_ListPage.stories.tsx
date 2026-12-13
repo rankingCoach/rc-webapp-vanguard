@@ -16,8 +16,7 @@ import {
 import { ListPageStoryLegend } from '@common/ListPage/stories/ListPageStoryLegend/ListPageStoryLegend';
 import { LIST_PAGE_STORY_RANGES } from '@common/ListPage/stories/list-page-story-ranges';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { dFlex } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./_ListPage.stories.module.scss";
 import { translationService } from '@services/translation.service';
 import { StoryObj } from '@storybook/react';
 import { disableControls, SbDecorator } from '@test-utils/get-storybook-decorator';
@@ -550,7 +549,7 @@ export const _ListPageWithHeaderCustomSection2: Story = {
     },
     headerFiltersDisplayMode: 'checkbox',
     headerActionsCustomSection: (
-      <div className={classNames(dFlex)}>
+      <div className={layoutStyles.seriesActions}>
         <Button size={ButtonSizes.extraLarge} onClick={fn()}>
           Create a series
         </Button>

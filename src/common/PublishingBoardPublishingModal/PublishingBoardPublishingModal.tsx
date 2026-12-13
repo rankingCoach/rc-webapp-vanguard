@@ -1,6 +1,5 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { alignItemsCenter, dFlexColumn, gap1, pb3, textAlignCenter } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./PublishingBoardPublishingModal.module.scss";
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Modal } from '@vanguard/Modal/Modal';
@@ -27,7 +26,7 @@ const ClassicPublishingPanel = ({ title, message, loadingLabel }: PublishingBoar
         <Text type={TextTypes.heading4} fontWeight={FontWeights.bold} translate={false}>{escapeHtmlText(title)}</Text>
       </ModalHeader>
       <ModalBody>
-        <div className={classNames(dFlexColumn, gap1, alignItemsCenter, textAlignCenter, pb3)}>
+        <div className={layoutStyles.publishingMessage}>
           <img src={SvgIcon || undefined} alt={loadingLabel} />
           <Text type={TextTypes.text} translate={false}>{escapeHtmlText(message)}</Text>
         </div>

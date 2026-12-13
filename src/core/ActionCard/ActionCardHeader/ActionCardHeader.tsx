@@ -1,4 +1,3 @@
-import { alignItemsCenter, dFlex, gap1, mb1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { DropdownMenu, DropdownMenuItemProps } from '@vanguard/DropdownMenu/DropdownMenu';
@@ -33,7 +32,7 @@ export const ActionCardHeader = (props: ActionCardHeaderProps) => {
   const visible = !!dropdownItems.length;
 
   return (
-    <div data-slot={'action-card-header'} className={classNames(dFlex, alignItemsCenter, mb1, gap1)}>
+    <div data-slot={'action-card-header'} className={styles.header}>
       {children}
       <div data-slot={'action-card-header-menu'}>
         <Button

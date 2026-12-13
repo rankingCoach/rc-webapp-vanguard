@@ -1,4 +1,4 @@
-import { alignItemsCenter, dFlexColumn, pb4 } from '@globalStyles';
+import styles from './SuccessModal.module.scss';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { deviceService } from '@services/device.service';
@@ -40,7 +40,7 @@ export const SuccessModal = (props: Props) => {
 
         <ModalBody>
           {typeof message === 'string' ? (
-            <div className={classNames(dFlexColumn, defaultLook ? 'success-modal-message' : alignItemsCenter, pb4)}>
+            <div className={classNames(styles.message, defaultLook ? 'success-modal-message' : styles.centeredMessage)}>
               <Text
                 type={defaultLook ? TextTypes.text : TextTypes.textIntro}
                 textAlign={defaultLook ? undefined : 'center'}

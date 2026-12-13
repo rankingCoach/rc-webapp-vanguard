@@ -63,3 +63,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .container {
   }
 }
 
+.url-input {
+  flex-grow: 1;
+}

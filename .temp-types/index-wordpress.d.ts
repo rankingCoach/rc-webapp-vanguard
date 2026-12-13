@@ -1,4 +1,4 @@
-export * as VanguardStyle from './styles/general.module.tsx';
+export { VanguardStyle } from './wordpress/VanguardStyle';
 export type { ComponentContainerProps } from './core/ComponentContainer/ComponentContainer.tsx';
 export { ComponentContainer } from './core/ComponentContainer/ComponentContainer.tsx';
 export * from './styles';

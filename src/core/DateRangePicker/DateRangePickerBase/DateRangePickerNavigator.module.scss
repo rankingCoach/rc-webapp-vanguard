@@ -1,0 +1,21 @@
+.navigator {
+  flex-direction: column;
+  display: flex;
+}
+
+.header-row {
+  align-items: center;
+  justify-content: space-between;
+  display: flex;
+}
+
+.month-label {
+  display: flex;
+  gap: 4px;
+}
+
+.weekday {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}

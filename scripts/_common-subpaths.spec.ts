@@ -228,6 +228,42 @@ describe('common subpaths', () => {
     expect(wordpressDrift(root)).toEqual({ added: [], removed: [] });
   });
 
+  test('VanguardStyle is WordPress-only and retains exactly the keys used by WordPress', async () => {
+    const defaultEntry = exportStatements(fs.readFileSync(path.join(root, 'src/index.ts'), 'utf8')) as string[];
+    expect(defaultEntry.find((statement) => /\bVanguardStyle\b/.test(statement))).toBeUndefined();
+
+    const { VanguardStyle } = await import('../src/wordpress/VanguardStyle');
+    expect(Object.keys(VanguardStyle).sort()).toEqual([
+      'alignContentCenter',
+      'alignItemsCenter',
+      'alignItemsStart',
+      'dFlex',
+      'dFlexColumn',
+      'flexGrow1',
+      'flexGrow4',
+      'flexWrap',
+      'gap1',
+      'gap4',
+      'gap8',
+      'gap9',
+      'justifyContentCenter',
+      'justifyContentEnd',
+      'justifyContentStart',
+      'mb0',
+      'mb1',
+      'mb2',
+      'mb3',
+      'mb4',
+      'mr3',
+      'mt1',
+      'mt2',
+      'mt3',
+      'mt4',
+      'p0_5',
+      'textAlignCenter',
+    ]);
+  });
+
   test('the WordPress entry exports the 5.0 table parts and their types', () => {
     const wordpress = (exportStatements(fs.readFileSync(path.join(root, 'src/index-wordpress.ts'), 'utf8')) as string[]).join(' ');
     for (const name of [

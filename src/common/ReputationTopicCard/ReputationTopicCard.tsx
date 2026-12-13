@@ -1,7 +1,6 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
-import { ml0_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
@@ -110,7 +109,7 @@ export const ReputationTopicCard = ({
                   <Text textAlign="center" translate={false}>{escapeHtmlText(expanded ? showLessLabel : showMoreLabel)}</Text>
                 </span>
                 <Icon
-                  className={classNames(ml0_5, styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
+                  className={classNames(styles.disclosureIcon, expanded && styles.disclosureIconExpanded)}
                   color={designLanguage ? 'var(--dl-accent-strong, LinkText)' : 'var(--fn-fg, CanvasText)'}
                 >
                   {IconNames.caretDown}

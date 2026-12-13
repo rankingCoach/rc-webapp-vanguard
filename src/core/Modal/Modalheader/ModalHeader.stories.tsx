@@ -3,8 +3,7 @@ import { disableControls, SbDecorator } from "@test-utils/get-storybook-decorato
 import { ModalHeader, ModalHeaderProps } from "@vanguard/Modal/Modalheader/ModalHeader";
 import { Text, TextTypes } from "@vanguard/Text/Text";
 import { Modal } from "@vanguard/Modal/Modal";
-import { classNames } from "@helpers/classNames";
-import { dFlex, justifyContentCenter, w100 } from "@globalStyles";
+import styles from './_ModalHeader.module.scss';
 
 export default SbDecorator({
   title: "Vanguard/Modal/ModalHeader",
@@ -30,7 +29,7 @@ const ModalStory = (props: ModalHeaderProps & { title?: string; dismiss?: boolea
   return (
     <Modal>
       <ModalHeader {...props} closeFn={props.dismiss ? () => {} : undefined} type={props.type}>
-        <div className={classNames(dFlex, justifyContentCenter, w100)}>
+        <div className={styles.titlePreview}>
           <Text textAlign={"center"} type={TextTypes.heading4}>
             {props.title}
           </Text>

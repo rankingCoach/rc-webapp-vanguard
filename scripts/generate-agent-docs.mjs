@@ -544,40 +544,7 @@ Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 
  * Each gets a hand-described page so every runtime export is documented; anything else missing is listed in
  * llms.txt under "No page" and warned about at build time.
  */
-const styleMembers = () => {
-  const src = read(path.join(ROOT, 'src', 'styles', 'general.module.tsx'));
-  const block = src.match(/export const \{([^}]*)\}/);
-  return block ? block[1].split(',').map((x) => x.trim()).filter(Boolean) : [];
-};
 export const SPECIAL_PAGES = {
-  VanguardStyle: {
-    summary: 'Namespace of the shared utility class names (layout, spacing, alignment) from the global stylesheet.',
-    page: (wp) => {
-      const members = styleMembers();
-      return [
-        '# VanguardStyle',
-        '',
-        'Namespace of the shared utility class names from the global stylesheet. Each member is a CSS-module class name string, applied with `className`.',
-        '',
-        '- Kind: value (namespace)',
-        `- Import: \`import { VanguardStyle } from '${PKG}';\``,
-        `- WordPress bundle: ${wp ? 'yes' : 'no'}`,
-        '',
-        '## Usage',
-        '',
-        '```tsx',
-        `import { VanguardStyle } from '${PKG}';`,
-        '',
-        '<div className={VanguardStyle.alignContentCenter} />',
-        '```',
-        '',
-        `## Members (${members.length})`,
-        '',
-        members.map((m) => `\`${m}\``).join(', '),
-        '',
-      ].join('\n');
-    },
-  },
   lottieAnimation: {
     summary: "Deprecated placeholder (the empty string), kept only so existing imports compile; use LottieAnimationLoader.",
     page: (wp) =>

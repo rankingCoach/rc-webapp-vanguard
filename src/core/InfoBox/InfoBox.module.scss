@@ -205,3 +205,35 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
   }
 }
+
+.position-start {
+  justify-content: flex-start;
+}
+
+.position-end {
+  justify-content: flex-end;
+}
+
+.position-center {
+  justify-content: center;
+}
+
+.icon-column {
+  margin-right: 16px;
+}
+
+.dismiss-column {
+  margin-left: 16px;
+}
+
+.description-with-title {
+  margin-top: 8px;
+}
+
+.actions {
+  justify-content: space-between;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+}

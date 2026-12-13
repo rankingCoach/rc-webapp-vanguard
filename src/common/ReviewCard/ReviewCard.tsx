@@ -3,7 +3,6 @@ import { ReviewCardHeader } from '@common/ReviewCard/ReviewCardHeader/ReviewCard
 import { getReplyState } from '@common/ReviewCard/use-get-reply-state';
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 import { useFormatNumberInLocale } from '@custom-hooks/use-format-number-in-locale';
-import { mr1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer';
 import { ModalService } from '@vanguard/Modal/ModalService';
@@ -171,7 +170,6 @@ export const ReviewCard = (props: ReviewCardProps) => {
             <Text
               type={TextTypes.heading3}
               fontWeight={FontWeights.bold}
-              className={mr1}
               translate={false}
               testId={'review-card-rating'}
             >

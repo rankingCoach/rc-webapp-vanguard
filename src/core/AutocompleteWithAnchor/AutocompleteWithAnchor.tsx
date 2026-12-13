@@ -1,6 +1,4 @@
 import styles from './AutocompleteWithAnchor.module.scss';
-import { p1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { uuidv4 } from '@helpers/generate-uid';
 import { Autocomplete, AutocompleteProps } from '@vanguard/Autocomplete/Autocomplete';
 import { OVERLAY_BASE_Z_INDEX, OverlayStackingService } from '@vanguard/OverlayStacking/OverlayStackingService';
@@ -65,7 +63,7 @@ export const AutocompleteWithAnchor = (props: AutocompleteWithAnchorProps) => {
     <div style={{ cursor: 'pointer' }}>
       <div onClick={handleClick}>{children}</div>
       <PopoverPopper
-        className={classNames(styles.autocompleteContent, p1)}
+        className={styles.autocompleteContent}
         // zIndex from OverlayStackingService so the popover stacks above any
         // modal/drawer it was opened from (overrides the static z-index in the
         // .autocomplete-content class).

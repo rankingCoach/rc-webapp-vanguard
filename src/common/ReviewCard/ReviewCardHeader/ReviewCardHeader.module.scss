@@ -164,3 +164,7 @@
 #{$design-language-selector}:where([data-design-language='shadcn']) .header {
   background: var(--fn-bg-surface, var(--dl-surface));
 }
+
+.from-row {
+  display: flex;
+}

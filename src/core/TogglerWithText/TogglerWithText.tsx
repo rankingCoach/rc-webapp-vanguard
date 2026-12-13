@@ -1,4 +1,3 @@
-import { dFlex, dFlexRow, w100 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
@@ -93,7 +92,7 @@ export const TogglerWithTextControl = (props: TogglerWithTextControlProps) => {
       style={{ backgroundColor: trackColor }}
       testId={testId}
     >
-      <div data-slot="toggler-with-text-slider" className={classNames(styles.slider, dFlex, dFlexRow, w100)}>
+      <div data-slot="toggler-with-text-slider" className={styles.slider}>
         <div
           data-slot="toggler-with-text-left"
           data-active={dataFlag(state === 'left')}

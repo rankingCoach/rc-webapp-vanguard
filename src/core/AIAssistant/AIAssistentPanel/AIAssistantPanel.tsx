@@ -1,17 +1,5 @@
 import styles from './AIAssistantPanel.module.scss';
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import {
-  alignItemsCenter,
-  cursorPointer,
-  dFlex,
-  dFlexRow,
-  justifyContentBetween,
-  mb1,
-  mr2,
-  mr3,
-  positionRelative,
-  w100,
-} from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
@@ -182,7 +170,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                     <LottieAnimationLoader src={animation} />
                   </div>
 
-                  <Text type={TextTypes.textCaption} color={'--a1500'} className={mr3}>
+                  <Text type={TextTypes.textCaption} color={'--a1500'}>
                     {'writing'}
                   </Text>
 
@@ -203,12 +191,12 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
               >
                 <div className={classNames(styles.container, className)}>
                   <div className={styles.menu}>
-                    <div className={classNames(dFlex, dFlexRow, alignItemsCenter, w100, justifyContentBetween)}>
-                      <div className={classNames(dFlex, dFlexRow)}>
+                    <div className={styles.menuRow}>
+                      <div className={styles.brand}>
                         <StyledSVG width="13" height="16" src={rcLogoSvg} />
                         <Icon color={'--n400'}>{IconNames.ai}</Icon>
 
-                        <Text type={TextTypes.textCaption} color={'--n400'} className={mr3}>
+                        <Text type={TextTypes.textCaption} color={'--n400'}>
                           {'Assistant'}
                         </Text>
                       </div>
@@ -287,13 +275,13 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                           autoFocus={true}
                           inputRef={generateCommandRef}
                           placeholder={'Write commands to the Assistant'}
-                          className={mb1}
+                          className={styles.commandInput}
                           minRows={1}
                           counter={false}
                           maxLength={255}
                           endAdornment={
                             <Icon
-                              className={classNames(cursorPointer, mr2)}
+                              className={styles.submitCommand}
                               onClick={() => submitCommandInput()}
                               color={'--n400'}
                               type={IconSize.large}
@@ -317,13 +305,13 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                         <Textarea
                           inputRef={adjustCommandRef}
                           placeholder={'Write commands to the Assistant'}
-                          className={mb1}
+                          className={styles.commandInput}
                           minRows={1}
                           counter={false}
                           maxLength={255}
                           endAdornment={
                             <Icon
-                              className={classNames(cursorPointer, mr2)}
+                              className={styles.submitCommand}
                               onClick={() => submitCommandInput()}
                               color={'--n400'}
                               type={IconSize.large}
@@ -361,7 +349,7 @@ export const AIAssistantPanel = (props: AIAssistantPanelProps) => {
                       </Render>
 
                       <Render if={!forbiddenAjustOptions?.includes('expand')}>
-                        <div className={positionRelative}>
+                        <div className={styles.toneMenu}>
                           <button
                             className={styles.adjustItem}
                             onMouseEnter={() => setToneOpen(true)}

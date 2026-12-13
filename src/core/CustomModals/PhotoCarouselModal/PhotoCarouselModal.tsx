@@ -1,5 +1,3 @@
-import { dFlexColumn, mb3, w100 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { updateImageUrlWithBaseRequest } from '@helpers/update-image-url-with-base-request';
 import { StandardModalProps } from '@vanguard/Modal/ModalRoot/ModalRoot';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -36,14 +34,14 @@ export const PhotoCarouselModal = (props: Props) => {
   return (
     <ComponentContainer className={styles.container}>
       <Modal {...props} className="confirm-modal">
-        <ModalHeader className={mb3} closeFn={close} hideCloseButtonOnMobile={false}>
-          <Text fontWeight={FontWeights.bold} type={TextTypes.heading4} className={classNames(w100, mb3)}>
+        <ModalHeader className={styles.header} closeFn={close} hideCloseButtonOnMobile={false}>
+          <Text fontWeight={FontWeights.bold} type={TextTypes.heading4} className={styles.title}>
             Media gallery
           </Text>
         </ModalHeader>
 
         <ModalBody padding={0}>
-          <div className={dFlexColumn}>
+          <div className={styles.carouselBody}>
             <SlideCarousel
               activeIndex={activeIndex}
               initialIndex={activeIndex}

@@ -371,3 +371,30 @@ export const HostlessDirectoryFilterCount: Story = {
     expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
   },
 };
+
+export const ClassicPanelGroupSpacing: Story = {
+  args: {
+    hideFilters: true,
+    layout: 'panel',
+    groups: [
+      { title: 'Search', directories: [entry('search-result', 'Search result', 'published')] },
+      { title: 'Local', directories: [entry('local-result', 'Local result', 'published')] },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const panel = canvas.getByTestId('BusinessDirectoriesList_Container');
+    const groups = panel.firstElementChild?.children;
+    await expect(groups).toHaveLength(2);
+    for (const group of Array.from(groups ?? [])) {
+      const row = group.lastElementChild;
+      await expect(row).toBeVisible();
+      await expect(getComputedStyle(row!).marginBottom).toBe('0px');
+    }
+  },
+};
+
+export const DesignLanguagePanelGroupSpacing: Story = {
+  ...ClassicPanelGroupSpacing,
+  parameters: { look: 'designLanguage' },
+};

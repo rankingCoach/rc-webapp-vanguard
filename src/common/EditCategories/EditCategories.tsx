@@ -1,6 +1,5 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
-import { alignItemsCenter, dFlex, flexWrap, gap1, justifyContentBetween, mt7, p1, pl1, pr1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./EditCategories.module.scss";
 import { Autocomplete } from '@vanguard/Autocomplete/Autocomplete';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { BigAssEditModal } from '@vanguard/CustomModals/BigAssEditModal/BigAssEditModal';
@@ -91,7 +90,7 @@ export function EditCategoriesBody({
 
   return (
     <>
-      <div className={p1}>
+      <div className={layoutStyles.search}>
         <Autocomplete
           testId="business-profile-categories-edit-input"
           inputAriaLabel="Search category"
@@ -127,11 +126,11 @@ export function EditCategoriesBody({
         />
       </div>
       <div
-        className={classNames(pl1, pr1, dFlex, justifyContentBetween, mt7, gap1)}
+        className={layoutStyles.selectedCategories}
         data-testid="business-profile-categories-edit-tags"
       >
         {primary && (
-          <div className={classNames(dFlex, alignItemsCenter, gap1, flexWrap)}>
+          <div className={layoutStyles.primaryCategory}>
             <TagList
               className="primary-container"
               tags={[
@@ -168,7 +167,7 @@ export function EditCategoriesBody({
         )}
       </div>
       {additional.length > 0 && (
-        <div className={p1}>
+        <div className={layoutStyles.additionalCategories}>
           <TagList
             tags={additional.map(({ id, name }) => ({
               id,

@@ -78,3 +78,9 @@
 body[data-design-language='shadcn'] .vanguard-toggler {
   background-color: var(--fn-bg-var, var(--dl-tint));
 }
+
+.slider {
+  flex-direction: row;
+  display: flex;
+  width: 100%;
+}

@@ -5,3 +5,7 @@
 body[data-design-language='shadcn'] .body {
   font-family: var(--text-typeface, var(--dl-font-sans));
 }
+
+.title {
+  padding-bottom: 24px;
+}

@@ -1,3 +1,4 @@
+import '../../styles/root-styles.scss';
 import './Text.scss';
 
 import { classNames } from '@helpers/classNames';

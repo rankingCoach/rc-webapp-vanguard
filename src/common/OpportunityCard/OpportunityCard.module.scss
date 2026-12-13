@@ -46,3 +46,15 @@ body[data-design-language]:where([data-design-language='shadcn']) .container {
     border-color: var(--p300, var(--dl-line));
   }
 }
+
+.header {
+  align-items: center;
+  justify-content: space-between;
+  display: flex;
+}
+
+.subtitle {
+  align-items: flex-start;
+  justify-content: space-between;
+  display: flex;
+}

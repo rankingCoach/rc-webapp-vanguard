@@ -52,3 +52,18 @@
     --dl-control-shadow-hov: none;
   }
 }
+
+.pending-note {
+  flex-direction: column;
+  display: flex;
+}
+
+.status-note {
+  display: flex;
+}
+
+.warning-note {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}

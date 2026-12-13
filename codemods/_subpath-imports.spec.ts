@@ -175,6 +175,25 @@ describe('subpath-imports: transform (input → output)', () => {
     ]);
   });
 
+  it('reports the removed utility export and its old aliases as manual style migrations', () => {
+    const { output, report } = run([
+      `import { Text, VanguardStyle as style } from 'vanguard';`,
+      `import { dFlex } from '@globalStyles';`,
+      `import utilities from '@globalStyles.module.scss';`,
+    ].join('\n'));
+    expect(output).toContain(`import { Text } from '@rankingcoach/vanguard/Text';`);
+    expect(output).toContain(`import { VanguardStyle as style } from 'vanguard';`);
+    expect(report.skipped.map(({ reason, detail }) => [reason, detail])).toEqual([
+      ['removed-utility-styles', 'VanguardStyle was removed from the app entry. Move the declarations to component CSS. WordPress keeps a deprecated 27-key subset.'],
+      ['removed-utility-styles', '@globalStyles was removed from Vanguard. Move the declarations to component CSS if this alias points to Vanguard.'],
+      ['removed-utility-styles', '@globalStyles.module.scss was removed from Vanguard. Move the declarations to component CSS if this alias points to Vanguard.'],
+    ]);
+
+    const aliasOnly = `import { dFlex } from '@globalStyles';`;
+    expect(run(aliasOnly).output).toBe(aliasOnly);
+    expect(run(aliasOnly).report.skipped[0]?.reason).toBe('removed-utility-styles');
+  });
+
   // Coverage C2 row 19: a tsconfig `paths` alias onto files resolves `vanguard/Select` as a file path, never through the
   // package `exports`; reported, the config is not edited.
   it('reports a tsconfig paths alias under the package name and leaves the file as it is', () => {

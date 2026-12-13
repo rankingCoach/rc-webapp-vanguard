@@ -37,6 +37,16 @@ describe('css-eval-order', () => {
     }
   });
 
+  it('keeps the root spacing tokens before the retained WordPress utility selectors and Text after them', () => {
+    const { order } = today['src/index-wordpress.ts'];
+    const root = order.indexOf('src/styles/root-styles.scss');
+    const utilities = order.indexOf('src/wordpress/VanguardStyle.scss');
+    const text = order.indexOf('src/core/Text/Text.scss');
+    expect(root).toBe(0);
+    expect(utilities).toBeGreaterThan(root);
+    expect(text).toBeGreaterThan(utilities);
+  });
+
   it('positive control: the 865c51df import edge moves the modal stylesheets in both entries', () => {
     for (const entry of ENTRIES) {
       const diff = orderDiff(today[entry].order, stylesheetOrder(entry, withEdge()).order);

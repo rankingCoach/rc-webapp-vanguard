@@ -1,20 +1,8 @@
 import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import React, { useEffect, useState } from "react";
 import { FontWeights, Text, TextTypes } from "@vanguard/Text/Text";
-import { classNames } from "@helpers/classNames";
 import { snackbarService } from "@vanguard/SnackbarRoot/SnackBarService";
-import {
-  alignItemsCenter,
-  alignItemsEnd,
-  cursorPointer,
-  dFlex,
-  dFlexColumn,
-  flexWrap,
-  justifyContentCenter,
-  mr2,
-  mt2,
-  p2,
-} from "@globalStyles";
+import layoutStyles from "./_Palette.stories.module.scss";
 
 type PaletteKeys = "brand-color" | "p" | "n" | "s" | "e" | "w" | "a1" | "a2" | "a3" | "i" | "fn" | "sc";
 export default {
@@ -211,14 +199,14 @@ const PaletteComponent = () => {
         colorsKeys.sort();
 
         return (
-          <div className={classNames(mt2)} key={key}>
+          <div className={layoutStyles.paletteGroup} key={key}>
             <Text type={TextTypes.textIntro} textAlign={"center"} fontWeight={FontWeights.bold}>
               {getFullNameFromKey(key)}
             </Text>
 
             <br />
 
-            <div className={classNames(dFlex, p2, alignItemsEnd, mr2, flexWrap, justifyContentCenter)}>
+            <div className={layoutStyles.swatches}>
               {colorsKeys.map((name, idx) => {
                 const color: any = colors[name];
                 const textColor = idx <= getTextCutOff(key) ? "black" : "white";
@@ -231,14 +219,14 @@ const PaletteComponent = () => {
                 return (
                   <div
                     key={name}
-                    className={classNames(dFlexColumn, mt2, cursorPointer)}
+                    className={layoutStyles.swatch}
                     onClick={() => copyColorToClipboard(key, name)}
                     style={{ border: "1px solid #f2eeee" }}
                   >
                     {!isRgb && (
                       <>
                         <div
-                          className={classNames(alignItemsCenter, justifyContentCenter, dFlexColumn)}
+                          className={layoutStyles.sample}
                           style={{
                             height: name !== "500" ? 144 : 154,
                             backgroundColor: `var(--${key}${name})`,
@@ -253,7 +241,7 @@ const PaletteComponent = () => {
                           </div>
                         </div>
                         <div
-                          className={classNames(dFlex, alignItemsCenter, justifyContentCenter)}
+                          className={layoutStyles.contrastSample}
                           style={{
                             backgroundColor: hexToRgbA(color, 0.5),
                             minHeight: 40,

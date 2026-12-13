@@ -123,6 +123,7 @@ const ENTRY_POINT_REASONS = [
   're-export-from-root',
   'not-exported-in-5',
   'removed-type',
+  'removed-utility-styles',
   'ts-paths-alias',
 ];
 export const REASON_SECTIONS = {

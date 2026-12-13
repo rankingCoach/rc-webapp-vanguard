@@ -3,7 +3,7 @@ import './DateRangePicker.scss';
 
 import { useInsideClickCallback } from '@custom-hooks/use-inside-click-callback';
 import { useOutsideCallback } from '@custom-hooks/use-outside-callback';
-import { dFlex } from '@globalStyles';
+import styles from './DateRangePicker.module.scss';
 import { classNames } from '@helpers/classNames';
 import { dateIsBefore, dateIsSameDay } from '@helpers/date-helpers';
 import { uuidv4 } from '@helpers/generate-uid';
@@ -521,7 +521,7 @@ export const DateRangePickerMuiReference = (props: DateRangePickerProps) => {
   };
 
   // Apply disabled styling class if the component is disabled
-  const containerClassName = classNames(dFlex, disabled ? 'date-range-picker-disabled' : '');
+  const containerClassName = classNames(styles.references, disabled ? 'date-range-picker-disabled' : '');
 
   return (
     <ComponentContainer className={className} testId={`${testId}-container`}>

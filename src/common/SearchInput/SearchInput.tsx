@@ -1,6 +1,5 @@
 import styles from './SearchInput.module.scss';
 import { SearchInputLoader } from '@common/SearchInput/SearchInputLoader/SearchInputLoader';
-import { w100 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { AvatarIconMap } from '@vanguard/Avatar';
@@ -100,7 +99,7 @@ export const SearchInput = <TSuggestion extends SearchInputSuggestion = SearchIn
           placeholder={placeholder}
           value={searchTerm}
           disabled={disabled}
-          className={classNames(w100)}
+          className={styles.searchField}
           adornment={
             <AnimatedConditional condition={searchTerm.trim() === ''}>
               <Icon color={'var(--fn-fg-lightest)'}>{IconNames.search}</Icon>
