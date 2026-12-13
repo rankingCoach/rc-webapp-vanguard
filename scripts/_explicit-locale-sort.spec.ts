@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
-// A bare localeCompare(x) sorts by the process default locale. On a Linux CI runner with LANG=C that can be
+// A localeCompare call without a locale sorts by the process default locale. On a Linux CI runner with LANG=C that can be
 // en_US_POSIX (ASCII order), on macOS en-US, so shipped files ordered with it (THIRD_PARTY_NOTICES.txt,
 // .entry-files.json, vendored MUI types, docs/, subpaths) could differ by platform. Every call names its locale.
 const root = join(__dirname, '..');

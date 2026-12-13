@@ -111,7 +111,7 @@ const vendor = (typesDir) => {
     writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'vanguard-mui-types', version: '0.0.0' }));
     symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'), 'dir');
     const bySpecifier = new Map();
-    for (const [name, specifier] of [...names].sort(([a], [b]) => a.localeCompare(b)))
+    for (const [name, specifier] of [...names].sort(([a], [b]) => a.localeCompare(b, 'en')))
       bySpecifier.set(specifier, [...(bySpecifier.get(specifier) ?? []), name]);
     writeFileSync(
       join(work, 'index.d.ts'),
@@ -154,7 +154,7 @@ const vendor = (typesDir) => {
     rolled = licenceHeader() + rolled;
     writeFileSync(out, rolled);
     // What was vendored, so a spec can regenerate the file and byte-compare it (generated, never hand-edited).
-    const manifest = Object.fromEntries([...bySpecifier].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]));
+    const manifest = Object.fromEntries([...bySpecifier].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([k, v]) => [k, [...v].sort()]));
     writeFileSync(join(typesDir, '_vendor', 'mui.manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     const leftovers = [...rolled.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => s !== 'react' && s !== 'csstype');
     if (leftovers.length) throw new Error(`vendored MUI types still import: ${[...new Set(leftovers)].join(', ')}`);

@@ -38,7 +38,7 @@ describe('common subpaths', () => {
 
   test('every src/common directory gets a subpath: component, multi-module folder or scss-only', () => {
     const dirs = fs.readdirSync(path.join(root, 'src/common'), { withFileTypes: true }).filter((d) => d.isDirectory());
-    expect(plan.map((item) => item.name)).toEqual(dirs.map((d) => d.name).sort((a, b) => a.localeCompare(b)));
+    expect(plan.map((item) => item.name)).toEqual(dirs.map((d) => d.name).sort((a, b) => a.localeCompare(b, 'en')));
     const byName = Object.fromEntries(plan.map((item) => [item.name, item]));
     expect(byName.FileDrop.entries).toContain('src/common/FileDrop/use-file-drop-zone.ts');
     expect(byName['upselling-triggers'].entries).toContain('src/common/upselling-triggers/AdsUpsell/AdsUpsell.tsx');

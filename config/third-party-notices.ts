@@ -54,7 +54,7 @@ export const formatNotices = (title: string, notices: PackageNotice[]) =>
     title,
     '',
     ...[...notices]
-      .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en') || a.version.localeCompare(b.version, 'en'))
       .map((n) => `${'='.repeat(80)}\n${n.name}@${n.version} (${n.license})\n${'-'.repeat(80)}\n${n.text}\n`),
   ].join('\n');
 

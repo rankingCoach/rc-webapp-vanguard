@@ -434,7 +434,7 @@ const loadMeta = (name) => {
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 
 const propsSection = (r) => {
-  const entries = Object.entries(r.expandedProps || {}).sort(([a], [b]) => a.localeCompare(b));
+  const entries = Object.entries(r.expandedProps || {}).sort(([a], [b]) => a.localeCompare(b, 'en'));
   const own = entries.filter(([, v]) => (v.source || '').startsWith('src/'));
   const inherited = {};
   for (const [, v] of entries) {
@@ -448,7 +448,7 @@ const propsSection = (r) => {
     lines.push('| Prop | Type | Required | Description |', '|---|---|---|---|');
     for (const [k, v] of own) lines.push(`| \`${k}\` | \`${esc(shortType(v.type))}\` | ${v.optional ? 'no' : 'yes'} | ${esc(v.description || '')} |`);
   } else lines.push('No own props.');
-  const inh = Object.entries(inherited).sort(([a], [b]) => a.localeCompare(b));
+  const inh = Object.entries(inherited).sort(([a], [b]) => a.localeCompare(b, 'en'));
   if (inh.length) lines.push('', `Also accepts: ${inh.map(([k, n]) => `${n} ${k}`).join(', ')} (not listed).`);
   return lines;
 };
@@ -607,7 +607,7 @@ export const buildLlms = (records, wordpress, special = [], noPage = []) => {
   }
   const out = [LLMS_HEAD];
   for (const [title, key] of [['Components', 'component'], ['Hooks', 'hook'], ['Helpers and values', 'helper']]) {
-    out.push(`### ${title}`, '', ...groups[key].sort((a, b) => a.localeCompare(b)), '');
+    out.push(`### ${title}`, '', ...groups[key].sort((a, b) => a.localeCompare(b, 'en')), '');
   }
   if (noPage.length) out.push('### No page', '', ...noPage.sort().map((n) => `- \`${n}\`: exported, not documented yet`), '');
   return `${out.join('\n').trimEnd()}\n`;
@@ -618,7 +618,7 @@ export const generate = (outDir) => {
   const all = [...parseEntryExports(path.join(ROOT, 'src', 'index.ts'))].sort();
   const special = all.filter((n) => Object.hasOwn(SPECIAL_PAGES, n));
   const names = all.filter((n) => !special.includes(n));
-  const records = main({ write: false, quiet: true, names }).sort((a, b) => a.name.localeCompare(b.name));
+  const records = main({ write: false, quiet: true, names }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
   for (const r of records) r.statics = staticsOfSource(read(path.join(ROOT, r.from)), r.name);
   const lost = Object.keys(PARTS).filter((n) => !records.some((r) => r.name === n));
   if (lost.length) throw new Error(`[generate-agent-docs] PARTS documents ${lost.join(', ')}, which src/index.ts does not export`);
