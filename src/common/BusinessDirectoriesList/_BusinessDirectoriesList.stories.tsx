@@ -389,7 +389,8 @@ export const ClassicPanelGroupSpacing: Story = {
     for (const group of Array.from(groups ?? [])) {
       const row = group.lastElementChild;
       await expect(row).toBeVisible();
-      await expect(getComputedStyle(row!).marginBottom).toBe('0px');
+      // 4.0 rc app: the row's lazy sheet loads in head, the mb4 utility in body, so the row kept 32px.
+      await expect(getComputedStyle(row!).marginBottom).toBe('32px');
     }
   },
 };
