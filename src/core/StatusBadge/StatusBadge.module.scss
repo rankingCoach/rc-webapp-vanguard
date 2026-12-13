@@ -222,7 +222,8 @@ $status-badge-tones: (
 //
 // Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
 // (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
-// never paints, neither host ink on a fallback surface nor the reverse.
+// never paints, neither host ink on a fallback surface nor the reverse. Mixed in hsl, whose result computes to the same
+// legacy rgb() the host token does (an srgb mix computes to color(srgb …): same pixels, different computed value).
 $status-badge-host-paint: (
   success: (--s100, --s900),
   warning: (--w100, --w900),
@@ -232,8 +233,8 @@ $status-badge-host-paint: (
 );
 
 .status-badge[data-look][data-tone] {
-  --status-badge-host-pair-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--status-badge-host-fill));
-  --status-badge-host-pair-ink: color-mix(in srgb, var(--status-badge-host-fill) 0%, var(--status-badge-host-ink));
+  --status-badge-host-pair-fill: color-mix(in hsl, var(--status-badge-host-ink) 0%, var(--status-badge-host-fill));
+  --status-badge-host-pair-ink: color-mix(in hsl, var(--status-badge-host-fill) 0%, var(--status-badge-host-ink));
   // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
   background-color: var(--dl-tag-fill, var(--status-badge-host-pair-fill));
   color: var(--dl-tag-fg, var(--status-badge-host-pair-ink));
@@ -260,11 +261,21 @@ $status-badge-host-paint: (
   }
 }
 
-// Default look (D18): the host brand pair first when supplied, the tone otherwise. For the default-size danger badge the
-// tone is the paired danger paint below, so it needs no rule of its own.
+// Default look (D18): the host brand pair first when supplied, the tone otherwise.
 .status-badge[data-look='default'][data-tone] {
   background-color: var(--status-badge-host-pair-fill, var(--dl-tag-fill));
   color: var(--status-badge-host-pair-ink, var(--dl-tag-fg));
+}
+
+// The default-size danger badge: its paired danger paint, keyed on the marker too (review 64b F1), with package 10's
+// computed values. Both host tokens must resolve before either is used; each zero-weight term leaves its partner intact.
+.status-badge[data-look='default'][data-size='default'][data-tone='danger'] {
+  --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
+  --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
+  --dl-tag-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
+  --dl-tag-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
+  background-color: var(--dl-tag-fill);
+  color: var(--dl-tag-fg);
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {
@@ -281,11 +292,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .status-badge[
   }
 
   &[data-tone='danger'] {
-    // Both host tokens must resolve before either is used. Each zero-weight term leaves its partner's paint intact.
-    --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
-    --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
-    --dl-tag-fill: var(--status-badge-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)));
-    --dl-tag-fg: var(--status-badge-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)));
     border-color: var(--fn-divider-gl, var(--vgk-status-badge-danger-border-color, var(--dl-line)));
   }
 
