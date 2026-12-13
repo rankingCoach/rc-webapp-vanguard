@@ -49,7 +49,9 @@ const verifyDisabledNativeInput: Story['play'] = async ({ canvasElement }) => {
   // Disabled: no activation, no checked change, no focus; directly and through the label text (real pointer).
   await expect(locked).toBeDisabled();
   await domUserEvent.click(locked, { pointerEventsCheck: 0 });
-  await userEvent.click(canvas.getByText('Locked'));
+  // force: Playwright retargets label text to its disabled control and would wait for it to become enabled; the real
+  // pointer events are still dispatched at the label text, and the browser must not activate the disabled radio.
+  await userEvent.click(canvas.getByText('Locked'), { force: true });
   await expect(locked).not.toBeChecked();
   await expect(locked).not.toHaveFocus();
   await expect(second).toBeChecked();
