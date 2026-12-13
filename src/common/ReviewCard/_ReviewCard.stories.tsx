@@ -44,6 +44,47 @@ export const WithReplyPermissions: Story = { ..._WithReplyPermissions };
 export const OnPageSurface: Story = { ..._OnPageSurface };
 export const DesignLanguageQuietActions: Story = { ..._DesignLanguageQuietActions };
 
+export const HeaderAndRatingSpacing: Story = {
+  render: () => (
+    <>
+      <ReviewCard item={mockReview} canReply={false} />
+      <ReviewCard item={mockReview} canReply={false} insideSurfaceCard />
+    </>
+  ),
+  play: ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const sourceLabels = canvas.getAllByText('From', { exact: true });
+    const ratingLabels = canvas.getAllByTestId('review-card-rating');
+    const read = () => [...sourceLabels, ...ratingLabels].map((label) => getComputedStyle(label).marginRight);
+    const reset = document.createElement('style');
+    reset.textContent = '.rc-text { margin: 0; margin-block-end: 0; margin-block-start: 0; }';
+    const previousLook = document.body.getAttribute('data-design-language');
+
+    try {
+      const measure = (place: 'prepend' | 'append') => {
+        document.head[place](reset);
+        document.body.removeAttribute('data-design-language');
+        return { classic: read(), ...readPresetStyles(read) };
+      };
+      const margins = ['4px', '4px', '8px', '8px'];
+      const expected = {
+        classic: margins,
+        designLanguageLight: margins,
+        designLanguageDark: margins,
+        defaultLookLight: margins,
+        defaultLookDark: margins,
+      };
+      expect({ resetFirst: measure('prepend'), resetLast: measure('append') }).toEqual({
+        resetFirst: expected,
+        resetLast: expected,
+      });
+    } finally {
+      reset.remove();
+      if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
+    }
+  },
+};
+
 export const HostlessReviewPaint: Story = {
   beforeEach: withoutStorybookTheme,
   render: () => (

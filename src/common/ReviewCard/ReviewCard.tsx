@@ -170,6 +170,7 @@ export const ReviewCard = (props: ReviewCardProps) => {
             <Text
               type={TextTypes.heading3}
               fontWeight={FontWeights.bold}
+              className={styles.ratingLabel}
               translate={false}
               testId={'review-card-rating'}
             >

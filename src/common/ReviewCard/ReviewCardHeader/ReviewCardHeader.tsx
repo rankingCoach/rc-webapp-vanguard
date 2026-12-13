@@ -134,7 +134,7 @@ export const ReviewCardHeader = (props: ReviewCardHeaderProps) => {
         <div className={styles.fromRow}>
           <Text
             type={TextTypes.textHelp}
-            className={insideSurfaceCard ? styles.fromPrefix : undefined}
+            className={classNames(styles.fromLabel, insideSurfaceCard && styles.fromPrefix)}
             color={'var(--fn-fg-lightest)'}
           >
             From

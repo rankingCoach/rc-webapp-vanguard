@@ -165,6 +165,10 @@
   display: flex;
   align-items: center;
   margin-bottom: 16px;
+
+  > .rating-label {
+    margin-right: 8px;
+  }
 }
 
 /**
