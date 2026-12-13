@@ -34,7 +34,12 @@ type Knob = {
   consumerOnly?: string;
   /** A role only overlay looks set (G19): unset in classic and the design language, anchored in the registry. */
   overlayOnly?: string;
-  source: { file: string; match?: string };
+  source: {
+    file: string;
+    match?: string;
+    /** Exact element-local fallback when the classic override needs a portable CSS value. */
+    classicFallback?: string;
+  };
 };
 
 const root = path.resolve(__dirname, '../..');
@@ -112,7 +117,7 @@ describe('knob registry', () => {
   });
 
   test.each(knobs.filter((k) => k.kind === 'token').map((k) => [k.id, k] as const))(
-    '%s: token anchored in its source (var(<knob>, <classic>), or its declaration when classic is unset)',
+    '%s: token anchored in its source fallback, or its declaration when classic is unset',
     (_id, k) => {
       const ns = namespaceOf(k.var!);
       expect(ns, `${k.var} must start with one of ${namespaces.map(([p]) => p)}`).toBeDefined();
@@ -126,7 +131,12 @@ describe('knob registry', () => {
         expect(ns![1].named, 'only existing names (--dl-*) may be unset in classic').toBe(false);
         expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
       } else {
-        expect(read(k.source.file)).toContain(`var(${k.var}, ${k.classic})`);
+        const { classicFallback } = k.source;
+        if (classicFallback !== undefined) {
+          expect(k.classic, 'the classic override must be portable CSS').toEqual(expect.any(String));
+          expect(k.classic).not.toMatch(/\bvar\s*\(|#\{/i);
+        }
+        expect(read(k.source.file)).toContain(`var(${k.var}, ${classicFallback ?? k.classic})`);
       }
       if (k.default !== k.classic) expect(String(k.default), 'default must be plain CSS').not.toMatch(/#\{|\$/);
       if (k.cobrand) expect(['brand', 'shape']).toContain(k.cobrand);
