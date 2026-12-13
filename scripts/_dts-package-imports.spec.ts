@@ -3,6 +3,8 @@ import { join, relative, resolve } from 'node:path';
 import ts from 'typescript5';
 import { describe, expect, it } from 'vitest';
 
+import { packedDistProblem } from '../.github/scripts/verify-packed-declarations.mjs';
+
 /**
  * Published declarations may only import packages a consumer is guaranteed to have: Vanguard's `dependencies` or
  * `peerDependencies` (or `@types/*`). A `.d.ts` that imports anything else silently degrades to `any` in a consumer
@@ -80,6 +82,9 @@ describe.each(['vite.config.lib.ts', 'vite.config.wordpress.ts'])('%s declaratio
     expect(existsSync(join(root, 'src/core/DatePicker/_DatePicker.mui-reference.tsx'))).toBe(true);
     expect(files.filter((file) => /\.mui-reference\.[cm]?tsx?$/.test(file))).toEqual([]);
     expect(files.filter((file) => /(?:^|\/)_spec-[^/]+\.tsx?$/.test(file))).toEqual([]);
+    // Review 71: the StatusBadge package 10 oracle is a story/spec helper; its `_spec-` name keeps it out of the types.
+    expect(existsSync(join(root, 'src/core/StatusBadge/_spec-status-badge-package-ten.ts'))).toBe(true);
+    expect(files.filter((file) => /status-badge-package-ten/.test(file))).toEqual([]);
     expect(files).toContain('src/core/DatePicker/DatePicker.tsx');
     expect(files).toContain('src/core/DatePicker/DateCalendar.tsx');
 
@@ -141,5 +146,19 @@ describe('frozen list only shrinks', () => {
     const imported = importedPackages(dir);
     const stale = KNOWN_UNDECLARED.filter((name) => !imported.has(name) || declared.has(name));
     expect(stale).toEqual([]);
+  });
+});
+
+// Review 71: no declaration of a test helper or oracle in the built (packed) types. Skipped when dist is missing or stale,
+// unless the release runner requires it.
+const required = process.env.VG_PACKED_DECLARATIONS_REQUIRED === '1';
+const TEST_ONLY_DECLARATION = /(?:^|\/)(?:_spec-[^/]*|[^/]*\.(?:spec|stories|story)|_status-badge-package-ten)\.d\.ts$/;
+
+describe.skipIf(!required && Boolean(packedDistProblem()))('published declarations hold no test helper', () => {
+  it.each(['dist/types', 'dist-wordpress/types'])('%s has no spec, story or test-oracle declaration', (rel) => {
+    const found = walk(join(root, rel))
+      .map((file) => relative(root, file).replaceAll('\\', '/'))
+      .filter((file) => TEST_ONLY_DECLARATION.test(file));
+    expect(found).toEqual([]);
   });
 });

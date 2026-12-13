@@ -173,3 +173,15 @@ describe('WordPress prop type fidelity', () => {
     expect(r.code, r.out).toBe(0);
   });
 });
+
+describe('the real allow list (agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json)', () => {
+  const real = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '../agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'), 'utf8'),
+  );
+
+  it('allows exactly two removed root exports: FormControl and VanguardStyle (D38: WordPress only)', () => {
+    expect(Object.keys(real.allow.removed).sort()).toEqual(['FormControl', 'VanguardStyle']);
+    expect(real.allow.removed.VanguardStyle).toMatch(/D38/);
+    expect(real.allow.removed.VanguardStyle).toMatch(/WordPress/);
+  });
+});

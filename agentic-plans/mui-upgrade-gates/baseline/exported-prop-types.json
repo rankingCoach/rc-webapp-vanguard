@@ -7,7 +7,8 @@
   },
   "allow": {
     "removed": {
-      "FormControl": "owner order 2026-11-29: exported FormControl removed (0 uses in rc-webapp and rc-wordpress); plan §40"
+      "FormControl": "owner order 2026-11-29: exported FormControl removed (0 uses in rc-webapp and rc-wordpress); plan §40",
+      "VanguardStyle": "owner D38 (2026-12-13): Keep slim, WordPress only. The default entry drops VanguardStyle; the WordPress entry keeps a deprecated export with the 27 names rc-wordpress uses (DECISIONS.md D38 addition)"
     },
     "wasAny": {
       "StyledSVG": "untyped (any) in .472 via styled-components; typed since 817bf044; rc-webapp shapes pinned in package-fixture/fixtures/consumer-prop-compat.tsx"
