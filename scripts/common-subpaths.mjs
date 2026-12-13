@@ -133,7 +133,7 @@ export const commonSubpathPlan = (root) => {
       return { name, subpath, entries, scss, clashesWithCore: core.has(name) };
     })
     .filter((item) => item.entries.length || item.scss)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 };
 
 /**

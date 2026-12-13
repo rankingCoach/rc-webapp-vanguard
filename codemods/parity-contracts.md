@@ -1,53 +1,39 @@
-# Vanguard 5.0 parity contracts (wave 0)
+# Vanguard 5.0 parity contracts
 
-Status: contract only. No component uses it yet; wave 1 changes components to match.
+Vanguard 5.0 ships the controlled-prop contracts below. Input and Select expose `onValueChange`, CheckBox exposes `onCheckedChange`, Menu exposes `onOpenChange`, and Pagination exposes `onPageChange`. The table in §4 lists the legacy props the codemod recognizes.
 
-Owner decisions this file follows (`vanguard-verify/v5/DECISIONS.md` D8, 2026-12-11):
+The table describes migration for the default Vanguard entry. `formconfig` remains supported on form components such as Input, and the package exports `useFormConfig`. Modal and Drawer keep their optional `onClose` callbacks with an optional `ModalResponse` argument.
 
-1. Old prop names are **removed** in 5.0 (no deprecated aliases). The codemods in this folder ship with the package and do the move.
-2. `formconfig` stays as an adapter.
-3. The monolith components stay; parts are added beside them.
-4. Modal and Drawer keep `onClose(ModalResponse)`.
-5. Migration is described as 4.0 → 5.0.
-
-Reference: ui-sdk `vercel-labs/ui` @ `12379238` (Apache-2.0). The read-only clone is at `vanguard-verify/v5/ref/ui-sdk`.
+Naming and event reference: ui-sdk (`vercel-labs/ui` at `12379238`).
 
 ## 1. Change details
 
-Types are in `src/primitives/core/change-details.ts`. They have the same shape as ui-sdk's `packages/core/src/foundation/kernel/details.ts`.
+1. The migrated callbacks take `(next, details)`. The details carry `reason`, optional `event` and `source`.
+2. When present, `event` is the native DOM event. Check the adapter report if a legacy handler relies on React-specific event methods or properties.
+3. Components report their own reason sets, with values such as `trigger-press`, `item-press`, `escape-key`, `outside-press` and `focus-out`. For example, the shared mapping converts `escapeKeyDown` to `escape-key` and `backdropClick` or `clickaway` to `outside-press`.
+4. The shared source union is `mouse | touch | pen | keyboard | virtual | programmatic | agent`.
+5. Cancelable details expose `cancel()` and `canceled`. For controlled state, the host decides whether to accept the next value. The internal `NonCancelableChangeDetails` type omits both cancellation members.
+6. The implementation uses internal types such as `ValueChangeHandler`, `CheckedChangeHandler`, `PressedChangeHandler`, `OpenChangeHandler` and `PageChangeHandler` from `src/primitives/core/change-details.ts`. For consumer code, derive the callback signature from the component’s public prop type.
 
-1. Every `on<Key>Change` callback is `(next, details)`:
-   1. `next` comes first.
-   2. `details` is `{ reason, event?, source, cancel(), canceled }`.
-2. `event` is the **native DOM event**, as in ui-sdk. 4.x callbacks received React synthetic events. A handler that only reads `event.target.value` / `.checked` loses nothing, because the codemod passes the value directly. A handler that reads anything else from the event is flagged.
-3. `reason` uses ui-sdk's vocabulary (`trigger-press`, `item-press`, `escape-key`, `outside-press`, `focus-out`, …). The MUI-era strings map through `LEGACY_REASON_TO_CHANGE_REASON`; for example `escapeKeyDown` → `escape-key` and `backdropClick` / `clickaway` → `outside-press`.
-4. `source` is one of `mouse | touch | pen | keyboard | virtual | programmatic | agent`.
-5. `cancel()` stops an uncontrolled change. A controlled component ignores it.
-6. Handler types:
-   1. `ValueChangeHandler`.
-   2. `CheckedChangeHandler`.
-   3. `PressedChangeHandler`.
-   4. `OpenChangeHandler`.
-   5. `PageChangeHandler`. ui-sdk Pagination keeps `page` / `defaultPage` / `onPageChange`, not `value`.
+## 2. State prop examples
 
-## 2. State prop families (ui-sdk names, read from source)
+These are examples from the shipped components. Optional initial-state props vary by component.
 
-| Family | Props | ui-sdk components using it |
+| State | Example | Props |
 |---|---|---|
-| value | `value`, `defaultValue`, `onValueChange(value, details)` | input, textarea, select, combobox, autocomplete, radio (group), slider, tabs, toggle (group), segmented-control, rating, calendar, date-picker, date-input, time-input, color-picker, file-input, listbox, accordion, tree, checkbox (group) |
-| checked | `checked`, `defaultChecked`, `onCheckedChange(checked, details)` | checkbox, switch, menu checkbox item, tree item checkbox |
-| pressed | `pressed`, `defaultPressed`, `onPressedChange(pressed, details)` | toggle |
-| open | `open`, `defaultOpen`, `onOpenChange(open, details)` | dialog, drawer, popover, tooltip, hover-card, collapsible, menu, select, date-picker, accordion (item) |
-| page | `page`, `defaultPage`, `onPageChange(page, details)` | pagination, carousel |
-| expanded | `expanded`, `defaultExpanded`, `onExpandedChange(expanded, details)` | tree, waterfall |
+| Value | RadioButtonGroup | `value`, `defaultValue`, `onValueChange` |
+| Checked | CheckBox | `checked`, `defaultChecked`, `onCheckedChange` |
+| Pressed | ToggleButton | `pressed`, `onPressedChange` |
+| Open | `Menu.Root` | `open`, `defaultOpen`, `onOpenChange` |
+| Page | Pagination | `page`, `defaultPage`, `onPageChange` |
+| Expanded | TreeView | `expanded`, `defaultExpanded`, `onExpandedChange` |
 
-## 3. Part naming convention
+## 3. Component imports, compound parts and DOM slots
 
-1. **Flat named exports from the component's subpath, with ui-sdk part names:** `Select`, `SelectTrigger`, `SelectContent`, `SelectItem`; `Menu`, `MenuTrigger`, `MenuContent`, `MenuItem`; `Tabs`, `TabsList`, `TabsTab`, `TabsPanel`. ui-sdk's popup part is `Content`, not `Popup`.
-2. **The 4.1 statics stay as aliases of the flat exports:** `Menu.Root`, `Menu.Popup`, `Tooltip.Root`, `Autocomplete.Listbox`, `Modal.Header`, `ToggleButtonGroup.Item`. 4.1 was never released, so renaming `Popup` → `Content` costs nothing now.
-3. **The bare component name stays the monolith (D8.3).** The part tree's root is `<Component>Root`, for example `SelectRoot`. ui-sdk uses the bare name for the root; Vanguard cannot, because the bare name is the monolith.
-4. **Every part sets `data-slot="<component>-<part>"`.** It is kebab-case and matches the existing 4.1 slots (`menu-popup`, `select-trigger`). The root gets the bare `<component>`.
-5. **Every element part takes `render` and `children(state)`**, through `primitives/react/render-element.ts`.
+- Import `Select`, `Menu` and `Tabs` by component name from their matching public subpaths. `Select` and `Tabs` expose their monolithic components there. Their rendered slots do not imply named part exports.
+- `Menu` also exposes `Menu.Root`, `Menu.Trigger`, `Menu.Popup` and `Menu.Item`. Import the standalone `MenuItem` from `@rankingcoach/vanguard/MenuItem`. `Menu.Root` provides context without rendering a DOM element. The trigger uses `data-slot="menu-trigger"`; the popup uses `data-slot="menu-popup"`.
+- Other compound examples include `Tooltip.Root`, `Tooltip.Trigger`, `Tooltip.Popup`, `Tooltip.Arrow`, `Autocomplete.Listbox`, `Modal.Header` and `ToggleButtonGroup.Item`. Import the owning component from its public subpath. `Tooltip` is the parts object. `ModalHeader` is also available as a named export from the Modal subpath.
+- Use actual DOM slots when writing selectors. For example, the Select trigger uses `data-slot="select-trigger"`. A part’s props determine rendering overrides. `Menu.Trigger` accepts a `render` element or callback and React-node children.
 
 ## 4. Controlled-prop renames (codemod `controlled-props`)
 
@@ -98,13 +84,13 @@ The last column shows how each OLD callback argument is rebuilt from the new `(n
 | Drawer | – | `onClose`: unchanged (D8) | – |
 <!-- rules-table:end -->
 
-Component-specific details fields this table introduces (wave 1 adds them to each component's details type):
+Component-specific fields in the shipped callback details:
 
-1. Select / TimePicker `details.option` (the chosen option object).
+1. Select requires `details.option` for the chosen option. TimePicker makes `details.option` optional. Check it before reading its fields.
 2. Slider `details.activeThumb` is the index of the thumb moved by an interaction. Imperative notifications have no thumb. The value is a number, a range, or `undefined` for an unset form value.
 3. DateRangePicker `details.origin` (`'MANUAL' | 'AUTOMATIC'`; `details.source` is taken by the shared contract).
 4. RichTextEditor `details.plainText`.
-5. DateTimePicker `details.date` (Unix seconds at local midnight) and `details.time` (`HH:mm`). The legacy adapter passes `undefined` if the combined date is absent.
+5. DateTimePicker has optional `details.date` (Unix seconds at local midnight) and `details.time` (`HH:mm`). The legacy adapter maps a null combined date to `undefined`.
 
 ## 5. Handler adapter shape
 

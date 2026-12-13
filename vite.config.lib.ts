@@ -330,7 +330,7 @@ function entryFileManifest() {
       const entries = Object.values(bundle)
         .filter((item) => item.type === 'chunk' && item.isEntry && item.facadeModuleId?.startsWith(src))
         .map((item) => [item.facadeModuleId!.slice(src.length).split(path.sep).join('/'), item.fileName])
-        .sort(([a], [b]) => a.localeCompare(b));
+        .sort(([a], [b]) => a.localeCompare(b, 'en'));
       fs.writeFileSync(path.join(options.dir ?? 'dist', '.entry-files.json'), `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`);
     },
   };
