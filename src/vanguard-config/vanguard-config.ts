@@ -15,7 +15,7 @@ export { VANGUARD_TOKEN_KNOBS } from './knobs.generated';
 
 /**
  * Master knob. `classic`: the Vanguard 4 look and behaviour. `designLanguage`: the team design language (4.x/5.0 beta
- * default). `default`: the 5.0 default look, shadcn-like (design-language structure + the shadcn overlay values).
+ * default). `default`: the 5.0 default look (design-language structure + the default look's overlay values).
  */
 export type VanguardPreset = keyof typeof VANGUARD_PRESETS;
 
