@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, sep } from 'node:path';
 import type { Plugin } from 'vite';
+import { licenceFileIn } from './licence-file.mjs';
 
 export interface PackageNotice {
   name: string;
@@ -31,7 +32,7 @@ export const readNotice = (dir: string): PackageNotice | undefined => {
     licenses?: { type?: string }[];
   };
   if (!pkg.name) return undefined;
-  const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)([.-][\w.-]+)?$/i.test(f));
+  const file = licenceFileIn(dir);
   // SPDX string, the legacy `{ type }` object, or the legacy `licenses: [{ type }]` array.
   const license =
     typeof pkg.license === 'string'
@@ -54,7 +55,7 @@ export const formatNotices = (title: string, notices: PackageNotice[]) =>
     title,
     '',
     ...[...notices]
-      .sort((a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version))
+      .sort((a, b) => a.name.localeCompare(b.name, 'en') || a.version.localeCompare(b.version, 'en'))
       .map((n) => `${'='.repeat(80)}\n${n.name}@${n.version} (${n.license})\n${'-'.repeat(80)}\n${n.text}\n`),
   ].join('\n');
 

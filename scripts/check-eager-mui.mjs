@@ -87,7 +87,7 @@ const rowsFor = (closure) =>
   [...exportsToFile.entries()]
     .map(([name, file]) => ({ name, ...muiBytes(closure(file)) }))
     .filter((r) => r.bytes > 0)
-    .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name));
+    .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name, 'en'));
 const rows = rowsFor(eagerClosure);
 
 // Allow-list guards: each allow-listed module stays under its cap and its own eager graph pulls no further

@@ -12,6 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { licenceFileIn } from '../config/licence-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MUI_IMPORT = /import\s+(type\s+)?\{([^}]*)\}\s+from\s+['"](@mui\/[^'"]+)['"];?/g;
@@ -40,7 +41,7 @@ const licenceHeader = () => {
     const dir = join(root, 'node_modules', ...name.split('/'));
     if (!existsSync(join(dir, 'package.json'))) continue;
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)([.-][\w.-]+)?$/i.test(f));
+    const file = licenceFileIn(dir);
     const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `(${pkg.license}; no licence file in the package)`;
     blocks.push(`${pkg.name}@${pkg.version} (${pkg.license})\n\n${text}`);
   }
@@ -111,7 +112,7 @@ const vendor = (typesDir) => {
     writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'vanguard-mui-types', version: '0.0.0' }));
     symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'), 'dir');
     const bySpecifier = new Map();
-    for (const [name, specifier] of [...names].sort(([a], [b]) => a.localeCompare(b)))
+    for (const [name, specifier] of [...names].sort(([a], [b]) => a.localeCompare(b, 'en')))
       bySpecifier.set(specifier, [...(bySpecifier.get(specifier) ?? []), name]);
     writeFileSync(
       join(work, 'index.d.ts'),
@@ -154,7 +155,7 @@ const vendor = (typesDir) => {
     rolled = licenceHeader() + rolled;
     writeFileSync(out, rolled);
     // What was vendored, so a spec can regenerate the file and byte-compare it (generated, never hand-edited).
-    const manifest = Object.fromEntries([...bySpecifier].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]));
+    const manifest = Object.fromEntries([...bySpecifier].sort(([a], [b]) => a.localeCompare(b, 'en')).map(([k, v]) => [k, [...v].sort()]));
     writeFileSync(join(typesDir, '_vendor', 'mui.manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     const leftovers = [...rolled.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).filter((s) => s !== 'react' && s !== 'csstype');
     if (leftovers.length) throw new Error(`vendored MUI types still import: ${[...new Set(leftovers)].join(', ')}`);
