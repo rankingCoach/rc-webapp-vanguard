@@ -46,7 +46,38 @@ export const callArguments = (text: string): string[][] => {
   return calls;
 };
 
+// Review 63 B1: every way to reach the process default locale must be reported (built at run time).
+const L = ['locale', 'Compare'].join('');
+const C = ['Intl', 'Collator'].join('.');
+export const BYPASSES = [
+  `a.${L}\n(b)`,
+  `a.${L}?.(b)`,
+  `a?.${L}?.(b)`,
+  `a.${L}("a,b")`,
+  `a.${L}(b, undefined)`,
+  `a.${L}(b, void 0)`,
+  `a['${L}'](b)`,
+  `new ${C}()`,
+  `new ${C}(undefined, { numeric: true })`,
+  `${C}()`,
+];
+export const ALLOWED = [`a.${L}(b, 'en')`, `a?.${L}?.(b, 'en')`, `new ${C}('en')`, `const s = "${L}(b)"; // ${L}(b)`];
+
+/** Calls that sort by the process default locale, as `line: text`. */
+export const defaultLocaleCalls = (text: string): string[] =>
+  callArguments(text)
+    .filter((args) => args.length < 2)
+    .map((args) => args.join(', '));
+
 describe('explicit locale sort', () => {
+  test.each(BYPASSES)('reports %s', (source) => {
+    expect(defaultLocaleCalls(source)).toHaveLength(1);
+  });
+
+  test.each(ALLOWED)('allows %s', (source) => {
+    expect(defaultLocaleCalls(source)).toEqual([]);
+  });
+
   test('the scanner counts arguments', () => {
     expect(callArguments(`a.${call}b)`)).toEqual([['b']]);
     expect(callArguments(`a.${call}f(b, c), 'en')`)).toEqual([['f(b, c)', "'en'"]]);
