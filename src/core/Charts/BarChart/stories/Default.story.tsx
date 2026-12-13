@@ -2,6 +2,7 @@ import React from "react";
 import { BarChart } from "../BarChart";
 import { within, expect } from "storybook/test";
 import { Story } from "./_BarChart.default";
+import { expectHeaderAbovePlot } from "./shared/test-helpers";
 
 export const Default: Story = {
   args: {
@@ -26,5 +27,6 @@ export const Default: Story = {
     // Test that the chart is rendered
     const chart = canvas.getByTestId("bar-chart");
     await expect(chart).toBeInTheDocument();
+    await expectHeaderAbovePlot(canvasElement);
   },
 };
