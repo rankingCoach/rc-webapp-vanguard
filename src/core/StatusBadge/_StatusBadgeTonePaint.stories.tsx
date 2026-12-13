@@ -141,6 +141,21 @@ const hostFirstFormula: Formula = (item, palette) => {
 const toneFirstFormula: Formula = (item) =>
   facts(item).tone ? { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' } : untoned(item);
 
+/** A colour as the canvas paints it (RGBA bytes): the host pair may compute to color(srgb …), same pixels (review 64b). */
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+const rgba = (color: string) => {
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = 'transparent';
+  probe.fillStyle = color;
+  probe.fillRect(0, 0, 1, 1);
+  return Array.from(probe.getImageData(0, 0, 1, 1).data).join(',');
+};
+/** Same paint: identical values, or colours (fill, ink, border colour) that paint the same pixel. */
+const samePaint = (actual: string[], expected: string[]) =>
+  actual.every(
+    (value, index) => value === expected[index] || ([0, 1, 4].includes(index) && rgba(value) === rgba(expected[index])),
+  );
+
 const paint = (element: Element) => {
   const style = getComputedStyle(element);
   return [style.backgroundColor, style.color, style.borderTopStyle, style.borderTopWidth, style.borderTopColor];
@@ -210,7 +225,7 @@ const compare = (canvasElement: HTMLElement, formula: Formula, inlinePaintAllowe
           wrapper.append(reference);
           const [actual, expected] = [paint(badge), paint(reference)];
           reference.remove();
-          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          if (!samePaint(actual, expected)) {
             mismatches.push(`${label}: ${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}`);
           }
         });
@@ -261,8 +276,8 @@ export const DesignLanguageToneWins: Story = {
     wrapper.style.setProperty('--s100', '#d2f3dd');
     wrapper.style.setProperty('--s900', '#174e2b');
     try {
-      expect(getComputedStyle(success).backgroundColor).not.toBe('rgb(210, 243, 221)');
-      expect(getComputedStyle(success).color).not.toBe('rgb(23, 78, 43)');
+      expect(rgba(getComputedStyle(success).backgroundColor)).not.toBe(rgba('#d2f3dd'));
+      expect(rgba(getComputedStyle(success).color)).not.toBe(rgba('#174e2b'));
     } finally {
       wrapper.style.removeProperty('--s100');
       wrapper.style.removeProperty('--s900');
@@ -299,8 +314,8 @@ export const ServerMarkupPaintsWithoutBodySwitch: Story = {
       );
       const badge = host.querySelector<HTMLElement>('[data-slot=status-badge]')!;
       expect(document.body.hasAttribute('data-design-language')).toBe(false);
-      expect(getComputedStyle(badge).backgroundColor, preset).toBe('rgb(210, 243, 221)');
-      expect(getComputedStyle(badge).color, preset).toBe('rgb(23, 78, 43)');
+      expect(rgba(getComputedStyle(badge).backgroundColor), preset).toBe(rgba('#d2f3dd'));
+      expect(rgba(getComputedStyle(badge).color), preset).toBe(rgba('#174e2b'));
     }
     host.innerHTML = '';
   },

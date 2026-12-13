@@ -314,9 +314,11 @@ export const DefaultBadgeShapes: Story = {
     canvasElement.style.setProperty('--fn-divider-gl', '#6a6a6a');
     const hosted = readPresetStyles(measure);
     for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
-      expect(hosted[scheme][0]).toMatchObject({ fill: 'rgb(210, 243, 221)', ink: 'rgb(23, 78, 43)' });
       expect(hosted[scheme][2].border).toBe('rgb(106, 106, 106)');
+      // The host pair paints exactly (review 64b: its computed value may be written color(srgb …)).
       const probe = document.createElement('canvas').getContext('2d')!;
+      expect(pixel(probe, hosted[scheme][0].fill)).toEqual(pixel(probe, '#d2f3dd'));
+      expect(pixel(probe, hosted[scheme][0].ink)).toEqual(pixel(probe, '#174e2b'));
       expect(pixel(probe, hosted[scheme][2].fill)).toEqual(pixel(probe, '#f4d0d0'));
       expect(pixel(probe, hosted[scheme][2].ink)).toEqual(pixel(probe, '#8e2424'));
     }

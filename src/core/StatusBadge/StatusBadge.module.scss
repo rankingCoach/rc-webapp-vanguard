@@ -222,8 +222,8 @@ $status-badge-tones: (
 //
 // Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
 // (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
-// never paints, neither host ink on a fallback surface nor the reverse. Mixed in hsl, whose result computes to the same
-// legacy rgb() the host token does (an srgb mix computes to color(srgb …): same pixels, different computed value).
+// never paints, neither host ink on a fallback surface nor the reverse. Mixed in srgb: exact for any host colour (no hue
+// or gamut conversion), the computed value is written color(srgb …) instead of the token's own form; same pixels.
 $status-badge-host-paint: (
   success: (--s100, --s900),
   warning: (--w100, --w900),
@@ -233,8 +233,8 @@ $status-badge-host-paint: (
 );
 
 .status-badge[data-look][data-tone] {
-  --status-badge-host-pair-fill: color-mix(in hsl, var(--status-badge-host-ink) 0%, var(--status-badge-host-fill));
-  --status-badge-host-pair-ink: color-mix(in hsl, var(--status-badge-host-fill) 0%, var(--status-badge-host-ink));
+  --status-badge-host-pair-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--status-badge-host-fill));
+  --status-badge-host-pair-ink: color-mix(in srgb, var(--status-badge-host-fill) 0%, var(--status-badge-host-ink));
   // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
   background-color: var(--dl-tag-fill, var(--status-badge-host-pair-fill));
   color: var(--dl-tag-fg, var(--status-badge-host-pair-ink));

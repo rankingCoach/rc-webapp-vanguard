@@ -44,6 +44,23 @@ const hosts: Record<string, Record<string, string>> = {
     '--n700': '#2f3a4c',
   },
   unpaired: { '--e500': '#ffffff' },
+  // Watchdog edge pairs: achromatic, mid grey, named colours, alpha below 1 (rgba(), 8-digit hex, hsl with alpha).
+  edgeOpaque: {
+    '--e100': '#fff',
+    '--e500': '#000',
+    '--s100': '#808080',
+    '--s900': 'white',
+    '--n100': 'teal',
+    '--n700': 'black',
+  },
+  edgeAlpha: {
+    '--e100': 'rgba(200, 30, 30, 0.4)',
+    '--e500': '#11223380',
+    '--s100': '#d2f3dd80',
+    '--s900': 'rgba(0, 0, 0, 0.75)',
+    '--n100': 'hsl(210 20% 90% / 0.5)',
+    '--n700': '#2f3a4cc0',
+  },
 };
 const HOST_INK = '#1a1a1a';
 
@@ -111,6 +128,29 @@ const declared = (cell: Cell) => {
   return null;
 };
 
+/** A colour as the canvas paints it (RGBA bytes). */
+const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+const rgba = (color: string) => {
+  probe.clearRect(0, 0, 1, 1);
+  probe.fillStyle = 'transparent';
+  probe.fillStyle = color;
+  probe.fillRect(0, 0, 1, 1);
+  return Array.from(probe.getImageData(0, 0, 1, 1).data).join(',');
+};
+/**
+ * Paint comparison: classic must match byte for byte. The opted-in looks may write a host pair as color(srgb …) (the
+ * 0 % srgb pairing gate, review 64b), so there the same pixel counts, and is tallied as a serialisation-only match.
+ */
+const SERIALISATION = 'same pixels, computed value written differently';
+const samePaint = (cell: Cell, actual: string, expected: string, tallied: (name: string) => void) => {
+  if (actual === expected) return true;
+  if (cell.marker === 'classic') return false;
+  const [a, e] = [JSON.parse(actual) as string[], JSON.parse(expected) as string[]];
+  if (a.some((value, index) => rgba(value) !== rgba(e[index]))) return false;
+  tallied(SERIALISATION);
+  return true;
+};
+
 const paint = (element: Element) => {
   const style = getComputedStyle(element);
   return [style.backgroundColor, style.color];
@@ -161,8 +201,9 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
             return result;
           });
           const actual = JSON.stringify(paint(badge));
-          if (actual !== references[0]) failures.push(`${label}: ${actual} ≠ ${references[0]}`);
           const groups = [cell.marker, ...(cell.marker === 'default' && hostPair(cell) ? ['default host pair'] : [])];
+          if (!samePaint(cell, actual, references[0], (name) => count(cell.marker, name)))
+            failures.push(`${label}: ${actual} ≠ ${references[0]}`);
           for (const group of groups) count(group, 'checks');
           if (references[0] === references[1]) {
             for (const group of groups) count(group, 'equal to package 10');
@@ -187,7 +228,8 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
             reference.remove();
             if (cell.body === null) body.removeAttribute('data-design-language');
             else body.setAttribute('data-design-language', cell.body);
-            if (actual === settled) count('default host pair', 'settled equal to package 10');
+            if (samePaint(cell, actual, settled, (name) => count('default host pair', `settled: ${name}`)))
+              count('default host pair', 'settled equal to package 10');
             else failures.push(`${label}: pre-hydration ${actual} ≠ package 10 settled ${settled}`);
           }
         }
@@ -206,12 +248,18 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
     expect(failures).toEqual([]);
     // The watchdog's acceptance terms: classic never differs; default-look host pairs differ only where the pair now
     // comes from the marker; the default look otherwise differs only for a lone host token.
+    // Serialisation-only matches (same pixels) are tallied apart and are not a reason of their own.
+    const reasons = (group: string) =>
+      Object.keys(tally[group])
+        .filter((key) => !key.includes(SERIALISATION))
+        .sort();
     expect(tally.classic['equal to package 10']).toBe(tally.classic.checks);
-    expect(Object.keys(tally['default host pair']).sort()).toEqual(
+    expect(Object.keys(tally.classic).sort()).toEqual(['checks', 'equal to package 10']);
+    expect(reasons('default host pair')).toEqual(
       ['checks', 'equal to package 10', 'settled equal to package 10', MARKER_PAIR].sort(),
     );
     expect(tally['default host pair']['settled equal to package 10']).toBe(tally['default host pair'].checks);
-    expect(Object.keys(tally.default).sort()).toEqual(['checks', 'equal to package 10', LONE, MARKER_PAIR].sort());
-    expect(Object.keys(tally.designLanguage).sort()).toEqual(['checks', 'equal to package 10', DL_TONE, LONE].sort());
+    expect(reasons('default')).toEqual(['checks', 'equal to package 10', LONE, MARKER_PAIR].sort());
+    expect(reasons('designLanguage')).toEqual(['checks', 'equal to package 10', DL_TONE, LONE].sort());
   },
 };
