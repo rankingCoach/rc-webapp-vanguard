@@ -1,5 +1,4 @@
 import styles from './Select.module.scss';
-import { dFlex, gap1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { translationService } from '@services/translation.service';
 import {
@@ -218,13 +217,13 @@ export const SelectControl = ({ onValueChange, onLegacyChange, controlledValue, 
               key={item.key ?? index}
               value={item.value}
               disabled={item.disabled}
-              className={classNames(dFlex, gap1)}
+              className={styles.option}
               style={containToSelectWidth ? { maxWidth: selectWidth } : undefined}
             >
               <Render if={!customOptionsRenderer}>
                 {showAdornment(index)}
                 {item.leftImageUrl && <img src={item.leftImageUrl} alt="" width="32" height="24" />}
-                <div className={classNames(descriptionUnderTitle ? styles.descUnderTitle : '', dFlex, gap1)}>
+                <div className={classNames(descriptionUnderTitle ? styles.descUnderTitle : '', styles.optionLabel)}>
                   <Text type={TextTypes.text} translate={translateOptions}>
                     {item.title}
                   </Text>

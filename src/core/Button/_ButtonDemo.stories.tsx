@@ -2,8 +2,7 @@ import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { Button, ButtonProps, ButtonSizes, ButtonTypes } from "@vanguard/Button/Button";
 import { IconNames } from "@vanguard/Icon/IconNames";
 import React from "react";
-import { classNames } from "@helpers/classNames";
-import { dFlex, dFlexColumn, gap1, gap2 } from "@globalStyles";
+import styles from './_ButtonDemo.module.scss';
 import { Label } from "@vanguard/Label/Label";
 import { ButtonsDemoRendering, ButtonStory } from "./stories/_Button.default";
 import { Surface } from "./stories/_mutedSurfaces";
@@ -111,10 +110,10 @@ export const ButtonAI: ButtonStory = {
   },
   render: (args: ButtonProps) => {
     return (
-      <div className={classNames(dFlexColumn, gap2)}>
+      <div className={styles.sizeExamples}>
         <div>
           <Label value="Small" />
-          <div className={classNames(dFlex, gap1)}>
+          <div className={styles.sizeRow}>
             <Button {...args} size={ButtonSizes.small} />
             <Button {...args} size={ButtonSizes.small} disabled={true} />
           </div>
@@ -122,7 +121,7 @@ export const ButtonAI: ButtonStory = {
 
         <div>
           <Label value="Default" />
-          <div className={classNames(dFlex, gap1)}>
+          <div className={styles.sizeRow}>
             <Button {...args} />
             <Button {...args} disabled={true} />
           </div>
@@ -130,7 +129,7 @@ export const ButtonAI: ButtonStory = {
 
         <div>
           <Label value="Large" />
-          <div className={classNames(dFlex, gap1)}>
+          <div className={styles.sizeRow}>
             <Button {...args} size={ButtonSizes.large} />
             <Button {...args} size={ButtonSizes.large} disabled={true} />
           </div>

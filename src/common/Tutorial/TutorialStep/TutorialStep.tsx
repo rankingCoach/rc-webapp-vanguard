@@ -1,14 +1,4 @@
-import {
-  alignItemsCenter,
-  dFlexColumn,
-  dFlexColumnReverse,
-  gap3,
-  gap4,
-  justifyContentCenter,
-  pb8,
-  pt3,
-  pt4,
-} from '@globalStyles';
+import layoutStyles from "./TutorialStep.module.scss";
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -17,8 +7,8 @@ import React from 'react';
 
 const PreviewSectionRender = (component: TutorialStepProps['component']) => {
     return (
-      <div className={classNames(dFlexColumn, alignItemsCenter, justifyContentCenter, gap4)}>
-        {component && <div className={classNames(pt4, pb8)}>{component}</div>}
+      <div className={layoutStyles.tutorialContent}>
+        {component && <div className={layoutStyles.stepContent}>{component}</div>}
       </div>
     );
   };
@@ -28,7 +18,7 @@ const DetailsSectionRender = (description: TutorialStepProps['description'], des
       <div>
         <Text textAlign={'center'}>{description}</Text>
         <AnimatedConditional condition={!!description2}>
-          <Text className={classNames(pt3)} textAlign={'center'} links={descriptionLinks}>
+          <Text className={layoutStyles.secondaryDescription} textAlign={'center'} links={descriptionLinks}>
             {description2}
           </Text>
         </AnimatedConditional>
@@ -54,17 +44,12 @@ export const TutorialStep = (props: TutorialStepProps) => {
   const PreviewSection = PreviewSectionRender.bind(null, component);
 
   return (
-    <ComponentContainer className={classNames(dFlexColumn, alignItemsCenter, justifyContentCenter, gap3)}>
+    <ComponentContainer className={layoutStyles.details}>
       <Text textAlign={'center'} type={TextTypes.heading4} fontWeight={FontWeights.bold}>
         {title}
       </Text>
       <div
-        className={classNames(
-          descriptionOnTop ? dFlexColumnReverse : dFlexColumn,
-          alignItemsCenter,
-          justifyContentCenter,
-          gap3,
-        )}
+        className={classNames(layoutStyles.step, descriptionOnTop ? layoutStyles.descriptionFirst : layoutStyles.descriptionLast)}
       >
         {<PreviewSection />}
         {<DetailsSection />}

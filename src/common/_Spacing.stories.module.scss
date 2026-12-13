@@ -1,0 +1,141 @@
+@use "sass:list";
+@use "../styles/media-mixins" as *;
+@use "../styles/partials/align";
+@use "../styles/partials/cols";
+@use "../styles/partials/direction";
+@use "../styles/partials/display";
+@use "../styles/partials/flexOpts";
+@use "../styles/partials/functions";
+@use "../styles/partials/position";
+@use "../styles/partials/sizes";
+@use "../styles/partials/spacing";
+
+.gallery {
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  display: flex;
+  width: 100vw;
+  padding-left: 72px;
+  padding-right: 72px;
+}
+
+@mixin example($name) {
+  &[data-example="#{$name}"] {
+    @content;
+  }
+}
+
+@mixin examples($suffix: "") {
+  @each $property, $values in align.$align {
+    @each $value in $values {
+      @include example("#{$property}#{$suffix}-#{functions.split($value, "-", second)}") {
+        #{$property}: $value;
+      }
+    }
+  }
+
+  @each $size, $value in cols.$sizes {
+    @include example("col#{$suffix}-#{$size}") {
+      flex: 0 0 auto;
+      width: $value;
+    }
+  }
+
+  @each $value in display.$display {
+    @include example("d#{$suffix}-#{$value}") {
+      display: $value;
+    }
+  }
+
+  @each $value in direction.$flexDirection {
+    @include example("d-flex#{$suffix}-#{$value}") {
+      flex-direction: $value;
+      display: flex;
+    }
+  }
+
+  @each $property, $values in flexOpts.$flex {
+    @each $value in $values {
+      @include example("flex#{$suffix}-#{flexOpts.postClass($property, $value)}") {
+        flex-#{$property}: $value;
+      }
+    }
+  }
+
+  @each $size, $value in cols.$sizes {
+    @include example("offset#{$suffix}-#{$size}") {
+      margin-left: $value;
+    }
+  }
+
+  @each $value in position.$positions {
+    @include example("position#{$suffix}-#{$value}") {
+      position: $value;
+    }
+  }
+
+  @each $class, $property in spacing.$spacingProps {
+    @each $size, $scale in spacing.$spacingMultiplier {
+      @include example("#{$class}#{$suffix}-#{$size}") {
+        #{$property}: calc(#{$scale} * #{spacing.$defaultSpacing});
+      }
+    }
+  }
+
+  @each $class, $property in spacing.$spacingProps {
+    @if $property == margin or $property == padding {
+      @each $size, $scale in spacing.$spacingMultiplier {
+        @each $side, $direction in spacing.$spacingPositions {
+          @include example("#{$class}#{$side}#{$suffix}-#{$size}") {
+            #{$property}-#{$direction}: calc(#{$scale} * #{spacing.$defaultSpacing});
+          }
+        }
+      }
+    }
+  }
+
+  @each $axis, $property in sizes.$types {
+    @each $units, $values in sizes.$sizes {
+      @each $value in $values {
+        $dimension: sizes.value($units, $value, $axis);
+        @if $suffix == "" and $dimension == "100%" {
+          $dimension: 100%;
+        }
+        @include example("#{sizes.sizeType($units, $axis)}#{$suffix}-#{$value}") {
+          #{$property}: $dimension;
+        }
+      }
+    }
+  }
+
+  @each $class, $properties in spacing.$spacingPropsVH {
+    @each $size, $scale in spacing.$spacingMultiplier {
+      @include example("#{$class}#{$suffix}-#{$size}") {
+        #{list.nth($properties, 1)}: calc(#{$scale} * #{spacing.$defaultSpacing});
+        #{list.nth($properties, 2)}: calc(#{$scale} * #{spacing.$defaultSpacing});
+      }
+    }
+  }
+}
+
+.example {
+  @include examples;
+
+  @each $breakpoint, $value in $breakpoints {
+    @if $breakpoint != wide and $breakpoint != phone {
+      @include media("<#{$value}") {
+        @include examples("-#{$breakpoint}");
+      }
+    }
+  }
+
+  @include example("cursor-pointer") {
+    cursor: pointer;
+  }
+
+  @include example("row") {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

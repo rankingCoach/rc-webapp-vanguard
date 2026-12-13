@@ -183,3 +183,22 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     }
   }
 }
+
+.statistic-placeholder {
+  margin-bottom: 8px;
+}
+
+.metric-header {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.metric-caption {
+  padding-bottom: 4px;
+}
+
+.metric-description {
+  padding-bottom: 12px;
+}

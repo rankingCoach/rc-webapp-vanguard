@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlex, gap2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./ReviewsTypesCheckboxGroup.module.scss";
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import React, { useEffect, useRef, useState } from 'react';
@@ -68,7 +67,7 @@ export const ReviewsTypesCheckboxGroup = (props: ReviewsTypesCheckboxGroupProps)
   }, [resync]);
 
   return (
-    <ComponentContainer key={resync} innerRef={containerRef} className={classNames(dFlex, alignItemsCenter, gap2)}>
+    <ComponentContainer key={resync} innerRef={containerRef} className={layoutStyles.reviewTypes}>
       <CheckBox
         className="review-type"
         checked={

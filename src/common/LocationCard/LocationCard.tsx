@@ -1,22 +1,6 @@
 import { TextIcon } from '@common/TextIcon/TextIcon';
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
-import {
-  alignItemsCenter,
-  alignItemsStart,
-  dFlex,
-  dFlexColumn,
-  dFlexMobileColumn,
-  dFlexRow,
-  dFlexTabletColumn,
-  gap1,
-  gap3,
-  gap4,
-  h100,
-  justifyContentBetween,
-  p3,
-  w100,
-} from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { Collapse } from '@vanguard/Collapse/Collapse/Collapse';
@@ -115,7 +99,7 @@ export const LocationCard = (props: LocationCardProps) => {
   const MapMobileView = (props: { exitClick: () => void }) => {
     const { exitClick } = props;
     return (
-      <div className={classNames(dFlex, dFlexColumn, gap3, p3, alignItemsCenter, w100, h100, styles.whiteBackground)}>
+      <div className={styles.whiteBackground}>
         <div className={classNames(styles.componentContainer)}>
           <LocationCardGoogleMaps
             lat={address?.geoPoint?.lat?.toString() ?? ''}
@@ -169,11 +153,11 @@ export const LocationCard = (props: LocationCardProps) => {
   };
 
   return (
-    <ComponentContainer className={classNames(dFlex, dFlexColumn, gap3, justifyContentBetween)}>
-      <div className={classNames(dFlex, dFlexRow, alignItemsStart, gap3, dFlexTabletColumn, justifyContentBetween)}>
-        <div className={classNames(dFlex, dFlexRow, alignItemsStart, gap4, dFlexMobileColumn)}>
+    <ComponentContainer className={styles.locationDetails}>
+      <div className={styles.overview}>
+        <div className={styles.businessSummary}>
           <Render if={showImage && !!imageUrl}>
-            <div className={!imageUrl ? classNames(styles.displayNoneMobile) : classNames(dFlex, dFlexColumn, gap1)}>
+            <div className={!imageUrl ? styles.displayNoneMobile : styles.businessImage}>
               <img
                 src={imageUrl ?? undefined}
                 width={width > breakpoints.mobile ? 128 : 128}
@@ -186,7 +170,7 @@ export const LocationCard = (props: LocationCardProps) => {
           </Render>
 
           <Render if={showImage && !imageUrl}>
-            <div className={!imageUrl ? classNames(styles.displayNoneMobile) : classNames(dFlex, dFlexColumn, gap1)}>
+            <div className={!imageUrl ? styles.displayNoneMobile : styles.businessImage}>
               <StyledSVG
                 src={imagePlaceholder}
                 width={width > breakpoints.mobile ? 128 : 128}
@@ -198,7 +182,7 @@ export const LocationCard = (props: LocationCardProps) => {
             </div>
           </Render>
 
-          <div className={classNames(dFlex, dFlexColumn)}>
+          <div className={styles.businessNames}>
             <Text fontWeight={FontWeights.bold} type={TextTypes.textIntro}>
               {company?.doingBusinessAsName}
             </Text>
@@ -214,7 +198,7 @@ export const LocationCard = (props: LocationCardProps) => {
 
             <div>{showGBPStatus()}</div>
 
-            <div className={classNames(dFlex, gap1, dFlexColumn)}>
+            <div className={styles.contactDetails}>
               <TextIcon icon={IconNames.location} textType={TextTypes.text} fontWeight={FontWeights.medium}>
                 {address?.formattedAddress ?? undefined}
               </TextIcon>
@@ -234,7 +218,7 @@ export const LocationCard = (props: LocationCardProps) => {
         </div>
         <div className={classNames(styles.actionsContainer)}>
           <Render if={false}>
-            <div className={classNames(dFlex, dFlexRow, gap1)}>
+            <div className={styles.primaryCategory}>
               <Text
                 fontWeight={FontWeights.regular}
                 type={TextTypes.textHelp}
@@ -274,7 +258,7 @@ export const LocationCard = (props: LocationCardProps) => {
         </div>
       </div>
 
-      <Collapse className={w100} open={isMapOpen}>
+      <Collapse className={styles.mapCollapse} open={isMapOpen}>
         <div className={classNames(styles.componentContainer)}>
           <LocationCardGoogleMaps
             lat={address?.geoPoint?.lat?.toString() ?? ''}

@@ -1,0 +1,16 @@
+.business-row {
+  justify-content: space-between;
+  display: flex;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.details {
+  flex-direction: column;
+  display: flex;
+  gap: 8px;
+}
+
+.business-title {
+  padding-bottom: 8px;
+}

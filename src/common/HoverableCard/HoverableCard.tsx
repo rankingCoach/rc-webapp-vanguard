@@ -1,5 +1,4 @@
 import { InfoIcon } from '@common/InfoIcon/InfoIcon';
-import { dFlex, h100, ml2, pb2, pl3, pr3, pt2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { dataFlag } from '@helpers/data-attributes';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
@@ -25,7 +24,7 @@ export const HoverableCardSubtitles = (props: HoverableCardSubtitlesProps) => {
   if (!subtitles || !subtitles.length) return null;
 
   return (
-    <div data-slot={'hoverable-card-subtitles'} className={classNames(dFlex, styles.subtitlesContainer)}>
+    <div data-slot={'hoverable-card-subtitles'} className={styles.subtitlesContainer}>
       {subtitles.map((subtitle: string, index: number) => {
         return (
           <React.Fragment key={index}>
@@ -100,17 +99,7 @@ export const HoverableCard = (props: HoverableCardProps) => {
       data-slot={'hoverable-card'}
       data-disabled={dataFlag(disabled)}
       testId={testId}
-      className={classNames(
-        className,
-        styles.hoverableCard,
-        pt2,
-        pb2,
-        pr3,
-        pl3,
-        h100,
-        disableHover ? '' : styles.hoverEnabled,
-        disabled ? styles.disabled : '',
-      )}
+      className={classNames(className, styles.hoverableCard, disableHover ? '' : styles.hoverEnabled, disabled ? styles.disabled : '')}
       onClick={(e) => {
         !disableHover && onClick();
       }}
@@ -148,7 +137,7 @@ export const HoverableCard = (props: HoverableCardProps) => {
               iconColor={'--fn-fg-light'}
               type={ButtonTypes.default}
               // a labelled action ('Add assets') is a tinted pill, only the bare pencil is the round icon button
-              className={classNames(ml2, buttonProps?.children ? styles.labelledButton : styles.editButton)}
+              className={classNames(styles.headerAction, buttonProps?.children ? styles.labelledButton : styles.editButton)}
               onClick={() => {
                 disableHover && onClick();
               }}

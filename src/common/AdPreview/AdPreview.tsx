@@ -1,5 +1,4 @@
 import styles from './AdPreview.module.scss';
-import { dFlex, ml1, ml3, mr1, mt1, pl1 } from '@globalStyles';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import { classNames } from '@helpers/classNames';
@@ -35,14 +34,13 @@ export const AdPreview = (props: AdPreviewProps) => {
       className={isBordered ? classNames(styles.container, styles.bordered) : classNames(styles.container)}
     >
       <div className={styles.urlSection}>
-        <div className={classNames(dFlex)}>
+        <div className={styles.advertiserLine}>
           <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Ad
           </Text>
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.bold}
-            className={classNames(mr1, ml1)}
             translate={false}
           >
             {' '}
@@ -58,7 +56,7 @@ export const AdPreview = (props: AdPreviewProps) => {
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
             translate={false}
-            className={classNames(isHighlighted('path1', highlightedProp), pl1)}
+            className={classNames(isHighlighted('path1', highlightedProp), styles.displayPath)}
             ellipsis={true}
           >
             {' '}
@@ -72,7 +70,7 @@ export const AdPreview = (props: AdPreviewProps) => {
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
             translate={false}
-            className={classNames(isHighlighted('path2', highlightedProp), pl1)}
+            className={classNames(isHighlighted('path2', highlightedProp), styles.displayPath)}
             ellipsis={true}
           >
             {' '}
@@ -83,7 +81,7 @@ export const AdPreview = (props: AdPreviewProps) => {
         )}
 
         {!mobileView && (
-          <div className={classNames(ml3)}>
+          <div className={styles.callAssets}>
             <CallAsset assets={assetsProps} />
           </div>
         )}
@@ -99,12 +97,11 @@ export const AdPreview = (props: AdPreviewProps) => {
         ]}
       />
 
-      <div className={classNames(mt1)} style={{ textAlign: 'left' }}>
+      <div className={styles.descriptionBlock} style={{ textAlign: 'left' }}>
         <div className={isHighlighted('description1', highlightedProp)}>
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
-            className={classNames(mt1)}
             translate={false}
             textAlign="left"
             ellipsis={true}
@@ -117,7 +114,6 @@ export const AdPreview = (props: AdPreviewProps) => {
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
-            className={classNames(mt1)}
             translate={false}
             textAlign="left"
             ellipsis={true}

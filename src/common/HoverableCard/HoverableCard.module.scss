@@ -4,6 +4,11 @@
 @import '@styles/design-language';
 
 .hoverable-card {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  padding-right: 24px;
+  padding-left: 24px;
+  height: 100%;
     background-color: var(--fn-bg);
     border-radius: $x1;
 
@@ -168,4 +173,12 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     :global(.SplitView-left-component) .hoverable-card.hoverable-card {
         background-color: var(--fn-bg-var, var(--dl-surface-variant));
     }
+}
+
+.subtitles-container {
+  display: flex;
+}
+
+.header-action {
+  margin-left: 16px;
 }

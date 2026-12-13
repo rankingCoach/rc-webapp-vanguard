@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlex, justifyContentCenter } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./OnboardingWelcomeAnimation.module.scss";
 import { SlideTransition } from '@vanguard/SlideTransition/SlideTransition';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
@@ -14,7 +13,7 @@ export interface OnboardingWelcomeAnimationProps {
 export const OnboardingWelcomeAnimation: React.FC<OnboardingWelcomeAnimationProps> = (props) => {
   const { textsSlideAnimationDuration, textsFadeAnimationDuration = 150, waitBetweenTexts, texts } = props;
   return (
-    <div data-slot={'onboarding-welcome-animation'} className={classNames(dFlex, alignItemsCenter, justifyContentCenter)}>
+    <div data-slot={'onboarding-welcome-animation'} className={layoutStyles.animation}>
       <SlideTransition waitBetweenComponents={waitBetweenTexts} duration={textsSlideAnimationDuration}>
         {texts.map((txt) => {
           return (

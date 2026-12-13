@@ -1,4 +1,3 @@
-import { alignItemsCenter, dFlexColumn, justifyContentCenter } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -66,7 +65,7 @@ export const TableBody = (props: TableBodyProps) => {
         <tbody data-slot={'table-body-blurred'} className={classNames(styles.tableBody, styles.blurredTable)}>
           <Render if={!!blurredMessage && !UPSELLING_LINKS_DISABLED && !hideBlurredMessage}>
             <tr data-slot={'table-blurred-message-row'} className={styles.blurredMessageContainer}>
-              <td data-slot={'table-blurred-message-cell'} className={classNames(dFlexColumn, alignItemsCenter, justifyContentCenter)} colSpan={columnsCount}>
+              <td data-slot={'table-blurred-message-cell'} className={styles.blurredMessageCell} colSpan={columnsCount}>
                 <div data-slot={'table-blurred-message'} className={styles.blurredMessage}>
                   <Text replacements={replacements} type={TextTypes.textIntro} fontWeight={FontWeights.medium}>
                     {blurredMessage}

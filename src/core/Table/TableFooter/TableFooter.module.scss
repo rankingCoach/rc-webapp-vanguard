@@ -1,5 +1,11 @@
 @import "./src/styles/spacings";
 
+.controls,
+.side-right {
+  align-items: center;
+  display: flex;
+}
+
 .table-footer {
   td {
     padding: $x1;

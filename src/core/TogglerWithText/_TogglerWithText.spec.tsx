@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlex, gap1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './_TogglerWithText.module.scss';
 import { render, screen } from '@test-utils/test-utils';
 import { within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -11,7 +10,7 @@ import { TogglerWithText } from './TogglerWithText';
 import { describe, test, expect } from 'vitest';
 const LintLeft13 = () => {
       return (
-        <div className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div className={styles.comparisonRow}>
           <Text>Annual</Text>
           <Text color={'--a3500'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Save 33%
@@ -22,7 +21,7 @@ const LintLeft13 = () => {
 
 const LintLeft40 = () => {
       return (
-        <div className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div className={styles.comparisonRow}>
           <Text>Annual</Text>
           <Text color={'--a3500'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Save 33%
@@ -33,7 +32,7 @@ const LintLeft40 = () => {
 
 const LintLeft67 = () => {
       return (
-        <div className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div className={styles.comparisonRow}>
           <Text>Annual</Text>
           <Text color={'--a3500'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Save 33%

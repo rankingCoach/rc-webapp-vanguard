@@ -1,4 +1,3 @@
-import { alignItemsCenter, alignItemsStart, mt0_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -64,15 +63,15 @@ export const TextIcon = (props: TextIconProps) => {
    */
   function getContainerClasses() {
     if (verticalAlign === 'start') {
-      return alignItemsStart;
+      return styles.alignStart;
     } else {
-      return alignItemsCenter;
+      return styles.alignCenter;
     }
   }
 
   function getIconClasses() {
     if (verticalAlign === 'start' && iconSize === IconSize.small) {
-      return mt0_5;
+      return styles.smallIcon;
     } else {
       return undefined;
     }

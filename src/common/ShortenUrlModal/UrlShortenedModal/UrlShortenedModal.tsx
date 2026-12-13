@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, dFlexColumn, gap0_5, gap3, justifyContentCenter, mb2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { copyToClipboard } from '@helpers/copy-to-clipboard';
 import { IconNames } from '@vanguard/Icon/IconNames';
 import { Link } from '@vanguard/Link/Link';
@@ -57,15 +55,15 @@ export const UrlShortenedModal = (props: UrlShortenedModalProps) => {
   return (
     <Modal modalPosition={'center'} fullscreen={false} width={'672px'}>
       <ModalHeader title={title} closeFn={close} />
-      <ModalBody className={classNames(dFlex, dFlexColumn, gap3, alignItemsCenter, mb2)}>
+      <ModalBody className={styles.resultBody}>
         <Text textAlign={'center'}>{message}</Text>
-        <div className={classNames(dFlexColumn, alignItemsCenter)}>
+        <div className={styles.resultLinks}>
           <div onClick={copyUrlToClipboard}>
             <Text textAlign={'center'} fontWeight={FontWeights.bold} className={styles.shortUrl}>
               {shortUrl}
             </Text>
           </div>
-          <div className={classNames(dFlex, alignItemsCenter, gap0_5, justifyContentCenter)}>
+          <div className={styles.originalLink}>
             <Text textAlign={'center'} type={TextTypes.textHelp}>
               {'Long URL'}
             </Text>

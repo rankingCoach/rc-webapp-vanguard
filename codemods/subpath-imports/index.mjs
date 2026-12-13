@@ -21,6 +21,10 @@ import { projectedSubpath } from './dynamic-imports.mjs';
 import { rewriteVitestMocks } from './mocks.mjs';
 import { reportTsPathAliases, TSCONFIG } from './ts-paths.mjs';
 
+const isRemovedStyleAlias = (specifier) => specifier === '@globalStyles' || specifier === '@globalStyles.module.scss';
+const removedVanguardStyle =
+  'VanguardStyle was removed from the app entry. Move the declarations to component CSS. WordPress keeps a deprecated 27-key subset.';
+
 const STATEMENT = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+'([^']+)';/g;
 
 const specifierNames = (body) =>
@@ -152,7 +156,7 @@ const REMOVED_TYPES = { SelectOnChange: "NonNullable<SelectProps['onValueChange'
 export const createTransform =
   (exportMap, { packageNames = DEFAULT_PACKAGE_NAMES, to = '@rankingcoach/vanguard' } = {}) =>
   (file, text, report) => {
-    if (!packageNames.some((p) => text.includes(p))) return text;
+    if (!text.includes('@globalStyles') && !packageNames.some((p) => text.includes(p))) return text;
     if (TSCONFIG.test(path.basename(file))) {
       reportTsPathAliases(file, text, report, packageNames);
       return text;
@@ -164,7 +168,9 @@ export const createTransform =
       if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
         const spec = node.moduleSpecifier.text;
         const line = lineOf(text, node.getStart(sf));
-        if (isRoot(spec, packageNames)) handleImport(node, line);
+        if (isRemovedStyleAlias(spec))
+          report.skip(file, line, 'removed-utility-styles', `${spec} was removed from Vanguard. Move the declarations to component CSS if this alias points to Vanguard.`);
+        else if (isRoot(spec, packageNames)) handleImport(node, line);
         else if (packageNames.some((p) => spec.startsWith(`${p}/dist/`))) handleDeepImport(node, line, spec);
       } else if (
         ts.isExportDeclaration(node) &&
@@ -263,6 +269,11 @@ export const createTransform =
       for (const el of elements) {
         const imported = (el.propertyName ?? el.name).text;
         const specText = el.getText(sf);
+        if (imported === 'VanguardStyle') {
+          residual.push(specText);
+          report.skip(file, line, 'removed-utility-styles', removedVanguardStyle);
+          continue;
+        }
         const sub = subOf(el);
         if (sub) groups.set(sub, [...(groups.get(sub) ?? []), specText]);
         else {

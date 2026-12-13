@@ -1,6 +1,5 @@
 import { TextIcon } from '@common/TextIcon/TextIcon';
-import { dFlex, dFlexColumn, gap1, justifyContentBetween, pb1, py3 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./BusinessListItemWithConnections.module.scss";
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconSize } from '@vanguard/Icon/Icon';
@@ -33,9 +32,9 @@ export const BusinessListItemWithConnections = (props: BusinessListWithConnectio
 
   return (
     <ComponentContainer data-slot={'business-list-item-with-connections-container'}>
-      <div data-slot={'business-list-item-with-connections'} className={classNames(dFlex, justifyContentBetween, py3)}>
-        <div data-slot={'business-list-item-with-connections-details'} className={classNames(dFlexColumn, gap1)}>
-          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} className={pb1}>
+      <div data-slot={'business-list-item-with-connections'} className={layoutStyles.businessRow}>
+        <div data-slot={'business-list-item-with-connections-details'} className={layoutStyles.details}>
+          <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} className={layoutStyles.businessTitle}>
             {title}
           </Text>
 

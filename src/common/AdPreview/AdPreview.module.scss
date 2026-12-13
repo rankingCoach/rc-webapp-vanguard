@@ -66,3 +66,20 @@ $ad-preview-highlight-color: var(--a2-500);
     color: light-dark(var(--i900, var(--dl-accent)), var(--fn-fg-cta, var(--dl-accent)));
   }
 }
+
+.advertiser-line {
+  display: flex;
+}
+
+
+.display-path {
+  padding-left: 8px;
+}
+
+.call-assets {
+  margin-left: 24px;
+}
+
+.description-block {
+  margin-top: 8px;
+}

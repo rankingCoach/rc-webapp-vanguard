@@ -1,5 +1,4 @@
-import { alignItemsBaseline, dFlex } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./PercentageDisplay.module.scss";
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 
 export type PercentageDisplaySize = 'large' | 'medium' | 'small';
@@ -31,7 +30,7 @@ export const PercentageDisplay = (props: PercentageDisplayProps) => {
   const { percentageType, totalType } = sizeMap[size];
 
   return (
-    <div className={classNames(dFlex, alignItemsBaseline)}>
+    <div className={layoutStyles.percentage}>
       <Text type={percentageType} fontWeight={FontWeights.bold} color={color} translate={false}>
         {percentage}
       </Text>

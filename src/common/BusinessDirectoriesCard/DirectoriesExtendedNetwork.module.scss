@@ -26,3 +26,15 @@ body[data-design-language]:where([data-design-language='shadcn']) .container[rol
     var(--fn-bg-var, var(--dl-surface-variant))
   );
 }
+
+.network {
+  margin-top: 16px;
+}
+
+.network-trigger {
+  display: inline-block;
+}
+
+.network-label {
+  margin-left: 12px;
+}

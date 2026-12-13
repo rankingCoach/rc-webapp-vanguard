@@ -1,6 +1,6 @@
 import './ModalFooter.scss';
 
-import { justifyContentBetween, justifyContentCenter, justifyContentEnd, justifyContentStart } from '@globalStyles';
+import styles from './ModalFooter.module.scss';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { Popover } from '@vanguard/Popover/Popover';
@@ -62,19 +62,19 @@ export const ModalFooter = (props: ModalFooterProps) => {
   let position = '';
   switch (buttonsPosition) {
     case 'start':
-      position = justifyContentStart;
+      position = styles.alignStart;
       break;
     case 'end':
-      position = justifyContentEnd;
+      position = styles.alignEnd;
       break;
     case 'between':
-      position = justifyContentBetween;
+      position = styles.alignBetween;
       break;
     case 'center':
-      position = justifyContentCenter;
+      position = styles.alignCenter;
       break;
     default:
-      position = justifyContentEnd;
+      position = styles.alignEnd;
   }
 
   const positiveIconPlacement = positive?.iconPlacement ?? 'right';

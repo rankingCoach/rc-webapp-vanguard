@@ -68,7 +68,7 @@ export const stylesheetOrder = (entry, overlay = {}, root = ROOT) => {
       if (STYLE.test(spec)) {
         if (spec.startsWith('.')) visit(path.resolve(path.dirname(file), spec));
         else {
-          // Aliased stylesheet (e.g. '@globalStyles.module.scss'): resolve the alias through a .ts twin of the name.
+          // Aliased stylesheet: resolve the alias through a .ts twin of the name.
           // A package stylesheet (e.g. 'cropperjs/src/css/cropper.scss'): Node resolution from the importing file.
           const twin = resolve(spec.replace(STYLE, ''), file);
           let pkg = null;

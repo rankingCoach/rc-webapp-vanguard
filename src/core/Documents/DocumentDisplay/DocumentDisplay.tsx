@@ -1,5 +1,4 @@
 import styles from './DocumentDisplay.module.scss';
-import { px2 } from '@globalStyles';
 import { downloadFile, inspectFileMimeTypeFromURL } from '@helpers/download-helpers';
 import { useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -113,7 +112,7 @@ export const DocumentDisplay = (props: DocumentDisplayProps) => {
           <Text
             type={TextTypes.textCaption}
             color={fileNameInk}
-            className={px2}
+            className={styles.documentName}
             textWrap={'wrap'}
           >
             {fileName}

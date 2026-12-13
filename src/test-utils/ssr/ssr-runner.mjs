@@ -42,8 +42,6 @@ const alias = {
   '@custom-hooks': r('src/custom-hooks'),
   '@styles': r('src/styles'),
   '@test-utils': r('src/test-utils'),
-  '@globalStyles.module.scss': r('src/styles/general.module.scss'),
-  '@globalStyles': r('src/styles/general.module.tsx'),
 };
 const CSS = /\.(s?css|sass|less)(\?.*)?$/;
 const peek = process.env.SSR_PEEK ? JSON.parse(process.env.SSR_PEEK) : [];

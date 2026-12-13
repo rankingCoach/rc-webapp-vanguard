@@ -1,6 +1,5 @@
 import styles from "./AccountInsightItem.module.scss";
 import { InfoIcon } from "@common/InfoIcon/InfoIcon";
-import { dFlex, dFlexColumn, gap0_5 } from "@globalStyles";
 import { classNames } from "@helpers/classNames";
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -40,9 +39,9 @@ export const AccountInsightItem = (props: AccountInsightItemProps) => {
   return (
     <ComponentContainer
       testId={testId}
-      className={classNames(dFlexColumn, gap0_5, isSummaryFigure && styles.summaryFigure)}
+      className={classNames(styles.figure, isSummaryFigure && styles.summaryFigure)}
     >
-      <div className={classNames(dFlex, gap0_5, styles.label)}>
+      <div className={styles.label}>
         <Text fontWeight={titleFontWeight} type={titleType}>
           {text}
         </Text>

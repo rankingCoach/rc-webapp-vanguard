@@ -1,8 +1,6 @@
 // Frozen MUI implementation (HEAD 5d71452) for the own-core differential; do not edit.
 
 import styles from './AutocompleteWithAnchor.module.scss';
-import { p1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { uuidv4 } from '@helpers/generate-uid';
 import { ClickAwayListener } from '@mui/material';
 import { Autocomplete, AutocompleteProps } from '@vanguard/Autocomplete/Autocomplete';
@@ -67,7 +65,7 @@ export const AutocompleteWithAnchorMuiReference = (props: AutocompleteWithAnchor
     <div style={{ cursor: 'pointer' }}>
       <div onClick={handleClick}>{children}</div>
       <PopoverPopper
-        className={classNames(styles.autocompleteContent, p1)}
+        className={styles.autocompleteContent}
         // zIndex from OverlayStackingService so the popover stacks above any
         // modal/drawer it was opened from (overrides the static z-index in the
         // .autocomplete-content class).

@@ -3,3 +3,11 @@
 .carousel {
   padding: $x3 $x8 0;
 }
+
+.preview {
+  align-items: center;
+  flex-direction: column;
+  display: flex;
+  gap: 24px;
+  width: 100%;
+}

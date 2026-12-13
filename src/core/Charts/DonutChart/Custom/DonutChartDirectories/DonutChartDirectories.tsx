@@ -1,5 +1,3 @@
-import { alignItemsCenter, alignItemsEnd, dFlex, dFlexColumn, justifyContentCenter } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { DonutChart, DonutChartProps } from '@vanguard/Charts/DonutChart/DonutChart';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { StatusBadge, StatusBadgeStatus } from '@vanguard/StatusBadge/StatusBadge';
@@ -19,9 +17,9 @@ export const DonutChartDirectories = (props: DonutChartDirectoriesProps) => {
 
   const renderChildrenFn = (index: number, series: number, label?: string) => {
     return (
-      <div className={classNames(dFlex, dFlexColumn, alignItemsCenter)}>
+      <div className={styles.centerLabel}>
         <Text fontWeight={FontWeights.medium}>{label}</Text>
-        <div className={classNames(dFlex, justifyContentCenter, alignItemsEnd)}>
+        <div className={styles.totalRow}>
           <Text fontWeight={FontWeights.bold} type={TextTypes.heading1} translate={false}>
             {series}
           </Text>

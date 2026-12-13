@@ -1,7 +1,6 @@
 import React from 'react';
 import styles from './AdPreviewExtensions.module.scss';
 
-import { alignItemsStart, dFlex, flexWrap, mr0_5, mr1, mt1 } from '@globalStyles';
 
 import { classNames } from '@helpers/classNames';
 import { CallAsset } from '../CallAsset/CallAsset';
@@ -26,19 +25,19 @@ export const CalloutAssets = (props: AssetsProp) => {
   }
 
   return (
-    <div className={classNames(dFlex, flexWrap)}>
+    <div className={styles.callouts}>
       {calloutAssets.map((asset, idx: number) => (
         <React.Fragment key={idx}>
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.medium}
-            className={classNames(mt1, isHighlighted('calloutText', asset.id, highlightedProp, highlightedAssetId))}
+            className={isHighlighted('calloutText', asset.id, highlightedProp, highlightedAssetId)}
           >
             {asset.data?.calloutText ?? ''}
           </Text>
 
           {idx + 1 === calloutAssets.length ? null : (
-            <Text type={TextTypes.textHelp} fontWeight={FontWeights.medium} className={classNames(mt1, mr0_5)}>
+            <Text type={TextTypes.textHelp} fontWeight={FontWeights.medium}>
               .
             </Text>
           )}
@@ -52,8 +51,8 @@ export const LocalAsset = ({ address }: { address?: string }) => {
   if (!address) return null;
 
   return (
-    <div className={classNames(dFlex, alignItemsStart, styles.localSection)}>
-      <Icon className={classNames(mr1, styles.locationIcon)}>{IconNames.location}</Icon>
+    <div className={styles.localSection}>
+      <Icon className={styles.locationIcon}>{IconNames.location}</Icon>
 
       <Text translate={false} type={TextTypes.textHelp} fontWeight={FontWeights.medium}>
         {address}

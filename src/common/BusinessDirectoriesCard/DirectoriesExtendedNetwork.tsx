@@ -4,8 +4,6 @@ import { Popover } from '@vanguard/Popover/Popover';
 import { Render } from '@vanguard/Render/Render';
 import { Text, TextTypes } from '@vanguard/Text/Text';
 import styles from './DirectoriesExtendedNetwork.module.scss';
-import { classNames } from '@helpers/classNames';
-import { dInlineBlock, ml1_5, mt2 } from '@globalStyles';
 import type { NetworkPartners } from './types';
 
 export interface DirectoriesExtendedNetworkProps {
@@ -21,9 +19,9 @@ export const DirectoriesExtendedNetwork = (props: DirectoriesExtendedNetworkProp
   const extraPartners = allPartners.length - partners.length;
 
   return (
-    <ComponentContainer className={mt2}>
+    <ComponentContainer className={styles.network}>
       <Popover wrapChildren={false} message={'This directory shares your profile with a network'}>
-        <div className={classNames(dInlineBlock)}>
+        <div className={styles.networkTrigger}>
           <div
             role={onOpen ? 'button' : undefined}
             tabIndex={onOpen ? 0 : undefined}
@@ -51,7 +49,7 @@ export const DirectoriesExtendedNetwork = (props: DirectoriesExtendedNetworkProp
               </span>
             </Render>
 
-            <span className={ml1_5}>
+            <span className={styles.networkLabel}>
               <Text textTight={true} type={TextTypes.textHelp}>
                 View extended network
               </Text>

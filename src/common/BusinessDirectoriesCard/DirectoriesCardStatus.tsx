@@ -1,6 +1,5 @@
 import styles from './DirectoriesCardStatus.module.scss';
 import { TextIcon } from '@common/TextIcon/TextIcon';
-import { alignItemsCenter, dFlex, dFlexColumn, gap1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonTypes } from '@vanguard/Button/Button';
 import { IconSize } from '@vanguard/Icon/Icon';
@@ -61,7 +60,7 @@ export const DirectoriesCardStatus = (props: DirectoriesCardStatusProps) => {
       // collapsed: when it was submitted, how long publishing usually takes (the expanded part says what it means); no
       // date sentence without a date ("Waiting since at least undefined.")
       return (
-        <div className={isInCard ? styles.noteInCard : classNames(dFlexColumn)}>
+        <div className={isInCard ? styles.noteInCard : styles.pendingNote}>
           {pendingSince && (
             <Text
               color={'--fn-fg-light'}
@@ -92,7 +91,7 @@ export const DirectoriesCardStatus = (props: DirectoriesCardStatusProps) => {
     if (status === 'notListed' || status === 'incomplete') {
       if (publishDelay) {
         return (
-          <div className={isInCard ? styles.noteInCard : classNames(dFlex)}>
+          <div className={isInCard ? styles.noteInCard : styles.statusNote}>
             <Text
               color={'--fn-fg-light'}
               type={TextTypes.textHelp}
@@ -111,7 +110,7 @@ export const DirectoriesCardStatus = (props: DirectoriesCardStatusProps) => {
     if (status === 'noAccess') {
       if (isDuplicateProvider) {
         return (
-          <div className={isInCard ? styles.noteInCard : classNames(dFlex)}>
+          <div className={isInCard ? styles.noteInCard : styles.statusNote}>
             <Text color={'--fn-fg-light'} type={TextTypes.textHelp} textTight={true}>
               {"Listings can't be created because another service provider handles it."}
             </Text>
@@ -120,7 +119,7 @@ export const DirectoriesCardStatus = (props: DirectoriesCardStatusProps) => {
       }
       // collapsed: a short note plus "Details", which opens the card (the reasons and solutions live there)
       return (
-        <div className={isInCard ? styles.noteInCard : classNames(dFlex, gap1, alignItemsCenter)}>
+        <div className={isInCard ? styles.noteInCard : styles.warningNote}>
           <Text color={'--fn-fg-light'} type={TextTypes.textHelp} textTight={true}>
             Problem with publishing.
           </Text>

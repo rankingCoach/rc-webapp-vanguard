@@ -2,6 +2,8 @@
 @import '@styles/interactive-focus';
 
 .container {
+  align-items: center;
+  display: flex;
   cursor: pointer;
   position: relative;
   user-select: none;
@@ -26,4 +28,12 @@
       transition: transform 0.2s ease-in-out;
     }
   }
+}
+
+.start-icon {
+  margin-right: 4px;
+}
+
+.end-icon {
+  margin-left: 4px;
 }

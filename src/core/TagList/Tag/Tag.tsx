@@ -1,6 +1,6 @@
 import './Tag.scss';
 
-import { px1 } from '@globalStyles';
+import styles from './Tag.module.scss';
 import { classNames } from '@helpers/classNames';
 import { parseCssVariable } from '@helpers/css-variables-parser';
 import { dataFlag } from '@helpers/data-attributes';
@@ -84,7 +84,7 @@ export const Tag = (props: TagProps) => {
             {text}
           </Text>
           <Render if={hasInnerElement}>
-            <div data-slot={'tag-content'} className={classNames(px1)}>{innerElement}</div>
+            <div data-slot={'tag-content'} className={styles.content}>{innerElement}</div>
           </Render>
           {hasDeleteBtn && (
             <div

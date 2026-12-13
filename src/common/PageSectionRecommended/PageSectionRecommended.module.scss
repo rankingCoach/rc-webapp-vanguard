@@ -61,6 +61,11 @@
   margin-bottom: $x1_5;
 }
 
+.picture-content {
+  justify-content: center;
+  margin-right: 32px;
+}
+
 .picture {
   margin-right: $x4;
 }
@@ -90,4 +95,20 @@
   @media (max-width: 1024px) {
     margin-top: $x8;
   }
+}
+
+.with-legacy-badge {
+  margin-top: 32px;
+}
+
+.recommended-title {
+  margin-bottom: 16px;
+}
+
+.description-text {
+  padding-bottom: 16px;
+}
+
+.children-content {
+  margin-top: 24px;
 }

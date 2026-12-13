@@ -1,5 +1,4 @@
 import { CardType, StatisticsBoardItemProps } from '@common/StatisticsBoard/StatisticsBoardItem/StatisticsBoardItem';
-import { pb0_5, pb1_5, pl3, pr3, pt0_5, pt3 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { StatusBadge } from '@vanguard/StatusBadge/StatusBadge';
@@ -50,7 +49,7 @@ export const ComingSoonCard = (props: ComingSoonCardProps) => {
   return (
     <ComponentContainer className={classNames(styles.container)}>
       <div className={styles.card}>
-        <div className={classNames(pt3, pl3, pr3)}>
+        <div className={styles.cardContent}>
           <StatusBadge
             hideIcon={true}
             status={'scheduled'}
@@ -61,7 +60,7 @@ export const ComingSoonCard = (props: ComingSoonCardProps) => {
             fontWeight={FontWeights.bold}
             type={TextTypes.text}
             color={'--fn-fg'}
-            className={classNames(styles.text, pb0_5, pt0_5)}
+            className={classNames(styles.text, styles.title)}
           >
             {getComingSoonCardDetails(type).title}
           </Text>
@@ -70,7 +69,7 @@ export const ComingSoonCard = (props: ComingSoonCardProps) => {
             fontWeight={FontWeights.regular}
             type={TextTypes.textHelp}
             color={'--fn-fg-light'}
-            className={classNames(styles.text, pb1_5)}
+            className={classNames(styles.text, styles.description)}
           >
             {getComingSoonCardDetails(type).description}
           </Text>

@@ -1,4 +1,4 @@
-import { mb2 } from '@globalStyles';
+import styles from './AIAssistant.module.scss';
 import { uuidv4 } from '@helpers/generate-uid';
 import { AIAssistantPanel } from '@vanguard/AIAssistant/AIAssistentPanel/AIAssistantPanel';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -111,7 +111,7 @@ export const AIAssistant = (props: AIAssistantProps) => {
    */
   return (
     <ComponentContainer id={id} testId={`${id}_TestID`} className={className} data-slot="ai-assistant">
-      <div className={mb2}>
+      <div className={styles.triggerArea}>
         <Render if={panelStatus === 'closed' && value == ''}>
           <Button
             size={ButtonSizes.extraLarge}

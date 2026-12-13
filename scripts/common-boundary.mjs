@@ -106,8 +106,6 @@ export const DEFAULT_PATHS = {
   '@config/*': ['./config', './config/*'],
   '@custom-hooks/*': ['./src/custom-hooks', './src/custom-hooks/*'],
   '@styles/*': ['./src/styles', './src/styles/*'],
-  '@globalStyles.module.scss': ['./src/styles/general.module.scss'],
-  '@globalStyles': ['./src/styles/general.module.tsx'],
 };
 
 export const pathsOf = (root) => {

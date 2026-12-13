@@ -1,7 +1,7 @@
 import './Gallery.scss';
 
 import { useToggle } from '@custom-hooks/useToggle';
-import { dFlex, dFlexColumn, gap1, mb1 } from '@globalStyles';
+import styles from './Gallery.module.scss';
 import { classNames } from '@helpers/classNames';
 import { downloadZipFile } from '@helpers/download-helpers';
 import { uuidv4 } from '@helpers/generate-uid';
@@ -526,7 +526,7 @@ export const Gallery = (props: Props) => {
             <>
               {Object.keys(mediaItemsErrors).map((errorText, idx) => {
                 return (
-                  <div key={idx} className={classNames(mb1)}>
+                  <div key={idx} className={styles.mediaError}>
                     <Text type={TextTypes.textHelp} replacements={mediaItemsErrors[errorText].replacements}>
                       {errorText}
                     </Text>
@@ -605,7 +605,7 @@ export const Gallery = (props: Props) => {
                 : ''
             }
           >
-            <div data-slot="gallery-item" className={classNames(dFlex, dFlexColumn, gap1)}>
+            <div data-slot="gallery-item" className={styles.mediaItem}>
               <GalleryMediaItem
                 format={placeholderConfig?.format}
                 mediaItem={item}

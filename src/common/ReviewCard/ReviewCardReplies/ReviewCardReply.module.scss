@@ -56,3 +56,16 @@
   padding: $x0_5 0 $x1 $x2;
   margin: $x0_5 0 $x0_5 $x1_5;
 }
+
+.reply-text {
+  align-items: flex-start;
+  display: flex;
+  flex-grow: 1;
+}
+
+.reply-controls {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  padding-left: 40px;
+}

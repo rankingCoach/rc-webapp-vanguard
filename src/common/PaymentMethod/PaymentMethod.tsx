@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, mr1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { CreditCard, CreditCardType } from '@vanguard/CreditCard/CreditCard';
 import { FontWeights, Text } from '@vanguard/Text/Text';
@@ -45,8 +43,8 @@ export const CreditCardComponent = (data: CreditCardDataProps | PayPalDataProps 
         <Text fontWeight={FontWeights.bold} translate={false}>
           XXXX XXXX XXXX {cardNumber.slice(-4)}
         </Text>
-        <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
+        <div className={styles.detailRow}>
+          <Text color={'--fn-fg-light'}>
             Expires on
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false}>
@@ -65,20 +63,20 @@ export const SepaComponent = (data: CreditCardDataProps | PayPalDataProps | Sepa
     <div className={styles.paymentContainer}>
       <SVG src={LogoPaymentSepa} width={58} height={38} />
       <div>
-        <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
+        <div className={styles.detailRow}>
+          <Text color={'--fn-fg-light'}>
             Country
           </Text>
           <Text fontWeight={FontWeights.bold}>{country}</Text>
         </div>
-        <div className={classNames(dFlex)}>
-          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
+        <div className={styles.detailRow}>
+          <Text color={'--fn-fg-light'}>
             Account owner
           </Text>
           <Text fontWeight={FontWeights.bold}>{accountOwner}</Text>
         </div>
         <div>
-          <Text className={classNames(mr1)} color={'--fn-fg-light'}>
+          <Text color={'--fn-fg-light'}>
             Account number or IBAN
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false} textWrap={'no-wrap'}>
@@ -94,7 +92,7 @@ export const PayPalComponent = () => {
   return (
     <div className={styles.paymentContainer}>
       <SVG src={LogoPaymentPayPal} width={84} height={36} />
-      <Text color={'--fn-fg-light'} className={classNames(dFlex, alignItemsCenter)}>
+      <Text color={'--fn-fg-light'} className={styles.paypalNotice}>
         You are using PayPal
       </Text>
     </div>

@@ -30,3 +30,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .image-contain
         background: linear-gradient(180deg, rc_transparent(--fn-fg, 0, var(--dl-fg)) 21.79%, var(--fn-bg-dark, var(--dl-overlay-color)) 126.79%);
     }
 }
+
+.skeleton {
+  margin-right: 16px;
+}

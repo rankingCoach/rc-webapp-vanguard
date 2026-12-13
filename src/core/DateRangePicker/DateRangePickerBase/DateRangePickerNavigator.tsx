@@ -1,13 +1,5 @@
-import {
-  alignItemsCenter,
-  dFlex,
-  dFlexColumn,
-  gap0_5,
-  justifyContentBetween,
-  justifyContentCenter,
-} from '@globalStyles';
+import styles from './DateRangePickerNavigator.module.scss';
 import { formatLegacy, parseLegacy, weekdaysShortEn } from '@helpers/_internal/legacy-date';
-import { classNames } from '@helpers/classNames';
 import { translationService } from '@services/translation.service';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -35,15 +27,15 @@ export const DateRangePickerNavigator = (
     ...weekdays.slice(0, firstDay),
   ]);
 
-  const iconStyles = { padding: 20, alignItemsCenter, justifyContentCenter, height: 40 };
+  const iconStyles = { padding: 20, height: 40 };
   const daysStyles = {
     padding: 'var(--date-range-weekday-padding, 8px)',
     paddingBlock: 'var(--date-range-weekday-padding-block, 8px)',
     height: 'var(--date-range-day-size, 40px)',
   };
   return (
-    <div className={dFlexColumn}>
-      <div style={iconStyles} className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}>
+    <div className={styles.navigator}>
+      <div style={iconStyles} className={styles.headerRow}>
         <Button
           onClick={() => changeShownDate(-1, 'monthOffset')}
           iconColor={'--n700'}
@@ -51,7 +43,7 @@ export const DateRangePickerNavigator = (
           type={ButtonTypes.default}
           size={ButtonSizes.medium}
         />
-        <div className={classNames(dFlex, gap0_5)}>
+        <div className={styles.monthLabel}>
           <Text textTight={true} fontWeight={FontWeights.bold}>
             {month}
           </Text>
@@ -70,12 +62,12 @@ export const DateRangePickerNavigator = (
       <div
         data-slot="date-range-weekdays"
         style={daysStyles}
-        className={classNames(dFlex, justifyContentBetween, alignItemsCenter)}
+        className={styles.headerRow}
       >
         {weekArray.map((day) => {
           return (
             <div
-              className={classNames(dFlex, alignItemsCenter, justifyContentCenter)}
+              className={styles.weekday}
               key={day}
               style={{ width: 'var(--date-range-day-size, 44px)' }}
             >

@@ -1,6 +1,5 @@
 import { ReplyCommentItemForm } from "@common/CommentItem/ReplyCommentItemForm/ReplyCommentItemForm";
-import { alignItemsCenter, dFlex, dFlexRow, gap1, pb2, pl4, pt0_5, pt2 } from "@globalStyles";
-import { classNames } from "@helpers/classNames";
+import layoutStyles from "./CommentItem.module.scss";
 import { Accordion } from "@vanguard/Accordion/Accordion";
 import type { AIAssistantAdjustCallback } from "@vanguard/AIAssistant/AIAssistant";
 import { Avatar } from "@vanguard/Avatar/Avatar";
@@ -177,7 +176,7 @@ export const CommentItem = (props: CommentItemProps) => {
   return (
     <ComponentContainer>
       <>
-        <div className={classNames(dFlexRow, gap1, alignItemsCenter, pt2)}>
+        <div className={layoutStyles.commentHeader}>
           <Render if={isCustomerComment}>
             <Avatar size={"small"} name={comment.from?.name} image={pageProfilePicture} noHover={true} />
           </Render>
@@ -200,10 +199,10 @@ export const CommentItem = (props: CommentItemProps) => {
           </Text>
         </div>
 
-        <Text className={classNames(pl4)}>{comment.message}</Text>
+        <Text className={layoutStyles.message}>{comment.message}</Text>
 
         <ActionsWrapper>
-          <div className={classNames(dFlex, pl4, pt0_5, gap1, pb2)}>
+          <div className={layoutStyles.actions}>
             <Collapse open={!comment.isHidden && replyOptionAvailable && !showForm} orientation={"horizontal"}>
               <Button
                 type={ButtonTypes.default}
@@ -324,7 +323,7 @@ export const CommentItem = (props: CommentItemProps) => {
             accordionId="replyForm"
             disableGutters={true}
             detailsChildren={
-              <div className={classNames(pl4, pb2, pt0_5)}>
+              <div className={layoutStyles.replyForm}>
                 <ReplyCommentItemForm
                   comment={comment}
                   services={services}
@@ -345,7 +344,7 @@ export const CommentItem = (props: CommentItemProps) => {
       </>
 
       <Render if={!!repliesCount && showReplies}>
-        <div className={classNames(pl4)}>
+        <div className={layoutStyles.replies}>
           {firstReply && (
             <CommentItem
               {...sharedProps}

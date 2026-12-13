@@ -5,7 +5,6 @@ import {
 } from '@common/LocationServiceAreasList/LocationServiceAreasList';
 import { OpeningTimes } from '@common/OpeningTimes/OpeningTimes';
 import { DiffMethod, useGetTextDifferences } from '@custom-hooks/use-get-text-differences';
-import { dFlex, dFlexColumn, gap2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { mergeOvernightIntervalPairs } from '@helpers/opening-hours';
 import { hostWritingStyle, translationService } from '@services/translation.service';
@@ -651,7 +650,7 @@ export const Discrepancy = <TServiceAreas extends LocationServiceAreas = Locatio
     <ComponentContainer>
       {discrepancyOptions.map((discrepancyOption, index) => {
         return (
-          <div className={classNames(dFlex, dFlexColumn, gap2)} key={index}>
+          <div className={styles.difference} key={index}>
             <div className={classNames(styles.headerMiddleLineHorizontal)}>
               <div className={classNames(styles.headerMiddleButton)}>
                 <Text

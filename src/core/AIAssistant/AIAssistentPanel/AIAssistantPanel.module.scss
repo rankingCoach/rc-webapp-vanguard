@@ -136,3 +136,29 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     fill: var(--a1500, var(--dl-data-alt));
   }
 }
+
+.menu-row {
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row;
+  display: flex;
+  width: 100%;
+}
+
+.brand {
+  flex-direction: row;
+  display: flex;
+}
+
+.command-input {
+  margin-bottom: 8px;
+}
+
+.submit-command {
+  margin-right: 16px;
+  cursor: pointer;
+}
+
+.tone-menu {
+  position: relative;
+}

@@ -1,7 +1,6 @@
 // Frozen MUI implementation (HEAD 4aa4c92) for the own-core differential; do not edit.
 
 import styles from './DocumentDisplay.module.scss';
-import { px2 } from '@globalStyles';
 import { downloadFile, inspectFileMimeTypeFromURL } from '@helpers/download-helpers';
 import { Collapse } from '@mui/material';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
@@ -108,7 +107,7 @@ export const DocumentDisplayMuiReference = (props: DocumentDisplayProps) => {
 
       <Collapse in={!!fileName}>
         <div style={{ maxWidth: width }}>
-          <Text type={TextTypes.textCaption} color={'--n500'} className={px2} textWrap={'wrap'}>
+          <Text type={TextTypes.textCaption} color={'--n500'} className={styles.documentName} textWrap={'wrap'}>
             {fileName}
           </Text>
         </div>

@@ -1,6 +1,6 @@
 import './GalleryFeedbackModal.scss';
 
-import { alignItemsCenter, dFlex, dFlexColumn, justifyContentCenter, mb3, mr2 } from '@globalStyles';
+import styles from './GalleryFeedbackModal.module.scss';
 import { classNames } from '@helpers/classNames';
 import { Icon, IconSize } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -39,10 +39,10 @@ export const GalleryFeedbackModal = (props: Props) => {
     <Modal {...props} className="GalleryFeedbackModal">
       <ModalHeader closeFn={close} hideCloseButtonOnMobile={false} />
       <ModalBody>
-        <div data-slot="gallery-feedback-modal-body" className={classNames(dFlexColumn, alignItemsCenter, 'gallery-feedback-modal-body')}>
+        <div data-slot="gallery-feedback-modal-body" className={classNames(styles.body, 'gallery-feedback-modal-body')}>
           {validMediaItemsCount > 0 ? (
-            <div data-slot="gallery-feedback-modal-success" className={classNames(dFlex, mb3, justifyContentCenter, alignItemsCenter)}>
-              <Icon className={mr2} hasCircle={true} type={IconSize.small} color={'--s500'}>
+            <div data-slot="gallery-feedback-modal-success" className={styles.success}>
+              <Icon className={styles.successIcon} hasCircle={true} type={IconSize.small} color={'--s500'}>
                 {IconNames.check}
               </Icon>
               <Text replacements={{ imagesCount: validMediaItemsCount }}>

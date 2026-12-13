@@ -1,5 +1,4 @@
 import { dataFlag } from '@helpers/data-attributes';
-import { alignItemsCenter, dFlex, gap1, ml1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute, useIsDefaultVanguardLook } from '@helpers/is-design-language';
 import { Avatar } from '@vanguard/Avatar/Avatar';
@@ -151,7 +150,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
 
     if (tabIcons.length > 1) {
       return (
-        <div data-testid={testId} className={classNames(dFlex, alignItemsCenter, styles.tabsDirectoryIcons)}>
+        <div data-testid={testId} className={styles.tabsDirectoryIcons}>
           {tabIcons.map((icon, iconIndex) => (
             <div key={iconIndex} className={classNames(styles.tabsDirectoryIcon)}>
               <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={icon} name={icon} />
@@ -161,7 +160,6 @@ export const Tab = (props: TabProps & InternalTabProps) => {
             <div>
               <Text
                 data-tab-label=""
-                className={classNames(ml1)}
                 color={labelColor}
                 translate={translateLabel}
                 {...selectedLabelStyle}
@@ -188,7 +186,7 @@ export const Tab = (props: TabProps & InternalTabProps) => {
 
     if (tabIcons.length === 1) {
       return (
-        <div data-testid={testId} className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div data-testid={testId} className={styles.iconLabel}>
           <Avatar noHover={true} size={iconSize === 'small' ? 'xs' : 'small'} icon={tabIcons[0]} />
           {typeof label === 'string' ? (
             <Text data-tab-label="" color={labelColor} translate={translateLabel} {...selectedLabelStyle}>

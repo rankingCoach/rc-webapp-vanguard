@@ -1,4 +1,3 @@
-import { dFlexColumn } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { ActionCardActionProps } from '@vanguard/ActionCard/ActionCardActions/ActionCardAction/ActionCardAction';
 import { ActionCardActions } from '@vanguard/ActionCard/ActionCardActions/ActionCardActions';
@@ -28,7 +27,7 @@ export const ActionCard = (props: ActionCardProps) => {
       ref={innerRef}
       data-testid={'ActionCardTestId'}
       id={id}
-      className={classNames(dFlexColumn, styles.card, transparent ? styles.transparent : '')}
+      className={classNames(styles.card, transparent ? styles.transparent : '')}
     >
       <div data-slot={'action-card-content'} className={classNames(styles.cardBody)} style={cardBodyStyle}>
         {children}

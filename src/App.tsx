@@ -1,6 +1,6 @@
 import './App.css';
 
-import { alignItemsCenter, dFlex, gap1, justifyContentCenter, mb3 } from '@globalStyles';
+import layoutStyles from "./App.module.scss";
 import { AIOrb, AIOrbSize, AIOrbStatus } from '@vanguard/AIOrb/AIOrb.tsx';
 import { Button, ButtonTypes } from '@vanguard/Button/Button.tsx';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer.tsx';
@@ -22,7 +22,6 @@ import { TagType } from '@vanguard/TagList/Tag/TagType.enum';
 import { TagList } from '@vanguard/TagList/TagList.tsx';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text.tsx';
 import { TogglerWithText, TogglerWithTextProps } from '@vanguard/TogglerWithText/TogglerWithText.tsx';
-import classNames from 'classnames';
 import React, { useState } from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -34,7 +33,7 @@ import { MainStore, MainStorePersistor } from './main.store';
 const ToggleWithNodeRender = (props: TogglerWithTextProps): React.ReactElement => {
     const left = (): React.ReactElement => {
       return (
-        <div className={classNames(dFlex, alignItemsCenter, gap1)}>
+        <div className={layoutStyles.annualOption}>
           <Text>Annual</Text>
           <Text color={'var(--a3500, var(--dl-accent))'} type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
             Save 33%
@@ -173,7 +172,7 @@ export const App = () => {
 
           <AIOrb
             state={isGenerating ? AIOrbStatus.Thinking : AIOrbStatus.Waiting}
-            className={classNames(mb3)}
+            className={layoutStyles.formOrb}
             size={AIOrbSize.Large}
           />
 
@@ -185,7 +184,7 @@ export const App = () => {
           </ComponentContainer>
 
           <ComponentContainer style={{ height: '80px', width: '800px', boxSizing: 'content-box' }}>
-            <div className={classNames(dFlex, alignItemsCenter, justifyContentCenter)} style={{ height: '70px' }}>
+            <div className={layoutStyles.welcomeTransition} style={{ height: '70px' }}>
               <SlideTransition
                 waitBetweenComponents={TEXT_WELCOME_ANIMATION_WAIT_BETWEEN_COMPONENTS}
                 duration={TEXT_WELCOME_ANIMATION_ANIMATION_DURATION}

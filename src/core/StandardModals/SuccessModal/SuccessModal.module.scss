@@ -1,2 +1,9 @@
+.message {
+  flex-direction: column;
+  display: flex;
+  padding-bottom: 32px;
+}
 
-
+.centered-message {
+  align-items: center;
+}

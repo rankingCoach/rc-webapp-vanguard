@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, dFlexRow, gap3, justifyContentCenter } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Input } from '@vanguard/Input/Input';
 import { Slider } from '@vanguard/Slider/Slider';
@@ -38,7 +36,7 @@ export const AgeSlider = (props: AgeSliderProps) => {
     }
   };
   return (
-    <ComponentContainer data-slot={'age-slider'} className={classNames(dFlex, dFlexRow, alignItemsCenter, justifyContentCenter, gap3)}>
+    <ComponentContainer data-slot={'age-slider'} className={styles.ageFields}>
       <Input className={styles.input} type={'text'} value={range[0]} onValueChange={handleMinAgeChange} required={true} />
       <Slider onValueChange={handleChange} type={'primary'} value={range} min={minAge} max={maxAge} />
       <Input

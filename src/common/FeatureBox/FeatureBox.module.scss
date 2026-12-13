@@ -3,19 +3,84 @@
 
 
 .feature {
+  padding-right: 24px;
+  padding-left: 24px;
   width: ($x9 * 8) + $x1;
   max-width: 100%;
 }
 
 .featureBoxAnimationContainer {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  display: flex;
+  gap: 16px;
+  padding-right: 24px;
+  padding-left: 24px;
   max-width: 100%;
 }
 
 .upsellButton {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
   text-transform: capitalize;
   @include media('<=tablet') {
     width: 572px;
     margin: auto;
   }
+}
+
+.root-layout {
+  justify-content: center;
+  display: flex;
+  gap: 48px;
+}
+
+.narrow-layout {
+  flex-direction: column;
+  display: flex;
+  padding: 24px;
+  @media (max-width: 1024px) {
+    align-items: center;
+    gap: 72px;
+  }
+}
+
+.alternate-layout {
+  flex-direction: row-reverse;
+  display: flex;
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    display: flex;
+  }
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.subtitle {
+  padding-top: 8px;
+}
+
+.features {
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.narrow-action {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+
+.animation-frame {
+  position: relative;
+}
+
+.media-action {
+  width: 100%;
 }

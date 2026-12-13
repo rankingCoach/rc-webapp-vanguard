@@ -3286,7 +3286,7 @@ const SLOTS: Slot[] = [
         contains: [
           'className={styles.InfoBoxComponent}',
           "data-slot={'info-box-body'} className={styles.body}>",
-          '<div className={classNames(styles.description, !!title ? mt1 : undefined)}>',
+          '<div className={classNames(styles.description, !!title ? styles.descriptionWithTitle : undefined)}>',
           '<InfoBoxBody description={description} replacements={replacements} links={links} />',
         ],
       },

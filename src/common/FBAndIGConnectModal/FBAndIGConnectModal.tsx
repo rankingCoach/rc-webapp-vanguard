@@ -4,8 +4,6 @@ import { ModalBody } from '@vanguard/Modal/ModalBody/ModalBody';
 import { ModalFooter } from '@vanguard/Modal/ModalFooter/ModalFooter';
 import { ModalHeader } from '@vanguard/Modal/Modalheader/ModalHeader';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
-import { classNames } from "@helpers/classNames";
-import { alignItemsCenter, dFlex, gap2, justifyContentCenter, pt4, w100 } from "@globalStyles";
 import styles from "./FBAndIGConnectModal.module.scss";
 
 export type FBAnsIGConnectModalProps = {
@@ -34,7 +32,7 @@ export const FBAnsIGConnectModal = (props: FBAnsIGConnectModalProps) => {
               : "To connect your Instagram, it must be linked to your Facebook page(%FBConnectedPage%).If everything is in order, we only require a few more permissions."}
           </Text>
 
-          <div className={classNames(dFlex, w100, alignItemsCenter, justifyContentCenter, gap2, pt4)}>
+          <div className={styles.illustrationRow}>
             {illustrationSrc && <img src={illustrationSrc} width={32} height={32} alt="" />}
             <Text type={TextTypes.textHelp}>More steps will follow to finish this process.</Text>
           </div>

@@ -34,3 +34,9 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     background: var(--fn-bg-surface, var(--dl-surface));
   }
 }
+
+.difference {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

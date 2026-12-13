@@ -1,7 +1,6 @@
 import { TextIcon } from '@common/TextIcon/TextIcon';
 import { breakpoints } from '@config/breakpoints';
 import { useWindowResize } from '@custom-hooks/use-window.resize';
-import { dFlex, gap1, mt2 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { Button, ButtonSizes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -73,7 +72,7 @@ export const DashboardStepperCard = (props: DashboardStepperCardProps) => {
 
   return (
     <animated.div style={backgroundProps} className={classNames(styles.container)}>
-      <div className={classNames(dFlex, gap1)}>
+      <div className={styles.steps}>
         {steps.map((item) => (
           <div
             key={item.id}
@@ -102,9 +101,9 @@ export const DashboardStepperCard = (props: DashboardStepperCardProps) => {
             <Text type={TextTypes.textHelp}>{step.description}</Text>
           </Render>
 
-          <div className={dFlex}>
+          <div className={styles.stepActions}>
             <Render if={!step.isLoading && !step.hideCTA}>
-              <Button size={ButtonSizes.extraLarge} onClick={step.onClick} className={mt2}>
+              <Button size={ButtonSizes.extraLarge} onClick={step.onClick} className={styles.stepAction}>
                 {step.buttonText}
               </Button>
             </Render>

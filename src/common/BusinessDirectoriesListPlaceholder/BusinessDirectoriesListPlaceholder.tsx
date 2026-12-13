@@ -4,19 +4,6 @@ import { Skeleton, SkeletonTypes } from '@vanguard/Skeleton/Skeleton';
 import React from 'react';
 import styles from './BusinessDirectoriesListPlaceHolder.module.scss';
 
-import {
-  dFlex,
-  mr1,
-  dFlexColumn,
-  alignItemsCenter,
-  gap3,
-  justifyContentBetween,
-  w100,
-  dFlexTabletColumn,
-  mt1,
-  mb2,
-  mb3,
-} from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
 
@@ -110,10 +97,10 @@ export const BusinessDirectoriesListPlaceholder = (props: BusinessDirectoriesLis
         <Skeleton
           type={SkeletonTypes.fill}
           style={{ height: 12, width: 101.1, borderRadius: 10 }}
-          className={mb3}
+          className={styles.sectionTitle}
           color={'dark'}
         />
-        <div className={classNames(gap3, w100, dFlex, dFlexTabletColumn)}>
+        <div className={styles.sectionCards}>
           <BDBigCardPlaceholder />
           <BDBigCardPlaceholder />
         </div>
@@ -123,10 +110,10 @@ export const BusinessDirectoriesListPlaceholder = (props: BusinessDirectoriesLis
         <Skeleton
           type={SkeletonTypes.fill}
           style={{ height: 12, width: 167.8, borderRadius: 10, marginTop: 29 }}
-          className={mb3}
+          className={styles.sectionTitle}
           color={'dark'}
         />
-        <div className={classNames(gap3, w100, dFlex, dFlexTabletColumn)}>
+        <div className={styles.sectionCards}>
           <BDSmallCardPlaceholder />
           <BDSmallCardPlaceholder />
         </div>
@@ -138,11 +125,11 @@ export const BusinessDirectoriesListPlaceholder = (props: BusinessDirectoriesLis
 const BDSmallCardPlaceholder = () => {
   return (
     <ComponentContainer className={classNames(styles.card)}>
-      <div className={classNames(dFlex, alignItemsCenter)}>
+      <div className={styles.placeholderHeaderRow}>
         <Skeleton type={SkeletonTypes.circle} style={{ height: 56, width: 56, marginRight: 18 }} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 125.6, borderRadius: 10 }} />
       </div>
-      <div className={classNames(dFlex, alignItemsCenter, justifyContentBetween)}>
+      <div className={styles.cardFooter}>
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 99.1, borderRadius: 10, marginLeft: 8 }} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 24.3, width: 79.2, borderRadius: 12 }} />
       </div>
@@ -153,11 +140,11 @@ const BDSmallCardPlaceholder = () => {
 const BDBigCardPlaceholder = () => {
   return (
     <ComponentContainer className={classNames(styles.card, styles.bigCard)}>
-      <div className={classNames(dFlex, alignItemsCenter)} style={{ marginBottom: 23 }}>
+      <div className={styles.placeholderHeaderRow} style={{ marginBottom: 23 }}>
         <Skeleton type={SkeletonTypes.circle} style={{ height: 48, width: 48, marginRight: 18 }} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 100.5, borderRadius: 10 }} />
       </div>
-      <div className={classNames(dFlex, alignItemsCenter, justifyContentBetween)}>
+      <div className={styles.cardFooter}>
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 155.2, borderRadius: 10, marginLeft: 8 }} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 24.3, width: 79.2, borderRadius: 12 }} />
       </div>
@@ -171,19 +158,19 @@ const BDBigCardPlaceholder = () => {
 
 const BDFiltersPlaceholder = () => {
   return (
-    <ComponentContainer className={dFlexColumn}>
+    <ComponentContainer className={styles.details}>
       <Skeleton
         type={SkeletonTypes.fill}
         style={{ height: 12, width: 110, borderRadius: 10 }}
-        className={classNames(mb2, mt1)}
+        className={styles.detailsTitle}
         color={'dark'}
       />
-      <div className={classNames(dFlex, alignItemsCenter)} style={{ marginBottom: 69 }}>
-        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={mr1} />
+      <div className={styles.detailRow} style={{ marginBottom: 69 }}>
+        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={styles.detailIcon} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 84.3, borderRadius: 10, marginRight: 23.4 }} />
-        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={mr1} />
+        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={styles.detailIcon} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 65.5, borderRadius: 10, marginRight: 23.4 }} />
-        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={mr1} />
+        <Skeleton type={SkeletonTypes.fill} style={{ height: 19.6, width: 19.3, borderRadius: 4 }} className={styles.detailIcon} />
         <Skeleton type={SkeletonTypes.fill} style={{ height: 12, width: 93.4, borderRadius: 10 }} />
       </div>
     </ComponentContainer>

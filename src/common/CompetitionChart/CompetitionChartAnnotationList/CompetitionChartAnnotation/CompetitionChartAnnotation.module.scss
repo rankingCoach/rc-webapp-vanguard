@@ -235,3 +235,15 @@
   }
 }
 
+.title-start {
+  align-items: flex-start;
+}
+
+.title-center {
+  align-items: center;
+}
+
+.score {
+  display: flex;
+  gap: 8px;
+}

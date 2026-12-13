@@ -1,0 +1,14 @@
+.author {
+  display: flex;
+}
+
+.summary {
+  justify-content: center;
+  flex-direction: column;
+  display: flex;
+}
+
+.scores {
+  display: flex;
+  flex-wrap: wrap;
+}

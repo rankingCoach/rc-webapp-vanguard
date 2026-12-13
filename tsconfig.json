@@ -74,12 +74,6 @@
       "@styles/*": [
         "./src/styles",
         "./src/styles/*"
-      ],
-      "@globalStyles.module.scss": [
-        "./src/styles/general.module.scss"
-      ],
-      "@globalStyles": [
-        "./src/styles/general.module.tsx"
       ]
     },
     "allowSyntheticDefaultImports": true

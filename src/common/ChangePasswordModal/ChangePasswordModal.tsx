@@ -1,6 +1,5 @@
 import { useFormConfig } from '@custom-hooks/useFormConfig';
-import { cursorPointer, mr2, pb1, pb2, pb4, pt2, pt3, px4, textAlignCenter } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import layoutStyles from "./ChangePasswordModal.module.scss";
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Form, FormStatus } from '@vanguard/Form/Form';
@@ -63,7 +62,7 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
   const getEndAdornmentForPassword = () => {
     return (
       <Icon
-        className={classNames(cursorPointer, mr2)}
+        className={layoutStyles.visibilityIcon}
         color={passwordShown ? 'var(--fn-fg-lightest)' : 'var(--fn-fg)'}
         type={IconSize.small}
         onClick={() => {
@@ -78,7 +77,7 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
   const getEndAdornmentForConfirmPassword = () => {
     return (
       <Icon
-        className={classNames(cursorPointer, mr2)}
+        className={layoutStyles.visibilityIcon}
         color={confirmPasswordShown ? 'var(--fn-fg-lightest)' : 'var(--fn-fg)'}
         type={IconSize.small}
         onClick={() => {
@@ -92,8 +91,8 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
   return (
     <ComponentContainer>
       <Modal modalPosition={'center'} fullscreen={false} width={'464px'} animation={'grow'}>
-        <div className={classNames(px4, pb2)}>
-          <div className={classNames(pt3, pb2)}>
+        <div className={layoutStyles.intro}>
+          <div className={layoutStyles.title}>
             <Text type={TextTypes.heading4} textAlign={'center'} fontWeight={FontWeights.bold}>
               Add a new password
             </Text>
@@ -102,12 +101,12 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
             The password for the <b>%email%</b> account has expired. Add a new password to access your offer.
           </Text>
         </div>
-        <div className={classNames(px4)}>
+        <div className={layoutStyles.fields}>
           <Form config={formConfig} onChange={formChange}>
             <Input
               id={'password'}
               formconfig={formConfig.password}
-              className={pb1}
+              className={layoutStyles.firstPassword}
               type={passwordShown ? 'text' : 'password'}
               label={'New password'}
               labelType={'floating'}
@@ -137,7 +136,7 @@ export const ChangePasswordModal = (props: ChangePasswordModalProps) => {
             {errorMessage}
           </Text>
         </div>
-        <div className={classNames(textAlignCenter, pt2, pb4)}>
+        <div className={layoutStyles.submit}>
           <Button
             size={ButtonSizes.extraLarge}
             type={ButtonTypes.primary}

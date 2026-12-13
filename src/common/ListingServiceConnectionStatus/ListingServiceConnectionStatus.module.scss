@@ -16,3 +16,24 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     border: 1px solid var(--fn-brd-gl, var(--listing-connection-line));
   }
 }
+
+.connection {
+  align-items: center;
+  justify-content: space-between;
+  display: flex;
+}
+
+.account {
+  align-items: center;
+  display: flex;
+  padding-bottom: 16px;
+}
+
+.account-details {
+  padding-left: 16px;
+}
+
+.status {
+  align-items: center;
+  display: flex;
+}

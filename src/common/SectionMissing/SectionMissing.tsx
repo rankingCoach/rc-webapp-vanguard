@@ -2,7 +2,6 @@ import './SectionMissing.scss';
 
 import { EmptyStateBlock } from '@common/EmptyStateBlock/EmptyStateBlock';
 import { PermissionNotice } from '@common/PermissionNotice/PermissionNotice';
-import { mb3, mt3 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { translationService } from '@services/translation.service';
@@ -100,7 +99,6 @@ export const SectionMissing = (props: SectionMissingProps) => {
         type={TextTypes.textIntro}
         color="var(--w900, var(--section-missing-heading-ink, inherit))"
         fontWeight={FontWeights.medium}
-        className={mb3}
       >
         {title}
       </Text>
@@ -123,7 +121,7 @@ export const SectionMissing = (props: SectionMissingProps) => {
       ) : (
         <Button
           testId={testId ? `${testId}-button` : undefined}
-          className={classNames(mt3)}
+          className={styles.sectionAction}
           type={buttonType}
           size={buttonSize}
           rounded={buttonRounded}

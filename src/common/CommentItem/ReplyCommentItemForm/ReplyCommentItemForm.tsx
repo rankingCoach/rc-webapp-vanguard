@@ -7,8 +7,6 @@ import {
   CommentItemSourceType,
 } from "@common/CommentItem/CommentItem.types";
 import { Validations } from "@config/validations";
-import { dFlex, flexGrow1, gap1, justifyContentBetween, mb1, mb2, mt2 } from "@globalStyles";
-import { classNames } from "@helpers/classNames";
 import { AIAssistant, type AIAssistantAdjustCallback } from "@vanguard/AIAssistant/AIAssistant";
 import { Avatar } from "@vanguard/Avatar/Avatar";
 import { Button, ButtonSizes, ButtonTypes } from "@vanguard/Button/Button";
@@ -118,12 +116,12 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
   const ID = "TEXTAREA_" + (mostRecent ? "MOST_RECENT_" : "") + comment?.externalId;
   return (
     <ComponentContainer className={styles.container}>
-      <div className={classNames(dFlex, gap1)}>
+      <div className={styles.replyEditor}>
         <Avatar size={"small"} name={customerName} image={customerLogo} noHover={true} />
 
-        <div className={classNames(flexGrow1)}>
-          <div className={mb2}>
-            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={classNames(mb1)}>
+        <div className={styles.replyContent}>
+          <div className={styles.replyHeader}>
+            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
               {customerName}
             </Text>
 
@@ -153,7 +151,7 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
             </Render>
 
             <Render if={!canGenerateReply}>
-              <div className={mb2}>
+              <div className={styles.replyInput}>
                 <Textarea
                   id={"TEXTAREA_" + (mostRecent ? "MOST_RECENT_" : "") + comment?.externalId}
                   value={text}
@@ -166,7 +164,7 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
             </Render>
           </div>
 
-          <div className={classNames(dFlex, justifyContentBetween, mt2)}>
+          <div className={styles.replyActions}>
             <Button size={ButtonSizes.extraLarge}
               isLoading={isAddingReply}
               disabled={disableReplyButton || isAddingReply || !onReply}

@@ -1,4 +1,3 @@
-import { dFlex, gap1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { MediaItemFile } from '@vanguard/Gallery/Gallery/Gallery';
 import { GalleryMediaItem, GalleryMediaItemAction } from '@vanguard/Gallery/Gallery/GalleryMediaItem/GalleryMediaItem';
@@ -38,7 +37,7 @@ export const GallerySummary = (props: GallerySummaryProps) => {
   ];
 
   return (
-    <div data-slot={'gallery-summary'} className={classNames(styles.gallerySummaryContainer, dFlex, gap1)}>
+    <div data-slot={'gallery-summary'} className={styles.gallerySummaryContainer}>
       {visibleItems.map((item, index) => (
         <div
           data-slot={'gallery-summary-item'}

@@ -22,3 +22,16 @@ body[data-design-language]:where([data-design-language='shadcn']) .bodyPlacehold
     border-radius: 0;
   }
 }
+
+.summary-row {
+  display: flex;
+  margin-top: 16px;
+}
+
+.summary-card {
+  margin-right: 16px;
+}
+
+.details-card {
+  margin-top: 16px;
+}

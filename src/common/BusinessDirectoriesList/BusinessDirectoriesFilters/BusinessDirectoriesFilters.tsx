@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, dFlexColumn, flexWrap, gap0_5, gap3, mb1, mb6 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -62,20 +60,20 @@ export function BusinessDirectoriesFilters({
   }
 
   return (
-    <ComponentContainer className={classNames(dFlexColumn, mb6)}>
-      <div className={mb1}>
+    <ComponentContainer className={styles.classicFilters}>
+      <div className={styles.filterHeading}>
         <Text textTight fontWeight={FontWeights.medium} replacements={{ directories_count: directoriesCount }}>
           Filter %directories_count% listings
         </Text>
       </div>
-      <div className={classNames(dFlex, flexWrap, gap3)}>
+      <div className={styles.filterOptions}>
         {available.map(({ key, title, count, checked }) => (
           <CheckBox
             key={key}
             checked={checked}
             onCheckedChange={(next) => onFilterToggle?.(key, next)}
             label={
-              <div className={classNames(dFlex, alignItemsCenter, gap0_5)}>
+              <div className={styles.filterLabel}>
                 <Text color="--fn-fg-light" textTight>
                   {title}
                 </Text>

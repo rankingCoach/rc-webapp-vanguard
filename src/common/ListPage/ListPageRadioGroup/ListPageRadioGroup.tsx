@@ -2,8 +2,6 @@ import styles from './ListPageRadioGroup.module.scss';
 import type { ListPageListBinding } from '@common/ListPage/ListPage';
 import { ListPageRadioFilter, ListPageRadioFilterOption } from '@common/ListPage/ListPageFilters/ListPageRadioFilter';
 import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
-import { mt2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { RadioData } from '@vanguard/RadioButton/RadioButton';
 import { RadioButtonGroup } from '@vanguard/RadioButtonGroup/RadioButtonGroup';
 import { Render } from '@vanguard/Render/Render';
@@ -90,7 +88,7 @@ export const ListPageRadioGroup = <ValueType,>(props: ListPageRadioGroupProps<Va
 
   return (
     <Render if={!filter.hidden}>
-      <div className={classNames(styles.radioGroupContainer, mt2)}>
+      <div className={styles.radioGroupContainer}>
         <RadioButtonGroup<ValueType | typeof noSelection>
           name={filter.queryParam}
           groupLabel={filter.name}

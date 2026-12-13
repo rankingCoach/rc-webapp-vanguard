@@ -1,4 +1,3 @@
-import { mb1, mt1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -61,7 +60,6 @@ export const List = (props: ListProps) => {
     <ComponentContainer data-slot="list" className={flexBasis ? styles.flexBasis : ''}>
       {typeof headerNote === 'string' ? (
         <Text
-          className={classNames(mt1)}
           testId="headerNote"
           color={'var(--n500, var(--list-note-ink))'}
           type={TextTypes.textHelp}
@@ -73,7 +71,7 @@ export const List = (props: ListProps) => {
         headerNote
       )}
       {typeof title === 'string' ? (
-        <Text className={classNames(mb1)} testId="title" type={TextTypes.text} fontWeight={FontWeights.bold}>
+        <Text testId="title" type={TextTypes.text} fontWeight={FontWeights.bold}>
           {title}
         </Text>
       ) : (
@@ -110,7 +108,6 @@ export const List = (props: ListProps) => {
       {typeof footerNote === 'string' ? (
         <i>
           <Text
-            className={classNames(mt1)}
             testId="footerNote"
             color={'var(--n500, var(--list-note-ink))'}
             type={TextTypes.textCaption}

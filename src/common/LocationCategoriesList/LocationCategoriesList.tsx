@@ -1,6 +1,4 @@
 import styles from './LocationCategoriesList.module.scss';
-import { alignItemsCenter, dFlex, flexWrap, gap1, mt1 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
 import { TagProps, TagType } from '@vanguard/TagList';
@@ -25,7 +23,7 @@ export const LocationCategoriesList = (props: LocationCategoriesListProps) => {
   return (
     <ComponentContainer data-slot={'location-categories-list'}>
       <Render if={!!categories.primary}>
-        <div className={classNames(dFlex, gap1, alignItemsCenter, flexWrap)}>
+        <div className={styles.primaryCategory}>
           <TagList
             className={'primary-container'}
             tags={[
@@ -42,7 +40,7 @@ export const LocationCategoriesList = (props: LocationCategoriesListProps) => {
 
       <Render if={(categories.elements?.length ?? 0) > 1}>
         <TagList
-          className={mt1}
+          className={styles.additionalCategories}
           tags={categories.elements?.reduce((tags: TagProps[], element, index) => {
             if (index !== 0) {
               tags.push({

@@ -1,5 +1,4 @@
 import styles from './LocationServiceAreasList.module.scss';
-import { mt1 } from '@globalStyles';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Render } from '@vanguard/Render/Render';
 import { TagProps, TagType } from '@vanguard/TagList';
@@ -41,7 +40,7 @@ export const LocationServiceAreasList = (props: LocationServiceAreasListProps) =
   return (
     <ComponentContainer data-slot={'location-service-areas-list'}>
       <Render if={!!listOfTags.length}>
-        <TagList className={mt1} tags={listOfTags} />
+        <TagList className={styles.serviceAreas} tags={listOfTags} />
       </Render>
     </ComponentContainer>
   );

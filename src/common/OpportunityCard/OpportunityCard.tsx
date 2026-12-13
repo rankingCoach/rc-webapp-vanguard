@@ -1,6 +1,4 @@
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
-import { alignItemsCenter, alignItemsStart, dFlex, justifyContentBetween } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Icon } from '@vanguard/Icon/Icon';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -26,14 +24,14 @@ export const OpportunityCard = (props: OpportunityCardProps) => {
       <img data-slot={'opportunity-card-image'} src={SvgIcon} height={175} width={300} alt={''} />
 
       <div data-slot={'opportunity-card-content'} className={styles.textBox}>
-        <div data-slot={'opportunity-card-header'} className={classNames(dFlex, alignItemsCenter, justifyContentBetween)}>
+        <div data-slot={'opportunity-card-header'} className={styles.header}>
           <Text>{title}</Text>
           <Icon className={styles.arrow}>{IconNames.arrowRight}</Icon>
         </div>
         <Render if={!!subtitle}>
           {Array.isArray(subtitle) ? (
             subtitle.map((text, index) => (
-              <div data-slot={'opportunity-card-subtitle'} key={index} className={classNames(dFlex, alignItemsStart, justifyContentBetween)}>
+              <div data-slot={'opportunity-card-subtitle'} key={index} className={styles.subtitle}>
                 <Text type={TextTypes.textHelp}>{text}</Text>
                 <Icon>{IconNames.arrowRight}</Icon>
               </div>

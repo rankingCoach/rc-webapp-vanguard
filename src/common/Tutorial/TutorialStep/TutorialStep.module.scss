@@ -1,2 +1,40 @@
+.tutorial-content {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  display: flex;
+  gap: 32px;
+}
 
+.step-content {
+  padding-top: 32px;
+  padding-bottom: 64px;
+}
 
+.secondary-description {
+  padding-top: 24px;
+}
+
+.details {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  display: flex;
+  gap: 24px;
+}
+
+.step {
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.description-first {
+  flex-direction: column-reverse;
+  display: flex;
+}
+
+.description-last {
+  flex-direction: column;
+  display: flex;
+}

@@ -5,8 +5,6 @@ import {
   ListPageCheckboxFilterOption,
 } from '@common/ListPage/ListPageFilters/ListPageCheckboxFilter';
 import { useFilterDisabledState } from '@custom-hooks/useFilterDisabledState';
-import { alignItemsCenter, dFlex, gap1_5, mr3, mt2 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { CheckBox } from '@vanguard/CheckBox/CheckBox';
 import { Render } from '@vanguard/Render/Render';
 import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
@@ -39,7 +37,7 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
   }
 
   return (
-    <div className={classNames(styles.labelAndCheckboxes, mt2)}>
+    <div className={styles.labelAndCheckboxes}>
       <Text type={TextTypes.text} fontWeight={FontWeights.bold}>
         {filter.name}
       </Text>
@@ -73,13 +71,13 @@ export const ListPageCheckboxGroup = <T,>(props: ListPageCheckboxGroupProps<T>) 
               disabled={isDisabled}
               // biome-ignore lint/suspicious/noArrayIndexKey: rc-webapp's keys; the list is static per filter
               key={index}
-              className={mr3}
+              className={styles.optionCheckbox}
               checked={isChecked}
               onCheckedChange={(checked) => {
                 handleFilterChanges(option, checked);
               }}
               label={
-                <div className={classNames(dFlex, alignItemsCenter, gap1_5)}>
+                <div className={styles.optionLabel}>
                   <Text
                     color={'--fn-fg-light'}
                     textTight={true}

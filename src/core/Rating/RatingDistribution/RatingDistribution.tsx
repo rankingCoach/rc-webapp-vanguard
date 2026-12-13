@@ -1,4 +1,3 @@
-import { mr1_5 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { Rating } from '@vanguard/Rating/Rating';
@@ -49,7 +48,7 @@ export const RatingDistribution = (props: RatingDistributionProps) => {
   return (
     <ComponentContainer data-slot={'rating-distribution'} className={styles.container} testId={testId}>
       <div data-slot={'rating-distribution-title'} className={styles.ratingTitle}>
-        <Text fontWeight={FontWeights.bold} className={mr1_5} testId={'title_testId'}>
+        <Text fontWeight={FontWeights.bold} testId={'title_testId'}>
           {title ? title : 'Rating distribution'}
         </Text>
 

@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlex, dFlexColumn, gap3, pb2, pl2, pr2, w100 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import { Form } from '@vanguard/Form/Form';
 import { Input } from '@vanguard/Input/Input';
@@ -91,7 +89,7 @@ export const ShortenUrlModal = (props: ShortenUrlModalProps) => {
             <Form
               config={formConfig}
               onChange={(status) => setValid(status.isValid && status.hasChanges)}
-              className={w100}
+              className={styles.compactForm}
             >
               <Input
                 formconfig={formConfig.longUrl}
@@ -110,12 +108,12 @@ export const ShortenUrlModal = (props: ShortenUrlModalProps) => {
   return (
     <Modal modalPosition={'center'} fullscreen={false} width={'672px'}>
       <ModalHeader title={title} closeFn={closeFn} />
-      <ModalBody className={classNames(dFlex, dFlexColumn, gap3, alignItemsCenter)}>
+      <ModalBody className={styles.shortenBody}>
         <Text textAlign={'center'}>{message}</Text>
         <Form
           config={formConfig}
           onChange={(status) => setValid(status.isValid && status.hasChanges)}
-          className={classNames(pl2, pr2, w100, pb2)}
+          className={styles.shortenForm}
         >
           <Input formconfig={formConfig.longUrl} type={'text'} placeholder={'Enter your link here'} />
         </Form>

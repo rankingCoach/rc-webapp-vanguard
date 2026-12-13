@@ -1,5 +1,3 @@
-import { alignItemsCenter, dFlexColumn, gap3, w100 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { escapeHtmlText } from '@helpers/escape-html-text';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { FadedCarousel } from '@vanguard/FadedCarousel/FadedCarousel';
@@ -20,7 +18,7 @@ export interface PostPreviewProps {
 export const PostPreview = ({
   title, items, hideHeading = false, carousel = true, isInCreatePostForm = false,
 }: PostPreviewProps) => (
-  <ComponentContainer className={classNames(dFlexColumn, gap3, alignItemsCenter, w100)}>
+  <ComponentContainer className={styles.preview}>
     {!hideHeading && (
       <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} translate={false}>{escapeHtmlText(title)}</Text>
     )}

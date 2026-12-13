@@ -3,7 +3,7 @@
  * 1. every src/common/<Name> component directory gets the subpath `@rankingcoach/vanguard/common/<Name>`;
  * 2. a name that is both src/common/<Name> and src/core/<Name> (e.g. PageSection) is subpath-only: src/index.ts never
  *    re-exports that common directory;
- * 3. src/index-wordpress.ts keeps exactly its 4.0 export statements (scripts/wordpress-4.0-exports.json, from tag
+ * 3. src/index-wordpress.ts keeps its reviewed 4.0 export statements (scripts/wordpress-4.0-exports.json, from tag
  *    v4.0.0-release-ui-sdk.840) plus the reviewed 5.0 additions, each with its reason (scripts/wordpress-5.0-additions.json, D21);
  * 4. the entry-point counts the package specs pin live in one place: scripts/entry-counts.json.
  *
@@ -218,7 +218,13 @@ export const exportStatements = (source) =>
 
 export const wordpressDrift = (root) => {
   const read = (file) => JSON.parse(fs.readFileSync(path.join(root, 'scripts', file), 'utf8'));
-  const pinned = [...read('wordpress-4.0-exports.json'), ...read('wordpress-5.0-additions.json').map(({ statement }) => statement)];
+  const legacyExports = read('wordpress-4.0-exports.json').map((statement) =>
+    // D38 retains the name for WordPress with only the classes WordPress uses.
+    statement === "export * as VanguardStyle from './styles/general.module.tsx'"
+      ? "export { VanguardStyle } from './wordpress/VanguardStyle'"
+      : statement,
+  );
+  const pinned = [...legacyExports, ...read('wordpress-5.0-additions.json').map(({ statement }) => statement)];
   const current = exportStatements(fs.readFileSync(path.join(root, 'src/index-wordpress.ts'), 'utf8'));
   return { added: current.filter((s) => !pinned.includes(s)), removed: pinned.filter((s) => !current.includes(s)) };
 };

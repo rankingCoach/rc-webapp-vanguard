@@ -1,4 +1,3 @@
-import { alignItemsCenter, dFlex, mb1 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { AnimatedConditional } from '@vanguard/AnimatedConditional/AnimatedConditional';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -82,7 +81,7 @@ export const ListItem = (props: ListItemProps) => {
           </Text>
         </div>
       )}
-      <div data-slot={'list-item'} key={index} className={classNames(dFlex, alignItemsCenter, mb1, classNameListItem && classNameListItem)}>
+      <div data-slot={'list-item'} key={index} className={classNames(styles.row, classNameListItem && classNameListItem)}>
         <AnimatedConditional condition={type !== 'none'}>
           <div
             data-testid={'iconList'}
@@ -98,7 +97,7 @@ export const ListItem = (props: ListItemProps) => {
             {getElementIndex()}
           </div>
         </AnimatedConditional>
-        <div data-slot={'list-item-content'} className={classNames(dFlex, alignItemsCenter)}>
+        <div data-slot={'list-item-content'} className={styles.content}>
           {isText ? (
             <Text type={textType} replacements={replacements}>
               {children}

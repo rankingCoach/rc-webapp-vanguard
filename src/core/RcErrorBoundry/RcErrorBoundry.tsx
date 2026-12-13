@@ -1,5 +1,4 @@
-import { alignItemsCenter, dFlexColumn, gap2, justifyContentCenter, p4 } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './RcErrorBoundry.module.scss';
 import { Accordion } from '@vanguard/Accordion/Accordion';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconSize } from '@vanguard/Icon/Icon';
@@ -56,7 +55,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
       return (
         <div data-slot="error-boundary" className="card my-5">
-          <div className={classNames(dFlexColumn, justifyContentCenter, gap2, alignItemsCenter, p4)}>
+          <div className={styles.content}>
             <Text type={TextTypes.heading2} fontWeight={FontWeights.bold}>
               {title}
             </Text>

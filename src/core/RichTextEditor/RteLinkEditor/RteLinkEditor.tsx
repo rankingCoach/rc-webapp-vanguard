@@ -1,4 +1,3 @@
-import { flexGrow1 } from '@globalStyles';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { Button, ButtonSizes, ButtonTypes } from '@vanguard/Button/Button';
 import { IconNames } from '@vanguard/Icon/IconNames';
@@ -93,7 +92,7 @@ export const RteLinkEditor = (props: RteLinkEditorProps) => {
             inputRef={inputRef}
             size={'small'}
             value={editedLinkUrl}
-            className={flexGrow1}
+            className={styles.urlInput}
             placeholder={'https://www.google.com/'}
             onValueChange={(value) => {
               setEditedLinkUrl(value);

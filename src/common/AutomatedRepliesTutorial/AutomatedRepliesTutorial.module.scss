@@ -56,3 +56,8 @@
 body[data-design-language]:where([data-design-language='shadcn']) .tutorial-container.cards .tutorial-card {
     background-color: var(--fn-bg, var(--dl-surface));
 }
+
+.card-animation {
+  margin-bottom: 16px;
+  width: 100%;
+}

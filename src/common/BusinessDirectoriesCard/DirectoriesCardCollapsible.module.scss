@@ -33,3 +33,32 @@ body[data-design-language]:where([data-design-language='shadcn']) {
     --w400: var(--directory-card-warning-ink, var(--dl-warn-fg));
   }
 }
+
+.expanded-content {
+  flex-direction: column;
+  display: flex;
+  padding: 8px;
+  gap: 16px;
+}
+
+.solutions {
+  flex-direction: column;
+  display: flex;
+  gap: 16px;
+}
+
+.solution {
+  flex-direction: column;
+  display: flex;
+}
+
+.details-row {
+  display: flex;
+}
+
+.report-action {
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  width: 100%;
+}

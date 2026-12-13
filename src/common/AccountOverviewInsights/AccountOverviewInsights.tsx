@@ -1,6 +1,5 @@
 import { InsightsReportCard } from '@common/InsightsReportCard/InsightsReportCard';
 import { SurfaceCard } from '@common/SurfaceCard/SurfaceCard';
-import { px3, px6, pxMobile2, py2, py4 } from '@globalStyles';
 import { classNames } from '@helpers/classNames';
 import { useHasDesignLanguageAttribute } from '@helpers/is-design-language';
 import type { ReactNode } from 'react';
@@ -49,9 +48,9 @@ export const AccountOverviewInsights = ({
 
   return (
     <>
-      <div className={classNames(styles.container, py4, px6, pxMobile2)}>{header}{summary}</div>
+      <div className={classNames(styles.container, styles.summary)}>{header}{summary}</div>
       {!isReport && upsell}
-      <div className={classNames(styles.container, py2, px3, pxMobile2)}>
+      <div className={classNames(styles.container, styles.reportContent)}>
         {performance}
         {keywords}
         {searchTerms}

@@ -1,6 +1,4 @@
 import { OpeningHoursDayType } from '@common/OpeningTimes/OpeningTimes';
-import { dFlex, flexWrap, justifyContentBetween } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
 import { formatHours } from '@helpers/format-utils';
 import { parseDay } from '@helpers/parse-day';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
@@ -62,7 +60,7 @@ export const OpeningTimesItem = (props: OpeningTimesItemProps) => {
   const RenderOT = RenderOTRender.bind(null, noHoursAvailable, alwaysOpen, openAllDay, open, intervalsCopy, showAmPm, dayOfWeek);
 
   return (
-    <ComponentContainer className={classNames(dFlex, justifyContentBetween, flexWrap)}>
+    <ComponentContainer className={styles.scheduleRow}>
       <TextOT className={styles.openingTimeDay}>{parsedDOW}</TextOT>
       <RenderOT />
     </ComponentContainer>

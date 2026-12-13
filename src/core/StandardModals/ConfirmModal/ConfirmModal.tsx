@@ -1,7 +1,6 @@
 import './ConfirmModal.scss';
 
-import { dFlexColumn } from '@globalStyles';
-import { classNames } from '@helpers/classNames';
+import styles from './ConfirmModal.module.scss';
 import { Text, TextReplacements, TextTypes } from '@vanguard/Text/Text';
 import React from 'react';
 
@@ -45,7 +44,7 @@ export const ConfirmModal = (props: Props) => {
           replacements={replacements}
         />
         <ModalBody>
-          <div className={classNames(dFlexColumn)}>
+          <div className={styles.message}>
             {typeof message === 'string' ? (
               <Text textAlign={card ? undefined : 'center'} type={TextTypes.text} replacements={replacements}>
                 {message}

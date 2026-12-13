@@ -6,7 +6,6 @@ import { StarRating } from '@vanguard/StarRating/StarRating';
 import React from 'react';
 import styles from './CompetitionChartAnnotation.module.scss';
 import { classNames } from '@helpers/classNames';
-import { alignItemsCenter, alignItemsStart, dFlex, gap1 } from '@globalStyles';
 import { useDynamicImport } from '@custom-hooks/use-dynamic-import/use-dynamic-import';
 
 export interface CompetitionChartAnnotationProps {
@@ -66,7 +65,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
           </div>
         )}
 
-        <div className={classNames(styles.titleContainer, isMobile ? alignItemsStart : alignItemsCenter)}>
+        <div className={classNames(styles.titleContainer, isMobile ? styles.titleStart : styles.titleCenter)}>
           <Text
             type={TextTypes.textIntro}
             fontWeight={FontWeights.bold}
@@ -78,7 +77,7 @@ export const CompetitionChartAnnotation = (props: CompetitionChartAnnotationProp
             {companyName}
           </Text>
 
-          <div className={classNames(dFlex, gap1, styles.score)}>
+          <div className={styles.score}>
             <Text
               type={TextTypes.textIntro}
               fontWeight={FontWeights.medium}

@@ -14,3 +14,25 @@
   min-width: 26px;
   text-align: center;
 }
+
+.classic-filters {
+  flex-direction: column;
+  display: flex;
+  margin-bottom: 48px;
+}
+
+.filter-heading {
+  margin-bottom: 8px;
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.filter-label {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}

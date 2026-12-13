@@ -1,4 +1,4 @@
-import { dFlex, mr1 } from '@globalStyles';
+import styles from './ModalStepperSteps.module.scss';
 import { ComponentContainer } from '@vanguard/ComponentContainer/ComponentContainer';
 import { ModalStepperStep } from '@vanguard/Modal/ModalStepper/ModalStepperSteps/ModalStepperStep/ModalStepperStep';
 import React, { useEffect, useState } from 'react';
@@ -17,10 +17,10 @@ export const ModalStepperSteps = (props: ModalStepperStepsProps) => {
   }, [stepsCount]);
 
   return (
-    <ComponentContainer className={dFlex}>
+    <ComponentContainer className={styles.steps}>
       {countArr.map((el, idx) => {
         return (
-          <div key={idx} className={mr1}>
+          <div key={idx} className={styles.step}>
             <ModalStepperStep isActive={activeIndex === idx + 1} />
           </div>
         );

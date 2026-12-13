@@ -140,3 +140,36 @@ export const DesignLanguageOffRecommended: Story = {
     await expect(await within(canvasElement).findByText("Recommendation")).toBeInTheDocument();
   },
 };
+
+export const ClassicPictureWithHostReset: Story = {
+  render: () => (
+    <section data-testid="recommendation-with-host-reset">
+      <style>{':where([data-testid="recommendation-with-host-reset"]) div { margin: 0; }'}</style>
+      <PageSectionRecommended title="Recommended" imageUrl="data:image/svg+xml,%3Csvg/%3E" />
+    </section>
+  ),
+  play: async ({ canvasElement }) => {
+    const picture = canvasElement.querySelector('[data-slot="page-section-recommended-image"]');
+    await expect(picture).toBeVisible();
+    await expect(getComputedStyle(picture!).marginRight).toBe('32px');
+  },
+};
+
+export const DesignLanguagePictureWithLargeRootFont: Story = {
+  ...ClassicPictureWithHostReset,
+  beforeEach: designLanguageOn,
+  parameters: boardViewports,
+  globals: { viewport: { value: "boardDesktop", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.ownerDocument.documentElement;
+    const previous = root.style.fontSize;
+    root.style.fontSize = "20px";
+    try {
+      const picture = canvasElement.querySelector('[data-slot="page-section-recommended-image"]');
+      await expect(picture).toBeVisible();
+      await expect(getComputedStyle(picture!).marginRight).toBe("40px");
+    } finally {
+      root.style.fontSize = previous;
+    }
+  },
+};

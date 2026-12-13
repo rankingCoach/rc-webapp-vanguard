@@ -1,6 +1,5 @@
 import styles from "./FotoPreview.module.scss";
 import { classNames } from "@helpers/classNames";
-import { px0 } from "@globalStyles";
 import { ImgWithLoader } from '@vanguard/ImgWithLoader/ImgWithLoader';
 
 export interface FotoPreviewMedia {
@@ -25,13 +24,13 @@ export const FotoPreview = (props: FotoPreviewProps) => {
   switch (mediaItemsWithThumbnail.length) {
     case 0:
       return (
-        <div className={classNames(styles.width100, px0)}>
+        <div className={styles.width100}>
           <div className={classNames(styles.noImage)}></div>
         </div>
       );
     case 1:
       return (
-        <div className={classNames(styles.width100, px0)}>
+        <div className={styles.width100}>
           <ImgWithLoader
             width={"100%"}
             useBorderRadius={false}

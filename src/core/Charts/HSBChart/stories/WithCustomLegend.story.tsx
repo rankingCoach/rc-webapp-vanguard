@@ -3,8 +3,7 @@ import { Story, defaultProps } from "./_HSBChart.default";
 import { BigLegendItem, BigLegendItemProps } from "@vanguard/Charts/BigLegend/BigLegendItem/BigLegendItem";
 import { BigLegend } from "@vanguard/Charts/BigLegend/BigLegend";
 import { HSBChartSeries } from "../HSBChart";
-import { classNames } from "@helpers/classNames";
-import { alignItemsCenter, dFlex, flexWrap, gap3 } from "@globalStyles";
+import styles from './WithCustomLegend.module.scss';
 import { within, expect } from "storybook/test";
 
 export const WithCustomLegend: Story = {
@@ -57,8 +56,8 @@ export const WithCustomLegend: Story = {
       };
 
       return (
-        <div className={classNames(dFlex, alignItemsCenter)}>
-          <div className={classNames(dFlex, gap3, flexWrap)}>
+        <div className={styles.legend}>
+          <div className={styles.legendItems}>
             <BigLegendItem
               currentNumber={getTotalOwner(hsbChartProps.series)}
               topTitle={"Total photos in your profile"}

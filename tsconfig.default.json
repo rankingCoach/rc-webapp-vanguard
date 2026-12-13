@@ -95,7 +95,6 @@
     "**/*",
     "./src/vanguard/**/*",
     "custom.d.ts",
-    "general.module.custom.d.ts",
   ],
   "exclude": [
     "node_modules",

@@ -1,6 +1,6 @@
 import './NotificationReview.scss';
 
-import { dFlex, dFlexColumn, flexWrap, justifyContentCenter } from '@globalStyles';
+import styles from './NotificationReview.module.scss';
 import React from 'react';
 
 import { classNames } from '../../../helpers/classNames';
@@ -22,7 +22,7 @@ export const NotificationReview = (props: Props) => {
         <div data-slot={'notification-review-stars'} className={'review-stars'}>
           <StarRating value={3.5} size={24} />
         </div>
-        <div data-slot={'notification-review-author'} className={classNames('review-subtext', dFlex)}>
+        <div data-slot={'notification-review-author'} className={classNames('review-subtext', styles.author)}>
           <Text type={TextTypes.textCaption}>By</Text>
           &nbsp;
           <Text type={TextTypes.textCaption} fontWeight={FontWeights.medium}>
@@ -30,9 +30,9 @@ export const NotificationReview = (props: Props) => {
           </Text>
         </div>
       </QuoteContainer>
-      <div className={classNames(dFlexColumn, justifyContentCenter)}>
+      <div className={styles.summary}>
         {/*TODO flex-md-nowrap*/}
-        <div className={classNames(dFlex, flexWrap)}>
+        <div className={styles.scores}>
           <Text textWrap={'no-wrap'}>Your average score is 4.7</Text>
           <StarRating value={4.7} size={16} />
           <Text textWrap={'no-wrap'}>Based on 5 Google Reviews</Text>
