@@ -31,6 +31,10 @@
         }
       ]
     },
+    "renamedProps": {
+      "Collapse": [{ "from": "isOpen", "to": "open", "reason": "D8 (5.0): required isOpen renamed to required open, same boolean type; migration guide 4->5 and codemod controlled-props (review 71)" }],
+      "DropdownMenu": [{ "from": "isOpen", "to": "open", "reason": "D8 (5.0): required isOpen renamed to required open, same boolean type; migration guide 4->5 and codemod controlled-props (review 71)" }]
+    },
     "removedProps": {
       "AppBar": [
         {

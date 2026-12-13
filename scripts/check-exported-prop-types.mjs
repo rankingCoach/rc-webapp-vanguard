@@ -153,6 +153,15 @@ for (const [n, entries] of Object.entries(removedPropsAllow)) {
     process.exit(2);
   }
 }
+// allow.renamedProps (5.0, D8): { Component: [{ from, to, reason }] }. Exactly that pair: `from` removed, `to` a new
+// required prop, `from` required in the baseline, and both types mutually assignable. Not a general rename rule.
+const renamedPropsAllow = config.allow.renamedProps ?? {};
+for (const [n, entries] of Object.entries(renamedPropsAllow)) {
+  if (!Array.isArray(entries) || entries.some((e) => ['from', 'to', 'reason'].some((k) => typeof e?.[k] !== 'string' || !e[k]))) {
+    console.error(`allow.renamedProps.${n}: expected [{ from, to, reason }] with non-empty strings (setup error)`);
+    process.exit(2);
+  }
+}
 for (const [n, entries] of Object.entries(changedAllow)) {
   const bad =
     !Array.isArray(entries) ||
@@ -266,8 +275,11 @@ for (const n of baselineNames) {
       }
     }
   }
-  if (headNames.has(n) && (changedAllow[n] || removedPropsAllow[n])) {
-    const props = [...(changedAllow[n] ?? []), ...(removedPropsAllow[n] ?? [])].map((e) => JSON.stringify(e.prop));
+  if (headNames.has(n) && (changedAllow[n] || removedPropsAllow[n] || renamedPropsAllow[n])) {
+    const props = [
+      ...[...(changedAllow[n] ?? []), ...(removedPropsAllow[n] ?? [])].map((e) => e.prop),
+      ...(renamedPropsAllow[n] ?? []).flatMap((e) => [e.from, e.to]),
+    ].map((prop) => JSON.stringify(prop));
     const keys = [...new Set(props)].join(' | ');
     lines.push(`export type OA_${n} = DOmit<O_${n}, ${keys}>; export type NA_${n} = DOmit<N_${n}, ${keys}>;`);
   }
@@ -306,8 +318,15 @@ const typeText = (t) => checker.typeToString(t, undefined, ts.TypeFormatFlags.No
 const changedKey = (n, d) => JSON.stringify([n, d.prop, d.before, d.after]);
 const producedRemoved = new Set();
 const producedChanged = new Set();
+const producedRenamed = new Set();
 const renderDetail = (d) =>
-  d.kind === 'type' ? `${d.prop}: ${d.before} -> ${d.after}` : d.kind === 'removed' ? `${d.prop}: removed` : d.text;
+  d.kind === 'type'
+    ? `${d.prop}: ${d.before} -> ${d.after}`
+    : d.kind === 'removed'
+      ? `${d.prop}: removed`
+      : d.kind === 'renamed'
+        ? `${d.from} -> ${d.to}: renamed (${d.type})`
+        : d.text;
 const literal = (t, s) => t.isStringLiteral() && t.value === s;
 const extraIndex = (t) => checker.getIndexInfosOfType(t).filter((i) => !(i.keyType.flags & ts.TypeFlags.String));
 const sameProbe = (before, after) => {
@@ -380,7 +399,17 @@ for (const n of baselineNames) {
     }
     for (const prop of checker.getPropertiesOfType(np)) {
       if (isNamedProp(prop) && !(prop.flags & ts.SymbolFlags.Optional) && !checker.getPropertyOfType(op, prop.name)) {
-        details.push({ text: `${prop.name}: new required prop` });
+        const pair = (renamedPropsAllow[n] ?? []).find((e) => e.to === prop.name);
+        const oldProp = pair && removed.has(pair.from) ? checker.getPropertyOfType(op, pair.from) : undefined;
+        if (oldProp && !(oldProp.flags & ts.SymbolFlags.Optional)) {
+          const ot = checker.getTypeOfSymbol(oldProp);
+          const nt = checker.getTypeOfSymbol(prop);
+          if (checker.isTypeAssignableTo(ot, nt) && checker.isTypeAssignableTo(nt, ot)) {
+            details.push({ kind: 'renamed', from: pair.from, to: pair.to, type: typeText(nt) });
+          } else {
+            details.push({ text: `${prop.name}: renamed from ${pair.from} with another type (${typeText(ot)} -> ${typeText(nt)})` });
+          }
+        } else details.push({ text: `${prop.name}: new required prop` });
       }
     }
     if (!details.length && !propsAssignable) details.push({ text: 'props not assignable' });
@@ -403,10 +432,12 @@ for (const n of baselineNames) {
   const removedEntries = removedPropsAllow[n] ?? [];
   const matches = (d) =>
     (d.kind === 'type' && entries.some((e) => e.prop === d.prop && e.before === d.before && e.after === d.after)) ||
-    (d.kind === 'removed' && removedEntries.some((e) => e.prop === d.prop));
+    (d.kind === 'removed' && removedEntries.some((e) => e.prop === d.prop)) ||
+    d.kind === 'renamed';
   for (const d of details) {
     if (d.kind === 'type' && matches(d)) producedChanged.add(changedKey(n, d));
     if (d.kind === 'removed' && matches(d)) producedRemoved.add(JSON.stringify([n, d.prop]));
+    if (d.kind === 'renamed') producedRenamed.add(JSON.stringify([n, d.from, d.to]));
   }
   const unmatched = details.filter((d) => !matches(d));
   if (!details.length) compatible += 1;
@@ -423,6 +454,13 @@ for (const n of staleAllow) findings.push(`${n}: stale allow-list entry`);
 for (const [n, entries] of Object.entries(removedPropsAllow)) {
   for (const e of entries) {
     if (!producedRemoved.has(JSON.stringify([n, e.prop]))) findings.push(`${n}.${e.prop}: stale allow-list entry (removed)`);
+  }
+}
+for (const [n, entries] of Object.entries(renamedPropsAllow)) {
+  for (const e of entries) {
+    if (!producedRenamed.has(JSON.stringify([n, e.from, e.to]))) {
+      findings.push(`${n}.${e.from} -> ${e.to}: stale allow-list entry (renamed)`);
+    }
   }
 }
 for (const [n, entries] of Object.entries(changedAllow)) {
