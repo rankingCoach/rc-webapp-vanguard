@@ -90,7 +90,7 @@ describe('browser vendor guards', () => {
       const vendor = join(fixture, 'node_modules/lottie-web');
       mkdirSync(vendor, { recursive: true });
       writeFileSync(join(vendor, 'package.json'), '{"version":"6.0.0"}');
-      const plugin = browserVendorGuards(fixture) as ReturnType<typeof startBuild>;
+      const plugin = browserVendorGuards(fixture) as unknown as ReturnType<typeof startBuild>;
       expect(() => plugin.buildStart()).toThrow('Expected lottie-web@5.9.6, found 6.0.0');
     } finally {
       rmSync(fixture, { recursive: true, force: true });

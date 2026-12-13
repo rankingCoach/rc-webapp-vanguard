@@ -7,6 +7,7 @@ import { SLOT_MAP, STATE_MAP, slotOf } from './mui-class-selectors/map.mjs';
 
 const root = path.resolve(__dirname, '..');
 type Site = { reason: string; detail: string };
+type SlotEvidence = { evidence: string; slots?: string[]; slotEvidence?: string };
 const run = (file: string, input: string) => {
   const report = createReport('mui-class-selectors');
   const output = createTransform()(file, input, report);
@@ -16,7 +17,7 @@ const run = (file: string, input: string) => {
 const slotPattern = (slot: string) => new RegExp(`data-slot(?:=|['"]?\\s*:)\\s*['"\`{]*${slot}['"\`]`);
 
 describe('mui-class-selectors: map matches the Vanguard source', () => {
-  it.each(Object.entries(SLOT_MAP))('%s sits on the element with the mapped slot', (cls, entry) => {
+  it.each(Object.entries<SlotEvidence>(SLOT_MAP))('%s sits on the element with the mapped slot', (cls, entry) => {
     const src = fs.readFileSync(path.join(root, entry.evidence), 'utf8').split('\n');
     const slots: string[] = entry.slots ?? [slotOf(cls)];
     const classLines = src.flatMap((l, i) => (l.includes(cls) ? [i] : []));
@@ -41,7 +42,7 @@ describe('mui-class-selectors: map matches the Vanguard source', () => {
     ),
   )('%s on %s → %s: that slot emits the attribute somewhere in src', (_cls, slot, attr) => {
     const name = /\[(data-[a-z-]+)\]/.exec(attr)?.[1] as string;
-    const file = Object.values(SLOT_MAP).find(
+    const file = Object.values<SlotEvidence>(SLOT_MAP).find(
       (e) => slotOf(Object.keys(SLOT_MAP).find((k) => SLOT_MAP[k] === e) as string) === slot,
     )?.evidence as string;
     const text = fs.readFileSync(path.join(root, file), 'utf8');

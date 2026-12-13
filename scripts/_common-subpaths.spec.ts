@@ -5,9 +5,7 @@ import { pathToFileURL } from 'node:url';
 import sass from 'sass';
 import ts from 'typescript5';
 import { describe, expect, test } from 'vitest';
-// @ts-expect-error plain ESM script, no declarations
 import { writeScssPartial } from './build-subpaths.mjs';
-// @ts-expect-error plain ESM script, no declarations
 import {
   commonSubpathPlan,
   exportStatements,
@@ -15,7 +13,6 @@ import {
   scssPartialSubpaths,
   wordpressDrift,
 } from './common-subpaths.mjs';
-// @ts-expect-error plain ESM script, no declarations
 import { subpathPlan } from '../codemods/lib/subpath-plan.mjs';
 import counts from './entry-counts.json' with { type: 'json' };
 
@@ -24,6 +21,9 @@ import counts from './entry-counts.json' with { type: 'json' };
  * common/core name clashes subpath-only, the WordPress entry frozen at its 4.0 export statements, counts in one file.
  */
 const root = path.resolve(__dirname, '..');
+// The pinned Sass types omit the existing option used to silence warnings on newer Sass versions.
+type SassCompileOptions = NonNullable<Parameters<typeof sass.compileString>[1]> & { silenceDeprecations: ['import'] };
+
 type Item = { name: string; subpath: string; entries: string[]; scss: string | null; clashesWithCore: boolean };
 const plan: Item[] = commonSubpathPlan(root);
 
@@ -154,15 +154,15 @@ describe('common subpaths', () => {
         importers: [styles],
         loadPaths: [path.join(root, 'src')],
         silenceDeprecations: ['import'],
-      }).css;
-      const shipped = sass.compileString(consumer, { loadPaths: [out], silenceDeprecations: ['import'] }).css;
+      } as SassCompileOptions).css;
+      const shipped = sass.compileString(consumer, { loadPaths: [out], silenceDeprecations: ['import'] } as SassCompileOptions).css;
       expect(source).toContain('{');
       expect(shipped).toBe(source);
       expect(() =>
         sass.compileString(`@import "common/${dir}/${name}"; .y { a: ${leak}; }`, {
           loadPaths: [out],
           silenceDeprecations: ['import'],
-        }),
+        } as SassCompileOptions),
       ).toThrow(/Undefined variable/);
     } finally {
       fs.rmSync(out, { recursive: true, force: true });

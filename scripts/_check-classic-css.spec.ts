@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error -- plain .mjs script without types
 import { classicView, stripDefaultOnlyRules } from './check-classic-css.mjs';
 
 describe('check-classic-css: the classic view of a built stylesheet', () => {

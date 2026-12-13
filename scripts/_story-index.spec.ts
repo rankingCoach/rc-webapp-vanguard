@@ -60,7 +60,6 @@ describe('common stories in the Storybook index', () => {
   });
 
   test('the real index builds and contains every story file under src', { timeout: 120_000 }, async () => {
-    // @ts-expect-error internal entry point without declarations for this subpath in the spec project
     const { buildIndex } = await import('storybook/internal/core-server');
     process.env.STORYBOOK_DISABLE_TELEMETRY = '1';
     const index = await buildIndex({ configDir: path.join(root, '.storybook'), packageJson: { version: '0' } });

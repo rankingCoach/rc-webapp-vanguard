@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "types": ["vitest/globals", "node", "facebook-js-sdk"]
+  },
+  "include": ["src", "scripts", "codemods", "config", "test-utils", "vitest.shims.d.ts"],
+  "exclude": [
+    "src/core/Charts/ChartTabs/ChartTabs.spec.tsx",
+    "src/core/GoogleMaps/GoogleMapsMarker/GoogleMapsMarker.spec.tsx",
+    "src/core/Modal/ModalStepper/ModalStepper.spec.tsx"
+  ]
+}

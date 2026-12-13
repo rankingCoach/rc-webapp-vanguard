@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-// @ts-expect-error plain ESM script, no declarations
 import { DEFAULT_PATHS, pathsOf, scanCommon } from './common-boundary.mjs';
 
 /**

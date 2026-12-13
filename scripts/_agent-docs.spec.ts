@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// @ts-expect-error: plain .mjs generator without type declarations
 import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSource } from './generate-agent-docs.mjs';
 
 /**
