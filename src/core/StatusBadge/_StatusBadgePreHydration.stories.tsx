@@ -3,7 +3,7 @@ import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { renderToString } from 'react-dom/server';
 import { expect } from 'storybook/test';
 import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
-import { packageTenPaint } from './_status-badge-package-ten';
+import { packageTenPaint } from './_spec-status-badge-package-ten';
 import { StatusBadge } from './StatusBadge';
 
 /**
