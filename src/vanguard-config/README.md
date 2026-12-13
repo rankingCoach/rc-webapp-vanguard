@@ -130,6 +130,20 @@ The 5.0 release candidate uses the final IDs and CSS property names. If you have
 5.0 build, use the [knob ID migration table](../../codemods/knob-id-migration.md) to update exact names while keeping the
 values.
 
+### Restoring one classic token in the default preset
+
+Check the token's `verifiedAlone` status in [knobs.registry.json](knobs.registry.json). A verified token can use its registered `classic` value in the project's `vanguard.config` CSS layer. The browser test checks that value at a real component reader, with the other default tokens still active. A custom property outside the switch can resolve differently, especially if it depends on an element-local variable.
+
+For `standaloneReason: "companion"`, use the classic preset or configure the related values together. Examples include Switch thumb travel and StatusBadge tone fill and ink. For `failed-unclassified`, `no-observable-effect`, `no-story`, `no-witness`, and `preset-only`, use the classic preset to restore the classic appearance. A `no-witness` status means a story exists and the sweep recorded no usable measurement. Explicit co-brand values still take precedence when the reader defines a theme fallback.
+
+An equal-to-initial witness must show a change from the stock default preset when the override is applied. The comparison cannot distinguish a valid initial outcome from invalid-value fallback. For those flagged rows, invalid-value detection relies on the static known-token and property-type checks.
+
+A registry row must have a status. To verify a token, add the owning Storybook fixture, scheme, state, and computed property to the test witness matrix. Keep an element-local Sass fallback in `source.classicFallback` when the browser-ready classic override differs. The [release gate](../../agentic-plans/mui-upgrade-gates/README.md) runs the one-tab Chromium replay with:
+
+```sh
+node node_modules/vitest/vitest.mjs run --project knob-sweep --maxWorkers=2 --no-file-parallelism
+```
+
 ## The DOM switch
 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider

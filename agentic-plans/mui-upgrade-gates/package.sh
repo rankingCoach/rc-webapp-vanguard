@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Canonical release gate: source specs, isolated package fixtures, and the scripts project against the packed output.
+# Canonical release gate: source specs, standalone knob replay, isolated fixtures, and packed-output scripts.
 # A gated declaration or runtime failure makes the fixture exit nonzero. Measurements run separately. The checks
 # below run regardless of the fixture status and preserve that status when they pass.
 set -euo pipefail
@@ -16,6 +16,7 @@ mkdir -p "$PACKAGE_FIXTURE_OUT"
 PACKAGE_FIXTURE_OUT="$(cd "$PACKAGE_FIXTURE_OUT" && pwd)"
 cd "$ROOT"
 node node_modules/vitest/vitest.mjs run --project spec --maxWorkers="$workers" 2>&1 | tee "$PACKAGE_FIXTURE_OUT/source-spec.log"
+node node_modules/vitest/vitest.mjs run --project knob-sweep --maxWorkers=2 --no-file-parallelism 2>&1 | tee "$PACKAGE_FIXTURE_OUT/knob-sweep.log"
 fixture=0
 bash "$HERE/package-fixture/run.sh" "$@" || fixture=$?
 VG_PACKAGE_EXPORTS_ROOT="$PACKAGE_FIXTURE_OUT/default-declared/node_modules/@rankingcoach/vanguard" \

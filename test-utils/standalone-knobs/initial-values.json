@@ -1,0 +1,321 @@
+{
+  "text.headingDefaultWeight": {
+    "font-weight": "normal"
+  },
+  "accordion.summaryPaddingBlock": {
+    "padding-block": "0px"
+  },
+  "accordion.summaryRadius": {
+    "border-radius": "0px"
+  },
+  "accordion.summaryLineHeight": {
+    "line-height": "normal"
+  },
+  "accordion.summaryFontWeight": {
+    "font-weight": "400"
+  },
+  "accordion.summaryIconSize": {
+    "block-size": "24px"
+  },
+  "modal.titleAlignment": {
+    "align-items": "normal"
+  },
+  "modal.headerBorderWidth": {
+    "border-top": "2px"
+  },
+  "modal.headerTextAlign": {
+    "text-align": "center"
+  },
+  "modal.mobilePanelMargin": {
+    "margin-top": "0",
+    "margin-bottom": "0"
+  },
+  "modal.footerButtonMinHeight": {
+    "min-height": "auto"
+  },
+  "modal.fullscreenFill": {
+    "background": "transparent"
+  },
+  "modal.fullscreenFooterDirection": {
+    "flex-direction": "row"
+  },
+  "modal.fullscreenFooterActionMinHeight": {
+    "min-height": "auto"
+  },
+  "modal.headerDiscPlacement": {
+    "place-items": "normal"
+  },
+  "modal.headerDiscFlex": {
+    "flex": "0 1 auto"
+  },
+  "modal.headerDiscHeight": {
+    "height": "auto"
+  },
+  "modal.headerDiscRadius": {
+    "border-radius": "0"
+  },
+  "modal.headerGlyphSize": {
+    "height": "16px"
+  },
+  "modal.headerDangerDisc": {
+    "background": "transparent"
+  },
+  "modal.closeButtonOpacity": {
+    "opacity": "1"
+  },
+  "textEditDrawer.minHeight": {
+    "min-height": "0"
+  },
+  "textEditDrawer.maxWidth": {
+    "max-width": "none"
+  },
+  "textEditDrawer.titlePadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.descriptionPadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.restoreMinHeight": {
+    "min-height": "0"
+  },
+  "textEditDrawer.footerPosition": {
+    "position": "static"
+  },
+  "textEditDrawer.footerDirection": {
+    "flex-direction": "row"
+  },
+  "textEditDrawer.footerGap": {
+    "gap": "normal"
+  },
+  "textEditDrawer.footerPadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.footerBorder": {
+    "border-top": "none"
+  },
+  "textEditDrawer.footerFill": {
+    "background": "transparent"
+  },
+  "textEditDrawer.actionMinHeight": {
+    "min-height": "0"
+  },
+  "textEditDrawer.cancelFill": {
+    "background-color": "transparent"
+  },
+  "textEditDrawer.mobileWidth": {
+    "width": "auto"
+  },
+  "textEditDrawer.mobileTitlePadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.mobileDescriptionPadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.mobileFooterPadding": {
+    "padding": "0"
+  },
+  "textEditDrawer.mobileActionMinHeight": {
+    "min-height": "0"
+  },
+  "infoBox.fill": {
+    "background": "transparent"
+  },
+  "infoBox.contentGap": {
+    "gap": "normal"
+  },
+  "infoBox.bodyColumnGap": {
+    "column-gap": "normal"
+  },
+  "infoBox.bodyRowGap": {
+    "row-gap": "normal"
+  },
+  "alert.gap": {
+    "gap": "normal"
+  },
+  "alert.fill": {
+    "background-color": "transparent"
+  },
+  "progressBar.trackFill": {
+    "background-color": "transparent"
+  },
+  "progressBar.indicatorFill": {
+    "background-color": "transparent"
+  },
+  "progressBar.maxHeight": {
+    "max-height": "none"
+  },
+  "progressBar.indicatorRadius": {
+    "border-radius": "0"
+  },
+  "skeleton.fill": {
+    "background-color": "transparent",
+    "background": "transparent"
+  },
+  "tagList.fill": {
+    "background-color": "transparent"
+  },
+  "tagList.labelWeight": {
+    "font-weight": "400"
+  },
+  "tagList.labelSize": {
+    "font-size": "16px"
+  },
+  "tagList.primaryFill": {
+    "background-color": "transparent"
+  },
+  "statusBadge.height": {
+    "min-height": "0"
+  },
+  "trendDelta.padding": {
+    "padding": "0px"
+  },
+  "trendDelta.radius": {
+    "border-radius": "0px"
+  },
+  "starRating.readonlyBorderWidth": {
+    "border-width": "2px"
+  },
+  "button.primaryFill": {
+    "background-color": "transparent"
+  },
+  "button.primaryInk": {
+    "color": "currentColor"
+  },
+  "button.outlineInk": {
+    "color": "currentColor"
+  },
+  "button.outlineShadow": {
+    "box-shadow": "none"
+  },
+  "button.mutedInk": {
+    "color": "#263349"
+  },
+  "button.linkInk": {
+    "color": "currentColor"
+  },
+  "actionBar.shadow": {
+    "box-shadow": "none"
+  },
+  "actionCard.shadow": {
+    "box-shadow": "none"
+  },
+  "actionBar.buttonHeight": {
+    "min-height": "0px"
+  },
+  "loadingModal.bodyAlign": {
+    "text-align": "start"
+  },
+  "loadingModal.spinnerRadius": {
+    "border-radius": "0"
+  },
+  "loadingModal.titleWeight": {
+    "font-weight": "normal"
+  },
+  "loadingModal.titleMarginTop": {
+    "margin-top": "0"
+  },
+  "loadingModal.messageSize": {
+    "font-size": "1rem"
+  },
+  "standardModal.messageSize": {
+    "font-size": "1rem"
+  },
+  "switch.thumbFill": {
+    "background-color": "transparent"
+  },
+  "switch.uncheckedFill": {
+    "background-color": "transparent"
+  },
+  "slider.railFill": {
+    "background-color": "transparent"
+  },
+  "slider.trackBorderWidth": {
+    "border-width": "1px"
+  },
+  "slider.thumbShadow": {
+    "box-shadow": "none"
+  },
+  "chip.filledFill": {
+    "background-color": "transparent",
+    "background": "transparent"
+  },
+  "chip.focusRing": {
+    "box-shadow": "none"
+  },
+  "toggleButtonGroup.trackShadow": {
+    "box-shadow": "none"
+  },
+  "toggleButtonGroup.selectedFill": {
+    "background": "transparent"
+  },
+  "tabs.trackFill": {
+    "background-color": "transparent"
+  },
+  "colorPicker.swatchRadius": {
+    "border-radius": "0px"
+  },
+  "dateCalendar.daySize": {
+    "height": "36px"
+  },
+  "textarea.counterClearance": {
+    "padding-bottom": "0px"
+  },
+  "pagination.numeralFontSize": {
+    "font-size": "16px"
+  },
+  "pagination.smallNumeralFontSize": {
+    "font-size": "16px"
+  },
+  "pagination.selectedShadow": {
+    "box-shadow": "none"
+  },
+  "radioButton.checkedDot": {
+    "background-image": "none"
+  },
+  "tooltip.labelLineHeight": {
+    "line-height": "normal"
+  },
+  "table.frameRadius": {
+    "border-radius": "0"
+  },
+  "dataTable.textLineHeight": {
+    "line-height": "normal"
+  },
+  "dataTable.headerFill": {
+    "background": "transparent",
+    "background-color": "transparent"
+  },
+  "table.sortPadding": {
+    "padding": "0"
+  },
+  "table.sortRadius": {
+    "border-radius": "0"
+  },
+  "infoBox.minHeight": {
+    "min-height": "auto"
+  },
+  "tagList.height": {
+    "min-height": "auto"
+  },
+  "loadingModal.bodyGap": {
+    "gap": "normal"
+  },
+  "field.labelPatchOpacity": {
+    "background-color": "calc(0%)"
+  },
+  "lineAlert.borderWidth": {
+    "border-width": "0px"
+  },
+  "starRating.readonlyGap": {
+    "gap": "normal"
+  },
+  "starRating.glyphStrokeWidth": {
+    "stroke-width": "1px"
+  },
+  "checkBox.borderWidth": {
+    "border-width": "0px"
+  },
+  "field.multilineMinHeight": {
+    "min-height": "auto"
+  }
+}
