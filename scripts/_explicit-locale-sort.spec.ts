@@ -85,8 +85,29 @@ export const BYPASSES = [
   `new ${C}()`,
   `new ${C}(undefined, { numeric: true })`,
   `${C}()`,
+  // Review 63b F1/F2: empty, spread or non-literal locales, and the toLocale* transforms.
+  `a.${L}(b, [])`,
+  `new ${C}([])`,
+  `a.${L}(b, ...[])`,
+  `a.${L}(b, locale)`,
+  `a.${L}(b, '')`,
+  `a.${L}(b, ['en', x])`,
+  `s.toLocaleLowerCase()`,
+  `s.toLocaleUpperCase()`,
+  `n.toLocaleString()`,
+  `d.toLocaleDateString()`,
+  `d.toLocaleTimeString(undefined, { hour: 'numeric' })`,
+  `s.toLocaleLowerCase([])`,
 ];
-export const ALLOWED = [`a.${L}(b, 'en')`, `a?.${L}?.(b, 'en')`, `new ${C}('en')`, `const s = "${L}(b)"; // ${L}(b)`];
+export const ALLOWED = [
+  `a.${L}(b, 'en')`,
+  `a?.${L}?.(b, 'en')`,
+  `new ${C}('en')`,
+  `const s = "${L}(b)"; // ${L}(b)`,
+  `a.${L}(b, ['en', 'de'])`,
+  `s.toLocaleLowerCase('en')`,
+  `n.toLocaleString('en', { maximumFractionDigits: 1 })`,
+];
 
 describe('explicit locale sort', () => {
   test.each(BYPASSES)('reports %s', (source) => {
