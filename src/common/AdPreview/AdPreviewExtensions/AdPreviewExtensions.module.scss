@@ -117,3 +117,11 @@ body[data-design-language]:where([data-design-language='default']) {
 .location-icon {
   margin-right: 8px;
 }
+
+.callouts > .callout-text {
+  margin-top: 8px;
+}
+
+.callouts > .callout-separator {
+  margin-right: 4px;
+}

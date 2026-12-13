@@ -47,7 +47,7 @@ export const AutomatedRepliesTutorial = (props: AutomatedRepliesTutorialProps) =
             <Text type={TextTypes.textCaption} color={'--fn-fg-lightest'}>
               {element.subtitle}
             </Text>
-            <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold}>
+            <Text type={TextTypes.textIntro} fontWeight={FontWeights.bold} className={styles.tutorialTitle}>
               {element.title}
             </Text>
             <Text>{element.description}</Text>

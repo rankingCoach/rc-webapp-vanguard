@@ -9,3 +9,7 @@
 .section-action {
   margin-top: 24px;
 }
+
+[data-slot='section-missing'] > .legacy-title {
+  margin-bottom: 24px;
+}

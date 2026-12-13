@@ -41,6 +41,7 @@ export const AdPreview = (props: AdPreviewProps) => {
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.bold}
+            className={styles.advertiserSeparator}
             translate={false}
           >
             {' '}
@@ -102,6 +103,7 @@ export const AdPreview = (props: AdPreviewProps) => {
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
+            className={styles.descriptionText}
             translate={false}
             textAlign="left"
             ellipsis={true}
@@ -114,6 +116,7 @@ export const AdPreview = (props: AdPreviewProps) => {
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.regular}
+            className={styles.descriptionText}
             translate={false}
             textAlign="left"
             ellipsis={true}

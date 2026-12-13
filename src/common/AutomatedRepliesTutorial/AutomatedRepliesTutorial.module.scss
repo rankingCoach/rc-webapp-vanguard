@@ -61,3 +61,8 @@ body[data-design-language]:where([data-design-language='default']) .tutorial-con
   margin-bottom: 16px;
   width: 100%;
 }
+
+.tutorial-card-details > .tutorial-title {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
