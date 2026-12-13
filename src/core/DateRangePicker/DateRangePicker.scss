@@ -305,24 +305,17 @@
     }
   }
 
-  .rdrDay:not(.rdrDayPassive) {
+  // Custom Select options can use range markup outside this picker.
+  :where(body:not([data-design-language='shadcn'])) &:where(body > .date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) {
     .rdrInRange, .rdrStartEdge, .rdrEndEdge, .rdrSelected {
-      & ~ .rdrDayNumber {
-        span {
-          color: var(--fn-fg-cta);
-        }
-
+      & ~ .rdrDayNumber span {
+        color: var(--fn-fg-cta);
       }
     }
-  }
 
-  .rdrDay:not(.rdrDayPassive) {
     .rdrStartEdge, .rdrEndEdge {
-      & ~ .rdrDayNumber {
-        span {
-          color: var(--fn-bg-cta-fg);
-        }
-
+      & ~ .rdrDayNumber span {
+        color: var(--fn-bg-cta-fg);
       }
     }
   }
@@ -768,7 +761,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .date-range-pi
     }
   }
 
-  .rdrDay:not(.rdrDayPassive) {
+  &:where(body > .date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) {
     .rdrInRange,
     .rdrStartEdge,
     .rdrEndEdge,
