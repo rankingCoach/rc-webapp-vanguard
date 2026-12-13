@@ -121,6 +121,39 @@ export default defineConfig({
       },
       {
         extends: true,
+        resolve: { dedupe: ['react', 'react-dom'] },
+        optimizeDeps: { include: ['react', 'react-dom', 'react-dom/client', 'react/jsx-dev-runtime'] },
+        css: {
+          modules: { localsConvention: 'camelCase', generateScopedName: '[local]_[hash:base64:2]' },
+          preprocessorOptions: { scss: { loadPaths: [dirname, path.join(dirname, 'src/styles')] } },
+        },
+        test: {
+          name: 'knob-sweep',
+          include: ['test-utils/standalone-knobs/_*.browser.tsx'],
+          fileParallelism: false,
+          testTimeout: 45_000,
+          browser: {
+            enabled: true,
+            headless: true,
+            screenshotFailures: false,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+            commands: {
+              knobSweepTabs: async ({ context }) => context.pages().length,
+              knobSweepPark: async ({ context }) => context.pages()[0].mouse.move(8, 8),
+              knobSweepPointer: async ({ context }, x: number, y: number) => {
+                const runner = context.pages()[0];
+                const frame = await runner.locator('[data-vitest="true"]').boundingBox({ timeout: 2_000 });
+                if (!frame) throw new Error('Standalone knob browser frame is hidden');
+                await runner.mouse.move(frame.x + x, frame.y + y);
+              },
+              knobSweepKeyboard: async ({ context }) => context.pages()[0].keyboard.press('Shift'),
+            },
+          },
+        },
+      },
+      {
+        extends: true,
         css: { postcss: { plugins: [dropHasSelectorsForJsdom] } },
         test: {
           name: 'spec',
