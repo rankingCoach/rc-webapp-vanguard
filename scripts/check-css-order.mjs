@@ -3,8 +3,9 @@
  * CSS cascade-order gate (watchdog 2026-12-04). Rollup emits vanguard.css in module order, so reordering the entry's
  * exports reorders the cascade: 6d1ba080 re-sorted src/index.ts and `.rc-text{margin:0}` moved before the utility
  * margins, opening an 8px gap in rc-webapp's Meta tab. For every style rule present in BOTH the built CSS and the
- * baseline (selector + enclosing at-rules + occurrence number), the relative order must be identical. Rules only in one
- * side are reported as added/removed counts (MUI-out removed many; expected).
+ * baseline (selector + enclosing at-rules + occurrence number), the relative order must match, apart from the recorded
+ * exceptions. New exceptions must also pin each move's crossed rules in package order. Rules only in one side are
+ * reported as added/removed counts (MUI-out removed many; expected).
  *
  * Baseline: the published package pinned in agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json (same
  * tarball as the prop-type gate, verified by sha256).
@@ -68,9 +69,9 @@ const ruleKeys = (css) => {
   return keys;
 };
 
-const allow = JSON.parse(
+const { allowMoved, expectedMoves, renamedCrossings } = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'agentic-plans/mui-upgrade-gates/baseline/css-order-allow.json'), 'utf8'),
-).allowMoved;
+);
 let failed = false;
 for (const bundle of ['dist', 'dist-wordpress']) {
   const headFile = path.join(target, bundle, 'vanguard.css');
@@ -80,8 +81,18 @@ for (const bundle of ['dist', 'dist-wordpress']) {
     process.exit(2);
   }
   const base = ruleKeys(fs.readFileSync(baseFile, 'utf8'));
-  const head = ruleKeys(fs.readFileSync(headFile, 'utf8'));
+  const renames = new Map((renamedCrossings[bundle] ?? []).map(({ oldKey, newKey }) => [newKey, oldKey]));
+  const head = ruleKeys(fs.readFileSync(headFile, 'utf8')).map((k) => renames.get(k) ?? k);
   const inHead = new Set(head);
+  if (inHead.size !== head.length) {
+    const seen = new Set();
+    for (const k of head) {
+      if (seen.has(k)) console.error(`${bundle}/vanguard.css: duplicate crossing identity: ${k}`);
+      seen.add(k);
+    }
+    failed = true;
+    continue;
+  }
   const inBase = new Set(base);
   const commonBase = base.filter((k) => inHead.has(k));
   const commonHead = head.filter((k) => inBase.has(k));
@@ -95,7 +106,9 @@ for (const bundle of ['dist', 'dist-wordpress']) {
     }
   }
   const moved = [];
-  for (let i = 0, j = 0; i < n && j < m; ) {
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
     if (commonBase[i] === commonHead[j]) {
       i += 1;
       j += 1;
@@ -104,19 +117,44 @@ for (const bundle of ['dist', 'dist-wordpress']) {
       i += 1;
     } else j += 1;
   }
-  const allowed = new Set(allow[bundle] ?? []);
-  const unexpected = moved.filter((k) => !allowed.has(k));
-  const stale = [...allowed].filter((k) => !moved.includes(k));
-  const mismatches = unexpected.length + stale.length;
+  moved.push(...commonBase.slice(i));
+  const movedKeys = new Set(moved);
+  const allowed = new Set(allowMoved[bundle] ?? []);
+  const expected = expectedMoves[bundle] ?? [];
+  const expectedKeys = new Set(expected.map(({ key }) => key));
+  const unexpected = moved.filter((k) => !allowed.has(k) && !expectedKeys.has(k));
+  const stale = [...allowed].filter((k) => !movedKeys.has(k));
+  const missing = expected.filter(({ key }) => !movedKeys.has(key));
+  const basePositions = new Map(commonBase.map((k, i) => [k, i]));
+  const headPositions = new Map(commonHead.map((k, i) => [k, i]));
+  const changedRanges = [];
+  for (const { key, crossedCount, crossedSha256 } of expected) {
+    if (!movedKeys.has(key)) continue;
+    const from = basePositions.get(key);
+    const to = headPositions.get(key);
+    // Include each crossed key's final side to distinguish opposite moves across the same range.
+    const crossed = commonHead.flatMap((k, i) =>
+      (basePositions.get(k) < from) !== (i < to) ? [[k, i < to ? 'before' : 'after']] : [],
+    );
+    const sha256 = crypto.createHash('sha256').update(JSON.stringify(crossed)).digest('hex');
+    if (crossed.length !== crossedCount || sha256 !== crossedSha256) {
+      changedRanges.push(`  changed crossed range: ${key} (expected ${crossedCount} keys, ${crossedSha256}; got ${crossed.length} keys, ${sha256})`);
+    }
+  }
+  const mismatches = unexpected.length + stale.length + missing.length + changedRanges.length;
   const examples = [
     ...(process.env.CSS_ORDER_ALL ? moved : unexpected.slice(0, 8)).map((k) => `  moved: ${k}`),
     ...stale.map((k) => `  stale allow entry: ${k}`),
+    ...missing.map(({ key }) => `  missing expected move: ${key}`),
+    ...changedRanges,
   ];
   const removed = base.length - commonBase.length;
   const added = head.length - commonHead.length;
   console.log(
     `${bundle}/vanguard.css vs ${baseline.package}@${baseline.version}: common rules ${commonBase.length}, ` +
-      `rules out of order ${moved.length} (allowed ${moved.length - unexpected.length}, unexpected ${unexpected.length}, stale allow ${stale.length}); removed ${removed}, added ${added}`,
+      `rules out of order ${moved.length} (allowed ${moved.length - unexpected.length - changedRanges.length}, ` +
+      `unexpected ${unexpected.length}, stale allow ${stale.length}, missing expected ${missing.length}, ` +
+      `changed crossed ranges ${changedRanges.length}); removed ${removed}, added ${added}`,
   );
   for (const e of examples) console.log(e);
   if (mismatches) failed = true;

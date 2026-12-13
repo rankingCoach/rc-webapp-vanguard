@@ -1,5 +1,5 @@
 {
-  "comment": "Rules whose cascade position differs from the published baseline (exported-prop-types.json) and is accepted: exactly the set final7 (26d0c995, swept clean against .472 by V1) already had. Anything else out of order fails check-css-order.mjs; entries that are no longer out of order fail as stale.",
+  "comment": "Accepted moves against the published baseline in exported-prop-types.json. allowMoved preserves the exact final7 set (26d0c995). expectedMoves pins each additional move's complete crossed range as a SHA-256 of JSON [rule key, final side] pairs in packed order. Unverified against a real post-68b pack.",
   "allowMoved": {
     "dist": [
       " > :root #3",
@@ -25,5 +25,46 @@
       " > :root #3",
       " > :root #4"
     ]
+  },
+  "expectedMoves": {
+    "dist": [
+      {
+        "key": " > .MuiPaper-root .MuiList-root .MuiMenuItem-root.Mui-selected span.paragraph #1",
+        "crossedCount": 195,
+        "crossedSha256": "6258e1a936f74ea576861d8bf3a6a06c14b72cdeaf43eda08c970b9273b1cb4c",
+        "reason": "Preserve the audited Select block move after scoping DateRangePicker ink to its popup in a71ac7f7.",
+        "review": "r1-review-68b.md"
+      },
+      {
+        "key": " > .grey-theme_-A #1",
+        "crossedCount": 195,
+        "crossedSha256": "6258e1a936f74ea576861d8bf3a6a06c14b72cdeaf43eda08c970b9273b1cb4c",
+        "reason": "The crossed calendar rules can share this receiver only if a caller injects Select's private grey class.",
+        "review": "r1-review-68b.md"
+      },
+      {
+        "key": " > .desc-under-title_Qy #1",
+        "crossedCount": 195,
+        "crossedSha256": "6258e1a936f74ea576861d8bf3a6a06c14b72cdeaf43eda08c970b9273b1cb4c",
+        "reason": "Select owns this private description wrapper and replaces it when a custom renderer is supplied.",
+        "review": "r1-review-68b.md"
+      }
+    ],
+    "dist-wordpress": []
+  },
+  "renamedCrossings": {
+    "dist": [
+      {
+        "oldKey": " > .date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span #1",
+        "newKey": " > :where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span #1",
+        "commit": "a71ac7f7 (review 68b)"
+      },
+      {
+        "oldKey": " > .date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span #1",
+        "newKey": " > :where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span #1",
+        "commit": "a71ac7f7 (review 68b)"
+      }
+    ],
+    "dist-wordpress": []
   }
 }
