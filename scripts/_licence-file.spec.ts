@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
-import { pickLicenceFile } from '../config/licence-file.mjs';
+import { afterAll, describe, expect, test } from 'vitest';
+import { licenceFileIn, pickLicenceFile } from '../config/licence-file.mjs';
 
 // Review 63 B2: a package can ship several licence files (LICENSE-MIT + LICENSE-APACHE, LICENSE + LICENSE.Apache).
 // `readdirSync(dir).find(...)` took whichever the directory listed first; the pick is now explicit: an exact
@@ -25,9 +26,23 @@ describe('licence file pick', () => {
     expect(pickLicenceFile(['README.md', 'package.json', 'licensed.js'])).toBeUndefined();
   });
 
-  test.each(['config/third-party-notices.ts', 'scripts/vendor-mui-types.mjs'])('%s picks with pickLicenceFile', (file) => {
+  // Review 63b F3: a directory named LICENSE is not a licence file; a symlink to a file still is.
+  const pkg = mkdtempSync(join(tmpdir(), 'vg-licence-'));
+  afterAll(() => rmSync(pkg, { recursive: true, force: true }));
+  mkdirSync(join(pkg, 'dir', 'LICENSE'), { recursive: true });
+  writeFileSync(join(pkg, 'dir', 'LICENSE.md'), 'MIT');
+  mkdirSync(join(pkg, 'link'));
+  writeFileSync(join(pkg, 'link', 'real-licence-text'), 'MIT');
+  symlinkSync(join(pkg, 'link', 'real-licence-text'), join(pkg, 'link', 'LICENSE'));
+
+  test('only regular files (or links to them) are candidates', () => {
+    expect(licenceFileIn(join(pkg, 'dir'))).toBe('LICENSE.md');
+    expect(licenceFileIn(join(pkg, 'link'))).toBe('LICENSE');
+  });
+
+  test.each(['config/third-party-notices.ts', 'scripts/vendor-mui-types.mjs'])('%s picks with licenceFileIn', (file) => {
     const text = readFileSync(join(root, file), 'utf8');
-    expect(text).toContain('pickLicenceFile(readdirSync(');
+    expect(text).toContain('licenceFileIn(dir)');
     expect(text).not.toMatch(/readdirSync\([^)]*\)\.find\(/);
   });
 });
