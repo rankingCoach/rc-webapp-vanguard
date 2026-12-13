@@ -3,6 +3,10 @@ import { expect, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import registry from '../../vanguard-config/knobs.registry.json';
 import { DateCalendar } from './DateCalendar';
+// Storybook shares one page: insert the picker sheets in packed order before the shell sheet, so a session that
+// opens this story first does not flip the equal-specificity classic paper rules.
+import '../_internal/InputBase/InputBase.scss';
+import './DatePicker.module.scss';
 import shellStyles from './DatePickerShell.module.scss';
 
 const meta = {
