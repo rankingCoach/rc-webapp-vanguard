@@ -3785,10 +3785,11 @@
       "id": "infoBox.minHeight",
       "kind": "token",
       "var": "--vgk-info-box-min-height",
-      "classic": "0",
+      "classic": "auto",
       "default": "48px",
       "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
+        "file": "src/core/InfoBox/InfoBox.module.scss",
+        "classicFallback": "0"
       },
       "shadcn": "0px"
     },
@@ -3868,10 +3869,11 @@
       "id": "infoBox.firstLineHeight",
       "kind": "token",
       "var": "--vgk-info-box-first-line-height",
-      "classic": "#{$x3 + $x0_5}",
+      "classic": "1.5rem",
       "default": "21px",
       "source": {
-        "file": "src/core/InfoBox/InfoBox.module.scss"
+        "file": "src/core/InfoBox/InfoBox.module.scss",
+        "classicFallback": "#{$x3 + $x0_5}"
       }
     },
     {
@@ -4511,10 +4513,11 @@
       "id": "tagList.height",
       "kind": "token",
       "var": "--vgk-tag-list-height",
-      "classic": "0",
+      "classic": "auto",
       "default": "22px",
       "source": {
-        "file": "src/core/TagList/Tag/Tag.scss"
+        "file": "src/core/TagList/Tag/Tag.scss",
+        "classicFallback": "0"
       }
     },
     {
@@ -6043,10 +6046,11 @@
       "id": "loadingModal.bodyGap",
       "kind": "token",
       "var": "--vgk-loading-modal-body-gap",
-      "classic": "0",
+      "classic": "normal",
       "default": "12px",
       "source": {
-        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss"
+        "file": "src/core/StandardModals/LoadingModal/LoadingModal.module.scss",
+        "classicFallback": "0"
       }
     },
     {
@@ -8380,10 +8384,11 @@
       "id": "field.labelPatchOpacity",
       "kind": "token",
       "var": "--vgk-field-label-patch-opacity",
-      "classic": "100%",
+      "classic": "calc(0%)",
       "default": "0%",
       "source": {
-        "file": "src/core/_internal/InputBase/InputBase.scss"
+        "file": "src/core/_internal/InputBase/InputBase.scss",
+        "classicFallback": "100%"
       },
       "shadcn": "100%"
     },
