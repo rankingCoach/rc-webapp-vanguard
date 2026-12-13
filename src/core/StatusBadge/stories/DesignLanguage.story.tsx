@@ -19,7 +19,7 @@ export const DesignLanguage: Story = {
       </div>
       <StatusBadge status="info" text="No icon" hideIcon />
       <StatusBadge status="success" text="Compact" size="compact" />
-      <span data-testid="success-tone" style={{ backgroundColor: 'var(--dl-ok-soft)' }} />
+      <span data-testid="success-tone" style={{ backgroundColor: 'var(--dl-ok-soft)', color: 'var(--dl-ok-fg)' }} />
       <span data-testid="queue-tone" style={{ backgroundColor: 'var(--dl-accent-soft)' }} />
     </>
   ),
@@ -31,7 +31,9 @@ export const DesignLanguage: Story = {
     await expect(badge('Published')).toHaveStyle({ minHeight: '22px', borderRadius: '999px' });
     await expect(canvas.getByText('Published')).toHaveStyle({ fontSize: '12px', lineHeight: '16px', fontWeight: '600' });
     await expect(background(badge('Published'))).toBe(background(canvas.getByTestId('success-tone')));
-    await expect(badge('Themed')).toHaveStyle({ backgroundColor: '#123456', color: '#654321' });
+    // D39.2: in the designLanguage look the tone wins over host theme tints (was: host #123456 / #654321).
+    const successTone = getComputedStyle(canvas.getByTestId('success-tone'));
+    await expect(badge('Themed')).toHaveStyle({ backgroundColor: successTone.backgroundColor, color: successTone.color });
     await expect(background(badge('Queued'))).toBe(background(canvas.getByTestId('queue-tone')));
     await expect(getComputedStyle(badge('Published'), '::before').width).toBe('6px');
     await expect(getComputedStyle(badge('No icon'), '::before').content).toBe('none');
