@@ -3,6 +3,7 @@ import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { renderToString } from 'react-dom/server';
 import { expect } from 'storybook/test';
 import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
+import { packageTenPairedDanger } from './_status-badge-package-ten';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -109,17 +110,7 @@ const packageTen = (cell: Cell, body = cell.body): Formula => {
   const { fill, ink } = cell.tone;
   if (cell.marker === 'classic') return { 'background-color': `var(${fill})`, color: 'inherit' };
   if (cell.marker === 'default' && cell.size === 'default' && cell.tone.tone === 'danger') {
-    // Package 10 painted var(--dl-tag-*) inline, which only its body-scoped sheet defined: the shadcn body the paired
-    // danger paint, any other body value the danger tone, no body nothing. Spelled out, so today's marker rule (which
-    // the reference's copied data-look would match) cannot stand in for package 10's sheet.
-    if (body === null) return NOTHING;
-    if (body !== 'shadcn') return { 'background-color': 'var(--dl-err-soft)', color: 'var(--dl-err-fg)' };
-    return {
-      '--p10-paired-fill': `color-mix(in srgb, var(${ink}) 0%, var(--e100))`,
-      '--p10-paired-ink': `color-mix(in srgb, var(--e100) 0%, var(${ink}))`,
-      'background-color': 'var(--p10-paired-fill, var(--vgk-status-badge-danger-fill, var(--dl-err-soft)))',
-      color: 'var(--p10-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)))',
-    };
+    return packageTenPairedDanger(ink, body);
   }
   return { 'background-color': `var(${fill}, var(--dl-tag-fill))`, color: `var(${ink}, var(--dl-tag-fg))` };
 };
