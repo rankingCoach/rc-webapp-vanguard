@@ -4,7 +4,6 @@ import { moduleGraph } from './config/module-graph';
 import { muiCompatLast } from './config/mui-compat-last';
 import { withBundledUseClientFilter } from './config/rollup-onwarn';
 import { thirdPartyNotices } from './config/third-party-notices';
-// @ts-expect-error plain ESM script, no declarations
 import { commonEntries } from './scripts/common-subpaths.mjs';
 import { defineConfig, build, Connect, Plugin, UserConfig, mergeConfig } from "vite";
 import fs from "fs";

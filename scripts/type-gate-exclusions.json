@@ -1,0 +1,65 @@
+{
+  "legacySpecs": {
+    "reason": "D39 legacy specs in the uncollected-tests audit. Vitest excludes them and they depend on unresolved Jest APIs or old test-utils imports.",
+    "files": [
+      "src/core/Charts/ChartTabs/ChartTabs.spec.tsx",
+      "src/core/GoogleMaps/GoogleMapsMarker/GoogleMapsMarker.spec.tsx",
+      "src/core/Modal/ModalStepper/ModalStepper.spec.tsx"
+    ]
+  },
+  "packedConsumerFixtures": {
+    "reason": "The package-fixture runner copies these files into consumers with the packed package installed and checks them there.",
+    "files": [
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/_helpers.ts",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/a-parts.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/alias-parts.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/components.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/consumer-prop-compat.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/d12-consumer-paths.d.ts",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/d12-consumer-paths.ts",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/entry-points.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/menu-parts.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/mui-gated.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/mui-typed.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/realistic-usage.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/subpath.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/undeclared-types.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/wp-measured.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/fixtures/wp.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/bundle.test.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/dev-warnings.test.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/entry-points.test.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/installed-package.ts",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/providers.tsx",
+      "agentic-plans/mui-upgrade-gates/package-fixture/smoke/setup.ts",
+      "agentic-plans/mui-upgrade-gates/package-fixture/templates/vitest.config.ts"
+    ]
+  },
+  "wordpressSnapshot": {
+    "reason": "Archived WordPress declaration snapshot, outside the source and build programs.",
+    "files": [
+      ".temp-types/index-wordpress.d.ts"
+    ]
+  },
+  "standaloneMcp": {
+    "reason": "The standalone Vanguard MCP package has its own dependencies, compiler config and tsc build.",
+    "files": [
+      "vanguard-mcp/src/index.ts",
+      "vanguard-mcp/src/loaders/catalogue-loader.ts",
+      "vanguard-mcp/src/loaders/detail-loader.ts",
+      "vanguard-mcp/src/loaders/helper-loader.ts",
+      "vanguard-mcp/src/loaders/hook-loader.ts",
+      "vanguard-mcp/src/loaders/storybook-loader.ts",
+      "vanguard-mcp/src/parsers/component-parser.ts",
+      "vanguard-mcp/src/tools/get-component-details.ts",
+      "vanguard-mcp/src/tools/get-component-examples.ts",
+      "vanguard-mcp/src/tools/get-helper-details.ts",
+      "vanguard-mcp/src/tools/get-hook-details.ts",
+      "vanguard-mcp/src/tools/get-related-components.ts",
+      "vanguard-mcp/src/tools/search-components.ts",
+      "vanguard-mcp/src/tools/search-helpers.ts",
+      "vanguard-mcp/src/tools/search-hooks.ts",
+      "vanguard-mcp/src/types.ts"
+    ]
+  }
+}

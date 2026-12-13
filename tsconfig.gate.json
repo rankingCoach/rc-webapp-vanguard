@@ -2,12 +2,26 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "declaration": false,
+    "declaration": true,
     "declarationMap": false,
     "incremental": false,
     "types": ["vitest/globals", "node", "facebook-js-sdk"]
   },
-  "include": ["src", "scripts", "codemods", "config", "test-utils", "vitest.shims.d.ts"],
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "*.mts",
+    "*.cts",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    ".storybook/**/*.mts",
+    ".storybook/**/*.cts",
+    "src",
+    "scripts",
+    "codemods",
+    "config",
+    "test-utils"
+  ],
   "exclude": [
     "src/core/Charts/ChartTabs/ChartTabs.spec.tsx",
     "src/core/GoogleMaps/GoogleMapsMarker/GoogleMapsMarker.spec.tsx",
