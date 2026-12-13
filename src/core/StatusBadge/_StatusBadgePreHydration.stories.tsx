@@ -3,7 +3,7 @@ import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
 import { renderToString } from 'react-dom/server';
 import { expect } from 'storybook/test';
 import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
-import { packageTenPairedDanger } from './_status-badge-package-ten';
+import { packageTenPaint } from './_status-badge-package-ten';
 import { StatusBadge } from './StatusBadge';
 
 /**
@@ -106,14 +106,11 @@ const expected = (cell: Cell): Formula => {
 };
 
 /** Package 10 `StatusBadge.tsx` inline paint for the marker's look. */
-const packageTen = (cell: Cell, body = cell.body): Formula => {
-  const { fill, ink } = cell.tone;
-  if (cell.marker === 'classic') return { 'background-color': `var(${fill})`, color: 'inherit' };
-  if (cell.marker === 'default' && cell.size === 'default' && cell.tone.tone === 'danger') {
-    return packageTenPairedDanger(ink, body);
-  }
-  return { 'background-color': `var(${fill}, var(--dl-tag-fill))`, color: `var(${ink}, var(--dl-tag-fg))` };
-};
+const packageTen = (cell: Cell, body = cell.body): Formula =>
+  packageTenPaint(
+    { marker: cell.marker, fill: cell.tone.fill, ink: cell.tone.ink, size: cell.size, tone: cell.tone.tone },
+    body,
+  );
 
 const DL_TONE = 'D39.2 designLanguage tone wins';
 const LONE = 'one host token alone never paints';
@@ -179,6 +176,8 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
       tally[key] ??= {};
       tally[key][name] = (tally[key][name] ?? 0) + 1;
     };
+    // Review 64c F2: each check's identity as the DOM showed it (body attribute, look marker, tone, size, scheme).
+    const visited: string[] = [];
     try {
       for (const cell of cells) {
         if (cell.body === null) body.removeAttribute('data-design-language');
@@ -190,6 +189,17 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
           root.setAttribute('data-color-scheme', scheme);
           root.style.colorScheme = scheme;
           const label = `${cell.marker}/body:${cell.bodyName}/host:${cell.host}/own:${cell.ownSwitch}/${cell.tone.tone}/${cell.size}/${scheme}`;
+          visited.push(
+            JSON.stringify([
+              badge.dataset.look ?? 'classic',
+              body.getAttribute('data-design-language'),
+              cell.host,
+              cell.ownSwitch,
+              badge.dataset.tone,
+              badge.dataset.size,
+              root.getAttribute('data-color-scheme'),
+            ]),
+          );
           const references = [expected(cell), packageTen(cell)].map((formula) => {
             const reference = document.createElement('div');
             for (const { name, value } of Array.from(badge.attributes)) {
@@ -249,6 +259,21 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
       root.style.colorScheme = '';
       restoreTheme();
     }
+    // Every combination exactly once, from rosters written out here, independent of the loops above.
+    const roster = [
+      ['classic', 'designLanguage', 'default'],
+      [null, '', 'shadcn', 'true'],
+      ['none', 'pair', 'unpaired', 'edgeOpaque', 'edgeAlpha'],
+      [true, false],
+      ['danger', 'success', 'neutral'],
+      ['default', 'compact'],
+      ['light', 'dark'],
+    ] as const;
+    const expectedKeys = roster
+      .reduce<unknown[][]>((keys, values) => keys.flatMap((key) => values.map((value) => [...key, value])), [[]])
+      .map((key) => JSON.stringify(key));
+    expect(visited.length).toBe(new Set(visited).size);
+    expect([...visited].sort()).toEqual([...expectedKeys].sort());
     console.log(`PRE-HYDRATION MATRIX ${cells.length} cells x 2 schemes ${JSON.stringify(tally)}`);
     expect(failures).toEqual([]);
     // The counts, pinned (the browser runner forwards no console output from a play function). Derived by hand from the
@@ -290,5 +315,97 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
     expect(tally['default host pair']['settled equal to package 10']).toBe(tally['default host pair'].checks);
     expect(reasons('default')).toEqual(['checks', 'equal to package 10', LONE, MARKER_PAIR].sort());
     expect(reasons('designLanguage')).toEqual(['checks', 'equal to package 10', DL_TONE, LONE].sort());
+  },
+};
+
+/**
+ * Review 64c F1: a host colour may leave channels missing (`none`), which paint as 0. Package 10 painted the host token
+ * itself, so the pairing gate must not fill a missing channel from the partner token. Each palette leaves channels
+ * missing in the fill or in the ink of every tone; the partner has non-zero channels and full alpha, so any borrowing
+ * shows. Expected: package 10's paint (packageTenPaint; the default-size danger its settled paired paint, MARKER_PAIR).
+ */
+const missing: [string, string][] = [
+  ['srgb r', 'color(srgb none 0.4 0.6)'],
+  ['srgb g', 'color(srgb 0.2 none 0.6)'],
+  ['srgb b', 'color(srgb 0.2 0.4 none)'],
+  ['srgb rgb', 'color(srgb none none none)'],
+  ['srgb alpha', 'color(srgb 0.2 0.4 0.6 / none)'],
+  ['p3 r', 'color(display-p3 none 0.4 0.6)'],
+  ['p3 g', 'color(display-p3 0.2 none 0.6)'],
+  ['p3 b', 'color(display-p3 0.2 0.4 none)'],
+  ['p3 rgb', 'color(display-p3 none none none)'],
+  ['p3 alpha', 'color(display-p3 0.2 0.4 0.6 / none)'],
+  ['hsl h', 'hsl(none 50% 40%)'],
+  ['hsl s', 'hsl(210 none 40%)'],
+  ['hsl l', 'hsl(210 50% none)'],
+  ['hsl all', 'hsl(none none none)'],
+  ['hsl alpha', 'hsl(210 50% 40% / none)'],
+];
+const missingPalettes = (['fill', 'ink'] as const).flatMap((role) =>
+  missing.map(([name, value]) => {
+    const [fill, ink] = role === 'fill' ? [value, '#336699'] : ['#ffffff', value];
+    const palette: Record<string, string> = {};
+    for (const tone of tones) Object.assign(palette, { [tone.fill]: fill, [tone.ink]: ink });
+    return { name: `${role} ${name}`, palette };
+  }),
+);
+const missingLooks = [
+  ['default', null],
+  ['default', 'shadcn'],
+  ['designLanguage', null],
+] as const;
+
+export const MissingHostChannelsPaintAsPackageTen: Story = {
+  render: () => <div data-testid="shell" style={{ color: HOST_INK }} />,
+  play: ({ canvasElement }) => {
+    const restoreTheme = withoutStorybookTheme();
+    const { body } = document;
+    const priorBody = body.getAttribute('data-design-language');
+    const shell = canvasElement.querySelector<HTMLElement>('[data-testid=shell]')!;
+    const failures: string[] = [];
+    const visited = new Set<string>();
+    try {
+      for (const { name, palette } of missingPalettes) {
+        for (const [token, value] of Object.entries(palette)) shell.style.setProperty(token, value);
+        for (const [marker, look] of missingLooks) {
+          if (look === null) body.removeAttribute('data-design-language');
+          else body.setAttribute('data-design-language', look);
+          for (const tone of tones) {
+            for (const size of ['default', 'compact'] as const) {
+              shell.innerHTML = renderToString(
+                <VanguardThemeProvider config={{ preset: marker }}>
+                  <StatusBadge status={tone.status} text="Label" translate={false} size={size} />
+                </VanguardThemeProvider>,
+              );
+              const badge = shell.querySelector<HTMLElement>('[data-slot=status-badge]')!;
+              const cell = { marker, fill: tone.fill, ink: tone.ink, size, tone: tone.tone };
+              const paired = marker === 'default' && size === 'default' && tone.tone === 'danger';
+              const reference = document.createElement('div');
+              for (const { name: attribute, value } of Array.from(badge.attributes)) {
+                if (attribute !== 'style') reference.setAttribute(attribute, value);
+              }
+              const formula = packageTenPaint(cell, paired ? 'shadcn' : look);
+              for (const [property, value] of Object.entries(formula)) reference.style.setProperty(property, value);
+              shell.append(reference);
+              const [actual, expected] = [paint(badge), paint(reference)];
+              reference.remove();
+              const label = `${name}/${marker}/body:${look}/${tone.tone}/${size}`;
+              visited.add(label);
+              if (actual.some((value, index) => rgba(value) !== rgba(expected[index])))
+                failures.push(`${label}: ${JSON.stringify(actual)} ≠ package 10 ${JSON.stringify(expected)}`);
+            }
+          }
+        }
+        for (const token of Object.keys(palette)) shell.style.removeProperty(token);
+      }
+    } finally {
+      shell.innerHTML = '';
+      if (priorBody === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', priorBody);
+      restoreTheme();
+    }
+    expect(failures).toEqual([]);
+    // 30 palettes × 3 look/body states × 3 tones × 2 sizes, each once.
+    expect(visited.size).toBe(540);
   },
 };

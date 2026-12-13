@@ -15,3 +15,23 @@ export const packageTenPairedDanger = (ink: string, body: string | null): Record
     color: 'var(--p10-paired-ink, var(--vgk-status-badge-danger-ink, var(--dl-err-fg)))',
   };
 };
+
+export type PackageTenCell = {
+  marker: 'classic' | 'designLanguage' | 'default';
+  fill: string;
+  ink: string;
+  size: 'default' | 'compact';
+  tone: 'danger' | 'success' | 'neutral';
+};
+
+/**
+ * Package 10's whole paint for a badge, as its server markup wrote it inline (StatusBadge.tsx:224-230): classic the host
+ * fill alone (ink inherited), the opted-in looks the host token first, the default-size danger the paired paint above.
+ * Proven against package 10's own server markup (pin JS) under its own sheet (pin CSS): r64d/pkg10-proof.md.
+ */
+export const packageTenPaint = (cell: PackageTenCell, body: string | null): Record<string, string> => {
+  if (cell.marker === 'classic') return { 'background-color': `var(${cell.fill})`, color: 'inherit' };
+  if (cell.marker === 'default' && cell.size === 'default' && cell.tone === 'danger')
+    return packageTenPairedDanger(cell.ink, body);
+  return { 'background-color': `var(${cell.fill}, var(--dl-tag-fill))`, color: `var(${cell.ink}, var(--dl-tag-fg))` };
+};
