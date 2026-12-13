@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest';
-// @ts-expect-error plain ESM script, no declarations
 import { orderCss } from './order-css.mjs';
 
 // Watchdog (D7): the shipped stylesheet starts with the root entry's stylesheet byte for byte; common CSS follows.

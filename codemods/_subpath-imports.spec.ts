@@ -18,7 +18,7 @@ describe('subpath-imports: export map', () => {
     expect(exportMap.map.get('SelectProps')).toBe('Select');
     expect(exportMap.map.get('Text')).toBe('Text');
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    for (const sub of new Set(exportMap.map.values())) expect(pkg.exports[`./${sub}`], sub).toBeDefined();
+    for (const sub of new Set<string>(exportMap.map.values())) expect(pkg.exports[`./${sub}`], sub).toBeDefined();
   });
 
   // W3 spike (rc-webapp dry run): the 9 root names it left on the root import get the helpers/hooks subpaths.

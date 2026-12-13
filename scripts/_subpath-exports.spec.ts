@@ -1,9 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-// @ts-expect-error plain ESM build script, no declarations
 import { barrelMap, subpathPlan } from './build-subpaths.mjs';
-// @ts-expect-error plain ESM script, no declarations
 import { commonExports, commonSubpathPlan, scssSubpaths } from './common-subpaths.mjs';
 import counts from './entry-counts.json' with { type: 'json' };
 
