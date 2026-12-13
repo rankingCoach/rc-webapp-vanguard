@@ -8,8 +8,10 @@ import { FontWeights, Text, TextTypes } from '@vanguard/Text/Text';
 import React, { Context, ReactNode, useContext } from 'react';
 
 import { TableSelectionContext } from '../TableSelectionContext';
-import { UPSELLING_LINKS_DISABLED } from '../../../UPSELLING_LINKS_DISABLED';
 import styles from './TableBody.module.scss';
+
+// Private switch for the blurred upsell message (was src/UPSELLING_LINKS_DISABLED.ts, read only here; review 71b).
+const UPSELLING_LINKS_DISABLED = false;
 
 export type TableBodyProps = {
   children?: ReactNode | undefined;
