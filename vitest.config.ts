@@ -109,6 +109,8 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          // Screenshot-based contrast stories hit the 15 s browser default at load 25–31 (7.2 s observed at load 16).
+          testTimeout: 30_000,
           exclude: [...configDefaults.exclude, ...staleCopies],
           browser: {
             enabled: true,
