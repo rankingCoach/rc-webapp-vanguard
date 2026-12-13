@@ -44,7 +44,7 @@ export const CreditCardComponent = (data: CreditCardDataProps | PayPalDataProps 
           XXXX XXXX XXXX {cardNumber.slice(-4)}
         </Text>
         <div className={styles.detailRow}>
-          <Text color={'--fn-fg-light'}>
+          <Text color={'--fn-fg-light'} className={styles.detailLabel}>
             Expires on
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false}>
@@ -64,19 +64,19 @@ export const SepaComponent = (data: CreditCardDataProps | PayPalDataProps | Sepa
       <SVG src={LogoPaymentSepa} width={58} height={38} />
       <div>
         <div className={styles.detailRow}>
-          <Text color={'--fn-fg-light'}>
+          <Text color={'--fn-fg-light'} className={styles.detailLabel}>
             Country
           </Text>
           <Text fontWeight={FontWeights.bold}>{country}</Text>
         </div>
         <div className={styles.detailRow}>
-          <Text color={'--fn-fg-light'}>
+          <Text color={'--fn-fg-light'} className={styles.detailLabel}>
             Account owner
           </Text>
           <Text fontWeight={FontWeights.bold}>{accountOwner}</Text>
         </div>
         <div>
-          <Text color={'--fn-fg-light'}>
+          <Text color={'--fn-fg-light'} className={styles.detailLabel}>
             Account number or IBAN
           </Text>
           <Text fontWeight={FontWeights.bold} translate={false} textWrap={'no-wrap'}>

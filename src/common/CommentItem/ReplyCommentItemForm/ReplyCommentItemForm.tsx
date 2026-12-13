@@ -121,7 +121,7 @@ export const ReplyCommentItemForm = (props: ReplyCommentItemFormProps) => {
 
         <div className={styles.replyContent}>
           <div className={styles.replyHeader}>
-            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold}>
+            <Text type={TextTypes.textHelp} fontWeight={FontWeights.bold} className={styles.customerName}>
               {customerName}
             </Text>
 

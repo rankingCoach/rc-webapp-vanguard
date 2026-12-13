@@ -27,7 +27,6 @@
   max-width: 100%;
   text-transform: capitalize;
   @include media('<=tablet') {
-    width: 572px;
     margin: auto;
   }
 }

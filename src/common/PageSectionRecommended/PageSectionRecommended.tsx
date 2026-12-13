@@ -112,6 +112,7 @@ export const PageSectionRecommended = (inProps: RecommendationCardProps) => {
                 })
               ) : (
                 <Text
+                  className={styles.titleText}
                   type={TextTypes.textIntro}
                   fontWeight={FontWeights.bold}
                   replacements={replacements}

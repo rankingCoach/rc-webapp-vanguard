@@ -22,7 +22,7 @@ export const SpendingForecastSection = (props: SpendingForecastSectionProps) => 
           <SVG width="56" height="56" src={Trigger} />
         </div>
         <div className={styles.forecastDetails}>
-          <Text testId="title" fontWeight={FontWeights.medium} type={TextTypes.textHelp}>
+          <Text testId="title" className={styles.forecastTitle} fontWeight={FontWeights.medium} type={TextTypes.textHelp}>
             Spending forecast
           </Text>
           <Text

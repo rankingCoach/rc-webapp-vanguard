@@ -50,7 +50,7 @@ export const EditGallery = (props: EditGalleryProps) => {
           </Text>
         </div>
 
-        <Text type={TextTypes.textCaption}>
+        <Text type={TextTypes.textCaption} className={layoutStyles.fileNote}>
           File size must be between 10kb and 5MB.
         </Text>
       </div>

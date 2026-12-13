@@ -96,6 +96,7 @@ export const SectionMissing = (props: SectionMissingProps) => {
       className={classNames('BusinessProfileSectionMissing-container', className)}
     >
       <Text
+        className={styles.legacyTitle}
         type={TextTypes.textIntro}
         color="var(--w900, var(--section-missing-heading-ink, inherit))"
         fontWeight={FontWeights.medium}

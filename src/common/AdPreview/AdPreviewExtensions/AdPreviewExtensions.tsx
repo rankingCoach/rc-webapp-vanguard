@@ -31,13 +31,20 @@ export const CalloutAssets = (props: AssetsProp) => {
           <Text
             type={TextTypes.textHelp}
             fontWeight={FontWeights.medium}
-            className={isHighlighted('calloutText', asset.id, highlightedProp, highlightedAssetId)}
+            className={classNames(
+              styles.calloutText,
+              isHighlighted('calloutText', asset.id, highlightedProp, highlightedAssetId),
+            )}
           >
             {asset.data?.calloutText ?? ''}
           </Text>
 
           {idx + 1 === calloutAssets.length ? null : (
-            <Text type={TextTypes.textHelp} fontWeight={FontWeights.medium}>
+            <Text
+              type={TextTypes.textHelp}
+              fontWeight={FontWeights.medium}
+              className={classNames(styles.calloutText, styles.calloutSeparator)}
+            >
               .
             </Text>
           )}

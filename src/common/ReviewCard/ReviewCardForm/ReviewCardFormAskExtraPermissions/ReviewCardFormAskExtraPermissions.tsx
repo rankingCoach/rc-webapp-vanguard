@@ -16,8 +16,8 @@ export const ReviewCardFormAskExtraPermissions = (props: ReviewCardFormAskExtraP
 
   return (
     <Modal maxWidth={'672px'} modalPosition={'center'}>
-      <ModalHeader type="info" closeFn={close}>
-        <Text fontWeight={FontWeights.bold} type={TextTypes.heading4}>
+      <ModalHeader type="info" closeFn={close} className={layoutStyles.permissionsHeader}>
+        <Text fontWeight={FontWeights.bold} type={TextTypes.heading4} className={layoutStyles.permissionsTitle}>
           {title}
         </Text>
       </ModalHeader>
