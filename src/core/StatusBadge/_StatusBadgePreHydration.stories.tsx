@@ -1,0 +1,217 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { renderToString } from 'react-dom/server';
+import { expect } from 'storybook/test';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
+import { StatusBadge } from './StatusBadge';
+
+/**
+ * Review 64b: paint before hydration. Server HTML carries the badge's look (`data-look`, from the provider preset);
+ * the body switch is whatever the shell emitted until the client effect writes it. The badge must paint from its own
+ * marker, never from the body state, with fill and ink from one source:
+ * 1. host pair, when both host tokens of the tone resolve;
+ * 2. else the look's tone (`--dl-tag-*`), when the document defines it (any body switch value);
+ * 3. else nothing (transparent fill, inherited ink).
+ * Classic keeps its 4.0 inline fill and inherited ink. designLanguage puts 2 before 1 (D39.2, the declared change).
+ *
+ * Every cell is also checked against package 10's inline formula: a cell may differ from it only for a declared reason.
+ * Both sizes: the default-size danger badge has the paired danger paint, compact ones the plain host-first paint.
+ */
+const meta = { title: 'Vanguard/StatusBadge/Pre-hydration Paint' } satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+const markers = ['classic', 'designLanguage', 'default'] as const;
+const bodies = [
+  ['absent', null],
+  ['empty', ''],
+  ['shadcn', 'shadcn'],
+  ['legacy', 'true'],
+] as const;
+const tones = [
+  { tone: 'danger', status: 'ERROR', fill: '--e100', ink: '--e500' },
+  { tone: 'success', status: 'ACTIVE', fill: '--s100', ink: '--s900' },
+  { tone: 'neutral', status: 'ARCHIVED', fill: '--n100', ink: '--n700' },
+] as const;
+const hosts: Record<string, Record<string, string>> = {
+  none: {},
+  pair: {
+    '--e100': '#f4d0d0',
+    '--e500': '#8e2424',
+    '--s100': '#d2f3dd',
+    '--s900': '#174e2b',
+    '--n100': '#e3e7ee',
+    '--n700': '#2f3a4c',
+  },
+  unpaired: { '--e500': '#ffffff' },
+};
+const HOST_INK = '#1a1a1a';
+
+type Marker = (typeof markers)[number];
+type Tone = (typeof tones)[number];
+type Size = 'default' | 'compact';
+type Cell = {
+  marker: Marker;
+  body: string | null;
+  bodyName: string;
+  host: string;
+  ownSwitch: boolean;
+  tone: Tone;
+  size: Size;
+};
+type Formula = Record<string, string>;
+
+const cells: Cell[] = markers.flatMap((marker) =>
+  bodies.flatMap(([bodyName, body]) =>
+    Object.keys(hosts).flatMap((host) =>
+      [true, false].flatMap((ownSwitch) =>
+        tones.flatMap((tone) =>
+          (['default', 'compact'] as const).map((size) => ({ marker, body, bodyName, host, ownSwitch, tone, size })),
+        ),
+      ),
+    ),
+  ),
+);
+
+const hostPair = (cell: Cell) => cell.tone.fill in hosts[cell.host] && cell.tone.ink in hosts[cell.host];
+const NOTHING: Formula = { 'background-color': 'transparent', color: 'inherit' };
+const TONE: Formula = { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
+
+/** The contract above. */
+const expected = (cell: Cell): Formula => {
+  const { fill, ink } = cell.tone;
+  const host = { 'background-color': `var(${fill})`, color: `var(${ink})` };
+  const toned = cell.body !== null;
+  if (cell.marker === 'classic') return { 'background-color': `var(${fill})`, color: 'inherit' };
+  if (cell.marker === 'designLanguage') return toned ? TONE : hostPair(cell) ? host : NOTHING;
+  return hostPair(cell) ? host : toned ? TONE : NOTHING;
+};
+
+/** Package 10 `StatusBadge.tsx` inline paint for the marker's look. */
+const packageTen = (cell: Cell): Formula => {
+  const { fill, ink } = cell.tone;
+  if (cell.marker === 'classic') return { 'background-color': `var(${fill})`, color: 'inherit' };
+  if (cell.marker === 'default' && cell.size === 'default' && cell.tone.tone === 'danger') {
+    return { ...TONE, '--status-badge-host-ink': `var(${ink})` };
+  }
+  return { 'background-color': `var(${fill}, var(--dl-tag-fill))`, color: `var(${ink}, var(--dl-tag-fg))` };
+};
+
+const DL_TONE = 'D39.2 designLanguage tone wins';
+const LONE = 'one host token alone never paints';
+const MARKER_PAIR = 'default danger pair from the marker, not the body';
+/** Why a cell may paint differently from package 10. Classic has no reason: it must never differ. */
+const declared = (cell: Cell) => {
+  const partial = !hostPair(cell) && (cell.tone.fill in hosts[cell.host] || cell.tone.ink in hosts[cell.host]);
+  if (cell.marker === 'classic') return null;
+  if (cell.marker === 'designLanguage' && cell.body !== null) return DL_TONE;
+  if (partial) return LONE;
+  const paired = cell.size === 'default' && cell.tone.tone === 'danger';
+  if (cell.marker === 'default' && paired && hostPair(cell) && cell.body !== 'shadcn') return MARKER_PAIR;
+  return null;
+};
+
+const paint = (element: Element) => {
+  const style = getComputedStyle(element);
+  return [style.backgroundColor, style.color];
+};
+
+const serverMarkup = (cell: Cell) =>
+  renderToString(
+    <VanguardThemeProvider config={{ preset: cell.marker, ownSwitch: cell.ownSwitch }}>
+      <StatusBadge status={cell.tone.status} text="Label" translate={false} size={cell.size} />
+    </VanguardThemeProvider>,
+  );
+
+export const MarkerPaintsWhateverTheBodySays: Story = {
+  render: () => <div data-testid="shell" style={{ color: HOST_INK }} />,
+  play: ({ canvasElement }) => {
+    const restoreTheme = withoutStorybookTheme();
+    const { body, documentElement: root } = document;
+    const priorBody = body.getAttribute('data-design-language');
+    const priorScheme = root.getAttribute('data-color-scheme');
+    const shell = canvasElement.querySelector<HTMLElement>('[data-testid=shell]')!;
+    const failures: string[] = [];
+    // Per look: checks, checks equal to package 10, and the differing ones by declared reason.
+    const tally: Record<string, Record<string, number>> = {};
+    const count = (key: string, name: string) => {
+      tally[key] ??= {};
+      tally[key][name] = (tally[key][name] ?? 0) + 1;
+    };
+    try {
+      for (const cell of cells) {
+        if (cell.body === null) body.removeAttribute('data-design-language');
+        else body.setAttribute('data-design-language', cell.body);
+        for (const [token, value] of Object.entries(hosts[cell.host])) shell.style.setProperty(token, value);
+        shell.innerHTML = serverMarkup(cell);
+        const badge = shell.querySelector<HTMLElement>('[data-slot=status-badge]')!;
+        for (const scheme of ['light', 'dark']) {
+          root.setAttribute('data-color-scheme', scheme);
+          root.style.colorScheme = scheme;
+          const label = `${cell.marker}/body:${cell.bodyName}/host:${cell.host}/own:${cell.ownSwitch}/${cell.tone.tone}/${cell.size}/${scheme}`;
+          const references = [expected(cell), packageTen(cell)].map((formula) => {
+            const reference = document.createElement('div');
+            for (const { name, value } of Array.from(badge.attributes)) {
+              if (name !== 'style') reference.setAttribute(name, value);
+            }
+            for (const [property, value] of Object.entries(formula)) reference.style.setProperty(property, value);
+            shell.append(reference);
+            const result = JSON.stringify(paint(reference));
+            reference.remove();
+            return result;
+          });
+          const actual = JSON.stringify(paint(badge));
+          if (actual !== references[0]) failures.push(`${label}: ${actual} ≠ ${references[0]}`);
+          const groups = [cell.marker, ...(cell.marker === 'default' && hostPair(cell) ? ['default host pair'] : [])];
+          for (const group of groups) count(group, 'checks');
+          if (references[0] === references[1]) {
+            for (const group of groups) count(group, 'equal to package 10');
+          } else {
+            const reason = declared(cell);
+            if (!reason)
+              failures.push(`${label}: undeclared change from package 10 ${references[1]} → ${references[0]}`);
+            else for (const group of groups) count(group, reason);
+          }
+          // Package 10's settled paint (after the provider wrote body[data-design-language=shadcn]): a default-look host
+          // pair painted before hydration must equal it, so MARKER_PAIR removes a flash and changes no settled result.
+          if (cell.marker === 'default' && hostPair(cell)) {
+            body.setAttribute('data-design-language', 'shadcn');
+            const reference = document.createElement('div');
+            for (const { name, value } of Array.from(badge.attributes)) {
+              if (name !== 'style') reference.setAttribute(name, value);
+            }
+            for (const [property, value] of Object.entries(packageTen(cell)))
+              reference.style.setProperty(property, value);
+            shell.append(reference);
+            const settled = JSON.stringify(paint(reference));
+            reference.remove();
+            if (cell.body === null) body.removeAttribute('data-design-language');
+            else body.setAttribute('data-design-language', cell.body);
+            if (actual === settled) count('default host pair', 'settled equal to package 10');
+            else failures.push(`${label}: pre-hydration ${actual} ≠ package 10 settled ${settled}`);
+          }
+        }
+        for (const token of Object.keys(hosts[cell.host])) shell.style.removeProperty(token);
+      }
+    } finally {
+      shell.innerHTML = '';
+      if (priorBody === null) body.removeAttribute('data-design-language');
+      else body.setAttribute('data-design-language', priorBody);
+      if (priorScheme === null) root.removeAttribute('data-color-scheme');
+      else root.setAttribute('data-color-scheme', priorScheme);
+      root.style.colorScheme = '';
+      restoreTheme();
+    }
+    console.info(`PRE-HYDRATION MATRIX ${cells.length} cells x 2 schemes ${JSON.stringify(tally)}`);
+    expect(failures).toEqual([]);
+    // The watchdog's acceptance terms: classic never differs; default-look host pairs differ only where the pair now
+    // comes from the marker; the default look otherwise differs only for a lone host token.
+    expect(tally.classic['equal to package 10']).toBe(tally.classic.checks);
+    expect(Object.keys(tally['default host pair']).sort()).toEqual(
+      ['checks', 'equal to package 10', 'settled equal to package 10', MARKER_PAIR].sort(),
+    );
+    expect(tally['default host pair']['settled equal to package 10']).toBe(tally['default host pair'].checks);
+    expect(Object.keys(tally.default).sort()).toEqual(['checks', 'equal to package 10', LONE, MARKER_PAIR].sort());
+    expect(Object.keys(tally.designLanguage).sort()).toEqual(['checks', 'equal to package 10', DL_TONE, LONE].sort());
+  },
+};

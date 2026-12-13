@@ -32,6 +32,19 @@ describe('StatusBadge server render', () => {
     expect(element.style.color).toBe('');
   });
 
+  test.each([['classic'], ['designLanguage'], ['default']] as const)(
+    'preset %s: the server markup does not depend on ownSwitch (review 64b)',
+    (preset) => {
+      const markup = (ownSwitch: boolean) =>
+        renderToString(
+          <VanguardThemeProvider config={{ preset, ownSwitch }}>
+            <StatusBadge status="ERROR" text="Failed" translate={false} />
+          </VanguardThemeProvider>,
+        );
+      expect(markup(true)).toBe(markup(false));
+    },
+  );
+
   test.each([['classic'], [undefined]] as const)(
     'preset %s: classic markup, 4.0 inline paint, no look marker',
     (preset) => {
