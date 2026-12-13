@@ -211,7 +211,6 @@
   "table.sortPadding": [["core/Table/_TableHostless.stories.tsx#SortableHeaderFocus","light","rest","padding"]],
   "table.sortRadius": [["core/Table/_TableHostless.stories.tsx#SortableHeaderFocus","light","rest","border-radius"]],
   "infoBox.minHeight": [["core/InfoBox/_InfoBoxHostless.stories.tsx#WarningPaint","light","rest","min-height"]],
-  "infoBox.firstLineHeight": [["core/InfoBox/_InfoBoxHostless.stories.tsx#WarningPaint","light","rest","height"]],
   "tagList.height": [["core/TagList/_TagHostlessChip.stories.tsx#RemovableTagVariantDebtPaint","light","rest","min-height"]],
   "loadingModal.bodyGap": [["core/StandardModals/_StandardModalShadcnWidth.stories.tsx#DialogWidths","light","rest","gap"]],
   "field.labelPatchOpacity": [["core/_internal/InputBase/_InputBaseShadcn.stories.tsx#DesignLanguageFieldStyles","light","rest","background-color"]],

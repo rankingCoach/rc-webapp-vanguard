@@ -4442,7 +4442,9 @@
     },
     {
       "id": "infoBox.firstLineHeight",
-      "verifiedAlone": true,
+      "verifiedAlone": false,
+      "standaloneReason": "failed-unclassified",
+      "standaloneNote": "variant-dependent",
       "kind": "token",
       "var": "--vgk-info-box-first-line-height",
       "classic": "1.5rem",
