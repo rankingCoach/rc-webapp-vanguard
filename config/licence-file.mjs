@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 /**
  * The licence file of a package directory, independent of the order the file system lists it in (review 63 B2).
@@ -13,5 +14,11 @@ export const pickLicenceFile = (names) => {
   return matches.find((f) => /^(licen[cs]e|copying)$/i.test(f)) ?? matches[0];
 };
 
-// Stub for the red step: today's callers pass every directory entry.
-export const licenceFileIn = (dir) => pickLicenceFile(readdirSync(dir));
+/**
+ * The licence file of the package at `dir`: `pickLicenceFile` over regular files only (a symlink counts when it
+ * points to a file), so a directory named LICENSE is never read as text (review 63b F3).
+ * @param {string} dir
+ * @returns {string | undefined}
+ */
+export const licenceFileIn = (dir) =>
+  pickLicenceFile(readdirSync(dir).filter((name) => statSync(join(dir, name), { throwIfNoEntry: false })?.isFile()));

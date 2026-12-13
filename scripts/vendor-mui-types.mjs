@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pickLicenceFile } from '../config/licence-file.mjs';
+import { licenceFileIn } from '../config/licence-file.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MUI_IMPORT = /import\s+(type\s+)?\{([^}]*)\}\s+from\s+['"](@mui\/[^'"]+)['"];?/g;
@@ -41,7 +41,7 @@ const licenceHeader = () => {
     const dir = join(root, 'node_modules', ...name.split('/'));
     if (!existsSync(join(dir, 'package.json'))) continue;
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-    const file = pickLicenceFile(readdirSync(dir));
+    const file = licenceFileIn(dir);
     const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `(${pkg.license}; no licence file in the package)`;
     blocks.push(`${pkg.name}@${pkg.version} (${pkg.license})\n\n${text}`);
   }

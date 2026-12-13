@@ -1,8 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, sep } from 'node:path';
 import type { Plugin } from 'vite';
-import { pickLicenceFile } from './licence-file.mjs';
+import { licenceFileIn } from './licence-file.mjs';
 
 export interface PackageNotice {
   name: string;
@@ -32,7 +32,7 @@ export const readNotice = (dir: string): PackageNotice | undefined => {
     licenses?: { type?: string }[];
   };
   if (!pkg.name) return undefined;
-  const file = pickLicenceFile(readdirSync(dir));
+  const file = licenceFileIn(dir);
   // SPDX string, the legacy `{ type }` object, or the legacy `licenses: [{ type }]` array.
   const license =
     typeof pkg.license === 'string'
