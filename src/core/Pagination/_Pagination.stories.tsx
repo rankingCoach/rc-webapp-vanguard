@@ -284,12 +284,16 @@ export const DefaultNumeralDensity: Story = {
     <VanguardThemeProvider config={{ preset: 'default' }}>
       <style>{`@layer vanguard.config {
         .pagination-restore-config { --vgk-pagination-numeral-font-size: 16px; }
+        .pagination-small-restore-config { --vgk-pagination-small-numeral-font-size: 16px; }
       }`}</style>
       <Pagination count={12} page={6} showFirstButton showLastButton testId="compact-pagination" />
       <div className="pagination-restore-config">
         <Pagination count={12} page={6} showFirstButton showLastButton testId="restored-pagination" />
       </div>
-      <Pagination count={12} page={6} size="small" testId="small-pagination" />
+      <Pagination count={12} page={6} shape="rounded" size="small" testId="small-pagination" />
+      <div className="pagination-small-restore-config">
+        <Pagination count={12} page={6} shape="rounded" size="small" testId="restored-small-pagination" />
+      </div>
       <Pagination count={12} page={6} size="large" testId="large-pagination" />
     </VanguardThemeProvider>
   ),
@@ -320,13 +324,30 @@ export const DefaultNumeralDensity: Story = {
       compact: measure('compact-pagination'),
       restored: measure('restored-pagination'),
       small: measure('small-pagination'),
+      restoredSmall: measure('restored-small-pagination'),
       large: measure('large-pagination'),
     }));
-    for (const { compact, restored, small, large } of [results.shadcnLight, results.shadcnDark]) {
+    const body = canvasElement.ownerDocument.body;
+    const previousLook = body.getAttribute('data-design-language');
+    body.removeAttribute('data-design-language');
+    try {
+      expect(measure('compact-pagination').numerals).toEqual(['16px', '16px']);
+      expect(measure('small-pagination').numerals).toEqual(['16px', '16px']);
+    } finally {
+      if (previousLook !== null) body.setAttribute('data-design-language', previousLook);
+    }
+    for (const { compact, small } of [results.designLanguageLight, results.designLanguageDark]) {
+      expect(compact.numerals).toEqual(['16px', '16px']);
+      expect(small.numerals).toEqual(['16px', '16px']);
+    }
+    for (const { compact, restored, small, restoredSmall, large } of [results.shadcnLight, results.shadcnDark]) {
       expect(compact.numerals).toEqual(['14px', '14px']);
       expect(restored.numerals).toEqual(['16px', '16px']);
       expect(compact.itemHeight).toBe(36);
-      expect(small.numerals).toEqual(['16px', '16px']);
+      expect(small.numerals).toEqual(['13px', '13px']);
+      expect(restoredSmall.numerals).toEqual(['16px', '16px']);
+      expect(restoredSmall.ellipses).toEqual(small.ellipses);
+      expect(restoredSmall.arrows).toEqual(small.arrows);
       expect(large.numerals.map(Number.parseFloat)).toEqual([expect.closeTo(120 / 7, 3), expect.closeTo(120 / 7, 3)]);
       expect(compact.ellipses).toHaveLength(2);
       expect(compact.arrows).toHaveLength(4);
