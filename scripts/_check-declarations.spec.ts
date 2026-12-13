@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { check } from './check-declarations.mjs';
+import { check, expectedDefault, expectedWordpress } from './check-declarations.mjs';
 
 /**
  * Declaration completeness gate (watchdog 2026-12-06): a dropped .d.ts, a TypeScript error in the build log or a
@@ -70,5 +70,19 @@ describe('check-declarations', () => {
   it('red: a shipped .d.ts imports a file that is not shipped', () => {
     write(path.join(pkg, 'dist/types/a.d.ts'), "export type { X } from './gone';\n");
     expect(check({ pkg, root }).findings).toEqual(['dangling import in dist/types/a.d.ts -> ./gone']);
+  });
+});
+
+// Review 71b: package 10 and the d4397852 candidate ship no dist-wordpress/types/UPSELLING_LINKS_DISABLED.d.ts although the
+// WordPress entry reaches src/UPSELLING_LINKS_DISABLED.ts (the declaration gate's one finding). A module directly in
+// src/ is a declaration root only when tsconfig.dts.json lists it; the WordPress graph may reach no other src-root module.
+describe('the real source root', () => {
+  const realRoot = path.resolve(__dirname, '..');
+  it('the WordPress entry reaches no src-root module outside the declaration roots', () => {
+    const roots = new Set(expectedDefault(realRoot));
+    const outside = expectedWordpress(realRoot).filter(
+      (rel: string) => !rel.includes('/') && rel !== 'index.d.ts' && !roots.has(rel),
+    );
+    expect(outside).toEqual([]);
   });
 });

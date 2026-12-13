@@ -185,3 +185,74 @@ describe('the real allow list (agentic-plans/mui-upgrade-gates/baseline/exported
     expect(real.allow.removed.VanguardStyle).toMatch(/WordPress/);
   });
 });
+
+describe('check-exported-prop-types: allow.renamedProps (exact required pair)', () => {
+  type Renamed = Record<string, { from: string; to: string; reason: string }[]>;
+  const runRenamed = (baseline: string, head: string, renamedProps: Renamed, removedProps: RemovedProps) => {
+    fs.writeFileSync(path.join(dir, 'baseline.d.ts'), dts(baseline));
+    fs.writeFileSync(path.join(dir, 'head.d.ts'), dts(head));
+    const config = { baseline: { package: 'x', version: '0', sha256: 'x' }, allow: { removed: {}, wasAny: {}, removedProps, renamedProps } };
+    fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify(config));
+    const r = spawnSync('node', [script, path.join(dir, 'head.d.ts')], {
+      encoding: 'utf8',
+      env: { ...process.env, PROP_TYPES_CONFIG: path.join(dir, 'config.json'), PROP_TYPES_BASELINE_ENTRY: path.join(dir, 'baseline.d.ts') },
+    });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+  const removedIsOpen = { Comp: [{ prop: 'isOpen', reason: 'D8' }] };
+  const rename = { Comp: [{ from: 'isOpen', to: 'open', reason: 'D8 (5.0): renamed to open' }] };
+
+  it('without the pair, the replacement is a new required prop', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'open: boolean; a?: string', {}, removedIsOpen);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED Comp: open: new required prop');
+  });
+
+  it('the exact pair with the same required type passes and is reported as allowed', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'open: boolean; a?: string', rename, removedIsOpen);
+    expect(r.out).toContain('allowed  Comp.isOpen -> open: renamed (boolean)');
+    expect(r.code, r.out).toBe(0);
+  });
+
+  it('a pair whose types differ fails', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'open: string; a?: string', rename, removedIsOpen);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('NARROWED Comp: open: renamed from isOpen with another type (boolean -> string)');
+  });
+
+  // Review 71b: `any` is mutually assignable with everything, so it needs the gate's TypeFlags.Any parity guard.
+  it.each(['any', 'unknown', 'never'])('a pair from boolean to %s fails', (type) => {
+    const r = runRenamed('isOpen: boolean; a?: string', `open: ${type}; a?: string`, rename, removedIsOpen);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`NARROWED Comp: open: renamed from isOpen with another type (boolean -> ${type})`);
+  });
+
+  it('a pair that changes required to optional fails', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'open?: boolean; a?: string', rename, removedIsOpen);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Comp.isOpen -> open: stale allow-list entry (renamed)');
+  });
+
+  it('a pair the comparison does not produce is stale', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'isOpen: boolean; a?: string', rename, {});
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('Comp.isOpen -> open: stale allow-list entry (renamed)');
+  });
+
+  it('the other residual props are still checked', () => {
+    const r = runRenamed('isOpen: boolean; a?: string', 'open: boolean; a?: number', rename, removedIsOpen);
+    expect(r.code).toBe(1);
+  });
+});
+
+describe('the real renamedProps list', () => {
+  const real = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '../agentic-plans/mui-upgrade-gates/baseline/exported-prop-types.json'), 'utf8'),
+  );
+  it('holds exactly Collapse and DropdownMenu isOpen -> open (D8)', () => {
+    const pairs = Object.entries(real.allow.renamedProps ?? {}).flatMap(([n, es]) =>
+      (es as { from: string; to: string }[]).map((e) => `${n}.${e.from}->${e.to}`),
+    );
+    expect(pairs.sort()).toEqual(['Collapse.isOpen->open', 'DropdownMenu.isOpen->open']);
+  });
+});
