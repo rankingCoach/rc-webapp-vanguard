@@ -222,10 +222,11 @@ $status-badge-tones: (
 //
 // Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
 // (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
-// never paints, neither host ink on a fallback surface nor the reverse. The zero-weight term is the partner with every
-// channel and alpha missing (review 64c F1): color-mix fills a missing channel from the other colour, so a term with
-// channels would lend them to a host colour that leaves one missing (`none` paints 0). Mixed in srgb: no hue math, the
-// computed value is written color(srgb …) instead of the token's own form; same pixels (canvas RGBA, stories).
+// never paints, neither host ink on a fallback surface nor the reverse. The zero-weight term is the partner mixed
+// away into transparent, i.e. 0 in every channel and alpha (review 64c F1): color-mix fills a missing channel from the
+// other colour, so a term with the partner's channels would lend them to a host colour that leaves one missing, where
+// `none` paints 0. Only color-mix, the floor the sheets already need (no relative colour syntax). Mixed in srgb: no hue
+// math, the computed value is written color(srgb …) instead of the token's own form; same pixels (canvas RGBA, stories).
 $status-badge-host-paint: (
   success: (--s100, --s900),
   warning: (--w100, --w900),
@@ -237,12 +238,12 @@ $status-badge-host-paint: (
 .status-badge[data-look][data-tone] {
   --status-badge-host-pair-fill: color-mix(
     in srgb,
-    color(from var(--status-badge-host-ink) srgb none none none / none) 0%,
+    color-mix(in srgb, var(--status-badge-host-ink) 0%, transparent) 0%,
     var(--status-badge-host-fill)
   );
   --status-badge-host-pair-ink: color-mix(
     in srgb,
-    color(from var(--status-badge-host-fill) srgb none none none / none) 0%,
+    color-mix(in srgb, var(--status-badge-host-fill) 0%, transparent) 0%,
     var(--status-badge-host-ink)
   );
   // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
