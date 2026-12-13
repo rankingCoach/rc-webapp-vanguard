@@ -15,7 +15,7 @@ const render = (
   ui: React.ReactElement,
   options?: CustomRenderOptions,
   store?: EnhancedStore
-) => {
+): RenderResult => {
   const { customStore, ...renderOptions } = options || {};
   const storeToUse = store || customStore;
 
@@ -61,7 +61,7 @@ export const renderWithDesignLanguage = (
   ui: React.ReactElement,
   options?: CustomRenderOptions,
   store?: EnhancedStore
-) => {
+): RenderResult => {
   document.body.toggleAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE, isOn);
   return render(ui, options, store);
 };
