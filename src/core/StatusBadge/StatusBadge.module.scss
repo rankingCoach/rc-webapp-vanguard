@@ -160,7 +160,7 @@ $status-badge-tones: (
   success: (var(--dl-ok-soft), var(--dl-ok-fg)),
   warning: (var(--dl-warn-soft), var(--dl-warn-fg)),
   danger: (var(--dl-err-soft), var(--dl-err-fg)),
-  neutral: (var(--dl-neutral-soft), var(--fn-fg-light, var(--dl-fg-muted))),
+  neutral: (var(--dl-neutral-soft), var(--dl-fg-muted)),
   accent: (var(--dl-accent-soft), var(--dl-accent-strong)),
 );
 
@@ -192,11 +192,14 @@ $status-badge-tones: (
       }
     }
 
+    // Named exception (review 64 F1, unchanged from package 10): neutral ink follows a host --fn-fg-light when
+    // supplied, in both opted-in looks. rc's compatibility sheet relies on the same host-first neutral ink.
+    &[data-tone="neutral"] {
+      --dl-tag-fg: var(--fn-fg-light, var(--dl-fg-muted));
+    }
+
     &[data-tone] {
       border: 0;
-      // D39.2: toned paint lives here, not inline. The designLanguage look paints its own tone.
-      background-color: var(--dl-tag-fill);
-      color: var(--dl-tag-fg);
 
       &:not(.status-badge-no-icon, .status-badge-none-icon)::before {
         content: '';
@@ -210,9 +213,12 @@ $status-badge-tones: (
   }
 }
 
-// Default look (D18): host brand colours first when supplied, the tone otherwise. Per tone and status, mirroring
-// status-badge-get-colors-based-on-status.ts (an undefined host token leaves its custom property invalid, so the
-// var() fallback applies, as the former inline `var(--x100, var(--dl-tag-fill))` did).
+// D39.2 toned paint (never inline in the opted-in looks). Keyed on the body switch and on the badge's own look marker
+// (`data-look`, rendered from the provider's context), so server HTML paints before the client writes the body switch
+// (review 64 F2). Hosts that set only the body switch, without a provider preset, get data-look from the same switch.
+//
+// Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. An undefined host token leaves
+// its custom property invalid, so the var() fallback applies, as the former inline `var(--x100, var(--dl-tag-fill))`.
 $status-badge-host-paint: (
   success: (--s100, --s900),
   warning: (--w100, --w900),
@@ -221,9 +227,11 @@ $status-badge-host-paint: (
   accent: (--i100, --i900),
 );
 
-body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-tone] {
-  background-color: var(--status-badge-host-fill, var(--dl-tag-fill));
-  color: var(--status-badge-host-ink, var(--dl-tag-fg));
+body[data-design-language] .status-badge[data-tone],
+.status-badge[data-look][data-tone] {
+  // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
+  background-color: var(--dl-tag-fill, var(--status-badge-host-fill));
+  color: var(--dl-tag-fg, var(--status-badge-host-ink));
 
   @each $name, $pair in $status-badge-host-paint {
     &[data-tone='#{$name}'] {
@@ -245,6 +253,13 @@ body[data-design-language]:where([data-design-language='shadcn']) .status-badge[
     --status-badge-host-fill: var(--fn-bg);
     --status-badge-host-ink: var(--fn-fg-light);
   }
+}
+
+// Default look (D18): host brand colours first when supplied, the tone otherwise.
+body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-tone],
+.status-badge[data-look='default'][data-tone] {
+  background-color: var(--status-badge-host-fill, var(--dl-tag-fill));
+  color: var(--status-badge-host-ink, var(--dl-tag-fg));
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {

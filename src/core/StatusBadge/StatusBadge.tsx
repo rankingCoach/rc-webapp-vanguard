@@ -218,6 +218,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-size={size}
       data-status={status}
       data-tone={tone}
+      // The look from context at render, so server HTML paints before the client writes the body switch (review 64 F2).
+      data-look={designLanguage ? (defaultLook ? 'default' : 'designLanguage') : undefined}
       style={{
         backgroundColor: useTone ? undefined : `var(${bgColor})`,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
