@@ -64,12 +64,12 @@
     width: 50%;
   }
 }
-body[data-design-language='shadcn'] {
+body[data-design-language='default'] {
   // The legacy keyframe can also be named by a host animation outside ListLoader.
   --vanguard-list-loader-pulse-end: var(--dl-surface-variant);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .list-loader {
+body[data-design-language]:where([data-design-language='default']) .list-loader {
   .animationLoading {
     background: var(--fn-bg-surface, var(--dl-surface));
     border-color: var(--fn-divider-gl, var(--dl-line));
@@ -78,12 +78,12 @@ body[data-design-language]:where([data-design-language='shadcn']) .list-loader {
   .avatar,
   .animated-line {
     background-color: var(--fn-brd-gl, var(--dl-skeleton-fill));
-    animation-name: list-loader-shadcn-pulse;
+    animation-name: list-loader-default-look-pulse;
   }
 }
 
 @layer vanguard.defaults {
-  @keyframes list-loader-shadcn-pulse {
+  @keyframes list-loader-default-look-pulse {
     to {
       background-color: var(--fn-bg-var, var(--dl-surface-variant));
     }

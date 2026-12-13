@@ -24,7 +24,7 @@
   border-radius: 0;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .bottom {
+body[data-design-language]:where([data-design-language='default']) .bottom {
   --performance-strip-host-fill: rgba(var(--fn-bg-rgb), 0.6);
   background: var(--performance-strip-host-fill,
     color-mix(in srgb, var(--fn-bg, var(--dl-background)) 60%, transparent));

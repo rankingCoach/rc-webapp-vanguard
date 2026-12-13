@@ -47,9 +47,9 @@ export const HostlessHover: Story = {
         actual: getComputedStyle(dev).backgroundColor,
         expected: getComputedStyle(reference).backgroundColor,
       }));
-      expect([paint.shadcnLight.actual, paint.shadcnDark.actual]).toEqual([
-        paint.shadcnLight.expected,
-        paint.shadcnDark.expected,
+      expect([paint.defaultLookLight.actual, paint.defaultLookDark.actual]).toEqual([
+        paint.defaultLookLight.expected,
+        paint.defaultLookDark.expected,
       ]);
     } finally {
       reference.remove();

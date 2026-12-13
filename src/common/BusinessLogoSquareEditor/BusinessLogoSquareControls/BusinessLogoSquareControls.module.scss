@@ -81,7 +81,7 @@
   background-size: $x1 $x1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .outcomeGlyph.outcomeGlyph,
   .swatch {
     border: 1px solid var(--fn-brd-gl, var(--dl-line));

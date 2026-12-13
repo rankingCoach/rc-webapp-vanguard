@@ -42,7 +42,7 @@
     }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .order-summary-container {
+body[data-design-language]:where([data-design-language='default']) .order-summary-container {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
 
   .order-summary-items {

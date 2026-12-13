@@ -38,9 +38,9 @@ export const HostlessListSurfaces: Story = {
       fill: getComputedStyle(card).backgroundColor,
       shadow: getComputedStyle(card).boxShadow,
     }));
-    expect(paint.shadcnLight.fill).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark.fill).toBe('oklch(0.205 0 0)');
-    expect(paint.shadcnLight.shadow).not.toBe('none');
-    expect(paint.shadcnDark.shadow).not.toBe('none');
+    expect(paint.defaultLookLight.fill).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark.fill).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight.shadow).not.toBe('none');
+    expect(paint.defaultLookDark.shadow).not.toBe('none');
   },
 };

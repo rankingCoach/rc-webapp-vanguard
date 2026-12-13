@@ -84,7 +84,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .card:where(:not(.inside-surface-card)) {
+body[data-design-language]:where([data-design-language='default']) .card:where(:not(.inside-surface-card)) {
   --review-skeleton-host-shadow:
     0 8px 24px rgba(var(--fn-shadow-rgb), 0.025),
     0 4px 8px rgba(var(--fn-shadow-rgb), 0.05),

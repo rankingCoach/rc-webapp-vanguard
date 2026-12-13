@@ -12,7 +12,7 @@ export const CompactOutlinedNotice: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -48,8 +48,8 @@ export const CompactOutlinedNotice: Story = {
       height: 46, radius: '10px', border: '1px', padding: '12px 16px', gap: '12px', type: ['14px', '20px', '500'], icon: '16px', iconPadding: '0px',
     };
     const styles = readPresetStyles(read);
-    expect(styles.shadcnLight).toEqual(Array(4).fill(expectation));
-    expect(styles.shadcnDark).toEqual(Array(4).fill(expectation));
+    expect(styles.defaultLookLight).toEqual(Array(4).fill(expectation));
+    expect(styles.defaultLookDark).toEqual(Array(4).fill(expectation));
 
     const [info, warning] = alerts;
     const restoration = {
@@ -77,8 +77,8 @@ export const CompactOutlinedNotice: Story = {
         height: 66, radius: '0px 6px 6px 0px', border: '0px 0px 0px 3px', padding: '8px 12px 8px 8px',
         gap: '8px', type: ['14px', '20px', '400'], icon: '24px', iconPadding: '0px',
       };
-      expect(restored.shadcnLight).toEqual([old, true, 'rgb(154, 87, 0)']);
-      expect(restored.shadcnDark).toEqual([old, true, 'rgb(154, 87, 0)']);
+      expect(restored.defaultLookLight).toEqual([old, true, 'rgb(154, 87, 0)']);
+      expect(restored.defaultLookDark).toEqual([old, true, 'rgb(154, 87, 0)']);
     } finally {
       for (const name of Object.keys(restoration)) warning.style.removeProperty(name);
       warning.style.removeProperty('--fn-divider-gl');
@@ -87,8 +87,8 @@ export const CompactOutlinedNotice: Story = {
 
     info.style.setProperty('--vgk-line-alert-circle-padding', '2px');
     const restoredCircle = readPresetStyles(() => read()[0].iconPadding);
-    expect(restoredCircle.shadcnLight).toBe('2px');
-    expect(restoredCircle.shadcnDark).toBe('2px');
+    expect(restoredCircle.defaultLookLight).toBe('2px');
+    expect(restoredCircle.defaultLookDark).toBe('2px');
 
     info.style.setProperty('--fn-divider-gl', 'rgb(70, 80, 90)');
     info.style.setProperty('--fn-bg-surface', 'rgb(210, 220, 230)');
@@ -104,7 +104,7 @@ export const CompactOutlinedNotice: Story = {
       context.fillRect(0, 0, 1, 1);
       return [[...context.getImageData(0, 0, 1, 1).data], backgroundColor];
     });
-    expect(host.shadcnLight).toEqual([[70, 80, 90, 255], 'rgb(210, 220, 230)']);
-    expect(host.shadcnDark).toEqual(host.shadcnLight);
+    expect(host.defaultLookLight).toEqual([[70, 80, 90, 255], 'rgb(210, 220, 230)']);
+    expect(host.defaultLookDark).toEqual(host.defaultLookLight);
   },
 };

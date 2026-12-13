@@ -22,7 +22,7 @@ const fixture = (look: 'classic' | 'default', compact = false): StoryObj => ({
     const attribute = 'data-design-language';
     const previous = body.getAttribute(attribute);
     if (look === 'classic') body.removeAttribute(attribute);
-    else body.setAttribute(attribute, 'shadcn');
+    else body.setAttribute(attribute, 'default');
     return () => {
       if (previous === null) body.removeAttribute(attribute);
       else body.setAttribute(attribute, previous);

@@ -24,7 +24,7 @@
   background-color: transparent;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .component-container:where(:not(.stacked)) {
+body[data-design-language]:where([data-design-language='default']) .component-container:where(:not(.stacked)) {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
 }
 

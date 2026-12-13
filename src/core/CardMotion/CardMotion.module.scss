@@ -71,7 +71,7 @@
 }
 
 // Capture the host colours above the animated shell so the classic keyframes keep their inputs.
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   [data-slot='card-motion']:has(> .glowShell) {
     --card-motion-host-glow-fill: var(--fn-bg);
     --card-motion-host-glow-shadow: var(--fn-shadow);

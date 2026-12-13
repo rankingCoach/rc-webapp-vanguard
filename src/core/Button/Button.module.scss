@@ -593,7 +593,7 @@
 
 
  // The look selector adds specificity. Keep these fallbacks below the inverted variants' state rules.
- #{$design-language-selector}:where([data-design-language='shadcn']) :where(.button) {
+ #{$design-language-selector}:where([data-design-language='default']) :where(.button) {
    .button-text {
      color: var(--text-color, var(--dl-fg));
    }
@@ -682,7 +682,7 @@
  }
 
  // Keep the legacy state selectors' specificity so that the inverted variants still win.
- body[data-design-language]:where([data-design-language='shadcn']) .button {
+ body[data-design-language]:where([data-design-language='default']) .button {
    &:where(.button-default) {
      background-color: var(--button-default-background-color, transparent);
      border: $x0_125 solid var(--button-default-border-color, transparent);
@@ -735,15 +735,15 @@
  }
 
  // Overlay-only overrides. The first attribute keeps these rules outside the classic stylesheet contract.
- #{$design-language-selector}[data-design-language='shadcn'] .button {
-   --vanguard-button-shadcn-height: var(--vgk-button-medium-height, calc(2 * var(--padding-y) + var(--label-height)));
-   --vanguard-button-shadcn-padding: var(--vgk-button-medium-inline-padding, var(--padding-x));
-   height: var(--vanguard-button-shadcn-height);
-   padding: 0 var(--vanguard-button-shadcn-padding);
+ #{$design-language-selector}[data-design-language='default'] .button {
+   --vanguard-button-default-look-height: var(--vgk-button-medium-height, calc(2 * var(--padding-y) + var(--label-height)));
+   --vanguard-button-default-look-padding: var(--vgk-button-medium-inline-padding, var(--padding-x));
+   height: var(--vanguard-button-default-look-height);
+   padding: 0 var(--vanguard-button-default-look-padding);
 
    &.size-small {
-     --vanguard-button-shadcn-height: var(--vgk-button-small-height, calc(2 * var(--padding-y) + var(--label-height)));
-     --vanguard-button-shadcn-padding: var(--vgk-button-small-inline-padding, var(--padding-x));
+     --vanguard-button-default-look-height: var(--vgk-button-small-height, calc(2 * var(--padding-y) + var(--label-height)));
+     --vanguard-button-default-look-padding: var(--vgk-button-small-inline-padding, var(--padding-x));
 
      .button-inner-container {
        gap: $x1;
@@ -751,18 +751,18 @@
    }
 
    &:is(.size-large, .size-extra-large) {
-     --vanguard-button-shadcn-height: var(--vgk-button-large-height, calc(2 * var(--padding-y) + var(--label-height)));
-     --vanguard-button-shadcn-padding: var(--vgk-button-large-inline-padding, var(--padding-x));
+     --vanguard-button-default-look-height: var(--vgk-button-large-height, calc(2 * var(--padding-y) + var(--label-height)));
+     --vanguard-button-default-look-padding: var(--vgk-button-large-inline-padding, var(--padding-x));
    }
 
    &.button-label-hidden {
-     min-width: var(--vanguard-button-shadcn-height);
+     min-width: var(--vanguard-button-default-look-height);
      padding: 0;
    }
 
    &.button-text-wrap {
      height: auto;
-     min-height: var(--vanguard-button-shadcn-height);
+     min-height: var(--vanguard-button-default-look-height);
    }
 
    .button-text {
@@ -801,17 +801,17 @@
 
    &.button-primary:where(:not(.inverted, :disabled, .disabled)) {
      background-color: var(--button-primary-background-color, var(--vgk-button-primary-fill, transparent));
-     --vanguard-button-shadcn-border-color: var(--button-primary-border-color, transparent);
-     border: 1px solid var(--vanguard-button-shadcn-border-color);
+     --vanguard-button-default-look-border-color: var(--button-primary-border-color, transparent);
+     border: 1px solid var(--vanguard-button-default-look-border-color);
      color: var(--button-primary-text-color, var(--vgk-button-primary-ink, currentColor));
      .button-text { color: inherit; }
      &:is(:hover, :active) {
        background-color: var(--button-primary-hover-background-color, var(--vgk-button-primary-hover-fill, transparent));
-       border-color: var(--button-primary-hover-border-color, var(--vanguard-button-shadcn-border-color));
+       border-color: var(--button-primary-hover-border-color, var(--vanguard-button-default-look-border-color));
        color: var(--button-primary-hover-text-color, var(--vgk-button-primary-hover-ink, currentColor));
      }
      &:focus-visible {
-       --vanguard-button-shadcn-border-color: var(--button-primary-border-color, var(--button-primary-focus-outline-color,
+       --vanguard-button-default-look-border-color: var(--button-primary-border-color, var(--button-primary-focus-outline-color,
          oklch(from var(--vanguard-button-focus-color, currentColor) l c h / 1)));
      }
    }
@@ -853,19 +853,19 @@
 
    &.button-default:where(:not(.text-color-ado, :disabled, .disabled)) {
      background-color: var(--button-default-background-color, transparent);
-     --vanguard-button-shadcn-border-color: var(--button-default-border-color, transparent);
-     border: 1px solid var(--vanguard-button-shadcn-border-color);
+     --vanguard-button-default-look-border-color: var(--button-default-border-color, transparent);
+     border: 1px solid var(--vanguard-button-default-look-border-color);
      color: var(--button-default-text-color, var(--vgk-button-link-ink, currentColor));
      .button-text { color: inherit; }
 
      &:is(:hover, :active) {
        background-color: var(--button-default-hover-background-color, transparent);
-       border-color: var(--button-default-hover-border-color, var(--vanguard-button-shadcn-border-color));
+       border-color: var(--button-default-hover-border-color, var(--vanguard-button-default-look-border-color));
        color: var(--button-default-hover-text-color, var(--vgk-button-link-hover-ink, currentColor));
      }
 
      &:focus-visible {
-       --vanguard-button-shadcn-border-color: var(--button-default-border-color, var(--button-default-focus-outline-color,
+       --vanguard-button-default-look-border-color: var(--button-default-border-color, var(--button-default-focus-outline-color,
          oklch(from var(--vanguard-button-focus-color, currentColor) l c h / 1)));
      }
 

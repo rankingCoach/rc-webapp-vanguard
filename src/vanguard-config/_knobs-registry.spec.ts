@@ -27,9 +27,9 @@ type Knob = {
   component?: string;
   prop?: string;
   classic: unknown;
-  default: unknown;
+  designLanguage: unknown;
   dark?: string;
-  shadcn?: string;
+  default?: string;
   /** Why a knob sets nothing in any look: a consumer override hook only (review 4.5). */
   consumerOnly?: string;
   /** A role only overlay looks set (G19): unset in classic and the design language, anchored in the registry. */
@@ -110,10 +110,10 @@ describe('knob registry', () => {
     expect(k.id).toMatch(/^[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*$/);
     expect(['token', 'prop', 'behaviour']).toContain(k.kind);
     expect(k.classic, 'classic (the 4.x value, or unset)').not.toBeUndefined();
-    expect(k.default, 'default (the default-skin value)').not.toBeUndefined();
+    expect(k.designLanguage, 'default (the default-skin value)').not.toBeUndefined();
     expect(k.classic).not.toBeNull();
-    expect(k.default).not.toBeNull();
-    expect(typeof k.default).toBe(typeof k.classic);
+    expect(k.designLanguage).not.toBeNull();
+    expect(typeof k.designLanguage).toBe(typeof k.classic);
     expect(fs.existsSync(path.join(root, k.source.file)), k.source.file).toBe(true);
   });
 
@@ -127,7 +127,7 @@ describe('knob registry', () => {
       if (k.overlayOnly !== undefined) {
         // no Sass declaration: the registry overlay column is its only source
         expect(k.source.file).toBe(REGISTRY);
-        expect([k.classic, k.default, typeof k.shadcn]).toEqual([UNSET, UNSET, 'string']);
+        expect([k.classic, k.designLanguage, typeof k.default]).toEqual([UNSET, UNSET, 'string']);
       } else if (k.classic === UNSET) {
         expect(ns![1].named, 'only existing names (--dl-*) may be unset in classic').toBe(false);
         expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
@@ -139,7 +139,7 @@ describe('knob registry', () => {
         }
         expect(read(k.source.file)).toContain(`var(${k.var}, ${classicFallback ?? k.classic})`);
       }
-      if (k.default !== k.classic) expect(String(k.default), 'default must be plain CSS').not.toMatch(/#\{|\$/);
+      if (k.designLanguage !== k.classic) expect(String(k.designLanguage), 'default must be plain CSS').not.toMatch(/#\{|\$/);
       if (k.cobrand) expect(['brand', 'shape']).toContain(k.cobrand);
     },
   );
@@ -150,7 +150,7 @@ describe('knob registry', () => {
       expect(registry.components[k.component!], k.component).toBeDefined();
       expect(k.source.match).toBeTruthy();
       expect(read(k.source.file)).toContain(k.source.match);
-      expect(k.source.match).toContain(String(k.default));
+      expect(k.source.match).toContain(String(k.designLanguage));
     },
   );
 
@@ -196,7 +196,7 @@ describe('knob registry', () => {
         used.add(name);
         const knob = registered.get(name);
         if (knob) {
-          if (knob.default === UNSET) problems.push(`${name} (${file}): registered without a default value`);
+          if (knob.designLanguage === UNSET) problems.push(`${name} (${file}): registered without a default value`);
           continue;
         }
         const entry = allowed.get(name);
@@ -225,7 +225,7 @@ describe('knob registry', () => {
       }
       for (const name of dlReads(css)) {
         const knob = registered.get(name);
-        if (knob ? knob.default === UNSET : !allowed.has(name)) problems.push(`${name} (${file}, compiled)`);
+        if (knob ? knob.designLanguage === UNSET : !allowed.has(name)) problems.push(`${name} (${file}, compiled)`);
       }
     }
     expect(problems).toEqual([]);
@@ -298,7 +298,7 @@ describe('knob registry', () => {
     const restored = {
       ...source,
       classic: 'auto',
-      default: '24px',
+      designLanguage: '24px',
       source: { ...source.source, classicFallback: '24px', omitDefault: true },
     };
     const generated = (token: Knob) => {
@@ -313,7 +313,7 @@ describe('knob registry', () => {
       expect(css).not.toContain(`${source.var}: 24px;`);
       expect(css).toContain(`${source.var}: 0px;`);
     }
-    for (const css of generated({ ...restored, default: '32px' })) {
+    for (const css of generated({ ...restored, designLanguage: '32px' })) {
       expect(css).toContain(`${source.var}: 32px;`);
       expect(css).toContain(`${source.var}: 0px;`);
     }
@@ -327,7 +327,7 @@ describe('knob registry', () => {
     const token = {
       ...source,
       classic: 'auto',
-      default: '24px',
+      designLanguage: '24px',
       source: { ...source.source, classicFallback: '24px' },
     };
     const files = renderAll({ ...registry, knobs: [token] });
@@ -419,7 +419,7 @@ describe('consumer-only knobs (review 4.5): marked, and the marker stays true', 
       .filter((k) => k.consumerOnly !== undefined)
       .filter(
         (k) =>
-          JSON.stringify(k.default) !== JSON.stringify(k.classic) || k.dark !== undefined || k.shadcn !== undefined,
+          JSON.stringify(k.designLanguage) !== JSON.stringify(k.classic) || k.dark !== undefined || k.default !== undefined,
       )
       .map((k) => k.id);
     expect(stale).toEqual([]);

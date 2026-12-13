@@ -82,7 +82,7 @@ $alert-tones: (
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .Alert-container .rc-alert {
+body[data-design-language]:where([data-design-language='default']) .Alert-container .rc-alert {
   [data-slot='text'] {
     font-family: var(--text-typeface, system-ui);
   }

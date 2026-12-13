@@ -66,11 +66,11 @@ export const HostlessShortUrlPaint: Story = {
     url.style.transition = 'none';
     const readFill = () => getComputedStyle(url).backgroundColor;
     const rest = readPresetStyles(readFill);
-    expect.soft(rest.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect.soft(rest.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect.soft(rest.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect.soft(rest.defaultLookDark).toBe('oklch(0.269 0 0)');
     await userEvent.hover(url);
     const hover = readPresetStyles(readFill);
-    expect.soft(hover.shadcnLight).not.toBe(rest.shadcnLight);
-    expect(hover.shadcnDark).not.toBe(rest.shadcnDark);
+    expect.soft(hover.defaultLookLight).not.toBe(rest.defaultLookLight);
+    expect(hover.defaultLookDark).not.toBe(rest.defaultLookDark);
   },
 };

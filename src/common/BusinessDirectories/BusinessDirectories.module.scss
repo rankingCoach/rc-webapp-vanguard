@@ -88,7 +88,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --business-directories-not-listed: var(--dl-err-fg);
   --business-directories-incomplete: var(--dl-warn-fg);
   --business-directories-listed: var(--dl-ok-fg);

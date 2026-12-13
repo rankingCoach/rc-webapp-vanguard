@@ -33,7 +33,7 @@
   }
 }
 
-body:not([data-design-language='shadcn']) {
+body:not([data-design-language='default']) {
   .page-summary[data-vg-table-rendering="modern"] {
     font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
     color: var(--fn-fg-light, var(--dl-fg-muted, light-dark(#506586, #b9c5d8)));
@@ -61,5 +61,5 @@ body:not([data-design-language='shadcn']) {
   }
 }
 
-:where(body[data-design-language='shadcn']) .link-color { color: var(--brand-color, var(--dl-accent)); }
-:where(body[data-design-language='shadcn']) .disabled .link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }
+:where(body[data-design-language='default']) .link-color { color: var(--brand-color, var(--dl-accent)); }
+:where(body[data-design-language='default']) .disabled .link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }

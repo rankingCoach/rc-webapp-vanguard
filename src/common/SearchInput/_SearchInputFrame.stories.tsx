@@ -52,7 +52,7 @@ function frameStory(colors?: Record<string, string>) {
     beforeEach: () => {
       search.mockClear();
       const previousLook = document.body.getAttribute('data-design-language');
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
       const restoreTheme = colors ? withoutStorybookTheme() : undefined;
       const style = document.documentElement.style;
       const previous = Object.keys(colors ?? {}).map((key) => ({
@@ -118,7 +118,7 @@ function frameStory(colors?: Record<string, string>) {
         actionFill: getComputedStyle(action).backgroundColor,
         actionInk: glyphInk(actionGlyph),
       }));
-      for (const { fill, placeholderInk, searchInk, actionFill, actionInk } of [idle.shadcnLight, idle.shadcnDark]) {
+      for (const { fill, placeholderInk, searchInk, actionFill, actionInk } of [idle.defaultLookLight, idle.defaultLookDark]) {
         expect(contrast(fill, placeholderInk)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(fill, searchInk)).toBeGreaterThanOrEqual(3);
         expect(contrast(actionFill, actionInk)).toBeGreaterThanOrEqual(3);
@@ -132,7 +132,7 @@ function frameStory(colors?: Record<string, string>) {
         const backdrop = getComputedStyle(toolbar).backgroundColor;
         return { outlineWidth, outlineColor, outlineOffset, backdrop };
       });
-      for (const { outlineWidth, outlineColor, outlineOffset, backdrop } of [focus.shadcnLight, focus.shadcnDark]) {
+      for (const { outlineWidth, outlineColor, outlineOffset, backdrop } of [focus.defaultLookLight, focus.defaultLookDark]) {
         expect(outlineWidth).toBe('3px');
         expect(outlineOffset).toBe('-3px');
         expect(contrast(backdrop, outlineColor)).toBeGreaterThanOrEqual(3);
@@ -153,7 +153,7 @@ function frameStory(colors?: Record<string, string>) {
         actionFill: getComputedStyle(action).backgroundColor,
         actionInk: glyphInk(actionGlyph),
       }));
-      for (const { fill, text, clearInk, actionFill, actionInk } of [paint.shadcnLight, paint.shadcnDark]) {
+      for (const { fill, text, clearInk, actionFill, actionInk } of [paint.defaultLookLight, paint.defaultLookDark]) {
         expect(contrast(fill, text)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(fill, clearInk)).toBeGreaterThanOrEqual(3);
         expect(contrast(actionFill, actionInk)).toBeGreaterThanOrEqual(3);

@@ -41,7 +41,7 @@ export const PinDebtPaint: Story = {
       };
     });
 
-    expect({ light: paint.shadcnLight, dark: paint.shadcnDark }).toEqual({
+    expect({ light: paint.defaultLookLight, dark: paint.defaultLookDark }).toEqual({
       light: {
         fill: ['oklch(0.97 0 0)', 'oklch(0.97 0 0)'],
         ink: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)'],

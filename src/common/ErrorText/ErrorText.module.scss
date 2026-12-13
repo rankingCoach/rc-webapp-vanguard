@@ -1,5 +1,5 @@
 
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --error-text-ink: var(--dl-err-fg);
 }

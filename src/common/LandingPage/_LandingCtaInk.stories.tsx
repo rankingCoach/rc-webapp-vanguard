@@ -23,8 +23,8 @@ export const ErrorInk: StoryObj = {
     const errors = ['Could not load insights', 'Could not start trial'].map((copy) => canvas.getByText(copy));
     const role = canvas.getByTestId('error-ink');
     const ink = readPresetStyles(() => errors.map((error) => getComputedStyle(error).color === getComputedStyle(role).color));
-    expect.soft(ink.shadcnLight).toEqual([true, true]);
-    expect(ink.shadcnDark).toEqual([true, true]);
+    expect.soft(ink.defaultLookLight).toEqual([true, true]);
+    expect(ink.defaultLookDark).toEqual([true, true]);
   },
 };
 
@@ -53,7 +53,7 @@ export const CarouselBullets: StoryObj = {
       active: getComputedStyle(active).backgroundColor === getComputedStyle(roles).color,
       inactive: getComputedStyle(inactive).backgroundColor === getComputedStyle(roles).backgroundColor,
     }));
-    expect.soft(paint.shadcnLight).toEqual({ active: true, inactive: true });
-    expect(paint.shadcnDark).toEqual({ active: true, inactive: true });
+    expect.soft(paint.defaultLookLight).toEqual({ active: true, inactive: true });
+    expect(paint.defaultLookDark).toEqual({ active: true, inactive: true });
   },
 };

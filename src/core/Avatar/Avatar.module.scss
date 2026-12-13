@@ -61,7 +61,7 @@
   border-radius: 50%;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .rc-avatar-name {
     --n000: var(--avatar-host-initials-ink, var(--dl-fg));
   }
@@ -99,14 +99,14 @@ body[data-design-language]:where([data-design-language='shadcn']) {
 
 // Tone down the initials only when the generated backing token is absent and no backing prop was supplied.
 @container avatar-initials not style(--avatar-supplied-backing) {
-  body[data-design-language]:where([data-design-language='shadcn']) .rc-avatar-name.compactInitials > [data-slot='text'] {
+  body[data-design-language]:where([data-design-language='default']) .rc-avatar-name.compactInitials > [data-slot='text'] {
     --n000: var(--avatar-host-initials-ink, var(--vgk-avatar-initials-ink, var(--dl-fg)));
     --vanguard-text-weight-bold: var(--vgk-avatar-initials-weight, 600);
   }
 }
 
 // Capture the nearest host ink before the initials avatar supplies a default.
-body[data-design-language]:where([data-design-language='shadcn']),
-body[data-design-language]:where([data-design-language='shadcn']) :has(> .rc-avatar-name) {
+body[data-design-language]:where([data-design-language='default']),
+body[data-design-language]:where([data-design-language='default']) :has(> .rc-avatar-name) {
   --avatar-host-initials-ink: var(--n000);
 }

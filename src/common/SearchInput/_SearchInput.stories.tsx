@@ -199,8 +199,8 @@ export const HostlessSuggestionPaint: Story = {
       highlight: getComputedStyle(row).backgroundColor,
     }));
     for (const [result, surface, tint] of [
-      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)'],
-      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)'],
+      [paint.defaultLookLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)'],
+      [paint.defaultLookDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)'],
     ] as const) {
       expect.soft(result.shell).toBe(surface);
       expect.soft(result.dropdown).toBe(surface);

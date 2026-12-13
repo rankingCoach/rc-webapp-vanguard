@@ -34,8 +34,8 @@ export const AlertText: Story = {
     expect(styles.designLanguageDark).toMatchObject({ type: ['14px', '400', '21px'], danger: 'rgb(246, 249, 252)' });
     const light = 'oklch(0.577 0.245 27.325)';
     const dark = 'oklch(0.704 0.191 22.216)';
-    expect(styles.shadcnLight).toEqual({ type: ['14px', '500', '20px'], danger: light, glyph: light, family: 'system-ui' });
-    expect(styles.shadcnDark).toEqual({ type: ['14px', '500', '20px'], danger: dark, glyph: dark, family: 'system-ui' });
+    expect(styles.defaultLookLight).toEqual({ type: ['14px', '500', '20px'], danger: light, glyph: light, family: 'system-ui' });
+    expect(styles.defaultLookDark).toEqual({ type: ['14px', '500', '20px'], danger: dark, glyph: dark, family: 'system-ui' });
   },
 };
 
@@ -70,13 +70,13 @@ export const InfoBoxInkAndBorder: Story = {
     expect(styles.designLanguageDark.border[0]).toBe('0px');
     expect(styles.designLanguageLight.titleHeight).toBe('21px');
     expect(styles.designLanguageDark.titleHeight).toBe('21px');
-    expect(styles.shadcnLight).toEqual({
+    expect(styles.defaultLookLight).toEqual({
       border: ['1px', 'oklch(0.922 0 0)'],
       titleHeight: '20px',
       descriptionInk: 'oklch(0.556 0 0)',
       glyphs: ['oklch(0.205 0 0)', 'rgb(154, 88, 6)', 'oklch(0.577 0.245 27.325)'],
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       border: ['1px', 'oklch(1 0 0 / 0.1)'],
       titleHeight: '20px',
       descriptionInk: 'oklch(0.708 0 0)',
@@ -99,8 +99,8 @@ export const AlertContainerTones: Story = {
     const containers = canvasElement.querySelectorAll('[data-slot="alert"]');
     expect(containers).toHaveLength(4);
     const paints = readPresetStyles(() => Array.from(containers, (container) => getComputedStyle(container).color));
-    expect(new Set(paints.shadcnLight).size).toBe(4);
-    expect(new Set(paints.shadcnDark).size).toBe(4);
-    expect(paints.shadcnLight).not.toEqual(paints.shadcnDark);
+    expect(new Set(paints.defaultLookLight).size).toBe(4);
+    expect(new Set(paints.defaultLookDark).size).toBe(4);
+    expect(paints.defaultLookLight).not.toEqual(paints.defaultLookDark);
   },
 };

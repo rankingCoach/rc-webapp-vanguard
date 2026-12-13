@@ -46,12 +46,12 @@ export const HostlessTitlePaint: Story = {
     const title = root.querySelector(`.${styles.title}`)!;
     const read = () => getComputedStyle(title).backgroundImage;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toContain('oklch(0.145 0 0) 2.85%, oklch(0.556 0 0) 98.54%');
-    expect(paint.shadcnDark).toContain('oklch(0.985 0 0) 2.85%, oklch(0.708 0 0) 98.54%');
+    expect(paint.defaultLookLight).toContain('oklch(0.145 0 0) 2.85%, oklch(0.556 0 0) 98.54%');
+    expect(paint.defaultLookDark).toContain('oklch(0.985 0 0) 2.85%, oklch(0.708 0 0) 98.54%');
     root.style.setProperty('--fn-fg', '#123456');
     root.style.setProperty('--fn-fg-lightest', '#234567');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toBe(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toBe(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toBe(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toBe(hosted.designLanguageDark);
   },
 };

@@ -9,9 +9,9 @@ import { Icon, IconSize } from '../Icon/Icon';
 import { IconNames } from '../Icon/IconNames';
 import { FontWeights, Text, TextReplacements, TextTypes } from '../Text/Text';
 
-const isShadcnOverlay = () =>
-  typeof document !== 'undefined' && document.body?.getAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === 'shadcn';
-const isNotShadcnOverlay = () => false;
+const isDefaultLookOverlay = () =>
+  typeof document !== 'undefined' && document.body?.getAttribute(DESIGN_LANGUAGE_BODY_ATTRIBUTE) === 'default';
+const isNotDefaultLookOverlay = () => false;
 const subscribeToNoPresetChanges = () => () => {};
 
 /**
@@ -376,7 +376,7 @@ export const Button = (inProps: ButtonProps) => {
     return hoverColor ? (btnHovered ? hoverColor : color) : color;
   }, [disabled, textColor, btnHovered, hoverColor, color]);
 
-  const followsShadcnFace =
+  const followsDefaultLookFace =
     !!icon &&
     !props.iconColor &&
     !props.iconHoverColor &&
@@ -386,18 +386,18 @@ export const Button = (inProps: ButtonProps) => {
     (type === ButtonTypes.primary || type === ButtonTypes.secondary ||
       (type === ButtonTypes.shimmer && !color) ||
       (type === ButtonTypes.default && textColor !== ButtonTextColors.ado));
-  const shadcnIcon = useSyncExternalStore(
-    followsShadcnFace ? subscribePresetSwitch : subscribeToNoPresetChanges,
-    followsShadcnFace ? isShadcnOverlay : isNotShadcnOverlay,
-    isNotShadcnOverlay,
+  const defaultLookIcon = useSyncExternalStore(
+    followsDefaultLookFace ? subscribePresetSwitch : subscribeToNoPresetChanges,
+    followsDefaultLookFace ? isDefaultLookOverlay : isNotDefaultLookOverlay,
+    isNotDefaultLookOverlay,
   );
 
   const getIconColor = useCallback(() => {
-    if (shadcnIcon) return 'currentColor';
+    if (defaultLookIcon) return 'currentColor';
     // Muted & inverted keep following the text colour when disabled; the 0.4 opacity comes from CSS
     if (disabled) return iconFollowsText ? iconColor : undefined;
     return iconHoverColor ? (btnHovered ? iconHoverColor : iconColor) : iconColor;
-  }, [shadcnIcon, disabled, iconFollowsText, btnHovered, iconHoverColor, iconColor]);
+  }, [defaultLookIcon, disabled, iconFollowsText, btnHovered, iconHoverColor, iconColor]);
 
   /**
    * Get Button Icon

@@ -364,7 +364,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   .MuiDateCalendar-root:where([data-vg-core][data-slot='date-calendar']) .MuiPickerDay-root.Mui-selected {
   background-color: var(--button-primary-background-color, var(--vgk-date-calendar-selected-fill, var(--vg-calendar-primary)));
 

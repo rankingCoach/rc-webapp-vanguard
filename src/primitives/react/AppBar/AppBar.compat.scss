@@ -16,7 +16,7 @@
   flex-shrink: 0;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiAppBar-root:where([data-vg-core]) {
+body[data-design-language]:where([data-design-language='default']) .MuiAppBar-root:where([data-vg-core]) {
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);
 }

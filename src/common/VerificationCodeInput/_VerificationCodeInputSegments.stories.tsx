@@ -11,7 +11,7 @@ const meta = {
   beforeEach: () => {
     const body = document.body;
     const previousLook = body.getAttribute('data-design-language');
-    body.setAttribute('data-design-language', 'shadcn');
+    body.setAttribute('data-design-language', 'default');
     const restoreTheme = withoutStorybookTheme();
     return () => {
       restoreTheme();
@@ -43,8 +43,8 @@ const measureSegments = (canvas: HTMLElement) => {
 };
 
 const checkSegments: NonNullable<Story['play']> = ({ canvasElement }) => {
-  const { shadcnLight, shadcnDark } = readPresetStyles(() => measureSegments(canvasElement));
-  for (const result of [shadcnLight, shadcnDark]) {
+  const { defaultLookLight, defaultLookDark } = readPresetStyles(() => measureSegments(canvasElement));
+  for (const result of [defaultLookLight, defaultLookDark]) {
     expect(result.sizes).toEqual(Array.from({ length: 6 }, () => [36, 36]));
     expect(result.steps).toEqual([36, 36, 36, 36, 36]);
     expect(result.radii).toEqual([['8px', '0px'], ...Array.from({ length: 4 }, () => ['0px', '0px']), ['0px', '8px']]);
@@ -71,8 +71,8 @@ export const RestoreSeparateLayout: Story = {
     </VanguardThemeProvider>
   ),
   play: ({ canvasElement }) => {
-    const { shadcnLight, shadcnDark } = readPresetStyles(() => measureSegments(canvasElement));
-    for (const result of [shadcnLight, shadcnDark]) {
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(() => measureSegments(canvasElement));
+    for (const result of [defaultLookLight, defaultLookDark]) {
       expect(result.sizes).toEqual(Array.from({ length: 6 }, () => [45, 36]));
       expect(result.steps).toEqual([53, 53, 53, 53, 53]);
       expect(result.radii).toEqual(Array.from({ length: 6 }, () => ['8px', '8px']));

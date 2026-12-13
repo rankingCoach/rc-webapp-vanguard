@@ -111,7 +111,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .title,
   .card-title {
     color: var(--fn-fg, var(--dl-fg)) !important;

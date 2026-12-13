@@ -35,16 +35,16 @@ export const HostlessWaitingGlow: Story = {
     const orb = canvasElement.querySelector('[data-slot="ai-orb"]')!;
     const halo = orb.firstElementChild!;
     const paint = readPresetStyles(() => getComputedStyle(halo).backgroundColor);
-    expect(paint.shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
-    expect(paint.shadcnDark).not.toBe('rgba(0, 0, 0, 0)');
-    expect(paint.shadcnLight).not.toBe(paint.shadcnDark);
+    expect(paint.defaultLookLight).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.defaultLookDark).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.defaultLookLight).not.toBe(paint.defaultLookDark);
 
     const host = orb.parentElement!;
     host.style.setProperty('--p500', '#123456');
     try {
       const hosted = readPresetStyles(() => getComputedStyle(orb).getPropertyValue('--ai-orb-base-color').trim());
-      expect(hosted.shadcnLight).toBe('#123456');
-      expect(hosted.shadcnDark).toBe('#123456');
+      expect(hosted.defaultLookLight).toBe('#123456');
+      expect(hosted.defaultLookDark).toBe('#123456');
     } finally {
       host.style.removeProperty('--p500');
     }

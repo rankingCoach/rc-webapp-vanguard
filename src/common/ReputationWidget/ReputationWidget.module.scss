@@ -301,6 +301,6 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .widget-container {
+body[data-design-language]:where([data-design-language='default']) .widget-container {
   background: var(--fn-bg, var(--dl-surface));
 }

@@ -41,7 +41,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .video-js {
+body[data-design-language='default'] .video-js {
   // The player canvas is black in either scheme, while the control surfaces follow the preset.
   color: var(--fn-fg-on-dark, light-dark(var(--dl-surface), var(--dl-fg)));
 

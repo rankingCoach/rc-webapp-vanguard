@@ -32,7 +32,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   --vanguard-chart-04: var(--sc-charts-04, var(--vgk-charts-series-four-color, transparent));
   --vanguard-chart-05: var(--sc-charts-05, var(--vgk-charts-series-five-color, transparent));
 

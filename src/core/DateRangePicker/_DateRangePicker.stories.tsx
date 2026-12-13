@@ -102,7 +102,7 @@ export const PresetRangeFill: Story = {
     const original = Array(3).fill('rgb(186, 220, 238)');
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: original, designLanguageDark: original,
-      shadcnLight: Array(3).fill('oklch(0.97 0 0)'), shadcnDark: Array(3).fill('oklch(0.269 0 0)'),
+      defaultLookLight: Array(3).fill('oklch(0.97 0 0)'), defaultLookDark: Array(3).fill('oklch(0.269 0 0)'),
     });
   },
 };
@@ -148,7 +148,7 @@ export const CalendarWeekdayGeometry: Story = {
         dayWidth: firstWeek[0].getBoundingClientRect().width,
       }));
       for (const [mode, { columnError, rowGap, dayWidth }] of [
-        ['light', geometry.shadcnLight], ['dark', geometry.shadcnDark],
+        ['light', geometry.defaultLookLight], ['dark', geometry.defaultLookDark],
       ] as const) {
         expect.soft(dayWidth, `${mode}: day width`).toBe(daySize);
         expect.soft(columnError, `${mode}: weekday and date column center error`).toBeLessThan(1);
@@ -216,12 +216,12 @@ export const HostlessCalendarPaint: Story = {
       };
     };
     const hostless = readPresetStyles(read);
-    expect(hostless.shadcnLight).toEqual({
+    expect(hostless.defaultLookLight).toEqual({
       surface: 'oklch(1 0 0)', shadow: true, calendar: 'oklch(0.145 0 0)',
       endpoint: 'oklch(0.205 0 0)', endpointInk: 'oklch(0.985 0 0)',
       rangeInk: 'oklch(0.205 0 0)',
     });
-    expect(hostless.shadcnDark).toEqual({
+    expect(hostless.defaultLookDark).toEqual({
       surface: 'oklch(0.205 0 0)', shadow: true, calendar: 'oklch(0.985 0 0)',
       endpoint: 'oklch(0.922 0 0)', endpointInk: 'oklch(0.205 0 0)',
       rangeInk: 'oklch(0.985 0 0)',
@@ -233,7 +233,7 @@ export const HostlessCalendarPaint: Story = {
       panelShape: { borderRadius: '8px', borderTopWidth: '1px', padding: '0px' },
       calendarInset: '12px',
     };
-    expect([calendar.shadcnDark, calendar.shadcnLight]).toEqual([
+    expect([calendar.defaultLookDark, calendar.defaultLookLight]).toEqual([
       { ...compact, surface: 'oklch(0.205 0 0)', dayInk: 'oklch(0.985 0 0)' },
       { ...compact, surface: 'oklch(1 0 0)', dayInk: 'oklch(0.145 0 0)' },
     ]);
@@ -248,7 +248,7 @@ export const HostlessCalendarPaint: Story = {
     panel.append(reference);
     try {
       const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow === getComputedStyle(reference).boxShadow);
-      expect([shadows.shadcnLight, shadows.shadcnDark]).toEqual([true, true]);
+      expect([shadows.defaultLookLight, shadows.defaultLookDark]).toEqual([true, true]);
     } finally {
       reference.remove();
     }
@@ -268,7 +268,7 @@ export const HostlessCalendarPaint: Story = {
     try {
       const geometry = readPresetStyles(readCalendar);
       const shadow = readPresetStyles(() => getComputedStyle(panel).boxShadow === getComputedStyle(reference).boxShadow);
-      for (const preset of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const preset of ['defaultLookLight', 'defaultLookDark'] as const) {
         expect(geometry[preset]).toMatchObject({
           endpointShape: [['28px', '28px', '50%'], ['28px', '28px', '50%']],
           panelShape: { borderRadius: '4px', borderTopWidth: '0px', padding: '8px 0px' },
@@ -292,13 +292,13 @@ export const HostlessCalendarPaint: Story = {
       rangeInk: 'rgb(137, 171, 205)',
     };
     expect(readPresetStyles(read)).toEqual({
-      designLanguageLight: hosted, designLanguageDark: hosted, shadcnLight: hosted, shadcnDark: hosted,
+      designLanguageLight: hosted, designLanguageDark: hosted, defaultLookLight: hosted, defaultLookDark: hosted,
     });
     const shadows = readPresetStyles(() => getComputedStyle(panel).boxShadow);
-    expect(shadows.shadcnLight).toBe(shadows.designLanguageLight);
-    expect(shadows.shadcnDark).toBe(shadows.designLanguageDark);
-    expect(readPresetStyles(() => getComputedStyle(panel).borderTopColor).shadcnDark).toBe('rgb(123, 129, 144)');
-    expect(readPresetStyles(readCalendar).shadcnDark).toMatchObject({
+    expect(shadows.defaultLookLight).toBe(shadows.designLanguageLight);
+    expect(shadows.defaultLookDark).toBe(shadows.designLanguageDark);
+    expect(readPresetStyles(() => getComputedStyle(panel).borderTopColor).defaultLookDark).toBe('rgb(123, 129, 144)');
+    expect(readPresetStyles(readCalendar).defaultLookDark).toMatchObject({
       surface: 'rgb(18, 52, 86)',
       dayInk: 'rgb(52, 86, 120)',
     });
@@ -330,14 +330,14 @@ export const DefaultCalendarTypeAndTriggerIcons: Story = {
       range: getComputedStyle(range).backgroundColor,
       icons: ink(),
     }));
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([
       { font: 'ui-sans-serif, system-ui, sans-serif', range: 'oklch(0.97 0 0)', icons: ['oklch(0.556 0 0)', 'oklch(0.556 0 0)'] },
       { font: 'ui-sans-serif, system-ui, sans-serif', range: 'oklch(0.269 0 0)', icons: ['oklch(0.708 0 0)', 'oklch(0.708 0 0)'] },
     ]);
 
     canvasElement.style.setProperty('--n400', '#123456');
     range.closest<HTMLElement>('.date-range-picker-dropdown')!.style.setProperty('--text-typeface', 'Georgia, serif');
-    const hosted = readPresetStyles(() => ({ font: getComputedStyle(day).fontFamily, icons: ink() })).shadcnDark;
+    const hosted = readPresetStyles(() => ({ font: getComputedStyle(day).fontFamily, icons: ink() })).defaultLookDark;
     expect(hosted).toEqual({ font: 'Georgia, serif', icons: ['rgb(18, 52, 86)', 'rgb(18, 52, 86)'] });
   },
 };
@@ -361,7 +361,7 @@ const inCalendarLooks = async (check: (look: string) => void | Promise<void>) =>
   const body = document.body;
   const previous = body.getAttribute('data-design-language');
   try {
-    for (const [label, look] of [['Classic', null], ['designLanguage', ''], ['default', 'shadcn']] as const) {
+    for (const [label, look] of [['Classic', null], ['designLanguage', ''], ['default', 'default']] as const) {
       if (look === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', look);
       await check(label);

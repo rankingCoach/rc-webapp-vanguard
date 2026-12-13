@@ -75,12 +75,12 @@ export const ChartDetails: Story = {
       tooltip: [getComputedStyle(tooltip).backgroundColor, getComputedStyle(label).color],
       legend: getComputedStyle(legend).color,
     }));
-    expect.soft(palette.shadcnLight).toEqual({
+    expect.soft(palette.defaultLookLight).toEqual({
       tabs: 'oklch(0.922 0 0)',
       tooltip: ['oklch(0.145 0 0)', 'oklch(1 0 0)'],
       legend: 'oklch(0.145 0 0)',
     });
-    expect(palette.shadcnDark).toEqual({
+    expect(palette.defaultLookDark).toEqual({
       tabs: 'oklch(1 0 0 / 0.1)',
       tooltip: ['oklch(0.985 0 0)', 'oklch(0.145 0 0)'],
       legend: 'oklch(0.985 0 0)',

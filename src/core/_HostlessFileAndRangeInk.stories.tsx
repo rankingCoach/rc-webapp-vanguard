@@ -11,7 +11,7 @@ type Story = StoryObj<typeof meta>;
 const mountDefaultLook = () => {
   const restoreTheme = withoutStorybookTheme();
   const previous = document.body.getAttribute('data-design-language');
-  document.body.setAttribute('data-design-language', 'shadcn');
+  document.body.setAttribute('data-design-language', 'default');
   return () => {
     if (previous === null) document.body.removeAttribute('data-design-language');
     else document.body.setAttribute('data-design-language', previous);
@@ -44,15 +44,15 @@ export const SelectedRange: Story = {
     const ink = () => getComputedStyle(label).color;
     const role = canvas.getByTestId('selected-role');
     const observed = readPresetStyles(() => ({ ink: ink(), role: getComputedStyle(role).color }));
-    expect.soft(observed.shadcnLight.ink).toBe(observed.shadcnLight.role);
-    expect.soft(observed.shadcnDark.ink).toBe(observed.shadcnDark.role);
+    expect.soft(observed.defaultLookLight.ink).toBe(observed.defaultLookLight.role);
+    expect.soft(observed.defaultLookDark.ink).toBe(observed.defaultLookDark.role);
     label.parentElement!.style.setProperty('--p500', '#123456');
     expect(ink()).toBe('rgb(18, 52, 86)');
     document.body.removeAttribute('data-design-language');
     try {
       await waitFor(() => expect(label.style.color).toBe('var(--p500)'));
     } finally {
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
     }
   },
 };
@@ -71,13 +71,13 @@ export const FileNameUsesClosestHostInk: Story = {
   play: async ({ canvasElement }) => {
     const label = within(canvasElement).getByText('invoice.png');
     const inks = readPresetStyles(() => getComputedStyle(label).color);
-    expect.soft(inks.shadcnLight).toBe('rgb(18, 52, 86)');
-    expect.soft(inks.shadcnDark).toBe('rgb(18, 52, 86)');
+    expect.soft(inks.defaultLookLight).toBe('rgb(18, 52, 86)');
+    expect.soft(inks.defaultLookDark).toBe('rgb(18, 52, 86)');
     document.body.removeAttribute('data-design-language');
     try {
       await waitFor(() => expect(label.style.color).toBe('var(--n500)'));
     } finally {
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
     }
   },
 };

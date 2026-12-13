@@ -100,6 +100,6 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --listing-service-account-ink: var(--dl-accent);
 }

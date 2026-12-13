@@ -15,7 +15,7 @@ function stackStory(palette?: string) {
   return {
     beforeEach: () => {
       const previousLook = document.body.getAttribute('data-design-language');
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
       const restoreTheme = palette === undefined ? undefined : withoutStorybookTheme();
       const themeSheet = document.createElement('style');
       if (palette) {
@@ -66,7 +66,7 @@ function stackStory(palette?: string) {
         };
       };
       const styles = readPresetStyles(read);
-      for (const result of [styles.shadcnLight, styles.shadcnDark]) {
+      for (const result of [styles.defaultLookLight, styles.defaultLookDark]) {
         expect(result).toEqual({
           step: [24, 24],
           size: [[32, 32], [32, 32], [32, 32]],
@@ -85,7 +85,7 @@ function stackStory(palette?: string) {
         compact: readPaint(stack('default')),
         spread: readPaint(stack('explicit-default-paint')),
       }));
-      for (const { compact, spread } of [paint.shadcnLight, paint.shadcnDark]) expect(compact).toEqual(spread);
+      for (const { compact, spread } of [paint.defaultLookLight, paint.defaultLookDark]) expect(compact).toEqual(spread);
       for (const [name, width] of [['narrow', 96], ['rtl', 96], ['column', 200]] as const) {
         const root = stack(name);
         const outer = root.getBoundingClientRect();
@@ -122,7 +122,7 @@ export const RestoreDistributedLayout = {
       width: stack.getBoundingClientRect().width,
       step: second.getBoundingClientRect().left - first.getBoundingClientRect().left,
     }));
-    expect(snapshots.shadcnLight).toEqual({ width: 212, step: 45 });
-    expect(snapshots.shadcnDark).toEqual({ width: 212, step: 45 });
+    expect(snapshots.defaultLookLight).toEqual({ width: 212, step: 45 });
+    expect(snapshots.defaultLookDark).toEqual({ width: 212, step: 45 });
   },
 };

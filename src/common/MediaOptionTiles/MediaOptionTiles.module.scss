@@ -32,7 +32,7 @@
   border-radius: $x1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .groupLabel {
     color: var(--fn-fg, var(--dl-fg));
   }

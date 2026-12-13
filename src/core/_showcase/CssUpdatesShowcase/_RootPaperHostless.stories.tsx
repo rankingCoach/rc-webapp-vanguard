@@ -30,11 +30,11 @@ export const PopupPaperPaint: StoryObj = {
     expect.soft(paint.designLanguageLight).toEqual([noTheme, noTheme]);
     expect.soft(paint.designLanguageDark).toEqual([noTheme, noTheme]);
     const overlay = readPresetStyles(() => getComputedStyle(papers[0]).backgroundImage);
-    expect.soft(overlay.shadcnLight).toContain('linear-gradient');
-    expect.soft(overlay.shadcnDark).toBe(overlay.designLanguageDark);
+    expect.soft(overlay.defaultLookLight).toContain('linear-gradient');
+    expect.soft(overlay.defaultLookDark).toBe(overlay.designLanguageDark);
     for (const [result, fill] of [
-      [paint.shadcnLight, 'oklch(1 0 0)'],
-      [paint.shadcnDark, 'oklch(0.205 0 0)'],
+      [paint.defaultLookLight, 'oklch(1 0 0)'],
+      [paint.defaultLookDark, 'oklch(0.205 0 0)'],
     ] as const) {
       for (const paper of result) {
         expect.soft(paper.fill).toBe(fill);
@@ -46,7 +46,7 @@ export const PopupPaperPaint: StoryObj = {
     canvasElement.style.setProperty('--fn-shadow', 'red');
     try {
       const brand = readPresetStyles(read);
-      for (const paper of [...brand.shadcnLight, ...brand.shadcnDark]) {
+      for (const paper of [...brand.defaultLookLight, ...brand.defaultLookDark]) {
         expect.soft(paper.fill).toBe('rgb(141, 130, 120)');
         expect.soft(paper.shadow).toContain('color(srgb 1 0 0 / 0.1)');
       }

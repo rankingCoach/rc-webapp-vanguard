@@ -14,7 +14,7 @@ const args = {
   options: [{ key: 'apple', value: 'apple', title: 'Apple' }, { key: 'plum', value: 'plum', title: 'Plum' }],
 };
 
-const setLook = (look: '' | 'shadcn') => () => {
+const setLook = (look: '' | 'default') => () => {
   const previous = document.body.getAttribute('data-design-language');
   document.body.setAttribute('data-design-language', look);
   return () => {
@@ -26,7 +26,7 @@ const setLook = (look: '' | 'shadcn') => () => {
 export const DarkPopup: Story = {
   args,
   globals: { theme: 'dark' },
-  beforeEach: setLook('shadcn'),
+  beforeEach: setLook('default'),
   render: (props) => (
     <>
       <Autocomplete {...props} />
@@ -52,7 +52,7 @@ export const DarkPopup: Story = {
 const floatingLabelNotch = (theme: 'light' | 'dark'): Story => ({
   args,
   globals: { theme },
-  beforeEach: setLook('shadcn'),
+  beforeEach: setLook('default'),
   render: (props) => (
     <>
       <Autocomplete {...props} />

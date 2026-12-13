@@ -42,7 +42,7 @@ export const HostlessActionPaint: Story = {
     const rest = readPresetStyles(read);
     await browserInput.hover(button);
     const hover = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(rest[scheme].fill).toBe('rgba(0, 0, 0, 0)');
       expect(hover[scheme].fill).toBe(rest[scheme].fill);
       expect(hover[scheme].ink).toBe(rest[scheme].ink);
@@ -72,8 +72,8 @@ export const ExplicitHoverInk: Story = {
     const label = within(button).getByText('Add Item');
     await browserInput.hover(button);
     const paint = readPresetStyles(() => getComputedStyle(label).color);
-    expect(paint.shadcnLight).toBe('rgb(18, 52, 86)');
-    expect(paint.shadcnDark).toBe('rgb(18, 52, 86)');
+    expect(paint.defaultLookLight).toBe('rgb(18, 52, 86)');
+    expect(paint.defaultLookDark).toBe('rgb(18, 52, 86)');
   },
 };
 
@@ -111,8 +111,8 @@ export const ExplicitAdoInk: Story = {
     const expected = readInk(reference);
     await browserInput.hover(action);
     const actual = readInk(action);
-    expect(actual.shadcnLight).toBe(expected.shadcnLight);
-    expect(actual.shadcnDark).toBe(expected.shadcnDark);
+    expect(actual.defaultLookLight).toBe(expected.defaultLookLight);
+    expect(actual.defaultLookDark).toBe(expected.defaultLookDark);
   },
 };
 

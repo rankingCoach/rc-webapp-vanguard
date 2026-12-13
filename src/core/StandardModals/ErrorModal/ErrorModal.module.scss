@@ -7,7 +7,7 @@
   align-items: center;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .content {
+body[data-design-language]:where([data-design-language='default']) .content {
   > :global(.rc-text):not(.errorCodes) {
     color: var(--fn-fg-light, var(--fn-fg, var(--vgk-error-modal-message-ink, #263349)));
   }

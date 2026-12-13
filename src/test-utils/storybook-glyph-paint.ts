@@ -52,7 +52,7 @@ export async function forEachPaintPalette(surface: HTMLElement, check: (fixtureN
   };
 
   try {
-    body.setAttribute('data-design-language', 'shadcn');
+    body.setAttribute('data-design-language', 'default');
     for (const { name, tokens, lightOnly } of palettes) {
       for (const scheme of ['light', 'dark']) {
         documentElement.setAttribute('data-color-scheme', scheme);

@@ -53,7 +53,7 @@
     }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .tutorial-container.cards .tutorial-card {
+body[data-design-language]:where([data-design-language='default']) .tutorial-container.cards .tutorial-card {
     background-color: var(--fn-bg, var(--dl-surface));
 }
 

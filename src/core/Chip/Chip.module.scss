@@ -61,7 +61,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) .chip {
+#{$design-language-selector}:where([data-design-language='default']) .chip {
   [data-slot="chip-label"] {
     padding-inline: var(--vgk-chip-label-inline-padding, 8px);
   }

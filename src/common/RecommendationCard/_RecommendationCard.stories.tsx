@@ -266,17 +266,17 @@ export const HostlessCardPaint: Story = {
       toggleInk: getComputedStyle(canvas.getByText('Learn more')).color,
     });
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toMatchObject({
+    expect(paint.defaultLookLight).toMatchObject({
       surface: 'oklch(1 0 0)', border: 'oklch(0.922 0 0)', borderless: 'none', description: 'oklch(0.556 0 0)',
       close: 'oklch(0.97 0 0)', toggle: 'oklch(0.145 0 0)', toggleInk: 'oklch(1 0 0)',
     });
-    expect(paint.shadcnDark).toMatchObject({
+    expect(paint.defaultLookDark).toMatchObject({
       surface: 'oklch(0.205 0 0)', border: 'oklch(1 0 0 / 0.1)', borderless: 'none', description: 'oklch(0.708 0 0)',
       close: 'oklch(0.269 0 0)', toggle: 'oklch(0.985 0 0)', toggleInk: 'oklch(0.145 0 0)',
     });
-    expect(paint.shadcnLight.shadow).not.toBe('none');
+    expect(paint.defaultLookLight.shadow).not.toBe('none');
     await browserUserEvent.hover(close);
-    expect(readPresetStyles(() => getComputedStyle(close).backgroundColor).shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
+    expect(readPresetStyles(() => getComputedStyle(close).backgroundColor).defaultLookLight).not.toBe('rgba(0, 0, 0, 0)');
     await browserUserEvent.unhover(close);
 
     for (const [name, value] of Object.entries({
@@ -286,7 +286,7 @@ export const HostlessCardPaint: Story = {
     const hosted = readPresetStyles(read);
     expect(hosted.designLanguageLight.description).toBe('rgb(144, 171, 192)');
     expect(hosted.designLanguageDark.description).toBe('rgb(144, 171, 192)');
-    expect(hosted.shadcnLight).toEqual({ ...hosted.designLanguageLight, description: 'rgb(52, 86, 120)' });
-    expect(hosted.shadcnDark).toEqual({ ...hosted.designLanguageDark, description: 'rgb(52, 86, 120)' });
+    expect(hosted.defaultLookLight).toEqual({ ...hosted.designLanguageLight, description: 'rgb(52, 86, 120)' });
+    expect(hosted.defaultLookDark).toEqual({ ...hosted.designLanguageDark, description: 'rgb(52, 86, 120)' });
   },
 };

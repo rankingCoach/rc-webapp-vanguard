@@ -34,11 +34,11 @@ export const DisabledTracks: Story = {
     const legacy = ['rgba(0, 0, 0, 0)', 'none', '0px'];
     expect(styles.designLanguageLight).toEqual([legacy, legacy]);
     expect(styles.designLanguageDark).toEqual([legacy, legacy]);
-    expect.soft(styles.shadcnLight).toEqual([
+    expect.soft(styles.defaultLookLight).toEqual([
       ['oklch(0.922 0 0)', 'solid', '1px'],
       ['oklch(0.205 0 0)', 'solid', '1px'],
     ]);
-    expect.soft(styles.shadcnDark).toEqual([
+    expect.soft(styles.defaultLookDark).toEqual([
       ['oklch(1 0 0 / 0.12)', 'solid', '1px'],
       ['oklch(0.922 0 0)', 'solid', '1px'],
     ]);
@@ -47,8 +47,8 @@ export const DisabledTracks: Story = {
     canvasElement.style.setProperty('--button-primary-disabled-background-color', trackColor);
     try {
       const brand = readPresetStyles(readTracks);
-      expect.soft(brand.shadcnLight).toEqual([[trackColor, 'solid', '1px'], [trackColor, 'solid', '1px']]);
-      expect(brand.shadcnDark).toEqual(brand.shadcnLight);
+      expect.soft(brand.defaultLookLight).toEqual([[trackColor, 'solid', '1px'], [trackColor, 'solid', '1px']]);
+      expect(brand.defaultLookDark).toEqual(brand.defaultLookLight);
     } finally {
       canvasElement.style.removeProperty('--button-primary-disabled-background-color');
     }
@@ -69,8 +69,8 @@ export const TrackShadowAndFocus: Story = {
     expect.soft(readShadows()).toEqual({
       designLanguageLight: ['none', 'none'],
       designLanguageDark: ['none', 'none'],
-      shadcnLight: [resting, 'none'],
-      shadcnDark: [resting, 'none'],
+      defaultLookLight: [resting, 'none'],
+      defaultLookDark: [resting, 'none'],
     });
 
     await userEvent.tab();
@@ -79,7 +79,7 @@ export const TrackShadowAndFocus: Story = {
       const css = getComputedStyle(available);
       return [css.boxShadow, css.outlineStyle];
     });
-    for (const style of [focus.shadcnLight, focus.shadcnDark]) {
+    for (const style of [focus.defaultLookLight, focus.defaultLookDark]) {
       expect(style[0]).not.toBe(resting);
       expect(style[0]).not.toBe('none');
       expect(style[1]).toBe('solid');
@@ -97,7 +97,7 @@ export const TrackBorderAndThumbShadows: Story = {
       shadows: [off, on, disabled].map((input) => getComputedStyle(input, '::before').boxShadow),
     }));
 
-    for (const result of [styles.shadcnLight, styles.shadcnDark]) {
+    for (const result of [styles.defaultLookLight, styles.defaultLookDark]) {
       expect.soft(result.offBorder).toBe('1px');
       expect.soft(result.shadows[0]).not.toBe('none');
       expect.soft(result.shadows[1]).not.toBe('none');
@@ -110,7 +110,7 @@ export const DisabledLabelInk: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -123,15 +123,15 @@ export const DisabledLabelInk: Story = {
     const labels = ['Left', 'Right'].map((name) => canvas.getByText(name));
     const readInk = () => labels.map((label) => getComputedStyle(label).color);
     const paint = readPresetStyles(readInk);
-    expect.soft(paint.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
-    expect.soft(paint.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
+    expect.soft(paint.defaultLookLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect.soft(paint.defaultLookDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
 
     canvasElement.style.setProperty('--button-primary-disabled-background-color', 'rgb(141, 130, 120)');
     try {
       const brand = readPresetStyles(readInk);
       const ink = ['rgb(141, 130, 120)', 'rgb(141, 130, 120)'];
-      expect.soft(brand.shadcnLight).toEqual(ink);
-      expect.soft(brand.shadcnDark).toEqual(ink);
+      expect.soft(brand.defaultLookLight).toEqual(ink);
+      expect.soft(brand.defaultLookDark).toEqual(ink);
       document.body.removeAttribute('data-design-language');
       await waitFor(() => expect(labels.map((label) => label.style.color)).toEqual([
         'var(--button-primary-disabled-background-color)', 'var(--button-primary-disabled-background-color)',

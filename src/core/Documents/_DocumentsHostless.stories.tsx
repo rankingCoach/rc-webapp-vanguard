@@ -25,7 +25,7 @@ export const InlineInks: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -60,8 +60,8 @@ export const InlineInks: Story = {
       };
     });
     const wanted = { fileName: true, placeholder: true, hostFileName: 'rgb(1, 2, 3)', hostPlaceholder: 'rgb(4, 5, 6)' };
-    expect.soft(styles.shadcnLight).toEqual(wanted);
-    expect(styles.shadcnDark).toEqual(wanted);
+    expect.soft(styles.defaultLookLight).toEqual(wanted);
+    expect(styles.defaultLookDark).toEqual(wanted);
   },
 };
 

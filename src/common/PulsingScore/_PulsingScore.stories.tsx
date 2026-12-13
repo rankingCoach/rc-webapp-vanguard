@@ -40,11 +40,11 @@ export const HostlessStatusPaint: Story = {
       };
     });
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight.map(({ fill }) => fill)).toEqual(['rgb(27, 161, 56)', 'rgb(219, 125, 10)', 'rgb(244, 64, 52)']);
-    expect(paint.shadcnDark.map(({ fill }) => fill)).toEqual(['rgb(54, 195, 79)', 'rgb(255, 207, 94)', 'rgb(255, 82, 66)']);
-    expect(paint.shadcnLight.map(({ ink }) => ink)).toEqual(Array(3).fill('oklch(0.145 0 0)'));
-    expect(paint.shadcnDark.map(({ ink }) => ink)).toEqual(Array(3).fill('oklch(0.145 0 0)'));
-    for (const look of [paint.shadcnLight, paint.shadcnDark]) {
+    expect(paint.defaultLookLight.map(({ fill }) => fill)).toEqual(['rgb(27, 161, 56)', 'rgb(219, 125, 10)', 'rgb(244, 64, 52)']);
+    expect(paint.defaultLookDark.map(({ fill }) => fill)).toEqual(['rgb(54, 195, 79)', 'rgb(255, 207, 94)', 'rgb(255, 82, 66)']);
+    expect(paint.defaultLookLight.map(({ ink }) => ink)).toEqual(Array(3).fill('oklch(0.145 0 0)'));
+    expect(paint.defaultLookDark.map(({ ink }) => ink)).toEqual(Array(3).fill('oklch(0.145 0 0)'));
+    for (const look of [paint.defaultLookLight, paint.defaultLookDark]) {
       for (const { halos } of look) {
         expect(halos[0]).not.toBe('rgba(0, 0, 0, 0)');
         expect(halos[1]).toBe(halos[0]);
@@ -54,7 +54,7 @@ export const HostlessStatusPaint: Story = {
       '--s400-rgb': '12, 34, 56', '--w500-rgb': '23, 45, 67', '--e500-rgb': '34, 56, 78', '--fn-fg-on-dark': '#abcdef',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };

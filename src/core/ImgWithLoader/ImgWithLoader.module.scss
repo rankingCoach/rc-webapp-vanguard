@@ -23,7 +23,7 @@
         gap: $x0_5;
     }
 }
-body[data-design-language]:where([data-design-language='shadcn']) .image-container {
+body[data-design-language]:where([data-design-language='default']) .image-container {
     --media-badge-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
 
     .media-type-info {

@@ -57,25 +57,25 @@ export const HostlessSurfacePaint = {
       divider: getComputedStyle(action).boxShadow,
     });
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toMatchObject({
+    expect(paint.defaultLookLight).toMatchObject({
       surfaces: Array(3).fill('oklch(1 0 0)'),
       borders: ['rgb(19, 122, 42)', 'rgb(154, 88, 6)'],
       placeholder: ['oklch(0.97 0 0)', 'oklch(0.922 0 0)'],
       quote: ['oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
     });
-    expect(paint.shadcnDark).toMatchObject({
+    expect(paint.defaultLookDark).toMatchObject({
       surfaces: Array(3).fill('oklch(0.205 0 0)'),
       borders: ['rgb(54, 195, 79)', 'rgb(239, 135, 0)'],
       placeholder: ['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)'],
       quote: ['oklch(0.269 0 0)', 'oklch(0.922 0 0)'],
     });
-    expect(paint.shadcnLight.divider).not.toBe('none');
-    expect(paint.shadcnDark.divider).not.toBe('none');
+    expect(paint.defaultLookLight.divider).not.toBe('none');
+    expect(paint.defaultLookDark.divider).not.toBe('none');
 
     await userEvent.hover(action);
     const hover = readPresetStyles(() => getComputedStyle(action).backgroundColor);
-    expect(hover.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect(hover.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect(hover.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect(hover.defaultLookDark).toBe('oklch(0.269 0 0)');
     await userEvent.unhover(action);
 
     for (const [name, value] of Object.entries({
@@ -83,8 +83,8 @@ export const HostlessSurfacePaint = {
       '--a1100': '#56789a', '--a1500': '#6789ab', '--a2-500': '#789abc', '--fn-divider-gl': '#89abcd',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };
 
@@ -95,9 +95,9 @@ export const HostlessMetadataInk = {
     const date = canvasElement.querySelector<HTMLElement>('.notif-date')!;
     const read = () => getComputedStyle(date).color;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toBe('oklch(0.556 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.708 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(0.556 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.708 0 0)');
     date.style.setProperty('--n400', '#123456');
-    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+    expect(readPresetStyles(read).defaultLookLight).toBe('rgb(18, 52, 86)');
   },
 };

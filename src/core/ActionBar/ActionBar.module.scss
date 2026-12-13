@@ -59,6 +59,6 @@
 }
 
 
-body[data-design-language]:where([data-design-language='shadcn']) .container {
+body[data-design-language]:where([data-design-language='default']) .container {
   color: var(--fn-fg, var(--dl-fg));
 }

@@ -108,7 +108,7 @@ $loader-timing: 850ms;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .action {
     background: var(--fn-bg, var(--dl-surface));
 

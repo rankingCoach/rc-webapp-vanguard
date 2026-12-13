@@ -49,7 +49,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .tooltip {
+body[data-design-language]:where([data-design-language='default']) .tooltip {
   background: var(--fn-bg-dark, var(--dl-fg));
   box-shadow:
     0 8px 24px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color)),

@@ -37,7 +37,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-root.Accordion-container {
+body[data-design-language]:where([data-design-language='default']) .MuiAccordion-root.Accordion-container {
   background-color: var(--fn-bg, var(--dl-background));
   color: var(--fn-fg, var(--dl-fg));
 

@@ -95,7 +95,7 @@ export const HostlessPanelPaint: Story = {
       if (previousLook !== null) body.setAttribute('data-design-language', previousLook);
     }
     const paints = readPresetStyles(() => getComputedStyle(preview).backgroundColor === getComputedStyle(surface).backgroundColor);
-    expect.soft(paints.shadcnLight).toBe(true);
-    expect(paints.shadcnDark).toBe(true);
+    expect.soft(paints.defaultLookLight).toBe(true);
+    expect(paints.defaultLookDark).toBe(true);
   },
 };

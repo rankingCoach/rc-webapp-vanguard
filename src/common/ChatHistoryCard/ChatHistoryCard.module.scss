@@ -83,7 +83,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .historyCard {
     background: var(--product-color50, var(--fn-bg-surface, var(--dl-surface)));
   }

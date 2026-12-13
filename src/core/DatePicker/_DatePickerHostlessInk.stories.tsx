@@ -28,7 +28,7 @@ export const HostlessTriggerInk: Story = {
     const host = 'rgb(18, 52, 86)';
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: ['rgb(0, 0, 0)', host], designLanguageDark: ['rgb(255, 255, 255)', host],
-      shadcnLight: ['oklch(0.145 0 0)', host], shadcnDark: ['oklch(0.985 0 0)', host],
+      defaultLookLight: ['oklch(0.145 0 0)', host], defaultLookDark: ['oklch(0.985 0 0)', host],
     });
   },
 };
@@ -55,8 +55,8 @@ export const HostlessCalendarIcon: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: ['none', host],
       designLanguageDark: ['none', host],
-      shadcnLight: ['oklch(0.556 0 0)', host],
-      shadcnDark: ['oklch(0.708 0 0)', host],
+      defaultLookLight: ['oklch(0.556 0 0)', host],
+      defaultLookDark: ['oklch(0.708 0 0)', host],
     });
   },
 };
@@ -77,15 +77,15 @@ export const HostlessPaperSurface: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: 'rgb(255, 255, 255)',
       designLanguageDark: 'rgb(255, 255, 255)',
-      shadcnLight: 'oklch(1 0 0)',
-      shadcnDark: 'oklch(0.205 0 0)',
+      defaultLookLight: 'oklch(1 0 0)',
+      defaultLookDark: 'oklch(0.205 0 0)',
     });
     paper.style.setProperty('--fn-bg-surface', 'pink');
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: 'rgb(255, 255, 255)',
       designLanguageDark: 'rgb(255, 255, 255)',
-      shadcnLight: 'rgb(255, 192, 203)',
-      shadcnDark: 'rgb(255, 192, 203)',
+      defaultLookLight: 'rgb(255, 192, 203)',
+      defaultLookDark: 'rgb(255, 192, 203)',
     });
   },
 };
@@ -104,8 +104,8 @@ export const HostlessPaperShadow: Story = {
     const read = () => getComputedStyle(paper).boxShadow === getComputedStyle(sample).boxShadow;
     const expectOverlay = () => {
       const observed = readPresetStyles(read);
-      expect(observed.shadcnLight).toBe(true);
-      expect(observed.shadcnDark).toBe(true);
+      expect(observed.defaultLookLight).toBe(true);
+      expect(observed.defaultLookDark).toBe(true);
     };
     const shadow = (color: string) => {
       const ink = `rgb(from ${color} r g b / 0.1)`;
@@ -145,13 +145,13 @@ export const CalendarSelectionUsesTheHostPrimary: Story = {
     selected.blur();
     const paint = readPresetStyles(read);
     const host = ['rgb(0, 106, 133)', 'rgb(255, 255, 255)'];
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([[host, host], [host, host]]);
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([[host, host], [host, host]]);
     expect(paint.designLanguageLight[0]).toEqual(['rgb(25, 118, 210)', 'rgb(255, 255, 255)']);
 
     paper.style.setProperty('--button-primary-hover-background-color', '#005e73');
     selected.focus();
     const focused = readPresetStyles(read);
-    expect(focused.shadcnLight[0]).toEqual(['rgb(0, 94, 115)', 'rgb(255, 255, 255)']);
+    expect(focused.defaultLookLight[0]).toEqual(['rgb(0, 94, 115)', 'rgb(255, 255, 255)']);
     expect(focused.designLanguageLight[0]).toEqual(['rgb(21, 101, 192)', 'rgb(255, 255, 255)']);
   },
 };
@@ -169,14 +169,14 @@ export const SelectedUnavailableDayUsesDisabledInk: Story = {
       return { color, opacity };
     };
     const hostless = readPresetStyles(read);
-    expect.soft(hostless.shadcnLight).toEqual({ color: 'oklch(0.556 0 0)', opacity: '0.6' });
-    expect.soft(hostless.shadcnDark).toEqual({ color: 'oklch(0.708 0 0)', opacity: '0.6' });
+    expect.soft(hostless.defaultLookLight).toEqual({ color: 'oklch(0.556 0 0)', opacity: '0.6' });
+    expect.soft(hostless.defaultLookDark).toEqual({ color: 'oklch(0.708 0 0)', opacity: '0.6' });
 
     paper.style.setProperty('--button-primary-text-color', '#abcdef');
     paper.style.setProperty('--vgk-date-calendar-day-disabled-ink', '#123456');
     const hosted = readPresetStyles(read);
     const disabled = { color: 'rgb(18, 52, 86)', opacity: '0.6' };
-    expect.soft(hosted.shadcnLight).toEqual(disabled);
-    expect.soft(hosted.shadcnDark).toEqual(disabled);
+    expect.soft(hosted.defaultLookLight).toEqual(disabled);
+    expect.soft(hosted.defaultLookDark).toEqual(disabled);
   },
 };

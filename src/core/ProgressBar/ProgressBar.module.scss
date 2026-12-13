@@ -15,6 +15,6 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) .root {
+#{$design-language-selector}:where([data-design-language='default']) .root {
   --vanguard-progress-blurred-indicator: var(--dl-fg-muted);
 }

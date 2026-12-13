@@ -11,7 +11,7 @@ export const ReportInk: StoryObj = {
   beforeEach: () => {
     const restore = withoutStorybookTheme();
     const old = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       restore();
       if (old === null) document.body.removeAttribute('data-design-language');
@@ -44,7 +44,7 @@ export const ReportInk: StoryObj = {
       };
     });
     const wanted = { cardTitle: true, sectionTitle: true, column: true, cell: true };
-    expect.soft(reads.shadcnLight).toEqual(wanted);
-    expect(reads.shadcnDark).toEqual(wanted);
+    expect.soft(reads.defaultLookLight).toEqual(wanted);
+    expect(reads.defaultLookDark).toEqual(wanted);
   },
 };

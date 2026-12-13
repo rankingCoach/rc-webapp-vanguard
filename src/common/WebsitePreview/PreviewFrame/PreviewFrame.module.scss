@@ -62,17 +62,17 @@ $screenSizeTransition: 320ms cubic-bezier(0.4, 0, 0.2, 1);
     margin: auto;
 }
 
-body[data-design-language='shadcn'] .previewFrame {
+body[data-design-language='default'] .previewFrame {
     background: var(--fn-bg-var, var(--dl-surface-variant));
 }
 
-body[data-design-language='shadcn'] .frame {
+body[data-design-language='default'] .frame {
     --website-preview-host-shadow: 0 2px 8px rgba(var(--fn-shadow-rgb), 0.12);
     background: var(--fn-bg-surface, var(--dl-surface));
     box-shadow: var(--website-preview-host-shadow, var(--dl-sh-card));
 }
 
-body[data-design-language='shadcn'] .overlay {
+body[data-design-language='default'] .overlay {
     --website-preview-host-overlay-color: rgb(var(--fn-bg-rgb));
     background: color-mix(in srgb, var(--website-preview-host-overlay-color, var(--dl-surface)) 40%, transparent);
 }

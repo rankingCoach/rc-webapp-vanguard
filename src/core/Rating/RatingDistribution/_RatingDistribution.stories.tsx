@@ -96,10 +96,10 @@ export const HostlessRatingInk = {
     const count = canvas.getByText('12', { exact: true });
     const read = () => [getComputedStyle(total).color, getComputedStyle(count).color];
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
-    expect(paint.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
+    expect(paint.defaultLookLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect(paint.defaultLookDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
     total.style.setProperty('--n400', '#123456');
     count.style.setProperty('--n600', '#234567');
-    expect(readPresetStyles(read).shadcnLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103)']);
+    expect(readPresetStyles(read).defaultLookLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103)']);
   },
 };

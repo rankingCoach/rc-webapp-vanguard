@@ -13,7 +13,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .shortUrl {
+body[data-design-language]:where([data-design-language='default']) .shortUrl {
   --short-url-host-fill: #{rc_transparent(--fn-bg-disabled, 0.05)};
   background-color: var(--short-url-host-fill, var(--dl-tint));
 

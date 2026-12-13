@@ -25,7 +25,7 @@ export const DialogWidths: StoryObj<typeof ConfirmModal> = {
     const previous = deviceService.clientWidth;
     const previousLook = document.body.getAttribute('data-design-language');
     deviceService.clientWidth = 1280;
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       deviceService.clientWidth = previous;
       if (previousLook === null) document.body.removeAttribute('data-design-language');
@@ -123,7 +123,7 @@ const resultDialogs = (scheme: 'light' | 'dark'): StoryObj<typeof ConfirmModal> 
         });
       }
     } finally {
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
     }
   },
 });

@@ -150,7 +150,7 @@
   margin-left: auto;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .modalTitle {
     --heading-color: var(--fn-fg, var(--fn-fg-light, var(--dl-fg-muted)));
     color: var(--heading-color);

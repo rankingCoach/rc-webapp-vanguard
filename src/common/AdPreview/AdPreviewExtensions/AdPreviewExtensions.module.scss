@@ -84,7 +84,7 @@ $ad-preview-highlight-color: var(--a2-500);
   margin-right: calc(-#{$paddingSize}) !important;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   $ink: light-dark(var(--i900, var(--dl-accent)), var(--fn-fg-cta, var(--dl-accent)));
 
   .local-section {

@@ -26,7 +26,7 @@ export const PitchInk: StoryObj = {
       sentence: getComputedStyle(sentence).color === getComputedStyle(roles).borderColor,
     }));
     const wanted = { headline: true, sentence: true };
-    expect.soft(ink.shadcnLight).toEqual(wanted);
-    expect(ink.shadcnDark).toEqual(wanted);
+    expect.soft(ink.defaultLookLight).toEqual(wanted);
+    expect(ink.defaultLookDark).toEqual(wanted);
   },
 };

@@ -15,7 +15,7 @@ export const Foundation = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -78,14 +78,14 @@ export const Foundation = {
       padding: '8px', typography: ['14px', '20px', true], divider: '1px', lastDivider: '0px',
     };
     const layouts = readPresetStyles(() => [readFoundation(rich, richContainer), readFoundation(plain, plainContainer)]);
-    expect(layouts.shadcnLight).toEqual([expected, expected]);
-    expect(layouts.shadcnDark).toEqual([expected, expected]);
+    expect(layouts.defaultLookLight).toEqual([expected, expected]);
+    expect(layouts.defaultLookDark).toEqual([expected, expected]);
     const modes = readPresetStyles(() => ({
       compactPadding: getComputedStyle(canvas.getByText('Compact')).padding,
       unframed: getComputedStyle(canvas.getByTestId('compact-table-container')).borderTopWidth,
       hostTypeface: getComputedStyle(hosted).fontFamily,
     }));
-    expect(modes.shadcnDark).toEqual({ compactPadding: '6px 8px', unframed: '0px', hostTypeface: 'serif' });
+    expect(modes.defaultLookDark).toEqual({ compactPadding: '6px 8px', unframed: '0px', hostTypeface: 'serif' });
 
     const colorProbe = document.createElement('canvas').getContext('2d')!;
     for (const cell of [rich.getAllByRole('cell')[0], plain.getAllByRole('cell')[0], hosted]) {
@@ -98,7 +98,7 @@ export const Foundation = {
       const rest = readSurface();
       await page.elementLocator(cell).hover();
       const hovered = readSurface();
-      for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
         const change = Math.max(...Array.from(hovered[scheme], (channel, i) => Math.abs(channel - rest[scheme][i])));
         expect(change).toBeGreaterThan(2);
       }

@@ -44,12 +44,12 @@ export const StrokeFillAndGlyph: Story = {
       expect(styles[scheme].checked[0]).toBe('0px');
     }
     const shadow = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
-    expect(styles.shadcnLight).toEqual({
+    expect(styles.defaultLookLight).toEqual({
       unchecked: ['1px', 'rgba(0, 0, 0, 0)', shadow],
       checked: ['1px', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)'],
       marks: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'],
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       unchecked: ['1px', 'oklch(1 0 0 / 0.045)', shadow],
       checked: ['1px', 'oklch(0.922 0 0)', 'oklch(0.922 0 0)'],
       marks: ['oklch(0.205 0 0)', 'oklch(0.205 0 0)'],
@@ -61,7 +61,7 @@ export const DisabledCheckedAndLabelPaint: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -92,15 +92,15 @@ export const DisabledCheckedAndLabelPaint: Story = {
       checked: getComputedStyle(canvas.getByTestId('checked-role')).backgroundColor,
     });
     const normal = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect.soft(normal[scheme].inks).toEqual(normal[scheme].reference);
       expect.soft(normal[scheme].square).toBe(normal[scheme].checked);
     }
     await browserEvents.hover(square);
     expect(canvas.getByTestId('disabled-checked').matches(':hover')).toBe(true);
     const hover = readPresetStyles(read);
-    expect.soft(hover.shadcnLight.square).toBe(normal.shadcnLight.square);
-    expect.soft(hover.shadcnDark.square).toBe(normal.shadcnDark.square);
+    expect.soft(hover.defaultLookLight.square).toBe(normal.defaultLookLight.square);
+    expect.soft(hover.defaultLookDark.square).toBe(normal.defaultLookDark.square);
 
     canvas.getByTestId('disabled-checked').style.setProperty('--n500', '#123456');
     expect(getComputedStyle(label('disabled-checked')).color).toBe('rgb(18, 52, 86)');
@@ -116,7 +116,7 @@ export const DisabledCheckedAndLabelPaint: Story = {
         });
       }
     } finally {
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
     }
   },
 };
@@ -150,8 +150,8 @@ export const DisabledCheckedAndMixedFill: Story = {
         getComputedStyle(canvas.getByTestId('ink')).color,
       ]),
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect(shadcnLight.actual).toEqual(shadcnLight.expected);
-    expect(shadcnDark.actual).toEqual(shadcnDark.expected);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect(defaultLookLight.actual).toEqual(defaultLookLight.expected);
+    expect(defaultLookDark.actual).toEqual(defaultLookDark.expected);
   },
 };

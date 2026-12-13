@@ -25,7 +25,7 @@ export const PillPaint: StoryObj = {
       labelInk: getComputedStyle(label).color === getComputedStyle(roles).color,
     }));
     const wanted = { fill: true, pillInk: true, labelInk: true };
-    expect.soft(paint.shadcnLight).toEqual(wanted);
-    expect(paint.shadcnDark).toEqual(wanted);
+    expect.soft(paint.defaultLookLight).toEqual(wanted);
+    expect(paint.defaultLookDark).toEqual(wanted);
   },
 };

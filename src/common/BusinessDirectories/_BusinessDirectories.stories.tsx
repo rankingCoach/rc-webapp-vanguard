@@ -82,7 +82,7 @@ export const HostlessStatusPaint: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -110,7 +110,7 @@ export const HostlessStatusPaint: Story = {
       countInk: counts.map((count) => getComputedStyle(count).color),
     });
     const looks = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       for (const colors of looks[scheme].bars) {
         expect(colors).toHaveLength(3);
         expect(new Set(colors).size).toBe(3);
@@ -119,7 +119,7 @@ export const HostlessStatusPaint: Story = {
       expect(new Set(looks[scheme].dots)).toEqual(new Set(looks[scheme].bars[0]));
       expect(looks[scheme].dots).not.toContain('rgba(0, 0, 0, 0)');
     }
-    expect(looks.shadcnLight.countInk).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
-    expect(looks.shadcnDark.countInk).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
+    expect(looks.defaultLookLight.countInk).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0)']);
+    expect(looks.defaultLookDark.countInk).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0)']);
   },
 };

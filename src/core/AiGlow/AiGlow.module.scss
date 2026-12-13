@@ -75,7 +75,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .grad {
+body[data-design-language]:where([data-design-language='default']) .grad {
   background: var(--fn-bg, var(--dl-background));
 
   > :nth-child(1) {

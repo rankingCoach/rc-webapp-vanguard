@@ -28,8 +28,8 @@ export const DisabledInk: StoryObj = {
       activeText: getComputedStyle(active).color === getComputedStyle(role).borderColor,
     }));
     const wanted = { inactiveLink: true, inactiveText: true, activeText: true };
-    expect.soft(paint.shadcnLight).toEqual(wanted);
-    expect(paint.shadcnDark).toEqual(wanted);
+    expect.soft(paint.defaultLookLight).toEqual(wanted);
+    expect(paint.defaultLookDark).toEqual(wanted);
   },
 };
 
@@ -40,13 +40,13 @@ export const HoverUnderline: StoryObj = {
     const canvas = within(canvasElement);
     const label = canvas.getByText('Account settings');
     const decoration = () => getComputedStyle(label).textDecorationLine;
-    expect(readPresetStyles(decoration).shadcnLight).toBe('none');
+    expect(readPresetStyles(decoration).defaultLookLight).toBe('none');
     await userEvent.hover(canvas.getByRole('link'));
     expect(readPresetStyles(decoration)).toEqual({
       designLanguageLight: 'none',
       designLanguageDark: 'none',
-      shadcnLight: 'underline',
-      shadcnDark: 'underline',
+      defaultLookLight: 'underline',
+      defaultLookDark: 'underline',
     });
   },
 };

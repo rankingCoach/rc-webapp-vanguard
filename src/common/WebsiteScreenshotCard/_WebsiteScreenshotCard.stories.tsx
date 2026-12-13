@@ -119,7 +119,7 @@ export const HostlessOverlayPaint: Story = {
       const lightInk = 'oklch(1 0 0)';
       const darkInk = 'oklch(0.985 0 0)';
       const observed = readPresetStyles(read);
-      expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+      expect([observed.defaultLookLight, observed.defaultLookDark]).toEqual([
         [lightInk, overlay, lightInk, lightInk, muted(lightInk)],
         ['oklch(0.205 0 0)', overlay, darkInk, darkInk, muted(darkInk)],
       ]);
@@ -128,7 +128,7 @@ export const HostlessOverlayPaint: Story = {
         '--fn-bg-surface': '#fff0db', '--fn-bg-dark-rgb': '23, 45, 67',
         '--fn-fg-on-dark': '#fff5e3', '--fn-fg-on-dark-rgb': '255, 245, 227',
       })) card.style.setProperty(name, value);
-      expect(readPresetStyles(read).shadcnLight).toEqual([
+      expect(readPresetStyles(read).defaultLookLight).toEqual([
         'rgb(255, 240, 219)', gradient('rgb(23, 45, 67)'),
         'rgb(255, 245, 227)', 'rgb(255, 245, 227)', muted('rgb(255, 245, 227)'),
       ]);

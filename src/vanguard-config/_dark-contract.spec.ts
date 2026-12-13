@@ -26,16 +26,16 @@ type Knob = {
   kind: string;
   var?: string;
   classic: unknown;
-  default: unknown;
+  designLanguage: unknown;
   source?: { classicFallback?: string; omitDefault?: boolean };
   dark?: string;
   channels?: boolean;
   darkFixed?: string;
   hostReaders?: string;
   /** shadcn-like preset value (registry `overlays`), its dark pair, or why it paints the same in both schemes. */
-  shadcn?: string;
-  shadcnDark?: string;
-  shadcnDarkFixed?: string;
+  default?: string;
+  defaultDark?: string;
+  defaultDarkFixed?: string;
 };
 type Registry = {
   switch: { attribute: string };
@@ -59,7 +59,7 @@ const BUNDLES = [
   'src/vanguard-config/vanguard-tokens.wordpress.generated.css',
 ];
 
-type Look = 'classic' | 'default' | 'shadcn';
+type Look = 'classic' | 'designLanguage' | 'default';
 type Scheme = 'light' | 'dark';
 
 /** The arguments of a CSS function call starting at `open` (index of its `(`), split on top-level commas. */
@@ -136,17 +136,17 @@ const resolvedTokens = (
 
 describe('dark-ready contract: four combos (classic/default x light/dark)', () => {
   test('fixture: a paired knob emits light-dark(default, dark); a single-value knob emits its default unchanged', () => {
-    expect(knobValue({ default: 'rgba(255, 255, 255, 0.72)', dark: 'rgba(24, 33, 47, 0.72)' })).toBe(
+    expect(knobValue({ designLanguage: 'rgba(255, 255, 255, 0.72)', dark: 'rgba(24, 33, 47, 0.72)' })).toBe(
       'light-dark(rgba(255, 255, 255, 0.72), rgba(24, 33, 47, 0.72))',
     );
-    expect(knobValue({ default: 'var(--p500, #006a85)' })).toBe('var(--p500, #006a85)');
+    expect(knobValue({ designLanguage: 'var(--p500, #006a85)' })).toBe('var(--p500, #006a85)');
   });
 
   test('fixture: the resolver applies the switch and picks the scheme', () => {
     const css =
       '@layer x {\n  body[data-design-language] {\n    --a: light-dark(white, black);\n    --b: red;\n  }\n}\n';
-    expect(resolvedTokens(css, 'default', 'light')).toEqual({ '--a': 'white', '--b': 'red' });
-    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ '--a': 'black', '--b': 'red' });
+    expect(resolvedTokens(css, 'designLanguage', 'light')).toEqual({ '--a': 'white', '--b': 'red' });
+    expect(resolvedTokens(css, 'designLanguage', 'dark')).toEqual({ '--a': 'black', '--b': 'red' });
     expect(resolvedTokens(css, 'classic', 'dark')).toEqual({});
   });
 
@@ -157,21 +157,21 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
   });
 
   test.each(BUNDLES)('%s: default light emits every pair and every changed value without a verified fallback', (rel) => {
-    const light = resolvedTokens(renderAll(registry)[rel] as string, 'default', 'light');
+    const light = resolvedTokens(renderAll(registry)[rel] as string, 'designLanguage', 'light');
     const expected = Object.fromEntries(
       tokens
         .filter((k) => k.dark !== undefined || (
-          k.default !== k.classic && !(k.source?.omitDefault && k.default === k.source.classicFallback)
+          k.designLanguage !== k.classic && !(k.source?.omitDefault && k.designLanguage === k.source.classicFallback)
         ))
-        .map((k) => [k.var, k.default]),
+        .map((k) => [k.var, k.designLanguage]),
     );
     expect(light).toEqual(expected);
   });
 
   test.each(BUNDLES)('%s (b): every paired role resolves differently in dark; nothing else moves', (rel) => {
     const css = renderAll(registry)[rel] as string;
-    const light = resolvedTokens(css, 'default', 'light');
-    const dark = resolvedTokens(css, 'default', 'dark');
+    const light = resolvedTokens(css, 'designLanguage', 'light');
+    const dark = resolvedTokens(css, 'designLanguage', 'dark');
     const moved = Object.keys(light).filter((name) => light[name] !== dark[name]);
     expect(moved.sort()).toEqual(paired.map((k) => k.var).sort());
     // paint, not spelling: #fff and white, rgba(…, 0.72) and rgb(… / 72%) are one colour (R1-22 F7)
@@ -184,9 +184,9 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
   test('paired knobs: dark is plain CSS colour with no theme variable (co-brand: reseller var stays outermost)', () => {
     for (const k of colourPairs) {
       expect(k.kind, k.id).toBe('token');
-      expect(typeof k.default, k.id).toBe('string');
+      expect(typeof k.designLanguage, k.id).toBe('string');
       expect(k.dark, k.id).not.toMatch(/var\(|#\{|\$|light-dark/i);
-      expect(k.dark, k.id).not.toBe(k.default);
+      expect(k.dark, k.id).not.toBe(k.designLanguage);
     }
   });
 
@@ -300,10 +300,10 @@ describe('dark debt: fixed colours in the default look only shrink (dark-fixed-c
   test('fixture: a paired knob emits under the switch even when its default equals classic', () => {
     const css = renderAll({
       ...registry,
-      knobs: [{ id: 'x.c', kind: 'token', var: `${FAKE}-c`, classic: '#263349', default: '#263349', dark: '#f6f9fc' }],
+      knobs: [{ id: 'x.c', kind: 'token', var: `${FAKE}-c`, classic: '#263349', designLanguage: '#263349', dark: '#f6f9fc' }],
     })['src/vanguard-config/vanguard-tokens.generated.css'] as string;
-    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ [`${FAKE}-c`]: '#f6f9fc' });
-    expect(resolvedTokens(css, 'default', 'light')).toEqual({ [`${FAKE}-c`]: '#263349' });
+    expect(resolvedTokens(css, 'designLanguage', 'dark')).toEqual({ [`${FAKE}-c`]: '#f6f9fc' });
+    expect(resolvedTokens(css, 'designLanguage', 'light')).toEqual({ [`${FAKE}-c`]: '#263349' });
     expect(resolvedTokens(css, 'classic', 'dark')).toEqual({});
   });
 });
@@ -311,7 +311,7 @@ describe('dark debt: fixed colours in the default look only shrink (dark-fixed-c
 /** Token knobs whose default (the value the default look paints) holds a fixed colour and that have no dark pair. */
 const fixedKnobs = (list: Knob[]): Knob[] =>
   list.filter(
-    (k) => k.kind === 'token' && k.dark === undefined && typeof k.default === 'string' && colourForm(k.default),
+    (k) => k.kind === 'token' && k.dark === undefined && typeof k.designLanguage === 'string' && colourForm(k.designLanguage),
   );
 /** The knob rows: fixed knobs not marked fixed by design (registry `darkFixed: "<reason>"`). */
 const knobDebtOf = (list: Knob[]): string[] =>
@@ -454,7 +454,7 @@ const fixedKnob = (over: Partial<Knob>): Knob => ({
   kind: 'token',
   var: `${FAKE}-fixed`,
   classic: 'unset',
-  default: 'rgba(255, 255, 255, 0.26)',
+  designLanguage: 'rgba(255, 255, 255, 0.26)',
   ...over,
 });
 const WHY = 'white overlay on the always-dark ADO face, both schemes';
@@ -468,7 +468,7 @@ describe('fixed by design: registry darkFixed / darkFixedSass, strict both ways'
   test('fixture: a marker on a paired knob, a knob with no fixed colour, or with no reason is stale', () => {
     expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY })])).toEqual([]);
     expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY, dark: 'rgba(0, 0, 0, 0.26)' })])).toEqual(['x.fixed']);
-    expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY, default: 'var(--x, transparent)' })])).toEqual(['x.fixed']);
+    expect(staleKnobMarkers([fixedKnob({ darkFixed: WHY, designLanguage: 'var(--x, transparent)' })])).toEqual(['x.fixed']);
     expect(staleKnobMarkers([fixedKnob({ darkFixed: 'ok' })])).toEqual(['x.fixed']);
   });
 
@@ -500,7 +500,7 @@ const channelKnob = (over: Partial<Knob>): Knob => ({
   kind: 'token',
   var: `${FAKE}-rgb`,
   classic: 'unset',
-  default: 'var(--p500-rgb, 0, 106, 133)',
+  designLanguage: 'var(--p500-rgb, 0, 106, 133)',
   dark: 'var(--p500-rgb, 53, 140, 255)',
   channels: true,
   ...over,
@@ -520,21 +520,21 @@ describe('channel roles: raw triplets paired by scheme-scoped rules (host html[d
 
   test('fixture: the light value stays the raw list (no light-dark(): it cannot select a triplet)', () => {
     expect(knobValue(channelKnob({}))).toBe('var(--p500-rgb, 0, 106, 133)');
-    expect(resolvedTokens(css, 'default', 'light')).toEqual({ [name]: 'var(--p500-rgb, 0, 106, 133)' });
+    expect(resolvedTokens(css, 'designLanguage', 'light')).toEqual({ [name]: 'var(--p500-rgb, 0, 106, 133)' });
   });
 
   test('fixture: dark triplet with html[data-color-scheme=dark], and with system when the OS prefers dark', () => {
-    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ [name]: 'var(--p500-rgb, 53, 140, 255)' });
-    expect(resolvedTokens(css, 'default', 'dark', { attr: 'system', prefersDark: true })[name]).toBe(
+    expect(resolvedTokens(css, 'designLanguage', 'dark')).toEqual({ [name]: 'var(--p500-rgb, 53, 140, 255)' });
+    expect(resolvedTokens(css, 'designLanguage', 'dark', { attr: 'system', prefersDark: true })[name]).toBe(
       'var(--p500-rgb, 53, 140, 255)',
     );
-    expect(resolvedTokens(css, 'default', 'light', { attr: 'system', prefersDark: false })[name]).toBe(
+    expect(resolvedTokens(css, 'designLanguage', 'light', { attr: 'system', prefersDark: false })[name]).toBe(
       'var(--p500-rgb, 0, 106, 133)',
     );
-    expect(resolvedTokens(css, 'default', 'light', { attr: 'light', prefersDark: true })[name]).toBe(
+    expect(resolvedTokens(css, 'designLanguage', 'light', { attr: 'light', prefersDark: true })[name]).toBe(
       'var(--p500-rgb, 0, 106, 133)',
     );
-    expect(resolvedTokens(css, 'default', 'light', { attr: null, prefersDark: true })[name]).toBe(
+    expect(resolvedTokens(css, 'designLanguage', 'light', { attr: null, prefersDark: true })[name]).toBe(
       'var(--p500-rgb, 0, 106, 133)',
     );
   });
@@ -559,9 +559,9 @@ describe('channel roles: raw triplets paired by scheme-scoped rules (host html[d
 
   test('registry channel pairs: default and dark are channel lists of the same shape (theme var outermost)', () => {
     for (const k of channelPairs) {
-      expect(channelShape(String(k.default)), k.id).not.toBeNull();
-      expect(channelShape(k.dark!), k.id).toBe(channelShape(String(k.default)));
-      expect(k.dark, k.id).not.toBe(k.default);
+      expect(channelShape(String(k.designLanguage)), k.id).not.toBeNull();
+      expect(channelShape(k.dark!), k.id).toBe(channelShape(String(k.designLanguage)));
+      expect(k.dark, k.id).not.toBe(k.designLanguage);
     }
   });
 
@@ -660,90 +660,90 @@ describe('R1-22 F7 gate: every dark pair is painted with (dark-fixed-colour-debt
  * structure stays on (presence rule), the overlay replaces values. Its dark pair is `<column>Dark` (light-dark(), or
  * scheme-scoped for channel knobs); a fixed colour that paints the same in both schemes names why in `<column>DarkFixed`.
  */
-const overlayKnobs = tokens.filter((k) => k.shadcn !== undefined);
+const overlayKnobs = tokens.filter((k) => k.default !== undefined);
 /** Problems of the shadcn dark pairs (fixed colours paired and different, channel triplets same shape and different). */
-const shadcnPairProblems = (knobs: Knob[]): string[] => {
+const defaultLookPairProblems = (knobs: Knob[]): string[] => {
   const problems: string[] = [];
   for (const k of knobs) {
-    if (k.shadcnDarkFixed !== undefined) {
-      if (!REASON.test(k.shadcnDarkFixed) || k.shadcnDark !== undefined) problems.push(`${k.id}: stale marker`);
+    if (k.defaultDarkFixed !== undefined) {
+      if (!REASON.test(k.defaultDarkFixed) || k.defaultDark !== undefined) problems.push(`${k.id}: stale marker`);
       continue;
     }
-    if (k.shadcnDark === undefined) {
-      if (hasFixedColour(k.shadcn!)) problems.push(`${k.id}: fixed colour, no shadcnDark`);
+    if (k.defaultDark === undefined) {
+      if (hasFixedColour(k.default!)) problems.push(`${k.id}: fixed colour, no defaultDark`);
       continue;
     }
-    if (!k.channels && samePaint(k.shadcn!, k.shadcnDark)) problems.push(`${k.id}: pair paints the same`);
-    if (!k.channels && /light-dark/i.test(`${k.shadcn}${k.shadcnDark}`)) problems.push(`${k.id}: nested light-dark`);
+    if (!k.channels && samePaint(k.default!, k.defaultDark)) problems.push(`${k.id}: pair paints the same`);
+    if (!k.channels && /light-dark/i.test(`${k.default}${k.defaultDark}`)) problems.push(`${k.id}: nested light-dark`);
     if (k.channels) {
       const triplet = (v: string) => v.replace(/\s+/g, '');
-      if (channelShape(k.shadcnDark) !== channelShape(k.shadcn!)) problems.push(`${k.id}: channel pair changes shape`);
-      else if (triplet(k.shadcnDark) === triplet(k.shadcn!)) problems.push(`${k.id}: channel pair is the same triplet`);
+      if (channelShape(k.defaultDark) !== channelShape(k.default!)) problems.push(`${k.id}: channel pair changes shape`);
+      else if (triplet(k.defaultDark) === triplet(k.default!)) problems.push(`${k.id}: channel pair is the same triplet`);
     }
   }
   return problems;
 };
-const overlayRegistry = (knobs: Knob[]) => ({ ...registry, overlays: { shadcn: 'fixture' }, knobs });
+const overlayRegistry = (knobs: Knob[]) => ({ ...registry, overlays: { default: 'fixture' }, knobs });
 
-describe('overlay preset: shadcn column under [data-design-language=shadcn]', () => {
+describe('overlay preset: default column under [data-design-language=default]', () => {
   test('fixture: the resolver applies an overlay rule to its preset only, over the presence rule', () => {
     const css =
-      "@layer x {\n  body[data-design-language] {\n    --a: red;\n    --b: red;\n  }\n  body[data-design-language='shadcn'] {\n    --a: light-dark(white, black);\n  }\n}\n";
-    expect(resolvedTokens(css, 'shadcn', 'light')).toEqual({ '--a': 'white', '--b': 'red' });
-    expect(resolvedTokens(css, 'shadcn', 'dark')).toEqual({ '--a': 'black', '--b': 'red' });
-    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ '--a': 'red', '--b': 'red' });
+      "@layer x {\n  body[data-design-language] {\n    --a: red;\n    --b: red;\n  }\n  body[data-design-language='default'] {\n    --a: light-dark(white, black);\n  }\n}\n";
+    expect(resolvedTokens(css, 'default', 'light')).toEqual({ '--a': 'white', '--b': 'red' });
+    expect(resolvedTokens(css, 'default', 'dark')).toEqual({ '--a': 'black', '--b': 'red' });
+    expect(resolvedTokens(css, 'designLanguage', 'dark')).toEqual({ '--a': 'red', '--b': 'red' });
     expect(resolvedTokens(css, 'classic', 'light')).toEqual({});
   });
 
   test('fixture: the generator emits overlay values after the default block, paired and channel-scoped', () => {
     const knobs = [
-      fixedKnob({ id: 'x.colour', var: `${DL}x-colour`, default: '#111', shadcn: '#222', shadcnDark: '#333' }),
-      fixedKnob({ id: 'x.size', var: `${DL}x-size`, default: '4px', shadcn: '8px' }),
-      fixedKnob({ id: 'x.same', var: `${DL}x-same`, default: '#111' }),
-      channelKnob({ id: 'x.rgb', var: `${DL}x-rgb`, shadcn: '1, 2, 3', shadcnDark: '4, 5, 6' }),
+      fixedKnob({ id: 'x.colour', var: `${DL}x-colour`, designLanguage: '#111', default: '#222', defaultDark: '#333' }),
+      fixedKnob({ id: 'x.size', var: `${DL}x-size`, designLanguage: '4px', default: '8px' }),
+      fixedKnob({ id: 'x.same', var: `${DL}x-same`, designLanguage: '#111' }),
+      channelKnob({ id: 'x.rgb', var: `${DL}x-rgb`, default: '1, 2, 3', defaultDark: '4, 5, 6' }),
     ];
     for (const rel of BUNDLES) {
       const css = renderAll(overlayRegistry(knobs))[rel] as string;
-      const light = resolvedTokens(css, 'shadcn', 'light');
-      const dark = resolvedTokens(css, 'shadcn', 'dark');
+      const light = resolvedTokens(css, 'default', 'light');
+      const dark = resolvedTokens(css, 'default', 'dark');
       expect(light[`${DL}x-colour`], rel).toBe('#222');
       expect(dark[`${DL}x-colour`], rel).toBe('#333');
       expect([light[`${DL}x-size`], dark[`${DL}x-size`]], rel).toEqual(['8px', '8px']);
       expect(light[`${DL}x-same`], rel).toBe('#111');
       expect([light[`${DL}x-rgb`], dark[`${DL}x-rgb`]], rel).toEqual(['1, 2, 3', '4, 5, 6']);
-      expect(resolvedTokens(css, 'default', 'light')[`${DL}x-colour`], rel).toBe('#111');
+      expect(resolvedTokens(css, 'designLanguage', 'light')[`${DL}x-colour`], rel).toBe('#111');
       expect(resolvedTokens(css, 'classic', 'dark'), rel).toEqual({});
     }
   });
 
-  test('registry: the shadcn column exists and is declared in `overlays`', () => {
-    expect(Object.keys(registry.overlays ?? {}).filter((k) => !k.startsWith('$'))).toEqual(['shadcn']);
+  test('registry: the default column exists and is declared in `overlays`', () => {
+    expect(Object.keys(registry.overlays ?? {}).filter((k) => !k.startsWith('$'))).toEqual(['default']);
     expect(overlayKnobs.length).toBeGreaterThan(100);
   });
 
-  test.each(BUNDLES)('%s: shadcn light/dark resolve to the column; default and classic unchanged', (rel) => {
+  test.each(BUNDLES)('%s: default light/dark resolve to the column; Design Language and Classic unchanged', (rel) => {
     const css = renderAll(registry)[rel] as string;
-    const light = resolvedTokens(css, 'shadcn', 'light');
-    const dark = resolvedTokens(css, 'shadcn', 'dark');
+    const light = resolvedTokens(css, 'default', 'light');
+    const dark = resolvedTokens(css, 'default', 'dark');
     for (const k of overlayKnobs) {
-      expect(light[k.var!], k.id).toBe(k.shadcn);
-      expect(dark[k.var!], k.id).toBe(k.shadcnDark ?? k.shadcn);
+      expect(light[k.var!], k.id).toBe(k.default);
+      expect(dark[k.var!], k.id).toBe(k.defaultDark ?? k.default);
     }
   });
 
   test('fixture (R1-24 F7): a shadcn channel pair must keep the triplet shape and change the triplet', () => {
     expect(
-      shadcnPairProblems([
-        channelKnob({ id: 'x.same', shadcn: '23, 23, 23', shadcnDark: '23,23,23' }),
-        channelKnob({ id: 'x.shape', shadcn: '23, 23, 23', shadcnDark: 'var(--p500-rgb, 1, 2, 3)' }),
-        channelKnob({ id: 'x.ok', shadcn: '23, 23, 23', shadcnDark: '250, 250, 250' }),
+      defaultLookPairProblems([
+        channelKnob({ id: 'x.same', default: '23, 23, 23', defaultDark: '23,23,23' }),
+        channelKnob({ id: 'x.shape', default: '23, 23, 23', defaultDark: 'var(--p500-rgb, 1, 2, 3)' }),
+        channelKnob({ id: 'x.ok', default: '23, 23, 23', defaultDark: '250, 250, 250' }),
       ]),
     ).toEqual(['x.same: channel pair is the same triplet', 'x.shape: channel pair changes shape']);
   });
 
   test('shadcn dark pairs: every fixed colour is paired and paints differently, or names why it is fixed', () => {
-    const problems = shadcnPairProblems(overlayKnobs);
-    expect(tokens.filter((k) => k.shadcn === undefined && (k.shadcnDark ?? k.shadcnDarkFixed) !== undefined)).toEqual(
+    const problems = defaultLookPairProblems(overlayKnobs);
+    expect(tokens.filter((k) => k.default === undefined && (k.defaultDark ?? k.defaultDarkFixed) !== undefined)).toEqual(
       [],
     );
     expect(problems).toEqual([]);
@@ -753,16 +753,16 @@ describe('overlay preset: shadcn column under [data-design-language=shadcn]', ()
 describe('one focus-ring source in the shadcn look (review 4.2)', () => {
   const RING_LITERAL = /oklch\(0\.708 0 0 \/ 50%\)|oklch\(0\.556 0 0 \/ 50%\)/;
   test('the ring colour literal lives in the dl.ringColor role only; --dl-ring reads the role', () => {
-    const holders = tokens.filter((k) => RING_LITERAL.test(`${k.shadcn ?? ''} ${k.shadcnDark ?? ''}`)).map((k) => k.id);
+    const holders = tokens.filter((k) => RING_LITERAL.test(`${k.default ?? ''} ${k.defaultDark ?? ''}`)).map((k) => k.id);
     expect(holders).toEqual(['dl.ringColor']);
-    expect(tokens.find((k) => k.id === 'dl.ring')?.shadcn).toContain('var(--dl-ring-color)');
+    expect(tokens.find((k) => k.id === 'dl.ring')?.default).toContain('var(--dl-ring-color)');
   });
 
   test('the field focus ring defaults to the role; field.focusRingColor stays an override', () => {
     const scss = fs.readFileSync(path.join(repoRoot, 'src/core/_internal/InputBase/InputBase.scss'), 'utf8');
     expect(scss).toContain('var(--vgk-field-focus-ring-color, var(--dl-ring-color))');
     const knob = tokens.find((k) => k.id === 'field.focusRingColor');
-    expect(knob?.shadcn).toBeUndefined();
+    expect(knob?.default).toBeUndefined();
   });
 });
 
@@ -774,7 +774,7 @@ describe('shadcn look re-tints through its roles (review 4.1)', () => {
     );
   const retinted = (role: string) => {
     const css = renderAll(registry)['src/vanguard-config/vanguard-tokens.generated.css'] as string;
-    const tokens = { ...resolvedTokens(css, 'shadcn', 'light'), [role]: 'SENTINEL' };
+    const tokens = { ...resolvedTokens(css, 'default', 'light'), [role]: 'SENTINEL' };
     const all = registry.knobs.filter((k) => k.kind === 'token');
     return all
       .filter((k) => k.var !== role && deep(tokens, tokens[k.var!] ?? '').includes('SENTINEL'))

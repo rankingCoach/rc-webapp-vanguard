@@ -40,7 +40,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .rating {
+body[data-design-language='default'] .rating {
   [data-slot='star-result'] path {
     fill: var(--vg-svg-fill, var(--dl-fg));
     stroke: var(--vg-svg-fill, var(--dl-fg));

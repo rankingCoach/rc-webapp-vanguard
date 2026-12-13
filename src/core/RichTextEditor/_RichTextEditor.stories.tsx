@@ -95,7 +95,7 @@ export const PresetTableSelection: Story = {
     table.classList.add(LexicalTheme.tableSelected);
     expect(readPresetStyles(() => getComputedStyle(table).outlineColor)).toEqual({
       designLanguageLight: 'rgb(18, 52, 86)', designLanguageDark: 'rgb(18, 52, 86)',
-      shadcnLight: 'oklch(0.205 0 0)', shadcnDark: 'oklch(0.922 0 0)',
+      defaultLookLight: 'oklch(0.205 0 0)', defaultLookDark: 'oklch(0.922 0 0)',
     });
   },
 };
@@ -127,11 +127,11 @@ export const HostlessEditorPaint: Story = {
       getComputedStyle(toolbarButton).color,
     ];
     const observed = readPresetStyles(read);
-    expect(observed.shadcnLight).toEqual([
+    expect(observed.defaultLookLight).toEqual([
       'oklch(1 0 0)', 'oklch(0.922 0 0)', 'oklch(0.145 0 0)', 'oklch(0.205 0 0)',
       'oklch(0.922 0 0)', 'oklch(0.97 0 0)', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)',
     ]);
-    expect(observed.shadcnDark).toEqual([
+    expect(observed.defaultLookDark).toEqual([
       'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.985 0 0)', 'oklch(0.922 0 0)',
       'oklch(1 0 0 / 0.1)', 'oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)',
     ]);
@@ -145,7 +145,7 @@ export const HostlessEditorPaint: Story = {
       'rgb(35, 69, 103)', 'rgb(86, 120, 154)', 'rgb(35, 69, 103)', 'rgb(103, 137, 171)',
     ];
     expect(readPresetStyles(read)).toEqual({
-      designLanguageLight: hosted, designLanguageDark: hosted, shadcnLight: hosted, shadcnDark: hosted,
+      designLanguageLight: hosted, designLanguageDark: hosted, defaultLookLight: hosted, defaultLookDark: hosted,
     });
   },
 };

@@ -25,7 +25,7 @@ export const BadgeAndSelection: StoryObj = {
       };
     });
     const wanted = { badgeFill: true, badgeShadow: true, selection: true };
-    expect.soft(colors.shadcnLight).toEqual(wanted);
-    expect(colors.shadcnDark).toEqual(wanted);
+    expect.soft(colors.defaultLookLight).toEqual(wanted);
+    expect(colors.defaultLookDark).toEqual(wanted);
   },
 };

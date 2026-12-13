@@ -25,15 +25,15 @@ export const AllDayLabelInk: StoryObj = {
 
     const matchesRole = () => getComputedStyle(allDay).color === getComputedStyle(ink).color;
     const configured = readPresetStyles(matchesRole);
-    expect.soft(configured.shadcnLight).toBe(true);
-    expect.soft(configured.shadcnDark).toBe(true);
+    expect.soft(configured.defaultLookLight).toBe(true);
+    expect.soft(configured.defaultLookDark).toBe(true);
 
     const button = allDay.closest('button')!;
     button.style.setProperty('--edit-opening-times-accent-on', 'initial');
     try {
       const fallback = readPresetStyles(matchesRole);
-      expect.soft(fallback.shadcnLight).toBe(true);
-      expect(fallback.shadcnDark).toBe(true);
+      expect.soft(fallback.defaultLookLight).toBe(true);
+      expect(fallback.defaultLookDark).toBe(true);
     } finally {
       button.style.removeProperty('--edit-opening-times-accent-on');
     }

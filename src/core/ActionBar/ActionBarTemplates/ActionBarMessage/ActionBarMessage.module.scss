@@ -107,7 +107,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .infoBox > :first-child > [data-slot='icon'] {
+body[data-design-language='default'] .infoBox > :first-child > [data-slot='icon'] {
   &[data-icon='info'] {
     color: var(--p500, var(--dl-accent));
   }

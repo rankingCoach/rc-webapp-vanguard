@@ -12,7 +12,7 @@
   max-height: 222px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .autocomplete-content {
+body[data-design-language]:where([data-design-language='default']) .autocomplete-content {
   background-color: var(--fn-bg-surface, var(--dl-surface));
   box-shadow:
     0 12px 40px rc_transparent(--fn-shadow, 0.08, var(--dl-pop-shadow-color)),

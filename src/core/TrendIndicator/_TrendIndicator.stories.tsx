@@ -23,7 +23,7 @@ export const DeltaPaint: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -54,8 +54,8 @@ export const DeltaPaint: Story = {
         };
       });
     };
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    for (const style of [...shadcnLight, ...shadcnDark]) {
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    for (const style of [...defaultLookLight, ...defaultLookDark]) {
       expect.soft(style.ink).toBe(style.expectedInk);
       expect.soft(style.font).toBe(style.expectedFont);
       expect.soft(style.size).toBe('12px');
@@ -105,9 +105,9 @@ export const IndicatorPaint: Story = {
     }));
     const actual = readPresetStyles(() => Object.fromEntries(samples.map(({ id, path }) => [id, getComputedStyle(path).fill])));
     const expected = readPresetStyles(() => Object.fromEntries(samples.map(({ id, reference }) => [id, getComputedStyle(reference).color])));
-    expect({ light: actual.shadcnLight, dark: actual.shadcnDark }).toEqual({
-      light: expected.shadcnLight,
-      dark: expected.shadcnDark,
+    expect({ light: actual.defaultLookLight, dark: actual.defaultLookDark }).toEqual({
+      light: expected.defaultLookLight,
+      dark: expected.defaultLookDark,
     });
 
     for (const { row, host, path } of samples) {
@@ -150,8 +150,8 @@ export const OutlineDeltaChip: Story = {
     const chipGeometry = { height: 22, radius: '999px', border: '1px', padding: '2px 8px', gap: '4px', fill: 'rgba(0, 0, 0, 0)', labelHeight: '16px', glyph: 12 };
     const bare = { height: 12, radius: '0px', border: '0px', padding: '0px', gap: '2px', fill: 'rgba(0, 0, 0, 0)', glyph: 12 };
     for (const [mode, ink] of [
-      ['shadcnLight', 'oklch(0.922 0 0)'],
-      ['shadcnDark', 'oklch(1 0 0 / 0.1)'],
+      ['defaultLookLight', 'oklch(0.922 0 0)'],
+      ['defaultLookDark', 'oklch(1 0 0 / 0.1)'],
     ] as const) {
       for (const chip of reads[mode].slice(0, 2)) expect.soft(chip).toMatchObject({ ...chipGeometry, borderInk: ink });
       expect.soft(reads[mode][2]).toMatchObject({ ...bare, labelHeight: null });
@@ -161,8 +161,8 @@ export const OutlineDeltaChip: Story = {
 
     canvasElement.style.setProperty('--fn-divider-gl', '#567698');
     const hosted = readPresetStyles(measure);
-    expect(hosted.shadcnLight[0].borderInk).toBe('rgb(86, 118, 152)');
-    expect(hosted.shadcnDark[1].borderInk).toBe('rgb(86, 118, 152)');
+    expect(hosted.defaultLookLight[0].borderInk).toBe('rgb(86, 118, 152)');
+    expect(hosted.defaultLookDark[1].borderInk).toBe('rgb(86, 118, 152)');
 
     for (const [token, value] of [
       ['--vgk-trend-delta-border-width', '0px'],
@@ -172,7 +172,7 @@ export const OutlineDeltaChip: Story = {
       ['--vgk-trend-delta-label-line-height', '1'],
     ]) canvasElement.style.setProperty(token, value);
     const restored = readPresetStyles(measure);
-    expect(restored.shadcnLight[0]).toMatchObject({ ...bare, labelHeight: '12px' });
-    expect(restored.shadcnDark[1]).toMatchObject({ ...bare, labelHeight: '12px' });
+    expect(restored.defaultLookLight[0]).toMatchObject({ ...bare, labelHeight: '12px' });
+    expect(restored.defaultLookDark[1]).toMatchObject({ ...bare, labelHeight: '12px' });
   },
 };

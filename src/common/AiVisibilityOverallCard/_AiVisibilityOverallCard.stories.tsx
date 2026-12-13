@@ -150,8 +150,8 @@ export const HostlessSurface: Story = {
       ink: getComputedStyle(card).color,
       pill: getComputedStyle(level).backgroundColor,
     }));
-    expect.soft(paint.shadcnLight).toEqual({ gradient: true, ink: 'oklch(1 0 0)', pill: 'oklch(1 0 0)' });
-    expect(paint.shadcnDark).toEqual({ gradient: true, ink: 'oklch(0.985 0 0)', pill: 'oklch(0.205 0 0)' });
+    expect.soft(paint.defaultLookLight).toEqual({ gradient: true, ink: 'oklch(1 0 0)', pill: 'oklch(1 0 0)' });
+    expect(paint.defaultLookDark).toEqual({ gradient: true, ink: 'oklch(0.985 0 0)', pill: 'oklch(0.205 0 0)' });
   },
 };
 export const LegacyInkDuringPresetSwitch: Story = {
@@ -171,8 +171,8 @@ export const LegacyInkDuringPresetSwitch: Story = {
     try {
       // Read the mounted classic branch as CSS switches, before React swaps in the agent surface.
       const ink = readPresetStyles(() => getComputedStyle(sources).color);
-      expect(ink.shadcnLight).toBe('oklch(1 0 0)');
-      expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+      expect(ink.defaultLookLight).toBe('oklch(1 0 0)');
+      expect(ink.defaultLookDark).toBe('oklch(0.985 0 0)');
     } finally {
       group.style.color = originalColor;
     }

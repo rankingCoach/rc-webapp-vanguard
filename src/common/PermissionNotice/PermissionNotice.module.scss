@@ -12,7 +12,7 @@
     border-radius: $x1_5;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .info-box {
+body[data-design-language]:where([data-design-language='default']) .info-box {
     --permission-notice-host-wash: #{rc_transparent(--w100, 0.5)};
     background-color: var(--permission-notice-host-wash, var(--dl-warn-soft));
 }

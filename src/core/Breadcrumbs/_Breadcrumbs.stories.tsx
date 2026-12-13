@@ -55,8 +55,8 @@ export const HostlessBreadcrumbInk: Story = {
   play: ({ canvasElement }) => {
     const breadcrumb = within(canvasElement).getByRole('navigation', { name: 'breadcrumb' });
     const ink = readPresetStyles(() => getComputedStyle(breadcrumb).color);
-    expect(ink.shadcnLight).toBe('oklch(0.556 0 0)');
-    expect(ink.shadcnDark).toBe('oklch(0.708 0 0)');
+    expect(ink.defaultLookLight).toBe('oklch(0.556 0 0)');
+    expect(ink.defaultLookDark).toBe('oklch(0.708 0 0)');
   },
 };
 
@@ -91,28 +91,28 @@ export const HostlessLinkAndPagePaint: Story = {
       };
     });
     const paint = readInk();
-    expect.soft(paint.shadcnLight).toEqual({
+    expect.soft(paint.defaultLookLight).toEqual({
       link: ['oklch(0.556 0 0)', 'none'], current: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)'], type: ['14px', '20px'],
     });
-    expect.soft(paint.shadcnDark).toEqual({
+    expect.soft(paint.defaultLookDark).toEqual({
       link: ['oklch(0.708 0 0)', 'none'], current: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'], type: ['14px', '20px'],
     });
 
     await userEvent.hover(home);
     const hover = readInk();
-    expect.soft(hover.shadcnLight.link).toEqual(['oklch(0.145 0 0)', 'none']);
-    expect.soft(hover.shadcnDark.link).toEqual(['oklch(0.985 0 0)', 'none']);
+    expect.soft(hover.defaultLookLight.link).toEqual(['oklch(0.145 0 0)', 'none']);
+    expect.soft(hover.defaultLookDark.link).toEqual(['oklch(0.985 0 0)', 'none']);
 
     trail.style.setProperty('--fn-fg-light', 'rgb(81, 92, 103)');
     trail.style.setProperty('--fn-fg', 'rgb(28, 39, 50)');
     try {
       const brandHover = readInk();
-      expect.soft(brandHover.shadcnLight.link[0]).toBe('rgb(28, 39, 50)');
-      expect.soft(brandHover.shadcnDark.current[0]).toBe('rgb(28, 39, 50)');
+      expect.soft(brandHover.defaultLookLight.link[0]).toBe('rgb(28, 39, 50)');
+      expect.soft(brandHover.defaultLookDark.current[0]).toBe('rgb(28, 39, 50)');
       await userEvent.unhover(home);
       const brandRest = readInk();
-      expect.soft(brandRest.shadcnLight.link[0]).toBe('rgb(81, 92, 103)');
-      expect(brandRest.shadcnDark.link[0]).toBe('rgb(81, 92, 103)');
+      expect.soft(brandRest.defaultLookLight.link[0]).toBe('rgb(81, 92, 103)');
+      expect(brandRest.defaultLookDark.link[0]).toBe('rgb(81, 92, 103)');
     } finally {
       trail.style.removeProperty('--fn-fg-light');
       trail.style.removeProperty('--fn-fg');
@@ -124,7 +124,7 @@ export const DefaultSeparatorShape: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -160,14 +160,14 @@ export const DefaultSeparatorShape: Story = {
     const custom = readPresetStyles(() => read(supplied));
     expect(stock).toHaveAttribute('aria-hidden', 'true');
     expect(separator('Empty custom separator')).toBeEmptyDOMElement();
-    expect(custom.shadcnLight[0]).toBe('/');
-    expect(custom.shadcnDark.slice(2)).toEqual(['8px', '8px']);
-    expect.soft(shape.shadcnLight).toEqual(['', 14, '10px', '10px']);
-    expect(shape.shadcnDark).toEqual(['', 14, '10px', '10px']);
+    expect(custom.defaultLookLight[0]).toBe('/');
+    expect(custom.defaultLookDark.slice(2)).toEqual(['8px', '8px']);
+    expect.soft(shape.defaultLookLight).toEqual(['', 14, '10px', '10px']);
+    expect(shape.defaultLookDark).toEqual(['', 14, '10px', '10px']);
 
     stock.style.setProperty('--vgk-breadcrumbs-separator-gap', '8px');
     try {
-      expect(readPresetStyles(() => read(stock)).shadcnDark).toEqual(['', 14, '8px', '8px']);
+      expect(readPresetStyles(() => read(stock)).defaultLookDark).toEqual(['', 14, '8px', '8px']);
     } finally {
       stock.style.removeProperty('--vgk-breadcrumbs-separator-gap');
     }

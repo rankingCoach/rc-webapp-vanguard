@@ -83,7 +83,7 @@ export const PresetRing: Story = {
       dot: false,
       themed: ['rgb(18, 52, 86)', 'rgb(101, 67, 33)'],
     };
-    const shadcn = {
+    const defaultLook = {
       off: ['16px', '16px', '1px', 'solid'],
       on: ['16px', '16px', '1px', 'solid'],
       dot: true,
@@ -91,13 +91,13 @@ export const PresetRing: Story = {
     expect(readPresetStyles(current)).toEqual({
       designLanguageLight: { ...baseline, offColor: 'rgb(38, 51, 73)' },
       designLanguageDark: { ...baseline, offColor: 'rgb(246, 249, 252)' },
-      shadcnLight: {
-        ...shadcn,
+      defaultLookLight: {
+        ...defaultLook,
         offColor: 'oklab(0.590803 -0.00385411 -0.0234963)',
         themed: ['oklab(0.31952 -0.0143716 -0.0543552)', 'rgb(101, 67, 33)'],
       },
-      shadcnDark: {
-        ...shadcn,
+      defaultLookDark: {
+        ...defaultLook,
         offColor: 'oklab(0.982758 -0.00168043 -0.00422043 / 0.6175)',
         themed: ['oklab(0.68297 -0.0115552 -0.033465)', 'rgb(101, 67, 33)'],
       },
@@ -121,14 +121,14 @@ export const HostlessDialShadowAndFocus: Story = {
     expect.soft(readPresetStyles(() => [dial('Available').boxShadow, dial('Disabled').boxShadow])).toEqual({
       designLanguageLight: ['none', 'none'],
       designLanguageDark: ['none', 'none'],
-      shadcnLight: [resting, 'none'],
-      shadcnDark: [resting, 'none'],
+      defaultLookLight: [resting, 'none'],
+      defaultLookDark: [resting, 'none'],
     });
 
     await userEvent.tab();
     expect(canvas.getByRole('radio', { name: 'Available' })).toHaveFocus();
     const focus = readPresetStyles(() => [dial('Available').boxShadow, dial('Available').outlineStyle]);
-    for (const style of [focus.shadcnLight, focus.shadcnDark]) {
+    for (const style of [focus.defaultLookLight, focus.defaultLookDark]) {
       expect(style[0]).not.toBe(resting);
       expect(style[0]).not.toBe('none');
       expect(style[1]).toBe('solid');
@@ -169,8 +169,8 @@ export const HostlessVariantPaint: Story = {
     };
     const paint = readPresetStyles(read);
     for (const [actual, surface, variant, line, success] of [
-      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)', 'oklch(0.922 0 0)', 'rgb(19, 122, 42)'],
-      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)', 'rgb(54, 195, 79)'],
+      [paint.defaultLookLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)', 'oklch(0.922 0 0)', 'rgb(19, 122, 42)'],
+      [paint.defaultLookDark, 'oklch(0.205 0 0)', 'oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)', 'rgb(54, 195, 79)'],
     ] as const) {
       expect(actual.bordered).toEqual([line, surface]);
       expect(actual.checked).toEqual([success, success, success]);
@@ -185,8 +185,8 @@ export const HostlessVariantPaint: Story = {
       '--fn-brd-gl': '#123456', '--fn-bg-surface': '#234567', '--fn-bg-var': '#345678', '--s500': '#456789', '--s100': '#56789a',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };
 
@@ -235,20 +235,20 @@ export const StandardDisabledRings: Story = {
       return { rings, expected: [expected, { ...expected, dot: roles.backgroundImage }] };
     };
     const normal = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect.soft(normal[scheme].rings.slice(2)).toEqual(normal[scheme].expected);
       for (const { borderWidth } of normal[scheme].rings.slice(0, 2)) expect.soft(borderWidth).toBe('1px');
     }
     await userEvent.hover(label('Selected ring'));
     const hovered = readPresetStyles(read);
-    expect(hovered.shadcnLight.rings[1].borderWidth).toBe('1px');
-    expect(hovered.shadcnDark.rings[1].borderWidth).toBe('1px');
+    expect(hovered.defaultLookLight.rings[1].borderWidth).toBe('1px');
+    expect(hovered.defaultLookDark.rings[1].borderWidth).toBe('1px');
 
     const host = canvasElement.querySelector<HTMLElement>('#standard-radio-rings')!;
     host.style.setProperty('--fn-brd-gl', '#123456');
     host.style.setProperty('--fn-bg-cta', '#654321');
     const hosted = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       const [off, on] = hosted[scheme].rings.slice(2);
       expect(off.stroke).toBe('rgb(18, 52, 86)');
       expect(on.stroke).toBe(off.stroke);
@@ -264,7 +264,7 @@ export const StandardDisabledRings: Story = {
     await userEvent.hover(label('Disabled on'));
     expect(label('Disabled on').matches(':hover')).toBe(true);
     const hoveredDisabled = readPresetStyles(read);
-    expect(hoveredDisabled.shadcnLight.rings[3]).toEqual(hosted.shadcnLight.rings[3]);
-    expect(hoveredDisabled.shadcnDark.rings[3]).toEqual(hosted.shadcnDark.rings[3]);
+    expect(hoveredDisabled.defaultLookLight.rings[3]).toEqual(hosted.defaultLookLight.rings[3]);
+    expect(hoveredDisabled.defaultLookDark.rings[3]).toEqual(hosted.defaultLookDark.rings[3]);
   },
 };

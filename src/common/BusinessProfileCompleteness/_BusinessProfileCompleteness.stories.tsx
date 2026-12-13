@@ -74,15 +74,15 @@ export const HostlessScoreGradients: Story = {
       const { backgroundImage, backgroundColor } = getComputedStyle(surface);
       return { backgroundImage, backgroundColor };
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       for (const surface of looks[scheme]) {
         expect(surface.backgroundImage).toContain('linear-gradient(');
         expect(surface.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
       }
       expect(new Set(looks[scheme].map(({ backgroundImage }) => backgroundImage)).size).toBe(4);
     }
-    expect(looks.shadcnLight.map(({ backgroundColor }) => backgroundColor)).not.toEqual(
-      looks.shadcnDark.map(({ backgroundColor }) => backgroundColor),
+    expect(looks.defaultLookLight.map(({ backgroundColor }) => backgroundColor)).not.toEqual(
+      looks.defaultLookDark.map(({ backgroundColor }) => backgroundColor),
     );
   },
 };

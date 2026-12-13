@@ -19,8 +19,8 @@ describe('AvatarStack data-slot contract', () => {
   });
 
   it.each([
-    ['shadcn', undefined, 'max-content', ''],
-    ['shadcn', '180px', '180px', '-16px'],
+    ['default', undefined, 'max-content', ''],
+    ['default', '180px', '180px', '-16px'],
     ['', undefined, '180px', '-16px'],
     [null, undefined, '180px', '-16px'],
   ] as const)('uses the intrinsic stack only for the implicit default-look width (%s, %s)', (look, width, expected, left) => {

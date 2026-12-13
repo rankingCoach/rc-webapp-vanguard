@@ -64,7 +64,7 @@
   transform: scale(1);
   transition-delay: 0.16s;
 }
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .defaultPin {
     border: $x0_5 solid var(--fn-bg, var(--dl-background));
   }

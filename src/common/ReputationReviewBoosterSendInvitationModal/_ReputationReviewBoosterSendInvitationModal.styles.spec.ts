@@ -9,7 +9,7 @@ import { compileScssFile } from '../../vanguard-config/_spec-scss';
  */
 const file =
   'src/common/ReputationReviewBoosterSendInvitationModal/ReputationReviewBoosterSendInvitationModal.module.scss';
-const DEFAULT_LOOK = /\[data-design-language=['"]?shadcn['"]?\]/;
+const DEFAULT_LOOK = /\[data-design-language=['"]?default['"]?\]/;
 
 const backgrounds = () => {
   const found: { selector: string; value: string }[] = [];

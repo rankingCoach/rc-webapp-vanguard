@@ -59,7 +59,7 @@
   --level-fg: var(--dl-score-excellent-fg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .pill {
     background: light-dark(var(--fn-fg-on-dark, var(--dl-background)), var(--fn-bg-surface, var(--dl-surface)));
     --ai-pill-host-shadow:

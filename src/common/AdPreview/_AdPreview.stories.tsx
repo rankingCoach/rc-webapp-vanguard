@@ -105,8 +105,8 @@ export const HostlessPaint: Story = {
     });
     const looks = readPresetStyles(read);
     for (const [actual, surface, ink] of [
-      [looks.shadcnLight, 'oklch(1 0 0)', 'oklch(0.205 0 0)'],
-      [looks.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.922 0 0)'],
+      [looks.defaultLookLight, 'oklch(1 0 0)', 'oklch(0.205 0 0)'],
+      [looks.defaultLookDark, 'oklch(0.205 0 0)', 'oklch(0.922 0 0)'],
     ] as const) {
       expect(actual.surface).toBe(surface);
       expect(actual.ink).toEqual([ink, ink, ink]);
@@ -120,8 +120,8 @@ export const HostlessPaint: Story = {
       '--fn-bg-surface': '#345678', '--fn-shadow-rgb': '52, 86, 120', '--fn-divider-gl': '#56789a',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
-    expect(hosted.shadcnLight.highlights).toEqual(['rgb(35, 69, 103)', 'rgb(35, 69, 103)']);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight.highlights).toEqual(['rgb(35, 69, 103)', 'rgb(35, 69, 103)']);
   },
 };

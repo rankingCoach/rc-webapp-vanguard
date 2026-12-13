@@ -41,8 +41,8 @@ export const OverlayPaint: StoryObj = {
       ringColor: getComputedStyle(ring).borderTopColor === getComputedStyle(roles).backgroundColor,
     }));
     const wanted = { pool: true, badge: true, ringStyle: 'solid', ringColor: true };
-    expect.soft(paint.shadcnLight).toEqual(wanted);
-    expect(paint.shadcnDark).toEqual(wanted);
+    expect.soft(paint.defaultLookLight).toEqual(wanted);
+    expect(paint.defaultLookDark).toEqual(wanted);
   },
 };
 
@@ -60,7 +60,7 @@ export const OverlayInk: StoryObj = {
       adoNote: getComputedStyle(adoNote).color === getComputedStyle(roles).borderColor,
     }));
     const wanted = { title: true, description: true, adoNote: true };
-    expect.soft(colors.shadcnLight).toEqual(wanted);
-    expect(colors.shadcnDark).toEqual(wanted);
+    expect.soft(colors.defaultLookLight).toEqual(wanted);
+    expect(colors.defaultLookDark).toEqual(wanted);
   },
 };

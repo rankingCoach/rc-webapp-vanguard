@@ -57,7 +57,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .menu {
+body[data-design-language]:where([data-design-language='default']) .menu {
   background-color: var(--fn-bg-surface, var(--dl-surface));
   color: var(--fn-fg, var(--dl-fg));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);
@@ -68,7 +68,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .menu {
   padding: 4px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .arrow {
     --dropdown-menu-arrow-fill: var(--fn-bg-surface, var(--dl-surface));
     border-color: var(--dropdown-menu-arrow-fill) transparent transparent transparent;

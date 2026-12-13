@@ -81,7 +81,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .topGlow {
     --landing-intro-host-glow: rgb(var(--fn-bg-surface-rgb));
     --landing-intro-glow: var(--landing-intro-host-glow, var(--fn-bg-surface, var(--dl-surface)));

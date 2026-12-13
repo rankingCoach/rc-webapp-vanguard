@@ -76,7 +76,7 @@
 
 
 // These values are otherwise supplied by the shadcn overlay.
-body:not([data-design-language='shadcn']) {
+body:not([data-design-language='default']) {
   .container[data-vg-table-rendering="modern"] {
     border: var(--vgk-table-frame-border-width, 1px) solid var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
     border-radius: var(--vgk-table-frame-radius, 0.5rem);

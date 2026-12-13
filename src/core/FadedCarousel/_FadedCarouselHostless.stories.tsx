@@ -32,7 +32,7 @@ export const EdgePaint: StoryObj = {
       arrow: getComputedStyle(arrow).borderTopStyle === 'solid',
     }));
     const wanted = { before: true, after: true, arrow: true };
-    expect.soft(paints.shadcnLight).toEqual(wanted);
-    expect(paints.shadcnDark).toEqual(wanted);
+    expect.soft(paints.defaultLookLight).toEqual(wanted);
+    expect(paints.defaultLookDark).toEqual(wanted);
   },
 };

@@ -28,8 +28,8 @@ export const WarningPaint: StoryObj = {
       border: getComputedStyle(card).borderTopColor === getComputedStyle(roles).color,
     }));
     const wanted = { triangle: true, border: true };
-    expect.soft(paint.shadcnLight).toEqual(wanted);
-    expect(paint.shadcnDark).toEqual(wanted);
+    expect.soft(paint.defaultLookLight).toEqual(wanted);
+    expect(paint.defaultLookDark).toEqual(wanted);
   },
 };
 
@@ -47,7 +47,7 @@ export const StandaloneDescriptionInk: StoryObj = {
     const roles = canvas.getByTestId('description-ink');
     const descriptions = ['One reminder', 'First reminder', 'Second reminder'].map((copy) => canvas.getByText(copy));
     const ink = readPresetStyles(() => descriptions.map((description) => getComputedStyle(description).color === getComputedStyle(roles).color));
-    expect.soft(ink.shadcnLight).toEqual([true, true, true]);
-    expect(ink.shadcnDark).toEqual([true, true, true]);
+    expect.soft(ink.defaultLookLight).toEqual([true, true, true]);
+    expect(ink.defaultLookDark).toEqual([true, true, true]);
   },
 };

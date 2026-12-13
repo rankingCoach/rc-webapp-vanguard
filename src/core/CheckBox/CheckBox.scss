@@ -197,12 +197,12 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --vanguard-checkbox-label-muted: var(--dl-fg-muted);
   --vanguard-checkbox-label-ink: var(--dl-fg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vanguard-checkbox-container {
+body[data-design-language]:where([data-design-language='default']) .vanguard-checkbox-container {
   --vanguard-checkbox-unchecked-border: var(--fn-brd-gl, var(--vgk-check-box-border-color, #b9c5d8));
 
   &[data-disabled] {

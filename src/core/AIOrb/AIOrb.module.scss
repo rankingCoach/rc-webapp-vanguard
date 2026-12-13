@@ -237,11 +237,11 @@
 }
 
 // Capture inherited host colour before the orb supplies its local default.
-body[data-design-language]:where([data-design-language='shadcn']),
-body[data-design-language]:where([data-design-language='shadcn']) :has(> .ai-orb) {
+body[data-design-language]:where([data-design-language='default']),
+body[data-design-language]:where([data-design-language='default']) :has(> .ai-orb) {
     --ai-orb-host-base-color: var(--p500);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .ai-orb {
+body[data-design-language]:where([data-design-language='default']) .ai-orb {
     --p500: var(--ai-orb-host-base-color, var(--dl-data-alt));
 }

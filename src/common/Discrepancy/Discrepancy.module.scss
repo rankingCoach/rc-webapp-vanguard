@@ -25,7 +25,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .header-middle-line-horizontal {
     border-bottom: $x0_125 solid var(--fn-divider-gl, var(--dl-line));
   }

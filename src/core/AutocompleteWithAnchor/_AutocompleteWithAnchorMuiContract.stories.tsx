@@ -131,9 +131,9 @@ export const HostlessAnchorSurface: Story = {
       surface: getComputedStyle(popper).backgroundColor,
       shadow: getComputedStyle(popper).boxShadow,
     }));
-    expect(paint.shadcnLight.surface).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark.surface).toBe('oklch(0.205 0 0)');
-    expect(paint.shadcnLight.shadow).not.toBe('none');
-    expect(paint.shadcnDark.shadow).not.toBe('none');
+    expect(paint.defaultLookLight.surface).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark.surface).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight.shadow).not.toBe('none');
+    expect(paint.defaultLookDark.shadow).not.toBe('none');
   },
 };

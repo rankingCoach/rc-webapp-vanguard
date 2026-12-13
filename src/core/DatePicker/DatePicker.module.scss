@@ -83,7 +83,7 @@
   top: 16px;
   position: absolute;
 
-  @at-root body[data-design-language='shadcn'] & {
+  @at-root body[data-design-language='default'] & {
     top: calc(var(--vgk-field-height, 36px) / 2);
     transform: translateY(-50%);
   }
@@ -96,7 +96,7 @@
   color: var(--fn-fg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .icon {
     color: var(--n500, var(--dl-fg-muted));
   }

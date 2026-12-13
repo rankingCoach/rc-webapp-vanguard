@@ -181,7 +181,7 @@
 }
 
 // Managed panels use the same host-first surface when they skip the standard dialog styling.
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   .rc-modal .modal-content {
     background: var(--fn-bg-surface, var(--dl-background));
     box-shadow: var(--modal-content-shadow, var(--shadow-large, var(--dl-sh-pop)));
@@ -195,7 +195,7 @@
 
 // The standard dialog panel, including the variant with an outer-content wrapper.
 .rc-modal:not(.modal-fullscreen, .modal-backdrop-immersive, .modal-compact-enabled, .modal-stacked) {
-  #{$design-language-selector}[data-design-language='shadcn'] & {
+  #{$design-language-selector}[data-design-language='default'] & {
     > .modal-content,
     > .modal-content-wrapper > .modal-content {
       &:not(:has(.SplitView-left-component)) {
@@ -377,7 +377,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   .modal-header .modal-header-close-btn,
   .rc-modal:not(.modal-backdrop-immersive) .modal-content > .modal-close-btn button[data-slot="button"] {
     &:focus-visible:not(:hover, :disabled, .disabled) {

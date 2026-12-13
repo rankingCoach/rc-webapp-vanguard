@@ -15,7 +15,7 @@ export const OpenTriggerAndMenuPaint: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -43,10 +43,10 @@ export const OpenTriggerAndMenuPaint: Story = {
       footer: getComputedStyle(footer).backgroundColor,
       divider: getComputedStyle(footer).borderTopWidth,
     }));
-    expect.soft(styles.shadcnLight).toEqual({
+    expect.soft(styles.defaultLookLight).toEqual({
       trigger: 'oklch(1 0 0)', item: 'oklch(1 0 0)', footer: 'oklch(1 0 0)', divider: '1px',
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       trigger: 'oklch(0.205 0 0)', item: 'oklch(0.205 0 0)', footer: 'oklch(0.205 0 0)', divider: '1px',
     });
 
@@ -58,11 +58,11 @@ export const OpenTriggerAndMenuPaint: Story = {
       canvasElement.style.setProperty('--n000', 'rgb(225, 230, 235)');
       const readTrigger = () => getComputedStyle(trigger).backgroundColor;
       expect(readTrigger()).toBe('rgb(225, 230, 235)');
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
       await waitFor(() => expect(trigger.style.background).toBe(defaultBackground));
       const host = readPresetStyles(readTrigger);
-      expect.soft(host.shadcnLight).toBe('rgb(225, 230, 235)');
-      expect(host.shadcnDark).toBe('rgb(225, 230, 235)');
+      expect.soft(host.defaultLookLight).toBe('rgb(225, 230, 235)');
+      expect(host.defaultLookDark).toBe('rgb(225, 230, 235)');
     } finally {
       canvasElement.style.removeProperty('--n000');
       if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
@@ -85,8 +85,8 @@ export const SelectedRowFill: Story = {
     const selected = within(list).getByRole('option', { name: 'marvel.com', selected: true });
     const read = () => getComputedStyle(selected).backgroundColor;
     const paint = readPresetStyles(read);
-    expect.soft(paint.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect.soft(paint.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.269 0 0)');
   },
 };
 
@@ -102,24 +102,24 @@ export const HostedSelectedRowInteraction: Story = {
     const previous = options.getByRole('option', { name: 'grenierbrasserie.com' });
     const selected = options.getByRole('option', { name: 'marvel.com', selected: true });
     selected.style.transition = 'none';
-    const readShadcnFill = () => {
-      const { shadcnLight, shadcnDark } = readPresetStyles(() => getComputedStyle(selected).backgroundColor);
-      return [shadcnLight, shadcnDark];
+    const readDefaultLookFill = () => {
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(() => getComputedStyle(selected).backgroundColor);
+      return [defaultLookLight, defaultLookDark];
     };
     const interactiveFill = 'color(srgb 1 0 0 / 0.15)';
 
     await browserEvents.hover(previous);
-    expect(readShadcnFill()).toEqual(['rgb(20, 40, 60)', 'rgb(20, 40, 60)']);
+    expect(readDefaultLookFill()).toEqual(['rgb(20, 40, 60)', 'rgb(20, 40, 60)']);
     await browserEvents.hover(selected);
     expect(selected.matches(':hover')).toBe(true);
-    expect.soft(readShadcnFill()).toEqual([interactiveFill, interactiveFill]);
+    expect.soft(readDefaultLookFill()).toEqual([interactiveFill, interactiveFill]);
 
     await browserEvents.hover(previous);
     previous.focus();
     await browserEvents.keyboard('{ArrowDown}');
     await expect(selected).toHaveFocus();
     expect(selected.matches(':focus-visible')).toBe(true);
-    expect(readShadcnFill()).toEqual([interactiveFill, interactiveFill]);
+    expect(readDefaultLookFill()).toEqual([interactiveFill, interactiveFill]);
   },
 };
 
@@ -135,8 +135,8 @@ export const ClosedTriggerBacking: Story = {
       const paint = readPresetStyles(read);
       expect.soft(paint.designLanguageLight).toBe('rgba(0, 0, 0, 0)');
       expect.soft(paint.designLanguageDark).toBe('rgba(0, 0, 0, 0)');
-      expect.soft(paint.shadcnLight).toBe('rgba(0, 0, 0, 0)');
-      expect.soft(paint.shadcnDark).toBe('oklch(1 0 0 / 0.045)');
+      expect.soft(paint.defaultLookLight).toBe('rgba(0, 0, 0, 0)');
+      expect.soft(paint.defaultLookDark).toBe('oklch(1 0 0 / 0.045)');
     };
     expectPaint();
     await browserEvents.hover(canvas.getByRole('combobox'));
@@ -144,7 +144,7 @@ export const ClosedTriggerBacking: Story = {
     expectPaint();
     const outline = trigger.querySelector('fieldset')!;
     const outlinePaint = readPresetStyles(() => getComputedStyle(outline).backgroundColor);
-    expect(outlinePaint.shadcnDark).toBe('rgba(0, 0, 0, 0)');
+    expect(outlinePaint.defaultLookDark).toBe('rgba(0, 0, 0, 0)');
   },
 };
 
@@ -218,12 +218,12 @@ export const OpenListShape: Story = {
     expect(within(list).getByTestId('search-select-input-search')).toBeInTheDocument();
     expect(within(list).getByTestId('search-selector-footer-menu')).toBeInTheDocument();
     const compact = { row: [32, '6px 8px'], inset: ['4px', '0px'], edge: ['8px', '1px'] };
-    expect.soft(shape.shadcnLight).toEqual(compact);
-    expect(shape.shadcnDark).toEqual(compact);
+    expect.soft(shape.defaultLookLight).toEqual(compact);
+    expect(shape.defaultLookDark).toEqual(compact);
 
     const describedHeight = readPresetStyles(() => described.offsetHeight);
-    expect(describedHeight.shadcnLight).toBeGreaterThan(32);
-    expect(describedHeight.shadcnDark).toBeGreaterThan(32);
+    expect(describedHeight.defaultLookLight).toBeGreaterThan(32);
+    expect(describedHeight.defaultLookDark).toBeGreaterThan(32);
 
     const restore = {
       '--vgk-searchable-select-paper-padding': '4px 4px 8px',
@@ -234,8 +234,8 @@ export const OpenListShape: Story = {
     try {
       const restored = readPresetStyles(read);
       const previous = { row: [36, '8px'], inset: ['4px 4px 8px', '4px'], edge: ['8px', '1px'] };
-      expect(restored.shadcnLight).toEqual(previous);
-      expect(restored.shadcnDark).toEqual(previous);
+      expect(restored.defaultLookLight).toEqual(previous);
+      expect(restored.defaultLookDark).toEqual(previous);
     } finally {
       for (const name of Object.keys(restore)) paper.style.removeProperty(name);
     }

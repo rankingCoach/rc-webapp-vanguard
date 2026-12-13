@@ -75,7 +75,7 @@
   min-width: 0;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .tree {
     color: var(--fn-fg, var(--dl-fg));
     font-family: var(--text-typeface, var(--dl-font-sans));

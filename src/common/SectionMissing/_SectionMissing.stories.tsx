@@ -141,9 +141,9 @@ export const LegacyCardDuringLookSwitch: Story = {
     const card = within(canvasElement).getByTestId(descriptionArgs.testId);
     const title = within(card).getByText(descriptionArgs.title);
     const paint = readPresetStyles(() => [getComputedStyle(card).backgroundColor, getComputedStyle(title).color]);
-    expect.soft(paint.shadcnLight[0]).not.toBe('rgba(0, 0, 0, 0)');
-    expect.soft(paint.shadcnDark[0]).not.toBe('rgba(0, 0, 0, 0)');
-    expect.soft(paint.shadcnLight[1]).toBe('rgb(154, 88, 6)');
-    expect(paint.shadcnDark[1]).toBe('rgb(239, 135, 0)');
+    expect.soft(paint.defaultLookLight[0]).not.toBe('rgba(0, 0, 0, 0)');
+    expect.soft(paint.defaultLookDark[0]).not.toBe('rgba(0, 0, 0, 0)');
+    expect.soft(paint.defaultLookLight[1]).toBe('rgb(154, 88, 6)');
+    expect(paint.defaultLookDark[1]).toBe('rgb(239, 135, 0)');
   },
 };

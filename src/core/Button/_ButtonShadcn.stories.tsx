@@ -202,20 +202,20 @@ const checkFallback = async (canvas: HTMLElement, dark: boolean) => {
 };
 
 export const ShadcnLight = {
-  beforeEach: useLook('shadcn'),
+  beforeEach: useLook('default'),
   globals: { theme: 'light' },
   render: () => <Matrix fallback />,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => checkFallback(canvasElement, false),
 };
 export const ShadcnDark = {
-  beforeEach: useLook('shadcn'),
+  beforeEach: useLook('default'),
   globals: { theme: 'dark' },
   render: () => <Matrix fallback />,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => checkFallback(canvasElement, true),
 };
 
 export const SmallIconSpacing = {
-  beforeEach: useLook('shadcn'),
+  beforeEach: useLook('default'),
   render: () => <Matrix fallback />,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(contentGap(byButton(canvasElement, 'Small'))).toBe('8px');
@@ -223,7 +223,7 @@ export const SmallIconSpacing = {
 };
 
 export const ShadcnWithReseller = {
-  beforeEach: useLook('shadcn'),
+  beforeEach: useLook('default'),
   globals: { theme: 'light' },
   render: () => (
     <div
@@ -280,7 +280,7 @@ export const HostlessInvertedInk = {
     const neutral = ['oklch(0.205 0 0)', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)', ...hostInk];
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: original, designLanguageDark: original,
-      shadcnLight: neutral, shadcnDark: neutral,
+      defaultLookLight: neutral, defaultLookDark: neutral,
     });
   },
 };
@@ -288,7 +288,7 @@ export const HostlessInvertedInk = {
 export const HostlessButtonStates = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
-    const restoreLook = useLook('shadcn')();
+    const restoreLook = useLook('default')();
     return () => {
       restoreLook();
       restoreTheme();
@@ -341,12 +341,12 @@ export const HostlessButtonStates = {
       disabledInk: disabled.map(readIconInk),
     });
     const looks = readPresetStyles(read);
-    expect(looks.shadcnLight).toEqual({
+    expect(looks.defaultLookLight).toEqual({
       shimmer: ['oklch(0.205 0 0)', 'oklch(1 0 0)', 'oklch(1 0 0)'],
       ado: 'oklch(0.205 0 0)',
       disabledInk: ['oklch(0.556 0 0)', 'oklch(0.985 0 0)', 'oklch(0.556 0 0)', 'oklch(0.556 0 0)'],
     });
-    expect(looks.shadcnDark).toEqual({
+    expect(looks.defaultLookDark).toEqual({
       shimmer: ['oklch(0.922 0 0)', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)'],
       ado: 'oklch(0.922 0 0)',
       disabledInk: ['oklch(0.708 0 0)', 'oklch(0.205 0 0)', 'oklch(0.708 0 0)', 'oklch(0.708 0 0)'],
@@ -357,14 +357,14 @@ export const HostlessButtonStates = {
     ];
     expect(readPresetStyles(readHosted)).toEqual({
       designLanguageLight: expectedHosted, designLanguageDark: expectedHosted,
-      shadcnLight: expectedHosted, shadcnDark: expectedHosted,
+      defaultLookLight: expectedHosted, defaultLookDark: expectedHosted,
     });
     await userEvent.hover(hosted);
     const expectedHover = ['rgb(35, 69, 103)', 'rgb(254, 220, 186)', 'rgb(254, 220, 186)'];
     await waitFor(() => {
-      const { shadcnLight, shadcnDark } = readPresetStyles(() => readFace(hosted));
-      expect(shadcnLight).toEqual(expectedHover);
-      expect(shadcnDark).toEqual(expectedHover);
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(() => readFace(hosted));
+      expect(defaultLookLight).toEqual(expectedHover);
+      expect(defaultLookDark).toEqual(expectedHover);
     });
     await userEvent.unhover(hosted);
   },
@@ -406,9 +406,9 @@ export const HostlessDisabledLabelsAndPaint = {
         getComputedStyle(hosted).borderTopColor,
       ],
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       const current = result[scheme];
-      const dark = scheme === 'shadcnDark';
+      const dark = scheme === 'defaultLookDark';
       expect.soft({
         fill: current.fills[1],
         ink: current.labels[1],
@@ -439,8 +439,8 @@ export const HostlessAdoLinkBorder = {
     const border = () => readPresetStyles(() => getComputedStyle(button).borderTopWidth);
     const check = () => {
       const current = border();
-      expect(current.shadcnLight).toBe('1px');
-      expect(current.shadcnDark).toBe('1px');
+      expect(current.defaultLookLight).toBe('1px');
+      expect(current.defaultLookDark).toBe('1px');
     };
     check();
     await userEvent.hover(button);
@@ -533,7 +533,7 @@ export const DisabledResellerRgbFallback = {
       opacities: buttons.map((button) => getComputedStyle(button).opacity),
       secondaryStandalone: paint(buttons[3], 'color-mix(in srgb, #abcdef 50%, transparent)'),
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(result[scheme].fills).toEqual([
         'rgba(12, 34, 56, 0.5)',
         'rgba(12, 34, 56, 0.5)',
@@ -544,7 +544,7 @@ export const DisabledResellerRgbFallback = {
     }
 
     const { page } = await import('vitest/browser');
-    const restoreLook = useLook('shadcn')();
+    const restoreLook = useLook('default')();
     try {
       for (const [button, expected] of [
         [buttons[0], [133.5, 144.5, 155.5]],
@@ -562,7 +562,7 @@ export const DisabledResellerRgbFallback = {
     } finally {
       restoreLook();
     }
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(result[scheme].opacities).toEqual(['1', '1', '1', '1', '1', '0.5']);
     }
   },
@@ -582,7 +582,7 @@ export const DisabledPrimaryInsideClickableRow = {
     const { page } = await import('vitest/browser');
     const button = byButton(canvasElement, 'Delete');
     expect(button).toBeDisabled();
-    for (const look of [null, 'shadcn']) {
+    for (const look of [null, 'default']) {
       const restoreLook = useLook(look)();
       try {
         args.onRowClick.mockClear();

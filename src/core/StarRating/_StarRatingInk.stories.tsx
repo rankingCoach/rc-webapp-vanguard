@@ -32,7 +32,7 @@ export const FilledAndEmpty = {
       hostedFilled: readInk(hostedRating, 'star-result', 0),
       hostedEmpty: readInk(hostedRating, 'star-background', 1),
     }));
-    expect.soft(paint.shadcnLight).toEqual({
+    expect.soft(paint.defaultLookLight).toEqual({
       filled: 'oklch(0.145 0 0)',
       empty: 'none',
       halfFilled: 'oklch(0.145 0 0)',
@@ -42,7 +42,7 @@ export const FilledAndEmpty = {
       hostedFilled: 'rgb(18, 52, 86)',
       hostedEmpty: 'rgb(171, 205, 239)',
     });
-    expect(paint.shadcnDark).toEqual({
+    expect(paint.defaultLookDark).toEqual({
       filled: 'oklch(0.985 0 0)',
       empty: 'none',
       halfFilled: 'oklch(0.985 0 0)',
@@ -96,8 +96,8 @@ export const NeutralRatingShape: StoryObj<typeof StarRating> = {
     };
     const reads = readPresetStyles(() => ({ readonly: measure(readonly), interactive: measure(interactive), custom: measure(custom) }));
     for (const [mode, ink, selected] of [
-      ['shadcnLight', 'oklch(0.556 0 0)', 'oklch(0.145 0 0)'],
-      ['shadcnDark', 'oklch(0.708 0 0)', 'oklch(0.985 0 0)'],
+      ['defaultLookLight', 'oklch(0.556 0 0)', 'oklch(0.145 0 0)'],
+      ['defaultLookDark', 'oklch(0.708 0 0)', 'oklch(0.985 0 0)'],
     ] as const) {
       expect.soft(reads[mode].readonly).toEqual({
         cell: [17, 17], gap: 2, clipped: '8.5px', empty: { fill: 'none', stroke: ink, strokeWidth: '2px' }, selected,
@@ -112,7 +112,7 @@ export const NeutralRatingShape: StoryObj<typeof StarRating> = {
       ['--vgk-star-rating-glyph-stroke-width', '0'],
     ]) canvasElement.style.setProperty(token, value);
     const restored = readPresetStyles(() => measure(readonly));
-    expect(restored.shadcnLight).toMatchObject({ cell: [21, 21], gap: 0, empty: { fill: 'oklch(0.556 0 0)', strokeWidth: '0px' } });
-    expect(restored.shadcnDark).toMatchObject({ cell: [21, 21], gap: 0, empty: { fill: 'oklch(0.708 0 0)', strokeWidth: '0px' } });
+    expect(restored.defaultLookLight).toMatchObject({ cell: [21, 21], gap: 0, empty: { fill: 'oklch(0.556 0 0)', strokeWidth: '0px' } });
+    expect(restored.defaultLookDark).toMatchObject({ cell: [21, 21], gap: 0, empty: { fill: 'oklch(0.708 0 0)', strokeWidth: '0px' } });
   },
 };

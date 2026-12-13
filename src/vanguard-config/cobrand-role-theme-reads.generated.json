@@ -272,7 +272,7 @@
   },
   "dark": {},
   "overlays": {
-    "shadcn": {
+    "default": {
       "default": {
         "--dl-accent": [],
         "--dl-accent-fallback": [],

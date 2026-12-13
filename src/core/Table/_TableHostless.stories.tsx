@@ -99,7 +99,7 @@ export const Hostless: Story = {
     });
     const targets = canvasElement.querySelectorAll('thead, td, [data-testid^="footer-link"], [data-testid^="pagination-link"], [data-testid^="show-more-link"]');
     const setMode = () => {
-      const modern = document.body.getAttribute('data-design-language') === 'shadcn';
+      const modern = document.body.getAttribute('data-design-language') === 'default';
       for (const target of targets) {
         const scope = target.closest('thead, td') ?? target.parentElement!;
         if (modern) scope.setAttribute('data-vg-table-rendering', 'modern');
@@ -110,7 +110,7 @@ export const Hostless: Story = {
     const checkHostPaint = (variable: string, measure: () => string[], value = '#123456') => {
       canvasElement.style.setProperty(variable, value);
       try {
-        return readPresetStyles(() => { setMode(); return measure(); }).shadcnLight;
+        return readPresetStyles(() => { setMode(); return measure(); }).defaultLookLight;
       } finally {
         canvasElement.style.removeProperty(variable);
       }
@@ -122,7 +122,7 @@ export const Hostless: Story = {
     expect(checkHostPaint('--fn-bg', () => [css('head-sticky').backgroundColor, css('cell-sticky').backgroundColor]))
       .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
     expect(checkHostPaint('--fn-shadow', () => [css('head-sticky', '::after').backgroundImage, css('cell-sticky', '::after').backgroundImage]))
-      .not.toEqual(styles.shadcnLight.seams);
+      .not.toEqual(styles.defaultLookLight.seams);
     expect(checkHostPaint('--brand-color', () => [css('footer-link').color, css('pagination-link').color, css('show-more-link').color]))
       .toEqual(['rgb(18, 52, 86)', 'rgb(18, 52, 86)', 'rgb(18, 52, 86)']);
     expect(checkHostPaint('--fn-fg-lightest', () => [
@@ -131,7 +131,7 @@ export const Hostless: Story = {
     for (const element of canvasElement.querySelectorAll('[data-vg-table-rendering]')) {
       element.removeAttribute('data-vg-table-rendering');
     }
-    for (const look of [styles.shadcnLight, styles.shadcnDark]) {
+    for (const look of [styles.defaultLookLight, styles.defaultLookDark]) {
       expect.soft(look.got).toEqual(look.want);
       for (const seam of look.seams) expect.soft(seam).toContain('linear-gradient');
     }
@@ -158,22 +158,22 @@ export const SortableHeaderFocus: Story = {
     expect(sort).toHaveFocus();
     expect(sort.matches(':focus-visible')).toBe(true);
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     await waitFor(() => expect(sort.closest('thead')).toHaveAttribute('data-vg-table-rendering', 'modern'));
     const read = () => {
       const { outlineWidth, outlineColor, outlineStyle } = getComputedStyle(sort);
       return [outlineWidth, outlineColor, outlineStyle];
     };
     const views = readPresetStyles(read);
-    expect(views.shadcnLight).toEqual(['3px', 'oklch(0.708 0 0 / 0.5)', 'solid']);
-    expect(views.shadcnDark).toEqual(['3px', 'oklch(0.556 0 0 / 0.5)', 'solid']);
+    expect(views.defaultLookLight).toEqual(['3px', 'oklch(0.708 0 0 / 0.5)', 'solid']);
+    expect(views.defaultLookDark).toEqual(['3px', 'oklch(0.556 0 0 / 0.5)', 'solid']);
 
     const host = canvas.getByTestId('sort-theme');
     host.style.setProperty('--fn-brd-cta', '#123456');
     try {
       const hosted = readPresetStyles(read);
-      expect(hosted.shadcnLight).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
-      expect(hosted.shadcnDark).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
+      expect(hosted.defaultLookLight).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
+      expect(hosted.defaultLookDark).toEqual(['3px', 'rgb(18, 52, 86)', 'solid']);
     } finally {
       host.style.removeProperty('--fn-brd-cta');
       if (previousLook === null) document.body.removeAttribute('data-design-language');

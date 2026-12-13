@@ -73,8 +73,8 @@ export const TabsDebtPaint: Story = {
     };
 
     expect({
-      light: { ...paint.shadcnLight, underlineHover: label.shadcnLight },
-      dark: { ...paint.shadcnDark, underlineHover: label.shadcnDark },
+      light: { ...paint.defaultLookLight, underlineHover: label.defaultLookLight },
+      dark: { ...paint.defaultLookDark, underlineHover: label.defaultLookDark },
     }).toEqual({
       light: {
         error: ['1px', 'oklch(0.577 0.245 27.325)'],
@@ -145,7 +145,7 @@ export const FloatingPresetGeometry: Story = {
     const shadow = document.createElement('span');
     shadow.style.boxShadow = '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)';
     canvasElement.append(shadow);
-    const shadcnShadow = getComputedStyle(shadow).boxShadow;
+    const defaultLookShadow = getComputedStyle(shadow).boxShadow;
     shadow.remove();
     const designLanguage = {
       track: ['48px', '2px', '26px'],
@@ -153,11 +153,11 @@ export const FloatingPresetGeometry: Story = {
       label: ['16px', '28px'],
       active: ['24px', 'none'],
     };
-    const shadcn = {
+    const defaultLook = {
       track: ['36px', '3px', '10px'],
       trigger: ['30px', '4px', '8px', '8px'],
       label: ['14px', '20px'],
-      active: ['8px', shadcnShadow],
+      active: ['8px', defaultLookShadow],
     };
     expect(readPresetStyles(() => {
       const tray = getComputedStyle(track);
@@ -173,8 +173,8 @@ export const FloatingPresetGeometry: Story = {
     })).toEqual({
       designLanguageLight: designLanguage,
       designLanguageDark: designLanguage,
-      shadcnLight: shadcn,
-      shadcnDark: shadcn,
+      defaultLookLight: defaultLook,
+      defaultLookDark: defaultLook,
     });
   },
 };
@@ -217,8 +217,8 @@ export const HostlessTabPaint: Story = {
     });
     expect(observed.designLanguageLight.selected).toEqual(['rgb(25, 118, 210)', 'rgb(25, 118, 210)']);
     expect(observed.designLanguageDark.selected).toEqual(observed.designLanguageLight.selected);
-    expect(observed.shadcnLight).toEqual(fallback('oklch(0.205 0 0)', 'oklch(0.556 0 0)'));
-    expect(observed.shadcnDark).toEqual(fallback('oklch(0.922 0 0)', 'oklch(0.708 0 0)'));
+    expect(observed.defaultLookLight).toEqual(fallback('oklch(0.205 0 0)', 'oklch(0.556 0 0)'));
+    expect(observed.defaultLookDark).toEqual(fallback('oklch(0.922 0 0)', 'oklch(0.708 0 0)'));
   },
 };
 
@@ -274,7 +274,7 @@ export const TabFocusRing: Story = {
       });
       expect(measured.map(({ designLanguageLight }) => designLanguageLight.outline.slice(0, 2)))
         .toEqual(tabs.map(() => ['none', '0px']));
-      expect({ light: measured.map(({ shadcnLight }) => shadcnLight), dark: measured.map(({ shadcnDark }) => shadcnDark) })
+      expect({ light: measured.map(({ defaultLookLight }) => defaultLookLight), dark: measured.map(({ defaultLookDark }) => defaultLookDark) })
         .toEqual({
           light: tabs.map((tab) => expected(tab, 'oklch(0.708 0 0 / 0.5)')),
           dark: tabs.map((tab) => expected(tab, 'oklch(0.556 0 0 / 0.5)')),
@@ -289,7 +289,7 @@ export const DefaultDisabledTabs: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -319,7 +319,7 @@ export const DefaultDisabledTabs: Story = {
       return [css.opacity, css.pointerEvents, css.visibility];
     }));
     const visibleDisabled = groups.map(() => ['0.5', 'none', 'visible']);
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([visibleDisabled, visibleDisabled]);
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([visibleDisabled, visibleDisabled]);
 
     for (const group of groups) {
       const tab = group.getByRole('tab', { name: 'Disabled' });
@@ -364,10 +364,10 @@ export const HostlessSelectedGeometry: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: ['16px', '0px', 'none'],
       designLanguageDark: ['16px', '0px', 'none'],
-      shadcnLight: ['14px', '0px', 'none'],
-      shadcnDark: ['14px', '1px', 'solid'],
+      defaultLookLight: ['14px', '0px', 'none'],
+      defaultLookDark: ['14px', '1px', 'solid'],
     });
     indicator.style.setProperty('--fn-brd-gl', '#123456');
-    expect(readPresetStyles(() => getComputedStyle(indicator).borderTopColor).shadcnDark).toBe('rgb(18, 52, 86)');
+    expect(readPresetStyles(() => getComputedStyle(indicator).borderTopColor).defaultLookDark).toBe('rgb(18, 52, 86)');
   },
 };

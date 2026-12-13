@@ -1,7 +1,7 @@
 @use "./partials/spacing" as spacing;
 
 @layer vanguard.defaults {
-  :where(html:has(> body[data-design-language='shadcn'])) {
+  :where(html:has(> body[data-design-language='default'])) {
     // The preset token is set on body, so the root needs the same fallback stack.
     font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
   }

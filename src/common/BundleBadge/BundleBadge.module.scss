@@ -111,7 +111,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --bundle-badge-headline-ink: var(--dl-accent);
 
   .bundleRing {

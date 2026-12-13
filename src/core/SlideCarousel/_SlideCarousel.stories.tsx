@@ -42,14 +42,14 @@ export const HostlessControls: SlideCarouselStory = {
       ink: getComputedStyle(arrow).color,
       bullet: getComputedStyle(bullet).backgroundColor,
     }));
-    expect.soft(paint.shadcnLight.arrow).toMatch(/\/ 0\.5\)$/);
-    expect.soft(paint.shadcnDark.arrow).toMatch(/\/ 0\.5\)$/);
-    expect.soft([paint.shadcnLight.ink, paint.shadcnLight.bullet]).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
-    expect.soft([paint.shadcnDark.ink, paint.shadcnDark.bullet]).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
+    expect.soft(paint.defaultLookLight.arrow).toMatch(/\/ 0\.5\)$/);
+    expect.soft(paint.defaultLookDark.arrow).toMatch(/\/ 0\.5\)$/);
+    expect.soft([paint.defaultLookLight.ink, paint.defaultLookLight.bullet]).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
+    expect.soft([paint.defaultLookDark.ink, paint.defaultLookDark.bullet]).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
     await userEvent.hover(arrow);
     const hover = readPresetStyles(() => getComputedStyle(arrow).backgroundColor);
-    expect.soft(hover.shadcnLight).toMatch(/\/ 0\.7\)$/);
-    expect(hover.shadcnDark).toMatch(/\/ 0\.7\)$/);
+    expect.soft(hover.defaultLookLight).toMatch(/\/ 0\.7\)$/);
+    expect(hover.defaultLookDark).toMatch(/\/ 0\.7\)$/);
   },
 };
 

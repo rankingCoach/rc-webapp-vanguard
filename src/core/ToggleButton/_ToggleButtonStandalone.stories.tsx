@@ -60,7 +60,7 @@ export const PresetPaint = {
         disabled: [disabledStyle.opacity, disabledStyle.pointerEvents],
       };
     });
-    expect.soft(states.shadcnLight).toEqual({
+    expect.soft(states.defaultLookLight).toEqual({
       height: 36,
       radius: '8px',
       hover: 'oklch(0.97 0 0)',
@@ -68,7 +68,7 @@ export const PresetPaint = {
       invalid: 'oklch(0.577 0.245 27.325)',
       disabled: ['0.5', 'auto'],
     });
-    expect.soft(states.shadcnDark).toEqual({
+    expect.soft(states.defaultLookDark).toEqual({
       height: 36,
       radius: '8px',
       hover: 'oklch(0.269 0 0)',
@@ -86,12 +86,12 @@ export const PresetPaint = {
       pressed: getComputedStyle(hostedPressed).backgroundColor,
       invalid: getComputedStyle(hosted).borderTopColor,
     }));
-    expect(host.shadcnLight).toEqual({
+    expect(host.defaultLookLight).toEqual({
       radius: '5px',
       hover: 'rgb(18, 52, 86)',
       pressed: 'rgb(171, 205, 239)',
       invalid: 'rgb(170, 51, 0)',
     });
-    expect(host.shadcnDark).toEqual(host.shadcnLight);
+    expect(host.defaultLookDark).toEqual(host.defaultLookLight);
   },
 };

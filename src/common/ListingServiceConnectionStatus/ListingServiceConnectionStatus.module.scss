@@ -9,7 +9,7 @@
   border: 1px solid var(--fn-brd-gl);
   overflow: hidden;
 }
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --listing-connection-line: var(--dl-line);
 
   .avatar {

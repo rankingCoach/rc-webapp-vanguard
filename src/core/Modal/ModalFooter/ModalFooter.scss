@@ -160,6 +160,6 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-#{$design-language-selector}[data-design-language='shadcn'] .modal-fullscreen .modal-footer {
+#{$design-language-selector}[data-design-language='default'] .modal-fullscreen .modal-footer {
   background-color: rc_transparent(--fn-bg, 0.8, var(--dl-background));
 }

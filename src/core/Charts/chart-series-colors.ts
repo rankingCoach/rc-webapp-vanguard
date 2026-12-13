@@ -22,7 +22,7 @@ export const withChartSeriesFallback = (color: string): string => {
 /** BarChart needs plain colors for ApexCharts to apply the fill opacity. */
 export const resolveChartSeriesColor = (color: string): string => {
   if (typeof document === 'undefined') return resolveCssVariable(color);
-  if (document.body.dataset.designLanguage === 'shadcn') {
+  if (document.body.dataset.designLanguage === 'default') {
     const matches = customProperty.exec(color);
     const token = matches?.[1] ?? matches?.[2];
     const role = token && statusRoles[token];

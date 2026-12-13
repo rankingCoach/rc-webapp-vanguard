@@ -44,7 +44,7 @@
   }
 }
 
-:where(body[data-design-language='shadcn']) .table-footer {
+:where(body[data-design-language='default']) .table-footer {
   .link-item { color: var(--brand-color, var(--dl-accent)); }
   .disabled .link-item { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }
 }

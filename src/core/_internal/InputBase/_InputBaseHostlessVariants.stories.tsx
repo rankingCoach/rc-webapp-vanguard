@@ -63,7 +63,7 @@ const outline = (canvas: HTMLElement, id: string) => field(canvas, id).querySele
 export const DefaultLookVariants: StoryObj = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
-    const restoreLook = setLook('shadcn');
+    const restoreLook = setLook('default');
     return () => {
       restoreLook();
       restoreTheme();
@@ -129,7 +129,7 @@ export const DefaultLookVariants: StoryObj = {
       ],
     }));
 
-    for (const { highlights: actual, highlightRoles: expected, ...fieldPaint } of [paints.shadcnLight, paints.shadcnDark]) {
+    for (const { highlights: actual, highlightRoles: expected, ...fieldPaint } of [paints.defaultLookLight, paints.defaultLookDark]) {
       expect.soft(fieldPaint).toEqual({
         disabledInk: true, disabledBorder: true, disabledShadow: true, errorBorder: true, readonlyInk: true,
         selectInk: true, greyInk: true, greyPlaceholder: true, greyControl: true, greyGround: true,
@@ -205,7 +205,7 @@ export const LegacyOutlinedShapes: StoryObj = {
       hover: getComputedStyle(field(canvas, 'legacy-hover')).backgroundImage.startsWith('linear-gradient('),
     }));
     const wanted = { ground: true, disabled: true, focus: true, error: true, hover: true };
-    expect.soft(paints.shadcnLight).toEqual(wanted);
-    expect(paints.shadcnDark).toEqual(wanted);
+    expect.soft(paints.defaultLookLight).toEqual(wanted);
+    expect(paints.defaultLookDark).toEqual(wanted);
   },
 };

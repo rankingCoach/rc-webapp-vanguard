@@ -178,7 +178,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vanguard-popover {
+body[data-design-language]:where([data-design-language='default']) .vanguard-popover {
   &.MuiTooltip-popper {
     --vg-popover-surface: var(--fn-bg-surface, var(--dl-surface));
     --vg-popover-ink: var(--fn-fg, var(--dl-fg));

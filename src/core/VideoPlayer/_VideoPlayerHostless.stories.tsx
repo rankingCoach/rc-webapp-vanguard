@@ -61,7 +61,7 @@ export const PlayerPaint: Story = {
 
     try {
       const observed = readPresetStyles(read);
-      expect({ light: observed.shadcnLight, dark: observed.shadcnDark }).toEqual({
+      expect({ light: observed.defaultLookLight, dark: observed.defaultLookDark }).toEqual({
         light: expected(
           'oklch(1 0 0)', 'oklch(1 0 0)', 'oklch(0.145 0 0)', 'oklch(0.205 0 0)', lightRail, mixed('oklch(0.556 0 0)', 75),
         ),
@@ -74,7 +74,7 @@ export const PlayerPaint: Story = {
         '--fn-bg': '#e5f6fa', '--fn-fg': '#234567', '--fn-fg-on-dark': '#119977', '--p200': '#228899', '--i400': '#884499',
       })) root.style.setProperty(name, value);
       const brandedRail = mixed('#228899', 50);
-      expect(readPresetStyles(read).shadcnLight).toEqual({
+      expect(readPresetStyles(read).defaultLookLight).toEqual({
         playerInk: 'rgb(17, 153, 119)',
         chrome: painters.map(() => ['rgb(229, 246, 250)', 'rgb(35, 69, 103)']),
         rails: [brandedRail, brandedRail, mixed('#884499', 75)],

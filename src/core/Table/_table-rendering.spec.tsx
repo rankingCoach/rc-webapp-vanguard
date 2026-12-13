@@ -37,11 +37,11 @@ it('applies explicit overrides without changing the page look', async () => {
   );
   expect(screen.getByTestId('table-mode')).toHaveTextContent('legacy');
   expect(screen.getByTestId('table-mode')).not.toHaveAttribute('data-vg-table-rendering');
-  expect(document.body).toHaveAttribute(attribute, 'shadcn');
+  expect(document.body).toHaveAttribute(attribute, 'default');
 });
 
 it('uses a deterministic no-config server snapshot and follows the host after hydration', async () => {
-  document.body.setAttribute(attribute, 'shadcn');
+  document.body.setAttribute(attribute, 'default');
   const container = document.createElement('div');
   container.innerHTML = renderToString(<Probe />);
   expect(container.firstElementChild).toHaveTextContent('legacy');

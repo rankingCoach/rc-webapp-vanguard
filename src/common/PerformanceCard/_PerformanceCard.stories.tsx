@@ -119,19 +119,19 @@ export const HostlessStripPaint: Story = {
       getComputedStyle(card.querySelector(`.${bottomStyles.bottom}`)!).backgroundColor,
     ]);
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight[0][0]).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark[0][0]).toBe('oklch(0.145 0 0)');
-    expect(paint.shadcnLight[0][1]).not.toBe('rgba(0, 0, 0, 0)');
-    expect(paint.shadcnDark[0][1]).not.toBe(paint.shadcnLight[0][1]);
-    expect(paint.shadcnLight[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.97 0 0)']);
-    expect(paint.shadcnDark[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.269 0 0)']);
+    expect(paint.defaultLookLight[0][0]).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark[0][0]).toBe('oklch(0.145 0 0)');
+    expect(paint.defaultLookLight[0][1]).not.toBe('rgba(0, 0, 0, 0)');
+    expect(paint.defaultLookDark[0][1]).not.toBe(paint.defaultLookLight[0][1]);
+    expect(paint.defaultLookLight[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.97 0 0)']);
+    expect(paint.defaultLookDark[1]).toEqual(['rgba(0, 0, 0, 0)', 'oklch(0.269 0 0)']);
 
     wrapper.style.setProperty('--fn-bg', '#123456');
     wrapper.style.setProperty('--fn-bg-var', '#234567');
     wrapper.style.setProperty('--fn-bg-rgb', '47, 90, 130');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };
 
@@ -142,9 +142,9 @@ export const HostlessShortLinkInk: Story = {
     const link = within(canvasElement).getByText(LIVE_LINK.shortLink);
     const read = () => getComputedStyle(link).color;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toBe('oklch(0.205 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.922 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.922 0 0)');
     link.style.setProperty('--p500', '#123456');
-    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+    expect(readPresetStyles(read).defaultLookLight).toBe('rgb(18, 52, 86)');
   },
 };

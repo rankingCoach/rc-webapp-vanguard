@@ -152,8 +152,8 @@ export const HostlessPaint: Story = {
     });
     const looks = readPresetStyles(read);
     for (const [actual, glow, feature] of [
-      [looks.shadcnLight, 'rgb(0, 172, 231)', 'oklch(1 0 0)'],
-      [looks.shadcnDark, 'rgb(52, 223, 223)', 'oklch(0.985 0 0)'],
+      [looks.defaultLookLight, 'rgb(0, 172, 231)', 'oklch(1 0 0)'],
+      [looks.defaultLookDark, 'rgb(52, 223, 223)', 'oklch(0.985 0 0)'],
     ] as const) {
       expect(actual.gradient).toEqual(['rgb(0, 73, 93)', glow]);
       expect(actual.face).toEqual([feature, feature]);
@@ -170,7 +170,7 @@ export const HostlessPaint: Story = {
       '--ado-face-gradient-start-rgb': '22, 33, 44', '--ado-face-gradient-end-rgb': '55, 66, 77',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };

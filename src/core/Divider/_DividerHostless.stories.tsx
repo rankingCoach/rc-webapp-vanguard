@@ -20,8 +20,8 @@ export const HostlessLightAndDark: Story = {
       painted: getComputedStyle(canvasElement.querySelector('.rc-divider')!).borderBottomColor,
       role: getComputedStyle(canvasElement.querySelector('span')!).borderBottomColor,
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.painted).toBe(shadcnLight.role);
-    expect.soft(shadcnDark.painted).toBe(shadcnDark.role);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.painted).toBe(defaultLookLight.role);
+    expect.soft(defaultLookDark.painted).toBe(defaultLookDark.role);
   },
 };

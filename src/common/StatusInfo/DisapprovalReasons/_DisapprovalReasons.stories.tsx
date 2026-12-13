@@ -37,14 +37,14 @@ export const HostlessReasonLink: Story = {
     const label = within(canvasElement).getByText('Read more about the issue');
     const readInk = () => getComputedStyle(label).color;
     const paint = readPresetStyles(readInk);
-    expect.soft(paint.shadcnLight).toBe('oklch(0.205 0 0)');
-    expect.soft(paint.shadcnDark).toBe('oklch(0.922 0 0)');
+    expect.soft(paint.defaultLookLight).toBe('oklch(0.205 0 0)');
+    expect.soft(paint.defaultLookDark).toBe('oklch(0.922 0 0)');
 
     canvasElement.style.setProperty('--brand-color', 'rgb(141, 218, 183)');
     try {
       const brand = readPresetStyles(readInk);
-      expect.soft(brand.shadcnLight).toBe('rgb(141, 218, 183)');
-      expect(brand.shadcnDark).toBe('rgb(141, 218, 183)');
+      expect.soft(brand.defaultLookLight).toBe('rgb(141, 218, 183)');
+      expect(brand.defaultLookDark).toBe('rgb(141, 218, 183)');
     } finally {
       canvasElement.style.removeProperty('--brand-color');
     }

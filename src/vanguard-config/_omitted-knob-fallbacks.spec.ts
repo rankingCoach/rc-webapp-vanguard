@@ -17,7 +17,7 @@ import { compileScssFile, repoRoot } from './_spec-scss';
 
 type Sheet = { file: string; css: string };
 type Reader = { at: string } & ({ fallback: string | null } | { block: string });
-type Omission = { id: string; var: string; default: string; source: { classicFallback: string } };
+type Omission = { id: string; var: string; designLanguage: string; source: { classicFallback: string } };
 
 function stylesheetEntries(files: string[], readFile: (file: string) => string) {
   const product = files.filter((file) =>
@@ -98,7 +98,7 @@ function collectReaders(sheets: Sheet[], tokens: Set<string>) {
 
 function unsafeOmissions(rows: Omission[], readers: Map<string, Reader[]>) {
   const problems: string[] = [];
-  for (const { id, var: token, default: designLanguage, source } of rows) {
+  for (const { id, var: token, designLanguage, source } of rows) {
     const expected = source.classicFallback;
     const value = typeof expected === 'string' ? parseListOfComponentValues(tokenize({ css: expected })) : [];
     const dependsOnElement = (nodes: ComponentValue[]): boolean => nodes.some((node) => {
@@ -123,7 +123,7 @@ function unsafeOmissions(rows: Omission[], readers: Map<string, Reader[]>) {
   return problems;
 }
 
-const row = { id: 'fixture.size', var: '--fixture-size', default: '24px', source: { classicFallback: '24px' } };
+const row = { id: 'fixture.size', var: '--fixture-size', designLanguage: '24px', source: { classicFallback: '24px' } };
 
 test('omission proof checks every compiled reader, including nested and missing fallbacks', () => {
   const measure = (css: string, knob = row) => unsafeOmissions(
@@ -138,7 +138,7 @@ test('omission proof checks every compiled reader, including nested and missing 
     .toEqual([expect.stringContaining('reads <no fallback>; expected 24px')]);
   const alias = 'var(--host-size, 24px)';
   expect(measure('.a { width: var(--fixture-size, var(--host-size, 24px)) }', {
-    ...row, default: alias, source: { classicFallback: alias },
+    ...row, designLanguage: alias, source: { classicFallback: alias },
   })).toEqual([expect.stringContaining('element-independent')]);
 });
 

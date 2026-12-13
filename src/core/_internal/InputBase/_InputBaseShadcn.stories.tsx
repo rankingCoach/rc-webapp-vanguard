@@ -96,9 +96,9 @@ export const DesignLanguageFieldStyles: Story = {
 };
 
 const SHADOW_XS = 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px';
-const shadcn = (theme: 'light' | 'dark'): Story => ({
+const defaultLook = (theme: 'light' | 'dark'): Story => ({
   globals: { theme },
-  beforeEach: look('shadcn'),
+  beforeEach: look('default'),
   play: async ({ canvasElement: canvas }) => {
     const dark = theme === 'dark';
     const stroke = dark ? 'oklch(1 0 0 / 0.15)' : 'oklch(0.922 0 0)';
@@ -162,8 +162,8 @@ const shadcn = (theme: 'light' | 'dark'): Story => ({
   },
 });
 
-export const ShadcnLightFieldStyles = shadcn('light');
-export const ShadcnDarkFieldStyles = shadcn('dark');
+export const ShadcnLightFieldStyles = defaultLook('light');
+export const ShadcnDarkFieldStyles = defaultLook('dark');
 
 const withoutHostTheme = () => {
   const sheets = [...document.querySelectorAll<HTMLStyleElement>('style[data-vite-dev-id]')]
@@ -206,7 +206,7 @@ const hostlessFieldInk = (theme: 'light' | 'dark', ink: string): Story => ({
   play: async ({ canvasElement: canvas }) => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('data-color-scheme', theme);
-      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+      expect(document.body).toHaveAttribute('data-design-language', 'default');
     });
     expectHostless();
     const colors = Object.fromEntries(
@@ -251,7 +251,7 @@ export const DefaultDarkHostlessFieldSecondaryInk: Story = {
   play: async ({ canvasElement: canvas }) => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('data-color-scheme', 'dark');
-      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+      expect(document.body).toHaveAttribute('data-design-language', 'default');
     });
     expectHostless();
     const form = (name: string) => control(canvas, name).closest('.vanguard-input')!;
@@ -377,7 +377,7 @@ export const LegacyTextareaSizing: Story = {
 
 export const ShadcnOuterLabelAndHighlights: Story = {
   globals: { theme: 'light' },
-  beforeEach: look('shadcn'),
+  beforeEach: look('default'),
   render: () => (
     <div style={{ ...surface, '--fn-fg': 'rgb(12, 34, 56)' } as CSSProperties}>
       <Input id="preset-outer" label="Word" labelType="outer" defaultValue="Apple" highlightWords={['Apple']} />
@@ -415,7 +415,7 @@ export const PresetResponsiveTypography: Story = {
     const designLanguage = ['16px', '13px', '16px', '16px', '16px', '16px'];
     const expected = (size: string) => ({
       designLanguageLight: designLanguage, designLanguageDark: designLanguage,
-      shadcnLight: Array(6).fill(size), shadcnDark: Array(6).fill(size),
+      defaultLookLight: Array(6).fill(size), defaultLookDark: Array(6).fill(size),
     });
     try {
       await page.viewport(768, 900);

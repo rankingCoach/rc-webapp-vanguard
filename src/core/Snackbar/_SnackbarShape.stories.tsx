@@ -60,7 +60,7 @@ function toastStory(
   return {
     beforeEach: () => {
       const previousLook = document.body.getAttribute('data-design-language');
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
       const originalStyles = unsupportedFeature
         ? Array.from(document.querySelectorAll('style[data-vite-dev-id]')).flatMap((style) => {
             const css = style.textContent;
@@ -114,7 +114,7 @@ function toastStory(
         .toEqual(expectedHostTokens);
 
       const snapshots = readPresetStyles(() => sample(plain, scope.getByText('Changes saved')));
-      for (const value of [snapshots.shadcnLight, snapshots.shadcnDark]) {
+      for (const value of [snapshots.defaultLookLight, snapshots.defaultLookDark]) {
         expect.soft(value).toMatchObject({ ...plainPaint, radius: '18px' });
         expect.soft(contrast(value.fill, value.text)).toBeGreaterThanOrEqual(4.5);
       }
@@ -139,7 +139,7 @@ function toastStory(
             actual: sample(surface, text, glyph),
             expected: sample(reference, referenceText, referenceGlyph),
           }));
-          for (const { actual, expected } of [paints.shadcnLight, paints.shadcnDark]) {
+          for (const { actual, expected } of [paints.defaultLookLight, paints.defaultLookDark]) {
             expect.soft(actual, type).toEqual({ ...expected, radius: '18px' });
           }
         } finally {
@@ -192,7 +192,7 @@ export const RestorePreviousToastShape = {
         service: [getComputedStyle(service).borderRadius, getComputedStyle(text).color],
         reference: [getComputedStyle(referenceSurface).borderRadius, getComputedStyle(reference).color],
       }));
-      for (const { plain, service, reference } of [snapshots.shadcnLight, snapshots.shadcnDark]) {
+      for (const { plain, service, reference } of [snapshots.defaultLookLight, snapshots.defaultLookDark]) {
         expect(plain).toMatchObject({ ...plainPaint, radius: '4px' });
         expect(service).toEqual(reference);
       }

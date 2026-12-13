@@ -33,14 +33,14 @@ const tooltipInsets = (parts: boolean): Story => ({
     expect(styles.designLanguageLight).toEqual(legacy);
     expect(styles.designLanguageDark).toEqual(legacy);
     const compact = ['6px 12px', '12px', '16px', '400', '0px'];
-    expect(styles.shadcnLight).toEqual(compact);
-    expect(styles.shadcnDark).toEqual(compact);
+    expect(styles.defaultLookLight).toEqual(compact);
+    expect(styles.defaultLookDark).toEqual(compact);
     const palette = readPresetStyles(() => {
       const css = getComputedStyle(surface);
       return [css.backgroundColor, css.color];
     });
-    expect(palette.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(1 0 0)']);
-    expect(palette.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.145 0 0)']);
+    expect(palette.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(1 0 0)']);
+    expect(palette.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.145 0 0)']);
   },
 });
 
@@ -68,15 +68,15 @@ export const TooltipArrow: Story = {
     const legacy = ['rgba(97, 97, 97, 0.92)', 'rgba(97, 97, 97, 0.9)'];
     expect(paint.designLanguageLight).toEqual(legacy);
     expect(paint.designLanguageDark).toEqual(legacy);
-    expect.soft(paint.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
-    expect.soft(paint.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
+    expect.soft(paint.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.145 0 0)']);
+    expect.soft(paint.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.985 0 0)']);
 
     const hostSurface = 'rgb(64, 83, 105)';
     popper.style.setProperty('--fn-bg-dark', hostSurface);
     try {
       const brand = readPresetStyles(readPaint);
-      expect.soft(brand.shadcnLight).toEqual([hostSurface, hostSurface]);
-      expect(brand.shadcnDark).toEqual([hostSurface, hostSurface]);
+      expect.soft(brand.defaultLookLight).toEqual([hostSurface, hostSurface]);
+      expect(brand.defaultLookDark).toEqual([hostSurface, hostSurface]);
     } finally {
       popper.style.removeProperty('--fn-bg-dark');
     }

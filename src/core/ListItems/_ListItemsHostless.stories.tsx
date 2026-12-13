@@ -33,12 +33,12 @@ export const RowPaint: StoryObj = {
     const withSelectedHover = readPresetStyles(() => painted(getComputedStyle(selected).backgroundColor));
     await userEvent.hover(hoverable);
     const withHover = readPresetStyles(() => painted(getComputedStyle(hoverable).backgroundColor));
-    for (const { row, highlightStyle, highlightColor, warningColor } of [atRest.shadcnLight, atRest.shadcnDark]) {
+    for (const { row, highlightStyle, highlightColor, warningColor } of [atRest.defaultLookLight, atRest.defaultLookDark]) {
       expect.soft(row).toBe(true);
       expect.soft(highlightStyle).toBe('solid');
       expect.soft(highlightColor).toBe(warningColor);
     }
-    expect.soft([withSelectedHover.shadcnLight, withSelectedHover.shadcnDark]).toEqual([true, true]);
-    expect([withHover.shadcnLight, withHover.shadcnDark]).toEqual([true, true]);
+    expect.soft([withSelectedHover.defaultLookLight, withSelectedHover.defaultLookDark]).toEqual([true, true]);
+    expect([withHover.defaultLookLight, withHover.defaultLookDark]).toEqual([true, true]);
   },
 };

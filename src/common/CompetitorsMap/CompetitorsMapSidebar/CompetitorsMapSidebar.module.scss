@@ -234,7 +234,7 @@
   }
 }
 
-#{$design-language-selector}[data-design-language='shadcn'] {
+#{$design-language-selector}[data-design-language='default'] {
   .container:where(:not(.stacked)) {
     @include media('>=tablet') {
       --competitors-map-sidebar-fill: var(--fn-bg-surface, var(--fn-bg, var(--dl-surface)));

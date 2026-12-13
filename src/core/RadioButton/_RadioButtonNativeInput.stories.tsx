@@ -86,4 +86,4 @@ const verifyNativeInput: Story['play'] = async ({ canvasElement }) => {
 
 export const Classic: Story = { beforeEach: withLook(null), play: verifyNativeInput };
 export const DesignLanguage: Story = { beforeEach: withLook(''), play: verifyNativeInput };
-export const Default: Story = { beforeEach: withLook('shadcn'), play: verifyNativeInput };
+export const Default: Story = { beforeEach: withLook('default'), play: verifyNativeInput };

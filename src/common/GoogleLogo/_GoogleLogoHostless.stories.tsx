@@ -22,7 +22,7 @@ export const TilePaint: StoryObj = {
       tile: getComputedStyle(tile).backgroundColor === getComputedStyle(line).backgroundColor,
       outline: getComputedStyle(tile).boxShadow.includes(getComputedStyle(line).color),
     }));
-    expect.soft(paint.shadcnLight).toEqual({ tile: true, outline: true });
-    expect(paint.shadcnDark).toEqual({ tile: true, outline: true });
+    expect.soft(paint.defaultLookLight).toEqual({ tile: true, outline: true });
+    expect(paint.defaultLookDark).toEqual({ tile: true, outline: true });
   },
 };

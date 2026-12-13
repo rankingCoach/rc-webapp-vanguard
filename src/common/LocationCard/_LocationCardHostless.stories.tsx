@@ -25,7 +25,7 @@ export const MapSurfaces: StoryObj = {
       sheet: background('map-sheet') === background('surface-role'),
       placeholder: background('map-container') === background('variant-role'),
     }));
-    expect.soft(paint.shadcnLight).toEqual({ sheet: true, placeholder: true });
-    expect(paint.shadcnDark).toEqual({ sheet: true, placeholder: true });
+    expect.soft(paint.defaultLookLight).toEqual({ sheet: true, placeholder: true });
+    expect(paint.defaultLookDark).toEqual({ sheet: true, placeholder: true });
   },
 };

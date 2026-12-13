@@ -14,7 +14,7 @@ const meta = {
   component: CompetitionChart,
   decorators: [
     (Story, { parameters }) => (
-      <VanguardThemeProvider config={{ preset: parameters.shadcn ? 'default' : 'classic', ownSwitch: true }}>
+      <VanguardThemeProvider config={{ preset: parameters.defaultLook ? 'default' : 'classic', ownSwitch: true }}>
         <Story />
       </VanguardThemeProvider>
     ),
@@ -127,7 +127,7 @@ export const OwnScoreFarFromTheOthers: Story = {
 
 export const ShadcnDarkNarrow: Story = {
   ...ThreeCloseMarkersInANarrowChat,
-  parameters: { shadcn: true },
+  parameters: { defaultLook: true },
   beforeEach: withoutStorybookTheme,
   globals: { theme: 'dark' },
 };

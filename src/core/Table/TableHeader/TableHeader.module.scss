@@ -136,7 +136,7 @@
   }
 }
 
-body:not([data-design-language='shadcn']) .table-head[data-vg-table-rendering="modern"] > tr > .table-cell {
+body:not([data-design-language='default']) .table-head[data-vg-table-rendering="modern"] > tr > .table-cell {
   @include default-look.heading(
     var(--vgk-table-header-height, 2.5rem),
     var(--vgk-table-header-padding, 0 8px),
@@ -169,7 +169,7 @@ body:not([data-design-language='shadcn']) .table-head[data-vg-table-rendering="m
   }
 }
 
-:where(body[data-design-language='shadcn']) .table-head .table-cell {
+:where(body[data-design-language='default']) .table-head .table-cell {
   border-bottom: 2px solid var(--fn-divider-gl, var(--dl-line));
   &.grey-theme { background: var(--fn-bg-var, var(--dl-surface-variant)); }
   &.table-sticky { background-color: var(--fn-bg, var(--dl-background)); }

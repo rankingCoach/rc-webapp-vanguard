@@ -48,7 +48,7 @@ export const FooterActionDebtPaint: StoryObj<typeof TableFooter> = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute("data-design-language");
-    document.body.setAttribute("data-design-language", "shadcn");
+    document.body.setAttribute("data-design-language", "default");
     return () => {
       if (previousLook === null) document.body.removeAttribute("data-design-language");
       else document.body.setAttribute("data-design-language", previousLook);
@@ -74,7 +74,7 @@ export const FooterActionDebtPaint: StoryObj<typeof TableFooter> = {
       glyphs().map((glyph, index) => [getComputedStyle(labels[index]).color, getComputedStyle(glyph!).fill]),
     );
     const paints = (...colors: string[]) => colors.map((color) => [color, color]);
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([
       paints("oklch(0.556 0 0)", "oklch(0.205 0 0)", "rgb(52, 86, 120)", "rgb(18, 52, 86)"),
       paints("oklch(0.708 0 0)", "oklch(0.922 0 0)", "rgb(52, 86, 120)", "rgb(18, 52, 86)"),
     ]);

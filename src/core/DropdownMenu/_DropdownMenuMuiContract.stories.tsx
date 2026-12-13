@@ -252,7 +252,7 @@ const compactPlacement = (placement: 'bottom' | 'top', restoreArrow = false): St
   globals: { theme: placement === 'top' ? 'dark' : 'light' },
   beforeEach: () => {
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);

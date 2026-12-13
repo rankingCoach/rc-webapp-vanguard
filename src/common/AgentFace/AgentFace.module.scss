@@ -319,7 +319,7 @@
   to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   // The face and its bubble keep their dark Ado base in either page scheme.
   $feature: var(--ado-face-feature, light-dark(var(--dl-surface), var(--dl-fg)));
   $base: var(--ado-face-gradient-start, var(--dl-ado-strong));

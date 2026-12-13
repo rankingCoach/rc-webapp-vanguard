@@ -58,8 +58,8 @@ export const SelectedAndIdleGlyphs: Story = {
     const styles = {
       designLanguageLight: legacy,
       designLanguageDark: legacy,
-      shadcnLight: { fill: 'oklch(0.97 0 0)', glyphs: ['oklch(0.145 0 0)', 'oklch(0.205 0 0)'] },
-      shadcnDark: { fill: 'oklch(0.269 0 0)', glyphs: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'] },
+      defaultLookLight: { fill: 'oklch(0.97 0 0)', glyphs: ['oklch(0.145 0 0)', 'oklch(0.205 0 0)'] },
+      defaultLookDark: { fill: 'oklch(0.269 0 0)', glyphs: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'] },
     };
     expect(readSelection()).toEqual(legacy);
     expect.soft(readPresetStyles(readSelection)).toEqual(styles);
@@ -77,15 +77,15 @@ export const SelectedAndIdleGlyphs: Story = {
     expect(readPresetStyles(activeFill)).toEqual({
       designLanguageLight: 'rgba(0, 0, 0, 0.12)',
       designLanguageDark: 'rgba(0, 0, 0, 0.12)',
-      shadcnLight: styles.shadcnLight.fill,
-      shadcnDark: styles.shadcnDark.fill,
+      defaultLookLight: styles.defaultLookLight.fill,
+      defaultLookDark: styles.defaultLookDark.fill,
     });
 
     popup.style.setProperty('--fn-bg', '#394d61');
     try {
       const branded = readPresetStyles(() => getComputedStyle(selection).backgroundColor);
-      expect(branded.shadcnLight).toBe('rgb(57, 77, 97)');
-      expect(branded.shadcnDark).toBe('rgb(57, 77, 97)');
+      expect(branded.defaultLookLight).toBe('rgb(57, 77, 97)');
+      expect(branded.defaultLookDark).toBe('rgb(57, 77, 97)');
     } finally {
       popup.style.removeProperty('--fn-bg');
     }

@@ -18,18 +18,18 @@ export const HostlessCardPaint = {
     const card = wrapper.querySelector('[data-slot="opportunity-card"]')!;
     const read = () => [getComputedStyle(card).backgroundColor, getComputedStyle(card).borderTopColor];
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toEqual(['oklch(1 0 0)', 'oklch(0.922 0 0)']);
-    expect(paint.shadcnDark).toEqual(['oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)']);
+    expect(paint.defaultLookLight).toEqual(['oklch(1 0 0)', 'oklch(0.922 0 0)']);
+    expect(paint.defaultLookDark).toEqual(['oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)']);
     await userEvent.hover(card);
     const hover = readPresetStyles(read);
-    expect(hover.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.922 0 0)']);
-    expect(hover.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)']);
+    expect(hover.defaultLookLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.922 0 0)']);
+    expect(hover.defaultLookDark).toEqual(['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1)']);
     for (const [name, value] of Object.entries({
       '--fn-bg-surface': '#123456', '--p100': '#234567', '--p300': '#345678',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
     await userEvent.unhover(card);
   },
 };

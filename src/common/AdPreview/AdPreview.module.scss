@@ -52,7 +52,7 @@ $ad-preview-highlight-color: var(--a2-500);
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) .container {
+#{$design-language-selector}:where([data-design-language='default']) .container {
   &.bordered {
     --ad-preview-shadow-far: rgba(var(--fn-shadow-rgb), 0.1);
     --ad-preview-shadow-near: rgba(var(--fn-shadow-rgb), 0.15);

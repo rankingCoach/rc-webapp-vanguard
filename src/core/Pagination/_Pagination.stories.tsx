@@ -84,7 +84,7 @@ export const PresetAppearance: Story = {
       ghost: ['32px', '32px', '16px', 'rgba(0, 0, 0, 0)'],
       themedFill: 'rgb(18, 52, 86)',
     };
-    const shadcn = {
+    const defaultLook = {
       active: ['36px', '36px', '8px', '1px', 'solid'],
       shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
       themedFill: 'rgb(35, 69, 103)',
@@ -103,14 +103,14 @@ export const PresetAppearance: Story = {
     })).toEqual({
       designLanguageLight: baseline,
       designLanguageDark: { ...baseline, border: 'rgb(246, 249, 252)' },
-      shadcnLight: {
-        ...shadcn,
+      defaultLookLight: {
+        ...defaultLook,
         fill: 'oklch(1 0 0)',
         border: 'rgb(185, 197, 216)',
         ghost: ['36px', '36px', '8px', 'oklch(0.97 0 0)'],
       },
-      shadcnDark: {
-        ...shadcn,
+      defaultLookDark: {
+        ...defaultLook,
         fill: 'oklch(1 0 0 / 0.045)',
         border: 'rgb(38, 51, 73)',
         ghost: ['36px', '36px', '8px', 'oklch(0.269 0 0)'],
@@ -155,8 +155,8 @@ export const HostlessOutlinePaint: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: [['rgba(0, 0, 0, 0)', 'rgb(0, 0, 0)'], reseller],
       designLanguageDark: [['rgba(0, 0, 0, 0)', 'rgb(255, 255, 255)'], reseller],
-      shadcnLight: [['oklch(1 0 0)', 'oklch(0.145 0 0)'], outline],
-      shadcnDark: [['oklch(1 0 0 / 0.045)', 'oklch(0.985 0 0)'], outline],
+      defaultLookLight: [['oklch(1 0 0)', 'oklch(0.145 0 0)'], outline],
+      defaultLookDark: [['oklch(1 0 0 / 0.045)', 'oklch(0.985 0 0)'], outline],
     });
   },
 };
@@ -202,7 +202,7 @@ export const DirectChannelSelectedInk: Story = {
     expect(readClassic()).toEqual(legacy);
     expect(readPresetStyles(paint)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
-      shadcnLight: outline, shadcnDark: outline,
+      defaultLookLight: outline, defaultLookDark: outline,
     });
     await browserEvents.hover(currentPage);
     const hover = ['rgb(246, 249, 252)', 'rgb(0, 106, 133)', 'rgb(185, 197, 216)'];
@@ -211,8 +211,8 @@ export const DirectChannelSelectedInk: Story = {
     expect(readClassic()).toEqual(legacyHover);
     expect(hovered.designLanguageLight).toEqual(legacyHover);
     expect(hovered.designLanguageDark).toEqual(legacyHover);
-    expect(hovered.shadcnLight).toEqual(hover);
-    expect(hovered.shadcnDark).toEqual(hover);
+    expect(hovered.defaultLookLight).toEqual(hover);
+    expect(hovered.defaultLookDark).toEqual(hover);
   },
 };
 
@@ -240,8 +240,8 @@ export const HostlessOutlineMetrics: Story = {
     });
     expect(computed.designLanguageLight.activeWeight).toBe('400');
     expect(computed.designLanguageDark.ring.slice(0, 2)).toEqual(['none', '0px']);
-    const { families: lightFonts, ...light } = computed.shadcnLight;
-    const { families: darkFonts, ...dark } = computed.shadcnDark;
+    const { families: lightFonts, ...light } = computed.defaultLookLight;
+    const { families: darkFonts, ...dark } = computed.defaultLookDark;
     expect(light).toEqual({
       fill: 'oklch(1 0 0)', border: 'oklch(0.922 0 0)', ring: ['solid', '3px', 'oklch(0.708 0 0 / 0.5)'],
       activeWeight: '500', inactiveWeight: '500',
@@ -266,15 +266,15 @@ export const EllipsisDoesNotPaintOnHover: Story = {
     await browserEvents.hover(ellipsis);
     expect(ellipsis.matches(':hover')).toBe(true);
     const read = () => getComputedStyle(ellipsis).backgroundColor;
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight).toBe('rgba(0, 0, 0, 0)');
-    expect.soft(shadcnDark).toBe('rgba(0, 0, 0, 0)');
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight).toBe('rgba(0, 0, 0, 0)');
+    expect.soft(defaultLookDark).toBe('rgba(0, 0, 0, 0)');
     const page = within(canvasElement).getByRole('button', { name: 'Go to page 2' });
     page.style.transition = 'none';
     await browserEvents.hover(page);
     const active = readPresetStyles(() => getComputedStyle(page).backgroundColor);
-    expect(active.shadcnLight).toBe('rgb(251, 221, 206)');
-    expect(active.shadcnDark).toBe('rgb(251, 221, 206)');
+    expect(active.defaultLookLight).toBe('rgb(251, 221, 206)');
+    expect(active.defaultLookDark).toBe('rgb(251, 221, 206)');
   },
 };
 
@@ -340,7 +340,7 @@ export const DefaultNumeralDensity: Story = {
       expect(compact.numerals).toEqual(['16px', '16px']);
       expect(small.numerals).toEqual(['16px', '16px']);
     }
-    for (const { compact, restored, small, restoredSmall, large } of [results.shadcnLight, results.shadcnDark]) {
+    for (const { compact, restored, small, restoredSmall, large } of [results.defaultLookLight, results.defaultLookDark]) {
       expect(compact.numerals).toEqual(['14px', '14px']);
       expect(restored.numerals).toEqual(['16px', '16px']);
       expect(compact.itemHeight).toBe(36);

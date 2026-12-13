@@ -18,11 +18,11 @@
     }
 }
 
-body[data-design-language='shadcn'] .delta-value {
+body[data-design-language='default'] .delta-value {
     font-family: var(--text-typeface, var(--dl-font-sans));
 }
 
-body[data-design-language='shadcn'] .delta:has(> .delta-value) {
+body[data-design-language='default'] .delta:has(> .delta-value) {
     gap: var(--vgk-trend-delta-gap, 2px);
     padding: var(--vgk-trend-delta-padding, 0px);
     border: var(--vgk-trend-delta-border-width, 0px) solid var(--fn-divider-gl, var(--dl-line));

@@ -28,7 +28,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body[data-design-language]:where([data-design-language='shadcn']) .container:not([data-no-animation]) {
+  body[data-design-language]:where([data-design-language='default']) .container:not([data-no-animation]) {
     animation: vanguard-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 }

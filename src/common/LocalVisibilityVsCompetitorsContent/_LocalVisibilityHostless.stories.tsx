@@ -41,7 +41,7 @@ export const RankPaint: Story = {
       getComputedStyle(golden, '::after').borderTopColor,
       getComputedStyle(golden, '::before').backgroundColor,
     ]);
-    expect.soft(colors.shadcnLight.every(painted)).toBe(true);
-    expect(colors.shadcnDark.every(painted)).toBe(true);
+    expect.soft(colors.defaultLookLight.every(painted)).toBe(true);
+    expect(colors.defaultLookDark.every(painted)).toBe(true);
   },
 };

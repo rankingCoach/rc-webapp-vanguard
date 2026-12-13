@@ -85,7 +85,7 @@ export const PreviewPaint: StoryObj = {
 
     try {
       const observed = readPresetStyles(read);
-      expect({ light: observed.shadcnLight, dark: observed.shadcnDark }).toEqual({
+      expect({ light: observed.defaultLookLight, dark: observed.defaultLookDark }).toEqual({
         light: expected('oklch(1 0 0)', 'oklch(0.97 0 0)', 'oklch(0.145 0 0)', 'oklch(0.145 0 0)'),
         dark: expected('oklch(0.205 0 0)', 'oklch(0.269 0 0)', 'oklch(0.985 0 0)', 'oklch(0.985 0 0)'),
       });
@@ -94,17 +94,17 @@ export const PreviewPaint: StoryObj = {
       const hover = readPresetStyles(() => background(unselected));
       const lightHover = 'oklch(0.97 0 0 / 0.8)';
       const darkHover = 'oklch(0.269 0 0 / 0.8)';
-      expect.soft([hover.shadcnLight, hover.shadcnDark]).toEqual([lightHover, darkHover]);
+      expect.soft([hover.defaultLookLight, hover.defaultLookDark]).toEqual([lightHover, darkHover]);
       await userEvent.hover(selected);
       const selectedHover = readPresetStyles(() => background(selected));
-      expect.soft([selectedHover.shadcnLight, selectedHover.shadcnDark]).toEqual(['oklch(1 0 0)', 'oklch(0.205 0 0)']);
+      expect.soft([selectedHover.defaultLookLight, selectedHover.defaultLookDark]).toEqual(['oklch(1 0 0)', 'oklch(0.205 0 0)']);
       await userEvent.unhover(selected);
 
       for (const [name, value] of Object.entries({
         '--fn-bg': '#abcbee', '--fn-bg-surface': '#fff0db', '--fn-bg-var': '#f6edda', '--fn-bg-rgb': '75, 120, 166',
         '--fn-fg': '#111c2c', '--fn-fg-cta': '#654321', '--fn-shadow-rgb': '40, 50, 60',
       })) root.style.setProperty(name, value);
-      const branded = readPresetStyles(read).shadcnLight;
+      const branded = readPresetStyles(read).defaultLookLight;
       expect(branded).toMatchObject({
         frame: 'rgb(255, 240, 219)', shadow: 'rgba(40, 50, 60, 0.12) 0px 2px 8px 0px',
         backdrop: 'rgb(246, 237, 218)', overlay: overlayFill('rgb(75, 120, 166)'),

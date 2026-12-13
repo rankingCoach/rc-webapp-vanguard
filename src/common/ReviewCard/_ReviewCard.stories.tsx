@@ -69,7 +69,7 @@ export const HostlessReviewPaint: Story = {
       skeletonShadows: [loading, embedded].map((node) => getComputedStyle(node).boxShadow),
     });
     const paint = readPresetStyles(read);
-    for (const [actual, surface] of [[paint.shadcnLight, 'oklch(1 0 0)'], [paint.shadcnDark, 'oklch(0.205 0 0)']] as const) {
+    for (const [actual, surface] of [[paint.defaultLookLight, 'oklch(1 0 0)'], [paint.defaultLookDark, 'oklch(0.205 0 0)']] as const) {
       expect(actual.surfaces).toEqual([surface, surface, 'rgba(0, 0, 0, 0)']);
       expect(actual.bars.slice(0, 3).every((bar) => bar !== 'none')).toBe(true);
       expect(new Set(actual.bars.slice(0, 3)).size).toBe(3);
@@ -82,8 +82,8 @@ export const HostlessReviewPaint: Story = {
       '--fn-bg-surface': '#123456', '--fn-shadow-rgb': '99, 88, 77', '--e500': '#234567', '--w500': '#345678', '--s500': '#456789',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };
 
@@ -111,8 +111,8 @@ export const ExcludedReviewSurfaces: Story = {
           surface.backgroundColor, surface.borderTopColor, 'none', 'rgba(0, 0, 0, 0)', 'none'],
       };
     };
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.actual).toEqual(shadcnLight.expected);
-    expect.soft(shadcnDark.actual).toEqual(shadcnDark.expected);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.actual).toEqual(defaultLookLight.expected);
+    expect.soft(defaultLookDark.actual).toEqual(defaultLookDark.expected);
   },
 };

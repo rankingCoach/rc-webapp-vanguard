@@ -70,7 +70,7 @@
   }
 }
 
-#{$design-language-selector}[data-design-language='shadcn'] .confirm-modal .modal-footer.confirm-modal-danger {
+#{$design-language-selector}[data-design-language='default'] .confirm-modal .modal-footer.confirm-modal-danger {
   [data-slot="button"][data-testid="modal-positive-cta_button"]:not(:disabled) {
     &:is(:hover, :active) {
       background-color: color-mix(

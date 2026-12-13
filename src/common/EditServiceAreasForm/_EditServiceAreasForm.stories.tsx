@@ -20,7 +20,7 @@ const meta = {
   },
   decorators: [
     (Story, { parameters }) => (
-      <VanguardThemeProvider config={{ preset: parameters.shadcn ? 'default' : 'classic', ownSwitch: true }}>
+      <VanguardThemeProvider config={{ preset: parameters.defaultLook ? 'default' : 'classic', ownSwitch: true }}>
         <Story />
       </VanguardThemeProvider>
     ),
@@ -64,7 +64,7 @@ function ControlledMode(args: EditServiceAreasFormProps) {
 }
 
 export const HostlessDrawer: Story = {
-  parameters: { shadcn: true },
+  parameters: { defaultLook: true },
   globals: { theme: 'dark' },
   beforeEach: withoutStorybookTheme,
   args: { showFooterButtons: false },

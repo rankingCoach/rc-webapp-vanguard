@@ -23,7 +23,7 @@
 }
 
 
-body[data-design-language]:where([data-design-language='shadcn']) .checkbox {
+body[data-design-language]:where([data-design-language='default']) .checkbox {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
 }
 

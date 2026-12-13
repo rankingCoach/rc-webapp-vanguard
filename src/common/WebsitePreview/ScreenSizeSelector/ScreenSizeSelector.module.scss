@@ -39,7 +39,7 @@
     }
 }
 
-body[data-design-language='shadcn'] .screenSizeSelector {
+body[data-design-language='default'] .screenSizeSelector {
     background: var(--fn-bg-var, var(--dl-surface-variant));
 
     :global {

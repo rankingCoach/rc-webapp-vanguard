@@ -86,7 +86,7 @@ export const PresetGeometry: Story = {
       themedFill: 'rgb(18, 52, 86)',
       large: ['64px', '33px'],
     };
-    const shadcn = {
+    const defaultLook = {
       track: ['32px', '18px'],
       thumb: ['16px', '16px', '0px', '0px'],
       checked: ['0px', '14px', 'matrix(1, 0, 0, 1, 14, 0)'],
@@ -96,8 +96,8 @@ export const PresetGeometry: Story = {
     expect(readPresetStyles(metrics)).toEqual({
       designLanguageLight: designLanguage,
       designLanguageDark: designLanguage,
-      shadcnLight: { ...shadcn, fill: 'oklch(0.922 0 0)' },
-      shadcnDark: { ...shadcn, fill: 'oklch(1 0 0 / 0.12)' },
+      defaultLookLight: { ...defaultLook, fill: 'oklch(0.922 0 0)' },
+      defaultLookDark: { ...defaultLook, fill: 'oklch(1 0 0 / 0.12)' },
     });
   },
 };
@@ -120,8 +120,8 @@ export const HostlessThumbPaint: Story = {
     expect(readPresetStyles(() => ['hostless-off', 'hostless-on', 'thumb-reseller'].map(thumb))).toEqual({
       designLanguageLight: original,
       designLanguageDark: original,
-      shadcnLight: ['oklch(1 0 0)', 'oklch(1 0 0)', 'rgb(18, 52, 86)'],
-      shadcnDark: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)', 'rgb(18, 52, 86)'],
+      defaultLookLight: ['oklch(1 0 0)', 'oklch(1 0 0)', 'rgb(18, 52, 86)'],
+      defaultLookDark: ['oklch(0.145 0 0)', 'oklch(0.145 0 0)', 'rgb(18, 52, 86)'],
     });
   },
 };

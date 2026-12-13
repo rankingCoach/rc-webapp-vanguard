@@ -208,7 +208,7 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback, state by state.
-#{$design-language-selector}[data-design-language='shadcn'] {
+#{$design-language-selector}[data-design-language='default'] {
   .SplitView-resize-handle {
     --tab-color: var(--fn-bg-disabled, var(--dl-line));
 

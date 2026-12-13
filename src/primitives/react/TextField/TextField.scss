@@ -588,7 +588,7 @@ label[data-shrink='false'] + .MuiInputBase-formControl .MuiInputBase-input:where
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiPopover-paper:where([data-vg-core]) {
+body[data-design-language]:where([data-design-language='default']) .MuiPopover-paper:where([data-vg-core]) {
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);
 }
@@ -780,7 +780,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .MuiPopover-pa
 }
 
 // Menu and Select both use MenuPopup's paper and share the overlay skin.
-body[data-design-language]:where([data-design-language='shadcn']) .MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
+body[data-design-language]:where([data-design-language='default']) .MuiPopover-paper[data-slot="menu-paper"]:where([data-vg-core]) {
   background-color: var(--fn-bg-surface, var(--dl-surface));
   color: var(--fn-fg, var(--dl-fg));
   border: 1px solid var(--vgk-overlay-surfaces-border-color, currentColor);

@@ -90,7 +90,7 @@
   border: 0;
 }
 
-body[data-design-language='shadcn'] {
+body[data-design-language='default'] {
   :is(.status-icon, .value-container) > [data-slot='icon'][data-icon='check'] {
     color: var(--s500, var(--dl-ok-fg));
   }

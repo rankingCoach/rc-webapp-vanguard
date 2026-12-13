@@ -55,8 +55,8 @@ export const HostlessAgentFade: Story = {
   play: ({ canvasElement }) => {
     const fade = canvasElement.querySelector(`.${styles.fadeRoot}`)!;
     const paint = readPresetStyles(() => getComputedStyle(fade, '::after').backgroundImage);
-    expect(paint.shadcnLight).toContain('linear-gradient(');
-    expect(paint.shadcnDark).toContain('linear-gradient(');
-    expect(paint.shadcnLight).not.toBe(paint.shadcnDark);
+    expect(paint.defaultLookLight).toContain('linear-gradient(');
+    expect(paint.defaultLookDark).toContain('linear-gradient(');
+    expect(paint.defaultLookLight).not.toBe(paint.defaultLookDark);
   },
 };

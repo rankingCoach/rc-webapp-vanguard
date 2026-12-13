@@ -46,7 +46,7 @@ export const HostlessArrow: Story = {
       edge: getComputedStyle(arrow).borderBottomColor,
       shadow: getComputedStyle(arrow).filter,
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect.soft(styles[scheme].tip).toBe(styles[scheme].fill);
       expect.soft(styles[scheme].edge).toBe('rgba(0, 0, 0, 0)');
       expect(styles[scheme].shadow).toContain('drop-shadow(');
@@ -70,15 +70,15 @@ export const HostlessDescriptionInk: Story = {
     const description = within(popup).getByText(/^Account details$/);
     const readInk = () => [title, description].map((element) => getComputedStyle(element).color);
     const ink = readPresetStyles(readInk);
-    expect.soft(ink.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
-    expect.soft(ink.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
+    expect.soft(ink.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
+    expect.soft(ink.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
 
     const hostInk = 'rgb(65, 77, 89)';
     popup.style.setProperty('--fn-fg', hostInk);
     try {
       const brand = readPresetStyles(readInk);
-      expect.soft(brand.shadcnLight).toEqual([hostInk, hostInk]);
-      expect(brand.shadcnDark).toEqual([hostInk, hostInk]);
+      expect.soft(brand.defaultLookLight).toEqual([hostInk, hostInk]);
+      expect(brand.defaultLookDark).toEqual([hostInk, hostInk]);
     } finally {
       popup.style.removeProperty('--fn-fg');
     }

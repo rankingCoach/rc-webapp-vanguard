@@ -19,7 +19,7 @@ export const Hostless: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       restoreTheme();
       if (previousLook === null) document.body.removeAttribute('data-design-language');
@@ -70,7 +70,7 @@ export const Hostless: Story = {
         ink: probe(type),
       }));
     const styles = readPresetStyles(() => ({ got: read(), want: want() }));
-    for (const look of [styles.shadcnLight, styles.shadcnDark]) {
+    for (const look of [styles.defaultLookLight, styles.defaultLookDark]) {
       expect.soft(look.got.map(({ shadow, ...rest }) => rest)).toEqual(look.want);
       for (const { shadow } of look.got) expect.soft(shadow).toBe('none');
     }
@@ -87,7 +87,7 @@ export const Hostless: Story = {
     }
     try {
       const restored = readPresetStyles(() => ({ got: read(), want: want(true) }));
-      for (const look of [restored.shadcnLight, restored.shadcnDark]) {
+      for (const look of [restored.defaultLookLight, restored.defaultLookDark]) {
         expect.soft(look.got.map(({ shadow, ...rest }) => rest)).toEqual(look.want);
         for (const { shadow } of look.got) expect.soft(shadow).not.toBe('none');
       }
@@ -111,12 +111,12 @@ export const Hostless: Story = {
       }
     };
     const hostless = readPresetStyles(cases);
-    check(hostless.shadcnLight);
-    check(hostless.shadcnDark);
+    check(hostless.defaultLookLight);
+    check(hostless.defaultLookDark);
     for (const { type, icon } of icons) icon.parentElement!.style.setProperty(ICON_HOST_TOKENS[type], '#123456');
     const hosted = readPresetStyles(readIcons);
     const expectedInk = types.map(() => 'rgb(18, 52, 86)');
-    check({ got: hosted.shadcnLight, expectedInk });
-    check({ got: hosted.shadcnDark, expectedInk });
+    check({ got: hosted.defaultLookLight, expectedInk });
+    check({ got: hosted.defaultLookDark, expectedInk });
   },
 };

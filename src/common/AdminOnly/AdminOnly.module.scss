@@ -32,7 +32,7 @@
   cursor: help;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .container {
     --admin-only-host-ink: var(--w900);
     background: rc_transparent(--w500, 0.06, var(--dl-warn-soft-base));

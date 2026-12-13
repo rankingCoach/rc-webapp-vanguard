@@ -30,7 +30,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .summary-figure {
+body[data-design-language]:where([data-design-language='default']) .summary-figure {
   .label :global(.rc-text) {
     color: var(--fn-fg-light, var(--dl-fg-muted)) !important;
   }

@@ -97,7 +97,7 @@ export const HostlessGridPaint: Story = {
     const rest = readPresetStyles(read);
     await userEvent.hover(tile);
     const hover = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(rest[scheme].fill).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].intro).not.toBe('0px');
       expect(rest[scheme].footer).not.toBe('0px');
@@ -106,7 +106,7 @@ export const HostlessGridPaint: Story = {
       expect(rest[scheme].title).toBe(rest[scheme].tileInk);
       expect(hover[scheme].tileInk).not.toBe(rest[scheme].tileInk);
     }
-    expect(rest.shadcnLight.fill).not.toBe(rest.shadcnDark.fill);
+    expect(rest.defaultLookLight.fill).not.toBe(rest.defaultLookDark.fill);
   },
 };
 
@@ -116,7 +116,7 @@ export const HostlessEmptyPaint: Story = {
   play: ({ canvasElement }) => {
     const disc = canvasElement.querySelector(`.${styles.stateIcon}`)!;
     const looks = readPresetStyles(() => getComputedStyle(disc).backgroundColor);
-    expect(looks.shadcnLight).not.toBe('rgba(0, 0, 0, 0)');
-    expect(looks.shadcnDark).not.toBe('rgba(0, 0, 0, 0)');
+    expect(looks.defaultLookLight).not.toBe('rgba(0, 0, 0, 0)');
+    expect(looks.defaultLookDark).not.toBe('rgba(0, 0, 0, 0)');
   },
 };

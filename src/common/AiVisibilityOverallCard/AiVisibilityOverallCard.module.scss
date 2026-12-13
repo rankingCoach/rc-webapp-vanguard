@@ -144,7 +144,7 @@
   align-self: flex-start;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .ai-visibility-overall-card {
     --overall-score-ink: light-dark(var(--fn-bg, var(--dl-background)), var(--fn-fg-on-dark, var(--dl-fg)));
     color: var(--overall-score-ink);

@@ -306,7 +306,7 @@ Typographic scale sizes and fluid rules
   }
 }
 
-#{$design-language-selector}[data-design-language='shadcn'] {
+#{$design-language-selector}[data-design-language='default'] {
   --vanguard-text-translated: var(--dl-ok-fg);
   --vanguard-text-untranslated: var(--dl-err-fg);
   --vanguard-text-skipped-translation: var(--dl-accent);
@@ -314,7 +314,7 @@ Typographic scale sizes and fluid rules
   --vanguard-text-see-more-background: var(--dl-background);
 }
 
-:where(#{$design-language-selector}[data-design-language='shadcn']) {
+:where(#{$design-language-selector}[data-design-language='default']) {
   .rc-text {
     --vanguard-text-foreground: var(--dl-fg);
     --vanguard-text-muted: var(--dl-fg-muted);

@@ -28,14 +28,14 @@ export const PulseAndOptOut: Story = {
     expect(styles.designLanguageLight).toEqual({ pulse: 'none', still: 'none' });
     expect(styles.designLanguageDark).toEqual({ pulse: 'none', still: 'none' });
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       if (motion) expect(styles[scheme].pulse).toBe('none');
       else expect(styles[scheme].pulse).toContain('vanguard-skeleton-pulse');
       expect(styles[scheme].still).toBe('none');
     }
 
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     try {
       await waitFor(() => {
         expect(getComputedStyle(shimmer).backgroundImage).toBe('none');

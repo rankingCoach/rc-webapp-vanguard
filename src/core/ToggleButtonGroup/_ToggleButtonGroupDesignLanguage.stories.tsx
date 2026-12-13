@@ -74,8 +74,8 @@ export const HostlessDefaultFootprint: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: original,
       designLanguageDark: original,
-      shadcnLight: [['36px', '20px', 'oklch(0.97 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
-      shadcnDark: [['36px', '20px', 'oklch(0.269 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
+      defaultLookLight: [['36px', '20px', 'oklch(0.97 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
+      defaultLookDark: [['36px', '20px', 'oklch(0.269 0 0)'], ['36px', '20px', 'rgba(0, 0, 0, 0)']],
     });
   },
 };

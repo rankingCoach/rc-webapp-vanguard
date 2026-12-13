@@ -53,7 +53,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .side-animation {
+body[data-design-language]:where([data-design-language='default']) .side-animation {
   .badgeText {
     background: var(--fn-bg, var(--dl-surface));
   }

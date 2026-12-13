@@ -57,14 +57,14 @@ export const CardTitleTypography: StoryObj<typeof DashboardCard> = {
       ['16px', '28px', '400', null],
       ['16px', '28px', '500', null],
     ];
-    const shadcn = [
+    const defaultLook = [
       ['16px', '16px', '600', 'rgb(18, 52, 86)'],
       ['16px', '16px', '600', null],
       ['16px', '16px', '500', null],
     ];
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
-      shadcnLight: shadcn, shadcnDark: shadcn,
+      defaultLookLight: defaultLook, defaultLookDark: defaultLook,
     });
   },
 };

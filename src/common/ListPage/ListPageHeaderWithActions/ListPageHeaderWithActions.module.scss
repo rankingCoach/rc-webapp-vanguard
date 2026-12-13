@@ -86,7 +86,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .container.line {
     border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
   }

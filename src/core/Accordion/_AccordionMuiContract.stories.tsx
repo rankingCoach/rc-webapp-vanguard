@@ -250,7 +250,7 @@ export const HostlessAccordionDivider: Story = {
   play: ({ canvasElement }) => {
     const { root } = parts(canvasElement);
     const paint = readPresetStyles(() => getComputedStyle(root, '::before').backgroundColor);
-    expect(paint.shadcnLight).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.145 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.145 0 0)');
   },
 };

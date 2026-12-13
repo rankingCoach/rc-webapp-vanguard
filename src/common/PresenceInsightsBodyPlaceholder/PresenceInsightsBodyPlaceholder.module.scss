@@ -11,7 +11,7 @@
   border-bottom-right-radius: $x1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .bodyPlaceholder {
+body[data-design-language]:where([data-design-language='default']) .bodyPlaceholder {
   background: var(--fn-bg, var(--dl-background));
 }
 

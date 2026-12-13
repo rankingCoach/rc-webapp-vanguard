@@ -75,7 +75,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .container {
     color: var(--fn-fg-on-dark, light-dark(var(--dl-fg), var(--dl-background)));
   }

@@ -50,9 +50,9 @@ export const HostlessPinPaint: Story = {
       labelInk: getComputedStyle(label).color,
       legendFill: getComputedStyle(legendItem).backgroundColor,
     }));
-    expect(paints.shadcnLight.legendFill).toBe('oklch(1 0 0)');
-    expect(paints.shadcnDark.legendFill).toBe('oklch(0.205 0 0)');
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    expect(paints.defaultLookLight.legendFill).toBe('oklch(1 0 0)');
+    expect(paints.defaultLookDark.legendFill).toBe('oklch(0.205 0 0)');
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(paints[scheme].grown).not.toBe('0px');
       expect(paints[scheme].regular).not.toBe('0px');
       expect(paints[scheme].label).not.toBe('rgba(0, 0, 0, 0)');

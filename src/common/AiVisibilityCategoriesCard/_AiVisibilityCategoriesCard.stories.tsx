@@ -18,7 +18,7 @@ export const HostlessCategoryCard: Story = {
   play: ({ canvasElement }) => {
     const card = canvasElement.querySelector(`.${styles.card}`)!;
     const paint = readPresetStyles(() => getComputedStyle(card).backgroundColor);
-    expect(paint.shadcnLight).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.205 0 0)');
   },
 };

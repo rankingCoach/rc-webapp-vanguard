@@ -88,7 +88,7 @@ export const ReadonlyTextarea: Story = {
     const previous = document.body.getAttribute(attribute);
 
     try {
-      for (const look of [null, '', 'shadcn']) {
+      for (const look of [null, '', 'default']) {
         if (look === null) document.body.removeAttribute(attribute);
         else document.body.setAttribute(attribute, look);
         await browserUserEvent.click(textarea);

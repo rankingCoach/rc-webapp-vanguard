@@ -17,7 +17,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .upselling-container {
+body[data-design-language='default'] .upselling-container {
   background: linear-gradient(93.58deg, rc_transparent(--i100, 0.2, var(--dl-tint)) 0%, var(--i100, var(--dl-tint)) 100%);
   border-top: $x0_25 solid rc_transparent(--i500, 0.05, var(--dl-accent));
   border-bottom: $x0_25 solid rc_transparent(--i500, 0.05, var(--dl-accent));

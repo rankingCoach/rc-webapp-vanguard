@@ -90,7 +90,7 @@
   padding-bottom: $x1_5;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .before {
     background: linear-gradient(90deg, var(--fn-bg, var(--dl-surface)) 50.33%, transparent 100%);
   }

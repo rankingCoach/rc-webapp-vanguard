@@ -35,13 +35,13 @@ export const JoinedInkAndEdges: Story = {
       edge: getComputedStyle(active).borderTopColor,
     }));
     expect(styles.designLanguageLight).toEqual(styles.designLanguageDark);
-    expect(styles.shadcnLight).toEqual({
+    expect(styles.defaultLookLight).toEqual({
       active: 'oklch(0.205 0 0)',
       inactive: 'oklch(0.145 0 0)',
       disabled: 'oklch(0.556 0 0)',
       edge: 'oklch(0.922 0 0)',
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       active: 'oklch(0.985 0 0)',
       inactive: 'oklch(0.985 0 0)',
       disabled: 'oklch(0.708 0 0)',
@@ -50,8 +50,8 @@ export const JoinedInkAndEdges: Story = {
 
     await userEvent.hover(inactive.querySelector('svg')!);
     const hoverInk = readPresetStyles(() => getComputedStyle(glyphs()[1]!).fill);
-    expect(hoverInk.shadcnLight).toBe('rgb(18, 52, 86)');
-    expect(hoverInk.shadcnDark).toBe('rgb(18, 52, 86)');
+    expect(hoverInk.defaultLookLight).toBe('rgb(18, 52, 86)');
+    expect(hoverInk.defaultLookDark).toBe('rgb(18, 52, 86)');
   },
 };
 
@@ -80,8 +80,8 @@ export const CompactSegmentedItems: Story = {
     expect(styles.designLanguageLight).toEqual(baseline);
     expect(styles.designLanguageDark).toEqual(baseline);
     const defaults = [['36px', '14px', '20px'], baseline[1]];
-    expect(styles.shadcnLight).toEqual(defaults);
-    expect(styles.shadcnDark).toEqual(defaults);
+    expect(styles.defaultLookLight).toEqual(defaults);
+    expect(styles.defaultLookDark).toEqual(defaults);
   },
 };
 
@@ -122,7 +122,7 @@ export const SegmentedVariantDebtPaint: Story = {
       };
     });
 
-    expect({ light: paint.shadcnLight, dark: paint.shadcnDark }).toEqual({
+    expect({ light: paint.defaultLookLight, dark: paint.defaultLookDark }).toEqual({
       light: {
         focus: ['2px', 'solid', true],
         available: 'oklch(0.145 0 0)',
@@ -168,12 +168,12 @@ export const OutlineStatePaint: Story = {
         pressed: end.backgroundColor,
       };
     });
-    expect.soft(computed.shadcnLight).toEqual({
+    expect.soft(computed.defaultLookLight).toEqual({
       corners: ['8px', '0px', '0px', '8px'], shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
       edge: 'oklch(0.922 0 0)', invalid: 'oklch(0.577 0.245 27.325)', disabled: ['0.5', '0.5'],
       pressed: 'oklch(0.97 0 0)',
     });
-    expect.soft(computed.shadcnDark).toEqual({
+    expect.soft(computed.defaultLookDark).toEqual({
       corners: ['8px', '0px', '0px', '8px'], shadow: 'rgba(0, 0, 0, 0.05) 0px 1px 2px 0px',
       edge: 'oklch(1 0 0 / 0.15)', invalid: 'oklch(0.704 0.191 22.216)', disabled: ['0.5', '0.5'],
       pressed: 'oklch(0.269 0 0)',
@@ -181,8 +181,8 @@ export const OutlineStatePaint: Story = {
 
     await userEvent.hover(plain);
     const hover = readPresetStyles(() => getComputedStyle(plain).backgroundColor);
-    expect.soft(hover.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect.soft(hover.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect.soft(hover.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect.soft(hover.defaultLookDark).toBe('oklch(0.269 0 0)');
     await userEvent.unhover(plain);
     await userEvent.tab();
     expect(plain).toHaveFocus();
@@ -190,8 +190,8 @@ export const OutlineStatePaint: Story = {
       const css = getComputedStyle(plain);
       return [css.borderTopColor, css.boxShadow, css.outlineStyle];
     });
-    expect.soft(focus.shadcnLight).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
-    expect.soft(focus.shadcnDark).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
+    expect.soft(focus.defaultLookLight).toEqual(['oklch(0.708 0 0)', 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
+    expect.soft(focus.defaultLookDark).toEqual(['oklch(0.556 0 0)', 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', 'solid']);
 
     await userEvent.keyboard('[ArrowRight]');
     expect(invalid).toHaveFocus();
@@ -200,8 +200,8 @@ export const OutlineStatePaint: Story = {
       const css = getComputedStyle(invalid);
       return [css.borderTopColor, css.boxShadow, css.outlineStyle];
     });
-    expect.soft(invalidFocus.shadcnLight).toEqual(['oklch(0.577 0.245 27.325)', 'oklch(0.577 0.245 27.325 / 0.2) 0px 0px 0px 3px', 'solid']);
-    expect.soft(invalidFocus.shadcnDark).toEqual(['oklch(0.704 0.191 22.216)', 'oklch(0.704 0.191 22.216 / 0.4) 0px 0px 0px 3px', 'solid']);
+    expect.soft(invalidFocus.defaultLookLight).toEqual(['oklch(0.577 0.245 27.325)', 'oklch(0.577 0.245 27.325 / 0.2) 0px 0px 0px 3px', 'solid']);
+    expect.soft(invalidFocus.defaultLookDark).toEqual(['oklch(0.704 0.191 22.216)', 'oklch(0.704 0.191 22.216 / 0.4) 0px 0px 0px 3px', 'solid']);
 
     group.style.setProperty('--fn-brd-gl', 'rgb(81, 92, 103)');
     group.style.setProperty('--buttons-border-radius', '11px');
@@ -213,8 +213,8 @@ export const OutlineStatePaint: Story = {
         return [css.borderTopColor, css.borderTopLeftRadius, css.backgroundColor];
       });
       const expected = ['rgb(81, 92, 103)', '11px', 'rgb(128, 139, 150)'];
-      expect.soft(brand.shadcnLight).toEqual(expected);
-      expect(brand.shadcnDark).toEqual(expected);
+      expect.soft(brand.defaultLookLight).toEqual(expected);
+      expect(brand.defaultLookDark).toEqual(expected);
     } finally {
       group.style.removeProperty('--fn-brd-gl');
       group.style.removeProperty('--buttons-border-radius');
@@ -247,11 +247,11 @@ export const SegmentedInvalidAndDisabled: Story = {
         pressed: selected.backgroundImage,
       };
     });
-    expect.soft(paint.shadcnLight).toEqual({
+    expect.soft(paint.defaultLookLight).toEqual({
       ring: ['oklch(0.577 0.245 27.325 / 0.2) 0px 0px 0px 3px', 'solid'],
       disabled: ['0.5', '0.5'], pressed: 'linear-gradient(oklch(0.97 0 0), oklch(0.97 0 0)), none',
     });
-    expect(paint.shadcnDark).toEqual({
+    expect(paint.defaultLookDark).toEqual({
       ring: ['oklch(0.704 0.191 22.216 / 0.4) 0px 0px 0px 3px', 'solid'],
       disabled: ['0.5', '0.5'], pressed: 'linear-gradient(oklch(0.269 0 0), oklch(0.269 0 0)), none',
     });

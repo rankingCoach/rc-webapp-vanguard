@@ -48,7 +48,7 @@ export const TogglerTrackDebtPaint: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -71,7 +71,7 @@ export const TogglerTrackDebtPaint: Story = {
     const canvas = within(canvasElement);
     const tracks = ['rounded-track', 'square-track', 'branded-track', 'branded-fallback'].map((id) => canvas.getByTestId(id));
     const paint = readPresetStyles(() => tracks.map((track) => getComputedStyle(track).backgroundColor));
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([
       ['oklch(0.97 0 0)', 'oklch(0.97 0 0)', 'rgb(18, 52, 86)', 'rgb(52, 86, 120)'],
       ['oklch(0.269 0 0)', 'oklch(0.269 0 0)', 'rgb(18, 52, 86)', 'rgb(52, 86, 120)'],
     ]);

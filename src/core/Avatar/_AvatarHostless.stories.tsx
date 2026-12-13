@@ -23,19 +23,19 @@ export const OutlineAndNotification: Story = {
     const dot = within(regular).getByTestId('avatar-notifications-test-id');
     const border = (avatar: HTMLElement) => getComputedStyle(avatar).borderTopColor;
     const rest = readPresetStyles(() => [border(regular), getComputedStyle(dot).backgroundColor]);
-    expect.soft(rest.shadcnLight).toEqual(['oklch(0.922 0 0)', 'oklch(0.577 0.245 27.325)']);
-    expect.soft(rest.shadcnDark).toEqual(['oklch(1 0 0 / 0.1)', 'oklch(0.704 0.191 22.216)']);
+    expect.soft(rest.defaultLookLight).toEqual(['oklch(0.922 0 0)', 'oklch(0.577 0.245 27.325)']);
+    expect.soft(rest.defaultLookDark).toEqual(['oklch(1 0 0 / 0.1)', 'oklch(0.704 0.191 22.216)']);
     const widths = readPresetStyles(() => getComputedStyle(regular).borderTopWidth);
-    expect.soft(widths.shadcnLight).toBe('1px');
-    expect.soft(widths.shadcnDark).toBe('1px');
+    expect.soft(widths.defaultLookLight).toBe('1px');
+    expect.soft(widths.defaultLookDark).toBe('1px');
     await userEvent.hover(regular);
     const interactive = readPresetStyles(() => border(regular));
-    expect.soft(interactive.shadcnLight).toBe('oklch(0.205 0 0)');
-    expect.soft(interactive.shadcnDark).toBe('oklch(0.922 0 0)');
+    expect.soft(interactive.defaultLookLight).toBe('oklch(0.205 0 0)');
+    expect.soft(interactive.defaultLookDark).toBe('oklch(0.922 0 0)');
     await userEvent.hover(fixed);
     const staticHover = readPresetStyles(() => border(fixed));
-    expect(staticHover.shadcnLight).toBe(rest.shadcnLight[0]);
-    expect(staticHover.shadcnDark).toBe(rest.shadcnDark[0]);
+    expect(staticHover.defaultLookLight).toBe(rest.defaultLookLight[0]);
+    expect(staticHover.defaultLookDark).toBe(rest.defaultLookDark[0]);
   },
 };
 
@@ -43,7 +43,7 @@ export const HostlessInitialsInk: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -60,14 +60,14 @@ export const HostlessInitialsInk: Story = {
     const initials = within(canvasElement).getByText('RC');
     const reference = within(canvasElement).getByTestId('ink-reference');
     const ink = readPresetStyles(() => [getComputedStyle(initials).color, getComputedStyle(reference).color]);
-    for (const [actual, expected] of [ink.shadcnLight, ink.shadcnDark]) expect(actual).toBe(expected);
+    for (const [actual, expected] of [ink.defaultLookLight, ink.defaultLookDark]) expect(actual).toBe(expected);
 
     const avatar = within(canvasElement).getByTestId('avatar-name-test-id');
     avatar.style.setProperty('--vgk-avatar-initials-ink', 'var(--dl-fg)');
     try {
       const restored = readPresetStyles(() => getComputedStyle(initials).color);
-      expect(restored.shadcnLight).toBe('oklch(0.145 0 0)');
-      expect(restored.shadcnDark).toBe('oklch(0.985 0 0)');
+      expect(restored.defaultLookLight).toBe('oklch(0.145 0 0)');
+      expect(restored.defaultLookDark).toBe('oklch(0.985 0 0)');
     } finally {
       avatar.style.removeProperty('--vgk-avatar-initials-ink');
     }
@@ -76,8 +76,8 @@ export const HostlessInitialsInk: Story = {
     host.style.setProperty('--n000', '#123456');
     try {
       const hosted = readPresetStyles(() => getComputedStyle(initials).color);
-      expect(hosted.shadcnLight).toBe('rgb(18, 52, 86)');
-      expect(hosted.shadcnDark).toBe('rgb(18, 52, 86)');
+      expect(hosted.defaultLookLight).toBe('rgb(18, 52, 86)');
+      expect(hosted.defaultLookDark).toBe('rgb(18, 52, 86)');
     } finally {
       host.style.removeProperty('--n000');
     }
@@ -88,7 +88,7 @@ export const InitialsBacking: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -105,16 +105,16 @@ export const InitialsBacking: Story = {
     const avatars = within(canvasElement).getAllByTestId('avatar-name-test-id');
     const readFill = () => avatars.map((avatar) => getComputedStyle(avatar).backgroundColor);
     const paint = readPresetStyles(readFill);
-    expect.soft(paint.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
-    expect.soft(paint.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
+    expect.soft(paint.defaultLookLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
+    expect.soft(paint.defaultLookDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
 
     canvasElement.style.setProperty('--s400', 'rgb(81, 92, 103)');
     canvasElement.style.setProperty('--p500', 'rgb(28, 39, 50)');
     try {
       const expected = ['rgb(81, 92, 103)', 'rgb(28, 39, 50)'];
       const brand = readPresetStyles(readFill);
-      expect.soft(brand.shadcnLight).toEqual(expected);
-      expect.soft(brand.shadcnDark).toEqual(expected);
+      expect.soft(brand.defaultLookLight).toEqual(expected);
+      expect.soft(brand.defaultLookDark).toEqual(expected);
       const legacy = () => avatars.map((avatar) => avatar.style.backgroundColor);
       document.body.setAttribute('data-design-language', '');
       await waitFor(() => expect(legacy()).toEqual(['var(--s400)', 'var(--p500)']));

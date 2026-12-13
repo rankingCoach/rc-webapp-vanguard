@@ -260,7 +260,7 @@ export const Classic: Story = {
 };
 
 export const DefaultLookKeepsHostFirst: Story = {
-  beforeEach: withLook('shadcn'),
+  beforeEach: withLook('default'),
   render,
   play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula, false),
 };

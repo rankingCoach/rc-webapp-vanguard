@@ -6,7 +6,7 @@ const meta = { title: 'Vanguard/DatePicker/Default Look', component: DatePicker 
 export default meta;
 type Story = StoryObj<typeof DatePicker>;
 
-const setLook = (look: '' | 'shadcn') => () => {
+const setLook = (look: '' | 'default') => () => {
   const previous = document.body.getAttribute('data-design-language');
   document.body.setAttribute('data-design-language', look);
   return () => {
@@ -18,7 +18,7 @@ const setLook = (look: '' | 'shadcn') => () => {
 export const DarkPopup: Story = {
   args: { locale: 'en_US', value: new Date(2024, 2, 15).getTime() },
   globals: { theme: 'dark' },
-  beforeEach: setLook('shadcn'),
+  beforeEach: setLook('default'),
   render: (props) => (
     <>
       <DatePicker {...props} />

@@ -59,7 +59,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .statsCard {
     background: linear-gradient(
       158deg,

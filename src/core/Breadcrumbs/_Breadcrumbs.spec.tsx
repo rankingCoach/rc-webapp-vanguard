@@ -58,7 +58,7 @@ describe('default separator and hydration', () => {
     const onRecoverableError = vi.fn();
     const log = vi.spyOn(console, 'error');
     let root: ReturnType<typeof hydrateRoot> | undefined;
-    document.body.setAttribute(attribute, 'shadcn');
+    document.body.setAttribute(attribute, 'default');
     try {
       container.innerHTML = renderToString(trail);
       expect(firstSeparator(container)).toHaveTextContent('/');

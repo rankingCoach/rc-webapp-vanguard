@@ -30,8 +30,8 @@ export const CanvasAndTransparency: Story = {
         selected: square.boxShadow !== 'none',
       };
     });
-    expect.soft(paint.shadcnLight).toEqual({ canvasOutline: '1px', frameFill: 'oklch(1 0 0)', checkerboard: true, selected: true });
-    expect(paint.shadcnDark).toEqual({ canvasOutline: '1px', frameFill: 'oklch(0.205 0 0)', checkerboard: true, selected: true });
+    expect.soft(paint.defaultLookLight).toEqual({ canvasOutline: '1px', frameFill: 'oklch(1 0 0)', checkerboard: true, selected: true });
+    expect(paint.defaultLookDark).toEqual({ canvasOutline: '1px', frameFill: 'oklch(0.205 0 0)', checkerboard: true, selected: true });
   },
 };
 
@@ -67,7 +67,7 @@ export const HostlessCropHintInk: Story = {
     const crop = await canvas.findByTestId('businessLogoCropStage');
     const hint = within(crop).getByText('Drag to reposition');
     const ink = readPresetStyles(() => getComputedStyle(hint).color);
-    expect(ink.shadcnLight).toBe('oklch(1 0 0)');
-    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+    expect(ink.defaultLookLight).toBe('oklch(1 0 0)');
+    expect(ink.defaultLookDark).toBe('oklch(0.985 0 0)');
   },
 };

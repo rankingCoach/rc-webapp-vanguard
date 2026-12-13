@@ -71,7 +71,7 @@ export const LegacyOnDefault = {
   render: () => fixture('default', 'legacy'),
   play: ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+    expect(document.body).toHaveAttribute('data-design-language', 'default');
     expect(canvasElement.querySelector('[data-vg-table-rendering]')).toBeNull();
     expect(canvas.queryByText('Invoices')).not.toBeInTheDocument();
     expect(canvas.queryByRole('button', { name: 'Filter' })).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ export const LegacyOnDefault = {
         return { position, backgroundColor };
       }),
     }));
-    for (const { header, row, sticky } of [paints.shadcnLight, paints.shadcnDark]) {
+    for (const { header, row, sticky } of [paints.defaultLookLight, paints.defaultLookDark]) {
       expect.soft(header).toBe('2px');
       expect.soft(row).toBe('1px');
       for (const { position, backgroundColor } of sticky) {
@@ -184,7 +184,7 @@ export const ModernDarkSelection = {
     const tint = document.body.style.getPropertyValue('--dl-tint');
     document.body.style.setProperty('--dl-tint', 'rgb(240 240 240 / 10%)');
     try {
-      const hostless = readPresetStyles(read).shadcnDark;
+      const hostless = readPresetStyles(read).defaultLookDark;
       expect.soft(hostless.selected).not.toBe(hostless.normal);
       expect.soft(hostless.pinned).toBe(hostless.normal);
       expect.soft(hostless.layer).toContain(hostless.selected);
@@ -236,7 +236,7 @@ export const HostlessDarkRowContrast = {
       pinnedHover: contrast(cell('Hover'), cell('Unselected')),
     });
 
-    const { shadcnDark: dark, shadcnLight: light } = readPresetStyles(read);
+    const { defaultLookDark: dark, defaultLookLight: light } = readPresetStyles(read);
     expect.soft(light.selected).toBeCloseTo(1.09, 2);
     expect.soft(light.hover).toBeCloseTo(1.044, 2);
     expect.soft(dark.selected).toBeGreaterThanOrEqual(1.30);
@@ -250,11 +250,11 @@ export const HostlessDarkRowContrast = {
     canvasElement.style.setProperty('--fn-bg-surface', '#18212f');
     try {
       expected.style.backgroundColor = 'var(--dl-tint)';
-      const selected = readPresetStyles(() => contrast(cell('Selected content'), expected)).shadcnDark;
+      const selected = readPresetStyles(() => contrast(cell('Selected content'), expected)).defaultLookDark;
       expect.soft(selected).toBeCloseTo(1, 3);
 
       expected.style.backgroundColor = 'color-mix(in srgb, var(--dl-tint) 50%, var(--fn-bg-surface))';
-      const hover = readPresetStyles(() => contrast(cell('Hover content'), expected)).shadcnDark;
+      const hover = readPresetStyles(() => contrast(cell('Hover content'), expected)).defaultLookDark;
       expect.soft(hover).toBeCloseTo(1, 3);
     } finally {
       canvasElement.style.removeProperty('--fn-bg-surface');
@@ -307,8 +307,8 @@ export const NestedLegacyTypography = {
       },
     });
     const classic = read();
-    const { designLanguageLight, shadcnLight } = readPresetStyles(read);
-    for (const { nested, standalone } of [classic, designLanguageLight, shadcnLight]) {
+    const { designLanguageLight, defaultLookLight } = readPresetStyles(read);
+    for (const { nested, standalone } of [classic, designLanguageLight, defaultLookLight]) {
       expect.soft(nested).toEqual(standalone);
     }
     const peer = (await canvas.findByText('Modern peer')).closest('td')!;

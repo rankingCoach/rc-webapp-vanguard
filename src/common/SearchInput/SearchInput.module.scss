@@ -123,7 +123,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .search-input {
     box-sizing: border-box;
     height: 36px;

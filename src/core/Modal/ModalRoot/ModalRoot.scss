@@ -399,7 +399,7 @@
 
 // Default look without a host theme (hostless, 5.0): every host read above, host variable first, the role as fallback.
 // Scoped to the default look, so classic and the design-language look keep reading the host only.
-#{$design-language-selector}[data-design-language='shadcn'] {
+#{$design-language-selector}[data-design-language='default'] {
   .modal-stack-tabs {
     background: var(--fn-bg-var, var(--dl-surface-variant));
 

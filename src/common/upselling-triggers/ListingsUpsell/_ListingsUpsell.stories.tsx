@@ -103,7 +103,7 @@ export const DashboardCardHostlessGradient: Story = {
     };
     const observed = readPresetStyles(() => cards.map(paint));
     const branded = expected('#e5e9f1', '#125abc');
-    expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+    expect([observed.defaultLookLight, observed.defaultLookDark]).toEqual([
       [expected('oklch(1 0 0)', '#00ace7'), branded],
       [expected('oklch(0.205 0 0)', '#34dfdf'), branded],
     ]);

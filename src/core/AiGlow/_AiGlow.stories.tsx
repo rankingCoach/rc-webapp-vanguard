@@ -70,9 +70,9 @@ export const HostlessGlowPaint: Story = {
       fill: getComputedStyle(glow).backgroundColor,
       stroke: getComputedStyle(child).boxShadow,
     }));
-    expect(paint.shadcnLight.fill).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark.fill).toBe('oklch(0.145 0 0)');
-    expect(paint.shadcnLight.stroke).not.toBe('none');
-    expect(paint.shadcnDark.stroke).not.toBe('none');
+    expect(paint.defaultLookLight.fill).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark.fill).toBe('oklch(0.145 0 0)');
+    expect(paint.defaultLookLight.stroke).not.toBe('none');
+    expect(paint.defaultLookDark.stroke).not.toBe('none');
   },
 };

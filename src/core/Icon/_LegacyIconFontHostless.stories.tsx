@@ -19,7 +19,7 @@ export const FontFallback: StoryObj = {
     const icon = canvas.getByTestId('legacy-icon');
     const fallback = canvas.getByTestId('fallback');
     const paint = readPresetStyles(() => getComputedStyle(icon).fontFamily === getComputedStyle(fallback).fontFamily);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

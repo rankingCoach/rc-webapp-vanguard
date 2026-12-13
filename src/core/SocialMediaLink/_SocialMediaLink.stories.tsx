@@ -38,8 +38,8 @@ export const HostlessHover: Story = {
     await userEvent.hover(link);
     await waitFor(() => expect(getComputedStyle(link, "::before").opacity).toBe("1"));
     const fill = readPresetStyles(() => getComputedStyle(link, "::before").backgroundColor);
-    expect.soft(fill.shadcnLight).toBe("oklch(0.97 0 0)");
-    expect(fill.shadcnDark).toBe("oklch(0.269 0 0)");
+    expect.soft(fill.defaultLookLight).toBe("oklch(0.97 0 0)");
+    expect(fill.defaultLookDark).toBe("oklch(0.269 0 0)");
   },
 };
 

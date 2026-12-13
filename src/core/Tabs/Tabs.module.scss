@@ -139,7 +139,7 @@ $indicator-easing: cubic-bezier(0.65, 0, 0.35, 1);
   --shadow-x: -1;
 }
 
-body[data-design-language='shadcn'] .scroll-shadow {
+body[data-design-language='default'] .scroll-shadow {
   box-shadow:
     calc(var(--shadow-x) * #{$x0_25}) 0 $x0_5 0 rc_transparent(--fn-shadow, 0.08, var(--dl-overlay-color)),
     calc(var(--shadow-x) * #{$x1}) 0 $x2 $x0_5 rc_transparent(--fn-shadow, 0.05, var(--dl-overlay-color));
@@ -167,7 +167,7 @@ body[data-design-language='shadcn'] .scroll-shadow {
   opacity: 0;
 }
 
-:where(body[data-design-language='shadcn']) .tabs-container:where(:not(.floating)) {
+:where(body[data-design-language='default']) .tabs-container:where(:not(.floating)) {
   --vanguard-tabs-bar-min-height: var(--vgk-tabs-non-floating-min-height, 48px);
   min-height: var(--vanguard-tabs-bar-min-height);
 
@@ -223,7 +223,7 @@ body[data-design-language='shadcn'] .scroll-shadow {
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   .tabs-container {
     overflow: visible;
   }

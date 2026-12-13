@@ -367,8 +367,8 @@ export const HostlessDirectoryFilterCount: Story = {
     } finally {
       button.style.color = previousColor;
     }
-    expect(ink.shadcnLight).toBe('oklch(0.145 0 0)');
-    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+    expect(ink.defaultLookLight).toBe('oklch(0.145 0 0)');
+    expect(ink.defaultLookDark).toBe('oklch(0.985 0 0)');
   },
 };
 

@@ -319,8 +319,8 @@ const readHoverFill = async (target: HTMLElement) => {
 };
 
 const readDefaultHoverFill = async (target: HTMLElement) => {
-  const { shadcnLight, shadcnDark } = await readHoverFill(target);
-  return [shadcnLight, shadcnDark];
+  const { defaultLookLight, defaultLookDark } = await readHoverFill(target);
+  return [defaultLookLight, defaultLookDark];
 };
 
 // Compiled declarations from the rc-webapp ColorSchemeToggle.module.scss:39–48 (dc66f0bf00b).
@@ -440,8 +440,8 @@ export const SelectedPaintUsesLegacySpecificity: Story = {
               const { backgroundColor, color } = getComputedStyle(target);
               return [backgroundColor, color];
             };
-            const { shadcnLight, shadcnDark } = readPresetStyles(read);
-            expect.soft([shadcnLight, shadcnDark]).toEqual([expected, expected]);
+            const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+            expect.soft([defaultLookLight, defaultLookDark]).toEqual([expected, expected]);
           }
         }
       }

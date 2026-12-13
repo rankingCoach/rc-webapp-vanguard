@@ -26,8 +26,8 @@ export const FilledChipInk: Story = {
     const plain = canvas.getByText('Scheduled');
     const custom = canvas.getByText('Branded');
     const styles = readPresetStyles(() => [getComputedStyle(plain).color, getComputedStyle(custom).color]);
-    expect.soft(styles.shadcnLight).toEqual(['oklch(0.145 0 0)', 'rgb(18, 52, 86)']);
-    expect(styles.shadcnDark).toEqual(['oklch(0.985 0 0)', 'rgb(18, 52, 86)']);
+    expect.soft(styles.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'rgb(18, 52, 86)']);
+    expect(styles.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'rgb(18, 52, 86)']);
   },
 };
 
@@ -70,8 +70,8 @@ export const TagDebtPaint: Story = {
     const hover = readPresetStyles(paint);
 
     expect({
-      light: { rest: rest.shadcnLight, hover: hover.shadcnLight },
-      dark: { rest: rest.shadcnDark, hover: hover.shadcnDark },
+      light: { rest: rest.defaultLookLight, hover: hover.defaultLookLight },
+      dark: { rest: rest.defaultLookDark, hover: hover.defaultLookDark },
     }).toEqual({
       light: {
         rest: {
@@ -129,7 +129,7 @@ export const RemovableTagVariantDebtPaint: Story = {
     }));
     const branded = [mixedFill('#123456', 16), mixedFill('#345678', 8)];
 
-    expect({ light: paint.shadcnLight, dark: paint.shadcnDark }).toEqual({
+    expect({ light: paint.defaultLookLight, dark: paint.defaultLookDark }).toEqual({
       light: {
         removable: [mixedFill('oklch(0.556 0 0)', 16), mixedFill('oklch(0.205 0 0)', 8)],
         pills: ['oklch(0.97 0 0)', 'oklch(0.205 0 0)'],

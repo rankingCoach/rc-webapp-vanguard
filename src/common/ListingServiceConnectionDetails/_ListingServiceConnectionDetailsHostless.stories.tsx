@@ -23,7 +23,7 @@ export const ListingBorder: StoryObj = {
     const target = canvasElement.querySelector(`.${styles.listingContainer}`)!;
     const role = canvas.getByTestId('role');
     const paint = readPresetStyles(() => getComputedStyle(target).borderTopStyle === 'solid' && getComputedStyle(target).borderTopColor === getComputedStyle(role).borderTopColor);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

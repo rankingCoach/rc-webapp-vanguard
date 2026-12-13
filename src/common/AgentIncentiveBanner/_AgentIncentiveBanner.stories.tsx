@@ -77,7 +77,7 @@ export const HostlessBannerTitle: Story = {
   play: ({ canvasElement, args }) => {
     const title = within(canvasElement).getByText(args.title);
     const ink = readPresetStyles(() => getComputedStyle(title).color);
-    expect(ink.shadcnLight).toBe('oklch(1 0 0)');
-    expect(ink.shadcnDark).toBe('oklch(0.985 0 0)');
+    expect(ink.defaultLookLight).toBe('oklch(1 0 0)');
+    expect(ink.defaultLookDark).toBe('oklch(0.985 0 0)');
   },
 };

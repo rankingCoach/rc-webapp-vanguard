@@ -77,6 +77,6 @@
   flex-shrink: 0;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .container {
+body[data-design-language]:where([data-design-language='default']) .container {
   background: var(--fn-bg-surface, var(--dl-surface));
 }

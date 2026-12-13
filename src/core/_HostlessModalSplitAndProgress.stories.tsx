@@ -55,7 +55,7 @@ export const DefaultsAndHostOverrides: Story = {
     const role = (part: string) => getComputedStyle(canvasElement.querySelector(`[data-role="${part}"]`)!).backgroundColor;
 
     try {
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       for (const scheme of ['light', 'dark']) {
         root.setAttribute('data-color-scheme', scheme);
         await waitFor(() => {

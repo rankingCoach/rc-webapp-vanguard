@@ -49,11 +49,11 @@ export const HostlessUpsellPaint: Story = {
       shadow: getComputedStyle(banner).boxShadow,
       ink: getComputedStyle(message).color,
     }));
-    expect(paint.shadcnLight.fill).toBe('oklch(0.205 0 0)');
-    expect(paint.shadcnLight.ink).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark.fill).toBe('oklch(0.922 0 0)');
-    expect(paint.shadcnDark.ink).toBe('oklch(0.205 0 0)');
-    expect(paint.shadcnLight.shadow).not.toBe('none');
-    expect(paint.shadcnDark.shadow).not.toBe('none');
+    expect(paint.defaultLookLight.fill).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight.ink).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark.fill).toBe('oklch(0.922 0 0)');
+    expect(paint.defaultLookDark.ink).toBe('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight.shadow).not.toBe('none');
+    expect(paint.defaultLookDark.shadow).not.toBe('none');
   },
 };

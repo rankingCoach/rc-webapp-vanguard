@@ -16,7 +16,7 @@ const start = new Date(2026, 3, 10);
 const defaultLookHostless = () => {
   const restoreTheme = withoutStorybookTheme();
   const prior = document.body.getAttribute('data-design-language');
-  document.body.setAttribute('data-design-language', 'shadcn');
+  document.body.setAttribute('data-design-language', 'default');
   return () => {
     if (prior === null) document.body.removeAttribute('data-design-language');
     else document.body.setAttribute('data-design-language', prior);
@@ -49,10 +49,10 @@ export const CompactDesktopCalendar: Story = {
       };
     };
     const styles = readPresetStyles(read);
-    expect(styles.shadcnLight).toEqual({
+    expect(styles.defaultLookLight).toEqual({
       paper: [250, '0px', '1px', '8px', 'oklch(1 0 0)'], calendar: ['12px', '14px', '20px'], day: [32, 32],
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       paper: [250, '0px', '1px', '8px', 'oklch(0.205 0 0)'], calendar: ['12px', '14px', '20px'], day: [32, 32],
     });
     for (const style of [styles.designLanguageLight, styles.designLanguageDark]) {
@@ -121,8 +121,8 @@ export const RestoreLegacyCaptionFont: Story = {
     paper.style.setProperty('--vgk-date-picker-calendar-caption-scale', '16px/24px');
     try {
       const restored = readPresetStyles(read);
-      expect(restored.shadcnLight).toEqual(previous);
-      expect(restored.shadcnDark).toEqual(previous);
+      expect(restored.defaultLookLight).toEqual(previous);
+      expect(restored.defaultLookDark).toEqual(previous);
     } finally {
       paper.style.removeProperty('--text-typeface');
       paper.style.removeProperty('--vgk-date-picker-calendar-caption-scale');

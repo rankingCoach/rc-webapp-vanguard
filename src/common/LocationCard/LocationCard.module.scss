@@ -73,7 +73,7 @@
     }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .white-background { background-color: var(--n000, var(--dl-surface)); }
   .component-container { background-color: var(--n100, var(--dl-surface-variant)); }
 }

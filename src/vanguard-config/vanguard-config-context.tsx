@@ -16,7 +16,7 @@ import { NO_CONFIG, VanguardConfigContext } from './vanguard-config-context-valu
  * The DOM switch between the looks (registry `switch`, generated): element, attribute, and `presence` (null = the
  * attribute's value names the preset; a preset name = the attribute's presence selects it, as the design language's
  * `body[data-design-language]` does, any value incl. the legacy empty one), `absent` (the preset of the absent
- * attribute, presence mode) and `values` (preset → attribute value for the overlay presets, e.g. default → shadcn).
+ * attribute, presence mode) and `values` (preset → attribute value for the overlay presets, e.g. default → default).
  * The token CSS and the provider both read this one value.
  */
 export type VanguardPresetSwitch = {

@@ -105,7 +105,7 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string, look = ''
     const designLanguageColors = dark
       ? [themeColor ? '143, 225, 233' : '53, 140, 255', '147, 161, 255', '52, 223, 223']
       : ['0, 106, 133', '123, 79, 214', '0, 172, 231'];
-    const expected = look === 'shadcn'
+    const expected = look === 'default'
       ? [themeColor ? '185, 0, 0' : '142, 197, 255', '43, 127, 255', '21, 93, 252']
       : designLanguageColors;
     await waitFor(() => {
@@ -125,9 +125,9 @@ const fallbackSeries = (scheme: 'light' | 'dark', themeColor?: string, look = ''
 export const FallbackSeriesLight = fallbackSeries('light');
 export const FallbackSeriesDark = fallbackSeries('dark');
 export const ThemedSeriesDark = fallbackSeries('dark', 'light-dark(#b90000, #8fe1e9)');
-export const ShadcnSeriesLight = fallbackSeries('light', undefined, 'shadcn');
-export const ShadcnSeriesDark = fallbackSeries('dark', undefined, 'shadcn');
-export const ShadcnThemedSeries = fallbackSeries('light', '#b90000', 'shadcn');
+export const ShadcnSeriesLight = fallbackSeries('light', undefined, 'default');
+export const ShadcnSeriesDark = fallbackSeries('dark', undefined, 'default');
+export const ShadcnThemedSeries = fallbackSeries('light', '#b90000', 'default');
 
 export const RepaintsOnSchemeChange: Story = {
   globals: { theme: 'light' },
@@ -172,7 +172,7 @@ const hostlessSeries = (scheme: 'light' | 'dark', resellerFourth?: string): Stor
   globals: { theme: scheme },
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
-    const restoreLook = designLanguage(undefined, scheme, 'shadcn')();
+    const restoreLook = designLanguage(undefined, scheme, 'default')();
     const styles = document.documentElement.style;
     const fourth = '--sc-charts-04';
     const previous = styles.getPropertyValue(fourth);

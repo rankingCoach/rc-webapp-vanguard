@@ -35,8 +35,8 @@ export const DisabledAndKeyboardFocus: Story = {
     const target = Array.from({ length: 3 }, () => ['0.5', 'none']);
     expect.soft(opacity.designLanguageLight).toEqual(legacy);
     expect.soft(opacity.designLanguageDark).toEqual(legacy);
-    expect.soft(opacity.shadcnLight).toEqual(target);
-    expect.soft(opacity.shadcnDark).toEqual(target);
+    expect.soft(opacity.defaultLookLight).toEqual(target);
+    expect.soft(opacity.defaultLookDark).toEqual(target);
 
     const previous = within(canvas.getByTestId('available')).getByRole('button', { name: 'Go to previous page' });
     previous.style.transition = 'none';
@@ -49,12 +49,12 @@ export const DisabledAndKeyboardFocus: Story = {
     });
     expect.soft(focus.designLanguageLight).toEqual(['rgba(0, 0, 0, 0.12)', '0px']);
     expect.soft(focus.designLanguageDark).toEqual(['rgba(0, 0, 0, 0.12)', '0px']);
-    expect.soft(focus.shadcnLight).toEqual(['rgba(0, 0, 0, 0)', '3px']);
-    expect.soft(focus.shadcnDark).toEqual(['rgba(0, 0, 0, 0)', '3px']);
+    expect.soft(focus.defaultLookLight).toEqual(['rgba(0, 0, 0, 0)', '3px']);
+    expect.soft(focus.defaultLookDark).toEqual(['rgba(0, 0, 0, 0)', '3px']);
 
     await userEvent.hover(previous);
     const hover = readPresetStyles(() => getComputedStyle(previous).backgroundColor);
-    expect.soft(hover.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect(hover.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect.soft(hover.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect(hover.defaultLookDark).toBe('oklch(0.269 0 0)');
   },
 };

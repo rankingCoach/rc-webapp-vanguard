@@ -88,7 +88,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .hr {
     background-color: var(--fn-brd-gl, var(--dl-line));
   }

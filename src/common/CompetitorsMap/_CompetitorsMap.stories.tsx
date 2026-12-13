@@ -152,8 +152,8 @@ export const HostlessPaint: Story = {
     const clear = 'rgba(0, 0, 0, 0)';
     const desktop = getComputedStyle(sidebar).position === 'absolute';
     for (const [actual, ground, surface] of [
-      [looks.shadcnLight, 'oklch(0.97 0 0)', 'oklch(1 0 0)'],
-      [looks.shadcnDark, 'oklch(0.269 0 0)', 'oklch(0.205 0 0)'],
+      [looks.defaultLookLight, 'oklch(0.97 0 0)', 'oklch(1 0 0)'],
+      [looks.defaultLookDark, 'oklch(0.269 0 0)', 'oklch(0.205 0 0)'],
     ] as const) {
       expect(actual.surfaces).toEqual([ground, clear, desktop ? surface : clear, clear]);
       expect(actual.selected).toEqual([ground, ground]);
@@ -167,10 +167,10 @@ export const HostlessPaint: Story = {
       '--fn-bg': '#456789', '--p500': '#56789a',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight.surfaces).toEqual(hosted.designLanguageLight.surfaces);
-    if (desktop) expect(hosted.shadcnLight.shadows[0]).not.toBe(looks.shadcnLight.shadows[0]);
-    expect(hosted.shadcnLight.selected[0]).toBe(hosted.shadcnLight.selected[1]);
-    expect(hosted.shadcnLight.selected[0]).not.toBe(looks.shadcnLight.selected[0]);
+    expect(hosted.defaultLookLight.surfaces).toEqual(hosted.designLanguageLight.surfaces);
+    if (desktop) expect(hosted.defaultLookLight.shadows[0]).not.toBe(looks.defaultLookLight.shadows[0]);
+    expect(hosted.defaultLookLight.selected[0]).toBe(hosted.defaultLookLight.selected[1]);
+    expect(hosted.defaultLookLight.selected[0]).not.toBe(looks.defaultLookLight.selected[0]);
   },
 };
 

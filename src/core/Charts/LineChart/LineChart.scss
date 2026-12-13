@@ -132,7 +132,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .lineChart-container .apexchartsrcLineChart {
+body[data-design-language]:where([data-design-language='default']) .lineChart-container .apexchartsrcLineChart {
   .apexcharts-xcrosshairs {
     stroke: var(--fn-fg, var(--dl-fg));
   }

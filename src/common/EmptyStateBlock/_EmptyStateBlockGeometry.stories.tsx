@@ -11,7 +11,7 @@ const onRetry = fn();
 function showDefaultLook() {
   const body = document.body;
   const previousLook = body.getAttribute('data-design-language');
-  body.setAttribute('data-design-language', 'shadcn');
+  body.setAttribute('data-design-language', 'default');
   const restoreTheme = withoutStorybookTheme();
   return () => {
     restoreTheme();
@@ -70,8 +70,8 @@ export const StandardAndNarrow = {
         }),
       };
     };
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    for (const result of [shadcnLight, shadcnDark]) {
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    for (const result of [defaultLookLight, defaultLookDark]) {
       expect(result).toEqual({
         inset: ['48px', '48px'],
         gap: '16px',
@@ -102,7 +102,7 @@ export const RestoreLegacyLayout = {
     const disc = canvas.getByTestId('standard-empty-icon');
     const title = canvas.getByText('No documents').closest('[data-slot="text"]')!;
     const description = canvas.getByText('Documents will appear here.').closest('[data-slot="text"]')!;
-    const { shadcnLight, shadcnDark } = readPresetStyles(() => {
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(() => {
       const { paddingInlineStart, paddingTop, rowGap } = getComputedStyle(root);
       const { width, height, borderRadius } = getComputedStyle(disc);
       const { lineHeight, fontWeight } = getComputedStyle(title);
@@ -114,7 +114,7 @@ export const RestoreLegacyLayout = {
         descriptionLineHeight: getComputedStyle(description).lineHeight,
       };
     });
-    for (const result of [shadcnLight, shadcnDark]) {
+    for (const result of [defaultLookLight, defaultLookDark]) {
       expect(result).toEqual({
         inset: ['24px', '32px'],
         gap: '12px',

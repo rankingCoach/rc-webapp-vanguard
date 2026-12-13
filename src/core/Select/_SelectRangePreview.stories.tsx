@@ -46,12 +46,12 @@ export const SelectedRangePreviewInk: StoryObj = {
     try {
       body.removeAttribute('data-design-language');
       expect.soft(readInk(), 'classic custom preview ink').toEqual([selectInk, selectInk, selectInk]);
-      const { designLanguageLight, designLanguageDark, shadcnLight, shadcnDark } = readPresetStyles(readInk);
+      const { designLanguageLight, designLanguageDark, defaultLookLight, defaultLookDark } = readPresetStyles(readInk);
       expect.soft(designLanguageLight, 'designLanguage light preview ink').toEqual([selectInk, selectInk, selectInk]);
       expect.soft(designLanguageDark, 'designLanguage dark preview ink').toEqual([selectInk, selectInk, selectInk]);
       // Default Select labels inherit the foreground of the preview, including its range endpoints.
-      expect.soft(shadcnLight, 'default light preview ink').toEqual([previewInk, previewInk, previewInk]);
-      expect.soft(shadcnDark, 'default dark preview ink').toEqual([previewInk, previewInk, previewInk]);
+      expect.soft(defaultLookLight, 'default light preview ink').toEqual([previewInk, previewInk, previewInk]);
+      expect.soft(defaultLookDark, 'default dark preview ink').toEqual([previewInk, previewInk, previewInk]);
     } finally {
       if (previousLook === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', previousLook);
