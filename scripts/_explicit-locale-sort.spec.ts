@@ -8,6 +8,7 @@ import { describe, expect, test } from 'vitest';
 // (THIRD_PARTY_NOTICES.txt, .entry-files.json, vendored MUI types, docs/, subpaths) could differ by platform.
 // Every comparison names its locale. The scan parses the source (TypeScript AST), so layout, optional calls,
 // string arguments and comments cannot hide or fake a call.
+// Out of scope: aliased references (`const c = s.localeCompare`, `const { Collator } = Intl`) are not followed.
 const root = join(__dirname, '..');
 const L = ['locale', 'Compare'].join('');
 const C = ['Intl', 'Collator'].join('.');
@@ -30,12 +31,22 @@ const sources = (): string[] => {
 const unwrap = (node: ts.Expression): ts.Expression =>
   ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node) || ts.isAsExpression(node) ? unwrap(node.expression) : node;
 
-/** `undefined`, `void <x>`, or no argument at all: the process default locale. */
-const isDefaultLocale = (arg: ts.Expression | undefined): boolean => {
-  if (!arg) return true;
+const isLocaleLiteral = (node: ts.Expression): boolean =>
+  (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && node.text.length > 0;
+
+/**
+ * A named locale: a non-empty string literal or a non-empty array of them. Anything else (missing, undefined,
+ * `[]`, a spread, a variable) can fall back to the process default locale.
+ */
+const isNamedLocale = (arg: ts.Expression | undefined): boolean => {
+  if (!arg) return false;
   const node = unwrap(arg);
-  return (ts.isIdentifier(node) && node.text === 'undefined') || ts.isVoidExpression(node);
+  if (isLocaleLiteral(node)) return true;
+  return ts.isArrayLiteralExpression(node) && node.elements.length > 0 && node.elements.every((e) => isLocaleLiteral(e));
 };
+
+/** Methods whose locale is their first argument. */
+const TO_LOCALE = new Set(['toLocaleLowerCase', 'toLocaleUpperCase', 'toLocaleString', 'toLocaleDateString', 'toLocaleTimeString']);
 
 const memberName = (node: ts.Expression): string | undefined => {
   const callee = unwrap(node);
@@ -63,8 +74,12 @@ export const defaultLocaleCalls = (text: string, fileName = 'fixture.ts'): strin
     found.push(`${line}: ${node.getText(file).replace(/\s+/g, ' ')}`);
   };
   const visit = (node: ts.Node) => {
-    if (ts.isCallExpression(node) && memberName(node.expression) === L && isDefaultLocale(node.arguments[1])) report(node);
-    if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && isIntlCollator(node.expression) && isDefaultLocale(node.arguments?.[0])) {
+    if (ts.isCallExpression(node)) {
+      const name = memberName(node.expression);
+      if (name === L && !isNamedLocale(node.arguments[1])) report(node);
+      if (name && TO_LOCALE.has(name) && !isNamedLocale(node.arguments[0])) report(node);
+    }
+    if ((ts.isCallExpression(node) || ts.isNewExpression(node)) && isIntlCollator(node.expression) && !isNamedLocale(node.arguments?.[0])) {
       report(node);
     }
     ts.forEachChild(node, visit);
