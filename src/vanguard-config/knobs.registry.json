@@ -3422,10 +3422,11 @@
       "id": "textEditDrawer.titleFontSize",
       "kind": "token",
       "var": "--vgk-text-edit-drawer-title-font-size",
-      "classic": "clamp(var(--fluid-type-min, #{$x2}), var(--fluid-type-target, 3vw), var(--fluid-type-max, #{$x2}))",
+      "classic": "clamp(1.75rem, 5vw, 2.5rem)",
       "default": "20px",
       "source": {
-        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss"
+        "file": "src/core/CustomDrawers/TextEditDrawer/TextEditDrawer.module.scss",
+        "classicFallback": "clamp(var(--fluid-type-min, #{$x2}), var(--fluid-type-target, 3vw), var(--fluid-type-max, #{$x2}))"
       }
     },
     {
@@ -8153,10 +8154,13 @@
       "id": "dateCalendar.dayInk",
       "kind": "token",
       "var": "--vgk-date-calendar-day-ink",
-      "classic": "var(--vg-calendar-text)",
-      "default": "var(--vg-calendar-text)",
+      "classic": "rgba(0, 0, 0, 0.87)",
+      "default": "rgba(0, 0, 0, 0.87)",
+      "description": "Restores the classic day ink on light calendar paper. Use the classic preset in dark.",
+      "darkFixed": "The classic calendar day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark.",
       "source": {
-        "file": "src/core/DatePicker/DateCalendar.scss"
+        "file": "src/core/DatePicker/DateCalendar.scss",
+        "classicFallback": "var(--vg-calendar-text)"
       },
       "shadcn": "var(--dl-fg)"
     },
@@ -8164,10 +8168,13 @@
       "id": "dateCalendar.dayOutsideInk",
       "kind": "token",
       "var": "--vgk-date-calendar-day-outside-ink",
-      "classic": "var(--vg-calendar-secondary)",
-      "default": "var(--vg-calendar-secondary)",
+      "classic": "rgba(0, 0, 0, 0.6)",
+      "default": "rgba(0, 0, 0, 0.6)",
+      "description": "Restores the classic outside-month day ink on light calendar paper. Use the classic preset in dark.",
+      "darkFixed": "Classic outside-month day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark.",
       "source": {
-        "file": "src/core/DatePicker/DateCalendar.scss"
+        "file": "src/core/DatePicker/DateCalendar.scss",
+        "classicFallback": "var(--vg-calendar-secondary)"
       },
       "shadcn": "var(--dl-fg-muted)"
     },
@@ -8175,10 +8182,13 @@
       "id": "dateCalendar.dayDisabledInk",
       "kind": "token",
       "var": "--vgk-date-calendar-day-disabled-ink",
-      "classic": "var(--vg-calendar-disabled)",
-      "default": "var(--vg-calendar-disabled)",
+      "classic": "rgba(0, 0, 0, 0.38)",
+      "default": "rgba(0, 0, 0, 0.38)",
+      "description": "Restores the classic disabled day ink on light calendar paper. Use the classic preset in dark.",
+      "darkFixed": "Classic disabled day ink uses the same Material palette on white paper in both schemes. Use the classic preset to restore it in dark.",
       "source": {
-        "file": "src/core/DatePicker/DateCalendar.scss"
+        "file": "src/core/DatePicker/DateCalendar.scss",
+        "classicFallback": "var(--vg-calendar-disabled)"
       },
       "shadcn": "var(--dl-fg-muted)"
     },

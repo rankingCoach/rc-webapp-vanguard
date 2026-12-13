@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { readPresetStyles, withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import registry from '../../vanguard-config/knobs.registry.json';
 import { DateCalendar } from './DateCalendar';
+import shellStyles from './DatePickerShell.module.scss';
 
 const meta = {
   title: 'Vanguard/DatePicker/Calendar Preset',
@@ -57,3 +59,74 @@ export const DayCells: Story = {
     });
   },
 };
+
+const dayInkCases = {
+  dayInk: '.MuiPickerDay-root:not(.Mui-selected,.Mui-disabled,.MuiPickerDay-dayOutsideMonth)',
+  dayOutsideInk: '.MuiPickerDay-root.MuiPickerDay-dayOutsideMonth:not(.Mui-disabled)',
+  dayDisabledInk: '.MuiPickerDay-root.Mui-disabled:not(.MuiPickerDay-dayOutsideMonth)',
+} as const;
+
+const classicInks = {
+  dayInk: 'rgba(0, 0, 0, 0.87)',
+  dayOutsideInk: 'rgba(0, 0, 0, 0.6)',
+  dayDisabledInk: 'rgba(0, 0, 0, 0.38)',
+};
+
+const restoreDayInk = (name: keyof typeof dayInkCases): Story => ({
+  beforeEach: withoutStorybookTheme,
+  render: () => (
+    <div className={shellStyles.desktopPaper}>
+      <DateCalendar
+        value={new Date(2026, 4, 15, 12)}
+        minDate={new Date(2026, 4, 5)}
+        showDaysOutsideCurrentMonth
+        disableHighlightToday
+        reduceAnimations
+      />
+    </div>
+  ),
+  play: ({ canvasElement }) => {
+    const readInk = (key: keyof typeof dayInkCases) => {
+      const day = canvasElement.querySelector(dayInkCases[key]);
+      expect(day, key).not.toBeNull();
+      return getComputedStyle(day!).color;
+    };
+    const { body, head } = canvasElement.ownerDocument;
+    const { shadcnLight: classic } = readPresetStyles(() => {
+      const look = body.getAttribute('data-design-language')!;
+      body.removeAttribute('data-design-language');
+      try {
+        return readInk(name);
+      } finally {
+        body.setAttribute('data-design-language', look);
+      }
+    });
+    const { shadcnLight: defaultInks } = readPresetStyles(() => ({
+      dayInk: readInk('dayInk'),
+      dayOutsideInk: readInk('dayOutsideInk'),
+      dayDisabledInk: readInk('dayDisabledInk'),
+    }));
+    const knob = registry.knobs.find(({ id }) => id === `dateCalendar.${name}`)!;
+    const style = document.createElement('style');
+    style.textContent = `@layer vanguard.config {
+      body[data-design-language='shadcn'] { ${knob.var}: ${knob.classic}; }
+    }`;
+    head.append(style);
+    try {
+      const { shadcnLight: restored } = readPresetStyles(() => ({
+        dayInk: readInk('dayInk'),
+        dayOutsideInk: readInk('dayOutsideInk'),
+        dayDisabledInk: readInk('dayDisabledInk'),
+      }));
+      expect(classic).toBe(classicInks[name]);
+      expect(defaultInks[name]).not.toBe(classic);
+      expect(restored).toEqual({ ...defaultInks, [name]: classic });
+    } finally {
+      style.remove();
+    }
+  },
+});
+
+export const RestoreClassicDayInk = restoreDayInk('dayInk');
+export const RestoreClassicDayOutsideInk = restoreDayInk('dayOutsideInk');
+export const RestoreClassicDayDisabledInk = restoreDayInk('dayDisabledInk');
