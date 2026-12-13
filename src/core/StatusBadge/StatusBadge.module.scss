@@ -194,6 +194,9 @@ $status-badge-tones: (
 
     &[data-tone] {
       border: 0;
+      // D39.2: toned paint lives here, not inline. The designLanguage look paints its own tone.
+      background-color: var(--dl-tag-fill);
+      color: var(--dl-tag-fg);
 
       &:not(.status-badge-no-icon, .status-badge-none-icon)::before {
         content: '';
@@ -204,6 +207,43 @@ $status-badge-tones: (
         background: currentColor;
       }
     }
+  }
+}
+
+// Default look (D18): host brand colours first when supplied, the tone otherwise. Per tone and status, mirroring
+// status-badge-get-colors-based-on-status.ts (an undefined host token leaves its custom property invalid, so the
+// var() fallback applies, as the former inline `var(--x100, var(--dl-tag-fill))` did).
+$status-badge-host-paint: (
+  success: (--s100, --s900),
+  warning: (--w100, --w900),
+  danger: (--e100, --e500),
+  neutral: (--n100, --n700),
+  accent: (--i100, --i900),
+);
+
+body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-tone] {
+  background-color: var(--status-badge-host-fill, var(--dl-tag-fill));
+  color: var(--status-badge-host-ink, var(--dl-tag-fg));
+
+  @each $name, $pair in $status-badge-host-paint {
+    &[data-tone='#{$name}'] {
+      --status-badge-host-fill: var(#{nth($pair, 1)});
+      --status-badge-host-ink: var(#{nth($pair, 2)});
+    }
+  }
+
+  &[data-tone='danger']:is([data-status='NOT_APPROVED'], [data-status='limitExcedeed']) {
+    --status-badge-host-ink: var(--e900);
+  }
+
+  &[data-tone='neutral'][data-status='neutral'] {
+    --status-badge-host-fill: var(--fn-bg);
+    --status-badge-host-ink: var(--n400);
+  }
+
+  &[data-tone='neutral'][data-status='not_sent'] {
+    --status-badge-host-fill: var(--fn-bg);
+    --status-badge-host-ink: var(--fn-fg-light);
   }
 }
 
@@ -221,6 +261,9 @@ body[data-design-language]:where([data-design-language='shadcn']) .status-badge[
   }
 
   &[data-tone='danger'] {
+    // The paired danger paint reads the host pair through --dl-tag-*, never host-first on its own.
+    background-color: var(--dl-tag-fill);
+    color: var(--dl-tag-fg);
     // Both host tokens must resolve before either is used. Each zero-weight term leaves its partner's paint intact.
     --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
     --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
