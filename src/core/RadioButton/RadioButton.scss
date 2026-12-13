@@ -190,7 +190,6 @@
   border: 0;
   overflow: hidden;
   clip-path: inset(50%);
-  pointer-events: none;
 }
 
 .RadioButton-input:focus-visible ~ :is(.RadioButton-label-text, .RadioButton-label-text-success) {
