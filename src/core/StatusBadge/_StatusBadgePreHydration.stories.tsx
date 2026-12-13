@@ -258,7 +258,7 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
       root.style.colorScheme = '';
       restoreTheme();
     }
-    console.info(`PRE-HYDRATION MATRIX ${cells.length} cells x 2 schemes ${JSON.stringify(tally)}`);
+    console.log(`PRE-HYDRATION MATRIX ${cells.length} cells x 2 schemes ${JSON.stringify(tally)}`);
     expect(failures).toEqual([]);
     // The watchdog's acceptance terms: classic never differs; default-look host pairs differ only where the pair now
     // comes from the marker; the default look otherwise differs only for a lone host token.
