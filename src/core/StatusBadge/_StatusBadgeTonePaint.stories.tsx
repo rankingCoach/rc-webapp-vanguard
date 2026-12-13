@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import type { CSSProperties } from 'react';
+import { renderToString } from 'react-dom/server';
 import { expect } from 'storybook/test';
+import { VanguardThemeProvider } from '../VanguardThemeProvider/VanguardThemeProvider';
 import { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-status';
 
@@ -267,5 +270,41 @@ export const DesignLanguageToneWins: Story = {
       wrapper.style.removeProperty('--s100');
       wrapper.style.removeProperty('--s900');
     }
+
+    // Named exception (review 64 F1, unchanged from package 10): neutral ink follows a host --fn-fg-light when supplied.
+    wrapper.style.setProperty('--fn-fg-light', '#eeeeee');
+    try {
+      for (const status of ['not_sent', 'neutral', 'ARCHIVED', 'DRAFT']) {
+        const neutral = canvasElement.querySelector<HTMLElement>(`[data-testid=badges] > [data-status=${status}]`)!;
+        expect(neutral.dataset.tone, status).toBe('neutral');
+        expect(getComputedStyle(neutral).color, status).toBe('rgb(238, 238, 238)');
+      }
+    } finally {
+      wrapper.style.removeProperty('--fn-fg-light');
+    }
+  },
+};
+
+/**
+ * Review 64 F2: server HTML from a provider preset has no body switch until the client effect writes it. The badge's
+ * own look marker lets the sheet paint the host pair before hydration, as the former inline paint did.
+ */
+export const ServerMarkupPaintsWithoutBodySwitch: Story = {
+  beforeEach: withLook(null),
+  render: () => <div data-testid="server" style={{ '--s100': '#d2f3dd', '--s900': '#174e2b' } as CSSProperties} />,
+  play: ({ canvasElement }) => {
+    const host = canvasElement.querySelector<HTMLElement>('[data-testid=server]')!;
+    for (const preset of ['default', 'designLanguage'] as const) {
+      host.innerHTML = renderToString(
+        <VanguardThemeProvider config={{ preset }}>
+          <StatusBadge status="success" text="Published" translate={false} />
+        </VanguardThemeProvider>,
+      );
+      const badge = host.querySelector<HTMLElement>('[data-slot=status-badge]')!;
+      expect(document.body.hasAttribute('data-design-language')).toBe(false);
+      expect(getComputedStyle(badge).backgroundColor, preset).toBe('rgb(210, 243, 221)');
+      expect(getComputedStyle(badge).color, preset).toBe('rgb(23, 78, 43)');
+    }
+    host.innerHTML = '';
   },
 };
