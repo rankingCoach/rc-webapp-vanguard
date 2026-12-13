@@ -757,6 +757,7 @@ export type VanguardKnobId =
   | 'textarea.counterLineHeight'
   | 'pagination.itemSize'
   | 'pagination.numeralFontSize'
+  | 'pagination.smallNumeralFontSize'
   | 'pagination.itemRadius'
   | 'pagination.hoverFill'
   | 'pagination.selectedFill'
@@ -1557,6 +1558,7 @@ export const VANGUARD_TOKEN_KNOBS = {
   'textarea.counterLineHeight': '--vgk-textarea-counter-line-height',
   'pagination.itemSize': '--vgk-pagination-item-size',
   'pagination.numeralFontSize': '--vgk-pagination-numeral-font-size',
+  'pagination.smallNumeralFontSize': '--vgk-pagination-small-numeral-font-size',
   'pagination.itemRadius': '--vgk-pagination-item-radius',
   'pagination.hoverFill': '--vgk-pagination-hover-fill',
   'pagination.selectedFill': '--vgk-pagination-selected-fill',

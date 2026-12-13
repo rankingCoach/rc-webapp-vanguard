@@ -926,6 +926,7 @@
     --vgk-textarea-editor-padding-block: 8px;
     --vgk-pagination-item-size: 2.25rem;
     --vgk-pagination-numeral-font-size: 14px;
+    --vgk-pagination-small-numeral-font-size: 13px;
     --vgk-pagination-item-radius: var(--dl-r-md);
     --vgk-pagination-hover-fill: var(--dl-tint);
     --vgk-pagination-selected-fill: light-dark(var(--dl-surface), var(--dl-input-fill));
