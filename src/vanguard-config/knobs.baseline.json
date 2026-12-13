@@ -604,6 +604,7 @@
     "pagination.selectedHoverFill",
     "pagination.selectedInk",
     "pagination.selectedShadow",
+    "pagination.smallNumeralFontSize",
     "popover.padding",
     "popover.radius",
     "progressBar.indicatorFill",

@@ -8663,6 +8663,18 @@
       }
     },
     {
+      "id": "pagination.smallNumeralFontSize",
+      "kind": "token",
+      "var": "--vgk-pagination-small-numeral-font-size",
+      "classic": "16px",
+      "default": "16px",
+      "shadcn": "13px",
+      "description": "Font size of small page numerals in the default look. Set to 16px to restore the previous Vanguard size for small numerals alone.",
+      "source": {
+        "file": "src/core/Pagination/Pagination.module.scss"
+      }
+    },
+    {
       "id": "pagination.itemRadius",
       "kind": "token",
       "var": "--vgk-pagination-item-radius",
