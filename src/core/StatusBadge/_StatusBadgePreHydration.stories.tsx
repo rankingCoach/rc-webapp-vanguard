@@ -251,6 +251,30 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
     }
     console.log(`PRE-HYDRATION MATRIX ${cells.length} cells x 2 schemes ${JSON.stringify(tally)}`);
     expect(failures).toEqual([]);
+    // The counts, pinned (the browser runner forwards no console output from a play function). Derived by hand from the
+    // dimensions; checks = cells × 2 schemes. Serialisation-only: the badge's host pair against the contract's raw token
+    // (srgb pairing gate), package 10's paired danger (srgb) against the contract, the settled host pair against package 10.
+    const S = SERIALISATION;
+    expect(tally).toEqual({
+      classic: { checks: 480, 'equal to package 10': 480 },
+      default: {
+        checks: 480,
+        'equal to package 10': 428,
+        [LONE]: 16,
+        [MARKER_PAIR]: 36,
+        [`package 10: ${S}`]: 12,
+        [S]: 288,
+      },
+      'default host pair': {
+        checks: 288,
+        'equal to package 10': 252,
+        [MARKER_PAIR]: 36,
+        [`package 10: ${S}`]: 12,
+        'settled equal to package 10': 288,
+        [`settled: ${S}`]: 240,
+      },
+      designLanguage: { checks: 480, 'equal to package 10': 232, [DL_TONE]: 240, [LONE]: 8, [S]: 72 },
+    });
     // The watchdog's acceptance terms: classic never differs; default-look host pairs differ only where the pair now
     // comes from the marker; the default look otherwise differs only for a lone host token.
     // Serialisation-only matches (same pixels) are tallied apart and are not a reason of their own.
