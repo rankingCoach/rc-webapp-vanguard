@@ -1,0 +1,271 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { withoutStorybookTheme } from '@test-utils/storybook-preset-styles';
+import { expect } from 'storybook/test';
+import { StatusBadge, type StatusBadgeProps } from './StatusBadge';
+import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-status';
+
+/**
+ * D39.2: toned badges paint from the module sheet (`data-tone` + `data-status`), never inline, in the designLanguage and
+ * default looks. Classic keeps its 4.0 inline style. Each badge is compared with a reference element that carries the
+ * same classes and data attributes plus an explicit inline formula:
+ * - classic: the 4.0 inline style;
+ * - default look (D18, host brand colours first): the pre-D39.2 inline formula, so every computed paint stays identical;
+ * - designLanguage look: the look's tone (`--dl-tag-*`) only, so host theme tints no longer beat it.
+ */
+const meta = { title: 'Vanguard/StatusBadge/Tone Paint' } satisfies Meta;
+export default meta;
+type Story = StoryObj;
+
+// Every status the colour map knows, plus no status (info) and an unknown one.
+const statuses = [
+  'live',
+  'pending_verification',
+  'NOT_APPROVED',
+  'SCHEDULED',
+  'ARCHIVED',
+  'DRAFT',
+  'DELETED',
+  'ERROR',
+  'deleted',
+  'danger',
+  'info',
+  'PAUSED',
+  'warning',
+  'limitExcedeed',
+  'ACTIVE',
+  'success',
+  'sent',
+  'PUBLISHED',
+  'connected',
+  'published',
+  'PUBLISHING',
+  'publishing',
+  'queued',
+  'publishingStatic',
+  'neutral',
+  'not_sent',
+  'published_variant',
+  'ai',
+  'ado',
+  undefined,
+  'unknown-status',
+] as (StatusBadgeProps['status'] | undefined)[];
+const shapes = [
+  { size: 'default', hideIcon: false },
+  { size: 'default', hideIcon: true },
+  { size: 'compact', hideIcon: false },
+  { size: 'compact', hideIcon: true },
+] as const;
+const cases = statuses.flatMap((status) => shapes.map((shape) => ({ status, ...shape })));
+const toneOf: Record<string, string> = {
+  '--s100': 'success',
+  '--w100': 'warning',
+  '--e100': 'danger',
+  '--n100': 'neutral',
+  '--fn-bg': 'neutral',
+  '--i100': 'accent',
+};
+
+const palettes: Record<string, Record<string, string>> = {
+  hostless: {},
+  hosted: {
+    '--s100': '#d2f3dd',
+    '--s900': '#174e2b',
+    '--w100': '#fbecc8',
+    '--w900': '#5c3d00',
+    '--e100': '#f4d0d0',
+    '--e500': '#8e2424',
+    '--e900': '#4a0d0d',
+    '--n100': '#e3e7ee',
+    '--n400': '#7a8699',
+    '--n700': '#2f3a4c',
+    '--i100': '#d7ecf7',
+    '--i900': '#0b3a52',
+    '--fn-bg': '#fafbfc',
+    '--fn-fg-light': '#465670',
+    '--fn-divider-gl': '#6a6a6a',
+    '--a1100': '#efe1fb',
+    '--a1500': '#6d2a9e',
+    '--a1900': '#3a1157',
+    '--a3100': '#e1f7f4',
+    '--a3900': '#0f4d45',
+  },
+  partialDanger: { '--e500': '#8e2424' },
+  knobs: {
+    '--vgk-status-badge-danger-fill': '#ffe0e0',
+    '--vgk-status-badge-danger-ink': '#700000',
+    '--vgk-status-badge-danger-border-color': '#ff00ff',
+    '--vgk-status-badge-outline-fill-opacity': '40%',
+  },
+};
+
+type Case = (typeof cases)[number];
+type Formula = (item: Case) => Record<string, string>;
+
+const facts = (item: Case) => {
+  const { bgColor, textColor, borderColor } = getColorsBasedOnStatus(item.status as StatusBadgeProps['status']);
+  const spinning = !item.hideIcon && (item.status === 'publishing' || item.status === 'queued');
+  const tone = spinning ? 'accent' : toneOf[bgColor];
+  return {
+    bgColor,
+    textColor,
+    borderColor,
+    tone,
+    fill: spinning ? '--i100' : bgColor,
+    ink: spinning ? '--i900' : textColor,
+  };
+};
+
+/** 4.0 tag `StatusBadge.tsx`: `backgroundColor: var(bg)`, `border: 1px solid var(border)` when set. */
+const classicFormula: Formula = (item) => {
+  const { bgColor, borderColor } = facts(item);
+  return { 'background-color': `var(${bgColor})`, ...(borderColor && { border: `1px solid var(${borderColor})` }) };
+};
+const untoned = (item: Case) => classicFormula(item);
+
+/** Pre-D39.2 inline paint in the opted-in looks (host token first, then the tone). */
+const hostFirstFormula =
+  (defaultLook: boolean): Formula =>
+  (item) => {
+    const { tone, fill, ink } = facts(item);
+    if (!tone) return untoned(item);
+    if (defaultLook && item.size === 'default' && tone === 'danger') {
+      return {
+        'background-color': 'var(--dl-tag-fill)',
+        color: 'var(--dl-tag-fg)',
+        '--status-badge-host-ink': `var(${ink})`,
+      };
+    }
+    return { 'background-color': `var(${fill}, var(--dl-tag-fill))`, color: `var(${ink}, var(--dl-tag-fg))` };
+  };
+/** D39.2 in the designLanguage look: the look's tone wins. */
+const toneFirstFormula: Formula = (item) =>
+  facts(item).tone ? { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' } : untoned(item);
+
+const paint = (element: Element) => {
+  const style = getComputedStyle(element);
+  return [style.backgroundColor, style.color, style.borderTopStyle, style.borderTopWidth, style.borderTopColor];
+};
+
+const withLook = (look: string | null) => () => {
+  const restoreTheme = withoutStorybookTheme();
+  const { body } = document;
+  const prior = body.getAttribute('data-design-language');
+  if (look === null) body.removeAttribute('data-design-language');
+  else body.setAttribute('data-design-language', look);
+  return () => {
+    restoreTheme();
+    if (prior === null) body.removeAttribute('data-design-language');
+    else body.setAttribute('data-design-language', prior);
+  };
+};
+
+const render = () => (
+  <div data-testid="badges" style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+    {cases.map((item, index) => (
+      <StatusBadge
+        key={index}
+        status={item.status as StatusBadgeProps['status']}
+        text="Label"
+        translate={false}
+        size={item.size}
+        hideIcon={item.hideIcon}
+      />
+    ))}
+  </div>
+);
+
+/** Compare every badge, palette and scheme with a reference element painted by `formula`. */
+const compare = (canvasElement: HTMLElement, formula: Formula, inlinePaintAllowed: boolean) => {
+  const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
+  const badges = Array.from(wrapper.querySelectorAll<HTMLElement>(':scope > [data-slot=status-badge]'));
+  expect(badges).toHaveLength(cases.length);
+  const root = document.documentElement;
+  const previousScheme = root.getAttribute('data-color-scheme');
+  const mismatches: string[] = [];
+  try {
+    for (const [name, palette] of Object.entries(palettes)) {
+      for (const [token, value] of Object.entries(palette)) wrapper.style.setProperty(token, value);
+      for (const scheme of ['light', 'dark']) {
+        root.setAttribute('data-color-scheme', scheme);
+        root.style.colorScheme = scheme;
+        badges.forEach((badge, index) => {
+          const item = cases[index];
+          const { tone } = facts(item);
+          const label = `${name}/${scheme}/${String(item.status)}/${item.size}${item.hideIcon ? '/no-icon' : ''}`;
+          if (badge.dataset.tone !== tone) mismatches.push(`${label}: data-tone ${badge.dataset.tone} ≠ ${tone}`);
+          if (tone && !badge.matches(`[data-slot="status-badge"][data-tone="${tone}"]`))
+            mismatches.push(`${label}: rc tone selector`);
+          if (tone && !inlinePaintAllowed) {
+            const inline = ['background-color', 'color', '--status-badge-host-ink'].filter((property) =>
+              badge.style.getPropertyValue(property),
+            );
+            if (inline.length) mismatches.push(`${label}: inline ${inline.join(', ')}`);
+          }
+          const reference = document.createElement('div');
+          for (const { name: attribute, value } of Array.from(badge.attributes)) {
+            if (attribute !== 'style') reference.setAttribute(attribute, value);
+          }
+          for (const [property, value] of Object.entries(formula(item))) reference.style.setProperty(property, value);
+          wrapper.append(reference);
+          const [actual, expected] = [paint(badge), paint(reference)];
+          reference.remove();
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            mismatches.push(`${label}: ${JSON.stringify(actual)} ≠ ${JSON.stringify(expected)}`);
+          }
+        });
+      }
+      for (const token of Object.keys(palette)) wrapper.style.removeProperty(token);
+    }
+  } finally {
+    if (previousScheme === null) root.removeAttribute('data-color-scheme');
+    else root.setAttribute('data-color-scheme', previousScheme);
+    root.style.colorScheme = '';
+  }
+  expect(mismatches).toEqual([]);
+};
+
+export const Classic: Story = {
+  beforeEach: withLook(null),
+  render,
+  play: ({ canvasElement }) => {
+    const badges = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-testid=badges] > [data-slot=status-badge]'),
+    );
+    const styleAttributes = badges.map((badge) => badge.getAttribute('style'));
+    const tagStyleAttributes = cases.map((item) => {
+      const reference = document.createElement('div');
+      for (const [property, value] of Object.entries(classicFormula(item)))
+        reference.style.setProperty(property, value);
+      return reference.getAttribute('style');
+    });
+    expect(styleAttributes).toEqual(tagStyleAttributes);
+    compare(canvasElement, classicFormula, true);
+  },
+};
+
+export const DefaultLookKeepsHostFirst: Story = {
+  beforeEach: withLook('shadcn'),
+  render,
+  play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula(true), false),
+};
+
+export const DesignLanguageToneWins: Story = {
+  beforeEach: withLook(''),
+  render,
+  play: ({ canvasElement }) => {
+    compare(canvasElement, toneFirstFormula, false);
+    // The rework's point: with host theme tints present, the designLanguage paint is the tone, not the tint.
+    const success = canvasElement.querySelector<HTMLElement>('[data-testid=badges] > [data-status=success]')!;
+    const wrapper = canvasElement.querySelector<HTMLElement>('[data-testid=badges]')!;
+    wrapper.style.setProperty('--s100', '#d2f3dd');
+    wrapper.style.setProperty('--s900', '#174e2b');
+    try {
+      expect(getComputedStyle(success).backgroundColor).not.toBe('rgb(210, 243, 221)');
+      expect(getComputedStyle(success).color).not.toBe('rgb(23, 78, 43)');
+    } finally {
+      wrapper.style.removeProperty('--s100');
+      wrapper.style.removeProperty('--s900');
+    }
+  },
+};
