@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### ⚠ BREAKING CHANGES
 
+* **Default look switch:** set `body[data-design-language="default"]` for hosts that opt in through the DOM. A leftover raw `shadcn` value silently selects Design Language with no error. A raw `default` value that previously selected Design Language now selects the new default look. Use an empty attribute for Design Language and omit it for Classic. The typed preset `'default'` stays the same.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.
 * **exports:** the `./dist/*` wildcard export is removed (G5). The resolvable paths are now the root, the named subpaths
 (`@rankingcoach/vanguard/<Dir>`, `/common/<Name>`, `/helpers`, `/hooks`, `/config`, `/_internal`), the shipped CSS
@@ -189,6 +190,7 @@ namespaced `@use`, so the importing file gains only the mixins.
 
 ### Migration CLI
 
+* Search host sources, templates, and CMS settings case-insensitively for `data-design-language` and `designLanguage` dataset writes carrying the old `shadcn` value. Change them by hand.
 * The package ships `vanguard-codemod` for subpath imports, controlled props, and legacy MUI class selectors. The subpath command also migrates supported partial Vitest mocks and lazy imports and reports sites that need manual review. It splits a full or partial `vi.mock` / `vi.doMock` of the root with static keys across the subpaths of those keys (`vi.doMock` in place). Every root mock it leaves is listed first, under "mocks that no longer intercept anything" (`inertMocks` in `--json`).
 * Pass `--format <executable>` and repeat `--format-arg=<arg>` to format changed files after `--write`.
 * Each skipped or flagged site names the migration guide section that covers it
