@@ -349,6 +349,19 @@ const missingPalettes = (['fill', 'ink'] as const).flatMap((role) =>
     return { name: `${role} ${name}`, palette };
   }),
 );
+/**
+ * Unsupported input (decided by the watchdog, review 64d): an hsl host colour with `none` hue or saturation. Chromium
+ * carries those into srgb by position (hue → red, saturation → green) and color-mix fills them from the other operand,
+ * which no zero-weight term can match; package 10 itself painted such a token differently in the default-size danger
+ * badge (its own color-mix) than in every other size and tone. The current paint is pinned so a change is noticed.
+ */
+const UNSUPPORTED = 'unsupported: hsl-none-hue/sat';
+const unsupportedPaint: Record<string, string[]> = {
+  'fill hsl h': ['color(srgb 0 0.2 0.2)', 'color(srgb 0.2 0.4 0.6)'],
+  'fill hsl s': ['color(srgb 0.4 0 0.4)', 'color(srgb 0.2 0.4 0.6)'],
+  'ink hsl h': ['color(srgb 1 1 1)', 'color(srgb 0 0.2 0.2)'],
+  'ink hsl s': ['color(srgb 1 1 1)', 'color(srgb 0.4 0 0.4)'],
+};
 const missingLooks = [
   ['default', null],
   ['default', 'shadcn'],
@@ -364,6 +377,10 @@ export const MissingHostChannelsPaintAsPackageTen: Story = {
     const shell = canvasElement.querySelector<HTMLElement>('[data-testid=shell]')!;
     const failures: string[] = [];
     const visited = new Set<string>();
+    const tally: Record<string, number> = {};
+    const count = (name: string) => {
+      tally[name] = (tally[name] ?? 0) + 1;
+    };
     try {
       for (const { name, palette } of missingPalettes) {
         for (const [token, value] of Object.entries(palette)) shell.style.setProperty(token, value);
@@ -391,8 +408,10 @@ export const MissingHostChannelsPaintAsPackageTen: Story = {
               reference.remove();
               const label = `${name}/${marker}/body:${look}/${tone.tone}/${size}`;
               visited.add(label);
-              if (actual.some((value, index) => rgba(value) !== rgba(expected[index])))
-                failures.push(`${label}: ${JSON.stringify(actual)} ≠ package 10 ${JSON.stringify(expected)}`);
+              if (!actual.some((value, index) => rgba(value) !== rgba(expected[index]))) count('equal to package 10');
+              else if (name in unsupportedPaint && JSON.stringify(actual) === JSON.stringify(unsupportedPaint[name]))
+                count(UNSUPPORTED);
+              else failures.push(`${label}: ${JSON.stringify(actual)} ≠ package 10 ${JSON.stringify(expected)}`);
             }
           }
         }
@@ -407,5 +426,7 @@ export const MissingHostChannelsPaintAsPackageTen: Story = {
     expect(failures).toEqual([]);
     // 30 palettes × 3 look/body states × 3 tones × 2 sizes, each once.
     expect(visited.size).toBe(540);
+    // 4 unsupported palettes × 18 cells, less the 8 default-size danger cells that equal package 10's own color-mix.
+    expect(tally).toEqual({ 'equal to package 10': 476, [UNSUPPORTED]: 64 });
   },
 };
