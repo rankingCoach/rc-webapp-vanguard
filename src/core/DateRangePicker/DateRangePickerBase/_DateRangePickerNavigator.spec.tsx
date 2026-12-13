@@ -26,7 +26,7 @@ it.each<{
 });
 
 it('uses date-fns defaults when the calendar and its locale omit the week start', () => {
-  const { weekStartsOn, locale } = getDefaultOptions();
+  const { weekStartsOn, locale }: Parameters<typeof setDefaultOptions>[0] = getDefaultOptions();
   const calendar = { locale: { ...enGB, options: {} } };
   try {
     setDefaultOptions({ weekStartsOn: 3, locale: enGB });
