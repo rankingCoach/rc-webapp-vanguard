@@ -4169,12 +4169,8 @@ const deadChild = (entry: Entry, children: ChildClasses): boolean => {
  */
 type StoryProof = { row: string; story: string; play: string };
 const PROVEN_BY_STORY: StoryProof[] = [
-  // tone-gated `--dl-tag-*`: every tone is defined in StatusBadge.module.scss (C4, 71f9e742)
-  ...['backgroundColor :: --dl-tag-fill', 'color :: --dl-tag-fg'].map((tail) => ({
-    row: `src/core/StatusBadge/StatusBadge.tsx :: style :: ${tail}`,
-    story: 'src/core/StatusBadge/_BadgeHostlessBorder.stories.tsx',
-    play: 'ToneVariablesReachBadgePaint',
-  })),
+  // (empty) The StatusBadge `--dl-tag-*` inline rows left with D39.2: the toned paint moved into StatusBadge.module.scss,
+  // where the scan resolves it statically against the tone rules of the same sheet.
 ];
 /**
  * R1-28 F2, parsed (comments never count): the story exports `play` as an object with a `play` function whose body calls

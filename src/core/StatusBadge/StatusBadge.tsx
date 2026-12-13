@@ -181,10 +181,8 @@ export const StatusBadge = (props: StatusBadgeProps) => {
   const hasIcon = !hideIcon && iconVariant !== 'none';
   const spinning = hasIcon && (status === 'publishing' || status === 'queued');
   const tone = spinning ? 'accent' : badgeTones[bgColor];
+  // Toned badges in the opted-in looks paint from the module sheet by data-tone + data-status (D39.2).
   const useTone = designLanguage && Boolean(tone);
-  const toneFill = spinning ? '--i100' : bgColor;
-  const toneInk = spinning ? '--i900' : textColor;
-  const usePairedDangerPaint = defaultLook && size === 'default' && tone === 'danger';
   const defaultLabelStyle = designLanguage ? {
     style: {
       display: 'block',
@@ -220,15 +218,13 @@ export const StatusBadge = (props: StatusBadgeProps) => {
       data-size={size}
       data-status={status}
       data-tone={tone}
+      // The look from context at render, so server HTML paints before the client writes the body switch (review 64 F2).
+      data-look={designLanguage ? (defaultLook ? 'default' : 'designLanguage') : undefined}
       style={{
-        backgroundColor: useTone
-          ? (usePairedDangerPaint ? 'var(--dl-tag-fill)' : `var(${toneFill}, var(--dl-tag-fill))`)
-          : `var(${bgColor})`,
-        color: useTone ? (usePairedDangerPaint ? 'var(--dl-tag-fg)' : `var(${toneInk}, var(--dl-tag-fg))`) : undefined,
+        backgroundColor: useTone ? undefined : `var(${bgColor})`,
         border: borderColor && !useTone ? `1px solid var(${borderColor})` : '',
         borderRadius: borderRadius,
-        ...(usePairedDangerPaint && { '--status-badge-host-ink': `var(${toneInk})` }),
-      } as React.CSSProperties}
+      }}
     >
       <AnimatedConditional condition={!hideIcon && !useTone} animation={'none'}>
         <StatusBadgeIcon
