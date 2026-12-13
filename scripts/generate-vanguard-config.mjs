@@ -120,8 +120,11 @@ const overlayRules = (registry, defaults) => {
   return lines;
 };
 
-/** Knobs whose default skin differs from classic, or that pair a dark value: the only ones that emit anything. */
-const changed = (knobs) => knobs.filter((k) => !same(k.default, k.classic) || k.dark !== undefined);
+/** Keep the inherited design-language value unless the compiled-fallback gate guarantees it at every reader. */
+const changed = (knobs) => knobs.filter((k) =>
+  k.dark !== undefined || (!same(k.default, k.classic) &&
+    !(k.source?.omitDefault && same(k.default, k.source.classicFallback))),
+);
 
 const renderTs = (registry) => {
   const { knobs, components } = registry;
@@ -208,20 +211,25 @@ export const switchSelectors = (sw, wordpress) => {
 const renderCss = (registry, wordpress) => {
   const tokens = changed(registry.knobs.filter((k) => k.kind === 'token'));
   const sel = switchSelectors(registry.switch, wordpress);
+  const overlays = overlayRules(registry, sel.defaults);
   const lines = [
     `/* ${HEADER} */`,
     `/* ${wordpress ? 'WordPress bundle' : 'Library bundle'}; default look on ${sel.defaults}${sel.classicReset ? ` unless ${sel.classicReset}` : ''}. A project's .vanguard/tokens.css declares on ${sel.scope} in @layer vanguard.config. */`,
     LAYERS,
   ];
-  if (tokens.length) {
-    lines.push('@layer vanguard.defaults {', `  ${sel.defaults} {`);
-    for (const k of tokens) lines.push(`    ${k.var}: ${knobValue(k)};`);
-    lines.push('  }', ...channelRules(registry, sel.defaults), ...overlayRules(registry, sel.defaults), '}');
-    if (sel.classicReset) {
-      lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
-      for (const k of tokens) lines.push(`    ${k.var}: initial;`);
-      lines.push('  }', '}');
+  if (tokens.length || overlays.length) {
+    lines.push('@layer vanguard.defaults {');
+    if (tokens.length) {
+      lines.push(`  ${sel.defaults} {`);
+      for (const k of tokens) lines.push(`    ${k.var}: ${knobValue(k)};`);
+      lines.push('  }', ...channelRules(registry, sel.defaults));
     }
+    lines.push(...overlays, '}');
+  }
+  if (tokens.length && sel.classicReset) {
+    lines.push('@layer vanguard.preset {', `  ${sel.classicReset} {`);
+    for (const k of tokens) lines.push(`    ${k.var}: initial;`);
+    lines.push('  }', '}');
   }
   return `${lines.join('\n')}\n`;
 };
