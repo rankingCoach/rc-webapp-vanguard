@@ -2,7 +2,6 @@ import { SbDecorator } from "@test-utils/get-storybook-decorator";
 import { readPresetStyles, withoutStorybookTheme } from "@test-utils/storybook-preset-styles";
 import { baseStore } from "@stores/redux-base.store.ts";
 import { expect, within } from "storybook/test";
-import { page } from "vitest/browser";
 import registry from "../../../vanguard-config/knobs.registry.json";
 import { TextEditDrawer } from "./TextEditDrawer";
 import { Story } from "./stories/_TextEditDrawer.default";
@@ -23,6 +22,7 @@ export const RestoreClassicTitleFontSize: Story = {
     <TextEditDrawer title="Edit text" value="Draft" onClose={() => undefined} onSave={() => undefined} />
   ),
   play: async ({ canvasElement }) => {
+    const { page } = await import("vitest/browser");
     const title = within(canvasElement).getByText("Edit text");
     const { body, head } = canvasElement.ownerDocument;
     const knob = registry.knobs.find(({ id }) => id === "textEditDrawer.titleFontSize")!;
