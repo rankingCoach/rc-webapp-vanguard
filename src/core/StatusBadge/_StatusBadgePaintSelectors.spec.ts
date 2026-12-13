@@ -35,3 +35,9 @@ test('host colours paint only as a pair', () => {
     .map(({ selectors, property, value }) => `${selectors.join(', ')} { ${property}: ${value} }`);
   expect(unpaired).toEqual([]);
 });
+
+// Review 64d: the pair gate needs nothing above the color-mix floor the sheets already rely on. Relative colour syntax
+// (`color(from …)`) would invalidate the whole declaration, and the badge paint, in browsers between the two floors.
+test('no relative colour syntax in the badge sheet', () => {
+  expect(css.match(/\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(\s*from\b[^;]*/g) ?? []).toEqual([]);
+});
