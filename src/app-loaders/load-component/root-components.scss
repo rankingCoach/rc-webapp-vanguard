@@ -73,7 +73,7 @@
   font-size: 16px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .MuiAutocomplete-paper,
   .MuiMenu-root > .MuiPaper-root {
     background-color: var(--fn-bg-surface, var(--dl-surface));

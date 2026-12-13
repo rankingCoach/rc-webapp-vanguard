@@ -5,10 +5,10 @@ import { ConfirmModal } from './ConfirmModal';
 
 export default { title: 'Vanguard/Standard Modals/Shadcn Confirm Action', component: ConfirmModal };
 
-const shadcn = () => {
+const defaultLook = () => {
   const { body } = document;
   const previous = body.getAttribute('data-design-language');
-  body.setAttribute('data-design-language', 'shadcn');
+  body.setAttribute('data-design-language', 'default');
   return () => {
     if (previous === null) body.removeAttribute('data-design-language');
     else body.setAttribute('data-design-language', previous);
@@ -57,13 +57,13 @@ const checkPaint = async (canvasElement: HTMLElement, dark: boolean) => {
 };
 
 export const Light = {
-  beforeEach: shadcn,
+  beforeEach: defaultLook,
   globals: { theme: 'light' },
   render,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => checkPaint(canvasElement, false),
 };
 export const Dark = {
-  beforeEach: shadcn,
+  beforeEach: defaultLook,
   globals: { theme: 'dark' },
   render,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => checkPaint(canvasElement, true),

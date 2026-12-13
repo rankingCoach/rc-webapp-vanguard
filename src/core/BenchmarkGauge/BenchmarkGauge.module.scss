@@ -222,7 +222,7 @@
   left: 50%;
   right: auto;
 }
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .root {
     --benchmark-gauge-host-neutral: var(--n000);
   }

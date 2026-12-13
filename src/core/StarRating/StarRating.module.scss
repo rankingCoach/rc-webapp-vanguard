@@ -6,7 +6,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .star-rating[data-readonly] {
+body[data-design-language='default'] .star-rating[data-readonly] {
   gap: var(--vgk-star-rating-readonly-gap, 0px);
 
   > [data-slot='star'] {

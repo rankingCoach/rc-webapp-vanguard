@@ -9,7 +9,7 @@ export const StandaloneInitials = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -42,8 +42,8 @@ export const StandaloneInitials = {
     const styles = readPresetStyles(read);
     const compact = { size: [32, 32], padding: '0px', border: '0px', typography: ['14px', '20px', '400'],
       retained: ['1px', '1px', '1px'] };
-    expect(styles.shadcnLight).toEqual(compact);
-    expect(styles.shadcnDark).toEqual(compact);
+    expect(styles.defaultLookLight).toEqual(compact);
+    expect(styles.defaultLookDark).toEqual(compact);
 
     const previous = {
       '--vgk-avatar-initials-border-width': '1px',
@@ -55,13 +55,13 @@ export const StandaloneInitials = {
     try {
       const restored = readPresetStyles(read);
       const old = { ...compact, padding: '8px 7.5px', border: '1px', typography: ['14.5638px', '20px', '600'] };
-      expect(restored.shadcnLight).toEqual(old);
-      expect(restored.shadcnDark).toEqual(old);
+      expect(restored.defaultLookLight).toEqual(old);
+      expect(restored.defaultLookDark).toEqual(old);
       const glyph = within(singleInitial).getByText('Q');
       singleInitial.style.setProperty('--vgk-avatar-initials-size', 'initial');
       const restoredSingle = readPresetStyles(() => getComputedStyle(glyph).fontSize);
-      expect(parseFloat(restoredSingle.shadcnLight)).toBeCloseTo(32 / (2 * Math.log1p(1)), 4);
-      expect(restoredSingle.shadcnDark).toBe(restoredSingle.shadcnLight);
+      expect(parseFloat(restoredSingle.defaultLookLight)).toBeCloseTo(32 / (2 * Math.log1p(1)), 4);
+      expect(restoredSingle.defaultLookDark).toBe(restoredSingle.defaultLookLight);
     } finally {
       for (const name of Object.keys(previous)) standalone.style.removeProperty(name);
       singleInitial.style.removeProperty('--vgk-avatar-initials-size');
@@ -117,8 +117,8 @@ export const InitialsContrastWithHostBacking = {
     const light = ['rgb(160, 160, 160)', 'oklch(0.97 0 0)', 'oklch(0.145 0 0)', 'rgb(34, 34, 34)'];
     const dark = ['rgb(85, 85, 85)', 'oklch(0.269 0 0)', 'oklch(0.985 0 0)', 'rgb(255, 255, 255)'];
     for (const [scheme, expected, paints] of [
-      ['light', light, paint.shadcnLight],
-      ['dark', dark, paint.shadcnDark],
+      ['light', light, paint.defaultLookLight],
+      ['dark', dark, paint.defaultLookDark],
     ] as const) {
       const [brandFill, neutralFill, legacyInk, hostInk] = expected;
       const [neutral, fillOnly, fullHost, explicitFill, explicitUnset] = paints;
@@ -150,9 +150,9 @@ export const RestoreInitialsWeightWithHostTypography = {
     const initials = canvas.getByText('RC');
     const readWeight = () => getComputedStyle(initials).fontWeight;
     const compact = readPresetStyles(readWeight);
-    expect([compact.shadcnLight, compact.shadcnDark]).toEqual(['400', '400']);
+    expect([compact.defaultLookLight, compact.defaultLookDark]).toEqual(['400', '400']);
     avatar.style.setProperty('--vgk-avatar-initials-weight', '700');
     const weights = readPresetStyles(readWeight);
-    expect([weights.shadcnLight, weights.shadcnDark]).toEqual(['700', '700']);
+    expect([weights.defaultLookLight, weights.defaultLookDark]).toEqual(['700', '700']);
   },
 };

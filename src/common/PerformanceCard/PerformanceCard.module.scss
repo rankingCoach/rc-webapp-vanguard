@@ -53,7 +53,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .card {
+body[data-design-language]:where([data-design-language='default']) .card {
   --performance-short-link-ink: var(--dl-accent);
 
   &:where(:not(.inside-surface-card)) .top {

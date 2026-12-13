@@ -27,9 +27,9 @@ export const InkAndDeleteIcon: Story = {
         ink,
       ),
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.got).toEqual(shadcnLight.want);
-    expect.soft(shadcnDark.got).toEqual(shadcnDark.want);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.got).toEqual(defaultLookLight.want);
+    expect.soft(defaultLookDark.got).toEqual(defaultLookDark.want);
   },
 };
 
@@ -51,10 +51,10 @@ export const DeleteOnlyFocusRing: Story = {
     const legacy = { boxShadow: 'none', outlineStyle: 'none', outlineWidth: '0px' };
     expect(paint.designLanguageLight).toEqual(legacy);
     expect(paint.designLanguageDark).toEqual(legacy);
-    expect(paint.shadcnLight).toEqual({
+    expect(paint.defaultLookLight).toEqual({
       boxShadow: 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', outlineStyle: 'solid', outlineWidth: '2px',
     });
-    expect(paint.shadcnDark).toEqual({
+    expect(paint.defaultLookDark).toEqual({
       boxShadow: 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', outlineStyle: 'solid', outlineWidth: '2px',
     });
   },

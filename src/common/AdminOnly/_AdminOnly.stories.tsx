@@ -45,14 +45,14 @@ export const HostlessNoticePaint: Story = {
       badge: getComputedStyle(badge).backgroundColor,
       ink: [badgeText, noticeText].map((element) => getComputedStyle(element).color),
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(paints[scheme].frame).not.toBe('rgba(0, 0, 0, 0)');
       expect(paints[scheme].outline).toBe('dashed');
       expect(paints[scheme].badge).not.toBe('rgba(0, 0, 0, 0)');
       expect(paints[scheme].badge).not.toBe(paints[scheme].frame);
     }
-    expect(paints.shadcnLight.badge).not.toBe(paints.shadcnDark.badge);
-    expect(paints.shadcnLight.ink).toEqual(['rgb(154, 88, 6)', 'rgb(154, 88, 6)']);
-    expect(paints.shadcnDark.ink).toEqual(['rgb(239, 135, 0)', 'rgb(239, 135, 0)']);
+    expect(paints.defaultLookLight.badge).not.toBe(paints.defaultLookDark.badge);
+    expect(paints.defaultLookLight.ink).toEqual(['rgb(154, 88, 6)', 'rgb(154, 88, 6)']);
+    expect(paints.defaultLookDark.ink).toEqual(['rgb(239, 135, 0)', 'rgb(239, 135, 0)']);
   },
 };

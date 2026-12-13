@@ -117,7 +117,7 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
         expect(icon.y + icon.height / 2).toBeCloseTo(buttonBox.y + buttonBox.height / 2, 0);
       };
       const measure = () => readPresetStyles(() => {
-        if (document.body.getAttribute(attribute) === 'shadcn') checkDefault();
+        if (document.body.getAttribute(attribute) === 'default') checkDefault();
       });
       measure();
       const restoreTheme = withoutStorybookTheme();
@@ -126,7 +126,7 @@ export const AppearancePreset: StoryObj<typeof Modal> = {
       } finally {
         restoreTheme();
       }
-      document.body.setAttribute(attribute, 'shadcn');
+      document.body.setAttribute(attribute, 'default');
       managed.focus();
       await browserUserEvent.tab();
       expect(negative).toHaveFocus();
@@ -159,10 +159,10 @@ const closeOpacity = (legacy: boolean): StoryObj<typeof Modal> => ({
     close.style.transition = 'none';
     const read = () => getComputedStyle(close).opacity;
     expect(readPresetStyles(read)).toEqual({
-      designLanguageLight: '1', designLanguageDark: '1', shadcnLight: '0.7', shadcnDark: '0.7',
+      designLanguageLight: '1', designLanguageDark: '1', defaultLookLight: '0.7', defaultLookDark: '0.7',
     });
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     try {
       await browserUserEvent.hover(close);
       await waitFor(() => expect(read()).toBe('1'));
@@ -201,7 +201,7 @@ export const PresetMobileCloseFallback: StoryObj<typeof Modal> = {
     const previous = document.body.getAttribute(attribute);
     const { innerWidth, innerHeight } = window;
     const dialog = within(canvasElement).getByTestId('mobile-close-dialog');
-    document.body.setAttribute(attribute, 'shadcn');
+    document.body.setAttribute(attribute, 'default');
     try {
       await browserPage.viewport(600, 800);
       await waitFor(() => {
@@ -252,7 +252,7 @@ export const PresetCustomChromeClose: StoryObj<typeof Modal> = {
     const attribute = 'data-design-language';
     const previous = body.getAttribute(attribute);
     closeCustomChrome.mockClear();
-    body.setAttribute(attribute, 'shadcn');
+    body.setAttribute(attribute, 'default');
     try {
       const dialog = within(canvasElement).getByTestId('custom-close-dialog');
       const header = within(dialog).getByTestId('modal-close-header-cta_button');
@@ -300,7 +300,7 @@ export const CssHiddenManagedClose: StoryObj<typeof Modal> = {
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     closeCssHidden.mockClear();
     try {
-      for (const [index, look] of [null, '', 'shadcn'].entries()) {
+      for (const [index, look] of [null, '', 'default'].entries()) {
         if (look === null) document.body.removeAttribute(attribute);
         else document.body.setAttribute(attribute, look);
         const header = await controls.findByRole('button', { name: 'Close' });

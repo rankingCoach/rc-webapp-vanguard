@@ -54,12 +54,12 @@ export const DayCells: Story = {
       focusFill: 'rgba(25, 118, 210, 0.12)',
       focusRing: 'none',
     };
-    const shadcn = { size: ['32px', '32px', '32px'], radius: '8px', focusRing: true };
+    const defaultLook = { size: ['32px', '32px', '32px'], radius: '8px', focusRing: true };
     expect(readPresetStyles(measure)).toEqual({
       designLanguageLight: designLanguage,
       designLanguageDark: designLanguage,
-      shadcnLight: { ...shadcn, selection: ['oklch(0.205 0 0)', 'oklch(0.985 0 0)'], focusFill: 'oklch(0.97 0 0)' },
-      shadcnDark: { ...shadcn, selection: ['oklch(0.922 0 0)', 'oklch(0.205 0 0)'], focusFill: 'oklch(0.269 0 0)' },
+      defaultLookLight: { ...defaultLook, selection: ['oklch(0.205 0 0)', 'oklch(0.985 0 0)'], focusFill: 'oklch(0.97 0 0)' },
+      defaultLookDark: { ...defaultLook, selection: ['oklch(0.922 0 0)', 'oklch(0.205 0 0)'], focusFill: 'oklch(0.269 0 0)' },
     });
   },
 };
@@ -96,7 +96,7 @@ const restoreDayInk = (name: keyof typeof dayInkCases): Story => ({
       return getComputedStyle(day!).color;
     };
     const { body, head } = canvasElement.ownerDocument;
-    const { shadcnLight: classic } = readPresetStyles(() => {
+    const { defaultLookLight: classic } = readPresetStyles(() => {
       const look = body.getAttribute('data-design-language')!;
       body.removeAttribute('data-design-language');
       try {
@@ -105,7 +105,7 @@ const restoreDayInk = (name: keyof typeof dayInkCases): Story => ({
         body.setAttribute('data-design-language', look);
       }
     });
-    const { shadcnLight: defaultInks } = readPresetStyles(() => ({
+    const { defaultLookLight: defaultInks } = readPresetStyles(() => ({
       dayInk: readInk('dayInk'),
       dayOutsideInk: readInk('dayOutsideInk'),
       dayDisabledInk: readInk('dayDisabledInk'),
@@ -113,11 +113,11 @@ const restoreDayInk = (name: keyof typeof dayInkCases): Story => ({
     const knob = registry.knobs.find(({ id }) => id === `dateCalendar.${name}`)!;
     const style = document.createElement('style');
     style.textContent = `@layer vanguard.config {
-      body[data-design-language='shadcn'] { ${knob.var}: ${knob.classic}; }
+      body[data-design-language='default'] { ${knob.var}: ${knob.classic}; }
     }`;
     head.append(style);
     try {
-      const { shadcnLight: restored } = readPresetStyles(() => ({
+      const { defaultLookLight: restored } = readPresetStyles(() => ({
         dayInk: readInk('dayInk'),
         dayOutsideInk: readInk('dayOutsideInk'),
         dayDisabledInk: readInk('dayDisabledInk'),

@@ -56,7 +56,7 @@ const measure = async (canvasElement: HTMLElement) => {
 
 const hostless = (scheme: 'light' | 'dark') => ({
   globals: { theme: scheme },
-  beforeEach: beforeEach('shadcn', scheme, true),
+  beforeEach: beforeEach('default', scheme, true),
   render,
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const ink = scheme === 'dark' ? 'oklch(0.985 0 0)' : 'oklch(0.145 0 0)';
@@ -115,7 +115,7 @@ export const HostlessDesignLanguageDark = legacy('', 'dark', true);
 
 export const ShadcnWithHostOverrides = {
   globals: { theme: 'light' },
-  beforeEach: beforeEach('shadcn', 'light', true),
+  beforeEach: beforeEach('default', 'light', true),
   render: () => (
     <div style={{
       '--heading-typeface': 'Georgia, serif',
@@ -155,7 +155,7 @@ const legacyTextTokens = registry.knobs
 
 export const RestoreLegacyScaleAndWeight = {
   globals: { theme: 'light' },
-  beforeEach: beforeEach('shadcn', 'light', true),
+  beforeEach: beforeEach('default', 'light', true),
   render: () => (
     <div className="text-restore-config" style={{ '--fluid-type-target': '3vw' } as CSSProperties}>
       <style>{`@layer vanguard.defaults, vanguard.preset, vanguard.config;
@@ -205,7 +205,7 @@ export const RestoreLegacyScaleAndWeight = {
         await page.viewport(1280, 900);
       }
     } finally {
-      canvasElement.ownerDocument.body.setAttribute('data-design-language', 'shadcn');
+      canvasElement.ownerDocument.body.setAttribute('data-design-language', 'default');
       await page.viewport(1280, 900);
     }
   },

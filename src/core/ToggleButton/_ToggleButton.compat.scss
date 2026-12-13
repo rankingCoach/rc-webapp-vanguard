@@ -96,7 +96,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .MuiToggleButton-root:not([data-roving-item]) {
+body[data-design-language='default'] .MuiToggleButton-root:not([data-roving-item]) {
   --vanguard-standalone-toggle-height: var(--vgk-toggle-button-group-item-height, 36px);
   box-sizing: border-box;
   height: var(--vanguard-standalone-toggle-height);

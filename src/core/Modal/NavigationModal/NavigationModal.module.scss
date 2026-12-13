@@ -47,6 +47,6 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-body[data-design-language='shadcn'] .counter {
+body[data-design-language='default'] .counter {
   background: rc_transparent(--fn-shadow, 0.6, var(--dl-overlay-color));
 }

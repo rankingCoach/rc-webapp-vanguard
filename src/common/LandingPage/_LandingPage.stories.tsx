@@ -127,10 +127,10 @@ export const HostlessCards: Story = {
       statsGradient: getComputedStyle(stats).backgroundImage.startsWith('linear-gradient'),
       statsInk: readInk(),
     }));
-    expect.soft(styles.shadcnLight).toEqual({
+    expect.soft(styles.defaultLookLight).toEqual({
       fill: 'oklch(1 0 0)', gradient: true, statsGradient: true, statsInk: ['oklch(1 0 0)', 'oklch(1 0 0)'],
     });
-    expect.soft(styles.shadcnDark).toEqual({
+    expect.soft(styles.defaultLookDark).toEqual({
       fill: 'oklch(0.205 0 0)', gradient: true, statsGradient: true, statsInk: ['oklch(0.985 0 0)', 'oklch(0.985 0 0)'],
     });
     expect.soft(statsText.map((element) => element.style.color)).toEqual([
@@ -139,10 +139,10 @@ export const HostlessCards: Story = {
 
     canvasElement.style.setProperty('--fn-fg-on-dark', 'rgb(141, 218, 183)');
     try {
-      const { shadcnLight, shadcnDark } = readPresetStyles(readInk);
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(readInk);
       const hostInk = ['rgb(141, 218, 183)', 'rgb(141, 218, 183)'];
-      expect.soft(shadcnLight).toEqual(hostInk);
-      expect(shadcnDark).toEqual(hostInk);
+      expect.soft(defaultLookLight).toEqual(hostInk);
+      expect(defaultLookDark).toEqual(hostInk);
     } finally {
       canvasElement.style.removeProperty('--fn-fg-on-dark');
     }

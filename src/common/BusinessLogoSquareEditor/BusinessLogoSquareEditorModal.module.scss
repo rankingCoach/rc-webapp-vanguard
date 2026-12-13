@@ -25,7 +25,7 @@
   padding-bottom: $x4;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .modalTitle {
     color: var(--fn-fg-light, var(--dl-fg-muted));
   }

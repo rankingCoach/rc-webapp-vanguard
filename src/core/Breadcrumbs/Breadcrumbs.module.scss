@@ -9,7 +9,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
+body[data-design-language]:where([data-design-language='default']) .breadcrumbs {
   color: var(--fn-fg-light, var(--dl-fg-muted));
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -51,7 +51,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .breadcrumbs {
 }
 
 // Inherited direction fallback for browsers that do not match :dir().
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   &:where([dir='rtl'] *):not([dir]),
   &[dir='rtl'],
   :where([dir='rtl']) {

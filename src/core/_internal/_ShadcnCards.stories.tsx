@@ -50,7 +50,7 @@ const sample = (canvas: ReturnType<typeof within>) => Object.fromEntries(
   Object.entries(cards(canvas)).map(([name, element]) => [name, paintOf(element)]),
 );
 
-const setup = (look: '' | 'shadcn') => () => {
+const setup = (look: '' | 'default') => () => {
   const name = 'data-design-language';
   const previous = document.body.getAttribute(name);
   const hostTheme = [...document.styleSheets].find((sheet) =>
@@ -59,7 +59,7 @@ const setup = (look: '' | 'shadcn') => () => {
   );
   if (!hostTheme) throw new Error('Storybook host theme stylesheet is missing');
   const previouslyDisabled = hostTheme.disabled;
-  if (look === 'shadcn') hostTheme.disabled = true;
+  if (look === 'default') hostTheme.disabled = true;
   document.body.setAttribute(name, look);
   return () => {
     hostTheme.disabled = previouslyDisabled;
@@ -68,7 +68,7 @@ const setup = (look: '' | 'shadcn') => () => {
   };
 };
 
-const story = (look: '' | 'shadcn', scheme: 'light' | 'dark', play: NonNullable<StoryObj['play']>): StoryObj => ({
+const story = (look: '' | 'default', scheme: 'light' | 'dark', play: NonNullable<StoryObj['play']>): StoryObj => ({
   globals: { theme: scheme },
   beforeEach: setup(look),
   render: () => <CardSurfaces />,
@@ -123,7 +123,7 @@ const designLanguageCards = (scheme: 'light' | 'dark') => story('', scheme, asyn
 export const DesignLanguageLight = designLanguageCards('light');
 export const DesignLanguageDark = designLanguageCards('dark');
 
-const shadcnCards = (scheme: 'light' | 'dark') => story('shadcn', scheme, async ({ canvasElement }) => {
+const defaultLookCards = (scheme: 'light' | 'dark') => story('default', scheme, async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const root = canvas.getByTestId('card-surfaces');
   expect(getComputedStyle(root).getPropertyValue('--fn-bg-surface')).toBe('');
@@ -157,5 +157,5 @@ const shadcnCards = (scheme: 'light' | 'dark') => story('shadcn', scheme, async 
   await expect(branded.actionBar).toMatchObject({ backgroundColor: 'rgb(35, 69, 103)', color: 'rgb(52, 86, 120)' });
 });
 
-export const ShadcnLight = shadcnCards('light');
-export const ShadcnDark = shadcnCards('dark');
+export const ShadcnLight = defaultLookCards('light');
+export const ShadcnDark = defaultLookCards('dark');

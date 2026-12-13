@@ -19,7 +19,7 @@ export const MediaTilePaint: Story = {
   beforeEach: () => {
     const restore = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       restore();
       if (previousLook === null) document.body.removeAttribute('data-design-language');
@@ -54,11 +54,11 @@ export const MediaTilePaint: Story = {
     });
     const painted = (color: string) => color !== 'rgba(0, 0, 0, 0)';
     const wanted = [true, true, true, true, true, true];
-    expect.soft(styles.shadcnLight.map(painted)).toEqual(wanted);
-    expect(styles.shadcnDark.map(painted)).toEqual(wanted);
+    expect.soft(styles.defaultLookLight.map(painted)).toEqual(wanted);
+    expect(styles.defaultLookDark.map(painted)).toEqual(wanted);
     const gradient = readPresetStyles(() => getComputedStyle(query('gallery-media-item-video-metadata')).backgroundImage);
-    expect.soft(gradient.shadcnLight).toContain('linear-gradient');
-    expect(gradient.shadcnDark).toContain('linear-gradient');
+    expect.soft(gradient.defaultLookLight).toContain('linear-gradient');
+    expect(gradient.defaultLookDark).toContain('linear-gradient');
   },
 };
 
@@ -76,8 +76,8 @@ export const MediaTileInk: Story = {
       label: getComputedStyle(label).color === getComputedStyle(roles).color,
     }));
     const wanted = { action: true, duration: true, label: true };
-    expect.soft(inks.shadcnLight).toEqual(wanted);
-    expect(inks.shadcnDark).toEqual(wanted);
+    expect.soft(inks.defaultLookLight).toEqual(wanted);
+    expect(inks.defaultLookDark).toEqual(wanted);
   },
 };
 

@@ -306,7 +306,7 @@
   }
 
   // Custom Select options can use range markup outside this picker.
-  :where(body:not([data-design-language='shadcn'])) &:where(body > .date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) {
+  :where(body:not([data-design-language='default'])) &:where(body > .date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) {
     .rdrInRange, .rdrStartEdge, .rdrEndEdge, .rdrSelected {
       & ~ .rdrDayNumber span {
         color: var(--fn-fg-cta);
@@ -585,7 +585,7 @@
 
 }
 
-body:not([data-design-language='shadcn']) .date-range-picker-dropdown {
+body:not([data-design-language='default']) .date-range-picker-dropdown {
   :is(.rdrSelected, .rdrInRange, .rdrStartEdge, .rdrEndEdge) {
     inset: 0;
     width: auto;
@@ -618,12 +618,12 @@ body:not([data-design-language='shadcn']) .date-range-picker-dropdown {
   z-index: 10;
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   [data-slot='date-range-picker'] [data-icon='calendar'] svg path {
   fill: var(--n400, var(--dl-fg-muted));
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .date-range-picker-dropdown {
+body[data-design-language]:where([data-design-language='default']) .date-range-picker-dropdown {
   --date-range-day-size: var(--vgk-date-calendar-day-size, 32px);
 
   // Keep the host shadow when supplied. Without it, the project can select the previous role-backed shadow.

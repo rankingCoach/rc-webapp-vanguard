@@ -50,7 +50,7 @@
     }
   }
 }
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --gallery-placeholder-ink: var(--dl-accent);
 
   .PhotoPlaceholder-container,

@@ -60,7 +60,7 @@ export const UpsellingDebtPaint: StoryObj<typeof UpsellingTrigger> = {
     };
     const styles = readPresetStyles(() => ({ plain: paint(plain), branded: paint(branded) }));
     const brandPaint = expected("#aaccee", "#224466");
-    expect({ light: styles.shadcnLight, dark: styles.shadcnDark }).toEqual({
+    expect({ light: styles.defaultLookLight, dark: styles.defaultLookDark }).toEqual({
       light: { plain: expected("oklch(0.97 0 0)", "oklch(0.205 0 0)"), branded: brandPaint },
       dark: { plain: expected("oklch(0.269 0 0)", "oklch(0.922 0 0)"), branded: brandPaint },
     });

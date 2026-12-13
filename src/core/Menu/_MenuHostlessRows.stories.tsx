@@ -44,8 +44,8 @@ const actionRow = (dropdown: boolean): Story => ({
     expect(styles.designLanguageLight).toEqual(legacy);
     expect(styles.designLanguageDark).toEqual(legacy);
     const compact = ['32px', '14px', '20px', '14px', '20px'];
-    expect(styles.shadcnLight).toEqual(compact);
-    expect(styles.shadcnDark).toEqual(compact);
+    expect(styles.defaultLookLight).toEqual(compact);
+    expect(styles.defaultLookDark).toEqual(compact);
   },
 });
 
@@ -63,8 +63,8 @@ export const DisabledOpacity: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: '0.38',
       designLanguageDark: '0.38',
-      shadcnLight: '0.5',
-      shadcnDark: '0.5',
+      defaultLookLight: '0.5',
+      defaultLookDark: '0.5',
     });
   },
 };

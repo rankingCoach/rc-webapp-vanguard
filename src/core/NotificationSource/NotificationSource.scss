@@ -21,7 +21,7 @@ $marginVal : 0 0 0 10px;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .notif-source {
+body[data-design-language]:where([data-design-language='default']) .notif-source {
   &.own {
     border-color: var(--s500, var(--dl-ok-fg));
     color: var(--s500, var(--dl-ok-fg));

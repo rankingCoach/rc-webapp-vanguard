@@ -601,7 +601,7 @@
 
 // The legacy class chain also reaches host fields without the owned InputBase marker. Keep these
 // defaults below the specialized field rules, including their disabled, loading, and error states.
-body[data-design-language='shadcn'] :where(.vanguard-input) {
+body[data-design-language='default'] :where(.vanguard-input) {
   .MuiInputLabel-root.MuiInputLabel-shrink {
     background: var(--fn-bg, var(--dl-surface));
   }
@@ -684,11 +684,11 @@ body[data-design-language='shadcn'] :where(.vanguard-input) {
   }
 }
 
-body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
+body[data-design-language='default'] .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
   background-color: color-mix(in srgb, var(--fn-bg, var(--dl-surface)) var(--vgk-field-label-patch-opacity, 100%), transparent);
 }
 
-body[data-design-language='shadcn'] .vanguard-input {
+body[data-design-language='default'] .vanguard-input {
   --vanguard-field-secondary-ink: var(--fn-fg-light, var(--dl-fg-muted));
   --vanguard-field-error-ink: var(--e500, var(--dl-err-fg));
 
@@ -741,7 +741,7 @@ body[data-design-language='shadcn'] .vanguard-input {
 }
 
 // Shadcn fields use the same controls and floating labels with an explicit border.
-body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
+body[data-design-language='default'] .vanguard-input:not(.vanguard-input-grey) {
   --vanguard-field-font-size: var(--vgk-field-font-size, 16px);
   --vanguard-field-line-height: var(--vgk-field-line-height, 24px);
 
@@ -897,7 +897,7 @@ body[data-design-language='shadcn'] .vanguard-input:not(.vanguard-input-grey) {
   }
 }
 
-body[data-design-language='shadcn'] :is([data-slot='input'], [data-slot='select']) > .vanguard-input:not(.vanguard-input-grey) {
+body[data-design-language='default'] :is([data-slot='input'], [data-slot='select']) > .vanguard-input:not(.vanguard-input-grey) {
   .MuiOutlinedInput-root.Mui-disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -917,7 +917,7 @@ body[data-design-language='shadcn'] :is([data-slot='input'], [data-slot='select'
   }
 }
 
-body[data-design-language='shadcn'] [data-slot='textarea'] .vanguard-input:not(.vanguard-input-small, .vanguard-input-grey, :has(.vanguard-input-counter)) {
+body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(.vanguard-input-small, .vanguard-input-grey, :has(.vanguard-input-counter)) {
   .MuiInputBase-multiline > .MuiOutlinedInput-input,
   > .vanguard-input-backdrop {
     padding-block: var(--vgk-textarea-editor-padding-block, 4px);

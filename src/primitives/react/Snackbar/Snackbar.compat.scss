@@ -102,7 +102,7 @@ $font: Roboto, Helvetica, Arial, sans-serif;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiSnackbarContent-root:where([data-vg-core]) {
+body[data-design-language]:where([data-design-language='default']) .MuiSnackbarContent-root:where([data-vg-core]) {
   border-radius: var(--vgk-snackbar-radius, 18px);
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);

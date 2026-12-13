@@ -30,7 +30,7 @@ export const DesignLanguage: Story = {
   beforeEach: () => {
     const name = 'data-design-language';
     const previous = document.body.getAttribute(name);
-    document.body.setAttribute(name, 'shadcn');
+    document.body.setAttribute(name, 'default');
     return () => {
       if (previous === null) document.body.removeAttribute(name);
       else document.body.setAttribute(name, previous);

@@ -1,7 +1,7 @@
 # `.vanguard` config engine (5.0)
 
-Vanguard 5.0 has two looks: **classic** (the Vanguard 4 look and behaviour) and **default** (the 5.0 look: the design
-language, ported per D10). A project chooses between them, and tunes single knobs, with an
+Vanguard 5.0 has three looks: **classic** (Vanguard 4), **designLanguage** (the team design language) and
+**default** (the 5.0 overlay). A project chooses a look and tunes single knobs with an
 optional `.vanguard/` folder. The co-brand theme CSS (`--fn-*`, `--button-*`, reseller definitions) keeps working
 unchanged and is not part of this engine.
 
@@ -33,7 +33,7 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
    Variables a component sets for its own subtree (e.g. `--dl-tag-fill`) are not knobs: they are listed in
    `componentScoped` with the `src` file that sets them; every `var(--dl-*)` in `src` must be one or the other.
 2. **prop**: a component's default prop. The component calls `useComponentDefaults('<Name>', props)`; the in-code
-   default stays as the last resort and must equal the knob's `default` column. A prop passed on the instance always
+   default stays as the last resort and must equal the knob's `designLanguage` column. A prop passed on the instance always
    wins.
 3. **behaviour**: a flag with no prop of its own, read with `useVanguardBehaviour('<id>')`.
 
@@ -42,13 +42,13 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
 Two commits per change:
 
 1. **Commit A, knob only.** Add the registry entry with `classic` = the exact current value (token: the literal text
-   you wrap; prop: the in-code default; behaviour: today's behaviour) and `default` = the same value. Wire the source
+   you wrap; prop: the in-code default; behaviour: today's behaviour) and `designLanguage` = the same value. Wire the source
    (`var(--vgk-…, <classic>)`, `useComponentDefaults`, `useVanguardBehaviour`). Run the generator and
    `node scripts/generate-vanguard-config.mjs --baseline`. Nothing renders differently: the gates prove it.
-2. **Commit B, the new look.** Change only the `default` column (plain CSS for tokens, no SCSS `#{}` / `$`). For a prop
-   knob also change the in-code default to the new value (the gate checks `source.match` contains `default`).
+2. **Commit B, the new look.** Change the `designLanguage` column (plain CSS for tokens, no SCSS `#{}` / `$`). For a prop
+   knob also change the in-code default to the new value (the gate checks `source.match` contains `designLanguage`).
 
-Gates (`src/vanguard-config/_knobs-registry.spec.ts`): every knob complete (kind, classic, default, source); token
+Gates (`src/vanguard-config/_knobs-registry.spec.ts`): every knob complete (kind, classic, designLanguage, source); token
 source contains `var(<knob>, <classic>)`; every strict-namespace mention registered; no dead token; prop and behaviour
 anchors present; generated files current; layer statement first, no `!important`; switch constant matches the
 registry; no baseline id disappears without an entry in `knobs.baseline.json` `removed` naming the owner's decision.
@@ -65,7 +65,7 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
    `/Users/a.kott/vanguard-verify/v5/wt/webapp/html/react/src/styles/design-language-global.scss`, read only).
 2. Red first: copy or point at the story / spec that asserts the default look (e.g. DrawerLayout "Design Language
    With Footer"); run it headless and see it fail on the host-sheet value (`vitest run --project storybook <dir>`).
-3. Token: registry entry `<comp>.<name>`, `var: --vgk-<comp>-<name>`, `classic` = the 4.0 value, `default` = the
+3. Token: registry entry `<comp>.<name>`, `var: --vgk-<comp>-<name>`, `classic` = the 4.0 value, `designLanguage` = the
    host sheet value as plain CSS (`var(--dl-…)`), `source.file` = the scss. If it shadows a co-brand theme variable,
    add `cobrandVar` and read `var(<theme var>, var(<knob>, <classic>))`.
 4. Rule: in the component's `.module.scss` under `@include design-language { … }`, unlayered (ported MUI CSS is
@@ -74,7 +74,7 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
    registry `classic` = 4.0 value (the classic preset fills it); `source.match` = `prop = <default>,`. Legacy alias
    props (e.g. Button `shape`) resolve into the knob's prop before the hook.
 6. Behaviour: `useVanguardBehaviour('<id>')` replaces a `useHasDesignLanguageAttribute()` branch; registry `classic`
-   = off, `default` = on. Without config it follows the body attribute, so callers see no change.
+   = off, `designLanguage` = on. Without config it follows the body attribute, so callers see no change.
    The knob can turn the default-look control on in classic, where every `--dl-*` is unset: each value it shows needs
    a classic fallback, and a focus rule that drops the outline keeps a ring, e.g.
    `box-shadow: var(--dl-ring, 0 0 0 2px var(--p500, #006a85))` (gate `_compiled-knobs.spec.ts`, R1-13 F4). Never
@@ -84,7 +84,7 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
    `focus-outline-debt.json` (only shrinks; delete the line of a rule you fix).
 7. `node scripts/generate-vanguard-config.mjs && node scripts/generate-vanguard-config.mjs --baseline`.
 8. Specs: `vitest run --project spec src/vanguard-config <comp dir>` (registry, compiled-CSS, co-brand gates) plus a
-   component spec: no config = classic; attribute on = default; project override applies; instance prop wins.
+   component spec: no config = classic; empty attribute = designLanguage; project override applies; instance prop wins.
 9. Stories: the red story green headless, assertion unchanged; no other story in the component dir red.
 10. Classic proof: build base and head (`pnpm run build-lib`, `pnpm run build-wordpress`) under the machine lock
     (`mkdir /Users/a.kott/vanguard-verify/gate-ports.lock` + an `owner` file; `rm -rf` it after; headless story/spec
@@ -101,9 +101,9 @@ Samples: Drawer (token + rule), `flatPage.backLink` (behaviour), `pageSectionRec
 
 ## Dark-ready pairs (default look only)
 
-A token knob with a `dark` field is a scheme pair: the generator emits `light-dark(<default>, <dark>)` under the switch,
-resolved by the inherited `color-scheme` like the host's `--fn-*` tokens. `default` stays the light value (light look
-unchanged), classic never reads it, and a paired knob emits even when its default equals classic. `dark` is a plain
+A token knob with a `dark` field is a scheme pair: the generator emits `light-dark(<designLanguage>, <dark>)` under the switch,
+resolved by the inherited `color-scheme` like the host's `--fn-*` tokens. `designLanguage` supplies the light value (light look
+unchanged), classic never reads it, and a paired knob emits even when its light value equals classic. `dark` is a plain
 colour literal (no `var()`: the reseller variable stays outermost at the read). `_dark-contract.spec.ts` resolves all
 four look × scheme combos and gates `dark-fixed-colour-debt.json` (only shrinks). Recipe: `design/dark-ready-audit.md`.
 Raw channel lists (`r, g, b`) add `channels: true`: their dark triplet is declared under the host's scheme switch
@@ -144,18 +144,20 @@ A registry row must have a status. To verify a token, add the owning Storybook f
 node node_modules/vitest/vitest.mjs run --project knob-sweep --maxWorkers=2 --no-file-parallelism
 ```
 
+The `default` overlay can supply `defaultDark` or `defaultDarkFixed`.
+
 ## The DOM switch
 
 `knobs.registry.json` `switch` is the one place that says how the looks are selected; the token CSS and the provider
 both read it (`VANGUARD_PRESET_SWITCH`).
 
 1. Today (D10 + 1.3 Option A), three presets on the design language's attribute: `{ "element": "body", "attribute":
-   "data-design-language", "presence": "designLanguage", "absent": "classic" }` plus the overlay `shadcn` (registry
-   `overlays.shadcn`: `{ "preset": "default", "value": "shadcn" }`). Attribute absent = `classic`; present with any
-   value (rc-webapp's flag writes the empty value) = `designLanguage`; value `shadcn` = `default` (the shadcn-like look:
+   "data-design-language", "presence": "designLanguage", "absent": "classic" }` plus the overlay `default` (registry
+   `overlays.default`: `{ "preset": "default", "value": "default" }`). Attribute absent = `classic`; present with any
+   other value (rc-webapp's flag writes the empty value) = `designLanguage`; value `default` = the Default look (the shadcn-like look:
    design-language structure + the overlay token values). Same in both bundles. `DESIGN_LANGUAGE_BODY_ATTRIBUTE`
    (`src/helpers/is-design-language.ts`) and `$design-language-selector` (`src/styles/_design-language.scss`) are gated
-   to be the same switch. Sass for the default look only: `body[data-design-language='shadcn'] …`.
+   to be the same switch. Sass for the default look only: `body[data-design-language='default'] …`.
    A provider writes the switch only while it is absent or holds a provider's own write: a host-set value wins, unless
    the config says `ownSwitch: true` (then the provider claims it and restores the host value on unmount).
 2. Value mode also works: e.g. `{ "element": "html", "attribute": "data-vg-preset", "presence": null }`, the value names

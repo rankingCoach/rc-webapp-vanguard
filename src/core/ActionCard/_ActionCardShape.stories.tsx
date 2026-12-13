@@ -32,7 +32,7 @@ export const UniformCardInsets: Story = {
     });
     const styles = readPresetStyles(read);
     const shape = { width: 360, radius: '14px', border: '1px', padding: '24px', shadow: true };
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(styles[scheme][0]).toMatchObject(shape);
       expect(styles[scheme][1].fill).not.toBe(styles[scheme][0].fill);
       expect(styles[scheme][1]).toMatchObject({
@@ -51,8 +51,8 @@ export const UniformCardInsets: Story = {
     try {
       const restored = readPresetStyles(() => read()[0]);
       const old = { width: 360, radius: '8px', border: '0px', padding: '16px 16px 16px 24px', shadow: false };
-      expect(restored.shadcnLight).toMatchObject(old);
-      expect(restored.shadcnDark).toMatchObject(old);
+      expect(restored.defaultLookLight).toMatchObject(old);
+      expect(restored.defaultLookDark).toMatchObject(old);
     } finally {
       for (const name of Object.keys(previousShape)) regular.style.removeProperty(name);
     }
@@ -63,7 +63,7 @@ export const UniformCardInsets: Story = {
       const css = getComputedStyle(regular);
       return [css.backgroundColor, css.borderTopColor];
     });
-    expect(host.shadcnLight).toEqual(['rgb(210, 220, 230)', 'rgb(70, 80, 90)']);
-    expect(host.shadcnDark).toEqual(host.shadcnLight);
+    expect(host.defaultLookLight).toEqual(['rgb(210, 220, 230)', 'rgb(70, 80, 90)']);
+    expect(host.defaultLookDark).toEqual(host.defaultLookLight);
   },
 };

@@ -86,7 +86,7 @@
   border-bottom: 1px solid var(--fn-divider-gl);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .tableCardMd,
   .tableCardLg {
     background: var(--fn-bg-surface, var(--dl-surface));

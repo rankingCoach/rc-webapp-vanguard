@@ -121,7 +121,7 @@
     }
   }
 }
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .media-item-container {
     --gallery-tile-inverse-ink: light-dark(var(--dl-background), var(--dl-fg));
     background-color: var(--fn-bg-var, var(--dl-surface-variant));

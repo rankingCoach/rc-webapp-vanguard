@@ -13,7 +13,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .btn:is([data-pressed], :hover:not([data-disabled])) {
+body[data-design-language='default'] .btn:is([data-pressed], :hover:not([data-disabled])) {
   --vanguard-icon-button-host-fill: rgb(from var(--fn-bg-hov-p-gl) r g b / 0.32);
   // The spring sets the same property inline. Preserve the host's blend and supply an opaque preset fallback.
   background-color: var(--vanguard-icon-button-host-fill, var(--dl-tint)) !important;

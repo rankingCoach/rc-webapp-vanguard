@@ -73,7 +73,7 @@ export const LargePillDensity = {
       square: measure('Large square'),
       ring: measureRing(),
     }));
-    for (const { compact, restored, square, ring } of [results.shadcnLight, results.shadcnDark]) {
+    for (const { compact, restored, square, ring } of [results.defaultLookLight, results.defaultLookDark]) {
       expect(compact).toEqual({ heights: [36, 36, 36], iconWidth: 36, radius: '999px', typeSize: '16px' });
       expect(restored).toEqual({ heights: [44, 44, 44], iconWidth: 44, radius: '999px', typeSize: '16px' });
       expect(square.heights).toEqual([44, 44, 44]);

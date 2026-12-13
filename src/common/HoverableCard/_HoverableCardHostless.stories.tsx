@@ -37,12 +37,12 @@ export const CardPaint: StoryObj = {
       };
     });
     const wanted = { splitSurface: true, content: true, separator: true };
-    expect.soft(atRest.shadcnLight).toEqual(wanted);
-    expect.soft(atRest.shadcnDark).toEqual(wanted);
+    expect.soft(atRest.defaultLookLight).toEqual(wanted);
+    expect.soft(atRest.defaultLookDark).toEqual(wanted);
     const restingFill = readPresetStyles(() => getComputedStyle(card).backgroundColor);
     await userEvent.hover(card);
     const hoverFill = readPresetStyles(() => getComputedStyle(card).backgroundColor);
-    expect.soft(hoverFill.shadcnLight).not.toBe(restingFill.shadcnLight);
-    expect(hoverFill.shadcnDark).not.toBe(restingFill.shadcnDark);
+    expect.soft(hoverFill.defaultLookLight).not.toBe(restingFill.defaultLookLight);
+    expect(hoverFill.defaultLookDark).not.toBe(restingFill.defaultLookDark);
   },
 };

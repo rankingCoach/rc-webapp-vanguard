@@ -26,7 +26,7 @@ export const AccountBorders: StoryObj = {
       avatar: getComputedStyle(avatar).borderTopStyle === 'solid' && getComputedStyle(avatar).borderTopColor === getComputedStyle(role).color,
       row: getComputedStyle(row).borderBottomStyle === 'solid' && getComputedStyle(row).borderBottomColor === getComputedStyle(role).color,
     }));
-    expect.soft(paint.shadcnLight).toEqual({ avatar: true, row: true });
-    expect(paint.shadcnDark).toEqual({ avatar: true, row: true });
+    expect.soft(paint.defaultLookLight).toEqual({ avatar: true, row: true });
+    expect(paint.defaultLookDark).toEqual({ avatar: true, row: true });
   },
 };

@@ -26,7 +26,7 @@
   }
 }
 
-body:not([data-design-language='shadcn']) {
+body:not([data-design-language='default']) {
   .selection-count[data-vg-table-rendering="modern"], .rows-per-page[data-vg-table-rendering="modern"] .page-size-label {
     font-family: var(--text-typeface, var(--dl-font-sans, ui-sans-serif, system-ui, sans-serif));
   }

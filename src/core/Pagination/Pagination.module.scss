@@ -34,7 +34,7 @@
     }
   }
 
-  @at-root body[data-design-language='shadcn'] & {
+  @at-root body[data-design-language='default'] & {
     [data-slot="pagination-item"][data-selected] {
       background: var(--fn-bg-cta, var(--vgk-pagination-selected-fill, transparent));
       color: var(--fn-fg-cta, var(--vgk-pagination-selected-ink, inherit));
@@ -48,7 +48,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) .pagination {
+#{$design-language-selector}:where([data-design-language='default']) .pagination {
   :global(.MuiPaginationItem-root) {
     color: var(--fn-fg, var(--dl-fg));
     font-family: var(--text-typeface, var(--dl-font-sans));

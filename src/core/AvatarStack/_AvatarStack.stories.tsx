@@ -33,7 +33,7 @@ export const HostlessAvatarStackSurfaces: Story = {
   play: ({ canvasElement }) => {
     const avatar = canvasElement.querySelector(`.${styles.avatar}`)!;
     const paint = readPresetStyles(() => getComputedStyle(avatar).backgroundColor);
-    expect(paint.shadcnLight).toBe('oklch(0.97 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.269 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(0.97 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.269 0 0)');
   },
 };

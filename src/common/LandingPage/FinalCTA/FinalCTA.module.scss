@@ -31,6 +31,6 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --landing-cta-error-ink: var(--dl-err-fg);
 }

@@ -36,7 +36,7 @@
   background-color: var(--fn-brd-gl);
 }
 
-body[data-design-language='shadcn'] .hr {
+body[data-design-language='default'] .hr {
   background-color: var(--fn-brd-gl, var(--dl-line));
 }
 

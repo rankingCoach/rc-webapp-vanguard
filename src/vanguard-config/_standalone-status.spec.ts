@@ -99,7 +99,7 @@ type StandaloneRow = {
   kind: string;
   classic: unknown;
   dark?: string;
-  shadcnDark?: string;
+  defaultLookDark?: string;
   verifiedAlone?: unknown;
   standaloneReason?: string;
 };
@@ -261,7 +261,7 @@ describe('standalone knob status', () => {
       }
       const schemes = new Set(entries.map(([, scheme]) => scheme));
       expect(schemes.has('light'), row.id).toBe(true);
-      if (('dark' in row && row.dark !== undefined) || ('shadcnDark' in row && row.shadcnDark !== undefined)) {
+      if (('dark' in row && row.dark !== undefined) || ('defaultLookDark' in row && row.defaultLookDark !== undefined)) {
         expect(schemes.has('dark'), row.id).toBe(true);
       }
     }

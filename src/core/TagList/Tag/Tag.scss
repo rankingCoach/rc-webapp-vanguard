@@ -154,7 +154,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot='tag-delete'])) {
   border: 1px solid var(--fn-divider-gl, var(--dl-line));
 
@@ -163,12 +163,12 @@ body[data-design-language]:where([data-design-language='shadcn'])
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   .Tag-container .chip-filled span.rc-text {
   color: var(--button-muted-text-color, var(--dl-fg));
 }
 
-body[data-design-language='shadcn'] .Tag-container {
+body[data-design-language='default'] .Tag-container {
   .tag.tag-default {
     background-color: rc_transparent(--fn-bg-hov-n-gl, 16%, var(--dl-fg-muted));
   }

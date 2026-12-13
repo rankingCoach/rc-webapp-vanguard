@@ -11,7 +11,7 @@ const meta = {
   args: { alwaysOpen: false, days: [], showAmPm: false },
   decorators: [
     (Story, { parameters }) => (
-      <VanguardThemeProvider config={{ preset: parameters.shadcn ? 'default' : 'classic', ownSwitch: true }}>
+      <VanguardThemeProvider config={{ preset: parameters.defaultLook ? 'default' : 'classic', ownSwitch: true }}>
         <Story />
       </VanguardThemeProvider>
     ),
@@ -332,5 +332,5 @@ export const WithExistingNotes: Story = {
 export const DefaultCopyHours: Story = {
   ...CopyHours,
   globals: { theme: 'dark' },
-  parameters: { shadcn: true },
+  parameters: { defaultLook: true },
 };

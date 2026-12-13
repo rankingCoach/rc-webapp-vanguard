@@ -26,7 +26,7 @@ export const SortAndPager = {
         await waitFor(() => expect(canvas.getByText('Next').closest('[data-slot=cta-with-icon]')?.tagName).toBe('DIV'));
         expect(canvas.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
       }
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       const sort = canvas.getByRole('button', { name: 'Invoice' });
       await waitFor(() => expect(sort.querySelector('[data-slot=table-sort-icon]')).toBeInTheDocument());
       expect(sort.querySelector('[data-slot=table-sort-icon]')).toHaveAttribute('aria-hidden', 'true');
@@ -62,7 +62,7 @@ export const SortAndPager = {
         const restoreTheme = withoutStorybookTheme();
         const hostless = await measureFocus().finally(restoreTheme);
         for (const { resting, focused } of [hosted, hostless]) {
-          for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+          for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
             expect(resting[scheme].outlineWidth).toBe('0px');
             expect(focused[scheme].outlineStyle).toBe('solid');
             expect(focused[scheme].outlineWidth).toBe('3px');

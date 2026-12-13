@@ -59,4 +59,4 @@ const verifyDisabledNativeInput: Story['play'] = async ({ canvasElement }) => {
 
 export const Classic: Story = { beforeEach: withLook(null), play: verifyDisabledNativeInput };
 export const DesignLanguage: Story = { beforeEach: withLook(''), play: verifyDisabledNativeInput };
-export const Default: Story = { beforeEach: withLook('shadcn'), play: verifyDisabledNativeInput };
+export const Default: Story = { beforeEach: withLook('default'), play: verifyDisabledNativeInput };

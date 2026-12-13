@@ -102,13 +102,13 @@ export const HostlessSummaryPaint = {
       getComputedStyle(within(wrapper).getByText('VAT')).color,
     ];
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.922 0 0) 0px -1px 0px 0px inset', 'rgb(19, 122, 42)']);
-    expect(paint.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1) 0px -1px 0px 0px inset', 'rgb(54, 195, 79)']);
+    expect(paint.defaultLookLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.922 0 0) 0px -1px 0px 0px inset', 'rgb(19, 122, 42)']);
+    expect(paint.defaultLookDark).toEqual(['oklch(0.269 0 0)', 'oklch(1 0 0 / 0.1) 0px -1px 0px 0px inset', 'rgb(54, 195, 79)']);
 
     wrapper.style.setProperty('--fn-bg-var', '#123456');
     wrapper.style.setProperty('--fn-divider-gl', '#234567');
     wrapper.style.setProperty('--google-green-color', '#345678');
-    expect(readPresetStyles(read).shadcnLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103) 0px -1px 0px 0px inset', 'rgb(52, 86, 120)']);
+    expect(readPresetStyles(read).defaultLookLight).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103) 0px -1px 0px 0px inset', 'rgb(52, 86, 120)']);
   },
 };
 
@@ -124,9 +124,9 @@ export const HostlessDiscountInk = {
     const discount = within(canvasElement).getByText('Welcome discount');
     const read = () => getComputedStyle(discount).color;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toBe('rgb(19, 122, 42)');
-    expect(paint.shadcnDark).toBe('rgb(54, 195, 79)');
+    expect(paint.defaultLookLight).toBe('rgb(19, 122, 42)');
+    expect(paint.defaultLookDark).toBe('rgb(54, 195, 79)');
     discount.style.setProperty('--s500', '#123456');
-    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+    expect(readPresetStyles(read).defaultLookLight).toBe('rgb(18, 52, 86)');
   },
 };

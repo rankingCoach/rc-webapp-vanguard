@@ -42,7 +42,7 @@ export const Hostless: Story = {
       };
     };
     const styles = readPresetStyles(read);
-    for (const look of [styles.shadcnLight, styles.shadcnDark]) {
+    for (const look of [styles.defaultLookLight, styles.defaultLookDark]) {
       expect.soft(look.got).toEqual({ fill: look.role, left: look.role, right: look.role, width: '1px' });
     }
     // design-language look: the frame borders (sheet, scoped to the default look) still read the host only. The fill is

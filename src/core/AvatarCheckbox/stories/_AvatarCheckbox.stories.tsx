@@ -51,7 +51,7 @@ export const HostlessBorderPaint: Story = {
       color: getComputedStyle(frame).borderTopColor,
       checkboxWidth: getComputedStyle(frame.querySelector('[data-slot="avatar-checkbox-check"]')!).borderTopWidth,
     })));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(paints[scheme].map(({ width, checkboxWidth }) => [width, checkboxWidth])).toEqual([['2px', '2px'], ['2px', '2px']]);
       expect(paints[scheme][0].color).not.toBe(paints[scheme][1].color);
     }

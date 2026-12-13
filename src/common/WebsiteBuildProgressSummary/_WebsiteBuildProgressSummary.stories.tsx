@@ -69,7 +69,7 @@ export const HostlessPaint: Story = {
       secondary: [muted, muted, muted],
     });
     const observed = readPresetStyles(read);
-    expect({ light: observed.shadcnLight, dark: observed.shadcnDark }).toEqual({
+    expect({ light: observed.defaultLookLight, dark: observed.defaultLookDark }).toEqual({
       light: expected('oklch(0.922 0 0)', 'oklch(0.556 0 0)', 'oklch(0.145 0 0)', 'oklch(0.97 0 0)'),
       dark: expected('oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)', 'oklch(0.985 0 0)', 'oklch(0.269 0 0)'),
     });
@@ -79,7 +79,7 @@ export const HostlessPaint: Story = {
       '--fn-fg-lightest': '#627384', '--n100': '#e5f6fa', '--fn-bg-var': '#172b43',
     })) root.style.setProperty(name, value);
     const branded = readPresetStyles(read);
-    expect({ light: branded.shadcnLight, dark: branded.shadcnDark }).toEqual({
+    expect({ light: branded.defaultLookLight, dark: branded.defaultLookDark }).toEqual({
       light: {
         upcoming: ['1px', 'rgb(161, 178, 195)', 'rgb(80, 97, 114)'],
         active: ['1px', 'rgb(49, 66, 83)', 'rgb(49, 66, 83)'],

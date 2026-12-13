@@ -32,7 +32,7 @@
   background: var(--fn-bg-surface);
 }
 
-body[data-design-language='shadcn'] {
+body[data-design-language='default'] {
   .line {
     --website-release-muted-ink: var(--dl-fg-muted);
     --website-release-error-ink: var(--dl-err-fg);

@@ -169,7 +169,7 @@ $warn-triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .InfoBoxContainer {
+body[data-design-language]:where([data-design-language='default']) .InfoBoxContainer {
   --info-box-glyph-ink: var(--p500, var(--dl-accent));
 
   &[data-type='warn'] {
@@ -194,7 +194,7 @@ body[data-design-language]:where([data-design-language='shadcn']) .InfoBoxContai
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --info-box-body-ink: var(--dl-fg-muted);
 
   .InfoBoxComponent {

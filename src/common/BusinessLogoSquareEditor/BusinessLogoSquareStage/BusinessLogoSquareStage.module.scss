@@ -42,7 +42,7 @@ body[data-design-language] .dragHint {
   background: rc_transparent(--fn-bg-dark, 0.7);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .stage {
     --business-logo-host-on-dark: var(--fn-fg-on-dark);
     border: 1px solid var(--fn-brd-gl, var(--dl-line));

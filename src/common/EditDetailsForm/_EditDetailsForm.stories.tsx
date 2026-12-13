@@ -15,7 +15,7 @@ const meta = {
   },
   decorators: [
     (Story, { parameters }) => (
-      <VanguardThemeProvider config={{ preset: parameters.shadcn ? 'default' : 'classic', ownSwitch: true }}>
+      <VanguardThemeProvider config={{ preset: parameters.defaultLook ? 'default' : 'classic', ownSwitch: true }}>
         <Story />
       </VanguardThemeProvider>
     ),
@@ -42,7 +42,7 @@ export const ClassicDrawer: Story = {
 };
 
 export const HostlessModalBody: Story = {
-  parameters: { shadcn: true },
+  parameters: { defaultLook: true },
   globals: { theme: 'dark' },
   beforeEach: withoutStorybookTheme,
   play: async ({ canvasElement, args }) => {

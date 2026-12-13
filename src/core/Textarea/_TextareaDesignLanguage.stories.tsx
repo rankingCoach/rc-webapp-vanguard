@@ -112,7 +112,7 @@ export const CounterWithHelperText: StoryObj<typeof Textarea> = {
 export const RestoreLegacyMinimumRows: StoryObj<typeof Textarea> = {
   beforeEach: () => {
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -136,7 +136,7 @@ export const RestoreLegacyMinimumRows: StoryObj<typeof Textarea> = {
       canvasElement.querySelector<HTMLTextAreaElement>(`textarea#${id}`)!.getBoundingClientRect().height;
 
     await waitFor(() => {
-      expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+      expect(document.body).toHaveAttribute('data-design-language', 'default');
       expect(height('three-rows')).toBeGreaterThan(height('one-row'));
       expect(height('default-rows')).toBeCloseTo(height('one-row'));
       expect(height('restored-rows'), 'Default look with the legacy three-row minimum').toBeCloseTo(height('three-rows'));

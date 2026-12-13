@@ -14,7 +14,7 @@ export const PillBorders: Story = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -44,8 +44,8 @@ export const PillBorders: Story = {
     expect(styles.designLanguageLight.map(({ width }) => width)).toEqual(['0px', '0px', '0px']);
     expect(styles.designLanguageDark.map(({ width }) => width)).toEqual(['0px', '0px', '0px']);
     for (const [scheme, ink] of [
-      ['shadcnLight', 'oklch(0.922 0 0)'],
-      ['shadcnDark', 'oklch(1 0 0 / 0.1)'],
+      ['defaultLookLight', 'oklch(0.922 0 0)'],
+      ['defaultLookDark', 'oklch(1 0 0 / 0.1)'],
     ] as const) {
       expect(styles[scheme].map(({ height, width, ink }) => [height, width, ink]))
         .toEqual(Array.from({ length: 3 }, () => ['22px', '1px', ink]));
@@ -76,8 +76,8 @@ export const GlassAndLargeBadgeSurfaces: Story = {
       layers: layers.map((layer) => getComputedStyle(layer).backgroundColor),
     }));
     for (const [result, surface, ink] of [
-      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(1 0 0)'],
-      [paint.shadcnDark, 'oklch(0.205 0 0)', 'oklch(0.985 0 0)'],
+      [paint.defaultLookLight, 'oklch(1 0 0)', 'oklch(1 0 0)'],
+      [paint.defaultLookDark, 'oklch(0.205 0 0)', 'oklch(0.985 0 0)'],
     ] as const) {
       expect.soft(result.glass).not.toBe('rgba(0, 0, 0, 0)');
       expect.soft(result.glassInk).toBe(ink);
@@ -143,7 +143,7 @@ export const ToneVariablesReachBadgePaint: Story = {
         fillAlpha: pixel(probe, style.backgroundColor)[3],
       };
     }));
-    for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
+    for (const scheme of [paint.defaultLookLight, paint.defaultLookDark]) {
       for (const [index, badge] of scheme.entries()) {
         expect.soft(badge.fillToken).not.toBe('');
         expect.soft(badge.inkToken).not.toBe('');
@@ -194,8 +194,8 @@ function dangerPalette(fill?: string, ink?: string): Story {
             / (Math.min(backgroundLightness, foregroundLightness) + 0.05),
         };
       };
-      const { shadcnLight, shadcnDark } = readPresetStyles(measure);
-      for (const [name, paint] of [['light', shadcnLight], ['dark', shadcnDark]] as const) {
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(measure);
+      for (const [name, paint] of [['light', defaultLookLight], ['dark', defaultLookDark]] as const) {
         expect.soft(pixel(probe, paint.background)).toEqual(pixel(probe, fill && ink ? fill : paint.presetBackground));
         expect.soft(pixel(probe, paint.foreground)).toEqual(pixel(probe, fill && ink ? ink : paint.presetForeground));
         expect.soft(paint.ratio, `${name}: ${paint.foreground} on ${paint.background}`).toBeGreaterThanOrEqual(4.5);
@@ -239,7 +239,7 @@ export const BadgeFitsItsContent: Story = {
     const paint = readPresetStyles(readWidths);
     expect(paint.designLanguageLight.map(({ width }) => width)).toEqual([388, 388]);
     expect(paint.designLanguageDark.map(({ width }) => width)).toEqual([388, 388]);
-    for (const scheme of [paint.shadcnLight, paint.shadcnDark]) {
+    for (const scheme of [paint.defaultLookLight, paint.defaultLookDark]) {
       for (const { width, labelWidth } of scheme) {
         expect.soft(width).toBeLessThan(150);
         expect.soft(width).toBeGreaterThan(labelWidth);
@@ -293,7 +293,7 @@ export const DefaultBadgeShapes: Story = {
     };
     const actual = readPresetStyles(measure);
     const expected = readPresetStyles(reference);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       const [connected, warning, danger] = actual[scheme];
       for (const badge of [connected, warning, danger]) {
         expect.soft(badge).toMatchObject({ height: '22px', radius: '999px', gap: '4px', padding: '8px', font: ['12px', '500'] });
@@ -313,7 +313,7 @@ export const DefaultBadgeShapes: Story = {
     canvasElement.style.setProperty('--e500', '#8e2424');
     canvasElement.style.setProperty('--fn-divider-gl', '#6a6a6a');
     const hosted = readPresetStyles(measure);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(hosted[scheme][2].border).toBe('rgb(106, 106, 106)');
       // The host pair paints exactly (review 64b: its computed value may be written color(srgb …)).
       const probe = document.createElement('canvas').getContext('2d')!;
@@ -338,7 +338,7 @@ export const DefaultBadgeShapes: Story = {
         danger: { fill: danger.backgroundColor, ink: danger.color, border: danger.borderTopColor },
       };
     });
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(restored[scheme][0]).toMatchObject({ ...prior[scheme].connected, gap: '6px' });
       expect(restored[scheme][2]).toMatchObject({ ...prior[scheme].danger, gap: '6px' });
     }
@@ -364,14 +364,14 @@ export const LargeBadgesKeepSemanticInk: Story = {
     }));
     const paint = readPresetStyles(read);
     const both = (colors: string[]) => colors.map((ink) => ({ glyph: ink, text: ink }));
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([
       both(['rgb(19, 122, 42)', 'rgb(154, 88, 6)', 'oklch(0.577 0.245 27.325)']),
       both(['rgb(54, 195, 79)', 'rgb(239, 135, 0)', 'oklch(0.704 0.191 22.216)']),
     ]);
     for (const [name, value] of [['--s500', '#237254'], ['--w500', '#a65308'], ['--e500', '#9d294b']]) {
       canvasElement.style.setProperty(name, value);
     }
-    expect(readPresetStyles(read).shadcnLight).toEqual(both(['rgb(35, 114, 84)', 'rgb(166, 83, 8)', 'rgb(157, 41, 75)']));
+    expect(readPresetStyles(read).defaultLookLight).toEqual(both(['rgb(35, 114, 84)', 'rgb(166, 83, 8)', 'rgb(157, 41, 75)']));
   },
 };
 
@@ -402,8 +402,8 @@ export const LargeReverseBadgesKeepHostDiscPaint: Story = {
       liveReference: getComputedStyle(liveReference).backgroundColor,
     });
     const expectDiscs = () => {
-      const { shadcnLight, shadcnDark } = readPresetStyles(measure);
-      for (const paint of [shadcnLight, shadcnDark]) {
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(measure);
+      for (const paint of [defaultLookLight, defaultLookDark]) {
         expect.soft(paint.ado).toBe(paint.adoReference);
         expect.soft(paint.live).toBe(paint.liveReference);
       }

@@ -131,18 +131,18 @@ export const HostlessPaint = {
     empty.style.transition = "none";
     cta.style.transition = "none";
     const rest = readPresetStyles(() => [getComputedStyle(cta).backgroundColor, getComputedStyle(empty).backgroundColor]);
-    expect.soft(rest.shadcnLight[0]).toBe("rgba(0, 0, 0, 0)");
-    expect.soft(rest.shadcnDark[0]).toBe("rgba(0, 0, 0, 0)");
-    expect.soft(rest.shadcnLight[1]).toMatch(/\/ 0\.5\)$/);
-    expect.soft(rest.shadcnDark[1]).toMatch(/\/ 0\.5\)$/);
+    expect.soft(rest.defaultLookLight[0]).toBe("rgba(0, 0, 0, 0)");
+    expect.soft(rest.defaultLookDark[0]).toBe("rgba(0, 0, 0, 0)");
+    expect.soft(rest.defaultLookLight[1]).toMatch(/\/ 0\.5\)$/);
+    expect.soft(rest.defaultLookDark[1]).toMatch(/\/ 0\.5\)$/);
 
     await userEvent.hover(card);
     const hovered = readPresetStyles(() => {
       const css = getComputedStyle(card);
       return [css.backgroundColor, css.borderTopColor];
     });
-    expect.soft(hovered.shadcnLight).toEqual(["oklch(1 0 0)", "oklch(0.922 0 0)"]);
-    expect(hovered.shadcnDark).toEqual(["oklch(0.205 0 0)", "oklch(1 0 0 / 0.1)"]);
+    expect.soft(hovered.defaultLookLight).toEqual(["oklch(1 0 0)", "oklch(0.922 0 0)"]);
+    expect(hovered.defaultLookDark).toEqual(["oklch(0.205 0 0)", "oklch(1 0 0 / 0.1)"]);
   },
 };
 

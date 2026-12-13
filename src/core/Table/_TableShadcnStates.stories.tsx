@@ -34,7 +34,7 @@ export const CaptionAndEmptyState = {
         expect(table.querySelector('caption')).toBeNull();
         expect(dataTable.querySelector('caption')).toBeNull();
       }
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       await waitFor(() => expect(table.querySelector('caption')).toHaveTextContent('Invoice totals'));
       expect(dataTable.querySelector('caption')).toHaveTextContent('Manual entries');
       expect(getComputedStyle(table.querySelector('caption')!).captionSide).toBe('bottom');

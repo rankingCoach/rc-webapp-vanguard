@@ -19,7 +19,7 @@ const semanticChart = (scheme: 'light' | 'dark', branded = false): Story => ({
     const previousColorScheme = documentElement.style.colorScheme;
     const previousBrand = body.style.getPropertyValue('--e500');
     const brandPriority = body.style.getPropertyPriority('--e500');
-    body.setAttribute('data-design-language', 'shadcn');
+    body.setAttribute('data-design-language', 'default');
     documentElement.setAttribute('data-color-scheme', scheme);
     documentElement.style.colorScheme = scheme;
     if (branded) body.style.setProperty('--e500', '#9c325f');
@@ -100,7 +100,7 @@ export const TooltipUsesOneSurface: Story = {
       };
     });
     const transparentShell = { shell: 'rgba(0, 0, 0, 0)', border: '0px', shadow: 'none' };
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual([
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual([
       { ...transparentShell, card: 'oklch(0.145 0 0)' },
       { ...transparentShell, card: 'oklch(0.985 0 0)' },
     ]);

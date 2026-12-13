@@ -132,7 +132,7 @@
   @include status-ink(var(--fn-fg-light));
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .dlTitle {
     @include status-ink(var(--fn-fg, var(--dl-fg)));
   }
@@ -180,7 +180,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
   }
 }
 
-body[data-design-language='shadcn'] .requestedStatusWarning > [data-slot='icon'] {
+body[data-design-language='default'] .requestedStatusWarning > [data-slot='icon'] {
   color: var(--w500, var(--dl-warn-fg));
 }
 

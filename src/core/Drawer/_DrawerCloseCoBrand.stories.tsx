@@ -88,8 +88,8 @@ export const PresetInnerEdge: Story = {
       expect(look[0][0]).toBe('0px');
       expect(look.slice(1)).toEqual([original, original, original]);
     }
-    expect(observed.shadcnLight).toEqual(preset('oklch(0.922 0 0)'));
-    expect(observed.shadcnDark).toEqual(preset('oklch(1 0 0 / 0.1)'));
+    expect(observed.defaultLookLight).toEqual(preset('oklch(0.922 0 0)'));
+    expect(observed.defaultLookDark).toEqual(preset('oklch(1 0 0 / 0.1)'));
   },
 };
 
@@ -121,8 +121,8 @@ export const HostlessSheetTitle: Story = {
       title: ['16px', '24px', '600', 'monospace'],
       description: ['14px', '20px', ink], gap: '6px', padding: '16px',
     });
-    expect(observed.shadcnLight).toEqual(expected('oklch(0.556 0 0)'));
-    expect(observed.shadcnDark).toEqual(expected('oklch(0.708 0 0)'));
+    expect(observed.defaultLookLight).toEqual(expected('oklch(0.556 0 0)'));
+    expect(observed.defaultLookDark).toEqual(expected('oklch(0.708 0 0)'));
   },
 };
 
@@ -151,8 +151,8 @@ export const SheetHeaderInset: Story = {
     expect(observed.designLanguageLight.padding).toBe('0px');
     expect(observed.designLanguageDark).toEqual(observed.designLanguageLight);
     const inset = { padding: '16px', titlePadding: '0px', titleInset: 16, closeInset: 16 };
-    expect(observed.shadcnLight).toEqual(inset);
-    expect(observed.shadcnDark).toEqual(inset);
+    expect(observed.defaultLookLight).toEqual(inset);
+    expect(observed.defaultLookDark).toEqual(inset);
   },
 };
 
@@ -174,12 +174,12 @@ export const SheetSectionGap: Story = {
     const observed = readPresetStyles(() => [gap(regular), gap(managed)]);
     expect(observed.designLanguageLight).toEqual(['8px', '0px']);
     expect(observed.designLanguageDark).toEqual(['8px', '0px']);
-    expect.soft(observed.shadcnLight).toEqual(['16px', '0px']);
-    expect.soft(observed.shadcnDark).toEqual(['16px', '0px']);
+    expect.soft(observed.defaultLookLight).toEqual(['16px', '0px']);
+    expect.soft(observed.defaultLookDark).toEqual(['16px', '0px']);
 
     regular.style.setProperty('--vgk-drawer-section-gap', '8px');
     try {
-      expect(readPresetStyles(() => gap(regular)).shadcnLight).toBe('8px');
+      expect(readPresetStyles(() => gap(regular)).defaultLookLight).toBe('8px');
     } finally {
       regular.style.removeProperty('--vgk-drawer-section-gap');
     }

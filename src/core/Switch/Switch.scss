@@ -206,7 +206,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vanguard-switch .vanguard-switch-input {
+body[data-design-language]:where([data-design-language='default']) .vanguard-switch .vanguard-switch-input {
   border: 1px solid var(--fn-brd-gl, var(--dl-line));
 
   &:disabled {
@@ -250,6 +250,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .vanguard-swit
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vanguard-switch-label-disabled {
+body[data-design-language]:where([data-design-language='default']) .vanguard-switch-label-disabled {
   --switch-disabled-label-ink: var(--dl-fg-muted);
 }

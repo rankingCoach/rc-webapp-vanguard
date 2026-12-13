@@ -28,7 +28,7 @@ const OVERLAY_VALUES = Object.entries(registry.overlays ?? {})
   .filter(([key]) => !key.startsWith('$'))
   .map(([key, entry]) => (typeof entry === 'object' && entry && 'value' in entry ? String(entry.value) : key));
 /** The attribute value that selects preset `default`. */
-const DEFAULT_VALUE = 'shadcn';
+const DEFAULT_VALUE = 'default';
 
 type VarCall = { name: string; fallback: string | null };
 /** Top-level var() calls of a value (inside other functions too), each with its raw fallback (null = none). */
@@ -1275,7 +1275,7 @@ describe('hostless fixtures', () => {
   test('scope: classic-only and other-overlay rules do not apply in the default look', () => {
     expect(appliesInDefault('.x')).toBe(true);
     expect(appliesInDefault(`body[${ATTR}] .x`)).toBe(true);
-    expect(appliesInDefault(`body[${ATTR}='shadcn'] .x`)).toBe(true);
+    expect(appliesInDefault(`body[${ATTR}='default'] .x`)).toBe(true);
     expect(appliesInDefault(`body:not([${ATTR}]) .x`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, body:not([${ATTR}]) .y`)).toBe(false);
     expect(appliesInDefault(`body[${ATTR}='other'] .x, .y`)).toBe(true);
@@ -1735,7 +1735,7 @@ describe('hostless fixtures', () => {
 
   test('global scope: root, body and body[attr] selectors; class selectors are local', () => {
     expect(isGlobal(':root')).toBe(true);
-    expect(isGlobal(`body[${ATTR}='shadcn']`)).toBe(true);
+    expect(isGlobal(`body[${ATTR}='default']`)).toBe(true);
     expect(isGlobal(`:root[data-color-scheme='dark'] body[${ATTR}]`)).toBe(true);
     expect(isGlobal('.x')).toBe(false);
     expect(isGlobal(`body[${ATTR}] .x`)).toBe(false);
@@ -2102,7 +2102,7 @@ describe('hostless fixtures', () => {
   });
 
   test('KEYFRAMES: a global keyframe step is unreachable when every default-look user is overridden and no script names it', () => {
-    const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+    const on = `body[${ATTR}]:where([${ATTR}='default'])`;
     const frames = '@keyframes pulse { from { opacity: 1; } to { background-color: var(--host-x); } }';
     const users = `.a .b, .a .c { animation-name: pulse; }
       ${on} .a .b, ${on} .a .c { animation-name: pulse-dl; }`;
@@ -2444,7 +2444,7 @@ export const Icon = (props) => {
     });
 
     test('central rescue: a default-look compat rule with a resolving fallback clears every Icon fill (hover by its own rule)', () => {
-      const on = `body[${ATTR}]:where([${ATTR}='shadcn'])`;
+      const on = `body[${ATTR}]:where([${ATTR}='default'])`;
       const fill = {
         file: compatBase.file,
         css: `${on} .vg-styled-svg--fill path { fill: var(--vg-svg-fill, currentColor); }`,
@@ -2754,9 +2754,9 @@ export const Icon = (props) => {
         sheetRows({
           file: 'src/core/Drawer/Drawer.module.scss',
           css: `.drawer .heading { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper) > .heading { color: var(${DL}ok); }
+                body[${ATTR}='default'] :global(.MuiDrawer-paper) > .heading { color: var(${DL}ok); }
                 .drawer .title { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) > .title { color: var(${DL}ok); }`,
+                body[${ATTR}='default'] :global(.MuiDrawer-paper):has(> .drawer) > .title { color: var(${DL}ok); }`,
         }),
       ).toEqual([
         'src/core/Drawer/Drawer.module.scss :: .drawer .heading :: color :: --host-ink',
@@ -2769,9 +2769,9 @@ export const Icon = (props) => {
         sheetRows({
           file: 'src/styles/compat-demo.scss',
           css: `.MuiSlider-root { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] [data-slot='slider'] { color: var(${DL}ok); }
+                body[${ATTR}='default'] [data-slot='slider'] { color: var(${DL}ok); }
                 .MuiOutlinedInput-root { background: var(--host-bg); }
-                body[${ATTR}='shadcn'] .MuiInputBase-root { background: var(${DL}ok); }`,
+                body[${ATTR}='default'] .MuiInputBase-root { background: var(${DL}ok); }`,
         }),
       ).toEqual([
         'src/styles/compat-demo.scss :: .MuiOutlinedInput-root :: background :: --host-bg',
@@ -2842,9 +2842,9 @@ export const Icon = (props) => {
         sheetRows({
           file: 'src/m.scss',
           css: `.a .b { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .a:not(.x) .b { color: var(${DL}ok); }
+                body[${ATTR}='default'] .a:not(.x) .b { color: var(${DL}ok); }
                 .c:not(.y) .d { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .c:not(.y) .d { color: var(${DL}ok); }`,
+                body[${ATTR}='default'] .c:not(.y) .d { color: var(${DL}ok); }`,
         }),
       ).toEqual(['src/m.scss :: .a .b :: color :: --host-ink']);
     });
@@ -2854,12 +2854,12 @@ export const Icon = (props) => {
         sheetRows({
           file: 'src/m.scss',
           css: `.btn { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .btn:where(:not(.off, :disabled)) { color: var(${DL}ok); }
-                body[${ATTR}='shadcn'] .btn.off { color: var(${DL}ok); }
-                body[${ATTR}='shadcn'] .btn:disabled { color: var(${DL}ok); }
+                body[${ATTR}='default'] .btn:where(:not(.off, :disabled)) { color: var(${DL}ok); }
+                body[${ATTR}='default'] .btn.off { color: var(${DL}ok); }
+                body[${ATTR}='default'] .btn:disabled { color: var(${DL}ok); }
                 .tag { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .tag:not(.off, .on) { color: var(${DL}ok); }
-                body[${ATTR}='shadcn'] .tag.off { color: var(${DL}ok); }`,
+                body[${ATTR}='default'] .tag:not(.off, .on) { color: var(${DL}ok); }
+                body[${ATTR}='default'] .tag.off { color: var(${DL}ok); }`,
         }),
       ).toEqual(['src/m.scss :: .tag :: color :: --host-ink']);
     });
@@ -2901,22 +2901,22 @@ export const Icon = (props) => {
     test('(a) base read + shadcn override with host-first fallback: cleared', () => {
       expect(
         rowsOf(`.panel { background-color: var(--host-bg); }
-                body[${ATTR}='shadcn'] .panel { background-color: var(--host-bg, var(${DL}ok)); }`),
+                body[${ATTR}='default'] .panel { background-color: var(--host-bg, var(${DL}ok)); }`),
       ).toEqual([]);
     });
 
     test('(b) override on a different property: not cleared', () => {
       expect(
         rowsOf(`.card { background-color: var(--host-bg); }
-                body[${ATTR}='shadcn'] .card { color: var(--host-fg, var(${DL}ok)); }`),
+                body[${ATTR}='default'] .card { color: var(--host-fg, var(${DL}ok)); }`),
       ).toEqual(['src/m.scss :: .card :: background-color :: --host-bg']);
     });
 
     test('(c) override only under the dark scheme: still debt (light)', () => {
       expect(
         rowsOf(`.thumb { background-color: var(--host-bg); }
-                :root[data-color-scheme='dark'] body[${ATTR}='shadcn'] .thumb { background-color: var(${DL}ok); }
-                @media (prefers-color-scheme: dark) { body[${ATTR}='shadcn'] .thumb { background-color: var(${DL}ok); } }`),
+                :root[data-color-scheme='dark'] body[${ATTR}='default'] .thumb { background-color: var(${DL}ok); }
+                @media (prefers-color-scheme: dark) { body[${ATTR}='default'] .thumb { background-color: var(${DL}ok); } }`),
       ).toEqual(['src/m.scss :: .thumb :: background-color :: --host-bg']);
     });
 
@@ -2945,9 +2945,9 @@ export const Icon = (props) => {
       expect(
         rowsOf(`.rc-modal .modal-content { background: var(--host-bg); }
                 .rc-modal:not(.full) { }
-                body[${ATTR}='shadcn'] .rc-modal:not(.full) > .modal-content:not(:has(.split)) { background-color: var(${DL}ok); }
+                body[${ATTR}='default'] .rc-modal:not(.full) > .modal-content:not(:has(.split)) { background-color: var(${DL}ok); }
                 .field .MuiOutlinedInput-input { color: var(--host-fg); }
-                body[${ATTR}='shadcn'] .field:not(.grey) :is(.MuiOutlinedInput-input, .sections) { color: var(${DL}ok); }`),
+                body[${ATTR}='default'] .field:not(.grey) :is(.MuiOutlinedInput-input, .sections) { color: var(${DL}ok); }`),
         // R1-27 F4: the child combinator narrows the override to direct children: a nested .modal-content stays debt
         // R1-27: :not(.grey) leaves grey fields uncovered
       ).toEqual([
@@ -2963,8 +2963,8 @@ export const Icon = (props) => {
         {
           file: 'src/d.module.scss',
           css: `.drawer { background-color: var(--host-bg); }
-                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) > .drawer { background-color: var(${DL}ok); }
-                body[${ATTR}='shadcn'] :global(.MuiDrawer-paper):has(> .drawer) { background-color: var(${DL}ok); }`,
+                body[${ATTR}='default'] :global(.MuiDrawer-paper):has(> .drawer) > .drawer { background-color: var(${DL}ok); }
+                body[${ATTR}='default'] :global(.MuiDrawer-paper):has(> .drawer) { background-color: var(${DL}ok); }`,
         },
         { file: 'src/e.module.scss', css: `.drawer { color: var(--host-fg); }` },
         { file: 'src/f.module.scss', css: `body[${ATTR}] .drawer { color: var(${DL}ok); }` },
@@ -2994,12 +2994,12 @@ export const Icon = (props) => {
         },
         {
           file: 'src/core/Popover/Popover.scss',
-          css: `body[${ATTR}='shadcn'] .MuiPopover-paper span.rc-text { color: var(${DL}ok); }`,
+          css: `body[${ATTR}='default'] .MuiPopover-paper span.rc-text { color: var(${DL}ok); }`,
         },
         { file: 'src/core/Drawer/Drawer.scss', css: `.drawer-body span.rc-text { color: var(--host-fg); }` },
         {
           file: 'src/core/Drawer/parts/DrawerShadcn.scss',
-          css: `body[${ATTR}='shadcn'] .MuiDrawer-paper span.rc-text { color: var(${DL}ok); }`,
+          css: `body[${ATTR}='default'] .MuiDrawer-paper span.rc-text { color: var(${DL}ok); }`,
         },
       ];
       expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()].sort()).toEqual([
@@ -3015,7 +3015,7 @@ export const Icon = (props) => {
         {
           file: 'src/core/Panel/Panel.scss',
           css: `.panel .label { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .panel .MuiPopover-paper .label { color: var(${DL}ok); }`,
+                body[${ATTR}='default'] .panel .MuiPopover-paper .label { color: var(${DL}ok); }`,
         },
       ];
       expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()]).toEqual([
@@ -3029,7 +3029,7 @@ export const Icon = (props) => {
         {
           file: 'src/core/Panel/Panel.scss',
           css: `.panel .label { color: var(--host-ink); }
-                body[${ATTR}='shadcn'] .MuiPopover-paper .panel .label { color: var(${DL}ok); }`,
+                body[${ATTR}='default'] .MuiPopover-paper .panel .label { color: var(${DL}ok); }`,
         },
       ];
       const inside = [
@@ -3081,8 +3081,8 @@ export const Icon = (props) => {
           `.c .vanguard-input .MuiPickersOutlinedInput-root { background: var(--host-bg); }
                 .c .vanguard-input .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
                 .c .MuiPickersOutlinedInput-root .other { color: var(--host-fg); }
-                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) { background: var(${DL}ok); }
-                body[${ATTR}='shadcn'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }`,
+                body[${ATTR}='default'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) { background: var(${DL}ok); }
+                body[${ATTR}='default'] .vanguard-input :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }`,
           'src/core/DatePicker/m.scss',
         ),
       ).toEqual(['src/core/DatePicker/m.scss :: .c .MuiPickersOutlinedInput-root .other :: color :: --host-fg']);
@@ -3098,8 +3098,8 @@ export const Icon = (props) => {
         },
         {
           file: 'src/i.scss',
-          css: `body[${ATTR}='shadcn'] .vanguard-input .field { background: var(${DL}ok); }
-                                    body[${ATTR}='shadcn'] .vanguard-input .own { color: var(${DL}ok); }`,
+          css: `body[${ATTR}='default'] .vanguard-input .field { background: var(${DL}ok); }
+                                    body[${ATTR}='default'] .vanguard-input .own { color: var(${DL}ok); }`,
         },
       ];
       expect([...debtOf(sheets, definitionsOf(sheets), new Set()).keys()]).toEqual([
@@ -3113,8 +3113,8 @@ export const Icon = (props) => {
         rowsOf(
           `.c .MuiPickersOutlinedInput-root .MuiPickersOutlinedInput-notchedOutline { border-color: var(--host-brd); }
                 .c .x-root .x-outline { border-color: var(--host-x); }
-                body[${ATTR}='shadcn'] .c :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }
-                body[${ATTR}='shadcn'] .c :is(.y-root, .z-root) .x-outline { border-color: var(${DL}ok); }`,
+                body[${ATTR}='default'] .c :is(.MuiInputBase-root.MuiOutlinedInput-root, .MuiPickersInputBase-root.MuiPickersOutlinedInput-root) fieldset:is(.MuiOutlinedInput-notchedOutline, .MuiPickersOutlinedInput-notchedOutline) { border: 1px solid var(${DL}ok); }
+                body[${ATTR}='default'] .c :is(.y-root, .z-root) .x-outline { border-color: var(${DL}ok); }`,
           'src/core/DatePicker/m.scss',
         ),
       ).toEqual(['src/core/DatePicker/m.scss :: .c .x-root .x-outline :: border-color :: --host-x']);

@@ -8,7 +8,7 @@
 @import '@styles/design-language';
 
 // Menu actions use the compact preset. Select options keep their listbox sizing.
-#{$design-language-selector}[data-design-language='shadcn'] .MuiMenuItem-root:where([data-vg-core][role='menuitem']) {
+#{$design-language-selector}[data-design-language='default'] .MuiMenuItem-root:where([data-vg-core][role='menuitem']) {
   border-radius: var(--vgk-menu-item-radius, 0px);
   min-height: auto;
   font-size: var(--vgk-menu-item-label-size, 1rem);

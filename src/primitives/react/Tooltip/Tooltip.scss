@@ -153,7 +153,7 @@ $font: Roboto, Helvetica, Arial, sans-serif;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   :is(.MuiTooltip-popper:not(.vanguard-popover), .vanguard-popover.MuiTooltip-popper-dark)
   .MuiTooltip-tooltip[data-vg-core] {
   background-color: var(--fn-bg-dark, var(--dl-fg));
@@ -167,7 +167,7 @@ body[data-design-language]:where([data-design-language='shadcn'])
   font-weight: var(--vgk-tooltip-label-weight, 500);
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   .MuiTooltip-popper:not(.vanguard-popover)
   .MuiTooltip-arrow[data-vg-core] {
   color: var(--fn-bg-dark, var(--dl-fg));

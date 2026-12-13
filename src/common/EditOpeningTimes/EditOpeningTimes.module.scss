@@ -240,6 +240,6 @@
   min-width: 0;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   --opening-times-default-accent-on: var(--fn-bg-surface, var(--dl-background));
 }

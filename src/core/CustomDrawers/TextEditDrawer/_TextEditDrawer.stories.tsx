@@ -43,12 +43,12 @@ export const RestoreClassicTitleFontSize: Story = {
         });
         const stock = readPresetStyles(read);
         style.textContent = `@layer vanguard.config {
-          body[data-design-language='shadcn'] { ${knob.var}: ${knob.classic}; }
+          body[data-design-language='default'] { ${knob.var}: ${knob.classic}; }
         }`;
         head.append(style);
         const restored = readPresetStyles(read);
         style.remove();
-        for (const scheme of ["shadcnLight", "shadcnDark"] as const) {
+        for (const scheme of ["defaultLookLight", "defaultLookDark"] as const) {
           expect(classic[scheme], `classic at ${width}px`).toBe(classicSize);
           expect(stock[scheme], `stock default at ${width}px`).toBe("20px");
           expect.soft(restored[scheme], `${scheme} restored at ${width}px`).toBe(classic[scheme]);

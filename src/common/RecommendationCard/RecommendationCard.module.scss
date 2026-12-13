@@ -186,7 +186,7 @@
   --ai-border-size: 0px;
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   .recommendationCard {
     background: var(--fn-bg, var(--dl-surface));
     box-shadow: 0 0 0 3px rc_transparent(--a1100, 0.25, var(--dl-line));

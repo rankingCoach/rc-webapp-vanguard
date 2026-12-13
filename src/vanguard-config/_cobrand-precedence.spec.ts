@@ -16,7 +16,7 @@ type Knob = {
   kind: string;
   var?: string;
   classic: unknown;
-  default: unknown;
+  designLanguage: unknown;
   cobrandVar?: string;
   source: { file: string };
 };
@@ -58,7 +58,7 @@ describe('co-brand theme variables win over knobs (R1-10 F2)', () => {
   });
 
   test.each(tokenKnobs.map((k) => [k.id, k] as const))('%s: classic and default read no theme variable', (_id, k) => {
-    const read = [...`${k.classic} ${k.default}`.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
+    const read = [...`${k.classic} ${k.designLanguage}`.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]);
     expect(read.filter((v) => THEME_VARS.has(v))).toEqual([]);
   });
 

@@ -10,7 +10,7 @@ describe('Tabs data-slot contract', () => {
   it.each([
     ['classic', null, false],
     ['designLanguage', '', false],
-    ['default', 'shadcn', true],
+    ['default', 'default', true],
   ] as const)('handles a selected standalone disabled tab in the %s look', (_look, attr, nativeDisabled) => {
     const body = document.body;
     const previous = body.getAttribute('data-design-language');

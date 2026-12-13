@@ -90,10 +90,10 @@ describe('resolveVanguardConfig', () => {
       Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.classic])),
     );
     expect(VANGUARD_PRESETS.designLanguage.behaviour).toEqual(
-      Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.default])),
+      Object.fromEntries(behaviourKnobs.map((k) => [k.id, k.designLanguage])),
     );
     expect(VANGUARD_PRESETS.default.behaviour).toEqual(
-      Object.fromEntries(behaviourKnobs.map((k) => [k.id, 'shadcn' in k ? k.shadcn : k.default])),
+      Object.fromEntries(behaviourKnobs.map((k) => [k.id, 'default' in k ? k.default : k.designLanguage])),
     );
     expect(VANGUARD_PRESETS.classic.behaviour['flatPage.backLink']).toBe(false);
     expect(VANGUARD_PRESETS.designLanguage.behaviour['flatPage.backLink']).toBe(true);
@@ -458,7 +458,7 @@ describe('preset switch = body[data-design-language]', () => {
     const inner = render(
       <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>i</VanguardThemeProvider>,
     );
-    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('shadcn');
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('default');
     inner.unmount();
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
     outer.unmount();
@@ -471,7 +471,7 @@ describe('preset switch = body[data-design-language]', () => {
     const inner = render(
       <VanguardThemeProvider config={{ preset: 'default', ownSwitch: true }}>i</VanguardThemeProvider>,
     );
-    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('shadcn');
+    expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('default');
     inner.unmount();
     expect(body.getAttribute(VANGUARD_PRESET_ATTRIBUTE)).toBe('');
     outer.unmount();
@@ -571,37 +571,37 @@ describe('three presets (1.3 Option A): classic | designLanguage | default (shad
   const body = document.body;
   const value = () => body.getAttribute(VANGUARD_PRESET_ATTRIBUTE);
 
-  test('the switch: absent = classic, present = designLanguage, value shadcn = default', () => {
+  test('the switch: absent = classic, present = designLanguage, value default = the Default look', () => {
     expect(VANGUARD_PRESET_SWITCH).toEqual({
       element: 'body',
       attribute: 'data-design-language',
       presence: 'designLanguage',
       absent: 'classic',
-      values: { default: 'shadcn' },
+      values: { default: 'default' },
     });
     expect(Object.keys(VANGUARD_PRESETS).sort()).toEqual(['classic', 'default', 'designLanguage']);
   });
 
-  test('read: absent, the legacy empty value, any other value, and shadcn', () => {
+  test('read: absent, the legacy empty value, any other value, and default', () => {
     expect(readPresetSwitch()).toBe('classic');
     for (const [attr, preset] of [
       ['', 'designLanguage'],
       ['true', 'designLanguage'],
       ['designLanguage', 'designLanguage'],
-      ['shadcn', 'default'],
+      ['default', 'default'],
     ] as const) {
       body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, attr);
       expect(readPresetSwitch(), attr).toBe(preset);
     }
   });
 
-  test('write: default writes shadcn, designLanguage writes the legacy empty value, classic removes; undo restores', () => {
+  test('write: default writes its own value, designLanguage writes the legacy empty value, classic removes; undo restores', () => {
     const undoDefault = writePresetSwitch('default');
-    expect(value()).toBe('shadcn');
+    expect(value()).toBe('default');
     const undoDl = writePresetSwitch('designLanguage');
     expect(value()).toBe('');
     undoDl();
-    expect(value()).toBe('shadcn');
+    expect(value()).toBe('default');
     undoDefault();
     expect(value()).toBeNull();
     body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, 'host');
@@ -611,7 +611,7 @@ describe('three presets (1.3 Option A): classic | designLanguage | default (shad
     expect(value()).toBe('host');
   });
 
-  test('no config resolves classic; the provider drives default to shadcn and the body hooks see the design language', () => {
+  test('no config resolves classic; the provider writes the default look value and the body hooks see the design language', () => {
     expect(resolveVanguardConfig().preset).toBe('classic');
     const tree = render(
       <VanguardThemeProvider config={{ preset: 'default' }}>
@@ -619,7 +619,7 @@ describe('three presets (1.3 Option A): classic | designLanguage | default (shad
         <FlagProbe />
       </VanguardThemeProvider>,
     );
-    expect(value()).toBe('shadcn');
+    expect(value()).toBe('default');
     expect(seen).toContain('default');
     expect(seen.at(-1)).toBe(true);
     tree.unmount();
@@ -694,7 +694,7 @@ describe('W3: behaviour and component-default knobs follow the host switch under
 
   test.each([
     ['', 'designLanguage'],
-    ['shadcn', 'default'],
+    ['default', 'default'],
     [null, 'classic'],
   ] as const)('preset classic + host attribute %j -> %s values', (attr, preset) => {
     if (attr !== null) body.setAttribute(VANGUARD_PRESET_ATTRIBUTE, attr);

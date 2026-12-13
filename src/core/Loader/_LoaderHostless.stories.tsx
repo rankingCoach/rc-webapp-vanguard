@@ -19,7 +19,7 @@ export const SpinnerPaint: StoryObj = {
     const ring = canvas.getByTestId('spinner').querySelector('.uil-ring-css > div')!;
     const role = canvas.getByTestId('spinner-ink');
     const paint = readPresetStyles(() => getComputedStyle(ring).boxShadow.includes(getComputedStyle(role).color));
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

@@ -81,7 +81,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .featureSection .content {
     --landing-feature-host-tint: rgba(var(--fn-bg-var-rgb), 0.5);
     --landing-feature-tint: var(--landing-feature-host-tint, color-mix(in srgb, var(--fn-bg-var, var(--dl-surface-variant)) 50%, transparent));

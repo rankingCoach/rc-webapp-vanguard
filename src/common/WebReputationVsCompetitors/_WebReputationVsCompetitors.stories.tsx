@@ -80,6 +80,6 @@ export const DividerDebtPaint: Story = {
   play: ({ canvasElement }) => {
     const divider = canvasElement.querySelector(`.${styles.hr}`)!;
     const paint = readPresetStyles(() => getComputedStyle(divider).backgroundColor);
-    expect([paint.shadcnLight, paint.shadcnDark]).toEqual(['oklch(0.922 0 0)', 'oklch(1 0 0 / 0.1)']);
+    expect([paint.defaultLookLight, paint.defaultLookDark]).toEqual(['oklch(0.922 0 0)', 'oklch(1 0 0 / 0.1)']);
   },
 };

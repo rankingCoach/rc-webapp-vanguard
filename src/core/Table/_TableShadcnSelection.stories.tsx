@@ -36,7 +36,7 @@ export const SelectAcrossPages = {
         else body.setAttribute('data-design-language', look);
         await waitFor(() => expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument());
       }
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       const header = await canvas.findByRole('checkbox', { name: 'Select all rows on this page' });
       await waitFor(() => expect(canvas.getAllByRole('checkbox')).toHaveLength(3));
       await expect(header).toBePartiallyChecked();
@@ -85,7 +85,7 @@ export const ControlledSelection = {
     const canvas = within(canvasElement);
     onSelectionRequest.mockClear();
     try {
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       const beta = await canvas.findByRole('checkbox', { name: 'Select row Beta' });
       await userEvent.click(beta.closest('[data-slot=checkbox]')!);
       expect(onSelectionRequest).toHaveBeenCalledOnce();
@@ -124,7 +124,7 @@ export const TranslucentStickySelection = {
     const surface = 'rgb(246, 239, 230)';
     const translucentFill = 'rgba(0, 0, 0, 0.1)';
     try {
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       const table = canvas.getByRole('table');
       const selectedRow = await canvas.findByRole('row', { selected: true });
       const [checkbox, firstCell, secondCell] = within(selectedRow).getAllByRole('cell');

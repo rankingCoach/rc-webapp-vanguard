@@ -34,7 +34,7 @@
 }
 
 // Outrank the base compat paint while leaving component-local overrides in control.
-body[data-design-language='shadcn'] {
+body[data-design-language='default'] {
   :where(.vg-styled-svg--fill) path {
     fill: var(--vg-svg-fill, currentColor);
   }

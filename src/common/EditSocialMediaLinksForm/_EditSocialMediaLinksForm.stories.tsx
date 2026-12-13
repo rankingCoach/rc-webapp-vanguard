@@ -12,7 +12,7 @@ const meta = {
   args: { activeNetworks: [], urls: {} },
   decorators: [
     (Story, { parameters }) => (
-      <VanguardThemeProvider config={{ preset: parameters.shadcn ? 'default' : 'classic', ownSwitch: true }}>
+      <VanguardThemeProvider config={{ preset: parameters.defaultLook ? 'default' : 'classic', ownSwitch: true }}>
         <Story />
       </VanguardThemeProvider>
     ),
@@ -85,7 +85,7 @@ export const ModalFields: Story = {
 };
 
 export const HostlessDrawer: Story = {
-  parameters: { shadcn: true },
+  parameters: { defaultLook: true },
   globals: { theme: 'dark' },
   beforeEach: withoutStorybookTheme,
   args: {

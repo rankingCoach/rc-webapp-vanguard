@@ -215,7 +215,7 @@ export const RankBadgeInk: Story = {
     document.body.setAttribute("data-design-language", "");
     expect(getComputedStyle(badge).color).toBe("rgb(255, 255, 255)");
 
-    document.body.setAttribute("data-design-language", "shadcn");
+    document.body.setAttribute("data-design-language", "default");
     expect(getComputedStyle(badge).color).toBe("oklch(0.985 0 0)");
 
     badge.style.setProperty("--button-primary-text-color", "rebeccapurple");

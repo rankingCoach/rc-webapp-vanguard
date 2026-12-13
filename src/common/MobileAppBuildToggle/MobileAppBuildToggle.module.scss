@@ -16,11 +16,11 @@
     text-transform: none;
 
     &:hover,
-    body[data-design-language='shadcn'] &:global(.MuiToggleButtonGroup-grouped:hover:not([data-pressed]):not(:disabled)) {
+    body[data-design-language='default'] &:global(.MuiToggleButtonGroup-grouped:hover:not([data-pressed]):not(:disabled)) {
       background: color-mix(in srgb, currentColor 12%, transparent);
     }
 
-    body[data-design-language='shadcn'] &:global([data-pressed]) :global(.text-caption) {
+    body[data-design-language='default'] &:global([data-pressed]) :global(.text-caption) {
       // The selected label and its translucent tint use the same surface ink.
       color: inherit;
     }

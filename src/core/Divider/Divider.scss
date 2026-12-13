@@ -2,6 +2,6 @@
   border-bottom: 1px solid var(--fn-divider-gl);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .rc-divider {
+body[data-design-language]:where([data-design-language='default']) .rc-divider {
   border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
 }

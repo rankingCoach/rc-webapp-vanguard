@@ -126,7 +126,7 @@
   padding-top: 8px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .status-badge[data-variant='small'] {
     width: fit-content;
     max-width: 100%;
@@ -289,7 +289,7 @@ $status-badge-host-paint: (
   color: var(--dl-tag-fg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {
+body[data-design-language]:where([data-design-language='default']) .status-badge[data-size='default'][data-tone] {
   border: 1px solid var(--fn-divider-gl, var(--dl-line));
 
   @each $name in success, warning {

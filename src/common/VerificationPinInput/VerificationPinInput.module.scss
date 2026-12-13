@@ -16,7 +16,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .input {
+body[data-design-language='default'] .input {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
   border: $x0_125 solid var(--fn-brd-gl, var(--dl-line));
   color: var(--fn-fg, var(--dl-fg));

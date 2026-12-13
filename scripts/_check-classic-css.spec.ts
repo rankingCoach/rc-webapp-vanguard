@@ -22,13 +22,13 @@ describe('check-classic-css: the classic view of a built stylesheet', () => {
 
   it('drops overlay-scoped rules even when the attribute specifies a value', () => {
     const classic = '.field{min-height:47px}';
-    const overlay = `body[data-design-language='shadcn'] .field{min-height:var(--vgk-field-height,36px)}`;
+    const overlay = `body[data-design-language='default'] .field{min-height:var(--vgk-field-height,36px)}`;
     expect(classicView(classic + overlay)).toBe(classic);
   });
 
   it('removes Sass-emitted overlay selectors after a comment with an apostrophe', () => {
     const classic = "/* The field's size */\n.field{min-height:47px}";
-    const overlay = '\nbody[data-design-language=shadcn] .field,body[data-design-language=shadcn] .select{min-height:36px}';
+    const overlay = '\nbody[data-design-language=default] .field,body[data-design-language=default] .select{min-height:36px}';
     expect(classicView(classic + overlay)).toBe(classic);
   });
 });

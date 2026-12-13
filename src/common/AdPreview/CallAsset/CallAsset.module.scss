@@ -22,7 +22,7 @@ $ad-preview-highlight-color: var(--a2-500);
   padding-top: $x1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .highlight {
     background-color: var(--a2-500, color-mix(in srgb, var(--dl-hi) 35%, transparent));
   }

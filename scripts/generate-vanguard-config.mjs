@@ -58,7 +58,7 @@ const lit = (value) => JSON.stringify(value).replace(/"/g, "'");
  * default unchanged. Classic never reads it: the default layer is under the switch.
  */
 export const knobValue = (k) =>
-  k.dark === undefined || k.channels ? k.default : `light-dark(${k.default}, ${k.dark})`;
+  k.dark === undefined || k.channels ? k.designLanguage : `light-dark(${k.designLanguage}, ${k.dark})`;
 
 /**
  * Channel pairs (`channels: true`): a raw `r, g, b` list read as `rgba(var(--x), a)` cannot go through light-dark(),
@@ -114,7 +114,7 @@ const overlayRules = (registry, defaults) => {
       : `${defaults}[${sw.attribute}='${overlayValue(registry, column)}']`;
     const darkOf = (k) => k[`${column}Dark`];
     lines.push(`  ${scope} {`);
-    for (const k of knobs) lines.push(`    ${k.var}: ${knobValue({ default: k[column], dark: darkOf(k), channels: k.channels })};`);
+    for (const k of knobs) lines.push(`    ${k.var}: ${knobValue({ designLanguage: k[column], dark: darkOf(k), channels: k.channels })};`);
     lines.push('  }', ...channelRules(registry, scope, darkOf));
   }
   return lines;
@@ -122,8 +122,8 @@ const overlayRules = (registry, defaults) => {
 
 /** Keep the inherited design-language value unless the compiled-fallback gate guarantees it at every reader. */
 const changed = (knobs) => knobs.filter((k) =>
-  k.dark !== undefined || (!same(k.default, k.classic) &&
-    !(k.source?.omitDefault && same(k.default, k.source.classicFallback))),
+  k.dark !== undefined || (!same(k.designLanguage, k.classic) &&
+    !(k.source?.omitDefault && same(k.designLanguage, k.source.classicFallback))),
 );
 
 const renderTs = (registry) => {
@@ -166,10 +166,10 @@ const renderTs = (registry) => {
   lines.push('}', '');
   lines.push('/** Behaviour knobs (no prop exists for them). */');
   lines.push('export interface VanguardBehaviourKnobs {');
-  const pick = (k, column) => (k[column] === undefined ? k.default : k[column]);
+  const pick = (k, column) => (k[column] === undefined ? k.designLanguage : k[column]);
   for (const k of behaviours) {
     const type = typeof k.classic === 'string'
-      ? union([...new Set(['classic', 'default', ...overlayColumns(registry)].map((column) => pick(k, column)))])
+      ? union([...new Set(['classic', 'designLanguage', ...overlayColumns(registry)].map((column) => pick(k, column)))])
       : typeof k.classic;
     lines.push(`  ${lit(k.id)}: ${type};`);
   }
@@ -179,7 +179,7 @@ const renderTs = (registry) => {
     // components: only knobs that differ from the in-code default (= the default column)
     const comps = new Map();
     for (const k of props) {
-      if (same(pick(k, column), k.default)) continue;
+      if (same(pick(k, column), k.designLanguage)) continue;
       comps.set(k.component, [...(comps.get(k.component) ?? []), `${k.prop}: ${lit(pick(k, column))}`]);
     }
     out.push(`    components: { ${[...comps].map(([c, kv]) => `${c}: { ${kv.join(', ')} }`).join(', ')} },`);
@@ -188,8 +188,8 @@ const renderTs = (registry) => {
   };
   lines.push('/** The presets\' TS part. Each preset lists the component props that differ from their in-code defaults. */');
   lines.push('export const VANGUARD_PRESETS = {');
-  // registry column `default` = the design-language look; overlay columns name their own preset (`default`: shadcn)
-  lines.push('  designLanguage: {', ...preset('default'), '  },');
+  // The designLanguage column is the base look. The default column overlays it.
+  lines.push('  designLanguage: {', ...preset('designLanguage'), '  },');
   for (const c of overlayColumns(registry)) lines.push(`  ${overlayEntry(registry, c).preset}: {`, ...preset(c), '  },');
   lines.push('  classic: {', ...preset('classic'), '  },');
   lines.push('} as const;', '');
@@ -254,7 +254,7 @@ const renderDarkDocs = (registry) => {
     '',
     '| Knob | Variable | Light | Dark | Mechanism |',
     '| --- | --- | --- | --- | --- |',
-    ...pairs.map((k) => `| ${cell(k.id)} | ${cell(k.var)} | ${cell(k.default)} | ${cell(k.dark)} | ${k.channels ? 'scheme-scoped channels' : 'light-dark()'} |`),
+    ...pairs.map((k) => `| ${cell(k.id)} | ${cell(k.var)} | ${cell(k.designLanguage)} | ${cell(k.dark)} | ${k.channels ? 'scheme-scoped channels' : 'light-dark()'} |`),
     '',
     `## Fixed by design: knobs (${fixed.length})`,
     '',
@@ -292,7 +292,7 @@ const renderRoleThemeReads = (registry) => {
     const withOwn = (base, pick) => new Map([...base, ...own.map((k) => [k.var, pick(k)])]);
     const base = new Map(tokens.map((knob) => [knob.var, knobValue(knob)]));
     const baseDark = new Map(tokens.map((knob) => [knob.var, knob.channels && knob.dark !== undefined ? knob.dark : knobValue(knob)]));
-    const value = (k) => knobValue({ default: k[column], dark: k[`${column}Dark`], channels: k.channels });
+    const value = (k) => knobValue({ designLanguage: k[column], dark: k[`${column}Dark`], channels: k.channels });
     const l = orderedRoleThemeReads(withOwn(base, value));
     const d = orderedRoleThemeReads(withOwn(baseDark, (k) => (k.channels && k[`${column}Dark`] !== undefined ? k[`${column}Dark`] : value(k))));
     overlays[overlayValue(registry, column)] = { default: l, dark: darkOnly(l, d) };

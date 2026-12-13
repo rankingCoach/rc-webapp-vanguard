@@ -35,8 +35,8 @@ export const CardPaint: StoryObj = {
     }));
     await userEvent.hover(editable);
     const editing = readPresetStyles(() => painted(getComputedStyle(editable, '::before').backgroundColor));
-    expect.soft(ordinary.shadcnLight).toEqual({ border: true, hover: true });
-    expect.soft(ordinary.shadcnDark).toEqual({ border: true, hover: true });
-    expect([editing.shadcnLight, editing.shadcnDark]).toEqual([true, true]);
+    expect.soft(ordinary.defaultLookLight).toEqual({ border: true, hover: true });
+    expect.soft(ordinary.defaultLookDark).toEqual({ border: true, hover: true });
+    expect([editing.defaultLookLight, editing.defaultLookDark]).toEqual([true, true]);
   },
 };

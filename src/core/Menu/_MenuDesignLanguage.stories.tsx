@@ -58,8 +58,8 @@ export const PresetMenuItem: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: original,
       designLanguageDark: original,
-      shadcnLight: ['8px', '6px', '6px', 'oklch(0.97 0 0)'],
-      shadcnDark: ['8px', '6px', '6px', 'oklch(0.269 0 0)'],
+      defaultLookLight: ['8px', '6px', '6px', 'oklch(0.97 0 0)'],
+      defaultLookDark: ['8px', '6px', '6px', 'oklch(0.269 0 0)'],
     });
   },
 };

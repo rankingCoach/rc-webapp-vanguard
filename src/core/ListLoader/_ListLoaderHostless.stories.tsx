@@ -36,8 +36,8 @@ export const LoaderPaint: Story = {
       };
     });
     const wanted = { panel: true, border: true, avatar: true, line: true };
-    expect.soft(styles.shadcnLight).toEqual(wanted);
-    expect(styles.shadcnDark).toEqual(wanted);
+    expect.soft(styles.defaultLookLight).toEqual(wanted);
+    expect(styles.defaultLookDark).toEqual(wanted);
   },
 };
 
@@ -83,8 +83,8 @@ export const RuntimePulseEndPaint: Story = {
       classic: unchanged,
       designLanguageLight: unchanged,
       designLanguageDark: unchanged,
-      shadcnLight: ['oklch(0.97 0 0)', 'rgb(18, 52, 86)'],
-      shadcnDark: ['oklch(0.269 0 0)', 'rgb(18, 52, 86)'],
+      defaultLookLight: ['oklch(0.97 0 0)', 'rgb(18, 52, 86)'],
+      defaultLookDark: ['oklch(0.269 0 0)', 'rgb(18, 52, 86)'],
     });
   },
 };

@@ -30,7 +30,7 @@ export const HostlessTutorialCards: Story = {
     const cards = canvasElement.querySelectorAll(`.${styles.tutorialCard}`);
     expect(cards).toHaveLength(3);
     const paint = readPresetStyles(() => Array.from(cards, (card) => getComputedStyle(card).backgroundColor));
-    expect(paint.shadcnLight).toEqual(Array(3).fill('oklch(1 0 0)'));
-    expect(paint.shadcnDark).toEqual(Array(3).fill('oklch(0.205 0 0)'));
+    expect(paint.defaultLookLight).toEqual(Array(3).fill('oklch(1 0 0)'));
+    expect(paint.defaultLookDark).toEqual(Array(3).fill('oklch(0.205 0 0)'));
   },
 };

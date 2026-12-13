@@ -56,7 +56,7 @@
     var(--fn-bg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   @each $band, $slot, $series-color in
     ('Blue', '01', var(--vgk-charts-series-one-color)),
     ('Green', '02', var(--vgk-charts-series-two-color)),

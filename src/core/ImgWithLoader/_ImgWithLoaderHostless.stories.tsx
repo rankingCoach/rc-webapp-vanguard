@@ -34,7 +34,7 @@ export const MediaBadgePaint: StoryObj = {
       label: getComputedStyle(label).color === getComputedStyle(roles).color,
     }));
     const wanted = { gradient: true, label: true };
-    expect.soft(paint.shadcnLight).toEqual(wanted);
-    expect(paint.shadcnDark).toEqual(wanted);
+    expect.soft(paint.defaultLookLight).toEqual(wanted);
+    expect(paint.defaultLookDark).toEqual(wanted);
   },
 };

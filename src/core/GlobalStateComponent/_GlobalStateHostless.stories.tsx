@@ -29,7 +29,7 @@ export const StateLayers: StoryObj = {
       shimmer: getComputedStyle(shimmer).backgroundImage.startsWith('linear-gradient('),
     }));
     const wanted = { hover: true, blur: true, shimmer: true };
-    expect.soft(layers.shadcnLight).toEqual(wanted);
-    expect(layers.shadcnDark).toEqual(wanted);
+    expect.soft(layers.defaultLookLight).toEqual(wanted);
+    expect(layers.defaultLookDark).toEqual(wanted);
   },
 };

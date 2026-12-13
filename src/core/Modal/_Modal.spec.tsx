@@ -158,7 +158,7 @@ describe('Modal backdrop', () => {
 });
 
 describe('Modal close button', () => {
-  test.each([null, '', 'shadcn'])('renders one named close for a composed modal in look %s', async (look) => {
+  test.each([null, '', 'default'])('renders one named close for a composed modal in look %s', async (look) => {
     const attribute = 'data-design-language';
     const previous = document.body.getAttribute(attribute);
     if (look === null) document.body.removeAttribute(attribute);
@@ -195,7 +195,7 @@ describe('Modal close button', () => {
     }
   });
 
-  test.each([null, '', 'shadcn'])('falls back to the header when host CSS hides the managed close in look %s', (look) => {
+  test.each([null, '', 'default'])('falls back to the header when host CSS hides the managed close in look %s', (look) => {
     const attribute = 'data-design-language';
     const previous = document.body.getAttribute(attribute);
     if (look === null) document.body.removeAttribute(attribute);

@@ -17,7 +17,7 @@
   }
 }
 
-body[data-design-language='shadcn'] .mask {
+body[data-design-language='default'] .mask {
   background-color: var(--fn-bg-var, var(--dl-surface-variant));
   color: var(--fn-fg, var(--dl-fg));
 }

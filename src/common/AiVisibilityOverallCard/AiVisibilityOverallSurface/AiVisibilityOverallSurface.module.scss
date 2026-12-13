@@ -160,7 +160,7 @@
   gap: $x1_5;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .surface {
     background: linear-gradient(
       135deg,

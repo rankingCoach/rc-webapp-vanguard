@@ -41,9 +41,9 @@ export const HostlessCounterInk: Story = {
     const counter = within(canvasElement).getByText(/1\s*\/\s*2/);
     const read = () => getComputedStyle(counter).color;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toBe('oklch(0.556 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.708 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(0.556 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.708 0 0)');
     counter.style.setProperty('--n400', '#123456');
-    expect(readPresetStyles(read).shadcnLight).toBe('rgb(18, 52, 86)');
+    expect(readPresetStyles(read).defaultLookLight).toBe('rgb(18, 52, 86)');
   },
 };

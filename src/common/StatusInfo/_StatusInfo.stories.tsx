@@ -77,7 +77,7 @@ export const HostlessStatusInk: Story = {
     const title = canvasElement.querySelector(`.${styles.dlTitle}`)!;
     const sentence = canvasElement.querySelector(`.${styles.dlSentence}`)!;
     const paint = readPresetStyles(() => [getComputedStyle(title).color, getComputedStyle(sentence).color]);
-    expect.soft(paint.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
-    expect(paint.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
+    expect.soft(paint.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(0.556 0 0)']);
+    expect(paint.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.708 0 0)']);
   },
 };

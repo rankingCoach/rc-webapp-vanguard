@@ -39,8 +39,8 @@ export const StickySurfacesAndTableRules: Story = {
         rowStyle.borderBottomWidth,
       ];
     });
-    expect.soft(palette.shadcnLight).toEqual(['oklch(1 0 0)', 'oklch(1 0 0)', 'oklch(0.922 0 0)', '1px']);
-    expect(palette.shadcnDark).toEqual(['oklch(0.205 0 0)', 'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', '1px']);
+    expect.soft(palette.defaultLookLight).toEqual(['oklch(1 0 0)', 'oklch(1 0 0)', 'oklch(0.922 0 0)', '1px']);
+    expect(palette.defaultLookDark).toEqual(['oklch(0.205 0 0)', 'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', '1px']);
 
     row.style.transition = 'none';
     await userEvent.hover(row);
@@ -52,9 +52,9 @@ export const StickySurfacesAndTableRules: Story = {
         layers: cell.backgroundImage,
       };
     });
-    expect(hovered.shadcnLight.fill).toBe('oklch(1 0 0)');
-    expect(hovered.shadcnDark.fill).toBe('oklch(0.205 0 0)');
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    expect(hovered.defaultLookLight.fill).toBe('oklch(1 0 0)');
+    expect(hovered.defaultLookDark.fill).toBe('oklch(0.205 0 0)');
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       const { tint, layers } = hovered[scheme];
       expect(tint).not.toBe('rgba(0, 0, 0, 0)');
       expect(layers).toContain(tint);

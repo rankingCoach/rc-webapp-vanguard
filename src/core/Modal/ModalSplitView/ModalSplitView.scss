@@ -85,7 +85,7 @@
 }
 
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-#{$design-language-selector}[data-design-language='shadcn'] {
+#{$design-language-selector}[data-design-language='default'] {
   --vanguard-split-panel-fill: var(--dl-surface);
 
   .SplitView-left-component {

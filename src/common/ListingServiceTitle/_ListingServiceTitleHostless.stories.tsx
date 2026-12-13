@@ -19,7 +19,7 @@ export const PublishedAccountInk: StoryObj = {
     const target = canvas.getByText('Camille Valette');
     const role = canvas.getByTestId('role');
     const paint = readPresetStyles(() => getComputedStyle(target).color === getComputedStyle(role).color);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

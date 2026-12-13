@@ -51,7 +51,7 @@ export const ComposedControls = {
         await waitFor(() => expect(canvas.queryByRole('textbox', { name: 'Filter invoices' })).not.toBeInTheDocument());
         expect(canvas.queryByRole('button', { name: 'Next invoice' })).not.toBeInTheDocument();
       }
-      body.setAttribute('data-design-language', 'shadcn');
+      body.setAttribute('data-design-language', 'default');
       const filter = await canvas.findByRole('textbox', { name: 'Filter invoices' });
       const next = canvas.getByRole('button', { name: 'Next invoice' });
       expect(container).not.toContainElement(filter);
@@ -143,7 +143,7 @@ export const ComposedSelectionAndPaging = {
   beforeEach: () => {
     const { body } = document;
     const previousLook = body.getAttribute('data-design-language');
-    body.setAttribute('data-design-language', 'shadcn');
+    body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) body.removeAttribute('data-design-language');
       else body.setAttribute('data-design-language', previousLook);

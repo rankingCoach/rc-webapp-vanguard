@@ -46,7 +46,7 @@
   color: var(--fn-fg-light);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .caption {
     color: var(--fn-fg-light, var(--dl-fg-muted));
   }

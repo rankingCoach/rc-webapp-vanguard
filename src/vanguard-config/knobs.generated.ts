@@ -5,7 +5,7 @@ import type { RecommendationCardProps } from '../common/PageSectionRecommended/P
 import type { TextareaProps } from '../core/Textarea/Textarea';
 
 /** The DOM switch between the looks (registry `switch`): one constant for the CSS and the provider. */
-export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'designLanguage', absent: 'classic', values: { default: 'shadcn' } } as const;
+export const VANGUARD_PRESET_SWITCH = { element: 'body', attribute: 'data-design-language', presence: 'designLanguage', absent: 'classic', values: { default: 'default' } } as const;
 
 export type VanguardKnobId =
   | 'button.radius'
@@ -1636,10 +1636,10 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-divider-gl","file":"src/common/EntityListPage/EntityListEmpty/EntityListEmpty.module.scss","selector":"body[data-design-language] .iconCircle","property":"background"},
     {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:focus-visible","property":"background"},
     {"var":"--fn-bg-hov-p-gl","file":"src/common/ReviewCard/ReviewCardReplies/ReviewReplyActionButton/ReviewReplyActionButton.module.scss","selector":"body[data-design-language] .button.button:hover","property":"background"},
-    {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
-    {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
-    {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .selected > .content","property":"background"},
-    {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=shadcn]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
+    {"var":"--fn-bg-surface","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
+    {"var":"--p100","file":"src/core/DataTable/DataTable.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) :where(.table[data-vg-table-rendering=modern]) > :is(thead, tbody, tfoot) > .selected > .cell","property":"background"},
+    {"var":"--p100","file":"src/core/TreeView/TreeView.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .selected > .content","property":"background"},
+    {"var":"--p500","file":"src/common/MediaOptionTiles/MediaOptionTiles.module.scss","selector":"body[data-design-language]:where([data-design-language=default]) .tileSelected","property":"background","restore":"color-mix(in srgb, var(--p500) 10%, transparent)"},
   ],
   'dl.tintHov': [
     {"var":"--fn-bg-var","file":"src/common/CompetitorsMap/CompetitorsMapSidebar/CompetitorsMapSidebar.module.scss","selector":"body[data-design-language] .card-rows.card-rows li:not(.own):not(.own-stuck-top):not(.own-stuck-bottom):hover","property":"background-color"},

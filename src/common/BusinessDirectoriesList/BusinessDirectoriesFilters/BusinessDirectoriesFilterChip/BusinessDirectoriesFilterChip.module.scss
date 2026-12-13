@@ -98,7 +98,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .chip {
     --directory-filter-host-count-ink: var(--fn-fg);
   }

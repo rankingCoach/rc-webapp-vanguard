@@ -226,7 +226,7 @@ $ado-face-rotation: 15deg;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .content {
     --agent-incentive-host-title-ink: var(--ado-face-feature);
   }

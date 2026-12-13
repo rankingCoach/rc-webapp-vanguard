@@ -59,7 +59,7 @@
   padding: 0 $card-padding $card-padding;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .option {
     background: var(--fn-bg-var, var(--dl-surface-variant));
   }

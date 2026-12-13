@@ -46,7 +46,7 @@
   flex: 1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .container {
+body[data-design-language]:where([data-design-language='default']) .container {
   background: var(--fn-bg-surface, var(--dl-surface));
   border: 1px solid var(--ai, rc_transparent(--a1300, 0.25, var(--dl-fg-muted)));
   box-shadow:

@@ -49,7 +49,7 @@
     outline-offset: $x0_125;
   }
 
-  body[data-design-language]:where([data-design-language='shadcn']) & {
+  body[data-design-language]:where([data-design-language='default']) & {
     &:hover {
       border-color: var(--dl-accent);
     }
@@ -65,7 +65,7 @@
   background: rc_transparent(--p500, 0.1);
   color: var(--p500);
 
-  body[data-design-language]:where([data-design-language='shadcn']) & {
+  body[data-design-language]:where([data-design-language='default']) & {
     border-color: var(--dl-accent);
     background: var(--dl-tint);
     color: var(--dl-accent);

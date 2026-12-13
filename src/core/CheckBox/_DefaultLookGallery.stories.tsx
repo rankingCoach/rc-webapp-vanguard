@@ -25,7 +25,7 @@ export default {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -58,9 +58,9 @@ const withSheet = <T,>(css: string, measure: () => T): T => {
 };
 
 const galleryViews = <T,>(read: () => T) => {
-  const { shadcnLight, shadcnDark } = readPresetStyles(read);
-  const rc = withSheet(directChannel, () => readPresetStyles(read).shadcnLight);
-  return { shadcnLight, shadcnDark, rc };
+  const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+  const rc = withSheet(directChannel, () => readPresetStyles(read).defaultLookLight);
+  return { defaultLookLight, defaultLookDark, rc };
 };
 
 const controlSurface = { backgroundColor: 'var(--fn-bg-surface, var(--dl-surface))' };
@@ -330,8 +330,8 @@ export const BareCopyFont = {
       Object.fromEntries(labels.map((label) => [label, getComputedStyle(view.getByText(label)).fontFamily]));
     const allFonts = (font: string) => Object.fromEntries(labels.map((label) => [label, font]));
     const paint = galleryViews(read);
-    expect.soft(paint.shadcnLight).toEqual(allFonts('ui-sans-serif, system-ui, sans-serif'));
-    expect.soft(paint.shadcnDark).toEqual(paint.shadcnLight);
+    expect.soft(paint.defaultLookLight).toEqual(allFonts('ui-sans-serif, system-ui, sans-serif'));
+    expect.soft(paint.defaultLookDark).toEqual(paint.defaultLookLight);
     expect.soft(paint.rc).toEqual(allFonts('Inter, sans-serif'));
 
     const hostFont = (css: string) => {
@@ -339,7 +339,7 @@ export const BareCopyFont = {
       host.textContent = css;
       document.head.prepend(host);
       try {
-        return readPresetStyles(read).shadcnLight;
+        return readPresetStyles(read).defaultLookLight;
       } finally {
         host.remove();
       }
@@ -354,7 +354,7 @@ export const BareCopyFont = {
       .toEqual({ html: georgia, body: georgia, layeredBody: georgia });
 
     const token = withSheet(':root { --text-typeface: Georgia, serif }', () => readPresetStyles(read));
-    expect(token.shadcnLight).toEqual(georgia);
+    expect(token.defaultLookLight).toEqual(georgia);
 
     const { designLanguageLight, designLanguageDark } = readPresetStyles(read);
     expect(designLanguageLight).toEqual(allFonts('Times'));
@@ -363,7 +363,7 @@ export const BareCopyFont = {
     try {
       expect(read()).toEqual(designLanguageLight);
     } finally {
-      document.body.setAttribute('data-design-language', 'shadcn');
+      document.body.setAttribute('data-design-language', 'default');
     }
   },
 };

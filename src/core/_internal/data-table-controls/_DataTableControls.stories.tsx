@@ -11,7 +11,7 @@ export default {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -52,13 +52,13 @@ export const SelectionCount: StoryObj = {
     roleProbe.style.color = 'var(--dl-fg-muted)';
     canvasElement.append(roleProbe);
     try {
-      const { shadcnLight, shadcnDark } = readPresetStyles(() => ({
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(() => ({
         ink: getComputedStyle(status).color,
         mutedRole: getComputedStyle(roleProbe).color,
       }));
-      expect(shadcnLight.ink).toBe(shadcnLight.mutedRole);
-      expect(shadcnDark.ink).toBe(shadcnDark.mutedRole);
-      expect(shadcnLight.ink).not.toBe(shadcnDark.ink);
+      expect(defaultLookLight.ink).toBe(defaultLookLight.mutedRole);
+      expect(defaultLookDark.ink).toBe(defaultLookDark.mutedRole);
+      expect(defaultLookLight.ink).not.toBe(defaultLookDark.ink);
       status.style.setProperty('--fn-fg-light', '#123456');
       expect(getComputedStyle(status).color).toBe('rgb(18, 52, 86)');
     } finally {

@@ -35,13 +35,13 @@ export const HostlessRibbonPaint = {
     const label = canvas.getByText('Recommended');
     const read = () => [getComputedStyle(badge).backgroundColor, getComputedStyle(corner).borderRightColor, getComputedStyle(label).color];
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toEqual(['rgb(27, 161, 56)', 'rgb(19, 122, 42)', 'oklch(0.145 0 0)']);
-    expect(paint.shadcnDark).toEqual(['rgb(54, 195, 79)', 'rgb(54, 195, 79)', 'oklch(0.145 0 0)']);
+    expect(paint.defaultLookLight).toEqual(['rgb(27, 161, 56)', 'rgb(19, 122, 42)', 'oklch(0.145 0 0)']);
+    expect(paint.defaultLookDark).toEqual(['rgb(54, 195, 79)', 'rgb(54, 195, 79)', 'oklch(0.145 0 0)']);
     wrapper.style.setProperty('--s400', '#123456');
     wrapper.style.setProperty('--s500', '#234567');
     wrapper.style.setProperty('--fn-fg-on-dark', '#345678');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };

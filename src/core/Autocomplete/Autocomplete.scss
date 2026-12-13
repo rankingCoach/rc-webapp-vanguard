@@ -4,7 +4,7 @@
 
 .vanguard-autocomplete {
   .vanguard-input:not(.vanguard-label-outer):not(.vanguard-label-hidden) .MuiInputLabel-shrink {
-    @at-root body[data-design-language='shadcn'] & {
+    @at-root body[data-design-language='default'] & {
       // The floating label crosses the field's focus shadow, which the fieldset notch cannot cut.
       background-color: var(--fn-bg, var(--dl-surface));
     }
@@ -28,7 +28,7 @@
     }
   }
 
-  @at-root body[data-design-language='shadcn'] & {
+  @at-root body[data-design-language='default'] & {
     .MuiAutocomplete-inputRoot .MuiAutocomplete-input {
       padding-block: var(--vgk-field-padding-block, 12px) !important;
       padding-inline-start: var(--vgk-field-padding-inline, 18px) !important;
@@ -90,7 +90,7 @@
 }
 
 .MuiAutocomplete-paper:where([data-vg-core]) {
-  @at-root body[data-design-language='shadcn'] & {
+  @at-root body[data-design-language='default'] & {
     background-color: var(--fn-bg-surface, var(--dl-surface));
     color: var(--fn-fg, var(--dl-fg));
 
@@ -113,7 +113,7 @@
   gap: $x1;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiAutocomplete-paper:where([data-vg-core]) {
+body[data-design-language]:where([data-design-language='default']) .MuiAutocomplete-paper:where([data-vg-core]) {
   // Default-look paper: no MUI elevation overlay unless a host sets one. Kept here, not in Autocomplete.compat.scss: the
   // compat block holds MUI's own rules only (D15), and this selector in both put a compat rule before the marker.
   background-image: var(--Paper-overlay, none);

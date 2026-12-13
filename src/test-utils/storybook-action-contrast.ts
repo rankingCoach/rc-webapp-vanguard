@@ -113,7 +113,7 @@ export async function expectActionFocusShadow(surface: HTMLElement, button: HTML
     }`;
   surface.prepend(before);
   surface.classList.add('host-focus-shadow');
-  body.setAttribute('data-design-language', 'shadcn');
+  body.setAttribute('data-design-language', 'default');
   button.style.transition = 'none';
   try {
     for (const order of ['consumer first', 'consumer last']) {

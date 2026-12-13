@@ -13,7 +13,7 @@ export default {
 
 type Story = StoryObj<typeof TopTasks>;
 
-const designLanguage = (look: "" | "shadcn", hostless = false) => () => {
+const designLanguage = (look: "" | "default", hostless = false) => () => {
   const previous = document.body.getAttribute("data-design-language");
   const theme = [...document.styleSheets].find((sheet) =>
     sheet.ownerNode instanceof HTMLStyleElement &&
@@ -107,7 +107,7 @@ export const NotNow: Story = {
 const hostless = (theme: "light" | "dark"): Story => ({
   ...DayOne,
   globals: { theme },
-  beforeEach: designLanguage("shadcn", true),
+  beforeEach: designLanguage("default", true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const regular = getComputedStyle(canvas.getByTestId("ado-top-tasks-card-T02"));

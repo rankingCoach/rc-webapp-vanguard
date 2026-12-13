@@ -206,12 +206,12 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn'])
+body[data-design-language]:where([data-design-language='default'])
   .RadioButton-input:not(:checked, :disabled, :focus-visible) ~ .RadioButton-label-text::before {
   box-shadow: var(--dl-sh-field);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .RadioButton-standard-group-label {
     --vanguard-text-weight-regular: var(--vgk-radio-button-option-label-weight, var(--theme-weight-medium, 500));
   }

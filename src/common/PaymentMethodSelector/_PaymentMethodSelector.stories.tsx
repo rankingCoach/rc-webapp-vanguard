@@ -111,26 +111,26 @@ export const HostlessPaymentPaint: Story = {
       borders: [chosen, other].map((node) => getComputedStyle(node).borderTopColor),
     });
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toMatchObject({
+    expect(paint.defaultLookLight).toMatchObject({
       tile: 'oklch(0.97 0 0)', dial: 'oklch(1 0 0)', borders: ['oklch(0.205 0 0)', 'oklch(0.922 0 0)'],
     });
-    expect(paint.shadcnDark).toMatchObject({
+    expect(paint.defaultLookDark).toMatchObject({
       tile: 'oklch(0.269 0 0)', dial: 'oklch(0.205 0 0)', borders: ['oklch(0.922 0 0)', 'oklch(1 0 0 / 0.1)'],
     });
-    expect(paint.shadcnLight.ring).toContain('oklch(0.205 0 0)');
+    expect(paint.defaultLookLight.ring).toContain('oklch(0.205 0 0)');
 
     await userEvent.tab();
     expect(chosen).toHaveFocus();
     const focus = readPresetStyles(() => getComputedStyle(chosen).outlineStyle);
-    expect(focus.shadcnLight).toBe('solid');
-    expect(focus.shadcnDark).toBe('solid');
+    expect(focus.defaultLookLight).toBe('solid');
+    expect(focus.defaultLookDark).toBe('solid');
 
     for (const [name, value] of Object.entries({
       '--fn-bg-var': '#123456', '--fn-bg-surface': '#234567', '--fn-brd-gl': '#345678',
       '--fn-bg-cta': '#456789', '--fn-fg-cta': '#56789a',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };

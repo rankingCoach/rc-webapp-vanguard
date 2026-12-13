@@ -22,11 +22,11 @@
   height: auto;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .avatar {
+body[data-design-language]:where([data-design-language='default']) .avatar {
   background: var(--fn-bg-hov-n-gl, var(--dl-surface-variant));
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .compact {
+body[data-design-language]:where([data-design-language='default']) .compact {
   max-width: 100%;
   justify-content: flex-start;
   padding: 0;

@@ -49,8 +49,8 @@ export const HostlessLightAndDark: Story = {
         css('roles').color,
       ],
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.got).toEqual(shadcnLight.want);
-    expect.soft(shadcnDark.got).toEqual(shadcnDark.want);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.got).toEqual(defaultLookLight.want);
+    expect.soft(defaultLookDark.got).toEqual(defaultLookDark.want);
   },
 };

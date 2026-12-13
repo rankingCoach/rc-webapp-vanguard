@@ -56,7 +56,7 @@ export const FilterPaint: StoryObj = {
       };
     });
     const wanted = { header: true, filters: true, checkbox: true, switch: true };
-    expect.soft(read.shadcnLight).toEqual(wanted);
-    expect(read.shadcnDark).toEqual(wanted);
+    expect.soft(read.defaultLookLight).toEqual(wanted);
+    expect(read.defaultLookDark).toEqual(wanted);
   },
 };

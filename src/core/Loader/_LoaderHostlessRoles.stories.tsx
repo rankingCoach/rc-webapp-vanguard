@@ -59,9 +59,9 @@ export const HostlessLightBackdropDims: Story = {
     veil.style.animation = 'none';
     const read = () => getComputedStyle(veil).backgroundColor;
     reference.style.backgroundColor = 'color-mix(in srgb, black 45%, transparent)';
-    expect(readPresetStyles(read).shadcnLight).toBe(getComputedStyle(reference).backgroundColor);
+    expect(readPresetStyles(read).defaultLookLight).toBe(getComputedStyle(reference).backgroundColor);
     canvasElement.style.setProperty('--fn-shadow', '#123456');
     reference.style.backgroundColor = 'color-mix(in srgb, #123456 45%, transparent)';
-    expect(readPresetStyles(read).shadcnLight).toBe(getComputedStyle(reference).backgroundColor);
+    expect(readPresetStyles(read).defaultLookLight).toBe(getComputedStyle(reference).backgroundColor);
   },
 };

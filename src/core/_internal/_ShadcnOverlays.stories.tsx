@@ -92,7 +92,7 @@ const sample = async (canvasElement: HTMLElement) => {
   return { popover, menu, dropdown, select, autocomplete, datePicker };
 };
 
-const story = (look: '' | 'shadcn', scheme: 'light' | 'dark', play: NonNullable<StoryObj['play']>): StoryObj => ({
+const story = (look: '' | 'default', scheme: 'light' | 'dark', play: NonNullable<StoryObj['play']>): StoryObj => ({
   globals: { theme: scheme, viewport: { value: 'desktop', isRotated: false } },
   parameters: { viewport: { options: { desktop: { name: 'Desktop', styles: { width: '1280px', height: '900px' } } } } },
   beforeEach: () => {
@@ -103,7 +103,7 @@ const story = (look: '' | 'shadcn', scheme: 'light' | 'dark', play: NonNullable<
       name, value: body.style.getPropertyValue(name), priority: body.style.getPropertyPriority(name),
     }));
     body.setAttribute(attr, look);
-    if (look === 'shadcn') {
+    if (look === 'default') {
       for (const { name } of overrides) body.style.setProperty(name, 'initial');
     }
     return () => {
@@ -180,7 +180,7 @@ const designLanguageOverlays = (scheme: 'light' | 'dark') => story('', scheme, a
 export const DesignLanguageLight = designLanguageOverlays('light');
 export const DesignLanguageDark = designLanguageOverlays('dark');
 
-const shadcnOverlays = (scheme: 'light' | 'dark') => story('shadcn', scheme, async ({ canvasElement }) => {
+const defaultLookOverlays = (scheme: 'light' | 'dark') => story('default', scheme, async ({ canvasElement }) => {
   const reference = within(canvasElement).getByTestId('paint-reference');
   reference.style.backgroundColor = scheme === 'light' ? 'oklch(1 0 0)' : 'oklch(0.205 0 0)';
   reference.style.color = scheme === 'light' ? 'oklch(0.145 0 0)' : 'oklch(0.985 0 0)';
@@ -206,10 +206,10 @@ const shadcnOverlays = (scheme: 'light' | 'dark') => story('shadcn', scheme, asy
   });
 });
 
-export const ShadcnLight = shadcnOverlays('light');
-export const ShadcnDark = shadcnOverlays('dark');
+export const ShadcnLight = defaultLookOverlays('light');
+export const ShadcnDark = defaultLookOverlays('dark');
 
-export const ShadcnReseller = story('shadcn', 'light', async ({ canvasElement }) => {
+export const ShadcnReseller = story('default', 'light', async ({ canvasElement }) => {
   document.body.style.setProperty('--fn-bg-surface', '#123456');
   document.body.style.setProperty('--fn-fg', '#f4f6fb');
 

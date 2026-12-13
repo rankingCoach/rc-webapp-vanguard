@@ -101,7 +101,7 @@ tbody > tr:hover > .table-cell[data-vg-table-rendering="modern"] {
   );
 }
 
-body:not([data-design-language='shadcn']) {
+body:not([data-design-language='default']) {
   .table-cell[data-vg-table-rendering="modern"] {
     line-height: var(--vgk-table-text-line-height, 1.25rem);
     border-bottom-color: var(--fn-divider-gl, var(--dl-line, light-dark(#e6eaf0, #263349)));
@@ -143,7 +143,7 @@ body:not([data-design-language='shadcn']) {
 }
 
 // Legacy rendering in the default look uses role paint when the host token is absent.
-:where(body[data-design-language='shadcn']) .table-cell {
+:where(body[data-design-language='default']) .table-cell {
   border-bottom: 1px solid var(--fn-divider-gl, var(--dl-line));
   &.table-grey-body { background-color: var(--fn-bg-var, var(--dl-surface-variant)); }
   &.table-sticky { background-color: var(--fn-bg, var(--dl-background)); }

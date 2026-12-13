@@ -136,7 +136,7 @@ export const HostlessCompactPaint: Story = {
       ];
     };
     const observed = readPresetStyles(read);
-    expect([observed.shadcnLight, observed.shadcnDark]).toEqual([
+    expect([observed.defaultLookLight, observed.defaultLookDark]).toEqual([
       ['oklch(1 0 0)', '1px', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)', 'oklch(0.577 0.245 27.325)', 'oklch(0.556 0 0)'],
       ['oklch(0.205 0 0)', '1px', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)', 'oklch(0.704 0.191 22.216)', 'oklch(0.708 0 0)'],
     ]);
@@ -145,7 +145,7 @@ export const HostlessCompactPaint: Story = {
       '--fn-bg-surface': '#fff0db', '--fn-divider-gl': '#deb493', '--fn-fg-light': '#455667',
       '--e500': '#e45072', '--fn-fg-lightest': '#6b7888',
     })) root.style.setProperty(name, value);
-    expect(readPresetStyles(read).shadcnLight).toEqual([
+    expect(readPresetStyles(read).defaultLookLight).toEqual([
       'rgb(255, 240, 219)', '1px', 'rgb(222, 180, 147)', 'rgb(69, 86, 103)', 'rgb(228, 80, 114)', 'rgb(107, 120, 136)',
     ]);
   },

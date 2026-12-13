@@ -31,7 +31,7 @@ export const HostlessForecastBorder: StoryObj<typeof SpendingForecastSection> = 
       const css = getComputedStyle(forecast);
       return [css.borderTopWidth, css.borderTopColor];
     });
-    expect.soft(paint.shadcnLight).toEqual(["1px", "oklch(0.922 0 0)"]);
-    expect(paint.shadcnDark).toEqual(["1px", "oklch(1 0 0 / 0.1)"]);
+    expect.soft(paint.defaultLookLight).toEqual(["1px", "oklch(0.922 0 0)"]);
+    expect(paint.defaultLookDark).toEqual(["1px", "oklch(1 0 0 / 0.1)"]);
   },
 };

@@ -35,7 +35,7 @@
 
 // Classic and design language read the host theme bare, as the donor did (transparent without it). The default look
 // has no host theme, so it supplies the surfaces.
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .message-container {
     background-color: var(--fn-bg-var, var(--dl-surface-variant));
   }

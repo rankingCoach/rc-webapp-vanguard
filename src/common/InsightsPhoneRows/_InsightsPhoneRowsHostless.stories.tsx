@@ -28,7 +28,7 @@ export const RowInk: StoryObj = {
       };
     });
     const wanted = { label: true, name: true, value: true };
-    expect.soft(look.shadcnLight).toEqual(wanted);
-    expect(look.shadcnDark).toEqual(wanted);
+    expect.soft(look.defaultLookLight).toEqual(wanted);
+    expect(look.defaultLookDark).toEqual(wanted);
   },
 };

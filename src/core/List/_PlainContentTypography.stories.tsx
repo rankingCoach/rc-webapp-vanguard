@@ -72,7 +72,7 @@ export const PlainContent = {
       hosted: font(hosted),
     }));
 
-    for (const [mode, state] of Object.entries({ light: measured.shadcnLight, dark: measured.shadcnDark })) {
+    for (const [mode, state] of Object.entries({ light: measured.defaultLookLight, dark: measured.defaultLookDark })) {
       expect
         .soft(Object.fromEntries(names.map((name, index) => [name, state.fonts[index]])), mode)
         .toEqual(Object.fromEntries(names.map((name) => [name, state.expected])));

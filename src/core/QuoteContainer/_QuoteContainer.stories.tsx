@@ -22,12 +22,12 @@ export const HostlessQuotePaint = {
     const mark = quote.querySelector('[data-testid="quote-paint-probe"] svg path')!;
     const read = () => getComputedStyle(mark).fill;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toContain('/ 0.5)');
-    expect(paint.shadcnDark).toContain('/ 0.5)');
-    expect(paint.shadcnDark).not.toBe(paint.shadcnLight);
+    expect(paint.defaultLookLight).toContain('/ 0.5)');
+    expect(paint.defaultLookDark).toContain('/ 0.5)');
+    expect(paint.defaultLookDark).not.toBe(paint.defaultLookLight);
     quote.style.setProperty('--fn-fg-light', '#123456');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toBe(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toBe(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toBe(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toBe(hosted.designLanguageDark);
   },
 };

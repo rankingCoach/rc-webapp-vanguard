@@ -14,7 +14,7 @@ export default { title: 'Vanguard/Icon/Hostless paint' };
 const defaultLookWithoutTheme = () => {
   const restoreTheme = withoutStorybookTheme();
   const previousLook = document.body.getAttribute('data-design-language');
-  document.body.setAttribute('data-design-language', 'shadcn');
+  document.body.setAttribute('data-design-language', 'default');
   return () => {
     restoreTheme();
     if (previousLook === null) document.body.removeAttribute('data-design-language');
@@ -66,7 +66,7 @@ export const InheritedInk: StoryObj = {
       const { inks, circles } = read();
       legacy.push({ inks, circleWidths: circles.map(([width]) => width) });
     }
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     await waitFor(() => expect(circle.style.border).toBe(defaultBorder));
 
     const hoverSvg = canvas.getByTestId('hover-svg');
@@ -80,10 +80,10 @@ export const InheritedInk: StoryObj = {
     host.style.setProperty('--s500', '#56789a');
     const hosted = readPresetStyles(read);
     expect({
-      rest: [rest.shadcnLight, rest.shadcnDark],
+      rest: [rest.defaultLookLight, rest.defaultLookDark],
       legacy,
-      hovered: [hovered.shadcnLight, hovered.shadcnDark],
-      hosted: [hosted.shadcnLight, hosted.shadcnDark],
+      hovered: [hovered.defaultLookLight, hovered.defaultLookDark],
+      hosted: [hosted.defaultLookLight, hosted.defaultLookDark],
     }).toEqual({
       rest: [
         ['oklch(0.145 0 0)', 'oklch(0.97 0 0)'],
@@ -131,8 +131,8 @@ export const ScopedPaint: StoryObj = {
       menu: getComputedStyle(menuPath).fill === getComputedStyle(menu).color,
       header: getComputedStyle(headerPath).fill,
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect([shadcnLight, shadcnDark]).toEqual(['oklch(0.556 0 0)', 'oklch(0.708 0 0)'].map(info => ({
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect([defaultLookLight, defaultLookDark]).toEqual(['oklch(0.556 0 0)', 'oklch(0.708 0 0)'].map(info => ({
       info, infoBorder: '0px', menu: true, header: 'rgb(52, 86, 120)',
     })));
   },

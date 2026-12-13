@@ -33,18 +33,18 @@ export const HostlessTilePaint = {
       return [getComputedStyle(legend).color, style.backgroundColor, style.borderTopColor, style.color];
     };
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toEqual(['oklch(0.145 0 0)', 'oklch(1 0 0)', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)']);
-    expect(paint.shadcnDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)']);
-    expect(readPresetStyles(() => getComputedStyle(selected).borderTopWidth).shadcnLight).toBe('1px');
+    expect(paint.defaultLookLight).toEqual(['oklch(0.145 0 0)', 'oklch(1 0 0)', 'oklch(0.922 0 0)', 'oklch(0.556 0 0)']);
+    expect(paint.defaultLookDark).toEqual(['oklch(0.985 0 0)', 'oklch(0.205 0 0)', 'oklch(1 0 0 / 0.1)', 'oklch(0.708 0 0)']);
+    expect(readPresetStyles(() => getComputedStyle(selected).borderTopWidth).defaultLookLight).toBe('1px');
 
     await userEvent.hover(unselected);
-    expect(readPresetStyles(() => getComputedStyle(unselected).color).shadcnLight).toBe('oklch(0.145 0 0)');
+    expect(readPresetStyles(() => getComputedStyle(unselected).color).defaultLookLight).toBe('oklch(0.145 0 0)');
     await userEvent.unhover(unselected);
     for (const [name, value] of Object.entries({
       '--fn-fg': '#123456', '--fn-bg-surface': '#234567', '--fn-brd-gl': '#345678', '--fn-fg-light': '#456789',
     })) wrapper.style.setProperty(name, value);
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };

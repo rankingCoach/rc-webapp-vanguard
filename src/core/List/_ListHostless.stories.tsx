@@ -20,8 +20,8 @@ export const ListNoteInk: StoryObj = {
     const target = canvas.getByText('Available accounts');
     const role = canvas.getByTestId('role');
     const paint = readPresetStyles(() => getComputedStyle(target).color === getComputedStyle(role).color);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };
 
@@ -104,8 +104,8 @@ export const IconItemShape: StoryObj = {
     const paints = readPresetStyles(read);
     expect(paints.designLanguageLight).toEqual(previousShape);
     expect(paints.designLanguageDark).toEqual(previousShape);
-    expect.soft(paints.shadcnLight).toEqual(newShape('oklch(0.97 0 0)'));
-    expect.soft(paints.shadcnDark).toEqual(newShape('oklch(0.269 0 0)'));
+    expect.soft(paints.defaultLookLight).toEqual(newShape('oklch(0.97 0 0)'));
+    expect.soft(paints.defaultLookDark).toEqual(newShape('oklch(0.269 0 0)'));
 
     // The icon component returns null while its SVG loads. Removing its subtree
     // reproduces that DOM and checks that inserting it cannot resize the row.
@@ -113,8 +113,8 @@ export const IconItemShape: StoryObj = {
     icon.remove();
     try {
       const unloaded = readPresetStyles(read);
-      expect(unloaded.shadcnLight).toEqual(paints.shadcnLight);
-      expect(unloaded.shadcnDark).toEqual(paints.shadcnDark);
+      expect(unloaded.defaultLookLight).toEqual(paints.defaultLookLight);
+      expect(unloaded.defaultLookDark).toEqual(paints.defaultLookDark);
     } finally {
       media(row).append(icon);
     }
@@ -124,7 +124,7 @@ export const IconItemShape: StoryObj = {
       caller: getComputedStyle(canvas.getByText('Caller content')).fontSize,
       plain: [getComputedStyle(plainRow).padding, getComputedStyle(plainRow).marginBottom],
     }));
-    expect(custom.shadcnDark).toEqual({ tile: 'rgb(18, 52, 86)', caller: '20px', plain: ['0px', '8px'] });
+    expect(custom.defaultLookDark).toEqual({ tile: 'rgb(18, 52, 86)', caller: '20px', plain: ['0px', '8px'] });
 
     host.style.setProperty('--fn-bg-var', '#345678');
     host.style.setProperty('--fn-divider-gl', '#56789a');
@@ -133,7 +133,7 @@ export const IconItemShape: StoryObj = {
         const { backgroundColor, borderTopColor } = getComputedStyle(media(row));
         return [backgroundColor, borderTopColor];
       });
-      expect(hosted.shadcnDark).toEqual(['rgb(52, 86, 120)', 'rgb(86, 120, 154)']);
+      expect(hosted.defaultLookDark).toEqual(['rgb(52, 86, 120)', 'rgb(86, 120, 154)']);
     } finally {
       host.style.removeProperty('--fn-bg-var');
       host.style.removeProperty('--fn-divider-gl');
@@ -154,7 +154,7 @@ export const IconItemShape: StoryObj = {
     };
     for (const [name, value] of Object.entries(restore)) host.style.setProperty(name, value);
     try {
-      expect(readPresetStyles(read).shadcnLight).toEqual(previousShape);
+      expect(readPresetStyles(read).defaultLookLight).toEqual(previousShape);
     } finally {
       for (const name of Object.keys(restore)) host.style.removeProperty(name);
     }

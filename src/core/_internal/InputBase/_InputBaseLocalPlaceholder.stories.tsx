@@ -23,7 +23,7 @@ export const LocalLightTextareaInDarkLook = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-color-scheme', 'dark'));
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     try {
       const canvas = within(canvasElement);
       const field = canvas.getByRole('textbox', { name: /^Local notes/ });

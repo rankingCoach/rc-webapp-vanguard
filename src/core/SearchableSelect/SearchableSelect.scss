@@ -120,7 +120,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .vanguard-searchable-select-input {
     .MuiOutlinedInput-root:is(:focus, :hover, :target, :focus-visible, :visited) fieldset {
       background-color: var(--fn-bg, var(--dl-surface));

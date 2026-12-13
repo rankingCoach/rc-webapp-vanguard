@@ -398,7 +398,7 @@
   padding: 8px 16px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .highlightedKeyword {
     color: var(--s500, var(--dl-ok-fg));
   }

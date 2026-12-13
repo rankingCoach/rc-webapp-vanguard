@@ -75,8 +75,8 @@ export const FieldStates: Story = {
         ),
       ],
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.actual).toEqual(shadcnLight.expected);
-    expect.soft(shadcnDark.actual).toEqual(shadcnDark.expected);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.actual).toEqual(defaultLookLight.expected);
+    expect.soft(defaultLookDark.actual).toEqual(defaultLookDark.expected);
   },
 };

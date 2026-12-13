@@ -69,7 +69,7 @@ describe('CheckBox onCheckedChange', () => {
 describe.each([
   ['classic', null],
   ['designLanguage', ''],
-  ['default', 'shadcn'],
+  ['default', 'default'],
 ] as const)('CheckBox native mixed state in %s', (_look, attribute) => {
   const setLook = () => {
     if (attribute === null) document.body.removeAttribute('data-design-language');

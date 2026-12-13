@@ -20,7 +20,7 @@ export const CalendarOutline: StoryObj = {
     const target = canvasElement.querySelector(`.${styles.calendar}`)!;
     const role = canvas.getByTestId('role');
     const paint = readPresetStyles(() => getComputedStyle(target).borderTopStyle === 'solid' && getComputedStyle(target).borderTopColor === getComputedStyle(role).borderTopColor);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

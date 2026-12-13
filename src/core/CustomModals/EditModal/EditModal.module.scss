@@ -28,6 +28,6 @@
   text-align: center;
 }
 
-body[data-design-language='shadcn'] .modal .body {
+body[data-design-language='default'] .modal .body {
   font-family: var(--text-typeface, var(--dl-font-sans));
 }

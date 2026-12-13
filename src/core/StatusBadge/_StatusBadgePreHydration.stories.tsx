@@ -26,7 +26,7 @@ const markers = ['classic', 'designLanguage', 'default'] as const;
 const bodies = [
   ['absent', null],
   ['empty', ''],
-  ['shadcn', 'shadcn'],
+  ['default', 'default'],
   ['legacy', 'true'],
 ] as const;
 const tones = [
@@ -105,11 +105,13 @@ const expected = (cell: Cell): Formula => {
   return hostPair(cell) ? host : toned ? TONE : NOTHING;
 };
 
+const packageTenBody = (body: string | null) => (body === 'default' ? 'shadcn' : body);
+
 /** Package 10 `StatusBadge.tsx` inline paint for the marker's look. */
 const packageTen = (cell: Cell, body = cell.body): Formula =>
   packageTenPaint(
     { marker: cell.marker, fill: cell.tone.fill, ink: cell.tone.ink, size: cell.size, tone: cell.tone.tone },
-    body,
+    packageTenBody(body),
   );
 
 const DL_TONE = 'D39.2 designLanguage tone wins';
@@ -122,7 +124,7 @@ const declared = (cell: Cell) => {
   if (cell.marker === 'designLanguage' && cell.body !== null) return DL_TONE;
   if (partial) return LONE;
   const paired = cell.size === 'default' && cell.tone.tone === 'danger';
-  if (cell.marker === 'default' && paired && hostPair(cell) && cell.body !== 'shadcn') return MARKER_PAIR;
+  if (cell.marker === 'default' && paired && hostPair(cell) && cell.body !== 'default') return MARKER_PAIR;
   return null;
 };
 
@@ -231,12 +233,12 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
           // Package 10's settled paint (after the provider wrote body[data-design-language=shadcn]): a default-look host
           // pair painted before hydration must equal it, so MARKER_PAIR removes a flash and changes no settled result.
           if (cell.marker === 'default' && hostPair(cell)) {
-            body.setAttribute('data-design-language', 'shadcn');
+            body.setAttribute('data-design-language', 'default');
             const reference = document.createElement('div');
             for (const { name, value } of Array.from(badge.attributes)) {
               if (name !== 'style') reference.setAttribute(name, value);
             }
-            for (const [property, value] of Object.entries(packageTen(cell, 'shadcn')))
+            for (const [property, value] of Object.entries(packageTen(cell, 'default')))
               reference.style.setProperty(property, value);
             shell.append(reference);
             const settled = JSON.stringify(paint(reference));
@@ -262,7 +264,7 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
     // Every combination exactly once, from rosters written out here, independent of the loops above.
     const roster = [
       ['classic', 'designLanguage', 'default'],
-      [null, '', 'shadcn', 'true'],
+      [null, '', 'default', 'true'],
       ['none', 'pair', 'unpaired', 'edgeOpaque', 'edgeAlpha'],
       [true, false],
       ['danger', 'success', 'neutral'],
@@ -364,7 +366,7 @@ const unsupportedPaint: Record<string, string[]> = {
 };
 const missingLooks = [
   ['default', null],
-  ['default', 'shadcn'],
+  ['default', 'default'],
   ['designLanguage', null],
 ] as const;
 
@@ -401,7 +403,7 @@ export const MissingHostChannelsPaintAsPackageTen: Story = {
               for (const { name: attribute, value } of Array.from(badge.attributes)) {
                 if (attribute !== 'style') reference.setAttribute(attribute, value);
               }
-              const formula = packageTenPaint(cell, paired ? 'shadcn' : look);
+              const formula = packageTenPaint(cell, packageTenBody(paired ? 'default' : look));
               for (const [property, value] of Object.entries(formula)) reference.style.setProperty(property, value);
               shell.append(reference);
               const [actual, expected] = [paint(badge), paint(reference)];

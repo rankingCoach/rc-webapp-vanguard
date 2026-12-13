@@ -9,7 +9,7 @@ export const MediumStandardLabels = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);
@@ -34,15 +34,15 @@ export const MediumStandardLabels = {
     });
     const styles = readPresetStyles(read);
     const standard = [['14px', '20px', '500'], ['14px', '20px', '500'], ['14px', '20px', '400']];
-    expect(styles.shadcnLight).toEqual(standard);
-    expect(styles.shadcnDark).toEqual(standard);
+    expect(styles.defaultLookLight).toEqual(standard);
+    expect(styles.defaultLookDark).toEqual(standard);
 
     canvasElement.style.setProperty('--vgk-radio-button-option-label-weight', '400');
     try {
       const restored = readPresetStyles(read);
       const previous = [['14px', '20px', '400'], ...standard.slice(1)];
-      expect(restored.shadcnLight).toEqual(previous);
-      expect(restored.shadcnDark).toEqual(previous);
+      expect(restored.defaultLookLight).toEqual(previous);
+      expect(restored.defaultLookDark).toEqual(previous);
     } finally {
       canvasElement.style.removeProperty('--vgk-radio-button-option-label-weight');
     }
@@ -52,14 +52,14 @@ export const MediumStandardLabels = {
     try {
       const hosted = [['14px', '20px', '550'], ['14px', '20px', '550'], ['14px', '20px', '450']];
       const hostStyles = readPresetStyles(read);
-      expect(hostStyles.shadcnLight).toEqual(hosted);
-      expect(hostStyles.shadcnDark).toEqual(hosted);
+      expect(hostStyles.defaultLookLight).toEqual(hosted);
+      expect(hostStyles.defaultLookDark).toEqual(hosted);
 
       canvasElement.style.setProperty('--vgk-radio-button-option-label-weight', 'var(--theme-weight-regular)');
       const restored = readPresetStyles(read);
       const previous = [['14px', '20px', '450'], ...hosted.slice(1)];
-      expect(restored.shadcnLight).toEqual(previous);
-      expect(restored.shadcnDark).toEqual(previous);
+      expect(restored.defaultLookLight).toEqual(previous);
+      expect(restored.defaultLookDark).toEqual(previous);
     } finally {
       canvasElement.style.removeProperty('--theme-weight-regular');
       canvasElement.style.removeProperty('--theme-weight-medium');

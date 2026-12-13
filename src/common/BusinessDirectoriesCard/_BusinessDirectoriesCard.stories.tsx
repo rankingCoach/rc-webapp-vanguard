@@ -111,13 +111,13 @@ export const HostlessDirectoryCardPaint: Story = {
       hover: getComputedStyle(network).backgroundColor,
       warning: getComputedStyle(warning).color,
     }));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(paints[scheme].card).not.toBe('rgba(0, 0, 0, 0)');
       expect(paints[scheme].divider).toBe('2px');
       expect(paints[scheme].hover).not.toBe('rgba(0, 0, 0, 0)');
     }
-    expect(paints.shadcnLight.card).not.toBe(paints.shadcnDark.card);
-    expect(paints.shadcnLight.warning).toBe('rgb(154, 88, 6)');
-    expect(paints.shadcnDark.warning).toBe('rgb(239, 135, 0)');
+    expect(paints.defaultLookLight.card).not.toBe(paints.defaultLookDark.card);
+    expect(paints.defaultLookLight.warning).toBe('rgb(154, 88, 6)');
+    expect(paints.defaultLookDark.warning).toBe('rgb(239, 135, 0)');
   },
 };

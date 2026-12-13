@@ -21,8 +21,8 @@ export const HoverAndPressed = {
     const transparent = 'rgba(0, 0, 0, 0)';
     const accents = ['oklch(0.97 0 0)', 'oklch(0.269 0 0)'];
     const schemes = (node: HTMLElement) => {
-      const { shadcnLight, shadcnDark } = readPresetStyles(() => paint(node));
-      return [shadcnLight, shadcnDark];
+      const { defaultLookLight, defaultLookDark } = readPresetStyles(() => paint(node));
+      return [defaultLookLight, defaultLookDark];
     };
 
     expect(schemes(regular)).toEqual([transparent, transparent]);

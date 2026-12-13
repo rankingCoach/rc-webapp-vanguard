@@ -29,7 +29,7 @@ export const DisabledInputInsideClickableRow: StoryObj<DisabledInputClickArgs> =
     const previousLook = body.getAttribute('data-design-language');
     const clicks = [];
     try {
-      for (const look of ['classic', 'shadcn']) {
+      for (const look of ['classic', 'default']) {
         if (look === 'classic') body.removeAttribute('data-design-language');
         else body.setAttribute('data-design-language', look);
         args.onAncestorClick.mockClear();
@@ -47,7 +47,7 @@ export const DisabledInputInsideClickableRow: StoryObj<DisabledInputClickArgs> =
     }
     expect(clicks).toEqual([
       { look: 'classic', ancestor: 0, input: 0 },
-      { look: 'shadcn', ancestor: 0, input: 0 },
+      { look: 'default', ancestor: 0, input: 0 },
     ]);
   },
 };
@@ -56,7 +56,7 @@ export const HostlessDisabledAndInvalid: StoryObj = {
   beforeEach: () => {
     const restoreTheme = withoutStorybookTheme();
     const previousLook = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previousLook === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previousLook);
@@ -121,14 +121,14 @@ export const HostlessDisabledAndInvalid: StoryObj = {
       for (const [scheme, paint, inputEdge, destructive, ring] of [
         [
           'light',
-          paints.shadcnLight,
+          paints.defaultLookLight,
           'oklch(0.922 0 0)',
           'oklch(0.577 0.245 27.325)',
           'oklch(0.577 0.245 27.325 / 0.2)',
         ],
         [
           'dark',
-          paints.shadcnDark,
+          paints.defaultLookDark,
           'oklch(1 0 0 / 0.15)',
           'oklch(0.704 0.191 22.216)',
           'oklch(0.704 0.191 22.216 / 0.4)',

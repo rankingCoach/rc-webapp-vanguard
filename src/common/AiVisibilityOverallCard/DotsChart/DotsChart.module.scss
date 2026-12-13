@@ -25,7 +25,7 @@
   background: var(--fn-bg);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .dotsChartDotEmpty {
     --ai-dot-host-fill: rgba(var(--fn-bg-rgb), 0.2);
     background: var(--ai-dot-host-fill, color-mix(in srgb, light-dark(var(--dl-background), var(--dl-fg)) 20%, transparent));

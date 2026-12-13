@@ -45,7 +45,7 @@ $borderWidth: 3px;
   }
 }
 // Default look without a host theme (hostless, 5.0): host variable first, the role as fallback.
-body[data-design-language='shadcn'] .line-alert {
+body[data-design-language='default'] .line-alert {
   --vanguard-line-alert-host-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13)};
   --vanguard-line-alert-legacy-shadow: 13px 5px 19px 5px #{rc_transparent(--fn-shadow, 0.13, var(--dl-overlay-color))};
 
@@ -109,6 +109,6 @@ body[data-design-language='shadcn'] .line-alert {
   }
 }
 
-body[data-design-language='shadcn'] [data-slot='snackbar-root'] .line-alert {
+body[data-design-language='default'] [data-slot='snackbar-root'] .line-alert {
   border-radius: var(--vgk-snackbar-service-radius, var(--vgk-line-alert-radius, 0 6px 6px 0));
 }

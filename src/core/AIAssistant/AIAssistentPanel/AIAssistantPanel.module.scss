@@ -103,7 +103,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   // Capture host ink before the panel supplies local defaults for these tokens.
   .portal {
     --ai-assistant-host-writing-ink: var(--a1500);

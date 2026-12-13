@@ -71,16 +71,16 @@ export const HostlessBadgePaint: Story = {
     const rest = readPresetStyles(read);
     await browserInput.hover(button);
     const hover = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(rest[scheme].ringWidth).not.toBe('0px');
       expect(rest[scheme].inner).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].buttonFill, `${scheme} backing`).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].buttonInk).not.toBe(rest[scheme].buttonFill);
       expect(hover[scheme].buttonFill).toBe(rest[scheme].buttonFill);
     }
-    expect(rest.shadcnLight.inner).not.toBe(rest.shadcnDark.inner);
-    expect(rest.shadcnLight.headlineInk).toBe('oklch(0.205 0 0)');
-    expect(rest.shadcnDark.headlineInk).toBe('oklch(0.922 0 0)');
+    expect(rest.defaultLookLight.inner).not.toBe(rest.defaultLookDark.inner);
+    expect(rest.defaultLookLight.headlineInk).toBe('oklch(0.205 0 0)');
+    expect(rest.defaultLookDark.headlineInk).toBe('oklch(0.922 0 0)');
   },
 };
 
@@ -102,7 +102,7 @@ export const MalformedHostFill: Story = {
     const button = within(canvasElement).getByRole('button', { name: 'Learn more' });
     const label = within(button).getByText('Learn more');
     const before = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     try {
       await browserInput.hover(button);
       for (const [token, values] of [

@@ -53,7 +53,7 @@ export const NonFloatingDensity = {
       wrapped: dimensions('Wrapped tabs'),
       overflowing: dimensions('Overflowing tabs'),
     }));
-    for (const result of [results.shadcnLight, results.shadcnDark]) {
+    for (const result of [results.defaultLookLight, results.defaultLookDark]) {
       expect(result.highlight).toEqual([36, 36, 36]);
       expect(result.underline).toEqual([36, 36, 36]);
       expect(result.floating).toEqual([36, 30, 30]);

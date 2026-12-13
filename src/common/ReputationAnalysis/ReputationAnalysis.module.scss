@@ -43,7 +43,7 @@
   justify-content: center;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .container .title {
+body[data-design-language]:where([data-design-language='default']) .container .title {
   background-image: linear-gradient(272deg, var(--fn-fg, var(--dl-fg)) 2.85%,
     var(--fn-fg-lightest, var(--dl-fg-muted)) 98.54%);
 }

@@ -83,7 +83,7 @@ export const PresetBadgeMetrics: Story = {
       outline: ['1px', 'rgba(0, 0, 0, 0)'],
       themedOutline: 'rgb(18, 52, 86)',
     };
-    const shadcn = {
+    const defaultLook = {
       sizes: ['22px', '20px'],
       label: ['12px', '16px', '500'],
       themedOutline: 'rgb(18, 52, 86)',
@@ -91,8 +91,8 @@ export const PresetBadgeMetrics: Story = {
     expect(readPresetStyles(metrics)).toEqual({
       designLanguageLight: designLanguage,
       designLanguageDark: designLanguage,
-      shadcnLight: { ...shadcn, outline: ['1px', 'oklch(0.922 0 0)'] },
-      shadcnDark: { ...shadcn, outline: ['1px', 'oklch(1 0 0 / 0.1)'] },
+      defaultLookLight: { ...defaultLook, outline: ['1px', 'oklch(0.922 0 0)'] },
+      defaultLookDark: { ...defaultLook, outline: ['1px', 'oklch(1 0 0 / 0.1)'] },
     });
   },
 };
@@ -114,10 +114,10 @@ export const HostlessBadgeEdges: Story = {
       return [getComputedStyle(label).padding, chip.borderTopWidth, chip.borderTopStyle];
     });
     const legacy = [['0px 12px', '0px', 'none'], ['0px 11px', '1px', 'solid'], ['0px 8px', '0px', 'none']];
-    const shadcn = Array(3).fill(['0px 8px', '1px', 'solid']);
+    const defaultLook = Array(3).fill(['0px 8px', '1px', 'solid']);
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: legacy, designLanguageDark: legacy,
-      shadcnLight: shadcn, shadcnDark: shadcn,
+      defaultLookLight: defaultLook, defaultLookDark: defaultLook,
     });
   },
 };

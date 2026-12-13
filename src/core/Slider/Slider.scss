@@ -394,7 +394,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container:not(.vng-slider-size-small) {
+body[data-design-language]:where([data-design-language='default']) .vng-slider-container:not(.vng-slider-size-small) {
   height: var(--vgk-slider-root-height, 32px);
 
   > .MuiSlider-root[data-slot='slider'] {
@@ -402,19 +402,19 @@ body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-co
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container.vng-slider-primary {
+body[data-design-language]:where([data-design-language='default']) .vng-slider-container.vng-slider-primary {
   --vanguard-slider-primary-rail-theme-fill: var(--vanguard-slider-primary-rail-theme-tint, var(--dl-tint));
 }
 
 // The slot-specific rule above still supplies the configurable shadow for Vanguard thumbs.
-body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container .MuiSlider-root .MuiSlider-thumb {
+body[data-design-language]:where([data-design-language='default']) .vng-slider-container .MuiSlider-root .MuiSlider-thumb {
   box-shadow:
     0 8px 24px rc_transparent(--fn-shadow, 0.03, var(--dl-shadow-color)),
     0 4px 8px rc_transparent(--fn-shadow, 0.05, var(--dl-shadow-color)),
     0 2px 2px rc_transparent(--fn-shadow, 0.08, var(--dl-shadow-color));
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vng-slider-container .MuiSlider-root[data-slot='slider'] {
+body[data-design-language]:where([data-design-language='default']) .vng-slider-container .MuiSlider-root[data-slot='slider'] {
   &:not(.Mui-disabled) [data-slot='slider-thumb']:hover {
     box-shadow: var(--vgk-slider-focus-ring, none);
   }

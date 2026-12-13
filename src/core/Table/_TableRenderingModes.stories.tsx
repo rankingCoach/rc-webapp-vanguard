@@ -49,7 +49,7 @@ export const LegacyOnDefault = {
   render: () => fixture('default', 'legacy'),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const canvas = within(canvasElement);
-    expect(document.body).toHaveAttribute('data-design-language', 'shadcn');
+    expect(document.body).toHaveAttribute('data-design-language', 'default');
     expect(canvasElement.querySelector('[data-vg-table-rendering]')).toBeNull();
     expect(canvas.queryByText('Invoices')).not.toBeInTheDocument();
     expect(canvas.queryByRole('checkbox')).not.toBeInTheDocument();
@@ -69,7 +69,7 @@ export const LegacyOnDefault = {
         linkInk: getComputedStyle(next).color,
         accent: getComputedStyle(accent).color,
       }));
-      for (const { header, row, sticky, linkInk, accent } of [paints.shadcnLight, paints.shadcnDark]) {
+      for (const { header, row, sticky, linkInk, accent } of [paints.defaultLookLight, paints.defaultLookDark]) {
         expect.soft(header).toBe('2px');
         expect.soft(row).toBe('1px');
         for (const fill of sticky) expect.soft(fill).toMatch(/^(?:rgb|oklch)\([^/]+\)$/);

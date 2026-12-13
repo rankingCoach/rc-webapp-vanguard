@@ -17,6 +17,6 @@
   padding:4px;
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .actions-container {
+body[data-design-language]:where([data-design-language='default']) .actions-container {
   box-shadow: 0 1px 0 0 var(--fn-divider-gl, var(--dl-line)) inset;
 }

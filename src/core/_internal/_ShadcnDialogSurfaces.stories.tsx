@@ -40,7 +40,7 @@ const meta = {
     if (!hostTheme) throw new Error('Storybook host theme stylesheet is missing');
     const previouslyDisabled = hostTheme.disabled;
     hostTheme.disabled = true;
-    body.setAttribute('data-design-language', parameters.designLanguage ? '' : 'shadcn');
+    body.setAttribute('data-design-language', parameters.designLanguage ? '' : 'default');
     return () => {
       hostTheme.disabled = previouslyDisabled;
       if (previousLook === null) body.removeAttribute('data-design-language');

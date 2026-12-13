@@ -24,11 +24,11 @@ export const HostlessPlaceholderPaint: Story = {
     const placeholder = canvasElement.querySelector<HTMLElement>(`.${styles.bodyPlaceholder}`)!;
     const read = () => getComputedStyle(placeholder).backgroundColor;
     const paint = readPresetStyles(read);
-    expect(paint.shadcnLight).toBe('oklch(1 0 0)');
-    expect(paint.shadcnDark).toBe('oklch(0.145 0 0)');
+    expect(paint.defaultLookLight).toBe('oklch(1 0 0)');
+    expect(paint.defaultLookDark).toBe('oklch(0.145 0 0)');
     placeholder.style.setProperty('--fn-bg', '#123456');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toBe(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toBe(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toBe(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toBe(hosted.designLanguageDark);
   },
 };

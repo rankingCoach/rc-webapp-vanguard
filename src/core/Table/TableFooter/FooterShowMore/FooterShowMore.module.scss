@@ -18,5 +18,5 @@
   }
 }
 
-:where(body[data-design-language='shadcn']) .link-color { color: var(--brand-color, var(--dl-accent)); }
-:where(body[data-design-language='shadcn']) .disabled.link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }
+:where(body[data-design-language='default']) .link-color { color: var(--brand-color, var(--dl-accent)); }
+:where(body[data-design-language='default']) .disabled.link-color { color: var(--fn-fg-lightest, var(--dl-fg-muted)) !important; }

@@ -92,8 +92,8 @@ export const StatusGlyphs: StoryObj = {
     const verify = () => Object.fromEntries(paths.map(({ path, selector, tone }) => [
       selector, getComputedStyle(path).fill === getComputedStyle(canvasElement.querySelector(`[data-tone="${tone}"]`)!).color,
     ]));
-    const { shadcnLight, shadcnDark } = readPresetStyles(verify);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(verify);
     const expected = Object.fromEntries(probes.map(([selector]) => [selector, true]));
-    expect([shadcnLight, shadcnDark]).toEqual([expected, expected]);
+    expect([defaultLookLight, defaultLookDark]).toEqual([expected, expected]);
   },
 };

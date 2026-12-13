@@ -370,7 +370,7 @@ $sticky-column-right-bleed: $x5;
   color: var(--fn-fg-light);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .cellFlex > [data-slot='icon'][data-icon='check'] {
     color: var(--s500, var(--dl-ok-fg));
   }

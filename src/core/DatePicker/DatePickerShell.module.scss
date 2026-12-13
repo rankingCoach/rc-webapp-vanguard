@@ -12,7 +12,7 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   background-color: #fff;
   color: rgba(0, 0, 0, 0.87);
 
-  @at-root body[data-design-language='shadcn'] & {
+  @at-root body[data-design-language='default'] & {
     color: var(--fn-fg, var(--dl-fg));
 
     :global([data-slot='date-calendar']) {
@@ -140,7 +140,7 @@ $picker-font: Roboto, Helvetica, Arial, sans-serif;
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper {
+body[data-design-language]:where([data-design-language='default']) .desktopPaper {
   background-color: var(--fn-bg-surface, var(--dl-surface));
   border: var(--vgk-date-range-picker-panel-border-width, 1px) solid var(--vgk-overlay-surfaces-border-color, currentColor);
   // The legacy DatePicker paper marks the radius important.
@@ -216,6 +216,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .desktopPaper 
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .mobilePaper {
+body[data-design-language]:where([data-design-language='default']) .mobilePaper {
   color: var(--fn-fg, var(--dl-fg));
 }

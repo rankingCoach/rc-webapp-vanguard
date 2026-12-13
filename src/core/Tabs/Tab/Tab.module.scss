@@ -207,7 +207,7 @@
   }
 }
 
-:where(body[data-design-language='shadcn']) .tab:where(:not(.height-small)) {
+:where(body[data-design-language='default']) .tab:where(:not(.height-small)) {
   &:is(.highlight, .underline) {
     --vanguard-tab-min-height: var(--vgk-tabs-non-floating-min-height, 48px);
     min-height: var(--vanguard-tab-min-height);
@@ -227,7 +227,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) .tab {
+#{$design-language-selector}:where([data-design-language='default']) .tab {
   --vanguard-tabs-accent-ink: var(--dl-accent);
   --vanguard-tabs-muted-ink: var(--dl-fg-muted);
 

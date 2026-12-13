@@ -34,7 +34,7 @@ export const Empty: Story = {
   args: { categories: [], onEdit: fn() },
   beforeEach: () => {
     const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       if (previous === null) document.body.removeAttribute('data-design-language');
       else document.body.setAttribute('data-design-language', previous);

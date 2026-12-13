@@ -71,7 +71,7 @@ describe('Accordion cleanup and contract', () => {
     expect(leaked).toEqual([]);
   });
 
-  it.each([undefined, '', 'shadcn'])('marks only the stock summary glyph in look %s', (look) => {
+  it.each([undefined, '', 'default'])('marks only the stock summary glyph in look %s', (look) => {
     const previousLook = document.body.getAttribute('data-design-language');
     if (look === undefined) document.body.removeAttribute('data-design-language');
     else document.body.setAttribute('data-design-language', look);

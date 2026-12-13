@@ -66,7 +66,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .upsell-trigger-small {
+body[data-design-language]:where([data-design-language='default']) .upsell-trigger-small {
   --ai-upsell-host-shadow: rgba(var(--fn-bg-cta-hov-rgb), 0.16);
   --ai-upsell-message-ink: light-dark(var(--dl-background), var(--dl-surface));
   background: var(--p600, var(--dl-accent));

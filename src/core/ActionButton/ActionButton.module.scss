@@ -22,7 +22,7 @@
 
 
 
-body[data-design-language]:where([data-design-language='shadcn']) .cta {
+body[data-design-language]:where([data-design-language='default']) .cta {
   background: transparent !important;
 
   // Explicit Button ink keeps its existing cascade. Built-in action ink follows the local surface below.

@@ -87,7 +87,7 @@
   bottom: $x1_5;
 }
 
-body[data-design-language='shadcn'] {
+body[data-design-language='default'] {
   .card {
     --website-screenshot-on-dark-ink: light-dark(var(--dl-surface), var(--dl-fg));
     --website-screenshot-host-link-color: rgb(var(--fn-fg-on-dark-rgb));

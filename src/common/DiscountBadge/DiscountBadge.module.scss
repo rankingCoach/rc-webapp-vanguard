@@ -31,7 +31,7 @@ $discountBadge: $x2_5 * 6;
 }
 
 
-body[data-design-language]:where([data-design-language='shadcn']) .badge {
+body[data-design-language]:where([data-design-language='default']) .badge {
   border: $x0_25 solid var(--fn-bg, var(--dl-hi-on));
   background: var(--a3500, var(--dl-hi));
 

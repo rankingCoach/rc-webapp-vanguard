@@ -56,4 +56,4 @@ const totalLayout = (look: string | null): Story => ({
 
 export const Classic = totalLayout(null);
 export const DesignLanguage = totalLayout('');
-export const Default = totalLayout('shadcn');
+export const Default = totalLayout('default');

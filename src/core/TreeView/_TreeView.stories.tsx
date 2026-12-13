@@ -124,8 +124,8 @@ export const PresetSelectionAndFocus: Story = {
     expect(readPresetStyles(read)).toEqual({
       designLanguageLight: reseller,
       designLanguageDark: reseller,
-      shadcnLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', brandedFill, 'oklch(0.205 0 0)'],
-      shadcnDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', brandedFill, 'oklch(0.922 0 0)'],
+      defaultLookLight: ['rgb(18, 52, 86)', 'oklch(0.97 0 0)', brandedFill, 'oklch(0.205 0 0)'],
+      defaultLookDark: ['rgb(18, 52, 86)', 'oklch(0.269 0 0)', brandedFill, 'oklch(0.922 0 0)'],
     });
 
     const fixture = canvas.getByTestId('theme-tokens');
@@ -136,8 +136,8 @@ export const PresetSelectionAndFocus: Story = {
         expect(getComputedStyle(cell).getPropertyValue('--p100').trim()).toBe('');
         return [getComputedStyle(content).backgroundColor, getComputedStyle(cell).backgroundColor];
       });
-      expect(neutral.shadcnLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
-      expect(neutral.shadcnDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
+      expect(neutral.defaultLookLight).toEqual(['oklch(0.97 0 0)', 'oklch(0.97 0 0)']);
+      expect(neutral.defaultLookDark).toEqual(['oklch(0.269 0 0)', 'oklch(0.269 0 0)']);
     } finally {
       fixture.style.setProperty('--p100', '#badcee');
       fixture.style.setProperty('--p500', '#123456');
@@ -168,8 +168,8 @@ export const TreeDebtPaint: Story = {
     const disabledPaint = readPresetStyles(() => getComputedStyle(disabled).backgroundColor);
 
     expect({
-      light: { ...paint.shadcnLight, disabled: disabledPaint.shadcnLight },
-      dark: { ...paint.shadcnDark, disabled: disabledPaint.shadcnDark },
+      light: { ...paint.defaultLookLight, disabled: disabledPaint.defaultLookLight },
+      dark: { ...paint.defaultLookDark, disabled: disabledPaint.defaultLookDark },
     }).toEqual({
       light: {
         ink: "oklch(0.145 0 0)",
@@ -206,14 +206,14 @@ export const HostlessFocusOutline: Story = {
       return [paint.outlineWidth, paint.outlineStyle, paint.outlineColor, paint.outlineOffset];
     };
     const colors = readPresetStyles(read);
-    expect.soft(colors.shadcnLight).toEqual(['2px', 'solid', 'oklch(0.708 0 0 / 0.5)', '-2px']);
-    expect.soft(colors.shadcnDark).toEqual(['2px', 'solid', 'oklch(0.556 0 0 / 0.5)', '-2px']);
+    expect.soft(colors.defaultLookLight).toEqual(['2px', 'solid', 'oklch(0.708 0 0 / 0.5)', '-2px']);
+    expect.soft(colors.defaultLookDark).toEqual(['2px', 'solid', 'oklch(0.556 0 0 / 0.5)', '-2px']);
 
     content.style.setProperty('--p500', '#123456');
     try {
       const hosted = readPresetStyles(read);
-      expect(hosted.shadcnLight).toEqual(['2px', 'solid', 'rgb(18, 52, 86)', '-2px']);
-      expect(hosted.shadcnDark).toEqual(hosted.shadcnLight);
+      expect(hosted.defaultLookLight).toEqual(['2px', 'solid', 'rgb(18, 52, 86)', '-2px']);
+      expect(hosted.defaultLookDark).toEqual(hosted.defaultLookLight);
     } finally {
       content.style.removeProperty('--p500');
     }

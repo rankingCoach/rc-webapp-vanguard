@@ -236,7 +236,7 @@ export const HostlessPanelPaint: Story = {
       const text = [writingLabel, escapeLabel, adjustItem].map((element) => getComputedStyle(element).color);
       return { boxes, hover, animationFill, text };
     });
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       for (const box of paints[scheme].boxes) {
         expect(box.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
         expect(box.boxShadow).not.toBe('none');
@@ -247,9 +247,9 @@ export const HostlessPanelPaint: Story = {
       expect(paints[scheme].text[0]).toBe(paints[scheme].animationFill);
       expect(paints[scheme].text.slice(1)).toEqual([paints[scheme].text[1], paints[scheme].text[1]]);
     }
-    expect(paints.shadcnLight.boxes[0].backgroundColor).not.toBe(paints.shadcnDark.boxes[0].backgroundColor);
-    expect(paints.shadcnLight.text[1]).toBe('oklch(0.556 0 0)');
-    expect(paints.shadcnDark.text[1]).toBe('oklch(0.708 0 0)');
+    expect(paints.defaultLookLight.boxes[0].backgroundColor).not.toBe(paints.defaultLookDark.boxes[0].backgroundColor);
+    expect(paints.defaultLookLight.text[1]).toBe('oklch(0.556 0 0)');
+    expect(paints.defaultLookDark.text[1]).toBe('oklch(0.708 0 0)');
 
     const host = panel.parentElement!;
     const hostTokens = { '--a1500': '#123456', '--n400': '#234567', '--n500': '#345678' };
@@ -258,7 +258,7 @@ export const HostlessPanelPaint: Story = {
       const hostedInk = readPresetStyles(() =>
         [writingLabel, escapeLabel, adjustItem].map((element) => getComputedStyle(element).color),
       );
-      for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+      for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
         expect(hostedInk[scheme]).toEqual(['rgb(18, 52, 86)', 'rgb(35, 69, 103)', 'rgb(52, 86, 120)']);
       }
     } finally {

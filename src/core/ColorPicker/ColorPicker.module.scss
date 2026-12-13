@@ -104,7 +104,7 @@
   }
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   .colorInput,
   .textInput {
     border: 1px solid var(--fn-brd-gl, var(--dl-line));

@@ -16,8 +16,8 @@ const options = [
   { key: 2, value: 'cherry', title: 'Cherry' },
 ];
 const accent = {
-  shadcnLight: ['oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
-  shadcnDark: ['oklch(0.269 0 0)', 'oklch(0.985 0 0)'],
+  defaultLookLight: ['oklch(0.97 0 0)', 'oklch(0.205 0 0)'],
+  defaultLookDark: ['oklch(0.269 0 0)', 'oklch(0.985 0 0)'],
 };
 const readPaint = (option: HTMLElement, name: string) => {
   const title = within(option).getByText(name);
@@ -87,7 +87,7 @@ const optionRows = (autocomplete: boolean): Story => ({
     }
     await browser.hover(selected);
     const hoveredSelection = readPresetStyles(() => readPaint(selected, 'Cherry'));
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(hovered[scheme].active).toEqual(accent[scheme]);
       expect(focused[scheme].active).toEqual(accent[scheme]);
       expect(focused[scheme].selected).toEqual(accent[scheme]);
@@ -101,8 +101,8 @@ const optionRows = (autocomplete: boolean): Story => ({
       listbox.style.setProperty('--fn-bg', '#394d61');
       try {
         const branded = readPresetStyles(() => getComputedStyle(selected).backgroundColor);
-        expect(branded.shadcnLight).toBe('rgb(57, 77, 97)');
-        expect(branded.shadcnDark).toBe('rgb(57, 77, 97)');
+        expect(branded.defaultLookLight).toBe('rgb(57, 77, 97)');
+        expect(branded.defaultLookDark).toBe('rgb(57, 77, 97)');
       } finally {
         listbox.style.removeProperty('--fn-bg');
       }
@@ -136,16 +136,16 @@ export const LegacyMenuAndGreySurface: Story = {
       grey: getComputedStyle(grey).backgroundColor,
     });
     const paint = readPresetStyles(read);
-    expect.soft(paint.shadcnLight).toEqual({ selected: accent.shadcnLight, grey: 'oklch(0.97 0 0)' });
-    expect.soft(paint.shadcnDark).toEqual({ selected: accent.shadcnDark, grey: 'oklch(0.269 0 0)' });
+    expect.soft(paint.defaultLookLight).toEqual({ selected: accent.defaultLookLight, grey: 'oklch(0.97 0 0)' });
+    expect.soft(paint.defaultLookDark).toEqual({ selected: accent.defaultLookDark, grey: 'oklch(0.269 0 0)' });
 
     canvasElement.style.setProperty('--fn-bg', 'rgb(57, 77, 97)');
     canvasElement.style.setProperty('--fn-fg-cta', 'rgb(141, 218, 183)');
     try {
       const brand = readPresetStyles(read);
       const selectedPaint = ['rgb(57, 77, 97)', 'rgb(141, 218, 183)'];
-      expect.soft(brand.shadcnLight.selected).toEqual(selectedPaint);
-      expect(brand.shadcnDark.selected).toEqual(selectedPaint);
+      expect.soft(brand.defaultLookLight.selected).toEqual(selectedPaint);
+      expect(brand.defaultLookDark.selected).toEqual(selectedPaint);
     } finally {
       canvasElement.style.removeProperty('--fn-bg');
       canvasElement.style.removeProperty('--fn-fg-cta');
@@ -192,8 +192,8 @@ export const SelectedOptionRetainsInteractionTint: Story = {
       classic: 'rgba(25, 118, 210, 0.2)',
       designLanguageLight: 'rgba(25, 118, 210, 0.2)',
       designLanguageDark: 'rgba(25, 118, 210, 0.2)',
-      shadcnLight: 'oklch(0.97 0 0)',
-      shadcnDark: 'oklch(0.269 0 0)',
+      defaultLookLight: 'oklch(0.97 0 0)',
+      defaultLookDark: 'oklch(0.269 0 0)',
     });
     expect(hovered).toEqual({
       ...focused,

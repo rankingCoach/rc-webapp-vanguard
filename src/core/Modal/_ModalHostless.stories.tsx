@@ -105,8 +105,8 @@ export const Family: Story = {
       stepActive: ROLE.accent[scheme],
     });
     const styles = readPresetStyles(exact);
-    expect.soft(styles.shadcnLight).toEqual(want(0));
-    expect.soft(styles.shadcnDark).toEqual(want(1));
+    expect.soft(styles.defaultLookLight).toEqual(want(0));
+    expect.soft(styles.defaultLookDark).toEqual(want(1));
     // the design-language look still reads the host only: without a host theme its fills stay unpainted
     expect.soft(styles.designLanguageLight.tabs).toBe(TRANSPARENT);
 
@@ -114,7 +114,7 @@ export const Family: Story = {
       getComputedStyle(el('footer')).backgroundColor,
       getComputedStyle(el('counter')).backgroundColor,
     ]);
-    for (const look of [mixes.shadcnLight, mixes.shadcnDark]) {
+    for (const look of [mixes.defaultLookLight, mixes.defaultLookDark]) {
       expect.soft(look).not.toContain(TRANSPARENT);
     }
   },
@@ -144,9 +144,9 @@ export const ManagedAndImmersivePanels: Story = {
       }),
       want: [[roles().backgroundColor, roles().boxShadow], [roles().backgroundColor, roles().boxShadow], [TRANSPARENT, 'none']],
     });
-    const { shadcnLight, shadcnDark } = readPresetStyles(read);
-    expect.soft(shadcnLight.actual).toEqual(shadcnLight.want);
-    expect.soft(shadcnDark.actual).toEqual(shadcnDark.want);
+    const { defaultLookLight, defaultLookDark } = readPresetStyles(read);
+    expect.soft(defaultLookLight.actual).toEqual(defaultLookLight.want);
+    expect.soft(defaultLookDark.actual).toEqual(defaultLookDark.want);
   },
 };
 
@@ -176,10 +176,10 @@ export const StandaloneClosePaint: Story = {
         expectedRing: getComputedStyle(canvas.getByTestId('close-ring')).boxShadow,
       };
     });
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       const { expectedRing, ...paint } = result[scheme];
       expect(paint).toEqual({
-        color: scheme === 'shadcnDark' ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)',
+        color: scheme === 'defaultLookDark' ? 'oklch(0.708 0 0)' : 'oklch(0.556 0 0)',
         opacity: '0.7',
         boxShadow: expectedRing,
         backgroundColor: TRANSPARENT,
@@ -202,8 +202,8 @@ export const StandaloneClosePaint: Story = {
         color: 'rgb(18, 52, 86)',
         boxShadow: 'rgb(52, 86, 120) 0px 0px 0px 2px, rgb(35, 69, 103) 0px 0px 0px 4px',
       };
-      expect(hosted.shadcnLight).toEqual(expected);
-      expect(hosted.shadcnDark).toEqual(expected);
+      expect(hosted.defaultLookLight).toEqual(expected);
+      expect(hosted.defaultLookDark).toEqual(expected);
     } finally {
       for (const name of Object.keys(hostTokens)) host.style.removeProperty(name);
     }

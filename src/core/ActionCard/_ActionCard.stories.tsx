@@ -58,7 +58,7 @@ export const HostlessPaint: Story = {
     const rest = readPresetStyles(read);
     await userEvent.hover(enabled);
     const hover = readPresetStyles(read);
-    for (const scheme of ['shadcnLight', 'shadcnDark'] as const) {
+    for (const scheme of ['defaultLookLight', 'defaultLookDark'] as const) {
       expect(rest[scheme].regular).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].translucent).not.toBe('rgba(0, 0, 0, 0)');
       expect(rest[scheme].translucent).not.toBe(rest[scheme].regular);
@@ -69,7 +69,7 @@ export const HostlessPaint: Story = {
       expect(hover[scheme].enabled).not.toBe('rgba(0, 0, 0, 0)');
       expect(hover[scheme].enabled).not.toBe(rest[scheme].enabled);
     }
-    expect(rest.shadcnLight.regular).not.toBe(rest.shadcnDark.regular);
+    expect(rest.defaultLookLight.regular).not.toBe(rest.defaultLookDark.regular);
   },
 };
 
@@ -86,8 +86,8 @@ export const HostlessStatusInk: Story = {
     const warning = canvas.getByText('Review this ad');
     const active = canvas.getByText('This ad is active but not running while the campaign is paused.');
     const ink = readPresetStyles(() => [getComputedStyle(warning).color, getComputedStyle(active).color]);
-    expect(ink.shadcnLight).toEqual(['oklch(0.577 0.245 27.325)', 'rgb(19, 122, 42)']);
-    expect(ink.shadcnDark).toEqual(['oklch(0.704 0.191 22.216)', 'rgb(54, 195, 79)']);
+    expect(ink.defaultLookLight).toEqual(['oklch(0.577 0.245 27.325)', 'rgb(19, 122, 42)']);
+    expect(ink.defaultLookDark).toEqual(['oklch(0.704 0.191 22.216)', 'rgb(54, 195, 79)']);
   },
 };
 

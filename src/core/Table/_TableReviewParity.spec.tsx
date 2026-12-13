@@ -19,7 +19,7 @@ afterEach(() => {
   else document.body.setAttribute(attribute, previousLook);
 });
 
-it.each([null, '', 'shadcn'])('renders standalone parts with a custom provider in look %s', (look) => {
+it.each([null, '', 'default'])('renders standalone parts with a custom provider in look %s', (look) => {
   if (look === null) document.body.removeAttribute(attribute);
   else document.body.setAttribute(attribute, look);
   const provider = createContext<TableContextType & { selection?: string[] }>({
@@ -68,7 +68,7 @@ it('applies modern paint to raw-table parts without adding a sort or selection c
 });
 
 it('does not validate provisional IDs during loading and keeps the initial selection for loaded rows', async () => {
-  document.body.setAttribute(attribute, 'shadcn');
+  document.body.setAttribute(attribute, 'default');
   const getRowId = vi.fn((row) => row.id);
   const rowSelection = { getRowId, defaultSelectedIds: ['a'] };
   const columns = [{ alias: 'item', text: 'Invoice' }];
@@ -82,7 +82,7 @@ it('does not validate provisional IDs during loading and keeps the initial selec
 });
 
 it('uses the localized visible Back and Next labels as their default-look accessible names', () => {
-  document.body.setAttribute(attribute, 'shadcn');
+  document.body.setAttribute(attribute, 'default');
   vi.stubGlobal('TranslationsData', {
     Back: 'Zurück',
     'Previous page': 'Vorherige Seite',

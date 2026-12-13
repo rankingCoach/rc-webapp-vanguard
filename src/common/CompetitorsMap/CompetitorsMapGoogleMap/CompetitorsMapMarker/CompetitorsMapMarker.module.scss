@@ -77,7 +77,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) {
+body[data-design-language]:where([data-design-language='default']) {
   .info-box {
     background: var(--fn-bg, var(--dl-surface));
     --competitors-map-marker-shadow-ink: rgb(var(--fn-shadow-rgb));

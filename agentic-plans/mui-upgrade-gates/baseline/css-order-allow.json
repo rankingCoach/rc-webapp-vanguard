@@ -56,12 +56,12 @@
     "dist": [
       {
         "oldKey": " > .date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span #1",
-        "newKey": " > :where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span #1",
+        "newKey": " > :where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,:where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,:where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span #1",
         "commit": "a71ac7f7 (review 68b)"
       },
       {
         "oldKey": " > .date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,.date-range-picker-dropdown .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span #1",
-        "newKey": " > :where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=shadcn])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span #1",
+        "newKey": " > :where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,:where(body:not([data-design-language=default])) .date-range-picker-dropdown:where(body>.date-range-picker-popper *) .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span #1",
         "commit": "a71ac7f7 (review 68b)"
       }
     ],

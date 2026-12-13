@@ -17,7 +17,7 @@
   }
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .vanguard-rich-text-editor-jump-reset {
+body[data-design-language]:where([data-design-language='default']) .vanguard-rich-text-editor-jump-reset {
   &,
   p {
     color: var(--text-color, var(--dl-fg));

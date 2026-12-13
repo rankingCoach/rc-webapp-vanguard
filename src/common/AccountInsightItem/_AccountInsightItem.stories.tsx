@@ -47,7 +47,7 @@ export const HostlessSummaryFigure: Story = {
     const label = canvas.getByText('Clicks');
     const value = canvas.getByText('250');
     const ink = readPresetStyles(() => [getComputedStyle(label).color, getComputedStyle(value).color]);
-    expect(ink.shadcnLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.145 0 0)']);
-    expect(ink.shadcnDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.985 0 0)']);
+    expect(ink.defaultLookLight).toEqual(['oklch(0.556 0 0)', 'oklch(0.145 0 0)']);
+    expect(ink.defaultLookDark).toEqual(['oklch(0.708 0 0)', 'oklch(0.985 0 0)']);
   },
 };

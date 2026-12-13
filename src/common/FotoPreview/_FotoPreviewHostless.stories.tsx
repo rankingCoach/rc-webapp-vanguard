@@ -19,7 +19,7 @@ export const EmptyPreview: StoryObj = {
     const target = canvasElement.querySelector(`.${styles.noImage}`)!;
     const role = within(canvasElement).getByTestId('surface-role');
     const paint = readPresetStyles(() => getComputedStyle(target).backgroundColor === getComputedStyle(role).backgroundColor);
-    expect.soft(paint.shadcnLight).toBe(true);
-    expect(paint.shadcnDark).toBe(true);
+    expect.soft(paint.defaultLookLight).toBe(true);
+    expect(paint.defaultLookDark).toBe(true);
   },
 };

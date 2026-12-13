@@ -16,8 +16,8 @@ export const readPresetStyles = <T>(read: () => T) => {
     return {
       designLanguageLight: measure('', 'light'),
       designLanguageDark: measure('', 'dark'),
-      shadcnLight: measure('shadcn', 'light'),
-      shadcnDark: measure('shadcn', 'dark'),
+      defaultLookLight: measure('default', 'light'),
+      defaultLookDark: measure('default', 'dark'),
     };
   } finally {
     if (previousLook === null) body.removeAttribute('data-design-language');

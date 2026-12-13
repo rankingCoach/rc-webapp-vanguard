@@ -52,7 +52,7 @@ export const HostlessConnectionPanelBorder: Story = {
   play: ({ canvasElement }) => {
     const panel = within(canvasElement).getByTestId('google-panel');
     const outline = readPresetStyles(() => getComputedStyle(panel).borderTopWidth);
-    expect(outline.shadcnLight).toBe('1px');
-    expect(outline.shadcnDark).toBe('1px');
+    expect(outline.defaultLookLight).toBe('1px');
+    expect(outline.defaultLookDark).toBe('1px');
   },
 };

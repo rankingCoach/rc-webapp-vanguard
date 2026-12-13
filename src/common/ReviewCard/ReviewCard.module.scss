@@ -36,7 +36,7 @@
     }
   }
 
-  body[data-design-language]:where([data-design-language='shadcn']) & {
+  body[data-design-language]:where([data-design-language='default']) & {
     background-color: var(--fn-bg-surface, var(--dl-surface));
     color: var(--fn-fg, var(--dl-fg));
   }
@@ -178,7 +178,7 @@
   margin-bottom: 36px;
 }
 
-#{$design-language-selector}:where([data-design-language='shadcn']) {
+#{$design-language-selector}:where([data-design-language='default']) {
   :where(.card) {
     --review-card-host-shadow:
       0 8px 24px rgba(var(--fn-shadow-rgb), 0.025),

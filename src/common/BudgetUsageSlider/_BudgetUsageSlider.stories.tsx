@@ -53,7 +53,7 @@ const hostless = (theme: 'light' | 'dark'): Story => ({
     if (!sheet) throw new Error('Missing Storybook host theme');
     const disabled = sheet.disabled;
     sheet.disabled = true;
-    document.body.setAttribute('data-design-language', 'shadcn');
+    document.body.setAttribute('data-design-language', 'default');
     return () => {
       sheet.disabled = disabled;
       if (previous === null) document.body.removeAttribute('data-design-language');

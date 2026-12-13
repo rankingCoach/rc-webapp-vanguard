@@ -49,21 +49,21 @@ export const PrimaryRail: Story = {
       ...styles.designLanguageLight,
       rail: ['6px', 'rgb(38, 51, 73)'],
     });
-    expect(styles.shadcnLight).toEqual({
+    expect(styles.defaultLookLight).toEqual({
       rail: ['6px', 'oklch(0.97 0 0)'],
       tick: 'oklch(0.556 0 0)',
       tickText: 'oklch(0.556 0 0)',
       valueInk: 'oklch(0.145 0 0)',
     });
-    expect(styles.shadcnDark).toEqual({
+    expect(styles.defaultLookDark).toEqual({
       rail: ['6px', 'oklch(0.269 0 0)'],
       tick: 'oklch(0.708 0 0)',
       tickText: 'oklch(0.708 0 0)',
       valueInk: 'oklch(0.985 0 0)',
     });
     const weights = readPresetStyles(() => getComputedStyle(markLabel).fontWeight);
-    expect(weights.shadcnLight).toBe('500');
-    expect(weights.shadcnDark).toBe('500');
+    expect(weights.defaultLookLight).toBe('500');
+    expect(weights.defaultLookDark).toBe('500');
   },
 };
 
@@ -93,8 +93,8 @@ export const ThumbHoverRing: Story = {
     expect(first.matches(':hover')).toBe(false);
     const rangeHover = readShadows();
     for (const [scheme, color] of [
-      ['shadcnLight', 'oklch(0.708 0 0 / 0.5)'],
-      ['shadcnDark', 'oklch(0.556 0 0 / 0.5)'],
+      ['defaultLookLight', 'oklch(0.708 0 0 / 0.5)'],
+      ['defaultLookDark', 'oklch(0.556 0 0 / 0.5)'],
     ] as const) {
       const ring = color + ' 0px 0px 0px 4px';
       expect.soft(singleHover[scheme]).toEqual([ring, ...resting[scheme].slice(1)]);
@@ -138,13 +138,13 @@ export const CompactDefaultFootprint: Story = {
     const compact = { root: 24, container: 24, rail: 6, thumb: 16, railCenter: 12, thumbCenter: 12 };
     expect(observed.designLanguageLight.root).toBe(32);
     expect(observed.designLanguageDark.root).toBe(32);
-    expect.soft(observed.shadcnLight).toEqual(compact);
-    expect.soft(observed.shadcnDark).toEqual(compact);
-    expect(readPresetStyles(() => read(small)).shadcnLight).toEqual(compact);
+    expect.soft(observed.defaultLookLight).toEqual(compact);
+    expect.soft(observed.defaultLookDark).toEqual(compact);
+    expect(readPresetStyles(() => read(small)).defaultLookLight).toEqual(compact);
 
     regular.style.setProperty('--vgk-slider-root-height', '32px');
     try {
-      expect(readPresetStyles(() => read(regular)).shadcnLight).toEqual({
+      expect(readPresetStyles(() => read(regular)).defaultLookLight).toEqual({
         ...compact, root: 32, container: 32, railCenter: 16, thumbCenter: 16,
       });
     } finally {

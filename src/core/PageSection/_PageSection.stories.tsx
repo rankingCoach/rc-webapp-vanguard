@@ -51,8 +51,8 @@ export const HostlessGround: Story = {
     });
     const paint = readPresetStyles(read);
     for (const [actual, base, raised] of [
-      [paint.shadcnLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)'],
-      [paint.shadcnDark, 'oklch(0.145 0 0)', 'oklch(0.269 0 0)'],
+      [paint.defaultLookLight, 'oklch(1 0 0)', 'oklch(0.97 0 0)'],
+      [paint.defaultLookDark, 'oklch(0.145 0 0)', 'oklch(0.269 0 0)'],
     ] as const) {
       expect(actual.base).toBe(base);
       expect(actual.top).toContain(`${base} 0%, ${raised} 18.27%`);
@@ -62,8 +62,8 @@ export const HostlessGround: Story = {
     wrapper.style.setProperty('--fn-bg', '#123456');
     wrapper.style.setProperty('--fn-bg-var', '#234567');
     const hosted = readPresetStyles(read);
-    expect(hosted.shadcnLight).toEqual(hosted.designLanguageLight);
-    expect(hosted.shadcnDark).toEqual(hosted.designLanguageDark);
+    expect(hosted.defaultLookLight).toEqual(hosted.designLanguageLight);
+    expect(hosted.defaultLookDark).toEqual(hosted.designLanguageDark);
   },
 };
 

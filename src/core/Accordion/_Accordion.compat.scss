@@ -22,7 +22,7 @@
   background-image: var(--Paper-overlay);
 }
 
-body[data-design-language]:where([data-design-language='shadcn']) .MuiAccordion-root:where([data-vg-core].MuiPaper-elevation) {
+body[data-design-language]:where([data-design-language='default']) .MuiAccordion-root:where([data-vg-core].MuiPaper-elevation) {
   box-shadow: var(--Paper-shadow, none);
   background-image: var(--Paper-overlay, none);
 }

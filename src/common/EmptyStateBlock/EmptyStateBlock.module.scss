@@ -31,13 +31,13 @@
   padding-top: $x0_5;
 }
 
-:where(body[data-design-language='shadcn']) .block:where(.modern) {
+:where(body[data-design-language='default']) .block:where(.modern) {
   gap: 16px;
   padding-block: 48px;
   padding-inline: min(48px, 15%);
 }
 
-:where(body[data-design-language='shadcn'] .modern) {
+:where(body[data-design-language='default'] .modern) {
   .disc {
     width: 40px;
     height: 40px;

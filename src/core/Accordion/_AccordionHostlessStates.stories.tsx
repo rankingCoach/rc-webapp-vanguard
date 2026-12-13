@@ -20,15 +20,15 @@ export const SummaryPaint: Story = {
     const surface = readPresetStyles(() => getComputedStyle(panel).backgroundColor);
     expect.soft(surface.designLanguageLight).toBe('rgb(255, 255, 255)');
     expect.soft(surface.designLanguageDark).toBe('rgb(255, 255, 255)');
-    expect.soft([surface.shadcnLight, surface.shadcnDark]).toEqual(['oklch(1 0 0)', 'oklch(0.145 0 0)']);
+    expect.soft([surface.defaultLookLight, surface.defaultLookDark]).toEqual(['oklch(1 0 0)', 'oklch(0.145 0 0)']);
 
     await userEvent.hover(summary);
     expect(summary.matches(':hover')).toBe(true);
     const hover = readPresetStyles(() => getComputedStyle(summary).textDecorationLine);
     expect.soft(hover.designLanguageLight).toBe('none');
     expect.soft(hover.designLanguageDark).toBe('none');
-    expect.soft(hover.shadcnLight).toBe('underline');
-    expect.soft(hover.shadcnDark).toBe('underline');
+    expect.soft(hover.defaultLookLight).toBe('underline');
+    expect.soft(hover.defaultLookDark).toBe('underline');
     await userEvent.unhover(summary);
     await userEvent.tab();
     expect(summary).toHaveFocus();
@@ -41,10 +41,10 @@ export const SummaryPaint: Story = {
     const legacy = ['rgba(0, 0, 0, 0.12)', 'none', 'none', '0px'];
     expect.soft(focus.designLanguageLight).toEqual(legacy);
     expect.soft(focus.designLanguageDark).toEqual(legacy);
-    expect.soft(focus.shadcnLight).toEqual([
+    expect.soft(focus.defaultLookLight).toEqual([
       'rgba(0, 0, 0, 0)', 'oklch(0.708 0 0 / 0.5) 0px 0px 0px 3px', 'solid', '2px',
     ]);
-    expect.soft(focus.shadcnDark).toEqual([
+    expect.soft(focus.defaultLookDark).toEqual([
       'rgba(0, 0, 0, 0)', 'oklch(0.556 0 0 / 0.5) 0px 0px 0px 3px', 'solid', '2px',
     ]);
 
@@ -52,8 +52,8 @@ export const SummaryPaint: Story = {
     canvasElement.style.setProperty('--fn-bg', hostSurface);
     try {
       const brand = readPresetStyles(() => getComputedStyle(panel).backgroundColor);
-      expect.soft(brand.shadcnLight).toBe(hostSurface);
-      expect(brand.shadcnDark).toBe(hostSurface);
+      expect.soft(brand.defaultLookLight).toBe(hostSurface);
+      expect(brand.defaultLookDark).toBe(hostSurface);
     } finally {
       canvasElement.style.removeProperty('--fn-bg');
     }
@@ -127,11 +127,11 @@ export const SummaryShape: Story = {
     } finally {
       if (previousLook !== null) document.body.setAttribute('data-design-language', previousLook);
     }
-    expect(customGlyph.shadcnLight).toBe(24);
+    expect(customGlyph.defaultLookLight).toBe(24);
     const compact = { height: 52, inset: '16px', radius: '8px', margin: '0px', type: ['14px', '20px', '500'], icon: 16 };
-    expect.soft(shape.shadcnLight).toEqual(compact);
-    expect.soft(shape.shadcnDark).toEqual(compact);
-    expect(expandedShape.shadcnDark).toEqual(compact);
+    expect.soft(shape.defaultLookLight).toEqual(compact);
+    expect.soft(shape.defaultLookDark).toEqual(compact);
+    expect(expandedShape.defaultLookDark).toEqual(compact);
 
     const restore = {
       '--vgk-accordion-summary-padding-block': '0px',
@@ -146,8 +146,8 @@ export const SummaryShape: Story = {
     };
     for (const [name, value] of Object.entries(restore)) canvasElement.style.setProperty(name, value);
     try {
-      expect(readPresetStyles(() => measure(summary)).shadcnLight).toEqual(legacy);
-      expect(readPresetStyles(() => measure(expanded)).shadcnDark).toEqual(expandedShape.designLanguageDark);
+      expect(readPresetStyles(() => measure(summary)).defaultLookLight).toEqual(legacy);
+      expect(readPresetStyles(() => measure(expanded)).defaultLookDark).toEqual(expandedShape.designLanguageDark);
     } finally {
       for (const name of Object.keys(restore)) canvasElement.style.removeProperty(name);
     }
