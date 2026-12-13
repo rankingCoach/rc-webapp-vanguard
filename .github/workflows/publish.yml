@@ -37,7 +37,8 @@ jobs:
           cache: pnpm
 
       # trusted publishing needs npm CLI >= 11.5.1
-      - run: npm install -g npm@latest
+      # exact version: npm 12 blocks dependency install scripts, so the packed WordPress consumer keeps dist/subpaths
+      - run: npm install -g npm@11.6.2
 
       - run: pnpm install --frozen-lockfile
 
