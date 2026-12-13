@@ -205,7 +205,11 @@ export const MarkerPaintsWhateverTheBodySays: Story = {
           if (!samePaint(cell, actual, references[0], (name) => count(cell.marker, name)))
             failures.push(`${label}: ${actual} ≠ ${references[0]}`);
           for (const group of groups) count(group, 'checks');
-          if (references[0] === references[1]) {
+          // Package 10 itself wrote its paired danger paint as color(srgb …): compare with it by pixel too.
+          const tallyAll = (name: string) => {
+            for (const group of groups) count(group, `package 10: ${name}`);
+          };
+          if (samePaint(cell, references[0], references[1], tallyAll)) {
             for (const group of groups) count(group, 'equal to package 10');
           } else {
             const reason = declared(cell);
