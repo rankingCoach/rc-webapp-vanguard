@@ -12,7 +12,7 @@ import { getColorsBasedOnStatus } from './status-badge-get-colors-based-on-statu
  * default looks. Classic keeps its 4.0 inline style. Each badge is compared with a reference element that carries the
  * same classes and data attributes plus an explicit inline formula:
  * - classic: the 4.0 inline style;
- * - default look (D18, host brand colours first): the pre-D39.2 inline formula, so every computed paint stays identical;
+ * - default look (D18, host brand colours first): the host pair when both of its tokens are supplied, else the tone;
  * - designLanguage look: the look's tone (`--dl-tag-*`) only, so host theme tints no longer beat it.
  */
 const meta = { title: 'Vanguard/StatusBadge/Tone Paint' } satisfies Meta;
@@ -103,7 +103,7 @@ const palettes: Record<string, Record<string, string>> = {
 };
 
 type Case = (typeof cases)[number];
-type Formula = (item: Case) => Record<string, string>;
+type Formula = (item: Case, palette: Record<string, string>) => Record<string, string>;
 
 const facts = (item: Case) => {
   const { bgColor, textColor, borderColor } = getColorsBasedOnStatus(item.status as StatusBadgeProps['status']);
@@ -124,23 +124,19 @@ const classicFormula: Formula = (item) => {
   const { bgColor, borderColor } = facts(item);
   return { 'background-color': `var(${bgColor})`, ...(borderColor && { border: `1px solid var(${borderColor})` }) };
 };
-const untoned = (item: Case) => classicFormula(item);
+const untoned = (item: Case) => classicFormula(item, {});
 
-/** Pre-D39.2 inline paint in the opted-in looks (host token first, then the tone). */
-const hostFirstFormula =
-  (defaultLook: boolean): Formula =>
-  (item) => {
-    const { tone, fill, ink } = facts(item);
-    if (!tone) return untoned(item);
-    if (defaultLook && item.size === 'default' && tone === 'danger') {
-      return {
-        'background-color': 'var(--dl-tag-fill)',
-        color: 'var(--dl-tag-fg)',
-        '--status-badge-host-ink': `var(${ink})`,
-      };
-    }
-    return { 'background-color': `var(${fill}, var(--dl-tag-fill))`, color: `var(${ink}, var(--dl-tag-fg))` };
-  };
+/**
+ * Default look (D18): the host pair first, then the tone. Review 64b: fill and ink come from one source, so the host
+ * pair paints only when both of its tokens are supplied (pre-D39.2 inline paint mixed a lone host token with the tone).
+ * The default-size danger tone is the paired danger paint, which the sheet resolves into `--dl-tag-*`.
+ */
+const hostFirstFormula: Formula = (item, palette) => {
+  const { tone, fill, ink } = facts(item);
+  if (!tone) return untoned(item);
+  if (fill in palette && ink in palette) return { 'background-color': `var(${fill})`, color: `var(${ink})` };
+  return { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' };
+};
 /** D39.2 in the designLanguage look: the look's tone wins. */
 const toneFirstFormula: Formula = (item) =>
   facts(item).tone ? { 'background-color': 'var(--dl-tag-fill)', color: 'var(--dl-tag-fg)' } : untoned(item);
@@ -209,7 +205,8 @@ const compare = (canvasElement: HTMLElement, formula: Formula, inlinePaintAllowe
           for (const { name: attribute, value } of Array.from(badge.attributes)) {
             if (attribute !== 'style') reference.setAttribute(attribute, value);
           }
-          for (const [property, value] of Object.entries(formula(item))) reference.style.setProperty(property, value);
+          for (const [property, value] of Object.entries(formula(item, palette)))
+            reference.style.setProperty(property, value);
           wrapper.append(reference);
           const [actual, expected] = [paint(badge), paint(reference)];
           reference.remove();
@@ -238,7 +235,7 @@ export const Classic: Story = {
     const styleAttributes = badges.map((badge) => badge.getAttribute('style'));
     const tagStyleAttributes = cases.map((item) => {
       const reference = document.createElement('div');
-      for (const [property, value] of Object.entries(classicFormula(item)))
+      for (const [property, value] of Object.entries(classicFormula(item, {})))
         reference.style.setProperty(property, value);
       return reference.getAttribute('style');
     });
@@ -250,7 +247,7 @@ export const Classic: Story = {
 export const DefaultLookKeepsHostFirst: Story = {
   beforeEach: withLook('shadcn'),
   render,
-  play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula(true), false),
+  play: ({ canvasElement }) => compare(canvasElement, hostFirstFormula, false),
 };
 
 export const DesignLanguageToneWins: Story = {

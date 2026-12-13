@@ -192,8 +192,9 @@ $status-badge-tones: (
       }
     }
 
-    // Named exception (review 64 F1, unchanged from package 10): neutral ink follows a host --fn-fg-light when
-    // supplied, in both opted-in looks. rc's compatibility sheet relies on the same host-first neutral ink.
+    // Named exception (review 64 F1): the neutral tone's ink follows a host --fn-fg-light when supplied, as rc's
+    // compatibility sheet does. Package 10 painted standalone ARCHIVED/DRAFT with a host --n700 and `neutral` with
+    // --n400 first; designLanguage now paints this tone ink, the default look still the host pair when supplied.
     &[data-tone="neutral"] {
       --dl-tag-fg: var(--fn-fg-light, var(--dl-fg-muted));
     }
@@ -213,12 +214,15 @@ $status-badge-tones: (
   }
 }
 
-// D39.2 toned paint (never inline in the opted-in looks). Keyed on the body switch and on the badge's own look marker
-// (`data-look`, rendered from the provider's context), so server HTML paints before the client writes the body switch
-// (review 64 F2). Hosts that set only the body switch, without a provider preset, get data-look from the same switch.
+// D39.2 toned paint (never inline in the opted-in looks), keyed only on the badge's own look marker (`data-look`, rendered
+// from the provider's context, so also in server HTML). The body switch never selects it: whatever body attribute a shell
+// emits before hydration, the badge paints its own look (review 64b F2), as the former inline paint did. Every badge in an
+// opted-in look renders the marker, including hosts that set only the body switch. The body switch still defines the
+// tones (`--dl-tag-*`); where it does not yet, the host pair paints, or nothing.
 //
-// Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. An undefined host token leaves
-// its custom property invalid, so the var() fallback applies, as the former inline `var(--x100, var(--dl-tag-fill))`.
+// Host pair per tone and status, mirroring status-badge-get-colors-based-on-status.ts. Fill and ink are read as a pair
+// (review 64b F1): each zero-weight color-mix term is invalid unless its partner resolves too, so one host token alone
+// never paints, neither host ink on a fallback surface nor the reverse.
 $status-badge-host-paint: (
   success: (--s100, --s900),
   warning: (--w100, --w900),
@@ -227,11 +231,12 @@ $status-badge-host-paint: (
   accent: (--i100, --i900),
 );
 
-body[data-design-language] .status-badge[data-tone],
 .status-badge[data-look][data-tone] {
+  --status-badge-host-pair-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--status-badge-host-fill));
+  --status-badge-host-pair-ink: color-mix(in srgb, var(--status-badge-host-fill) 0%, var(--status-badge-host-ink));
   // designLanguage: the look's tone wins. Before the body switch defines the tones (server HTML), the host pair paints.
-  background-color: var(--dl-tag-fill, var(--status-badge-host-fill));
-  color: var(--dl-tag-fg, var(--status-badge-host-ink));
+  background-color: var(--dl-tag-fill, var(--status-badge-host-pair-fill));
+  color: var(--dl-tag-fg, var(--status-badge-host-pair-ink));
 
   @each $name, $pair in $status-badge-host-paint {
     &[data-tone='#{$name}'] {
@@ -255,11 +260,11 @@ body[data-design-language] .status-badge[data-tone],
   }
 }
 
-// Default look (D18): host brand colours first when supplied, the tone otherwise.
-body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-tone],
+// Default look (D18): the host brand pair first when supplied, the tone otherwise. For the default-size danger badge the
+// tone is the paired danger paint below, so it needs no rule of its own.
 .status-badge[data-look='default'][data-tone] {
-  background-color: var(--status-badge-host-fill, var(--dl-tag-fill));
-  color: var(--status-badge-host-ink, var(--dl-tag-fg));
+  background-color: var(--status-badge-host-pair-fill, var(--dl-tag-fill));
+  color: var(--status-badge-host-pair-ink, var(--dl-tag-fg));
 }
 
 body[data-design-language]:where([data-design-language='shadcn']) .status-badge[data-size='default'][data-tone] {
@@ -276,9 +281,6 @@ body[data-design-language]:where([data-design-language='shadcn']) .status-badge[
   }
 
   &[data-tone='danger'] {
-    // The paired danger paint reads the host pair through --dl-tag-*, never host-first on its own.
-    background-color: var(--dl-tag-fill);
-    color: var(--dl-tag-fg);
     // Both host tokens must resolve before either is used. Each zero-weight term leaves its partner's paint intact.
     --status-badge-paired-fill: color-mix(in srgb, var(--status-badge-host-ink) 0%, var(--e100));
     --status-badge-paired-ink: color-mix(in srgb, var(--e100) 0%, var(--status-badge-host-ink));
