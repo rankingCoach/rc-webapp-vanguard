@@ -109,7 +109,7 @@ body[data-design-language]:where([data-design-language='shadcn']) {
       border-radius: $x0_25;
       pointer-events: none;
       // Use the host's scheme-aware accent without repainting the selected surface.
-      background-color: var(--fn-fg-cta, var(--p500, transparent));
+      background-color: var(--fn-fg-cta, var(--p500, var(--dl-accent)));
     }
   }
 

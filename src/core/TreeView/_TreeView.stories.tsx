@@ -245,6 +245,7 @@ export const SelectedBrandMarker: Story = {
       const isHostless = palette.startsWith("hostless");
       const hasDarkPalette = palette.endsWith("dark") && !palette.startsWith("Direct Channel shipped");
       const neutralFill = hasDarkPalette ? "oklch(0.269 0 0)" : "oklch(0.97 0 0)";
+      const neutralMarker = hasDarkPalette ? "oklch(0.922 0 0)" : "oklch(0.205 0 0)";
 
       await browserEvents.unhover(row);
       const initialLabelWidth = label.getBoundingClientRect().width;
@@ -253,7 +254,7 @@ export const SelectedBrandMarker: Story = {
         const marker = getComputedStyle(row, "::before");
         expect(getComputedStyle(row).backgroundColor, `${palette} / ${state} fill`).toBe(neutralFill);
         expect(marker.backgroundColor, `${palette} / ${state} marker`).toBe(
-          isHostless ? "rgba(0, 0, 0, 0)" : getComputedStyle(label).color,
+          isHostless ? neutralMarker : getComputedStyle(label).color,
         );
         expect(marker.width).toBe("3px");
         expect(marker.pointerEvents).toBe("none");
