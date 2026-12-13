@@ -404,7 +404,8 @@ for (const n of baselineNames) {
         if (oldProp && !(oldProp.flags & ts.SymbolFlags.Optional)) {
           const ot = checker.getTypeOfSymbol(oldProp);
           const nt = checker.getTypeOfSymbol(prop);
-          if (checker.isTypeAssignableTo(ot, nt) && checker.isTypeAssignableTo(nt, ot)) {
+          const anyParity = !!(ot.flags & ts.TypeFlags.Any) === !!(nt.flags & ts.TypeFlags.Any);
+          if (anyParity && checker.isTypeAssignableTo(ot, nt) && checker.isTypeAssignableTo(nt, ot)) {
             details.push({ kind: 'renamed', from: pair.from, to: pair.to, type: typeText(nt) });
           } else {
             details.push({ text: `${prop.name}: renamed from ${pair.from} with another type (${typeText(ot)} -> ${typeText(nt)})` });

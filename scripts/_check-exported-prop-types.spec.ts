@@ -220,6 +220,13 @@ describe('check-exported-prop-types: allow.renamedProps (exact required pair)', 
     expect(r.out).toContain('NARROWED Comp: open: renamed from isOpen with another type (boolean -> string)');
   });
 
+  // Review 71b: `any` is mutually assignable with everything, so it needs the gate's TypeFlags.Any parity guard.
+  it.each(['any', 'unknown', 'never'])('a pair from boolean to %s fails', (type) => {
+    const r = runRenamed('isOpen: boolean; a?: string', `open: ${type}; a?: string`, rename, removedIsOpen);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`NARROWED Comp: open: renamed from isOpen with another type (boolean -> ${type})`);
+  });
+
   it('a pair that changes required to optional fails', () => {
     const r = runRenamed('isOpen: boolean; a?: string', 'open?: boolean; a?: string', rename, removedIsOpen);
     expect(r.code).toBe(1);
