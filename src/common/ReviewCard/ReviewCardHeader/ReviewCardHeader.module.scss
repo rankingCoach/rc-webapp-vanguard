@@ -167,4 +167,8 @@
 
 .from-row {
   display: flex;
+
+  > .from-label {
+    margin-right: 4px;
+  }
 }
