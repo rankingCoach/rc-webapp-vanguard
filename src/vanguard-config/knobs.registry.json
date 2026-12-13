@@ -4346,10 +4346,12 @@
       "id": "lineAlert.borderWidth",
       "kind": "token",
       "var": "--vgk-line-alert-border-width",
-      "classic": "0 0 0 3px",
+      "classic": "0px",
       "default": "0 0 0 3px",
       "source": {
-        "file": "src/core/LineAlert/LineAlert.module.scss"
+        "file": "src/core/LineAlert/LineAlert.module.scss",
+        "classicFallback": "0 0 0 3px",
+        "omitDefault": true
       },
       "shadcn": "1px"
     },
@@ -4627,10 +4629,12 @@
       "id": "avatar.initialsBorderWidth",
       "kind": "token",
       "var": "--vgk-avatar-initials-border-width",
-      "classic": "1px",
+      "classic": "0px",
       "default": "1px",
       "source": {
-        "file": "src/core/Avatar/Avatar.module.scss"
+        "file": "src/core/Avatar/Avatar.module.scss",
+        "classicFallback": "1px",
+        "omitDefault": true
       },
       "shadcn": "0px"
     },
@@ -4661,10 +4665,12 @@
       "id": "avatar.initialsWeight",
       "kind": "token",
       "var": "--vgk-avatar-initials-weight",
-      "classic": "600",
+      "classic": "700",
       "default": "600",
       "source": {
-        "file": "src/core/Avatar/Avatar.module.scss"
+        "file": "src/core/Avatar/Avatar.module.scss",
+        "classicFallback": "600",
+        "omitDefault": true
       },
       "shadcn": "400"
     },
@@ -4849,10 +4855,14 @@
       "id": "starRating.readonlyGap",
       "kind": "token",
       "var": "--vgk-star-rating-readonly-gap",
-      "classic": "0px",
+      "classic": "normal",
       "default": "0px",
       "shadcn": "2px",
-      "source": { "file": "src/core/StarRating/StarRating.module.scss" }
+      "source": {
+        "file": "src/core/StarRating/StarRating.module.scss",
+        "classicFallback": "0px",
+        "omitDefault": true
+      }
     },
     {
       "id": "starRating.readonlyBorderWidth",
@@ -4876,10 +4886,14 @@
       "id": "starRating.glyphStrokeWidth",
       "kind": "token",
       "var": "--vgk-star-rating-glyph-stroke-width",
-      "classic": "0",
+      "classic": "1px",
       "default": "0",
       "shadcn": "2",
-      "source": { "file": "src/core/StarRating/Star/Star.scss" }
+      "source": {
+        "file": "src/core/StarRating/Star/Star.scss",
+        "classicFallback": "0",
+        "omitDefault": true
+      }
     },
     {
       "id": "button.defaultFocusRingColor",
@@ -5492,10 +5506,12 @@
       "id": "hoverableCard.padding",
       "kind": "token",
       "var": "--vgk-hoverable-card-padding",
-      "classic": "20px",
+      "classic": "1rem 1.5rem",
       "default": "20px",
       "source": {
-        "file": "src/common/HoverableCard/HoverableCard.module.scss"
+        "file": "src/common/HoverableCard/HoverableCard.module.scss",
+        "classicFallback": "20px",
+        "omitDefault": true
       },
       "shadcn": "24px"
     },
@@ -6918,10 +6934,12 @@
       "id": "checkBox.borderWidth",
       "kind": "token",
       "var": "--vgk-check-box-border-width",
-      "classic": "2px",
+      "classic": "0px",
       "default": "2px",
       "source": {
-        "file": "src/core/CheckBox/CheckBox.scss"
+        "file": "src/core/CheckBox/CheckBox.scss",
+        "classicFallback": "2px",
+        "omitDefault": true
       },
       "shadcn": "1px"
     },
@@ -8508,10 +8526,12 @@
       "id": "field.multilineMinHeight",
       "kind": "token",
       "var": "--vgk-field-multiline-min-height",
-      "classic": "0px",
+      "classic": "auto",
       "default": "0px",
       "source": {
-        "file": "src/core/_internal/InputBase/InputBase.scss"
+        "file": "src/core/_internal/InputBase/InputBase.scss",
+        "classicFallback": "0px",
+        "omitDefault": true
       },
       "shadcn": "64px"
     },
@@ -8597,10 +8617,12 @@
       "kind": "token",
       "var": "--vgk-textarea-editor-padding-block",
       "description": "Block padding of a standard default-look Textarea without a counter, including its highlights backdrop.",
-      "classic": "4px",
+      "classic": "0.75rem",
       "default": "4px",
       "source": {
-        "file": "src/core/_internal/InputBase/InputBase.scss"
+        "file": "src/core/_internal/InputBase/InputBase.scss",
+        "classicFallback": "4px",
+        "omitDefault": true
       },
       "shadcn": "8px"
     },
@@ -8908,11 +8930,13 @@
       "id": "tooltip.labelSize",
       "kind": "token",
       "var": "--vgk-tooltip-label-size",
-      "classic": "0.6875rem",
+      "classic": "0.7857142857142857rem",
       "default": "0.6875rem",
       "shadcn": "0.75rem",
       "source": {
-        "file": "src/primitives/react/Tooltip/Tooltip.scss"
+        "file": "src/primitives/react/Tooltip/Tooltip.scss",
+        "classicFallback": "0.6875rem",
+        "omitDefault": true
       }
     },
     {

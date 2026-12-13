@@ -27,6 +27,7 @@ type Knob = {
   var?: string;
   classic: unknown;
   default: unknown;
+  source?: { classicFallback?: string; omitDefault?: boolean };
   dark?: string;
   channels?: boolean;
   darkFixed?: string;
@@ -155,11 +156,13 @@ describe('dark-ready contract: four combos (classic/default x light/dark)', () =
     expect(resolvedTokens(css, 'classic', 'dark')).toEqual({});
   });
 
-  test.each(BUNDLES)('%s: default light is exactly every knob default (light look unchanged)', (rel) => {
+  test.each(BUNDLES)('%s: default light emits every pair and every changed value without a verified fallback', (rel) => {
     const light = resolvedTokens(renderAll(registry)[rel] as string, 'default', 'light');
     const expected = Object.fromEntries(
       tokens
-        .filter((k) => JSON.stringify(k.default) !== JSON.stringify(k.classic) || k.dark !== undefined)
+        .filter((k) => k.dark !== undefined || (
+          k.default !== k.classic && !(k.source?.omitDefault && k.default === k.source.classicFallback)
+        ))
         .map((k) => [k.var, k.default]),
     );
     expect(light).toEqual(expected);

@@ -39,6 +39,7 @@ type Knob = {
     match?: string;
     /** Exact element-local fallback when the classic override needs a portable CSS value. */
     classicFallback?: string;
+    omitDefault?: boolean;
   };
 };
 
@@ -290,6 +291,51 @@ describe('knob registry', () => {
     expect(registry.switch.attribute).toBe(DESIGN_LANGUAGE_BODY_ATTRIBUTE);
     const selector = switchSelectors(registry.switch, false).defaults;
     expect(read('src/styles/_design-language.scss')).toContain(`$design-language-selector: "${selector}";`);
+  });
+
+  test('portable classic restores do not emit an unchanged design-language fallback', () => {
+    const source = knobs.find((knob) => knob.id === 'infoBox.minHeight')!;
+    const restored = {
+      ...source,
+      classic: 'auto',
+      default: '24px',
+      source: { ...source.source, classicFallback: '24px', omitDefault: true },
+    };
+    const generated = (token: Knob) => {
+      const files = renderAll({ ...registry, knobs: [token] });
+      return [
+        files['src/vanguard-config/vanguard-tokens.generated.css'],
+        files['src/vanguard-config/vanguard-tokens.wordpress.generated.css'],
+      ];
+    };
+
+    for (const css of generated(restored)) {
+      expect(css).not.toContain(`${source.var}: 24px;`);
+      expect(css).toContain(`${source.var}: 0px;`);
+    }
+    for (const css of generated({ ...restored, default: '32px' })) {
+      expect(css).toContain(`${source.var}: 32px;`);
+      expect(css).toContain(`${source.var}: 0px;`);
+    }
+    for (const css of generated({ ...restored, dark: '32px' })) {
+      expect(css).toContain(`${source.var}: light-dark(24px, 32px);`);
+    }
+  });
+
+  test('an unverified element fallback keeps the inherited declaration', () => {
+    const source = knobs.find((knob) => knob.id === 'infoBox.minHeight')!;
+    const token = {
+      ...source,
+      classic: 'auto',
+      default: '24px',
+      source: { ...source.source, classicFallback: '24px' },
+    };
+    const files = renderAll({ ...registry, knobs: [token] });
+    for (const suffix of ['', '.wordpress']) {
+      expect(files[`src/vanguard-config/vanguard-tokens${suffix}.generated.css`]).toContain(
+        `${source.var}: 24px;`,
+      );
+    }
   });
 
   test('generated files are current (node scripts/generate-vanguard-config.mjs)', () => {
