@@ -1,0 +1,222 @@
+# 02. Performance harness and budgets
+
+Milestone M0 builds the harness; every later milestone is measured with it. Read [`00-baseline.md`](00-baseline.md)
+first.
+
+**Goal:** five questions get a number on every archive, and a gate fails when the number gets worse.
+
+1. What does importing a component cost?
+2. How big are the stylesheets and the package, and what lands in `node_modules`?
+3. Is anything installed or bundled twice in a consumer?
+4. Did a pixel change?
+5. Did rendering get slower?
+
+## Current state (verified 2026-12-14)
+
+- No size budget exists. `rollup-plugin-visualizer` is installed and used nowhere; `build:analyze` (`package.json:31`)
+  promises `dist/bundle-analysis.html`, which nothing writes.
+- An older per-export size tool exists (`agentic-plans/uisdk-tools-b/measure-exports.mjs`); its recorded results
+  predate the removal of MUI.
+- The build already writes a module graph (`.vg-build/module-graph.<outDir>.json`, plugin `moduleGraph` in
+  `vite.config.lib.ts`) and a list of bundled third-party packages (`THIRD_PARTY_NOTICES.txt`).
+- No visual regression in this repo, in rc-webapp or in Dineful. Parity here is computed-style comparison
+  (30 `*Parity.stories.tsx`, 22 `*.differential.spec.tsx`) and 142 `data-slot` specs.
+- One run-time measurement exists: a `<Profiler>` commit count in `src/core/Form/_FormBoundInputCommits.spec.tsx:40`.
+- rc-webapp's shared Storybook build is cached and rebuilt only when watched paths change; `node_modules` is not
+  watched (`scripts/storybook/storybook.py:51-52` in rc-webapp).
+- `tools/treeshake-probe.mjs` exists: public package specifiers, eager and lazy sets by reachability, `--check`.
+
+## 1. Tools
+
+All under `agentic-plans/base-library/tools/` (never shipped). Each prints a table, writes JSON and takes
+`--check <baseline.json>` to exit non-zero when a value is worse than the recorded one by more than its tolerance.
+
+| Tool | State | Measures | Tolerance |
+|---|---|---|---|
+| `treeshake-probe.mjs` | exists | Per case: eager modules, eager minified and gzip bytes, lazy chunks reachable through `import()` and their bytes | +1 % gzip, +0 lazy chunks |
+| `vite-probe/` | to write | The same cases built with Vite 7 for production, from an installed archive | +1 % |
+| `entry-fixture/` | to write (plan 03 §2) | Four bundlers on the installed archive: compatible entries behave as today on first render; lean entries contain no rankingCoach module | pass or fail |
+| `css-stats.mjs` | to write | Per stylesheet: bytes, gzip, brotli, rule count, `!important` count, `.Mui*` tokens, selectors not anchored to a Vanguard class or `data-slot`, class tokens defined by more than one module, layers | 0 |
+| `package-footprint.mjs` | to write | Archive size, unpacked size, file count per top folder; `node_modules` size and package count after installing into an empty project | +1 % |
+| `closure-check.mjs` | to write | Whether the module closure of each lean entry (from `.vg-build/module-graph.dist.json`) contains a module from a deny list | 0 |
+| `lock-diff.mjs`, `verify-install.mjs` | to write (plan 01) | Lockfile differences by package; installed files against the manifest | n/a |
+| `dup-check.mjs` | to write | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
+| `bundle-diff.mjs` | to write | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
+| `pixel-sweep.mjs` | to write | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
+| `perf` Vitest project | to write | Mount and update time, style recalculation, per scenario | +10 % median |
+
+When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
+gets a negation so it is not shipped.
+
+## 2. Import cost (BL-G3)
+
+- **Cases.** Every export in the primitives and core tiers (tier manifest, plan 05 §1), the pilot set of plan 06,
+  and the fixed groups already recorded. From M1 each case is measured twice: through its compatible path and through
+  its lean path.
+- **Bundlers.** esbuild explains causes quickly (it lists the largest inputs per case). It does not predict what
+  another bundler ships, so the gate also runs `vite-probe` (what rc-webapp uses), and Next.js production route
+  payloads are measured in the entry fixture and in the Dineful pilot
+  (`.next/diagnostics/route-bundle-stats.json`).
+
+### Budgets
+
+Two columns, two rules.
+
+- **Compatible entries** must never cost more than the control build of the same upstream commit. They are not
+  expected to shrink in M1: they keep the rankingCoach abilities on purpose.
+- **Lean entries** have targets. The targets are estimates from the measured closures and are **confirmed or
+  corrected after the first M1 measurement**; where one is missed, the remaining cause is named.
+
+| Import | Compatible, now (gzip KB) | Lean target (gzip KB) | Lean lazy chunks: M1 → M4 |
+|---|---|---|---|
+| `Text` | 63.4 | ≤ 6 | 0 → 0 |
+| `Icon` | 33.1 | ≤ 6 | ≤ 140 → 0 |
+| `Button` | 101.6 | ≤ 15 | ≤ 140 → 0 |
+| `Switch` | 64.8 | ≤ 8 | 0 → 0 |
+| `CheckBox` | 131.6 | ≤ 15 | ≤ 140 → 0 |
+| `Input` | 163.5 | ≤ 35 (provisional) | ≤ 140 → 0 |
+| `Select` | 166.7 | ≤ 40 (provisional) | ≤ 140 → 0 |
+| `Modal` | 115.0 | ≤ 30 (provisional) | ≤ 140 → 0 |
+| `DatePicker` | 163.4 | ≤ 60 (provisional) | ≤ 140 → 0 |
+| Button + Input + Select + CheckBox + Switch | 171.2 | ≤ 50 (provisional) | ≤ 140 → 0 |
+| `Tooltip` | 10.0 | ≤ 10 | 0 → 0 |
+
+The first five targets follow from moving the sanitiser, the word animation, the translation service and the asset
+map out of the closure. The provisional ones need more than that: `InputBase`, `Select`, `DatePicker` and `Modal`
+import the translation service themselves, and the form binding reaches the validators (plan 03 §3, §5).
+
+The lazy chunks are asset modules. After M1 a lean host gets only the icons the tiers use themselves (67 names in two
+sizes today); after M4 primitives import their glyphs directly and a lean host gets none.
+
+`closure-check.mjs` turns the cause into a rule for lean entries. Deny list: `helpers/sanitize-html`,
+`@react-spring/*`, `custom-hooks/use-dynamic-import/assets/**`, `libphonenumber-js`, `services/*.service`,
+`stores/window.store`, `helpers/translation-helper`, `rxjs`, `src/rc/**`. It starts with today's violations as its
+baseline and only shrinks.
+
+## 3. Stylesheets, package, duplicates (BL-G3, BL-G8)
+
+- **Stylesheets.** `css-stats.mjs` on every shipped sheet. Baseline for `style.css`: 1,062,581 B, gzip 159,369 B,
+  611 `!important`, 2,073 `.Mui*` tokens, 2 class tokens defined by two modules. Budgets for the sheets plan 05 adds
+  are set from their first measurement.
+- **Package.** Baseline: archive 5,966,636 B, 6,172 files, 167.0 MB installed. Plan 03 §7A does not change what is
+  installed. The target of ≤ 95 MB installed and ≤ 32 MB for the package itself belongs to plan 03 §7B.
+- **Duplicates.** `dup-check.mjs` reads the consumer's build output (Rollup's module list for rc-webapp, Next's
+  analyzer output for Dineful), not only its lockfile, and reports every package whose modules come from more than
+  one directory. Vanguard's inlined copies are identified through `THIRD_PARTY_NOTICES.txt` and the module graph.
+  The first report in M0 is the input for BL-O6.
+- **Which consumer builds.** In rc-webapp every build that contains Vanguard code: the customer app, the standalone
+  components, the widgets, the widget image and widget preview, the design runtime. Nexus and the editor bridge
+  contain no Vanguard code and serve as controls that must come out byte-identical. The rc-webapp plan lists them.
+- **Consumer bundles.** `bundle-diff.mjs` maps files to logical entries (Rollup's manifest in rc-webapp; route
+  bundle statistics and each route's client reference manifest in Dineful), so a changed content hash is not a
+  "new chunk".
+
+## 4. Pixels (BL-G7, BL-G10)
+
+One tool, three uses: Vanguard's stories, rc-webapp's stories, Dineful's pages. A pixel gate can lie in both
+directions; the rules below are there to stop that.
+
+**A capture is valid only if**
+
+- the page shows the story or route that was asked for (story id read back from the frame; URL for a route);
+- the theme setup is the one asked for (attributes on `html` and `body` read back);
+- nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton or spinner
+  unless that state is the subject, and the network requests the story is known to make have completed;
+- fonts are loaded (`document.fonts.ready`), and the browser build and font files are the same on both sides.
+
+An invalid capture fails the sweep; it is never compared.
+
+**Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
+and hides carets, time frozen at a fixed instant (the clock paused, not merely installed), two animation frames
+before the shot. Motion itself is therefore not covered by pixels; the `perf` project and the story `play` tests
+cover behaviour.
+
+**Inventory:** the list of ids must be identical for control and candidate. A story missing on one side fails the
+sweep.
+
+**Exclusions are frozen from the control.** The control is captured twice. A story whose two control captures
+differ goes to `exclusions.json` with the region that differs. The candidate is compared against that list; the list
+is never recomputed from the candidate. Its size is reported and may only shrink between milestones.
+
+**Fresh builds:** the static Storybook is rebuilt for each side, keyed to the installed archive's hash (in rc-webapp
+the cached build does not notice a changed `node_modules`).
+
+**Comparison:** identical PNG bytes pass; otherwise count differing pixels (threshold 0, no anti-aliasing allowance)
+and write a three-panel image. Output: `report.json` and an HTML page of differences, sorted by size.
+
+**Sweeps**
+
+| Where | Source | Setups | Size |
+|---|---|---|---|
+| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css` | 631 story files |
+| rc-webapp | the shared static build (`python3 scripts/storybook/storybook.py static`, port 6007; the repo forbids starting another Storybook) | direct-channel classic; direct-channel with the design language; strato classic | 489 story files, about 3,841 stories |
+| Dineful | a production build served locally, with a seeded session and mocked API (its plan says why not `next dev`) | light and dark, 1440 and 390 wide | pilot route, the original route, ten control routes |
+
+Stories cover components at rest. They do not cover what happens after interaction, or app entries that are not
+stories. So the rc-webapp plan adds: stories with a `play` function captured after it ran, and a first-render check
+on each real app entry (customer app, public widgets, editor bridge, embedded roots).
+
+The tool takes a setup hook per run (seed a session, register API mocks) and a list of steps per capture (hard
+load, or client navigation from another route), because the leak test in Dineful needs a page reached by navigating
+away from a Vanguard route.
+
+The tool loads `playwright` from the repository it is run in, because the three repositories pin different versions
+(1.49.0, 1.65.1, 1.62.x); control and candidate of one loop always use the same one.
+
+## 5. Run-time speed (BL-R9)
+
+A Vitest browser project `perf` (Chromium, `fileParallelism: false`, not part of `pnpm test`).
+
+| Scenario | Measure |
+|---|---|
+| Mount 500 `Button`, 200 `Input`, 200 `CheckBox`, 100 closed `Select` | React `<Profiler>` `actualDuration`; median of 15 runs after 5 warm-ups |
+| Open one `Select` with 1,000 options; type three characters | time to first option painted; update duration |
+| `DataTable` 200 rows × 8 columns: mount, sort | mount and update duration |
+| `Modal`: open and close 20 times | duration, retained DOM nodes afterwards |
+| 300 `Icon` of 30 different names | time until every glyph is in the DOM |
+| 2,000 `Text`: plain, and with markup | mount duration |
+| A page of 2,000 Vanguard nodes with the full stylesheet, then with each new sheet | `RecalcStyleDuration` and `LayoutDuration` from the Chrome DevTools protocol; stylesheet parse time |
+| Switch the look on `body` with 2,000 nodes mounted | style recalculation |
+
+Each scenario runs for compatible and, from M1, lean entries. A scenario more than 10 % slower than the control's
+median fails the milestone until explained. Timing is noisy on a laptop: control and candidate are measured back to
+back in one session.
+
+## 6. Server rendering and Next.js
+
+`src/_ssr.spec.ts` renders every root export in plain Node and keeps an allow-list of failures. Missing today: the
+196 `./common/*` subpaths, and any check inside the App Router. The entry fixture of plan 03 §2 adds a Next.js 16
+production build and hydration check on the installed archive from M1; the Dineful walking skeleton reports what a
+real App Router app hits in M0.
+
+## 7. M0 run list
+
+In this order, results into `baseline/` and [`PROGRESS.md`](PROGRESS.md):
+
+1. `pnpm exec vitest run --project spec`, `--project scripts`, `--project codemods`, `--project knob-sweep` (the
+   Storybook project is recorded: 2,970 tests).
+2. First control archive with `pack-local.mjs`; BL-G2 on it.
+3. `css-stats`, `package-footprint`, `vite-probe` baselines.
+4. Tier manifest (plan 05 §1), then the `closure-check` baseline and the boundary gate in report mode.
+5. Vanguard pixel sweep of the control, twice, to get the exclusions.
+6. `perf` baseline.
+7. rc-webapp and Dineful steps of M0 from their plans.
+
+## Decisions
+
+- ⚑ The import-cost gate runs esbuild and Vite; Next.js payloads are gated where a Next.js app exists.
+- ⚑ Pixel threshold is 0. A tolerance hides exactly the regressions this program must not introduce; frozen
+  exclusions absorb real noise and are visible.
+- ⚑ Run-time benchmarks gate a milestone but are not part of `pnpm test`.
+
+## Execution
+
+```
+lane:        tooling
+needs:       01 (archive) for the consumer tools; nothing for the Vanguard-side tools
+effort:      M to L (nine small scripts, one fixture, one Vitest project, three baselines)
+model:       Sonnet-class for the scripts; review by running each against baseline/ and checking it reproduces 00
+risk:        low for sizes; medium for pixels (noise) and run-time (variance)
+verify:      node agentic-plans/base-library/tools/treeshake-probe.mjs "$PWD" /tmp/vg-probe --check agentic-plans/base-library/baseline/treeshake-2b683654.json
+needs-human: looking at the first exclusion list; approving lean targets after the first M1 measurement
+```

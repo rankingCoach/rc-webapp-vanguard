@@ -1,0 +1,327 @@
+{
+  "vanguardCommit": "2b683654",
+  "measured": "2026-12-14",
+  "bundler": "esbuild 0.25.12: bundle, splitting, minify; public package specifiers; externals react, react-dom, imask, react-imask",
+  "cases": [
+    {
+      "case": "Text",
+      "eagerModules": 65,
+      "eagerRawKB": 170.4,
+      "eagerGzipKB": 63.4,
+      "lazyChunks": 0,
+      "lazyRawKB": 0,
+      "top": [
+        "46.1KB dist/index-decode-data-html.js",
+        "19.7KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js",
+        "5.3KB dist/index-lib6.js",
+        "4.8KB dist/index-Text.js",
+        "4.8KB dist/index-decode.js",
+        "4.2KB dist/index-react-spring_web.modern.js"
+      ]
+    },
+    {
+      "case": "Icon",
+      "eagerModules": 71,
+      "eagerRawKB": 151.3,
+      "eagerGzipKB": 33.1,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "9.9KB dist/index-helpers2.js",
+        "3.9KB dist/index-tslib.es6.js",
+        "2.9KB dist/index-esm6.js",
+        "2.6KB dist/index-Subject.js",
+        "2.5KB dist/index-cache.js",
+        "2.2KB dist/index-InlineSvg.js",
+        "1.7KB dist/index-Subscription.js",
+        "1.6KB dist/index-innerFrom.js",
+        "1.5KB dist/index-knobs.generated.js",
+        "1.4KB dist/index-Subscriber.js",
+        "1.3KB dist/index-Icon.js"
+      ]
+    },
+    {
+      "case": "Button",
+      "eagerModules": 138,
+      "eagerRawKB": 336,
+      "eagerGzipKB": 101.6,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.7KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js",
+        "5.3KB dist/index-lib6.js",
+        "4.9KB dist/index-Text.js"
+      ]
+    },
+    {
+      "case": "Input",
+      "eagerModules": 241,
+      "eagerRawKB": 543.8,
+      "eagerGzipKB": 163.5,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.8KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.6KB dist/index-SelectTextField.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "9.7KB dist/index-InputBase.js",
+        "8.6KB dist/index-metadata.js",
+        "7.5KB dist/index-Parser2.js",
+        "7.4KB dist/index-sanitize-html.js"
+      ]
+    },
+    {
+      "case": "CheckBox",
+      "eagerModules": 190,
+      "eagerRawKB": 454.5,
+      "eagerGzipKB": 131.6,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.7KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "8.6KB dist/index-metadata.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js"
+      ]
+    },
+    {
+      "case": "Switch",
+      "eagerModules": 70,
+      "eagerRawKB": 174,
+      "eagerGzipKB": 64.8,
+      "lazyChunks": 0,
+      "lazyRawKB": 0,
+      "top": [
+        "46.1KB dist/index-decode-data-html.js",
+        "19.7KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js",
+        "5.3KB dist/index-lib6.js",
+        "4.8KB dist/index-Text.js",
+        "4.8KB dist/index-decode.js",
+        "4.2KB dist/index-react-spring_web.modern.js"
+      ]
+    },
+    {
+      "case": "Select",
+      "eagerModules": 247,
+      "eagerRawKB": 552.6,
+      "eagerGzipKB": 166.7,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.8KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.7KB dist/index-SelectTextField.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "9.7KB dist/index-InputBase.js",
+        "8.6KB dist/index-metadata.js",
+        "7.5KB dist/index-Parser2.js",
+        "7.4KB dist/index-sanitize-html.js"
+      ]
+    },
+    {
+      "case": "Tooltip",
+      "eagerModules": 18,
+      "eagerRawKB": 25.6,
+      "eagerGzipKB": 10,
+      "lazyChunks": 0,
+      "lazyRawKB": 0,
+      "top": [
+        "4.1KB dist/index-anchored-placement.js",
+        "3.5KB dist/index-Tooltip2.js",
+        "3.5KB dist/index-Popper.js",
+        "3.4KB dist/index-dom-geometry.js",
+        "2.7KB dist/index-Grow.js",
+        "2.6KB dist/index-Transition2.js",
+        "1.8KB dist/index-popper-options.js",
+        "1.2KB dist/index-Tooltip.js",
+        "1.1KB dist/index-popper-styles.js",
+        "0.8KB dist/index-compute-anchored.js",
+        "0.3KB dist/index-Portal2.js",
+        "0.3KB dist/index-popup-vars.js"
+      ]
+    },
+    {
+      "case": "Modal",
+      "eagerModules": 174,
+      "eagerRawKB": 372.3,
+      "eagerGzipKB": 115,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.8KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js",
+        "5.2KB dist/index-lib6.js",
+        "5.1KB dist/index-Text.js"
+      ]
+    },
+    {
+      "case": "DataTable",
+      "eagerModules": 10,
+      "eagerRawKB": 5.2,
+      "eagerGzipKB": 2,
+      "lazyChunks": 0,
+      "lazyRawKB": 0,
+      "top": [
+        "1.5KB dist/index-knobs.generated.js",
+        "1.3KB dist/index-DataTable.js",
+        "1.1KB dist/index-vanguard-config-context.js",
+        "0.8KB dist/index-DataTable.module.scss.js",
+        "0.3KB dist/index-vanguard-config.js",
+        "0.1KB dist/index-classNames.js",
+        "0.1KB dist/index-vanguard-config-context-value.js",
+        "0.0KB dist/index-table-rendering.js",
+        "0.0KB ../../../../private/tmp/claude-501/-Users-radu-Projects-rc-webapp-vanguard/9a5c10c4-948e-4c71-9574-fd18eb5cc32b/scratchpad/probe2/cases/DataTable/entry.mjs",
+        "0.0KB dist/subpaths/DataTable.js"
+      ]
+    },
+    {
+      "case": "DatePicker",
+      "eagerModules": 252,
+      "eagerRawKB": 549,
+      "eagerGzipKB": 163.4,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.8KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "8.7KB dist/index-DateCalendar.js",
+        "8.6KB dist/index-metadata.js",
+        "8.4KB dist/index-legacy-date.js",
+        "8.0KB dist/index-DateField.js",
+        "7.5KB dist/index-Parser2.js"
+      ]
+    },
+    {
+      "case": "form5 (Button+Input+Select+CheckBox+Switch)",
+      "eagerModules": 260,
+      "eagerRawKB": 565.6,
+      "eagerGzipKB": 171.2,
+      "lazyChunks": 1021,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.8KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.7KB dist/index-SelectTextField.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "9.7KB dist/index-InputBase.js",
+        "8.6KB dist/index-metadata.js",
+        "7.5KB dist/index-Parser2.js",
+        "7.4KB dist/index-sanitize-html.js"
+      ]
+    },
+    {
+      "case": "SurfaceCard (common)",
+      "eagerModules": 4,
+      "eagerRawKB": 0.4,
+      "eagerGzipKB": 0.3,
+      "lazyChunks": 0,
+      "lazyRawKB": 0,
+      "top": [
+        "0.2KB dist/index-SurfaceCard.js",
+        "0.1KB dist/index-SurfaceCard.module.scss.js",
+        "0.1KB dist/index-classNames.js",
+        "0.0KB ../../../../private/tmp/claude-501/-Users-radu-Projects-rc-webapp-vanguard/9a5c10c4-948e-4c71-9574-fd18eb5cc32b/scratchpad/probe2/cases/SurfaceCard_common_/entry.mjs"
+      ]
+    },
+    {
+      "case": "root barrel: {Button}",
+      "eagerModules": 148,
+      "eagerRawKB": 341.5,
+      "eagerGzipKB": 103.6,
+      "lazyChunks": 1022,
+      "lazyRawKB": 5087,
+      "top": [
+        "106.1KB dist/index-use-dynamic-import.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "19.7KB dist/index-react-spring_core.modern.js",
+        "15.6KB dist/index-Tokenizer.js",
+        "10.2KB dist/index-react-spring_shared.modern.js",
+        "9.9KB dist/index-helpers2.js",
+        "7.4KB dist/index-Parser2.js",
+        "7.3KB dist/index-possibleStandardNamesOptimized2.js",
+        "6.2KB dist/index-sanitize-html.js",
+        "6.0KB dist/index-node3.js",
+        "5.3KB dist/index-lib6.js",
+        "5.1KB dist/index-Text.js"
+      ]
+    },
+    {
+      "case": "root barrel: everything",
+      "eagerModules": 1281,
+      "eagerRawKB": 3199,
+      "eagerGzipKB": 931.2,
+      "lazyChunks": 1025,
+      "lazyRawKB": 5632,
+      "top": [
+        "485.2KB dist/index-apexcharts.common2.js",
+        "472.9KB dist/index-video.es2.js",
+        "178.2KB dist/index-lottie_light3.js",
+        "137.7KB dist/index-esm.js",
+        "106.1KB dist/index-use-dynamic-import.js",
+        "92.2KB dist/index-Lexical.prod3.js",
+        "79.8KB dist/index-metadata.min.json.js",
+        "46.1KB dist/index-decode-data-html.js",
+        "44.1KB dist/index-knobs.generated.js",
+        "37.5KB dist/index-cropper.esm.js",
+        "35.1KB dist/index-entities2.js",
+        "34.6KB dist/index-LexicalTable.prod3.js"
+      ]
+    }
+  ]
+}
