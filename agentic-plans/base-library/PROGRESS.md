@@ -35,7 +35,8 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | not started | |
 | `perf` project and baseline | not started | |
 | Vanguard pixel sweep of the control (twice) | not started | |
-| rc-webapp harness and zero-difference install | not started | rc-webapp plan |
+| rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
+| rc-webapp: rest of side R0, harness, side C0, zero-difference install | not started | rc-webapp plan |
 | Dineful skeleton install | not started | Dineful plan |
 
 ## Sign-offs (README §8)
@@ -114,6 +115,10 @@ corrected from a scan of the built sheet (05); Dineful is captured on a producti
 setup hook and navigation steps (02 §4).
 
 ## Log
+
+- 2026-12-15: rc-webapp story tests run on the published package (side R0). 12 tests fail there before any change
+  of this program; they are the baseline, not regressions. A fresh `node_modules` needs two warm-up runs before a
+  story run counts (rc-webapp plan §4.5).
 
 - 2026-12-14: plan set written; baselines measured; nothing built.
 - 2026-12-15: Radu confirmed BL-O2, the sign-offs 1 and 2, and BL-O10; asked for the plans to be committed and for
