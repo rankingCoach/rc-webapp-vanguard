@@ -8,9 +8,9 @@ import { expectForeground, getButtonByTestId, Surface, waitForIcons } from './_m
 
 const description = `
 \`inverted\` on \`primary\` and \`shimmer\`, for dark or coloured surfaces such as the recommended card: a white fill,
-the text and icon in Ado's base colour (\`--ado-base\`), and a white focus ring.
+the text and icon in Ado's base colour (\`--agent-base\`), and a white focus ring.
 
-- **Hover:** the fill turns \`color-mix(in srgb, #fff 88%, var(--ado-base))\`.
+- **Hover:** the fill turns \`color-mix(in srgb, #fff 88%, var(--agent-base))\`.
 - **Shimmer:** the sweep stays, as a faint band of that hover tint running over the white fill. On hover the two swap,
   so a white glint runs over the tinted fill. Reduced motion stops it, like the regular shimmer.
 - **Disabled:** the same colours at 40% opacity, with no sweep.
