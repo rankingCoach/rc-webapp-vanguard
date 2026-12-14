@@ -71,61 +71,61 @@ The purpose of this file is to implement all modifier functions in it so the mai
   --base-eng-rgb: 7, 134, 136;
   --base-ads: #b81450;
   --base-ads-rgb: 184, 20, 80;
-  --ado-base: #006a85;
-  --ado-base-rgb: 0, 106, 133;
-  --ado-text: #006a85;
-  --ado-text-rgb: 0, 106, 133;
-  --ado-glow-accent: #00ace7;
-  --ado-glow-accent-rgb: 0, 172, 231;
-  --ado-glow-light: #3df3f0;
-  --ado-glow-light-rgb: 61, 243, 240;
-  --ado-glow-white: white;
-  --ado-glow-white-rgb: 255, 255, 255;
-  --ado-face-gradient-start: #00495d;
-  --ado-face-gradient-start-rgb: 0, 73, 93;
-  --ado-face-gradient-end: #12ffff;
-  --ado-face-gradient-end-rgb: 18, 255, 255;
-  --ado-face-feature: white;
-  --ado-face-feature-rgb: 255, 255, 255;
-  --ado-face-bubble-bg: rgba(0, 73, 93, 0.8);
-  --ado-chat-window-expanded-background-start: #eef9fe;
-  --ado-chat-window-expanded-background-start-rgb: 238, 249, 254;
-  --ado-chat-window-expanded-background-middle: #f3fcff;
-  --ado-chat-window-expanded-background-middle-rgb: 243, 252, 255;
-  --ado-chat-window-expanded-background-end: #f6fdff;
-  --ado-chat-window-expanded-background-end-rgb: 246, 253, 255;
-  --ado-shader-light-start-bg: light-dark(#f6f9fc, #01040b);
-  --ado-shader-light-start-bg-rgb: 246, 249, 252;
-  --ado-shader-light-start-col1: #00495d;
-  --ado-shader-light-start-col1-rgb: 0, 73, 93;
-  --ado-shader-light-start-col2: #29ecfa;
-  --ado-shader-light-start-col2-rgb: 41, 236, 250;
-  --ado-shader-light-start-col3: #e0c9fd;
-  --ado-shader-light-start-col3-rgb: 224, 201, 253;
-  --ado-shader-light-end-bg: light-dark(#f6f9fc, #01040b);
-  --ado-shader-light-end-bg-rgb: 246, 249, 252;
-  --ado-shader-light-end-col1: #1f9e9e;
-  --ado-shader-light-end-col1-rgb: 31, 158, 158;
-  --ado-shader-light-end-col2: #acebea;
-  --ado-shader-light-end-col2-rgb: 172, 235, 234;
-  --ado-shader-light-end-col3: #e0c9fd;
-  --ado-shader-light-end-col3-rgb: 224, 201, 253;
-  --ado-shader-dark-start-bg: light-dark(#f6f9fc, #01040b);
-  --ado-shader-dark-start-bg-rgb: 246, 249, 252;
-  --ado-shader-dark-start-col1: #00495d;
-  --ado-shader-dark-start-col1-rgb: 0, 73, 93;
-  --ado-shader-dark-start-col2: #70deea;
-  --ado-shader-dark-start-col2-rgb: 112, 222, 234;
-  --ado-shader-dark-start-col3: #f7e4d4;
-  --ado-shader-dark-start-col3-rgb: 247, 228, 212;
-  --ado-shader-dark-end-bg: light-dark(#f6f9fc, #01040b);
-  --ado-shader-dark-end-bg-rgb: 246, 249, 252;
-  --ado-shader-dark-end-col1: #34dfdf;
-  --ado-shader-dark-end-col1-rgb: 52, 223, 223;
-  --ado-shader-dark-end-col2: #0099ff;
-  --ado-shader-dark-end-col2-rgb: 0, 153, 255;
-  --ado-shader-dark-end-col3: #824ed4;
-  --ado-shader-dark-end-col3-rgb: 130, 78, 212;
+  --agent-base: #006a85;
+  --agent-base-rgb: 0, 106, 133;
+  --agent-text: #006a85;
+  --agent-text-rgb: 0, 106, 133;
+  --agent-glow-accent: #00ace7;
+  --agent-glow-accent-rgb: 0, 172, 231;
+  --agent-glow-light: #3df3f0;
+  --agent-glow-light-rgb: 61, 243, 240;
+  --agent-glow-white: white;
+  --agent-glow-white-rgb: 255, 255, 255;
+  --agent-face-gradient-start: #00495d;
+  --agent-face-gradient-start-rgb: 0, 73, 93;
+  --agent-face-gradient-end: #12ffff;
+  --agent-face-gradient-end-rgb: 18, 255, 255;
+  --agent-face-feature: white;
+  --agent-face-feature-rgb: 255, 255, 255;
+  --agent-face-bubble-bg: rgba(0, 73, 93, 0.8);
+  --agent-chat-window-expanded-background-start: #eef9fe;
+  --agent-chat-window-expanded-background-start-rgb: 238, 249, 254;
+  --agent-chat-window-expanded-background-middle: #f3fcff;
+  --agent-chat-window-expanded-background-middle-rgb: 243, 252, 255;
+  --agent-chat-window-expanded-background-end: #f6fdff;
+  --agent-chat-window-expanded-background-end-rgb: 246, 253, 255;
+  --agent-shader-light-start-bg: light-dark(#f6f9fc, #01040b);
+  --agent-shader-light-start-bg-rgb: 246, 249, 252;
+  --agent-shader-light-start-col1: #00495d;
+  --agent-shader-light-start-col1-rgb: 0, 73, 93;
+  --agent-shader-light-start-col2: #29ecfa;
+  --agent-shader-light-start-col2-rgb: 41, 236, 250;
+  --agent-shader-light-start-col3: #e0c9fd;
+  --agent-shader-light-start-col3-rgb: 224, 201, 253;
+  --agent-shader-light-end-bg: light-dark(#f6f9fc, #01040b);
+  --agent-shader-light-end-bg-rgb: 246, 249, 252;
+  --agent-shader-light-end-col1: #1f9e9e;
+  --agent-shader-light-end-col1-rgb: 31, 158, 158;
+  --agent-shader-light-end-col2: #acebea;
+  --agent-shader-light-end-col2-rgb: 172, 235, 234;
+  --agent-shader-light-end-col3: #e0c9fd;
+  --agent-shader-light-end-col3-rgb: 224, 201, 253;
+  --agent-shader-dark-start-bg: light-dark(#f6f9fc, #01040b);
+  --agent-shader-dark-start-bg-rgb: 246, 249, 252;
+  --agent-shader-dark-start-col1: #00495d;
+  --agent-shader-dark-start-col1-rgb: 0, 73, 93;
+  --agent-shader-dark-start-col2: #70deea;
+  --agent-shader-dark-start-col2-rgb: 112, 222, 234;
+  --agent-shader-dark-start-col3: #f7e4d4;
+  --agent-shader-dark-start-col3-rgb: 247, 228, 212;
+  --agent-shader-dark-end-bg: light-dark(#f6f9fc, #01040b);
+  --agent-shader-dark-end-bg-rgb: 246, 249, 252;
+  --agent-shader-dark-end-col1: #34dfdf;
+  --agent-shader-dark-end-col1-rgb: 52, 223, 223;
+  --agent-shader-dark-end-col2: #0099ff;
+  --agent-shader-dark-end-col2-rgb: 0, 153, 255;
+  --agent-shader-dark-end-col3: #824ed4;
+  --agent-shader-dark-end-col3-rgb: 130, 78, 212;
   --post-base-color: #0e549b;
   --post-base-color-rgb: 14, 84, 155;
   --event-base-color: #5b0297;
@@ -1205,166 +1205,166 @@ The purpose of this file is to implement all modifier functions in it so the mai
   color: var(--base-ads);
 }
 :root .bg-color-ado-base {
-  background-color: var(--ado-base);
+  background-color: var(--agent-base);
 }
 :root .color-ado-base {
-  color: var(--ado-base);
+  color: var(--agent-base);
 }
 :root .bg-color-ado-text {
-  background-color: var(--ado-text);
+  background-color: var(--agent-text);
 }
 :root .color-ado-text {
-  color: var(--ado-text);
+  color: var(--agent-text);
 }
 :root .bg-color-ado-glow-accent {
-  background-color: var(--ado-glow-accent);
+  background-color: var(--agent-glow-accent);
 }
 :root .color-ado-glow-accent {
-  color: var(--ado-glow-accent);
+  color: var(--agent-glow-accent);
 }
 :root .bg-color-ado-glow-light {
-  background-color: var(--ado-glow-light);
+  background-color: var(--agent-glow-light);
 }
 :root .color-ado-glow-light {
-  color: var(--ado-glow-light);
+  color: var(--agent-glow-light);
 }
 :root .bg-color-ado-glow-white {
-  background-color: var(--ado-glow-white);
+  background-color: var(--agent-glow-white);
 }
 :root .color-ado-glow-white {
-  color: var(--ado-glow-white);
+  color: var(--agent-glow-white);
 }
 :root .bg-color-ado-face-gradient-start {
-  background-color: var(--ado-face-gradient-start);
+  background-color: var(--agent-face-gradient-start);
 }
 :root .color-ado-face-gradient-start {
-  color: var(--ado-face-gradient-start);
+  color: var(--agent-face-gradient-start);
 }
 :root .bg-color-ado-face-gradient-end {
-  background-color: var(--ado-face-gradient-end);
+  background-color: var(--agent-face-gradient-end);
 }
 :root .color-ado-face-gradient-end {
-  color: var(--ado-face-gradient-end);
+  color: var(--agent-face-gradient-end);
 }
 :root .bg-color-ado-face-feature {
-  background-color: var(--ado-face-feature);
+  background-color: var(--agent-face-feature);
 }
 :root .color-ado-face-feature {
-  color: var(--ado-face-feature);
+  color: var(--agent-face-feature);
 }
 :root .bg-color-ado-chat-window-expanded-background-start {
-  background-color: var(--ado-chat-window-expanded-background-start);
+  background-color: var(--agent-chat-window-expanded-background-start);
 }
 :root .color-ado-chat-window-expanded-background-start {
-  color: var(--ado-chat-window-expanded-background-start);
+  color: var(--agent-chat-window-expanded-background-start);
 }
 :root .bg-color-ado-chat-window-expanded-background-middle {
-  background-color: var(--ado-chat-window-expanded-background-middle);
+  background-color: var(--agent-chat-window-expanded-background-middle);
 }
 :root .color-ado-chat-window-expanded-background-middle {
-  color: var(--ado-chat-window-expanded-background-middle);
+  color: var(--agent-chat-window-expanded-background-middle);
 }
 :root .bg-color-ado-chat-window-expanded-background-end {
-  background-color: var(--ado-chat-window-expanded-background-end);
+  background-color: var(--agent-chat-window-expanded-background-end);
 }
 :root .color-ado-chat-window-expanded-background-end {
-  color: var(--ado-chat-window-expanded-background-end);
+  color: var(--agent-chat-window-expanded-background-end);
 }
 :root .bg-color-ado-shader-light-start-bg {
-  background-color: var(--ado-shader-light-start-bg);
+  background-color: var(--agent-shader-light-start-bg);
 }
 :root .color-ado-shader-light-start-bg {
-  color: var(--ado-shader-light-start-bg);
+  color: var(--agent-shader-light-start-bg);
 }
 :root .bg-color-ado-shader-light-start-col1 {
-  background-color: var(--ado-shader-light-start-col1);
+  background-color: var(--agent-shader-light-start-col1);
 }
 :root .color-ado-shader-light-start-col1 {
-  color: var(--ado-shader-light-start-col1);
+  color: var(--agent-shader-light-start-col1);
 }
 :root .bg-color-ado-shader-light-start-col2 {
-  background-color: var(--ado-shader-light-start-col2);
+  background-color: var(--agent-shader-light-start-col2);
 }
 :root .color-ado-shader-light-start-col2 {
-  color: var(--ado-shader-light-start-col2);
+  color: var(--agent-shader-light-start-col2);
 }
 :root .bg-color-ado-shader-light-start-col3 {
-  background-color: var(--ado-shader-light-start-col3);
+  background-color: var(--agent-shader-light-start-col3);
 }
 :root .color-ado-shader-light-start-col3 {
-  color: var(--ado-shader-light-start-col3);
+  color: var(--agent-shader-light-start-col3);
 }
 :root .bg-color-ado-shader-light-end-bg {
-  background-color: var(--ado-shader-light-end-bg);
+  background-color: var(--agent-shader-light-end-bg);
 }
 :root .color-ado-shader-light-end-bg {
-  color: var(--ado-shader-light-end-bg);
+  color: var(--agent-shader-light-end-bg);
 }
 :root .bg-color-ado-shader-light-end-col1 {
-  background-color: var(--ado-shader-light-end-col1);
+  background-color: var(--agent-shader-light-end-col1);
 }
 :root .color-ado-shader-light-end-col1 {
-  color: var(--ado-shader-light-end-col1);
+  color: var(--agent-shader-light-end-col1);
 }
 :root .bg-color-ado-shader-light-end-col2 {
-  background-color: var(--ado-shader-light-end-col2);
+  background-color: var(--agent-shader-light-end-col2);
 }
 :root .color-ado-shader-light-end-col2 {
-  color: var(--ado-shader-light-end-col2);
+  color: var(--agent-shader-light-end-col2);
 }
 :root .bg-color-ado-shader-light-end-col3 {
-  background-color: var(--ado-shader-light-end-col3);
+  background-color: var(--agent-shader-light-end-col3);
 }
 :root .color-ado-shader-light-end-col3 {
-  color: var(--ado-shader-light-end-col3);
+  color: var(--agent-shader-light-end-col3);
 }
 :root .bg-color-ado-shader-dark-start-bg {
-  background-color: var(--ado-shader-dark-start-bg);
+  background-color: var(--agent-shader-dark-start-bg);
 }
 :root .color-ado-shader-dark-start-bg {
-  color: var(--ado-shader-dark-start-bg);
+  color: var(--agent-shader-dark-start-bg);
 }
 :root .bg-color-ado-shader-dark-start-col1 {
-  background-color: var(--ado-shader-dark-start-col1);
+  background-color: var(--agent-shader-dark-start-col1);
 }
 :root .color-ado-shader-dark-start-col1 {
-  color: var(--ado-shader-dark-start-col1);
+  color: var(--agent-shader-dark-start-col1);
 }
 :root .bg-color-ado-shader-dark-start-col2 {
-  background-color: var(--ado-shader-dark-start-col2);
+  background-color: var(--agent-shader-dark-start-col2);
 }
 :root .color-ado-shader-dark-start-col2 {
-  color: var(--ado-shader-dark-start-col2);
+  color: var(--agent-shader-dark-start-col2);
 }
 :root .bg-color-ado-shader-dark-start-col3 {
-  background-color: var(--ado-shader-dark-start-col3);
+  background-color: var(--agent-shader-dark-start-col3);
 }
 :root .color-ado-shader-dark-start-col3 {
-  color: var(--ado-shader-dark-start-col3);
+  color: var(--agent-shader-dark-start-col3);
 }
 :root .bg-color-ado-shader-dark-end-bg {
-  background-color: var(--ado-shader-dark-end-bg);
+  background-color: var(--agent-shader-dark-end-bg);
 }
 :root .color-ado-shader-dark-end-bg {
-  color: var(--ado-shader-dark-end-bg);
+  color: var(--agent-shader-dark-end-bg);
 }
 :root .bg-color-ado-shader-dark-end-col1 {
-  background-color: var(--ado-shader-dark-end-col1);
+  background-color: var(--agent-shader-dark-end-col1);
 }
 :root .color-ado-shader-dark-end-col1 {
-  color: var(--ado-shader-dark-end-col1);
+  color: var(--agent-shader-dark-end-col1);
 }
 :root .bg-color-ado-shader-dark-end-col2 {
-  background-color: var(--ado-shader-dark-end-col2);
+  background-color: var(--agent-shader-dark-end-col2);
 }
 :root .color-ado-shader-dark-end-col2 {
-  color: var(--ado-shader-dark-end-col2);
+  color: var(--agent-shader-dark-end-col2);
 }
 :root .bg-color-ado-shader-dark-end-col3 {
-  background-color: var(--ado-shader-dark-end-col3);
+  background-color: var(--agent-shader-dark-end-col3);
 }
 :root .color-ado-shader-dark-end-col3 {
-  color: var(--ado-shader-dark-end-col3);
+  color: var(--agent-shader-dark-end-col3);
 }
 :root .bg-color-post-base-color {
   background-color: var(--post-base-color);
@@ -3381,10 +3381,10 @@ The purpose of this file is to implement all modifier functions in it so the mai
   --color-base-error-rgb: 255, 82, 66;
   --w500-rgb: 239, 135, 0;
   --color-base-warning-rgb: 239, 135, 0;
-  --ado-shader-light-start-bg-rgb: 1, 4, 11;
-  --ado-shader-light-end-bg-rgb: 1, 4, 11;
-  --ado-shader-dark-start-bg-rgb: 1, 4, 11;
-  --ado-shader-dark-end-bg-rgb: 1, 4, 11;
+  --agent-shader-light-start-bg-rgb: 1, 4, 11;
+  --agent-shader-light-end-bg-rgb: 1, 4, 11;
+  --agent-shader-dark-start-bg-rgb: 1, 4, 11;
+  --agent-shader-dark-end-bg-rgb: 1, 4, 11;
   --heading-color-rgb: 246, 249, 252;
   --text-color-rgb: 246, 249, 252;
   --em-color-rgb: 109, 179, 255;
@@ -3514,10 +3514,10 @@ The purpose of this file is to implement all modifier functions in it so the mai
     --color-base-error-rgb: 255, 82, 66;
     --w500-rgb: 239, 135, 0;
     --color-base-warning-rgb: 239, 135, 0;
-    --ado-shader-light-start-bg-rgb: 1, 4, 11;
-    --ado-shader-light-end-bg-rgb: 1, 4, 11;
-    --ado-shader-dark-start-bg-rgb: 1, 4, 11;
-    --ado-shader-dark-end-bg-rgb: 1, 4, 11;
+    --agent-shader-light-start-bg-rgb: 1, 4, 11;
+    --agent-shader-light-end-bg-rgb: 1, 4, 11;
+    --agent-shader-dark-start-bg-rgb: 1, 4, 11;
+    --agent-shader-dark-end-bg-rgb: 1, 4, 11;
     --heading-color-rgb: 246, 249, 252;
     --text-color-rgb: 246, 249, 252;
     --em-color-rgb: 109, 179, 255;

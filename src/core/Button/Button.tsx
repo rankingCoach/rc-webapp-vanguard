@@ -56,7 +56,7 @@ export enum ButtonTypes {
  * `$default-text-colors` (Button.module.scss); the hover colour is derived from it. Add a product's accent here.
  */
 export enum ButtonTextColors {
-  /** Ado's colour (`--ado-base`), e.g. the Needs-you row action */
+  /** Ado's colour (`--agent-base`), e.g. the Needs-you row action */
   ado = 'ado',
   /** The text colour (`--fn-fg`): a quiet action that must not read as a link, e.g. a row's ⋮ on a white tile */
   neutral = 'neutral',
@@ -152,7 +152,7 @@ type BaseButtonProps = CommonButtonProps & {
   /**
    * Only for `primary` (the default type) and `shimmer`; ignored on `default` and `secondary`.
    * For dark or coloured surfaces (e.g. the recommended card): a white fill with the text and icon in Ado's base
-   * colour (`--ado-base`), tinted 12% toward that colour on hover, and a white focus ring.
+   * colour (`--agent-base`), tinted 12% toward that colour on hover, and a white focus ring.
    * Shimmer keeps its sweep, as a faint band of the same tint.
    */
   inverted?: boolean;

@@ -108,7 +108,7 @@
 // dark surface, not on the page.
 // Include it on `.button-#{$name}.inverted`: it resets every state buttonProps styles, so its selectors match theirs.
 @mixin filledInverted($name) {
-  --inverted-base: var(--ado-base, #006a85);
+  --inverted-base: var(--agent-base, #006a85);
   --inverted-fill: var(--button-#{$name}-inverted-background-color, #fff);
   --inverted-fill-hover: var(
     --button-#{$name}-inverted-hover-background-color,
