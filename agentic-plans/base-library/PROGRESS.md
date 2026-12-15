@@ -37,7 +37,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | Vanguard pixel sweep of the control (twice) | not started | |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
 | rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. In work: Vitest specs, probes, static Storybook, captures. Then `side.sh`, `compare-sides`, side C0 |
-| Dineful skeleton install | in progress | Plan 00 (boundary check, 38 self-test cases) and the control build C0 are done and committed (Dineful `5cb547eb7`); the tarball install and the skeleton route are in work. Dineful plan set, `PROGRESS.md` |
+| Dineful skeleton install | done 2026-12-15 (recorded; three inbox items open) | The control archive installs with pnpm 12 after two `allowBuilds: false` entries (the package `postinstall`, `core-js-pure`); `verify-install` passes (6,172 of 6,172 files). `next build` passes with no new warning; no hydration warning. Skeleton route (Button, Text, provider): 3 chunks beyond the shared ones, 398,186 B raw / 114,815 B gzip, 1.10 × the esbuild `Button` case; `static/chunks` grows from 848 to 2,895 files; the Vanguard sheet (1,059,977 B) is linked by the skeleton route only. **Leak confirmed:** after client navigation away from the skeleton the sheet stays in the document and `h3{margin:0}` removes 8 px on a host page. A server import of a flat entry fails the build (`createContext is not a function`). Dineful gates G10.5 and G10.7 are red as written (inbox `dineful-gate-g10-formulare`). Dineful `PROGRESS.md` and `2026-12-15-findings-01.md` |
 
 ## M0: is a local build the published build? (plan 01 §2, commit 2b683654, measured 2026-12-15)
 
@@ -127,6 +127,20 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   `src/test-utils/timings.ts`, `core/DateRangePicker` imports `src/app-loaders/load-component/moment.config.ts`,
   and `core/SvgImage` calls `require` with a non-literal path (`tiers-review.md` §6).
 - The main checkout's `storybook-static/` is a build of September 2025 (Storybook 9.1.3, 400 stories).
+- From the Dineful walking skeleton (pnpm 12.16.1, Next.js 16.4.6 with Turbopack):
+  - pnpm stops an install of the archive with `ERR_PNPM_IGNORED_BUILDS` (Vanguard's `postinstall`, and
+    `core-js-pure` through `imask`) and asks for approval of the package's agent skills on every install.
+  - A server import of a flat entry fails `next build`: `(0, n.createContext) is not a function` (06 §5).
+  - `vanguard.defaults` sets `font-family` on the host's `<html>` while a provider with `preset: 'default'` is mounted
+    (05 §3).
+  - After client navigation the stylesheet and `window.translationHelper` stay; `h3{margin:0}` removes 8 px on a host
+    page (05 §3).
+  - Turbopack's CSS step rewrites the layer statement into `@layer vanguard.defaults{…}` plus
+    `@layer vanguard.preset,vanguard.config;` (05 §3).
+  - Packages Vanguard inlines that Dineful bundles as well: `entities`, `inline-style-parser`, `style-to-js`,
+    `style-to-object`, `tslib`; also direct Dineful dependencies: `@react-google-maps/api`, `jszip`,
+    `libphonenumber-js`, `lucide-react` (BL-O6, as information).
+  - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
 
