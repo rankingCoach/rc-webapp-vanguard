@@ -1,0 +1,3633 @@
+{
+  "tool": "closure-check",
+  "graph": {
+    "file": "/Users/radu/Projects/rc-webapp-vanguard/.vg-build/module-graph.dist.json",
+    "sha256": "d5f12605dab6a23ea67087601518744072c63e51c26a46554acc6b19d6a42fc5",
+    "builtIn": "/Users/radu/Projects/rc-webapp-vanguard"
+  },
+  "tiers": {
+    "file": "/Users/radu/Projects/rc-webapp-vanguard/src/tiers.json",
+    "sha256": "6cd70494ad3d878df42e3e56df16c1cf9abe5417de89299b6f26c4c10d7f2ef1"
+  },
+  "deny": [
+    "helpers/sanitize-html",
+    "@react-spring/*",
+    "custom-hooks/use-dynamic-import/assets/**",
+    "libphonenumber-js",
+    "services/*.service",
+    "stores/window.store",
+    "helpers/translation-helper",
+    "rxjs",
+    "src/rc/**"
+  ],
+  "summary": {
+    "entries": 127,
+    "withHit": 94,
+    "noEntry": 3,
+    "eager": {
+      "helpers/sanitize-html": 77,
+      "@react-spring/*": 83,
+      "services/*.service": 78,
+      "stores/window.store": 78,
+      "helpers/translation-helper": 77,
+      "rxjs": 64,
+      "libphonenumber-js": 21
+    },
+    "lazy": {
+      "custom-hooks/use-dynamic-import/assets/**": 64
+    }
+  },
+  "tolerance": "no hit (eager or lazy) that the baseline does not record for the entry",
+  "rows": [
+    {
+      "entry": "common/CardSection",
+      "tier": "core",
+      "subpath": "./common/CardSection",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 72,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/DotsChart",
+      "tier": "core",
+      "subpath": "./common/DotsChart",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 2,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/EmptyStateBlock",
+      "tier": "core",
+      "subpath": "./common/EmptyStateBlock",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 74,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/ErrorText",
+      "tier": "core",
+      "subpath": "./common/ErrorText",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 74,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/ExpandableItem",
+      "tier": "core",
+      "subpath": "./common/ExpandableItem",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 148,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/IconBadge",
+      "tier": "core",
+      "subpath": "./common/IconBadge",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 73,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/InfoText",
+      "tier": "core",
+      "subpath": "./common/InfoText",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 139,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/LiteralSelectOption",
+      "tier": "core",
+      "subpath": "./common/LiteralSelectOption",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 72,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/MediaCardSkeleton",
+      "tier": "core",
+      "subpath": "./common/MediaCardSkeleton",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 19,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/MediaOptionTiles",
+      "tier": "core",
+      "subpath": "./common/MediaOptionTiles",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 92,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/PageContainer",
+      "tier": "core",
+      "subpath": "./common/PageContainer",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/PercentageDisplay",
+      "tier": "core",
+      "subpath": "./common/PercentageDisplay",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 72,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/Portal",
+      "tier": "core",
+      "subpath": "./common/Portal",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 1,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/PulsingScore",
+      "tier": "core",
+      "subpath": "./common/PulsingScore",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 73,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/QrCodeSvg",
+      "tier": "core",
+      "subpath": "./common/QrCodeSvg",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/SelectionPill",
+      "tier": "core",
+      "subpath": "./common/SelectionPill",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 144,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/StarAverage",
+      "tier": "core",
+      "subpath": "./common/StarAverage",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 140,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/StatusPill",
+      "tier": "core",
+      "subpath": "./common/StatusPill",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 146,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/SurfaceCard",
+      "tier": "core",
+      "subpath": "./common/SurfaceCard",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/TabCount",
+      "tier": "core",
+      "subpath": "./common/TabCount",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 73,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/TextIcon",
+      "tier": "core",
+      "subpath": "./TextIcon",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 139,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/ToggleChip",
+      "tier": "core",
+      "subpath": "./common/ToggleChip",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "common/TrendArrow",
+      "tier": "core",
+      "subpath": "./common/TrendArrow",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 144,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "common/WaitRing",
+      "tier": "core",
+      "subpath": "./common/WaitRing",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 72,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Accordion",
+      "tier": "core",
+      "subpath": "./Accordion",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 3,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 242,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ActionButton",
+      "tier": "core",
+      "subpath": "./ActionButton",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 144,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ActionCard",
+      "tier": "core",
+      "subpath": "./ActionCard",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 184,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Alert",
+      "tier": "primitives",
+      "subpath": "./Alert",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 73,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/AnimatedConditional",
+      "tier": "primitives",
+      "subpath": "./AnimatedConditional",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 137,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/AnimatedNumber",
+      "tier": "primitives",
+      "subpath": "./AnimatedNumber",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 2,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/AnimatedSwitchConditional",
+      "tier": "primitives",
+      "subpath": "./AnimatedSwitchConditional",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 6,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/AppBar",
+      "tier": "primitives",
+      "subpath": "./AppBar",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 14,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ArcGauge",
+      "tier": "primitives",
+      "subpath": "./ArcGauge",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 123,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Autocomplete",
+      "tier": "core",
+      "subpath": "./Autocomplete",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 264,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/AutocompleteWithAnchor",
+      "tier": "core",
+      "subpath": null,
+      "status": "no entry",
+      "eager": {},
+      "lazy": {}
+    },
+    {
+      "entry": "core/Avatar",
+      "tier": "primitives",
+      "subpath": "./Avatar",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 2,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 192,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/AvatarCheckbox",
+      "tier": "core",
+      "subpath": "./AvatarCheckbox",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 224,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/AvatarStack",
+      "tier": "primitives",
+      "subpath": "./AvatarStack",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 11,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Breadcrumbs",
+      "tier": "primitives",
+      "subpath": "./Breadcrumbs",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 14,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Button",
+      "tier": "primitives",
+      "subpath": "./Button",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 142,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/CardMotion",
+      "tier": "primitives",
+      "subpath": "./CardMotion",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 9,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/CheckBox",
+      "tier": "primitives",
+      "subpath": "./CheckBox",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 195,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Chip",
+      "tier": "primitives",
+      "subpath": "./Chip",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 9,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/CircularGauge",
+      "tier": "primitives",
+      "subpath": "./CircularGauge",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 6,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ClipboardText",
+      "tier": "core",
+      "subpath": "./ClipboardText",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 140,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Collapse",
+      "tier": "primitives",
+      "subpath": "./Collapse",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 4,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ColorPicker",
+      "tier": "core",
+      "subpath": "./ColorPicker",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 250,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/CustomDrawers",
+      "tier": "core",
+      "subpath": "./CustomDrawers",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 264,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/CustomModals",
+      "tier": "core",
+      "subpath": "./CustomModals",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 2,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 187,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DataTable",
+      "tier": "core",
+      "subpath": "./DataTable",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 256,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DatePicker",
+      "tier": "core",
+      "subpath": "./DatePicker",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 260,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DateRange",
+      "tier": "primitives",
+      "subpath": null,
+      "status": "no entry",
+      "eager": {},
+      "lazy": {}
+    },
+    {
+      "entry": "core/DateRangeInput",
+      "tier": "core",
+      "subpath": "./DateRangeInput",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 3,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 515,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DateRangePicker",
+      "tier": "core",
+      "subpath": "./DateRangePicker",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 462,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DateTimePicker",
+      "tier": "core",
+      "subpath": "./DateTimePicker",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 316,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Divider",
+      "tier": "primitives",
+      "subpath": "./Divider",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/DragAndDropFile",
+      "tier": "primitives",
+      "subpath": "./DragAndDropFile",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Drawer",
+      "tier": "core",
+      "subpath": "./Drawer",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 278,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/DropdownMenu",
+      "tier": "core",
+      "subpath": "./DropdownMenu",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 166,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ExportXLS",
+      "tier": "core",
+      "subpath": "./ExportXLS",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 145,
+      "lazyChunks": 1025
+    },
+    {
+      "entry": "core/Fade",
+      "tier": "primitives",
+      "subpath": "./Fade",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 4,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/FadeCarouselAuto",
+      "tier": "primitives",
+      "subpath": "./FadeCarouselAuto",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 4,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/FadedCarousel",
+      "tier": "primitives",
+      "subpath": "./FadedCarousel",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 78,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/FlagAdornment",
+      "tier": "primitives",
+      "subpath": "./FlagAdornment",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 56,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/FocusTrap",
+      "tier": "primitives",
+      "subpath": "./FocusTrap",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 2,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/FrostedGlass",
+      "tier": "primitives",
+      "subpath": "./FrostedGlass",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 5,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Header",
+      "tier": "primitives",
+      "subpath": "./Header",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 76,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/IMaskInput",
+      "tier": "primitives",
+      "subpath": "./IMaskInput",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 1,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Icon",
+      "tier": "primitives",
+      "subpath": "./Icon",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 70,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/IconButton",
+      "tier": "core",
+      "subpath": "./IconButton",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 159,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ImgLoader",
+      "tier": "primitives",
+      "subpath": "./ImgLoader",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 123,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ImgWithLoader",
+      "tier": "core",
+      "subpath": "./ImgWithLoader",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 142,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/InfoBox",
+      "tier": "core",
+      "subpath": "./InfoBox",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 153,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Input",
+      "tier": "primitives",
+      "subpath": "./Input",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 244,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Label",
+      "tier": "primitives",
+      "subpath": "./Label",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 71,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/LineAlert",
+      "tier": "primitives",
+      "subpath": "./LineAlert",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 139,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Link",
+      "tier": "primitives",
+      "subpath": "./Link",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 138,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/LinkConditional",
+      "tier": "core",
+      "subpath": "./LinkConditional",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 140,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/List",
+      "tier": "core",
+      "subpath": "./List",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 151,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ListItem",
+      "tier": "core",
+      "subpath": null,
+      "status": "no entry",
+      "eager": {},
+      "lazy": {}
+    },
+    {
+      "entry": "core/ListItems",
+      "tier": "core",
+      "subpath": "./ListItems",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 76,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ListLoader",
+      "tier": "primitives",
+      "subpath": "./ListLoader",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 2,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Loader",
+      "tier": "primitives",
+      "subpath": "./Loader",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 4,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Menu",
+      "tier": "core",
+      "subpath": "./Menu",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 169,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/MenuItem",
+      "tier": "primitives",
+      "subpath": "./MenuItem",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 147,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Modal",
+      "tier": "core",
+      "subpath": "./Modal",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 3,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 260,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/PageSection",
+      "tier": "core",
+      "subpath": "./PageSection",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 82,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Pagination",
+      "tier": "primitives",
+      "subpath": "./Pagination",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 10,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/PhoneNumber",
+      "tier": "core",
+      "subpath": "./PhoneNumber",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 252,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Popover",
+      "tier": "primitives",
+      "subpath": "./Popover",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 90,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/PopoverModal",
+      "tier": "primitives",
+      "subpath": "./PopoverModal",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 19,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ProgressBar",
+      "tier": "primitives",
+      "subpath": "./ProgressBar",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 13,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/ProgressCircle",
+      "tier": "primitives",
+      "subpath": "./ProgressCircle",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 73,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/RadioButton",
+      "tier": "primitives",
+      "subpath": "./RadioButton",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 75,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/RadioButtonGroup",
+      "tier": "core",
+      "subpath": "./RadioButtonGroup",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 137,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Rating",
+      "tier": "core",
+      "subpath": "./Rating",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 138,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/RelativeTime",
+      "tier": "primitives",
+      "subpath": "./RelativeTime",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 113,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/RichTextEditor",
+      "tier": "core",
+      "subpath": "./RichTextEditor",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 440,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/SearchableSelect",
+      "tier": "core",
+      "subpath": "./SearchableSelect",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 261,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/SegmentBar",
+      "tier": "primitives",
+      "subpath": "./SegmentBar",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 3,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Select",
+      "tier": "primitives",
+      "subpath": "./Select",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 251,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Skeleton",
+      "tier": "primitives",
+      "subpath": "./Skeleton",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 16,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/SlideCarousel",
+      "tier": "primitives",
+      "subpath": "./SlideCarousel",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 90,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/SlideTransition",
+      "tier": "primitives",
+      "subpath": "./SlideTransition",
+      "status": "ok",
+      "eager": {
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 6,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Slider",
+      "tier": "primitives",
+      "subpath": "./Slider",
+      "status": "ok",
+      "eager": {
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 62,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/SmallLoader",
+      "tier": "primitives",
+      "subpath": "./SmallLoader",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 53,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Snackbar",
+      "tier": "primitives",
+      "subpath": "./Snackbar",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 22,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/StarRating",
+      "tier": "primitives",
+      "subpath": "./StarRating",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 68,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/StatusBadge",
+      "tier": "core",
+      "subpath": "./StatusBadge",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 144,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/StyledSVG",
+      "tier": "primitives",
+      "subpath": "./StyledSVG",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 82,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/SvgImage",
+      "tier": "primitives",
+      "subpath": "./SvgImage",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 1,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Switch",
+      "tier": "primitives",
+      "subpath": "./Switch",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 75,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Table",
+      "tier": "core",
+      "subpath": "./Table",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 306,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Tabs",
+      "tier": "core",
+      "subpath": "./Tabs",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 159,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/TagList",
+      "tier": "core",
+      "subpath": "./TagList",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 165,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/Text",
+      "tier": "primitives",
+      "subpath": "./Text",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 70,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/TextHighlighted",
+      "tier": "primitives",
+      "subpath": "./TextHighlighted",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 71,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Textarea",
+      "tier": "primitives",
+      "subpath": "./Textarea",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 247,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/TimePicker",
+      "tier": "core",
+      "subpath": "./TimePicker",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "libphonenumber-js": {
+          "modules": 1,
+          "example": "libphonenumber-js"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 291,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ToggleButton",
+      "tier": "primitives",
+      "subpath": "./ToggleButton",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 85,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/ToggleButtonGroup",
+      "tier": "core",
+      "subpath": "./ToggleButtonGroup",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 88,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/TogglerWithText",
+      "tier": "primitives",
+      "subpath": "./TogglerWithText",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 1,
+          "example": "src/services/translation.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        }
+      },
+      "lazy": {},
+      "eagerChunks": 75,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Toolbar",
+      "tier": "primitives",
+      "subpath": "./Toolbar",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 8,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/Tooltip",
+      "tier": "primitives",
+      "subpath": "./Tooltip",
+      "status": "ok",
+      "eager": {},
+      "lazy": {},
+      "eagerChunks": 16,
+      "lazyChunks": 0
+    },
+    {
+      "entry": "core/TreeView",
+      "tier": "primitives",
+      "subpath": "./TreeView",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 76,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/TrendIndicator",
+      "tier": "primitives",
+      "subpath": "./TrendIndicator",
+      "status": "ok",
+      "eager": {
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 73,
+      "lazyChunks": 1021
+    },
+    {
+      "entry": "core/VideoPlayer",
+      "tier": "core",
+      "subpath": "./VideoPlayer",
+      "status": "ok",
+      "eager": {
+        "helpers/sanitize-html": {
+          "modules": 1,
+          "example": "src/helpers/sanitize-html.tsx"
+        },
+        "@react-spring/*": {
+          "modules": 5,
+          "example": "@react-spring/animated"
+        },
+        "services/*.service": {
+          "modules": 3,
+          "example": "src/services/device.service.ts"
+        },
+        "stores/window.store": {
+          "modules": 1,
+          "example": "src/stores/window.store.ts"
+        },
+        "helpers/translation-helper": {
+          "modules": 1,
+          "example": "src/helpers/translation-helper.ts"
+        },
+        "rxjs": {
+          "modules": 1,
+          "example": "rxjs"
+        }
+      },
+      "lazy": {
+        "custom-hooks/use-dynamic-import/assets/**": {
+          "modules": 1021,
+          "example": "src/custom-hooks/use-dynamic-import/assets/Icon-slide-h.svg"
+        }
+      },
+      "eagerChunks": 302,
+      "lazyChunks": 1021
+    }
+  ]
+}
