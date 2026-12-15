@@ -1,6 +1,6 @@
 {
   "tool": "css-stats",
-  "measured": "2026-12-15T02:53:55.308Z",
+  "measured": "2026-12-15T09:21:07.798Z",
   "archive": {
     "file": "/Users/radu/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz",
     "bytes": 5966614,
@@ -18,6 +18,17 @@
     "anchorAttributes": "[data-slot*], [data-vg-*]",
     "moduleMapPattern": "/\\.module\\.(s?css|sass|less)\\d*\\.js$/"
   },
+  "toolFingerprint": {
+    "sha256": "b797c25772ab4607b631c9aaa42e67001e6d087dfef93e7c5de4a3762a97fa88",
+    "files": {
+      "css-stats.mjs": "a07de8bf908911d1677f9cc377357d0bcf75dcb58c2bb295643392f5742b116e",
+      "lib/tool-common.mjs": "ce20679f10662eab68979cd7bad4017f9190233fe9779228286de83a5d9b1ab1"
+    },
+    "packages": {
+      "postcss": "8.5.15"
+    }
+  },
+  "node": "v24.14.1",
   "sheets": [
     {
       "path": "dist-wordpress/vanguard.css",

@@ -1,7 +1,16 @@
 {
   "tool": "package-footprint",
-  "measured": "2026-12-15T03:01:48.936Z",
+  "measured": "2026-12-15T09:55:42.920Z",
   "package": "@rankingcoach/vanguard@5.0.0-rc.1",
+  "toolFingerprint": {
+    "sha256": "a1907e6f8ffb555941dc86d4bb608095476ff5433a0c4c5884cef549409e7795",
+    "files": {
+      "lib/tool-common.mjs": "ce20679f10662eab68979cd7bad4017f9190233fe9779228286de83a5d9b1ab1",
+      "package-footprint.mjs": "6eb945720c40ea09ea72b86513ff050bc115ab98f1689ed22904427f5123064b"
+    },
+    "packages": {}
+  },
+  "node": "v24.14.1",
   "archive": {
     "file": "/Users/radu/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz",
     "bytes": 5966614,
