@@ -45,9 +45,13 @@ no push.
 
 `node agentic-plans/base-library/tools/pack-local.mjs [--ref <git ref>] [--label control|candidate]`
 
-1. Without `--ref`: refuse unless the branch ends in `-radu` and `git status --porcelain` is empty. With `--ref`
-   (used for the control): create a detached worktree of that ref under `~/Projects/vanguard-packs/.work/<sha>`,
-   `pnpm install --frozen-lockfile --ignore-scripts` there.
+1. Control and candidate are both built in a detached worktree of their commit under
+   `~/Projects/vanguard-packs/.work/<sha>` (`pnpm install --frozen-lockfile --ignore-scripts` there), never in the
+   main checkout. With `--ref` the commit is that ref (the control). Without `--ref` it is `HEAD`, and the script
+   refuses unless the branch ends in `-radu`; uncommitted paths are printed with the note that they are not in the
+   archive. (Corrected 2026-12-15: the first version built the candidate in the main checkout and required a clean
+   tree. Lanes work in that checkout in parallel and read its `dist/`, and two sides built the same way in the same
+   kind of directory differ by less.)
 2. Record the commit as `<sha>`, and the Node and pnpm versions. Control and candidate of one loop must be built
    with the same versions; the script refuses to pair archives that were not.
 3. **Build once:** `pnpm run build` (library and WordPress). Nothing after this step may build again.
