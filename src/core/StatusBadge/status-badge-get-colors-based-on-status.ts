@@ -181,14 +181,14 @@ export const getColorsBasedOnStatus = (
         iconName: IconNames.ai,
       };
     case 'ado':
-      // Component-scoped variables declared in _status-badge-ado-colors.scss (12% --ado-base fill, --ado-text label).
+      // Component-scoped variables declared in _status-badge-ado-colors.scss (12% --agent-base fill, --agent-text label).
       // They have no -rgb sibling, so the glow names its token explicitly.
       return {
-        reverseColor: '--ado-base',
-        iconColor: '--ado-base',
+        reverseColor: '--agent-base',
+        iconColor: '--agent-base',
         textColor: '--status-badge-ado-text-color',
         bgColor: '--status-badge-ado-background-color',
-        glowColor: '--ado-base-rgb',
+        glowColor: '--agent-base-rgb',
         iconName: IconNames.ado,
       };
   }
