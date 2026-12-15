@@ -44,6 +44,8 @@
  * • .blurred                - Backdrop blur on the ::before layer (muted buttons)
  * • .inverted               - Colour set for dark surfaces: white fill, plus-lighter blend (muted buttons);
  *                              solid white fill, Ado base-colour text (primary & shimmer buttons)
+ * • .accent                 - Solid agent-accent fill, accent text, for dark petrol surfaces (primary & shimmer
+ *                              buttons); replaces .inverted when both are asked for
  * • .on-dark                - The other text colour: swaps text/icon/focus ring only (muted buttons)
  * • .text-color-{name}      - Default button label/icon colour from $default-text-colors (textColor prop)
  * • [aria-pressed="true"]   - Pressed toggle, keeps the hover layer shown (muted buttons)
@@ -255,6 +257,10 @@
      &.inverted {
        @include filledInverted(primary);
      }
+
+     &.accent {
+       @include filledAccent(primary);
+     }
    }
  
    &.button-secondary {
@@ -280,6 +286,10 @@
 
      &.inverted {
        @include filledInverted(shimmer);
+     }
+
+     &.accent {
+       @include filledAccent(shimmer);
      }
    }
  

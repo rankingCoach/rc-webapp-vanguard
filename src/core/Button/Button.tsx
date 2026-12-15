@@ -153,9 +153,16 @@ type BaseButtonProps = CommonButtonProps & {
    * Only for `primary` (the default type) and `shimmer`; ignored on `default` and `secondary`.
    * For dark or coloured surfaces (e.g. the recommended card): a white fill with the text and icon in Ado's base
    * colour (`--agent-base`), tinted 12% toward that colour on hover, and a white focus ring.
-   * Shimmer keeps its sweep, as a faint band of the same tint.
+   * Shimmer keeps its sweep, as a faint band of the same tint. Ignored when `accent` applies.
    */
   inverted?: boolean;
+  /**
+   * Only for `primary` (the default type) and `shimmer`; ignored on `default` and `secondary`.
+   * For the main action on a dark petrol surface only (design language GST-33), never on white: a solid agent-accent
+   * fill (`--agent-accent`) with the accent text colour (`--agent-accent-text`), lightened on hover, and a white
+   * focus ring. Shimmer keeps its sweep, as a light band of the accent. Takes precedence over `inverted`.
+   */
+  accent?: boolean;
   /**
    * Default type only (ignored by the other types): colours the label and icon, rest and hover, from a fixed set.
    * The fill, focus ring and disabled state stay the default button's. Takes precedence over the deprecated
@@ -191,6 +198,8 @@ export type MutedButtonProps = CommonButtonProps & {
   onDark?: boolean;
   /** Toggle state: renders `aria-pressed` and keeps the hover layer shown while `true`. */
   pressed?: boolean;
+  /** Ignored on muted: the accent fill is for `primary` and `shimmer` only. */
+  accent?: boolean;
 };
 
 export type ButtonProps = BaseButtonProps | MutedButtonProps;
@@ -244,16 +253,22 @@ export const Button = (inProps: ButtonProps) => {
 
   let { icon, iconPosition = 'left', rounded = false, iconColor, targetRef, iconHoverColor } = props;
 
-  // Extract the variant-only props: blurred, onDark & pressed are muted-only, inverted is muted, primary & shimmer
+  // Extract the variant-only props: blurred, onDark & pressed are muted-only, inverted is muted, primary & shimmer,
+  // accent is primary & shimmer
   const blurred = 'blurred' in props ? props.blurred : false;
   const inverted = 'inverted' in props ? props.inverted : false;
+  const accent = 'accent' in props ? props.accent : false;
   const onDark = 'onDark' in props ? props.onDark : false;
   const pressed = 'pressed' in props ? props.pressed : undefined;
   const isMuted = type === ButtonTypes.muted;
-  const isFilledInverted = !!inverted && (type === ButtonTypes.primary || type === ButtonTypes.shimmer);
+  const isAccent = !!accent && (type === ButtonTypes.primary || type === ButtonTypes.shimmer);
+  // accent takes precedence over inverted
+  const isFilledInverted = !!inverted && !isAccent && (type === ButtonTypes.primary || type === ButtonTypes.shimmer);
   const hasInvertedClass = isFilledInverted || (isMuted && !!inverted);
+  // A solid fill for dark surfaces (inverted or accent primary / shimmer)
+  const isSolidOnDark = isFilledInverted || isAccent;
   // These colours live in CSS, the icon follows the text colour
-  const iconFollowsText = isMuted || isFilledInverted;
+  const iconFollowsText = isMuted || isSolidOnDark;
   const textColor = type === ButtonTypes.default && 'textColor' in props ? props.textColor : undefined;
 
   // Maintain support for iconLeft & iconRight props, but only use icon internally;
@@ -295,7 +310,7 @@ export const Button = (inProps: ButtonProps) => {
   if (!iconColor) {
     if (color) {
       iconColor = color;
-    } else if (isFilledInverted) {
+    } else if (isSolidOnDark) {
       iconColor = 'currentColor';
     } else {
       switch (type) {
@@ -322,7 +337,7 @@ export const Button = (inProps: ButtonProps) => {
   if (!iconHoverColor) {
     if (hoverColor) {
       iconHoverColor = hoverColor;
-    } else if (isFilledInverted) {
+    } else if (isSolidOnDark) {
       iconHoverColor = 'currentColor';
     } else {
       switch (type) {
@@ -343,7 +358,7 @@ export const Button = (inProps: ButtonProps) => {
           break;
       }
     }
-  } else if (isFilledInverted) {
+  } else if (isSolidOnDark) {
     iconHoverColor = 'currentColor';
   } else {
     switch (type) {
@@ -540,6 +555,7 @@ export const Button = (inProps: ButtonProps) => {
           textWrap === 'wrap' ? styles.buttonTextWrap : '',
           blurred ? styles.blurred : '',
           hasInvertedClass ? styles.inverted : '',
+          isAccent ? styles.accent : '',
           isMuted && onDark ? styles.onDark : '',
           textColor ? TEXT_COLOR_CLASSES[textColor] : '',
         )}

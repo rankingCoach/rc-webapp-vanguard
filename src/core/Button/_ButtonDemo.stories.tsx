@@ -79,6 +79,30 @@ export const ButtonDemoMutedInvertedOnDark: ButtonStory = {
   ),
 };
 
+export const ButtonDemoAccent: ButtonStory = {
+  args: {
+    type: ButtonTypes.primary,
+    accent: true,
+  },
+  render: (args) => (
+    <Surface surface="teal" showCaption={false} style={{ padding: "24px" }}>
+      <ButtonsDemoRendering {...args} />
+    </Surface>
+  ),
+};
+
+export const ButtonDemoShimmerAccent: ButtonStory = {
+  args: {
+    type: ButtonTypes.shimmer,
+    accent: true,
+  },
+  render: (args) => (
+    <Surface surface="teal" showCaption={false} style={{ padding: "24px" }}>
+      <ButtonsDemoRendering {...args} />
+    </Surface>
+  ),
+};
+
 export const ButtonDemoShimmer: ButtonStory = {
   args: {
     type: ButtonTypes.shimmer,
