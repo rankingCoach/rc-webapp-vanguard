@@ -28,7 +28,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | Stylesheet and package baseline | done 2026-12-14 | 00 §1 and §3 |
 | Install footprint baseline | done 2026-12-14 | 167.0 MB; 00 §3 |
 | Storybook tests, all | done 2026-12-14 | 2,970 tests; 2,968 pass in the full run, 2 pass alone; `baseline/storybook-2b683654.json` |
-| `spec`, `scripts`, `codemods`, `knob-sweep` projects | not started | |
+| `spec`, `scripts`, `codemods`, `knob-sweep` projects | done 2026-12-15 | `spec` 8,073 tests in 809 files, 8,071 pass; `scripts` 408 in 45, 407 pass; `codemods` 314 in 10, all pass; `knob-sweep` 50 in 1, all pass. The 3 failures come from this machine, not from the code: two locale specs expect `1.3K` and Node 24 (CLDR 48) gives `1.3k` (they pass under Node 22); the WordPress packed-declarations check needs install scripts and `~/.npmrc` sets `ignore-scripts=true` (it passes with `npm_config_ignore_scripts=false`). `baseline/vitest-2b683654.json` |
 | Tier manifest `src/tiers.json`, reviewed | not started | |
 | `tools/pack-local.mjs`, first control archive, BL-G2 on it | not started | |
 | Release-style build equals published `…release-5-0.2814` | not started | |
@@ -120,6 +120,7 @@ setup hook and navigation steps (02 §4).
 
 ## Log
 
+- 2026-12-15: every heavy run (build, test suite, install, capture sweep) of every lane goes through `tools/with-heavy-lock.sh`; the record of runs is `~/Projects/vanguard-packs/heavy-log.tsv`.
 - 2026-12-15, 04:20: scheduled run started. The six inbox items were answered; answers applied to README §3 and §8
   and to the sign-off table above. `origin/release/5.0` is still `2b683654`: no merge needed, the control is
   `2b683654`.
