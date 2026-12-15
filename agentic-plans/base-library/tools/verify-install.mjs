@@ -7,9 +7,16 @@
 //   node agentic-plans/base-library/tools/verify-install.mjs --help
 //
 // Checks (all must pass):
-//   lockfile     the lockfile's integrity string for @rankingcoach/vanguard equals manifest.archive.integrity and its
-//                resolved/tarball names the archive file. The lockfile is --lock, else the nearest package-lock.json
-//                or pnpm-lock.yaml above the installed directory (the path as given, symlinks not followed).
+//   archive      the archive the manifest names exists, with the recorded sha256 and npm integrity string
+//   inventory    files.json (manifest.archive.filesManifest) has the recorded sha256, belongs to this archive and this
+//                commit, and lists the recorded number of files (review m0-part1 finding 3: a stale inventory beside a
+//                new manifest must not vouch for an old install)
+//   lockfile     the lockfile entry of exactly this installed package: npm `packages["<path of the installed dir>"]`;
+//                pnpm: the importer of the project that contains the installed dir, its @rankingcoach/vanguard
+//                version, and the `packages` record that version selects. Its integrity equals
+//                manifest.archive.integrity and its resolved/tarball, resolved against the lockfile's directory, is
+//                the archive file itself. The lockfile is --lock, else the nearest package-lock.json or
+//                pnpm-lock.yaml above the installed directory (the path as given, symlinks not followed).
 //   package.json name and version equal the manifest's.
 //   stylesheets  every shipped stylesheet of the manifest exists and has the recorded sha256.
 //   files        (unless --stylesheets-only) every file of files.json beside the manifest exists with the recorded
@@ -17,8 +24,9 @@
 //                mode) shows up here as missing files; install with --ignore-scripts.
 // Exit 0 pass, 1 fail, 2 usage.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseAllDocuments } from 'yaml';
 
 const USAGE = 'usage: verify-install.mjs <installed package dir> <manifest.json> [--lock <lockfile>] [--stylesheets-only] [--out <file.json>]';
 const argv = process.argv.slice(2);
@@ -33,6 +41,39 @@ const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 const checks = [];
 const check = (name, ok, detail) => checks.push({ check: name, result: ok ? 'pass' : 'FAIL', detail });
+const real = (p) => { try { return realpathSync(p); } catch { return path.resolve(p); } };
+const PKG = '@rankingcoach/vanguard';
+
+// ---------------------------------------------------------------- archive and inventory, before any file is compared
+const archive = manifest.archive ?? {};
+let files = null;
+if (!archive.path || !existsSync(archive.path)) check('archive', false, `${archive.path ?? '(no archive in the manifest)'} not found`);
+else {
+  const buf = readFileSync(archive.path);
+  const got = sha256(buf);
+  const integ = `sha512-${createHash('sha512').update(buf).digest('base64')}`;
+  check('archive', got === archive.sha256 && integ === archive.integrity, `${archive.path} sha256 ${got}${got === archive.sha256 ? '' : ` (manifest ${archive.sha256})`}${integ === archive.integrity ? '' : `; integrity ${integ} (manifest ${archive.integrity})`}`);
+}
+{
+  const fm = archive.filesManifest;
+  if (!fm?.path || !fm.sha256 || !Number.isInteger(fm.count)) check('inventory', false, 'the manifest records no files.json path, digest and count');
+  else if (!existsSync(fm.path)) check('inventory', false, `${fm.path} not found`);
+  else {
+    const raw = readFileSync(fm.path);
+    const doc = JSON.parse(raw.toString('utf8'));
+    const n = Object.keys(doc.files ?? {}).length;
+    const problems = [];
+    if (sha256(raw) !== fm.sha256) problems.push(`digest ${sha256(raw)}, manifest ${fm.sha256}`);
+    if (doc.archiveSha256 !== archive.sha256) problems.push(`belongs to archive ${doc.archiveSha256}, manifest ${archive.sha256}`);
+    if (doc.sha !== manifest.sha) problems.push(`belongs to commit ${doc.sha}, manifest ${manifest.sha}`);
+    if (n !== fm.count) problems.push(`${n} files, manifest ${fm.count}`);
+    check('inventory', !problems.length, `${fm.path}: ${problems.length ? problems.join('; ') : `${n} files, digest and archive match`}`);
+    if (!problems.length) files = doc.files;
+  }
+}
+/** A file: specifier or a resolved/tarball string, resolved against the lockfile's directory. */
+const fileTarget = (lockDir, spec) => (typeof spec === 'string' && spec.startsWith('file:') ? real(path.resolve(lockDir, spec.slice(5))) : null);
+const archiveReal = archive.path ? real(archive.path) : null;
 
 // ---------------------------------------------------------------- lockfile
 function findLock(start) {
@@ -45,27 +86,46 @@ function findLock(start) {
   }
 }
 const lockFile = flag('--lock') ?? findLock(path.dirname(path.resolve(pkgDir)));
-const want = manifest.archive.integrity;
-const archiveName = manifest.archive.file;
+const want = archive.integrity;
 if (!lockFile) check('lockfile', false, 'no package-lock.json or pnpm-lock.yaml found above the installed directory');
 else if (lockFile.endsWith('.json')) {
+  const lockDir = path.dirname(path.resolve(lockFile));
   const lock = JSON.parse(readFileSync(lockFile, 'utf8'));
-  const rel = path.relative(path.dirname(lockFile), path.resolve(pkgDir)).split(path.sep).join('/');
-  const entry = lock.packages?.[rel] ?? lock.packages?.['node_modules/@rankingcoach/vanguard'];
-  if (!entry) check('lockfile', false, `${lockFile}: no entry ${rel}`);
+  const rel = path.relative(lockDir, path.resolve(pkgDir)).split(path.sep).join('/');
+  const entry = lock.packages?.[rel];
+  if (!entry) check('lockfile', false, `${lockFile}: no entry "${rel}" (the installed directory)`);
   else {
     check('lockfile integrity', entry.integrity === want, `${lockFile} [${rel}] integrity ${entry.integrity ?? '(none)'}; manifest ${want}`);
-    check('lockfile resolved', typeof entry.resolved === 'string' && entry.resolved.endsWith(archiveName), `resolved ${entry.resolved}`);
+    const target = fileTarget(lockDir, entry.resolved);
+    check('lockfile resolved', target !== null && target === archiveReal, `resolved ${entry.resolved ?? '(none)'} -> ${target ?? '(not a file: path)'}; archive ${archiveReal}`);
   }
 } else {
-  // pnpm: the packages entry of @rankingcoach/vanguard carries `resolution: {integrity: …, tarball: file:…}`.
-  const text = readFileSync(lockFile, 'utf8');
-  const found = [...text.matchAll(/^ {2}(?:'(@rankingcoach\/vanguard@[^']+)'|(@rankingcoach\/vanguard@\S+)):\n((?: {4}.*\n?)+)/gm)]
-    .map((m) => ({ key: m[1] ?? m[2], integrity: m[3].match(/integrity: ([^,}\s]+)/)?.[1], tarball: m[3].match(/tarball: ([^,}\s]+)/)?.[1] }))
-    .filter((f) => f.integrity);
-  const hit = found.find((f) => f.integrity === want);
-  check('lockfile integrity', Boolean(hit), `${lockFile}: ${found.length ? found.map((f) => `${f.key} integrity ${f.integrity}`).join('; ') : 'no @rankingcoach/vanguard entry'}; manifest ${want}`);
-  check('lockfile resolved', Boolean(hit && (hit.tarball ?? hit.key).endsWith(archiveName)), `tarball ${hit?.tarball ?? hit?.key ?? '(none)'}`);
+  // pnpm: the importer of the project that holds the installed directory selects one packages record.
+  const lockDir = path.dirname(path.resolve(lockFile));
+  const project = path.resolve(pkgDir, ...PKG.split('/').map(() => '..'), '..');
+  const importerKey = path.relative(lockDir, project).split(path.sep).join('/') || '.';
+  let docs = [];
+  try { docs = parseAllDocuments(readFileSync(lockFile, 'utf8')).map((d) => { if (d.errors?.length) throw d.errors[0]; return d.toJSON(); }).filter(Boolean); } catch (e) { check('lockfile', false, `${lockFile}: not readable YAML (${e.message})`); }
+  let selected = null;
+  for (const d of docs) {
+    const imp = d.importers?.[importerKey];
+    for (const depType of ['dependencies', 'devDependencies', 'optionalDependencies']) {
+      const dep = imp?.[depType]?.[PKG];
+      if (dep) selected = { doc: d, depType, version: typeof dep === 'string' ? dep : dep.version, specifier: dep.specifier };
+    }
+  }
+  if (docs.length && !selected) check('lockfile', false, `${lockFile}: importer "${importerKey}" has no ${PKG} dependency`);
+  else if (selected) {
+    const base = String(selected.version).replace(/\(.*$/, ''); // peer suffix
+    const key = `${PKG}@${base}`;
+    const rec = selected.doc.packages?.[key];
+    if (!rec) check('lockfile', false, `${lockFile}: importer "${importerKey}" selects ${key}, which has no packages record`);
+    else {
+      check('lockfile integrity', rec.resolution?.integrity === want, `${lockFile} importer "${importerKey}" -> ${key}: integrity ${rec.resolution?.integrity ?? '(none)'}; manifest ${want}`);
+      const target = fileTarget(lockDir, rec.resolution?.tarball ?? base);
+      check('lockfile resolved', target !== null && target === archiveReal, `tarball ${rec.resolution?.tarball ?? base} -> ${target ?? '(not a file: path)'}; archive ${archiveReal}`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- package.json
@@ -82,10 +142,8 @@ for (const [rel, s] of Object.entries(manifest.stylesheets ?? {})) {
 
 // ---------------------------------------------------------------- every file
 if (!argv.includes('--stylesheets-only')) {
-  const filesJson = manifest.archive.filesManifest?.path ?? path.join(path.dirname(manifestFile), 'files.json');
-  if (!existsSync(filesJson)) check('files', false, `${filesJson} not found`);
+  if (!files) check('files', false, 'not compared: the inventory is not usable (see "inventory")');
   else {
-    const { files } = JSON.parse(readFileSync(filesJson, 'utf8'));
     const walk = (dir, base, out) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
         const p = path.join(dir, e.name);
