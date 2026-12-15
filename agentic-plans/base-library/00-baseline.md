@@ -15,7 +15,7 @@ These numbers are the "before". A later value is compared with the last recorded
 | JS files in `dist` | 3,507 (12,471,438 B) |
 | of which asset modules (`*.svg.js`, `*.png.js`, `*.gif.js`, each a `data:` URI) | 1,007 |
 | Declaration files | 1,597 (1,830,608 B) |
-| `dist/vanguard.css` | 1,062,581 B, gzip 159,369 B |
+| `dist/vanguard.css` | 1,062,581 B, gzip 159,369 B (Apple `gzip -9 -n`); 159,342 B with Node zlib level 9, the method the tools use |
 | `"use client"` directives in `dist` | 0 |
 
 Stylesheet content: 8 `@layer` statements (token defaults only), 611 `!important`, 2,073 `.Mui*` selector tokens,
@@ -77,10 +77,16 @@ and the input validators (phone metadata).
 
 Install into an empty project (`npm install --ignore-scripts`, npm 11):
 
+Units, corrected 2026-12-15: the "MB" in this table are `du -sk` kibibytes divided by 1,000 (disk use on this
+file system), so 167.0 MB is 167,044 KiB on disk. As the sum of file sizes, which is what `package-footprint.mjs`
+gates, the same install is 101,164,907 B (101.2 MB). The control archive packed by `pack-local.mjs` is
+5,966,614 B (the first record, packed from the main checkout, was 5,966,636 B: its `dist/index-apiKeys.js` is 4 B
+larger because of a git-ignored `.env`, plan 01 "Current state").
+
 | Item | `node_modules` |
 |---|---|
 | `react` + `react-dom` only | 7.6 MB |
-| plus `@rankingcoach/vanguard` | **167.0 MB**, 25 top-level packages, 23 added |
+| plus `@rankingcoach/vanguard` | **167.0 MB**, 26 top-level packages (react, react-dom, scheduler and the 23 added; the first record said 25) |
 | `lucide-react` (inlined into `dist`; only `src/common` uses it) | 49.4 MB |
 | `@rankingcoach/vanguard` itself | 38.4 MB |
 | `date-fns` (inlined into `dist`) | 24.6 MB |

@@ -32,7 +32,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 339 folders: 2 engine, 63 primitives, 55 core in `src/core` (40 composites, 15 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
 | `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
 | Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
-| `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | in progress | Committed: `closure-check`, `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe). In work: `css-stats`, `package-footprint`, `vite-probe` (size lane), `dup-check`, `bundle-diff` (rc-webapp build lane) |
+| `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | in progress | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive (all 15 cases equal the recorded baseline). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe). In work: `dup-check`, `bundle-diff` (rc-webapp build lane) |
 | `perf` project and baseline | not started | |
 | Vanguard pixel sweep of the control (twice) | not started | |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
@@ -117,6 +117,16 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   00 §1, 05 "Current state".
 - `build:analyze` promises a file nothing writes; `skills/vanguard/SKILL.md` and the `llms.txt` header describe
   import paths that no longer exist: 07 "Current state".
+- `react-is` is imported by two shipped files (`dist/index-prop-types.js`, `dist/index-factoryWithTypeCheckers.js`:
+  prop-types inlined into `dist`) and is not declared by the package. A consumer that does not have it by chance
+  fails to resolve it; the probes install `react-is@16.13.1` themselves (`tools/probe-cases.mjs`).
+- The `moduleGraph` plugin writes chunk names before `deterministicChunkNumbering` renames them: 430 of 3,235 names
+  in `.vg-build/module-graph.dist.json` are not the shipped file names. A gate that attributes code to a shipped
+  chunk by name from that graph may attribute it to the wrong file (02 "Current state").
+- Production code imports from outside the product roots: `core/AnimatedConditional` imports
+  `src/test-utils/timings.ts`, `core/DateRangePicker` imports `src/app-loaders/load-component/moment.config.ts`,
+  and `core/SvgImage` calls `require` with a non-literal path (`tiers-review.md` §6).
+- The main checkout's `storybook-static/` is a build of September 2025 (Storybook 9.1.3, 400 stories).
 
 ## Reviews
 

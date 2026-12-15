@@ -99,10 +99,12 @@ baseline and only shrinks.
 
 ## 3. Stylesheets, package, duplicates (BL-G3, BL-G8)
 
-- **Stylesheets.** `css-stats.mjs` on every shipped sheet. Baseline for `style.css`: 1,062,581 B, gzip 159,369 B,
+- **Stylesheets.** `css-stats.mjs` on every shipped sheet. Baseline for `style.css`: 1,062,581 B, gzip 159,342 B
+  (Node zlib level 9; Apple `gzip -9 -n` gives the 159,369 B first recorded), 1,863 selectors without a Vanguard anchor,
   611 `!important`, 2,073 `.Mui*` tokens, 2 class tokens defined by two modules. Budgets for the sheets plan 05 adds
   are set from their first measurement.
-- **Package.** Baseline: archive 5,966,636 B, 6,172 files, 167.0 MB installed. Plan 03 §7A does not change what is
+- **Package.** Baseline (control archive): 5,966,614 B, 6,172 files, 167,044 KiB on disk after install (101.2 MB as
+  the sum of file sizes, which is what the tool gates). Plan 03 §7A does not change what is
   installed. The target of ≤ 95 MB installed and ≤ 32 MB for the package itself belongs to plan 03 §7B.
 - **Duplicates.** `dup-check.mjs` reads the consumer's build output (Rollup's module list for rc-webapp, Next's
   analyzer output for Dineful), not only its lockfile, and reports every package whose modules come from more than
