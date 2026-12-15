@@ -30,14 +30,65 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | Storybook tests, all | done 2026-12-14 | 2,970 tests; 2,968 pass in the full run, 2 pass alone; `baseline/storybook-2b683654.json` |
 | `spec`, `scripts`, `codemods`, `knob-sweep` projects | done 2026-12-15 | `spec` 8,073 tests in 809 files, 8,071 pass; `scripts` 408 in 45, 407 pass; `codemods` 314 in 10, all pass; `knob-sweep` 50 in 1, all pass. The 3 failures come from this machine, not from the code: two locale specs expect `1.3K` and Node 24 (CLDR 48) gives `1.3k` (they pass under Node 22); the WordPress packed-declarations check needs install scripts and `~/.npmrc` sets `ignore-scripts=true` (it passes with `npm_config_ignore_scripts=false`). `baseline/vitest-2b683654.json` |
 | Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 339 folders: 2 engine, 63 primitives, 55 core in `src/core` (40 composites, 15 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
-| `tools/pack-local.mjs`, first control archive, BL-G2 on it | not started | |
-| Release-style build equals published `…release-5-0.2814` | not started | |
-| `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | not started | |
+| `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
+| Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
+| `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | in progress | Committed: `closure-check`, `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe). In work: `css-stats`, `package-footprint`, `vite-probe` (size lane), `dup-check`, `bundle-diff` (rc-webapp build lane) |
 | `perf` project and baseline | not started | |
 | Vanguard pixel sweep of the control (twice) | not started | |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
 | rc-webapp: rest of side R0, harness, side C0, zero-difference install | not started | rc-webapp plan |
-| Dineful skeleton install | not started | Dineful plan |
+| Dineful skeleton install | in progress | Plan 00 (boundary check, 38 self-test cases) and the control build C0 are done and committed (Dineful `5cb547eb7`); the tarball install and the skeleton route are in work. Dineful plan set, `PROGRESS.md` |
+
+## M0: is a local build the published build? (plan 01 §2, commit 2b683654, measured 2026-12-15)
+
+Evidence: `~/Projects/vanguard-packs/2b683654/release-comparison/` (script `release-style.sh`, comparer
+`compare-archives.mjs`, logs, the three archives); control archive and manifest in `~/Projects/vanguard-packs/2b683654/`.
+
+| Archive | How it was made | sha256 | Bytes | Unpacked | Files |
+|---|---|---|---|---|---|
+| published `5.0.0-rc.1-release-5-0.2814` | `npm pack` from npm.rankingcoach.com; integrity `sha512-/4WNkXOE…Z1vAog==`, the same string rc-webapp's `html/react/package-lock.json` records | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| release-style build 1 | detached worktree, Node 22.20.0, pnpm 11.5.1, `pnpm install --frozen-lockfile --ignore-scripts`, `npm version 5.0.0-rc.1-release-5-0.2814 --no-git-tag-version`, then `npx npm@11.6.2 pack --ignore-scripts=false` (its `prepare` runs `pnpm run build`, as `npm publish` does on CI) | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| release-style build 2 | the same again in the same worktree, after deleting `dist`, `dist-wordpress`, `.vg-build` | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| local control (`pack-local.mjs --ref origin/release/5.0 --label control`) | detached worktree, Node 24.14.1, pnpm 11.5.1, npm 11.11.0, version unchanged, `pnpm run build`, `npm pack --ignore-scripts` | `fa47e492…5e771726` | 5,966,614 | 19,722,856 | 6,172 |
+
+Full hashes: published and release-style `e951ae5abbf34541b707dff644d8cdea40eec91cd01246da767eb394132a985b`;
+control `fa47e49259ac4f7e7224c46c0c497d1f125b4c16297bab9fd45ff85b5e771726`.
+
+**Release-style vs published: identical.** The whole `.tgz` has the same sha256 (so every file, the file list and even
+the gzip stream are equal), although the release ran on ubuntu-latest x64 and this build on macOS arm64.
+
+**Local control vs published: one file.** Same 6,172 paths. The only differing file is `package.json`
+(61,587 → 61,570 B), and the difference is the version string only (`compare-archives.mjs --version-a
+5.0.0-rc.1-release-5-0.2814 --version-b 5.0.0-rc.1`: "version-only"). Every file under `dist/` and `dist-wordpress/`,
+including both `vanguard.css`, is byte-identical between Node 24 and Node 22. The version string occurs in no shipped
+file except `package.json`: `vite.config.lib.ts:207` defines `__APP_VERSION__`, but nothing in `src/` uses it.
+**This is the known, accepted difference between "local" and "published": `package.json` `version`, nothing else.**
+
+**Reproducibility.** Four builds of 2b683654 were compared: release-style 1 and 2 (identical archives), the control,
+and the build in the main checkout of 2026-12-14 that `00-baseline.md` measured. Their `dist/` and `dist-wordpress/`
+are identical except one file: `dist/index-apiKeys.js` of the main-checkout build (69 B instead of 65 B). That
+checkout has an untracked, gitignored `.env` with an empty `VITE_GOOGLE_MAPS_API_KEY`. The build therefore compiles
+`googleMapsApiKey: ""` there and `googleMapsApiKey: void 0` in a fresh worktree (and on CI). That accounts for the
++4 B in the baseline's `dist` total and the 22 B difference in archive size. `dist/index-Parser2.js` (known issue
+1.7) was identical in all four builds: the residual non-determinism was not reproduced here.
+The build metadata is *not* reproducible: `.vg-build/module-graph.dist.json` (not shipped) differs between
+release-style builds 1 and 2 in 46 of 3,235 entries. This is because the `moduleGraph` plugin writes chunk names
+before `deterministicChunkNumbering` re-numbers same-name groups. In one build, 430 dist chunk names in the graph
+differ from the shipped names. `pack-local.mjs` re-applies the numbering rule when it writes `inlined-modules.json`.
+After that, both builds agree on all 3,235 chunk names and modules.
+
+**Absolute paths.** No shipped file of the control archive contains the worktree path, the repository path or
+`/Users/radu` (`manifest.json` → `absolutePathHits`, all empty). The published archive contains no `/Users/`,
+`/home/runner`, `vanguard-packs` or `.work/` string.
+
+**Consequences.**
+- A local archive of a commit equals the published package of that commit except for `package.json` `version`.
+  Comparisons between control and candidate need no normalisation beyond that.
+- Build inputs outside git change shipped bytes: `.env` (at least `VITE_GOOGLE_MAPS_API_KEY`) and, per the build
+  stamp, `.vanguardrc`. Building in a fresh worktree (as `pack-local.mjs` does) avoids both. A build in the main
+  checkout is not comparable with a worktree build.
+- Plan 01 "Current state" needs a correction: the version is defined but not compiled into any shipped file. Also,
+  Node 22 vs 24 makes no byte difference in the package; it matters only for the tests (two CLDR specs, see BL-G2).
 
 ## Sign-offs (README §8)
 
