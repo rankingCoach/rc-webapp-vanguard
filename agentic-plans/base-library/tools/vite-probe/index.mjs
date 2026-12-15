@@ -4,6 +4,7 @@ const USAGE = `
 Usage:
   node agentic-plans/base-library/tools/vite-probe/index.mjs --archive <package.tgz> --out <result.json>
        [--check <baseline.json>] [--work <scratch dir>] [--vite <version>]
+  node agentic-plans/base-library/tools/vite-probe/index.mjs --from <result.json> --check <baseline.json>
 
 HEAVY (installs into a scratch project, then runs one Vite production build per case): run it through
 tools/with-heavy-lock.sh. An existing install of the same archive and recipe in the same --work is reused.
@@ -20,23 +21,63 @@ Per case:
   lazy       chunks reachable from the eager set only through import(); their count and raw bytes
   css        CSS assets the eager chunks import (Vite's importedCss), raw bytes
 
---check fails (exit 1) when a case's eager gzip bytes or lazy raw bytes are more than 1 % above the baseline,
-or it has more lazy chunks than the baseline, or a baseline case is missing.
+Cases: probe-cases.mjs, the fixed groups plus one case per primitives/core folder of src/tiers.json that has a
+public subpath (imported as a namespace through it).
+
+--check fails (exit 1) when a case's eager gzip bytes or lazy raw bytes (integers) are more than 1 % above the
+baseline, or it has more lazy chunks than the baseline, or a case exists on one side only. --from checks an existing
+result without measuring. A baseline of another tool, an empty one, one with failed cases, or --out naming the
+baseline: exit 2 (the baseline is read before anything is written). A case that fails to build: the result is
+written with \`errors\` and the exit status is 1.
 `;
 import { gzipSync } from 'node:zlib';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PKG, cases, caseDirName, consumerSteps, external } from '../probe-cases.mjs';
-import { archiveInfo, compareMetrics, installArchive, kb, parseArgs, readTarGz, reportCheck, usageExit, workDir, writeJson } from '../lib/tool-common.mjs';
+import { PKG, buildCases, caseDirName, consumerSteps, external, probeResultProblems } from '../probe-cases.mjs';
+import {
+  archiveInfo, checkRecord, compareMetrics, guardPaths, installArchive, inventoryRows, kb, parseArgs, readEvidence, readTarGz,
+  refuse, reportCheck, selfFingerprint, usageExit, workDir, writeJson,
+} from '../lib/tool-common.mjs';
 
+const TOOL = 'vite-probe';
 let opts;
-try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work', '--vite']); } catch (e) { usageExit(USAGE, e.message); }
+try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work', '--vite', '--from']); } catch (e) { usageExit(USAGE, e.message); }
 if (opts.help) usageExit(USAGE);
-if (!opts.archive || !opts.out) usageExit(USAGE, '--archive and --out are required');
+guardPaths(opts);
+if (!opts.from && (!opts.archive || !opts.out)) usageExit(USAGE, '--archive and --out are required');
 const VITE_VERSION = opts.vite || '7.3.8';
 
+// Evidence first: the baseline is read before anything is measured or written.
+const baseline = opts.check ? readEvidence(opts.check, TOOL, 'baseline', probeResultProblems) : null;
+const flat = (cs) => {
+  const m = new Map();
+  for (const c of cs) {
+    m.set(`${c.case} | eager gzip bytes`, c.eagerGzipBytes);
+    m.set(`${c.case} | lazy raw bytes`, c.lazyRawBytes);
+    m.set(`${c.case} | lazy chunks`, c.lazyChunks);
+  }
+  return m;
+};
+function check(rows, caseInventory) {
+  const base = baseline.doc;
+  const worse = inventoryRows(base.cases.map((c) => c.case), rows.map((c) => c.case), 'case');
+  if (base.caseInventory?.tiersSha256 !== caseInventory?.tiersSha256) {
+    worse.push({ metric: 'tier manifest', baseline: base.caseInventory?.tiersSha256?.slice(0, 12) ?? null, current: caseInventory?.tiersSha256?.slice(0, 12) ?? null, change: 'different src/tiers.json', tolerance: 'same' });
+  }
+  worse.push(...compareMetrics(flat(base.cases), flat(rows), (k) => (k.endsWith('lazy chunks') ? { abs: 0 } : { pct: 1 })));
+  return worse;
+}
+if (opts.from) {
+  const cur = readEvidence(opts.from, TOOL, 'result (--from)', probeResultProblems);
+  console.log(`checking ${cur.file} (sha256 ${cur.sha256.slice(0, 12)}, ${cur.doc.cases.length} cases) against ${baseline.file} (${baseline.doc.cases.length} cases)`);
+  reportCheck(check(cur.doc.cases, cur.doc.caseInventory), opts.check);
+  process.exit(0);
+}
+
 const pkgJson = JSON.parse(readTarGz(opts.archive).find((e) => e.path === 'package.json').data.toString('utf8'));
+let cases, caseInventory;
+try { ({ cases, inventory: caseInventory } = buildCases(pkgJson)); } catch (e) { refuse(`cannot build the case list: ${e.message}`); }
 const work = workDir('vite-probe', opts.work);
 const steps = [...consumerSteps(pkgJson), { name: 'bundler', specs: [`vite@${VITE_VERSION}`] }];
 const { dir: consumer, fresh } = installArchive(work, opts.archive, steps);
@@ -60,7 +101,9 @@ const short = (id) => {
 const probeRoot = path.join(consumer, 'probe-vite');
 rmSync(probeRoot, { recursive: true, force: true });
 const rows = [];
-for (const c of cases) {
+const errors = [];
+const t0 = Date.now();
+async function measureCase(c) {
   const dir = path.join(probeRoot, 'cases', caseDirName(c.name));
   mkdirSync(dir, { recursive: true });
   const entry = path.join(dir, 'entry.mjs');
@@ -116,6 +159,13 @@ for (const c of cases) {
   });
   console.log(`built: ${c.name}`);
 }
+for (const c of cases) {
+  try { await measureCase(c); } catch (e) {
+    errors.push({ case: c.name, error: String(e.message ?? e).slice(0, 2000) });
+    console.error(`case failed: ${c.name}: ${String(e.message ?? e).split('\n')[0]}`);
+  }
+}
+const durationS = Math.round((Date.now() - t0) / 1000);
 
 const result = {
   tool: 'vite-probe',
@@ -123,21 +173,21 @@ const result = {
   source: { mode: 'archive', ...archiveInfo(opts.archive), install: consumer },
   package: `${pkgJson.name}@${pkgJson.version}`,
   bundler: `vite ${vitePkg.version}: production, minify esbuild, target es2020, format es; public package specifiers; externals ${external.filter((e) => !e.includes('*')).join(', ')}`,
+  toolFingerprint: selfFingerprint(import.meta.url),
+  node: process.version,
+  durationS,
+  caseInventory,
   cases: rows,
+  errors,
 };
+const worse = baseline && !errors.length ? check(rows, caseInventory) : null;
+if (worse) result.check = checkRecord(baseline, worse);
 writeJson(opts.out, result);
 console.table(rows.map(({ top, warnings, eagerRawBytes, eagerGzipBytes, lazyRawBytes, ...r }) => r));
-
-if (opts.check) {
-  const flat = (cs) => {
-    const m = new Map();
-    for (const c of cs) {
-      m.set(`${c.case} | eager gzip bytes`, c.eagerGzipBytes);
-      m.set(`${c.case} | lazy raw bytes`, c.lazyRawBytes);
-      m.set(`${c.case} | lazy chunks`, c.lazyChunks);
-    }
-    return m;
-  };
-  const base = JSON.parse(readFileSync(opts.check, 'utf8'));
-  reportCheck(compareMetrics(flat(base.cases), flat(rows), (k) => (k.endsWith('lazy chunks') ? { abs: 0 } : { pct: 1 })), opts.check);
+console.log(`${rows.length} of ${cases.length} cases measured in ${durationS} s (${caseInventory.fixed} fixed, ${caseInventory.tier} tier cases; ${caseInventory.withoutSubpath.length} tier folders without a public subpath)`);
+if (errors.length) {
+  console.error(`\nMEASUREMENT INCOMPLETE: ${errors.length} case(s) failed to build:`);
+  for (const e of errors) console.error(`  ${e.case}: ${e.error.split('\n')[0]}`);
+  process.exit(1);
 }
+if (worse) reportCheck(worse, opts.check);
