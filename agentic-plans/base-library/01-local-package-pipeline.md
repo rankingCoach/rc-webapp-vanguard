@@ -16,9 +16,15 @@ no push.
   minutes after pushes to `release/5.0`. For this branch the `release` script (`package.json:43`) would produce
   `5.0.0-rc.1-release-5-0-radu.<count>`. The owner's instruction for now: work locally, push and publish nothing
   (BL-O10).
-- **The version is compiled into the code.** `vite.config.lib.ts:206` defines `__APP_VERSION__` from
-  `npm_package_version`. A local build (`5.0.0-rc.1`) and the published one (`…release-5-0.2814`) therefore differ
-  in bytes even from the same commit. The publish job also uses Node 22; this machine has Node 24.14.1.
+- **The version is not compiled into any shipped file** (corrected 2026-12-15 from the measurement of §2).
+  `vite.config.lib.ts:207` defines `__APP_VERSION__` from `npm_package_version`, but nothing in `src/` uses it. A
+  local build (`5.0.0-rc.1`) and the published one (`…release-5-0.2814`) of the same commit differ in one place: the
+  `version` field of `package.json`. The publish job uses Node 22 and this machine Node 24.14.1; the package bytes
+  are the same under both, the tests are not (see §1 step 5).
+- **Build inputs outside git change shipped bytes.** The main checkout has a git-ignored `.env` with an empty
+  `VITE_GOOGLE_MAPS_API_KEY`: a build there compiles `googleMapsApiKey: ""` into `dist/index-apiKeys.js`, a build in
+  a fresh worktree (and on CI) compiles `void 0`. `.vanguardrc` is read by the build as well. A build in the main
+  checkout is therefore not comparable with a worktree build.
 - **`prepare` runs a full build** (`package.json:63`: three Vite builds) on every `pnpm install` in this repo, on
   `npm pack` and on git installs.
 - **The release gate packs for itself** unless told otherwise:
@@ -37,7 +43,8 @@ no push.
   linker, peers installed automatically; the lockfile records `autoInstallPeers: true`); `pnpm-workspace.yaml` sets
   `allowBuilds` all `false` and an exclusion list for the minimum release age.
 - Known issue 1.7 says the build is not byte-reproducible (`index-Parser2`). `verify:deterministic-build` exists and
-  is opt-in.
+  is opt-in. Measured 2026-12-15: four builds of `2b683654` gave an identical `dist/index-Parser2.js`, and two
+  release-style builds gave archives with the same sha256; the issue did not reproduce.
 
 ## Work
 
@@ -56,7 +63,8 @@ no push.
    with the same versions; the script refuses to pair archives that were not.
 3. **Build once:** `pnpm run build` (library and WordPress). Nothing after this step may build again.
 4. **Pack that build:** `npm pack --ignore-scripts --pack-destination ~/Projects/vanguard-packs/<sha>/`.
-5. **Gate that archive:** `PACKAGE_FIXTURE_TGZ=<archive> sh agentic-plans/mui-upgrade-gates/package.sh` (BL-G2), then
+5. **Gate that archive:** `PACKAGE_FIXTURE_TGZ=<archive> bash agentic-plans/mui-upgrade-gates/package.sh` (BL-G2;
+   the script uses bash features), in the gate environment below, then
    the tools of plan 02 that read an archive (import cost through an installed copy, stylesheet statistics, package
    footprint, entry fixture from M1 on).
 6. Write `manifest.json` beside the archive: sha, ref, label, date, tool versions, archive sha256 and the npm
@@ -66,6 +74,19 @@ no push.
 
 The version inside the archive stays `5.0.0-rc.1`. Archives are told apart by directory and by hash. Nothing in
 `package.json` is edited.
+
+**The gate environment** (measured 2026-12-15; `pack-local.mjs --gate-node ~/.nvm/versions/node/v22.20.0/bin
+--gate-npm-scripts`, recorded in `manifest.gate.env`). BL-G2 is red on this machine's defaults for three reasons
+that have nothing to do with the archive, and `package.sh` stops at its first red step, so nothing after it runs:
+
+| Default on this machine | Effect | In the gate environment |
+|---|---|---|
+| Node 24.14.1 (CLDR 48) | two locale specs expect `1.3K` and get `1.3k` | Node 22.20.0, the publish job's major |
+| corepack's global pnpm 12.16.1 | inside `node_modules` the project's pnpm 11.5.1 is not picked up: `ERR_PNPM_BAD_PM_VERSION` in `_package-exports.spec.ts` | pnpm pinned to `packageManager` |
+| `~/.npmrc` has `ignore-scripts=true` | the package `postinstall` does not run in the WordPress consumer of `_packed-declarations.spec.ts` | `npm_config_ignore_scripts=false` for the gate |
+
+Control and candidate are always gated in the same environment. The build itself runs under the machine's Node 24;
+its output is byte-identical under Node 22 (§2).
 
 ### 2. Is a local build the published build?
 

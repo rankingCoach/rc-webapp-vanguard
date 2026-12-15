@@ -156,7 +156,7 @@ A milestone is done when all of these are green on the packed archive that the c
 | Gate | What it proves | Where it runs |
 |---|---|---|
 | BL-G1 | Vanguard tests: `spec`, `scripts`, `codemods`, `knob-sweep`, the new `lean` project and **all Storybook tests** (2,970 today). No new failure against the control. | Vanguard |
-| BL-G2 | Existing release gates run on the exact archive (`PACKAGE_FIXTURE_TGZ=<tarball> agentic-plans/mui-upgrade-gates/package.sh`), plus: the sha256 of `style.css` in the candidate equals the control's. | Vanguard |
+| BL-G2 | Existing release gates run on the exact archive (`PACKAGE_FIXTURE_TGZ=<tarball> agentic-plans/mui-upgrade-gates/package.sh`, in the gate environment of plan 01 §1: Node 22, pinned pnpm, install scripts on), plus: the sha256 of `style.css` in the candidate equals the control's. | Vanguard |
 | BL-G3 | Size budgets: import cost for compatible and lean entries, stylesheet sizes, package and install footprint. Compatible entries never above the control; lean entries meet the targets each plan states. | Vanguard |
 | BL-G4 | Tier boundary gate: violations only shrink. | Vanguard, from M0 in report mode, binding from M3 |
 | BL-G5 | rc-webapp builds: customer app, Nexus, widgets, editor bridge, design runtime. Type check on. | rc-webapp |

@@ -18,7 +18,11 @@ first.
 - An older per-export size tool exists (`agentic-plans/uisdk-tools-b/measure-exports.mjs`); its recorded results
   predate the removal of MUI.
 - The build already writes a module graph (`.vg-build/module-graph.<outDir>.json`, plugin `moduleGraph` in
-  `vite.config.lib.ts`) and a list of bundled third-party packages (`THIRD_PARTY_NOTICES.txt`).
+  `vite.config.lib.ts`) and a list of bundled third-party packages (`THIRD_PARTY_NOTICES.txt`). The graph names
+  chunks before `deterministicChunkNumbering` renames them (measured 2026-12-15: 430 of 3,235 names differ from the
+  shipped files, and 46 entries differ between two builds of one commit). It is consistent in itself, so a closure
+  walked inside the graph is right (`closure-check` gives the same result on three builds); mapping a graph name to
+  a shipped file needs the renumbering, which `pack-local.mjs` applies for `inlined-modules.json`.
 - No visual regression in this repo, in rc-webapp or in Dineful. Parity here is computed-style comparison
   (30 `*Parity.stories.tsx`, 22 `*.differential.spec.tsx`) and 142 `data-slot` specs.
 - One run-time measurement exists: a `<Profiler>` commit count in `src/core/Form/_FormBoundInputCommits.spec.tsx:40`.
@@ -127,8 +131,10 @@ directions; the rules below are there to stop that.
 An invalid capture fails the sweep; it is never compared.
 
 **Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
-and hides carets, time frozen at a fixed instant (the clock paused, not merely installed), two animation frames
-before the shot. Motion itself is therefore not covered by pixels; the `perf` project and the story `play` tests
+and hides carets, `Date` fixed from before navigation, then readiness and two animation frames, then the clock
+paused for the shot. (Corrected 2026-12-15: a clock paused before navigation leaves the Storybook render stuck and
+stops `requestAnimationFrame`.) One worker is the authoritative configuration: with four parallel workers one of
+180 sample captures differed by 30 pixels between two passes of the same build. Motion itself is therefore not covered by pixels; the `perf` project and the story `play` tests
 cover behaviour.
 
 **Inventory:** the list of ids must be identical for control and candidate. A story missing on one side fails the
@@ -148,7 +154,7 @@ and write a three-panel image. Output: `report.json` and an HTML page of differe
 
 | Where | Source | Setups | Size |
 |---|---|---|---|
-| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css` | 631 story files |
+| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look | 631 story files |
 | rc-webapp | the shared static build (`python3 scripts/storybook/storybook.py static`, port 6007; the repo forbids starting another Storybook) | direct-channel classic; direct-channel with the design language; strato classic | 489 story files, about 3,841 stories |
 | Dineful | a production build served locally, with a seeded session and mocked API (its plan says why not `next dev`) | light and dark, 1440 and 390 wide | pilot route, the original route, ten control routes |
 
