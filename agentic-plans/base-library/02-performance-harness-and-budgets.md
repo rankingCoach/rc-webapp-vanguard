@@ -102,8 +102,12 @@ sizes today); after M4 primitives import their glyphs directly and a lean host g
 
 `closure-check.mjs` turns the cause into a rule for lean entries. Deny list: `helpers/sanitize-html`,
 `@react-spring/*`, `custom-hooks/use-dynamic-import/assets/**`, `libphonenumber-js`, `services/*.service`,
-`stores/window.store`, `helpers/translation-helper`, `rxjs`, `src/rc/**`. It starts with today's violations as its
-baseline and only shrinks.
+`stores/window.store`, `helpers/translation-helper`, `rxjs`, `src/rc/**`. It records the exact denied modules per
+entry and per loading mode (eager, lazy) and fails on any new one, on a lost entry, on a graph edge that is neither
+a chunk nor a classified external package, and on a tiered folder missing from the manifest. Three folders without a
+public entry (AutocompleteWithAnchor, DateRange, ListItem) are a named M0 exception list, emptied in M1. A module
+that moves from eager to lazy is not a failure. The baseline only shrinks, checked with
+`--check-against-ref <commit of the last accepted milestone>`.
 
 ## 3. Stylesheets, package, duplicates (BL-G3, BL-G8)
 

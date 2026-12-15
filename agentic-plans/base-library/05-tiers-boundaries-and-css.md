@@ -120,14 +120,17 @@ stable tools, is a packaging change for the owner of `release/5.0`.
 | A primitive imports the engine, infrastructure, `pure` shared files and **other primitives**, without cycles | 4 files import upward |
 | Core imports primitives, the engine, infrastructure and `pure` shared files | 6 files import upward (15 imports) |
 | Nothing below `common` imports `common` | 7 `src/core` folders do by location; by tier 8 folders do (the 5 barrels plus CustomModals, DateRangeInput, Modal, RichTextEditor, which import folders of tier `common`) |
-| No import cycle between folders | 15 two-way pairs: 13 inside `src/core`, `core/_internal ↔ primitives/react`, `common/ComingSoonCard ↔ common/StatisticsBoard` |
+| No import cycle between folders | 5 entries, the strongly connected components of the folder graph (26 folders): ComingSoonCard + StatisticsBoard; List + ListItem; a modal and media loop of 10 folders with `common/InfoIcon` and `core/Accordion`; a form and input loop of 11 with `primitives/react`; and that form loop widened by `core/VanguardStoreProvider` through type imports. The 15 two-way pairs first listed all lie inside them |
 | Third-party imports: engine and primitives `react`, `react-dom`, `imask`, `react-imask`; core adds `date-fns`; an `integration` adds its named library. A package reached through a shared file counts for the importing tier | 66 entries in 45 folders |
 | `host` shared files are imported only from `common`, from `src/rc` or through a capability | 49 files (61 imports); plan 03's per-module counts reproduce exactly |
 | A `pure` shared file imports no tiered folder (`shared-up`) | 8 files (12 imports) |
-| Production code imports nothing outside the tiered and shared roots (`outside`), and every import resolves (`unresolved`) | 2 files; 1 non-literal `require` |
+| Production code imports nothing outside the tiered and shared roots (`outside`), and every import resolves (`unresolved`); both apply to every production file, wherever it sits | 14 imports from 4 files (2 core files; `src/index.ts` → `styles.ts` and `examples/SelectiveImportExample.tsx`; `src/index-wordpress.ts` → `styles.ts` and 9 `src/wordpress/` files); 1 non-literal `require` |
 
-It starts with today's violations as its baseline (`baseline/tier-boundary.json`: 188 entries on `2b683654`). The
-baseline may only shrink. A new component must have a manifest entry or the spec fails.
+It starts with today's violations as its baseline (`baseline/tier-boundary.json`: 190 entries on `2b683654`; the
+rules for cycles and outside imports were redefined on 2026-12-15 after the independent review, 188 under the first
+rules). The baseline may only shrink, and the script cannot bless its own baseline: `--out` may not name it, and from
+M3 the gate is `--check --check-against-ref <commit of the last accepted milestone>`, which reads the baseline from
+that commit. A new component must have a manifest entry or the spec fails.
 
 Order of repairs, smallest risk first:
 

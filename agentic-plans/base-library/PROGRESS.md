@@ -18,32 +18,38 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-15, 11:20, with the laptop on battery at 40 %)
+## Where the work stands (written 2026-12-15, 12:40; the charger was disconnected again at 12:30, battery 45 %)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
 **M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
-gate environment, the release comparison, the tier manifest, every tool of plan 02 in a first version, the perf
-harness, the rc-webapp build side of R0, the Dineful walking skeleton. Open: the repairs after the Codex review
-(table under "Reviews"), a candidate archive with a green gate, the pixel sweeps (Vanguard control and rc-webapp), the
-rc-webapp test records with the probes, sides C0 and K0 in rc-webapp, review part 2.
+gate environment and re-measured with the repaired tools, the release comparison, the tier manifest, the tools of
+plan 02, the perf harness, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 (probes,
+Vitest and story records). The review repairs F1, F2, F5 and the lock are committed. Open: repairs F3 and F4, the
+pixel sweeps (Vanguard control and rc-webapp), a candidate archive with a green gate and a green comparison, sides
+C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
 
-**Uncommitted work of lanes that were running** (do not discard; each lane's report is the missing piece, and a lane
-that died leaves only these files):
+**Uncommitted work of lanes that were running** (do not discard; a lane that died leaves only these files):
 
 | Lane | Files in the working tree | What it was doing | To resume |
 |---|---|---|---|
-| F1 (Vanguard) | `tools/pack-local.mjs`, `verify-install.mjs`, `lock-diff.mjs`, `lib/tool-common.mjs`, `css-stats.mjs`, `package-footprint.mjs`, `vite-probe/index.mjs`, `treeshake-probe.mjs`, `probe-cases.mjs`, `tools/_selftest/` | review findings 1, 2, 3, 13 to 16, 27, 28 | a new lane with the F1 brief: verify each file against its finding, run the self-tests, then re-measure the control |
-| F2 (Vanguard) | `tools/tier-boundary.mjs`, `tools/closure-check.mjs`, `scripts/_tier-boundary.spec.ts`, `baseline/tier-boundary.json`, `baseline/closure-check-2b683654.json`, `tiers-review.md` | findings 4, 5, 23 | same pattern; the `scripts` Vitest project must pass |
-| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | findings 6, 7, 10 to 12, 17 to 21, 26, 30; an R0 rebuild was queued | same pattern; re-derive the R0 bundle, duplicate and entry reports |
-| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | findings 9, 22, 31 and seven plan corrections | same pattern |
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | re-measure mode, the frozen invalid list, the control sweep. Steered at 11:10: captures must be stable by construction (two identical consecutive screenshots) before more sweeps, because the 8-worker screen flagged 1,384 of 2,975 captures | a new lane starting from that steering note (it is in the D2 thread) |
-| E2b (rc-webapp) | `test-report-diff.mjs`, six probe files under `html/react/src/app/` and `src/app-loaders/load-component/` | reviewing them, explaining 16 tests missing from the story run with the probe, re-running the story record | a new lane with the E2b brief |
+| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; it was waiting for an R0 rebuild | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
+| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | findings 9, 22, 31 and seven plan corrections; it was measuring which stories really stay busy (8 parts) | a new lane with the F4 brief |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep with captures made stable by construction; it had measured flag rates at 1, 4 and 8 workers and restarted the first part at 12:32 | a new lane starting from the steering note of 11:10 in the D2 thread; its numbers are in `pixels/2b683654/logs/` |
 
-**Decisions the next session must know:** the candidate archive is packed once, after the F1 and F2 repairs are
-committed (the first candidate `61440d08` failed BL-G2 on the manifest; `90b4fb58` was built but never gated; both
-folders stay in `~/Projects/vanguard-packs/` as evidence). No M0 gate result counts as green until its tool is
-repaired and the result is taken again. Run-time benchmarks gate in pair mode only, with the laptop on mains power.
+**Next steps in order:** (1) run the `scripts` Vitest project once in the main checkout: it must be green again after
+the perf harness left TypeScript (`b2ca9013`); (2) pack the candidate with the repaired tools,
+`node agentic-plans/base-library/tools/pack-local.mjs --label candidate --gate-node ~/.nvm/versions/node/v22.20.0/bin --gate-npm-scripts`
+(background limit two hours: its heavy steps queue), and read its `verdict`; (3) commit F3, F4 and D2 when they
+report; (4) rc-webapp: apply the test lane's plan corrections (run validity, the 8-test baseline, counts), write
+`side.sh` and `compare-sides.mjs`, the R0 capture pass, sides C0 and K0; (5) review part 2 by Codex (pixel-sweep,
+perf, test-report-diff, the probes, the side scripts), then the M0 evidence.
+
+**Decisions the next session must know:** no M0 gate result counts as green until its tool is repaired and the result
+is taken again. The first candidate `61440d08` failed BL-G2 on the manifest and `90b4fb58` was built but never
+gated; both folders stay in `~/Projects/vanguard-packs/` as evidence. Run-time benchmarks gate in pair mode only, on
+mains power. Baselines of the tier gate and the closure check are checked against a commit
+(`--check-against-ref`), first usable from `97fa9d46`.
 
 ## M0 detail
 
@@ -186,7 +192,7 @@ comparison, the control gate record, both theme manifests, the five R0 build dig
 |---|---|---|
 | 8, 29: the heavy-run lock could admit overlapping runs | recovery mutex, owner = pid and start time, left-behind processes stopped, wall-clock limit, one logged end | done (`6a4660c7`), tested with six simultaneous waiters on a stale lock |
 | 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | done (`4b7e4ca7` to `08d14951`): all 11 reproduced on the old tools and closed; 7 self-tests, 129 expectations; the orchestrator re-ran the tampered-manifest pairing (exit 3, was 0). Control re-measured without a rebuild; 151 import-cost cases. Not yet exercised on a real candidate |
-| 4, 5, 23: tier gate and closure check | lane F2 | in work |
+| 4, 5, 23: tier gate and closure check | lane F2 | done (`902a7928`, `97fa9d46`): reproduced and closed; cycles are components (5 entries, 26 folders), outside imports 14, baseline 190; the closure check compares 1,117 exact modules and gives the same verdict on three graphs of the commit; spec 32 tests, self-test 28 cases. The first `--check-against-ref` must name this commit or a later one |
 | 6, 7, 10, 11, 12, 17 to 21, 26, 30: consumer build tools in Vanguard and rc-webapp | lane F3 | in work |
 | 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | in work |
 | 24, 25: Dineful boundary check | lane F5 | done (Dineful `fd3f7fc5b`): 11 bypasses reproduced and closed; self-test 38 → 99 cases; the check passes on the committed skeleton |
