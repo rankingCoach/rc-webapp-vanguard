@@ -109,6 +109,8 @@ const invertedTypeChecks = () => {
     // every type shares one size set, extraLarge included
     { inverted: true, size: ButtonSizes.extraLarge },
     { type: ButtonTypes.muted, inverted: true, onDark: true },
+    // allowed together, accent wins at runtime
+    { type: ButtonTypes.primary, inverted: true, accent: true },
   ];
 
   // Existing call sites keep compiling: a type picked at runtime, or ButtonProps spread over a fixed type

@@ -46,6 +46,7 @@ export const BUTTONS_EXCLUDED_CONTROLS_DEFAULT = [
   'replacements',
   'blurred',
   'inverted',
+  'accent',
   'onDark',
   'pressed',
 ];
@@ -229,6 +230,8 @@ export const BUTTONS_EXCLUDED_CONTROLS_IN_DEMO = [
 
 // Demo rendering utils:
 export const ButtonsDemoRendering = (args: ButtonProps): React.JSX.Element => {
+  // white headings for the demos painted on a dark surface
+  const headingColor = args.inverted || args.accent ? 'white' : undefined;
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     const int = setInterval(() => {
@@ -272,12 +275,12 @@ export const ButtonsDemoRendering = (args: ButtonProps): React.JSX.Element => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
       <Text
-        color={args.inverted ? 'white' : undefined}
+        color={headingColor}
         type={TextTypes.heading3}
       >{`Buttons Demo for ${args.type ?? ButtonTypes.primary} type`}</Text>
       {demoList.map(({ title, args }, index) => (
         <div key={index} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <Text color={args.inverted ? 'white' : undefined}>{title}</Text>
+          <Text color={headingColor}>{title}</Text>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <Button {...args} size={ButtonSizes.small} />
             <Button {...args} size={ButtonSizes.medium} />
@@ -287,7 +290,7 @@ export const ButtonsDemoRendering = (args: ButtonProps): React.JSX.Element => {
         </div>
       ))}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        <Text color={args.inverted ? 'white' : undefined}>Button loading state transition</Text>
+        <Text color={headingColor}>Button loading state transition</Text>
         <div style={{ display: 'grid', gap: '16px' }}>
           <Button {..._normalButtonDemo.args} size={ButtonSizes.small} isLoading={isLoading} />
           <Button {..._normalButtonDemo.args} size={ButtonSizes.medium} isLoading={isLoading} />
@@ -295,12 +298,12 @@ export const ButtonsDemoRendering = (args: ButtonProps): React.JSX.Element => {
           <Button {..._normalButtonDemo.args} size={ButtonSizes.extraLarge} isLoading={isLoading} />
         </div>
       </div>
-      <Text color={args.inverted ? 'white' : undefined} type={TextTypes.heading3}>
+      <Text color={headingColor} type={TextTypes.heading3}>
         {'One under the other'}
       </Text>
       {demoList.map(({ title, args }, index) => (
         <div key={index} style={{ display: 'grid', gap: '16px' }}>
-          <Text color={args.inverted ? 'white' : undefined}>{title}</Text>
+          <Text color={headingColor}>{title}</Text>
           <div style={{ display: 'grid', alignItems: 'center', gap: '16px' }}>
             <Button {...args} size={ButtonSizes.small} />
             <Button {...args} size={ButtonSizes.medium} />

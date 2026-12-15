@@ -17,6 +17,8 @@ const variants: ButtonProps[] = [
   { ariaLabel: 'a', icon: IconNames.add, iconLargeOnHover: true, size: ButtonSizes.small },
   { type: ButtonTypes.muted, children: 'M', icon: IconNames.add, iconLargeOnHover: true, blurred: true, onDark: true },
   { children: 'Loading', icon: IconNames.add, isLoading: true, disabled: true },
+  { children: 'A', icon: IconNames.add, iconLargeOnHover: true, accent: true },
+  { type: ButtonTypes.shimmer, children: 'S', icon: IconNames.add, iconLargeOnHover: true, accent: true },
 ];
 
 describe('Button own core', () => {

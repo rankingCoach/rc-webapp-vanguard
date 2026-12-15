@@ -16,6 +16,10 @@ import {
   ButtonTypeInverted as _ButtonTypeInverted,
   ButtonTypeInvertedDarkTheme as _ButtonTypeInvertedDarkTheme,
 } from "./stories/ButtonTypeInverted.story";
+import {
+  ButtonTypeAccent as _ButtonTypeAccent,
+  ButtonTypeAccentDarkTheme as _ButtonTypeAccentDarkTheme,
+} from "./stories/ButtonTypeAccent.story";
 import { ButtonTypeMutedOnDark as _ButtonTypeMutedOnDark } from "./stories/ButtonTypeMutedOnDark.story";
 import { ButtonTypeMutedInvertedOnDark as _ButtonTypeMutedInvertedOnDark } from "./stories/ButtonTypeMutedInvertedOnDark.story";
 import { ButtonMutedSurfaceMatrix as _ButtonMutedSurfaceMatrix } from "./stories/ButtonMutedSurfaceMatrix.story";
@@ -64,6 +68,8 @@ export const ButtonTypeShimmer: ButtonStory = { ..._ButtonTypeShimmer }
 export const ButtonShimmerShowcase: ButtonStory = { ..._ButtonShimmerShowcase }
 export const ButtonTypeInverted: ButtonStory = { ..._ButtonTypeInverted }
 export const ButtonTypeInvertedDarkTheme: ButtonStory = { ..._ButtonTypeInvertedDarkTheme }
+export const ButtonTypeAccent: ButtonStory = { ..._ButtonTypeAccent }
+export const ButtonTypeAccentDarkTheme: ButtonStory = { ..._ButtonTypeAccentDarkTheme }
 export const ButtonTypeMutedOnDark: ButtonStory = { ..._ButtonTypeMutedOnDark }
 export const ButtonTypeMutedInvertedOnDark: ButtonStory = { ..._ButtonTypeMutedInvertedOnDark }
 export const ButtonMutedSurfaceMatrix: ButtonStory = { ..._ButtonMutedSurfaceMatrix }

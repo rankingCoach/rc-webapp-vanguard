@@ -30,6 +30,8 @@ const LIGHT_VARIANTS: Variant[] = [
 const DARK_VARIANTS: Variant[] = [
   { key: 'primary-inverted', props: { type: ButtonTypes.primary, inverted: true } },
   { key: 'shimmer-inverted', props: { type: ButtonTypes.shimmer, inverted: true } },
+  { key: 'primary-accent', props: { type: ButtonTypes.primary, accent: true } },
+  { key: 'shimmer-accent', props: { type: ButtonTypes.shimmer, accent: true } },
   { key: 'muted-on-dark', props: { type: ButtonTypes.muted, onDark: true } },
   { key: 'muted-inverted', props: { type: ButtonTypes.muted, inverted: true } },
   { key: 'muted-inverted-on-dark', props: { type: ButtonTypes.muted, inverted: true, onDark: true } },
