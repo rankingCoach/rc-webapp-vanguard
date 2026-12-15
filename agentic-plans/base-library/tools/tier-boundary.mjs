@@ -249,7 +249,17 @@ export const unitOf = (srcRel) => {
   return `src:${srcRel}`;
 };
 
-/** Direct child folders of the tiered roots, as `<root>/<Name>`. */
+/** True when the directory holds at least one file, at any depth. */
+const holdsAFile = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).some((entry) =>
+    entry.isDirectory() ? holdsAFile(path.join(dir, entry.name)) : true,
+  );
+
+/**
+ * Direct child folders of the tiered roots, as `<root>/<Name>`. A directory with no file in it is not a folder: git
+ * does not track it, so it exists in one checkout and not in a fresh one (an empty `src/core/ChromaSquare` was left in
+ * the main checkout; the gate on the packed archive runs in a fresh worktree).
+ */
 export const tieredFolders = (rootArg) => {
   const src = path.join(path.resolve(rootArg), 'src');
   const out = [];
@@ -257,7 +267,7 @@ export const tieredFolders = (rootArg) => {
     const dir = path.join(src, tieredRoot);
     if (!fs.existsSync(dir)) continue;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) out.push(`${tieredRoot}/${entry.name}`);
+      if (entry.isDirectory() && holdsAFile(path.join(dir, entry.name))) out.push(`${tieredRoot}/${entry.name}`);
     }
   }
   return out.sort();

@@ -225,7 +225,6 @@
     "core/Charts": { "tier": "common", "note": "Plan: common (apexcharts)." },
     "core/CheckBox": { "tier": "primitives" },
     "core/Chip": { "tier": "primitives" },
-    "core/ChromaSquare": { "tier": "core", "infrastructure": true, "note": "Plan: infrastructure. Not reached from any build entry; no lean entry." },
     "core/CircularGauge": { "tier": "primitives" },
     "core/ClipboardText": { "tier": "core" },
     "core/Collapse": { "tier": "primitives" },

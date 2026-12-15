@@ -167,6 +167,11 @@ describe('tier boundary scanner', () => {
 });
 
 describe('tier manifest problems', () => {
+  test('a directory with no file in it is not a folder', () => {
+    fs.mkdirSync(path.join(fixtureRoot, 'src/core/EmptyLeftover/nested'), { recursive: true });
+    expect(tieredFolders(fixtureRoot)).not.toContain('core/EmptyLeftover');
+  });
+
   test('the fixture manifest is complete', () => {
     expect(manifestProblems(fixtureRoot)).toEqual([]);
   });

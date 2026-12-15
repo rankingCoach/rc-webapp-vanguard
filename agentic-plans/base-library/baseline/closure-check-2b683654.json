@@ -7,7 +7,7 @@
   },
   "tiers": {
     "file": "/Users/radu/Projects/rc-webapp-vanguard/src/tiers.json",
-    "sha256": "6cd70494ad3d878df42e3e56df16c1cf9abe5417de89299b6f26c4c10d7f2ef1"
+    "sha256": "ac599fe38dfbdf3066648951b741776320efdacf80fb31edd706e645d1253a5c"
   },
   "deny": [
     "helpers/sanitize-html",
