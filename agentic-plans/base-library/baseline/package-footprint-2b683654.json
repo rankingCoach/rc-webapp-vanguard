@@ -1,0 +1,184 @@
+{
+  "tool": "package-footprint",
+  "measured": "2026-12-15T03:01:48.936Z",
+  "package": "@rankingcoach/vanguard@5.0.0-rc.1",
+  "archive": {
+    "file": "/Users/radu/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz",
+    "bytes": 5966614,
+    "sha256": "fa47e49259ac4f7e7224c46c0c497d1f125b4c16297bab9fd45ff85b5e771726",
+    "unpackedBytes": 19722856,
+    "files": 6172,
+    "folders": {
+      "dist": {
+        "files": 5119,
+        "bytes": 15651744
+      },
+      "dist-wordpress": {
+        "files": 657,
+        "bytes": 3048994
+      },
+      "scripts": {
+        "files": 52,
+        "bytes": 376095
+      },
+      "docs": {
+        "files": 324,
+        "bytes": 335444
+      },
+      "codemods": {
+        "files": 16,
+        "bytes": 235746
+      },
+      "(root)": {
+        "files": 3,
+        "bytes": 69730
+      },
+      "skills": {
+        "files": 1,
+        "bytes": 5103
+      }
+    }
+  },
+  "install": {
+    "npm": "11.11.0",
+    "node": "v24.14.1",
+    "steps": {
+      "react only": {
+        "added": 3,
+        "bytes": 7574836,
+        "disk": 7823360,
+        "duKiB": 7640,
+        "files": 86,
+        "packages": 3,
+        "topLevelPackages": 3,
+        "perPackage": [
+          {
+            "name": "react-dom",
+            "bytes": 7319413,
+            "disk": 7438336,
+            "files": 43
+          },
+          {
+            "name": "react",
+            "bytes": 171604,
+            "disk": 258048,
+            "files": 27
+          },
+          {
+            "name": "scheduler",
+            "bytes": 82665,
+            "disk": 122880,
+            "files": 15
+          }
+        ]
+      },
+      "archive": {
+        "added": 23,
+        "bytes": 101164907,
+        "disk": 171053056,
+        "duKiB": 167044,
+        "files": 21874,
+        "packages": 26,
+        "topLevelPackages": 26,
+        "perPackage": [
+          {
+            "name": "lucide-react",
+            "bytes": 38230524,
+            "disk": 50614272,
+            "files": 4632
+          },
+          {
+            "name": "typescript5",
+            "bytes": 23625066,
+            "disk": 23949312,
+            "files": 132
+          },
+          {
+            "name": "@rankingcoach/vanguard",
+            "bytes": 19722856,
+            "disk": 39354368,
+            "files": 6172
+          },
+          {
+            "name": "react-dom",
+            "bytes": 7319413,
+            "disk": 7438336,
+            "files": 43
+          },
+          {
+            "name": "date-fns",
+            "bytes": 6685407,
+            "disk": 25239552,
+            "files": 5722
+          },
+          {
+            "name": "imask",
+            "bytes": 1372715,
+            "disk": 1634304,
+            "files": 102
+          },
+          {
+            "name": "core-js-pure",
+            "bytes": 1216710,
+            "disk": 15540224,
+            "files": 3740
+          },
+          {
+            "name": "type-fest",
+            "bytes": 444035,
+            "disk": 884736,
+            "files": 170
+          },
+          {
+            "name": "entities",
+            "bytes": 412892,
+            "disk": 581632,
+            "files": 68
+          },
+          {
+            "name": "diff",
+            "bytes": 389696,
+            "disk": 458752,
+            "files": 28
+          },
+          {
+            "name": "@babel/runtime-corejs3",
+            "bytes": 333109,
+            "disk": 2416640,
+            "files": 555
+          },
+          {
+            "name": "htmlparser2",
+            "bytes": 265049,
+            "disk": 348160,
+            "files": 36
+          },
+          {
+            "name": "@babel/runtime",
+            "bytes": 250326,
+            "disk": 1142784,
+            "files": 251
+          },
+          {
+            "name": "react",
+            "bytes": 171604,
+            "disk": 258048,
+            "files": 27
+          },
+          {
+            "name": "domutils",
+            "bytes": 166738,
+            "disk": 319488,
+            "files": 68
+          }
+        ]
+      }
+    },
+    "vanguard": {
+      "name": "@rankingcoach/vanguard",
+      "bytes": 19722856,
+      "disk": 39354368,
+      "files": 6172
+    }
+  }
+}
