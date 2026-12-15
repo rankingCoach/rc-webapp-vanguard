@@ -10,6 +10,7 @@ import {
   parseImports,
   readManifest,
   scanTiers,
+  stronglyConnected,
   tieredFolders,
 } from '../agentic-plans/base-library/tools/tier-boundary.mjs';
 
@@ -19,7 +20,8 @@ import {
  * is not exactly what the script produces today (regenerate it with
  * `node agentic-plans/base-library/tools/tier-boundary.mjs --out agentic-plans/base-library/baseline/tier-boundary.json` in the commit that changes the code).
  * The violations themselves do not fail it yet: from M3, `node agentic-plans/base-library/tools/tier-boundary.mjs --check` fails on any entry
- * that is not in the baseline.
+ * that is not in the baseline, and `--check-against-ref <commit>` on any entry that is not in the baseline as committed
+ * there (so a baseline regenerated in the same change cannot absorb a new violation).
  */
 const root = path.resolve(__dirname, '..');
 const script = path.join(__dirname, '../agentic-plans/base-library/tools/tier-boundary.mjs');
@@ -42,9 +44,15 @@ const manifest = {
     'core/Comp': { tier: 'core' },
     'core/Infra': { tier: 'core', infrastructure: true },
     'core/Rte': { tier: 'core', integration: ['lexical'] },
+    // review finding 23: a loop of three primitives, widened to a fourth by a type import
+    'core/Pa': { tier: 'primitives' },
+    'core/Pb': { tier: 'primitives' },
+    'core/Pc': { tier: 'primitives' },
+    'core/Pd': { tier: 'primitives' },
     'common/Block': { tier: 'common' },
   },
   shared: {
+    'helpers/out.ts': 'pure',
     'helpers/pure.ts': 'pure',
     'helpers/up.ts': 'pure',
     'services/host.service.ts': 'host',
@@ -59,6 +67,8 @@ write(
     "export * from './core/Dyn/Dyn';",
     "export * from './core/Rte/Rte';",
     "export * from './primitives/core/engine';",
+    "export * from './core/Pa/Pa';",
+    "export * from './core/Pd/Pd';",
   ].join('\n'),
 );
 write('src/primitives/core/engine.ts', "import { Btn } from '../../core/Btn/Btn';\nexport const engine = Btn;\n");
@@ -91,7 +101,8 @@ write(
   [
     "import { createEditor } from 'lexical';",
     "import { timings } from '../../test-utils/timings';",
-    'export const Rte = { createEditor, timings };',
+    "import { tool } from '../../../tools/tool';",
+    'export const Rte = { createEditor, timings, tool };',
   ].join('\n'),
 );
 write(
@@ -100,9 +111,26 @@ write(
     "import { Comp } from '@vanguard/Comp/Comp';",
     "import { host } from '@services/host.service';",
     "import { Plus } from 'lucide-react';",
-    'export const Block = { Comp, host, Plus };',
+    "import { timings } from '../../test-utils/timings';",
+    "import { out } from '@helpers/out';",
+    'export const Block = { Comp, host, Plus, timings, out };',
   ].join('\n'),
 );
+write('src/core/Pa/Pa.tsx', "import { Pb } from '../Pb/Pb';\nimport type { Pd } from '../Pd/Pd';\nexport const Pa = (x?: Pd) => [Pb, x];\n");
+write('src/core/Pb/Pb.tsx', "import { Pc } from '../Pc/Pc';\nexport const Pb = () => Pc;\n");
+write('src/core/Pc/Pc.tsx', "import { Pa } from '../Pa/Pa';\nexport const Pc = () => Pa;\n");
+write('src/core/Pd/Pd.tsx', "import { Pa } from '../Pa/Pa';\nexport type Pd = string;\nexport const PdValue = Pa;\n");
+// a shared file with an import outside the model and a non-literal require
+write(
+  'src/helpers/out.ts',
+  [
+    "import { timings } from '../test-utils/timings';",
+    "import { gone } from './gone-file';",
+    'export const out = (name: string) => [timings, gone, require(name)];',
+  ].join('\n'),
+);
+// a file outside src/ and config/
+write('tools/tool.ts', 'export const tool = 1;\n');
 write('src/helpers/pure.ts', "import { Subject } from 'rxjs';\nexport const pure = new Subject();\n");
 write('src/helpers/up.ts', "import { Comp } from '@vanguard/Comp/Comp';\nexport const up = Comp;\n");
 write('src/services/host.service.ts', 'export const host = (globalThis as { rc?: unknown }).rc;\n');
@@ -118,14 +146,21 @@ describe('tier boundary scanner', () => {
     'primitives-up src/core/Btn/Btn.tsx -> src/core/Comp/Comp.tsx',
     'core-up src/core/Comp/Comp.tsx -> src/common/Block/Block.tsx',
     'below-common core/Comp -> common/Block',
-    'cycle common/Block <-> core/Comp (src/common/Block/Block.tsx / src/core/Comp/Comp.tsx)',
+    'cycle common/Block, core/Comp',
+    'cycle core/Pa, core/Pb, core/Pc',
+    'cycle core/Pa, core/Pb, core/Pc, core/Pd (type)',
     'third-party core/Btn (primitives): react-spring',
     'third-party core/Btn (primitives): lodash (type)',
     'third-party core/Btn (primitives): rxjs via src/helpers/pure.ts',
     'host src/core/Btn/Btn.tsx -> src/services/host.service.ts',
     'shared-up src/helpers/up.ts -> src/core/Comp/Comp.tsx',
     'outside src/core/Rte/Rte.tsx -> src/test-utils/timings.ts',
+    'outside src/core/Rte/Rte.tsx -> src/../tools/tool.ts',
+    'outside src/common/Block/Block.tsx -> src/test-utils/timings.ts',
+    'outside src/helpers/out.ts -> src/test-utils/timings.ts',
     'unresolved src/core/Dyn/Dyn.tsx -> import(name)',
+    'unresolved src/helpers/out.ts -> require(name)',
+    'unresolved src/helpers/out.ts -> ./gone-file',
   ])('finds %s', (entry) => {
     expect(found).toContain(entry);
   });
@@ -136,6 +171,17 @@ describe('tier boundary scanner', () => {
     expect(found.filter((entry) => /: (react|date-fns|lexical|lucide-react)( |$)/.test(entry))).toEqual([]);
     expect(found.filter((entry) => entry.startsWith('host src/common/'))).toEqual([]);
     expect(found.filter((entry) => entry.includes('stories'))).toEqual([]);
+  });
+
+  test('cycles are whole components, not pairs (review finding 23)', () => {
+    expect(found.filter((entry) => entry.startsWith('cycle '))).toEqual([
+      'cycle common/Block, core/Comp',
+      'cycle core/Pa, core/Pb, core/Pc',
+      'cycle core/Pa, core/Pb, core/Pc, core/Pd (type)',
+    ]);
+    expect(stronglyConnected(new Map([['a', new Set(['b'])], ['b', new Set(['c'])], ['c', new Set(['a'])], ['d', new Set(['a'])]]))).toEqual([
+      ['a', 'b', 'c'],
+    ]);
   });
 
   test('the counts add up', () => {
@@ -218,6 +264,56 @@ describe('tier manifest problems', () => {
     };
     expect(run(full)).toBe(0);
     expect(run(short)).toBe(1);
+  });
+
+  const runScript = (args: string[]) => {
+    try {
+      execFileSync(process.execPath, [script, '--root', fixtureRoot, ...args], { stdio: 'pipe' });
+      return 0;
+    } catch (error) {
+      return (error as { status: number }).status;
+    }
+  };
+
+  test('--out and --check naming the same file is refused and the file is left as it was (review finding 4)', () => {
+    const entries: string[] = scanTiers(fixtureRoot);
+    const same = path.join(fixtureRoot, 'same.json');
+    const content = JSON.stringify({ entries: entries.slice(1) });
+    fs.writeFileSync(same, content);
+    expect(runScript(['--out', same, '--check', same])).toBe(2);
+    expect(runScript(['--out', path.join(fixtureRoot, '.', 'same.json'), '--check', same])).toBe(2);
+    expect(fs.readFileSync(same, 'utf8')).toBe(content);
+  });
+
+  test('--check-against-ref fails on a violation that the working-tree baseline has absorbed (review finding 4)', () => {
+    const entries: string[] = scanTiers(fixtureRoot);
+    const absorbed = 'cycle core/Pa, core/Pb, core/Pc';
+    expect(entries).toContain(absorbed);
+    const repo = path.join(fixtureRoot, 'baseline-repo');
+    fs.mkdirSync(repo, { recursive: true });
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', ...args], {
+        cwd: repo,
+        stdio: 'pipe',
+      });
+    git('init', '-q');
+    const baseline = path.join(repo, 'tier-boundary.json');
+    // the last accepted baseline: without the new violation
+    fs.writeFileSync(baseline, JSON.stringify({ entries: entries.filter((entry) => entry !== absorbed) }));
+    git('add', 'tier-boundary.json');
+    git('commit', '-qm', 'accepted');
+    // the change under review regenerates the baseline, absorbing the violation
+    fs.writeFileSync(baseline, JSON.stringify({ entries }));
+    expect(runScript(['--check', baseline])).toBe(0);
+    expect(runScript(['--check', baseline, '--check-against-ref', 'HEAD'])).toBe(1);
+    // committed with the violation, the same ref passes; a ref without the file fails
+    git('commit', '-qam', 'absorbed');
+    expect(runScript(['--check', baseline, '--check-against-ref', 'HEAD'])).toBe(0);
+    expect(runScript(['--check', baseline, '--check-against-ref', 'HEAD~1'])).toBe(1);
+    git('mv', 'tier-boundary.json', 'renamed.json');
+    git('commit', '-qm', 'moved');
+    fs.writeFileSync(baseline, JSON.stringify({ entries }));
+    expect(runScript(['--check', baseline, '--check-against-ref', 'HEAD'])).toBe(1);
   });
 });
 

@@ -79,11 +79,11 @@ That is 9 added and 24 kept open: 33 candidates, against the plan's "about 27".
 | `common/QrCodeSvg` | core | Plan: core. Imports `uqr` (QR encoder); not marked `integration` because plan 05 §1 names only five, so `third-party` reports it. Candidate for `integration: ["uqr"]`. |
 | `common/EmptyStateBlock` | core | Plan: core. Imports a type from `lucide-react`: reported as `third-party … (type)`. |
 | `core/DateRangePicker` | core | Plan: core, no integration. Imports `react-date-range` directly (StaticRange and range types) and `react-spring`. Candidate for `integration: ["react-date-range"]`. |
-| `core/DateRange` | primitives, integration | Plan lists it among primitives and as an integration. Not exported by `src/index.ts` (closure-check: "no entry"). |
+| `core/DateRange` | primitives, integration | Plan lists it among primitives and as an integration. Not exported by `src/index.ts` (closure-check: "no entry", one of the three named M0 exceptions `M0_NO_ENTRY` in `tools/closure-check.mjs`). |
 | `core/ActionBar` | core, infrastructure | Plan: infrastructure. It is a visible bar (Button, Icon, Text) with a Redux slice root; "composite" is arguable. |
 | `core/AssetPreloader`, `core/SnackbarRoot` | core, infrastructure | Plan: infrastructure. SnackbarRoot imports `translation.service`. |
 | `core/_showcase`, `core/MUIComponentsShowcase` | core, infrastructure | Plan: infrastructure. Not reached from any build entry. They should get no lean entry. |
-| `core/AutocompleteWithAnchor`, `core/ListItem` | core | Not exported by `src/index.ts` (closure-check: "no entry"). AutocompleteWithAnchor is not reached at all. |
+| `core/AutocompleteWithAnchor`, `core/ListItem` | core | Not exported by `src/index.ts` (closure-check: "no entry", named M0 exceptions in `M0_NO_ENTRY`; any other folder without an entry fails the check, and the list is emptied in M1). AutocompleteWithAnchor is not reached at all. |
 | `core/NotificationAction` | common | Not reached from any build entry. |
 | `common/LiteralModalHeader` | common | Holds only a stylesheet; no module. |
 
@@ -138,5 +138,17 @@ Pure shared files that import tiered folders (rule `shared-up`, 12 entries): `us
 - `src/core/DateRangePicker/DateRangePickerBase/DateRangePickerBase.tsx` imports
   `src/app-loaders/load-component/moment.config.ts` (rule `outside`).
 - `src/core/SvgImage/SvgImage.tsx` calls `require(\`${path}\`)` (rule `unresolved`).
-- Cycles: 15 two-way folder pairs, not 14: 13 inside `src/core`, `core/_internal ↔ primitives/react` (the engine's
-  form dispatch shim), and `common/ComingSoonCard ↔ common/StatisticsBoard`.
+- Cycles (rule redefined 2026-12-15 after review finding 23: strongly connected components of the folder graph, not
+  two-way pairs). Value imports form 4 components:
+  `common/ComingSoonCard, common/StatisticsBoard`; `core/List, core/ListItem`; a modal and media loop of 10 folders
+  (`common/InfoIcon`, `core/Accordion`, `Cropper`, `CustomModals`, `Documents`, `FileSelect`, `Gallery`, `Modal`,
+  `RcErrorBoundry`, `StandardModals`); a form and input loop of 11 (`core/Button`, `CheckBox`, `Form`, `Input`, `Menu`,
+  `MenuItem`, `Popover`, `Select`, `Table`, `_internal`, `primitives/react`). Type imports widen the last one by
+  `core/VanguardStoreProvider` (a fifth entry, marked `(type)`). Every one of the former 15 pairs lies inside one of
+  these; `common/InfoIcon` and `core/Accordion` (and in the form loop `Button`, `CheckBox`, `Input`, `Menu`,
+  `MenuItem`, `Popover`) are in a loop only through three or more folders, which the pair rule did not see. 26 folders
+  are in a cycle.
+- Rule `outside` now covers every production importer (review finding 23), not only folders below `common`: the two
+  build entries import modules outside the tiered and shared roots: `src/index.ts` → `src/styles.ts` and
+  `src/examples/SelectiveImportExample.tsx` (an example file shipped through the root entry), `src/index-wordpress.ts`
+  → `src/styles.ts` and the 9 wrappers of `src/wordpress/` (14 `outside` entries in all, 2 before).

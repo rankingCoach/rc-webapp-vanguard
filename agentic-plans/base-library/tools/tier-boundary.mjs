@@ -32,19 +32,25 @@
  *   primitives-up   a primitive imports a core folder that is not infrastructure, or a common folder
  *   core-up         a core folder imports a common folder
  *   below-common    a folder below common imports a common folder (one entry per folder, its common targets listed)
- *   cycle           two tiered folders import each other (one entry per pair; the first importing file each way)
+ *   cycle           tiered folders that reach each other through imports: one entry per strongly connected component
+ *                   (two or more folders) of the folder graph of value imports, naming its folders in sort order; and
+ *                   one entry with the suffix ` (type)` per component of the graph of all imports (types included)
+ *                   that is not also a value component (a loop that type imports close or widen)
  *   third-party     a package the folder's tier may not import (engine and primitives: react, react-dom, imask,
  *                   react-imask; core adds date-fns; `integration` adds its own; common is not limited), imported by
  *                   the folder itself or reached through the shared files it imports (`… via <shared file>`)
  *   host            a folder below common imports a `host` shared file
  *   shared-up       a `pure` shared file imports a tiered folder other than the engine or infrastructure (so it is not
  *                   tier-neutral)
- *   outside         a folder below common imports a src/ module outside the tiered and shared roots (test harness,
- *                   app loaders)
- *   unresolved      an internal specifier resolves to nothing, or an import()/require() has a non-literal target
+ *   outside         a production file (wherever it sits: a tiered folder of any tier, a shared file, a build entry)
+ *                   imports a module outside the tiered and shared roots: a src/ file elsewhere (test harness, app
+ *                   loaders, a build entry) or a file outside src/ and config/ (`src/../<path>`, not followed further)
+ *   unresolved      a production file (any, before any tier filter) has an internal specifier that resolves to nothing,
+ *                   or an import()/require() with a non-literal target
  *   An edge that imports only types still counts and carries the suffix ` (type)`. Production files are the modules
  *   reachable from the build entries (`entryFilesOf`); stories, specs, fixtures and unexported folders are not.
- *   Cycles are two-way pairs of folders; longer loops are not listed.
+ *   Rule definitions changed on 2026-12-15 (review finding 23): cycles were two-way pairs only, `outside` covered only
+ *   folders below common and only targets under src/, `unresolved` only tiered folders.
  *
  * Manifest problems (`manifestProblems`, always fatal): a tiered folder without an entry, an entry for a folder that
  * does not exist, a production shared file without a class, a class for a file that does not exist, an unknown tier
@@ -52,13 +58,21 @@
  * imports reach a `host` file through other shared files.
  *
  * Usage:
- *   node agentic-plans/base-library/tools/tier-boundary.mjs [--root <dir>] [--out <file.json>] [--check [baseline.json]] [--list]
+ *   node agentic-plans/base-library/tools/tier-boundary.mjs [--root <dir>] [--out <file.json>] [--check [baseline.json]]
+ *        [--check-against-ref <git ref>] [--list]
  *     Prints a table of violations per rule and exits 1 on a manifest problem. --out writes the baseline format
  *     { counts, entries }; --list prints every entry; --check (binding from M3) also exits 1 on any entry that is not in
  *     the baseline (default agentic-plans/base-library/baseline/tier-boundary.json) and reports entries that no longer occur.
+ *     --check-against-ref <ref> also reads that baseline file as it is in commit <ref> (`git show <ref>:<path>`, in the
+ *     repository that holds the file) and exits 1 on any entry that is not in it, whatever the working tree's copy says:
+ *     a baseline regenerated in the same change cannot absorb a new violation. The loop passes the commit of the last
+ *     accepted milestone. A baseline missing at <ref> is a failure.
+ *     --out and the baseline must be different files (exit 2 otherwise); every baseline is read before anything is
+ *     written.
  *   Regenerate the baseline: node agentic-plans/base-library/tools/tier-boundary.mjs --out agentic-plans/base-library/baseline/tier-boundary.json
  * The spec (scripts/_tier-boundary.spec.ts) holds the manifest complete and the baseline exactly reproducible.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -205,7 +219,8 @@ export const entryFilesOf = (rootArg) => {
 /**
  * The import graph of the production files: every module under <root>/src reachable from the build entries
  * (`entryFilesOf`) through static imports, re-exports, type imports and literal import()/require(). Stories, specs,
- * fixtures and the test harness are therefore out unless shipped code imports them.
+ * fixtures and the test harness are therefore out unless shipped code imports them. A file outside src/ and
+ * <root>/config is kept as an edge target (`../<path>`, rule `outside`) but not followed.
  *   Map<srcRel, { internal: [{ target: srcRel, specifier, typeOnly }], packages: [{ name, specifier, typeOnly }],
  *                 unresolved: [string] }>
  * srcRel is the path relative to src/, posix, with extension.
@@ -226,9 +241,10 @@ export const buildGraph = (rootArg, entries = entryFilesOf(rootArg)) => {
       const target = resolveSpecifier(root, paths, full, specifier);
       if (target.file) {
         const rel = toPosix(path.relative(src, target.file));
-        // <root>/config is part of the graph (API keys, breakpoints); nothing else outside src/ is
-        if (rel.startsWith('..') && !rel.startsWith('../config/')) continue;
         node.internal.push({ target: rel, specifier, typeOnly });
+        // <root>/config is part of the graph (API keys, breakpoints); anything else outside src/ is an `outside` edge
+        // target only, not followed
+        if (rel.startsWith('..') && !rel.startsWith('../config/')) continue;
         if (!files.has(rel)) queue.push(rel);
       } else if (target.package) node.packages.push({ name: target.package, specifier, typeOnly });
       else if (target.unresolved) node.unresolved.push(specifier);
@@ -329,6 +345,61 @@ const hostReach = (graph, shared) => (start) => {
 
 const rank = (tier) => TIERS.indexOf(tier);
 
+/**
+ * Strongly connected components (Tarjan) of a directed graph given as Map<node, Set<node>>, with two or more nodes,
+ * each sorted, in sort order of their first node.
+ */
+export const stronglyConnected = (adjacency) => {
+  const nodes = [...new Set([...adjacency.keys(), ...[...adjacency.values()].flatMap((targets) => [...targets])])].sort();
+  const index = new Map();
+  const low = new Map();
+  const onStack = new Set();
+  const stack = [];
+  const out = [];
+  let counter = 0;
+  for (const startNode of nodes) {
+    if (index.has(startNode)) continue;
+    // iterative Tarjan: frames of [node, sorted successors, next successor position]
+    const frames = [];
+    const open = (node) => {
+      index.set(node, counter);
+      low.set(node, counter);
+      counter += 1;
+      stack.push(node);
+      onStack.add(node);
+      frames.push([node, [...(adjacency.get(node) ?? [])].sort(), 0]);
+    };
+    open(startNode);
+    while (frames.length) {
+      const frame = frames[frames.length - 1];
+      const [node, successors] = frame;
+      if (frame[2] < successors.length) {
+        const next = successors[frame[2]];
+        frame[2] += 1;
+        if (!index.has(next)) open(next);
+        else if (onStack.has(next)) low.set(node, Math.min(low.get(node), index.get(next)));
+        continue;
+      }
+      frames.pop();
+      if (frames.length) {
+        const parent = frames[frames.length - 1][0];
+        low.set(parent, Math.min(low.get(parent), low.get(node)));
+      }
+      if (low.get(node) === index.get(node)) {
+        const component = [];
+        let member;
+        do {
+          member = stack.pop();
+          onStack.delete(member);
+          component.push(member);
+        } while (member !== node);
+        if (component.length > 1) out.push(component.sort());
+      }
+    }
+  }
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+};
+
 /** Every violation, as sorted strings. See the rule list at the top of this file. */
 export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = buildGraph(rootArg)) => {
   const folders = manifest.folders ?? {};
@@ -384,10 +455,14 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
       }
     }
 
+    // unresolved and outside: every production file, before the tier filter
+    for (const call of node.unresolved) entries.add(`unresolved ${file} -> ${call}`);
+    for (const edge of node.internal) {
+      if (unitOf(edge.target).startsWith('src:')) entries.add(`outside ${file} -> src/${edge.target}${suffix(edge.typeOnly)}`);
+    }
+
     if (!tier) continue;
     const entry = folders[unit];
-
-    for (const call of node.unresolved) entries.add(`unresolved ${file} -> ${call}`);
 
     const allowed = new Set([...(ALLOWED_PACKAGES[tier] ?? []), ...(entry.integration ?? [])]);
     if (tier !== 'common') {
@@ -422,10 +497,7 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
         }
         if (tier === 'core' && targetTier === 'common') entries.add(`core-up ${file} -> ${target}${tail}`);
       }
-      if (tier !== 'common') {
-        if (shared[edge.target] === 'host') entries.add(`host ${file} -> ${target}${tail}`);
-        if (targetUnit.startsWith('src:')) entries.add(`outside ${file} -> ${target}${tail}`);
-      }
+      if (tier !== 'common' && shared[edge.target] === 'host') entries.add(`host ${file} -> ${target}${tail}`);
     }
   }
 
@@ -442,13 +514,24 @@ export const scanTiers = (rootArg, manifest = readManifest(rootArg), graph = bui
   }
   for (const [from, targets] of belowCommon) entries.add(`below-common ${from} -> ${[...targets].sort().join(', ')}`);
 
-  for (const [key, forward] of folderEdges) {
-    const [a, b] = key.split('\u0000');
-    if (a >= b) continue;
-    const backward = folderEdges.get(`${b}\u0000${a}`);
-    if (!backward) continue;
-    const typeOnly = forward.typeOnly || backward.typeOnly;
-    entries.add(`cycle ${a} <-> ${b} (${forward.file} / ${backward.file})${typeOnly ? ' (type)' : ''}`);
+  // cycle: strongly connected components of the folder graph of value imports, plus those of the graph of all imports
+  // that are not also value components (` (type)`)
+  const allEdges = new Map();
+  const valueEdges = new Map();
+  for (const [key, { typeOnly }] of folderEdges) {
+    const [from, to] = key.split('\u0000');
+    if (!allEdges.has(from)) allEdges.set(from, new Set());
+    allEdges.get(from).add(to);
+    if (!typeOnly) {
+      if (!valueEdges.has(from)) valueEdges.set(from, new Set());
+      valueEdges.get(from).add(to);
+    }
+  }
+  const valueComponents = new Set(stronglyConnected(valueEdges).map((component) => component.join(', ')));
+  for (const name of valueComponents) entries.add(`cycle ${name}`);
+  for (const component of stronglyConnected(allEdges)) {
+    const name = component.join(', ');
+    if (!valueComponents.has(name)) entries.add(`cycle ${name} (type)`);
   }
 
   return [...entries].sort();
@@ -473,37 +556,118 @@ export const countByRule = (entries) => {
   return counts;
 };
 
-/** Distinct importing files (or folders) per rule: the unit plan 05 §2 counts in its "Today" column. */
+/**
+ * Distinct importing files (or folders) per rule: the unit plan 05 §2 counts in its "Today" column. For `cycle`: the
+ * folders that are in a cycle.
+ */
 export const importersByRule = (entries) => {
   const sets = Object.fromEntries(RULES.map((rule) => [rule, new Set()]));
   for (const entry of entries) {
     const [rule, subject] = entry.split(' ');
-    sets[rule].add(subject);
+    if (rule === 'cycle') {
+      for (const folder of entry.slice('cycle '.length).replace(/ \(type\)$/, '').split(', ')) sets.cycle.add(folder);
+    } else sets[rule].add(subject);
   }
   return Object.fromEntries(RULES.map((rule) => [rule, sets[rule].size]));
 };
 
 const parseArgs = (argv) => {
-  const args = { root: null, out: null, check: null, list: false };
+  const args = { root: null, out: null, check: null, ref: null, list: false };
+  const value = (i, arg) => {
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error(`${arg} needs a value`);
+    return argv[i + 1];
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === '--root') args.root = argv[++i];
-    else if (arg === '--out') args.out = argv[++i];
+    if (arg === '--root') args.root = value(i++, arg);
+    else if (arg === '--out') args.out = value(i++, arg);
     else if (arg === '--list') args.list = true;
     else if (arg === '--check') args.check = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : 'default';
+    else if (arg === '--check-against-ref') args.ref = value(i++, arg);
     else if (arg === '--help' || arg === '-h') args.help = true;
     else throw new Error(`unknown argument ${arg}`);
   }
   return args;
 };
 
+/** The real path of a file that may not exist yet (its directory's real path + its name). */
+export const realPathOf = (file) => {
+  const full = path.resolve(file);
+  if (fs.existsSync(full)) return fs.realpathSync(full);
+  const dir = path.dirname(full);
+  return path.join(fs.existsSync(dir) ? fs.realpathSync(dir) : dir, path.basename(full));
+};
+
+/**
+ * A file's content as committed in <ref> of the repository that holds it (`git show <ref>:<path>`). Throws when the
+ * ref or the file at that ref does not exist.
+ */
+export const readAtRef = (file, ref) => {
+  const real = realPathOf(file);
+  const dir = path.dirname(real);
+  const top = fs.realpathSync(execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim());
+  const rel = path.relative(top, real).split(path.sep).join('/');
+  return execFileSync('git', ['-C', top, 'show', `${ref}:${rel}`], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024,
+  });
+};
+
+/** Entries absent from a baseline document ({ entries } or a bare list). */
+export const entriesNotIn = (baseline, entries) => {
+  const known = new Set(Array.isArray(baseline) ? baseline : baseline?.entries);
+  if (!Array.isArray(baseline) && !Array.isArray(baseline?.entries)) throw new Error('baseline has no entries list');
+  return entries.filter((entry) => !known.has(entry));
+};
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const args = parseArgs(process.argv.slice(2));
-  if (args.help) {
-    console.log('Usage: node agentic-plans/base-library/tools/tier-boundary.mjs [--root <dir>] [--out <file.json>] [--check [baseline.json]] [--list]');
-    console.log('  Report the tier boundary violations (plan 05 §2). --check fails on any entry not in the baseline.');
-    process.exit(0);
+  const usage = (message) => {
+    if (message) console.error(`error: ${message}`);
+    const say = message ? console.error : console.log;
+    say(
+      'Usage: node agentic-plans/base-library/tools/tier-boundary.mjs [--root <dir>] [--out <file.json>] [--check [baseline.json]]\n' +
+        '         [--check-against-ref <git ref>] [--list]',
+    );
+    say('  Report the tier boundary violations (plan 05 §2). --check fails on any entry not in the baseline;');
+    say('  --check-against-ref also on any entry not in that baseline as committed in <ref>.');
+    process.exit(message ? 2 : 0);
+  };
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    usage(error.message);
+  }
+  if (args.help) usage();
+  if (args.ref && !args.check) args.check = 'default';
+  const baselineFile = args.check
+    ? args.check === 'default'
+      ? path.join(here, '../baseline/tier-boundary.json')
+      : path.resolve(args.check)
+    : null;
+  if (args.out && baselineFile && realPathOf(args.out) === realPathOf(baselineFile)) {
+    usage(`--out and the baseline are the same file (${baselineFile}): a check cannot write its own baseline`);
+  }
+  // Read every baseline before anything is written.
+  let baseline = null;
+  let refBaseline = null;
+  if (baselineFile) {
+    try {
+      baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+    } catch (error) {
+      console.error(`baseline ${baselineFile} cannot be read: ${error.message}`);
+      process.exit(1);
+    }
+  }
+  if (args.ref) {
+    try {
+      refBaseline = JSON.parse(readAtRef(baselineFile, args.ref));
+    } catch (error) {
+      console.error(`baseline ${baselineFile} at ${args.ref} cannot be read: ${String(error.stderr || error.message).trim()}`);
+      process.exit(1);
+    }
   }
   const root = path.resolve(args.root ?? path.join(here, '../../..'));
   const graph = buildGraph(root);
@@ -520,17 +684,23 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   console.log(`${'total'.padEnd(15)}${String(entries.length).padStart(10)}`);
   console.log('(importers: distinct importing files; folders for below-common, cycle and third-party)');
   if (args.list) for (const entry of entries) console.log(entry);
-  if (args.out) fs.writeFileSync(args.out, `${JSON.stringify({ counts, entries }, null, 2)}\n`);
   let failed = problems.length > 0;
-  if (args.check) {
-    const baselineFile = args.check === 'default' ? path.join(here, '../baseline/tier-boundary.json') : path.resolve(args.check);
-    const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
-    const known = new Set(baseline.entries ?? baseline);
-    const fresh = entries.filter((entry) => !known.has(entry));
+  if (baseline) {
+    const fresh = entriesNotIn(baseline, entries);
     for (const entry of fresh) console.error(`new: ${entry}`);
-    const gone = [...known].filter((entry) => !entries.includes(entry));
+    const known = Array.isArray(baseline) ? baseline : baseline.entries;
+    const gone = known.filter((entry) => !entries.includes(entry));
     if (gone.length) console.log(`${gone.length} baseline entries no longer occur (shrink the baseline)`);
     if (fresh.length) failed = true;
   }
+  if (refBaseline) {
+    const fresh = entriesNotIn(refBaseline, entries);
+    for (const entry of fresh) console.error(`new against ${args.ref}: ${entry}`);
+    if (fresh.length) {
+      console.error(`${fresh.length} entries are not in the baseline as committed in ${args.ref}`);
+      failed = true;
+    } else console.log(`within the baseline as committed in ${args.ref}`);
+  }
+  if (args.out) fs.writeFileSync(args.out, `${JSON.stringify({ counts, entries }, null, 2)}\n`);
   process.exit(failed ? 1 : 0);
 }
