@@ -144,7 +144,30 @@ package stay as the baseline, the candidate must show the same failures (`teste-
 
 ## Reviews
 
-### 2026-12-15, independent review by Codex (GPT-6.2), read-only
+### 2026-12-15, M0 review of the harness, part 1, by Codex (gpt-6.3-astra), read-only
+
+Given the diffs of the three repositories and the gates, not the conclusions. Scope: every committed tool except
+`pixel-sweep`, the Vanguard capture list and probe, and `perf` (still in work; part 2 covers them together with the
+rc-webapp test tools and the side scripts). Full text: [`reviews/2026-12-15-m0-part1-codex.md`](reviews/2026-12-15-m0-part1-codex.md).
+
+Result: 10 blockers, 17 major and 4 minor findings, nearly all of one kind: a tool reports "no difference" or
+"pairable" on missing, empty, stale or mismatched evidence, or can bless its own baseline. The orchestrator reproduced
+findings 1 and 4 as described before acting. Found sound: the control archive and its hashes, the release
+comparison, the control gate record, both theme manifests, the five R0 build digests, the heavy-run log (no overlap).
+
+| Findings | Repair | State |
+|---|---|---|
+| 8, 29: the heavy-run lock could admit overlapping runs | recovery mutex, owner = pid and start time, left-behind processes stopped, wall-clock limit, one logged end | done (`6a4660c7`), tested with six simultaneous waiters on a stale lock |
+| 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | in work |
+| 4, 5, 23: tier gate and closure check | lane F2 | in work |
+| 6, 7, 10, 11, 12, 17 to 21, 26, 30: consumer build tools in Vanguard and rc-webapp | lane F3 | in work |
+| 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | in work |
+| 24, 25: Dineful boundary check | lane F5 | in work |
+
+Each repair starts by reproducing the finding and ends with a regression self-test that keeps the false green closed.
+No M0 gate result is counted as green until its tool's repair is committed and the result is taken again.
+
+### 2026-12-15, independent review of the plan set by Codex (GPT-6.2), read-only
 
 Given the plan set and the three repositories, not the reasoning behind them. It verified a sample of the factual
 claims and found six blockers and thirteen major points. What changed because of it:
