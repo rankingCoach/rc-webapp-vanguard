@@ -3,49 +3,66 @@
 //
 // Usage:
 //   node agentic-plans/base-library/tools/treeshake-probe.mjs <vanguardRepoRoot> <outDir> [--json <file>] [--check <baseline.json>]
+//   node agentic-plans/base-library/tools/treeshake-probe.mjs --archive <package.tgz> --out <result.json>
+//        [--check <baseline.json>] [--work <scratch dir>]
 //
-// Needs a built `dist/`. Bundler: esbuild (bundle, splitting, minify). CSS is not counted.
+// Repository mode needs a built `dist/` and links the repository as the package. Archive mode installs the archive
+// into an empty project in <work>/consumer (with react, react-dom and react-is, see probe-cases.mjs) and bundles
+// against that install: HEAVY, run it through tools/with-heavy-lock.sh. An existing install of the same archive in
+// the same --work is reused.
+// Cases: probe-cases.mjs (shared with vite-probe/). Bundler: esbuild (bundle, splitting, minify). CSS is not counted.
 // "eager"  = the entry chunk and every chunk it reaches through static imports.
 // "lazy"   = chunks reachable from the eager set only through a dynamic import().
 // --check fails (exit 1) when a case is more than 1 % above the baseline in gzip bytes, or has more lazy chunks.
-import { build } from 'esbuild';
+import { build, version as esbuildVersion } from 'esbuild';
 import { gzipSync } from 'node:zlib';
 import { mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { PKG, cases, caseDirName, consumerSteps, external } from './probe-cases.mjs';
+import { archiveInfo, compareMetrics, installArchive, parseArgs, readTarGz, reportCheck, workDir } from './lib/tool-common.mjs';
 
-const argv = process.argv.slice(2);
-const flag = (name) => { const i = argv.indexOf(name); return i === -1 ? undefined : argv[i + 1]; };
-const [root, outRoot] = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--')));
-if (!root || !outRoot) { console.error('usage: treeshake-probe.mjs <vanguardRepoRoot> <outDir> [--json f] [--check f]'); process.exit(2); }
-if (!existsSync(path.join(root, 'dist/index.js'))) { console.error('no dist/index.js: run `pnpm run build-lib` first'); process.exit(2); }
+const USAGE = 'usage: treeshake-probe.mjs <vanguardRepoRoot> <outDir> [--json f] [--check f]\n'
+  + '       treeshake-probe.mjs --archive <package.tgz> --out <result.json> [--check f] [--work dir]';
+let opts;
+try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--json', '--check', '--work']); } catch (e) { console.error(e.message); console.error(USAGE); process.exit(2); }
+if (opts.help) { console.log(USAGE); process.exit(0); }
 
-const PKG = '@rankingcoach/vanguard';
-const cases = {
-  'Text': [['Text', 'Text']],
-  'Icon': [['Icon', 'Icon']],
-  'Button': [['Button', 'Button']],
-  'Input': [['Input', 'Input']],
-  'CheckBox': [['CheckBox', 'CheckBox']],
-  'Switch': [['Switch', 'Switch']],
-  'Select': [['Select', 'Select']],
-  'Tooltip': [['Tooltip', 'Tooltip']],
-  'Modal': [['Modal', 'Modal']],
-  'DataTable': [['DataTable', 'DataTable']],
-  'DatePicker': [['DatePicker', 'DatePicker']],
-  'form5 (Button+Input+Select+CheckBox+Switch)': [['Button', 'Button'], ['Input', 'Input'], ['Select', 'Select'], ['CheckBox', 'CheckBox'], ['Switch', 'Switch']],
-  'SurfaceCard (common)': [['common/SurfaceCard', 'SurfaceCard']],
-  'root barrel: {Button}': [['', 'Button']],
+let outRoot, pkgRoot, source;
+if (opts.archive) {
+  if (!opts.out && !opts.json) { console.error('--archive needs --out'); console.error(USAGE); process.exit(2); }
+  const pkgJson = JSON.parse(readTarGz(opts.archive).find((e) => e.path === 'package.json').data.toString('utf8'));
+  const work = workDir('treeshake-probe', opts.work);
+  const { dir } = installArchive(work, opts.archive, consumerSteps(pkgJson));
+  pkgRoot = path.join(dir, 'node_modules', PKG);
+  outRoot = path.join(dir, 'probe-esbuild');
+  rmSync(outRoot, { recursive: true, force: true });
+  mkdirSync(outRoot, { recursive: true });
+  source = { mode: 'archive', ...archiveInfo(opts.archive), install: dir };
+} else {
+  const [root, out] = opts._;
+  if (!root || !out) { console.error(USAGE); process.exit(2); }
+  if (!existsSync(path.join(root, 'dist/index.js'))) { console.error('no dist/index.js: run `pnpm run build-lib` first'); process.exit(2); }
+  // A consumer-like layout: <outRoot>/node_modules/@rankingcoach/vanguard -> the repository.
+  outRoot = out;
+  pkgRoot = path.resolve(root);
+  rmSync(outRoot, { recursive: true, force: true });
+  mkdirSync(path.join(outRoot, 'node_modules/@rankingcoach'), { recursive: true });
+  symlinkSync(pkgRoot, path.join(outRoot, 'node_modules', PKG), 'dir');
+  source = { mode: 'repository', root: pkgRoot };
+}
+
+// Module names relative to the package root (dist/...), other packages as nm:<path>.
+const short = (f) => {
+  const abs = path.resolve(f);
+  const m = abs.match(/node_modules\/@rankingcoach\/vanguard\/(.*)$/);
+  if (m) return m[1];
+  if (abs.startsWith(pkgRoot + path.sep)) return path.relative(pkgRoot, abs);
+  return abs.replace(/^.*node_modules\//, 'nm:');
 };
-const external = ['react', 'react-dom', 'react/*', 'react-dom/*', 'imask', 'react-imask'];
-
-// A consumer-like layout: <outRoot>/node_modules/@rankingcoach/vanguard -> the repository.
-rmSync(outRoot, { recursive: true, force: true });
-mkdirSync(path.join(outRoot, 'node_modules/@rankingcoach'), { recursive: true });
-symlinkSync(path.resolve(root), path.join(outRoot, 'node_modules', PKG), 'dir');
 
 const rows = [];
 async function run(name, entrySrc) {
-  const dir = path.join(outRoot, 'cases', name.replace(/[^a-z0-9]+/gi, '_'));
+  const dir = path.join(outRoot, 'cases', caseDirName(name));
   mkdirSync(dir, { recursive: true });
   const entry = path.join(dir, 'entry.mjs');
   writeFileSync(entry, entrySrc);
@@ -72,7 +89,6 @@ async function run(name, entrySrc) {
     const bytes = readFileSync(k); raw += bytes.length; gz += gzipSync(bytes, { level: 9 }).length;
     for (const [input, v] of Object.entries(outs[k].inputs)) weight[input] = (weight[input] || 0) + v.bytesInOutput;
   }
-  const short = (f) => f.replace(/^.*node_modules\/(?!@rankingcoach\/vanguard)/, 'nm:').replace(/^.*\/dist\//, '');
   rows.push({
     case: name,
     eagerModules: Object.keys(weight).length,
@@ -84,26 +100,30 @@ async function run(name, entrySrc) {
   });
 }
 
-for (const [name, imports] of Object.entries(cases)) {
-  const src = imports.map(([sub, exported], i) => `import { ${exported} as X${i} } from ${JSON.stringify(sub ? `${PKG}/${sub}` : PKG)};`).join('\n')
-    + `\nconsole.log(${imports.map((_, i) => `X${i}`).join(', ')});\n`;
-  await run(name, src);
-}
-await run('root barrel: everything', `import * as V from ${JSON.stringify(PKG)};\nconsole.log(V);\n`);
+for (const c of cases) await run(c.name, c.source);
 
 console.table(rows.map(({ top, ...r }) => r));
-const jsonOut = flag('--json');
-if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ measured: new Date().toISOString().slice(0, 10), cases: rows }, null, 2));
+const jsonOut = opts.out || opts.json;
+if (jsonOut) {
+  writeFileSync(jsonOut, JSON.stringify({
+    tool: 'treeshake-probe',
+    measured: new Date().toISOString().slice(0, 10),
+    source,
+    bundler: `esbuild ${esbuildVersion}: bundle, splitting, minify; public package specifiers; externals ${external.filter((e) => !e.includes('*')).join(', ')}`,
+    cases: rows,
+  }, null, 2) + '\n');
+}
 
-const baselineFile = flag('--check');
+const baselineFile = opts.check;
 if (baselineFile) {
-  const baseline = new Map(JSON.parse(readFileSync(baselineFile, 'utf8')).cases.map((c) => [c.case, c]));
-  const worse = [];
-  for (const r of rows) {
-    const b = baseline.get(r.case); if (!b) continue;
-    if (r.eagerGzipKB > b.eagerGzipKB * 1.01) worse.push(`${r.case}: eager gzip ${b.eagerGzipKB} -> ${r.eagerGzipKB} KB`);
-    if (r.lazyChunks > b.lazyChunks) worse.push(`${r.case}: lazy chunks ${b.lazyChunks} -> ${r.lazyChunks}`);
-  }
-  if (worse.length) { console.error('\nABOVE BASELINE:\n' + worse.join('\n')); process.exit(1); }
-  console.log('\nwithin baseline');
+  const flat = (cs) => {
+    const m = new Map();
+    for (const c of cs) { m.set(`${c.case} | eager gzip KB`, c.eagerGzipKB); m.set(`${c.case} | lazy chunks`, c.lazyChunks); }
+    return m;
+  };
+  const baseline = JSON.parse(readFileSync(baselineFile, 'utf8')).cases;
+  // Same rule as before: only cases present on both sides are compared.
+  const current = flat(rows.filter((r) => baseline.some((b) => b.case === r.case)));
+  const base = flat(baseline.filter((b) => rows.some((r) => r.case === b.case)));
+  reportCheck(compareMetrics(base, current, (k) => (k.endsWith('gzip KB') ? { pct: 1 } : { abs: 0 })), baselineFile);
 }
