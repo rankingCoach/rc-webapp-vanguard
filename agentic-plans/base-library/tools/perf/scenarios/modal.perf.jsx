@@ -11,54 +11,46 @@ import { Button } from '@rankingcoach/vanguard/Button';
 import { Input } from '@rankingcoach/vanguard/Input';
 import { Modal, ModalProvider, ModalRoot, ModalService } from '@rankingcoach/vanguard/Modal';
 import { Text } from '@rankingcoach/vanguard/Text';
-
 import { frames, ProfiledRoot, scenario, stampWhen } from './harness';
-
 const CYCLES = 20;
 const dialog = () => document.querySelector('[role="dialog"][aria-label="Perf modal"]');
 const elementCount = () => document.getElementsByTagName('*').length;
-
-const Content = () => (
-  <Modal aria-label={'Perf modal'} onClose={() => undefined}>
+const Content = () => (<Modal aria-label={'Perf modal'} onClose={() => undefined}>
     <Text>{'A modal with a few Vanguard parts inside.'}</Text>
-    <Input label={'Name'} defaultValue={'value'} />
+    <Input label={'Name'} defaultValue={'value'}/>
     <Button>{'Save'}</Button>
-  </Modal>
-);
-
+  </Modal>);
 scenario('modal-20', {
-  setup: async () => {
-    const r = new ProfiledRoot();
-    r.renderSync(
-      <ModalProvider>
+    setup: async () => {
+        const r = new ProfiledRoot();
+        r.renderSync(<ModalProvider>
         <ModalRoot />
-      </ModalProvider>,
-    );
-    await frames(2);
-    return r;
-  },
-  run: async (r) => {
-    await frames(2);
-    const before = elementCount();
-    r.reset();
-    let openToDialogMs = 0;
-    const t0 = performance.now();
-    for (let i = 0; i < CYCLES; i++) {
-      const inserted = stampWhen(() => !!dialog(), 'dialog open');
-      const t = performance.now();
-      const id = ModalService.open(<Content />);
-      openToDialogMs += (await inserted) - t;
-      const removed = stampWhen(() => !dialog(), 'dialog closed');
-      await ModalService.closeEv(id, { isOk: false } as never);
-      await removed;
-    }
-    const cyclesWallMs = performance.now() - t0;
-    await frames(3);
-    const cyclesActualMs = r.actual;
-    const retainedNodes = elementCount() - before;
-    return { cyclesActualMs, openToDialogMs, cyclesWallMs, retainedNodes };
-  },
-  teardown: async (r) => {
-    r.dispose();
-  },
+      </ModalProvider>);
+        await frames(2);
+        return r;
+    },
+    run: async (r) => {
+        await frames(2);
+        const before = elementCount();
+        r.reset();
+        let openToDialogMs = 0;
+        const t0 = performance.now();
+        for (let i = 0; i < CYCLES; i++) {
+            const inserted = stampWhen(() => !!dialog(), 'dialog open');
+            const t = performance.now();
+            const id = ModalService.open(<Content />);
+            openToDialogMs += (await inserted) - t;
+            const removed = stampWhen(() => !dialog(), 'dialog closed');
+            await ModalService.closeEv(id, { isOk: false });
+            await removed;
+        }
+        const cyclesWallMs = performance.now() - t0;
+        await frames(3);
+        const cyclesActualMs = r.actual;
+        const retainedNodes = elementCount() - before;
+        return { cyclesActualMs, openToDialogMs, cyclesWallMs, retainedNodes };
+    },
+    teardown: async (r) => {
+        r.dispose();
+    },
 });

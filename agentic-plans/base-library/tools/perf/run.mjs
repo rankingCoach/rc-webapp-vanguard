@@ -207,7 +207,7 @@ const thirdPartyLock = (dir) => {
 
 // ------------------------------------------------------------------------------------------------ sessions
 const VITEST = path.join(path.dirname(repoRequire.resolve('vitest/package.json')), 'vitest.mjs');
-const CONFIG = path.join(HERE, 'vitest.config.ts');
+const CONFIG = path.join(HERE, 'vitest.config.mjs');
 const logs = path.join(work, 'logs');
 mkdirSync(logs, { recursive: true });
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');

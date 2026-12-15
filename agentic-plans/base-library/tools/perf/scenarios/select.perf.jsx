@@ -1,0 +1,62 @@
+// One Select with 1,000 options (plan 02 §5): open it, then type three characters into the open list (typeahead).
+//   openToOptionsMs   mousedown → first option inserted in the DOM (MutationObserver stamp, not frame-bound);
+//   openFirstOptionMs mousedown → the frame after the first option exists (painted; moves in 16.7 ms frame steps);
+//   openActualMs      Profiler actualDuration of the open;
+//   type3SyncMs       the three key events plus a forced style and layout; type3ActualMs their Profiler time;
+//   type3WallMs       first key → the next painted frame (frame-bound).
+import { Select } from '@rankingcoach/vanguard/Select';
+import { afterPaint, forceLayout, frames, label, ProfiledRoot, scenario, stampWhen, until } from './harness';
+const OPTIONS = Array.from({ length: 1000 }, (_, i) => ({ key: i, value: `v${i}`, title: label(i) }));
+// Typeahead target: the option titles start with the 26 phonetic words; "yan" walks to the first "yankee" option.
+const TYPED = ['y', 'a', 'n'];
+const options = () => document.querySelectorAll('[role="option"]');
+const listbox = () => document.querySelector('[role="listbox"]');
+scenario('select-1000', {
+    run: async () => {
+        const r = new ProfiledRoot();
+        r.renderSync(<Select label={'Perf select'} options={OPTIONS} value={'v0'}/>);
+        await frames(2);
+        const combo = r.host.querySelector('[role="combobox"]');
+        if (!combo)
+            throw new Error('perf: no combobox');
+        // Open: mousedown on the trigger (how the select opens for a pointer), until the first option is painted.
+        r.reset();
+        const inserted = stampWhen(() => options().length > 0, 'first option');
+        const t0 = performance.now();
+        combo.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, view: window }));
+        const openToOptionsMs = (await inserted) - t0;
+        await until(() => options().length > 0, 'first option');
+        await afterPaint();
+        const openFirstOptionMs = performance.now() - t0;
+        await until(() => options().length === 1000, '1000 options');
+        await frames(2);
+        const openActualMs = r.actual;
+        const focused = document.activeElement;
+        if (!listbox()?.contains(focused) && focused !== listbox())
+            throw new Error('perf: focus is not in the open list');
+        // Type three characters on the focused list, then wait for the frame after the last one.
+        // type3SyncMs: the three key events (their handlers run synchronously) plus a forced style and layout.
+        r.reset();
+        const t1 = performance.now();
+        for (const key of TYPED) {
+            const target = document.activeElement ?? focused;
+            target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+            target.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }));
+        }
+        forceLayout();
+        const type3SyncMs = performance.now() - t1;
+        await afterPaint();
+        const type3WallMs = performance.now() - t1;
+        await frames(1);
+        const type3ActualMs = r.actual;
+        const active = (document.activeElement?.textContent ?? '').trim();
+        if (!active.startsWith('yankee'))
+            throw new Error(`perf: typeahead did not reach "yankee" (active: "${active}")`);
+        r.dispose();
+        await frames(2);
+        // A popup that outlives its root would grow the page run after run.
+        if (listbox())
+            throw new Error('perf: the list stayed in the DOM after unmount');
+        return { openToOptionsMs, openFirstOptionMs, openActualMs, type3SyncMs, type3ActualMs, type3WallMs };
+    },
+});
