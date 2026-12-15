@@ -28,7 +28,9 @@ exports through the package's public specifiers (so `exports` applies), bundles 
 minify; externals `react`, `react-dom`, `imask`, `react-imask`) and reports two sets: **eager**, the entry chunk and
 what it reaches through static imports; **lazy**, chunks reachable from there only through `import()`. Gzip is level
 9 per chunk. CSS is not counted.
-Data: [`baseline/treeshake-2b683654.json`](baseline/treeshake-2b683654.json).
+Data: [`baseline/treeshake-2b683654.json`](baseline/treeshake-2b683654.json), re-recorded on 2026-12-15 from the
+control archive (`fa47e492…5e771726`) in archive mode: 151 cases in integer bytes. The table above is the
+repository-mode run of 2026-12-14; its 15 cases are equal in KB to the re-recorded ones.
 
 | Import | Modules | Eager JS (KB) | Eager gzip (KB) | Lazy chunks | Lazy JS (KB) |
 |---|---|---|---|---|---|
@@ -131,6 +133,8 @@ full load is a retry, not a regression; any other failure is.
 ```sh
 # from the repository root, on a clean tree
 pnpm run build-lib
+# the output directory must be new, empty, or one the probe made itself (it refuses anything else);
+# for an archive: --archive <path.tgz> --out <result.json> instead of the two positional arguments
 node agentic-plans/base-library/tools/treeshake-probe.mjs "$PWD" /tmp/vg-probe --check agentic-plans/base-library/baseline/treeshake-2b683654.json
 pnpm exec vitest run --project storybook --reporter=dot --reporter=json --outputFile.json=/tmp/vg-stories.json
 npm pack --ignore-scripts --dry-run --json

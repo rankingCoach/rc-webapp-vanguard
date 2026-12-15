@@ -34,19 +34,24 @@ first.
 
 All under `agentic-plans/base-library/tools/` (never shipped). Each prints a table, writes JSON and takes
 `--check <baseline.json>` to exit non-zero when a value is worse than the recorded one by more than its tolerance.
+After the independent review of 2026-12-15 every tool also follows these rules: `--out` may not name the baseline;
+the baseline is read before anything is written and refused when it is empty or belongs to another tool; an item
+present on one side only (a case, a stylesheet, a build, an entry) counts as worse; `--from <result> --check
+<baseline>` compares two recorded results without measuring again; and each tool has a self-test under
+`tools/_selftest/` that keeps the false greens the review found closed.
 
 | Tool | State | Measures | Tolerance |
 |---|---|---|---|
-| `treeshake-probe.mjs` | exists | Per case: eager modules, eager minified and gzip bytes, lazy chunks reachable through `import()` and their bytes | +1 % gzip, +0 lazy chunks |
-| `vite-probe/` | to write | The same cases built with Vite 7 for production, from an installed archive | +1 % |
+| `treeshake-probe.mjs` | exists | Per case: eager modules, eager minified and gzip bytes, lazy chunks reachable through `import()` and their bytes | +1 % gzip (integer bytes), +0 lazy chunks, same case inventory |
+| `vite-probe/` | exists | The same cases built with Vite 7 for production, from an installed archive | +1 % (integer bytes), +0 lazy chunks, same case inventory |
 | `entry-fixture/` | to write (plan 03 §2) | Four bundlers on the installed archive: compatible entries behave as today on first render; lean entries contain no rankingCoach module | pass or fail |
-| `css-stats.mjs` | to write | Per stylesheet: bytes, gzip, brotli, rule count, `!important` count, `.Mui*` tokens, selectors not anchored to a Vanguard class or `data-slot`, class tokens defined by more than one module, layers | 0 |
-| `package-footprint.mjs` | to write | Archive size, unpacked size, file count per top folder; `node_modules` size and package count after installing into an empty project | +1 % |
-| `closure-check.mjs` | to write | Whether the module closure of each lean entry (from `.vg-build/module-graph.dist.json`) contains a module from a deny list | 0 |
-| `lock-diff.mjs`, `verify-install.mjs` | to write (plan 01) | Lockfile differences by package; installed files against the manifest | n/a |
-| `dup-check.mjs` | to write | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
-| `bundle-diff.mjs` | to write | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
-| `pixel-sweep.mjs` | to write | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
+| `css-stats.mjs` | exists | Per stylesheet: bytes, gzip, brotli, rule count, `!important` count, `.Mui*` tokens, selectors not anchored to a Vanguard class or `data-slot`, class tokens defined by more than one module, layers | 0, same sheet inventory and definitions |
+| `package-footprint.mjs` | exists | Archive size, unpacked size, file count per top folder; `node_modules` size and package count after installing into an empty project | +1 % |
+| `closure-check.mjs` | exists | Whether the module closure of each lean entry (from `.vg-build/module-graph.dist.json`) contains a module from a deny list | 0 |
+| `lock-diff.mjs`, `verify-install.mjs` | exist (plan 01) | Lockfile differences by package; installed files against the manifest | n/a |
+| `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
+| `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
+| `pixel-sweep.mjs` | exists | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
 | `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median, in pair mode |
 
 When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
@@ -54,9 +59,12 @@ gets a negation so it is not shipped.
 
 ## 2. Import cost (BL-G3)
 
-- **Cases.** Every export in the primitives and core tiers (tier manifest, plan 05 §1), the pilot set of plan 06,
-  and the fixed groups already recorded. From M1 each case is measured twice: through its compatible path and through
-  its lean path.
+- **Cases.** One case per folder of the primitives and core tiers in `src/tiers.json` that has a public subpath,
+  imported as a namespace (136 on `2b683654`; `_showcase`, `MUIComponentsShowcase`, `AutocompleteWithAnchor`,
+  `DateRange` and `ListItem` have no subpath), plus the 15 fixed groups already recorded: 151 cases. The list is
+  generated (`tools/probe-cases.mjs`); a case present on one side only fails the check, so a new subpath needs a
+  re-recorded baseline, and that commit says so. The pilot set of plan 06 becomes a group of cases in M4. From M1
+  each case is measured twice: through its compatible path and through its lean path.
 - **Bundlers.** esbuild explains causes quickly (it lists the largest inputs per case). It does not predict what
   another bundler ships, so the gate also runs `vite-probe` (what rc-webapp uses), and Next.js production route
   payloads are measured in the entry fixture and in the Dineful pilot

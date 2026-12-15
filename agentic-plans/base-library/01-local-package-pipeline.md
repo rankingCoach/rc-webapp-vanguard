@@ -60,16 +60,32 @@ no push.
    tree. Lanes work in that checkout in parallel and read its `dist/`, and two sides built the same way in the same
    kind of directory differ by less.)
 2. Record the commit as `<sha>`, and the Node and pnpm versions. Control and candidate of one loop must be built
-   with the same versions; the script refuses to pair archives that were not.
+   with the same versions. **Pairing** (rewritten 2026-12-15 after the independent review: the first version
+   compared five tool fields and called a manifest of another commit with a failed gate "pairable") requires: both
+   manifests complete and labelled control and candidate; both archives present with their recorded sha256;
+   `files.json` matching in digest, commit and count; the candidate's merge base with `origin/release/5.0` equal to
+   the control's sha; the same Node, pnpm, npm, platform and architecture; the same gate environment; both gates
+   passed on their own archive; no `error TS` line in either build log. `--check-pair` and a candidate run exit 3
+   when any of these fails, and a candidate without a pairable control is refused before any work.
 3. **Build once:** `pnpm run build` (library and WordPress). Nothing after this step may build again.
 4. **Pack that build:** `npm pack --ignore-scripts --pack-destination ~/Projects/vanguard-packs/<sha>/`.
 5. **Gate that archive:** `PACKAGE_FIXTURE_TGZ=<archive> bash agentic-plans/mui-upgrade-gates/package.sh` (BL-G2;
    the script uses bash features), in the gate environment below, then
    the tools of plan 02 that read an archive (import cost through an installed copy, stylesheet statistics, package
    footprint, entry fixture from M1 on).
+   **Candidate only, the comparison with the paired control** (added 2026-12-15 after the review: measuring is not
+   gating): every stylesheet the candidate ships has the same sha256 as in the control and both ship the same set
+   (BL-G2), and every measuring tool passes `--from <candidate result> --check <control result>` with the
+   tolerances of plan 02 §1 (BL-G3). A missing, stale or other-version result fails. The command exits non-zero
+   when the comparison fails; `pack-local.mjs --compare <manifest>` repeats it read-only.
 6. Write `manifest.json` beside the archive: sha, ref, label, date, tool versions, archive sha256 and the npm
    integrity string (sha512), sha256 of `dist/vanguard.css` and of every other shipped stylesheet, packed and
-   unpacked size, file count, tool results, gate results.
+   unpacked size, file count, tool results, gate results, a fingerprint per measuring tool, and a `verdict` that
+   keeps `built`, `gatePassed`, `measured` and `comparison` apart.
+   Reuse is re-validated: a gate record counts only for the requested gate environment and this archive; a measure
+   result only for the same tool fingerprint, measuring Node and npm, archive and result digest. A reused worktree
+   with untracked or ignored files other than known build outputs (`.env`, `.vanguardrc`) is refused, and a build
+   log with `error TS` lines fails the pack.
 7. Print the install lines for the consumers.
 
 The version inside the archive stays `5.0.0-rc.1`. Archives are told apart by directory and by hash. Nothing in
@@ -116,8 +132,10 @@ Control and candidate are installed with the same commands, each starting from t
 rc-webapp's rules allow no new top-level folder under `tmp/`; where evidence goes is defined in its plan, not here.
 
 `lock-diff.mjs` must report changes only under `@rankingcoach/vanguard` and the dependencies the milestone names.
-`verify-install.mjs` compares the lockfile's integrity string and the installed stylesheet hashes with the manifest,
-so a cached archive of the same name cannot be mistaken for the new one.
+`verify-install.mjs` checks the archive and `files.json` against the manifest first, then the lock entry of exactly
+the installed path (pnpm: the importer's selected record), whose integrity and resolved archive path must be the
+manifest's, then every installed file, so a cached or stale archive of the same name cannot be mistaken for the new
+one.
 
 The `package.json` change is committed alone as `spike(vanguard-base): TEMPORARY tarball install <sha>`.
 
