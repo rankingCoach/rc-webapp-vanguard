@@ -14,6 +14,11 @@
 #
 # The queue was added on 2026-12-15: without it a short run could wait behind a series of long ones for
 # as long as it lost the race for the lock (one install waited 30 minutes and was never started).
+#
+# A run may hold the lock for at most VG_HEAVY_MAX_SEC seconds (default 7200, two hours). After that
+# the command and everything it started are stopped, the lock is released and the wrapper exits 124.
+# Added on 2026-12-15 after a capture sweep hung on its last captures and blocked every other lane for
+# 90 minutes. Split long sweeps into parts; do not raise the limit to hide a hang.
 set -u
 
 if [ "$#" -lt 2 ]; then
@@ -35,12 +40,25 @@ ticket_name="$(printf '%012d-%s' "$(date +%s)" "$$")"
 ticket="$QUEUE/$ticket_name"
 echo "$label" > "$ticket"
 have_lock=0
+cmd=""
+stop_command() {
+  # The command runs in its own process group (set -m below): stop the whole group.
+  if [ -n "$cmd" ] && kill -0 "$cmd" 2>/dev/null; then
+    kill -TERM -"$cmd" 2>/dev/null
+    n=0
+    while kill -0 "$cmd" 2>/dev/null && [ "$n" -lt 20 ]; do
+      sleep 1
+      n=$((n + 1))
+    done
+    kill -KILL -"$cmd" 2>/dev/null
+  fi
+}
 cleanup() {
   rm -f "$ticket"
   if [ "$have_lock" -eq 1 ]; then rm -rf "$LOCK"; fi
 }
 trap 'cleanup' EXIT
-trap 'cleanup; exit 130' INT TERM
+trap 'stop_command; cleanup; exit 130' INT TERM
 
 # True when no older ticket belongs to a live process. Tickets of dead owners are removed on the way.
 my_turn() {
@@ -85,8 +103,26 @@ echo "$label" > "$LOCK/label"
 echo "$start" > "$LOCK/since"
 rm -f "$ticket"
 
-"$@"
+max_sec="${VG_HEAVY_MAX_SEC:-7200}"
+set -m
+"$@" &
+cmd=$!
+set +m
+elapsed=0
+timed_out=0
+while kill -0 "$cmd" 2>/dev/null; do
+  if [ "$elapsed" -ge "$max_sec" ]; then
+    echo "[heavy-lock] '$label' held the lock for $elapsed s (limit $max_sec s): stopping it" >&2
+    timed_out=1
+    stop_command
+    break
+  fi
+  sleep 1
+  elapsed=$((elapsed + 1))
+done
+wait "$cmd" 2>/dev/null
 status=$?
+if [ "$timed_out" -eq 1 ]; then status=124; fi
 
 printf '%s\t%s\t%s\t%s\n' "$label" "$start" "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$status" >> "$LOG"
 exit "$status"
