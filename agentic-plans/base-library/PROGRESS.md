@@ -29,7 +29,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | Install footprint baseline | done 2026-12-14 | 167.0 MB; 00 §3 |
 | Storybook tests, all | done 2026-12-14 | 2,970 tests; 2,968 pass in the full run, 2 pass alone; `baseline/storybook-2b683654.json` |
 | `spec`, `scripts`, `codemods`, `knob-sweep` projects | done 2026-12-15 | `spec` 8,073 tests in 809 files, 8,071 pass; `scripts` 408 in 45, 407 pass; `codemods` 314 in 10, all pass; `knob-sweep` 50 in 1, all pass. The 3 failures come from this machine, not from the code: two locale specs expect `1.3K` and Node 24 (CLDR 48) gives `1.3k` (they pass under Node 22); the WordPress packed-declarations check needs install scripts and `~/.npmrc` sets `ignore-scripts=true` (it passes with `npm_config_ignore_scripts=false`). `baseline/vitest-2b683654.json` |
-| Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 339 folders: 2 engine, 63 primitives, 55 core in `src/core` (40 composites, 15 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
+| Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 338 folders: 2 engine, 63 primitives, 54 core in `src/core` (40 composites, 14 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
 | `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
 | Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
 | `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | done 2026-12-15 | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive (all 15 cases equal the recorded baseline). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe), `dup-check` and `bundle-diff` (Rollup adapter; the Next.js adapter is in work). `perf` is its own row |
@@ -195,6 +195,15 @@ setup hook and navigation steps (02 §4).
 
 ## Log
 
+- 2026-12-15, 06:31: **BL-G2 failed on the first candidate archive** (`61440d08`): `scripts/_tier-boundary.spec.ts` reported
+  "manifest names a missing folder: core/ChromaSquare". The directory is empty and untracked in the main checkout, so
+  the spec passed there and failed in the clean worktree the archive is built from. Everything else in that gate run
+  passed (`spec` 8,073 of 8,073, `knob-sweep` 50 of 50, fixtures 176 of 176, `scripts` 428 of 429). Fixed in the
+  manifest and the gate; the candidate is packed again from the fixed commit. Lesson kept: gates are judged in the
+  clean worktree, never in the main checkout.
+- 2026-12-15, 06:38 to 08:04: the first part of the Vanguard control pixel sweep hung at capture 2,950 of 2,975 and
+  held the heavy-run lock for 86 minutes; the orchestrator stopped it. The lock now serves waiters in arrival order
+  and stops any run that holds it for more than two hours (`tools/with-heavy-lock.sh`).
 - 2026-12-15: every heavy run (build, test suite, install, capture sweep) of every lane goes through `tools/with-heavy-lock.sh`; the record of runs is `~/Projects/vanguard-packs/heavy-log.tsv`.
 - 2026-12-15, 04:20: scheduled run started. The six inbox items were answered; answers applied to README §3 and §8
   and to the sign-off table above. `origin/release/5.0` is still `2b683654`: no merge needed, the control is

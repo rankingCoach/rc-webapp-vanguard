@@ -11,7 +11,8 @@ uses, in a form that lives next to its own CSS. rc-webapp's stylesheet does not 
 - `src/primitives` is the behaviour layer (16 logic modules, 17 React parts: focus trap, popper, listbox keys, text
   field frame). It is not exported. 53 `src/core` folders import it. It imports upward from two files:
   `react/sx-compat.ts:2` and `react/form/use-legacy-dispatch.ts:2-4` (which reaches `core/VanguardStoreProvider`).
-- `src/core` has 140 folders. By real imports: 63 leaf controls, 40 composites, 15 services and providers, 22
+- `src/core` has 139 folders in git (140 directories in the main checkout: `ChromaSquare` is an empty leftover that
+  git does not track; corrected 2026-12-15). By real imports: 63 leaf controls, 40 composites, 14 services and providers, 22
   rankingCoach components. 14 two-way import cycles (for example `Modal ↔ StandardModals`, `Modal ↔ CustomModals`,
   `Gallery ↔ Modal`, `Form ↔ _internal`, `Select ↔ _internal`). `Modal/ModalService.tsx:14-22` imports the standard
   modals, the photo carousel and a gallery type.
@@ -61,7 +62,7 @@ uses, in a form that lives next to its own CSS. rc-webapp's stylesheet does not 
   AnimatedConditional, AnimatedSwitchConditional, CardMotion, DateRange, FadeCarouselAuto, FadedCarousel,
   SlideCarousel.
 
-**core** (40 composites and 15 infrastructure folders)
+**core** (40 composites and 14 infrastructure folders)
 
 - Composites: Accordion, ActionButton, ActionCard, Autocomplete, AutocompleteWithAnchor, AvatarCheckbox,
   ClipboardText, ColorPicker, CustomDrawers, CustomModals, DataTable, DatePicker, DateRangeInput, DateRangePicker,
@@ -70,7 +71,8 @@ uses, in a form that lives next to its own CSS. rc-webapp's stylesheet does not 
   SearchableSelect, StatusBadge, Table, Tabs, TagList, TimePicker, ToggleButtonGroup, VideoPlayer.
 - Infrastructure: ComponentContainer, Render, OverlayStacking, GlobalStateComponent, Form, VanguardThemeProvider,
   VanguardStoreProvider, VanguardEnvironment, AssetPreloader, SnackbarRoot, ActionBar, `_internal`, `_showcase`,
-  MUIComponentsShowcase, ChromaSquare.
+  MUIComponentsShowcase. (`ChromaSquare` was listed here by mistake: the directory is empty and not in git. A
+  directory with no file in it is not a folder for the manifest or the gate.)
 - Marked `integration` (they need a large third-party library and get it as an optional peer under plan 03 §7B):
   RichTextEditor, VideoPlayer, DateRange, ExportXLS, PhoneNumber.
 

@@ -13,8 +13,11 @@ nothing exports are not counted.
 ## 1. What matched the plan exactly
 
 - The four lists of plan 05 §1 for `src/core` name 63 primitives, 40 composites, 15 infrastructure folders and 22
-  folders of tier `common`. Every name exists, no name is listed twice, and together they are exactly the 140 folders
-  of `src/core`. The manifest follows them; no `src/core` folder changed tier.
+  folders of tier `common`. No name is listed twice, and together they are the 140 directories of `src/core` in the
+  main checkout. One of them, `ChromaSquare`, is an empty directory left on this machine: git does not track it, a
+  fresh checkout does not have it, and the gate on the packed archive failed on it (2026-12-15). It is not in the
+  manifest. `src/core` therefore has 139 folders, 14 of them infrastructure. The manifest follows the plan's lists for
+  the other 139; no `src/core` folder changed tier.
 - The 15 generic blocks of `src/common` named for tier `core` all exist and are tier `core`.
 - `src/primitives` is the engine: two entries, `primitives/core` and `primitives/react` (the manifest has one entry
   per direct child folder of each tiered root; the engine is not split further).
@@ -79,7 +82,7 @@ That is 9 added and 24 kept open: 33 candidates, against the plan's "about 27".
 | `core/DateRange` | primitives, integration | Plan lists it among primitives and as an integration. Not exported by `src/index.ts` (closure-check: "no entry"). |
 | `core/ActionBar` | core, infrastructure | Plan: infrastructure. It is a visible bar (Button, Icon, Text) with a Redux slice root; "composite" is arguable. |
 | `core/AssetPreloader`, `core/SnackbarRoot` | core, infrastructure | Plan: infrastructure. SnackbarRoot imports `translation.service`. |
-| `core/_showcase`, `core/MUIComponentsShowcase`, `core/ChromaSquare` | core, infrastructure | Plan: infrastructure. Not reached from any build entry. They should get no lean entry. |
+| `core/_showcase`, `core/MUIComponentsShowcase` | core, infrastructure | Plan: infrastructure. Not reached from any build entry. They should get no lean entry. |
 | `core/AutocompleteWithAnchor`, `core/ListItem` | core | Not exported by `src/index.ts` (closure-check: "no entry"). AutocompleteWithAnchor is not reached at all. |
 | `core/NotificationAction` | common | Not reached from any build entry. |
 | `common/LiteralModalHeader` | common | Holds only a stylesheet; no module. |
