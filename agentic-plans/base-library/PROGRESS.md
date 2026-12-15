@@ -18,6 +18,33 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
+## Where the work stands (written 2026-12-15, 11:20, with the laptop on battery at 40 %)
+
+Read this first when a session starts. It is replaced, not appended to, each time the state changes.
+
+**M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
+gate environment, the release comparison, the tier manifest, every tool of plan 02 in a first version, the perf
+harness, the rc-webapp build side of R0, the Dineful walking skeleton. Open: the repairs after the Codex review
+(table under "Reviews"), a candidate archive with a green gate, the pixel sweeps (Vanguard control and rc-webapp), the
+rc-webapp test records with the probes, sides C0 and K0 in rc-webapp, review part 2.
+
+**Uncommitted work of lanes that were running** (do not discard; each lane's report is the missing piece, and a lane
+that died leaves only these files):
+
+| Lane | Files in the working tree | What it was doing | To resume |
+|---|---|---|---|
+| F1 (Vanguard) | `tools/pack-local.mjs`, `verify-install.mjs`, `lock-diff.mjs`, `lib/tool-common.mjs`, `css-stats.mjs`, `package-footprint.mjs`, `vite-probe/index.mjs`, `treeshake-probe.mjs`, `probe-cases.mjs`, `tools/_selftest/` | review findings 1, 2, 3, 13 to 16, 27, 28 | a new lane with the F1 brief: verify each file against its finding, run the self-tests, then re-measure the control |
+| F2 (Vanguard) | `tools/tier-boundary.mjs`, `tools/closure-check.mjs`, `scripts/_tier-boundary.spec.ts`, `baseline/tier-boundary.json`, `baseline/closure-check-2b683654.json`, `tiers-review.md` | findings 4, 5, 23 | same pattern; the `scripts` Vitest project must pass |
+| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | findings 6, 7, 10 to 12, 17 to 21, 26, 30; an R0 rebuild was queued | same pattern; re-derive the R0 bundle, duplicate and entry reports |
+| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | findings 9, 22, 31 and seven plan corrections | same pattern |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | re-measure mode, the frozen invalid list, the control sweep. Steered at 11:10: captures must be stable by construction (two identical consecutive screenshots) before more sweeps, because the 8-worker screen flagged 1,384 of 2,975 captures | a new lane starting from that steering note (it is in the D2 thread) |
+| E2b (rc-webapp) | `test-report-diff.mjs`, six probe files under `html/react/src/app/` and `src/app-loaders/load-component/` | reviewing them, explaining 16 tests missing from the story run with the probe, re-running the story record | a new lane with the E2b brief |
+
+**Decisions the next session must know:** the candidate archive is packed once, after the F1 and F2 repairs are
+committed (the first candidate `61440d08` failed BL-G2 on the manifest; `90b4fb58` was built but never gated; both
+folders stay in `~/Projects/vanguard-packs/` as evidence). No M0 gate result counts as green until its tool is
+repaired and the result is taken again. Run-time benchmarks gate in pair mode only, with the laptop on mains power.
+
 ## M0 detail
 
 | Item | Status | Result |
@@ -33,7 +60,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
 | Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
 | `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | done 2026-12-15 | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive (all 15 cases equal the recorded baseline). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe), `dup-check` and `bundle-diff` (Rollup adapter; the Next.js adapter is in work). `perf` is its own row |
-| `perf` project and baseline | not started | |
+| `perf` project and baseline | done 2026-12-15 | `tools/perf/` runs 11 scenarios (38 metrics) on an installed archive; 36 metrics have a session spread of at most 10 %, the two `type3` metrics of the Select are informational. An A/A pair is within ±3.5 %. A check against the stored baseline two hours later read up to 34.5 % slower on battery: the gate is the pair mode, a stored baseline is a smoke signal. `baseline/perf-2b683654.json` |
 | Vanguard pixel sweep of the control (twice) | not started | |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
 | rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. In work: Vitest specs, probes, static Storybook, captures. Then `side.sh`, `compare-sides`, side C0 |

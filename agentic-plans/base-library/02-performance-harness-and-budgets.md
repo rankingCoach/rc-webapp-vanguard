@@ -47,7 +47,7 @@ All under `agentic-plans/base-library/tools/` (never shipped). Each prints a tab
 | `dup-check.mjs` | to write | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
 | `bundle-diff.mjs` | to write | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
 | `pixel-sweep.mjs` | to write | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
-| `perf` Vitest project | to write | Mount and update time, style recalculation, per scenario | +10 % median |
+| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median, in pair mode |
 
 When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
 gets a negation so it is not shipped.
@@ -188,7 +188,11 @@ A Vitest browser project `perf` (Chromium, `fileParallelism: false`, not part of
 
 Each scenario runs for compatible and, from M1, lean entries. A scenario more than 10 % slower than the control's
 median fails the milestone until explained. Timing is noisy on a laptop: control and candidate are measured back to
-back in one session.
+back in one session, interleaved (`tools/perf/run.mjs --control … --candidate …`), with the laptop on mains power.
+A stored `baseline/perf-*.json` is a smoke signal only: on 2026-12-15 the same archive read up to 34.5 % slower two
+hours after its baseline, on battery. The scenarios run against the packed archive, not against `src/`, because the
+control is an upstream commit that does not contain them. The Select's "type three characters" update is
+informational: the typeahead buffer resets after 500 ms and React does about 0.2 ms of work there.
 
 ## 6. Server rendering and Next.js
 
