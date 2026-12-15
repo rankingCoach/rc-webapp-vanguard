@@ -183,6 +183,9 @@ A milestone is done when all of these are green on the packed archive that the c
 - **Fix in the right repo.** If an rc-webapp gate fails after a Vanguard change, the fix goes into Vanguard, unless
   the plan lists that consumer change explicitly (only the theme caller in M2).
 - **One measurement method.** Sizes come from `tools/`. Numbers typed from memory do not go into a plan.
+- **One heavy run at a time.** Builds, test suites, installs into a consumer and capture sweeps are started through
+  `tools/with-heavy-lock.sh` from every repository and by every lane, because several tests are load-sensitive. The
+  wrapper queues the runs and records each in `~/Projects/vanguard-packs/heavy-log.tsv`.
 - **Evidence and rollback.** Each milestone appends to [`PROGRESS.md`](PROGRESS.md): Vanguard commits of control and
   candidate, archive paths and hashes, the consumer lockfile hash, gate results, the numbers. Rolling back is
   installing the previous archive with its lockfile and reverting the paired consumer commit.
