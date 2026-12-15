@@ -3,6 +3,7 @@ const USAGE = `
 Usage:
   node agentic-plans/base-library/tools/css-stats.mjs --archive <package.tgz> --out <result.json>
        [--check <baseline.json>] [--work <scratch dir>]
+  node agentic-plans/base-library/tools/css-stats.mjs --from <result.json> --check <baseline.json>
 
 Reads the archive in memory (nothing is installed, not a heavy run). For every *.css file in it:
 
@@ -20,23 +21,61 @@ Reads the archive in memory (nothing is installed, not a heavy run). For every *
   layers                @layer at-rules, the layer names, and the style rules inside @layer blocks
 
 --check fails (exit 1) when bytes, gzip, brotli, important, muiTokens, unanchoredSelectors or
-collidingClassTokens of a sheet is above the baseline (tolerance 0), or a baseline sheet is missing.
+collidingClassTokens of a sheet is above the baseline (tolerance 0), a sheet exists on one side only (a new sheet
+gets its budget by re-recording the baseline, plan 02 §3), or the measurement definitions differ.
 rules, selectors and layers are reported but not gated (new layers are an intended change in plan 05).
+--from checks an existing result without measuring. A baseline of another tool, one without sheets, or an --out
+naming the baseline: exit 2 (the baseline is read before anything is written).
 `;
 import postcss from 'postcss';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
-import { archiveInfo, compareMetrics, parseArgs, readTarGz, reportCheck, sha256, usageExit, workDir, writeJson } from './lib/tool-common.mjs';
-import { readFileSync, writeFileSync } from 'node:fs';
+import {
+  archiveInfo, checkRecord, compareMetrics, guardPaths, inventoryRows, parseArgs, readEvidence, readTarGz, reportCheck,
+  selfFingerprint, sha256, usageExit, workDir, writeJson,
+} from './lib/tool-common.mjs';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+const TOOL = 'css-stats';
 let opts;
-try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work']); } catch (e) { usageExit(USAGE, e.message); }
+try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work', '--from']); } catch (e) { usageExit(USAGE, e.message); }
 if (opts.help) usageExit(USAGE);
-if (!opts.archive || !opts.out) usageExit(USAGE, '--archive and --out are required');
+guardPaths(opts);
+if (!opts.from && (!opts.archive || !opts.out)) usageExit(USAGE, '--archive and --out are required');
 
 const VANGUARD_PREFIXES = ['vanguard-', 'vg-', 'vng-'];
 const ANCHOR_ATTRS = /\[\s*data-(slot|vg-)/;
 const GATED = ['bytes', 'gzip', 'brotli', 'important', 'muiTokens', 'unanchoredSelectors', 'collidingClassTokens'];
+
+const sheetProblems = (doc) => {
+  const p = [];
+  if (!Array.isArray(doc.sheets) || !doc.sheets.length) p.push('no sheets');
+  else for (const x of doc.sheets) for (const k of GATED.filter((g) => g !== 'collidingClassTokens')) if (!Number.isInteger(x[k])) p.push(`sheet ${x.path}: ${k} is not an integer`);
+  if (!doc.definitions) p.push('no measurement definitions');
+  return p;
+};
+// Evidence first: the baseline is read before anything is measured or written.
+const baseline = opts.check ? readEvidence(opts.check, TOOL, 'baseline', sheetProblems) : null;
+function check(cur) {
+  const flat = (r) => {
+    const m = new Map();
+    for (const x of r.sheets) for (const k of GATED) if (x[k] !== null && x[k] !== undefined) m.set(`${x.path} ${k}`, x[k]);
+    return m;
+  };
+  const base = baseline.doc;
+  const worse = inventoryRows(base.sheets.map((x) => x.path), cur.sheets.map((x) => x.path), 'sheet');
+  if (JSON.stringify(base.definitions) !== JSON.stringify(cur.definitions)) {
+    worse.push({ metric: 'definitions', baseline: JSON.stringify(base.definitions).slice(0, 60), current: JSON.stringify(cur.definitions).slice(0, 60), change: 'different measurement', tolerance: 'same' });
+  }
+  worse.push(...compareMetrics(flat(base), flat(cur), () => ({ abs: 0 })));
+  return worse;
+}
+if (opts.from) {
+  const cur = readEvidence(opts.from, TOOL, 'result (--from)', sheetProblems);
+  console.log(`checking ${cur.file} (sha256 ${cur.sha256.slice(0, 12)}, ${cur.doc.sheets.length} sheets) against ${baseline.file} (${baseline.doc.sheets.length} sheets)`);
+  reportCheck(check(cur.doc), opts.check);
+  process.exit(0);
+}
 
 const entries = readTarGz(opts.archive);
 const work = workDir('css-stats', opts.work);
@@ -165,8 +204,13 @@ const result = {
     vanguardClassPrefixes: VANGUARD_PREFIXES, anchorAttributes: '[data-slot*], [data-vg-*]',
     moduleMapPattern: String(MODULE_MAP),
   },
+  toolFingerprint: selfFingerprint(import.meta.url),
+  node: process.version,
   sheets,
 };
+if (!sheets.length) { console.error(`no stylesheet in ${opts.archive}: nothing to measure`); process.exit(1); }
+const worse = baseline ? check(result) : null;
+if (worse) result.check = checkRecord(baseline, worse);
 writeJson(opts.out, result);
 writeFileSync(path.join(work, 'css-stats.json'), JSON.stringify(result, null, 2));
 
@@ -180,13 +224,4 @@ for (const x of sheets) {
   console.log(`${x.path}: unanchored by kind: ${JSON.stringify(x.unanchoredByKind)}`);
 }
 
-if (opts.check) {
-  const flat = (r) => {
-    const m = new Map();
-    for (const x of r.sheets) for (const k of GATED) if (x[k] !== null && x[k] !== undefined) m.set(`${x.path} ${k}`, x[k]);
-    for (const x of r.sheets) m.set(`${x.path} present`, 1);
-    return m;
-  };
-  const base = JSON.parse(readFileSync(opts.check, 'utf8'));
-  reportCheck(compareMetrics(flat(base), flat(result), () => ({ abs: 0 })), opts.check);
-}
+if (worse) reportCheck(worse, opts.check);
