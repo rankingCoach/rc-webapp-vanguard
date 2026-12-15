@@ -79,22 +79,27 @@ smallest components import: the HTML sanitiser and `react-spring` through `Text`
 Radu confirmed on 2026-12-15: BL-O2 (neutral default theme); the owner of `release/5.0` agrees to the new exports
 (BL-O1, BL-O7: lean paths, theme entries) and to layered stylesheets as additional products (BL-O4); builds and
 publishes are started by hand in TeamCity, and for now the work stays local with nothing published to npm (BL-O10).
-The other rows are open and the plans follow their default.
+
+Radu answered in the decision inbox on 2026-12-15 (each answer equals the default the plans already followed): an
+omitted preset keeps meaning `classic` (BL-O3); the package stays one package, with no separate codemod or WordPress
+package and no optional peers for now (BL-O5, BL-O6: plan 03 §7B is not started); the class-name hash stays as it is
+and is repaired later (BL-O12); everything stays on the `-radu` branches until the end and Radu does the push (§8.6).
+The other rows (BL-O8, BL-O9, BL-O11) are open and the plans follow their default.
 
 | ID | Question | ⚑ Default | Who decides | Plan |
 |---|---|---|---|---|
 | BL-O1 | How do lean primitives and today's behaviour live in one package? | **Decided.** One implementation, two kinds of entry. Every path that exists today stays compatible (it registers the rankingCoach abilities: translation, markup, assets, phone validation). New lean paths register nothing. **rc-webapp changes no code.** | Radu, with the owner of `release/5.0` | 03 |
 | BL-O2 | Which values does the shipped default theme carry? | **Decided.** Neutral values chosen so the hostless `default` look renders exactly as today. rc-webapp keeps its own defaults map. | Radu | 04 |
-| BL-O3 | BL-D5 against the code: with no provider the CSS gives `classic`; a provider with no config resolves `classic` or inherits (the README of the config engine says `default`). | New hosts always mount `VanguardThemeProvider` with `preset: 'default'`, written out. Changing what an omitted preset means is left to the owner of `release/5.0`. | Owner of `release/5.0` | 04 |
+| BL-O3 | BL-D5 against the code: with no provider the CSS gives `classic`; a provider with no config resolves `classic` or inherits (the README of the config engine says `default`). | **Decided (inbox, 2026-12-15): an omitted preset stays `classic`.** New hosts always mount `VanguardThemeProvider` with `preset: 'default'`, written out. `defaultPreset()` is not changed. | Owner of `release/5.0` | 04 |
 | BL-O4 | Cascade layers for component rules. Existing decision D3 rejected `@layer` because unlayered host element rules would win. | **Decided.** Ship layered stylesheets as additional products, built without touching `style.css`. Its bytes are gated by hash. | Owner of `release/5.0` | 05 |
-| BL-O5 | Codemod CLI (needs TypeScript 5 at run time), WordPress bundle and the `postinstall` swap inside one package. | Separate packages for codemods and WordPress. Not started without a versioning decision and a build of the WordPress consumer. | Owner of `release/5.0` | 03 §7B |
-| BL-O6 | Heavy libraries inlined into `dist` (lexical, apexcharts, video.js, lottie, Google Maps, react-spring, rxjs). | Decide per library from the duplicate report in 02; the target is optional peer dependencies. | Radu | 03 §7B |
+| BL-O5 | Codemod CLI (needs TypeScript 5 at run time), WordPress bundle and the `postinstall` swap inside one package. | **Decided (inbox, 2026-12-15): it stays as it is.** No separate packages for codemods and WordPress in this program; plan 03 §7B is not started. | Owner of `release/5.0` | 03 §7B |
+| BL-O6 | Heavy libraries inlined into `dist` (lexical, apexcharts, video.js, lottie, Google Maps, react-spring, rxjs). | **Decided (inbox, 2026-12-15): it stays as it is.** No optional peers in this program (plan 03 §7B.g is not started). The duplicate report of 02 is still produced, as information. | Radu | 03 §7B |
 | BL-O7 | Tier in the import path? | **Decided.** Yes for the new lean entries (`@rankingcoach/vanguard/primitives/Button`, `…/core/Modal`). Today's flat paths keep working unchanged and stay compatible. | Radu | 03, 05 |
 | BL-O8 | Which theme keys form the contract? | Those read by the engine, primitives and core tiers, generated from source. Header, logo, email and product keys stay rankingCoach's. | Radu | 04 |
 | BL-O9 | Which Dineful admin page is rebuilt? | `/admin/emails/[key]` (widest set of controls, data mostly from Next route handlers). Fallback: `/admin/payments/statement`. | Radu | Dineful plan |
 | BL-O10 | May `release/5.0-radu` be pushed or published? | **Decided.** Builds and publishes are started by hand in TeamCity; a push alone publishes nothing. The owner's instruction is to work locally for now: no push, no publish, local archives only. | Radu | 01 |
 | BL-O11 | Rename `src/primitives` (the behaviour layer) to `src/engine` and move folders to match tiers? | Not now. Too many conflicts with the active stream. Tiers are a manifest; the rename is one mechanical commit later. | Owner of `release/5.0` | 05 |
-| BL-O12 | The class-name hash collides today (two tokens). A longer hash changes `style.css` and the class names rc-webapp targets by prefix. | Report it upstream now. New stylesheet products are checked for collisions; the hash itself is the owner's decision. | Owner of `release/5.0` | 05 |
+| BL-O12 | The class-name hash collides today (two tokens). A longer hash changes `style.css` and the class names rc-webapp targets by prefix. | **Decided (inbox, 2026-12-15): leave the hash as it is for now; it is repaired later.** New stylesheet products are checked for collisions and the count is tracked as a metric. | Owner of `release/5.0` | 05 |
 
 ## 4. Constraints found in the code
 
@@ -184,7 +189,8 @@ A milestone is done when all of these are green on the packed archive that the c
 
 ## 8. Sign-offs needed from the owner of `release/5.0`
 
-Nothing below is started before the answer is recorded in `PROGRESS.md`. Items 1 and 2 were agreed on 2026-12-15.
+Nothing below is started before the answer is recorded in `PROGRESS.md`. Items 1 and 2 were agreed on 2026-12-15;
+items 3 to 6 were answered in the decision inbox on 2026-12-15 (answers in `PROGRESS.md`, "Sign-offs").
 
 1. Layered stylesheets as additional products (BL-O4; touches D3).
 2. New exports: the lean tier paths and the capability entries (BL-O1, BL-O7; touches G5's closed export list and

@@ -45,16 +45,20 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 |---|---|---|---|
 | 1 | Layered stylesheets as additional products | 2026-12-15, by Radu | Agreed by the owner of `release/5.0` |
 | 2 | New exports: lean tier paths, capability entries, theme entries | 2026-12-15, by Radu | Agreed by the owner of `release/5.0` |
-| 3 | Packaging changes of plan 03 §7B (versioning, codemods, WordPress, peers) | | |
-| 4 | Class-name hash (two collisions today) | | |
-| 5 | What an omitted preset means | | |
-| 6 | How the branch returns to `release/5.0` | | |
+| 3 | Packaging changes of plan 03 §7B (versioning, codemods, WordPress, peers) | 2026-12-15, inbox `pachete-separate` | "lasam asa cum e": it stays as it is. Only 03 §7A is done; nothing of 7B starts |
+| 4 | Class-name hash (two collisions today) | 2026-12-15, inbox `hash-clase` | "lasa asa momentan, vom repara ulterior": the hash is not changed now; new sheets are checked for collisions |
+| 5 | What an omitted preset means | 2026-12-15, inbox `preset-omis` | "look classic": an omitted preset stays `classic`; new hosts name `preset: 'default'` |
+| 6 | How the branch returns to `release/5.0` | 2026-12-15, inbox `intoarcere-branch` | "totul ramane pe -radu pana la final! Eu ma ocup de push": all work stays on the `-radu` branches until the end; Radu pushes |
 | BL-O10 | Does a push publish? | 2026-12-15 | No: builds and publishes are started by hand in TeamCity. Work stays local for now; nothing is published |
 
 ## Open decisions (README §3)
 
-Decided on 2026-12-15: BL-O1, BL-O2, BL-O4, BL-O7, BL-O10 (README §3). The others are open; the plans follow the
-defaults.
+Decided on 2026-12-15: BL-O1, BL-O2, BL-O4, BL-O7, BL-O10, and through the decision inbox BL-O3, BL-O5, BL-O6 and
+BL-O12 (README §3). BL-O8, BL-O9 and BL-O11 are open; the plans follow the defaults.
+
+Two more inbox answers of 2026-12-15 concern rc-webapp and are recorded in its worklog: no change to
+`optimizeDeps.include` for now (`optimize-deps`: "momentan nu"), and the 12 story tests that fail on the published
+package stay as the baseline, the candidate must show the same failures (`teste-care-pica`).
 
 ## Found on the way, to report upstream
 
@@ -115,6 +119,10 @@ corrected from a scan of the built sheet (05); Dineful is captured on a producti
 setup hook and navigation steps (02 §4).
 
 ## Log
+
+- 2026-12-15, 04:20: scheduled run started. The six inbox items were answered; answers applied to README §3 and §8
+  and to the sign-off table above. `origin/release/5.0` is still `2b683654`: no merge needed, the control is
+  `2b683654`.
 
 - 2026-12-15: rc-webapp story tests run on the published package (side R0). 12 tests fail there before any change
   of this program; they are the baseline, not regressions. A fresh `node_modules` needs two warm-up runs before a
