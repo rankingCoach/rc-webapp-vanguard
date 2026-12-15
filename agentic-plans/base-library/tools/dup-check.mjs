@@ -19,15 +19,16 @@
 //   rollup  rc-webapp. --stats is a folder of rollup-plugin-visualizer raw-data files (one per build, named
 //           <build>.json; rc-webapp writes them with html/react/scripts/vanguard-base/vite.stats.config.ts).
 //           --lock is an npm lockfile v2/v3.
-//   next    Dineful. NOT IMPLEMENTED: it will read Next's analyzer output (.next/analyze or
-//           .next/diagnostics/route-bundle-stats.json plus the client reference manifests) and a pnpm lockfile;
-//           it must return the same build shape as the rollup adapter (see `Build` below). Exits 2 today.
+//   next    Dineful (tools/next-adapter.mjs): Next's route bundle statistics, the client reference manifests and the
+//           chunks' own source maps, plus a pnpm lockfile; --stats is the dist dir (for example apps/web/.next-vg).
+//           It returns the same build shape as the rollup adapter (see `Build` below).
 //
 // --check fails (exit 1) when anything is new against the baseline (tolerance 0, plan 02 §1): a duplicate path set,
 // a confirmed or possible Vanguard duplicate, or a package installed in more versions. Usage errors exit 2.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { dupCheckBuilds } from './next-adapter.mjs';
 
 const HELP = `
 dup-check.mjs: packages bundled from more than one path in a consumer of Vanguard (BL plan 02 §1, §3).
@@ -36,7 +37,7 @@ dup-check.mjs: packages bundled from more than one path in a consumer of Vanguar
        [--inlined <inlined-modules.json>] [--lock <package-lock.json>] [--out <dup.json>] [--check <baseline.json>]
 
   --adapter   rollup (default; rc-webapp: rollup-plugin-visualizer raw data + npm lockfile)
-              next (Dineful; not implemented yet, exits 2)
+              next (Dineful: Next.js dist dir + pnpm lockfile, tools/next-adapter.mjs)
   --consumer  the consumer's package root (its package.json gives the direct dependencies)
   --stats     folder of visualizer raw-data files, one per build (<build>.json)
   --notices   the installed package's dist/THIRD_PARTY_NOTICES.txt
@@ -102,15 +103,7 @@ const adapters = {
       return { builds, installed: o.lock ? npmLockVersions(o.lock) : null };
     },
   },
-  next: {
-    load() {
-      console.error(
-        'error: the next adapter (Dineful) is not implemented yet. It is to read Next\'s analyzer output and route\n' +
-          'bundle statistics plus a pnpm lockfile and return the Build shape documented in dup-check.mjs.',
-      );
-      process.exit(2);
-    },
-  },
+  next: { load: (o) => dupCheckBuilds(o) },
 };
 
 function npmLockVersions(file) {

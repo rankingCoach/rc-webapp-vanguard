@@ -19,8 +19,8 @@
 //           default <record>/../stats/<folder>.json, written by vite.stats.config.ts); without a module list, every
 //           JS file no other file names. Eager closure: static
 //           `import … from "./x.js"` / `import "./x.js"` / `export … from` in the built ES modules.
-//   next    Dineful. NOT IMPLEMENTED: it will map files to routes with .next/diagnostics/route-bundle-stats.json
-//           and each route's client reference manifest, and return the same record shape. Exits 2 today.
+//   next    Dineful (tools/next-adapter.mjs): files are mapped to routes with <dist>/diagnostics/route-bundle-stats.json
+//           and each route's client reference manifest; --record is the dist dir (for example apps/web/.next-vg).
 //
 // --check: exit 1 when, against the control, the total JS or CSS (raw or gzip) of the whole side or of one build,
 // or the eager JS or CSS of one entry, is larger by more than --tolerance percent (0 for rc-webapp, plan §8), or an
@@ -28,6 +28,7 @@
 // these lines do not fail the check by themselves. Usage errors exit 2.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { bundleDiffBuilds } from './next-adapter.mjs';
 
 const HELP = `
 bundle-diff.mjs: consumer bundle sizes by logical entry, compared with a control (BL plan 02 §1, §3).
@@ -35,7 +36,7 @@ bundle-diff.mjs: consumer bundle sizes by logical entry, compared with a control
   node bundle-diff.mjs [--adapter rollup|next] --record <builds dir> [--out <side.json>]
        [--check <control side.json>] [--tolerance <percent>]
 
-  --adapter    rollup (default; rc-webapp builds written by build-all.sh) | next (Dineful; not implemented, exits 2)
+  --adapter    rollup (default; rc-webapp builds written by build-all.sh) | next (Dineful: --record is the Next.js dist dir)
   --record     the side's builds folder
   --stats      the side's module lists (rollup adapter; default: <record>/../stats); entry chunks come from there
   --out        write the record (and the comparison, with --check) as JSON
@@ -82,16 +83,7 @@ const adapters = {
       });
     },
   },
-  next: {
-    load() {
-      console.error(
-        'error: the next adapter (Dineful) is not implemented yet. It is to map files to routes through\n' +
-          '.next/diagnostics/route-bundle-stats.json and the client reference manifests, and return the Build shape\n' +
-          'documented in bundle-diff.mjs.',
-      );
-      process.exit(2);
-    },
-  },
+  next: { load: (dir) => bundleDiffBuilds(dir) },
 };
 
 function rollupEntries(root, files, statsFile) {
