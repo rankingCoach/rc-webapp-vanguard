@@ -102,34 +102,23 @@
   }
 }
 
-// Inverted primary / shimmer: a white fill for dark or coloured surfaces (e.g. the recommended card).
-// Theme tokens: --button-#{$name}-inverted-* are requested from the webapp (VAN-85); the literals are the spec values,
-// built on Ado's base colour, kept as the safety net. Same values in both colour schemes: the button sits on its own
-// dark surface, not on the page.
-// Include it on `.button-#{$name}.inverted`: it resets every state buttonProps styles, so its selectors match theirs.
-@mixin filledInverted($name) {
-  --inverted-base: var(--agent-base, #006a85);
-  --inverted-fill: var(--button-#{$name}-inverted-background-color, #fff);
-  --inverted-fill-hover: var(
-    --button-#{$name}-inverted-hover-background-color,
-    color-mix(in srgb, #fff 88%, var(--inverted-base))
-  );
-  --inverted-fg: var(--button-#{$name}-inverted-text-color, var(--inverted-base));
-  --inverted-ring: var(--button-#{$name}-inverted-focus-outline-color, #fff);
-
+// The states of a solid fill on a dark or coloured surface (inverted and accent primary / shimmer): rest, hover,
+// focus, pressed and disabled. Reads --#{$v}-fill, --#{$v}-fill-hover, --#{$v}-fg and --#{$v}-ring, set by the caller.
+// Include it on `.button-<type>.<modifier>`: it resets every state buttonProps styles, so its selectors match theirs.
+@mixin solidFillStates($v) {
   &,
   &:hover,
   &:focus,
   &:active:not(:disabled):not(.disabled),
   &.disabled,
   &:disabled {
-    color: var(--inverted-fg);
-    background-color: var(--inverted-fill);
+    color: var(--#{$v}-fg);
+    background-color: var(--#{$v}-fill);
     border-color: transparent;
     box-shadow: none;
 
     .button-text {
-      color: var(--inverted-fg);
+      color: var(--#{$v}-fg);
     }
   }
 
@@ -140,17 +129,17 @@
   }
 
   .material-ink {
-    background-color: color-mix(in srgb, var(--inverted-fg) 20%, transparent);
+    background-color: color-mix(in srgb, var(--#{$v}-fg) 20%, transparent);
   }
 
   @media (hover: hover) {
     &:hover:not(:disabled):not(.disabled) {
-      background-color: var(--inverted-fill-hover);
+      background-color: var(--#{$v}-fill-hover);
     }
   }
 
   &:focus-visible {
-    outline: 2px solid var(--inverted-ring);
+    outline: 2px solid var(--#{$v}-ring);
     outline-offset: 2px;
   }
 
@@ -161,43 +150,94 @@
     cursor: not-allowed;
 
     .button-icon svg path {
-      fill: var(--inverted-fg);
+      fill: var(--#{$v}-fg);
+    }
+  }
+}
+
+// The shimmer sweep on a solid fill: a band of $band running over --#{$v}-fill; on hover the fill takes the hover
+// colour and the band the rest fill, so a glint of the rest colour runs over the hover tint. The base shimmer's
+// keyframes and timing are kept.
+@mixin solidFillSweep($v, $band) {
+  --#{$v}-sweep-base: var(--#{$v}-fill);
+  --#{$v}-sweep-band: #{$band};
+
+  &:not(:disabled):not(.disabled) {
+    background-image: linear-gradient(
+      110deg,
+      var(--#{$v}-sweep-base) 0%,
+      var(--#{$v}-sweep-base) 20%,
+      color-mix(in srgb, var(--#{$v}-sweep-base) 60%, var(--#{$v}-sweep-band)) 34%,
+      color-mix(in srgb, var(--#{$v}-sweep-base) 25%, var(--#{$v}-sweep-band)) 44%,
+      var(--#{$v}-sweep-band) 50%,
+      color-mix(in srgb, var(--#{$v}-sweep-base) 25%, var(--#{$v}-sweep-band)) 56%,
+      color-mix(in srgb, var(--#{$v}-sweep-base) 60%, var(--#{$v}-sweep-band)) 66%,
+      var(--#{$v}-sweep-base) 80%,
+      var(--#{$v}-sweep-base) 100%
+    );
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled):not(.disabled) {
+      --#{$v}-sweep-base: var(--#{$v}-fill-hover);
+      --#{$v}-sweep-band: var(--#{$v}-fill);
+      // the base shimmer darkens on hover; the tint does that job here
+      filter: none;
     }
   }
 
+  &.disabled {
+    background-image: none;
+    animation: none;
+  }
+}
+
+// Inverted primary / shimmer: a white fill for dark or coloured surfaces (e.g. the recommended card).
+// Theme tokens: --button-#{$name}-inverted-* are requested from the webapp (VAN-85); the literals are the spec values,
+// built on Ado's base colour, kept as the safety net. Same values in both colour schemes: the button sits on its own
+// dark surface, not on the page.
+// Include it on `.button-#{$name}.inverted`.
+@mixin filledInverted($name) {
+  --inverted-base: var(--agent-base, #006a85);
+  --inverted-fill: var(--button-#{$name}-inverted-background-color, #fff);
+  --inverted-fill-hover: var(
+    --button-#{$name}-inverted-hover-background-color,
+    color-mix(in srgb, #fff 88%, var(--inverted-base))
+  );
+  --inverted-fg: var(--button-#{$name}-inverted-text-color, var(--inverted-base));
+  --inverted-ring: var(--button-#{$name}-inverted-focus-outline-color, #fff);
+
+  @include solidFillStates(inverted);
+
   @if $name == shimmer {
     // The sweep stays, as a faint band of the hover tint on the white fill; on hover the two swap,
-    // so a white glint runs over the tinted fill. The base shimmer's keyframes and timing are kept.
-    --inverted-sweep-base: var(--inverted-fill);
-    --inverted-sweep-band: var(--button-shimmer-inverted-sweep-color, var(--inverted-fill-hover));
+    // so a white glint runs over the tinted fill.
+    @include solidFillSweep(inverted, var(--button-shimmer-inverted-sweep-color, var(--inverted-fill-hover)));
+  }
+}
 
-    &:not(:disabled):not(.disabled) {
-      background-image: linear-gradient(
-        110deg,
-        var(--inverted-sweep-base) 0%,
-        var(--inverted-sweep-base) 20%,
-        color-mix(in srgb, var(--inverted-sweep-base) 60%, var(--inverted-sweep-band)) 34%,
-        color-mix(in srgb, var(--inverted-sweep-base) 25%, var(--inverted-sweep-band)) 44%,
-        var(--inverted-sweep-band) 50%,
-        color-mix(in srgb, var(--inverted-sweep-base) 25%, var(--inverted-sweep-band)) 56%,
-        color-mix(in srgb, var(--inverted-sweep-base) 60%, var(--inverted-sweep-band)) 66%,
-        var(--inverted-sweep-base) 80%,
-        var(--inverted-sweep-base) 100%
-      );
-    }
+// Accent primary / shimmer: the agent accent fill for the main action on a dark petrol surface (e.g. the recommended
+// tile). Design language (GST-33): dark petrol surfaces only, never on white.
+// Theme tokens: --button-#{$name}-accent-*, mapped by the webapp to --agent-accent / --agent-accent-text; the agent
+// tokens and then Ado's accent literals are the safety net. Same values in both colour schemes: the button sits on its
+// own dark surface, not on the page.
+// Include it on `.button-#{$name}.accent`.
+@mixin filledAccent($name) {
+  --accent-fill: var(--button-#{$name}-accent-background-color, var(--agent-accent, #ffb800));
+  --accent-fill-hover: var(
+    --button-#{$name}-accent-hover-background-color,
+    color-mix(in srgb, var(--accent-fill) 88%, #fff)
+  );
+  --accent-fg: var(--button-#{$name}-accent-text-color, var(--agent-accent-text, #2b1d00));
+  --accent-ring: var(--button-#{$name}-accent-focus-outline-color, #fff);
 
-    @media (hover: hover) {
-      &:hover:not(:disabled):not(.disabled) {
-        --inverted-sweep-base: var(--inverted-fill-hover);
-        --inverted-sweep-band: var(--inverted-fill);
-        // the base shimmer darkens on hover; the tint does that job here
-        filter: none;
-      }
-    }
+  @include solidFillStates(accent);
 
-    &.disabled {
-      background-image: none;
-      animation: none;
-    }
+  @if $name == shimmer {
+    // A light band of the accent runs over the accent fill; on hover the two swap
+    @include solidFillSweep(
+      accent,
+      var(--button-shimmer-accent-sweep-color, color-mix(in srgb, var(--accent-fill) 80%, #fff))
+    );
   }
 }

@@ -7,14 +7,15 @@ import { ButtonStory } from './_Button.default';
 import { getButtonByTestId, getLayerStyle, Surface } from './_mutedSurfaces';
 
 const description = `
-Keyboard focus and corner shape for every type, as plain, rounded and icon-only buttons, plus \`inverted\` primary
-and shimmer on the Ado teal.
+Keyboard focus and corner shape for every type, as plain, rounded and icon-only buttons, plus \`inverted\` and
+\`accent\` primary and shimmer on the Ado teal.
 
 Behaviour verified by the play function:
 - keyboard focus (\`:focus-visible\`) draws a **2px outline with a 2px offset** on every type, with no box-shadow.
   Default, primary, secondary and shimmer read \`--button-<type>-focus-outline-color\` and fall back to
   \`--button-<type>-focus-box-shadow-color\` (the old ring colour) while the theme does not define it. Inverted buttons
-  read \`--button-<type>-inverted-focus-outline-color\` and fall back to white;
+  read \`--button-<type>-inverted-focus-outline-color\` and accent buttons
+  \`--button-<type>-accent-focus-outline-color\`, both falling back to white;
 - the ring stays while the button is pressed (\`:active\` + \`:focus-visible\`, e.g. holding Space): no rule that
   matches the pressed button touches the outline, so it keeps the \`:focus-visible\` ring checked above. Synthetic
   events cannot set \`:active\`, so this is read from the stylesheets; check it by tabbing to a button and holding Space;
@@ -25,13 +26,15 @@ Behaviour verified by the play function:
 `;
 
 const ROWS = [
-  { key: 'default', type: ButtonTypes.default, inverted: false },
-  { key: 'primary', type: ButtonTypes.primary, inverted: false },
-  { key: 'secondary', type: ButtonTypes.secondary, inverted: false },
-  { key: 'shimmer', type: ButtonTypes.shimmer, inverted: false },
-  { key: 'muted', type: ButtonTypes.muted, inverted: false },
-  { key: 'primary-inverted', type: ButtonTypes.primary, inverted: true },
-  { key: 'shimmer-inverted', type: ButtonTypes.shimmer, inverted: true },
+  { key: 'default', type: ButtonTypes.default, inverted: false, accent: false },
+  { key: 'primary', type: ButtonTypes.primary, inverted: false, accent: false },
+  { key: 'secondary', type: ButtonTypes.secondary, inverted: false, accent: false },
+  { key: 'shimmer', type: ButtonTypes.shimmer, inverted: false, accent: false },
+  { key: 'muted', type: ButtonTypes.muted, inverted: false, accent: false },
+  { key: 'primary-inverted', type: ButtonTypes.primary, inverted: true, accent: false },
+  { key: 'shimmer-inverted', type: ButtonTypes.shimmer, inverted: true, accent: false },
+  { key: 'primary-accent', type: ButtonTypes.primary, inverted: false, accent: true },
+  { key: 'shimmer-accent', type: ButtonTypes.shimmer, inverted: false, accent: true },
 ] as const;
 type Row = (typeof ROWS)[number];
 
@@ -49,6 +52,7 @@ const RowButtons = ({ row }: { row: Row }) =>
       key={variant.key}
       type={row.type}
       {...(row.inverted ? { inverted: true } : {})}
+      {...(row.accent ? { accent: true } : {})}
       {...variant.props}
       testId={sid(row.key, variant.key)}
     >
@@ -66,7 +70,8 @@ const resolveColor = (el: HTMLElement, value: string) => {
   return color;
 };
 
-const ringColor = (el: HTMLElement, { type, inverted }: Row) => {
+const ringColor = (el: HTMLElement, { type, inverted, accent }: Row) => {
+  if (accent) return resolveColor(el, `var(--button-${type}-accent-focus-outline-color, #fff)`);
   if (inverted) return resolveColor(el, `var(--button-${type}-inverted-focus-outline-color, #fff)`);
   return type === ButtonTypes.muted
     ? resolveColor(el, 'var(--button-muted-focus-outline-color, #0062ff)')
@@ -121,14 +126,14 @@ export const ButtonFocusStates: ButtonStory = {
       >
         sentinel
       </button>
-      {ROWS.filter((row) => !row.inverted).map((row) => (
+      {ROWS.filter((row) => !row.inverted && !row.accent).map((row) => (
         <div key={row.key} style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
           <span style={{ width: 80 }}>{row.key}</span>
           <RowButtons row={row} />
         </div>
       ))}
-      {ROWS.filter((row) => row.inverted).map((row) => (
-        <Surface key={row.key} surface={'teal'} caption={`${row.type} + inverted`}>
+      {ROWS.filter((row) => row.inverted || row.accent).map((row) => (
+        <Surface key={row.key} surface={'teal'} caption={`${row.type} + ${row.accent ? 'accent' : 'inverted'}`}>
           <RowButtons row={row} />
         </Surface>
       ))}
