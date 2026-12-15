@@ -3,6 +3,7 @@ const USAGE = `
 Usage:
   node agentic-plans/base-library/tools/package-footprint.mjs --archive <package.tgz> --out <result.json>
        [--check <baseline.json>] [--work <scratch dir>]
+  node agentic-plans/base-library/tools/package-footprint.mjs --from <result.json> --check <baseline.json>
 
 HEAVY (installs into a scratch project): run it through tools/with-heavy-lock.sh.
 
@@ -18,18 +19,59 @@ its install sizes as that number / 1000 (167,044 KiB -> "167.0 MB").
 
 --check fails (exit 1) when one of these is more than 1 % above the baseline: archive bytes, unpacked bytes,
 unpacked files, bytes or files of a top folder, node_modules bytes and packages after the archive install,
-bytes of the installed package itself. Disk usage is reported, not gated (it depends on the file system).
+bytes of the installed package itself. A top folder that is new counts against a baseline of 0; a removed one is not
+worse. Disk usage is reported, not gated (it depends on the file system). --from checks an existing result without
+measuring. A baseline of another tool, one without an archive install or without the installed package, or an
+--out naming the baseline: exit 2 (the baseline is read before anything is written).
 `;
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import {
-  PKG, archiveInfo, compareMetrics, installArchive, parseArgs, readTarGz, reportCheck, run, treeSize, usageExit, workDir, writeJson,
+  PKG, archiveInfo, checkRecord, compareMetrics, guardPaths, installArchive, parseArgs, readEvidence, readTarGz, reportCheck,
+  run, selfFingerprint, treeSize, usageExit, workDir, writeJson,
 } from './lib/tool-common.mjs';
 
+const TOOL = 'package-footprint';
 let opts;
-try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work']); } catch (e) { usageExit(USAGE, e.message); }
+try { opts = parseArgs(process.argv.slice(2), ['--archive', '--out', '--check', '--work', '--from']); } catch (e) { usageExit(USAGE, e.message); }
 if (opts.help) usageExit(USAGE);
-if (!opts.archive || !opts.out) usageExit(USAGE, '--archive and --out are required');
+guardPaths(opts);
+if (!opts.from && (!opts.archive || !opts.out)) usageExit(USAGE, '--archive and --out are required');
+
+const footprintProblems = (doc) => {
+  const p = [];
+  const isInt = (v) => Number.isInteger(v) && v > 0;
+  if (!isInt(doc.archive?.bytes) || !isInt(doc.archive?.unpackedBytes) || !isInt(doc.archive?.files)) p.push('no archive bytes/unpacked bytes/files');
+  if (!doc.archive?.folders || !Object.keys(doc.archive.folders).length) p.push('no top folders');
+  const a = doc.install?.steps?.archive;
+  if (!isInt(a?.bytes) || !isInt(a?.packages)) p.push('no node_modules measurement after the archive install');
+  if (!isInt(doc.install?.vanguard?.bytes)) p.push(`no installed ${PKG}`);
+  return p;
+};
+const flat = (r) => {
+  const m = new Map([
+    ['archive bytes', r.archive.bytes], ['unpacked bytes', r.archive.unpackedBytes], ['unpacked files', r.archive.files],
+    ['node_modules bytes', r.install.steps.archive.bytes], ['node_modules packages', r.install.steps.archive.packages],
+    [`installed ${PKG} bytes`, r.install.vanguard.bytes],
+  ]);
+  for (const [k, v] of Object.entries(r.archive.folders)) { m.set(`folder ${k} bytes`, v.bytes); m.set(`folder ${k} files`, v.files); }
+  return m;
+};
+// Evidence first: the baseline is read before anything is measured or written.
+const baseline = opts.check ? readEvidence(opts.check, TOOL, 'baseline', footprintProblems) : null;
+function check(result) {
+  const base = flat(baseline.doc);
+  const cur = flat(result);
+  for (const k of base.keys()) if (k.startsWith('folder ') && !cur.has(k)) cur.set(k, 0); // a removed folder is not worse
+  for (const k of cur.keys()) if (k.startsWith('folder ') && !base.has(k)) base.set(k, 0); // a new folder is measured against 0
+  return compareMetrics(base, cur, () => ({ pct: 1 }));
+}
+if (opts.from) {
+  const cur = readEvidence(opts.from, TOOL, 'result (--from)', footprintProblems);
+  console.log(`checking ${cur.file} (sha256 ${cur.sha256.slice(0, 12)}) against ${baseline.file}`);
+  reportCheck(check(cur.doc), opts.check);
+  process.exit(0);
+}
 
 const entries = readTarGz(opts.archive);
 const pkgJson = JSON.parse(entries.find((e) => e.path === 'package.json').data.toString('utf8'));
@@ -72,7 +114,13 @@ const full = install.steps.archive;
 install.vanguard = full.perPackage.find((p) => p.name === PKG) || null;
 for (const s of Object.values(install.steps)) s.perPackage = s.perPackage.slice(0, 15);
 
-const result = { tool: 'package-footprint', measured: new Date().toISOString(), package: `${pkgJson.name}@${pkgJson.version}`, archive, install };
+const result = {
+  tool: TOOL, measured: new Date().toISOString(), package: `${pkgJson.name}@${pkgJson.version}`,
+  toolFingerprint: selfFingerprint(import.meta.url), node: process.version, archive, install,
+};
+const incomplete = footprintProblems(result);
+const worse = baseline && !incomplete.length ? check(result) : null;
+if (worse) result.check = checkRecord(baseline, worse);
 writeJson(opts.out, result);
 
 const mb = (n) => +(n / 1e6).toFixed(1);
@@ -86,18 +134,5 @@ console.table(Object.fromEntries(Object.entries(install.steps).map(([k, s]) => [
 }])));
 console.table(full.perPackage.slice(0, 12).map((p) => ({ package: p.name, MB: mb(p.bytes), duKiB: Math.round(p.disk / 1024), files: p.files })));
 
-if (opts.check) {
-  const flat = (r) => {
-    const m = new Map([
-      ['archive bytes', r.archive.bytes], ['unpacked bytes', r.archive.unpackedBytes], ['unpacked files', r.archive.files],
-      ['node_modules bytes', r.install.steps.archive.bytes], ['node_modules packages', r.install.steps.archive.packages],
-    ]);
-    if (r.install.vanguard) m.set(`installed ${PKG} bytes`, r.install.vanguard.bytes);
-    for (const [k, v] of Object.entries(r.archive.folders)) { m.set(`folder ${k} bytes`, v.bytes); m.set(`folder ${k} files`, v.files); }
-    return m;
-  };
-  const base = flat(JSON.parse(readFileSync(opts.check, 'utf8')));
-  const cur = flat(result);
-  for (const k of base.keys()) if (k.startsWith('folder ') && !cur.has(k)) cur.set(k, 0); // a removed folder is not worse
-  reportCheck(compareMetrics(base, cur, () => ({ pct: 1 })), opts.check);
-}
+if (incomplete.length) { console.error(`\nMEASUREMENT INCOMPLETE: ${incomplete.join('; ')}`); process.exit(1); }
+if (worse) reportCheck(worse, opts.check);
