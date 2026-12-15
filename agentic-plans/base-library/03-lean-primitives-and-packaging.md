@@ -219,6 +219,12 @@ validator passed in the form configuration. Compatible entries register today's 
 importing `CountryCode` from `libphonenumber-js` (a local string type), so declarations resolve without the package;
 `scripts/_dts-package-imports.spec.ts` checks it.
 
+Found by the tier gate on 2026-12-15: `valid-input.ts:4` also imports `translation.service`, for the root-domain
+error message. That makes `useFormConfig`, `use-form-store` and `prevent-input` `host` by closure, and with them 17
+form-control files below `common` and the engine's `use-field-binding.ts`. The message goes through the `translate`
+capability with a lean default, like the built-in strings of §3; without that the form controls cannot have a lean
+closure.
+
 ### 6. The rest of the closure
 
 Run `closure-check` (02 §2) on the lean entries. For each remaining deny-list hit in a primitive (service singletons,
