@@ -8,6 +8,9 @@
 // once=1 injects the rule only the first time a capture id is captured in this process: it emulates a load-sensitive
 // capture, so the --remeasure rule can be tested (the screen flags it, the 1-worker re-measurement does not).
 // match=<regex on capture id> limits the injection to those captures.
+// Schema 2: control and candidate both run this probe (their recipes must match: same probe file); the control with
+// --probe-opt 'match=^$' (injects nothing), the candidate with match=<ids> (and once=1 for the load-sensitive case). The
+// control's re-measurement uses the control's own options, so it is never injected.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
