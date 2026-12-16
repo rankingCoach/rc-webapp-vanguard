@@ -24,7 +24,10 @@ The tool re-derives everything it can from the evidence and refuses what does no
    the repository the tool runs from) and files a probe reads at run time without declaring them are not seen.
 4. **Served bytes behind an external server** (`--base-url`) are checked for every same-origin `200` response the page
    receives against the receipted tree. Responses of other origins, redirects and `304`s carry no body to check; a
-   static build (`--static-dir`) is served from the tree itself.
+   static build (`--static-dir`) is served from the tree itself. A response a **service worker** made (point SW) is
+   bound through the worker: the browser's own signal says who made it, the worker's script must be a tree file with
+   the tree's bytes, and the paths it made are compared between the sides. What the worker's code does with a request
+   is the story code's business (tree files too); the tool does not re-run it.
 5. **Client navigation** is checked with a nonce in the original document (a reload loses it) and a DOM mutation after
    the click (a history-only update has none). An application that resets part of its own state without reloading is
    not detected.
@@ -34,6 +37,22 @@ The tool re-derives everything it can from the evidence and refuses what does no
    refusal. `<video>`, `<canvas>` and SVG SMIL animations are left to the settle loop (two identical shots).
 7. **A page-blocked verdict** needs two 3-second probes in which the browser opens a context and the page answers no
    script. A page that blocks for exactly the length of one probe is reported as a `tool` stall (never frozen).
+8. **Service workers only under `--base-url`.** `--static-dir` serves the build on `http://pixel-sweep.test` through
+   the tool's routing. That origin is not a secure context, so `navigator.serviceWorker` does not exist and a story
+   that mocks through a worker (MSW) gets no mocks there (measured: F7, 0 of 300; the self-test page shows `no-sw-api`).
+   A routed `https://` origin would be a secure context and the worker would start (measured with Playwright 1.65.1),
+   but it changes the origin recorded in every run and every URL a probe sees, so it is not done in this round.
+   Stories with a service worker are gated with `--base-url <server> --served-root <the static build>`. A same-origin
+   `200` made by the worker for a path that is no tree file is class `worker`; a tree path is always compared by bytes,
+   whoever answered it.
+9. **A `next start` server cannot be swept yet** (Dineful, parked until M5). Measured on Dineful's control build
+   (Next.js 16.4.6, 2026-12-16): (a) the start check compares the bytes of `/` with `<served-root>/index.html`, but
+   `next start` answers `/` with a `302` to a page rendered on demand, so the run is refused at start; (b) the static
+   files are served under `/_next/static/<x>` from `<served-root>/static/<x>` (a different path), so every one of them
+   is `served-not-tree`; (c) documents, RSC answers and route handlers are rendered on demand and are no file at all
+   (they carry the build's id, `"b":"<BUILD_ID>"`, but the tool has no class for them), and `public/` files come from
+   the app folder, outside the build folder. Also: a `/_next/image` request makes the server write into its build
+   folder (`cache/images/…`), which breaks a receipt taken before (measured: 5,667 → 5,668 files).
 
 | File | What it is |
 |---|---|
@@ -63,10 +82,19 @@ The tool re-derives everything it can from the evidence and refuses what does no
 - The **screen record** (`screen.json`) holds the flagged ids of a run: for a control, raw differences between pass 1
   and pass 2; for a candidate, raw differences against the control's final records. Raw difference = pixels, size,
   any identity key (identity, requests, page errors, uniformity), validity, or any invalid capture (frozen invalid ones
-  included) (F6). **Void when flagged × 20 > the list's total** (the sweep's inventory, for a whole run and for a part
-  alike), the same code on both sides, no override; merge and compare also check the sum of the parts' flags against
-  that total; a void screen is never read by merge, freeze or compare (F6). (A one-capture isolated part whose capture
-  is flagged is therefore not void; a part that flags 1,366 of 2,975 against a list of 14,875 is.)
+  included) (F6). **A control pair is void when flagged × 20 > the list's total** (the sweep's inventory, for a whole
+  run and for a part alike), no override: two passes of one build that disagree that often are not a measurement;
+  merge also checks the sum of the parts' flags against that total; a void screen is never read by merge or freeze
+  (F6). (A one-capture isolated part whose capture is flagged is therefore not void; a part that flags 1,366 of 2,975
+  against a list of 14,875 is.)
+- **A candidate screen is never void by count** (point D): its flags are differences from the control, and a broad
+  difference is the answer, not a broken measurement. `screen.json` records `workers`, `broad` (flagged × 20 > the
+  list's total) and `remeasured`. Every flagged id is re-measured, except when a **parallel** screen (more than one
+  worker) is broad: then nothing is re-measured, `compare` writes every row (the flagged ones marked `unconfirmed`)
+  and fails with "not re-measured … capture the candidate with --workers 1 to confirm them"; such rows are never
+  passed as `load-sensitive`. A one-worker screen is authoritative and is always re-measured (for the drift check).
+  `compare` always writes one row per capture, also when a candidate's screen record is refused (then every row of
+  that part is its screen capture, marked `unconfirmed`, and the verdict is FAIL).
 - **Re-measurement**: every flagged id gets three one-worker attempts on both sides, each side with its own recipe
   (its list, probe, declared inputs, options and approved origins from its own `run.json`) (F4, 2c.15). For a candidate
   the control's re-measurement is a run of its own (`<candidate run>/control-remeasure/`), bound to the control's
@@ -341,14 +369,14 @@ $PS compare --control <control>/run --lists <control>/lists --expect-lists <appr
    --candidate <candidate>/parts/<p1> --candidate … --out <candidate>/compare
 ```
 
-Each part's screen obeys the 5 % rule on its own ids. The candidate uses the control's capture list file: a candidate
+Each control part's screen obeys the 5 % rule (against the list's total); candidate parts follow the rule above. The candidate uses the control's capture list file: a candidate
 build with other stories is an inventory difference, which needs a new control.
 
 ## A run on disk (what a consumer reads)
 
 ```
 <run>/run.json                      manifest: schema "pixel-sweep/2", role, tool/probe/list sha256, part, profile, build
-<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), void
+<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), void; candidate: workers, broad, remeasured
 <run>/pass-<n>/attempt-<k>/attempt.json   runDigest (sha256 of run.json), pass, attempt, workers, ids, buildBefore/After, receiptDigest, records
 <run>/teardown-failed.json          present only when the probe teardown failed: the run is never read
 <run>/pass-<n>/attempt-<k>/png/*.png      the images (record.file is relative to <run>)
@@ -419,6 +447,17 @@ sha256 is part of every recipe, and records now carry fields the readers require
 | 14 | probe teardown failure logged | exit 1 and `teardown-failed.json`; the run is unreadable |
 | 15 | parts of one side checked for list/tool only | parts must share build, receipt, served root, options (all) and own inputs |
 | 16 | probe module globals for per-side state | state returned by `setup` (the self-test probe now needs `base=<module>` or `base=none`) |
+
+## Changes after b3f5a5bc (points D and SW; nothing removed, no option changed)
+
+| Where | b3f5a5bc | Now |
+|---|---|---|
+| candidate `screen.json` | `void: true` when flagged × 20 > total; no re-measurement; `compare` wrote no row | `void: false` always, plus `workers`, `broad`, `remeasured`; a candidate run made with b3f5a5bc is refused by the new reader (the tool sha256 is in every recipe anyway) |
+| candidate `capture` exit | 1 when void | 1 only when a broad **parallel** screen is not re-measured; 0 when every flagged id is re-measured |
+| `compare` rows | none for a void candidate screen | one row per capture always; rows of an unconfirmed screen carry `unconfirmed: true` |
+| record (`--base-url`) | same-origin `200` not at its tree path → `served-not-tree` | also class `worker` (non-tree path, made by a service worker); new record field `served: { tree, worker, notTree, workers }`; `requests.worker` (sorted `METHOD /path`) only when a worker made something, part of the compared identity, never exemptable |
+| attempt (`--base-url`) | — | `served: { tree, worker, notTree, capturesWithWorker }` and the same counts on the console line |
+| new `tool` problems | — | `worker-unbound` (worker responses, no registered worker), `worker-not-tree` (a registered worker whose script is no tree file, another origin, or not the tree's bytes) |
 
 ## Self-test
 
