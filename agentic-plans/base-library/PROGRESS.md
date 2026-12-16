@@ -9,7 +9,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 | # | Milestone | Status | Control | Candidate | Evidence |
 |---|---|---|---|---|---|
-| M0 | Baselines, harness, tier manifest, walking skeleton | in progress | `2b683654` | none yet | See "M0 detail" |
+| M0 | Baselines, harness, tier manifest, walking skeleton | in progress | `2b683654` | `60eba4a5` (BL-G2 green, comparison passed) | See "M0 detail" |
 | M1 | Lean entries and package hygiene | not started | | | |
 | M2 | Theme engine and default theme | not started | | | |
 | M3 | Boundary gate, stylesheet products | not started | | | |
@@ -18,38 +18,42 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-15, 12:40; the charger was disconnected again at 12:30, battery 45 %)
+## Where the work stands (written 2026-12-16, 02:15; on battery since 01:52, 100 % at 02:02)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
 **M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
 gate environment and re-measured with the repaired tools, the release comparison, the tier manifest, the tools of
 plan 02, the perf harness, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 (probes,
-Vitest and story records). The review repairs F1, F2, F5 and the lock are committed. Open: repairs F3 and F4, the
-pixel sweeps (Vanguard control and rc-webapp), a candidate archive with a green gate and a green comparison, sides
-C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
+Vitest and story records). The candidate archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed,
+archive byte-identical to the control (M0 detail). The review repairs F1, F2, F5 and the lock are committed. Open:
+repairs F3 and F4, the pixel sweeps (Vanguard control and rc-webapp), on the Vanguard candidate BL-G1, the pixel pass
+and the perf pair, sides C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
 
-**Uncommitted work of lanes that were running** (do not discard; a lane that died leaves only these files):
+**A network outage stopped every lane at 17:08 on 2026-12-15.** The four lanes below were resumed at 02:00 on
+2026-12-16, each in its own thread (so it kept its context). Their work is uncommitted until the orchestrator has
+verified it (do not discard; a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | What it was doing | To resume |
+| Lane | Files in the working tree | State at 02:15 | To resume if it dies again |
 |---|---|---|---|
-| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; it was waiting for an R0 rebuild | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
-| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | findings 9, 22, 31 and seven plan corrections; it was measuring which stories really stay busy (8 parts) | a new lane with the F4 brief |
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep with captures made stable by construction; it had measured flag rates at 1, 4 and 8 workers and restarted the first part at 12:32 | a new lane starting from the steering note of 11:10 in the D2 thread; its numbers are in `pixels/2b683654/logs/` |
+| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; its R0 rebuild with the repaired scripts never ran before the outage | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
+| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | reported at 02:07: findings 9, 22, 31 reproduced and closed, busy list of 211 stories measured, self-test 37 of 37; the orchestrator is verifying it | nothing to resume; verify and commit |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts: `hostless-classic` done; `hostless-designLanguage` ended with 2 invalid captures that cannot be frozen (to explain); `hostless-default` passes done, re-measure cut off; the two host parts not started | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
+| G3 (Dineful; owner request in chat, 2026-12-15) | Dineful worktree: `VanguardPilotProviders.tsx`, `VanguardSkeletonPage.tsx` modified; new `scripts/vanguard-pilot/{gen-vanguard-theme.mjs,theme-inventory.mjs,theme-preview.mjs,vanguard-theme.map.json}`, `vanguard-pilot/{gallery/,theme/}`, two provider hooks, a page stylesheet | a provisional Dineful theme for the control archive (before M2): Dineful's font, a generated variable sheet scoped to the pilot subtree, a wider gallery on the skeleton route; two builds done, screenshots of round 1 only | a new lane with the G3 brief (thread "Dineful: provisional Dineful theme…") |
 
-**Next steps in order:** (1) run the `scripts` Vitest project once in the main checkout: it must be green again after
-the perf harness left TypeScript (`b2ca9013`); (2) pack the candidate with the repaired tools,
-`node agentic-plans/base-library/tools/pack-local.mjs --label candidate --gate-node ~/.nvm/versions/node/v22.20.0/bin --gate-npm-scripts`
-(background limit two hours: its heavy steps queue), and read its `verdict`; (3) commit F3, F4 and D2 when they
-report; (4) rc-webapp: apply the test lane's plan corrections (run validity, the 8-test baseline, counts), write
-`side.sh` and `compare-sides.mjs`, the R0 capture pass, sides C0 and K0; (5) review part 2 by Codex (pixel-sweep,
-perf, test-report-diff, the probes, the side scripts), then the M0 evidence.
+**Next steps in order:** (1) verify and commit F4, F3, D2 and G3 as they report, one logical step per commit;
+(2) the Vanguard candidate: BL-G1 in the worktree `.work/60eba4a5`, the pixel pass against the control's frozen
+lists once D2 has written them, the perf pair on mains power only; (3) rc-webapp: apply the test lane's plan
+corrections (run validity, the 8-test baseline, counts), write `side.sh` and `compare-sides.mjs`, the R0 capture
+pass, sides C0 and K0; (4) review part 2 by Codex (pixel-sweep, perf, test-report-diff, the probes, the capture
+list, the side scripts), then the M0 evidence.
 
 **Decisions the next session must know:** no M0 gate result counts as green until its tool is repaired and the result
 is taken again. The first candidate `61440d08` failed BL-G2 on the manifest and `90b4fb58` was built but never
 gated; both folders stay in `~/Projects/vanguard-packs/` as evidence. Run-time benchmarks gate in pair mode only, on
 mains power. Baselines of the tier gate and the closure check are checked against a commit
-(`--check-against-ref`), first usable from `97fa9d46`.
+(`--check-against-ref`), first usable from `97fa9d46`. A background command of the orchestrator is stopped after two
+hours even while it only waits in the queue: `pack-local.mjs` resumes from its manifest, so start it again.
 
 ## M0 detail
 
@@ -64,6 +68,7 @@ mains power. Baselines of the tier gate and the closure check are checked agains
 | `spec`, `scripts`, `codemods`, `knob-sweep` projects | done 2026-12-15 | `spec` 8,073 tests in 809 files, 8,071 pass; `scripts` 408 in 45, 407 pass; `codemods` 314 in 10, all pass; `knob-sweep` 50 in 1, all pass. The 3 failures come from this machine, not from the code: two locale specs expect `1.3K` and Node 24 (CLDR 48) gives `1.3k` (they pass under Node 22); the WordPress packed-declarations check needs install scripts and `~/.npmrc` sets `ignore-scripts=true` (it passes with `npm_config_ignore_scripts=false`). `baseline/vitest-2b683654.json` |
 | Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 338 folders: 2 engine, 63 primitives, 54 core in `src/core` (40 composites, 14 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
 | `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
+| Candidate archive of the branch head, gated and compared with the control | done 2026-12-15 | Candidate `60eba4a5`: 62 files differ from `2b683654` (60 under `agentic-plans/base-library`, `src/tiers.json`, `scripts/_tier-boundary.spec.ts`), none of them is packed, and the archive is byte-identical to the control (`cmp`; sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files). BL-G2 passes in the gate environment (Node 22.20.0, pnpm 11.5.1, install scripts on): `spec` 8,073 of 8,073 in 809 files, `scripts` 440 of 440 in 46 files, `knob-sweep` 50 of 50, fixtures 176 of 176, fallback audit 0 unexpected. Comparison phase of `pack-local` (the first on a real candidate): both stylesheets equal by sha256, `css-stats`, `package-footprint`, `vite-probe` (151 cases) and `treeshake-probe` (151 cases) within the control's values; `manifest.json` verdict: built, gate passed, measured, comparison passed. Evidence: `~/Projects/vanguard-packs/60eba4a5/` (`manifest.json`, `gate.log`, `measure/`, `comparison/`), run log `~/Projects/vanguard-packs/runs/pack-candidate-60eba4a5.run2.log`. Still owed on this candidate: BL-G1, the pixel pass, the perf pair |
 | Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
 | `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | done 2026-12-15 | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive. The four size baselines were re-recorded on 2026-12-15 from the control archive with the repaired tools (151 import-cost cases in integer bytes; the 15 fixed cases equal the 2026-12-14 values in KB; an earlier archive run differed by 0.1 KB in 5 cases, within tolerance, cause not found). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe), `dup-check` and `bundle-diff` (Rollup adapter; the Next.js adapter is in work). `perf` is its own row |
 | `perf` project and baseline | done 2026-12-15 | `tools/perf/` runs 11 scenarios (38 metrics) on an installed archive; 36 metrics have a session spread of at most 10 %, the two `type3` metrics of the Select are informational. An A/A pair is within ±3.5 %. A check against the stored baseline two hours later read up to 34.5 % slower on battery: the gate is the pair mode, a stored baseline is a smoke signal. `baseline/perf-2b683654.json` |
@@ -191,7 +196,7 @@ comparison, the control gate record, both theme manifests, the five R0 build dig
 | Findings | Repair | State |
 |---|---|---|
 | 8, 29: the heavy-run lock could admit overlapping runs | recovery mutex, owner = pid and start time, left-behind processes stopped, wall-clock limit, one logged end | done (`6a4660c7`), tested with six simultaneous waiters on a stale lock |
-| 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | done (`4b7e4ca7` to `08d14951`): all 11 reproduced on the old tools and closed; 7 self-tests, 129 expectations; the orchestrator re-ran the tampered-manifest pairing (exit 3, was 0). Control re-measured without a rebuild; 151 import-cost cases. Not yet exercised on a real candidate |
+| 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | done (`4b7e4ca7` to `08d14951`): all 11 reproduced on the old tools and closed; 7 self-tests, 129 expectations; the orchestrator re-ran the tampered-manifest pairing (exit 3, was 0). Control re-measured without a rebuild; 151 import-cost cases. Exercised on a real candidate on 2026-12-15: `60eba4a5` paired strictly with the control and its comparison passed |
 | 4, 5, 23: tier gate and closure check | lane F2 | done (`902a7928`, `97fa9d46`): reproduced and closed; cycles are components (5 entries, 26 folders), outside imports 14, baseline 190; the closure check compares 1,117 exact modules and gives the same verdict on three graphs of the commit; spec 32 tests, self-test 28 cases. The first `--check-against-ref` must name this commit or a later one |
 | 6, 7, 10, 11, 12, 17 to 21, 26, 30: consumer build tools in Vanguard and rc-webapp | lane F3 | in work |
 | 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | in work |
@@ -251,6 +256,14 @@ setup hook and navigation steps (02 §4).
 
 ## Log
 
+- 2026-12-16, 02:00: a network outage (the API was unreachable from about 17:08 on 2026-12-15) stopped the lanes F3,
+  F4, D2 and the Dineful theme lane in the middle of their work; the heavy-run lock was left naming a dead owner and
+  was recovered by the next waiter, as designed. The lanes were resumed in their own threads at 02:00. The laptop
+  runs on battery since 01:52 (inbox `laptop-pe-baterie`).
+- 2026-12-15, 16:48: **the first candidate archive passed gate and comparison** (`60eba4a5`, the head of
+  `release/5.0-radu`). Its archive is byte-identical to the control, which is what M0 expects: nothing that is
+  packed has changed yet. The orchestrator's background run was stopped three times at its two-hour limit while
+  the measurements waited in the queue; the pipeline resumed from the manifest each time.
 - 2026-12-15, 06:31: **BL-G2 failed on the first candidate archive** (`61440d08`): `scripts/_tier-boundary.spec.ts` reported
   "manifest names a missing folder: core/ChromaSquare". The directory is empty and untracked in the main checkout, so
   the spec passed there and failed in the clean worktree the archive is built from. Everything else in that gate run
