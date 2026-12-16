@@ -69,7 +69,7 @@ discard it, a lane that dies leaves only these files):
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
 | F7 (rc-webapp), second task | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, the two self-tests | adapting the rc-webapp capture side to schema 2; taking the two unstable stories out of the busy table through its generator; the commands of a full pass for `side.sh` | a new lane with the contract list in the README of `pixel-sweep.mjs` ("Migration from schema 1") |
-| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs` | review part 2b findings 8 and 14: why 637 control captures are blank, a reviewed list of intended blanks, busy and pin exceptions per story | a new lane with the F11 brief |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs` | review part 2b findings 8 and 14: why 641 control captures (207 stories) are blank, a reviewed list of intended blanks, busy and pin exceptions per story | a new lane with the F11 brief |
 | F9 (Dineful), third task | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs`, `routes.json`, the self-test | adapting the Dineful probe to schema 2 (`shot: viewport-once`), control against control with the committed tool, then the full candidate sweep in modes A, B and C | a new lane: Dineful `PROGRESS.md` entry of 2026-12-16 (sweep helpers) says what is open |
 
 **Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) in this order, because each step changes the next one's interface: the repaired pixel tool is committed
@@ -264,7 +264,8 @@ the control uses the candidate's recipe (4); the build label does not prove whic
 parallel screen can still become evidence (6); a difference that disappears on one retry is dropped silently (7);
 and **a valid capture can be entirely blank** (8). The orchestrator checked finding 8 on the control's evidence
 before acting: 637 of the 14,875 captures of pass 1, in 205 stories, are single-colour images recorded as valid and
-not empty (`actionbutton-actionbutton--default@hostless-classic` is one). Of the rule changes of `0ce3a503` the review
+not empty (`actionbutton-actionbutton--default@hostless-classic` is one; the repair lane counted 641 captures in 207
+stories, because it also counts a colour that only one image has). Of the rule changes of `0ce3a503` the review
 calls three a weakening as implemented: the same-class exemption for frozen invalid captures, identity keys frozen as
 whole fields, and "only the retry counts".
 
