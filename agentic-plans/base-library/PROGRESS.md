@@ -207,6 +207,31 @@ comparison, the control gate record, both theme manifests, the five R0 build dig
 Each repair starts by reproducing the finding and ends with a regression self-test that keeps the false green closed.
 No M0 gate result is counted as green until its tool's repair is committed and the result is taken again.
 
+### 2026-12-16, M0 review of the harness, part 2a, by Codex (gpt-6.3-astra), read-only
+
+Given the committed diffs of the three repositories and the gates, not the conclusions. Scope: the perf harness, the
+rc-webapp test comparison, the six first-render probes, the capture list and pixel probe as repaired after part 1,
+and the Dineful sweep helpers. Full text: [`reviews/2026-12-16-m0-part2a-codex.md`](reviews/2026-12-16-m0-part2a-codex.md).
+Part 2b (the pixel sweep tool, the consumer build tools as repaired, the side scripts) follows when those are committed.
+
+Result: 7 blockers, 14 major and 2 minor findings. The same kind as in part 1, one level deeper: the tools now reject
+missing evidence but still accept evidence of the wrong thing (a report of another run, a list that states its own
+expected inventory, a static build of other code under a current index, a perf pair in which one side measured
+nothing). The orchestrator reproduced findings 1, 2 and 4 on small inputs before acting (two empty reports compare
+green; a file that fails in a hook with its tests passed compares green; a capture list cut to one invented capture
+verifies as "inventory 1 captures as expected") and read the code path of finding 6. Found sound: the numbers of the
+rc-webapp plan §4.5 and §4.6 against the evidence files, the six probe mutations, the perf baseline's inventory.
+
+| Findings | Repair | State |
+|---|---|---|
+| 1, 2, 3, 8, 9, 21 (test diff): BL-G6 accepts another run or no run, a suite broken outside an assertion, every control failure as an exemption; re-runs can misclassify; test identity can overwrite evidence; 18, 19: provider-config spec checks spelling, first-render snapshot can be late | lane F6 (rc-webapp) | in work |
+| 4, 5, 10, 11, 20, 22, 21 (capture list, pixel probe): the list supplies its own expected inventory; a current index can accompany stale code; busy exemptions wider than their evidence; a skeleton counts as ready; a known headless hang is in the full sweep | lane F7 (rc-webapp) | in work |
+| 6, 7, 15, 16, 17, 23 (perf): a pair can pass without measured work or on another install than named; battery and noise get a verdict; a stored baseline can look like a gate; less work can look faster | lane F8 (Vanguard) | in work; measurements only on mains power |
+| 12, 13, 14, 21 (Dineful sweep helpers): the wrong screen or a failed preview can validate; the leak test can pass without the sheet; the control fails against itself on aborted prefetch requests | lane F9 (Dineful) | in work |
+
+As after part 1: each repair starts by reproducing the finding and ends with a regression self-test, and no gate
+result of these tools counts until its repair is committed. That includes the R0 test records and the perf baseline.
+
 ### 2026-12-15, independent review of the plan set by Codex (GPT-6.2), read-only
 
 Given the plan set and the three repositories, not the reasoning behind them. It verified a sample of the factual
