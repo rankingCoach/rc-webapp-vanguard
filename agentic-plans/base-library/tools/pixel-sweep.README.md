@@ -53,6 +53,20 @@ The tool re-derives everything it can from the evidence and refuses what does no
    (they carry the build's id, `"b":"<BUILD_ID>"`, but the tool has no class for them), and `public/` files come from
    the app folder, outside the build folder. Also: a `/_next/image` request makes the server write into its build
    folder (`cache/images/…`), which breaks a receipt taken before (measured: 5,667 → 5,668 files).
+10. **A failed browser close after a failed teardown** (review narrow-a 32): when the probe's `teardown` throws, the
+   tool writes `teardown-failed.json` before it closes the browser. If closing the browser then also rejects in a way
+   that ends the process before that write, the marker is missing and the run looks finished. No real run has shown
+   it; the attempt files are then complete, and only the teardown is unchecked.
+11. **Data URLs with parameters are not frozen to frame 0** (narrow-a 37): the animated-image check recognises
+   `data:image/<type>;base64,…`; a data URL with a parameter before `;base64` (`data:image/gif;charset=binary;base64,…`)
+   is not decoded, so its animation is left to the settle loop (two identical shots, else `never-settles`). Searched
+   2026-12-16: no GIF, PNG or WebP data URL with a parameter in the Vanguard, rc-webapp (`html/react/src`) or Dineful
+   sources; the 9 parameterised ones in rc-webapp are `data:image/svg+xml;charset=utf-8,…` (not an animation format
+   the check reads).
+12. **A service worker's script is fetched once per side and URL** (0a14cf55): the bytes checked against the tree are
+   those of the first fetch in the run; a server that answers the same script URL with other bytes later in the same
+   run is not seen. The tree is receipted and read before and after every attempt, so this needs a server that serves
+   bytes that are not its served root's.
 
 | File | What it is |
 |---|---|
@@ -82,31 +96,55 @@ The tool re-derives everything it can from the evidence and refuses what does no
 - The **screen record** (`screen.json`) holds the flagged ids of a run: for a control, raw differences between pass 1
   and pass 2; for a candidate, raw differences against the control's final records. Raw difference = pixels, size,
   any identity key (identity, requests, page errors, uniformity), validity, or any invalid capture (frozen invalid ones
-  included) (F6). **A control pair is void when flagged × 20 > the list's total** (the sweep's inventory, for a whole
+  included) (F6). A capture invalid in both passes with the same class and signature is flagged `invalid`; when the
+class contains `tool` the reason is `invalid:tool` instead (a tool failure is never confirmed away, see Confirmation).
+**A control pair is void when its disagreeing flags × 20 > the list's total** (every flag except the ones whose only
+reason is `invalid`; `screen.json` records them as `ruleCount`, and the `invalid`-only ids as `confirm`) (the sweep's inventory, for a whole
   run and for a part alike), no override: two passes of one build that disagree that often are not a measurement;
   merge also checks the sum of the parts' flags against that total; a void screen is never read by merge or freeze
   (F6). (A one-capture isolated part whose capture is flagged is therefore not void; a part that flags 1,366 of 2,975
   against a list of 14,875 is.)
 - **A candidate screen is never void by count** (point D): its flags are differences from the control, and a broad
-  difference is the answer, not a broken measurement. `screen.json` records `workers`, `broad` (flagged × 20 > the
-  list's total) and `remeasured`. Every flagged id is re-measured, except when a **parallel** screen (more than one
-  worker) is broad: then nothing is re-measured, `compare` writes every row (the flagged ones marked `unconfirmed`)
-  and fails with "not re-measured … capture the candidate with --workers 1 to confirm them"; such rows are never
-  passed as `load-sensitive`. A one-worker screen is authoritative and is always re-measured (for the drift check).
-  `compare` always writes one row per capture, also when a candidate's screen record is refused (then every row of
-  that part is its screen capture, marked `unconfirmed`, and the verdict is FAIL).
-- **Re-measurement**: every flagged id gets three one-worker attempts on both sides, each side with its own recipe
+  difference is the answer, not a broken measurement. `screen.json` records `workers`, `broad` (disagreeing flags × 20
+  > the list's total; information only, no verdict reads it) and `remeasured` (true when anything is flagged). Every
+  flagged id is re-measured, whatever the count and the workers. `compare` always writes one row per capture, also when
+  a candidate's screen record is refused (then every row of that part is its screen capture, marked `unconfirmed`, and
+  the verdict is FAIL). The count protects nothing on the candidate side (every flag is re-measured and every
+  difference fails), so the 5 % rule applies to a control pair only, per part and over the merged run.
+- **Confirmation (point C)**: a flag whose only reason is `invalid` (invalid the same way twice: control pass 1 and
+  pass 2, or candidate screen and the control's frozen entry) is *confirmed*, not re-measured three times per pass:
+  - when the screen ran with one worker (both passes for a control), the screen itself is the confirmation: no attempt;
+  - otherwise one one-worker attempt in all (control: pass 1 attempt 1; candidate: attempt 1, candidate side only);
+  - the confirmation stands only if that attempt is invalid exactly like the screen record (`rawDiff` gives `invalid`
+    and nothing else: same validity, class, signature, compared identity and image; so a `never-settles` capture whose
+    image moves always escalates); anything else **escalates** the id to the full re-measurement below;
+  - a confirmed control id freezes from its one-worker record (`confirmedBy` in the verdict and the freeze counts);
+    a confirmed candidate id is judged against the frozen entry, as every frozen-invalid row is.
+  `screen.json` records `confirm`; every reader derives the plan again (confirm, first attempt, escalated, rest) from
+  the attempts and refuses a run whose attempts cover other ids than the plan (a forged `confirm`, a missing
+  confirmation, a confirmation dropped from attempt 1, extra attempts for a confirmed id).
+- **Re-measurement**: every other flagged id (and every escalated one) gets three one-worker attempts on both sides, each side with its own recipe
   (its list, probe, declared inputs, options and approved origins from its own `run.json`) (F4, 2c.15). For a candidate
   the control's re-measurement is a run of its own (`<candidate run>/control-remeasure/`), bound to the control's
   digest, **this candidate run's digest and its screen record's sha256** (a re-measurement made for another candidate is
   refused, 2c.2), its recipe, its receipted build and exactly the flagged ids; there is no overlay of any kind (F1).
 - **Verdicts are computed by the readers from the attempts**, never read from a record (2c.4): every reader derives the
   screen flags again from the attempts and refuses a `screen.json` that differs; the re-measurement attempts must cover
-  exactly the flagged ids. A flagged capture is *load-sensitive* only if (a) every re-measured control is still the
-  frozen control (judged against the frozen control under the frozen lists; otherwise the row is `control-drifted` and
-  the run asks for a new control, 2c.2), (b) the screen ran with more than one worker (a one-worker screen is
-  authoritative), (c) the screen did not fail for a `tool` reason (`screen-tool-failure` is never erased by retries),
-  and (d) all three one-worker attempts pass on both sides; if any attempt differs it is a difference (F7). The compare
+  exactly the planned ids. **Every attempt that was made counts** (narrow-a 4, 17): a missing attempt refuses the run,
+  and an attempt that fails is a difference even when others pass; the order is: control drift → any failing or missing
+  attempt → screen tool failure → one-worker screen → load-sensitive. A flagged capture is *load-sensitive* only if
+  (a) every re-measured control is still the frozen control (judged against the frozen control under the frozen lists;
+  otherwise the row is `control-drifted` and the run asks for a new control, 2c.2), (b) the screen ran with more than
+  one worker (a one-worker screen is authoritative), (c) the screen did not fail for a `tool` reason, and (d) all three
+  one-worker attempts pass on both sides; if any attempt differs it is a difference (F7).
+- **A `tool` failure on the screen** (narrow-a 2) is re-measured like any flag. When all three one-worker attempts pass
+  on both sides and the control is unchanged, the row is `retried-after-tool-failure`: it passes, it is never counted
+  as load-sensitive, and it is counted in `report.json` (`screenToolFailures.candidate`) and on the console. A tool
+  failure in any one-worker attempt is a failing attempt. A control whose pass had a tool failure freezes only when its
+  one-worker attempts are all clean and equal; it is counted in the freeze counts (`screenToolFailures`) and in
+  `screenToolFailures.control` of every compare against it. Before this change (b3f5a5bc, 0a14cf55) a frozen-invalid
+  id with a screen tool failure and clean retries passed as `load-sensitive`, and a control tool failure was counted as
+  load-sensitive; neither was intended. The compare
   report lists load-sensitive captures with the screen panel and every attempt (with its control-continuity status),
   and states their count next to the control's own load-sensitive count.
 
@@ -279,12 +317,14 @@ checked inventory; a candidate that is the control, has the control role or is t
 refused unless `--diagnostic`. **A diagnostic is never a pass** (2c.38): it prints `DIAGNOSTIC (not a gate): …`,
 `report.json` has `gate: false, verdict: "DIAGNOSTIC"`, and it exits **3** when nothing differs (1 when something
 does); a gate prints `PASS`/`FAIL` with `verdict` `PASS`/`FAIL` and exits 0/1. Statuses that pass: `same-bytes`,
-`same-pixels`, `excluded-only` (differences inside the mask only), `invalid-frozen`, `load-sensitive`. Everything else
-fails, including `uniform-unapproved`, `control-drifted`, `screen-tool-failure`, `size-differs` (with a padded
+`same-pixels`, `excluded-only` (differences inside the mask only), `invalid-frozen`, `load-sensitive`,
+`retried-after-tool-failure`. Everything else fails, including `uniform-unapproved`, `control-drifted`, `size-differs` (with a padded
 three-panel image) and every `frozen-invalid-*-changed`. The report (`report.json`, `report.html`)
 shows every raw difference with a panel (control | candidate | difference; differences inside a mask in orange),
 the masked area per capture and in total, the identity exemptions used, per side the effective hooks and the
-classified and ignored requests, and the load-sensitive counts.
+classified and ignored requests, and the load-sensitive counts. `report.json` also has `frozenInvalidNotCompared`
+(rows passed as `invalid-frozen`), `confirmation` (per candidate part: `byScreen`, `byOneAttempt`, `escalated`,
+`full`) and `screenToolFailures: { candidate, control }`; the console prints all three.
 
 ## Outputs (F19, F24)
 
@@ -352,7 +392,7 @@ never be exempted.
 L=<BL>/tools/with-heavy-lock.sh; PS="node <BL>/tools/pixel-sweep.mjs"
 # right after each build (control and candidate are separate builds)
 $PS receipt --root <control>/storybook-static --archive <control archive> --install <control install dir> --out <control>/receipt.json
-# a control, per part (one locked call per part: two passes, screen, three 1-worker attempts per flagged id)
+# a control, per part (one locked call per part: two passes, screen, confirmations, three 1-worker attempts per other flagged id)
 $L "<lane>: control part <p>" $PS capture --role control --list <captures.json> --part <p> --filter '<regex>' \
    --static-dir <control>/storybook-static --build-receipt <control>/receipt.json --probe <probe> --probe-opt k=v \
    --workers 8 --remeasure --out <control>/parts/<p>
@@ -369,14 +409,16 @@ $PS compare --control <control>/run --lists <control>/lists --expect-lists <appr
    --candidate <candidate>/parts/<p1> --candidate … --out <candidate>/compare
 ```
 
-Each control part's screen obeys the 5 % rule (against the list's total); candidate parts follow the rule above. The candidate uses the control's capture list file: a candidate
+Each control part's screen obeys the 5 % rule over its disagreeing flags (against the list's total), and merge checks
+the sum; candidate parts are never void by count. Merge refuses parts whose screens differ in being one-worker or
+parallel (the confirmation plan depends on it). The candidate uses the control's capture list file: a candidate
 build with other stories is an inventory difference, which needs a new control.
 
 ## A run on disk (what a consumer reads)
 
 ```
 <run>/run.json                      manifest: schema "pixel-sweep/2", role, tool/probe/list sha256, part, profile, build
-<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), void; candidate: workers, broad, remeasured
+<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), ruleCount, confirm, void; candidate: workers, broad, remeasured
 <run>/pass-<n>/attempt-<k>/attempt.json   runDigest (sha256 of run.json), pass, attempt, workers, ids, buildBefore/After, receiptDigest, records
 <run>/teardown-failed.json          present only when the probe teardown failed: the run is never read
 <run>/pass-<n>/attempt-<k>/png/*.png      the images (record.file is relative to <run>)
@@ -386,11 +428,13 @@ build with other stories is an inventory difference, which needs a new control.
 - A **merged** control is the same layout: `run.json` with `part: null` and `mergedFrom: [{ runDigest, part, ids }]`,
   every part's attempts joined per pass and attempt number (`attempt.json.mergedFrom`), files copied, and one
   `screen.json` (the union of the parts' flags; `parts` lists each part's).
-- **Coverage check**: `node pixel-sweep.mjs verify --run <run> --list <captures.json>` exits 0 only when the run was
+- **Coverage check**: `node pixel-sweep.mjs verify --run <run> --list <captures.json> [--against <control run>]`
+  (`--against` is required for a candidate: its flags are derived against the control, never read) exits 0 only when the run was
   captured from exactly that list file (sha256), every selected id is captured in every pass, every record's `spec`
   equals that list's `specDigest` for the id, every image and panel matches its hash, the screen exists, is not void
-  and its flags are the ones the evidence gives (control), and every flagged id has its three one-worker attempts (and,
-  for a candidate, its control re-measurement) (2c.4); it prints every missing, extra or changed id. A consumer that checks
+  and its flags are the ones the evidence gives (both sides), and every attempt the plan requires exists and covers
+  exactly its ids (confirmations, three one-worker attempts per other flagged id and, for a candidate, its control
+  re-measurement) (2c.4, narrow-a 4); it prints every missing, extra or changed id. A consumer that checks
   itself reads `run.json` (`list.sha256`, `part.ids`) and `pass-<n>/attempt-0/attempt.json` (`ids`, `records[].spec`)
   — through `loadRun` (exported), which applies all the reader checks.
 - **An isolated capture** (one story that can freeze headless Chromium, run in its own process behind a process-level
@@ -440,7 +484,7 @@ sha256 is part of every recipe, and records now carry fields the readers require
 | 7 | story capture with another `expect.story`, a `url`, `goto` or `clientNavigate` | refused (an `expect.story` equal to `story`, as `vanguard-captures.mjs` writes it, is accepted) |
 | 8 | `mask` selectors from the list | gate runs need each selector in `gate.approvedMasks` |
 | 9 | route capture: URL checked only against `url` | checked against the intended URL (`expect.url`, last `goto`/`clientNavigate`, `url`); a redirected `goto` is a `tool` problem |
-| 10 | `requests.fontSha256: [sha…]` in records | `requests.fonts: [[path, sha]…]`; exemptable key `/requests/fonts` |
+| 10 | `requests.fontSha256: [sha…]` in records | `requests.fonts: [[path, sha]…]`; exemptable key `/requests/fonts`; since point C the key is path **and query** (`/font?w=400`), narrow-a 22 |
 | 11 | identity exemptions `{ key: { kind: 'values'\|'members', values } }` | `{ keys: [...], tuples: [[...]...] }` |
 | 12 | frozen invalid without image for `never-settles` | image sha256, size and moving-pixel mask; whole compared identity |
 | 13 | signatures replaced every digit by `#` and deduplicated | digits kept (except ports, source positions, hashes); duplicates kept; a probe may give `sig` |
@@ -458,6 +502,24 @@ sha256 is part of every recipe, and records now carry fields the readers require
 | record (`--base-url`) | same-origin `200` not at its tree path → `served-not-tree` | also class `worker` (non-tree path, made by a service worker); new record field `served: { tree, worker, notTree, workers }`; `requests.worker` (sorted `METHOD /path`) only when a worker made something, part of the compared identity, never exemptable |
 | attempt (`--base-url`) | — | `served: { tree, worker, notTree, capturesWithWorker }` and the same counts on the console line |
 | new `tool` problems | — | `worker-unbound` (worker responses, no registered worker), `worker-not-tree` (a registered worker whose script is no tree file, another origin, or not the tree's bytes) |
+
+## Changes after 0a14cf55 (point C and review narrow-a)
+
+Runs, parts and lists made with 0a14cf55 are refused (the tool sha256 is in every recipe, and `screen.json` needs
+`ruleCount` and `confirm`); capture and freeze again.
+
+| Where | 0a14cf55 | Now |
+|---|---|---|
+| control re-measurement | 3 one-worker attempts × 2 passes for every flagged id | `invalid`-only flags: none after one-worker passes, else one attempt (pass 1 attempt 1); escalated and other flags: as before |
+| candidate re-measurement | 3 attempts + 3 control attempts per flagged id; none for a broad parallel screen | `invalid`-only flags: none after a one-worker screen, else one candidate attempt; other flags and escalated: as before, always |
+| `rawDiff` reasons | `invalid` for any same-way invalid pair | `invalid:tool` when the class contains `tool` (never confirmed) |
+| 5 % rule | all flags, both sides | control pair only, over the disagreeing flags (`ruleCount`); candidate `broad` is information only |
+| candidate `capture` exit | 1 for a broad parallel screen | 0/1 from the capture alone; never 1 by count |
+| `compare` statuses | `screen-tool-failure` (fail) for a non-frozen id; frozen ids with a screen tool failure → `load-sensitive` | `retried-after-tool-failure` (pass, counted) when all attempts are clean, for every id; any failing attempt fails |
+| `compare` report | — | `frozenInvalidNotCompared`, `confirmation`, `screenToolFailures` |
+| `verify` | candidate flags read from `screen.json` | candidate needs `--against <control run>`; flags derived |
+| `merge` | — | refuses parts with one-worker and parallel screens mixed |
+| `requests.fonts` key | pathname | pathname + query |
 
 ## Self-test
 
