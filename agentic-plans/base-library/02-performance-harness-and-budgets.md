@@ -52,8 +52,8 @@ name a file that does not exist yet, so a failed run cannot leave an earlier res
 | `package-footprint.mjs` | exists | Archive size, unpacked size, file count per top folder; `node_modules` size and package count after installing into an empty project | +1 % |
 | `closure-check.mjs` | exists | Whether the module closure of each lean entry (from `.vg-build/module-graph.dist.json`) contains a module from a deny list | 0 |
 | `lock-diff.mjs`, `verify-install.mjs` | exist (plan 01) | Lockfile differences by package; installed files against the manifest | n/a |
-| `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
-| `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
+| `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles. Reads the build inventory, needs the lockfile, compares every bundled package path on its own, checks the inlined-modules map against its archive (`--pack-manifest`) and reports a module it cannot attribute | 0 new; missing or stale evidence is an error (exit 2), not a pass |
+| `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip; per build a complete normalised digest (source maps included, the version stamp and Rollup's hash tokens replaced); build status compared with build status | 0 on the total of each entry; per-file changes are listed; `--require-identical` in M0; a build red on both sides is listed as such, a status that differs fails; with the Next adapter `--check` needs `--policy report` and gives no verdict; missing or stale evidence is an error (exit 2) |
 | `pixel-sweep.mjs` | exists | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
 | `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; decided on raw values (the display rounds to 3 decimals); counts: no increase of median or maximum, also in the stored comparison; a gate verdict only for the full live run (§5) on mains power |
 
@@ -126,8 +126,10 @@ that moves from eager to lazy is not a failure. The baseline only shrinks, check
   one directory. Vanguard's inlined copies are identified through `THIRD_PARTY_NOTICES.txt` and the module graph.
   The first report in M0 is the input for BL-O6.
 - **Which consumer builds.** In rc-webapp every build that contains Vanguard code: the customer app, the standalone
-  components, the widgets, the widget image and widget preview, the design runtime. Nexus and the editor bridge
-  contain no Vanguard code and serve as controls that must come out byte-identical. The rc-webapp plan lists them.
+  components, the widgets, the widget image and widget preview, the design runtime. Nexus contains no Vanguard
+  code; the editor bridge contains exactly one Vanguard module, `dist/index-editor-bridge.types.js` (the bridge
+  constants; corrected 2026-12-16 from the R0 entry report). Both serve as controls that must come out
+  byte-identical. The rc-webapp plan lists them.
 - **Consumer bundles.** `bundle-diff.mjs` maps files to logical entries (Rollup's manifest in rc-webapp; route
   bundle statistics and each route's client reference manifest in Dineful), so a changed content hash is not a
   "new chunk".
