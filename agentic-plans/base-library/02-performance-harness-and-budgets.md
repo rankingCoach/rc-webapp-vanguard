@@ -222,8 +222,11 @@ A Vitest browser project `perf` (Chromium, `fileParallelism: false`, not part of
 | Switch the look on `body` with 2,000 nodes mounted | style recalculation |
 
 Each scenario runs for compatible and, from M1, lean entries. A scenario more than 10 % slower than the control's
-median fails the milestone until explained. Timing is noisy on a laptop: control and candidate are measured back to
-back in one session, interleaved (`tools/perf/run.mjs --control … --candidate …`), with the laptop on mains power.
+median fails the milestone until explained. Timing is noisy on a laptop: each scenario file is its own run, and
+control and candidate alternate file by file (`tools/perf/run.mjs --control … --candidate … --aa <A/A result>`), with
+the laptop on mains power and both projects installed fresh for every pair. (Corrected 2026-12-16: with whole
+sessions alternating, two control sessions ran back to back, a fast stretch of the machine fell on both, and a pair
+of byte-identical archives failed by up to 19.46 %.)
 A stored `baseline/perf-*.json` is a smoke signal only: on 2026-12-15 the same archive read up to 34.5 % slower two
 hours after its baseline, on battery. The scenarios run against the packed archive, not against `src/`, because the
 control is an upstream commit that does not contain them. The Select's "type three characters" update is
@@ -244,6 +247,14 @@ small. Every scenario asserts what it rendered (counts and representative output
 faster. A comparison with a stored `baseline/perf-*.json` (`--from <result> --check <baseline>`) prints
 "DIAGNOSTIC ONLY". The stored baseline of `2b683654` was recorded on battery with the old tool: it passes the new
 schema check and stays a smoke reference until it is recorded again on mains power.
+
+**The harness must measure equal bytes as equal.** A control and candidate pair is a gate verdict only with `--aa`:
+a passing A/A of the control's bytes in two fresh projects, with the same tool, browser, Node and CPU, at most 24
+hours old (a default, not a measured limit). Two byte-identical archives that fail or stay inconclusive are reported
+as a harness difference (exit 6), not as "slower". Machine load is recorded per file (1-minute load average, CPU of
+processes outside the run) and is not gated: over 60 recorded files its correlation with the medians was weak and of
+mixed sign (|r| at most 0.37), so no threshold can be justified. Inconclusive attempts are common on this machine
+while other agents work (3 of 5 on 2026-12-16); exit 5 after three attempts is a result to repeat, not a pass.
 
 ## 6. Server rendering and Next.js
 
