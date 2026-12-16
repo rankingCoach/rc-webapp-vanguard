@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (first block written 2026-12-17, 00:18; on battery since about 22:26 on 2026-12-16)
+## Where the work stands (first block written 2026-12-17, 01:52; on mains power again since 01:02)
 
 **Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
 
@@ -40,10 +40,11 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
      owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
      not there yet.
 
-**State at 00:18 on 2026-12-17: every lane has reported and is idle, everything verified is committed, the working
-trees of Vanguard and rc-webapp hold no lane file, the machine lock is free and its queue empty.** The laptop is on
-battery (about 23 % at 00:18) and may stop; nothing is lost if it does. **M0 is not done and no M0 gate result
-counts yet.** What is left before the rc-webapp sides can run, in order:
+**State at 01:52 on 2026-12-17: every lane is idle, everything verified is committed, the working trees of Vanguard
+and rc-webapp hold no lane file, the repaired lock script is the live one (swapped at 01:47, step 2 below), the lock
+is free and its queue empty.** The laptop ran down to 3 % and is on mains power again since 01:02 (power log; 57 %
+at 01:48). **M0 is not done and no M0 gate result counts yet.** What is left before the rc-webapp sides can run, in
+order:
 
 1. **On mains power, lane F7** (its thread, or a new lane with `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`):
    parts p02 to p04 and the isolated story of the whole-list diagnostic pass (`measure-full.sh`, about 34 minutes a
@@ -52,9 +53,19 @@ counts yet.** What is left before the rc-webapp sides can run, in order:
    story is identity, not a `tool` problem: as it is, this one story refuses the control freeze); the trial of a
    candidate part through `compare` (`v3/trial/run-trial.sh`); one real 4-worker control part, to replace the cost
    estimate with a measurement.
-2. **The lock swap**, on a drained machine and before any side (`side.sh` hashes the lock script): lane L2's 13
-   steps in its report, with 28 of 28 and sha256 `5cae5b10…`; with it rule 4 of
-   `~/Projects/vanguard-packs/lane-rules.md`, README §7, this file, one commit.
+2. **The lock swap: done at 01:47 on 2026-12-17**, by lane L2's 13 steps, on a drained machine and before any
+   side (`side.sh` hashes the lock script). Before it: no old lock, old queue empty, no `.heavy-q`, no wrapper, no
+   process with a run's ticket in its environment; the self-test on the new file `28 cases, 28 passed, 0 failed`
+   (191 s, isolated: no trace in the real log); sha256 `5cae5b10f6f5cf22…` before and after the rename. After it:
+   `with-heavy-lock.sh "orchestrator: swap check" true` exit 0, its line in `heavy-log.tsv` with status 0, the
+   queue empty. With it: rule 4 of `~/Projects/vanguard-packs/lane-rules.md` (and a new report heading "Left
+   running"), README §7. Rollback: `git show 46c3fa42:agentic-plans/base-library/tools/with-heavy-lock.sh`, made
+   executable and renamed over the live file, on a drained machine. **Found by the swap's own check:** a waiting
+   shell of lane F7 (pid 74066, started 23:37 on 2026-12-16, parent gone) was still alive. It waited for the trial
+   log to show a result and would then have started parts p02 to p04 and the isolated story under the lock. Its
+   condition could not come true: the trial never got its turn (its last log line is a wait at 23:57 and the heavy
+   log has no line for it), and the waiter's own command line matched its `pgrep -f run-trial.sh`. Stopped by the
+   orchestrator at 01:44 with TERM; nothing ran from it (the heavy log has one whole-list line, p01, 23:24 to 23:57).
 3. **Narrow check B2 (Codex)**, after F7's probe repair so that it reads final files: `side.sh` and
    `compare-sides.mjs` with the pixel step (rc-webapp `c3e0c2cccf5`, `20d8ecfbe72`, self-test `ea057167259`), the
    capture side (`18511fa3305`, `a198e96dd0e`, `77876a79cb1`, and the earlier `e0bd1b4e376`, `03190b98cc2`,
@@ -67,10 +78,12 @@ counts yet.** What is left before the rc-webapp sides can run, in order:
    M0 evidence; before M1 the list of work items of plans 03 to 06 by class, to the owner.
 
 §4.6 and the BL-G7 row of §8 of the rc-webapp plan follow the wired pixel step (rc-webapp `8ffaa9e7b5f`); its
-worklog is current (`01163f229b8`). **Running since 00:20: lane F7, the probe repair of step 1 only** (`pixel-probe.mjs`
-and `pixel-probe-dom-selftest.mjs` in the rc-webapp working tree, uncommitted until verified; its note is
-`tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`). If the machine stopped before this line was replaced, those two
-files may be half edited: read the note, do not discard them.
+worklog is current (`01163f229b8`). **Lane F7's probe repair of step 1, started at 00:20, did not run:** the task
+failed at once on the lanes' five-hour usage limit (reset at 01:40) and changed no file (rc-webapp `git status`
+clean at 01:40, apart from the two generated skills `.gitignore` files). It is sent again after this commit,
+together with the rest of step 1 now that the machine is on mains power; while it runs, `pixel-probe.mjs` and
+`pixel-probe-dom-selftest.mjs` in the rc-webapp working tree are uncommitted until verified (its note is
+`tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`): if the machine stopped, read the note, do not discard them.
 
 *Narrow check A (Codex, read-only, back at 23:08; Reviews, first entry): "ready for gate runs: no".* It checked
 exactly the points of parts 2c and 2d-a for the test gate, the perf harness, the lock, the pixel tool and the
@@ -148,8 +161,9 @@ run again, the reproductions run on a copy of the committed code and on the repa
   logical files, B1 to B5 identical by complete normalised digest), `dup-check --check` exit 0, `entry-closure-check
   --check` exit 0, each with B6 to B9 (E5, E6, E7, E7s) red on both sides. These R0 builds were made before the
   side scripts' repair; side R0 is still taken again in full through `side.sh`.
-- **Heavy-run lock (L2).** **On hold since review part 2d-a (findings 1 to 3): do not swap until L2's second repair
-  is committed, and then only when no lane is running at all.** As planned before the review:
+- **Heavy-run lock (L2).** **Swapped in at 01:47 on 2026-12-17 (step 2 of "Where the work stands"); what follows
+  is the history.** On hold since review part 2d-a (findings 1 to 3): do not swap until L2's second repair
+  is committed, and then only when no lane is running at all. As planned before the review:
   `tools/with-heavy-lock.next.sh` replaces `with-heavy-lock.sh` by a rename **only when no
   run holds or waits for the lock and no wrapper is running**, and before R0 is taken again (`side.sh` hashes the
   script into its harness record): `[ ! -e $P/.heavy-lock ] && [ -z "$(ls -A $P/.heavy-queue)" ] && ! pgrep -f
@@ -229,7 +243,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
 | `review-2d-nu-converge` (**answered in chat on 2026-12-16, about 20:45: the default, plus the planted-differences candidate**) | decizie, answered | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
-| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. On mains from 17:05 to about 22:26 (power log). **On battery again since about 22:26: 87 % at 23:14, 81 % at 23:20, about 2 h 30 min left with two lanes running. Told in chat at the next report. No perf gate run until mains power is back; F7's whole-list pass (hours) cannot finish on this charge and resumes from its parts.** At 23:47: 56%, 0:48 left.** |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. On mains from 17:05 to about 22:26 (power log). **On battery again since about 22:26: 87 % at 23:14, 81 % at 23:20, about 2 h 30 min left with two lanes running. Told in chat at the next report. No perf gate run until mains power is back; F7's whole-list pass (hours) cannot finish on this charge and resumes from its parts.** At 23:47: 56%, 0:48 left.** **On mains power again since 01:02 on 2026-12-17 (power log: 3 % at that moment; 57 % at 01:48, charging).** |
 | `candidat-plantat-cum-exista` (asked in chat 23:33) | decizie, blocks only the planted run | `pack-local.mjs` packs a commit, and the planted differences must never sit in the source of `release/5.0-radu`. Two ways: (a) a local branch `release/5.0-planted-radu` from the candidate commit, in its own worktree, one commit, never merged, never pushed (no tool change; it is a fifth branch, which the program's rule does not list); (b) the patch is a file among the tools and `pack-local.mjs` learns to apply it to its detached worktree and to label the archive as planted (no commit of planted source anywhere; a change to a reviewed tool). Recommended: (a). Until answered: lane P1 prepares the patch and the expectations, nothing is packed. |
 | `pixeli-rc-webapp-cost` (told in chat on 2026-12-17, 00:00) | decizie, blocks the rc-webapp sides | The pixel gate of rc-webapp as planned (3,842 stories × 3 setups = 11,526 captures) is estimated at about 19 h per control and 13 h per candidate, on mains power; M0 needs a control and at least two candidate passes, each later milestone one more. The cost is the 16.5 % invalid captures and the captures that differ only under load, each re-measured with one worker. Default followed, no check weakened: first make the measurement cheaper where that is legitimate (the busy table from the whole list, the probe repair for `adodashboardpage--hub-scroll`, a real 4-worker control part), then report the measured cost. For the owner if it stays too high: one setup instead of three, a list limited to stories that render Vanguard components, or a machine that stays on mains power; none of these is taken without his word. |
 | `lista-blank-rc-webapp` (told in chat on 2026-12-17) | actiune, blocks the first rc-webapp control only if it has such captures | `freeze` refuses a control with a valid single-colour capture that is not in the reviewed blank list (found by lane E4). An agent signs only an empty list, so if the first rc-webapp control has any, the owner reviews the proposal of `blanks` and signs; until then that control cannot be frozen and no candidate can be captured against it. How many there are is known only after the control's captures. |

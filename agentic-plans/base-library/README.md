@@ -186,7 +186,12 @@ A milestone is done when all of these are green on the packed archive that the c
 - **One measurement method.** Sizes come from `tools/`. Numbers typed from memory do not go into a plan.
 - **One heavy run at a time.** Builds, test suites, installs into a consumer and capture sweeps are started through
   `tools/with-heavy-lock.sh` from every repository and by every lane, because several tests are load-sensitive. The
-  wrapper queues the runs and records each in `~/Projects/vanguard-packs/heavy-log.tsv`.
+  wrapper queues the runs and records each in `~/Projects/vanguard-packs/heavy-log.tsv`. The queue
+  (`~/Projects/vanguard-packs/.heavy-q`) is the lock. It is released only when no process the run started is alive,
+  as far as the wrapper can prove (known limits in its header), so a command run under it must not leave anything
+  running: what it leaves gets ten seconds and is then stopped. `VG_PACKS` does not move the lock; a failed `ps` or
+  `lsof` keeps it held; a call from inside another call waits until the time limit. The log alone does not prove
+  that runs did not overlap.
 - **Evidence and rollback.** Each milestone appends to [`PROGRESS.md`](PROGRESS.md): Vanguard commits of control and
   candidate, archive paths and hashes, the consumer lockfile hash, gate results, the numbers. Rolling back is
   installing the previous archive with its lockfile and reverting the paired consumer commit.
