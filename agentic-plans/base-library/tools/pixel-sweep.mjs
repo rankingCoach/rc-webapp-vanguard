@@ -7,8 +7,15 @@
 // must be used (it resolves `playwright`, then `@playwright/test`, from the current directory). The full contract (capture
 // list, probe module, run layout, lists, commands): pixel-sweep.README.md beside this file, or `--help`.
 //
-// The 2026-12-16 review (reviews/2026-12-16-m0-part2b-codex.md) is the reason for most of the structure below; the
-// finding numbers are cited where a rule answers one.
+// The 2026-12-16 reviews (reviews/2026-12-16-m0-part2b-codex.md, reviews/m0-part2c-codex.md) are the reason for most of
+// the structure below; the finding numbers are cited where a rule answers one (part 2c numbers where both exist).
+//
+// KNOWN LIMITS (README, "Known limits"): a consistent rewrite of a whole evidence chain (images, records, attempts and
+// re-frozen lists) is caught only by `compare --expect-lists` and the build receipts; a receipt binds archive, install
+// lock files and output tree but cannot prove the output was built from the archive; probe inputs are declared, not
+// discovered (bare package imports and undeclared runtime reads are not seen); served bytes behind --base-url are
+// checked for same-origin 200 responses only; client navigation is checked by a document nonce and a DOM mutation;
+// CSS-animated images are refused, <video>/<canvas>/SMIL are left to the settle rule; page-blocked needs two probes.
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
@@ -27,7 +34,9 @@ const HELP = `pixel-sweep.mjs — pixel gate (BL 02 §4), schema ${SCHEMA}
 Run from the repository whose Playwright is used. Every --out must not exist yet, must lie under an evidence root
 (~/Projects/vanguard-packs, a consumer's tmp/runs, the system temp folder) and must be disjoint from every input.
 
-  capture   --role control|candidate|diagnostic --list <captures.json> --out <run dir>
+  receipt   --root <build output dir> --archive <installed archive> [--install <install dir>] [--label <s>] --out <file>
+            a build receipt, written right after the build; control and candidate runs need one (--build-receipt)
+  capture   --role control|candidate|diagnostic --list <captures.json> --out <run dir> --build-receipt <receipt>
             (--static-dir <dir> | --base-url <url> --served-root <dir>) [--probe <module.mjs>] [--probe-opt k=v]...
             [--probe-options <file.json>] [--part <name> --filter <regex on id>] [--workers 1..16]
             [--build-id <s>] [--build-id-file <file>] [--expect-build <tree digest>] [--approved-origin <origin>]...
@@ -35,29 +44,33 @@ Run from the repository whose Playwright is used. Every --out must not exist yet
             [--capture-timeout <ms>] [--settle-tries <n>] [--settle-interval <ms>] [--block-external on|off])
             control:   --passes 2 [--remeasure]   two passes, screen record, and with --remeasure the 1-worker attempts
             candidate: --passes 1 --against <control run> --lists <freeze dir> (--control-static-dir <dir> |
-                       --control-base-url <url> --control-served-root <dir>)   screen against the control, then three
-                       1-worker attempts on BOTH sides for every flagged id (each side with its own recipe)
-  remeasure --run <control run> (--static-dir <dir> | --base-url <url> --served-root <dir>)
+                       --control-base-url <url> --control-served-root <dir>) --control-receipt <control's receipt>
+                       screen against the control, then three 1-worker attempts on BOTH sides for every flagged id
+                       (each side with its own recipe); --build-receipt is optional for --role diagnostic only
+  remeasure --run <control run> (--static-dir <dir> | --base-url <url> --served-root <dir>) --build-receipt <receipt>
             the three 1-worker attempts of a control run's flagged ids, in a run of its own
   merge     --out <run dir> --list <captures.json> <part run>...      control parts → one control run (files copied)
   blanks    --run <control run> --out <proposal dir>                  single-colour captures, for a person to review
-  freeze    --run <control run> --out <lists dir> --blank-control <reviewed file> [--previous-lists <lists dir>]
-  compare   --control <control run> --candidate <candidate run>... --lists <lists dir> --out <report dir> [--diagnostic]
+  freeze    --run <control run> --out <lists dir> --blank-control <reviewed file> (--previous-lists <lists dir> | --first-approval)
+  compare   --control <control run> --candidate <candidate run>... --lists <lists dir> --out <report dir>
+            [--expect-lists <lists.json sha256>] [--diagnostic]
   verify    --run <run> --list <captures.json>                        does the run cover exactly its selection of the list?
   selftest  [--out <dir>]                                              regression cases on synthetic runs (no browser)
 
-Exit codes: 0 pass, 1 gate failure or refused evidence, 2 usage error.
+Exit codes: 0 pass, 1 gate failure or refused evidence, 2 usage error, 3 a --diagnostic compare that found no
+difference (never a gate pass; a diagnostic with differences exits 1).
 `;
 
 // ───────────────────────────── arguments (finding 21) ─────────────────────────────
-const MODES = ['capture', 'remeasure', 'merge', 'blanks', 'freeze', 'compare', 'verify', 'selftest'];
+const MODES = ['receipt', 'capture', 'remeasure', 'merge', 'blanks', 'freeze', 'compare', 'verify', 'selftest'];
 const OPTS = {
-  capture: { value: ['--role', '--list', '--out', '--static-dir', '--base-url', '--served-root', '--probe', '--probe-options', '--part', '--filter', '--workers', '--passes', '--build-id', '--build-id-file', '--expect-build', '--profile', '--fixed-time', '--timeout', '--capture-timeout', '--settle-tries', '--settle-interval', '--block-external', '--against', '--lists', '--control-static-dir', '--control-base-url', '--control-served-root'], multi: ['--probe-opt', '--browser-arg', '--approved-origin'], bool: ['--remeasure'] },
-  remeasure: { value: ['--run', '--static-dir', '--base-url', '--served-root'], multi: [], bool: [] },
+  receipt: { value: ['--root', '--archive', '--install', '--label', '--out'], multi: [], bool: [] },
+  capture: { value: ['--role', '--list', '--out', '--static-dir', '--base-url', '--served-root', '--probe', '--probe-options', '--part', '--filter', '--workers', '--passes', '--build-id', '--build-id-file', '--expect-build', '--profile', '--fixed-time', '--timeout', '--capture-timeout', '--settle-tries', '--settle-interval', '--block-external', '--against', '--lists', '--control-static-dir', '--control-base-url', '--control-served-root', '--build-receipt', '--control-receipt'], multi: ['--probe-opt', '--browser-arg', '--approved-origin'], bool: ['--remeasure'] },
+  remeasure: { value: ['--run', '--static-dir', '--base-url', '--served-root', '--build-receipt'], multi: [], bool: [] },
   merge: { value: ['--out', '--list'], multi: [], bool: [], positional: true },
   blanks: { value: ['--run', '--out'], multi: [], bool: [] },
-  freeze: { value: ['--run', '--out', '--blank-control', '--previous-lists'], multi: [], bool: [] },
-  compare: { value: ['--control', '--lists', '--out'], multi: ['--candidate'], bool: ['--diagnostic'] },
+  freeze: { value: ['--run', '--out', '--blank-control', '--previous-lists'], multi: [], bool: ['--first-approval'] },
+  compare: { value: ['--control', '--lists', '--out', '--expect-lists'], multi: ['--candidate'], bool: ['--diagnostic'] },
   verify: { value: ['--run', '--list'], multi: [], bool: [] },
   selftest: { value: ['--out'], multi: [], bool: [] },
 };
@@ -237,24 +250,29 @@ export function treeManifest(root) {
   const base = fs.realpathSync(root); const files = {};
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.isFile()) files[path.relative(base, f).split(path.sep).join('/')] = sha256(fs.readFileSync(f)); else if (e.isSymbolicLink()) files[path.relative(base, f).split(path.sep).join('/')] = `symlink:${fs.readlinkSync(f)}`; } };
   walk(base);
-  return { root: base, files: Object.keys(files).length, digest: digestOf(files) };
+  return { root: base, files: Object.keys(files).length, digest: digestOf(files), map: files };
 }
 
 // ───────────────────────────── typed problems (finding 10) ─────────────────────────────
 export const CLASSES = ['story-error', 'not-ready', 'busy', 'never-settles', 'page-blocked', 'renders-nothing', 'tool'];
 export const FREEZABLE = new Set(['story-error', 'not-ready', 'busy', 'never-settles', 'page-blocked', 'renders-nothing']);
-/** Volatile parts of a failure text are normalised: URLs lose origin and asset hashes, digits become #. */
+/** Volatile parts of a failure text are normalised: URLs lose origin (port) and asset hashes, long hex runs become
+ * <hash>, source positions (:line:col) go. Every other digit stays: HTTP 404 is not 500, 3 is not 4 (finding 17). */
 export function normaliseText(t) {
-  return String(t).replace(/https?:\/\/[^\s)'"]+/g, (u) => { try { return new URL(u).pathname.replace(/-[A-Za-z0-9_]{8}(\.(m?js|css))/g, '-*$1'); } catch { return u; } })
-    .replace(/\b[0-9a-f]{12,}\b/gi, '<hash>').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
+  return String(t).replace(/https?:\/\/[^\s)'"]+/g, (u) => { try { return new URL(u).pathname.replace(/-[A-Za-z0-9_]{8}(\.(m?js|css))/g, '-*$1').replace(/:\d+:\d+$/, ''); } catch { return u; } })
+    .replace(/\b[0-9a-f]{12,}\b/gi, '<hash>').replace(/\s+/g, ' ').trim();
 }
-export function problem(cls, code, text) {
+/** A typed problem. `sig` is the stable part of the text when the text carries measurements (pixel counts, timings, a
+ * bounding box) that are evidence, not identity; the signature is always recomputed from code and sig/text, never read. */
+export function problem(cls, code, text, sig = undefined) {
   if (!CLASSES.includes(cls)) { text = `${text} (unknown class ${cls})`; cls = 'tool'; }
-  return { class: cls, code, text: String(text), signature: `${code}:${normaliseText(text)}` };
+  const p = { class: cls, code, text: String(text) }; if (sig !== undefined) p.sig = String(sig);
+  p.signature = signatureText(p); return p;
 }
+const signatureText = (p) => `${p.code}:${normaliseText(p.sig ?? p.text)}`;
 /** A probe problem: a typed object with an allowed class, or a plain string (class tool). */
 function probeProblem(p) {
-  if (p && typeof p === 'object' && typeof p.text === 'string' && typeof p.code === 'string') return problem(CLASSES.includes(p.class) ? p.class : 'tool', `probe:${p.code}`, p.text);
+  if (p && typeof p === 'object' && typeof p.text === 'string' && typeof p.code === 'string') return problem(CLASSES.includes(p.class) ? p.class : 'tool', `probe:${p.code}`, p.text, typeof p.sig === 'string' ? p.sig : undefined);
   return problem('tool', 'probe:untyped', typeof p === 'string' ? p : JSON.stringify(p));
 }
 export function reasonClass(problems = []) {
@@ -262,7 +280,8 @@ export function reasonClass(problems = []) {
   return [...cls].sort().join('+') || 'none';
 }
 const freezable = (cls) => cls !== 'none' && cls.split('+').every((c) => FREEZABLE.has(c));
-const signatureOf = (problems = []) => [...new Set(problems.map((p) => p.signature ?? `untyped:${normaliseText(p)}`))].sort();
+/** The failure signature: every problem's recomputed signature, duplicates kept (two equal errors are not one). */
+const signatureOf = (problems = []) => problems.map((p) => (p && typeof p === 'object' && typeof p.code === 'string' ? signatureText(p) : `untyped:${normaliseText(typeof p === 'string' ? p : JSON.stringify(p))}`)).sort();
 
 // ───────────────────────────── profiles (finding 23) ─────────────────────────────
 const BASE_ARGS = ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb', '--disable-gpu'];
@@ -296,25 +315,47 @@ export function loadList(file) {
     for (const k of Object.keys(c)) if (!KNOWN_FIELDS.has(k)) throw new UsageError(`capture ${c.id}: unknown field ${k}`);
     if (!c.story && !c.url && !c.steps?.[0]?.goto) throw new UsageError(`capture ${c.id} has neither story, url nor a goto step`);
     if (!c.story && !(c.expect?.selector || c.expect?.text?.length)) throw new UsageError(`capture ${c.id}: a route capture needs a destination marker (expect.selector or expect.text) (finding 17)`);
+    // a story capture is the story: it cannot point its expectation or its first navigation elsewhere (finding 14)
+    if (c.story && (c.url || (c.expect?.story !== undefined && c.expect.story !== c.story) || c.expect?.url !== undefined || (c.steps ?? []).some((s) => s.goto || s.clientNavigate))) throw new UsageError(`capture ${c.id}: a story capture takes no url, expect.url, goto or clientNavigate, and expect.story (if given) must be its own story id (the story id decides what is rendered)`);
+    if (!c.story && c.expect?.story !== undefined) throw new UsageError(`capture ${c.id}: expect.story is for story captures`);
+    for (const m of c.mask ?? []) if (typeof m !== 'string') throw new UsageError(`capture ${c.id}: mask entries are selectors`);
     if (c.shot !== undefined && !['full-page', 'viewport-once'].includes(c.shot)) throw new UsageError(`capture ${c.id}: shot is full-page or viewport-once`);
-    for (const r of c.requests ?? []) if (!(typeof r === 'string' || (r && typeof r.url === 'string'))) throw new UsageError(`capture ${c.id}: requests entries are a URL substring or { url, method?, status?, step? }`);
+    for (const r of c.requests ?? []) {
+      const u = typeof r === 'string' ? r : r?.url;
+      if (typeof u !== 'string' || !(u.startsWith('/') || /^https?:\/\//.test(u))) throw new UsageError(`capture ${c.id}: requests entries are a path (/api/x, exact) or an absolute URL, or { url, method?, status?, step? } (finding 22)`);
+      const st = typeof r === 'object' ? r.status : undefined;
+      if (st !== undefined && !(Number.isInteger(st) || (Array.isArray(st) && st.length && st.every(Number.isInteger)))) throw new UsageError(`capture ${c.id}: requests status is a number or a list of numbers`);
+    }
     seen.add(c.id); specs[c.id] = digestOf(c);
   }
+  if (gate.approvedMasks !== undefined && (typeof gate.approvedMasks !== 'object' || gate.approvedMasks === null || Object.values(gate.approvedMasks).some((v) => typeof v !== 'string' || !v))) throw new UsageError(`${file}: gate.approvedMasks maps each selector to the reason it is masked`);
+  const inv = list.inventory; if (inv !== undefined && (typeof inv !== 'object' || inv === null || typeof inv.complete !== 'boolean' || typeof inv.kind !== 'string')) throw new UsageError(`${file}: inventory is { kind, complete, setups? }`);
   return { file: path.resolve(file), sha, gate, captures, byId: new Map(captures.map((c) => [c.id, c])), specs, meta: { ...list, captures: undefined } };
 }
 
 // ───────────────────────────── requests and hooks (findings 15, 16) ─────────────────────────────
-/** Known requests: each entry { url substring, method (GET), status (2xx), step } is matched by step, method and URL;
- * EVERY matching response must have the expected status (finding 15). */
-export function checkKnownRequests(requests, finished) {
+/** Does a request URL hit a known-request entry? Exact (finding 22): a path entry matches the path (and the query when the
+ * entry has one); an absolute entry also matches the origin. /api/a is never /api/another. */
+export function requestMatches(reqUrl, entryUrl, origin = 'http://x') {
+  let f, e; try { f = new URL(reqUrl); e = new URL(entryUrl, origin + '/'); } catch { return false; }
+  if (/^https?:\/\//.test(entryUrl) && f.origin !== e.origin) return false;
+  if (!/^https?:\/\//.test(entryUrl) && f.origin !== new URL(origin).origin) return false;
+  return f.pathname === e.pathname && (!entryUrl.includes('?') || f.search === e.search);
+}
+/** Known requests: each entry { url (exact path or URL), method (GET), status (2xx; a number or a list), step } is matched
+ * by step, method and URL; EVERY matching response must have an allowed status and none may have failed (finding 22). */
+export function checkKnownRequests(requests, finished, failed = [], origin = 'http://x') {
   const out = [];
   for (const r of requests) {
     const e = typeof r === 'string' ? { url: r } : r; const method = (e.method ?? 'GET').toUpperCase();
-    const hits = finished.filter((f) => f.url.includes(e.url) && (f.method ?? 'GET').toUpperCase() === method && (e.step === undefined || f.step === e.step));
+    const hit = (f) => requestMatches(f.url, e.url, origin) && (f.method ?? 'GET').toUpperCase() === method && (e.step === undefined || f.step === e.step);
+    const hits = finished.filter(hit); const fails = failed.filter(hit);
     const label = `${method} ${e.url}${e.step !== undefined ? ` (step ${e.step})` : ''}`;
-    if (!hits.length) { out.push(problem('not-ready', 'known-request-missing', `known request not completed: ${label}`)); continue; }
-    const bad = hits.filter((f) => (e.status === undefined ? !(f.status >= 200 && f.status < 300) : f.status !== e.status));
-    if (bad.length) out.push(problem('story-error', 'known-request-status', `known request ${label} answered ${[...new Set(bad.map((f) => f.status))].join(',')}, expected ${e.status ?? '2xx'}`));
+    const allowed = e.status === undefined ? null : [e.status].flat();
+    if (fails.length) out.push(problem('story-error', 'known-request-failed', `known request ${label} failed: ${[...new Set(fails.map((f) => f.failure))].join(', ')}`));
+    if (!hits.length) { if (!fails.length) out.push(problem('not-ready', 'known-request-missing', `known request not completed: ${label}`)); continue; }
+    const bad = hits.filter((f) => (allowed ? !allowed.includes(f.status) : !(f.status >= 200 && f.status < 300)));
+    if (bad.length) out.push(problem('story-error', 'known-request-status', `known request ${label} answered ${[...new Set(bad.map((f) => f.status))].join(',')}, expected ${allowed ? allowed.join(' or ') : '2xx'}`));
   }
   return out;
 }
@@ -329,15 +370,53 @@ export async function classifyFailure(probe, info) {
     return { label: null, error: `classifyFailedRequest returned ${JSON.stringify(v)} (a non-empty string or null is required)` };
   } catch (e) { return { label: null, error: `classifyFailedRequest threw: ${String(e?.message ?? e)}` }; }
 }
-const HOOKS = ['setup', 'context', 'page', 'assert', 'classifyFailedRequest', 'teardown', 'steps'];
-async function loadProbe(probePath, probeOptions, list) {
-  if (!probePath) { if (list.gate.requiredHooks?.length) throw new UsageError(`the capture list requires probe hooks ${list.gate.requiredHooks.join(', ')} but no --probe was given`); return { probe: {}, probePath: null, probeSha: null, hooks: [] }; }
-  const abs = path.resolve(probePath); const probeSha = sha256(fs.readFileSync(abs));
+const HOOKS = ['setup', 'context', 'page', 'assert', 'classifyFailedRequest', 'teardown', 'steps', 'inputs'];
+const NO_INPUTS = { shared: {}, own: {}, sharedOptions: [], paths: {} };
+/** Relative module specifiers a JS file imports (static, dynamic, re-exports). */
+function relativeImports(file) {
+  const src = fs.readFileSync(file, 'utf8'); const out = new Set();
+  for (const m of src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+)\1/g)) out.add(path.resolve(path.dirname(file), m[2]));
+  return [...out];
+}
+/** Loads a probe. Every hook it exports must be callable (finding 15: a null export is no hook); for a gate run it must
+ * declare its inputs (inputs() hook), each declared file is hashed into the run's recipe, and every relative import of
+ * the probe and of its declared modules must itself be declared. */
+async function loadProbe(probePath, probeOptions, list, { gate = false } = {}) {
+  if (!probePath) { if (list.gate.requiredHooks?.length) throw new UsageError(`the capture list requires probe hooks ${list.gate.requiredHooks.join(', ')} but no --probe was given`); return { probe: {}, probePath: null, probeSha: null, hooks: [], inputs: NO_INPUTS }; }
+  const abs = fs.realpathSync(path.resolve(probePath)); const probeSha = sha256(fs.readFileSync(abs));
   const mod = await import(pathToFileURL(abs).href);
   const probe = { ...mod, ...(mod.default ?? {}) };
-  const hooks = HOOKS.filter((h) => probe[h] !== undefined);
+  for (const h of HOOKS) {
+    if (!(h in probe)) continue;
+    if (h === 'steps') { if (probe.steps === undefined) continue; if (!probe.steps || typeof probe.steps !== 'object') throw new UsageError(`probe ${abs}: steps must be an object of functions`); continue; }
+    if (probe[h] !== undefined && typeof probe[h] !== 'function') throw new UsageError(`probe ${abs}: export ${h} is ${probe[h] === null ? 'null' : typeof probe[h]}, not a function (a hook is a function or absent)`);
+  }
+  const hooks = HOOKS.filter((h) => typeof probe[h] === 'function' || (h === 'steps' && probe.steps && typeof probe.steps === 'object'));
   for (const h of list.gate.requiredHooks ?? []) if (!hooks.includes(h)) throw new UsageError(`probe ${abs} lacks the hook ${h} that the capture list requires (gate.requiredHooks)`);
-  return { probe, probePath: abs, probeSha, hooks, probeOptions };
+  let inputs = NO_INPUTS;
+  if (probe.inputs) {
+    const d = await probe.inputs({ options: probeOptions, list: list.meta });
+    const bad = (x) => x !== undefined && (typeof x !== 'object' || x === null || Object.values(x).some((p) => typeof p !== 'string'));
+    if (!d || typeof d !== 'object' || bad(d.shared) || bad(d.own) || (d.sharedOptions !== undefined && !(Array.isArray(d.sharedOptions) && d.sharedOptions.every((k) => typeof k === 'string')))) throw new UsageError(`probe ${abs}: inputs() must return { shared?: { name: file }, own?: { name: file }, sharedOptions?: [option names] }`);
+    const shared = {}, own = {}, paths = {};
+    for (const [kind, into] of [['shared', shared], ['own', own]]) for (const [name, f] of Object.entries(d[kind] ?? {})) {
+      if (paths[name]) throw new UsageError(`probe ${abs}: input ${name} declared twice`);
+      let real; try { real = fs.realpathSync(f); } catch { throw new UsageError(`probe ${abs}: declared input ${name} (${f}) does not exist`); }
+      if (!fs.statSync(real).isFile()) throw new UsageError(`probe ${abs}: declared input ${name} (${f}) is not a file`);
+      into[name] = sha256(fs.readFileSync(real)); paths[name] = real;
+    }
+    for (const k of d.sharedOptions ?? []) if (!(k in (probeOptions ?? {}))) throw new UsageError(`probe ${abs}: shared option ${k} is not set`);
+    inputs = { shared, own, sharedOptions: [...new Set(d.sharedOptions ?? [])].sort(), paths };
+  } else if (gate) throw new UsageError(`probe ${abs}: a control or candidate run needs a probe that declares its inputs (export inputs(); see the README, "Probe inputs")`);
+  if (gate) {
+    const declared = new Set([abs, ...Object.values(inputs.paths)]); const seen = new Set(); const queue = [abs];
+    while (queue.length) {
+      const f = queue.shift(); if (seen.has(f)) continue; seen.add(f);
+      if (!/\.(m?js|cjs)$/.test(f)) continue;
+      for (const imp of relativeImports(f)) { let real; try { real = fs.realpathSync(imp); } catch { throw new UsageError(`probe ${abs}: ${f} imports ${imp}, which does not exist`); } if (!declared.has(real)) throw new UsageError(`probe ${abs}: ${path.relative(path.dirname(abs), f) || path.basename(f)} imports ${real}, which inputs() does not declare (finding 15)`); queue.push(real); }
+    }
+  }
+  return { probe, probePath: abs, probeSha, hooks, probeOptions, inputs };
 }
 function probeOptionsFromArgs() {
   const o = args['--probe-options'] ? readJson(args['--probe-options']) : {};
@@ -390,10 +469,11 @@ function readPage({ expect: ex = {}, record = [], overlays, preparing, busy, sto
   if (ex.selector) { const el = document.querySelector(ex.selector); out.selector = !!el && visible(el); }
   if (story) { const r = window.__STORYBOOK_PREVIEW__?.currentRender; out.storybook = { id: r?.id ?? null, phase: r?.phase ?? null, viewMode: r?.viewMode ?? null }; }
   out.fonts = [...new Set(Array.from(document.fonts).filter((f) => f.status === 'loaded').map((f) => `${f.family}|${f.weight}|${f.style}`))].sort();
+  out.fontStatus = document.fonts.status;
   return out;
 }
 /** What must be equal before and after the settled pair (finding 13). */
-const readinessView = (r) => ({ url: r.url, overlays: r.overlays, preparing: r.preparing, busy: r.busy, attributes: r.attributes, classes: r.classes, recorded: r.recorded, text: r.text, selector: r.selector, storybook: r.storybook ?? null, fonts: r.fonts });
+const readinessView = (r) => ({ url: r.url, overlays: r.overlays, preparing: r.preparing, busy: r.busy, attributes: r.attributes, classes: r.classes, recorded: r.recorded, text: r.text, selector: r.selector, storybook: r.storybook ?? null, fonts: r.fonts, fontStatus: r.fontStatus });
 const pageErrorSignature = (msg) => normaliseText(String(msg).split('\n')[0]);
 
 // ───────────────────────────── static origin (findings 5, 24) ─────────────────────────────
@@ -441,13 +521,19 @@ function loadPlaywright() {
   throw new UsageError(`no playwright resolvable from ${process.cwd()} (run the tool from the repository whose Playwright it must use)`);
 }
 
+
 // ───────────────────────────── one capture ─────────────────────────────
-/** A side: everything one capture needs that comes from that side's recipe. */
+/** A side: everything one capture needs that comes from that side's recipe. The probe's state is the side's own: a probe
+ * module shared by both sides keeps what differs per side in the value setup returns, never in module globals. */
 async function openSide({ list, probe, probeOptions, profile, staticDir, baseUrl, servedRoot, approvedOrigins = [], outDir }) {
   const state = probe.probe.setup ? await probe.probe.setup({ options: probeOptions, outDir, log }) : undefined;
-  return { list, probe: probe.probe, probeMeta: probe, probeOptions, state, profile, staticDir: staticDir ? fs.realpathSync(staticDir) : null, baseUrl: staticDir ? STATIC_ORIGIN : baseUrl.replace(/\/$/, ''), servedRoot, approvedOrigins };
+  return { list, probe: probe.probe, probeMeta: probe, probeOptions, state, profile, staticDir: staticDir ? fs.realpathSync(staticDir) : null, baseUrl: staticDir ? STATIC_ORIGIN : baseUrl.replace(/\/$/, ''), servedRoot, approvedOrigins, treeMap: null };
 }
-async function closeSide(side) { if (side.probe.teardown) { try { await withTimeout(Promise.resolve().then(() => side.probe.teardown({ state: side.state })), 15000, null); } catch (e) { log('probe teardown failed:', e.message); } } }
+/** Teardown that rejects or does not finish in 15 s is a failure of the run (finding 32): returns false. */
+async function closeSide(side) {
+  if (!side.probe.teardown) return true;
+  try { const r = await withTimeout(Promise.resolve().then(() => side.probe.teardown({ state: side.state })).then(() => 'done'), 15000, 'timeout'); if (r !== 'done') { log('probe teardown did not finish in 15 s'); return false; } return true; } catch (e) { log('probe teardown failed:', e.message); return false; }
+}
 
 async function captureOne(browser, c, side, att) {
   const guard = { dead: false, context: null, page: null, generation: browser.generation }; const t0 = Date.now(); const limit = side.profile.captureTimeout;
@@ -457,16 +543,21 @@ async function captureOne(browser, c, side, att) {
   let r = await Promise.race([work, hung]); clearTimeout(timer);
   if (r === 'hung') {
     guard.dead = true;
-    // who is stuck: a browser that no longer opens a context is infrastructure (tool, relaunched); a responsive browser
-    // whose page answers no script means the page blocks its own main thread (page-blocked); otherwise the tool is stuck.
-    const alive = guard.page ? await withTimeout(guard.page.evaluate('1').then(() => true, () => null), 3000, false) : null;
-    try { await withTimeout(guard.context?.close().catch(() => {}), 10000, null); } finally { /* bounded */ }
-    const browserOk = await browser.responsive();
-    let p;
-    if (!browserOk) { log(`browser unresponsive after ${c.id}: relaunching`); await browser.recover(); p = problem('tool', 'browser-unresponsive', `browser stopped answering during the capture (no result after ${limit} ms); relaunched`); }
-    else if (alive === false) p = problem('page-blocked', 'page-blocked', `page blocked: no result after ${limit} ms and the page's main thread answers no script (3 s) while the browser answers`);
-    else p = problem('tool', 'capture-hung', `capture hung: no result after ${limit} ms while the page still answers scripts (a tool call never returned)`);
-    r = { ...baseRecord(c, side, att), valid: false, problems: [p], ms: Date.now() - t0 };
+    // Who is stuck (finding 32)? The page is blamed only on positive evidence, read twice with the context still open:
+    // the browser opens a fresh context while the page's main thread answers no script. A browser-wide pause, a page
+    // that answers, or anything in between is a tool failure (never frozen).
+    const look = () => Promise.all([guard.page ? withTimeout(guard.page.evaluate('1').then(() => true, () => null), 3000, false) : Promise.resolve(null), browser.responsive()]);
+    const [alive1, ok1] = await look();
+    const [alive2, ok2] = alive1 === false && ok1 ? await look() : [null, null];
+    await withTimeout(guard.context?.close().catch(() => {}), 10000, null);
+    // the abandoned work must end (its context is closed, so its pending calls reject); late work is a tool failure
+    const drained = await withTimeout(work.then(() => true), 15000, false);
+    const ps = [];
+    if (!ok1 && !(await browser.responsive())) { log(`browser unresponsive after ${c.id}: relaunching`); await browser.recover(); ps.push(problem('tool', 'browser-unresponsive', `browser stopped answering during the capture (no result after ${limit} ms); relaunched`)); }
+    else if (alive1 === false && ok1 && alive2 === false && ok2) ps.push(problem('page-blocked', 'page-blocked', `page blocked: no result after ${limit} ms; twice the page's main thread answered no script (3 s) while the browser opened a context`));
+    else ps.push(problem('tool', 'capture-hung', `capture hung: no result after ${limit} ms (page answered: ${alive1}/${alive2}, browser answered: ${ok1}/${ok2}): not a page-specific stall`, 'capture hung: ambiguous stall'));
+    if (!drained) ps.push(problem('tool', 'late-work', 'the abandoned capture did not end within 15 s after its context was closed'));
+    r = { ...baseRecord(c, side, att), valid: false, problems: ps, ms: Date.now() - t0 };
   }
   if (guard.generation !== browser.generation && !r.problems.some((p) => p.code === 'browser-unresponsive')) {
     r = { ...r, valid: false, problems: [...r.problems, problem('tool', 'browser-relaunched', 'the browser was relaunched while this capture ran; its result is void')] };
@@ -476,18 +567,80 @@ async function captureOne(browser, c, side, att) {
 }
 const baseRecord = (c, side, att) => ({ id: c.id, spec: side.list.specs[c.id], story: c.story ?? null, setup: c.setup ?? null, pass: att.pass, attempt: att.attempt, workers: att.workers });
 
+/** Is this image animated? GIF with more than one frame, APNG (acTL before IDAT), animated WebP (ANIM chunk). Self-contained:
+ * its source also runs in the page (finding 37: detection by content, never by URL suffix). */
+function animatedKind(b) {
+  const at = (i) => b[i]; const str = (i, n) => String.fromCharCode(...Array.from(b.subarray ? b.subarray(i, i + n) : b.slice(i, i + n)));
+  if (b.length > 13 && str(0, 4) === 'GIF8') {
+    let i = 13; if (at(10) & 0x80) i += 3 * (1 << ((at(10) & 7) + 1)); let frames = 0;
+    while (i < b.length) {
+      const t = at(i);
+      if (t === 0x3b) break;
+      if (t === 0x21) { i += 2; while (i < b.length && at(i)) i += at(i) + 1; i++; continue; }
+      if (t === 0x2c) { frames++; if (frames > 1) return 'gif'; const f = at(i + 9); i += 10; if (f & 0x80) i += 3 * (1 << ((f & 7) + 1)); i++; while (i < b.length && at(i)) i += at(i) + 1; i++; continue; }
+      return 'gif'; // unreadable structure: treated as animated (fail closed)
+    }
+    return null;
+  }
+  if (b.length > 16 && at(0) === 137 && str(1, 3) === 'PNG') {
+    for (let i = 8; i + 8 <= b.length;) { const len = ((at(i) << 24) | (at(i + 1) << 16) | (at(i + 2) << 8) | at(i + 3)) >>> 0; const t = str(i + 4, 4); if (t === 'acTL') return 'apng'; if (t === 'IDAT' || t === 'IEND') return null; i += 12 + len; }
+    return null;
+  }
+  if (b.length > 16 && str(0, 4) === 'RIFF' && str(8, 4) === 'WEBP') {
+    for (let i = 12; i + 8 <= b.length;) { const t = str(i, 4); const len = at(i + 4) | (at(i + 5) << 8) | (at(i + 6) << 16) | (at(i + 7) << 24); if (t === 'ANIM' || (t === 'VP8X' && (at(i + 8) & 2))) return 'webp'; i += 8 + len + (len & 1); }
+    return null;
+  }
+  return null;
+}
+/** In the page: every animated image is replaced by its first frame, decoded with createImageBitmap (frame 0, not the
+ * frame on screen); animated images in CSS (elements and ::before/::after, data URLs included) cannot be frozen and are reported. */
+async function freezeAnimated(animatedUrls, kind) {
+  const known = new Set(animatedUrls); const out = { frozen: 0, failed: [], css: [] };
+  const dataKind = (u) => { try { const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(u); if (!m) return null; const s = m[2] ? atob(m[3]) : decodeURIComponent(m[3]); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return kind(b); } catch { return 'unreadable'; } };
+  const animated = (u) => !!u && (known.has(u) || (u.startsWith('data:') && !!dataKind(u)));
+  const TYPES = { gif: 'image/gif', apng: 'image/png', webp: 'image/webp' };
+  for (const img of Array.from(document.images)) {
+    const src = img.currentSrc || img.src; if (!animated(src)) continue;
+    try {
+      const bytes = new Uint8Array(await (await fetch(src)).arrayBuffer()); const k = kind(bytes); if (!k) { out.failed.push(`${src.slice(0, 80)}: not animated when fetched again`); continue; }
+      // createImageBitmap takes an animated image's default image, i.e. its first frame (HTML spec); it works on any origin
+      // (ImageDecoder needs a secure context, which http://pixel-sweep.test is not)
+      const image = await createImageBitmap(new Blob([bytes], { type: TYPES[k] }));
+      const cv = document.createElement('canvas'); cv.width = image.width; cv.height = image.height; cv.getContext('2d').drawImage(image, 0, 0); image.close();
+      if (img.parentElement?.tagName === 'PICTURE') for (const s of img.parentElement.querySelectorAll('source')) s.remove();
+      img.removeAttribute('srcset'); img.src = cv.toDataURL('image/png'); await img.decode(); out.frozen++;
+    } catch (e) { out.failed.push(`${src.slice(0, 80)}: ${String(e?.message ?? e)}`); }
+  }
+  for (const el of document.querySelectorAll('*')) for (const pseudo of [null, '::before', '::after']) {
+    const cs = getComputedStyle(el, pseudo);
+    for (const prop of ['backgroundImage', 'maskImage', 'borderImageSource', 'listStyleImage', 'content']) {
+      const v = cs[prop]; if (!v || !v.includes('url(')) continue;
+      for (const m of v.matchAll(/url\(\s*(['"]?)(.*?)\1\s*\)/g)) { let u = m[2]; try { u = new URL(u, document.baseURI).href; } catch { /* keep */ } if (animated(u)) out.css.push(`${el.tagName.toLowerCase()}${pseudo ?? ''} ${prop}: ${u.slice(0, 60)}`); }
+    }
+  }
+  return out;
+}
+/** The tree path a same-origin URL maps to (index.html for directories), as treeManifest keys it. */
+function treeKey(map, pathname) {
+  let p; try { p = decodeURIComponent(pathname); } catch { return null; }
+  p = path.posix.normalize('/' + p).slice(1);
+  if (p === '' || p.endsWith('/')) return map[p + 'index.html'] ? p + 'index.html' : null;
+  return map[p] ? p : map[p + '/index.html'] ? p + '/index.html' : null;
+}
+
 async function captureInner(browser, c, side, att, guard) {
   const { probe, state, probeOptions, profile, baseUrl } = side;
   const t0 = Date.now(); const problems = []; const rec = { ...baseRecord(c, side, att), url: null, valid: false };
-  const swallowed = []; const pending = new Set(); let step = -1; let lastNetEvent = Date.now();
+  const swallowed = []; const pending = new Set(); let step = -1; let lastNetEvent = Date.now(); let started = 0;
   const origin = new URL(baseUrl).origin; const approved = new Set([origin, ...side.approvedOrigins]);
-  const reqs = { inflight: new Map(), openIgnored: new Map(), finished: [], failed: [], classified: [], ignored: [], external: new Set(), fonts: new Map() };
+  const reqs = { all: [], inflight: new Map(), openIgnored: new Map(), finished: [], failedAll: [], failed: [], classified: [], ignored: [], external: new Set(), fonts: new Map(), animated: new Set(), notTree: [] };
   const ignored = (u) => (c.ignoreRequests ?? []).some((s) => u.includes(s));
   const track = (p) => { pending.add(p); p.finally(() => pending.delete(p)); };
+  const live = () => { if (guard.dead) throw new Error('abandoned after the capture limit'); };
   let context = null;
   try {
     context = await browser.newContext({ viewport: c.viewport, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: c.colorScheme ?? 'light', locale: 'en-US', timezoneId: 'UTC' });
-    guard.context = context;
+    guard.context = context; live();
     await context.addInitScript(determinismInit, DETERMINISM_CSS);
     await context.addInitScript(flowingDate, Date.parse(profile.fixedTime));
     if (side.staticDir) {
@@ -498,27 +651,37 @@ async function captureInner(browser, c, side, att, guard) {
       });
     }
     if (profile.blockExternal) await context.route((u) => /^https?:$/.test(u.protocol) && !approved.has(u.origin), (r) => r.abort());
-    if (probe.context) await probe.context({ context, capture: c, state, options: probeOptions });
-    const page = await context.newPage(); guard.page = page;
+    live(); if (probe.context) await probe.context({ context, capture: c, state, options: probeOptions });
+    live(); const page = await context.newPage(); guard.page = page;
     const pageErrors = [];
     page.on('pageerror', (e) => pageErrors.push(pageErrorSignature(e.message)));
     const netEvent = () => { lastNetEvent = Date.now(); };
     page.on('request', (r) => {
       netEvent(); const u = r.url(); if (/^(data|blob):/.test(u)) return;
       try { const h = new URL(u); if (h.origin !== origin) reqs.external.add(h.origin); } catch { /* ignore */ }
-      if (ignored(u)) { reqs.ignored.push(`${r.method()} ${u.replace(origin, '')}`); reqs.openIgnored.set(r, { url: u, method: r.method(), step }); return; }
-      reqs.inflight.set(r, { url: u, method: r.method(), step });
+      if (ignored(u)) { reqs.ignored.push(`${r.method()} ${u.replace(origin, '')}`); reqs.openIgnored.set(r, { url: u, method: r.method(), step, ignored: true }); return; }
+      started++; const rq = { url: u, method: r.method(), step, t0: Date.now(), t1: null }; reqs.all.push(rq); reqs.inflight.set(r, rq);
     });
     page.on('requestfinished', (r) => {
-      netEvent(); reqs.openIgnored.delete(r); const info = reqs.inflight.get(r); reqs.inflight.delete(r); if (!info) return;
+      netEvent(); const info = reqs.inflight.get(r) ?? reqs.openIgnored.get(r); reqs.inflight.delete(r); reqs.openIgnored.delete(r); if (!info) return; info.t1 ??= Date.now();
       track((async () => {
-        try { const resp = await r.response(); reqs.finished.push({ ...info, status: resp?.status() ?? 0 });
-          if (r.resourceType() === 'font' && resp) reqs.fonts.set(info.url, sha256(await resp.body())); } catch (e) { swallowed.push(`response read ${info.url.replace(origin, '')}: ${e.message}`); }
+        try {
+          const resp = await r.response(); const status = resp?.status() ?? 0; reqs.finished.push({ ...info, status });
+          const type = r.resourceType(); let body = null;
+          const sameOrigin = new URL(info.url).origin === origin;
+          if (resp && (type === 'font' || type === 'image' || (sameOrigin && !side.staticDir && status === 200))) body = await resp.body();
+          if (body && type === 'font') reqs.fonts.set(new URL(info.url).pathname, sha256(body));
+          if (body && type === 'image' && animatedKind(body)) reqs.animated.add(info.url);
+          // finding 13: what an external server serves must be the tree the run is bound to, byte for byte
+          if (body && sameOrigin && !side.staticDir && status === 200) { const k = treeKey(side.treeMap, new URL(info.url).pathname); if (!k || side.treeMap[k] !== sha256(body)) reqs.notTree.push(new URL(info.url).pathname); }
+        } catch (e) { swallowed.push(`response read ${info.url.replace(origin, '')}: ${e.message}`); }
       })());
     });
     page.on('requestfailed', (r) => {
-      netEvent(); reqs.openIgnored.delete(r); const info = reqs.inflight.get(r); reqs.inflight.delete(r); if (!info) return;
+      netEvent(); const info = reqs.inflight.get(r) ?? reqs.openIgnored.get(r); reqs.inflight.delete(r); reqs.openIgnored.delete(r); if (!info) return; info.t1 ??= Date.now();
       const failure = r.failure()?.errorText ?? 'failed';
+      reqs.failedAll.push({ ...info, failure });
+      if (info.ignored) return;
       track((async () => {
         const res = await classifyFailure(probe, () => ({ url: info.url, method: r.method(), headers: r.headers(), failure, resourceType: r.resourceType(), isNavigationRequest: r.isNavigationRequest() }));
         if (res.error) swallowed.push(res.error);
@@ -526,40 +689,34 @@ async function captureInner(browser, c, side, att, guard) {
         else reqs.failed.push(`${failure} ${info.url.replace(origin, '')}`);
       })());
     });
-    if (probe.page) await probe.page({ page, capture: c, state, options: probeOptions });
+    live(); if (probe.page) await probe.page({ page, capture: c, state, options: probeOptions });
     const target = c.story ? `${baseUrl}/iframe.html?id=${encodeURIComponent(c.story)}&viewMode=story${c.globals ? `&globals=${c.globals}` : ''}${c.args ? `&args=${c.args}` : ''}` : c.url ? new URL(c.url, baseUrl + '/').href : null;
     rec.url = target;
     const steps = [...(c.steps ?? [])];
     if (target && !steps[0]?.goto) steps.unshift({ goto: target });
-    for (let i = 0; i < steps.length; i++) { step = i; const p = await runStep(page, steps[i], c, side); if (p) problems.push(p); }
+    for (let i = 0; i < steps.length; i++) { live(); step = i; const p = await runStep(page, steps[i], c, side); if (p) problems.push(p); }
 
     // readiness: Storybook render finished (only `finished`), no request in flight and no network event for 300 ms
     const deadline = Date.now() + profile.timeout; let failureOverlay = false;
     while (true) {
+      live();
       const r = await page.evaluate(readPage, { overlays: FAILURE_OVERLAYS, preparing: PREPARING, busy: [], story: c.story });
       if (r.overlays.length) { failureOverlay = true; break; }
       const sbDone = !c.story || (r.storybook?.phase === 'finished' && !r.preparing.length) || ['errored', 'aborted'].includes(r.storybook?.phase);
       if (sbDone && reqs.inflight.size === 0 && Date.now() - lastNetEvent >= 300) break;
-      if (Date.now() > deadline) { problems.push(problem('not-ready', 'not-ready', `not ready after ${profile.timeout} ms (storybook phase ${r.storybook?.phase ?? 'n/a'}${r.preparing.length ? ', preparing' : ''}, ${reqs.inflight.size} requests in flight)`)); break; }
+      if (Date.now() > deadline) { problems.push(problem('not-ready', 'not-ready', `not ready after ${profile.timeout} ms (storybook phase ${r.storybook?.phase ?? 'n/a'}${r.preparing.length ? ', preparing' : ''}, ${reqs.inflight.size} requests in flight)`, `not ready (storybook phase ${r.storybook?.phase ?? 'n/a'}${r.preparing.length ? ', preparing' : ''}${reqs.inflight.size ? ', requests in flight' : ''})`)); break; }
       await page.waitForTimeout(50);
     }
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const d2 = Date.now() + 5000; while ((reqs.inflight.size || Date.now() - lastNetEvent < 300) && Date.now() < d2) await page.waitForTimeout(50);
-    if (reqs.inflight.size) problems.push(problem('not-ready', 'late-requests', `${reqs.inflight.size} request(s) still in flight 5 s after fonts were ready`));
+    if (reqs.inflight.size) problems.push(problem('not-ready', 'late-requests', `${reqs.inflight.size} request(s) still in flight 5 s after fonts were ready`, 'requests still in flight 5 s after fonts were ready'));
 
     await page.evaluate(determinismInit, DETERMINISM_CSS);
-    // GIFs: same-origin <img> GIFs replaced by their first frame; skipped or failed ones and CSS GIF backgrounds recorded
-    rec.gifs = await page.evaluate(async () => {
-      const out = { frozen: 0, skipped: 0, failed: 0, cssGif: 0 };
-      const imgs = Array.from(document.images).filter((i) => /\.gif([?#]|$)|^data:image\/gif/i.test(i.currentSrc || i.src));
-      await Promise.all(imgs.map(async (img) => {
-        if (!img.complete || !img.naturalWidth) { out.skipped++; return; }
-        try { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); const url = c.toDataURL('image/png'); img.removeAttribute('srcset'); img.src = url; await img.decode(); out.frozen++; } catch { out.failed++; }
-      }));
-      for (const el of document.querySelectorAll('*')) if (/url\([^)]*\.gif/i.test(getComputedStyle(el).backgroundImage)) out.cssGif++;
-      return out;
-    });
-    if (rec.gifs.failed || rec.gifs.skipped || rec.gifs.cssGif) problems.push(problem('tool', 'gif-not-frozen', `GIFs not frozen to their first frame: ${rec.gifs.skipped} not loaded, ${rec.gifs.failed} failed, ${rec.gifs.cssGif} as CSS backgrounds`));
+    // animated images (by content, any URL, data URLs, CSS and pseudo-elements): first frame or refusal (finding 37)
+    await withTimeout(Promise.allSettled([...pending]), 5000, null); live();
+    const fz = await page.evaluate(`(${freezeAnimated.toString()})(${JSON.stringify([...reqs.animated])}, ${animatedKind.toString()})`);
+    rec.animated = { frozen: fz.frozen, failed: fz.failed.length, css: fz.css.length };
+    if (fz.failed.length || fz.css.length) problems.push(problem('tool', 'animation-not-frozen', `animated images not frozen to their first frame: ${[...fz.failed, ...fz.css].slice(0, 3).join('; ')}`, 'animated images not frozen'));
     const frames = await page.evaluate(() => new Promise((r) => { let n = 0; const tick = () => (++n >= 2 ? r(true) : requestAnimationFrame(tick)); requestAnimationFrame(tick); setTimeout(() => r(false), 2000); }));
     if (!frames) problems.push(problem('not-ready', 'no-frames', 'two animation frames did not run within 2 s'));
 
@@ -584,9 +741,10 @@ async function captureInner(browser, c, side, att, guard) {
       }
       rec.shot = { mode: shotMode, viewport: { width: vp.width, height } };
     } else rec.shot = { mode: c.region ? 'region' : fullPage ? 'full-page' : 'viewport', viewport: c.viewport ?? null };
-    const ex = { ...(c.expect ?? {}) }; if (c.story && ex.story === undefined) ex.story = c.story;
+    const ex = { ...(c.expect ?? {}) }; if (c.story) ex.story = c.story;
+    if (!c.story && ex.url === undefined) ex.url = intendedUrl(c, side);
     const readArgs = { expect: ex, record: c.record ?? [], overlays: FAILURE_OVERLAYS, preparing: PREPARING, busy: c.allowBusy ? [] : [...DEFAULT_BUSY, ...(c.busySelectors ?? [])], story: c.story };
-    const read1 = await page.evaluate(readPage, readArgs);
+    live(); const read1 = await page.evaluate(readPage, readArgs);
     // the probe sees the requests open at that moment (held-open requests of a loading story included), before any drain
     const openNow = () => [...reqs.inflight.values(), ...reqs.openIgnored.values()].map((x) => ({ url: x.url, method: x.method, step: x.step })).sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
     const assert1 = await runAssert(probe, page, c, state, probeOptions, openNow());
@@ -595,46 +753,60 @@ async function captureInner(browser, c, side, att, guard) {
     const shotOpts = { animations: 'disabled', caret: 'hide', scale: 'css', timeout: profile.timeout };
     if (c.mask?.length) shotOpts.mask = c.mask.map((m) => page.locator(m));
     const shoot = () => (c.region ? page.locator(c.region).first().screenshot(shotOpts) : page.screenshot({ ...shotOpts, fullPage: fullPage && shotMode === 'full-page' }));
+    // pairStart: when the first shot of the accepted (equal) pair began; without a settled pair, the first shot
+    let prevAt = Date.now(); const firstShotAt = prevAt; let pairStart = null;
     let prev = await shoot(), before = null, png = null; let tries = 1;
-    while (tries < profile.settleTries) { await page.waitForTimeout(profile.settleInterval); const cur = await shoot(); tries++; if (cur.equals(prev)) { png = cur; break; } before = prev; prev = cur; }
+    while (tries < profile.settleTries) { live(); await page.waitForTimeout(profile.settleInterval); const curAt = Date.now(); const cur = await shoot(); tries++; if (cur.equals(prev)) { png = cur; pairStart = prevAt; break; } before = prev; prev = cur; prevAt = curAt; }
     rec.settle = { tries, settled: !!png };
     if (!png) {
       const last = { shots: [tries - 1, tries] };
+      // the last two shots as a three-panel image, padded when their sizes differ (finding 36); no panel = tool failure
       try {
         const ia = decodePng(before), ib = decodePng(prev); const d = diffMask(ia, ib);
         if (!d) Object.assign(last, { sizeDiffers: true, sizes: [`${ia.width}x${ia.height}`, `${ib.width}x${ib.height}`] });
         else { let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1; for (let i = 0; i < d.mask.length; i++) if (d.mask[i]) { const x = i % d.width, y = (i / d.width) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } Object.assign(last, { pixels: d.count, bbox: [x0, y0, x1 - x0 + 1, y1 - y0 + 1] }); }
         const panel = encodePng(threePanel(ia, ib, d?.mask ?? null));
-        if (!guard.dead) { last.panel = `${att.dirRel}/png/${fileSafe(c.id)}.unsettled.png`; last.panelSha256 = sha256(panel); writeFileAtomic(path.join(att.dir, 'png', `${fileSafe(c.id)}.unsettled.png`), panel); }
-      } catch (e) { last.error = String(e.message); }
+        live(); last.panel = `${att.dirRel}/png/${fileSafe(c.id)}.unsettled.png`; last.panelSha256 = sha256(panel); writeFileAtomic(path.join(att.dir, 'png', `${fileSafe(c.id)}.unsettled.png`), panel);
+      } catch (e) { if (guard.dead) throw e; problems.push(problem('tool', 'panel-failed', `the last-change panel could not be written: ${e.message}`)); }
       rec.settle.lastChange = last;
       const where = last.bbox ? `; last two shots differ in ${last.pixels} px inside x ${last.bbox[0]}, y ${last.bbox[1]}, ${last.bbox[2]}×${last.bbox[3]}` : last.sizeDiffers ? `; last two shots differ in size (${last.sizes.join(' vs ')})` : '';
-      problems.push(problem('never-settles', 'never-settles', `never settles: no two consecutive shots identical in ${tries} shots ${profile.settleInterval} ms apart${where}`));
+      problems.push(problem('never-settles', 'never-settles', `never settles: no two consecutive shots identical in ${tries} shots ${profile.settleInterval} ms apart${where}`, `never settles${last.sizeDiffers ? ' (size changes)' : ''}`));
       png = prev;
     }
     // readiness and probe identity read again after the settled pair: they must equal what was read before (finding 13)
-    const read2 = await page.evaluate(readPage, readArgs);
+    live(); const read2 = await page.evaluate(readPage, readArgs);
     const assert2 = await runAssert(probe, page, c, state, probeOptions, openNow());
     rec.openRequestsAtAssert = openNow();
     if (stableJson(readinessView(read1)) !== stableJson(readinessView(read2))) problems.push(problem('not-ready', 'changed-around-settle', `the page changed around the settled pair: ${diffKeys(readinessView(read1), readinessView(read2)).slice(0, 4).join(', ')}`));
     if (stableJson(assert1.identity) !== stableJson(assert2.identity)) problems.push(problem('not-ready', 'probe-identity-changed', `the probe identity changed around the settled pair: ${diffKeys(assert1.identity, assert2.identity).slice(0, 4).join(', ')}`));
     for (const p of assert2.problems) if (!problems.some((q) => q.signature === p.signature)) problems.push(p);
 
-    // drain pending response reads and classifications before the evidence is read (finding 15)
-    const drained = await withTimeout(Promise.allSettled([...pending]).then(() => true), 10000, false);
-    if (!drained) problems.push(problem('tool', 'pending-reads', `${pending.size} response read(s) still pending after 10 s`));
-    problems.push(...checkKnownRequests(c.requests ?? [], reqs.finished));
+    // drain every response read and classification, including ones queued while draining (finding 22)
+    const drainUntil = Date.now() + 10000; while (pending.size && Date.now() < drainUntil) await withTimeout(Promise.allSettled([...pending]), Math.max(1, drainUntil - Date.now()), null);
+    if (pending.size) problems.push(problem('tool', 'pending-reads', `${pending.size} response read(s) still pending after 10 s`));
+    // no request may be open when the accepted pair began, or start after that (an ignored request is the list's
+    // explicit permission); requests that started and ended during earlier, unequal shots are what settling waits out.
+    // Without a settled pair the first shot is the reference (finding 22). Event times are when the tool saw them, so a
+    // request the page issued just before the pair can only count against the page, never for it.
+    const ref = pairStart ?? firstShotAt;
+    const active = reqs.all.filter((x) => x.t0 >= ref || x.t1 === null || x.t1 >= ref);
+    rec.settle.activeRequests = active.length;
+    if (active.length) problems.push(problem('not-ready', 'activity-during-settle', `${active.length} request(s) active during or after the accepted shots: ${active.slice(0, 3).map((x) => `${x.method} ${x.url.replace(origin, '')}`).join(', ')}`, 'requests active during or after the accepted shots'));
+    if (reqs.inflight.size) problems.push(problem('not-ready', 'open-at-end', `${reqs.inflight.size} request(s) still open when the capture ended: ${[...reqs.inflight.values()].slice(0, 2).map((x) => `${x.method} ${x.url.replace(origin, '')}`).join(', ')}`, 'requests still open when the capture ended'));
+    problems.push(...checkKnownRequests(c.requests ?? [], reqs.finished, reqs.failedAll, origin));
+    if (reqs.notTree.length) problems.push(problem('tool', 'served-not-tree', `${reqs.notTree.length} response(s) are not the bytes of the build tree: ${[...new Set(reqs.notTree)].slice(0, 3).join(', ')}`));
     if (swallowed.length) problems.push(problem('tool', 'swallowed-errors', `errors while reading the evidence: ${swallowed.slice(0, 3).join('; ')}`));
-    if (pageErrors.length && !(c.expectPageErrors || (c.tags ?? []).includes('expects-page-errors'))) problems.push(problem('story-error', 'uncaught-page-error', `${pageErrors.length} uncaught page error(s): ${[...new Set(pageErrors)].slice(0, 2).join(' | ')}`));
+    if (pageErrors.length && !(c.expectPageErrors || (c.tags ?? []).includes('expects-page-errors'))) problems.push(problem('story-error', 'uncaught-page-error', `${pageErrors.length} uncaught page error(s): ${[...new Set(pageErrors)].slice(0, 2).join(' | ')}`, `uncaught page errors: ${[...pageErrors].sort().join(' | ')}`));
 
     const img = decodePng(png);
-    if (guard.dead) throw new Error('abandoned after the capture limit');
+    live();
     rec.sha256 = sha256(png); rec.width = img.width; rec.height = img.height; rec.bytes = png.length;
     rec.uniform = uniformColor(img);
     rec.file = `${att.dirRel}/png/${fileSafe(c.id)}.png`; writeFileAtomic(path.join(att.dir, 'png', `${fileSafe(c.id)}.png`), png);
     rec.identity = { probe: assert2.identity, recorded: read2.recorded, storybook: read2.storybook ?? null, fonts: read2.fonts, shot: rec.shot };
     if (assert2.diagnostics !== undefined) rec.diagnostics = assert2.diagnostics;
-    rec.requests = { failed: [...new Set(reqs.failed)].sort(), external: [...reqs.external].sort(), fontSha256: [...new Set(reqs.fonts.values())].sort() };
+    // fonts as path → body hash pairs, ignored font requests included (finding 22)
+    rec.requests = { failed: [...reqs.failed].sort(), external: [...reqs.external].sort(), fonts: [...reqs.fonts.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)) };
     rec.requestsClassified = [...reqs.classified].sort(); rec.requestsIgnored = [...reqs.ignored].sort();
     rec.pageErrors = [...pageErrors].sort();
     rec.swallowed = swallowed;
@@ -655,13 +827,21 @@ async function runAssert(probe, page, c, state, options, openRequests = []) {
   }
   return { problems: r.problems.map(probeProblem), identity: r.identity, diagnostics: r.diagnostics };
 }
+/** The URL a route capture must end at (finding 14): expect.url, else its last goto or client navigation, else its url;
+ * path, query and fragment, exactly. */
+function intendedUrl(c, side) {
+  const last = [...(c.steps ?? [])].reverse().find((s) => s.goto || s.clientNavigate);
+  const u = last?.clientNavigate ?? last?.goto ?? c.url; if (!u) return null;
+  const x = new URL(u, side.baseUrl + '/'); return x.pathname + x.search + x.hash;
+}
 function assertionProblems(c, read, ex, side, failureOverlay) {
   const out = [];
   for (const code of read.overlays) { const o = FAILURE_OVERLAYS.find((x) => x[2] === code); out.push(problem(o[1], o[2], `failure indicator: ${o[3]}`)); }
   if (!failureOverlay && read.preparing.length) out.push(problem('not-ready', 'preparing', `Storybook still preparing (${read.preparing.join(', ')})`));
   for (const b of read.busy) out.push(problem('busy', 'busy', `busy indicator visible: ${b}`));
+  if (read.fontStatus !== 'loaded') out.push(problem('not-ready', 'fonts-loading', `document fonts are ${read.fontStatus}`));
   if (c.story) {
-    if (read.storybook?.id !== ex.story) out.push(problem('tool', 'story-identity', `story identity: rendered ${read.storybook?.id ?? 'nothing'}, asked ${ex.story}`));
+    if (read.storybook?.id !== c.story) out.push(problem('tool', 'story-identity', `story identity: rendered ${read.storybook?.id ?? 'nothing'}, asked ${c.story}`));
     const ph = read.storybook?.phase;
     if (ph === 'errored' || ph === 'aborted') out.push(problem('story-error', `render-${ph}`, `story render ${ph}`));
     else if (ph !== 'finished' && !read.overlays.length) out.push(problem('not-ready', 'phase', `story render phase ${ph ?? 'none'}, not finished`));
@@ -669,8 +849,9 @@ function assertionProblems(c, read, ex, side, failureOverlay) {
     let u; try { u = new URL(read.url); } catch { u = null; }
     const wantOrigin = new URL(side.baseUrl).origin;
     if (!u || !(u.origin === wantOrigin || side.approvedOrigins.includes(u.origin))) out.push(problem('tool', 'url-origin', `url origin ${u?.origin ?? read.url} is not approved`));
-    const want = ex.url ?? (c.url ? new URL(c.url, side.baseUrl + '/').pathname + new URL(c.url, side.baseUrl + '/').search : null);
-    if (want && u && u.pathname + u.search !== want) out.push(problem('tool', 'url-identity', `url identity: at ${u.pathname + u.search}, expected ${want}`));
+    const want = ex.url; const at = u ? u.pathname + u.search + (/#/.test(want ?? '') ? u.hash : '') : null;
+    if (!want) out.push(problem('tool', 'url-identity', 'a route capture without an intended URL'));
+    else if (at !== want) out.push(problem('tool', 'url-identity', `url identity: at ${at}, expected ${want}`));
   }
   for (const [k, want] of Object.entries(ex.attributes ?? {})) {
     const got = read.attributes[k]; if (!got) { out.push(problem('tool', 'theme-identity', `theme identity: ${k} not found`)); continue; }
@@ -684,9 +865,13 @@ function assertionProblems(c, read, ex, side, failureOverlay) {
 async function runStep(page, s, c, side) {
   const to = { timeout: side.profile.timeout };
   if (s.goto) {
-    const resp = await page.goto(new URL(s.goto, side.baseUrl + '/').href, { waitUntil: 'load', ...to });
+    const want = new URL(s.goto, side.baseUrl + '/');
+    const resp = await page.goto(want.href, { waitUntil: 'load', ...to });
     if (!resp) return problem('tool', 'navigation', `navigation to ${s.goto} returned no response`);
     if (!resp.ok()) return problem('story-error', 'navigation-status', `navigation to ${s.goto} answered ${resp.status()}`);
+    // a redirect (HTTP or a script on load) ends somewhere else: the capture is not of the page asked for (finding 14)
+    const at = new URL(page.url()); const chain = []; for (let q = resp.request().redirectedFrom(); q; q = q.redirectedFrom()) chain.push(q.url());
+    if (chain.length || at.origin !== want.origin || at.pathname + at.search !== want.pathname + want.search) return problem('tool', 'redirected', `navigation to ${s.goto} ended at ${at.pathname + at.search}${chain.length ? ` after ${chain.length} redirect(s)` : ''}`);
     return null;
   }
   if (s.click) { await page.locator(s.click).first().click(to); return null; }
@@ -698,22 +883,33 @@ async function runStep(page, s, c, side) {
   if (s.wait) { await page.waitForTimeout(s.wait); return null; }
   if (s.evaluate) { await page.evaluate(s.evaluate); return null; }
   if (s.clientNavigate) {
-    const url = s.clientNavigate; const dest = new URL(url, side.baseUrl + '/');
-    const how = await page.evaluate((u) => { const a = document.querySelector(`a[href="${CSS.escape(u)}"]`); if (a) { a.click(); return 'link'; } if (window.next?.router?.push) { window.next.router.push(u); return 'next.router'; } return 'none'; }, url);
+    // a client navigation keeps the document: a nonce set before must still be there after, and the router must have
+    // changed the content (finding 31: a hard reload or a history-only update proves nothing about leakage)
+    const url = s.clientNavigate; const dest = new URL(url, side.baseUrl + '/'); const nonce = randomUUID();
+    const how = await page.evaluate(([u, n]) => {
+      window.__pixelSweepNonce = n; window.__pixelSweepMutations = 0;
+      new MutationObserver((l) => { window.__pixelSweepMutations += l.length; }).observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true });
+      const a = document.querySelector(`a[href="${CSS.escape(u)}"]`); if (a) { a.click(); return 'link'; } if (window.next?.router?.push) { window.next.router.push(u); return 'next.router'; } return 'none';
+    }, [url, nonce]);
     if (how === 'none') return problem('tool', 'history-only', `client navigation to ${url}: no link and no router; a history-only transition proves nothing (finding 17)`);
     await page.waitForURL((u) => u.origin === dest.origin && u.pathname + u.search === dest.pathname + dest.search, to);
+    await page.waitForLoadState('load', to);
+    const after = await page.evaluate(() => ({ nonce: window.__pixelSweepNonce ?? null, mutations: window.__pixelSweepMutations ?? 0 }));
+    if (after.nonce !== nonce) return problem('tool', 'hard-navigation', `client navigation to ${url} (${how}) reloaded the document: not a client navigation`);
+    if (!after.mutations) return problem('tool', 'history-only', `client navigation to ${url} (${how}) changed the URL but not the content`);
     return null;
   }
-  if (s.probe) { const fn = side.probe.steps?.[s.probe]; if (!fn) throw new Error(`probe has no step "${s.probe}"`); await fn({ page, capture: c, step: s, state: side.state, options: side.probeOptions }); return null; }
+  if (s.probe) { const fn = side.probe.steps?.[s.probe]; if (typeof fn !== 'function') throw new Error(`probe has no step "${s.probe}"`); await fn({ page, capture: c, step: s, state: side.state, options: side.probeOptions }); return null; }
   throw new Error(`unknown step ${JSON.stringify(s)}`);
 }
 
-// ───────────────────────────── runs, manifests, attempts (findings 3, 5, 9) ─────────────────────────────
-/** The build a side serves: the hashed tree of the static root (or the root the external server serves), plus, for an
- * external server, the bytes it actually served for the fingerprint paths compared with that tree. */
+// ───────────────────────────── builds, receipts, manifests, attempts (findings 1, 3, 5, 9, 13) ─────────────────────────────
+/** The build a side serves: the hashed tree of the root that is served (statically by the tool, or by an external server
+ * whose root is --served-root), plus, for an external server, the bytes it served for the entry documents. Every response
+ * of a capture is also checked against this tree (captureInner), so the tree is the code on screen (finding 13). */
 async function servedBuild(side) {
   const root = side.staticDir ?? side.servedRoot; if (!root) throw new UsageError('--base-url needs --served-root (the directory that server serves)');
-  const tree = treeManifest(root); const served = {};
+  const tree = treeManifest(root); side.treeMap = tree.map; const served = {};
   if (!side.staticDir) {
     for (const p of side.list.captures.some((c) => c.story) ? ['/index.json', '/iframe.html'] : ['/']) {
       try { const r = await fetch(new URL(p, side.baseUrl + '/')); const body = Buffer.from(await r.arrayBuffer()); const disk = resolveStatic(root, p);
@@ -724,18 +920,62 @@ async function servedBuild(side) {
 }
 const buildOk = (b) => !!b && typeof b.treeDigest === 'string' && Object.values(b.served ?? {}).every((v) => v === 'matches-tree');
 
-function runManifest({ role, list, part, probe, probeOptions, profile, pw, browserVersion, build, side, passes }) {
+/** A build receipt binds one build of one side: the archive installed, the install's lock files, and the build output tree.
+ * Written by `receipt` right after the build; each capture part checks it before and after every attempt. Two separate
+ * builds have distinct receipts even when their trees are byte-identical (M0), so "the candidate is the control's build"
+ * is decided by receipts, not by bytes (finding 13). */
+export const RECEIPT_SCHEMA = 'pixel-sweep-receipt/1';
+const LOCK_FILES = ['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'node_modules/.package-lock.json', 'node_modules/.modules.yaml'];
+export function makeReceipt({ root, archive, install, label }) {
+  const out = treeManifest(root); const inst = install ? fs.realpathSync(install) : null;
+  const installFiles = {}; if (inst) for (const f of LOCK_FILES) if (fs.existsSync(path.join(inst, f))) installFiles[f] = sha256(fs.readFileSync(path.join(inst, f)));
+  if (inst && !Object.keys(installFiles).length) throw new UsageError(`--install ${install} has none of ${LOCK_FILES.join(', ')}`);
+  return { schema: RECEIPT_SCHEMA, receiptId: randomUUID(), created: new Date().toISOString(), label: label ?? null,
+    archive: { path: path.resolve(archive), sha256: sha256(fs.readFileSync(archive)) }, install: inst ? { root: inst, files: installFiles } : null,
+    output: { root: out.root, treeDigest: out.digest, files: out.files } };
+}
+export function loadReceipt(file) {
+  if (!fs.existsSync(file)) throw new EvidenceError(`${file}: no such build receipt`);
+  const r = readJson(file);
+  if (r.schema !== RECEIPT_SCHEMA || !r.receiptId || !r.archive?.sha256 || !r.output?.root || !r.output?.treeDigest) throw new EvidenceError(`${file}: not a build receipt (${RECEIPT_SCHEMA})`);
+  return { ...r, digest: sha256(fs.readFileSync(file)) };
+}
+/** The receipt still holds: same output root, same tree, archive and install files unchanged. */
+function receiptHolds(rc, servedRoot, treeDigest) {
+  const p = [];
+  if (fs.realpathSync(servedRoot) !== rc.output.root) p.push(`served root ${fs.realpathSync(servedRoot)} is not the receipt's build output ${rc.output.root}`);
+  if (treeDigest !== rc.output.treeDigest) p.push(`served tree ${treeDigest.slice(0, 12)} is not the receipt's ${rc.output.treeDigest.slice(0, 12)}`);
+  if (!fs.existsSync(rc.archive.path) || sha256(fs.readFileSync(rc.archive.path)) !== rc.archive.sha256) p.push(`the receipt's archive ${rc.archive.path} changed or is gone`);
+  if (rc.install) for (const [f, h] of Object.entries(rc.install.files)) { const fp = path.join(rc.install.root, f); if (!fs.existsSync(fp) || sha256(fs.readFileSync(fp)) !== h) p.push(`install file ${fp} changed since the receipt`); }
+  return p;
+}
+async function receiptCmd() {
+  need('--root', '--archive', '--out');
+  const out = realOrNearest(args['--out']);
+  if (fs.existsSync(out)) throw new UsageError(`--out ${args['--out']} exists; receipts are never overwritten`);
+  if (!underEvidenceRoot(out)) throw new UsageError(`--out ${args['--out']} is outside the evidence roots`);
+  for (const i of [args['--root'], args['--archive'], args['--install']].filter(Boolean)) { const r = realOrNearest(i); if (inside(out, r)) throw new UsageError(`--out ${args['--out']} lies inside the input ${i}`); }
+  const rc = makeReceipt({ root: args['--root'], archive: args['--archive'], install: args['--install'], label: args['--label'] });
+  writeJson(out, rc);
+  console.log(`receipt ${rc.receiptId}: build ${rc.output.root} (tree ${rc.output.treeDigest.slice(0, 12)}, ${rc.output.files} files), archive ${rc.archive.sha256.slice(0, 12)} → ${out}`);
+  return 0;
+}
+
+function runManifest({ role, list, part, probe, probeOptions, profile, pw, browserVersion, build, side, passes, receipt, inventory }) {
   return { schema: SCHEMA, kind: 'run', runId: randomUUID(), role, created: new Date().toISOString(), passes,
-    tool: { sha256: TOOL_SHA }, probe: { path: probe.probePath, sha256: probe.probeSha, hooks: probe.hooks, options: probeOptions },
-    list: { path: list.file, sha256: list.sha, total: list.captures.length }, part,
+    tool: { sha256: TOOL_SHA }, probe: { path: probe.probePath, sha256: probe.probeSha, hooks: probe.hooks, options: probeOptions, inputs: probe.inputs },
+    list: { path: list.file, sha256: list.sha, total: list.captures.length, inventory: list.meta.inventory ?? null }, part, inventory,
     profile, playwright: { package: pw.name, version: pw.version }, browser: { version: browserVersion, args: profile.browserArgs },
-    build: { ...build, buildId: args['--build-id'] ?? null, buildIdFile: args['--build-id-file'] ? path.resolve(args['--build-id-file']) : null, buildIdFileSha256: args['--build-id-file'] ? sha256(fs.readFileSync(args['--build-id-file'])) : null },
+    approvedOrigins: [...side.approvedOrigins].sort(),
+    build: { ...build, receipt: receipt ? { ...receipt, digest: undefined } : null, receiptDigest: receipt?.digest ?? null, buildId: args['--build-id'] ?? null, buildIdFile: args['--build-id-file'] ? path.resolve(args['--build-id-file']) : null, buildIdFileSha256: args['--build-id-file'] ? sha256(fs.readFileSync(args['--build-id-file'])) : null },
     served: side.staticDir ? { staticDir: side.staticDir, origin: STATIC_ORIGIN } : { baseUrl: side.baseUrl, servedRoot: path.resolve(side.servedRoot) } };
 }
-/** Captures ids with `workers` pages into a fresh attempt dir; returns the attempt record (written). */
-async function runAttempt(browser, side, runRoot, runDigest, { pass, attempt, workers, ids, kind, label, extra = {} }) {
+/** Captures ids with `workers` pages into a fresh attempt dir; returns the attempt record (written). The served build is
+ * read before and after, and must still be the receipt's (finding 13). */
+async function runAttempt(browser, side, runRoot, runDigest, { pass, attempt, workers, ids, kind, label, receipt = null, extra = {} }) {
   const dirRel = `pass-${pass}/attempt-${attempt}`; const dir = freshSub(path.join(runRoot, dirRel)); fs.mkdirSync(path.join(dir, 'png'));
   const before = await servedBuild(side); const t0 = Date.now(); const started = new Date().toISOString();
+  if (receipt) { const p = receiptHolds(receipt, side.staticDir ?? side.servedRoot, before.treeDigest); if (p.length) throw new EvidenceError(`${label}: the build receipt does not hold before the attempt: ${p.join('; ')}`); }
   const caps = ids.map((id) => { const c = side.list.byId.get(id); if (!c) throw new Error(`id ${id} is not in the side's list`); return c; });
   const results = new Array(caps.length); let next = 0, done = 0;
   const att = { pass, attempt, workers, dir, dirRel };
@@ -748,19 +988,22 @@ async function runAttempt(browser, side, runRoot, runDigest, { pass, attempt, wo
     }
   }));
   const after = await servedBuild(side);
+  if (receipt) { const p = receiptHolds(receipt, side.staticDir ?? side.servedRoot, after.treeDigest); if (p.length) throw new EvidenceError(`${label}: the build receipt does not hold after the attempt: ${p.join('; ')}`); }
   const rec = { schema: SCHEMA, kind: 'attempt', runDigest, pass, attempt, workers, attemptKind: kind, ids, started, finished: new Date().toISOString(), wallMs: Date.now() - t0,
-    tool: { sha256: TOOL_SHA }, buildBefore: before, buildAfter: after, browserRelaunches: browser.relaunches, ...extra, records: results };
+    tool: { sha256: TOOL_SHA }, buildBefore: before, buildAfter: after, receiptDigest: receipt?.digest ?? null, browserRelaunches: browser.relaunches, ...extra, records: results };
   writeJson(path.join(dir, 'attempt.json'), rec);
   const inv = results.filter((r) => !r.valid).length; const uni = results.filter((r) => r.uniform).length;
   console.log(`${label}: ${results.length} captures, ${results.length - inv} valid, ${inv} invalid, ${uni} single-colour, ${(rec.wallMs / Math.max(1, results.length)).toFixed(1)} ms/capture (${workers} worker(s))`);
   return rec;
 }
 
-/** Loads and verifies a run: manifest, list, every attempt (finding 3, 5, 9). Throws EvidenceError on anything mixed. */
+/** Loads and verifies a run: manifest, list, every attempt, every record, every PNG and panel against its recorded hash
+ * (findings 3, 4, 5, 9, 36). Throws EvidenceError on anything mixed, missing or changed. */
 export function loadRun(dir) {
   if (!fs.existsSync(dir)) throw new EvidenceError(`${dir}: no such run`);
   const root = fs.realpathSync(dir); const mf = path.join(root, 'run.json');
   if (!fs.existsSync(mf)) throw new EvidenceError(`${dir}: no run.json (not a ${SCHEMA} run)`);
+  if (fs.existsSync(path.join(root, 'teardown-failed.json'))) throw new EvidenceError(`${dir}: the run's probe teardown failed (teardown-failed.json): its evidence is not published`);
   const run = readJson(mf); const digest = sha256(fs.readFileSync(mf));
   if (run.schema !== SCHEMA || run.kind !== 'run') throw new EvidenceError(`${dir}: run.json is not ${SCHEMA}`);
   if (!['control', 'candidate', 'diagnostic'].includes(run.role)) throw new EvidenceError(`${dir}: unknown role ${run.role}`);
@@ -774,13 +1017,17 @@ export function loadRun(dir) {
   for (let p = 1; p <= run.passes; p++) {
     const pd = path.join(root, `pass-${p}`); if (!fs.existsSync(pd)) throw new EvidenceError(`${dir}: pass-${p} missing`);
     attempts[p] = [];
-    for (const name of fs.readdirSync(pd).filter((n) => /^attempt-\d+$/.test(n)).sort((x, y) => Number(x.slice(8)) - Number(y.slice(8)))) {
-      const a = readJson(path.join(pd, name, 'attempt.json')); const k = Number(name.slice(8));
+    const names = fs.readdirSync(pd);
+    for (const n of names) if (!/^attempt-\d+$/.test(n)) throw new EvidenceError(`${pd}: unexpected entry ${n}`);
+    for (const name of names.sort((x, y) => Number(x.slice(8)) - Number(y.slice(8)))) {
+      const a = readJson(path.join(pd, name, 'attempt.json')); const k = Number(name.slice(8)); const dirRel = `pass-${p}/${name}`;
+      if (k > ATTEMPTS) throw new EvidenceError(`${pd}/${name}: more attempts than ${ATTEMPTS}`);
       if (a.schema !== SCHEMA || a.kind !== 'attempt') throw new EvidenceError(`${pd}/${name}: not an attempt`);
       if (a.runDigest !== digest) throw new EvidenceError(`${pd}/${name}: bound to another run (runDigest)`);
       if (a.pass !== p || a.attempt !== k) throw new EvidenceError(`${pd}/${name}: pass/attempt numbers do not match its place`);
       if (a.tool?.sha256 !== run.tool.sha256) throw new EvidenceError(`${pd}/${name}: captured by another tool version`);
       if (!buildOk(a.buildBefore) || !buildOk(a.buildAfter) || a.buildBefore.treeDigest !== run.build.treeDigest || a.buildAfter.treeDigest !== run.build.treeDigest) throw new EvidenceError(`${pd}/${name}: the served build is not the run's before or after the attempt`);
+      if ((a.receiptDigest ?? null) !== (run.build.receiptDigest ?? null)) throw new EvidenceError(`${pd}/${name}: captured under another build receipt`);
       if (k === 0 && a.workers < 1) throw new EvidenceError(`${pd}/${name}: workers`);
       if (k > 0 && a.workers !== 1) throw new EvidenceError(`${pd}/${name}: a re-measurement must use 1 worker`);
       const ids = new Set(); for (const r of a.records) {
@@ -791,16 +1038,18 @@ export function loadRun(dir) {
         if (r.pass !== p || r.attempt !== k) throw new EvidenceError(`${pd}/${name}: record ${r.id} carries pass ${r.pass} attempt ${r.attempt}`);
         if (r.valid !== (Array.isArray(r.problems) && r.problems.length === 0)) throw new EvidenceError(`${pd}/${name}: record ${r.id} validity contradicts its problems`);
         if (r.valid && (!r.settle?.settled || !r.sha256 || !r.file)) throw new EvidenceError(`${pd}/${name}: valid record ${r.id} without settled image evidence`);
-        if (r.file) inRun(root, r.file);
+        // every image and panel is re-read now, inside its own attempt (finding 4, 36)
+        if (r.file) { if (!r.file.startsWith(`${dirRel}/png/`)) throw new EvidenceError(`${pd}/${name}: record ${r.id} points outside its attempt (${r.file})`); readVerified(inRun(root, r.file), r.sha256); }
+        const lc = r.settle?.lastChange; if (lc?.panel) { if (!lc.panel.startsWith(`${dirRel}/png/`) || !lc.panelSha256) throw new EvidenceError(`${pd}/${name}: record ${r.id} has a panel outside its attempt or without a hash`); readVerified(inRun(root, lc.panel), lc.panelSha256); }
+        if (!r.valid && r.problems.some((q) => q.code === 'never-settles') && !lc?.panel && !lc?.sizeDiffers && !lc?.error) throw new EvidenceError(`${pd}/${name}: never-settles record ${r.id} without its last-change panel`);
       }
       if (stableJson([...ids].sort()) !== stableJson([...a.ids].sort())) throw new EvidenceError(`${pd}/${name}: records do not match the attempt's ids`);
-      attempts[p][k] = { ...a, dir: path.join(pd, name), byId: new Map(a.records.map((r) => [r.id, r])) };
+      attempts[p][k] = { ...a, dir: path.join(pd, name), digest: sha256(fs.readFileSync(path.join(pd, name, 'attempt.json'))), byId: new Map(a.records.map((r) => [r.id, r])) };
     }
+    for (let k = 0; k < attempts[p].length; k++) if (!attempts[p][k] && !(run.remeasureOf && k === 0)) throw new EvidenceError(`${dir}: pass-${p} attempt-${k} missing (attempts are numbered without gaps)`);
     if (run.remeasureOf) {
-      // a control re-measurement: exactly ATTEMPTS one-worker attempts of exactly the selected (flagged) ids
       if (attempts[p][0]) throw new EvidenceError(`${dir}: a re-measurement run has no screen attempt`);
       for (let k = 1; k <= ATTEMPTS; k++) { const a = attempts[p][k]; if (!a) throw new EvidenceError(`${dir}: re-measurement attempt ${k} missing`); const d = inventoryDelta(selected, a.ids); if (d.missing.length || d.extra.length) throw new EvidenceError(`${dir}: re-measurement attempt ${k} covers other ids`); }
-      if (attempts[p].length > ATTEMPTS + 1) throw new EvidenceError(`${dir}: more re-measurement attempts than ${ATTEMPTS}`);
       continue;
     }
     if (!attempts[p][0]) throw new EvidenceError(`${dir}: pass-${p} has no attempt-0`);
@@ -822,7 +1071,7 @@ function flatten(o, pre = '', acc = {}) {
 /** The compared identity of a record as JSON-pointer keys (object boundaries preserved, finding 11). */
 export function comparedIdentity(r) { return { ...flatten(r.identity ?? {}, '/identity'), ...flatten(r.requests ?? {}, '/requests'), ...flatten(r.pageErrors ?? [], '/pageErrors'), ...flatten(r.uniform ?? null, '/uniform') }; }
 // only these keys may ever be exempted; story, setup, look, scheme, emptiness, pins, probe identity never (finding 11)
-export const EXEMPTABLE_KEYS = new Set(['/identity/fonts', '/requests/fontSha256', '/requests/failed', '/requests/external']);
+export const EXEMPTABLE_KEYS = new Set(['/identity/fonts', '/requests/fonts', '/requests/failed', '/requests/external']);
 /** Raw difference between two records: the screen's flag criteria (pixels, size, identity, validity, uniformity). */
 function rawDiff(rootA, a, rootB, b) {
   const reasons = [];
@@ -831,34 +1080,89 @@ function rawDiff(rootA, a, rootB, b) {
   const ka = comparedIdentity(a), kb = comparedIdentity(b); const keys = [...new Set([...Object.keys(ka), ...Object.keys(kb)])].filter((k) => ka[k] !== kb[k]);
   if (keys.length) reasons.push(`identity:${keys.slice(0, 3).join(',')}`);
   if (a.file && b.file) {
-    const ba = pngOfRec(rootA, a), bb = pngOfRec(rootB, b);
-    if (!ba.equals(bb)) { const d = diffMask(decodePng(ba), decodePng(bb)); if (!d) reasons.push('size'); else if (d.count) reasons.push(`pixels:${d.count}`); }
+    // loadRun verified every image against its recorded hash; equal hashes are equal images
+    if (a.sha256 !== b.sha256) { const ba = pngOfRec(rootA, a), bb = pngOfRec(rootB, b);
+      if (!ba.equals(bb)) { const d = diffMask(decodePng(ba), decodePng(bb)); if (!d) reasons.push('size'); else if (d.count) reasons.push(`pixels:${d.count}`); } }
   } else if (a.file || b.file) reasons.push('image-missing');
   return { reasons };
 }
 
-// ───────────────────────────── screen records and re-measurement (findings 4, 6, 7) ─────────────────────────────
+// ───────────────────────────── screen records and re-measurement (findings 2, 4, 6, 7) ─────────────────────────────
 /** One rule on both sides: void when flagged * 20 > total; no override. */
 export const screenVoid = (flagged, total) => flagged * 20 > total;
 export const ATTEMPTS = 3;
-// The rule's total is the sweep's inventory (the list's size), for a whole run and for a part alike: a one-capture
-// isolated part with its capture flagged is not void, a part that flags 1,366 of 2,975 against 14,875 is. Merge and
-// compare check the sum of the parts' flags against the same total.
+// The rule's total is the sweep's inventory (the list's size), for a whole run and for a part alike.
 function writeScreen(root, rec) { const ruleTotal = readJson(path.join(root, 'run.json')).list.total; writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: 'void when flagged × 20 > the list\'s total', ...rec, ruleTotal, void: screenVoid(rec.flagged.length, ruleTotal) }); }
-function loadScreen(R) {
+const flagKey = (flagged) => stableJson([...flagged].map((f) => [f.id, [...f.reasons].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+/** Reads a screen record; with `recompute`, the flags are derived again from the evidence and must be the recorded ones
+ * (finding 4: recorded flags are never trusted). */
+function loadScreen(R, recompute = null) {
   const f = path.join(R.root, 'screen.json'); if (!fs.existsSync(f)) throw new EvidenceError(`${R.root}: no screen record (a run without a completed screen is never final evidence)`);
   const s = readJson(f);
   if (s.schema !== SCHEMA || s.kind !== 'screen' || s.runDigest !== R.digest) throw new EvidenceError(`${R.root}: screen record bound to another run`);
   if (s.ruleTotal !== R.run.list.total || s.void !== screenVoid(s.flagged.length, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
-  const sel = new Set(R.selected); if (s.flagged.some((f) => !sel.has(f.id))) throw new EvidenceError(`${R.root}: screen flags ids outside the run`);
+  const sel = new Set(R.selected); if (s.flagged.some((x) => !sel.has(x.id))) throw new EvidenceError(`${R.root}: screen flags ids outside the run`);
+  if (recompute) { const again = recompute(); if (flagKey(again) !== flagKey(s.flagged)) throw new EvidenceError(`${R.root}: the recorded screen flags are not the ones the evidence gives (${again.length} derived, ${s.flagged.length} recorded)`); }
   if (s.void) throw new EvidenceError(`${R.root}: the screen is void (${s.flagged.length} flagged, list of ${s.ruleTotal}): capture the run again`);
-  return s;
+  return { ...s, sha256: sha256(fs.readFileSync(f)) };
 }
 /** Control pair: flags = raw differences between pass-1 and pass-2 attempt-0. */
 function controlFlags(R) {
   const a = R.attempts[1][0], b = R.attempts[2][0]; const flagged = [];
   for (const id of R.selected) { const d = rawDiff(R.root, a.byId.get(id), R.root, b.byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
   return flagged;
+}
+/** Candidate: flags = raw differences of attempt-0 against the control's final records. */
+function candidateFlags(C, K) {
+  const fin = controlFinal(C); const flagged = [];
+  for (const id of K.selected) { const d = rawDiff(C.root, fin.get(id), K.root, K.attempts[1][0].byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
+  return flagged;
+}
+
+// ───────────────────────────── recipes and inventories (findings 1, 14, 15) ─────────────────────────────
+/** What must be equal between the two sides (shared) and, in addition, between the parts of one side (own). */
+function recipeOf(R) {
+  const p = R.run.probe; const inp = p.inputs ?? { shared: {}, own: {}, sharedOptions: [] };
+  const sharedOptions = Object.fromEntries((inp.sharedOptions ?? []).map((k) => [k, p.options?.[k] ?? null]));
+  return {
+    shared: { tool: R.run.tool.sha256, probe: p.sha256, hooks: p.hooks, inputs: inp.shared, sharedOptionNames: inp.sharedOptions ?? [], sharedOptions, list: R.run.list.sha256, profile: R.run.profile, browser: R.run.browser, playwright: R.run.playwright.version, approvedOrigins: R.run.approvedOrigins ?? [] },
+    own: { options: p.options ?? {}, inputs: inp.own, served: R.run.served, build: R.run.build.treeDigest, receipt: R.run.build.receiptDigest ?? null },
+  };
+}
+/** Two runs of different sides: the shared recipe must be equal (finding 9, 15). */
+function sameRecipe(A, B) {
+  const a = recipeOf(A).shared, b = recipeOf(B).shared;
+  for (const k of Object.keys(a)) if (stableJson(a[k]) !== stableJson(b[k])) throw new EvidenceError(`the two sides differ in ${k}: ${JSON.stringify(a[k])?.slice(0, 80)} vs ${JSON.stringify(b[k])?.slice(0, 80)}`);
+}
+/** Parts of one side: shared AND own recipe equal, one build, one receipt (finding 1, 15). */
+function samePartRecipe(A, B) {
+  sameRecipe(A, B);
+  const a = recipeOf(A).own, b = recipeOf(B).own;
+  for (const k of Object.keys(a)) if (stableJson(a[k]) !== stableJson(b[k])) throw new EvidenceError(`two parts of one side differ in ${k} (one side is one build with one recipe): ${JSON.stringify(a[k])?.slice(0, 80)} vs ${JSON.stringify(b[k])?.slice(0, 80)}`);
+}
+/** In a gate run a selector mask must be one the list approves, with its reason (finding 14); the approved masks are part
+ * of the list (so of both sides' recipe) and shown in the report. */
+export function checkMasks(list) { for (const c of list.captures) for (const m of c.mask ?? []) if (!list.gate.approvedMasks?.[m]) throw new UsageError(`capture ${c.id}: selector mask ${m} is not in gate.approvedMasks (finding 14)`); }
+/** A gating list declares a complete inventory; for Storybook it is checked against the served index.json, so a sample, a
+ * subset or a build with other stories never gates (finding 14). */
+function checkInventory(list, side) {
+  const inv = list.meta.inventory;
+  if (!inv || inv.complete !== true) return { ok: false, problem: 'the capture list does not declare a complete inventory (inventory.complete: true): a sample or a subset never gates' };
+  if (inv.kind === 'storybook-index') {
+    const root = side.staticDir ?? side.servedRoot; const f = resolveStatic(root, '/index.json');
+    if (f.status !== 200) return { ok: false, problem: 'inventory kind storybook-index, but the served build has no index.json' };
+    const raw = fs.readFileSync(f.file); const idx = JSON.parse(raw.toString('utf8'));
+    const stories = new Set(Object.values(idx.entries ?? idx.stories ?? {}).filter((e) => (e.type ?? 'story') === 'story').map((e) => e.id));
+    const listed = new Set(list.captures.map((c) => c.story).filter(Boolean));
+    const d = inventoryDelta([...stories], [...listed]);
+    const setups = inv.setups ?? null; const pairs = new Set(list.captures.map((c) => `${c.story}@@${c.setup}`));
+    const pairProblems = setups ? [...stories].flatMap((s) => setups.filter((u) => !pairs.has(`${s}@@${u}`)).map((u) => `${s}@${u}`)) : [];
+    const ok = !d.missing.length && !d.extra.length && !pairProblems.length && (!setups || list.captures.length === stories.size * setups.length);
+    return { ok, indexSha256: sha256(raw), stories: stories.size, missingFromList: d.missing.slice(0, 20), notInBuild: d.extra.slice(0, 20), missingPairs: pairProblems.slice(0, 20),
+      problem: ok ? null : `the list's stories are not the build's: ${d.missing.length} in the build only, ${d.extra.length} in the list only, ${pairProblems.length} story × setup pairs missing` };
+  }
+  if (inv.kind === 'declared') return { ok: true, declared: true, count: list.captures.length };
+  return { ok: false, problem: `unknown inventory kind ${inv.kind}` };
 }
 
 // ───────────────────────────── capture command ─────────────────────────────
@@ -877,15 +1181,20 @@ async function captureCmd() {
   if (role === 'candidate' && !!args['--control-static-dir'] === !!args['--control-base-url']) throw new UsageError('a candidate run needs exactly one of --control-static-dir and --control-base-url');
   if (args['--control-base-url'] && !args['--control-served-root']) throw new UsageError('--control-base-url needs --control-served-root');
   if (args['--remeasure'] && role !== 'control') throw new UsageError('--remeasure is for control runs (candidate runs always re-measure their flagged ids)');
+  const gate = role !== 'diagnostic';
+  if (gate && !args['--build-receipt']) throw new UsageError(`a ${role} run needs --build-receipt (made by \`receipt\` right after the build; finding 13)`);
   const workers = intArg('--workers', 1, 1, 16);
   const profile = resolveProfile();
+  if (gate && profile.name !== 'gate') throw new UsageError('control and candidate runs use the gate profile; use --role diagnostic for other profiles');
   const list = loadList(args['--list']);
   let ids = list.captures.map((c) => c.id); let part = null;
   if (args['--filter']) { let re; try { re = new RegExp(args['--filter']); } catch (e) { throw new UsageError(`--filter: ${e.message}`); } ids = ids.filter((id) => re.test(id)); if (!ids.length) throw new UsageError(`--filter ${args['--filter']} selects no capture (finding 3)`); part = { name: args['--part'], filter: args['--filter'], ids }; }
-  const inputs = [args['--list'], args['--static-dir'], args['--served-root'], args['--probe'], args['--against'], args['--lists'], args['--control-static-dir'], args['--control-served-root'], args['--build-id-file']];
-  const out = freshOut(args['--out'], inputs);
+  if (gate) checkMasks(list);
+  const receipt = args['--build-receipt'] ? loadReceipt(args['--build-receipt']) : null;
+  const inputs = [args['--list'], args['--static-dir'], args['--served-root'], args['--probe'], args['--against'], args['--lists'], args['--control-static-dir'], args['--control-served-root'], args['--build-receipt']];
   const probeOptions = probeOptionsFromArgs();
-  const probe = await loadProbe(args['--probe'], probeOptions, list);
+  const probe = await loadProbe(args['--probe'], probeOptions, list, { gate });
+  const out = freshOut(args['--out'], inputs);
   const pw = loadPlaywright();
   const browser = makeBrowser(pw, profile.browserArgs); await browser.start();
   let side = null, controlSide = null; let failed = false;
@@ -894,110 +1203,117 @@ async function captureCmd() {
     const build = await servedBuild(side);
     if (!buildOk(build)) throw new UsageError(`the server does not serve --served-root: ${JSON.stringify(build.served)}`);
     if (args['--expect-build'] && build.treeDigest !== args['--expect-build']) throw new UsageError(`served build ${build.treeDigest} is not --expect-build ${args['--expect-build']}`);
-    const manifest = runManifest({ role, list, part, probe, probeOptions, profile, pw, browserVersion: browser.version(), build, side, passes });
+    if (receipt) { const p = receiptHolds(receipt, side.staticDir ?? side.servedRoot, build.treeDigest); if (p.length) throw new EvidenceError(`the build receipt does not hold: ${p.join('; ')}`); }
+    const inventory = checkInventory(list, side);
+    if (gate && !inventory.ok) throw new EvidenceError(`inventory: ${inventory.problem}`);
+    const manifest = runManifest({ role, list, part, probe, probeOptions, profile, pw, browserVersion: browser.version(), build, side, passes, receipt, inventory });
     writeJson(path.join(out, 'run.json'), manifest); const runDigest = sha256(fs.readFileSync(path.join(out, 'run.json')));
-    for (let p = 1; p <= passes; p++) await runAttempt(browser, side, out, runDigest, { pass: p, attempt: 0, workers, ids, kind: 'screen', label: `pass ${p}` });
+    for (let p = 1; p <= passes; p++) await runAttempt(browser, side, out, runDigest, { pass: p, attempt: 0, workers, ids, kind: 'screen', label: `pass ${p}`, receipt });
     if (role === 'control') {
       const R = loadRun(out); const flagged = controlFlags(R);
       writeScreen(out, { runDigest: R.digest, side: 'control-pair', total: R.selected.length, flagged });
       const isVoid = screenVoid(flagged.length, R.run.list.total);
       console.log(`\nscreen (${workers} worker(s), control pair): ${flagged.length} of ${R.selected.length} flagged${isVoid ? ` — VOID (flagged × 20 > ${R.run.list.total}, the list's total): capture the run again` : ''}`);
       if (isVoid) failed = true;
-      else if (args['--remeasure']) await remeasureControl(browser, side, R, flagged);
+      else if (args['--remeasure']) await remeasureControl(browser, side, R, flagged, receipt);
     }
     if (role === 'candidate') {
       const C = loadRun(args['--against']); if (C.run.role !== 'control') throw new EvidenceError('--against is not a control run');
       const L = loadLists(args['--lists'], C);
-      sameRecipe(C, loadRun(out), { allowPart: true });
-      const K = loadRun(out); const ctlFinal = controlFinal(C);
-      const flagged = [];
-      for (const id of K.selected) { const d = rawDiff(C.root, ctlFinal.get(id), K.root, K.attempts[1][0].byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
+      const K = loadRun(out); sameRecipe(C, K);
+      const flagged = candidateFlags(C, K);
       writeScreen(out, { runDigest: K.digest, side: 'candidate', controlRunDigest: C.digest, listsDigest: L.digest, total: K.selected.length, flagged });
+      const screenSha = sha256(fs.readFileSync(path.join(out, 'screen.json')));
       const isVoid = screenVoid(flagged.length, K.run.list.total);
       console.log(`\nscreen (${workers} worker(s), candidate against the control): ${flagged.length} of ${K.selected.length} flagged${isVoid ? ` — VOID (flagged × 20 > ${K.run.list.total}, the list's total): capture the run again` : ''}`);
       if (isVoid) failed = true;
       else if (flagged.length) {
-        // the control is re-measured with ITS OWN recipe (list, probe, options from its run.json), on its own served build,
-        // into a run of its own bound to the control's digest and exactly the flagged ids (finding 1, 4)
-        const cList = loadList(C.run.list.path); const cProbe = await loadProbe(C.run.probe.path, C.run.probe.options, cList);
-        if (cProbe.probeSha !== C.run.probe.sha256) throw new EvidenceError('the control probe file changed since the control run: capture the control again');
-        controlSide = await openSide({ list: cList, probe: cProbe, probeOptions: C.run.probe.options, profile: C.run.profile, staticDir: args['--control-static-dir'], baseUrl: args['--control-base-url'], servedRoot: args['--control-served-root'], approvedOrigins: [], outDir: out });
+        // the control is re-measured with ITS OWN recipe (list, probe, inputs, options, approved origins from its run.json),
+        // on its own receipted build, into a run of its own bound to the control, THIS candidate run and its screen (finding 2, 4)
+        const cList = loadList(C.run.list.path); const cProbe = await loadProbe(C.run.probe.path, C.run.probe.options, cList, { gate: true });
+        if (cProbe.probeSha !== C.run.probe.sha256 || stableJson(cProbe.inputs) !== stableJson(C.run.probe.inputs)) throw new EvidenceError('the control probe or one of its declared inputs changed since the control run: capture the control again');
+        if (!args['--control-receipt'] && C.run.build.receipt) throw new UsageError('a candidate run that re-measures the control needs --control-receipt (the control\'s build receipt)');
+        const cReceipt = args['--control-receipt'] ? loadReceipt(args['--control-receipt']) : null;
+        if (cReceipt && cReceipt.digest !== C.run.build.receiptDigest) throw new EvidenceError('--control-receipt is not the control run\'s receipt');
+        controlSide = await openSide({ list: cList, probe: cProbe, probeOptions: C.run.probe.options, profile: C.run.profile, staticDir: args['--control-static-dir'], baseUrl: args['--control-base-url'], servedRoot: args['--control-served-root'], approvedOrigins: C.run.approvedOrigins ?? [], outDir: out });
         const cBuild = await servedBuild(controlSide);
         if (!buildOk(cBuild) || cBuild.treeDigest !== C.run.build.treeDigest) throw new EvidenceError(`the served control build ${cBuild.treeDigest} is not the control run's ${C.run.build.treeDigest}`);
         const remRoot = path.join(out, 'control-remeasure'); fs.mkdirSync(remRoot);
-        writeJson(path.join(remRoot, 'run.json'), { ...C.run, kind: 'run', runId: randomUUID(), created: new Date().toISOString(), remeasureOf: C.digest, flagged: flagged.map((f) => f.id), passes: 1, part: { name: 'control-remeasure', filter: null, ids: flagged.map((f) => f.id) } });
+        writeJson(path.join(remRoot, 'run.json'), { ...C.run, kind: 'run', runId: randomUUID(), created: new Date().toISOString(), remeasureOf: C.digest, forCandidate: { runDigest: K.digest, screenSha256: screenSha }, flagged: flagged.map((f) => f.id), passes: 1, part: { name: 'control-remeasure', filter: null, ids: flagged.map((f) => f.id) } });
         const remDigest = sha256(fs.readFileSync(path.join(remRoot, 'run.json')));
         for (let k = 1; k <= ATTEMPTS; k++) {
-          await runAttempt(browser, side, out, runDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure candidate ${k}/${ATTEMPTS}` });
-          await runAttempt(browser, controlSide, remRoot, remDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure control ${k}/${ATTEMPTS}` });
+          await runAttempt(browser, side, out, runDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure candidate ${k}/${ATTEMPTS}`, receipt });
+          await runAttempt(browser, controlSide, remRoot, remDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure control ${k}/${ATTEMPTS}`, receipt: cReceipt });
         }
       }
     }
   } finally {
-    if (side) await closeSide(side); if (controlSide) await closeSide(controlSide);
+    const t1 = side ? await closeSide(side) : true; const t2 = controlSide ? await closeSide(controlSide) : true;
     await browser.close();
+    if (!t1 || !t2) { try { writeJson(path.join(out, 'teardown-failed.json'), { at: new Date().toISOString(), side: t1, control: t2 }); } catch { /* reported below */ } console.error('pixel-sweep: probe teardown failed: the run is not published (teardown-failed.json)'); failed = true; }
   }
   console.log(`run → ${out}`);
   return failed ? 1 : 0;
 }
 
 /** Control pair re-measurement: ATTEMPTS 1-worker attempts of every flagged id on both passes. */
-async function remeasureControl(browser, side, R, flagged) {
+async function remeasureControl(browser, side, R, flagged, receipt) {
   const ids = flagged.map((f) => f.id); if (!ids.length) return;
-  for (let k = 1; k <= ATTEMPTS; k++) for (const p of [1, 2]) await runAttempt(browser, side, R.root, R.digest, { pass: p, attempt: k, workers: 1, ids, kind: 'remeasure', label: `re-measure pass ${p} ${k}/${ATTEMPTS}` });
+  for (let k = 1; k <= ATTEMPTS; k++) for (const p of [1, 2]) await runAttempt(browser, side, R.root, R.digest, { pass: p, attempt: k, workers: 1, ids, kind: 'remeasure', label: `re-measure pass ${p} ${k}/${ATTEMPTS}`, receipt });
 }
 async function remeasureCmd() {
   need('--run');
   if (!!args['--static-dir'] === !!args['--base-url']) throw new UsageError('give exactly one of --static-dir and --base-url');
   const R = loadRun(args['--run']); if (R.run.role !== 'control') throw new UsageError('remeasure takes a control run');
   if (R.run.tool.sha256 !== TOOL_SHA) throw new EvidenceError('the tool changed since this run: capture the part again (nothing is refreshed selectively)');
-  const s = loadScreen(R);
+  const s = loadScreen(R, () => controlFlags(R));
   if (R.attempts[1].length > 1 || R.attempts[2].length > 1) throw new EvidenceError('this run was re-measured already');
-  const list = loadList(R.run.list.path); const probe = await loadProbe(R.run.probe.path, R.run.probe.options, list);
-  if (probe.probeSha !== R.run.probe.sha256) throw new EvidenceError('the probe changed since this run: capture the part again');
+  const receipt = R.run.build.receipt ? loadReceipt(args['--build-receipt'] ?? '') : null;
+  if (receipt && receipt.digest !== R.run.build.receiptDigest) throw new EvidenceError('--build-receipt is not the run\'s receipt');
+  const list = loadList(R.run.list.path); const probe = await loadProbe(R.run.probe.path, R.run.probe.options, list, { gate: R.run.role !== 'diagnostic' });
+  if (probe.probeSha !== R.run.probe.sha256 || stableJson(probe.inputs) !== stableJson(R.run.probe.inputs)) throw new EvidenceError('the probe or one of its declared inputs changed since this run: capture the part again');
   const pw = loadPlaywright(); if (pw.version !== R.run.playwright.version) throw new EvidenceError(`Playwright ${pw.version} is not the run's ${R.run.playwright.version}`);
   const browser = makeBrowser(pw, R.run.profile.browserArgs); await browser.start();
-  let side;
+  let side; let ok = true;
   try {
     if (browser.version() !== R.run.browser.version) throw new EvidenceError(`browser ${browser.version()} is not the run's ${R.run.browser.version}`);
-    side = await openSide({ list, probe, probeOptions: R.run.probe.options, profile: R.run.profile, staticDir: args['--static-dir'], baseUrl: args['--base-url'], servedRoot: args['--served-root'], outDir: R.root });
+    side = await openSide({ list, probe, probeOptions: R.run.probe.options, profile: R.run.profile, staticDir: args['--static-dir'], baseUrl: args['--base-url'], servedRoot: args['--served-root'], approvedOrigins: R.run.approvedOrigins ?? [], outDir: R.root });
     const b = await servedBuild(side); if (!buildOk(b) || b.treeDigest !== R.run.build.treeDigest) throw new EvidenceError('the served build is not the run\'s');
-    await remeasureControl(browser, side, R, s.flagged);
-  } finally { if (side) await closeSide(side); await browser.close(); }
+    await remeasureControl(browser, side, R, s.flagged, receipt);
+  } finally { if (side) ok = await closeSide(side); await browser.close(); }
+  if (!ok) { writeJson(path.join(R.root, 'teardown-failed.json'), { at: new Date().toISOString() }); console.error('pixel-sweep: probe teardown failed: the run is not published'); return 1; }
   console.log(`re-measured ${s.flagged.length} flagged id(s) × ${ATTEMPTS} attempts × 2 passes → ${R.root}`);
   return 0;
 }
 
 // ───────────────────────────── final records ─────────────────────────────
-/** Control verdict per id from immutable attempts: stable, load-sensitive (three equal 1-worker attempts on both passes),
- * or unstable (with all images and records that were seen). Requires a completed, non-void screen (finding 6, 7). */
+/** Control verdict per id from immutable attempts, with the flags derived again: stable, load-sensitive (three equal
+ * 1-worker attempts on both passes, the attempts covering exactly the flagged ids), or unstable. */
+const VERDICTS = new WeakMap();
 export function controlVerdicts(R) {
-  const s = loadScreen(R); const flagged = new Map(s.flagged.map((f) => [f.id, f]));
+  if (VERDICTS.has(R)) return VERDICTS.get(R);
+  const s = loadScreen(R, () => controlFlags(R)); const flagged = new Map(s.flagged.map((f) => [f.id, f]));
+  const want = [...flagged.keys()];
+  for (const p of [1, 2]) for (let k = 1; k < R.attempts[p].length; k++) { const d = inventoryDelta(want, R.attempts[p][k].ids); if (d.missing.length || d.extra.length) throw new EvidenceError(`${R.root}: re-measurement pass ${p} attempt ${k} covers other ids than the flags (missing ${d.missing.slice(0, 3).join(', ')}, extra ${d.extra.slice(0, 3).join(', ')})`); }
   const out = new Map();
   for (const id of R.selected) {
     const a0 = R.attempts[1][0].byId.get(id), b0 = R.attempts[2][0].byId.get(id);
-    if (!flagged.has(id)) { out.set(id, { kind: 'stable', final: a0, records: [a0, b0] }); continue; }
-    const recs = [a0, b0]; const pairs = [];
+    if (!flagged.has(id)) { out.set(id, { kind: 'stable', final: a0, records: [a0, b0], authoritative: [a0, b0] }); continue; }
+    const ones = [];
     for (let k = 1; k <= ATTEMPTS; k++) {
       const a = R.attempts[1][k]?.byId.get(id), b = R.attempts[2][k]?.byId.get(id);
-      if (!a || !b) { out.set(id, { kind: 'not-remeasured', final: a0, records: recs }); break; }
-      recs.push(a, b); pairs.push(rawDiff(R.root, a, R.root, b).reasons);
+      if (!a || !b) { out.set(id, { kind: 'not-remeasured', final: a0, records: [a0, b0], authoritative: [] }); break; }
+      ones.push(a, b);
     }
     if (out.has(id)) continue;
-    const ones = recs.slice(2); const first = ones[0];
-    const allEqual = pairs.every((p) => p.length === 0) && ones.every((r) => rawDiff(R.root, first, R.root, r).reasons.length === 0);
-    out.set(id, { kind: allEqual ? 'load-sensitive' : 'unstable', final: first, records: recs, screen: flagged.get(id).reasons });
+    const first = ones[0];
+    const allEqual = ones.every((r) => rawDiff(R.root, first, R.root, r).reasons.length === 0);
+    out.set(id, { kind: allEqual ? 'load-sensitive' : 'unstable', final: first, records: [a0, b0, ...ones], authoritative: ones, screen: flagged.get(id).reasons });
   }
+  VERDICTS.set(R, out);
   return out;
 }
 function controlFinal(R) { return new Map([...controlVerdicts(R)].map(([id, v]) => [id, v.final])); }
-/** Both sides captured with the same recipe (tool, probe, list, profile, browser, Playwright) — finding 9. */
-function sameRecipe(A, B, { allowPart = false } = {}) {
-  const pick = (r) => ({ tool: r.run.tool.sha256, probe: r.run.probe.sha256, hooks: r.run.probe.hooks, list: r.run.list.sha256, profile: r.run.profile, browser: r.run.browser, playwright: r.run.playwright.version });
-  const pa = pick(A), pb = pick(B);
-  for (const k of Object.keys(pa)) if (stableJson(pa[k]) !== stableJson(pb[k])) throw new EvidenceError(`the two runs differ in ${k}: ${JSON.stringify(pa[k])?.slice(0, 80)} vs ${JSON.stringify(pb[k])?.slice(0, 80)}`);
-  if (!allowPart && stableJson(A.run.part) !== stableJson(B.run.part)) throw new EvidenceError('the two runs select different parts');
-}
 
 // ───────────────────────────── merge (control parts) ─────────────────────────────
 async function mergeCmd() {
@@ -1014,17 +1330,18 @@ export function mergeRuns(parts, list, outDir, inputs) {
   for (const p of parts) {
     if (p.run.role !== 'control') problems.push(`${p.root}: role ${p.run.role} (only control parts are merged)`);
     if (p.run.list.sha256 !== list.sha) problems.push(`${p.root}: captured from another list`);
-    try { sameRecipe(parts[0], p, { allowPart: true }); } catch (e) { problems.push(`${p.root}: ${e.message}`); }
-    if (p.run.build.treeDigest !== parts[0].run.build.treeDigest) problems.push(`${p.root}: another build`);
-    if (stableJson(p.run.served) !== stableJson(parts[0].run.served)) problems.push(`${p.root}: served from another place`);
+    try { samePartRecipe(parts[0], p); } catch (e) { problems.push(`${p.root}: ${e.message}`); }
+    if (stableJson(p.run.inventory) !== stableJson(parts[0].run.inventory)) problems.push(`${p.root}: another inventory check`);
     try { const v = controlVerdicts(p); for (const [id, x] of v) if (x.kind === 'not-remeasured') problems.push(`${p.root}: ${id} flagged but not re-measured`); } catch (e) { problems.push(e.message); }
   }
   const seen = new Map(); for (const p of parts) for (const id of p.selected) { if (seen.has(id)) problems.push(`${id} in two parts`); seen.set(id, p); }
   const inv = inventoryDelta(list.captures.map((c) => c.id), [...seen.keys()]);
   if (inv.missing.length) problems.push(`${inv.missing.length} id(s) of the list in no part: ${inv.missing.slice(0, 5).join(', ')}`);
   if (inv.extra.length) problems.push(`${inv.extra.length} id(s) not in the list: ${inv.extra.slice(0, 5).join(', ')}`);
-  for (const p of parts) for (const pass of [1, 2]) for (const a of p.attempts[pass]) for (const r of a.records) if (r.file) { try { pngOfRec(p.root, r); } catch (e) { problems.push(e.message); } }
   if (problems.length) throw new EvidenceError(`merge refused:\n  ${problems.slice(0, 20).join('\n  ')}`);
+  const screens = parts.map((p) => loadScreen(p, () => controlFlags(p)));
+  const flaggedSum = screens.reduce((t, x) => t + x.flagged.length, 0);
+  if (screenVoid(flaggedSum, list.captures.length)) throw new EvidenceError(`merge refused: the parts flag ${flaggedSum} captures together (× 20 > ${list.captures.length}): the sweep's screen is void`);
   const out = freshOut(outDir, inputs);
   const base = parts[0].run;
   writeJson(path.join(out, 'run.json'), { ...base, runId: randomUUID(), created: new Date().toISOString(), part: null, mergedFrom: parts.map((p) => ({ runDigest: p.digest, part: p.run.part?.name, ids: p.selected.length })) });
@@ -1036,27 +1353,23 @@ export function mergeRuns(parts, list, outDir, inputs) {
     const records = []; const ids = [];
     for (const p of contributing) { const a = p.attempts[pass][k]; for (const r of a.records) {
       const nr = { ...r };
+      // loadRun verified every image and panel of the part; they are copied (never linked) and re-pointed
       if (r.file) { const name = path.basename(r.file); fs.copyFileSync(inRun(p.root, r.file), path.join(dir, 'png', name), fs.constants.COPYFILE_EXCL); nr.file = `${dirRel}/png/${name}`; }
-      if (r.settle?.lastChange?.panel) { const name = path.basename(r.settle.lastChange.panel); const src = inRun(p.root, r.settle.lastChange.panel); if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(dir, 'png', name), fs.constants.COPYFILE_EXCL); nr.settle = { ...r.settle, lastChange: { ...r.settle.lastChange, panel: `${dirRel}/png/${name}` } }; } }
+      if (r.settle?.lastChange?.panel) { const name = path.basename(r.settle.lastChange.panel); fs.copyFileSync(inRun(p.root, r.settle.lastChange.panel), path.join(dir, 'png', name), fs.constants.COPYFILE_EXCL); nr.settle = { ...r.settle, lastChange: { ...r.settle.lastChange, panel: `${dirRel}/png/${name}` } }; }
       records.push(nr); ids.push(r.id);
     } }
     const a0 = contributing[0].attempts[pass][k];
     writeJson(path.join(dir, 'attempt.json'), { schema: SCHEMA, kind: 'attempt', runDigest: digest, pass, attempt: k, workers: a0.workers, attemptKind: a0.attemptKind, ids, tool: { sha256: base.tool.sha256 },
-      buildBefore: a0.buildBefore, buildAfter: a0.buildAfter, started: contributing.map((p) => p.attempts[pass][k].started).sort()[0], finished: contributing.map((p) => p.attempts[pass][k].finished).sort().at(-1),
-      wallMs: contributing.reduce((s, p) => s + p.attempts[pass][k].wallMs, 0), mergedFrom: contributing.map((p) => ({ runDigest: p.digest, wallMs: p.attempts[pass][k].wallMs })), records });
+      buildBefore: a0.buildBefore, buildAfter: a0.buildAfter, receiptDigest: a0.receiptDigest ?? null, started: contributing.map((p) => p.attempts[pass][k].started).sort()[0], finished: contributing.map((p) => p.attempts[pass][k].finished).sort().at(-1),
+      wallMs: contributing.reduce((s, p) => s + p.attempts[pass][k].wallMs, 0), mergedFrom: contributing.map((p) => ({ runDigest: p.digest, attemptDigest: p.attempts[pass][k].digest, wallMs: p.attempts[pass][k].wallMs })), records });
   }
-  const screens = parts.map((p) => loadScreen(p));
-  const flaggedSum = screens.reduce((t, x) => t + x.flagged.length, 0);
-  if (screenVoid(flaggedSum, list.captures.length)) throw new EvidenceError(`merge refused: the parts flag ${flaggedSum} captures together (× 20 > ${list.captures.length}): the sweep's screen is void`);
   writeScreen(out, { runDigest: digest, side: 'control-pair', total: list.captures.length, flagged: screens.flatMap((s) => s.flagged), parts: screens.map((s, i) => ({ runDigest: parts[i].digest, total: s.total, flagged: s.flagged.length })) });
-  // the merged screen is checked per part (each part's own 5 % rule held above); the merged total is recorded too
+  loadRun(out); // the merged run must read back with every check
   return { out, total: list.captures.length };
 }
 
 // ───────────────────────────── verify (for consumers) ─────────────────────────────
-/** Does this run (a merged control or one part) cover exactly this list, capture by capture? Every check of loadRun,
- * plus: the run's list file is this list (sha256), every selected id is captured in every pass, and every record's spec
- * digest equals sha256(stableJson(capture with defaults)) of this list. Prints missing/extra/changed ids; exit 0/1. */
+/** Does this run cover exactly its selection of this list, and is its screen complete and not void? (finding 4) */
 async function verifyCmd() {
   need('--run', '--list');
   const list = loadList(args['--list']); const R = loadRun(args['--run']);
@@ -1064,12 +1377,25 @@ async function verifyCmd() {
   if (R.run.list.sha256 !== list.sha) problems.push(`the run was captured from another list (run ${R.run.list.sha256.slice(0, 12)}, given ${list.sha.slice(0, 12)})`);
   const want = R.run.part ? R.run.part.ids : list.captures.map((c) => c.id);
   for (let p = 1; p <= R.run.passes; p++) {
-    const a0 = R.attempts[p][0]; const d = inventoryDelta(want, a0.ids);
+    const a0 = R.attempts[p][0]; if (!a0) { problems.push(`pass ${p}: no screen attempt`); continue; }
+    const d = inventoryDelta(want, a0.ids);
     if (d.missing.length) problems.push(`pass ${p}: missing ${d.missing.join(', ')}`);
     if (d.extra.length) problems.push(`pass ${p}: extra ${d.extra.join(', ')}`);
     for (const r of a0.records) if (list.specs[r.id] !== r.spec) problems.push(`pass ${p}: ${r.id} captured from another specification`);
   }
-  console.log(`verify: ${R.root}: ${R.run.role}${R.run.part ? ` part ${R.run.part.name}` : ''}, ${R.selected.length} of ${list.captures.length} ids, ${R.run.passes} pass(es): ${problems.length ? 'MISMATCH' : 'covers its selection exactly'}`);
+  try {
+    if (R.run.role === 'control') { const v = controlVerdicts(R); const nr = [...v].filter(([, x]) => x.kind === 'not-remeasured'); if (nr.length) problems.push(`${nr.length} flagged id(s) not re-measured`); }
+    else {
+      // a candidate's screen and, for its flags, the three one-worker attempts and the control re-measurement (finding 4)
+      const s = loadScreen(R); const want = s.flagged.map((f) => f.id);
+      if (want.length) {
+        for (let k = 1; k <= ATTEMPTS; k++) { const a = R.attempts[1][k]; const d = a ? inventoryDelta(want, a.ids) : { missing: want, extra: [] }; if (d.missing.length || d.extra.length) problems.push(`re-measurement attempt ${k} does not cover exactly the ${want.length} flagged id(s)`); }
+        const rem = loadRun(path.join(R.root, 'control-remeasure'));
+        if (rem.run.forCandidate?.runDigest !== R.digest || rem.run.forCandidate?.screenSha256 !== s.sha256) problems.push('the control re-measurement is not this run\'s');
+      } else if (R.attempts[1].length > 1) problems.push('re-measurement attempts without flags');
+    }
+  } catch (e) { problems.push(e.message); }
+  console.log(`verify: ${R.root}: ${R.run.role}${R.run.part ? ` part ${R.run.part.name}` : ''}, ${R.selected.length} of ${list.captures.length} ids, ${R.run.passes} pass(es): ${problems.length ? 'MISMATCH' : 'covers its selection exactly; screen complete and not void'}`);
   for (const p of problems.slice(0, 50)) console.log(`  ${p}`);
   return problems.length ? 1 : 0;
 }
@@ -1083,134 +1409,185 @@ async function blanksCmd() {
   const ids = {};
   for (const [id, x] of v) if (x.final.valid && x.final.uniform) ids[id] = { color: x.final.uniform.color, story: x.final.story, setup: x.final.setup, png: inRun(R.root, x.final.file) };
   writeJson(path.join(out, 'blank-proposal.json'), { schema: 'pixel-sweep-blanks/1', proposal: true, controlRunDigest: R.digest, count: Object.keys(ids).length, ids,
-    howTo: 'a person reviews every image; the ids that are intended blanks are copied to a file { schema, reviewed: { by, at }, ids: { id: { color } } } given to freeze and compare as --blank-control' });
+    howTo: 'a person reviews every image; the ids that are intended blanks are copied to a file { schema, reviewed: { by, at }, ids: { id: { color } } } given to freeze as --blank-control' });
   const rows = Object.entries(ids).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td style="background:rgba(${e.color.join(',')});width:40px"></td><td>rgba(${e.color.join(', ')})</td><td><a href="${esc(path.relative(out, e.png))}">png</a></td></tr>`).join('\n');
   writeFileAtomic(path.join(out, 'blank-proposal.html'), `<!doctype html><meta charset="utf-8"><title>Blank captures</title><style>body{font:14px system-ui;padding:16px}td{padding:3px 8px;border-top:1px solid #ddd}</style><h1>Single-colour captures of the control (${Object.keys(ids).length})</h1><p>Each is valid only if a person lists it in the reviewed --blank-control file.</p><table>${rows}</table>\n`);
   console.log(`blanks: ${Object.keys(ids).length} single-colour valid capture(s) → ${out}/blank-proposal.html`);
   return 0;
 }
+const blankContent = (b) => ({ schema: b.schema, reviewed: b.reviewed, ids: b.ids });
 export function loadBlanks(file) {
   if (!fs.existsSync(file)) throw new EvidenceError(`${file}: no such reviewed blank list`);
   const b = readJson(file);
-  if (b.schema !== 'pixel-sweep-blanks/1' || b.proposal || !b.reviewed?.by || !b.reviewed?.at || typeof b.ids !== 'object') throw new EvidenceError(`${file}: not a reviewed blank list (schema pixel-sweep-blanks/1 with reviewed.by and reviewed.at, not a proposal)`);
-  for (const [id, e] of Object.entries(b.ids)) if (!Array.isArray(e.color) || e.color.length !== 4) throw new EvidenceError(`${file}: ${id} without a colour`);
-  return { ...b, digest: sha256(fs.readFileSync(file)) };
+  if (b.schema !== 'pixel-sweep-blanks/1' || b.proposal || !b.reviewed?.by || !b.reviewed?.at || typeof b.ids !== 'object' || b.ids === null) throw new EvidenceError(`${file}: not a reviewed blank list (schema pixel-sweep-blanks/1 with reviewed.by and reviewed.at, not a proposal)`);
+  for (const [id, e] of Object.entries(b.ids)) if (!Array.isArray(e.color) || e.color.length !== 4 || !e.color.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)) throw new EvidenceError(`${file}: ${id} without a valid colour`);
+  return { ...blankContent(b), digest: digestOf(blankContent(b)) };
 }
 const blankApproved = (blanks, r) => !!r.uniform && !!blanks.ids[r.id] && stableJson(blanks.ids[r.id].color) === stableJson(r.uniform.color);
 
-// ───────────────────────────── freeze (findings 2, 10, 11, 12) ─────────────────────────────
+// ───────────────────────────── freeze (findings 2, 3, 10, 11, 12, 16, 17) ─────────────────────────────
 async function freezeCmd() {
   need('--run', '--out', '--blank-control');
+  if (!!args['--previous-lists'] === !!args['--first-approval']) throw new UsageError('freeze needs exactly one of --previous-lists <the last approved lists> and --first-approval (finding 16)');
   const R = loadRun(args['--run']); const blanks = loadBlanks(args['--blank-control']);
   const prev = args['--previous-lists'] ? loadListsFile(args['--previous-lists']) : null;
   const res = freezeLists(R, blanks, prev);
   if (!res.ok) { console.log(`freeze REFUSED (nothing written):\n  ${res.problems.slice(0, 40).join('\n  ')}${res.problems.length > 40 ? `\n  … ${res.problems.length - 40} more` : ''}`); return 1; }
   const out = freshOut(args['--out'], [args['--run'], args['--blank-control'], args['--previous-lists']]);
-  writeLists(out, res, R, blanks);
+  writeLists(out, res, R, blanks, { firstApproval: !prev, previous: prev ? prev.digest : null });
   console.log(`freeze: ${res.counts.excluded} exclusion(s) (masked area ${res.counts.maskedArea} px), ${res.counts.identityExempted} identity exemption(s), ${res.counts.invalidFrozen} frozen invalid, ${res.counts.blanks} reviewed blank(s), ${res.counts.loadSensitive} load-sensitive → ${out}`);
   return 0;
 }
+const IMAGELESS = new Set(['page-blocked']);
+/** The frozen lists of a control run, derived only from its verified attempts. Run again at every compare (finding 4, 16). */
 export function freezeLists(R, blanks, prev = null) {
   const problems = []; const exclusions = {}; const identity = {}; const invalid = {}; let loadSensitive = 0;
   if (R.run.role !== 'control') problems.push(`role ${R.run.role}: only a control run is frozen`);
   if (R.run.passes !== 2) problems.push('a freeze needs two passes');
-  if (R.attempts[1][0]?.started === R.attempts[2][0]?.started || R.attempts[1][0]?.dir === R.attempts[2][0]?.dir) problems.push('the two passes are not distinct');
+  if (R.attempts[1]?.[0]?.started === R.attempts[2]?.[0]?.started || R.attempts[1]?.[0]?.dir === R.attempts[2]?.[0]?.dir) problems.push('the two passes are not distinct');
   const full = R.list.captures.map((c) => c.id); const inv = inventoryDelta(full, R.selected);
   if (inv.missing.length) problems.push(`the run covers a part only (${inv.missing.length} id(s) of the list missing): merge the parts first`);
+  if (!R.run.build.receipt) problems.push('the control run has no build receipt');
   let verdicts = new Map(); try { verdicts = controlVerdicts(R); } catch (e) { problems.push(e.message); }
   for (const [id, v] of verdicts) {
     if (v.kind === 'not-remeasured') { problems.push(`${id}: flagged by the screen but not re-measured`); continue; }
     if (v.kind === 'load-sensitive') loadSensitive++;
-    const recs = v.kind === 'stable' ? v.records : v.records;
+    // the authoritative records: both passes when the screen agreed, the one-worker attempts when it flagged (finding 16)
+    const recs = v.authoritative;
     const allInvalid = recs.every((r) => !r.valid), anyInvalid = recs.some((r) => !r.valid);
     if (anyInvalid && !allInvalid) { problems.push(`${id}: invalid in some control captures only (${recs.map((r) => (r.valid ? 'valid' : reasonClass(r.problems))).join(', ')})`); continue; }
     if (allInvalid) {
       const cls = new Set(recs.map((r) => reasonClass(r.problems))), sig = new Set(recs.map((r) => stableJson(signatureOf(r.problems))));
       if (cls.size !== 1 || sig.size !== 1) { problems.push(`${id}: invalid with different classes or failure signatures across the control captures`); continue; }
       const c = [...cls][0]; if (!freezable(c)) { problems.push(`${id}: invalid for a tool reason (${recs[0].problems.map((p) => p.text).join(' | ')}): fix it, never freeze`); continue; }
-      const ids = new Set(recs.map((r) => stableJson(r.identity ?? null))), imgs = new Set(recs.map((r) => r.sha256 ?? null));
-      const imageClass = !c.split('+').some((x) => x === 'never-settles' || x === 'page-blocked');
-      invalid[id] = { story: v.final.story, setup: v.final.setup, class: c, signature: signatureOf(v.final.problems), reason: v.final.problems.map((p) => p.text).join(' | '),
-        identity: ids.size === 1 ? v.final.identity ?? null : null, imageSha256: imageClass && imgs.size === 1 ? v.final.sha256 ?? null : null,
-        png: v.final.file ? inRun(R.root, v.final.file) : null, lastChange: v.final.settle?.lastChange ? { ...v.final.settle.lastChange, panel: v.final.settle.lastChange.panel ? inRun(R.root, v.final.settle.lastChange.panel) : null } : null };
-      if (ids.size !== 1) problems.push(`${id}: frozen invalid, but its readable identity differs between the control captures`);
-      if (imageClass && imgs.size !== 1) problems.push(`${id}: frozen invalid (${c}), but its image differs between the control captures`);
-      continue;
+      const idents = new Set(recs.map((r) => stableJson(comparedIdentity(r))));
+      if (idents.size !== 1) { problems.push(`${id}: frozen invalid, but its identity (identity, requests, page errors) differs between the control captures`); continue; }
+      const entry = { story: v.final.story, setup: v.final.setup, class: c, signature: signatureOf(v.final.problems), reason: v.final.problems.map((p) => p.text).join(' | '), identity: comparedIdentity(v.final), image: null };
+      if (c.split('+').some((x) => IMAGELESS.has(x))) {
+        if (recs.some((r) => r.file)) { problems.push(`${id}: ${c} with an image in some control captures`); continue; }
+      } else {
+        if (recs.some((r) => !r.file)) { problems.push(`${id}: frozen invalid (${c}) without an image in every control capture`); continue; }
+        const imgs = recs.map((r) => decodePng(pngOfRec(R.root, r)));
+        if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { problems.push(`${id}: frozen invalid, image size changes between control captures`); continue; }
+        if (c.split('+').includes('never-settles')) {
+          // a page that never settles is compared outside the pixels that changed between the control captures
+          const m = new Uint8Array(imgs[0].width * imgs[0].height); let n = 0;
+          for (const im of imgs.slice(1)) { const d = diffMask(imgs[0], im); for (let p = 0; p < m.length; p++) if (d.mask[p] && !m[p]) { m[p] = 1; n++; } }
+          entry.image = { sha256: v.final.sha256, width: imgs[0].width, height: imgs[0].height, movingArea: n, movingRuns: maskToRuns(m, imgs[0].width) };
+        } else {
+          if (new Set(recs.map((r) => r.sha256)).size !== 1) { problems.push(`${id}: frozen invalid (${c}), but its image differs between the control captures`); continue; }
+          entry.image = { sha256: v.final.sha256, width: imgs[0].width, height: imgs[0].height, movingArea: 0, movingRuns: [] };
+        }
+      }
+      entry.png = v.final.file ? inRun(R.root, v.final.file) : null;
+      entry.lastChange = v.final.settle?.lastChange ? { ...v.final.settle.lastChange, panel: v.final.settle.lastChange.panel ? inRun(R.root, v.final.settle.lastChange.panel) : null } : null;
+      invalid[id] = entry; continue;
     }
     for (const r of recs) if (r.uniform && !blankApproved(blanks, r)) { problems.push(`${id}: single-colour image rgba(${r.uniform.color.join(',')}) not in the reviewed blank list`); break; }
     if (v.kind === 'stable' || v.kind === 'load-sensitive') continue;
-    // unstable: exact mask over every control image of this id; size instability can never be frozen
+    // unstable: the exact set of pixels that differed between the one-worker control captures (no screen outliers)
     const imgs = recs.map((r) => decodePng(pngOfRec(R.root, r)));
     if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { problems.push(`${id}: the control image size changes between captures: cannot be frozen`); continue; }
     const m = new Uint8Array(imgs[0].width * imgs[0].height); let n = 0;
     for (const im of imgs.slice(1)) { const d = diffMask(imgs[0], im); for (let p = 0; p < m.length; p++) if (d.mask[p] && !m[p]) { m[p] = 1; n++; } }
     if (n) exclusions[id] = { story: v.final.story, setup: v.final.setup, width: imgs[0].width, height: imgs[0].height, area: n, runs: maskToRuns(m, imgs[0].width) };
-    const keys = {}; const fl = recs.map(comparedIdentity); const all = [...new Set(fl.flatMap((f) => Object.keys(f)))];
-    for (const k of all) {
-      const vals = new Set(fl.map((f) => f[k] ?? 'undefined')); if (vals.size === 1) continue;
-      if (!EXEMPTABLE_KEYS.has(k)) { problems.push(`${id}: required identity key ${k} differs between the control captures: cannot be frozen`); continue; }
-      const parsed = [...vals].map((x) => (x === 'undefined' ? undefined : JSON.parse(x)));
-      keys[k] = parsed.every((x) => Array.isArray(x)) ? { kind: 'members', values: [...new Set(parsed.flat().map((x) => stableJson(x)))].sort().map((x) => JSON.parse(x)) } : { kind: 'values', values: parsed };
+    // identity: the exempted keys that vary, as whole tuples of the values observed together in one capture (finding 3)
+    const fl = recs.map(comparedIdentity); const all = [...new Set(fl.flatMap((f) => Object.keys(f)))];
+    const varying = all.filter((k) => new Set(fl.map((f) => f[k] ?? 'undefined')).size > 1);
+    const bad = varying.filter((k) => !EXEMPTABLE_KEYS.has(k));
+    if (bad.length) { problems.push(`${id}: required identity key(s) ${bad.join(', ')} differ between the control captures: cannot be frozen`); continue; }
+    if (varying.length) {
+      for (const f of fl) for (const k of varying) { const val = f[k] === undefined ? undefined : JSON.parse(f[k]); if (Array.isArray(val) && new Set(val.map((x) => stableJson(x))).size !== val.length) problems.push(`${id}: ${k} has duplicate members in a control capture`); }
+      identity[id] = { keys: varying.sort(), tuples: [...new Set(fl.map((f) => stableJson(varying.map((k) => f[k] ?? null))))].sort().map((t) => JSON.parse(t)) };
     }
-    if (Object.keys(keys).length) identity[id] = keys;
   }
-  if (prev) {
-    for (const id of Object.keys(exclusions)) { const p = prev.exclusions.entries[id]; if (!p) problems.push(`shrink check: exclusion ${id} is new`); else if (exclusions[id].area > p.area) problems.push(`shrink check: exclusion ${id} grows from ${p.area} to ${exclusions[id].area} px`); else { const pm = runsToMask(p.runs, p.width, p.height), nm = runsToMask(exclusions[id].runs, exclusions[id].width, exclusions[id].height); for (let i = 0; i < nm.length; i++) if (nm[i] && !pm[i]) { problems.push(`shrink check: exclusion ${id} covers pixels the previous one did not`); break; } } }
-    for (const [id, keys] of Object.entries(identity)) for (const [k, e] of Object.entries(keys)) { const p = prev.exclusions.identity?.[id]?.[k]; if (!p) problems.push(`shrink check: identity exemption ${id} ${k} is new`); else for (const val of e.values) if (!p.values.some((x) => stableJson(x) === stableJson(val))) { problems.push(`shrink check: identity exemption ${id} ${k} adds ${JSON.stringify(val)?.slice(0, 60)}`); break; } }
-    for (const id of Object.keys(invalid)) if (!prev.invalid.entries[id]) problems.push(`shrink check: frozen invalid ${id} is new`);
-  }
+  if (prev) problems.push(...shrinkProblems({ exclusions, identity, invalid }, prev, blanks));
   const maskedArea = Object.values(exclusions).reduce((s, e) => s + e.area, 0);
   return { ok: problems.length === 0, problems, exclusions, identity, invalid, counts: { excluded: Object.keys(exclusions).length, maskedArea, identityExempted: Object.keys(identity).length, invalidFrozen: Object.keys(invalid).length, blanks: Object.keys(blanks.ids).length, loadSensitive } };
 }
-function writeLists(out, res, R, blanks) {
-  const binding = { controlRunDigest: R.digest, controlRoot: R.root, listSha256: R.list.sha, inventory: R.selected.length, blankControlDigest: blanks.digest, attempts: Object.fromEntries([1, 2].map((p) => [p, R.attempts[p].map((a) => sha256(fs.readFileSync(path.join(a.dir, 'attempt.json'))))])) };
+/** "The lists may only shrink", in image coordinates, values, reasons and blanks (finding 16). */
+function shrinkProblems(nw, prev, blanks) {
+  const p = [];
+  for (const [id, e] of Object.entries(nw.exclusions)) {
+    const o = prev.exclusions.entries[id]; if (!o) { p.push(`shrink check: exclusion ${id} is new`); continue; }
+    if (o.width !== e.width || o.height !== e.height) { p.push(`shrink check: exclusion ${id} changes image size ${o.width}x${o.height} → ${e.width}x${e.height}`); continue; }
+    const om = runsToMask(o.runs, o.width, o.height), nm = runsToMask(e.runs, e.width, e.height);
+    for (let i = 0; i < nm.length; i++) if (nm[i] && !om[i]) { p.push(`shrink check: exclusion ${id} covers pixel (${i % e.width}, ${(i / e.width) | 0}) the previous one did not`); break; }
+  }
+  for (const [id, e] of Object.entries(nw.identity)) {
+    const o = prev.exclusions.identity?.[id]; if (!o) { p.push(`shrink check: identity exemption ${id} is new`); continue; }
+    if (stableJson(o.keys) !== stableJson(e.keys)) { p.push(`shrink check: identity exemption ${id} changes its keys`); continue; }
+    for (const t of e.tuples) if (!o.tuples.some((x) => stableJson(x) === stableJson(t))) { p.push(`shrink check: identity exemption ${id} adds ${JSON.stringify(t).slice(0, 80)}`); break; }
+  }
+  for (const [id, e] of Object.entries(nw.invalid)) {
+    const o = prev.invalid.entries[id]; if (!o) { p.push(`shrink check: frozen invalid ${id} is new`); continue; }
+    for (const k of ['class', 'signature', 'identity', 'image']) if (stableJson(o[k]) !== stableJson(e[k])) { p.push(`shrink check: frozen invalid ${id} changes its ${k}`); break; }
+  }
+  for (const [id, e] of Object.entries(blanks.ids)) { const o = prev.blanks.ids[id]; if (!o || stableJson(o.color) !== stableJson(e.color)) p.push(`shrink check: reviewed blank ${id} is new or changed`); }
+  return p;
+}
+const LIST_FILES = ['exclusions.json', 'invalid-control.json', 'blank-control.json'];
+function listsBinding(R, blanks) { return { controlRunDigest: R.digest, controlRoot: R.root, listSha256: R.list.sha, inventory: R.selected.length, blankControlDigest: blanks.digest, attempts: Object.fromEntries([1, 2].map((p) => [p, R.attempts[p].map((a) => a.digest)])) }; }
+function writeLists(out, res, R, blanks, approval) {
+  const binding = listsBinding(R, blanks);
   const files = {
     'exclusions.json': { schema: SCHEMA, kind: 'exclusions', binding, counts: { excluded: res.counts.excluded, maskedArea: res.counts.maskedArea, identityExempted: res.counts.identityExempted }, entries: res.exclusions, identity: res.identity },
     'invalid-control.json': { schema: SCHEMA, kind: 'invalid-control', binding, count: res.counts.invalidFrozen, entries: res.invalid },
-    'blank-control.json': { ...blanks, digest: undefined },
+    'blank-control.json': blankContent(blanks),
   };
   const digests = {}; for (const [n, v] of Object.entries(files)) { writeJson(path.join(out, n), v); digests[n] = sha256(fs.readFileSync(path.join(out, n))); }
-  writeJson(path.join(out, 'lists.json'), { schema: SCHEMA, kind: 'lists', created: new Date().toISOString(), binding, files: digests, counts: res.counts });
+  writeJson(path.join(out, 'lists.json'), { schema: SCHEMA, kind: 'lists', created: new Date().toISOString(), binding, approval, files: digests, counts: res.counts });
   writeFileAtomic(path.join(out, 'review.html'), reviewHtml(res, R, out));
 }
 function loadListsFile(dir) {
   if (!fs.existsSync(path.join(dir, 'lists.json'))) throw new EvidenceError(`${dir}: no lists.json (not the output of a successful freeze)`);
   const root = fs.realpathSync(dir); const l = readJson(path.join(root, 'lists.json'));
   if (l.schema !== SCHEMA || l.kind !== 'lists') throw new EvidenceError(`${dir}: not a lists dir`);
-  for (const [n, d] of Object.entries(l.files)) if (sha256(fs.readFileSync(path.join(root, n))) !== d) throw new EvidenceError(`${dir}/${n} does not match lists.json (the files are a pair, frozen together)`);
+  // exactly the three named files, each with its digest (finding 16)
+  if (stableJson(Object.keys(l.files ?? {}).sort()) !== stableJson([...LIST_FILES].sort())) throw new EvidenceError(`${dir}: lists.json must name exactly ${LIST_FILES.join(', ')}`);
+  for (const n of LIST_FILES) if (sha256(fs.readFileSync(path.join(root, n))) !== l.files[n]) throw new EvidenceError(`${dir}/${n} does not match lists.json (the files are frozen together)`);
   const exclusions = readJson(path.join(root, 'exclusions.json')), invalid = readJson(path.join(root, 'invalid-control.json'));
   const blanks = loadBlanks(path.join(root, 'blank-control.json'));
   for (const f of [exclusions, invalid]) if (stableJson(f.binding) !== stableJson(l.binding)) throw new EvidenceError(`${dir}: file bindings disagree`);
+  if (blanks.digest !== l.binding.blankControlDigest) throw new EvidenceError(`${dir}: blank-control.json is not the reviewed list the freeze bound`);
   for (const e of Object.values(invalid.entries)) if (!freezable(e.class)) throw new EvidenceError(`${dir}: frozen class ${e.class} is not freezable`);
-  for (const [id, keys] of Object.entries(exclusions.identity ?? {})) for (const k of Object.keys(keys)) if (!EXEMPTABLE_KEYS.has(k)) throw new EvidenceError(`${dir}: identity key ${k} of ${id} can never be exempted`);
+  for (const [id, e] of Object.entries(exclusions.identity ?? {})) for (const k of e.keys ?? ['?']) if (!EXEMPTABLE_KEYS.has(k)) throw new EvidenceError(`${dir}: identity key ${k} of ${id} can never be exempted`);
   return { root, lists: l, exclusions, invalid, blanks, digest: sha256(fs.readFileSync(path.join(root, 'lists.json'))) };
 }
-/** Lists bound to exactly this control run (finding 2). */
+/** Lists bound to exactly this control run, its attempts unchanged, and equal to what a freeze of it gives NOW
+ * (finding 4, 16): any edit of the lists, of the control's attempts, images or flags is a refusal. */
 export function loadLists(dir, C) {
   const L = loadListsFile(dir);
   if (L.lists.binding.controlRunDigest !== C.digest) throw new EvidenceError(`${dir}: these lists were frozen from another control run`);
-  if (L.blanks.digest !== L.lists.binding.blankControlDigest) { /* the copy is re-serialised; its content is checked below */ }
+  if (stableJson(L.lists.binding) !== stableJson(listsBinding(C, L.blanks))) throw new EvidenceError(`${dir}: the control's attempts are not the ones the lists were frozen from`);
+  const again = freezeLists(C, L.blanks, null);
+  if (!again.ok) throw new EvidenceError(`${dir}: the control no longer freezes: ${again.problems.slice(0, 3).join('; ')}`);
+  for (const [k, a, b] of [['exclusions', again.exclusions, L.exclusions.entries], ['identity exemptions', again.identity, L.exclusions.identity], ['frozen invalid', stripPaths(again.invalid), stripPaths(L.invalid.entries)]]) if (stableJson(a) !== stableJson(b)) throw new EvidenceError(`${dir}: the ${k} are not what the control gives (edited lists or changed control)`);
   return L;
 }
+const stripPaths = (inv) => Object.fromEntries(Object.entries(inv ?? {}).map(([id, e]) => [id, { ...e, png: undefined, lastChange: undefined }]));
 
 // ───────────────────────────── compare (the gate) ─────────────────────────────
 async function compareCmd() {
   need('--control', '--lists', '--out'); if (!args['--candidate']?.length) throw new UsageError('compare needs --candidate (one run, or the parts of one candidate)');
   const C = loadRun(args['--control']); const L = loadLists(args['--lists'], C);
+  if (args['--expect-lists'] && L.digest !== args['--expect-lists']) throw new EvidenceError(`--lists ${L.digest} is not the approved --expect-lists ${args['--expect-lists']}`);
   const Ks = args['--candidate'].map((d) => loadRun(d));
   const out = freshOut(args['--out'], [args['--control'], args['--lists'], ...args['--candidate']]);
-  const report = compareRuns(C, L, Ks, { diagnostic: !!args['--diagnostic'], out });
+  const diagnostic = !!args['--diagnostic'];
+  const report = compareRuns(C, L, Ks, { diagnostic, out });
   writeJson(path.join(out, 'report.json'), report);
   writeFileAtomic(path.join(out, 'report.html'), reportHtml(report));
-  console.log(`\ncompare: ${report.total} captures; ${Object.entries(report.counts).map(([k, v]) => `${k} ${v}`).join(', ')}; load-sensitive candidate ${report.loadSensitive.candidate} / control ${report.loadSensitive.control}; masked area ${report.maskedArea.total} px; ${report.ok ? 'PASS' : 'FAIL'}`);
+  const verdict = diagnostic ? `DIAGNOSTIC (not a gate): ${report.ok ? 'no difference' : 'differences'}` : report.ok ? 'PASS' : 'FAIL';
+  console.log(`\ncompare: ${report.total} captures; ${Object.entries(report.counts).map(([k, v]) => `${k} ${v}`).join(', ')}; load-sensitive candidate ${report.loadSensitive.candidate} / control ${report.loadSensitive.control}; masked area ${report.maskedArea.total} px; ${verdict}`);
   for (const r of report.rows.filter((x) => !PASSING.has(x.status)).slice(0, 30)) console.log(`  ${pad(r.status, 28)} ${pad(r.id, 60)} ${r.pixels || ''} ${r.notes[0] ?? ''}`);
   for (const p of report.runProblems) console.log(`  PROBLEM: ${p}`);
   console.log(`  report: ${path.join(out, 'report.html')}`);
-  return report.ok ? 0 : 1;
+  return diagnostic ? (report.ok ? 3 : 1) : report.ok ? 0 : 1;
 }
 const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive']);
 /** One record pair under the frozen lists: status, pixels outside and inside the mask, notes, panel. */
-function judge(C, Croot, c, Kroot, k, L, out) {
+function judge(Croot, c, Kroot, k, L, out) {
   const row = { status: '', pixels: 0, excludedPixels: 0, notes: [] };
   const fz = L.invalid.entries[c.id];
   if (fz) {
@@ -1219,25 +1596,37 @@ function judge(C, Croot, c, Kroot, k, L, out) {
     if (k.valid) { row.status = 'frozen-invalid-now-valid'; row.notes.push('the candidate renders it: refreeze from a new control'); return row; }
     if (kc !== fz.class) { row.status = 'frozen-invalid-class-changed'; row.notes.push(`candidate ${kc}`); return row; }
     if (stableJson(signatureOf(k.problems)) !== stableJson(fz.signature)) { row.status = 'frozen-invalid-signature-changed'; row.notes.push(`candidate: ${k.problems.map((p) => p.text).join(' | ')}`); return row; }
-    if (fz.identity !== null && stableJson(k.identity ?? null) !== stableJson(fz.identity)) { row.status = 'frozen-invalid-identity-changed'; return row; }
-    if (fz.imageSha256 && k.sha256 !== fz.imageSha256) { row.status = 'frozen-invalid-image-changed'; return row; }
-    if (k.file) pngOfRec(Kroot, k);
+    if (stableJson(comparedIdentity(k)) !== stableJson(fz.identity)) { row.status = 'frozen-invalid-identity-changed'; row.notes.push(`identity: ${diffKeys(fz.identity, comparedIdentity(k)).slice(0, 3).join(', ')}`); return row; }
+    // the image when the class has one: equal, or for never-settles equal outside the pixels that moved on the control
+    if (!fz.image) { if (k.file) { row.status = 'frozen-invalid-image-changed'; row.notes.push('an image where the control had none'); return row; } }
+    else {
+      if (!k.file) { row.status = 'frozen-invalid-image-changed'; row.notes.push('no image where the control had one'); return row; }
+      const kb = pngOfRec(Kroot, k);
+      if (sha256(kb) !== fz.image.sha256) {
+        const cb = pngOfRec(Croot, c); if (sha256(cb) !== fz.image.sha256) { row.status = 'frozen-invalid-control-changed'; return row; }
+        const ia = decodePng(cb), ib = decodePng(kb); const d = diffMask(ia, ib);
+        const moving = fz.image.movingArea ? runsToMask(fz.image.movingRuns, fz.image.width, fz.image.height) : null;
+        let outside = 0; if (d) for (let p = 0; p < d.mask.length; p++) if (d.mask[p] && !(moving && moving[p])) outside++;
+        if (!d || outside) { row.status = 'frozen-invalid-image-changed'; row.pixels = d ? outside : ia.width * ia.height; if (out) { const f = `diff/${fileSafe(c.id)}-${k.pass}-${k.attempt}.png`; writeFileAtomic(path.join(out, f), encodePng(threePanel(ia, ib, d?.mask ?? null, moving))); row.diff = f; } return row; }
+      }
+    }
     row.status = 'invalid-frozen'; return row;
   }
-  if (!c.valid || !k.valid) { row.status = !c.valid ? 'invalid-control' : 'invalid-candidate'; row.notes = [...(c.valid ? [] : c.problems.map((p) => `control: ${p.text}`)), ...(k.valid ? [] : k.problems.map((p) => `candidate: ${p.text}`))]; return row; }
+  if (!c.valid || !k.valid) { row.status = !c.valid ? 'invalid-control' : 'invalid-candidate'; row.notes = [...(c.valid ? [] : c.problems.map((p) => `control: ${p.text}`)), ...(k.valid ? [] : k.problems.map((p) => `candidate: ${p.text}`))]; row.toolFailure = [c, k].some((r) => !r.valid && reasonClass(r.problems).split('+').includes('tool')); return row; }
   for (const [r, who] of [[c, 'control'], [k, 'candidate']]) if (r.uniform && !blankApproved(L.blanks, r)) { row.status = 'uniform-unapproved'; row.notes.push(`${who} image is a single colour rgba(${r.uniform.color.join(',')}) and not in the reviewed blank list`); return row; }
-  const ka = comparedIdentity(c), kb = comparedIdentity(k); const ex = L.exclusions.identity?.[c.id] ?? {};
-  for (const key of [...new Set([...Object.keys(ka), ...Object.keys(kb)])]) {
-    if (ka[key] === kb[key]) continue;
-    const e = ex[key]; const val = kb[key] === undefined ? undefined : JSON.parse(kb[key]);
-    const ok = e && (e.kind === 'values' ? e.values.some((x) => stableJson(x) === stableJson(val)) : Array.isArray(val) && val.every((m) => e.values.some((x) => stableJson(x) === stableJson(m))));
-    if (ok) row.notes.push(`exempted ${key}: ${String(kb[key]).slice(0, 80)} (seen on the control)`);
-    else { row.identity = true; row.notes.push(`identity differs: ${key}: ${String(ka[key] ?? '∅').slice(0, 80)} → ${String(kb[key] ?? '∅').slice(0, 80)}`); }
+  const ka = comparedIdentity(c), kb = comparedIdentity(k); const ex = L.exclusions.identity?.[c.id];
+  const differing = [...new Set([...Object.keys(ka), ...Object.keys(kb)])].filter((key) => ka[key] !== kb[key]);
+  if (differing.length) {
+    // exempted only if every differing key is exempted for this capture and the candidate's values of the exempted keys
+    // form one whole tuple observed on the control (finding 3)
+    const exempted = ex && differing.every((key) => ex.keys.includes(key)) && ex.tuples.some((t) => stableJson(t) === stableJson(ex.keys.map((key) => kb[key] ?? null)));
+    if (exempted) row.notes.push(`exempted ${differing.join(', ')}: values observed together on the control`);
+    else { row.identity = true; for (const key of differing.slice(0, 4)) row.notes.push(`identity differs: ${key}: ${String(ka[key] ?? '∅').slice(0, 80)} → ${String(kb[key] ?? '∅').slice(0, 80)}`); }
   }
   const ba = pngOfRec(Croot, c), bb = pngOfRec(Kroot, k);
   if (ba.equals(bb)) { row.status = row.identity ? 'identity-mismatch' : 'same-bytes'; return row; }
   const ia = decodePng(ba), ib = decodePng(bb); const d = diffMask(ia, ib);
-  if (!d) { row.status = 'size-differs'; row.notes.push(`control ${ia.width}x${ia.height}, candidate ${ib.width}x${ib.height}`); return row; }
+  if (!d) { row.status = 'size-differs'; row.notes.push(`control ${ia.width}x${ia.height}, candidate ${ib.width}x${ib.height}`); row.pixels = Math.max(ia.width * ia.height, ib.width * ib.height); if (out) { const f = `diff/${fileSafe(c.id)}-${k.pass}-${k.attempt}.png`; writeFileAtomic(path.join(out, f), encodePng(threePanel(ia, ib, null))); row.diff = f; } return row; }
   const e = L.exclusions.entries[c.id]; const em = e && e.width === ia.width && e.height === ia.height ? runsToMask(e.runs, e.width, e.height) : null;
   for (let p = 0; p < d.mask.length; p++) if (d.mask[p]) { if (em && em[p]) row.excludedPixels++; else row.pixels++; }
   if (d.count && out) { const f = `diff/${fileSafe(c.id)}-${k.pass}-${k.attempt}.png`; writeFileAtomic(path.join(out, f), encodePng(threePanel(ia, ib, d.mask, em))); row.diff = f; }
@@ -1247,12 +1636,19 @@ function judge(C, Croot, c, Kroot, k, L, out) {
 export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   const runProblems = [];
   if (C.run.role !== 'control') runProblems.push(`--control is a ${C.run.role} run`);
+  if (!Ks.length) runProblems.push('no candidate run');
+  // one candidate = one build with one recipe across all its parts (finding 1)
+  for (const K of Ks.slice(1)) { try { samePartRecipe(Ks[0], K); } catch (e) { runProblems.push(`${K.root}: ${e.message}`); } }
   for (const K of Ks) {
     if (K.run.role !== 'candidate' && !diagnostic) runProblems.push(`${K.root}: role ${K.run.role}; a gate compares a candidate run (self-comparison is --diagnostic only)`);
     if (K.digest === C.digest) runProblems.push('the candidate is the control run itself');
-    try { sameRecipe(C, K, { allowPart: true }); } catch (e) { runProblems.push(e.message); }
+    try { sameRecipe(C, K); } catch (e) { runProblems.push(e.message); }
     if (!diagnostic && K.run.profile.name !== 'gate') runProblems.push(`${K.root}: profile ${K.run.profile.name}; a gate needs the gate profile`);
-    if (K.run.build.treeDigest === C.run.build.treeDigest && !diagnostic) runProblems.push(`${K.root}: the candidate serves the control's own build (${C.run.build.treeDigest.slice(0, 12)}): self-comparison is --diagnostic only`);
+    // the control's own build is decided by its receipt, not by bytes: two separate builds may be byte-identical (finding 13)
+    const kr = K.run.build.receipt, cr = C.run.build.receipt;
+    if (!diagnostic && (!kr || !cr)) runProblems.push(`${K.root}: a gate needs build receipts on both sides`);
+    if (kr && cr && (kr.receiptId === cr.receiptId || kr.output.root === cr.output.root) && !diagnostic) runProblems.push(`${K.root}: the candidate is the control's own build (same receipt or the same build directory): --diagnostic only`);
+    if (!diagnostic && !(K.run.inventory?.ok && C.run.inventory?.ok)) runProblems.push(`${K.root}: a gate needs a complete, checked inventory on both sides`);
   }
   if (C.run.profile.name !== 'gate' && !diagnostic) runProblems.push('the control was not captured with the gate profile');
   const ctl = controlVerdicts(C);
@@ -1264,38 +1660,51 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   let loadSensitiveCandidate = 0; const effective = [];
   { let sum = 0; for (const K of Ks) { try { sum += loadScreen(K).flagged.length; } catch { /* reported below */ } } if (screenVoid(sum, C.run.list.total)) runProblems.push(`the candidate parts flag ${sum} captures together (× 20 > ${C.run.list.total}): the sweep's screen is void`); }
   for (const K of Ks) {
-    let screen; try { screen = loadScreen(K); } catch (e) { runProblems.push(e.message); continue; }
+    let screen; try { screen = loadScreen(K, () => candidateFlags(C, K)); } catch (e) { runProblems.push(e.message); continue; }
     if (screen.controlRunDigest !== C.digest || screen.listsDigest !== L.digest) { runProblems.push(`${K.root}: its screen was made against another control or other lists`); continue; }
-    const flagged = new Map(screen.flagged.map((f) => [f.id, f]));
+    const flagged = new Map(screen.flagged.map((f) => [f.id, f])); const want = [...flagged.keys()];
+    for (let k = 1; k < K.attempts[1].length; k++) { const d = inventoryDelta(want, K.attempts[1][k].ids); if (d.missing.length || d.extra.length) runProblems.push(`${K.root}: re-measurement attempt ${k} covers other ids than the flags`); }
     let rem = null;
     if (flagged.size) {
       try { rem = loadRun(path.join(K.root, 'control-remeasure')); } catch (e) { runProblems.push(`${K.root}: control re-measurement: ${e.message}`); }
       if (rem) {
         if (rem.run.remeasureOf !== C.digest) runProblems.push(`${K.root}: the control re-measurement is bound to another control`);
-        if (stableJson([...rem.selected].sort()) !== stableJson([...flagged.keys()].sort())) runProblems.push(`${K.root}: the control re-measurement covers other ids than the flagged ones`);
-        if (rem.run.build.treeDigest !== C.run.build.treeDigest) runProblems.push(`${K.root}: the control re-measurement served another build`);
-        for (const f of ['tool', 'probe', 'list', 'profile', 'browser', 'playwright']) if (stableJson(rem.run[f]) !== stableJson(C.run[f])) runProblems.push(`${K.root}: the control re-measurement used another ${f}`);
+        if (rem.run.forCandidate?.runDigest !== K.digest || rem.run.forCandidate?.screenSha256 !== screen.sha256) runProblems.push(`${K.root}: the control re-measurement was made for another candidate run or screen (transplanted)`);
+        if (stableJson([...rem.selected].sort()) !== stableJson([...want].sort())) runProblems.push(`${K.root}: the control re-measurement covers other ids than the flagged ones`);
+        if (rem.run.build.treeDigest !== C.run.build.treeDigest || (rem.run.build.receiptDigest ?? null) !== (C.run.build.receiptDigest ?? null)) runProblems.push(`${K.root}: the control re-measurement served another build`);
+        try { samePartRecipe(C, rem); } catch (e) { runProblems.push(`${K.root}: the control re-measurement used another recipe: ${e.message}`); }
       }
     }
-    effective.push({ run: K.root, hooks: K.run.probe.hooks, controlHooks: C.run.probe.hooks, flagged: flagged.size, classified: K.attempts[1].flatMap((a) => (a ? a.records.flatMap((r) => r.requestsClassified ?? []) : [])), ignored: K.attempts[1].flatMap((a) => (a ? a.records.flatMap((r) => r.requestsIgnored ?? []) : [])) });
+    effective.push({ run: K.root, hooks: K.run.probe.hooks, controlHooks: C.run.probe.hooks, inputs: K.run.probe.inputs, controlInputs: C.run.probe.inputs, approvedOrigins: K.run.approvedOrigins, flagged: flagged.size,
+      classified: K.attempts[1].flatMap((a) => (a ? a.records.flatMap((r) => r.requestsClassified ?? []) : [])), controlClassified: rem ? rem.attempts[1].flatMap((a) => (a ? a.records.flatMap((r) => r.requestsClassified ?? []) : [])) : [],
+      ignored: K.attempts[1].flatMap((a) => (a ? a.records.flatMap((r) => r.requestsIgnored ?? []) : [])) });
+    const oneWorkerScreen = K.attempts[1][0].workers === 1;
     for (const id of K.selected) {
       const cv = ctl.get(id); if (!cv) continue;
       const k0 = K.attempts[1][0].byId.get(id);
       let row;
-      if (!flagged.has(id)) { row = { id, ...judge(C, C.root, cv.final, K.root, k0, L, out) }; if (!PASSING.has(row.status)) row.notes.push('not flagged by the screen, yet differs: screen inconsistent'); }
+      if (!flagged.has(id)) row = { id, ...judge(C.root, cv.final, K.root, k0, L, out) };
       else {
-        const screenRow = judge(C, C.root, cv.final, K.root, k0, L, out); const attempts = [];
+        const screenRow = judge(C.root, cv.final, K.root, k0, L, out); const attempts = []; let drift = null;
         for (let a = 1; a <= ATTEMPTS; a++) {
           const kk = K.attempts[1][a]?.byId.get(id), cc = rem?.attempts[1][a]?.byId.get(id);
           if (!kk || !cc) { attempts.push({ attempt: a, status: 'not-remeasured' }); continue; }
-          attempts.push({ attempt: a, ...judge(C, rem.root, cc, K.root, kk, L, out) });
+          // the re-measured control must still be the frozen control (outside the frozen exceptions) before its agreement
+          // with the candidate means anything (finding 2)
+          const cont = judge(C.root, cv.final, rem.root, cc, L, null);
+          if (!PASSING.has(cont.status) || cont.status === 'load-sensitive') drift = drift ?? { attempt: a, status: cont.status, notes: cont.notes };
+          attempts.push({ attempt: a, controlContinuity: cont.status, ...judge(C.root, cv.final, K.root, kk, L, out) });
         }
         const failing = attempts.find((x) => !PASSING.has(x.status));
-        // load-sensitive only when the screen comparison failed and all three one-worker attempts on both sides pass
-        const ls = !PASSING.has(screenRow.status);
-        row = failing ? { id, ...failing, notes: [...(failing.notes ?? []), `screen: ${screenRow.status}; attempt ${failing.attempt} of ${ATTEMPTS}`], screen: screenRow, attempts }
-          : { id, status: ls ? 'load-sensitive' : screenRow.status, pixels: 0, excludedPixels: Math.max(screenRow.excludedPixels ?? 0, ...attempts.map((x) => x.excludedPixels ?? 0)), diff: screenRow.diff, notes: [`screen: ${screenRow.status} (${screenRow.pixels} px); ${ATTEMPTS} one-worker attempts on both sides pass`], screen: screenRow, attempts };
-        if (row.status === 'load-sensitive') loadSensitiveCandidate++;
+        if (drift) { row = { id, status: 'control-drifted', pixels: 0, excludedPixels: 0, notes: [`the re-measured control differs from the frozen control in attempt ${drift.attempt} (${drift.status}): capture a new control`], screen: screenRow, attempts }; runProblems.push(`${id}: the control drifted since its freeze: capture a new control`); }
+        else if (screenRow.toolFailure) row = { id, ...screenRow, status: 'screen-tool-failure', notes: [...screenRow.notes, 'a tool failure on the screen is never erased by clean retries'], screen: screenRow, attempts };
+        else if (oneWorkerScreen) row = { id, ...screenRow, notes: [...screenRow.notes, 'the screen ran with one worker: it is authoritative'], screen: screenRow, attempts };
+        else if (failing) row = { id, ...failing, notes: [...(failing.notes ?? []), `screen: ${screenRow.status}; attempt ${failing.attempt} of ${ATTEMPTS}`], screen: screenRow, attempts };
+        else {
+          const ls = !PASSING.has(screenRow.status);
+          row = { id, status: ls ? 'load-sensitive' : screenRow.status, pixels: 0, excludedPixels: Math.max(screenRow.excludedPixels ?? 0, ...attempts.map((x) => x.excludedPixels ?? 0)), diff: screenRow.diff, notes: [`screen: ${screenRow.status} (${screenRow.pixels} px); ${ATTEMPTS} one-worker attempts on both sides pass, the control unchanged`], screen: screenRow, attempts };
+          if (ls) loadSensitiveCandidate++;
+        }
       }
       row.story = cv.final.story; row.setup = cv.final.setup;
       if (L.exclusions.entries[id]) masked[id] = L.exclusions.entries[id].area;
@@ -1305,10 +1714,12 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   const counts = {}; for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
   const failing = rows.filter((r) => !PASSING.has(r.status));
   const loadSensitiveControl = [...ctl.values()].filter((v) => v.kind === 'load-sensitive').length;
-  return { schema: SCHEMA, kind: 'compare', created: new Date().toISOString(), diagnostic,
-    control: { root: C.root, digest: C.digest, build: C.run.build.treeDigest, hooks: C.run.probe.hooks }, candidates: Ks.map((K) => ({ root: K.root, digest: K.digest, build: K.run.build.treeDigest, part: K.run.part?.name ?? null })),
+  const okAll = failing.length === 0 && runProblems.length === 0;
+  return { schema: SCHEMA, kind: 'compare', created: new Date().toISOString(), diagnostic, gate: !diagnostic, verdict: diagnostic ? 'DIAGNOSTIC' : okAll ? 'PASS' : 'FAIL',
+    control: { root: C.root, digest: C.digest, build: C.run.build.treeDigest, receipt: C.run.build.receipt?.receiptId ?? null, hooks: C.run.probe.hooks }, candidates: Ks.map((K) => ({ root: K.root, digest: K.digest, build: K.run.build.treeDigest, receipt: K.run.build.receipt?.receiptId ?? null, part: K.run.part?.name ?? null })),
     lists: { root: L.root, digest: L.digest, exclusions: Object.keys(L.exclusions.entries).length, identityExemptions: L.exclusions.identity ?? {}, invalidFrozen: Object.keys(L.invalid.entries).length, blanks: Object.keys(L.blanks.ids).length },
-    ok: failing.length === 0 && runProblems.length === 0, runProblems, total: rows.length, counts,
+    approvedMasks: C.list.gate.approvedMasks ?? {},
+    ok: okAll, runProblems, total: rows.length, counts,
     loadSensitive: { candidate: loadSensitiveCandidate, control: loadSensitiveControl },
     maskedArea: { total: Object.values(masked).reduce((s, x) => s + x, 0), perCapture: masked },
     changedPixelsOutsideExclusions: rows.reduce((s, r) => s + (r.pixels ?? 0), 0), effective,
@@ -1320,246 +1731,430 @@ const CSS_PAGE = ':root{color-scheme:light dark;--bg:#fff;--fg:#111;--mut:#666;-
 function reviewHtml(res, R, out) {
   const rel = (p) => (p ? path.relative(out, p) : null);
   const ex = Object.entries(res.exclusions).sort((a, b) => b[1].area - a[1].area).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${e.area.toLocaleString('en')} px of ${(e.width * e.height).toLocaleString('en')} (${((100 * e.area) / (e.width * e.height)).toFixed(2)} %)</td></tr>`).join('');
-  const idr = Object.entries(res.identity).map(([id, keys]) => `<tr><td><code>${esc(id)}</code></td><td>${Object.entries(keys).map(([k, e]) => `<code>${esc(k)}</code> (${e.kind}): ${esc(JSON.stringify(e.values).slice(0, 400))}`).join('<br>')}</td></tr>`).join('');
-  const inv = Object.entries(res.invalid).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(e.class)}</td><td>${esc(e.reason)}</td><td>${e.png ? `<a href="${esc(rel(e.png))}">png</a>` : ''}${e.lastChange?.panel && fs.existsSync(e.lastChange.panel) ? ` · <a href="${esc(rel(e.lastChange.panel))}">last two shots</a>` : ''}</td></tr>`).join('');
+  const idr = Object.entries(res.identity).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td><code>${esc(e.keys.join(', '))}</code>: ${esc(JSON.stringify(e.tuples).slice(0, 600))}</td></tr>`).join('');
+  const inv = Object.entries(res.invalid).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(e.class)}</td><td>${esc(e.reason)}</td><td>${e.png ? `<a href="${esc(rel(e.png))}">png</a>` : ''}${e.lastChange?.panel ? ` · <a href="${esc(rel(e.lastChange.panel))}">last two shots</a>` : ''}</td></tr>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control lists review</title><style>${CSS_PAGE}</style></head><body>
 <h1>Control lists (frozen from ${esc(R.root)})</h1><p>${res.counts.excluded} exclusions, masked area ${res.counts.maskedArea.toLocaleString('en')} px · ${res.counts.identityExempted} identity exemptions · ${res.counts.invalidFrozen} frozen invalid · ${res.counts.blanks} reviewed blanks · ${res.counts.loadSensitive} load-sensitive</p>
-<h2>Exclusions (exact masks)</h2>${ex ? `<table>${ex}</table>` : '<p>None.</p>'}<h2>Identity exemptions (values seen on the control)</h2>${idr ? `<table>${idr}</table>` : '<p>None.</p>'}
+<h2>Exclusions (exact masks from the one-worker captures)</h2>${ex ? `<table>${ex}</table>` : '<p>None.</p>'}<h2>Identity exemptions (whole tuples observed on the control)</h2>${idr ? `<table>${idr}</table>` : '<p>None.</p>'}
 <h2>Frozen invalid</h2>${inv ? `<table><tr><th>capture</th><th>class</th><th>reason</th><th></th></tr>${inv}</table>` : '<p>None.</p>'}</body></html>\n`;
 }
 function reportHtml(r) {
   const shown = r.rows.filter((x) => !PASSING.has(x.status) || x.excludedPixels || x.status === 'load-sensitive' || x.notes?.some((n) => n.startsWith('exempted')));
-  const rows = shown.map((x) => `<section class="row"><h2>${esc(x.id)} <small>${esc(x.status)}${x.pixels ? ` · ${x.pixels.toLocaleString('en')} px outside the mask` : ''}${x.excludedPixels ? ` · ${x.excludedPixels.toLocaleString('en')} px inside the mask (excluded, orange)` : ''}</small></h2>${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${x.diff ? `<img loading="lazy" src="${esc(x.diff)}" alt="control | candidate | difference">` : ''}${(x.attempts ?? []).map((a) => (a.diff ? `<p><small>attempt ${a.attempt}: ${esc(a.status)}</small><br><img loading="lazy" src="${esc(a.diff)}"></p>` : `<p><small>attempt ${a.attempt}: ${esc(a.status)}</small></p>`)).join('')}${x.screen?.diff ? `<p><small>screen: ${esc(x.screen.status)}</small><br><img loading="lazy" src="${esc(x.screen.diff)}"></p>` : ''}</section>`).join('\n');
+  const rows = shown.map((x) => `<section class="row"><h2>${esc(x.id)} <small>${esc(x.status)}${x.pixels ? ` · ${x.pixels.toLocaleString('en')} px outside the mask` : ''}${x.excludedPixels ? ` · ${x.excludedPixels.toLocaleString('en')} px inside the mask (excluded, orange)` : ''}</small></h2>${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${x.diff ? `<img loading="lazy" src="${esc(x.diff)}" alt="control | candidate | difference">` : ''}${(x.attempts ?? []).map((a) => (a.diff ? `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small><br><img loading="lazy" src="${esc(a.diff)}"></p>` : `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small></p>`)).join('')}${x.screen?.diff ? `<p><small>screen: ${esc(x.screen.status)}</small><br><img loading="lazy" src="${esc(x.screen.diff)}"></p>` : ''}</section>`).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel sweep report</title><style>${CSS_PAGE}</style></head><body>
-<h1>Pixel sweep: ${r.ok ? 'PASS' : 'FAIL'}${r.diagnostic ? ' (diagnostic, not a gate)' : ''}</h1>
-<table><tr><td>control</td><td><code>${esc(r.control.root)}</code> build ${esc(r.control.build.slice(0, 16))}</td></tr>${r.candidates.map((k) => `<tr><td>candidate${k.part ? ` (${esc(k.part)})` : ''}</td><td><code>${esc(k.root)}</code> build ${esc(k.build.slice(0, 16))}</td></tr>`).join('')}
-<tr><td>lists</td><td><code>${esc(r.lists.root)}</code>: ${r.lists.exclusions} exclusions (masked area ${r.maskedArea.total.toLocaleString('en')} px), ${Object.keys(r.lists.identityExemptions).length} identity exemptions, ${r.lists.invalidFrozen} frozen invalid, ${r.lists.blanks} reviewed blanks</td></tr>
+<h1>Pixel sweep: ${r.diagnostic ? `DIAGNOSTIC, not a gate (${r.ok ? 'no difference' : 'differences'})` : r.ok ? 'PASS' : 'FAIL'}</h1>
+<table><tr><td>control</td><td><code>${esc(r.control.root)}</code> build ${esc(r.control.build.slice(0, 16))} receipt ${esc(r.control.receipt ?? 'none')}</td></tr>${r.candidates.map((k) => `<tr><td>candidate${k.part ? ` (${esc(k.part)})` : ''}</td><td><code>${esc(k.root)}</code> build ${esc(k.build.slice(0, 16))} receipt ${esc(k.receipt ?? 'none')}</td></tr>`).join('')}
+<tr><td>lists</td><td><code>${esc(r.lists.root)}</code>: ${r.lists.exclusions} exclusions (masked area ${r.maskedArea.total.toLocaleString('en')} px), ${Object.keys(r.lists.identityExemptions).length} identity exemptions, ${r.lists.invalidFrozen} frozen invalid, ${r.lists.blanks} reviewed blanks; approved masks: ${esc(Object.keys(r.approvedMasks).join(', ') || 'none')}</td></tr>
 <tr><td>counts</td><td>${Object.entries(r.counts).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td></tr><tr><td>load-sensitive</td><td>candidate ${r.loadSensitive.candidate}, control ${r.loadSensitive.control}</td></tr>
-<tr><td>effective hooks</td><td>${r.effective.map((e) => `candidate ${esc(e.hooks.join(','))} / control ${esc(e.controlHooks.join(','))}; ${e.classified.length} classified, ${e.ignored.length} ignored requests`).join('<br>')}</td></tr></table>
+<tr><td>effective recipe</td><td>${r.effective.map((e) => `candidate hooks ${esc(e.hooks.join(','))}, inputs ${esc(JSON.stringify(e.inputs ?? {}).slice(0, 200))}, origins ${esc((e.approvedOrigins ?? []).join(',') || 'none')} / control hooks ${esc(e.controlHooks.join(','))}; classified requests: candidate ${e.classified.length}, control re-measurement ${e.controlClassified.length}; ignored ${e.ignored.length}`).join('<br>')}</td></tr></table>
 ${r.runProblems.length ? `<ul>${r.runProblems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
 <p>Every raw difference is shown, failures first; differences inside a frozen mask are marked excluded (orange in the third panel).</p>${rows || '<p>No raw difference.</p>'}</body></html>\n`;
 }
 
 // ───────────────────────────── selftest ─────────────────────────────
 /** Synthetic runs written in the real format, so every reader check runs against them. */
-function writeSyntheticAttempt(dir, digest, L, p, k, recs, { toolSha = TOOL_SHA, build } = {}) {
+function writeSyntheticAttempt(dir, digest, L, p, k, recs, { toolSha = TOOL_SHA, build, workers = 8 } = {}) {
   const dirRel = `pass-${p}/attempt-${k}`; const ad = path.join(dir, dirRel); fs.mkdirSync(path.join(ad, 'png'), { recursive: true });
   const records = recs.map((r) => {
     const c = L.byId.get(r.id);
-    const rec = { id: r.id, spec: L.specs[r.id] ?? 'x', story: c?.story ?? null, setup: c?.setup ?? null, pass: p, attempt: k, workers: k ? 1 : 8, problems: r.problems ?? [], identity: r.identity ?? { fonts: ['Inter|400|normal'] }, requests: r.requests ?? { failed: [], external: [], fontSha256: [] }, pageErrors: r.pageErrors ?? [], settle: { tries: 2, settled: !(r.problems?.length) }, uniform: null };
+    const rec = { id: r.id, spec: L.specs[r.id] ?? 'x', story: c?.story ?? null, setup: c?.setup ?? null, pass: p, attempt: k, workers: k ? 1 : workers, problems: r.problems ?? [], identity: r.identity ?? { fonts: ['Inter|400|normal'] }, requests: r.requests ?? { failed: [], external: [], fonts: [] }, pageErrors: r.pageErrors ?? [], settle: { tries: 2, settled: !(r.problems?.length) }, uniform: null };
     if (r.img) { const png = encodePng(r.img); const name2 = `${fileSafe(r.id)}.png`; fs.writeFileSync(path.join(ad, 'png', name2), png); rec.file = `${dirRel}/png/${name2}`; rec.sha256 = sha256(png); rec.width = r.img.width; rec.height = r.img.height; rec.uniform = uniformColor(r.img); }
+    if (r.panel) { const png = encodePng(threePanel(r.panel, r.img ?? r.panel, null)); const name3 = `${fileSafe(r.id)}.unsettled.png`; fs.writeFileSync(path.join(ad, 'png', name3), png); rec.settle = { tries: 20, settled: false, lastChange: { shots: [19, 20], panel: `${dirRel}/png/${name3}`, panelSha256: sha256(png) } }; }
     Object.assign(rec, r.over ?? {});
     if (!(r.over && 'valid' in r.over)) rec.valid = rec.problems.length === 0;
     return rec;
   });
-  writeJson(path.join(ad, 'attempt.json'), { schema: SCHEMA, kind: 'attempt', runDigest: digest, pass: p, attempt: k, workers: k ? 1 : 8, attemptKind: k ? 'remeasure' : 'screen', ids: records.map((r) => r.id), started: `2026-01-0${p}T00:00:0${k}Z`, finished: 'x', wallMs: 1, tool: { sha256: toolSha }, buildBefore: build, buildAfter: build, browserRelaunches: 0, records });
+  writeJson(path.join(ad, 'attempt.json'), { schema: SCHEMA, kind: 'attempt', runDigest: digest, pass: p, attempt: k, workers: k ? 1 : workers, attemptKind: k ? 'remeasure' : 'screen', ids: records.map((r) => r.id), started: `2026-01-0${p}T00:00:0${k}Z`, finished: 'x', wallMs: 1, tool: { sha256: toolSha }, buildBefore: build, buildAfter: build, receiptDigest: build.receiptDigest ?? null, browserRelaunches: 0, records });
 }
-export function syntheticRun(root, { role = 'control', list, passes, attempts, build = 'build-A', profile = PROFILES.gate, toolSha = TOOL_SHA, probeSha = null, part = null, name, runOver = {} }) {
+const syntheticReceipt = (build, id = `rc-${build}`, root = `/synthetic/${build}`) => ({ schema: RECEIPT_SCHEMA, receiptId: id, created: '2026-01-01T00:00:00Z', label: null, archive: { path: `/synthetic/${build}.tgz`, sha256: sha256(build) }, install: null, output: { root, treeDigest: build, files: 1 } });
+export function syntheticRun(root, { role = 'control', list, passes, attempts, build = 'build-A', receipt = syntheticReceipt(build), profile = PROFILES.gate, toolSha = TOOL_SHA, probeSha = null, probeOptions = {}, probeInputs = NO_INPUTS, approvedOrigins = [], part = null, name, runOver = {}, workers = 8 }) {
   const dir = path.join(root, name); fs.mkdirSync(dir, { recursive: true });
-  const L = loadList(list); const b = { treeDigest: build, files: 1, served: {} };
-  writeJson(path.join(dir, 'run.json'), { schema: SCHEMA, kind: 'run', runId: randomUUID(), role, created: new Date().toISOString(), passes, tool: { sha256: toolSha }, probe: { path: null, sha256: probeSha, hooks: [], options: {} },
-    list: { path: L.file, sha256: L.sha, total: L.captures.length }, part, profile, playwright: { package: 'playwright', version: '1.49.0' }, browser: { version: '131', args: profile.browserArgs }, build: b, served: { staticDir: '/synthetic', origin: STATIC_ORIGIN }, ...runOver });
+  const L = loadList(list); const b = { treeDigest: build, files: 1, served: {}, receipt, receiptDigest: receipt ? digestOf(receipt) : null, buildId: null };
+  writeJson(path.join(dir, 'run.json'), { schema: SCHEMA, kind: 'run', runId: randomUUID(), role, created: new Date().toISOString(), passes, tool: { sha256: toolSha }, probe: { path: null, sha256: probeSha, hooks: [], options: probeOptions, inputs: probeInputs },
+    list: { path: L.file, sha256: L.sha, total: L.captures.length, inventory: L.meta.inventory ?? null }, part, inventory: { ok: true, declared: true }, profile, playwright: { package: 'playwright', version: '1.49.0' }, browser: { version: '131', args: profile.browserArgs }, approvedOrigins, build: b, served: { staticDir: '/synthetic', origin: STATIC_ORIGIN }, ...runOver });
   const digest = sha256(fs.readFileSync(path.join(dir, 'run.json')));
-  for (const [key, recs] of Object.entries(attempts)) { const [p, k] = key.split('.').map(Number); writeSyntheticAttempt(dir, digest, L, p, k, recs, { toolSha, build: b }); }
+  for (const [key, recs] of Object.entries(attempts)) { const [p, k] = key.split('.').map(Number); writeSyntheticAttempt(dir, digest, L, p, k, recs, { toolSha, build: b, workers }); }
   return dir;
 }
 
 async function selftest() {
   const root = args['--out'] ? freshOut(args['--out']) : fs.mkdtempSync(path.join(os.tmpdir(), 'pixel-sweep-selftest-'));
-  const quiet = console.log; const results = [];
+  const quiet = console.log, quietErr = console.error; const results = [];
   const check = (finding, name, ok, detail = '') => results.push({ finding, name, ok: !!ok, detail });
   const mute = (fn) => { console.log = () => {}; try { return fn(); } finally { console.log = quiet; } };
+  const muteAsync = async (fn) => { console.log = () => {}; console.error = () => {}; try { return await fn(); } finally { console.log = quiet; console.error = quietErr; } };
   const throwsLike = (fn, re) => { try { mute(fn); return false; } catch (e) { return re.test(e.message); } };
+  const rejectsLike = async (fn, re) => { try { await muteAsync(fn); return false; } catch (e) { return re.test(e.message); } };
   const img = (w, h, f) => { const data = Buffer.alloc(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(f(x, y), (y * w + x) * 4); return { width: w, height: h, data }; };
   const base = img(32, 16, (x, y) => (x > 4 && x < 14 && y > 2 && y < 10 ? [0, 98, 255, 255] : [255, 255, 255, 255]));
   const white = img(32, 16, () => [255, 255, 255, 255]);
+  const errImg = img(32, 16, (x) => (x < 16 ? [200, 0, 0, 255] : [255, 255, 255, 255]));
   const dot = (src, x, y, c = [255, 0, 0, 255]) => { const o = { ...src, data: Buffer.from(src.data) }; o.data.set(c, (y * o.width + x) * 4); return o; };
   const ERR = (t = 'failure indicator: Storybook error display (story threw or failed to load)') => problem('story-error', 'storybook-error-display', t);
-  // 5 named captures + 60 fillers, so a few flags stay under the 5 % rule (flagged × 20 > total voids a screen)
-  const named = ['a@S1', 'b@S1', 'c@S1', 'broken@S1', 'blank@S1']; const fillers = Array.from({ length: 60 }, (_, i) => `f${String(i).padStart(2, '0')}@S1`);
+  const NS = (px = 5) => problem('never-settles', 'never-settles', `never settles: no two consecutive shots identical in 20 shots 100 ms apart; last two shots differ in ${px} px inside x 25, y 5, 1×1`, 'never settles');
+  const nsImg = (v) => dot(base, 25, 5, [v, v, 0, 255]);
+  // 6 named captures + 100 fillers, so a few flags stay under the 5 % rule (flagged × 20 > total voids a screen)
+  const named = ['a@S1', 'b@S1', 'c@S1', 'broken@S1', 'blank@S1', 'ns@S1']; const fillers = Array.from({ length: 100 }, (_, i) => `f${String(i).padStart(3, '0')}@S1`);
   const ids = [...named, ...fillers];
-  const listFile = path.join(root, 'list.json'); fs.writeFileSync(listFile, JSON.stringify({ captures: ids.map((id) => ({ id, story: id.split('@')[0], setup: 'S1' })) }));
+  const listFile = path.join(root, 'list.json'); fs.writeFileSync(listFile, JSON.stringify({ inventory: { kind: 'declared', complete: true }, captures: ids.map((id) => ({ id, story: id.split('@')[0], setup: 'S1' })) }));
   const L0 = loadList(listFile);
-  const recsFor = (over = {}, only = null) => (only ?? ids).map((id) => ({ id, img: id === 'blank@S1' ? white : id === 'broken@S1' ? undefined : base, problems: id === 'broken@S1' ? [ERR()] : [], ...(over[id] ?? {}) }));
-  let n = 0; const nm = (s) => `${s}-${++n}`;
+  let nsV = 0;
+  const defRec = (id) => (id === 'blank@S1' ? { img: white } : id === 'broken@S1' ? { img: errImg, problems: [ERR()] } : id === 'ns@S1' ? (() => { const v = (nsV++ % 2) ? 10 : 20; return { img: nsImg(v), panel: nsImg(30 - v), problems: [NS(1 + (nsV % 3))] }; })() : { img: base });
+  const recsFor = (over = {}, only = null) => (only ?? ids).map((id) => ({ id, ...defRec(id), ...(over[id] ?? {}) }));
+  let n = 0; const nm = (s) => `${s}-${String(++n).padStart(3, '0')}`;
   /** A control run: p2 overrides pass 2 (screen and 1-worker attempts); the flagged ids get ATTEMPTS attempts per pass. */
-  const ctlRun = ({ p1 = {}, p2 = {}, att1 = null, att2 = null, extra = {} } = {}) => {
-    const dir = syntheticRun(root, { name: nm('ctl'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(p1), '2.0': recsFor(p2) }, ...extra });
+  const ctlRun = ({ p1 = {}, p2 = {}, att1 = null, att2 = null, extra = {}, only = null } = {}) => {
+    const dir = syntheticRun(root, { name: nm('ctl'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(p1, only), '2.0': recsFor(p2, only) }, ...extra });
     const R = loadRun(dir); const flagged = controlFlags(R); const fl = flagged.map((f) => f.id);
-    const L = loadList(listFile);
-    for (let k = 1; k <= ATTEMPTS; k++) { writeSyntheticAttempt(dir, R.digest, L, 1, k, recsFor(att1 ? att1(k) : {}, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); writeSyntheticAttempt(dir, R.digest, L, 2, k, recsFor(att2 ? att2(k) : p2, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); }
+    if (fl.length) for (let k = 1; k <= ATTEMPTS; k++) { writeSyntheticAttempt(dir, R.digest, L0, 1, k, recsFor(att1 ? att1(k) : {}, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); writeSyntheticAttempt(dir, R.digest, L0, 2, k, recsFor(att2 ? att2(k) : p2, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); }
     writeScreen(dir, { runDigest: R.digest, side: 'control-pair', total: R.selected.length, flagged });
     return dir;
   };
   const blanksFile = path.join(root, 'blanks.json'); fs.writeFileSync(blanksFile, JSON.stringify({ schema: 'pixel-sweep-blanks/1', reviewed: { by: 'selftest', at: '2026-12-16' }, ids: { 'blank@S1': { color: [255, 255, 255, 255] } } }));
   const noBlanks = path.join(root, 'noblank.json'); fs.writeFileSync(noBlanks, JSON.stringify({ schema: 'pixel-sweep-blanks/1', reviewed: { by: 's', at: 'd' }, ids: {} }));
-  const freezeTo = (C, blanks = blanksFile, prev = null) => { const R = loadRun(C); const res = freezeLists(R, loadBlanks(blanks), prev ? loadListsFile(prev) : null); if (!res.ok) return { res }; const out = path.join(root, nm('lists')); fs.mkdirSync(out); writeLists(out, res, R, loadBlanks(blanks)); return { res, out }; };
+  const freezeTo = (C, blanks = blanksFile, prev = null) => { const R = loadRun(C); const res = freezeLists(R, loadBlanks(blanks), prev ? loadListsFile(prev) : null); if (!res.ok) return { res }; const out = path.join(root, nm('lists')); fs.mkdirSync(out); writeLists(out, res, R, loadBlanks(blanks), { firstApproval: !prev, previous: null }); return { res, out }; };
   /** A candidate run with its screen and, for flagged ids, ATTEMPTS one-worker attempts on itself and a control re-measurement. */
-  const candRun = (C, Ldir, { p = {}, attK = null, attC = null, extra = {}, remeasure = true, remOver = null } = {}) => {
-    const dir = syntheticRun(root, { name: nm('cand'), role: 'candidate', list: listFile, passes: 1, attempts: { '1.0': recsFor(p) }, build: 'build-B', ...extra });
-    const K = loadRun(dir); const Cr = loadRun(C); const L = loadLists(Ldir, Cr); const fin = controlFinal(Cr); const flagged = [];
-    for (const id of K.selected) { const d = rawDiff(Cr.root, fin.get(id), K.root, K.attempts[1][0].byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
+  const candRun = (C, Ldir, { p = {}, attK = null, attC = null, extra = {}, remeasure = true, remOver = null, remFor = null, only = null } = {}) => {
+    const dir = syntheticRun(root, { name: nm('cand'), role: 'candidate', list: listFile, passes: 1, attempts: { '1.0': recsFor(p, only) }, build: 'build-B', ...extra });
+    const K = loadRun(dir); const Cr = loadRun(C); const L = loadLists(Ldir, Cr); const flagged = candidateFlags(Cr, K);
     writeScreen(dir, { runDigest: K.digest, side: 'candidate', controlRunDigest: Cr.digest, listsDigest: L.digest, total: K.selected.length, flagged });
+    const screenSha = sha256(fs.readFileSync(path.join(dir, 'screen.json')));
     const fl = flagged.map((f) => f.id);
     if (remeasure && fl.length) {
-      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(dir, K.digest, loadList(listFile), 1, k, recsFor(attK ? attK(k) : p, fl), { build: K.run.build, toolSha: K.run.tool.sha256 });
+      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(dir, K.digest, L0, 1, k, recsFor(attK ? attK(k) : p, fl), { build: K.run.build, toolSha: K.run.tool.sha256 });
       const remRoot = path.join(dir, 'control-remeasure'); fs.mkdirSync(remRoot);
-      writeJson(path.join(remRoot, 'run.json'), { ...Cr.run, runId: randomUUID(), created: new Date().toISOString(), remeasureOf: Cr.digest, passes: 1, part: { name: 'control-remeasure', filter: null, ids: fl }, ...(remOver ?? {}) });
+      writeJson(path.join(remRoot, 'run.json'), { ...Cr.run, runId: randomUUID(), created: new Date().toISOString(), remeasureOf: Cr.digest, forCandidate: remFor ?? { runDigest: K.digest, screenSha256: screenSha }, flagged: fl, passes: 1, part: { name: 'control-remeasure', filter: null, ids: fl }, ...(remOver ?? {}) });
       const rd = sha256(fs.readFileSync(path.join(remRoot, 'run.json')));
-      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(remRoot, rd, loadList(listFile), 1, k, recsFor(attC ? attC(k) : {}, fl), { build: Cr.run.build, toolSha: Cr.run.tool.sha256 });
+      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(remRoot, rd, L0, 1, k, recsFor(attC ? attC(k) : {}, fl), { build: Cr.run.build, toolSha: Cr.run.tool.sha256 });
     }
     return { dir, flagged: fl };
   };
-  const cmp = (C, Ldir, Kdirs, o = {}) => { const out = path.join(root, nm('rep')); fs.mkdirSync(out); return mute(() => compareRuns(loadRun(C), loadLists(Ldir, loadRun(C)), Kdirs.map((d) => loadRun(d)), { ...o, out })); };
+  const cmp = (C, Ldir, Kdirs, o = {}) => { const out = path.join(root, nm('rep')); fs.mkdirSync(out); const r = mute(() => compareRuns(loadRun(C), loadLists(Ldir, loadRun(C)), Kdirs.map((d) => loadRun(d)), { ...o, out })); r._out = out; return r; };
   const statusOf = (rep, id) => rep.rows.find((r) => r.id === id)?.status;
+  const failing = (rep) => JSON.stringify({ rows: rep.rows.filter((r) => !PASSING.has(r.status)).slice(0, 4).map((r) => [r.id, r.status, r.notes?.[0]]), p: rep.runProblems.slice(0, 3) });
 
   // ── control pair and freeze ──
-  // b@S1 differs only in the screen (load-sensitive); c@S1 differs at 1 worker too (unstable); broken@S1 invalid in all
+  // b@S1 differs only in the screen (load-sensitive); c@S1 differs at 1 worker too (unstable); broken@S1 and ns@S1 invalid
   const C = ctlRun({ p1: { 'b@S1': { img: dot(base, 1, 1) } }, p2: { 'c@S1': { img: dot(base, 20, 12) } } });
   const R = loadRun(C); const v = controlVerdicts(R);
-  check('7', 'control: flagged by the screen, equal in three 1-worker attempts on both passes → load-sensitive', v.get('b@S1').kind === 'load-sensitive', v.get('b@S1').kind);
-  check('7', 'control: different in the 1-worker attempts → unstable', v.get('c@S1').kind === 'unstable');
+  check('2b.7', 'control: flagged by the screen, equal in three 1-worker attempts on both passes → load-sensitive', v.get('b@S1').kind === 'load-sensitive', v.get('b@S1').kind);
+  check('2b.7', 'control: different in the 1-worker attempts → unstable', v.get('c@S1').kind === 'unstable');
   const F = freezeTo(C);
-  check('2', 'freeze of a complete, re-measured control run succeeds and binds the lists to it', !!F.out && readJson(path.join(F.out, 'lists.json')).binding.controlRunDigest === R.digest, F.res.problems?.join('; '));
-  check('12', 'the mask is exact: a 1-pixel instability masks 1 pixel (no 16-px tiles, no margin)', F.res.exclusions['c@S1']?.area === 1);
-  check('10', 'a frozen invalid holds class, normalised signature and readable identity', F.res.invalid['broken@S1']?.class === 'story-error' && F.res.invalid['broken@S1'].signature.length === 1 && F.res.invalid['broken@S1'].identity !== undefined);
+  check('2b.2', 'freeze of a complete, re-measured control run succeeds and binds the lists to it', !!F.out && readJson(path.join(F.out, 'lists.json')).binding.controlRunDigest === R.digest, F.res.problems?.join('; '));
+  check('2b.12', 'the mask is exact: a 1-pixel instability masks 1 pixel (no 16-px tiles, no margin)', F.res.exclusions['c@S1']?.area === 1);
+  check('2b.10', 'a frozen invalid holds class, full signature, identity and image hash', F.res.invalid['broken@S1']?.class === 'story-error' && F.res.invalid['broken@S1'].signature.length === 1 && !!F.res.invalid['broken@S1'].identity && !!F.res.invalid['broken@S1'].image?.sha256);
+  check('2c.17', 'a frozen never-settles holds its image and the exact pixels that moved on the control', F.res.invalid['ns@S1']?.image?.movingArea === 1 && stableJson(F.res.invalid['ns@S1'].image.movingRuns) === stableJson([[5, 25, 1]]), JSON.stringify(F.res.invalid['ns@S1']?.image ?? F.res.problems));
   const before = fs.readdirSync(root).length; const bad = freezeTo(C, noBlanks);
-  check('2', 'a failed freeze writes nothing', !bad.out && !bad.res.ok && fs.readdirSync(root).length === before);
-  check('8', 'a single-colour control capture absent from the reviewed blank list refuses the freeze', bad.res.problems.some((p) => /single-colour image/.test(p)));
-  check('8', 'a blank proposal cannot stand in for a reviewed list', throwsLike(() => loadBlanks((() => { const f = path.join(root, 'prop.json'); fs.writeFileSync(f, JSON.stringify({ schema: 'pixel-sweep-blanks/1', proposal: true, ids: {} })); return f; })()), /not a reviewed blank list/));
+  check('2b.2', 'a failed freeze writes nothing', !bad.out && !bad.res.ok && fs.readdirSync(root).length === before);
+  check('2b.8', 'a single-colour control capture absent from the reviewed blank list refuses the freeze', bad.res.problems.some((p) => /single-colour image/.test(p)));
+  check('2b.8', 'a blank proposal cannot stand in for a reviewed list', throwsLike(() => loadBlanks((() => { const f = path.join(root, 'prop.json'); fs.writeFileSync(f, JSON.stringify({ schema: 'pixel-sweep-blanks/1', proposal: true, ids: {} })); return f; })()), /not a reviewed blank list/));
   const Cpart = syntheticRun(root, { name: nm('ctlpart'), role: 'control', list: listFile, passes: 2, part: { name: 'p', filter: 'a', ids: ['a@S1'] }, attempts: { '1.0': recsFor({}, ['a@S1']), '2.0': recsFor({}, ['a@S1']) } });
   { const Rp = loadRun(Cpart); writeScreen(Cpart, { runDigest: Rp.digest, side: 'control-pair', total: 1, flagged: [] }); }
-  check('2', 'a part is never frozen as the control (the full inventory is required)', !freezeLists(loadRun(Cpart), loadBlanks(blanksFile)).ok);
+  check('2b.2', 'a part is never frozen as the control (the full inventory is required)', !freezeLists(loadRun(Cpart), loadBlanks(blanksFile)).ok);
   const Ccand = syntheticRun(root, { name: nm('ctlx'), role: 'candidate', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor() } });
-  { const Rx = loadRun(Ccand); writeScreen(Ccand, { runDigest: Rx.digest, side: 'control-pair', total: Rx.selected.length, flagged: [] }); }
-  check('2', 'only a run with the control role is frozen', !freezeLists(loadRun(Ccand), loadBlanks(blanksFile)).ok);
+  check('2b.2', 'only a run with the control role is frozen', !freezeLists(loadRun(Ccand), loadBlanks(blanksFile)).ok);
   const Cnoscreen = syntheticRun(root, { name: nm('ctln'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor() } });
-  check('6', 'a run without a completed screen record is never frozen', !freezeLists(loadRun(Cnoscreen), loadBlanks(blanksFile)).ok);
-  const Cvoid = syntheticRun(root, { name: nm('ctlv'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(Object.fromEntries(fillers.slice(0, 3).map((id) => [id, { img: dot(base, 3, 3) }]))) } });
+  check('2b.6', 'a run without a completed screen record is never frozen', !freezeLists(loadRun(Cnoscreen), loadBlanks(blanksFile)).ok);
+  const voidOver = Object.fromEntries(fillers.slice(0, 4).map((id) => [id, { img: dot(base, 3, 3) }]));
+  const Cvoid = syntheticRun(root, { name: nm('ctlv'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
   { const Rv = loadRun(Cvoid); writeScreen(Cvoid, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
-  check('6', 'the 5 % rule: 4 flagged of 65 voids the screen, and every reader refuses a void screen', throwsLike(() => controlVerdicts(loadRun(Cvoid)), /screen is void/));
+  check('2b.6', 'the 5 % rule: 6 flagged of 106 voids the screen, and every reader refuses a void screen', throwsLike(() => controlVerdicts(loadRun(Cvoid)), /screen is void/));
+  parseArgs(['verify', '--run', Cvoid, '--list', listFile]);
+  check('2c.4', 'verify exits 1 for a run whose screen is void', (await muteAsync(() => verifyCmd())) === 1);
   const Ciso = syntheticRun(root, { name: nm('iso'), role: 'control', list: listFile, passes: 2, part: { name: 'isolated', filter: '^a@S1$', ids: ['a@S1'] }, attempts: { '1.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']), '2.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']) } });
   { const Ri = loadRun(Ciso); writeScreen(Ciso, { runDigest: Ri.digest, side: 'control-pair', total: 1, flagged: controlFlags(Ri) }); }
-  check('6', 'an isolated one-capture part with its capture flagged is not void: the rule\'s total is the list\'s', (() => { try { loadScreen(loadRun(Ciso)); return true; } catch { return false; } })());
-  check('6', 'screenVoid is flagged × 20 > total, with no override (44 pages: 2 pass, 3 void)', screenVoid(3, 44) && !screenVoid(2, 44) && !OPTS.capture.value.includes('--remeasure-max'));
+  check('2b.6', 'an isolated one-capture part with its capture flagged is not void: the rule\'s total is the list\'s', (() => { try { loadScreen(loadRun(Ciso)); return true; } catch { return false; } })());
+  check('2b.6', 'screenVoid is flagged × 20 > total, with no override (44 pages: 2 pass, 3 void)', screenVoid(3, 44) && !screenVoid(2, 44) && !OPTS.capture.value.includes('--remeasure-max'));
   const Csize = ctlRun({ p2: { 'c@S1': { img: img(32, 17, () => [1, 2, 3, 255]) } } });
-  check('12', 'a size change between control captures can never be frozen', (() => { const r = freezeLists(loadRun(Csize), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /size changes/.test(p)); })());
+  check('2b.12', 'a size change between control captures can never be frozen', (() => { const r = freezeLists(loadRun(Csize), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /size changes/.test(p)); })());
   const Clook = ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal'], probe: { look: 'default' } } } } });
-  check('11', 'a required identity key (look) can never be frozen', (() => { const r = freezeLists(loadRun(Clook), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /required identity key \/identity\/probe\/look/.test(p)); })());
-  const Cfont = ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal', 'Inter|700|normal'] } } } });
-  const Ff = freezeTo(Cfont);
-  check('11', 'an exempted key freezes the members seen on the control, nothing more', Ff.res.identity['a@S1']?.['/identity/fonts']?.kind === 'members' && Ff.res.identity['a@S1']['/identity/fonts'].values.length === 2, JSON.stringify(Ff.res.identity));
+  check('2b.11', 'a required identity key (look) can never be frozen', (() => { const r = freezeLists(loadRun(Clook), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /required identity key\(s\) \/identity\/probe/.test(p)); })(), JSON.stringify(freezeLists(loadRun(Clook), loadBlanks(blanksFile)).problems));
   const Cinv2 = ctlRun({ p2: { 'broken@S1': { problems: [ERR('failure indicator: Storybook error display (another text)')] } } });
-  check('10', 'invalid with different failure signatures across the control captures is never frozen', !freezeLists(loadRun(Cinv2), loadBlanks(blanksFile)).ok);
+  check('2b.10', 'invalid with different failure signatures across the control captures is never frozen', !freezeLists(loadRun(Cinv2), loadBlanks(blanksFile)).ok);
   const toolP = () => ({ img: undefined, problems: [problem('tool', 'capture-threw', 'capture threw: ErrorBoundary fallback check broke')] });
   const Ctool = ctlRun({ p1: { 'a@S1': toolP() }, p2: { 'a@S1': toolP() }, att1: () => ({ 'a@S1': toolP() }) });
-  check('10', 'a tool failure mentioning ErrorBoundary stays class tool and is never frozen', reasonClass([problem('tool', 'capture-threw', 'capture threw: ErrorBoundary fallback check broke')]) === 'tool' && !freezeLists(loadRun(Ctool), loadBlanks(blanksFile)).ok);
-  check('2', 'shrink check: a previous approval without c@S1 refuses its new exclusion', (() => { const r = freezeLists(loadRun(C), loadBlanks(blanksFile), loadListsFile(Ff.out)); return !r.ok && r.problems.some((p) => /shrink check: exclusion c@S1 is new/.test(p)); })());
+  check('2b.10', 'a tool failure mentioning ErrorBoundary stays class tool and is never frozen', reasonClass([problem('tool', 'capture-threw', 'capture threw: ErrorBoundary fallback check broke')]) === 'tool' && !freezeLists(loadRun(Ctool), loadBlanks(blanksFile)).ok);
+
+  // ── 2c.3: identity exemptions are whole observed tuples ──
+  const F400 = ['Inter|400|normal'], F47 = ['Inter|400|normal', 'Inter|700|normal'];
+  const Cfont = ctlRun({ p2: { 'a@S1': { identity: { fonts: F47 } } } });
+  const Ff = freezeTo(Cfont);
+  check('2c.3', 'an exempted key freezes the whole values observed on the control', stableJson(Ff.res.identity['a@S1']) === stableJson({ keys: ['/identity/fonts'], tuples: [[JSON.stringify(F400)], [JSON.stringify(F47)]].sort((p, q) => (stableJson(p) < stableJson(q) ? -1 : 1)) }), JSON.stringify(Ff.res.identity));
+  const fontCase = (fonts) => { const o = { 'a@S1': { identity: { fonts } } }; return cmp(Cfont, Ff.out, [candRun(Cfont, Ff.out, { p: o, attK: () => o, attC: (k) => (k % 2 ? {} : { 'a@S1': { identity: { fonts: F47 } } }) }).dir]); };
+  let rep = fontCase([]);
+  check('2c.3', 'losing every font fails on an exempted key (no vacuous subset)', !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch', failing(rep));
+  rep = fontCase(['Inter|700|normal']);
+  check('2c.3', 'a value never observed whole on the control ([Inter 700] alone) fails', !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch', failing(rep));
+  rep = fontCase(['Comic Sans|900|normal']);
+  check('2b.11', 'a font set never seen on the control fails even on an exempted key', !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch');
+  rep = fontCase(F47);
+  check('2c.3', 'a value observed on the control passes on the exempted key', rep.ok, failing(rep));
+  check('2c.3', 'a duplicate member in a control capture refuses the freeze', !freezeLists(loadRun(ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal', 'Inter|400|normal'] } } } })), loadBlanks(blanksFile)).ok);
+  const ex2 = (fonts, ext) => ({ identity: { fonts }, requests: { failed: [], external: ext, fonts: [] } });
+  const C2k = ctlRun({ p1: { 'a@S1': ex2(F400, ['http://a.test']) }, p2: { 'a@S1': ex2(F47, ['http://b.test']) }, att1: () => ({ 'a@S1': ex2(F400, ['http://a.test']) }) });
+  const F2k = freezeTo(C2k);
+  const k2 = (f, e) => { const o = { 'a@S1': ex2(f, e) }; return cmp(C2k, F2k.out, [candRun(C2k, F2k.out, { p: o, attK: () => o, attC: () => ({ 'a@S1': ex2(F400, ['http://a.test']) }) }).dir]); };
+  rep = k2(F400, ['http://b.test']);
+  check('2c.3', 'two keys that vary together: a combination never observed in one control capture fails', !!F2k.out && !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch', failing(rep));
+  rep = k2(F47, ['http://b.test']);
+  check('2c.3', 'two keys that vary together: an observed combination passes', rep.ok, failing(rep));
 
   // ── candidate against the control ──
   const Ld = F.out;
-  check('2', 'lists bound to another control run are refused', throwsLike(() => loadLists(Ld, loadRun(Cfont)), /another control run/));
-  const tl = path.join(root, nm('lt')); fs.cpSync(Ld, tl, { recursive: true }); { const f = path.join(tl, 'exclusions.json'); const j = readJson(f); j.entries['a@S1'] = { ...j.entries['c@S1'] }; fs.writeFileSync(f, JSON.stringify(j)); }
-  check('2', 'an exclusions file that is not the one frozen with its pair (lists.json) is refused', throwsLike(() => loadLists(tl, R), /does not match lists.json/));
+  check('2b.2', 'lists bound to another control run are refused', throwsLike(() => loadLists(Ld, loadRun(Cfont)), /another control run/));
   const k1 = candRun(C, Ld);
-  let rep = cmp(C, Ld, [k1.dir]);
-  check('—', 'an equal candidate passes (frozen invalid reproduced, reviewed blank, flagged ids re-measured)', rep.ok, JSON.stringify({ c: rep.counts, p: rep.runProblems }));
-  check('1', 'compare takes no overlay: nothing from a candidate run can replace the control', !OPTS.compare.value.includes('--control-overlay') && !OPTS.compare.multi.includes('--control-overlay'));
-  const off1 = { 'a@S1': { img: dot(base, 2, 2, [254, 255, 255, 255]) } };
-  rep = cmp(C, Ld, [candRun(C, Ld, { p: off1 }).dir]);
+  rep = cmp(C, Ld, [k1.dir]);
+  check('—', 'an equal candidate passes (frozen invalid reproduced, reviewed blank, flagged ids re-measured)', rep.ok, failing(rep));
+  check('2b.1', 'compare takes no overlay: nothing from a candidate run can replace the control', !OPTS.compare.value.includes('--control-overlay') && !OPTS.compare.multi.includes('--control-overlay'));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: { 'a@S1': { img: dot(base, 2, 2, [254, 255, 255, 255]) } } }).dir]);
   check('—', 'threshold 0: one channel off by 1 in one pixel fails', !rep.ok && statusOf(rep, 'a@S1') === 'differs');
   const red = { 'a@S1': { img: dot(base, 2, 2) } };
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: (k) => (k === 2 ? red : {}) }).dir]);
-  check('7', 'a difference that one of the three 1-worker attempts shows is a difference', !rep.ok && statusOf(rep, 'a@S1') === 'differs');
+  check('2b.7', 'a difference that one of the three 1-worker attempts shows is a difference', !rep.ok && statusOf(rep, 'a@S1') === 'differs');
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}) }).dir]);
-  check('7', 'equal in all three 1-worker attempts on both sides → load-sensitive, counted next to the control\'s count', rep.ok && statusOf(rep, 'a@S1') === 'load-sensitive' && rep.loadSensitive.candidate === 1 && rep.loadSensitive.control === 1, JSON.stringify(rep.loadSensitive));
+  check('2b.7', 'equal in all three 1-worker attempts on both sides, the control unchanged → load-sensitive, counted next to the control\'s count', rep.ok && statusOf(rep, 'a@S1') === 'load-sensitive' && rep.loadSensitive.candidate === 1 && rep.loadSensitive.control === 1, JSON.stringify(rep.loadSensitive) + failing(rep));
+  // 2c.2: the retries never replace the frozen control, never erase a tool failure, never overrule a one-worker screen
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => red, attC: () => red }).dir]);
+  check('2c.2', 'a control that drifted (all three re-measured controls equal the changed candidate) is a refusal, never load-sensitive', !rep.ok && statusOf(rep, 'a@S1') === 'control-drifted' && rep.runProblems.some((p) => /drifted/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: { 'a@S1': toolP() }, attK: () => ({}) }).dir]);
+  check('2c.2', 'a tool failure on the screen is never erased by three clean retries', !rep.ok && statusOf(rep, 'a@S1') === 'screen-tool-failure', failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), extra: { workers: 1 } }).dir]);
+  check('2c.2', 'a one-worker screen is authoritative: clean retries do not overrule it', !rep.ok && statusOf(rep, 'a@S1') === 'differs', failing(rep));
+  { const kA = candRun(C, Ld, { p: red, attK: () => ({}) }); const kB = candRun(C, Ld, { p: red, attK: () => ({}) });
+    fs.renameSync(path.join(kB.dir, 'control-remeasure'), path.join(root, nm('stash'))); fs.cpSync(path.join(kA.dir, 'control-remeasure'), path.join(kB.dir, 'control-remeasure'), { recursive: true });
+    rep = cmp(C, Ld, [kB.dir]);
+    check('2c.2', 'a control re-measurement transplanted from another candidate run is refused', !rep.ok && rep.runProblems.some((p) => /another candidate run or screen/.test(p)), failing(rep)); }
   const inMask = { 'c@S1': { img: dot(base, 20, 12) } };
   rep = cmp(C, Ld, [candRun(C, Ld, { p: inMask, attK: () => inMask }).dir]);
   const r5 = rep.rows.find((r) => r.id === 'c@S1');
-  check('12', 'a difference inside the exact mask passes and is still shown, marked excluded', rep.ok && r5.excludedPixels === 1 && !!(r5.attempts?.some((a) => a.diff) || r5.diff), JSON.stringify({ s: r5.status, e: r5.excludedPixels }));
+  check('2b.12', 'a difference inside the exact mask passes and is still shown, marked excluded', rep.ok && r5.excludedPixels === 1 && !!(r5.attempts?.some((a) => a.diff) || r5.diff), JSON.stringify({ s: r5.status, e: r5.excludedPixels }) + failing(rep));
   const nextTo = { 'c@S1': { img: dot(base, 21, 12) } };
   rep = cmp(C, Ld, [candRun(C, Ld, { p: nextTo, attK: () => nextTo }).dir]);
-  check('12', 'one pixel next to the mask fails', !rep.ok && statusOf(rep, 'c@S1') === 'differs');
-  const vite = { 'broken@S1': { problems: [problem('story-error', 'vite-overlay', 'failure indicator: Vite error overlay')] } };
+  check('2b.12', 'one pixel next to the mask fails', !rep.ok && statusOf(rep, 'c@S1') === 'differs');
+  const vite = { 'broken@S1': { img: errImg, problems: [problem('story-error', 'vite-overlay', 'failure indicator: Vite error overlay')] } };
   rep = cmp(C, Ld, [candRun(C, Ld, { p: vite, attK: () => vite }).dir]);
-  check('10', 'a frozen story error that becomes a Vite overlay (same class, other signature) fails', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-signature-changed');
-  const comic = { 'a@S1': { identity: { fonts: ['Comic Sans|900|normal'] } } };
-  rep = cmp(Cfont, Ff.out, [candRun(Cfont, Ff.out, { p: comic, attK: () => comic }).dir]);
-  check('11', 'a font set never seen on the control fails even on an exempted key', !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch');
-  const seen = { 'a@S1': { identity: { fonts: ['Inter|400|normal', 'Inter|700|normal'] } } };
-  rep = cmp(Cfont, Ff.out, [candRun(Cfont, Ff.out, { p: seen, attK: () => seen }).dir]);
-  check('11', 'members seen on the control pass on the exempted key', rep.ok, JSON.stringify(rep.rows.filter((r) => !PASSING.has(r.status)).map((r) => [r.id, r.status, r.notes])));
+  check('2b.10', 'a frozen story error that becomes a Vite overlay (same class, other signature) fails', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-signature-changed', failing(rep));
+  // 2c.17: a frozen invalid is reproduced whole: image, identity, signature with its numbers and duplicates
+  const brk = (o) => ({ 'broken@S1': { img: errImg, problems: [ERR()], ...o } });
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: brk({ img: dot(errImg, 30, 1) }), attK: () => brk({ img: dot(errImg, 30, 1) }) }).dir]);
+  check('2c.17', 'a frozen story error whose image changes fails', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-image-changed', failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: brk({ img: undefined }), attK: () => brk({ img: undefined }) }).dir]);
+  check('2c.17', 'a frozen story error that loses its image fails (absence is never a wildcard)', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-image-changed', failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: brk({ requests: { failed: ['net::ERR_FAILED /x.js'], external: [], fonts: [] } }), attK: () => brk({ requests: { failed: ['net::ERR_FAILED /x.js'], external: [], fonts: [] } }) }).dir]);
+  check('2c.17', 'a frozen story error with another failed request fails (identity is compared whole)', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-identity-changed', failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: brk({ problems: [ERR(), ERR()] }), attK: () => brk({ problems: [ERR(), ERR()] }) }).dir]);
+  check('2c.17', 'a frozen story error that now occurs twice fails (duplicates are kept in the signature)', !rep.ok && statusOf(rep, 'broken@S1') === 'frozen-invalid-signature-changed', failing(rep));
+  const nsK = (pxl) => ({ 'ns@S1': { img: dot(nsImg(10), pxl[0], pxl[1], [1, 2, 3, 255]), panel: nsImg(10), problems: [NS(7)] } });
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: nsK([25, 5]), attK: () => nsK([25, 5]) }).dir]);
+  check('2c.17', 'a frozen never-settles that differs only in the pixels that moved on the control passes', rep.ok, failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: nsK([26, 5]), attK: () => nsK([26, 5]) }).dir]);
+  check('2c.17', 'a frozen never-settles whose image changes outside those pixels fails', !rep.ok && statusOf(rep, 'ns@S1') === 'frozen-invalid-image-changed', failing(rep));
+  check('2c.17', 'HTTP 404 and 500 have different signatures; source positions and ports do not count', normaliseText('answered 404') !== normaliseText('answered 500') && normaliseText('at http://127.0.0.1:65216/assets/context-Drzu805s.js:1:154') === normaliseText('at http://127.0.0.1:6006/assets/context-AbCdEf12.js:9:99'));
+  check('2c.17', 'a signature is recomputed from code and text, never read from the record', stableJson(signatureOf([{ ...ERR(), signature: 'forged' }])) === stableJson(signatureOf([ERR()])));
   const black = { 'a@S1': { img: img(32, 16, () => [0, 0, 0, 255]) } };
   rep = cmp(C, Ld, [candRun(C, Ld, { p: black, attK: () => black }).dir]);
-  check('8', 'a candidate image that turns into one colour is invalid unless reviewed as a blank', !rep.ok && statusOf(rep, 'a@S1') === 'uniform-unapproved');
-  // inventory, roles, recipes, bindings
-  const kPart = syntheticRun(root, { name: nm('kp'), role: 'candidate', list: listFile, passes: 1, build: 'build-B', part: { name: 'p', filter: 'a', ids: ['a@S1'] }, attempts: { '1.0': recsFor({}, ['a@S1']) } });
-  { const Kp = loadRun(kPart); writeScreen(kPart, { runDigest: Kp.digest, side: 'candidate', controlRunDigest: R.digest, listsDigest: loadLists(Ld, R).digest, total: 1, flagged: [] }); }
-  rep = cmp(C, Ld, [kPart]);
-  check('3', 'a candidate part alone fails the full inventory check, every missing id reported', !rep.ok && rep.counts['missing-in-candidate'] === ids.length - 1);
-  rep = cmp(C, Ld, [C]);
-  check('5', 'the control compared with itself is refused outside --diagnostic', !rep.ok && rep.runProblems.some((p) => /control run itself|role control/.test(p)));
-  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { build: 'build-A' } }).dir]);
-  check('5', 'a candidate that serves the control\'s own build is refused outside --diagnostic', !rep.ok && rep.runProblems.some((p) => /control's own build/.test(p)));
+  check('2b.8', 'a candidate image that turns into one colour is invalid unless reviewed as a blank', !rep.ok && statusOf(rep, 'a@S1') === 'uniform-unapproved');
+  { const big = { 'a@S1': { img: img(40, 20, (x) => [9, x, 9, 255]) } }; rep = cmp(C, Ld, [candRun(C, Ld, { p: big, attK: () => big }).dir]); const row = rep.rows.find((r) => r.id === 'a@S1');
+    const pn = row?.attempts?.find((a) => a.diff)?.diff ?? row?.diff; const panel = pn ? decodePng(fs.readFileSync(path.join(rep._out, pn))) : null;
+    check('2c.36', 'a size difference writes a padded three-panel image (both images, difference panel)', statusOf(rep, 'a@S1') === 'size-differs' && panel?.width === 32 + 40 + 40 + 16 && panel?.height === 20, `${statusOf(rep, 'a@S1')} ${panel?.width}x${panel?.height}`); }
+
+  // ── 2c.1 / 2c.13: one candidate is one receipted build; the control's build is decided by receipts ──
+  const pA = ids.filter((id) => id < 'f050'), pB = ids.filter((id) => !pA.includes(id));
+  const partOf = (only, extra = {}) => { const k = candRun(C, Ld, { only, extra: { part: { name: only[0], filter: only[0], ids: only }, ...extra } }); return k.dir; };
+  rep = cmp(C, Ld, [partOf(pA), partOf(pB)]);
+  check('2c.1', 'a candidate split into two parts of one build passes', rep.ok, failing(rep));
+  rep = cmp(C, Ld, [partOf(pA), partOf(pB, { build: 'build-B2' })]);
+  check('2c.1', 'two parts of two different builds are refused (no passing candidate is a mix)', !rep.ok && rep.runProblems.some((p) => /two parts of one side differ in build/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [partOf(pA), partOf(pB, { receipt: syntheticReceipt('build-B', 'rc-other') })]);
+  check('2c.1', 'two parts of one tree but two receipts (two builds) are refused', !rep.ok && rep.runProblems.some((p) => /differ in receipt/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [partOf(pA), partOf(pB, { probeOptions: { look: 'x' } })]);
+  check('2c.15', 'two candidate parts with different probe options are refused', !rep.ok && rep.runProblems.some((p) => /differ in options/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { build: 'build-A', receipt: syntheticReceipt('build-A') } }).dir]);
+  check('2c.13', 'a candidate with the control\'s own receipt is refused outside --diagnostic', !rep.ok && rep.runProblems.some((p) => /control's own build/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { build: 'build-A', receipt: syntheticReceipt('build-A', 'rc-fresh', '/synthetic/fresh-build') } }).dir]);
+  check('2c.13', 'a separate build with a byte-identical tree and its own receipt is a valid candidate (M0)', rep.ok, failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { receipt: null } }).dir]);
+  check('2c.13', 'a candidate without a build receipt is refused', !rep.ok && rep.runProblems.some((p) => /needs build receipts/.test(p)), failing(rep));
+  { const bd = path.join(root, 'build-x'); fs.mkdirSync(path.join(bd, 'assets'), { recursive: true }); fs.writeFileSync(path.join(bd, 'index.html'), '<p>x</p>'); fs.writeFileSync(path.join(bd, 'assets', 'a.js'), '1');
+    const ar = path.join(root, 'pkg.tgz'); fs.writeFileSync(ar, 'archive-1'); const rc = makeReceipt({ root: bd, archive: ar });
+    const t0 = treeManifest(bd); const ok0 = receiptHolds(rc, bd, t0.digest).length === 0;
+    fs.writeFileSync(path.join(bd, 'assets', 'sentinel.txt'), 'never requested'); const t1 = treeManifest(bd);
+    const afterSentinel = receiptHolds(rc, bd, t1.digest); fs.rmSync(path.join(bd, 'assets', 'sentinel.txt'));
+    fs.writeFileSync(ar, 'archive-2'); const afterArchive = receiptHolds(rc, bd, treeManifest(bd).digest);
+    const copy = path.join(root, 'build-copy'); fs.cpSync(bd, copy, { recursive: true }); const afterMove = receiptHolds(rc, copy, treeManifest(copy).digest);
+    check('2c.13', 'a receipt holds for its build and stops holding when a file is added, the archive changes or another directory serves a copy', ok0 && afterSentinel.some((p) => /served tree/.test(p)) && afterArchive.some((p) => /archive/.test(p)) && afterMove.some((p) => /served root/.test(p)), JSON.stringify([afterSentinel, afterArchive, afterMove]));
+    const map = treeManifest(bd).map; check('2c.13', 'served bytes are looked up in the tree by path (directories → index.html)', treeKey(map, '/') === 'index.html' && treeKey(map, '/assets/a.js') === 'assets/a.js' && treeKey(map, '/assets/b.js') === null); }
+
+  // ── recipes, inventories, masks, hooks (2c.14, 2c.15) ──
   rep = cmp(C, Ld, [candRun(C, Ld, { extra: { toolSha: 'another-tool' } }).dir]);
-  check('9', 'a candidate captured by another tool version is refused', !rep.ok && rep.runProblems.some((p) => /differ in tool/.test(p)));
+  check('2b.9', 'a candidate captured by another tool version is refused', !rep.ok && rep.runProblems.some((p) => /differ in tool/.test(p)));
   rep = cmp(C, Ld, [candRun(C, Ld, { extra: { profile: { ...PROFILES.gate, browserArgs: BASE_ARGS.filter((a) => a !== '--disable-gpu') } } }).dir]);
-  check('23', 'a candidate with another profile (GPU raster) is refused', !rep.ok && rep.runProblems.some((p) => /differ in (profile|browser)/.test(p)));
+  check('2b.23', 'a candidate with another profile (GPU raster) is refused', !rep.ok && rep.runProblems.some((p) => /differ in (profile|browser)/.test(p)));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { probeInputs: { ...NO_INPUTS, shared: { atRestData: 'changed' } } } }).dir]);
+  check('2c.15', 'a changed shared probe input (imported data) is refused', !rep.ok && rep.runProblems.some((p) => /differ in inputs/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { probeInputs: { ...NO_INPUTS, own: { themeSheet: 'the candidate theme' } } } }).dir]);
+  check('2c.15', 'a declared side-specific input (the candidate\'s own theme sheet) may differ between the sides', rep.ok, failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { extra: { approvedOrigins: ['https://fonts.example'] } }).dir]);
+  check('2c.15', 'approved origins are part of the recipe: a side-only origin is refused', !rep.ok && rep.runProblems.some((p) => /differ in approvedOrigins/.test(p)), failing(rep));
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, remeasure: false }).dir]);
-  check('6', 'flagged ids without their 1-worker attempts on both sides fail', !rep.ok);
+  check('2b.6', 'flagged ids without their 1-worker attempts on both sides fail', !rep.ok);
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), remOver: { remeasureOf: 'another-control' } }).dir]);
-  check('1', 'a control re-measurement bound to another control is refused', !rep.ok && rep.runProblems.some((p) => /control re-measurement is bound to another control/.test(p)));
+  check('2b.1', 'a control re-measurement bound to another control is refused', !rep.ok && rep.runProblems.some((p) => /control re-measurement is bound to another control/.test(p)));
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), remOver: { probe: { ...R.run.probe, sha256: 'candidate-probe' } } }).dir]);
-  check('4', 'a control re-measurement made with another recipe (the candidate\'s probe) is refused', !rep.ok && rep.runProblems.some((p) => /control re-measurement used another probe/.test(p)));
-  // evidence integrity
+  check('2b.4', 'a control re-measurement made with another recipe (the candidate\'s probe) is refused', !rep.ok && rep.runProblems.some((p) => /control re-measurement used another recipe/.test(p)), failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), remOver: { approvedOrigins: [] , probe: { ...R.run.probe, options: { other: '1' } } } }).dir]);
+  check('2c.15', 'a control re-measurement with other probe options than the control run is refused', !rep.ok && rep.runProblems.some((p) => /control re-measurement used another recipe/.test(p)), failing(rep));
+  const kPart = partOf(['a@S1']);
+  rep = cmp(C, Ld, [kPart]);
+  check('2b.3', 'a candidate part alone fails the full inventory check, every missing id reported', !rep.ok && rep.counts['missing-in-candidate'] === ids.length - 1);
+  rep = cmp(C, Ld, [C]);
+  check('2b.5', 'the control compared with itself is refused outside --diagnostic', !rep.ok && rep.runProblems.some((p) => /control run itself|role control/.test(p)));
+  { const sb = path.join(root, 'sb'); fs.mkdirSync(sb); const idx = (n) => ({ v: 5, entries: Object.fromEntries(Array.from({ length: n }, (_, i) => [`s${i}`, { id: `s${i}`, type: 'story' }]).concat([['d', { id: 'd', type: 'docs' }]])) });
+    fs.writeFileSync(path.join(sb, 'index.json'), JSON.stringify(idx(3)));
+    const lst = (inventory, nStories) => { const f = path.join(root, nm('inv') + '.json'); fs.writeFileSync(f, JSON.stringify({ inventory, captures: Array.from({ length: nStories }, (_, i) => ['A', 'B'].map((u) => ({ id: `s${i}@${u}`, story: `s${i}`, setup: u }))).flat() })); return loadList(f); };
+    const side = { staticDir: sb };
+    const full = checkInventory(lst({ kind: 'storybook-index', complete: true, setups: ['A', 'B'] }, 3), side);
+    const sample = checkInventory(lst({ kind: 'storybook-index', complete: false, setups: ['A', 'B'] }, 1), side);
+    const short = checkInventory(lst({ kind: 'storybook-index', complete: true, setups: ['A', 'B'] }, 2), side);
+    const none = checkInventory(lst(undefined, 3), side);
+    fs.writeFileSync(path.join(sb, 'index.json'), JSON.stringify(idx(4)));
+    const extraInBuild = checkInventory(lst({ kind: 'storybook-index', complete: true, setups: ['A', 'B'] }, 3), side);
+    check('2c.14', 'a gating list is the build\'s complete story × setup inventory: a sample, a short list, an undeclared list or a story only in the build never gates', full.ok && !sample.ok && !short.ok && !none.ok && !extraInBuild.ok && extraInBuild.missingFromList.includes('s3'), JSON.stringify({ full, short: short.problem, extra: extraInBuild.problem })); }
+  const listOf = (caps, extra = {}) => { const f = path.join(root, nm('l') + '.json'); fs.writeFileSync(f, JSON.stringify({ captures: caps, ...extra })); return f; };
+  check('2c.14', 'a story capture cannot override its expectation or navigate elsewhere', throwsLike(() => loadList(listOf([{ id: 's', story: 's', expect: { story: 'other' } }])), /story capture takes no/) && throwsLike(() => loadList(listOf([{ id: 's', story: 's', steps: [{ goto: '/other' }] }])), /story capture takes no/));
+  check('2c.14', 'a selector mask the list does not approve is refused in a gate run; an approved one is accepted', throwsLike(() => checkMasks(loadList(listOf([{ id: 's', story: 's', mask: ['#storybook-root'] }]))), /not in gate.approvedMasks/) && !throwsLike(() => checkMasks(loadList(listOf([{ id: 's', story: 's', mask: ['.clock'] }], { gate: { approvedMasks: { '.clock': 'live clock, reviewed' } } }))), /./));
+  { const c = { id: 'r', steps: [{ goto: '/private' }], expect: { selector: 'main' } }; const side = { baseUrl: 'http://x.test', approvedOrigins: [] };
+    const ex = { ...c.expect, url: intendedUrl(c, side) };
+    const at = (u) => assertionProblems(c, { url: u, overlays: [], preparing: [], busy: [], attributes: {}, classes: {}, text: {}, selector: true, fontStatus: 'loaded' }, ex, side, false);
+    check('2c.14', 'a goto-only route capture must end at its goto URL: a same-origin redirect to a login page fails', at('http://x.test/login').some((p) => p.code === 'url-identity') && at('http://x.test/private').length === 0); }
+  const probeFile = (name, src) => { const f = path.join(root, name); fs.writeFileSync(f, src); return f; };
+  check('2c.15', 'a required hook exported as null is refused (a hook is a function or absent)', await rejectsLike(() => loadProbe(probeFile('p-null.mjs', 'export const assert = null; export const context = async () => {};'), {}, { gate: { requiredHooks: ['assert'] }, meta: {} }), /export assert is null, not a function/));
+  check('2b.16', 'a capture list that requires a hook the probe lacks is refused', await rejectsLike(() => loadProbe(null, {}, { gate: { requiredHooks: ['classifyFailedRequest'] } }), /requires probe hooks/));
+  probeFile('p-data.mjs', 'export const data = 1;'); fs.writeFileSync(path.join(root, 'p-sheet.css'), 'a{}');
+  check('2c.15', 'a gate probe must declare its inputs', await rejectsLike(() => loadProbe(probeFile('p-none.mjs', 'export async function assert() { return { problems: [], identity: {} }; }'), {}, { gate: {}, meta: {} }, { gate: true }), /declares its inputs/));
+  check('2c.15', 'a gate probe that imports a module it does not declare is refused', await rejectsLike(() => loadProbe(probeFile('p-undecl.mjs', "import { data } from './p-data.mjs';\nexport const inputs = () => ({});\n"), {}, { gate: {}, meta: {} }, { gate: true }), /does not declare/));
+  { const pr = await loadProbe(probeFile('p-decl.mjs', `import { data } from './p-data.mjs';\nexport const inputs = ({ options }) => ({ shared: { data: ${JSON.stringify(path.join(root, 'p-data.mjs'))} }, own: { sheet: options.sheet }, sharedOptions: ['look'] });\n`), { sheet: path.join(root, 'p-sheet.css'), look: 'classic' }, { gate: {}, meta: {} }, { gate: true });
+    check('2c.15', 'declared inputs are hashed into the recipe, shared and own apart', pr.inputs.shared.data === sha256(fs.readFileSync(path.join(root, 'p-data.mjs'))) && pr.inputs.own.sheet === sha256('a{}') && stableJson(pr.inputs.sharedOptions) === '["look"]', JSON.stringify(pr.inputs)); }
+  check('2b.16', 'a probe assert that returns null is a tool problem, not a pass', (await runAssert({ assert: async () => null }, null, {}, null, {})).problems[0]?.class === 'tool');
+  const cf = await Promise.all([async () => null, async () => { throw new Error('x'); }, () => 42, async () => 'prefetch'].map((h) => classifyFailure({ classifyFailedRequest: h }, () => ({}))));
+  check('2b.16', 'async classifiers are awaited; null classifies nothing; a rejection or a non-string is a recorded error', cf[0].label === null && !cf[0].error && cf[1].label === null && /threw/.test(cf[1].error) && cf[2].label === null && /returned 42/.test(cf[2].error) && cf[3].label === 'prefetch');
+  check('2b.10', 'untyped probe problems are class tool; typed ones keep an allowed class only', probeProblem('ErrorBoundary fallback shown').class === 'tool' && probeProblem({ class: 'story-error', code: 'error-boundary', text: 'x' }).class === 'story-error' && probeProblem({ class: 'made-up', code: 'x', text: 'y' }).class === 'tool');
+
+  // ── 2c.22: known requests are exact and complete ──
+  const fin = (u, status, method = 'GET', step = 0) => ({ url: `http://x${u}`, method, status, step });
+  check('2c.22', 'GET /api/a is not satisfied by /api/another', checkKnownRequests(['/api/a'], [fin('/api/another', 200)]).some((p) => p.code === 'known-request-missing') && !requestMatches('http://x/api/another', '/api/a'));
+  check('2b.15', 'a 500 for /api/a fails even when /api/another answered 200', checkKnownRequests(['/api/a'], [fin('/api/a', 500), fin('/api/another', 200)]).length === 1);
+  check('2c.22', 'a failed exact request fails even when a prefix succeeded', checkKnownRequests(['/api/a'], [fin('/api/a/b', 200)], [{ url: 'http://x/api/a', method: 'GET', step: 0, failure: 'net::ERR_FAILED' }]).some((p) => p.code === 'known-request-failed'));
+  check('2c.22', 'allowed statuses can be a list; the query is matched when the entry has one', checkKnownRequests([{ url: '/api/a', status: [200, 304] }], [fin('/api/a', 304)]).length === 0 && checkKnownRequests(['/api/a?x=1'], [fin('/api/a?x=2', 200)]).length === 1);
+  check('2b.15', 'every matching response is checked, by method and step', checkKnownRequests(['/api/a'], [fin('/api/a', 200), fin('/api/a', 500)]).length === 1 && checkKnownRequests([{ url: '/api/a', method: 'POST', step: 1 }], [fin('/api/a', 200, 'GET', 1), fin('/api/a', 200, 'POST', 0)]).length === 1);
+  check('2c.22', 'fonts are evidence as path → body hash: two swapped font bodies differ', comparedIdentity({ requests: { fonts: [['/a.woff2', 'h1'], ['/b.woff2', 'h2']] } })['/requests/fonts'] !== comparedIdentity({ requests: { fonts: [['/a.woff2', 'h2'], ['/b.woff2', 'h1']] } })['/requests/fonts']);
+  check('2c.22', 'a route capture that names a request by substring is refused', throwsLike(() => loadList(listOf([{ id: 'r', url: '/x', expect: { selector: 'main' }, requests: ['api/a'] }])), /exact/));
+
+  // ── evidence integrity (2c.4, 2c.16, 2c.36) ──
   const kT = candRun(C, Ld);
   fs.writeFileSync(path.join(kT.dir, 'pass-1/attempt-0/png', `${fileSafe('a@S1')}.png`), encodePng(dot(base, 0, 0)));
-  check('3', 'a PNG replaced after its attempt was written fails (bytes re-hashed)', throwsLike(() => cmp(C, Ld, [kT.dir]), /do not match their record/));
+  check('2b.3', 'a PNG replaced after its attempt was written fails (bytes re-hashed)', throwsLike(() => cmp(C, Ld, [kT.dir]), /do not match their record/));
+  const cpRun = (src) => { const d = path.join(root, nm('copy')); fs.cpSync(src, d, { recursive: true }); return d; };
+  { const C4 = cpRun(C); const L4 = freezeTo(C4).out; fs.rmSync(path.join(C4, 'pass-2/attempt-0/png', `${fileSafe('f010@S1')}.png`));
+    check('2c.4', 'an unflagged control PNG deleted after the freeze is refused (every PNG is re-read)', throwsLike(() => loadRun(C4), /missing PNG/) && !!L4); }
+  { const C4 = cpRun(C); const L4 = freezeTo(C4).out; const f = path.join(C4, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); const r = j.records.find((x) => x.id === 'a@S1'); const png = encodePng(red['a@S1'].img); fs.writeFileSync(path.join(C4, r.file), png); r.sha256 = sha256(png); fs.writeFileSync(f, JSON.stringify(j));
+    check('2c.4', 'a control record and image replaced after the freeze (hash updated) are refused: the lists bind every attempt', throwsLike(() => loadLists(L4, loadRun(C4)), /not the ones the lists were frozen from|recorded screen flags/)); }
+  { const k = candRun(C, Ld, { p: red, attK: () => ({}) }); const f = path.join(k.dir, 'screen.json'); const s = readJson(f); s.flagged = []; s.void = false; fs.writeFileSync(f, JSON.stringify(s));
+    let msg = ''; try { const rr = cmp(C, Ld, [k.dir]); msg = rr.ok ? 'PASSED' : rr.runProblems.join(' | '); } catch (e) { msg = e.message; }
+    check('2c.4', 'a candidate screen with a flag dropped (void bit corrected) is refused: flags are derived again', /recorded screen flags are not/.test(msg), msg); }
+  { const C4 = cpRun(C); fs.cpSync(path.join(C4, 'pass-1/attempt-3'), path.join(C4, 'pass-1/attempt-4'), { recursive: true });
+    check('2c.4', 'an extra attempt is refused', throwsLike(() => loadRun(C4), /more attempts than|bound to another|pass\/attempt numbers/)); }
+  { const C4 = cpRun(C); fs.rmSync(path.join(C4, 'pass-2/attempt-2'), { recursive: true });
+    check('2c.4', 'a removed attempt is refused', throwsLike(() => loadRun(C4), /attempt-2 missing/)); }
+  { const C4 = cpRun(C); const f = path.join(C4, 'pass-1/attempt-1/attempt.json'); const j = readJson(f); const r = j.records[0]; const r0 = readJson(path.join(C4, 'pass-1/attempt-0/attempt.json')).records.find((x) => x.id === r.id); r.file = r0.file; r.sha256 = r0.sha256; fs.writeFileSync(f, JSON.stringify(j));
+    check('2c.4', 'a record that points at another attempt\'s PNG is refused', throwsLike(() => loadRun(C4), /points outside its attempt/)); }
+  { const C4 = cpRun(C); const r = readJson(path.join(C4, 'pass-1/attempt-1/attempt.json')).records.find((x) => x.id === 'ns@S1'); fs.writeFileSync(path.join(C4, r.settle.lastChange.panel), encodePng(white));
+    check('2c.36', 'a replaced last-change panel is refused (panels are verified like images)', throwsLike(() => loadRun(C4), /do not match their record/));
+    fs.rmSync(path.join(C4, r.settle.lastChange.panel)); check('2c.36', 'a deleted last-change panel is refused', throwsLike(() => loadRun(C4), /missing PNG/)); }
   const sr = (name, recs) => syntheticRun(root, { name: nm(name), role: 'candidate', list: listFile, passes: 1, build: 'build-B', attempts: { '1.0': recs } });
-  check('3', 'a duplicate record id is refused', throwsLike(() => loadRun(sr('kd', [...recsFor(), { id: 'a@S1', img: base }])), /duplicate record a@S1/));
-  check('3', 'a record for another story is refused', throwsLike(() => loadRun(sr('kw', recsFor({ 'a@S1': { over: { story: 'other' } } }))), /is for story other/));
-  check('3', 'a record marked valid despite problems is refused', throwsLike(() => loadRun(sr('kl', recsFor({ 'a@S1': { problems: [ERR()], over: { valid: true } } }))), /validity contradicts/));
-  check('3', 'a valid record without settled image evidence is refused', throwsLike(() => loadRun(sr('ks', recsFor({ 'a@S1': { over: { settle: { tries: 20, settled: false } } } }))), /without settled image evidence/));
-  check('3', 'an empty capture list is refused', throwsLike(() => loadList((() => { const f = path.join(root, 'empty.json'); fs.writeFileSync(f, '{"captures":[]}'); return f; })()), /empty/));
-  check('3', 'an attempt-0 that misses an id of the selection is refused, naming the id', throwsLike(() => loadRun(sr('km', recsFor().slice(1))), /missing a@S1/));
+  check('2b.3', 'a duplicate record id is refused', throwsLike(() => loadRun(sr('kd', [...recsFor(), { id: 'a@S1', img: base }])), /duplicate record a@S1/));
+  check('2b.3', 'a record for another story is refused', throwsLike(() => loadRun(sr('kw', recsFor({ 'a@S1': { over: { story: 'other' } } }))), /is for story other/));
+  check('2b.3', 'a record marked valid despite problems is refused', throwsLike(() => loadRun(sr('kl', recsFor({ 'a@S1': { problems: [ERR()], over: { valid: true } } }))), /validity contradicts/));
+  check('2b.3', 'a valid record without settled image evidence is refused', throwsLike(() => loadRun(sr('ks', recsFor({ 'a@S1': { over: { settle: { tries: 20, settled: false } } } }))), /without settled image evidence/));
+  check('2b.3', 'an empty capture list is refused', throwsLike(() => loadList(listOf([])), /empty/));
+  check('2b.3', 'an attempt-0 that misses an id of the selection is refused, naming the id', throwsLike(() => loadRun(sr('km', recsFor().slice(1))), /missing a@S1/));
   const kb = sr('kb', recsFor()); { const f = path.join(kb, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); j.buildAfter = { ...j.buildAfter, treeDigest: 'build-C' }; fs.writeFileSync(f, JSON.stringify(j)); }
-  check('5', 'an attempt whose served build differs before/after is refused (no "identityStable" flag is trusted)', throwsLike(() => loadRun(kb), /served build is not the run/));
-  const kf = sr('kf', recsFor()); { const f = path.join(kf, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); j.buildBefore = { ...j.buildBefore, served: { '/index.json': 'error fetch failed' } }; fs.writeFileSync(f, JSON.stringify(j)); }
-  check('5', 'a failed read of the served build is never stable', throwsLike(() => loadRun(kf), /served build is not the run/));
+  check('2b.5', 'an attempt whose served build differs before/after is refused', throwsLike(() => loadRun(kb), /served build is not the run/));
+  const kr = sr('kr', recsFor()); { const f = path.join(kr, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); j.receiptDigest = 'another'; fs.writeFileSync(f, JSON.stringify(j)); }
+  check('2c.13', 'an attempt captured under another build receipt is refused', throwsLike(() => loadRun(kr), /another build receipt/));
   const kp2 = sr('kn', recsFor()); { const f = path.join(kp2, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); j.pass = 2; fs.writeFileSync(f, JSON.stringify(j)); }
-  check('9', 'an attempt that carries another pass number than its place is refused', throwsLike(() => loadRun(kp2), /pass\/attempt numbers/));
-  const mk = (name, extra, only) => { const d = syntheticRun(root, { name: nm(name), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor({}, only), '2.0': recsFor({}, only) }, part: { name, filter: name, ids: only }, ...extra }); const x = loadRun(d); const fl = controlFlags(x); for (let k = 1; k <= ATTEMPTS; k++) for (const pp of [1, 2]) writeSyntheticAttempt(d, x.digest, L0, pp, k, recsFor({}, fl.map((f) => f.id)), { build: x.run.build, toolSha: x.run.tool.sha256 }); writeScreen(d, { runDigest: x.digest, side: 'control-pair', total: x.selected.length, flagged: fl }); return d; };
-  const part1 = ['a@S1', ...fillers.slice(0, 30)]; const rest = ids.filter((id) => !part1.includes(id));
-  check('9', 'merge refuses parts captured by another tool version', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { toolSha: 'old' }, rest))], L0, path.join(root, nm('mo')), []), /differ in tool/));
-  check('3', 'merge refuses an incomplete union and names the missing ids', throwsLike(() => mergeRuns([loadRun(mk('m3', {}, rest))], L0, path.join(root, nm('mo')), []), /in no part: a@S1/));
-  // requests, hooks, routes, CLI, outputs, static, Date
-  check('15', 'a 500 for /api/a fails even when /api/another answered 200', checkKnownRequests(['/api/a'], [{ url: 'http://x/api/a', method: 'GET', status: 500, step: 0 }, { url: 'http://x/api/another', method: 'GET', status: 200, step: 0 }]).length === 1);
-  check('15', 'every matching response is checked, by method and step', checkKnownRequests(['/api/a'], [{ url: 'http://x/api/a', method: 'GET', status: 200, step: 0 }, { url: 'http://x/api/a', method: 'GET', status: 500, step: 0 }]).length === 1 && checkKnownRequests([{ url: '/api/a', method: 'POST', step: 1 }], [{ url: 'http://x/api/a', method: 'GET', status: 200, step: 1 }, { url: 'http://x/api/a', method: 'POST', status: 200, step: 0 }]).length === 1);
-  const cf = await Promise.all([async () => null, async () => { throw new Error('x'); }, () => 42, async () => 'prefetch'].map((h) => classifyFailure({ classifyFailedRequest: h }, () => ({}))));
-  check('16', 'async classifiers are awaited; null classifies nothing; a rejection or a non-string is a recorded error', cf[0].label === null && !cf[0].error && cf[1].label === null && /threw/.test(cf[1].error) && cf[2].label === null && /returned 42/.test(cf[2].error) && cf[3].label === 'prefetch');
-  check('16', 'a probe assert that returns null is a tool problem, not a pass', (await runAssert({ assert: async () => null }, null, {}, null, {})).problems[0]?.class === 'tool');
-  check('16', 'a capture list that requires a hook the probe lacks is refused', await (async () => { try { await loadProbe(null, {}, { gate: { requiredHooks: ['classifyFailedRequest'] } }); return false; } catch (e) { return /requires probe hooks/.test(e.message); } })());
-  check('10', 'untyped probe problems are class tool; typed ones keep an allowed class only', probeProblem('ErrorBoundary fallback shown').class === 'tool' && probeProblem({ class: 'story-error', code: 'error-boundary', text: 'x' }).class === 'story-error' && probeProblem({ class: 'made-up', code: 'x', text: 'y' }).class === 'tool');
-  check('17', 'a route capture without a destination marker is refused', throwsLike(() => loadList((() => { const f = path.join(root, 'route.json'); fs.writeFileSync(f, JSON.stringify({ captures: [{ id: 'r', url: '/x' }] })); return f; })()), /destination marker/));
-  check('21', 'unknown options, repeated options and out-of-range numbers are usage errors', throwsLike(() => parseArgs(['compare', '--againts', 'x']), /unknown option/) && throwsLike(() => parseArgs(['compare', '--out', 'a', '--out', 'b']), /given twice/) && throwsLike(() => { parseArgs(['capture', '--workers', '0']); intArg('--workers', 1, 1, 16); }, /integer/));
-  check('21', 'the entry check compares real paths (works through a symlink)', (() => { const l = path.join(root, 'link.mjs'); fs.symlinkSync(TOOL_FILE, l); return isMainCheck(l) && !isMainCheck(listFile); })());
+  check('2b.9', 'an attempt that carries another pass number than its place is refused', throwsLike(() => loadRun(kp2), /pass\/attempt numbers/));
+  { const kt = sr('kt', recsFor()); fs.writeFileSync(path.join(kt, 'teardown-failed.json'), '{}'); check('2c.32', 'a run whose probe teardown failed is never read', throwsLike(() => loadRun(kt), /teardown failed/)); }
+  check('2c.32', 'a teardown that rejects or never ends fails the side', !(await closeSide({ probe: { teardown: async () => { throw new Error('x'); } } })) && (await closeSide({ probe: { teardown: async () => {} } })) && !(await muteAsync(() => closeSide({ probe: { teardown: () => new Promise(() => {}) } }))));
+  // lists: exactly three named files, regenerated from the control at every read (2c.16)
+  { const tl = cpRun(Ld); const l = readJson(path.join(tl, 'lists.json')); delete l.files['exclusions.json']; fs.writeFileSync(path.join(tl, 'lists.json'), JSON.stringify(l));
+    check('2c.16', 'lists.json that drops a file digest is refused', throwsLike(() => loadLists(tl, R), /exactly exclusions.json/)); }
+  { const tl = cpRun(Ld); const f = path.join(tl, 'exclusions.json'); const j = readJson(f); j.entries['c@S1'] = { ...j.entries['c@S1'], area: 512, runs: Array.from({ length: 16 }, (_, y) => [y, 0, 32]) }; fs.writeFileSync(f, JSON.stringify(j)); const l = readJson(path.join(tl, 'lists.json')); l.files['exclusions.json'] = sha256(fs.readFileSync(f)); fs.writeFileSync(path.join(tl, 'lists.json'), JSON.stringify(l));
+    check('2c.16', 'an exclusion widened to the whole image with consistent digests is refused (the lists are regenerated)', throwsLike(() => loadLists(tl, R), /exclusions are not what the control gives/)); }
+  { const tl = cpRun(Ld); fs.writeFileSync(path.join(tl, 'extra.json'), '{}'); const l = readJson(path.join(tl, 'lists.json')); l.files['extra.json'] = sha256('{}'); fs.writeFileSync(path.join(tl, 'lists.json'), JSON.stringify(l));
+    check('2c.16', 'lists.json naming a fourth file is refused', throwsLike(() => loadLists(tl, R), /exactly exclusions.json/)); }
+  { const ld = loadLists(Ld, R); parseArgs(['compare', '--control', C, '--lists', Ld, '--candidate', k1.dir, '--out', path.join(root, nm('rx')), '--expect-lists', 'not-the-approved-digest']);
+    check('2c.16', 'compare --expect-lists pins the approved lists digest', await rejectsLike(() => compareCmd(), /not the approved --expect-lists/) && ld.digest.length === 64); }
+  parseArgs(['freeze', '--run', C, '--out', path.join(root, nm('fz')), '--blank-control', blanksFile]);
+  check('2c.16', 'freeze needs --previous-lists or --first-approval', await rejectsLike(() => freezeCmd(), /exactly one of --previous-lists/));
+  check('2c.16', 'shrink check: a previous approval without c@S1 refuses its new exclusion', (() => { const r = freezeLists(loadRun(C), loadBlanks(blanksFile), loadListsFile(Ff.out)); return !r.ok && r.problems.some((p) => /shrink check: exclusion c@S1 is new/.test(p)); })());
+  { const prev = { exclusions: { entries: { x: { width: 2, height: 2, runs: [[1, 0, 1]] } }, identity: {} }, invalid: { entries: { y: { class: 'story-error', signature: ['a'], identity: {}, image: null } } }, blanks: { ids: {} } };
+    const p1 = shrinkProblems({ exclusions: { x: { width: 3, height: 2, runs: [[0, 2, 1]] } }, identity: {}, invalid: {} }, prev, { ids: {} });
+    const p2 = shrinkProblems({ exclusions: {}, identity: {}, invalid: { y: { class: 'story-error', signature: ['b'], identity: {}, image: null } } }, prev, { ids: {} });
+    const p3 = shrinkProblems({ exclusions: {}, identity: {}, invalid: {} }, prev, { ids: { z: { color: [1, 1, 1, 255] } } });
+    check('2c.16', 'shrink check sees a change of image width (offset 2 of width 2 vs width 3), a changed invalid reason and a new blank', p1.some((p) => /changes image size/.test(p)) && p2.some((p) => /changes its signature/.test(p)) && p3.some((p) => /reviewed blank z/.test(p)), JSON.stringify([p1, p2, p3])); }
+  { const Cout = ctlRun({ p2: { 'c@S1': { img: dot(dot(base, 3, 3), 20, 12) } }, att2: () => ({ 'c@S1': { img: dot(base, 20, 12) } }) });
+    const Fo = freezeTo(Cout); const e = Fo.res.exclusions?.['c@S1'];
+    check('2c.16', 'a screen-only outlier next to a real instability is not frozen: the mask holds only the pixels that differed between one-worker captures', e?.area === 1 && stableJson(e.runs) === stableJson([[12, 20, 1]]), JSON.stringify(e ?? Fo.res.problems)); }
+  // merge (2c.1/15/36)
+  const mk = (name, extra, only) => { const d = syntheticRun(root, { name: nm(name), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor({}, only), '2.0': recsFor({}, only) }, part: { name, filter: name, ids: only }, ...extra }); const x = loadRun(d); const fl = controlFlags(x); for (let k = 1; k <= ATTEMPTS && fl.length; k++) for (const pp of [1, 2]) writeSyntheticAttempt(d, x.digest, L0, pp, k, recsFor({}, fl.map((f) => f.id)), { build: x.run.build, toolSha: x.run.tool.sha256 }); writeScreen(d, { runDigest: x.digest, side: 'control-pair', total: x.selected.length, flagged: fl }); return d; };
+  const part1 = ['a@S1', ...fillers.slice(0, 50)]; const rest = ids.filter((id) => !part1.includes(id));
+  check('2b.9', 'merge refuses parts captured by another tool version', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { toolSha: 'old' }, rest))], L0, path.join(root, nm('mo')), []), /differ in tool/));
+  check('2c.15', 'merge refuses control parts with different probe options', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { probeOptions: { look: 'x' } }, rest))], L0, path.join(root, nm('mo')), []), /differ in options/));
+  check('2c.1', 'merge refuses control parts of two builds', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { build: 'build-A2' }, rest))], L0, path.join(root, nm('mo')), []), /differ in build/));
+  check('2b.3', 'merge refuses an incomplete union and names the missing ids', throwsLike(() => mergeRuns([loadRun(mk('m3', {}, rest))], L0, path.join(root, nm('mo')), []), /in no part: a@S1/));
+  check('2b.19', 'merge copies files: the merged control shares no inode with a part, and reads back with every check', (() => { const p1 = mk('i1', {}, part1), p2 = mk('i2', {}, rest); const o = path.join(root, nm('mi')); mute(() => mergeRuns([loadRun(p1), loadRun(p2)], L0, o, [])); const M = loadRun(o); const r = M.attempts[1][0].byId.get('a@S1'); controlVerdicts(M); return fs.statSync(inRun(M.root, r.file)).ino !== fs.statSync(path.join(p1, 'pass-1/attempt-0/png', `${fileSafe('a@S1')}.png`)).ino; })());
+  // 2c.38: a diagnostic is never a PASS
+  { const out = path.join(root, nm('diag')); parseArgs(['compare', '--control', C, '--lists', Ld, '--candidate', candRun(C, Ld, { extra: { build: 'build-A', receipt: syntheticReceipt('build-A') } }).dir, '--out', out, '--diagnostic']);
+    const lines = []; console.log = (...m) => lines.push(m.join(' ')); let code; try { code = await compareCmd(); } finally { console.log = quiet; }
+    const j = readJson(path.join(out, 'report.json')); const html = fs.readFileSync(path.join(out, 'report.html'), 'utf8');
+    check('2c.38', 'a diagnostic self-build compare exits 3, prints DIAGNOSTIC (never PASS), and its report says gate false, verdict DIAGNOSTIC', code === 3 && lines.some((l) => /DIAGNOSTIC \(not a gate\)/.test(l)) && !lines.some((l) => /\bPASS\b/.test(l)) && j.gate === false && j.verdict === 'DIAGNOSTIC' && /DIAGNOSTIC, not a gate/.test(html) && !/>Pixel sweep: PASS</.test(html), `${code} ${lines.filter((l) => /compare:/.test(l)).join('|')}`); }
+  // 2c.32: a stalled capture blames the page only on positive evidence (fake browser, page and context)
+  { const fake = ({ pageAnswers, answerFrom = pageAnswers ? 0 : Infinity, responsive }) => { const pend = []; let ev = 0; const never = () => new Promise((ok, no) => pend.push(no)); const page = { on() {}, evaluate: () => (ev++ >= answerFrom ? Promise.resolve(1) : never()), goto: never };
+      const ctx = { addInitScript: async () => {}, route: async () => {}, newPage: async () => page, close: async () => { for (const no of pend.splice(0)) no(new Error('Target closed')); } };
+      let i = 0; return { generation: 0, relaunches: 0, newContext: async () => ctx, responsive: async () => responsive[Math.min(i++, responsive.length - 1)], recover: async () => {}, isConnected: () => true }; };
+    const side = { list: L0, probe: {}, state: null, probeOptions: {}, profile: { ...PROFILES.gate, captureTimeout: 300, timeout: 1000 }, baseUrl: STATIC_ORIGIN, staticDir: root, approvedOrigins: [] };
+    const cap = L0.byId.get('a@S1'); const att = { pass: 1, attempt: 0, workers: 1, dir: root, dirRel: 'x' };
+    const blocked = await muteAsync(() => captureOne(fake({ pageAnswers: false, responsive: [true] }), cap, side, att));
+    const paused = await muteAsync(() => captureOne(fake({ pageAnswers: false, responsive: [false, true] }), cap, side, att));
+    const answering = await muteAsync(() => captureOne(fake({ pageAnswers: true, responsive: [true] }), { ...cap, story: null, url: '/x', steps: [{ goto: '/x' }] }, side, att));
+    const pauseEnds = await muteAsync(() => captureOne(fake({ answerFrom: 1, responsive: [true] }), cap, side, att));
+    check('2c.32', 'a page that twice answers no script while the browser answers is page-blocked; a browser pause, a page that misses one script then answers, or a page that answers is a tool failure', reasonClass(blocked.problems) === 'page-blocked' && reasonClass(paused.problems) === 'tool' && reasonClass(pauseEnds.problems) === 'tool' && reasonClass(answering.problems) === 'tool', JSON.stringify([blocked.problems, paused.problems, pauseEnds.problems, answering.problems].map((p) => p.map((x) => x.code)))); }
+  // 2c.37: animated images are found by content
+  { const gif = (frames) => { const fr = (idx) => [0x21, 0xf9, 4, 0, 50, 0, 0, 0, 0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, idx ? 0x4c : 0x44, 1, 0]; return Uint8Array.from([...Buffer.from('GIF89a'), 1, 0, 1, 0, 0x80, 0, 0, 255, 0, 0, 0, 0, 255, ...Array.from({ length: frames }, (_, i) => fr(i % 2)).flat(), 0x3b]); };
+    const apng = Buffer.concat([PNG_SIG, Buffer.from([0, 0, 0, 13]), Buffer.from('IHDR'), Buffer.alloc(13), Buffer.alloc(4), Buffer.from([0, 0, 0, 8]), Buffer.from('acTL'), Buffer.alloc(8), Buffer.alloc(4)]);
+    check('2c.37', 'animated images are detected by content: a 2-frame GIF, an APNG; a 1-frame GIF and a plain PNG are not animated', animatedKind(gif(2)) === 'gif' && animatedKind(gif(1)) === null && animatedKind(apng) === 'apng' && animatedKind(encodePng(base)) === null); }
+  // CLI, outputs, static, Date, masks, shot
+  check('2b.17', 'a route capture without a destination marker is refused', throwsLike(() => loadList(listOf([{ id: 'r', url: '/x' }])), /destination marker/));
+  check('2b.21', 'unknown options, repeated options and out-of-range numbers are usage errors', throwsLike(() => parseArgs(['compare', '--againts', 'x']), /unknown option/) && throwsLike(() => parseArgs(['compare', '--out', 'a', '--out', 'b']), /given twice/) && throwsLike(() => { parseArgs(['capture', '--workers', '0']); intArg('--workers', 1, 1, 16); }, /integer/));
+  parseArgs(['capture', '--role', 'control', '--list', listFile, '--out', path.join(root, nm('nr')), '--static-dir', root]);
+  check('2c.13', 'a control or candidate capture without --build-receipt is a usage error', await rejectsLike(() => captureCmd(), /needs --build-receipt/));
+  check('2b.21', 'the entry check compares real paths (works through a symlink)', (() => { const l = path.join(root, 'link.mjs'); fs.symlinkSync(TOOL_FILE, l); return isMainCheck(l) && !isMainCheck(listFile); })());
   parseArgs(['selftest']);
-  check('19', 'an output that exists, overlaps an input or lies outside the evidence roots is refused', throwsLike(() => freshOut(root), /exists/) && throwsLike(() => freshOut(path.join(C, 'sub'), [C]), /overlaps/) && throwsLike(() => freshOut(path.join(os.homedir(), `pixel-sweep-not-allowed-${randomUUID()}`)), /outside the evidence roots/));
-  check('19', 'files are never overwritten in place', throwsLike(() => writeFileAtomic(listFile, 'x'), /refusing to overwrite/));
-  check('19', 'merge copies files: the merged control shares no inode with a part', (() => { const p1 = mk('i1', {}, part1), p2 = mk('i2', {}, rest); const o = path.join(root, nm('mi')); mute(() => mergeRuns([loadRun(p1), loadRun(p2)], L0, o, [])); const M = loadRun(o); const r = M.attempts[1][0].byId.get('a@S1'); return fs.statSync(inRun(M.root, r.file)).ino !== fs.statSync(path.join(p1, 'pass-1/attempt-0/png', `${fileSafe('a@S1')}.png`)).ino; })());
+  check('2b.19', 'an output that exists, overlaps an input or lies outside the evidence roots is refused', throwsLike(() => freshOut(root), /exists/) && throwsLike(() => freshOut(path.join(C, 'sub'), [C]), /overlaps/) && throwsLike(() => freshOut(path.join(os.homedir(), `pixel-sweep-not-allowed-${randomUUID()}`)), /outside the evidence roots/));
+  check('2b.19', 'files are never overwritten in place', throwsLike(() => writeFileAtomic(listFile, 'x'), /refusing to overwrite/));
   const sroot = path.join(root, 'site'); fs.mkdirSync(sroot); fs.writeFileSync(path.join(sroot, 'a.txt'), 'a'); fs.mkdirSync(path.join(root, 'site-secret')); fs.writeFileSync(path.join(root, 'site-secret', 's.txt'), 's'); fs.symlinkSync(path.join(root, 'site-secret', 's.txt'), path.join(sroot, 'link.txt'));
-  check('24', 'static files: sibling prefixes, encoded traversal and symlinks out of the root are refused', resolveStatic(sroot, '/a.txt').status === 200 && resolveStatic(sroot, '/..%2fsite-secret/s.txt').status !== 200 && resolveStatic(sroot, '/../site-secret/s.txt').status !== 200 && resolveStatic(sroot, '/link.txt').status === 403);
+  check('2b.24', 'static files: sibling prefixes, encoded traversal and symlinks out of the root are refused', resolveStatic(sroot, '/a.txt').status === 200 && resolveStatic(sroot, '/..%2fsite-secret/s.txt').status !== 200 && resolveStatic(sroot, '/../site-secret/s.txt').status !== 200 && resolveStatic(sroot, '/link.txt').status === 403);
   const w = { performance }; new Function('window', 'performance', `${flowingDate.toString()}; flowingDate(Date.parse('2026-01-15T12:00:00Z'));`)(w, performance);
-  check('23', 'Date() stays callable, Date.now() is an integer, new Date() starts at the fixed time, instanceof holds', typeof w.Date() === 'string' && Number.isInteger(w.Date.now()) && new w.Date().getUTCFullYear() === 2026 && new w.Date(0).getTime() === 0 && new w.Date() instanceof Date);
-  check('23', 'the gate profile cannot be overridden', throwsLike(() => { parseArgs(['capture', '--browser-arg', '--enable-gpu']); resolveProfile(); }, /gate profile is fixed/));
+  check('2b.23', 'Date() stays callable, Date.now() is an integer, new Date() starts at the fixed time, instanceof holds', typeof w.Date() === 'string' && Number.isInteger(w.Date.now()) && new w.Date().getUTCFullYear() === 2026 && new w.Date(0).getTime() === 0 && new w.Date() instanceof Date);
+  check('2b.23', 'the gate profile cannot be overridden', throwsLike(() => { parseArgs(['capture', '--browser-arg', '--enable-gpu']); resolveProfile(); }, /gate profile is fixed/));
   parseArgs(['selftest']);
-  check('12', 'exact masks round-trip', (() => { const m = new Uint8Array(32 * 16); m[5] = m[6] = m[40] = 1; const r = maskToRuns(m, 32); const back = runsToMask(r, 32, 16); return r.length === 2 && back.every((x, i) => x === m[i]); })());
+  check('2b.12', 'exact masks round-trip', (() => { const m = new Uint8Array(32 * 16); m[5] = m[6] = m[40] = 1; const r = maskToRuns(m, 32); const back = runsToMask(r, 32, 16); return r.length === 2 && back.every((x, i) => x === m[i]); })());
   check('F9b', 'the shot mode and viewport are identity: a difference fails and can never be exempted', ![...EXEMPTABLE_KEYS].some((k) => k.startsWith('/identity/shot')) && (() => { const a = comparedIdentity({ identity: { shot: { mode: 'viewport-once', viewport: { width: 1280, height: 832 } } } }), b = comparedIdentity({ identity: { shot: { mode: 'full-page', viewport: { width: 1280, height: 800 } } } }); return a['/identity/shot/mode'] !== b['/identity/shot/mode']; })());
-  check('F9b', 'the shot mode is full-page or viewport-once', throwsLike(() => loadList((() => { const f = path.join(root, 'shot.json'); fs.writeFileSync(f, JSON.stringify({ captures: [{ id: 's', story: 's', shot: 'whatever' }] })); return f; })()), /shot is full-page or viewport-once/));
-  check('8', 'single-colour detection', uniformColor(white)?.color.join() === '255,255,255,255' && uniformColor(base) === null);
-  check('10', 'failure signatures drop volatile parts (ports, asset hashes, numbers)', normaliseText('at http://127.0.0.1:65216/assets/context-Drzu805s.js:1:154 after 30000 ms') === normaliseText('at http://127.0.0.1:6006/assets/context-AbCdEf12.js:1:99 after 9 ms'));
+  check('F9b', 'the shot mode is full-page or viewport-once', throwsLike(() => loadList(listOf([{ id: 's', story: 's', shot: 'whatever' }])), /shot is full-page or viewport-once/));
+  check('2b.8', 'single-colour detection', uniformColor(white)?.color.join() === '255,255,255,255' && uniformColor(base) === null);
   const failed = results.filter((r) => !r.ok);
-  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${pad(r.finding, 2)}] ${r.name}${r.ok || !r.detail ? '' : `  (${r.detail})`}`);
+  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${pad(r.finding, 5)}] ${r.name}${r.ok || !r.detail ? '' : `  (${r.detail})`}`);
   console.log(`\nselftest: ${results.length - failed.length} of ${results.length} cases pass (work dir ${root})`);
   return failed.length === 0 ? 0 : 1;
 }
@@ -1570,7 +2165,7 @@ if (process.argv[1] && isMainCheck(process.argv[1])) {
   let code;
   try {
     parseArgs(process.argv.slice(2));
-    code = await ({ capture: captureCmd, remeasure: remeasureCmd, merge: mergeCmd, blanks: blanksCmd, freeze: freezeCmd, compare: compareCmd, verify: verifyCmd, selftest })[mode]();
+    code = await ({ receipt: receiptCmd, capture: captureCmd, remeasure: remeasureCmd, merge: mergeCmd, blanks: blanksCmd, freeze: freezeCmd, compare: compareCmd, verify: verifyCmd, selftest })[mode]();
   } catch (e) {
     if (e instanceof UsageError) { console.error(`pixel-sweep: ${e.message}`); code = 2; }
     else if (e instanceof EvidenceError) { console.error(`pixel-sweep: evidence refused: ${e.message}`); code = 1; }
