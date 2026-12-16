@@ -263,10 +263,13 @@ OK") ;; *) return 2 ;; esac
   seeds="$(printf '%s\n' "$fs_env" | grep -v '^OK$')"
   if [ -f "$fs_dir/lease" ]; then
     exec 8<"$WORK/ctl" || return 2
-    # lsof exits 1 when a named file has no matching descriptor, so its status cannot tell a failure from
-    # an unheld lease; the control (this process, descriptor 8 on its own file) must be in the answer.
+    # lsof returns only 0 or 1 (man lsof): 1 also when a named file has no matching descriptor, so 1
+    # cannot tell a failure from an unheld lease and the control (this process, descriptor 8 on its own
+    # file) must be in the answer. Any status above 1 is a failure, whatever was printed.
     fs_lsof="$(lsof -a -d 8,9 -F pfn -- "$fs_dir/lease" "$WORK/ctl" 2>/dev/null)"
+    fs_lrc=$?
     exec 8<&-
+    if [ "$fs_lrc" -gt 1 ]; then return 2; fi
     fs_lease="$(printf '%s\n' "$fs_lsof" | HL_SELF="$$" HL_CTL="/$(basename "$WORK")/ctl" HL_LEASE="/$(basename "$fs_dir")/lease" awk "$LSOF_AWK")" || return 2
     case "$fs_lease" in OK | *"
 OK") ;; *) return 2 ;; esac
