@@ -148,7 +148,11 @@ directions; the rules below are there to stop that.
   reviewed to have for that setup (Vanguard: `PINS`, 812 stories, 2,354 captures, equal in both control passes and
   each backed by the story source). (Corrected 2026-12-16 after the review: any write by the story or the preview
   excused any value, and the preview writes the scheme on every story; a story that switched the stock sheet back on
-  under Direct Channel passed.)
+  under Direct Channel passed.) The winner is proven by evidence (corrected again 2026-12-16 after review part 2c,
+  probe `8952184b`: a host sheet holding one unrelated token won as host): by tokens the two sheets set differently,
+  or stock-only ones, read from every stock rule that matches `<html>`; tokens that other CSS also sets are no
+  evidence; a sheet applies only when its media query matches; without evidence the theme is unconfirmed, which is
+  invalid.
 - nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton, loader or
   spinner (an indeterminate progressbar, one without `aria-valuenow`, counts as busy; a determinate one is content),
   and the network requests the story is known to make have completed with a 2xx answer (or the status the list states
@@ -156,7 +160,9 @@ directions; the rules below are there to stop that.
   problem; a request that is open when the accepted pair of shots starts, or that starts during it, makes the
   capture not ready (review part 2c). A story whose busy state stays visible at rest is exempted only by a measured table, per story
   and setup, with the exact count of each indicator (Vanguard: `BUSY_AT_REST` in `tools/vanguard-at-rest.data.mjs`,
-  87 stories, measured with no exemption; Vanguard's Skeleton, Loader and loader slots are busy indicators).
+  89 stories, 443 captures, measured on every story in every setup with no exemption, by what a person sees and by
+  what the pixel tool counts, the two counts equal in every entry; Vanguard's Skeleton, Loader and loader slots are
+  busy indicators).
   (Corrected 2026-12-16 after the review: a story-id name match switched every busy check off for 805 captures,
   "spending" matched "pending", and 78 of the matched stories were not busy at rest.)
 - the page settles: the capture is the first of two consecutive byte-identical shots; a page that never settles, or
@@ -164,12 +170,16 @@ directions; the rules below are there to stop that.
   identity are read again after the settled pair and must be unchanged, and the render phase must be finished;
 - it shows something: the probe finds a visible subject at shot time (text, a box, a shape, an image or a canvas
   that paints inside the shot in a colour that differs from what is behind it; hidden text, a role, a transparent box
-  or a closed portal do not count), and a single-colour image is valid only if its id is on a list of intended blanks
+  or a closed portal do not count; a canvas and an image count by their pixels, an iframe only with same-origin
+  content, a background `url()` only when it loaded; behind a story pinned to the dark scheme is the dark canvas,
+  so white text on it is a subject), and a single-colour image is valid only if its id is on a list of intended blanks
   that a person reviewed. On the first control sweep 641 of 14,875 captures, in 207 stories (83 of them blank in all
   five setups), were single-colour images counted as valid. Two causes were capture defects and are fixed: external
   images (now served by a fixed local picture) and stories that declare a phone viewport (now captured at that size).
   The rest is listed per story and setup with its cause in `BLANK_AT_REST` (177 stories, 547 captures, seven causes),
-  which counts only after a person's review; 10 stories that paint nothing without a reason stay invalid;
+  which counts only after a person's review; 14 stories (58 captures) stay unlisted and invalid until the owner
+  decides: 10 that paint nothing without a reason, and near-white or near-black subjects on a page of the same
+  colour;
 - no uncaught page error, unless the capture is declared to expect one;
 - fonts are loaded (`document.fonts.ready`), and the browser build and font files are the same on both sides.
 
@@ -258,12 +268,15 @@ yields two identical shots (measured in Dineful at 390 px: 15 resize events duri
 therefore a field of each capture and part of its identity: `full-page` (the default; right for stories) or
 `viewport-once` (the viewport grows once to the page height before the settle shots; right for pages with resize
 observers, wrong for a story that sizes itself from the viewport: a Textarea story gave two images on four loads).
+Chromium also rebuilds a page's font faces on every full-page shot: 110 of 2,975 host-storybook captures were "not
+ready" for that alone. The Vanguard probe therefore has a step `fontsAtRest` in every capture (wait for the render,
+one discarded full-page shot, wait for the fonts) before the settle shots.
 
 **Sweeps**
 
 | Where | Source | Setups | Size |
 |---|---|---|---|
-| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look, and the dev server's `data-vite-dev-id` owner element does not exist there (217 story files call `withoutStorybookTheme`, the host-theme toolbar relies on it too), so the probe recreates it, accepted only when at least 90 % of the stock sheet's rules are matched in cascade order (799 of 799 on `2b683654`). A story that declares a Storybook viewport is captured at that size (23 stories), because a bare `iframe.html` never applies it | 627 story files, 2,975 stories, 14,875 captures per pass on `2b683654` (Storybook 10.6.0) |
+| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look, and the dev server's `data-vite-dev-id` owner element does not exist there (217 story files call `withoutStorybookTheme`, the host-theme toolbar relies on it too), so the probe recreates it by moving a prefix of the bundle from its first rule, every selector and declaration of which must come from the stock sheet (798 rules moved, 799 of 799 source rules matched on `2b683654`; the bundler merges the `:root` blocks); a rule before the stock rules, or a bundle whose declarations differ, is refused. A story that declares a Storybook viewport is captured at that size (23 stories), because a bare `iframe.html` never applies it | 627 story files, 2,975 stories, 14,875 captures per pass on `2b683654` (Storybook 10.6.0) |
 | rc-webapp | the shared static build (`python3 scripts/storybook/storybook.py static`, port 6007; the repo forbids starting another Storybook) | direct-channel classic; direct-channel with the design language; strato classic | 489 story files, about 3,841 stories |
 | Dineful | a production build served locally, with a seeded session and mocked API (its plan says why not `next dev`) | light and dark, 1440 and 390 wide | pilot route, the original route, ten control routes |
 
