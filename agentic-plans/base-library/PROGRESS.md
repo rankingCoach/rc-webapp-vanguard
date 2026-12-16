@@ -67,6 +67,14 @@ run again, the reproductions run on a copy of the committed code and on the repa
 - F3's scripts detect PhpStorm by the executable path (`ps -axo comm=`) because `pgrep -fil phpstorm` also matched
   a process that only named PhpStorm in its arguments and blocked a run. Both stop for a real PhpStorm.
 
+**The closure review runs in two halves**, so the first does not wait for the lanes still working. Part 2d-a
+(Codex `gpt-6.3-astra`, read-only, started at 15:59): the committed repairs of the test gate (F6), the perf harness
+(F8), the build tools on both sides (F3, never reviewed before) and the heavy-run lock (L2); report to
+`~/Projects/vanguard-packs/reviews/m0-part2d-a-codex.md`. It classifies each open point as possible in an honest
+run (blocks the gates) or needing hand-edited evidence (goes under "Known limits" in the tool). Part 2d-b follows
+when D2, F11, E4, F7 and F9 are committed: the pixel tool and probe, the side scripts, the capture side, the Dineful
+sweep setup.
+
 What F6's repair means for everything measured before it: `--gate` needs `--mode parity|regression` (M0 parity,
 M1 to M4 regression); run manifests are schema `/2`, records `/3`, verdicts `/2`. Every earlier manifest and record
 is void, so the tests run again on R0, C0 and K0.
