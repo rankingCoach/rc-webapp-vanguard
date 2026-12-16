@@ -55,7 +55,7 @@ name a file that does not exist yet, so a failed run cannot leave an earlier res
 | `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles. Reads the build inventory, needs the lockfile, compares every bundled package path on its own, checks the inlined-modules map against its archive (`--pack-manifest`) and reports a module it cannot attribute | 0 new; missing or stale evidence is an error (exit 2), not a pass |
 | `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip; per build a complete normalised digest (source maps included, the version stamp and Rollup's hash tokens replaced); build status compared with build status | 0 on the total of each entry; per-file changes are listed; `--require-identical` in M0; a build red on both sides is listed as such, a status that differs fails; with the Next adapter `--check` needs `--policy report` and gives no verdict; missing or stale evidence is an error (exit 2) |
 | `pixel-sweep.mjs` | exists | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
-| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; decided on raw values (the display rounds to 3 decimals); counts: no increase of median or maximum, also in the stored comparison; a gate verdict only for the full live run (§5) on mains power |
+| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; decided on raw values (the display rounds to 3 decimals); counts: no increase of median or maximum, also in the stored comparison; a gate verdict only for the full live run (§5) on mains power. Exit 0 only for a control and candidate pair within tolerance; 7 measured but diagnostic only (a single run, a stored comparison); 8 the A/A passed (a reference, not a verdict on any archive) |
 
 When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
 gets a negation so it is not shipped.
@@ -273,12 +273,12 @@ A Vitest browser project `perf` (Chromium, `fileParallelism: false`, not part of
 | Scenario | Measure |
 |---|---|
 | Mount 500 `Button`, 200 `Input`, 200 `CheckBox`, 100 closed `Select` | React `<Profiler>` `actualDuration`; median of 15 runs after 5 warm-ups |
-| Open one `Select` with 1,000 options; type three characters | `openToOptionsMs`: until the options are in the DOM; `openFirstOptionMs`: until the first painted frame in which the first option is visible (it has a box, is not hidden, no ancestor at opacity 0, text not transparent); update duration |
+| Open one `Select` with 1,000 options; type three characters | `openToOptionsMs`: until the options are in the DOM; `openFirstOptionMs`: until the first painted frame in which the first option is visible and shows its label (it has a box, is not hidden, no ancestor at opacity 0, text not transparent); update duration |
 | `DataTable` 200 rows × 8 columns: mount, sort | mount and update duration |
 | `Modal`: open and close 20 times | duration, retained DOM nodes afterwards |
-| 300 `Icon` of 30 pinned names | time until every glyph is in the DOM; every glyph must have geometry, one geometry per name, 30 different ones |
+| 300 `Icon` of 30 pinned names | time until every glyph draws (a path with a drawing command after its first move, a shape with real size), one geometry per name, 30 different ones |
 | 2,000 `Text`: plain, and with markup | mount duration |
-| A page of 2,000 Vanguard nodes with the full stylesheet, then with each new sheet | `RecalcStyleDuration` and `LayoutDuration` from the Chrome DevTools protocol; stylesheet parse time |
+| A page of 2,000 Vanguard nodes with the full stylesheet, then with each new sheet | `RecalcStyleDuration` and `LayoutDuration` from the Chrome DevTools protocol; stylesheet parse time; the computed style of each of five probe elements must change, and the inverse step must restore it |
 | Switch the look on `body` with 2,000 nodes mounted | style recalculation |
 
 Each scenario runs for compatible and, from M1, lean entries (the `--entry` switch of `run.mjs` was removed after
@@ -317,7 +317,12 @@ schema check and stays a smoke reference until it is recorded again on mains pow
 a passing A/A of the control's bytes in two fresh projects, with the same tool, browser, Node and CPU, at most 24
 hours old (a default, not a measured limit). The A/A reference is a complete schema-3 live result and is validated
 like any pair (rounds, unit order, sessions, power readings, install receipts, verdicts and medians recomputed), not
-accepted by the shape of its file; results written before review part 2c (schema 2) are refused. Two byte-identical archives that fail or stay inconclusive are reported
+accepted by the shape of its file; results written before review part 2c (schema 2) are refused. Since the closure
+review part 2d-a: each project runs from its own copy of the Vitest config, and the installed package, that copy, the
+lockfile and the scenario sources are verified again after the last unit run; a stored result's install, unit,
+power and final-check times must form one window; a control and candidate result is a gate verdict only with the
+receipt of its A/A reference. The perf gate does not prove that rendering is correct; that is the pixel gate's job
+(BL-G7). Known limits are at the top of `tools/perf/run.mjs`. Two byte-identical archives that fail or stay inconclusive are reported
 as a harness difference (exit 6), not as "slower". Machine load is recorded per file (1-minute load average, CPU of
 processes outside the run) and is not gated: over 60 recorded files its correlation with the medians was weak and of
 mixed sign (|r| at most 0.37), so no threshold can be justified. Inconclusive attempts are common on this machine
