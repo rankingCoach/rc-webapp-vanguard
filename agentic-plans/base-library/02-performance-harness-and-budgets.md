@@ -137,16 +137,32 @@ directions; the rules below are there to stop that.
 **A capture is valid only if**
 
 - the page shows the story or route that was asked for (story id read back from the frame; URL for a route);
-- the theme setup is the one asked for (attributes on `html` and `body` read back);
-- nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton or spinner
-  unless that state is the subject (an indeterminate progressbar, one without `aria-valuenow`, counts as busy; a
-  determinate one is content), and the network requests the story is known to make have completed with a 2xx answer
-  (or the status the list states for that request);
+- the theme setup is the one asked for (attributes on `html` and `body` read back), and the theme that wins the
+  cascade on `:root` is the setup's (stock sheet, host sheet or none), compared token by token with each sheet's
+  values; a story that pins its own look, scheme, stock sheet or host sheet passes only when that is the pin it is
+  reviewed to have for that setup (Vanguard: `PINS`, 812 stories, 2,354 captures, equal in both control passes and
+  each backed by the story source). (Corrected 2026-12-16 after the review: any write by the story or the preview
+  excused any value, and the preview writes the scheme on every story; a story that switched the stock sheet back on
+  under Direct Channel passed.)
+- nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton, loader or
+  spinner (an indeterminate progressbar, one without `aria-valuenow`, counts as busy; a determinate one is content),
+  and the network requests the story is known to make have completed with a 2xx answer (or the status the list states
+  for that request). A story whose busy state stays visible at rest is exempted only by a measured table, per story
+  and setup, with the exact count of each indicator (Vanguard: `BUSY_AT_REST` in `tools/vanguard-at-rest.data.mjs`,
+  87 stories, measured with no exemption; Vanguard's Skeleton, Loader and loader slots are busy indicators).
+  (Corrected 2026-12-16 after the review: a story-id name match switched every busy check off for 805 captures,
+  "spending" matched "pending", and 78 of the matched stories were not busy at rest.)
 - the page settles: the capture is the first of two consecutive byte-identical shots; a page that never settles, or
   whose main thread answers no script, is invalid, with what kept changing recorded; readiness and the probe's
   identity are read again after the settled pair and must be unchanged, and the render phase must be finished;
-- it shows something: a single-colour image is valid only if its id is on a list of intended blanks that a person
-  reviewed (on the first control sweep 637 of 14,875 captures were single-colour images counted as valid);
+- it shows something: the probe finds a visible subject at shot time (text, a box, a shape, an image or a canvas
+  that paints inside the shot in a colour that differs from what is behind it; hidden text, a role, a transparent box
+  or a closed portal do not count), and a single-colour image is valid only if its id is on a list of intended blanks
+  that a person reviewed. On the first control sweep 641 of 14,875 captures, in 207 stories (83 of them blank in all
+  five setups), were single-colour images counted as valid. Two causes were capture defects and are fixed: external
+  images (now served by a fixed local picture) and stories that declare a phone viewport (now captured at that size).
+  The rest is listed per story and setup with its cause in `BLANK_AT_REST` (177 stories, 547 captures, seven causes),
+  which counts only after a person's review; 10 stories that paint nothing without a reason stay invalid;
 - no uncaught page error, unless the capture is declared to expect one;
 - fonts are loaded (`document.fonts.ready`), and the browser build and font files are the same on both sides.
 
@@ -162,9 +178,10 @@ it is a problem to fix.
 and hides carets; `Date` starts at a fixed instant and flows (corrected 2026-12-16 from the control sweep: a fixed
 `Date` drew charts with no bars and made a story hang, and a shot taken with the clock paused differed from the page
 at rest; corrected 2026-12-15: a clock paused before navigation leaves the Storybook render stuck); animated GIFs are
-frozen to their first frame; external hosts are blocked; animations driven by script are held by the probe (the
-Skeleton shimmer) or caught by the settle rule. The browser runs with `--disable-gpu` and the browser flags must be
-equal on both sides: in one pass Chromium's GPU raster fell back to software for about 1,750 captures, which then
+frozen to their first frame; external hosts are blocked, and the Vanguard probe answers an external image request
+with a fixed local picture so the place of a photo is not blank; animations driven by script are held by the probe
+(the Skeleton shimmer) or caught by the settle rule. The browser runs with `--disable-gpu` and the browser flags must
+be equal on both sides: in one pass Chromium's GPU raster fell back to software for about 1,750 captures, which then
 differed from the rest. Motion itself is therefore not covered by pixels; the `perf` project and the story `play`
 tests cover behaviour.
 
@@ -213,7 +230,7 @@ observers, wrong for a story that sizes itself from the viewport: a Textarea sto
 
 | Where | Source | Setups | Size |
 |---|---|---|---|
-| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look, and the dev server's `data-vite-dev-id` owner element does not exist there (217 story files call `withoutStorybookTheme`, the host-theme toolbar relies on it too), so the probe recreates it | 627 story files, 2,975 stories, 14,875 captures per pass on `2b683654` (Storybook 10.6.0) |
+| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look, and the dev server's `data-vite-dev-id` owner element does not exist there (217 story files call `withoutStorybookTheme`, the host-theme toolbar relies on it too), so the probe recreates it, accepted only when at least 90 % of the stock sheet's rules are matched in cascade order (799 of 799 on `2b683654`). A story that declares a Storybook viewport is captured at that size (23 stories), because a bare `iframe.html` never applies it | 627 story files, 2,975 stories, 14,875 captures per pass on `2b683654` (Storybook 10.6.0) |
 | rc-webapp | the shared static build (`python3 scripts/storybook/storybook.py static`, port 6007; the repo forbids starting another Storybook) | direct-channel classic; direct-channel with the design language; strato classic | 489 story files, about 3,841 stories |
 | Dineful | a production build served locally, with a seeded session and mocked API (its plan says why not `next dev`) | light and dark, 1440 and 390 wide | pilot route, the original route, ten control routes |
 
