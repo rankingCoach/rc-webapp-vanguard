@@ -236,16 +236,86 @@ export function pairVerdict(attempts, scenarios = SCENARIOS) {
 }
 
 /**
- * Exit status of a pair: 0 pass, 1 fail, 3 not a gate verdict, 5 inconclusive. A run that is not a gate verdict
- * (restricted, short, not on mains, incomplete) exits 3 whatever its numbers say; its table still shows them.
+ * Exit status of a pair: 0 pass, 1 fail, 3 not a gate verdict, 5 inconclusive, 6 harness difference. A run that is not
+ * a gate verdict (restricted, short, not on mains, incomplete, no A/A reference) exits 3 whatever its numbers say; its
+ * table still shows them. Two byte-identical archives cannot differ in speed: when such a pair fails or is
+ * inconclusive, the difference comes from the harness or the machine and is reported as that (exit 6), never as
+ * "slower" and never as a pass.
  */
-export function pairExit(verdict, validityReasons) {
+export function pairExit(verdict, validityReasons, sameBytes = false) {
   if (verdict === 'invalid' || validityReasons.length) return 3;
+  if (sameBytes && (verdict === 'fail' || verdict === 'inconclusive')) return 6;
   if (verdict === 'fail') return 1;
   return verdict === 'pass' ? 0 : 5;
 }
 /** The verdict word recorded in a pair result. */
-export const pairWord = (verdict, validityReasons) => (verdict === 'invalid' || validityReasons.length ? 'not-a-gate-verdict' : verdict);
+export const pairWord = (verdict, validityReasons, sameBytes = false) => {
+  if (verdict === 'invalid' || validityReasons.length) return 'not-a-gate-verdict';
+  if (sameBytes && (verdict === 'fail' || verdict === 'inconclusive')) return 'harness-difference';
+  return verdict;
+};
+
+// ------------------------------------------------------------------------------------------------ interleaving
+/**
+ * The scenario files, each started as its own Vitest run (a "unit"). Control and candidate alternate unit by unit,
+ * not session by session: on 2026-12-16 a two-minute stretch in which modal-20, select-1000 and datatable-200x8 ran
+ * 13 to 18 % faster fell on two consecutive whole-session control runs (order C,K / K,C / C,K) and failed a pair of
+ * byte-identical archives. A unit lasts seconds, so such a stretch now covers units of both sides.
+ */
+export const UNITS = Object.freeze({
+  'mount.perf.jsx': ['mount-button-500', 'mount-input-200', 'mount-checkbox-200', 'mount-select-closed-100', 'icon-300x30', 'text-2000-plain', 'text-2000-markup'],
+  'select.perf.jsx': ['select-1000'],
+  'datatable.perf.jsx': ['datatable-200x8'],
+  'modal.perf.jsx': ['modal-20'],
+  'styles.perf.jsx': ['stylesheet-2000', 'look-switch-2000'],
+});
+/** The units that hold at least one of `scenarios`, in declaration order. */
+export const unitsFor = (scenarios) => Object.keys(UNITS).filter((u) => UNITS[u].some((s) => scenarios.includes(s)));
+/**
+ * Order of the two sides for unit `u` (0-based) of round `round` (1-based): ABBA within a round and from round to
+ * round, so a linear drift cancels and no side runs more than two units in a row.
+ */
+export const unitOrder = (round, u) => ((round + u) % 2 === 1 ? ['control', 'candidate'] : ['candidate', 'control']);
+
+// ------------------------------------------------------------------------------------------------ A/A reference
+/** How long an A/A reference stays valid for a pair (hours). A day of the same tool, browser and machine. */
+export const AA_MAX_AGE_H = 24;
+/**
+ * Problems of an A/A result offered as the reference of a control/candidate pair (empty: usable). It must be a pair
+ * of the same archive bytes as the control on both sides, both projects installed fresh, a gate verdict that passed,
+ * by the same tool fingerprint, browser, Node and CPU, measured at most AA_MAX_AGE_H hours before.
+ *   ctx: { controlSha256, fingerprint, facts, now: Date }
+ */
+export function validateAaReference(doc, ctx) {
+  if (!doc || typeof doc !== 'object') return ['not a JSON object'];
+  const problems = [];
+  if (doc.tool !== 'perf' || doc.mode !== 'pair' || doc.schema !== 2) problems.push('not a schema-2 perf pair result');
+  if (doc.verdict !== 'pass' || doc.gate !== true) problems.push(`verdict ${JSON.stringify(doc.verdict)}, gate ${JSON.stringify(doc.gate)}: an A/A reference must be a passing gate verdict`);
+  const a = doc.control?.archive?.sha256;
+  const b = doc.candidate?.archive?.sha256;
+  if (!a || a !== b) problems.push('its two sides are not the same archive bytes');
+  if (a !== ctx.controlSha256) problems.push(`it measured archive ${a}, the control is ${ctx.controlSha256}`);
+  if (doc.control?.fresh !== true || doc.candidate?.fresh !== true) problems.push('its projects were not both installed fresh');
+  if (doc.tool_fingerprint !== ctx.fingerprint) problems.push(`tool fingerprint ${doc.tool_fingerprint}, now ${ctx.fingerprint}`);
+  for (const k of ['node', 'cpu', 'cores']) if (JSON.stringify(doc.facts?.[k]) !== JSON.stringify(ctx.facts?.[k])) problems.push(`${k} ${JSON.stringify(doc.facts?.[k])}, now ${JSON.stringify(ctx.facts?.[k])}`);
+  if (JSON.stringify(doc.facts?.chromium) !== JSON.stringify(ctx.facts?.chromium)) problems.push('another browser build');
+  const age = (ctx.now - new Date(doc.measured)) / 3.6e6;
+  if (!Number.isFinite(age) || age < 0 || age > AA_MAX_AGE_H) problems.push(`measured ${doc.measured}, more than ${AA_MAX_AGE_H} h before (or not a date)`);
+  return problems;
+}
+
+// ------------------------------------------------------------------------------------------------ machine load
+/**
+ * Summary of the load samples taken while one unit ran: 1-minute load average and the CPU share of processes outside
+ * the benchmark's own process tree (`ps`, percent of one core, summed). Recorded, not gated: see the plan for why no
+ * threshold is set yet.
+ */
+export function loadSummary(samples) {
+  const f = samples.map((x) => x.foreignCpu).filter(Number.isFinite);
+  const l = samples.map((x) => x.load1).filter(Number.isFinite);
+  const mean = (a) => (a.length ? r3(a.reduce((x, y) => x + y, 0) / a.length) : null);
+  return { samples: samples.length, load1Mean: mean(l), load1Max: l.length ? Math.max(...l) : null, foreignCpuMean: mean(f), foreignCpuMax: f.length ? Math.max(...f) : null };
+}
 
 // ------------------------------------------------------------------------------------------------ provenance
 /** Third-party resolutions of a package-lock.json document: every entry but the root and the archive itself. */
@@ -268,6 +338,7 @@ export function thirdPartyDiff(a, b) {
   return out.sort();
 }
 /** How the two archives relate: identical bytes with distinct provenance is a valid pair (M0), and is said so. */
+export const sameBytes = (control, candidate) => control.archive.sha256 === candidate.archive.sha256;
 export function pairKind(control, candidate) {
   const sameBytes = control.archive.sha256 === candidate.archive.sha256;
   const sameProvenance = (control.manifest?.sha ?? null) === (candidate.manifest?.sha ?? null) && control.archive.file === candidate.archive.file;

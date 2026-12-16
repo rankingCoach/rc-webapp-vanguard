@@ -15,8 +15,14 @@
 //          (from M1: e.g. '@rankingcoach/vanguard/lean/{name}'), --install-only, --manifest / --control-manifest /
 //          --candidate-manifest <manifest.json> (default: manifest.json beside the archive, as pack-local writes it).
 //
-// Pair mode (the gate, plan 02 §5): control and candidate measured back to back, interleaved by rounds (C,K / K,C /
-// C,K), each round runs/rounds measured runs after the warm-ups, per scenario. Rules (core.mjs):
+// Pair mode (the gate, plan 02 §5): control and candidate measured back to back, interleaved scenario file by scenario
+// file (core.mjs UNITS and unitOrder: C,K / K,C / ... within and across rounds), each round runs/rounds measured runs
+// after the warm-ups, per scenario. Both projects are installed fresh for every pair. Machine load (1-minute load
+// average and the CPU of processes outside this run) is sampled every 2 s and recorded per unit. Rules (core.mjs):
+//   - A control/candidate pair is a gate verdict only with --aa <result>: a passing A/A of the control archive in two
+//     fresh projects, same tool fingerprint, browser, Node and CPU, at most 24 h old. A pair of one archive with
+//     itself is that A/A.
+//   - Byte-identical archives (M0) cannot differ: a fail or inconclusive between them is a harness difference (exit 6).
 //   - It is a gate verdict only for the full prescribed run (15 runs, 5 warm-ups, 3 rounds, every scenario), on mains
 //     power at every reading (before and after every session), with both sides' records complete against the declared
 //     manifest. Otherwise the numbers are shown and the run exits 3, "not a gate verdict".
@@ -40,7 +46,8 @@
 // Heavy: installing the archive and every measuring run. The tool does not take the lock itself (the lock is not
 // re-entrant); start it through tools/with-heavy-lock.sh. --from is light.
 // Exit codes: 0 pass / within, 1 slower than allowed, 2 usage or refused evidence, 3 not a gate verdict,
-// 4 a step failed (install, verification, a scenario threw), 5 inconclusive after the bounded repeats.
+// 4 a step failed (install, verification, a scenario threw), 5 inconclusive after the bounded repeats,
+// 6 harness difference (byte-identical archives measured different).
 //
 // @fingerprint-input vitest.config.mjs
 // @fingerprint-input scenarios/setup.mjs
@@ -50,7 +57,7 @@
 // @fingerprint-input scenarios/datatable.perf.jsx
 // @fingerprint-input scenarios/modal.perf.jsx
 // @fingerprint-input scenarios/styles.perf.jsx
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -61,6 +68,7 @@ import { readTarGz, sameFile, selfFingerprint } from '../lib/tool-common.mjs';
 import {
   PRESCRIBED, SCENARIOS, TOLERANCE_PCT, RESOLUTION_MS, SMALL_MS, INFORMATIONAL, gateOf, gateValidity, metricKeys, pairExit, pairKind,
   pairVerdict, pairWord, summarise, collect, thirdParty, thirdPartyDiff, validateRecords, validateStored, compareStored, r3,
+  UNITS, unitsFor, unitOrder, sameBytes, validateAaReference, loadSummary, AA_MAX_AGE_H,
 } from './core.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -77,13 +85,16 @@ const USAGE = `usage:
   node run.mjs --from <pair.json>                                (offline: judge a stored pair again)
 options: --runs 15  --warmups 5  --rounds 3  --only <scenario,...>  --entry <specifier template with {name}>
          --install-only  --manifest | --control-manifest | --candidate-manifest <manifest.json>
-A pair with fewer runs, warm-ups or rounds, with --only, or not on mains power is measured but is not a gate verdict
-(exit 3). Exit: 0 pass, 1 slower, 2 usage/refused, 3 not a gate verdict, 4 step failed, 5 inconclusive.
+         --aa <A/A pair result.json>   (a control/candidate pair is a gate verdict only with a passing A/A reference)
+A pair with fewer runs, warm-ups or rounds, with --only, not on mains power, or (unless it is itself an A/A) without
+a passing A/A reference is measured but is not a gate verdict (exit 3). Both projects of a pair are installed fresh.
+Exit: 0 pass, 1 slower, 2 usage/refused, 3 not a gate verdict, 4 step failed, 5 inconclusive,
+6 harness difference (byte-identical archives measured different).
 Start measuring runs through tools/with-heavy-lock.sh (installs and timing runs are heavy).`;
 
 // ------------------------------------------------------------------------------------------------ arguments
 const VALUE_FLAGS = ['--archive', '--out', '--check', '--work', '--control', '--candidate', '--rounds', '--runs', '--warmups',
-  '--only', '--entry', '--repeat', '--from', '--manifest', '--control-manifest', '--candidate-manifest'];
+  '--only', '--entry', '--repeat', '--from', '--manifest', '--control-manifest', '--candidate-manifest', '--aa'];
 const BARE_FLAGS = ['--install-only', '--help', '-h'];
 const opts = {};
 {
@@ -114,7 +125,7 @@ const offline = Boolean(opts.from);
 const pair = Boolean(opts.control || opts.candidate);
 if (offline) {
   if (opts.out) refuse('--from compares stored results and measures nothing; it takes no --out');
-  for (const f of ['archive', 'control', 'candidate', 'repeat', 'only', 'install-only', 'runs', 'warmups', 'rounds', 'entry']) if (opts[f]) usage(`--from takes no --${f}`);
+  for (const f of ['archive', 'control', 'candidate', 'repeat', 'only', 'install-only', 'runs', 'warmups', 'rounds', 'entry', 'aa']) if (opts[f]) usage(`--from takes no --${f}`);
 } else {
   if (pair && !(opts.control && opts.candidate)) usage('pair mode needs --control and --candidate');
   if (pair && opts.archive) usage('--archive and --control/--candidate exclude each other');
@@ -122,6 +133,7 @@ if (offline) {
   if (!opts.out && !opts['install-only']) usage('--out is required');
   if (pair && (opts.check || opts.repeat)) usage('--check and --repeat apply to single mode');
   if (pair && opts.manifest) usage('pair mode takes --control-manifest and --candidate-manifest');
+  if (!pair && opts.aa) usage('--aa applies to pair mode');
   if (!pair && (opts['control-manifest'] || opts['candidate-manifest'])) usage('single mode takes --manifest');
 }
 const int = (v, d, name, min = 1) => {
@@ -143,7 +155,7 @@ if (opts.check && only.length) refuse('--check needs the full metric inventory; 
 
 // --out may name no input, under any spelling, link or hard link (review m0-part2a finding 16).
 if (opts.out) {
-  for (const input of ['check', 'from', 'archive', 'control', 'candidate', 'manifest', 'control-manifest', 'candidate-manifest']) {
+  for (const input of ['check', 'from', 'archive', 'control', 'candidate', 'manifest', 'control-manifest', 'candidate-manifest', 'aa']) {
     if (opts[input] && sameFile(opts.out, opts[input])) refuse(`--out ${opts.out} and --${input} ${opts[input]} name the same file; a run must not overwrite its evidence`);
   }
 }
@@ -217,17 +229,20 @@ function judgeStoredPair(doc) {
       if (p.length) problems.push(...p.slice(0, 20).map((x) => `attempt ${i + 1}: ${x}`));
     }
   }
-  const reasons = [...gateValidity({ settings: doc.settings, power: doc.power?.readings }), ...(doc.provenance?.refused ? ['provenance refused'] : [])];
+  const reasons = [...new Set([...gateValidity({ settings: doc.settings, power: doc.power?.readings }), ...(doc.provenance?.refused ? ['provenance refused'] : []),
+    ...(Array.isArray(doc.notAGateVerdict) ? doc.notAGateVerdict : [])])];
+  const identical = Boolean(doc.control?.archive?.sha256) && doc.control.archive.sha256 === doc.candidate?.archive?.sha256;
   if (problems.length) {
     console.error(`not a gate verdict: the stored records are incomplete:\n  ${problems.join('\n  ')}`);
     process.exit(3);
   }
   const v = pairVerdict(doc.attempts.map((a) => a.records), sc);
-  printPair(v, reasons);
-  process.exit(pairExit(v.verdict, reasons));
+  printPair(v, reasons, identical);
+  if (identical && pairExit(v.verdict, reasons, true) === 6) console.error('\nHARNESS DIFFERENCE: the two archives are byte-identical; this difference was made by the harness or the machine.');
+  process.exit(pairExit(v.verdict, reasons, identical));
 }
 
-function printPair(v, reasons) {
+function printPair(v, reasons, identical = false) {
   const last = v.attempts.at(-1);
   table(Object.entries(last.metrics).map(([k, m]) => ({
     metric: k,
@@ -239,7 +254,7 @@ function printPair(v, reasons) {
     verdict: m.verdict === 'info' ? `info (${m.informational})`.slice(0, 60) : m.verdict,
   })));
   console.log(`\nattempts: ${v.attempts.map((a, i) => `${i + 1} ${a.verdict}`).join(', ')}; pooled over all attempts: ${v.pooled.failed.length ? `slower ${v.pooled.failed.join(', ')}` : 'within'}`);
-  if (v.failed.length) console.error(`SLOWER THAN THE CONTROL by more than the tolerance (or a count grew): ${v.failed.join(', ')}`);
+  if (v.failed.length) console.error(`${identical ? 'DIFFERENT ON BYTE-IDENTICAL ARCHIVES (not "slower")' : 'SLOWER THAN THE CONTROL'} by more than the tolerance (or a count grew): ${v.failed.join(', ')}`);
   if (v.verdict === 'inconclusive') console.error(`INCONCLUSIVE after ${v.attempts.length} attempt(s): a paired round is outside the tolerance while the pooled median is within: ${v.inconclusive.join(', ')}`);
   if (reasons.length) console.error(`\nNOT A GATE VERDICT:\n  ${reasons.join('\n  ')}`);
   else if (v.verdict === 'pass') console.log(`\npair within tolerance (+${TOLERANCE_PCT} % median; below ${SMALL_MS} ms plus ${RESOLUTION_MS} ms; counts: no increase), every paired round within`);
@@ -311,7 +326,7 @@ function verifyInstalled(dir, prov, side) {
   return { ok, tool: 'archive bytes', detail: `${want.size} files in the archive; ${missing.length} missing, ${differ.length} different or extra${ok ? '' : `: ${[...missing, ...differ].slice(0, 3).join(' ')}`}` };
 }
 
-function install(side, prov) {
+function install(side, prov, forceFresh = false) {
   const file = prov.archive.file;
   const pkg = archivePackageJson(file);
   if (pkg.name !== PKG) refuse(`${file} is ${pkg.name}, not ${PKG}`);
@@ -331,7 +346,7 @@ function install(side, prov) {
   let fresh = false;
   let durationS = null;
   let reused = false;
-  if (existsSync(markerFile)) {
+  if (existsSync(markerFile) && !forceFresh) {
     let marker = null;
     try { marker = JSON.parse(readFileSync(markerFile, 'utf8')); } catch { /* reinstall */ }
     if (JSON.stringify(marker?.recipe) === JSON.stringify(recipe)) {
@@ -362,7 +377,7 @@ function install(side, prov) {
   const verify = reused || verifyInstalled(dir, prov, side);
   if (!verify.ok) fail(`the ${side} install in ${dir} does not match its archive (${verify.tool}: ${verify.detail})`);
   const lockRaw = readFileSync(path.join(dir, 'package-lock.json'));
-  return { side, dir, prov, pkg, fresh, durationS, verify, lockSha256: sha256(lockRaw), thirdParty: thirdParty(JSON.parse(lockRaw.toString('utf8')), PKG) };
+  return { side, dir, prov, pkg, fresh, durationS, installedAt: new Date().toISOString(), verify, lockSha256: sha256(lockRaw), thirdParty: thirdParty(JSON.parse(lockRaw.toString('utf8')), PKG) };
 }
 const lockHash = (project) => sha256(readFileSync(path.join(project.dir, 'package-lock.json')));
 
@@ -394,19 +409,37 @@ function linkRunner(dir) {
   }
 }
 
-// Clean per run: Vite's dependency optimizer cache is removed once before the first session of a project in this run
+// CPU share of processes outside this run's own process tree (percent of one core, summed over processes; `ps` %cpu
+// is a decaying average). Light work of other agents is not covered by the heavy lock; it is recorded per unit.
+function foreignCpu(rootPid) {
+  const r = spawnSync('ps', ['-A', '-o', 'pid=,ppid=,%cpu='], { encoding: 'utf8' });
+  if (r.status !== 0) return null;
+  const rows = r.stdout.trim().split('\n').map((l) => l.trim().split(/\s+/).map(Number)).filter((x) => x.length === 3);
+  const kids = new Map();
+  for (const [pid, ppid] of rows) { if (!kids.has(ppid)) kids.set(ppid, []); kids.get(ppid).push(pid); }
+  const own = new Set([process.pid]);
+  const stack = [process.pid, rootPid].filter(Boolean);
+  while (stack.length) { const x = stack.pop(); own.add(x); for (const c of kids.get(x) ?? []) if (!own.has(c)) stack.push(c); }
+  let sum = 0;
+  for (const [pid, , cpu] of rows) if (!own.has(pid) && Number.isFinite(cpu)) sum += cpu;
+  return Math.round(sum * 10) / 10;
+}
+
+// Clean per run: Vite's dependency optimizer cache is removed once before the first unit of a project in this run
 // (it is rebuilt at server start, before any timing), so no cache of another install or tool version is reused.
 const cleared = new Set();
-function session(project, side, round, measured) {
+/** Runs one scenario file (a unit of core.mjs UNITS) once on one installed project; returns its sample records. */
+async function unitRun(project, side, round, measured, unit) {
   linkRunner(project.dir);
   if (!cleared.has(project.dir)) {
     rmSync(path.join(project.dir, '.vite'), { recursive: true, force: true });
     cleared.add(project.dir);
   }
-  // The scenario directory is created clean for every session: a file removed from the tool is not left behind.
+  // The scenario directory is created clean for every unit: a file removed from the tool is not left behind.
   rmSync(path.join(project.dir, 'scenarios'), { recursive: true, force: true });
   cpSync(path.join(HERE, 'scenarios'), path.join(project.dir, 'scenarios'), { recursive: true });
-  const samples = path.join(logs, `${stamp}-${process.pid}-${side}-r${round}.ndjson`);
+  const name = unit.replace(/\.perf\.jsx$/, '');
+  const samples = path.join(logs, `${stamp}-${process.pid}-${side}-r${round}-${name}.ndjson`);
   rmSync(samples, { force: true });
   const env = {
     ...process.env,
@@ -416,23 +449,36 @@ function session(project, side, round, measured) {
     VG_PERF_ENTRY: opts.entry || '',
   };
   delete env.NODE_OPTIONS;
-  readPower(`before ${side} round ${round}`);
+  readPower(`before ${side} round ${round} ${name}`);
+  const startedAt = new Date().toISOString();
   const t0 = Date.now();
-  process.stdout.write(`perf: ${side} round ${round}: ${warmups} warm-ups + ${measured} runs per scenario ... `);
-  const r = sh(process.execPath, [VITEST, 'run', '--config', CONFIG, '--reporter=dot'], { cwd: project.dir, env });
+  process.stdout.write(`perf: ${side} round ${round} ${name}: ${warmups} warm-ups + ${measured} runs per scenario ... `);
+  const child = spawn(process.execPath, [VITEST, 'run', '--config', CONFIG, '--reporter=dot', `scenarios/${unit}`], { cwd: project.dir, env });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { out += d; });
+  const load = [];
+  const sample = () => load.push({ t: Math.round((Date.now() - t0) / 100) / 10, load1: +os.loadavg()[0].toFixed(2), foreignCpu: foreignCpu(child.pid) });
+  sample();
+  const timer = setInterval(sample, 2000);
+  const status = await new Promise((resolve) => child.on('close', (code) => resolve(code)));
+  clearInterval(timer);
+  sample();
   const logFile = samples.replace(/\.ndjson$/, '.log');
-  writeFileSync(logFile, r.out);
-  const seconds = Math.round((Date.now() - t0) / 1000);
-  console.log(`${seconds} s`);
-  readPower(`after ${side} round ${round}`);
-  if (r.status !== 0) fail(`vitest failed (${r.status}) for ${side} round ${round}; log: ${logFile}\n${r.out.slice(-3000)}`);
-  if (/new dependencies optimized|optimized dependencies changed/i.test(r.out)) {
+  writeFileSync(logFile, out);
+  const seconds = Math.round((Date.now() - t0) / 100) / 10;
+  const summary = loadSummary(load);
+  console.log(`${seconds} s (load ${summary.load1Mean}, other processes ${summary.foreignCpuMean} % cpu)`);
+  readPower(`after ${side} round ${round} ${name}`);
+  if (status !== 0) fail(`vitest failed (${status}) for ${side} round ${round} ${unit}; log: ${logFile}\n${out.slice(-3000)}`);
+  if (/new dependencies optimized|optimized dependencies changed/i.test(out)) {
     fail(`a dependency was discovered mid-run (the runner reloaded); add it to optimizeDeps.include. log: ${logFile}`);
   }
   if (lockHash(project) !== project.lockSha256) fail(`the lockfile of ${project.dir} changed during the run`);
   const records = existsSync(samples) ? readFileSync(samples, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
-  return { records, seconds, log: logFile };
+  return { records, unit: { side, round, unit, startedAt, seconds, log: logFile, load: summary, loadSamples: load } };
 }
+const UNIT_LIST = unitsFor(scenarios);
 
 // ------------------------------------------------------------------------------------------------ facts
 const facts = () => {
@@ -475,7 +521,8 @@ const factsAtStart = facts();
 const provs = pair
   ? { control: provenance(opts.control, opts['control-manifest'], true), candidate: provenance(opts.candidate, opts['candidate-manifest'], true) }
   : { archive: provenance(opts.archive, opts.manifest, false) };
-const projects = Object.fromEntries(Object.entries(provs).map(([side, p]) => [side, install(side, p)]));
+// A pair installs both projects fresh, every time: both sides start from the same state (no cache warm on one side).
+const projects = Object.fromEntries(Object.entries(provs).map(([side, p]) => [side, install(side, p, pair)]));
 for (const [side, p] of Object.entries(projects)) {
   console.log(`perf: ${side} = ${p.prov.archive.file} sha256 ${p.prov.archive.sha256} (${p.prov.manifest ? `manifest ${p.prov.manifest.sha8}` : 'no manifest'}; ${p.fresh ? `installed in ${p.durationS} s` : 'install reused'}; ${p.verify.tool}: ${p.verify.detail})`);
 }
@@ -488,7 +535,7 @@ if (pair) {
 }
 if (opts['install-only']) process.exit(0);
 
-const sideRecord = (p) => ({ archive: p.prov.archive, manifest: p.prov.manifest, version: p.pkg.version, project: p.dir, lockSha256: p.lockSha256, verifyInstall: p.verify });
+const sideRecord = (p) => ({ archive: p.prov.archive, manifest: p.prov.manifest, version: p.pkg.version, project: p.dir, fresh: p.fresh, installedAt: p.installedAt, lockSha256: p.lockSha256, verifyInstall: p.verify });
 const base = {
   tool: 'perf',
   schema: 2,
@@ -500,6 +547,20 @@ const base = {
   facts: factsAtStart,
 };
 
+// The A/A reference (pair mode): a control/candidate pair is trusted only after an A/A of the control archive in two
+// fresh projects passed on this machine with this tool. A pair of one archive with itself is its own A/A.
+let aaReference = null;
+const isAA = pair && pairInfo.kind.startsWith('A/A');
+if (pair && !isAA) {
+  if (!opts.aa) aaReference = { problems: ['no --aa <A/A result> given'] };
+  else {
+    const doc = readJson(opts.aa, '--aa');
+    const problems = validateAaReference(doc, { controlSha256: projects.control.prov.archive.sha256, fingerprint: base.tool_fingerprint, facts: factsAtStart, now: new Date() });
+    aaReference = { file: path.resolve(opts.aa), sha256: sha256(readFileSync(opts.aa)), measured: doc.measured ?? null, problems };
+  }
+  console.log(aaReference.problems.length ? `perf: A/A reference not usable: ${aaReference.problems.join('; ')}` : `perf: A/A reference ${aaReference.file} (measured ${aaReference.measured}) passed`);
+}
+
 if (pair) {
   const per = runs / rounds;
   const staticReasons = gateValidity({ settings: { runs, warmups, rounds, only }, power: ['AC Power'] });
@@ -510,12 +571,14 @@ if (pair) {
     const roundNumbers = Array.from({ length: rounds }, (_, i) => (att - 1) * rounds + i + 1);
     const recs = { control: [], candidate: [] };
     const sessions = [];
+    // Interleaved unit by unit (core.mjs unitOrder): C,K / K,C / C,K ... over the scenario files of every round.
     for (const round of roundNumbers) {
-      const order = round % 2 === 1 ? ['control', 'candidate'] : ['candidate', 'control'];
-      for (const side of order) {
-        const s = session(projects[side], side, round, per);
-        recs[side].push(...s.records);
-        sessions.push({ side, round, seconds: s.seconds, log: s.log });
+      for (const [u, unit] of UNIT_LIST.entries()) {
+        for (const side of unitOrder(round, u)) {
+          const s = await unitRun(projects[side], side, round, per, unit);
+          recs[side].push(...s.records);
+          sessions.push(s.unit);
+        }
       }
     }
     for (const side of ['control', 'candidate']) requireValid(recs[side], { side, rounds: roundNumbers, warmups, perRound: per, scenarios }, `${side} (attempt ${att})`);
@@ -527,7 +590,13 @@ if (pair) {
   }
   readPower('end');
   const reasons = gateValidity({ settings: { runs, warmups, rounds, only }, power: powerReadings.map((p) => p.power) });
-  printPair(verdict, reasons);
+  if (!projects.control.fresh || !projects.candidate.fresh) reasons.push('the two projects were not both installed fresh for this pair');
+  if (aaReference?.problems.length) reasons.push(`no passing A/A reference: ${aaReference.problems.join('; ')}`);
+  const identical = sameBytes(projects.control.prov, projects.candidate.prov);
+  printPair(verdict, reasons, identical);
+  if (identical && !reasons.length && (verdict.verdict === 'fail' || verdict.verdict === 'inconclusive')) {
+    console.error(`\nHARNESS DIFFERENCE: the two archives are byte-identical (sha256 ${projects.control.prov.archive.sha256}), so this difference was made by the harness or the machine, not by the archive. Not "slower"; not a pass.`);
+  }
   const last = verdict.attempts.at(-1);
   const result = {
     ...base,
@@ -537,7 +606,9 @@ if (pair) {
     candidate: sideRecord(projects.candidate),
     power: { readings: powerReadings.map((p) => p.power), log: powerReadings },
     loadavgEnd: os.loadavg().map((x) => +x.toFixed(2)),
-    verdict: pairWord(verdict.verdict, reasons),
+    verdict: pairWord(verdict.verdict, reasons, identical),
+    identicalBytes: identical,
+    aaReference: isAA ? 'this pair is an A/A' : aaReference,
     measuredVerdict: verdict.verdict,
     gate: !reasons.length && verdict.verdict !== 'invalid',
     notAGateVerdict: reasons,
@@ -546,20 +617,26 @@ if (pair) {
     metrics: last.metrics,
     attemptVerdicts: verdict.attempts.map((a) => a.verdict),
     pooledOverAttempts: Object.fromEntries(Object.entries(verdict.pooled.metrics).map(([k, m]) => [k, { control: m.control.median, candidate: m.candidate.median, changePct: m.changePct, verdict: m.verdict }])),
-    attempts: attempts.map((a) => ({ attempt: a.attempt, rounds: a.rounds, sessions: a.sessions, records: a.records })),
+    attempts: attempts.map((a) => ({ attempt: a.attempt, rounds: a.rounds, units: a.sessions, records: a.records })),
   };
   writeFileSync(path.resolve(opts.out), `${JSON.stringify(result, null, 2)}\n`);
   console.log(`\nperf: wrote ${path.resolve(opts.out)} (verdict: ${result.verdict})`);
-  process.exit(pairExit(verdict.verdict, reasons));
+  process.exit(pairExit(verdict.verdict, reasons, identical));
 }
 
 // single and repeat modes (diagnostic: never a gate verdict)
 const project = projects.archive;
 const sessionResults = [];
 for (let k = 1; k <= repeat; k++) {
-  const s = session(project, 'archive', k, runs);
-  requireValid(s.records, { side: 'archive', rounds: [k], warmups, perRound: runs, scenarios }, `session ${k}`);
-  sessionResults.push({ ...s, metrics: summarise(collect(s.records, scenarios)) });
+  const records = [];
+  const units = [];
+  for (const unit of UNIT_LIST) {
+    const s = await unitRun(project, 'archive', k, runs, unit);
+    records.push(...s.records);
+    units.push(s.unit);
+  }
+  requireValid(records, { side: 'archive', rounds: [k], warmups, perRound: runs, scenarios }, `session ${k}`);
+  sessionResults.push({ records, units, seconds: r3(units.reduce((a, u) => a + u.seconds, 0)), metrics: summarise(collect(records, scenarios)) });
 }
 readPower('end');
 const pooled = summarise(collect(sessionResults.flatMap((s) => s.records), scenarios));
@@ -586,7 +663,7 @@ const result = {
   ...base,
   mode: repeat > 1 ? 'repeat' : 'single',
   ...sideRecord(project),
-  sessions: sessionResults.map((s, i) => ({ session: i + 1, seconds: s.seconds, log: s.log })),
+  sessions: sessionResults.map((s, i) => ({ session: i + 1, seconds: s.seconds, units: s.units })),
   power: { readings: powerReadings.map((p) => p.power), log: powerReadings },
   loadavgEnd: os.loadavg().map((x) => +x.toFixed(2)),
   metrics,
