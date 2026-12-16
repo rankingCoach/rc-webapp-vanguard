@@ -139,36 +139,59 @@ directions; the rules below are there to stop that.
 - the page shows the story or route that was asked for (story id read back from the frame; URL for a route);
 - the theme setup is the one asked for (attributes on `html` and `body` read back);
 - nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton or spinner
-  unless that state is the subject, and the network requests the story is known to make have completed;
+  unless that state is the subject (an indeterminate progressbar, one without `aria-valuenow`, counts as busy; a
+  determinate one is content), and the network requests the story is known to make have completed with a 2xx answer
+  (or the status the list states for that request);
+- the page settles: the capture is the first of two consecutive byte-identical shots; a page that never settles, or
+  whose main thread answers no script, is invalid, with what kept changing recorded;
 - fonts are loaded (`document.fonts.ready`), and the browser build and font files are the same on both sides.
 
-An invalid capture fails the sweep; it is never compared.
+An invalid capture fails the sweep; it is never compared. The one exception is frozen from the control, like the
+exclusions: a capture that is invalid in both control passes for the same reason class (`story-error`, `not-ready`,
+`busy`, `never-settles`, `page-blocked`, `renders-nothing`) goes to `invalid-control.json`, and the candidate must
+reproduce the same class for that id. A capture that is invalid in one pass only, or for a tool reason, cannot be
+frozen: it is a problem to fix. On the control `2b683654`: 13 of 14,875 (5 story errors, 5 that never settle, 3 whose
+page blocks).
 
 **Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
-and hides carets, `Date` fixed from before navigation, then readiness and two animation frames, then the clock
-paused for the shot. (Corrected 2026-12-15: a clock paused before navigation leaves the Storybook render stuck and
-stops `requestAnimationFrame`.) One worker is the authoritative configuration: with four parallel workers one of
-180 sample captures differed by 30 pixels between two passes of the same build. Motion itself is therefore not covered by pixels; the `perf` project and the story `play` tests
-cover behaviour.
+and hides carets; `Date` starts at a fixed instant and flows (corrected 2026-12-16 from the control sweep: a fixed
+`Date` drew charts with no bars and made a story hang, and a shot taken with the clock paused differed from the page
+at rest; corrected 2026-12-15: a clock paused before navigation leaves the Storybook render stuck); animated GIFs are
+frozen to their first frame; external hosts are blocked; animations driven by script are held by the probe (the
+Skeleton shimmer) or caught by the settle rule. The browser runs with `--disable-gpu` and the browser flags must be
+equal on both sides: in one pass Chromium's GPU raster fell back to software for about 1,750 captures, which then
+differed from the rest. Motion itself is therefore not covered by pixels; the `perf` project and the story `play`
+tests cover behaviour.
+
+**Speed and the authoritative result:** one worker is authoritative. A sweep may be screened with several workers
+(8 on the Vanguard control: 171 ms per capture against 1,012 ms with one, measured under load on 400 captures; against
+the 1-worker passes the first 4- and 8-worker passes were byte-identical and the second differed in 1 and 2
+captures, which is what the screen is for); everything the screen flags is measured again with one worker, on both
+sides, and only that result counts. A screen that flags more than 5 % of the captures is void.
 
 **Inventory:** the list of ids must be identical for control and candidate. A story missing on one side fails the
 sweep.
 
 **Exclusions are frozen from the control.** The control is captured twice. A story whose two control captures
 differ goes to `exclusions.json` with the region that differs. The candidate is compared against that list; the list
-is never recomputed from the candidate. Its size is reported and may only shrink between milestones.
+is never recomputed from the candidate. Its size is reported and may only shrink between milestones. Identity keys
+that differ between the two control passes (a font loaded or not by shot time, a request the browser refused for lack
+of resources) are frozen per capture in the same file; without that the control fails against itself. On the control
+`2b683654`: 17 captures excluded by pixels, 11 with a frozen identity key; a person reviews the first list (decision
+inbox `pixeli-control-excluderi`).
 
 **Fresh builds:** the static Storybook is rebuilt for each side, keyed to the installed archive's hash (in rc-webapp
 the cached build does not notice a changed `node_modules`).
 
 **Comparison:** identical PNG bytes pass; otherwise count differing pixels (threshold 0, no anti-aliasing allowance)
-and write a three-panel image. Output: `report.json` and an HTML page of differences, sorted by size.
+and write a three-panel image. Output: `report.json` and an HTML page of differences, sorted by size. `compare`,
+`merge` and the re-measurement read every PNG again and refuse a file whose bytes do not match its recorded hash.
 
 **Sweeps**
 
 | Where | Source | Setups | Size |
 |---|---|---|---|
-| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look | 631 story files |
+| Vanguard | `pnpm build-storybook` → `storybook-static/index.json` | hostless × looks `classic`, `designLanguage`, `default`; host themes `storybook`, `directChannelShipped` (`src/test-utils/host-themes/host-themes.ts:26`); from M2 also with `theme-default.css`; from M3 also with `core.css`. The probe applies each setup itself and reads it back: a static build bundles `.storybook/theming.css` into one sheet and has no global for hostless or for the look, and the dev server's `data-vite-dev-id` owner element does not exist there (217 story files call `withoutStorybookTheme`, the host-theme toolbar relies on it too), so the probe recreates it | 627 story files, 2,975 stories, 14,875 captures per pass on `2b683654` (Storybook 10.6.0) |
 | rc-webapp | the shared static build (`python3 scripts/storybook/storybook.py static`, port 6007; the repo forbids starting another Storybook) | direct-channel classic; direct-channel with the design language; strato classic | 489 story files, about 3,841 stories |
 | Dineful | a production build served locally, with a seeded session and mocked API (its plan says why not `next dev`) | light and dark, 1440 and 390 wide | pilot route, the original route, ten control routes |
 
