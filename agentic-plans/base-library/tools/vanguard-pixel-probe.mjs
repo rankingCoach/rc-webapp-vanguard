@@ -19,6 +19,17 @@
 //   - The dark canvas colour is Chromium's (rgb(18, 18, 18), checked by the browser self-test); another browser build
 //     with another value makes white-on-dark text read as unpainted (fails closed).
 //   - Evidence edited by hand after a capture (attempt records, PNGs) is pixel-sweep's concern, not the probe's.
+//   Stated after the narrow check of 2026-12-16 (reviews/2026-12-16-m0-narrow-a-codex.md, points 23, 24, 33); none
+//   of them hides a difference between two sides, because the images are still compared pixel by pixel:
+//   - Hostless setups accept a theme winner `unconfirmed` in one case: the stock owner is verified off and every
+//     evidence token is also set by other CSS (a story that carries a theme copy of its own leaves no token to
+//     judge by). In that case the probe proves that the stock sheet is off, not that no theme value reaches :root.
+//   - A data: URL in a background image counts as painted without being decoded (a truncated image paints nothing
+//     and still makes its box a subject). Inside an iframe, an image, canvas, video or svg with a box counts without
+//     its pixels, so an iframe that holds only a blank canvas is a subject.
+//   - The shim matcher compares selector × declaration pairs without their order and without letter case in values
+//     (the minifier changes case in colours and keywords): a stock sheet whose rules are reordered, or whose values
+//     differ only in case (var(--Brand) for var(--brand), which CSS tells apart), is still moved as the stock sheet.
 //
 // The setup of a capture is the probe's own table entry for its setup name (vanguard-at-rest.data.mjs SETUPS:
 // { stock: 'on'|'off', host: null|'direct-channel', look: 'classic'|'designLanguage'|'default', scheme, globals }); the
@@ -63,7 +74,8 @@
 // other applying sheet and no inline style on <html> also declares. `host`: at least one
 // token the two sheets set differently, and every one resolves to the host's value; with no host sheet, `stock`: at
 // least one stock-only token and every one resolves to the stock value, `none`: none does. Zero evidence is
-// `unconfirmed`, some is `mixed`/`partial-stock`; neither ever matches. A sheet "applies" when it is enabled and its
+// `unconfirmed`, some is `mixed`/`partial-stock`; neither ever matches, except `unconfirmed` in a hostless setup whose
+// stock owner is verified off and whose tokens are all set by other CSS too (known limit above). A sheet "applies" when it is enabled and its
 // media query matches (media="print" does not). Expected: storybook → stock, directChannelShipped → host, hostless →
 // none (each unless a reviewed pin says otherwise).
 //
