@@ -28,17 +28,36 @@
 //                                 opts.stats = the dist dir (or app dir), opts.consumer = the app dir,
 //                                 opts.lock = the pnpm lockfile (default <consumer>/pnpm-lock.yaml when it exists).
 //                                 Builds: "client" (every JS chunk in static/) and one "route <path>" per route whose
-//                                 first load contains a module of @rankingcoach/vanguard. Also `unresolved`: every JS
-//                                 file without a source map that is neither Next's polyfill nor one of its static
-//                                 manifests (its modules cannot be counted), per build that contains it; and
-//                                 `evidence` (adapter, lockfile). A lockfile is required.
+//                                 first load contains a module of @rankingcoach/vanguard or an unresolved chunk (one
+//                                 that could hide it). Also `unresolved` per build that contains it: every JS chunk
+//                                 whose modules cannot be counted (see "Unmapped chunks"); and `evidence` (adapter,
+//                                 lockfile, every unmapped chunk with its class, unattributedBytes). A lockfile is
+//                                 required.
 //   pnpmLockVersions(file)     -> Map<name, Set<version>> from a pnpm lockfile (v9, single or multi-document)
 //   readNextBuild(dir)         -> the parsed build (dist, routes, css per route, chunk -> modules) for other scripts
 //
 // The build is refused (an Error is thrown) when the evidence does not add up: a route of the statistics that no client
 // reference manifest describes (joined through app-path-routes-manifest.json, so route groups such as "(venue-layout)"
-// resolve), an app path the routes manifest does not know, a first-load chunk or a listed stylesheet that is not in
-// static/, or a route whose first-load chunks do not sum to Next's own firstLoadUncompressedJsBytes.
+// resolve), an app path the routes manifest does not know, a route listed twice in the statistics, a route of the
+// statistics that app-path-routes-manifest.json does not list, a page of app-path-routes-manifest.json ("…/page", Next's
+// own "/_…" pages excepted) that the statistics do not list (route handlers, "…/route", have no client bundle), a
+// first-load chunk or a listed stylesheet that is not in static/, or a route whose first-load chunks do not sum to
+// Next's own firstLoadUncompressedJsBytes.
+//
+// Every call reads the build from disk again (no cache: a file removed or changed between two calls is seen).
+//
+// Unmapped chunks (`unmapped`, class per JS file whose modules are not counted from a usable source map):
+//   polyfill        Next's polyfill (build-manifest.json polyfillFiles), no source map
+//   next-manifest   static/<build id>/_*Manifest.js, no source map
+//   no-module       a source map that lists no source and maps nothing (Turbopack's chunk-loader stubs and runtime)
+//   app-unmapped    a source map that lists only app sources (no node_modules) and attributes no byte (Turbopack
+//                   writes no mappings for JSON modules); no package module can hide there
+//   unresolved      everything else: no source map, a map that cannot be used (not JSON, index sections, an invalid
+//                   VLQ segment, a source index outside its sources, a negative column), or a map that lists a
+//                   node_modules source and attributes no byte. Its modules cannot be counted: dup-check reports it.
+// Known limit: the classes are decided from the map. A map that says "no source" for a chunk that carries package code
+// (a broken bundler, or an edited map) is taken at its word; a map that maps some bytes is used as it is (a package
+// source listed in a map with zero bytes is normal, re-exports and type-only modules render nothing).
 //
 // Logical file names (bundle-diff matches files by logical name, and Turbopack names are pure content hashes):
 //   JS chunk   "js[<first package or app folder>+<n> modules]#<sha256 of its sorted module paths, 10 hex>"; the same
@@ -53,8 +72,8 @@
 //   modules did not change is expected; compare with numbers masked before calling it a code change.
 // Module bytes: the generated characters each mapping segment covers (up to the next segment on the line or the end
 // of the line), attributed to the segment's source. Characters before a line's first segment or in segments without
-// a source are not attributed; their total is reported per build as `unattributedBytes` in the record of
-// readNextBuild (dup-check reads modules only).
+// a source are not attributed. Per chunk `unattributed`; the build's total over every JS chunk (unmapped chunks with
+// all their bytes) is `unattributedBytes` of readNextBuild and of dupCheckBuilds' evidence.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -109,8 +128,10 @@ function decodeVlqSegment(text) {
   return out;
 }
 
-/** Bytes of generated code per source index of one flat map, for the given generated text. */
+/** Bytes of generated code per source index of one flat map, for the given generated text. Throws on a map that cannot
+ * be used: an invalid segment, a source index outside map.sources, a negative column. */
 function bytesPerSource(map, code) {
+  if (typeof map.mappings !== 'string' || !Array.isArray(map.sources)) throw new Error('no mappings string or no sources array');
   const lines = code.split('\n');
   const perSource = new Map();
   let unattributed = 0;
@@ -123,9 +144,15 @@ function bytesPerSource(map, code) {
     const parsed = [];
     for (const s of segs) {
       if (!s) continue;
+      if (/[^A-Za-z0-9+/]/.test(s)) throw new Error(`invalid VLQ segment ${s.slice(0, 20)}`);
       const v = decodeVlqSegment(s);
+      if (![1, 4, 5].includes(v.length)) throw new Error(`a segment with ${v.length} fields`);
       column += v[0];
-      if (v.length >= 4) source += v[1];
+      if (column < 0) throw new Error(`a negative generated column on line ${li + 1}`);
+      if (v.length >= 4) {
+        source += v[1];
+        if (source < 0 || source >= map.sources.length) throw new Error(`source index ${source} outside the ${map.sources.length} sources`);
+      }
       parsed.push({ column, source: v.length >= 4 ? source : null });
     }
     if (!parsed.length) { unattributed += lineLength; continue; }
@@ -158,11 +185,8 @@ function findProjectRoot(appDir, sampleSources) {
 }
 
 // ───────────────────────────── the build ─────────────────────────────
-const buildCache = new Map();
-
 export function readNextBuild(dir) {
   const dist = resolveDist(dir);
-  if (buildCache.has(dist)) return buildCache.get(dist);
   const appDir = path.dirname(dist);
   const distName = path.basename(dist);
   const stats = JSON.parse(readFileSync(path.join(dist, 'diagnostics', 'route-bundle-stats.json'), 'utf8'));
@@ -217,16 +241,26 @@ export function readNextBuild(dir) {
     const m = code.match(/\/\/# sourceMappingURL=(\S+)\s*$/);
     const mapPath = m && !m[1].startsWith('data:') ? path.posix.join(path.posix.dirname(f.path), m[1]) : null;
     if (!mapPath || !byPath.has(mapPath)) { chunks.set(f.path, { map: null, modules: [], unattributed: f.raw }); continue; }
-    const map = JSON.parse(byPath.get(mapPath).buf.toString('utf8'));
-    if (map.sections) throw new Error(`${mapPath}: index source maps (sections) are not supported`);
-    projectRoot ??= findProjectRoot(appDir, map.sources);
-    const { perSource, unattributed } = bytesPerSource(map, code);
+    let map;
+    let counted;
+    try {
+      map = JSON.parse(byPath.get(mapPath).buf.toString('utf8'));
+      if (map.sections) throw new Error('index source maps (sections) are not supported');
+      if (map.sources?.some((x) => typeof x !== 'string')) throw new Error('a source that is not a string');
+      counted = bytesPerSource(map, code);
+    } catch (e) {
+      chunks.set(f.path, { map: mapPath, modules: [], unattributed: f.raw, unusable: `unusable source map ${mapPath}: ${e.message}` });
+      continue;
+    }
+    if (map.sources.length) projectRoot ??= findProjectRoot(appDir, map.sources);
+    const { perSource, unattributed } = counted;
     const modules = [...perSource.entries()].map(([i, bytes]) => {
       const source = map.sources[i];
       const id = PROJECT_PREFIX.test(source) ? path.join(projectRoot, source.replace(PROJECT_PREFIX, '')) : source;
       return { source, id, bytes };
     });
-    chunks.set(f.path, { map: mapPath, modules, unattributed });
+    const attributed = modules.reduce((sum, x) => sum + x.bytes, 0);
+    chunks.set(f.path, { map: mapPath, modules, attributed, unattributed: attributed ? unattributed : f.raw, sources: map.sources });
   }
 
   // logical names: a module path relative to the Turbopack root, or the source string itself when it is not a file
@@ -275,7 +309,19 @@ export function readNextBuild(dir) {
 
   if (!Array.isArray(stats) || !stats.length) throw new Error(`${dist}: route-bundle-stats.json lists no route`);
   const problems = [];
+  // the routes against Next's own inventory: unique, known, complete
+  const knownRoutes = new Set(Object.values(appPathRoutes));
+  const seenRoutes = new Set();
+  for (const r of stats) {
+    if (seenRoutes.has(r.route)) problems.push(`route ${r.route}: listed twice in route-bundle-stats.json`);
+    seenRoutes.add(r.route);
+    if (!knownRoutes.has(r.route)) problems.push(`route ${r.route}: not in app-path-routes-manifest.json`);
+  }
+  for (const [appPath, route] of Object.entries(appPathRoutes)) {
+    if (appPath.endsWith('/page') && !appPath.startsWith('/_') && !seenRoutes.has(route)) problems.push(`page ${appPath} (route ${route}): not in route-bundle-stats.json`);
+  }
   const routes = stats.map((r) => {
+    if (!Array.isArray(r.firstLoadChunkPaths)) { problems.push(`route ${r.route}: no firstLoadChunkPaths`); return { route: r.route, js: [], css: [] }; }
     const js = r.firstLoadChunkPaths.map(relToDist);
     if (!cssByRoute.has(r.route)) problems.push(`route ${r.route}: no client reference manifest joins it`);
     const css = [...new Set((cssByRoute.get(r.route) ?? []).map((x) => x.path))];
@@ -286,19 +332,24 @@ export function readNextBuild(dir) {
   });
   if (problems.length) throw new Error(`${dist}: the build evidence does not add up:\n  ${problems.join('\n  ')}`);
 
-  // JS files without a source map: Next's polyfill and its static manifests carry no module of the app; anything else
-  // is code whose modules cannot be counted
+  // JS files whose modules are not counted from a usable map (see "Unmapped chunks" above)
   const buildManifestFile = path.join(dist, 'build-manifest.json');
   const polyfills = new Set(existsSync(buildManifestFile) ? (JSON.parse(readFileSync(buildManifestFile, 'utf8')).polyfillFiles ?? []).map(relToDist) : []);
-  const unmapped = [...chunks].filter(([, c]) => !c.map).map(([p]) => ({
-    path: p,
-    bytes: byPath.get(p).raw,
-    class: polyfills.has(p) ? 'polyfill' : buildId && new RegExp(`^static/${buildId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/_[A-Za-z]+Manifest\\.js$`).test(p) ? 'next-manifest' : 'unresolved',
-  }));
+  const nextManifest = buildId ? new RegExp(`^static/${buildId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/_[A-Za-z]+Manifest\\.js$`) : null;
+  const classOf = (p, c) => {
+    if (!c.map) return polyfills.has(p) ? ['polyfill'] : nextManifest?.test(p) ? ['next-manifest'] : ['unresolved', 'no source map'];
+    if (c.unusable) return ['unresolved', c.unusable];
+    if (!c.sources.length) return ['no-module', 'the source map lists no source and maps nothing'];
+    if (c.sources.some((x) => x.includes('/node_modules/'))) return ['unresolved', `the source map lists ${c.sources.filter((x) => x.includes('/node_modules/')).length} node_modules sources and attributes no byte`];
+    return ['app-unmapped', `the source map lists ${c.sources.length} app sources and attributes no byte`];
+  };
+  const unmapped = [...chunks].filter(([, c]) => !c.attributed).map(([p, c]) => {
+    const [cls, reason] = classOf(p, c);
+    return { path: p, bytes: byPath.get(p).raw, class: cls, ...(reason ? { reason } : {}) };
+  });
+  const unattributedBytes = [...chunks.values()].reduce((s, c) => s + c.unattributed, 0);
 
-  const build = { dist, appDir, distName, buildId, projectRoot, files, byPath, chunks, logicalOf, routes, cssByRoute, unmapped };
-  buildCache.set(dist, build);
-  return build;
+  return { dist, appDir, distName, buildId, projectRoot, files, byPath, chunks, logicalOf, routes, cssByRoute, unmapped, unattributedBytes };
 }
 
 // ───────────────────────────── bundle-diff ─────────────────────────────
@@ -349,7 +400,8 @@ export function dupCheckBuilds(opts) {
   const builds = [{ name: 'client', status: 'built', modules: modulesOf(all), unresolved: unresolvedIn(all) }];
   for (const r of b.routes) {
     const hasVanguard = r.js.some((p) => (b.chunks.get(p)?.modules ?? []).some((m) => m.id.includes(`/node_modules/${VG}/`)));
-    if (hasVanguard) builds.push({ name: `route ${r.route}`, status: 'built', modules: modulesOf(r.js), unresolved: unresolvedIn(r.js) });
+    // an unresolved chunk could hide Vanguard: the route is listed, with that finding
+    if (hasVanguard || unresolvedIn(r.js).length) builds.push({ name: `route ${r.route}`, status: 'built', modules: modulesOf(r.js), unresolved: unresolvedIn(r.js) });
   }
   const lock = opts.lock ?? (opts.consumer && existsSync(path.join(opts.consumer, 'pnpm-lock.yaml')) ? path.join(opts.consumer, 'pnpm-lock.yaml') : null);
   if (!lock || !existsSync(lock)) throw new Error('next adapter: a pnpm lockfile is required (--lock, or pnpm-lock.yaml in --consumer)');
@@ -358,6 +410,6 @@ export function dupCheckBuilds(opts) {
   return {
     builds,
     installed,
-    evidence: { adapter: 'next', lockKind: 'pnpm', lock: path.resolve(lock), unmappedJs: b.unmapped },
+    evidence: { adapter: 'next', lockKind: 'pnpm', lock: path.resolve(lock), unmappedJs: b.unmapped, unattributedBytes: b.unattributedBytes },
   };
 }
