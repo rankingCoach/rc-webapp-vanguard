@@ -3,11 +3,18 @@
 // fail the comparison with a non-zero pixel count. Never use it for a real side.
 //
 //   --probe <BL>/tools/pixel-sweep-selftest-probe.mjs --probe-opt base=<BL>/tools/vanguard-pixel-probe.mjs \
-//   [--probe-opt "css=#storybook-root { box-shadow: inset 0 0 0 1px rgb(255, 0, 255) }"]
+//   [--probe-opt "css=#storybook-root { box-shadow: inset 0 0 0 1px rgb(255, 0, 255) }"] [--probe-opt once=1]
+//
+// once=1 injects the rule only the first time a capture id is captured in this process: it emulates a load-sensitive
+// capture, so the --remeasure rule can be tested (the screen flags it, the 1-worker re-measurement does not).
+// match=<regex on capture id> limits the injection to those captures.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const DEFAULT_CSS = '#storybook-root, main, body > div:first-child { box-shadow: inset 0 0 0 1px rgb(255, 0, 255) !important }';
+// A 4 px magenta square fixed at the top-left corner above everything: visible in every theme. (An inset box-shadow on
+// #storybook-root was painted under the preview decorator's opaque var(--fn-bg) wrapper whenever the stock sheet
+// defines --fn-bg, so it was invisible in the host setups.)
+const DEFAULT_CSS = 'html::after { content: ""; position: fixed; left: 0; top: 0; width: 4px; height: 4px; background: rgb(255, 0, 255); z-index: 2147483647; pointer-events: none }';
 let base = {};
 const loadBase = async (options) => {
   if (!options.base) return {};
@@ -19,8 +26,13 @@ export async function setup(ctx) {
   base = await loadBase(ctx.options);
   return { baseState: base.setup ? await base.setup(ctx) : undefined };
 }
+const seen = new Set();
 export async function context(ctx) {
   if (base.context) await base.context({ ...ctx, state: ctx.state.baseState });
+  const id = ctx.capture.id;
+  if (ctx.options.match && !new RegExp(ctx.options.match).test(id)) return;
+  if (ctx.options.once && seen.has(id)) return;
+  seen.add(id);
   await ctx.context.addInitScript((css) => {
     const add = () => {
       if (!document.head || document.getElementById('__pixel_sweep_selftest')) return;
