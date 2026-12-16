@@ -8,7 +8,7 @@ import { Input } from '@rankingcoach/vanguard/Input';
 import { Select } from '@rankingcoach/vanguard/Select';
 import { Text } from '@rankingcoach/vanguard/Text';
 import { expectCount, expectThat, label, mountOnce, scenario, stampWhen } from './harness';
-import { glyphChecks, ICON_NAMES, iconNameChecks, must } from './checks.mjs';
+import { glyphChecks, glyphsDrawn, ICON_NAMES, iconNameChecks, must } from './checks.mjs';
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const SELECT_OPTIONS = range(8).map((i) => ({ key: i, value: `v${i}`, title: label(i) }));
 /** The wrapper <div> every scenario renders into the host: its children are the component roots. */
@@ -60,7 +60,9 @@ scenario('mount-select-closed-100', {
 scenario('icon-300x30', {
     run: async () => {
         must(iconNameChecks(IconNames), 'pinned icon names');
-        const glyphs = () => document.querySelectorAll('[data-perf-host] [data-slot="icon"] svg').length === 300;
+        // The timer stops when all 300 glyphs DRAW something (review m0-part2d-a finding 15), not when 300 SVG shells
+        // exist: a glyph whose paths arrive later, or a path that only moves, does not stop it.
+        const glyphs = () => glyphsDrawn(document.body, 300);
         const done = stampWhen(glyphs, '300 icon glyphs');
         done.catch(() => undefined); // unused (and left to time out) when the glyphs are complete synchronously
         const t0 = performance.now();

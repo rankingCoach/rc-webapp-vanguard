@@ -3,14 +3,15 @@
 // Each returns a list of problems (empty: the sample did the work it claims to measure); `must` throws on any.
 //
 // What "less work" the review showed, and what now catches it:
-//   300 empty SVG elements                -> glyphChecks: every glyph has drawable geometry, one geometry per name,
-//                                            30 different geometries
+//   300 empty SVG elements, or paths that -> glyphChecks / glyphsDrawn: every glyph draws something (draws(): a path
+//   only move ("M0 1")                       needs a drawing command), one geometry per name, 30 different geometries;
+//                                            the icon timer stops only when every glyph draws (glyphsDrawn)
 //   another 30 icons after an enumeration -> ICON_NAMES is pinned here; iconNameChecks: each pinned name exists
 //   change
 //   rows without their cells              -> tableChecks: every one of the 200 rows has its 8 cells with their text,
 //                                            and the sort is checked on every row
-//   transparent options                   -> visibleChecks on the first option at the moment it is stamped
-//   an unrelated style recalculation      -> styleSnapshot before and after the step must differ
+//   transparent options, an empty box     -> visibleTextChecks on the first option at the frame that is stamped
+//   an unrelated style recalculation      -> every probe's computed style changes, and returns when the step is undone
 //   a missing CDP field / no profiled work-> cdpChecks, workChecks
 
 /** The 30 icons of icon-300x30 and the styles page, pinned (Object.values(IconNames).slice(0, 30) on control 2b683654). */
@@ -33,15 +34,50 @@ export function iconNameChecks(IconNames) {
 
 const DRAWABLE = 'path, circle, ellipse, rect, polygon, polyline, line';
 const GEOMETRY = { path: ['d'], circle: ['cx', 'cy', 'r'], ellipse: ['cx', 'cy', 'rx', 'ry'], rect: ['x', 'y', 'width', 'height'], polygon: ['points'], polyline: ['points'], line: ['x1', 'y1', 'x2', 'y2'] };
-/** The geometry of a glyph: its drawable elements and their geometry attributes, in document order. '' when none. */
+const num = (el, a) => Number.parseFloat(el.getAttribute(a) ?? '');
+/**
+ * Whether an element draws something by its attributes (review m0-part2d-a finding 15): a path needs a drawing command
+ * after its first move (a path of moves only, such as "M0 1", draws nothing); a circle a positive radius; an ellipse
+ * and a rect positive sizes; a polygon or polyline at least two points; a line two different ends. An element whose
+ * fill and stroke are both "none" draws nothing either.
+ */
+export function draws(el) {
+  if (el.getAttribute('fill') === 'none' && (el.getAttribute('stroke') ?? 'none') === 'none') return false;
+  switch (el.tagName.toLowerCase()) {
+    case 'path': return /[LHVCSQTAZlhvcsqtaz]/.test((el.getAttribute('d') ?? '').replace(/^\s*[Mm][^A-Za-z]*/, ''));
+    case 'circle': return num(el, 'r') > 0;
+    case 'ellipse': return num(el, 'rx') > 0 && num(el, 'ry') > 0;
+    case 'rect': return num(el, 'width') > 0 && num(el, 'height') > 0;
+    case 'polygon': case 'polyline': return ((el.getAttribute('points') ?? '').trim().split(/[\s,]+/).filter(Boolean).length >= 4);
+    case 'line': return num(el, 'x1') !== num(el, 'x2') || num(el, 'y1') !== num(el, 'y2');
+    default: return false;
+  }
+}
+/** The geometry of a glyph: its drawing elements and their geometry attributes, in document order. '' when none. */
 export function glyphGeometry(svg) {
   const parts = [];
   for (const el of svg.querySelectorAll(DRAWABLE)) {
+    if (!draws(el)) continue;
     const tag = el.tagName.toLowerCase();
-    const attrs = (GEOMETRY[tag] ?? []).map((a) => el.getAttribute(a) ?? '');
-    if (attrs.some((v) => v.trim() !== '' && v.trim() !== '0')) parts.push(`${tag}(${attrs.join(',')})`);
+    parts.push(`${tag}(${(GEOMETRY[tag] ?? []).map((a) => el.getAttribute(a) ?? '').join(',')})`);
   }
   return parts.join(';');
+}
+/**
+ * The stamp predicate of icon-300x30: `count` icon slots under root, each with an SVG that draws something now. The
+ * time is taken when this holds, not when the SVG shells exist (review m0-part2d-a finding 15).
+ */
+export function glyphsDrawn(root, count) {
+  const slots = root.querySelectorAll('[data-slot="icon"]');
+  if (slots.length !== count) return false;
+  for (const slot of slots) {
+    const svg = slot.querySelector('svg');
+    if (!svg) return false;
+    let ok = false;
+    for (const el of svg.querySelectorAll(DRAWABLE)) if (draws(el)) { ok = true; break; }
+    if (!ok) return false;
+  }
+  return true;
 }
 
 /**
@@ -116,12 +152,33 @@ export function visibleChecks(el, win = globalThis.window) {
 }
 
 export const STYLE_PROPS = Object.freeze(['color', 'background-color', 'border-top-color', 'border-top-width', 'border-top-left-radius', 'font-family', 'font-size', 'font-weight', 'padding-top', 'padding-left', 'height', 'box-shadow']);
-/** The computed values of STYLE_PROPS on each element, as one string. */
+/** The computed values of STYLE_PROPS, one string per element (review m0-part2d-a finding 15: per probe, not joined). */
 export function styleSnapshot(elements, win = globalThis.window) {
-  return elements.map((el) => { const cs = win.getComputedStyle(el); return STYLE_PROPS.map((p) => cs.getPropertyValue(p)).join('|'); }).join('||');
+  return elements.map((el) => { const cs = win.getComputedStyle(el); return STYLE_PROPS.map((p) => `${p}:${cs.getPropertyValue(p)}`).join('|'); });
 }
-/** A style step changed what it claims to change: the snapshots differ. */
-export const styleChangedChecks = (before, after, what) => (before === after ? [`${what}: no computed style of the probe elements changed`] : []);
+/**
+ * A style step changed what it claims to change: EVERY probe's computed style differs between `before` and `after`
+ * (one changed property on one probe is not enough). `names` labels the probes in messages.
+ */
+export function styleChangedChecks(before, after, what, names = []) {
+  if (!Array.isArray(before) || !Array.isArray(after) || !before.length || before.length !== after.length) return [`${what}: probe snapshots missing or of different length`];
+  return before.flatMap((b, i) => (b === after[i] ? [`${what}: the computed style of probe ${names[i] ?? i} did not change`] : []));
+}
+/** Two snapshots are the same state (a step and its inverse: the look switched back, the sheet enabled again). */
+export function styleSameChecks(a, b, what, names = []) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return [`${what}: probe snapshots missing or of different length`];
+  return a.flatMap((x, i) => (x !== b[i] ? [`${what}: probe ${names[i] ?? i} is not back in its earlier state`] : []));
+}
+
+/**
+ * The element is visible and shows `text` now (the Select's stamp, review m0-part2d-a finding 15: an empty visible box
+ * before its text appears does not count).
+ */
+export function visibleTextChecks(el, text, win = globalThis.window) {
+  const p = visibleChecks(el, win);
+  if (el && !(el.textContent ?? '').includes(text)) p.push(`shows "${(el.textContent ?? '').trim().slice(0, 40)}", not "${text}"`);
+  return p;
+}
 
 /** CDP Performance.getMetrics must carry every field as a finite number. */
 export const CDP_FIELDS = Object.freeze(['RecalcStyleDuration', 'LayoutDuration', 'RecalcStyleCount', 'LayoutCount']);

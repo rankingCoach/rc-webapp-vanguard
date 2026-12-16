@@ -5,14 +5,27 @@
 // archive. Scenarios import only public specifiers (`@rankingcoach/vanguard/Button`, ...) and the stylesheet
 // (`@rankingcoach/vanguard/style.css`) the way a consumer's bundler loads it.
 //
-// Known limits (review m0-part2c; each needs hand-editing of evidence or a browser, and is not closed by a self-test):
-//   - Validation proves a stored result is complete and consistent, not that it is authentic: a result written by hand
-//     with consistent session ids, power log, receipts and recomputed verdicts would validate. That is why a replay is
-//     never a gate verdict, and an A/A reference must carry this tool's fingerprint and be at most 24 h old.
-//   - A source edited between two unit runs is refused by the fingerprint and scenario-digest check before every unit;
-//     there is no browser-free regression case for it.
-//   - The postconditions read the DOM and computed style: a glyph with geometry drawn with no fill or stroke, an option
-//     covered by another element, or a probe property not in checks.mjs STYLE_PROPS is not detected.
+// What this gate does not prove: that rendering is correct. That is the pixel gate's job (BL-G7). The perf gate only
+// times work that its postconditions show was done (scenarios/checks.mjs), on the installed archive.
+//
+// Known limits (reviews m0-part2c and m0-part2d-a; each needs hand-editing of evidence or a browser):
+//   - Validation proves a stored result is complete and internally consistent, not that it is authentic. Its receipts
+//     (archive, manifest, install, verify-install, browser, power) are assertions written by this tool, not signed.
+//     Before the 2d-a repair, changing the one field `measured` was enough to renew an A/A for another 24 h; now
+//     `measured` must lie in one window with the installs, every unit run, the power log and the final identity check,
+//     so renewing an A/A needs every timestamp moved together, which validation cannot detect.
+//   - A replay (--from <pair>) validates the stored pair but not its A/A chain: it reads the A/A receipt (hash, time,
+//     no problems) and does not open or validate the referenced A/A file. Only a live pair validates its --aa file.
+//   - The browser identity is Playwright's metadata (browsers.json), not an observation of the executable that ran.
+//   - The installed package is verified before the first and after the last unit run, not during each unit: a file
+//     replaced and restored between those two checks is not seen. The lockfile and the frozen config copy are checked
+//     before every unit.
+//   - A source edited between two unit runs is refused by the fingerprint and scenario-digest check before every unit
+//     and after the last one; there is no browser-free regression case for it.
+//   - The postconditions read the DOM and computed style: an option covered by another element, a glyph drawn with a
+//     fill coming only from CSS "none", or a style change in a property outside checks.mjs STYLE_PROPS is not seen.
+//     A path that draws only through implicit line-to coordinates after its first move ("M0 0 1 1") is treated as
+//     not drawing (fails closed).
 //   - Modal retention (retainedNodes against the setup reference) is checked only in a browser.
 //
 // Usage:
@@ -56,9 +69,13 @@
 //
 // Heavy: installing the archive and every measuring run. The tool does not take the lock itself (the lock is not
 // re-entrant); start it through tools/with-heavy-lock.sh. --from is light.
-// Exit codes: 0 pass / within, 1 slower than allowed, 2 usage or refused evidence, 3 not a gate verdict,
-// 4 a step failed (install, verification, a scenario threw), 5 inconclusive after the bounded repeats,
-// 6 harness difference (byte-identical archives measured different).
+// Exit codes (core.mjs EXIT; review m0-part2d-a finding 27: 0 means one thing only):
+//   0 a control/candidate pair within tolerance, a gate verdict      1 slower than allowed (diagnostic: worse)
+//   2 usage or refused evidence      3 not a gate verdict (also every --from <pair> replay)
+//   4 a step failed (install, verification, a scenario threw)      5 inconclusive after the bounded repeats
+//   6 harness difference (byte-identical archives measured different)
+//   7 measured, diagnostic only (single or repeat run, stored comparison within, --install-only done)
+//   8 A/A passed: usable as an A/A reference; not a gate verdict on any archive
 //
 // @fingerprint-input vitest.config.mjs
 // @fingerprint-input scenarios/setup.mjs
@@ -100,8 +117,9 @@ options: --runs 15  --warmups 5  --rounds 3  --only <scenario,...>
          --aa <A/A pair result.json>   (a control/candidate pair is a gate verdict only with a passing A/A reference)
 A pair with fewer runs, warm-ups or rounds, with --only, not on mains power, or (unless it is itself an A/A) without
 a passing A/A reference is measured but is not a gate verdict (exit 3). Both projects of a pair are installed fresh.
-Exit: 0 pass, 1 slower, 2 usage/refused, 3 not a gate verdict, 4 step failed, 5 inconclusive,
-6 harness difference (byte-identical archives measured different).
+Exit: 0 control/candidate pair within tolerance (gate verdict), 1 slower, 2 usage/refused, 3 not a gate verdict,
+4 step failed, 5 inconclusive, 6 harness difference, 7 measured but diagnostic only (single, repeat, stored
+comparison, --install-only), 8 A/A passed (a reference, not a gate verdict).
 Start measuring runs through tools/with-heavy-lock.sh (installs and timing runs are heavy).`;
 
 // ------------------------------------------------------------------------------------------------ arguments
@@ -233,7 +251,7 @@ if (offline) {
   const baseline = storedResult(opts.check, 'baseline');
   if (sameFile(opts.from, opts.check)) refuse('--from and --check name the same file');
   const worse = printStoredCheck(from.metrics, baseline.metrics, opts.check);
-  process.exit(worse.length ? 1 : 0);
+  process.exit(worse.length ? 1 : 7);
 }
 
 /**
@@ -249,7 +267,7 @@ function replayStoredPair(doc) {
     process.exit(3);
   }
   printPair(verdict, reasons, identical);
-  const would = pairExit(verdict.verdict, reasons, identical);
+  const would = pairExit(verdict.verdict, reasons, identical, String(doc.pair?.kind).startsWith('A/A'));
   if (would === 6) console.error('\nHARNESS DIFFERENCE: the two archives are byte-identical; this difference was made by the harness or the machine.');
   console.log(`\nreplay: the stored records validate and read "${pairWord(verdict.verdict, reasons, identical)}" (a live run would exit ${would}); this replay exits 3, not a gate verdict.`);
   process.exit(3);
@@ -398,6 +416,11 @@ const lockHash = (project) => sha256(readFileSync(path.join(project.dir, 'packag
 // ------------------------------------------------------------------------------------------------ sessions
 const VITEST = path.join(path.dirname(repoRequire.resolve('vitest/package.json')), 'vitest.mjs');
 const CONFIG = path.join(HERE, 'vitest.config.mjs');
+// The Vitest config is copied into each private project once, at the start, and every unit runs from that copy; its
+// digest is checked before every unit and after the last one (review m0-part2d-a finding 16: the live file could
+// change during a unit after the fingerprint check).
+const CONFIG_COPY = 'vg-perf.vitest.config.mjs';
+const START_CONFIG = createHash('sha256').update(readFileSync(CONFIG)).digest('hex');
 const logs = path.join(work, 'logs');
 mkdirSync(logs, { recursive: true });
 const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*/, '');
@@ -460,6 +483,9 @@ async function unitRun(project, side, round, measured, unit) {
   linkRunner(project.dir);
   if (!cleared.has(project.dir)) {
     rmSync(path.join(project.dir, '.vite'), { recursive: true, force: true });
+    // The frozen config copy of this run (a copy from an earlier run is replaced).
+    rmSync(path.join(project.dir, CONFIG_COPY), { force: true });
+    writeFileSync(path.join(project.dir, CONFIG_COPY), readFileSync(CONFIG), { flag: 'wx' });
     cleared.add(project.dir);
   }
   // The scenario directory is created clean for every unit: a file removed from the tool is not left behind.
@@ -481,7 +507,9 @@ async function unitRun(project, side, round, measured, unit) {
   const startedAt = new Date().toISOString();
   const t0 = Date.now();
   process.stdout.write(`perf: ${side} round ${round} ${name}: ${warmups} warm-ups + ${measured} runs per scenario ... `);
-  const child = spawn(process.execPath, [VITEST, 'run', '--config', CONFIG, '--reporter=dot', `scenarios/${unit}`], { cwd: project.dir, env });
+  const configCopy = path.join(project.dir, CONFIG_COPY);
+  if (sha256(readFileSync(configCopy)) !== START_CONFIG) fail(`the Vitest config copy in ${project.dir} differs from the config the run started with`);
+  const child = spawn(process.execPath, [VITEST, 'run', '--config', configCopy, '--reporter=dot', `scenarios/${unit}`], { cwd: project.dir, env });
   let out = '';
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
@@ -510,6 +538,30 @@ async function unitRun(project, side, round, measured, unit) {
   return { records, unit: { side, round, unit, session, startedAt, seconds, log: logFile, load: summary, loadSamples: load } };
 }
 const UNIT_LIST = unitsFor(scenarios);
+
+/**
+ * After the last unit run (review m0-part2d-a finding 16): the installed package of every measured project is verified
+ * against its archive again (verify-install.mjs, or the archive bytes), the lockfile hash, the config copy, the tool
+ * fingerprint and the scenario sources are as they were at the start. Any difference voids the result: exit 3,
+ * nothing written to --out.
+ */
+function finalIdentityCheck(list) {
+  const problems = [];
+  if (selfFingerprint(import.meta.url).sha256 !== START_FINGERPRINT) problems.push('the tool fingerprint changed');
+  if (dirDigest(path.join(HERE, 'scenarios')) !== START_SCENARIOS) problems.push('the scenario sources changed');
+  for (const project of list) {
+    const v = verifyInstalled(project.dir, project.prov, `${project.side}-final`);
+    if (!v.ok) problems.push(`${project.side}: the installed package no longer matches its archive (${v.tool}: ${v.detail})`);
+    if (lockHash(project) !== project.lockSha256) problems.push(`${project.side}: the lockfile changed`);
+    const copy = path.join(project.dir, CONFIG_COPY);
+    if (!existsSync(copy) || sha256(readFileSync(copy)) !== START_CONFIG) problems.push(`${project.side}: the Vitest config copy changed`);
+  }
+  if (problems.length) {
+    console.error(`\nNOT A GATE VERDICT: what was measured is no longer what the run started with (nothing written to --out):\n  ${problems.join('\n  ')}`);
+    process.exit(3);
+  }
+  return { checkedAt: new Date().toISOString(), projects: list.map((p) => p.side), ok: true };
+}
 
 // ------------------------------------------------------------------------------------------------ facts
 const facts = () => {
@@ -577,7 +629,7 @@ if (pair) {
   pairInfo = { kind: pairKind(projects.control.prov, projects.candidate.prov), thirdPartyPackages: Object.keys(projects.control.thirdParty).length, thirdPartyIdentical: true };
   console.log(`perf: pair: ${pairInfo.kind}; ${pairInfo.thirdPartyPackages} third-party packages, same versions and integrity on both sides`);
 }
-if (opts['install-only']) process.exit(0);
+if (opts['install-only']) { console.log('perf: install only, nothing measured (exit 7)'); process.exit(7); }
 
 const sideRecord = (p) => ({ archive: p.prov.archive, manifest: p.prov.manifest, version: p.pkg.version, project: p.dir, fresh: p.fresh, installedAt: p.installedAt, lockSha256: p.lockSha256, verifyInstall: p.verify, thirdPartyDigest: p.thirdPartyDigest });
 const base = {
@@ -598,9 +650,13 @@ const isAA = pair && pairInfo.kind.startsWith('A/A');
 if (pair && !isAA) {
   if (!opts.aa) aaReference = { problems: ['no --aa <A/A result> given'] };
   else {
-    const doc = readJson(opts.aa, '--aa');
+    // Read once: the bytes that are validated are the bytes that are hashed (review m0-part2d-a finding 16).
+    if (!existsSync(opts.aa)) refuse(`--aa ${opts.aa} does not exist`);
+    const raw = readFileSync(opts.aa);
+    let doc = null;
+    try { doc = JSON.parse(raw.toString('utf8')); } catch (e) { refuse(`--aa ${opts.aa} is not JSON: ${e.message}`); }
     const problems = validateAaReference(doc, { controlSha256: projects.control.prov.archive.sha256, fingerprint: base.tool_fingerprint, facts: factsAtStart, now: new Date() });
-    aaReference = { file: path.resolve(opts.aa), sha256: sha256(readFileSync(opts.aa)), measured: doc.measured ?? null, problems };
+    aaReference = { file: path.resolve(opts.aa), sha256: sha256(raw), measured: doc?.measured ?? null, problems };
   }
   console.log(aaReference.problems.length ? `perf: A/A reference not usable: ${aaReference.problems.join('; ')}` : `perf: A/A reference ${aaReference.file} (measured ${aaReference.measured}) passed`);
 }
@@ -632,6 +688,7 @@ if (pair) {
     if (verdict.verdict !== 'inconclusive' || !onMains) break;
     if (att < maxAttempts) console.log(`perf: attempt ${att} inconclusive (${verdict.inconclusive.join(', ')}); repeating (${att + 1} of at most ${maxAttempts})`);
   }
+  const finalCheck = finalIdentityCheck([projects.control, projects.candidate]);
   readPower('end');
   const reasons = gateValidity({ settings: { runs, warmups, rounds, only }, power: powerReadings.map((p) => p.power) });
   if (!projects.control.fresh || !projects.candidate.fresh) reasons.push('the two projects were not both installed fresh for this pair');
@@ -650,6 +707,7 @@ if (pair) {
     candidate: sideRecord(projects.candidate),
     power: { readings: powerReadings.map((p) => p.power), log: powerReadings },
     loadavgEnd: os.loadavg().map((x) => +x.toFixed(2)),
+    finalIdentityCheck: finalCheck,
     verdict: pairWord(verdict.verdict, reasons, identical),
     identicalBytes: identical,
     aaReference: isAA ? 'this pair is an A/A' : aaReference,
@@ -673,7 +731,10 @@ if (pair) {
     process.exit(3);
   }
   publish(result);
-  process.exit(pairExit(verdict.verdict, reasons, identical));
+  const code = pairExit(verdict.verdict, reasons, identical, isAA);
+  if (code === 8) console.log('\nA/A PASSED (exit 8): usable as the --aa reference of a control/candidate pair; it is not a gate verdict on any archive.');
+  else if (code === 0) console.log('\nGATE VERDICT: control/candidate pair within tolerance (exit 0).');
+  process.exit(code);
 }
 
 // single and repeat modes (diagnostic: never a gate verdict)
@@ -690,6 +751,7 @@ for (let k = 1; k <= repeat; k++) {
   requireValid(records, { side: 'archive', rounds: [k], warmups, perRound: runs, scenarios }, `session ${k}`);
   sessionResults.push({ records, units, seconds: r3(units.reduce((a, u) => a + u.seconds, 0)), metrics: summarise(collect(records, scenarios)) });
 }
+const finalCheck = finalIdentityCheck([project]);
 readPower('end');
 const pooled = summarise(collect(sessionResults.flatMap((s) => s.records), scenarios));
 let noise = null;
@@ -718,6 +780,7 @@ const result = {
   sessions: sessionResults.map((s, i) => ({ session: i + 1, seconds: s.seconds, units: s.units })),
   power: { readings: powerReadings.map((p) => p.power), log: powerReadings },
   loadavgEnd: os.loadavg().map((x) => +x.toFixed(2)),
+  finalIdentityCheck: finalCheck,
   metrics,
   ...(noise ? { noise: { method: `${repeat} independent sessions on the same archive; spread = (max - min) / min of the session medians (reported only; the informational set is the explicit list)`, tolerancePct: TOLERANCE_PCT, perMetric: noise } } : {}),
   ...(baselineDoc ? { check: { diagnosticOnly: true, baseline: path.resolve(opts.check), baselineSha256: sha256(readFileSync(opts.check)), baselinePower: baselineDoc.facts?.power ?? null, worse } } : {}),
@@ -728,4 +791,5 @@ if (noise) {
   const over = Object.entries(noise).filter(([, v]) => !v.withinTolerance).map(([k, v]) => `${k} (${v.spreadPct} %)`);
   console.log(over.length ? `\nsession spread above ${TOLERANCE_PCT} %: ${over.join(', ')}` : `\nevery metric's session spread is within ${TOLERANCE_PCT} %`);
 }
-process.exit(worse?.length ? 1 : 0);
+console.log(`\nDIAGNOSTIC ONLY (exit ${worse?.length ? 1 : 7}): a ${repeat > 1 ? 'repeat' : 'single'} run measures one archive; it is never a gate verdict.`);
+process.exit(worse?.length ? 1 : 7);

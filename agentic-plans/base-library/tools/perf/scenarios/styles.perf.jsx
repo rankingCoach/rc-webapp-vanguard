@@ -14,7 +14,7 @@ import { Select } from '@rankingcoach/vanguard/Select';
 import { Switch } from '@rankingcoach/vanguard/Switch';
 import { Text } from '@rankingcoach/vanguard/Text';
 import { cdpMetrics, expectCount, expectThat, forceLayout, frames, label, ProfiledRoot, scenario, until } from './harness';
-import { ICON_NAMES, iconNameChecks, must, styleChangedChecks, styleSnapshot } from './checks.mjs';
+import { ICON_NAMES, iconNameChecks, must, styleChangedChecks, styleSameChecks, styleSnapshot } from './checks.mjs';
 const ROWS = 250;
 const TOGGLES = 16;
 const ICONS = ICON_NAMES;
@@ -64,11 +64,12 @@ const mountPage = async () => {
     expectCount('icon glyphs', r.host.querySelectorAll('[data-testid="perf-icon"] svg').length, ROWS);
     expectCount('parsed <b> elements', r.host.querySelectorAll('b').length, ROWS);
     must(iconNameChecks(IconNames), 'pinned icon names');
-    probes = ['button', 'input', 'checkbox', 'switch', 'text'].map((slot) => r.host.querySelector(`[data-slot="${slot}"]`)).filter(Boolean);
+    probes = PROBE_SLOTS.map((slot) => r.host.querySelector(`[data-slot="${slot}"]`)).filter(Boolean);
     expectCount('style probe elements', probes.length, 5);
     return r;
 };
 /** Probe elements whose computed style a stylesheet or look step must change (review m0-part2c finding 12). */
+const PROBE_SLOTS = ['button', 'input', 'checkbox', 'switch', 'text'];
 let probes = [];
 const measureStep = async (step, what) => {
     if (!probes.length)
@@ -83,12 +84,16 @@ const measureStep = async (step, what) => {
     // A step with no style recalculation measured nothing (a missing sheet or look would read as free), and a
     // recalculation of something else does not count: the probes' computed style must have changed.
     expectThat(`a style recalculation in the step (RecalcStyleCount ${m0.recalcStyleCount} -> ${m1.recalcStyleCount})`, m1.recalcStyleCount > m0.recalcStyleCount);
-    must(styleChangedChecks(before, styleSnapshot(probes, window), what));
+    // Every one of the five probes must change (review m0-part2d-a finding 15), not one property anywhere.
+    const after = styleSnapshot(probes, window);
+    must(styleChangedChecks(before, after, what, PROBE_SLOTS));
     return {
         recalcStyleMs: m1.recalcStyleMs - m0.recalcStyleMs,
         layoutMs: m1.layoutMs - m0.layoutMs,
         wallMs,
         recalcs: m1.recalcStyleCount - m0.recalcStyleCount,
+        before,
+        after,
     };
 };
 scenario('stylesheet-2000', {
@@ -100,6 +105,7 @@ scenario('stylesheet-2000', {
         // 50 ms, repeating): Blink alternates between two states. A run therefore averages TOGGLES enable steps, which
         // spans both states.
         const on = { recalcStyleMs: 0, layoutMs: 0, wallMs: 0 };
+        let enabledRef = null;
         for (let k = 0; k < TOGGLES; k++) {
             sheet.disabled = true;
             forceLayout();
@@ -107,6 +113,11 @@ scenario('stylesheet-2000', {
             const step = await measureStep(() => {
                 sheet.disabled = false;
             }, 'enabling the package stylesheet');
+            // Every enable step reaches the same styled state (the expected transition, not any change).
+            if (enabledRef === null)
+                enabledRef = step.after;
+            else
+                must(styleSameChecks(enabledRef, step.after, `enable step ${k}`, PROBE_SLOTS));
             on.recalcStyleMs += step.recalcStyleMs / TOGGLES;
             on.layoutMs += step.layoutMs / TOGGLES;
             on.wallMs += step.wallMs / TOGGLES;
@@ -135,6 +146,8 @@ scenario('look-switch-2000', {
         const toDefault = await measureStep(() => document.body.setAttribute('data-design-language', 'default'), 'classic -> default look');
         await frames(2);
         const toClassic = await measureStep(() => document.body.removeAttribute('data-design-language'), 'default -> classic look');
+        // Switching back restores the classic look on every probe (the expected transition, not any change).
+        must(styleSameChecks(toDefault.before, toClassic.after, 'classic -> default -> classic', PROBE_SLOTS));
         return {
             toDefaultRecalcStyleMs: toDefault.recalcStyleMs,
             toDefaultLayoutMs: toDefault.layoutMs,

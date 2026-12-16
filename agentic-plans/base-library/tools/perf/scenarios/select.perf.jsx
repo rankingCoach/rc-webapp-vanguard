@@ -8,7 +8,7 @@
 //   type3WallMs       first key → the next painted frame (frame-bound).
 import { Select } from '@rankingcoach/vanguard/Select';
 import { afterPaint, expectCount, forceLayout, frames, label, ProfiledRoot, scenario, stampWhen, until } from './harness';
-import { must, visibleChecks } from './checks.mjs';
+import { must, visibleChecks, visibleTextChecks } from './checks.mjs';
 const OPTIONS = Array.from({ length: 1000 }, (_, i) => ({ key: i, value: `v${i}`, title: label(i) }));
 // Typeahead target: the option titles start with the 26 phonetic words; "yan" walks to the first "yankee" option.
 const TYPED = ['y', 'a', 'n'];
@@ -37,7 +37,8 @@ scenario('select-1000', {
         let lastProblems = [];
         for (let f = 0; f < 120 && visibleAt === null; f++) {
             await afterPaint();
-            lastProblems = visibleChecks(options()[0], window);
+            // Visible AND showing its text (review m0-part2d-a finding 15: an empty visible box does not count).
+            lastProblems = visibleTextChecks(options()[0], label(0), window);
             if (!lastProblems.length)
                 visibleAt = performance.now();
         }

@@ -240,17 +240,27 @@ export function pairVerdict(attempts, scenarios = SCENARIOS) {
 }
 
 /**
- * Exit status of a pair: 0 pass, 1 fail, 3 not a gate verdict, 5 inconclusive, 6 harness difference. A run that is not
+ * Exit statuses of run.mjs (review m0-part2d-a finding 27: 0 is reserved for one thing).
+ *   0 control/candidate pair within tolerance: a gate verdict      1 slower than allowed (or, diagnostic, worse)
+ *   2 usage or refused evidence      3 not a gate verdict      4 a step failed      5 inconclusive
+ *   6 harness difference (byte-identical archives measured different)
+ *   7 measured, diagnostic only: a single or repeat run, a stored comparison within, --install-only done
+ *   8 A/A passed: usable as the reference of a control/candidate pair, not itself a gate verdict on any archive
+ */
+export const EXIT = Object.freeze({ PASS: 0, SLOWER: 1, USAGE: 2, NOT_GATE: 3, STEP: 4, INCONCLUSIVE: 5, HARNESS: 6, DIAGNOSTIC: 7, AA_PASSED: 8 });
+/**
+ * Exit status of a pair: 0 pass, 1 fail, 3 not a gate verdict, 5 inconclusive, 6 harness difference, 8 A/A passed. A run that is not
  * a gate verdict (restricted, short, not on mains, incomplete, no A/A reference) exits 3 whatever its numbers say; its
  * table still shows them. Two byte-identical archives cannot differ in speed: when such a pair fails or is
  * inconclusive, the difference comes from the harness or the machine and is reported as that (exit 6), never as
  * "slower" and never as a pass.
  */
-export function pairExit(verdict, validityReasons, sameBytes = false) {
+export function pairExit(verdict, validityReasons, sameBytes = false, isAA = false) {
   if (verdict === 'invalid' || validityReasons.length) return 3;
   if (sameBytes && (verdict === 'fail' || verdict === 'inconclusive')) return 6;
   if (verdict === 'fail') return 1;
-  return verdict === 'pass' ? 0 : 5;
+  if (verdict === 'pass') return isAA ? 8 : 0;
+  return 5;
 }
 /** The verdict word recorded in a pair result. */
 export const pairWord = (verdict, validityReasons, sameBytes = false) => {
@@ -393,6 +403,32 @@ export function validatePairResult(doc) {
   }
   if (doc.control?.project && doc.control.project === doc.candidate?.project) problems.push('both sides name the same project directory');
   if (doc.control?.thirdPartyDigest !== doc.candidate?.thirdPartyDigest) problems.push('the two sides resolved different third-party packages');
+  // One time window (review m0-part2d-a finding 17): power 'start' <= both installs <= measured <= first unit run;
+  // every unit run starts between its own before and after power readings and lasts no longer than that interval;
+  // the final identity check lies between the last unit run and 'end'. Moving one timestamp breaks the chain.
+  if (!problems.length && log.length === labels.length) {
+    const at = (k) => Date.parse(log[k].at);
+    const tStart = at(0);
+    const tEnd = at(log.length - 1);
+    const tMeasured = Date.parse(doc.measured);
+    if (!isIso(doc.measured)) problems.push('measured is not a time');
+    for (const side of ['control', 'candidate']) {
+      const t = Date.parse(doc[side]?.installedAt);
+      if (!(t >= tStart && t <= tMeasured)) problems.push(`${side}: installed at ${doc[side]?.installedAt}, outside power start ${log[0].at} .. measured ${doc.measured}`);
+    }
+    allUnits.forEach((u, k) => {
+      const before = at(1 + 2 * k);
+      const after = at(2 + 2 * k);
+      const t = Date.parse(u.startedAt);
+      if (k === 0 && !(tMeasured <= before)) problems.push(`measured ${doc.measured} is after the first unit run's power reading ${log[1].at}`);
+      if (!(t >= before && t <= after)) problems.push(`unit run ${k} (${u.side} round ${u.round} ${u.unit}) started at ${u.startedAt}, outside its power readings ${log[1 + 2 * k].at} .. ${log[2 + 2 * k].at}`);
+      if (!(u.seconds * 1000 <= after - before + 1000)) problems.push(`unit run ${k} lasted ${u.seconds} s, longer than its power readings allow`);
+    });
+    const fc = doc.finalIdentityCheck;
+    const tLastAfter = at(log.length - 2);
+    if (fc?.ok !== true || !isIso(fc?.checkedAt)) problems.push('no final identity check after the last unit run');
+    else if (!(Date.parse(fc.checkedAt) >= tLastAfter && Date.parse(fc.checkedAt) <= tEnd)) problems.push(`final identity check at ${fc.checkedAt}, outside the last unit run .. end`);
+  }
   const f = doc.facts ?? {};
   if (!f.chromium || typeof f.chromium.revision !== 'string' || !f.chromium.revision || typeof f.chromium.browserVersion !== 'string' || !f.chromium.browserVersion) problems.push('browser identity missing');
   if (typeof f.node !== 'string' || typeof f.cpu !== 'string' || !Number.isInteger(f.cores)) problems.push('machine identity (node, cpu, cores) missing');
@@ -419,9 +455,21 @@ export function validatePairResult(doc) {
     if (!m || m.control?.median !== last[k].control.median || m.candidate?.median !== last[k].candidate.median || m.verdict !== last[k].verdict) problems.push(`metric ${k}: recorded ${JSON.stringify([m?.control?.median, m?.candidate?.median, m?.verdict])}, recomputed ${JSON.stringify([last[k].control.median, last[k].candidate.median, last[k].verdict])}`);
   }
   const reasons = gateValidity({ settings: st, power: readings });
+  // A control/candidate pair needs a passing A/A reference (review m0-part2d-a finding 17): eligibility is derived from
+  // the receipt, never taken from the gate flag. The referenced A/A file is not read here (a replay does not validate
+  // the A/A chain); the receipt must at least name it by hash, precede this pair and carry no problems.
+  if (kind.startsWith('A/A')) {
+    if (doc.aaReference !== 'this pair is an A/A') problems.push('an A/A pair must say it is its own reference');
+  } else {
+    const ref = doc.aaReference;
+    const ok = ref && typeof ref === 'object' && typeof ref.file === 'string' && HEX64.test(ref.sha256 ?? '') && isIso(ref.measured)
+      && Array.isArray(ref.problems) && !ref.problems.length && Date.parse(ref.measured) <= Date.parse(doc.measured)
+      && (Date.parse(doc.measured) - Date.parse(ref.measured)) / 3.6e6 <= AA_MAX_AGE_H;
+    if (!ok) reasons.push('no passing A/A reference');
+  }
   const recorded = Array.isArray(doc.notAGateVerdict) ? doc.notAGateVerdict : null;
   if (!recorded) problems.push('notAGateVerdict missing');
-  else for (const r of reasons) if (!recorded.includes(r)) problems.push(`reason "${r}" missing from notAGateVerdict`);
+  else for (const r of reasons) if (!recorded.some((x) => x === r || x.startsWith(`${r}:`))) problems.push(`reason "${r}" missing from notAGateVerdict`);
   const all = recorded ?? reasons;
   if (doc.gate !== (!all.length && v.verdict !== 'invalid')) problems.push(`gate ${JSON.stringify(doc.gate)} does not follow from the reasons and the verdict`);
   if (doc.verdict !== pairWord(v.verdict, all, identical)) problems.push(`verdict ${JSON.stringify(doc.verdict)}, recomputed ${pairWord(v.verdict, all, identical)}`);
