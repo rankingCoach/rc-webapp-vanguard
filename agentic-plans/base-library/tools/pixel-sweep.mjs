@@ -628,12 +628,35 @@ function treeKey(map, pathname) {
   return map[p] ? p : map[p + '/index.html'] ? p + '/index.html' : null;
 }
 
+/** The class of a same-origin 200 response of a served build (--base-url): 'tree' when its bytes are the tree file at its
+ * path; 'worker' when the browser reports that a service worker made it (Playwright's response.fromServiceWorker(), a
+ * browser signal no header or page script can set) and its path is no tree file; null otherwise (served-not-tree). A
+ * worker never stands in for a tree file: a tree path with other bytes is refused whoever made the response. */
+export function servedClass(treeMap, pathname, bodySha, fromServiceWorker) {
+  const k = treeKey(treeMap, pathname);
+  if (k) return treeMap[k] === bodySha ? 'tree' : null;
+  return fromServiceWorker === true ? 'worker' : null;
+}
+/** The registered service workers of a capture, each bound by bytes: a same-origin script whose served bytes are the tree
+ * file at its path (fetched once per side and URL). Returns the problems (empty when every worker is a tree file). */
+export async function workerProblems(side, urls, fetchBytes = async (u) => Buffer.from(await (await fetch(u)).arrayBuffer())) {
+  const out = []; const origin = new URL(side.baseUrl).origin; side.workerScripts ??= new Map();
+  for (const u of urls) {
+    let url; try { url = new URL(u); } catch { out.push(`worker ${u}: not a URL`); continue; }
+    if (url.origin !== origin) { out.push(`worker ${url.href}: not the served origin`); continue; }
+    const k = treeKey(side.treeMap, url.pathname); if (!k) { out.push(`worker ${url.pathname}: not a tree file`); continue; }
+    if (!side.workerScripts.has(u)) { try { side.workerScripts.set(u, sha256(await fetchBytes(u))); } catch (e) { side.workerScripts.set(u, `error ${e.message}`); } }
+    if (side.workerScripts.get(u) !== side.treeMap[k]) out.push(`worker ${url.pathname}: the served script is not the tree's bytes`);
+  }
+  return out;
+}
+
 async function captureInner(browser, c, side, att, guard) {
   const { probe, state, probeOptions, profile, baseUrl } = side;
   const t0 = Date.now(); const problems = []; const rec = { ...baseRecord(c, side, att), url: null, valid: false };
   const swallowed = []; const pending = new Set(); let step = -1; let lastNetEvent = Date.now(); let started = 0;
   const origin = new URL(baseUrl).origin; const approved = new Set([origin, ...side.approvedOrigins]);
-  const reqs = { all: [], inflight: new Map(), openIgnored: new Map(), finished: [], failedAll: [], failed: [], classified: [], ignored: [], external: new Set(), fonts: new Map(), animated: new Set(), notTree: [] };
+  const reqs = { all: [], inflight: new Map(), openIgnored: new Map(), finished: [], failedAll: [], failed: [], classified: [], ignored: [], external: new Set(), fonts: new Map(), animated: new Set(), notTree: [], worker: new Set(), servedTree: 0, servedWorker: 0 };
   const ignored = (u) => (c.ignoreRequests ?? []).some((s) => u.includes(s));
   const track = (p) => { pending.add(p); p.finally(() => pending.delete(p)); };
   const live = () => { if (guard.dead) throw new Error('abandoned after the capture limit'); };
@@ -673,7 +696,12 @@ async function captureInner(browser, c, side, att, guard) {
           if (body && type === 'font') reqs.fonts.set(new URL(info.url).pathname, sha256(body));
           if (body && type === 'image' && animatedKind(body)) reqs.animated.add(info.url);
           // finding 13: what an external server serves must be the tree the run is bound to, byte for byte
-          if (body && sameOrigin && !side.staticDir && status === 200) { const k = treeKey(side.treeMap, new URL(info.url).pathname); if (!k || side.treeMap[k] !== sha256(body)) reqs.notTree.push(new URL(info.url).pathname); }
+          // service-worker stories (point SW): a worker-made response of a non-tree path is bound through the worker script,
+          // which must itself be a tree file (checked at the end of the capture)
+          if (body && sameOrigin && !side.staticDir && status === 200) {
+            const pn = new URL(info.url).pathname; const cls = servedClass(side.treeMap, pn, sha256(body), resp.fromServiceWorker());
+            if (cls === 'tree') reqs.servedTree++; else if (cls === 'worker') { reqs.servedWorker++; reqs.worker.add(`${info.method} ${pn}`); } else reqs.notTree.push(pn);
+          }
         } catch (e) { swallowed.push(`response read ${info.url.replace(origin, '')}: ${e.message}`); }
       })());
     });
@@ -794,6 +822,10 @@ async function captureInner(browser, c, side, att, guard) {
     if (active.length) problems.push(problem('not-ready', 'activity-during-settle', `${active.length} request(s) active during or after the accepted shots: ${active.slice(0, 3).map((x) => `${x.method} ${x.url.replace(origin, '')}`).join(', ')}`, 'requests active during or after the accepted shots'));
     if (reqs.inflight.size) problems.push(problem('not-ready', 'open-at-end', `${reqs.inflight.size} request(s) still open when the capture ended: ${[...reqs.inflight.values()].slice(0, 2).map((x) => `${x.method} ${x.url.replace(origin, '')}`).join(', ')}`, 'requests still open when the capture ended'));
     problems.push(...checkKnownRequests(c.requests ?? [], reqs.finished, reqs.failedAll, origin));
+    const swUrls = side.staticDir ? [] : context.serviceWorkers().map((w) => w.url()).sort();
+    if (!side.staticDir) rec.served = { tree: reqs.servedTree, worker: reqs.servedWorker, notTree: reqs.notTree.length, workers: swUrls.map((u) => { try { return new URL(u).pathname; } catch { return u; } }) };
+    if (reqs.worker.size && !swUrls.length) problems.push(problem('tool', 'worker-unbound', `${reqs.servedWorker} response(s) made by a service worker, but no worker is registered`));
+    { const wp = await workerProblems(side, swUrls); if (wp.length) problems.push(problem('tool', 'worker-not-tree', `service worker not bound to the build: ${wp.slice(0, 2).join('; ')}`)); }
     if (reqs.notTree.length) problems.push(problem('tool', 'served-not-tree', `${reqs.notTree.length} response(s) are not the bytes of the build tree: ${[...new Set(reqs.notTree)].slice(0, 3).join(', ')}`));
     if (swallowed.length) problems.push(problem('tool', 'swallowed-errors', `errors while reading the evidence: ${swallowed.slice(0, 3).join('; ')}`));
     if (pageErrors.length && !(c.expectPageErrors || (c.tags ?? []).includes('expects-page-errors'))) problems.push(problem('story-error', 'uncaught-page-error', `${pageErrors.length} uncaught page error(s): ${[...new Set(pageErrors)].slice(0, 2).join(' | ')}`, `uncaught page errors: ${[...pageErrors].sort().join(' | ')}`));
@@ -807,6 +839,8 @@ async function captureInner(browser, c, side, att, guard) {
     if (assert2.diagnostics !== undefined) rec.diagnostics = assert2.diagnostics;
     // fonts as path → body hash pairs, ignored font requests included (finding 22)
     rec.requests = { failed: [...reqs.failed].sort(), external: [...reqs.external].sort(), fonts: [...reqs.fonts.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)) };
+    // which paths a worker made is identity: a path that is a tree file on one side and worker-made on the other differs
+    if (reqs.worker.size) rec.requests.worker = [...reqs.worker].sort();
     rec.requestsClassified = [...reqs.classified].sort(); rec.requestsIgnored = [...reqs.ignored].sort();
     rec.pageErrors = [...pageErrors].sort();
     rec.swallowed = swallowed;
@@ -991,9 +1025,11 @@ async function runAttempt(browser, side, runRoot, runDigest, { pass, attempt, wo
   if (receipt) { const p = receiptHolds(receipt, side.staticDir ?? side.servedRoot, after.treeDigest); if (p.length) throw new EvidenceError(`${label}: the build receipt does not hold after the attempt: ${p.join('; ')}`); }
   const rec = { schema: SCHEMA, kind: 'attempt', runDigest, pass, attempt, workers, attemptKind: kind, ids, started, finished: new Date().toISOString(), wallMs: Date.now() - t0,
     tool: { sha256: TOOL_SHA }, buildBefore: before, buildAfter: after, receiptDigest: receipt?.digest ?? null, browserRelaunches: browser.relaunches, ...extra, records: results };
+  // same-origin 200 responses of a served build, bound by bytes (tree) or through a tree-file service worker (worker)
+  if (!side.staticDir) rec.served = results.reduce((t, r) => ({ tree: t.tree + (r.served?.tree ?? 0), worker: t.worker + (r.served?.worker ?? 0), notTree: t.notTree + (r.served?.notTree ?? 0), capturesWithWorker: t.capturesWithWorker + (r.served?.worker ? 1 : 0) }), { tree: 0, worker: 0, notTree: 0, capturesWithWorker: 0 });
   writeJson(path.join(dir, 'attempt.json'), rec);
   const inv = results.filter((r) => !r.valid).length; const uni = results.filter((r) => r.uniform).length;
-  console.log(`${label}: ${results.length} captures, ${results.length - inv} valid, ${inv} invalid, ${uni} single-colour, ${(rec.wallMs / Math.max(1, results.length)).toFixed(1)} ms/capture (${workers} worker(s))`);
+  console.log(`${label}: ${results.length} captures, ${results.length - inv} valid, ${inv} invalid, ${uni} single-colour, ${(rec.wallMs / Math.max(1, results.length)).toFixed(1)} ms/capture (${workers} worker(s))${rec.served ? `; same-origin responses: ${rec.served.tree} bound by bytes, ${rec.served.worker} through a service worker (${rec.served.capturesWithWorker} captures), ${rec.served.notTree} not bound` : ''}`);
   return rec;
 }
 
@@ -1088,11 +1124,21 @@ function rawDiff(rootA, a, rootB, b) {
 }
 
 // ───────────────────────────── screen records and re-measurement (findings 2, 4, 6, 7) ─────────────────────────────
-/** One rule on both sides: void when flagged * 20 > total; no override. */
+/** The 5 % rule: a control pair that flags more than 5 % of the list disagrees with itself (void, capture again; no
+ * override). A candidate screen is never void by count: its flags are differences from the control, and a broad stable
+ * difference is a FAIL with its rows, not a void (point D). `broad` marks the same count on a candidate screen. */
 export const screenVoid = (flagged, total) => flagged * 20 > total;
+/** Is a candidate screen re-measured? Always, unless a parallel screen flags more than 5 % (then the rows stay
+ * unconfirmed and the compare is a FAIL: a broad difference is never waved through as load-sensitive). */
+const candidateRemeasured = (flagged, total, workers) => flagged > 0 && !(workers > 1 && screenVoid(flagged, total));
+const screenVoidFor = (side, flagged, total) => side === 'control-pair' && screenVoid(flagged, total);
 export const ATTEMPTS = 3;
 // The rule's total is the sweep's inventory (the list's size), for a whole run and for a part alike.
-function writeScreen(root, rec) { const ruleTotal = readJson(path.join(root, 'run.json')).list.total; writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: 'void when flagged × 20 > the list\'s total', ...rec, ruleTotal, void: screenVoid(rec.flagged.length, ruleTotal) }); }
+function writeScreen(root, rec) {
+  const ruleTotal = readJson(path.join(root, 'run.json')).list.total; const n = rec.flagged.length;
+  const cand = rec.side === 'candidate' ? { broad: screenVoid(n, ruleTotal), remeasured: candidateRemeasured(n, ruleTotal, rec.workers) } : {};
+  writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: rec.side === 'candidate' ? 'never void by count; re-measured unless a parallel screen flags more than 5 % (then unconfirmed, a FAIL)' : 'void when flagged × 20 > the list\'s total', ...rec, ruleTotal, void: screenVoidFor(rec.side, n, ruleTotal), ...cand });
+}
 const flagKey = (flagged) => stableJson([...flagged].map((f) => [f.id, [...f.reasons].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 /** Reads a screen record; with `recompute`, the flags are derived again from the evidence and must be the recorded ones
  * (finding 4: recorded flags are never trusted). */
@@ -1100,7 +1146,9 @@ function loadScreen(R, recompute = null) {
   const f = path.join(R.root, 'screen.json'); if (!fs.existsSync(f)) throw new EvidenceError(`${R.root}: no screen record (a run without a completed screen is never final evidence)`);
   const s = readJson(f);
   if (s.schema !== SCHEMA || s.kind !== 'screen' || s.runDigest !== R.digest) throw new EvidenceError(`${R.root}: screen record bound to another run`);
-  if (s.ruleTotal !== R.run.list.total || s.void !== screenVoid(s.flagged.length, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
+  const side = R.run.role === 'candidate' ? 'candidate' : 'control-pair';
+  if (s.side !== side || s.ruleTotal !== R.run.list.total || s.void !== screenVoidFor(side, s.flagged.length, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
+  if (side === 'candidate' && (s.workers !== R.attempts[1][0].workers || s.broad !== screenVoid(s.flagged.length, s.ruleTotal) || s.remeasured !== candidateRemeasured(s.flagged.length, s.ruleTotal, s.workers))) throw new EvidenceError(`${R.root}: candidate screen record inconsistent (workers, broad, remeasured)`);
   const sel = new Set(R.selected); if (s.flagged.some((x) => !sel.has(x.id))) throw new EvidenceError(`${R.root}: screen flags ids outside the run`);
   if (recompute) { const again = recompute(); if (flagKey(again) !== flagKey(s.flagged)) throw new EvidenceError(`${R.root}: the recorded screen flags are not the ones the evidence gives (${again.length} derived, ${s.flagged.length} recorded)`); }
   if (s.void) throw new EvidenceError(`${R.root}: the screen is void (${s.flagged.length} flagged, list of ${s.ruleTotal}): capture the run again`);
@@ -1222,11 +1270,11 @@ async function captureCmd() {
       const L = loadLists(args['--lists'], C);
       const K = loadRun(out); sameRecipe(C, K);
       const flagged = candidateFlags(C, K);
-      writeScreen(out, { runDigest: K.digest, side: 'candidate', controlRunDigest: C.digest, listsDigest: L.digest, total: K.selected.length, flagged });
+      writeScreen(out, { runDigest: K.digest, side: 'candidate', controlRunDigest: C.digest, listsDigest: L.digest, total: K.selected.length, workers, flagged });
       const screenSha = sha256(fs.readFileSync(path.join(out, 'screen.json')));
-      const isVoid = screenVoid(flagged.length, K.run.list.total);
-      console.log(`\nscreen (${workers} worker(s), candidate against the control): ${flagged.length} of ${K.selected.length} flagged${isVoid ? ` — VOID (flagged × 20 > ${K.run.list.total}, the list's total): capture the run again` : ''}`);
-      if (isVoid) failed = true;
+      const broad = screenVoid(flagged.length, K.run.list.total), remeasured = candidateRemeasured(flagged.length, K.run.list.total, workers);
+      console.log(`\nscreen (${workers} worker(s), candidate against the control): ${flagged.length} of ${K.selected.length} flagged${broad ? ` — a broad difference (flagged × 20 > ${K.run.list.total})${remeasured ? ': every flagged id is re-measured; compare reports each row' : `: a parallel screen is not re-measured; compare reports FAIL with unconfirmed rows (capture with --workers 1 to confirm them)`}` : ''}`);
+      if (flagged.length && !remeasured) failed = true;
       else if (flagged.length) {
         // the control is re-measured with ITS OWN recipe (list, probe, inputs, options, approved origins from its run.json),
         // on its own receipted build, into a run of its own bound to the control, THIS candidate run and its screen (finding 2, 4)
@@ -1658,14 +1706,17 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   for (const id of inv.missing) rows.push({ id, status: 'missing-in-candidate', pixels: 0, excludedPixels: 0, notes: [] });
   for (const id of inv.extra) rows.push({ id, status: 'missing-in-control', pixels: 0, excludedPixels: 0, notes: [] });
   let loadSensitiveCandidate = 0; const effective = [];
-  { let sum = 0; for (const K of Ks) { try { sum += loadScreen(K).flagged.length; } catch { /* reported below */ } } if (screenVoid(sum, C.run.list.total)) runProblems.push(`the candidate parts flag ${sum} captures together (× 20 > ${C.run.list.total}): the sweep's screen is void`); }
   for (const K of Ks) {
-    let screen; try { screen = loadScreen(K, () => candidateFlags(C, K)); } catch (e) { runProblems.push(e.message); continue; }
-    if (screen.controlRunDigest !== C.digest || screen.listsDigest !== L.digest) { runProblems.push(`${K.root}: its screen was made against another control or other lists`); continue; }
+    // a candidate whose screen record is refused still gets its rows, judged from its screen capture, so a reader sees
+    // what differs; the refusal makes the verdict FAIL (point D)
+    const screenOnly = (why) => { for (const id of K.selected) { const cv = ctl.get(id); if (!cv) continue; const row = { id, ...judge(C.root, cv.final, K.root, K.attempts[1][0].byId.get(id), L, out), unconfirmed: true }; row.notes = [...row.notes, why]; row.story = cv.final.story; row.setup = cv.final.setup; rows.push(row); } };
+    let screen; try { screen = loadScreen(K, () => candidateFlags(C, K)); } catch (e) { runProblems.push(e.message); screenOnly('screen record refused: this row is the screen capture only'); continue; }
+    if (screen.controlRunDigest !== C.digest || screen.listsDigest !== L.digest) { runProblems.push(`${K.root}: its screen was made against another control or other lists`); screenOnly('screen made against another control or other lists: this row is the screen capture only'); continue; }
     const flagged = new Map(screen.flagged.map((f) => [f.id, f])); const want = [...flagged.keys()];
+    if (flagged.size && !screen.remeasured) runProblems.push(`${K.root}: a parallel screen flagged ${flagged.size} of ${K.selected.length} (more than 5 % of ${C.run.list.total}): not re-measured, so its ${flagged.size} rows are unconfirmed; capture the candidate with --workers 1 to confirm them`);
     for (let k = 1; k < K.attempts[1].length; k++) { const d = inventoryDelta(want, K.attempts[1][k].ids); if (d.missing.length || d.extra.length) runProblems.push(`${K.root}: re-measurement attempt ${k} covers other ids than the flags`); }
     let rem = null;
-    if (flagged.size) {
+    if (flagged.size && screen.remeasured) {
       try { rem = loadRun(path.join(K.root, 'control-remeasure')); } catch (e) { runProblems.push(`${K.root}: control re-measurement: ${e.message}`); }
       if (rem) {
         if (rem.run.remeasureOf !== C.digest) runProblems.push(`${K.root}: the control re-measurement is bound to another control`);
@@ -1684,6 +1735,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
       const k0 = K.attempts[1][0].byId.get(id);
       let row;
       if (!flagged.has(id)) row = { id, ...judge(C.root, cv.final, K.root, k0, L, out) };
+      else if (!screen.remeasured) row = { id, ...judge(C.root, cv.final, K.root, k0, L, out), unconfirmed: true };
       else {
         const screenRow = judge(C.root, cv.final, K.root, k0, L, out); const attempts = []; let drift = null;
         for (let a = 1; a <= ATTEMPTS; a++) {
@@ -1706,6 +1758,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
           if (ls) loadSensitiveCandidate++;
         }
       }
+      if (row.unconfirmed) row.notes = [...row.notes, 'not re-measured: the parallel screen flagged more than 5 % (unconfirmed)'];
       row.story = cv.final.story; row.setup = cv.final.setup;
       if (L.exclusions.entries[id]) masked[id] = L.exclusions.entries[id].area;
       rows.push(row);
@@ -1817,10 +1870,10 @@ async function selftest() {
   const candRun = (C, Ldir, { p = {}, attK = null, attC = null, extra = {}, remeasure = true, remOver = null, remFor = null, only = null } = {}) => {
     const dir = syntheticRun(root, { name: nm('cand'), role: 'candidate', list: listFile, passes: 1, attempts: { '1.0': recsFor(p, only) }, build: 'build-B', ...extra });
     const K = loadRun(dir); const Cr = loadRun(C); const L = loadLists(Ldir, Cr); const flagged = candidateFlags(Cr, K);
-    writeScreen(dir, { runDigest: K.digest, side: 'candidate', controlRunDigest: Cr.digest, listsDigest: L.digest, total: K.selected.length, flagged });
+    writeScreen(dir, { runDigest: K.digest, side: 'candidate', controlRunDigest: Cr.digest, listsDigest: L.digest, total: K.selected.length, workers: K.attempts[1][0].workers, flagged });
     const screenSha = sha256(fs.readFileSync(path.join(dir, 'screen.json')));
     const fl = flagged.map((f) => f.id);
-    if (remeasure && fl.length) {
+    if (remeasure && candidateRemeasured(fl.length, K.run.list.total, K.attempts[1][0].workers)) {
       for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(dir, K.digest, L0, 1, k, recsFor(attK ? attK(k) : p, fl), { build: K.run.build, toolSha: K.run.tool.sha256 });
       const remRoot = path.join(dir, 'control-remeasure'); fs.mkdirSync(remRoot);
       writeJson(path.join(remRoot, 'run.json'), { ...Cr.run, runId: randomUUID(), created: new Date().toISOString(), remeasureOf: Cr.digest, forCandidate: remFor ?? { runDigest: K.digest, screenSha256: screenSha }, flagged: fl, passes: 1, part: { name: 'control-remeasure', filter: null, ids: fl }, ...(remOver ?? {}) });
@@ -2059,9 +2112,9 @@ async function selftest() {
     check('2c.4', 'an unflagged control PNG deleted after the freeze is refused (every PNG is re-read)', throwsLike(() => loadRun(C4), /missing PNG/) && !!L4); }
   { const C4 = cpRun(C); const L4 = freezeTo(C4).out; const f = path.join(C4, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); const r = j.records.find((x) => x.id === 'a@S1'); const png = encodePng(red['a@S1'].img); fs.writeFileSync(path.join(C4, r.file), png); r.sha256 = sha256(png); fs.writeFileSync(f, JSON.stringify(j));
     check('2c.4', 'a control record and image replaced after the freeze (hash updated) are refused: the lists bind every attempt', throwsLike(() => loadLists(L4, loadRun(C4)), /not the ones the lists were frozen from|recorded screen flags/)); }
-  { const k = candRun(C, Ld, { p: red, attK: () => ({}) }); const f = path.join(k.dir, 'screen.json'); const s = readJson(f); s.flagged = []; s.void = false; fs.writeFileSync(f, JSON.stringify(s));
+  { const k = candRun(C, Ld, { p: red, attK: () => ({}) }); const f = path.join(k.dir, 'screen.json'); const s = readJson(f); s.flagged = []; s.void = false; s.broad = false; s.remeasured = false; fs.writeFileSync(f, JSON.stringify(s));
     let msg = ''; try { const rr = cmp(C, Ld, [k.dir]); msg = rr.ok ? 'PASSED' : rr.runProblems.join(' | '); } catch (e) { msg = e.message; }
-    check('2c.4', 'a candidate screen with a flag dropped (void bit corrected) is refused: flags are derived again', /recorded screen flags are not/.test(msg), msg); }
+    check('2c.4', 'a candidate screen with a flag dropped (void, broad and remeasured corrected) is refused: flags are derived again', /recorded screen flags are not/.test(msg), msg); }
   { const C4 = cpRun(C); fs.cpSync(path.join(C4, 'pass-1/attempt-3'), path.join(C4, 'pass-1/attempt-4'), { recursive: true });
     check('2c.4', 'an extra attempt is refused', throwsLike(() => loadRun(C4), /more attempts than|bound to another|pass\/attempt numbers/)); }
   { const C4 = cpRun(C); fs.rmSync(path.join(C4, 'pass-2/attempt-2'), { recursive: true });
@@ -2148,6 +2201,54 @@ async function selftest() {
   const w = { performance }; new Function('window', 'performance', `${flowingDate.toString()}; flowingDate(Date.parse('2026-01-15T12:00:00Z'));`)(w, performance);
   check('2b.23', 'Date() stays callable, Date.now() is an integer, new Date() starts at the fixed time, instanceof holds', typeof w.Date() === 'string' && Number.isInteger(w.Date.now()) && new w.Date().getUTCFullYear() === 2026 && new w.Date(0).getTime() === 0 && new w.Date() instanceof Date);
   check('2b.23', 'the gate profile cannot be overridden', throwsLike(() => { parseArgs(['capture', '--browser-arg', '--enable-gpu']); resolveProfile(); }, /gate profile is fixed/));
+  // ── point D: a candidate screen is never void by count; rows are always written; a broad stable difference is a FAIL ──
+  { const broadP = Object.fromEntries(fillers.slice(0, 10).map((id) => [id, { img: dot(base, 30, 14) }]));
+    const k1 = candRun(C, Ld, { p: broadP, extra: { workers: 1 } }); const s1 = readJson(path.join(k1.dir, 'screen.json'));
+    check('2d.D', 'a one-worker candidate screen flagging 10 of 106 is not void, and every flagged id is re-measured', s1.void === false && s1.broad === true && s1.remeasured === true && fs.existsSync(path.join(k1.dir, 'control-remeasure')), JSON.stringify({ void: s1.void, broad: s1.broad, remeasured: s1.remeasured }));
+    const r1 = cmp(C, Ld, [k1.dir]);
+    check('2d.D', 'a broad stable difference (one-worker screen) is a FAIL with one row per capture and each differing capture named', !r1.ok && r1.verdict === 'FAIL' && r1.rows.length === ids.length && fillers.slice(0, 10).every((id) => statusOf(r1, id) === 'differs') && !r1.runProblems.some((p) => /void/.test(p)), failing(r1));
+    const k8 = candRun(C, Ld, { p: broadP }); const s8 = readJson(path.join(k8.dir, 'screen.json'));
+    check('2d.D', 'a parallel candidate screen flagging 10 of 106 is not void, not re-measured, and marked broad', s8.void === false && s8.broad === true && s8.remeasured === false && !fs.existsSync(path.join(k8.dir, 'control-remeasure')));
+    const r8 = cmp(C, Ld, [k8.dir]);
+    check('2d.D', 'a broad parallel screen gives FAIL with every row written, its flagged rows marked unconfirmed', !r8.ok && r8.rows.length === ids.length && fillers.slice(0, 10).every((id) => statusOf(r8, id) === 'differs' && r8.rows.find((r) => r.id === id).unconfirmed) && r8.runProblems.some((p) => /unconfirmed/.test(p)), failing(r8));
+    const lsP = Object.fromEntries(fillers.slice(0, 10).map((id) => [id, { img: dot(base, 30, 14) }]));
+    const kls = candRun(C, Ld, { p: lsP, attK: () => ({}) });
+    const rls = cmp(C, Ld, [kls.dir]);
+    check('2d.D', 'a broad parallel screen is never passed as load-sensitive, even when the page would equal the control on retry', !rls.ok && rls.loadSensitive.candidate === 0, failing(rls));
+    const f8 = path.join(k8.dir, 'screen.json'); const t8 = readJson(f8); t8.remeasured = true; fs.writeFileSync(f8, JSON.stringify(t8));
+    let m8 = ''; try { const rr = cmp(C, Ld, [k8.dir]); m8 = rr.ok ? 'PASSED' : rr.runProblems.join(' | ') + ` rows ${rr.rows.length}`; } catch (e) { m8 = e.message; }
+    check('2d.D', 'a candidate screen record that claims a re-measurement its rule does not give is refused, and the rows are still written', /candidate screen record inconsistent/.test(m8) && new RegExp(`rows ${ids.length}$`).test(m8), m8);
+    const ksmall = candRun(C, Ld, { p: Object.fromEntries(fillers.slice(0, 3).map((id) => [id, { img: dot(base, 30, 14) }])), attK: () => ({}) });
+    const rsm = cmp(C, Ld, [ksmall.dir]); const sm = readJson(path.join(ksmall.dir, 'screen.json'));
+    check('2d.D', 'unchanged within 5 %: a parallel screen flagging 3 of 106 is re-measured and its load-sensitive rows pass', rsm.ok && rsm.loadSensitive.candidate === 3 && sm.remeasured === true && sm.broad === false, failing(rsm));
+    const Cv2 = syntheticRun(root, { name: nm('ctlv2'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
+    { const Rv = loadRun(Cv2); writeScreen(Cv2, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
+    check('2d.D', 'unchanged: a control pair disagreeing with itself in more than 5 % is still void and refused', readJson(path.join(Cv2, 'screen.json')).void === true && throwsLike(() => controlVerdicts(loadRun(Cv2)), /screen is void/)); }
+  // ── point SW: responses made by a service worker (MSW stories under --base-url) ──
+  { const tm = { 'index.html': sha256('i'), 'mockServiceWorker.js': sha256('sw'), 'app/x.json': sha256('x') };
+    const fakeResp = (fromSW, headers = {}) => ({ fromServiceWorker: () => fromSW, headers: () => headers, allHeaders: async () => headers });
+    const cls = (pn, body, resp) => servedClass(tm, pn, sha256(body), resp.fromServiceWorker());
+    check('2d.SW', 'a tree file with its bytes is bound by bytes, whoever made the response', cls('/app/x.json', 'x', fakeResp(false)) === 'tree' && cls('/app/x.json', 'x', fakeResp(true)) === 'tree');
+    check('2d.SW', 'a non-tree path the browser reports as made by a service worker is class worker', cls('/app/api/account', '{}', fakeResp(true)) === 'worker');
+    check('2d.SW', 'refused: a same-origin 200 that is neither a tree file nor made by a worker', cls('/app/api/account', '{}', fakeResp(false)) === null);
+    check('2d.SW', 'refused: a response that only claims to be from a worker (headers, or a truthy non-boolean signal)', cls('/app/api/account', '{}', fakeResp(false, { 'x-msw-intention': 'mocked', 'service-worker': 'script', 'x-from-service-worker': 'true' })) === null && servedClass(tm, '/app/api/account', sha256('{}'), 'true') === null && servedClass(tm, '/app/api/account', sha256('{}'), 1) === null);
+    check('2d.SW', 'refused: a worker never stands in for a tree file (a tree path with other bytes, made by a worker)', cls('/app/x.json', 'other', fakeResp(true)) === null);
+    const side = { baseUrl: 'http://127.0.0.1:6007', treeMap: tm };
+    check('2d.SW', 'a registered worker whose served script is the tree file is bound', (await workerProblems({ ...side }, ['http://127.0.0.1:6007/mockServiceWorker.js'], async () => Buffer.from('sw'))).length === 0);
+    check('2d.SW', 'refused: a worker script whose served bytes are not the tree\'s', /not the tree's bytes/.test((await workerProblems({ ...side }, ['http://127.0.0.1:6007/mockServiceWorker.js'], async () => Buffer.from('sw-edited'))).join()));
+    check('2d.SW', 'refused: a worker script that is no tree file, or of another origin', /not a tree file/.test((await workerProblems({ ...side }, ['http://127.0.0.1:6007/other-sw.js'], async () => Buffer.from('sw'))).join()) && /not the served origin/.test((await workerProblems({ ...side }, ['http://evil.test/mockServiceWorker.js'], async () => Buffer.from('sw'))).join()));
+    const plain = { requests: { failed: [], external: [], fonts: [] } };
+    check('2d.SW', 'nothing changes for a capture without a worker: its compared identity has no worker key', !Object.keys(comparedIdentity(plain)).some((k) => k.startsWith('/requests/worker')) && ![...EXEMPTABLE_KEYS].some((k) => k.startsWith('/requests/worker')));
+    const wrec = (w) => ({ img: base, requests: { failed: [], external: [], fonts: [], ...(w ? { worker: w } : {}) } });
+    const swIds = ['a@S1', 'b@S1'];
+    const Csw = ctlRun({ p1: Object.fromEntries(swIds.map((id) => [id, wrec(['GET /app/api/account'])])), p2: Object.fromEntries(swIds.map((id) => [id, wrec(['GET /app/api/account'])])) });
+    const Fsw = freezeTo(Csw);
+    const kSame = candRun(Csw, Fsw.out, { p: Object.fromEntries(swIds.map((id) => [id, wrec(['GET /app/api/account'])])) });
+    const rSame = cmp(Csw, Fsw.out, [kSame.dir]);
+    check('2d.SW', 'the same worker-made paths on both sides compare equal', rSame.ok, failing(rSame));
+    const kMoved = candRun(Csw, Fsw.out, { p: { 'a@S1': wrec(null), 'b@S1': wrec(['GET /app/api/account']) }, attK: () => ({ 'a@S1': wrec(null), 'b@S1': wrec(['GET /app/api/account']) }), attC: () => Object.fromEntries(swIds.map((id) => [id, wrec(['GET /app/api/account'])])) });
+    const rMoved = cmp(Csw, Fsw.out, [kMoved.dir]);
+    check('2d.SW', 'a path worker-made on the control and not on the candidate is a difference (identity), never a match', !rMoved.ok && statusOf(rMoved, 'a@S1') === 'identity-mismatch' && rMoved.rows.find((r) => r.id === 'a@S1').notes.some((n) => /requests\/worker/.test(n)), failing(rMoved)); }
   parseArgs(['selftest']);
   check('2b.12', 'exact masks round-trip', (() => { const m = new Uint8Array(32 * 16); m[5] = m[6] = m[40] = 1; const r = maskToRuns(m, 32); const back = runsToMask(r, 32, 16); return r.length === 2 && back.every((x, i) => x === m[i]); })());
   check('F9b', 'the shot mode and viewport are identity: a difference fails and can never be exempted', ![...EXEMPTABLE_KEYS].some((k) => k.startsWith('/identity/shot')) && (() => { const a = comparedIdentity({ identity: { shot: { mode: 'viewport-once', viewport: { width: 1280, height: 832 } } } }), b = comparedIdentity({ identity: { shot: { mode: 'full-page', viewport: { width: 1280, height: 800 } } } }); return a['/identity/shot/mode'] !== b['/identity/shot/mode']; })());
