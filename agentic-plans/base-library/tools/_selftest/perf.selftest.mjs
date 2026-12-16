@@ -4,13 +4,14 @@
 // the offline --from comparisons, a forged cached install with VG_PERF_NO_NPM set). Each case is one false green the
 // review reproduced on the code before the repair; each must stay closed.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { expect, expectTrue, finish, makeArchive, REPO, runTool, scratch, sha256, writeJson } from './lib.mjs';
 import {
   MANIFEST, PRESCRIBED, SCENARIOS, INFORMATIONAL, compareAttempt, compareStored, gateValidity, limitFor, metricKeys, pairExit,
   pairKind, pairVerdict, thirdParty, thirdPartyDiff, validateRecords, validateStored,
+  UNITS, unitsFor, unitOrder, pairWord, validateAaReference, loadSummary,
 } from '../perf/core.mjs';
 
 const T = 'perf/run.mjs';
@@ -236,6 +237,53 @@ console.log('\nfinding 7: the archive named is the archive measured');
   // The scenario directory: run.mjs removes it before copying (checked by reading the code path, the smoke run shows it).
   const src = readFileSync(path.join(REPO, 'agentic-plans/base-library/tools/perf/run.mjs'), 'utf8');
   expectTrue('the scenario directory is removed before each copy, and the optimizer cache once per run', /rmSync\(path\.join\(project\.dir, 'scenarios'\)/.test(src) && /rmSync\(path\.join\(project\.dir, '\.vite'\)/.test(src));
+}
+
+// ------------------------------------------------------------------------------------------------ gate pairs 2026-12-16
+console.log('\nidentical bytes measured different (orchestrator, 2026-12-16)');
+{
+  // The units cover the manifest exactly once.
+  const covered = Object.values(UNITS).flat();
+  expectTrue('the scenario units cover the 12 scenarios exactly once', covered.length === 12 && new Set(covered).size === 12 && SCENARIOS.every((x) => covered.includes(x)));
+  expectTrue('--only selects the units that hold the scenarios', unitsFor(['modal-20', 'select-1000']).join() === 'select.perf.jsx,modal.perf.jsx');
+  // The failed gate pair: a two-session stretch fell on consecutive control sessions (C,K / K,C / C,K). With units,
+  // no side runs more than two units in a row, and every window of four consecutive units holds both sides twice.
+  const seq = [1, 2, 3].flatMap((r) => Object.keys(UNITS).flatMap((_, u) => unitOrder(r, u)));
+  let streak = 1;
+  let maxRun = 1;
+  for (let i = 1; i < seq.length; i++) { streak = seq[i] === seq[i - 1] ? streak + 1 : 1; maxRun = Math.max(maxRun, streak); }
+  expectTrue('no side runs more than two units in a row over three rounds', maxRun === 2, `longest run ${maxRun}`);
+  const windows = seq.slice(0, -3).map((_, i) => seq.slice(i, i + 4).filter((x) => x === 'control').length);
+  expectTrue('every four consecutive units hold two of each side', windows.every((n) => n === 2), windows.join(','));
+  const per = { control: 0, candidate: 0 };
+  seq.forEach((x, i) => { per[x] += i; });
+  // 5 units per round: the sums of positions over 30 slots differ by one (mean positions 14.47 and 14.53).
+  expectTrue('both sides have nearly the same mean position (a linear drift cancels to 1/15 of a unit)', Math.abs(per.control - per.candidate) <= 1, JSON.stringify(per));
+  // Byte-identical sides that differ: a harness difference, never "slower", never a pass.
+  expectTrue('identical bytes + fail: exit 6, "harness-difference"', pairExit('fail', [], true) === 6 && pairWord('fail', [], true) === 'harness-difference');
+  expectTrue('identical bytes + inconclusive: exit 6', pairExit('inconclusive', [], true) === 6);
+  expectTrue('identical bytes + pass: exit 0', pairExit('pass', [], true) === 0);
+  expectTrue('distinct bytes + fail: still exit 1 (a real regression stays "slower")', pairExit('fail', [], false) === 1 && pairWord('fail', [], false) === 'fail');
+  // A/A reference.
+  const facts = { node: 'v24', cpu: 'M', cores: 10, chromium: { revision: '1' } };
+  const now = new Date('2026-12-16T05:00:00Z');
+  const aa = (o = {}) => ({ tool: 'perf', schema: 2, mode: 'pair', verdict: 'pass', gate: true, measured: '2026-12-16T04:00:00Z', tool_fingerprint: 'F', facts,
+    control: { archive: { sha256: 'a' }, fresh: true }, candidate: { archive: { sha256: 'a' }, fresh: true }, ...o });
+  const ctx = { controlSha256: 'a', fingerprint: 'F', facts, now };
+  expectTrue('a passing fresh A/A of the control, same tool and machine, is a usable reference', validateAaReference(aa(), ctx).length === 0, validateAaReference(aa(), ctx).join('; '));
+  expectTrue('an A/A that did not pass is not', validateAaReference(aa({ verdict: 'harness-difference', gate: true }), ctx).length > 0);
+  expectTrue('an A/A of another archive is not', validateAaReference(aa({ control: { archive: { sha256: 'b' }, fresh: true }, candidate: { archive: { sha256: 'b' }, fresh: true } }), ctx).length > 0);
+  expectTrue('an A/A with a reused project is not', has(validateAaReference(aa({ candidate: { archive: { sha256: 'a' }, fresh: false } }), ctx), /fresh/));
+  expectTrue('an A/A of another tool version is not', has(validateAaReference(aa({ tool_fingerprint: 'G' }), ctx), /fingerprint/));
+  expectTrue('an A/A older than 24 h is not', has(validateAaReference(aa({ measured: '2026-12-15T04:00:00Z' }), ctx), /24 h/));
+  expectTrue('a control/candidate pair (not an A/A) is a reference of nothing', validateAaReference(aa({ candidate: { archive: { sha256: 'b' }, fresh: true } }), ctx).length > 0);
+  const ls = loadSummary([{ load1: 4, foreignCpu: 10 }, { load1: 6, foreignCpu: 30 }]);
+  expectTrue('load is summarised per unit (mean and maximum)', ls.load1Mean === 5 && ls.foreignCpuMax === 30 && ls.foreignCpuMean === 20);
+  // The stored failed pair of 2026-12-16 is judged again: a harness difference, exit 6 (skipped when the file is absent).
+  const failed = path.join(process.env.HOME, 'Projects/vanguard-packs/.work/perf/logs/gate-pair-2b683654-60eba4a5.json');
+  if (existsSync(failed)) expect('the stored byte-identical pair that "failed" is a harness difference', run(['--from', failed]), 6, /HARNESS DIFFERENCE/);
+  const fakeArchive = p('a.tgz');
+  expect('--aa applies to pair mode only', run(['--archive', fakeArchive, '--out', p('o6.json'), '--aa', p('base.json')]), 2, /--aa applies to pair mode/);
 }
 
 finish('perf');
