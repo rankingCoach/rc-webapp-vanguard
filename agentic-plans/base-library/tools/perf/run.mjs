@@ -25,7 +25,10 @@
 //   - The postconditions read the DOM and computed style: an option covered by another element, a glyph drawn with a
 //     fill coming only from CSS "none", or a style change in a property outside checks.mjs STYLE_PROPS is not seen.
 //     A path that draws only through implicit line-to coordinates after its first move ("M0 0 1 1") is treated as
-//     not drawing (fails closed).
+//     not drawing (fails closed). A path that is one move closed at once ("M0 1Z") is treated as drawing although it
+//     draws nothing (narrow check of 2026-12-16, point 15): the close command counts, because it is also what makes a
+//     closed shape of implicit line-tos ("M0 0 10 0 5 10z") count. Icons that lost their shapes are the pixel gate's
+//     to catch.
 //   - Modal retention (retainedNodes against the setup reference) is checked only in a browser.
 //
 // Usage:
