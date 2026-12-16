@@ -152,7 +152,10 @@ directions; the rules below are there to stop that.
   probe `8952184b`: a host sheet holding one unrelated token won as host): by tokens the two sheets set differently,
   or stock-only ones, read from every stock rule that matches `<html>`; tokens that other CSS also sets are no
   evidence; a sheet applies only when its media query matches; without evidence the theme is unconfirmed, which is
-  invalid.
+  invalid, with one exception the probe has had since `8952184b` and this text did not state (corrected 2026-12-16
+  after the narrow check, point 23): in a hostless setup, a story that sets every evidence token itself (it carries a
+  theme copy of its own) is accepted once the stock sheet is verified off; there the probe proves that the stock
+  sheet is off, not that no theme value reaches `:root`. It is listed under the probe's known limits.
 - nothing indicates failure or waiting: no error overlay, no Storybook "story threw" panel, no skeleton, loader or
   spinner (an indeterminate progressbar, one without `aria-valuenow`, counts as busy; a determinate one is content),
   and the network requests the story is known to make have completed with a 2xx answer (or the status the list states

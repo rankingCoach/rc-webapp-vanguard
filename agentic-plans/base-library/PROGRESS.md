@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
+## Where the work stands (first block written 2026-12-16, 23:22; on battery since about 22:26)
 
 **Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
 
@@ -40,28 +40,57 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
      owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
      not there yet.
 
-**Paused by the owner on 2026-12-16 (the first lane run was stopped at 16:54, heavy-run log); every lane stopped
-by 16:59.** No lane runs, the heavy-run lock is
-free, both queues are empty, no server listens and no lane process is left (checked at 16:58). Nothing below was
-verified or committed by the orchestrator after the pause; the files are in the working trees. To go on, send each
-lane back into its own thread with "continue from your pause note". Where each one stopped:
+**State at 23:22 on 2026-12-16** (this block replaces the pause table of 16:59: every lane was sent back at 20:48
+and what it left is verified and committed; the lane tables below carry the commits).
 
-| Lane | Stopped at | First thing on resume |
+*Narrow check A (Codex, read-only, back at 23:08; Reviews, first entry): "ready for gate runs: no".* It checked
+exactly the points of parts 2c and 2d-a for the test gate, the perf harness, the lock, the pixel tool and the
+Vanguard probe and generator: 26 closed (11 of them with a truthfully stated limit), 13 not closed, nothing found
+outside the list. Triage by the rule below ("How this loop ends": repair only what gives a wrong verdict in a real
+run through the real commands, or loses work or evidence):
+
+| Point | What is left | Disposition |
 |---|---|---|
-| F12 | whole task finished and reported (lane's numbers, not yet run by the orchestrator: entry checks 63 of 63, theme capture 22 of 22, next adapter 22 of 22) | orchestrator verifies and commits; then adapt `entry-closure-check.mjs` `verifyManifest()` to F3's manifest format 3 (it still expects format 2 and the earlier digest) |
-| F3 | repairs finished (lane's numbers: build-manifest 28 of 28, build-all 28 of 28, bundle-diff 34 of 34, dup-check 32 of 32), report not written | run `build-all.sh R0`, then `R0-repeat`, re-derive the three reports, compare, report. **`~/Projects/vanguard-packs/rc-webapp/step0/R0/builds` and `step0/R0/stats` are empty and are not a result**: the stopped run had moved the earlier R0 evidence to `step0/R0/replaced/run-20261216T145439Z-28721/` before its first build got the lock |
-| L2 | repair of 2d-a findings 2, 3, 11, 25 finished in `with-heavy-lock.next.sh` and its self-test (lane's numbers: 17 of 27 on `842209f4`, 27 of 27 on the repair, twice); finding 1 kept as a known limit in the header; report not written | write the report with the swap check for a drained machine |
-| E4 | fixtures of `side-compare-selftest.mjs` follow the test gate's new rules; last full run 71 of 74 against a copy of the committed tools, the three cases since corrected, the confirming run cut by the pause | run the self-test again on the copy, report. In the working tree it cannot pass until F3's and F12's manifest formats agree |
-| F7 | probe, list, receipt version 2, new `pixel-part.sh` done (lane's numbers: self-tests 70 of 70 and 31 of 31); busy measurement on the committed tool: setups S2 and S3 done | 60-capture control part again (stopped mid-run, exit 143, no result), setup S1 again, generate the busy table, report |
-| F11 | probe with `inputs()`, generator with `inventory`, self-test 84 cases; four of five re-measurement sweeps done (`part2c/sweep/`); `host-directChannelShipped` and the second `hostless-classic` were interrupted and have no result | the two interrupted sweeps, `gen-data2.mjs` for `vanguard-at-rest.data.mjs` (still provisional), the receipted control run, report |
-| D2 | second task: nothing edited (`pixel-sweep.mjs` is still `b3f5a5bc`); the void-screen point reproduced (4, 10 and 44 differing captures: `compare` exits 1 with FAIL, writes 0 rows, says only "screen is void"); design for the rest written in the lane's notes | implement the per-capture rows first, then the Next.js served root, then cases and one short trial |
+| lock 11 | an `lsof` status above 1 was ignored once the control row was in the answer | **repaired and committed** (`881d3011`, `48f47d7e`; 28 of 28, the new case fails on `e85a6d28`) |
+| pixel 2 | a tool failure on the screen followed by clean one-worker attempts passes and freezes; plan 02 §4 says it never does | lane D2, in its rework of the re-measurement branch: code and plan must say the same |
+| pixel 4, 17 | a passing one-worker screen is taken before a missing or failing later attempt | lane D2, same branch: an attempt the rule requires must exist, an attempt that was made is never ignored |
+| pixel, screen rule of `0a14cf55` | the 5 % rule is counted per part, so with about 48 parts it never fires | lane D2: either over the merged run or removed where every flagged id is re-measured anyway |
+| pixel 22, 32, 37, worker script of `0a14cf55` | fonts keyed by path without query; a double fault in teardown; a parameterised data-URL GIF is not frozen; the worker script is fetched once per side and URL | known limits in the tool's README (lane D2), unless it shows a real run can hit one |
+| perf 15 | `glyphsDrawn` accepts a path of one move closed at once (`M0 1Z`) | known limit, in the header of `perf/run.mjs` (`3fa3b4e1`) |
+| probe 23, 24, 33 | hostless accepts an unconfirmed theme when the stock owner is off and every token is also set by other CSS; a data-URL background and media inside an iframe count without their pixels; the shim matcher ignores rule order and letter case in values | known limits, in the probe's header (`b1b3e367`); plan 02 §4 corrected for point 23 |
 
-Two things the lanes reported that change D2's task on resume. **The rc-webapp stories mocked through a service
-worker (MSW) cannot be gated in either serving mode of the pixel tool** (lane F7): from a static folder the worker
-never starts (0 of 300), from a server every mocked response is flagged `served-not-tree` (245 of 261). It is the
-same class as the Dineful refusal: responses no build file can be. And a `/_next/image` request makes `next start`
-write into the build folder (`cache/images/`), which breaks a receipt taken before; D2 removed the folder it had
-caused on F9's control build and the tree hash is the receipted one again (39bced8a).
+*The rc-webapp pixel gate is too slow as first measured, and that is now the main open problem for the rankingCoach
+loop.* Lane F7's first receipted control part (300 of 11,526 captures, served mode, one worker, tool `0a14cf55`)
+took 52 minutes: two passes at about 2.6 s a capture, 252 valid and 48 invalid in each (mocked captures: 249 of 288
+valid), 56 flagged (48 invalid in the same way in both passes, 8 real differences between the passes), and the
+re-measurement of the 56 three times per pass at about 4.7 s each. At that rate one control of the whole list
+(3,842 stories × 3 setups) is about 33 hours and a candidate the same order. Invalid by class in the sample: busy
+25, changed around the settle 15, activity during the settle 11, never settles 8, uncaught page error 6, requests
+open 6, renders nothing 3 (17 stories). Two tasks run on it:
+
+| Lane | Task (sent 22:50 to 23:10) | State |
+|---|---|---|
+| D2 (Vanguard) | `pixel-sweep.mjs`: captures invalid in the same way in both passes are confirmed by one one-worker attempt instead of three per pass, none when the screen itself ran with one worker; on a candidate only for ids frozen as invalid; a `tool` failure is never confirmed away; the counts are visible. With it the narrow-check points 2, 4, 17 and the screen rule, and the README limits | running |
+| F7 (rc-webapp) | (1) a plain static file server inside `pixel-part.sh` for each side's kept folder, and one candidate part through `compare`; (2) the screen with 4 and 8 workers on the same 300 ids against the one-worker pass; (3) why the 17 stories are invalid, one diagnostic pass over the whole list without busy exemption, the busy table regenerated from every story, and the estimated hours per control and candidate | running (holds the lock) |
+| E4 (rc-webapp) | review 2c finding 21: the pixel step (BL-G7) in `side.sh`, `compare-sides.mjs` and the self-test, from F7's interface (`tmp/runs/vanguard-base/step0/R0/f7/v2/SIDE-INTERFACE.md`) | running |
+
+*Decision taken by the orchestrator, the owner may change it: how the rc-webapp sides are served for captures.* The
+service-worker mocks need a server, and the repository's rule allows one Storybook server per machine. `pixel-part.sh`
+serves each side's kept `storybook-static` folder with a plain loopback static file server that it starts and stops
+inside its own locked call (two for a candidate part). It is not a Storybook process: the rule is about `storybook
+dev`, which costs about half a core and 8 GB each. `storybook.py static` stays the only way the build is made, and the
+pixel tool proves every served byte against the kept folder.
+
+*Order from here* (rankingCoach first, BL-D8): (1) verify and commit D2, F7 and E4 as they report; a new pixel tool
+voids every capture made before it, so F7 and F11 are told; (2) apply the plan corrections F3 and F7 proposed to
+the rc-webapp plan, bring its worklog up to date; (3) swap the lock in on a drained machine (L2's 13 steps; the
+self-test now says 28 of 28 and the script's sha256 starts `5cae5b10`); (4) narrow check B (Codex): the build tools
+(F3), the entry check (F12), `side.sh` and `compare-sides.mjs` with the pixel step (E4), the capture side (F7), and
+the closure of pixel 2, 4, 17, the screen rule and the new re-measurement rule; narrow again, no open audit; (5)
+sides R0, C0, K0 through `side.sh` with nothing else editing rc-webapp, then `compare-sides.mjs --mode m0`; (6) the
+candidate with planted differences once through the whole loop; (7) the Vanguard control sweep and candidate
+compare, the M0-final pack with BL-G1, the perf A/A and pair (mains power only); (8) before M1, the list of work
+items of plans 03 to 06 by class, to the owner.
 
 **State at 23:02 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
@@ -79,7 +108,7 @@ trees, uncommitted until the orchestrator has verified them:
 | F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 | **done and committed** (rc-webapp `1349b910afb` tool, `9a7f3748625` self-test 61 of 61, `299f2abfd23` plan) |
 | E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | **done and committed except finding 21** (rc-webapp `38f4fdf2dd4` `side.sh`, `b8a15c6062b` `compare-sides.mjs`, `ac79c96eab7` self-test 74 of 74, 38 of them fail on the scripts before the repair; plan `e09d7baa804`). BL-G7 is "not judged" until the pixel step speaks schema 2, so no comparison can be green yet: **a new E4 task after F7 reports** **Self-test fixtures for the test gate's second repair committed** (rc-webapp `ce49dda0071`; 74 of 74 against a copy of the committed tools and 74 of 74 against the working tree's format-3 build tools, both run by the orchestrator; it was 15 of 74 before). |
 | F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | **done and committed** (Vanguard `21a1cb95`, `d06873dc`, plan 02 `44ab030d`; rc-webapp `08d0bc9d84b`, `89bba31f098`, `b82d211c474`, plan `c8507f36fe2`) |
-| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | resumed 15:46 |
+| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | **done and committed** (rc-webapp `e0bd1b4e376` static build with receipt version 2 and a kept folder per side, `03190b98cc2` list, isolated run and the new `pixel-part.sh`, the only capture call site, `76a356f322e` probe and busy measurement, `baad21acc93` busy table of 221 stories with 6 recorded as unstable, `e7e30fec8c1` self-tests). Run by the orchestrator: list self-test 71 of 71, probe self-test in Chromium 32 of 32 (14 of 32 on the probe before). The list has 11,526 captures (3,842 stories, 3 setups). **Third task running** (first block above) |
 | F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | **setup done and committed** (Dineful `5c356a215`, self-test 36 of 36, 25 of 36 on the probe before; plans `7f572b0b4`). **No sweep ran on the committed tool: it refuses a `next start` server** (below). Waits for D2's second task |
 
 What the three lanes that reported at 15:49 to 15:53 leave to do (each verified by the orchestrator: self-tests
@@ -135,11 +164,11 @@ disposition per finding written by the orchestrator (repair, cheap part only, or
 
 | Lane | Files | Findings of part 2d-a |
 |---|---|---|
-| L2 (Vanguard) | `tools/with-heavy-lock.next.sh`, `_selftest/heavy-lock.selftest.sh` | 2 and 3 in full (signal only on positive proof of ownership; start identity independent of time zone; generation-checked recovery), 11 cheap parts, 25; 1 is a known limit; the swap procedure for a drained machine **Done and committed** (`b573401c` self-test, `e85a6d28` script; run by the orchestrator: 17 of 27 on the script of `842209f4`, 27 of 27 on the repair, nothing of the self-test in the real root). The queue of tickets is now the lock (`.heavy-q`); a failed `ps` or `lsof` keeps the lock held and says what a person checks. Finding 1 is a known limit in the header. **Not swapped in yet**: only on a drained machine, and before the sides R0, C0, K0 (`side.sh` hashes the lock script, `compare-sides.mjs` refuses sides recorded with different harness files); the lane's 13-step procedure is in its report. |
+| L2 (Vanguard) | `tools/with-heavy-lock.next.sh`, `_selftest/heavy-lock.selftest.sh` | 2 and 3 in full (signal only on positive proof of ownership; start identity independent of time zone; generation-checked recovery), 11 cheap parts, 25; 1 is a known limit; the swap procedure for a drained machine **Done and committed** (`b573401c` self-test, `e85a6d28` script; run by the orchestrator: 17 of 27 on the script of `842209f4`, 27 of 27 on the repair, nothing of the self-test in the real root). The queue of tickets is now the lock (`.heavy-q`); a failed `ps` or `lsof` keeps the lock held and says what a person checks. Finding 1 is a known limit in the header. **Not swapped in yet**: only on a drained machine, and before the sides R0, C0, K0 (`side.sh` hashes the lock script, `compare-sides.mjs` refuses sides recorded with different harness files); the lane's 13-step procedure is in its report. **Narrow check point 11 repaired** (`881d3011` self-test, `48f47d7e` script; 28 of 28, the new case fails on `e85a6d28`). |
 | F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 4, 5 (versions), 6, 12, 13 (limit text), 14 (measure on the real reports first), the child left behind on a signal. **Done and committed** (rc-webapp `2986219b4a4` tool, `5adbf325d05` self-test 115 of 115, 30 of them fail on the tool before; plan `d8026a3024c`). Manifest schema `/3`, record `/4`. Finding 14 is a known limit: on all 10 retained Step 0 reports the derived suite counts equal the reporter's. **`side-compare-selftest.mjs` passes only 15 of 74 against this tool until E4 has updated its fixtures (task sent at 16:37)** |
 | F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 15, 16 (cheap parts), 17 (limit text and one cross-check), 27 (perf part); no live round while on battery. **Done and committed** (`b0805345`, `27a6ddc3` self-test 192 of 192, plan 02 `9a5e2ba7`). An A/A that passes now exits 8, a pair within tolerance 0, a single run 7. Not measured live: the new timing boundaries; the first A/A on mains power shows whether all five style probes change on the control |
-| F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) |
-| F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) **Theme capture done and committed** (rc-webapp `9e9a4ee5358`; self-test 22 of 22, 4 of 22 on the script before). Next adapter verified (22 of 22, 12 of 22 on the adapter before), committed after F3's Vanguard files, which its self-test reads. Entry check adapted to F3's manifest format 3 (lane's number 70 of 70), committed with F3's `build-manifest.mjs`, which it imports. |
+| F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) **Done and committed** (Vanguard `ec4bd066` bundle-diff with its self-test and fixtures, `4f83af66` dup-check; rc-webapp `5c57e6a6eeb` build manifest and stats config, `9df8e8aca89` `build-all.sh`). Run by the orchestrator: bundle-diff 34 of 34, dup-check 32 of 32, build-manifest 28 of 28, `build-all.sh --self-test` 28 of 28 with real Vite builds. R0 and R0-repeat were built again after the pause (runs `20261216T184935Z-91401` and `20261216T210135Z-54083`); the second against the first with the committed tools: `bundle-diff --require-identical` exit 0 (0 changed logical files, B1 to B5 identical by complete digest), `dup-check --check` exit 0, `entry-closure-check --check` exit 0, each with B6 to B9 red on both sides. Manifest format 3, record format 3, identity method `vg-identity-2`: every earlier manifest and record is void. A harness failure is now `evidence-error`, not a failed build. |
+| F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) **Theme capture done and committed** (rc-webapp `9e9a4ee5358`; self-test 22 of 22, 4 of 22 on the script before). Next adapter verified (22 of 22, 12 of 22 on the adapter before), committed after F3's Vanguard files, which its self-test reads. Entry check adapted to F3's manifest format 3, committed after F3's `build-manifest.mjs`, which it imports (rc-webapp `2de7846d113`; 70 of 70 run by the orchestrator; the lane reports 21 of 70 on the tool before). Next adapter committed (`37b2caab`). |
 
 **The pixel tool cannot yet sweep Dineful** (measured by lane F9 on the committed tool `b3f5a5bc`, run r6, and
 recorded in the Dineful PROGRESS entry F9c). The pilot is served by `next start`, not from a static folder. At start
@@ -179,7 +208,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
 | `review-2d-nu-converge` (**answered in chat on 2026-12-16, about 20:45: the default, plus the planted-differences candidate**) | decizie, answered | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
-| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. **On mains again: 100 % at 20:41; the perf gate can run.** |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. On mains from 17:05 to about 22:26 (power log). **On battery again since about 22:26: 87 % at 23:14, 81 % at 23:20, about 2 h 30 min left with two lanes running. Told in chat at the next report. No perf gate run until mains power is back; F7's whole-list pass (hours) cannot finish on this charge and resumes from its parts.** |
 | `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
@@ -406,6 +435,23 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
+
+### 2026-12-16, M0 narrow check A (closure of the points of parts 2c and 2d-a), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-narrow-a-codex.md`. Not an open audit: for each listed point "closed", "closed
+with a stated known limit" or "not closed", with the lines read, and whether the repair lines open a new fail-open
+path. Scope: the test gate (rc-webapp `2986219b4a4`), the perf harness (`b0805345`), the lock (`e85a6d28`), the
+pixel tool (`b3f5a5bc`, `0a14cf55`), the Vanguard probe, generator and data (`8952184b`, `bb46dc01`). The reviewer
+ran the self-tests (115, 192, 158 and 87 cases, all passing) and built its own fixtures; no build, browser run or
+live lock. **Verdict: not ready. Test gate: 7 of 7 closed (4 with a stated limit). Perf: 3 of 4, point 15 not
+closed. Lock: 4 of 5, point 11 not closed. Pixel tool: 9 of 15 points closed; 2, 4, 17, 22, 32, 37 not closed, and
+both additions of `0a14cf55` open a path (the worker script is fetched once; the screen rule is counted per part).
+Probe: 23, 24, 33 not closed; generator 14, 15, 30 closed. Nothing outside the list.** Points 2, 4 and 17 are one
+defect in the retry branch.
+
+What was done with each open point is the triage table in "Where the work stands": one repaired (lock 11), four
+settled in lane D2's rework of the re-measurement branch, eight written as known limits. The part of the harness
+not yet checked (build tools, entry check, side scripts with the pixel step, capture side) gets narrow check B.
 
 ### 2026-12-16, M0 closure review, part 2d-a (test gate, perf, build tools, heavy-run lock), by Codex (gpt-6.3-astra), read-only
 
