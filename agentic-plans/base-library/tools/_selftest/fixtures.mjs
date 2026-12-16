@@ -6,6 +6,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import * as BD from '../bundle-diff.mjs';
 
 export const TOOLS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
@@ -46,10 +48,13 @@ export const ROLLUP_BUILDS = [
   ['B6', 'widget-image-build'], ['B7', 'widget-preview-build'], ['B8', 'design-runtime'], ['B9', 'design-runtime-screens'],
 ];
 
-// One rc-webapp side as build-all.sh (format 2) writes it: builds/builds.json, builds/manifests/<B>.json,
-// builds/<folder>/ (only the HTML files are read), stats/<folder>.json (visualizer raw data).
-// opts.failed: ids that failed; opts.files(id): override the file list of a built build; opts.modules(id): module ids
-// of the visualizer record ([[id, bytes]]); opts.tamper(sideDir): change something after writing.
+// One rc-webapp side as build-all.sh writes it: builds/builds.json (format 2), builds/manifests/<B>.json (format 3,
+// vg-identity-2) beside the real files of each built build in builds/<folder>/, and stats/<folder>.json (visualizer
+// raw data). The manifests are computed from the files on disk with the tool's own identity block (bundle-diff.mjs);
+// that block is cross-checked against the real build-manifest.mjs by build-all.sh --self-test.
+// opts.failed: ids that failed; opts.files(id): the file spec of a built build (see defaultFiles); opts.modules(id):
+// module ids of the visualizer record ([[id, bytes]]); opts.discarded(id): chunk paths proven discarded;
+// opts.tamper(sideDir): change something after writing (the manifests are not recomputed).
 export function rollupSide(root, label, opts = {}) {
   const side = path.join(root, label);
   const builds = path.join(side, 'builds');
@@ -58,13 +63,11 @@ export function rollupSide(root, label, opts = {}) {
   const rows = [];
   for (const [id, folder] of ROLLUP_BUILDS) {
     if ((opts.failed ?? []).includes(id)) {
-      rows.push({ id, folder, script: id, status: 'failed', exit: 1, run });
+      rows.push({ id, folder, script: id, status: 'failed', exit: 1, run, failureSignature: { source: 'first line after "error during build:"', line: 'x' } });
       continue;
     }
-    const files = opts.files?.(id) ?? defaultFiles(id);
-    for (const f of files.filter((x) => x.kind === 'html')) write(path.join(builds, folder, f.path), f.content);
-    const manifest = { format: 2, build: id, run, files: files.map(({ content, ...f }) => f), bundleMeta: { chunks: files.filter((f) => f.bundle?.type === 'chunk').length } };
-    manifest.digest = sha256(manifest.files.map((f) => `${f.normPath}\t${f.sha256}`).join('\n'));
+    const spec = opts.files?.(id) ?? defaultFiles(id);
+    const manifest = manifestOf(path.join(builds, folder), spec, { id, run, discarded: opts.discarded?.(id) ?? [] });
     write(path.join(builds, 'manifests', `${id}.json`), manifest);
     const metas = {}; const parts = {};
     (opts.modules?.(id) ?? [[`/src/${id}/main.ts`, 10]]).forEach(([mid, bytes], i) => {
@@ -80,16 +83,37 @@ export function rollupSide(root, label, opts = {}) {
   return { side, builds, stats };
 }
 
-// Files of a built build: an entry chunk that imports a shared chunk and a stylesheet, its source map, an HTML page.
-export function defaultFiles(id, { mapSha = 'map-a', runtimeCss = false } = {}) {
-  const f = (p, kind, raw, extra = {}) => ({ path: p, normPath: p, logical: extra.logical ?? p, kind, raw, gzip: Math.ceil(raw / 3), sha256: extra.sha ?? sha256(`${id}:${p}`), ...extra });
+// Writes the files of a spec into dir and returns their format-3 manifest. A spec entry: { path, content, kind,
+// logical, bundle?, hashedAs? } (hashedAs: the identity basename when the name carries a Rollup hash).
+export function manifestOf(dir, spec, { id, run, discarded = [], stamp = null }) {
+  const id2 = BD.IDENTITY_METHOD;
+  for (const f of spec) write(path.join(dir, f.path), f.content);
+  const files = spec.map((f) => ({ normPath: f.path, buf: Buffer.from(f.content, 'latin1') }));
+  const hashed = Object.fromEntries(spec.filter((f) => f.hashedAs).map((f) => [f.path, f.hashedAs]));
+  const rows = spec.map((f) => ({ path: f.path, normPath: f.path, logical: f.logical ?? f.path, kind: f.kind, raw: Buffer.byteLength(f.content, 'latin1'), sha256: sha256(Buffer.from(f.content, 'latin1')), ...(f.bundle ? { bundle: f.bundle } : {}) }));
+  const ident = BD.vgIdentity(files, hashed, BD.idMetaEdges(rows), new Set(discarded));
+  if (ident.problems.length) throw new Error(`fixture ${id}: ${ident.problems.join('; ')}`);
+  for (const r of rows) {
+    const x = ident.per.get(r.normPath);
+    r.idPath = x.idPath; r.idSha256 = x.idSha256; r.gzip = gzipSync(x.idBuf, { level: 9 }).length;
+  }
+  return { format: 3, build: id, run, stamp, token: stamp ? 'VG_BUILD_VERSION' : null, identity: { method: id2, hashed, edges: ident.edges.length }, bundleMeta: { chunks: rows.filter((r) => r.bundle?.type === 'chunk').length }, stats: { discardedEmptyChunks: discarded.map((file) => ({ file })) }, digest: ident.digest, files: rows };
+}
+
+const pad = (text, n) => text + ' '.repeat(Math.max(0, n - Buffer.byteLength(text)));
+// The file spec of a built build: an entry chunk that imports a shared chunk, dynamically imports a lazy chunk and a
+// stylesheet, its source map; with runtimeCss the shared chunk imports a second stylesheet.
+export function defaultFiles(id, { mapSha = 'map-a', runtimeCss = false, entryExtra = '' } = {}) {
+  const chunk = (name, extra = {}) => ({ type: 'chunk', name, isEntry: false, isDynamicEntry: false, facade: null, imports: [], dynamicImports: [], importedCss: [], importedAssets: [], modules: 1, ...extra });
   return [
-    f('assets/index-AbC12345.js', 'js', 1000, { logical: 'assets/index.js', bundle: { type: 'chunk', name: 'index', isEntry: true, facade: `src/${id}/main.ts`, imports: ['assets/shared-QwE98765.js'], dynamicImports: ['assets/lazy-ZxC11111.js'], importedCss: ['assets/index-Css00000.css'] } }),
-    f('assets/shared-QwE98765.js', 'js', 500, { logical: 'assets/shared.js', bundle: { type: 'chunk', name: 'shared', isEntry: false, imports: [], dynamicImports: [], importedCss: runtimeCss ? ['assets/runtime-Rt000000.css'] : [] } }),
-    f('assets/lazy-ZxC11111.js', 'js', 300, { logical: 'assets/lazy.js', bundle: { type: 'chunk', name: 'lazy', isEntry: false, imports: [], dynamicImports: [], importedCss: [] } }),
-    f('assets/index-Css00000.css', 'css', 200, { logical: 'assets/index.css', bundle: { type: 'asset', names: ['index.css'] } }),
-    ...(runtimeCss ? [f('assets/runtime-Rt000000.css', 'css', 150, { logical: 'assets/runtime.css', bundle: { type: 'asset', names: ['runtime.css'] } })] : []),
-    f('assets/index-AbC12345.js.map', 'map', 4000, { logical: 'assets/index.js.map', sha: sha256(`${id}:${mapSha}`) }),
+    { path: 'assets/index-AbC12345.js', kind: 'js', logical: 'assets/index.js', hashedAs: 'index-VG_HASH_.js',
+      content: `import "./shared-QwE98765.js";import("./lazy-ZxC11111.js");console.log("${id}");${entryExtra}\n//# sourceMappingURL=index-AbC12345.js.map`,
+      bundle: chunk('index', { isEntry: true, facade: `src/${id}/main.ts`, imports: ['assets/shared-QwE98765.js'], dynamicImports: ['assets/lazy-ZxC11111.js'], importedCss: ['assets/index-Css00000.css'], sourcemap: 'assets/index-AbC12345.js.map' }) },
+    { path: 'assets/shared-QwE98765.js', kind: 'js', logical: 'assets/shared.js', hashedAs: 'shared-VG_HASH_.js', content: pad('export const s=1;', 500), bundle: chunk('shared', { importedCss: runtimeCss ? ['assets/runtime-Rt000000.css'] : [] }) },
+    { path: 'assets/lazy-ZxC11111.js', kind: 'js', logical: 'assets/lazy.js', hashedAs: 'lazy-VG_HASH_.js', content: pad('export const l=1;', 300), bundle: chunk('lazy') },
+    { path: 'assets/index-Css00000.css', kind: 'css', logical: 'assets/index.css', hashedAs: 'index-VG_HASH_.css', content: pad('a{color:red}', 200), bundle: { type: 'asset', names: ['index.css'] } },
+    ...(runtimeCss ? [{ path: 'assets/runtime-Rt000000.css', kind: 'css', logical: 'assets/runtime.css', hashedAs: 'runtime-VG_HASH_.css', content: pad('b{color:blue}', 150), bundle: { type: 'asset', names: ['runtime.css'] } }] : []),
+    { path: 'assets/index-AbC12345.js.map', kind: 'map', logical: 'assets/index.js.map', hashedAs: 'index-VG_HASH_.js.map', content: JSON.stringify({ version: 3, file: 'index-AbC12345.js', seed: `${id}:${mapSha}`, sources: [], mappings: '' }) },
   ];
 }
 
