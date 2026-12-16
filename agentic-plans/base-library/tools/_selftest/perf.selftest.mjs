@@ -1,4 +1,5 @@
-// perf self-test (review m0-part2a findings 6, 7, 15, 16, 17): `node _selftest/perf.selftest.mjs`.
+// perf self-test (review m0-part2a findings 6, 7, 15, 16, 17; review m0-part2c findings 9, 10, 11, 12, 29, 30, 35):
+// `node _selftest/perf.selftest.mjs`.
 // No browser, no install, no network: the verdict rules are called with small in-memory records (core.mjs), and
 // run.mjs is started only on paths that end before anything is measured (argument and evidence guards, provenance,
 // the offline --from comparisons, a forged cached install with VG_PERF_NO_NPM set). Each case is one false green the
@@ -12,7 +13,9 @@ import {
   MANIFEST, PRESCRIBED, SCENARIOS, INFORMATIONAL, compareAttempt, compareStored, gateValidity, limitFor, metricKeys, pairExit,
   pairKind, pairVerdict, thirdParty, thirdPartyDiff, validateRecords, validateStored,
   UNITS, unitsFor, unitOrder, pairWord, validateAaReference, loadSummary,
+  SCHEMA, expectedUnits, expectedPowerLabels, thirdPartyDigest, validatePairResult, unitName,
 } from '../perf/core.mjs';
+import * as checks from '../perf/scenarios/checks.mjs';
 
 const T = 'perf/run.mjs';
 const dir = scratch('perf');
@@ -119,21 +122,29 @@ console.log('\nfinding 15: power and noise decide validity');
   expectTrue('fail then pass: fail', pairVerdict([failAtt(1), passAtt(4)]).verdict === 'fail');
   const drift = att(() => 10, (k) => (k === K ? 10.9 : 10), 1);
   const drift2 = att(() => 10, (k) => (k === K ? 11.6 : 10), 4);
-  expectTrue('a repeat cannot launder a slower pooled median', pairVerdict([drift, drift2]).verdict === 'fail', pairVerdict([drift, drift2]).verdict);
+  expectTrue('a later attempt that fails by itself makes the pair fail', pairVerdict([drift, drift2]).verdict === 'fail', pairVerdict([drift, drift2]).verdict);
+  // Review m0-part2c audit: the case above fails as an individual attempt already. Here neither attempt fails on its
+  // own (the first is inconclusive, the second passes), and only the pooled medians over both are slower:
+  // control 16 x 10 + 14 x 12 (median 10, limit 11), candidate 15 x 11 + 15 x 13.2/13.3 (median 12.1).
+  const perRound = (rows) => (k, r) => (k === K ? rows[(r - 1) % 3] : 10);
+  const byIndex = (rows) => (k, r, i) => (k === K ? rows[(r - 1) % 3][i - 1] : 10); // index 1..5 = measured runs
+  const A = { control: side('control', { rounds: [1, 2, 3], value: byIndex([[10, 10, 10, 10, 10], [10, 10, 10, 10, 12], [12, 12, 12, 12, 12]]) }),
+    candidate: side('candidate', { rounds: [1, 2, 3], value: byIndex([[11, 11, 11, 11, 11], [11, 11, 11, 13.2, 13.2], [13.3, 13.3, 13.3, 13.3, 13.3]]) }) };
+  const B = { control: side('control', { rounds: [4, 5, 6], value: byIndex([[10, 10, 10, 10, 10], [10, 10, 12, 12, 12], [12, 12, 12, 12, 12]]) }),
+    candidate: side('candidate', { rounds: [4, 5, 6], value: byIndex([[11, 11, 11, 11, 11], [11, 11, 13.2, 13.2, 13.2], [13.2, 13.2, 13.2, 13.2, 13.2]]) }) };
+  const ja = compareAttempt(A.control, A.candidate);
+  const jb = compareAttempt(B.control, B.candidate);
+  const pooledOnly = pairVerdict([A, B]);
+  expectTrue('pooled-only: attempt 1 inconclusive, attempt 2 pass on their own', ja.verdict === 'inconclusive' && jb.verdict === 'pass', `${ja.verdict}, ${jb.verdict}`);
+  expectTrue('pooled-only: the pooled medians over both attempts are slower, so the pair fails', pooledOnly.verdict === 'fail' && pooledOnly.pooled.failed.includes(K), `${pooledOnly.verdict} ${pooledOnly.pooled.failed}`);
+  void perRound;
 }
 
 // ------------------------------------------------------------------------------------------------ finding 17 (counts)
-console.log('\nfinding 17: counts (the browser-side postconditions are checked by the smoke run)');
+console.log('\nfinding 17: counts (the browser-side postconditions are under "finding 12" below, in jsdom)');
 {
   const leak = compareAttempt(side('control'), side('candidate').map((r) => (r.scenario === 'modal-20' && r.round === 2 && r.index === 3 ? { ...r, sample: { ...r.sample, retainedNodes: 5 } } : r)));
   expectTrue('one sample retaining nodes fails retainedNodes even with an equal median', leak.metrics['modal-20/retainedNodes'].verdict === 'fail', leak.metrics['modal-20/retainedNodes'].verdict);
-  const harness = readFileSync(path.join(REPO, 'agentic-plans/base-library/tools/perf/scenarios/harness.jsx'), 'utf8');
-  const modalSrc = readFileSync(path.join(REPO, 'agentic-plans/base-library/tools/perf/scenarios/modal.perf.jsx'), 'utf8');
-  const mountSrc = readFileSync(path.join(REPO, 'agentic-plans/base-library/tools/perf/scenarios/mount.perf.jsx'), 'utf8');
-  expectTrue('harness: no CDP field defaults to zero', !/\?\?\s*0/.test(harness.slice(harness.indexOf('cdpMetrics'), harness.indexOf('cdpMetrics') + 800)));
-  expectTrue('harness: mountOnce requires a postcondition and profiled work', /needs a postcondition/.test(harness) && /requireWork\('the mount'\)/.test(harness));
-  expectTrue('every mount scenario passes a postcondition', (mountSrc.match(/mountOnce\(/g) ?? []).length === 7 && (mountSrc.match(/\(host\) => \{/g) ?? []).length === 7);
-  expectTrue('modal: retention against the reference taken in setup, not before each run', /reference: elementCount\(\)/.test(modalSrc) && /elementCount\(\) - reference/.test(modalSrc) && !/const before = elementCount/.test(modalSrc));
 }
 
 // ------------------------------------------------------------------------------------------------ finding 16
@@ -141,7 +152,7 @@ console.log('\nfinding 16: stored results are validated and diagnostic only');
 const baselineFile = path.join(REPO, 'agentic-plans/base-library/baseline/perf-2b683654.json');
 const stored = (over = {}, median = () => 10) => ({
   tool: 'perf', schema: 2, mode: 'single', settings: { runs: 15, warmups: 5, rounds: 1, repeat: 1, only: [] }, facts: { power: 'AC Power' },
-  metrics: Object.fromEntries(metricKeys().map((k) => [k, { median: median(k), runs: 15 }])), ...over,
+  metrics: Object.fromEntries(metricKeys().map((k) => [k, { median: median(k), max: median(k), runs: 15 }])), ...over,
 });
 {
   expectTrue('{} is not usable', validateStored({}).length > 0);
@@ -164,9 +175,9 @@ const stored = (over = {}, median = () => 10) => ({
   const base = writeJson(p('base.json'), stored());
   const baseSha = sha256(readFileSync(base));
   symlinkSync(base, p('base-link.json'));
-  expect('--out naming the baseline through a symlink is refused', run(['--archive', fakeArchive, '--out', p('base-link.json'), '--check', base]), 2, /name the same file/);
+  expect('--out naming the baseline through a symlink is refused', run(['--archive', fakeArchive, '--out', p('base-link.json'), '--check', base]), 2, /--out .* exists/);
   expectTrue('the baseline is unchanged', sha256(readFileSync(base)) === baseSha);
-  expect('--out naming the archive is refused', run(['--archive', fakeArchive, '--out', fakeArchive]), 2, /--archive .* name the same file/);
+  expect('--out naming the archive is refused', run(['--archive', fakeArchive, '--out', fakeArchive]), 2, /--out .* exists/);
   expect('--check with --only is refused (the inventory cannot be exact)', run(['--archive', fakeArchive, '--out', p('o3.json'), '--check', base, '--only', 'modal-20']), 2, /--only restricts it/);
   expect('--baseline-from is gone (informational marks are not copied)', run(['--archive', fakeArchive, '--out', p('o4.json'), '--repeat', '3', '--baseline-from', base]), 2, /removed/);
   // Offline comparison (plan 02 §1: --from <result> --check <baseline>).
@@ -177,13 +188,7 @@ const stored = (over = {}, median = () => 10) => ({
   const partial = stored(); delete partial.metrics[K];
   expect('--from <result missing a metric> is refused', run(['--from', writeJson(p('partial.json'), partial), '--check', base]), 2, /metric mount-button-500\/actualMs missing/);
   expect('--from with --out is refused', run(['--from', same, '--check', base, '--out', p('o5.json')]), 2, /takes no --out/);
-  expect('--from a schema-1 pair is refused (no per-round records)', run(['--from', pairDoc]), 2, /cannot be judged again/);
-  // A stored schema-2 pair is judged again with these rules.
-  const storedPair = (power, kv) => writeJson(p(`pair-${power.length}-${kv(K)}.json`), {
-    tool: 'perf', schema: 2, mode: 'pair', settings: { ...full, warmups: 1 }, power: { readings: power },
-    attempts: [{ rounds: [1, 2, 3], records: { control: side('control', { warmups: 1 }), candidate: side('candidate', { warmups: 1, value: kv }) } }],
-  });
-  expect('--from <pair with 1 warm-up>: measured but not a gate verdict (exit 3)', run(['--from', storedPair(AC, () => 10)]), 3, /NOT A GATE VERDICT[\s\S]*--warmups 1, the gate prescribes 5/);
+  expect('--from a schema-1 pair: a replay that does not validate (exit 3)', run(['--from', pairDoc]), 3, /does not validate[\s\S]*schema 1/);
 }
 
 // ------------------------------------------------------------------------------------------------ finding 7
@@ -234,9 +239,6 @@ console.log('\nfinding 7: the archive named is the archive measured');
   expect('a cached install with the archive bytes is reused', run(['--archive', S, '--install-only', '--work', p('work')]), 0, /install reused; archive bytes: 2 files in the archive; 0 missing, 0 different or extra/);
   forge('export const NOT_THE_ARCHIVE = 1;\n');
   expect('a cached install with other bytes and a matching marker is not reused (was "install reused")', run(['--archive', S, '--install-only', '--work', p('work')]), 4, /does not verify[\s\S]*VG_PERF_NO_NPM/);
-  // The scenario directory: run.mjs removes it before copying (checked by reading the code path, the smoke run shows it).
-  const src = readFileSync(path.join(REPO, 'agentic-plans/base-library/tools/perf/run.mjs'), 'utf8');
-  expectTrue('the scenario directory is removed before each copy, and the optimizer cache once per run', /rmSync\(path\.join\(project\.dir, 'scenarios'\)/.test(src) && /rmSync\(path\.join\(project\.dir, '\.vite'\)/.test(src));
 }
 
 // ------------------------------------------------------------------------------------------------ gate pairs 2026-12-16
@@ -264,26 +266,214 @@ console.log('\nidentical bytes measured different (orchestrator, 2026-12-16)');
   expectTrue('identical bytes + inconclusive: exit 6', pairExit('inconclusive', [], true) === 6);
   expectTrue('identical bytes + pass: exit 0', pairExit('pass', [], true) === 0);
   expectTrue('distinct bytes + fail: still exit 1 (a real regression stays "slower")', pairExit('fail', [], false) === 1 && pairWord('fail', [], false) === 'fail');
-  // A/A reference.
-  const facts = { node: 'v24', cpu: 'M', cores: 10, chromium: { revision: '1' } };
-  const now = new Date('2026-12-16T05:00:00Z');
-  const aa = (o = {}) => ({ tool: 'perf', schema: 2, mode: 'pair', verdict: 'pass', gate: true, measured: '2026-12-16T04:00:00Z', tool_fingerprint: 'F', facts,
-    control: { archive: { sha256: 'a' }, fresh: true }, candidate: { archive: { sha256: 'a' }, fresh: true }, ...o });
-  const ctx = { controlSha256: 'a', fingerprint: 'F', facts, now };
-  expectTrue('a passing fresh A/A of the control, same tool and machine, is a usable reference', validateAaReference(aa(), ctx).length === 0, validateAaReference(aa(), ctx).join('; '));
-  expectTrue('an A/A that did not pass is not', validateAaReference(aa({ verdict: 'harness-difference', gate: true }), ctx).length > 0);
-  expectTrue('an A/A of another archive is not', validateAaReference(aa({ control: { archive: { sha256: 'b' }, fresh: true }, candidate: { archive: { sha256: 'b' }, fresh: true } }), ctx).length > 0);
-  expectTrue('an A/A with a reused project is not', has(validateAaReference(aa({ candidate: { archive: { sha256: 'a' }, fresh: false } }), ctx), /fresh/));
-  expectTrue('an A/A of another tool version is not', has(validateAaReference(aa({ tool_fingerprint: 'G' }), ctx), /fingerprint/));
-  expectTrue('an A/A older than 24 h is not', has(validateAaReference(aa({ measured: '2026-12-15T04:00:00Z' }), ctx), /24 h/));
-  expectTrue('a control/candidate pair (not an A/A) is a reference of nothing', validateAaReference(aa({ candidate: { archive: { sha256: 'b' }, fresh: true } }), ctx).length > 0);
   const ls = loadSummary([{ load1: 4, foreignCpu: 10 }, { load1: 6, foreignCpu: 30 }]);
   expectTrue('load is summarised per unit (mean and maximum)', ls.load1Mean === 5 && ls.foreignCpuMax === 30 && ls.foreignCpuMean === 20);
-  // The stored failed pair of 2026-12-16 is judged again: a harness difference, exit 6 (skipped when the file is absent).
+  // The stored failed pair of 2026-12-16 (schema 2) is replayed: it no longer validates, and a replay exits 3.
   const failed = path.join(process.env.HOME, 'Projects/vanguard-packs/.work/perf/logs/gate-pair-2b683654-60eba4a5.json');
-  if (existsSync(failed)) expect('the stored byte-identical pair that "failed" is a harness difference', run(['--from', failed]), 6, /HARNESS DIFFERENCE/);
+  if (existsSync(failed)) expect('the stored schema-2 pair of 2026-12-16 does not validate; replay exits 3', run(['--from', failed]), 3, /DIAGNOSTIC REPLAY[\s\S]*schema 2/);
   const fakeArchive = p('a.tgz');
   expect('--aa applies to pair mode only', run(['--archive', fakeArchive, '--out', p('o6.json'), '--aa', p('base.json')]), 2, /--aa applies to pair mode/);
+}
+
+// ================================================================================================ review m0-part2c
+// A complete schema-3 pair result, built the way run.mjs builds one (unit runs in the prescribed order, a session id
+// per unit run on every record, power before and after every unit run, two install receipts), so that every mutation
+// below removes exactly one thing.
+const HEX = (c) => c.repeat(64);
+const sideReceipt = (name, sha8, archiveSha, tpDigest, o = {}) => ({
+  archive: { file: `/packs/${sha8}/v.tgz`, sha256: archiveSha, bytes: 5966614 },
+  manifest: { file: `/packs/${sha8}/manifest.json`, sha256: HEX('d'), sha: sha8.padEnd(40, '0'), sha8 },
+  project: `/work/projects/${name}-${sha8}`, fresh: true, installedAt: '2026-12-16T03:59:00.000Z', lockSha256: HEX('e'),
+  verifyInstall: { ok: true, tool: 'verify-install.mjs', detail: 'PASS' }, thirdPartyDigest: tpDigest, ...o,
+});
+const FACTS = { node: 'v24.14.1', cpu: 'Apple M', cores: 10, chromium: { browserVersion: '141.0', revision: '1234', build: 'chromium-headless-shell' }, power: 'AC Power' };
+const FP = HEX('f');
+/**
+ * value(side, key, round, index) for every sample; attempts: number of attempts (rounds 1..3, 4..6, ...).
+ * candidateSha8 '2b683654' (same provenance) makes an A/A.
+ */
+function makePair({ attempts = 1, value = () => 10, candidateSha8 = '2b683654', settings = {}, power = 'AC Power', mutate } = {}) {
+  const st = { warmups: 5, runs: 15, rounds: 3, repeat: 1, tolerancePct: 10, only: [], ...settings };
+  const per = st.runs / st.rounds;
+  const sc = st.only.length ? SCENARIOS.filter((x) => st.only.includes(x)) : SCENARIOS;
+  let clock = Date.parse('2026-12-16T04:00:00.000Z');
+  const tick = () => new Date((clock += 1000)).toISOString();
+  const atts = [];
+  const log = [{ when: 'start', at: tick(), power }];
+  for (let a = 0; a < attempts; a++) {
+    const rounds = Array.from({ length: st.rounds }, (_, r) => a * st.rounds + r + 1);
+    const units = [];
+    const records = { control: [], candidate: [] };
+    for (const r of rounds) {
+      for (const u of expectedUnits(r, sc)) {
+        const session = `${u.side}-r${u.round}-${unitName(u.unit)}-session`;
+        log.push({ when: `before ${u.side} round ${u.round} ${unitName(u.unit)}`, at: tick(), power });
+        units.push({ ...u, session, startedAt: tick(), seconds: 3 });
+        for (const scen of UNITS[u.unit].filter((x) => sc.includes(x))) {
+          for (let index = 0; index < st.warmups + per; index++) {
+            const sample = Object.fromEntries(Object.entries(MANIFEST[scen]).map(([m, kind]) => [m, kind === 'count' ? 0 : value(u.side, `${scen}/${m}`, r, index)]));
+            records[u.side].push({ scenario: scen, side: u.side, round: r, session, warmup: index < st.warmups, index, sample });
+          }
+        }
+        log.push({ when: `after ${u.side} round ${u.round} ${unitName(u.unit)}`, at: tick(), power });
+      }
+    }
+    atts.push({ attempt: a + 1, rounds, units, records });
+  }
+  log.push({ when: 'end', at: tick(), power });
+  const tp = HEX('7');
+  const doc = {
+    tool: 'perf', schema: SCHEMA, mode: 'pair', measured: '2026-12-16T04:00:00.000Z', entry: 'compatible', settings: st, tool_fingerprint: FP, facts: { ...FACTS },
+    control: sideReceipt('control', '2b683654', HEX('a'), tp), candidate: sideReceipt('candidate', candidateSha8, HEX('a'), tp),
+    power: { readings: log.map((x) => x.power), log }, attempts: atts,
+  };
+  if (candidateSha8 === '2b683654') doc.candidate.archive.file = doc.control.archive.file;
+  doc.pair = { kind: pairKind(doc.control, doc.candidate), thirdPartyIdentical: true };
+  const v = pairVerdict(atts.map((x) => x.records), sc);
+  const reasons = gateValidity({ settings: st, power: doc.power.readings });
+  const identical = doc.control.archive.sha256 === doc.candidate.archive.sha256;
+  Object.assign(doc, {
+    identicalBytes: identical, measuredVerdict: v.verdict, attemptVerdicts: v.attempts.map((x) => x.verdict), notAGateVerdict: reasons,
+    gate: !reasons.length && v.verdict !== 'invalid', verdict: pairWord(v.verdict, reasons, identical), metrics: v.attempts.at(-1).metrics,
+  });
+  mutate?.(doc);
+  return JSON.parse(JSON.stringify(doc));
+}
+const valid = (doc) => validatePairResult(doc).problems;
+
+console.log('\nreview m0-part2c finding 9: a stored pair is validated as a whole; a replay is diagnostic');
+{
+  const good = makePair();
+  expectTrue('a complete fixture pair validates and reads pass', valid(good).length === 0 && validatePairResult(good).verdict.verdict === 'pass', valid(good).slice(0, 3).join('; '));
+  // The review's fixture: nominal 15/5/3, one attempt with rounds [1], indices 0-9, one AC reading, no receipts.
+  const oneRound = { tool: 'perf', schema: SCHEMA, mode: 'pair', settings: { runs: 15, warmups: 5, rounds: 3, only: [] }, power: { readings: ['AC Power'] },
+    attempts: [{ rounds: [1], records: { control: side('control', { rounds: [1], warmups: 5, perRound: 5 }), candidate: side('candidate', { rounds: [1], warmups: 5, perRound: 5 }) } }] };
+  expectTrue('the one-round stored pair does not validate (rounds derived from the settings)', has(valid(oneRound), /rounds \[1\], expected \[1,2,3\]/), valid(oneRound).slice(0, 3).join('; '));
+  const f1 = writeJson(p('c9-one-round.json'), oneRound);
+  expect('replay of the one-round pair: exit 3, not 0 (was "attempts: 1 pass", exit 0)', run(['--from', f1]), 3, /DIAGNOSTIC REPLAY[\s\S]*does not validate/);
+  expect('replay of a complete passing pair: exit 3, never 0 (a replay is not a gate verdict)', run(['--from', writeJson(p('c9-good.json'), good)]), 3, /validate and read "pass"[\s\S]*exits 3, not a gate verdict/);
+  expectTrue('repeated round ids across attempts are refused', has(valid(makePair({ attempts: 2, value: (sd, k, r, i) => (k === K && sd === 'candidate' && r === 1 && i >= 5 ? 12 : 10), mutate: (d) => { d.attempts[1].rounds = [1, 2, 3]; } })), /attempt 2: rounds \[1,2,3\], expected \[4,5,6\]/));
+  expectTrue('a fourth attempt is refused', has(valid(makePair({ attempts: 4 })), /4 attempts; 1 to 3 expected/));
+  expectTrue('a unit run listed out of order is refused', has(valid(makePair({ mutate: (d) => { const u = d.attempts[0].units; [u[0], u[1]] = [u[1], u[0]]; } })), /unit run 0/));
+  expectTrue('samples relabelled from another unit run are refused (session ids)', has(valid(makePair({ mutate: (d) => { for (const r of d.attempts[0].records.control) if (r.round === 2) r.session = d.attempts[0].units[0].session; } })), /do not belong to the unit run/));
+  expectTrue('a missing power reading is refused', has(valid(makePair({ mutate: (d) => { d.power.log.splice(3, 1); d.power.readings.splice(3, 1); } })), /power log has/));
+  expectTrue('a power reading out of order is refused', has(valid(makePair({ mutate: (d) => { d.power.log[5].at = '2026-12-16T03:00:00.000Z'; } })), /out of order/));
+  expectTrue('a missing install receipt is refused', has(valid(makePair({ mutate: (d) => { delete d.candidate.verifyInstall; } })), /candidate: no passing verify-install/));
+  expectTrue('a missing pack manifest receipt is refused', has(valid(makePair({ mutate: (d) => { d.control.manifest = null; } })), /control: pack manifest receipt/));
+  expectTrue('a pass that went on to a second attempt breaks the stopping rule', has(valid(makePair({ attempts: 2 })), /attempt 1 was pass, yet the run went on/));
+  const incon = (sd, k, r, i) => (k === K && sd === 'candidate' && r % 3 === 1 && i >= 5 ? 11.5 : 10);
+  expectTrue('one inconclusive attempt on mains with no repeat breaks the stopping rule', has(valid(makePair({ attempts: 1, value: incon })), /stopped after an inconclusive attempt 1 of 3/));
+  expectTrue('three inconclusive attempts validate (inconclusive)', valid(makePair({ attempts: 3, value: incon })).length === 0 && validatePairResult(makePair({ attempts: 3, value: incon })).verdict.verdict === 'inconclusive');
+  expectTrue('a recorded verdict that is not the recomputed one is refused', has(valid(makePair({ mutate: (d) => { d.measuredVerdict = 'pass'; d.verdict = 'pass'; d.attempts[0].records.candidate.forEach((r) => { if (r.scenario === 'mount-button-500' && !r.warmup) r.sample.actualMs = 12; }); } })), /recorded verdict "pass", recomputed fail/));
+  expectTrue('a recorded median that is not the recomputed one is refused', has(valid(makePair({ mutate: (d) => { d.metrics[K].candidate.median = 9; } })), /metric mount-button-500\/actualMs: recorded/));
+  expectTrue('a restricted pair must say so (missing reason refused)', has(valid(makePair({ settings: { runs: 3, rounds: 3, warmups: 1 }, mutate: (d) => { d.notAGateVerdict = []; d.gate = true; } })), /missing from notAGateVerdict/));
+}
+
+console.log('\nreview m0-part2c finding 10: an A/A reference is a complete live result');
+{
+  const ctx = { controlSha256: HEX('a'), fingerprint: FP, facts: FACTS, now: new Date('2026-12-16T05:00:00Z') };
+  const aa = makePair();
+  expectTrue('a complete passing fixture A/A is a usable reference', validateAaReference(aa, ctx).length === 0, validateAaReference(aa, ctx).slice(0, 3).join('; '));
+  // The review's header: matching hashes, fresh, recent, machine fields, fingerprint, pass, gate; no measurements.
+  const header = { tool: 'perf', schema: SCHEMA, mode: 'pair', verdict: 'pass', gate: true, measured: '2026-12-16T04:00:00.000Z', tool_fingerprint: FP, facts: { ...FACTS, chromium: null },
+    control: { archive: { sha256: HEX('a') }, fresh: true }, candidate: { archive: { sha256: HEX('a') }, fresh: true } };
+  expectTrue('an A/A header with no measurements is refused (was accepted)', validateAaReference(header, { ...ctx, facts: { ...FACTS, chromium: null } }).length > 0);
+  expectTrue('an A/A without browser identity is refused (null no longer matches null)', has(validateAaReference(makePair({ mutate: (d) => { d.facts.chromium = null; } }), { ...ctx, facts: { ...FACTS, chromium: null } }), /browser identity missing/));
+  expectTrue('the current run without browser identity cannot use any A/A', has(validateAaReference(aa, { ...ctx, facts: { ...FACTS, chromium: null } }), /browser of this run is not identified/));
+  expectTrue('an A/A whose retained metric was changed is refused', validateAaReference(makePair({ mutate: (d) => { d.attempts[0].records.candidate.find((r) => r.scenario === 'modal-20' && !r.warmup).sample.retainedNodes = 3; } }), ctx).length > 0);
+  expectTrue('an A/A whose verdict word was changed is refused', has(validateAaReference(makePair({ value: (sd, k) => (sd === 'candidate' && k === K ? 12 : 10), mutate: (d) => { d.verdict = 'pass'; d.gate = true; } }), ctx), /verdict "pass", recomputed harness-difference/));
+  expectTrue('both sides in one project directory are refused', has(validateAaReference(makePair({ mutate: (d) => { d.candidate.project = d.control.project; } }), ctx), /same project directory/));
+  expectTrue('a pair of distinct provenance is not an A/A', has(validateAaReference(makePair({ candidateSha8: '60eba4a5' }), ctx), /not an A\/A/));
+  expectTrue('an A/A not installed fresh is refused', has(validateAaReference(makePair({ mutate: (d) => { d.candidate.fresh = false; } }), ctx), /not installed fresh/));
+  expectTrue('an A/A of another archive is refused', has(validateAaReference(aa, { ...ctx, controlSha256: HEX('b') }), /the control is/));
+  expectTrue('an A/A of another tool version is refused', has(validateAaReference(aa, { ...ctx, fingerprint: HEX('0') }), /fingerprint/));
+  expectTrue('an A/A older than 24 h is refused', has(validateAaReference(aa, { ...ctx, now: new Date('2026-12-17T05:00:00Z') }), /24 h/));
+  expectTrue('an A/A on battery is refused (not a gate verdict)', validateAaReference(makePair({ power: 'Battery Power' }), ctx).length > 0);
+}
+
+console.log('\nreview m0-part2c finding 11: third parties and measured imports');
+{
+  const lock = (nested, other = {}) => ({ packages: { '': {}, 'node_modules/@rankingcoach/vanguard': { version: '5' }, ...(nested ? { 'node_modules/@rankingcoach/vanguard/node_modules/foo': nested } : {}), 'node_modules/bar': { version: '1.0.0', integrity: null, resolved: 'file:../a', ...other } } });
+  const d = (a, b) => thirdPartyDiff(thirdParty(a), thirdParty(b));
+  expectTrue('a nested dependency of another version is a difference (was dropped)', d(lock({ version: '1.0.0', integrity: 'sha512-A' }), lock({ version: '2.0.0', integrity: 'sha512-A' })).length === 1);
+  expectTrue('a nested dependency of another integrity is a difference', d(lock({ version: '1.0.0', integrity: 'sha512-A' }), lock({ version: '1.0.0', integrity: 'sha512-B' })).length === 1);
+  expectTrue('a nested dependency on one side only is a difference', d(lock({ version: '1.0.0', integrity: 'sha512-A' }), lock(null)).length === 1);
+  expectTrue('null integrity with another resolved location is a difference (was equal)', d(lock(null), lock(null, { resolved: 'file:../b' })).length === 1);
+  expectTrue('two local links to different places are a difference', d(lock(null, { link: true, resolved: '../x' }), lock(null, { link: true, resolved: '../y' })).length === 1);
+  expectTrue('the archive entry itself is still excluded', !Object.keys(thirdParty(lock(null))).includes('node_modules/@rankingcoach/vanguard'));
+  expectTrue('the third-party digest changes with a nested difference', thirdPartyDigest(thirdParty(lock({ version: '1' }))) !== thirdPartyDigest(thirdParty(lock({ version: '2' }))));
+  expect('--entry is removed (an unchecked alias of the measured imports)', run(['--archive', p('a.tgz'), '--out', p('c11-o.json'), '--entry', '@other/{name}']), 2, /--entry was removed/);
+  const cfg = spawnSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(path.join(REPO, 'agentic-plans/base-library/tools/perf/vitest.config.mjs'))})`],
+    { encoding: 'utf8', env: { ...process.env, VG_PERF_PROJECT: dir, VG_PERF_SAMPLES: p('x.ndjson'), VG_PERF_ENTRY: '@other/{name}' } });
+  expectTrue('the Vitest config refuses VG_PERF_ENTRY', cfg.status !== 0 && /VG_PERF_ENTRY was removed/.test(cfg.stderr), cfg.stderr.slice(-200));
+}
+
+console.log('\nreview m0-part2c finding 12: postconditions fail on reduced-work components (jsdom)');
+{
+  const { JSDOM } = createRequire(path.join(REPO, 'package.json'))('jsdom');
+  const doc = (html) => { const w = new JSDOM(`<!doctype html><body>${html}</body>`).window; return { w, root: w.document.body }; };
+  const geometry = (i) => `<path d="M${i} ${i}h${i + 1}v${i + 2}z"/>`;
+  const icons = (svg) => Array.from({ length: 300 }, (_, i) => `<span data-slot="icon">${svg(i)}</span>`).join('');
+  expectTrue('300 glyphs, one geometry per name, 30 names: no problem', checks.glyphChecks(doc(icons((i) => `<svg>${geometry(i % 30)}</svg>`)).root, 300).length === 0);
+  expectTrue('300 empty SVG elements fail (were accepted)', checks.glyphChecks(doc(icons(() => '<svg></svg>')).root, 300).length > 0);
+  expectTrue('the same glyph for every name fails', checks.glyphChecks(doc(icons(() => `<svg>${geometry(1)}</svg>`)).root, 300).length > 0);
+  expectTrue('a degenerate path (d="") fails', checks.glyphChecks(doc(icons(() => '<svg><path d=""/></svg>')).root, 300).length > 0);
+  const names = Object.fromEntries(checks.ICON_NAMES.map((n) => [n, n]));
+  expectTrue('the 30 icon names are pinned and found in IconNames', checks.ICON_NAMES.length === 30 && checks.iconNameChecks(names).length === 0);
+  const reordered = Object.fromEntries(['other-1', 'other-2', ...checks.ICON_NAMES.slice(2)].map((n) => [n, n]));
+  expectTrue('an enumeration without two pinned names fails (no silent swap of the icons measured)', has(checks.iconNameChecks(reordered), /lacks hamburger-menu, search/));
+  const cols = ['A', 'B'];
+  const rows = Array.from({ length: 200 }, (_, i) => [`n${i}`, String(i)]);
+  const table = (rs, cells = (r) => r) => `<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody>${rs.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  expectTrue('a complete table: no problem', checks.tableChecks(doc(table(rows)).root, cols, rows).length === 0);
+  const firstFull = rows.map((r, i) => (i === 0 ? r : [r[0]]));
+  expectTrue('rows without their cells (only the first full) fail (were accepted)', checks.tableChecks(doc(table(firstFull)).root, cols, rows).length > 0);
+  const desc = [...rows].reverse();
+  const swapped = [rows[199], ...rows.slice(1, 199), rows[0]];
+  expectTrue('a "sort" that swaps only the first and last row fails', checks.tableChecks(doc(table(swapped)).root, cols, desc).length > 0);
+  expectTrue('a real reverse sort passes', checks.tableChecks(doc(table(desc)).root, cols, desc).length === 0);
+  const opt = (style, parent = '') => { const { w, root } = doc(`<div role="listbox" style="${parent}"><div role="option" style="${style}">alpha</div></div>`); w.HTMLElement.prototype.getBoundingClientRect = () => ({ width: 100, height: 20 }); return { w, el: root.querySelector('[role="option"]') }; };
+  const vis = (o) => checks.visibleChecks(o.el, o.w);
+  expectTrue('a visible option: no problem', vis(opt('color: rgb(0, 0, 0)')).length === 0);
+  expectTrue('a transparent option fails (was accepted)', vis(opt('color: transparent')).length > 0);
+  expectTrue('an option in a list with opacity 0 fails', vis(opt('color: black', 'opacity: 0')).length > 0);
+  expectTrue('a hidden option fails', vis(opt('visibility: hidden')).length > 0);
+  const nobox = opt('color: black'); nobox.w.HTMLElement.prototype.getBoundingClientRect = () => ({ width: 0, height: 0 });
+  expectTrue('an option without a box fails', vis(nobox).length > 0);
+  const st = doc('<button style="color: red">x</button>');
+  const before = checks.styleSnapshot([st.root.querySelector('button')], st.w);
+  expectTrue('a step that changed no computed style of the probes fails (an unrelated recalculation was accepted)', checks.styleChangedChecks(before, checks.styleSnapshot([st.root.querySelector('button')], st.w), 'look').length > 0);
+  st.root.querySelector('button').style.color = 'blue';
+  expectTrue('a step that changed a probe\'s computed style passes', checks.styleChangedChecks(before, checks.styleSnapshot([st.root.querySelector('button')], st.w), 'look').length === 0);
+  expectTrue('a missing CDP field fails', checks.cdpChecks({ RecalcStyleDuration: 1, LayoutDuration: 1, RecalcStyleCount: 1 }).length === 1);
+  expectTrue('no profiled commit fails', checks.workChecks(0, 0, 'mount').length === 1 && checks.workChecks(1, 2.5, 'mount').length === 0);
+}
+
+console.log('\nreview m0-part2c finding 35: decisions on raw values; the stored comparison gates a count maximum');
+{
+  const at = compareAttempt(side('control', { value: () => 1 }), side('candidate', { value: (k) => (k === K ? 1.1004 : 1) }));
+  expectTrue('1.000 -> 1.1004 ms (+10.04 %) fails (rounded to 1.100 it passed)', at.metrics[K].verdict === 'fail' && at.metrics[K].candidate.median === 1.1004, `${at.metrics[K].verdict} ${at.metrics[K].candidate.median}`);
+  const at2 = compareAttempt(side('control', { value: () => 1 }), side('candidate', { value: (k) => (k === K ? 1.0996 : 1) }));
+  expectTrue('1.000 -> 1.0996 ms (+9.96 %) passes', at2.metrics[K].verdict === 'pass');
+  const m = (f) => Object.fromEntries(metricKeys().map((k) => [k, { median: 1, max: 1, runs: 15, ...f(k) }]));
+  const leak = compareStored(m((k) => (k === 'modal-20/retainedNodes' ? { median: 0, max: 1 } : {})), m((k) => (k === 'modal-20/retainedNodes' ? { median: 0, max: 0 } : {})));
+  expectTrue('stored comparison: retainedNodes maximum 0 -> 1 with median 0 is worse (was "within")', leak.worse.includes('modal-20/retainedNodes'));
+}
+
+console.log('\nreview m0-part2c findings 29, 30: --out is a new file; no earlier result survives under its name');
+{
+  const old = writeJson(p('c29-old.json'), { tool: 'perf', verdict: 'pass', old: true });
+  const oldSha = sha256(readFileSync(old));
+  expect('an existing --out is refused before anything runs', run(['--archive', p('a.tgz'), '--out', old]), 2, /--out .* exists/);
+  expectTrue('the earlier file is untouched', sha256(readFileSync(old)) === oldSha);
+  mkdirSync(p('c30/pack'), { recursive: true });
+  const arch = makeArchive(p('c30/pack/v.tgz'), { 'package.json': JSON.stringify({ name: '@rankingcoach/vanguard', version: '5.0.0-rc.1' }) });
+  const man = writeJson(p('c30/pack/manifest.json'), { sha: '0'.repeat(40), sha8: '00000000', archive: { path: arch, sha256: sha256(readFileSync(arch)) } });
+  const manSha = sha256(readFileSync(man));
+  expect('--out naming the implicit manifest beside the archive is refused (was not)', run(['--archive', arch, '--out', man, '--work', p('c30/work')]), 2, /--out .* exists/);
+  expectTrue('the manifest is untouched', sha256(readFileSync(man)) === manSha);
+  symlinkSync(p('c30/nowhere.json'), p('c30/dangling.json'));
+  expect('a dangling symlink as --out is refused (writing would create its target)', run(['--archive', arch, '--out', p('c30/dangling.json')]), 2, /--out .* exists/);
 }
 
 finish('perf');
