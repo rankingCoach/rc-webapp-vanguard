@@ -143,15 +143,20 @@ directions; the rules below are there to stop that.
   determinate one is content), and the network requests the story is known to make have completed with a 2xx answer
   (or the status the list states for that request);
 - the page settles: the capture is the first of two consecutive byte-identical shots; a page that never settles, or
-  whose main thread answers no script, is invalid, with what kept changing recorded;
+  whose main thread answers no script, is invalid, with what kept changing recorded; readiness and the probe's
+  identity are read again after the settled pair and must be unchanged, and the render phase must be finished;
+- it shows something: a single-colour image is valid only if its id is on a list of intended blanks that a person
+  reviewed (on the first control sweep 637 of 14,875 captures were single-colour images counted as valid);
+- no uncaught page error, unless the capture is declared to expect one;
 - fonts are loaded (`document.fonts.ready`), and the browser build and font files are the same on both sides.
 
 An invalid capture fails the sweep; it is never compared. The one exception is frozen from the control, like the
-exclusions: a capture that is invalid in both control passes for the same reason class (`story-error`, `not-ready`,
-`busy`, `never-settles`, `page-blocked`, `renders-nothing`) goes to `invalid-control.json`, and the candidate must
-reproduce the same class for that id. A capture that is invalid in one pass only, or for a tool reason, cannot be
-frozen: it is a problem to fix. On the control `2b683654`: 13 of 14,875 (5 story errors, 5 that never settle, 3 whose
-page blocks).
+exclusions: a capture that is invalid in both control passes for the same typed reason (`story-error`, `not-ready`,
+`busy`, `never-settles`, `page-blocked`, `renders-nothing`) is frozen with its class, its normalised failure
+signature, the identity that could be read and the hash of its image when there is one, and the candidate must
+reproduce all of them for that id. (Corrected 2026-12-16 after the independent review, part 2b: "the same class" let
+an unrelated new failure pass.) A capture that is invalid in one pass only, or for a tool reason, cannot be frozen:
+it is a problem to fix.
 
 **Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
 and hides carets; `Date` starts at a fixed instant and flows (corrected 2026-12-16 from the control sweep: a fixed
@@ -166,26 +171,43 @@ tests cover behaviour.
 **Speed and the authoritative result:** one worker is authoritative. A sweep may be screened with several workers
 (8 on the Vanguard control: 171 ms per capture against 1,012 ms with one, measured under load on 400 captures; against
 the 1-worker passes the first 4- and 8-worker passes were byte-identical and the second differed in 1 and 2
-captures, which is what the screen is for); everything the screen flags is measured again with one worker, on both
-sides, and only that result counts. A screen that flags more than 5 % of the captures is void.
+captures, which is what the screen is for); everything the screen flags, by pixels, validity or identity, is
+measured with one worker three times, on both sides, each side with its own list, probe and options. Any attempt
+that differs is a difference; only a capture that is equal in all three is recorded as load-sensitive, listed in
+the report with every attempt kept, and counted next to the control's own count. (Corrected 2026-12-16 after the
+review: one matching retry dropped a real first-visit difference silently.) A screen that flags more than 5 % of the
+list is void and cannot be read by any later step; the rule is the same code on both sides.
 
 **Inventory:** the list of ids must be identical for control and candidate. A story missing on one side fails the
 sweep.
 
 **Exclusions are frozen from the control.** The control is captured twice. A story whose two control captures
 differ goes to `exclusions.json` with the region that differs. The candidate is compared against that list; the list
-is never recomputed from the candidate. Its size is reported and may only shrink between milestones. Identity keys
-that differ between the two control passes (a font loaded or not by shot time, a request the browser refused for lack
-of resources) are frozen per capture in the same file; without that the control fails against itself. On the control
-`2b683654`: 17 captures excluded by pixels, 11 with a frozen identity key; a person reviews the first list (decision
-inbox `pixeli-control-excluderi`).
+is never recomputed from the candidate: lists are written only by a freeze that succeeded on two distinct complete
+passes of the control and are bound to that run. Its size is reported and may only shrink between milestones, which
+the tool checks against the previous approved lists (ids, identity values and masked area). The mask of an exclusion
+is the exact set of pixels that differed between the control passes, a size change cannot be frozen, and every
+difference inside a mask is still shown in the candidate's report. Identity values that differ between the two
+control passes (a font loaded or not by shot time, a request the browser refused for lack of resources) are frozen
+per capture as the values seen on the control, never as a whole key, and only for the few keys that do not carry
+required identity. (Corrected 2026-12-16 after the review: whole keys and masks twice the size of the change.) A
+person reviews the first lists (decision inbox `pixeli-control-excluderi`).
 
 **Fresh builds:** the static Storybook is rebuilt for each side, keyed to the installed archive's hash (in rc-webapp
 the cached build does not notice a changed `node_modules`).
 
 **Comparison:** identical PNG bytes pass; otherwise count differing pixels (threshold 0, no anti-aliasing allowance)
 and write a three-panel image. Output: `report.json` and an HTML page of differences, sorted by size. `compare`,
-`merge` and the re-measurement read every PNG again and refuse a file whose bytes do not match its recorded hash.
+`merge` and the re-measurement read every PNG again and refuse a file whose bytes do not match its recorded hash;
+they also refuse empty, duplicate, mixed or wrong-target evidence, and report an inventory difference id by id. Every
+run carries a manifest (tool, probe, list, profile, browser) and the digest of the served tree read before and after
+every attempt; attempts are immutable.
+
+**Full-page shots:** Playwright resizes the page for every full-page shot, so a page that reacts to a resize never
+yields two identical shots (measured in Dineful at 390 px: 15 resize events during 8 shots). The shot mode is
+therefore a field of each capture and part of its identity: `full-page` (the default; right for stories) or
+`viewport-once` (the viewport grows once to the page height before the settle shots; right for pages with resize
+observers, wrong for a story that sizes itself from the viewport: a Textarea story gave two images on four loads).
 
 **Sweeps**
 
