@@ -14,9 +14,10 @@ import { Select } from '@rankingcoach/vanguard/Select';
 import { Switch } from '@rankingcoach/vanguard/Switch';
 import { Text } from '@rankingcoach/vanguard/Text';
 import { cdpMetrics, expectCount, expectThat, forceLayout, frames, label, ProfiledRoot, scenario, until } from './harness';
+import { ICON_NAMES, iconNameChecks, must, styleChangedChecks, styleSnapshot } from './checks.mjs';
 const ROWS = 250;
 const TOGGLES = 16;
-const ICONS = Object.values(IconNames).slice(0, 30);
+const ICONS = ICON_NAMES;
 const OPTIONS = Array.from({ length: 5 }, (_, i) => ({ key: i, value: `v${i}`, title: label(i) }));
 const Page = () => (<div>
     {Array.from({ length: ROWS }, (_, i) => (<div key={i}>
@@ -62,17 +63,27 @@ const mountPage = async () => {
     expectCount('comboboxes', r.host.querySelectorAll('[role="combobox"]').length, ROWS);
     expectCount('icon glyphs', r.host.querySelectorAll('[data-testid="perf-icon"] svg').length, ROWS);
     expectCount('parsed <b> elements', r.host.querySelectorAll('b').length, ROWS);
+    must(iconNameChecks(IconNames), 'pinned icon names');
+    probes = ['button', 'input', 'checkbox', 'switch', 'text'].map((slot) => r.host.querySelector(`[data-slot="${slot}"]`)).filter(Boolean);
+    expectCount('style probe elements', probes.length, 5);
     return r;
 };
-const measureStep = async (step) => {
+/** Probe elements whose computed style a stylesheet or look step must change (review m0-part2c finding 12). */
+let probes = [];
+const measureStep = async (step, what) => {
+    if (!probes.length)
+        throw new Error('perf: no probe elements for the style check');
+    const before = styleSnapshot(probes, window);
     const m0 = await cdpMetrics();
     const t0 = performance.now();
     step();
     forceLayout();
     const wallMs = performance.now() - t0;
     const m1 = await cdpMetrics();
-    // A step with no style recalculation measured nothing (a missing sheet or look would read as free).
+    // A step with no style recalculation measured nothing (a missing sheet or look would read as free), and a
+    // recalculation of something else does not count: the probes' computed style must have changed.
     expectThat(`a style recalculation in the step (RecalcStyleCount ${m0.recalcStyleCount} -> ${m1.recalcStyleCount})`, m1.recalcStyleCount > m0.recalcStyleCount);
+    must(styleChangedChecks(before, styleSnapshot(probes, window), what));
     return {
         recalcStyleMs: m1.recalcStyleMs - m0.recalcStyleMs,
         layoutMs: m1.layoutMs - m0.layoutMs,
@@ -95,7 +106,7 @@ scenario('stylesheet-2000', {
             await frames(1);
             const step = await measureStep(() => {
                 sheet.disabled = false;
-            });
+            }, 'enabling the package stylesheet');
             on.recalcStyleMs += step.recalcStyleMs / TOGGLES;
             on.layoutMs += step.layoutMs / TOGGLES;
             on.wallMs += step.wallMs / TOGGLES;
@@ -121,9 +132,9 @@ scenario('look-switch-2000', {
         document.body.removeAttribute('data-design-language');
         forceLayout();
         await frames(2);
-        const toDefault = await measureStep(() => document.body.setAttribute('data-design-language', 'default'));
+        const toDefault = await measureStep(() => document.body.setAttribute('data-design-language', 'default'), 'classic -> default look');
         await frames(2);
-        const toClassic = await measureStep(() => document.body.removeAttribute('data-design-language'));
+        const toClassic = await measureStep(() => document.body.removeAttribute('data-design-language'), 'default -> classic look');
         return {
             toDefaultRecalcStyleMs: toDefault.recalcStyleMs,
             toDefaultLayoutMs: toDefault.layoutMs,

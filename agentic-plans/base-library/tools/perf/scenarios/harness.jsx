@@ -12,6 +12,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { inject, test } from 'vitest';
 import { commands } from 'vitest/browser';
+import { cdpChecks, must, workChecks } from './checks.mjs';
 const cmd = commands;
 export const settings = () => inject('perf');
 /** Resolves after the next frame was produced (rAF runs before paint; the message task runs after it). */
@@ -59,13 +60,9 @@ export const forceLayout = () => document.body.getBoundingClientRect().height + 
  * CDP Performance.getMetrics, durations in milliseconds (CDP reports seconds). Every field is required: a missing or
  * non-numeric one fails the sample instead of reading as zero cost (review m0-part2a finding 17).
  */
-const CDP_FIELDS = ['RecalcStyleDuration', 'LayoutDuration', 'RecalcStyleCount', 'LayoutCount'];
 export const cdpMetrics = async () => {
     const m = await cmd.perfMetrics();
-    for (const f of CDP_FIELDS) {
-        if (typeof m?.[f] !== 'number' || !Number.isFinite(m[f]))
-            throw new Error(`perf: CDP Performance.getMetrics has no ${f} (got ${JSON.stringify(m?.[f])})`);
-    }
+    must(cdpChecks(m), 'CDP metrics');
     return {
         recalcStyleMs: m.RecalcStyleDuration * 1000,
         layoutMs: m.LayoutDuration * 1000,
@@ -100,8 +97,7 @@ export class ProfiledRoot {
     }
     /** Throws unless the Profiler saw at least one commit with render work since the last reset. */
     requireWork(what) {
-        if (this.commits < 1 || !(this.actual > 0))
-            throw new Error(`perf: no profiled render work for ${what} (commits ${this.commits}, actualDuration ${this.actual})`);
+        must(workChecks(this.commits, this.actual, what));
     }
     onRender = (_id, _phase, actualDuration) => {
         this.actual += actualDuration;
@@ -143,7 +139,8 @@ export const mountOnce = async (element, ready, post) => {
 };
 const report = (scenario, sample, warmup, index) => {
     const s = settings();
-    return cmd.perfReport({ scenario, side: s.side, round: s.round, warmup, index, sample });
+    // `session` is the id run.mjs gave this unit run: a record carries the run that produced it (review m0-part2c 9).
+    return cmd.perfReport({ scenario, side: s.side, round: s.round, session: s.session, warmup, index, sample });
 };
 /**
  * Registers one scenario: `warmups` unreported-in-statistics runs, then `runs` measured runs. Before every run the

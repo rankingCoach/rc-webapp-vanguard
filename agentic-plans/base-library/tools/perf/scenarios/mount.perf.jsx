@@ -8,6 +8,7 @@ import { Input } from '@rankingcoach/vanguard/Input';
 import { Select } from '@rankingcoach/vanguard/Select';
 import { Text } from '@rankingcoach/vanguard/Text';
 import { expectCount, expectThat, label, mountOnce, scenario, stampWhen } from './harness';
+import { glyphChecks, ICON_NAMES, iconNameChecks, must } from './checks.mjs';
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const SELECT_OPTIONS = range(8).map((i) => ({ key: i, value: `v${i}`, title: label(i) }));
 /** The wrapper <div> every scenario renders into the host: its children are the component roots. */
@@ -54,10 +55,11 @@ scenario('mount-select-closed-100', {
 // 300 icons of 30 names: time from the render call until every glyph is in the DOM (the glyphs load through import();
 // MutationObserver stamp, not frame-bound).
 // The first warm-up run is the cold load (chunks fetched); it is kept as `first` in the result, not in the median.
-const ICON_NAMES = Object.values(IconNames).slice(0, 30);
+// The 30 names are pinned in checks.mjs (review m0-part2c finding 12: an enumeration change must not swap the icons
+// measured); each must exist in the archive's IconNames.
 scenario('icon-300x30', {
     run: async () => {
-        expectCount('distinct icon names', new Set(ICON_NAMES).size, 30);
+        must(iconNameChecks(IconNames), 'pinned icon names');
         const glyphs = () => document.querySelectorAll('[data-perf-host] [data-slot="icon"] svg').length === 300;
         const done = stampWhen(glyphs, '300 icon glyphs');
         done.catch(() => undefined); // unused (and left to time out) when the glyphs are complete synchronously
@@ -69,8 +71,8 @@ scenario('icon-300x30', {
             return { allGlyphsMs: doneAt - t0 };
         }, (host) => {
             roots(host, 300, 'Icon');
-            expectCount('icon slots', count(host, '[data-slot="icon"]'), 300);
-            expectCount('icon glyphs', count(host, '[data-slot="icon"] svg'), 300);
+            // Every glyph draws something, the same geometry per name, 30 different geometries (not 300 empty SVGs).
+            must(glyphChecks(host, 300, ICON_NAMES), 'icon glyphs');
         });
     },
 });

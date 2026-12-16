@@ -1,11 +1,14 @@
 // One Select with 1,000 options (plan 02 §5): open it, then type three characters into the open list (typeahead).
-//   openToOptionsMs   mousedown → first option inserted in the DOM (MutationObserver stamp, not frame-bound);
-//   openFirstOptionMs mousedown → the frame after the first option exists (painted; moves in 16.7 ms frame steps);
+//   openToOptionsMs   mousedown → first option inserted in the DOM (MutationObserver stamp, not frame-bound; inserted,
+//                     not necessarily visible yet);
+//   openFirstOptionMs mousedown → the first painted frame in which the first option is visible (box, not hidden, no
+//                     ancestor at opacity 0, text colour not transparent; moves in 16.7 ms frame steps);
 //   openActualMs      Profiler actualDuration of the open;
 //   type3SyncMs       the three key events plus a forced style and layout; type3ActualMs their Profiler time;
 //   type3WallMs       first key → the next painted frame (frame-bound).
 import { Select } from '@rankingcoach/vanguard/Select';
 import { afterPaint, expectCount, forceLayout, frames, label, ProfiledRoot, scenario, stampWhen, until } from './harness';
+import { must, visibleChecks } from './checks.mjs';
 const OPTIONS = Array.from({ length: 1000 }, (_, i) => ({ key: i, value: `v${i}`, title: label(i) }));
 // Typeahead target: the option titles start with the 26 phonetic words; "yan" walks to the first "yankee" option.
 const TYPED = ['y', 'a', 'n'];
@@ -25,13 +28,28 @@ scenario('select-1000', {
         const t0 = performance.now();
         combo.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, view: window }));
         const openToOptionsMs = (await inserted) - t0;
-        await until(() => options().length > 0, 'first option');
-        await afterPaint();
-        const openFirstOptionMs = performance.now() - t0;
+        // openFirstOptionMs is stamped at the first painted frame in which the first option is visible (review
+        // m0-part2c finding 12: an option that is inserted but transparent or hidden is not "painted"). On control
+        // 2b683654 the list is inserted inside an element at opacity 0 (it fades in), so visibility cannot be required
+        // at the insertion stamp; openToOptionsMs stays the DOM insertion time and says so. Each frame is checked after
+        // it was painted (afterPaint), with the style the frame was painted from; at most 120 frames (about 2 s).
+        let visibleAt = null;
+        let lastProblems = [];
+        for (let f = 0; f < 120 && visibleAt === null; f++) {
+            await afterPaint();
+            lastProblems = visibleChecks(options()[0], window);
+            if (!lastProblems.length)
+                visibleAt = performance.now();
+        }
+        must(visibleAt === null ? lastProblems : [], 'the first option never became visible within 120 frames');
+        const openFirstOptionMs = visibleAt - t0;
         await until(() => options().length === 1000, '1000 options');
         await frames(2);
         r.requireWork('the open');
         expectCount('options in the open list', options().length, 1000);
+        const all = options();
+        for (const i of [0, 1, 500, 999])
+            must([...visibleChecks(all[i], window), ...((all[i].textContent ?? '').includes(label(i)) ? [] : [`option ${i} shows "${all[i].textContent}", expected "${label(i)}"`])], `option ${i}`);
         const openActualMs = r.actual;
         const focused = document.activeElement;
         if (!listbox()?.contains(focused) && focused !== listbox())
