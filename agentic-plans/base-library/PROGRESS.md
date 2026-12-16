@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 16:24 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 16:27 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -29,7 +29,7 @@ trees, uncommitted until the orchestrator has verified them:
 
 | Lane | Files | Task | State |
 |---|---|---|---|
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | resumed 15:46 |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) |
 | F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 |
 | F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
 | L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
@@ -66,6 +66,14 @@ run again, the reproductions run on a copy of the committed code and on the repa
   held). Lanes E4, F7 and F9 were told at 15:57. During its swap experiment the lane broke its own isolation once
   (15:50:59 to 15:51:13): two harmless test calls (`sleep 8`, `sleep 2`) went through the real lock, lines 330 and
   331 of `heavy-log.tsv`, label `swaptest …`; nothing else was affected.
+- **Pixel tool (D2).** Breaking for every caller: the 16 rows of "Migration from 5343a9e4" in
+  `tools/pixel-sweep.README.md` (build receipts, a complete inventory in the list, probes that declare their inputs,
+  exact requests, `freeze --first-approval | --previous-lists`). Sent to F11, F7 and F9 at 16:27; until F11 has
+  adapted the Vanguard list and probe, a control or candidate run refuses them. Everything captured with the
+  earlier tool is void, the two trial parts included. One measured problem went to F11: under the repaired settle
+  rule all 5 sampled stories of the setup `host-directChannelShipped` are not ready, because Inter font files are
+  requested during the accepted shots (`~/Projects/vanguard-packs/pixels/2b683654/work/bst2c-settle-20261216-162239`);
+  the cause is to be found, the requests are not to be ignored.
 - **Side scripts (E4).** A side's evidence is now only immutable copies in its own folders, so installing the
   candidate in the same checkout no longer invalidates the control (finding 20). `compare-sides.mjs` needs
   `--mode m0`. One `side.sh` per checkout; every locked job verifies the live install and the source (untracked
