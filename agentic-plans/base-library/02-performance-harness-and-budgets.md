@@ -38,7 +38,10 @@ After the independent review of 2026-12-15 every tool also follows these rules: 
 the baseline is read before anything is written and refused when it is empty or belongs to another tool; an item
 present on one side only (a case, a stylesheet, a build, an entry) counts as worse; `--from <result> --check
 <baseline>` compares two recorded results without measuring again; and each tool has a self-test under
-`tools/_selftest/` that keeps the false greens the review found closed.
+`tools/_selftest/` that keeps the false greens the review found closed. For `tools/perf/` the rule is stricter
+since review part 2c (2026-12-16): `--from <pair.json>` is a replay of a stored pair, validated as a whole (result
+schema 3), always diagnostic (exit 3, or 2 when the file is not a pair) and never a gate verdict; and `--out` must
+name a file that does not exist yet, so a failed run cannot leave an earlier result under its name.
 
 | Tool | State | Measures | Tolerance |
 |---|---|---|---|
@@ -52,7 +55,7 @@ present on one side only (a case, a stylesheet, a build, an entry) counts as wor
 | `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
 | `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
 | `pixel-sweep.mjs` | exists | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
-| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; counts: no increase of median or maximum; a gate verdict only for the full run (§5) on mains power |
+| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; decided on raw values (the display rounds to 3 decimals); counts: no increase of median or maximum, also in the stored comparison; a gate verdict only for the full live run (§5) on mains power |
 
 When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
 gets a negation so it is not shipped.
@@ -252,15 +255,17 @@ A Vitest browser project `perf` (Chromium, `fileParallelism: false`, not part of
 | Scenario | Measure |
 |---|---|
 | Mount 500 `Button`, 200 `Input`, 200 `CheckBox`, 100 closed `Select` | React `<Profiler>` `actualDuration`; median of 15 runs after 5 warm-ups |
-| Open one `Select` with 1,000 options; type three characters | time to first option painted; update duration |
+| Open one `Select` with 1,000 options; type three characters | `openToOptionsMs`: until the options are in the DOM; `openFirstOptionMs`: until the first painted frame in which the first option is visible (it has a box, is not hidden, no ancestor at opacity 0, text not transparent); update duration |
 | `DataTable` 200 rows × 8 columns: mount, sort | mount and update duration |
 | `Modal`: open and close 20 times | duration, retained DOM nodes afterwards |
-| 300 `Icon` of 30 different names | time until every glyph is in the DOM |
+| 300 `Icon` of 30 pinned names | time until every glyph is in the DOM; every glyph must have geometry, one geometry per name, 30 different ones |
 | 2,000 `Text`: plain, and with markup | mount duration |
 | A page of 2,000 Vanguard nodes with the full stylesheet, then with each new sheet | `RecalcStyleDuration` and `LayoutDuration` from the Chrome DevTools protocol; stylesheet parse time |
 | Switch the look on `body` with 2,000 nodes mounted | style recalculation |
 
-Each scenario runs for compatible and, from M1, lean entries. A scenario more than 10 % slower than the control's
+Each scenario runs for compatible and, from M1, lean entries (the `--entry` switch of `run.mjs` was removed after
+review part 2c: it was an unchecked alias of the measured imports; lean entries come back in M1 with a resolution
+the tool checks). A scenario more than 10 % slower than the control's
 median fails the milestone until explained. Timing is noisy on a laptop: each scenario file is its own run, and
 control and candidate alternate file by file (`tools/perf/run.mjs --control … --candidate … --aa <A/A result>`), with
 the laptop on mains power and both projects installed fresh for every pair. (Corrected 2026-12-16: with whole
@@ -282,14 +287,19 @@ inconclusive, not passed. A missing metric, an empty or non-finite sample, a run
 fewer runs, rounds or warm-ups, and a run on battery end as "not a gate verdict". Exit codes: 0 pass, 1 slower,
 2 usage or refused, 3 not a gate verdict, 4 a step failed, 5 inconclusive. The informational set is the explicit
 list in `core.mjs` (the Select's `type3SyncMs` and `type3ActualMs`); nothing becomes informational because it is
-small. Every scenario asserts what it rendered (counts and representative output), so less work cannot read as
-faster. A comparison with a stored `baseline/perf-*.json` (`--from <result> --check <baseline>`) prints
+small. Every scenario asserts what it rendered through `scenarios/checks.mjs` (since review part 2c: all 1,600
+table cells after the mount and after the sort, the visibility of the options, a changed computed style on five
+probe elements for the stylesheet and look steps), so less work cannot read as faster. (Corrected 2026-12-16: on
+control `2b683654` the Select's list is inserted inside an element at opacity 0 and fades in, so "first option
+painted" is measured at the first frame in which it is visible, not at the frame after insertion.) A comparison with a stored `baseline/perf-*.json` (`--from <result> --check <baseline>`) prints
 "DIAGNOSTIC ONLY". The stored baseline of `2b683654` was recorded on battery with the old tool: it passes the new
 schema check and stays a smoke reference until it is recorded again on mains power.
 
 **The harness must measure equal bytes as equal.** A control and candidate pair is a gate verdict only with `--aa`:
 a passing A/A of the control's bytes in two fresh projects, with the same tool, browser, Node and CPU, at most 24
-hours old (a default, not a measured limit). Two byte-identical archives that fail or stay inconclusive are reported
+hours old (a default, not a measured limit). The A/A reference is a complete schema-3 live result and is validated
+like any pair (rounds, unit order, sessions, power readings, install receipts, verdicts and medians recomputed), not
+accepted by the shape of its file; results written before review part 2c (schema 2) are refused. Two byte-identical archives that fail or stay inconclusive are reported
 as a harness difference (exit 6), not as "slower". Machine load is recorded per file (1-minute load average, CPU of
 processes outside the run) and is not gated: over 60 recorded files its correlation with the medians was weak and of
 mixed sign (|r| at most 0.37), so no threshold can be justified. Inconclusive attempts are common on this machine
