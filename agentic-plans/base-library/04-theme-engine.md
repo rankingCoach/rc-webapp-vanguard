@@ -186,6 +186,19 @@ Dineful and `ddd-admin-ui` hosts switch with `.dark`; Vanguard reads `color-sche
 uses, so only the attribute is missing there). Document it; add a story that mounts under
 `.dark` + `data-color-scheme="dark"` and checks three components, including one rendered in a portal.
 
+**Corrected from a measurement in Dineful (2026-12-16, Next.js 16.4.6 with Turbopack; Dineful `PROGRESS.md` of that
+day).** "No Vanguard change is needed if the host sets both" does not hold for a host whose bundler lowers
+`light-dark()`. Lightning CSS rewrites every `light-dark(A, B)` of Vanguard's sheet (236 in `dist/vanguard.css`, none
+left in the host's built CSS) to `var(--lightningcss-light, A) var(--lightningcss-dark, B)`, and defines those two
+switches only where it compiles a `color-scheme` declaration. `next-themes` sets `color-scheme` inline, which the
+bundler never sees, so every such value is invalid in the host: the default look's accent computes to nothing and
+the primary button has no fill. A host can repair it with one compiled rule (`color-scheme: light` under its scope,
+`color-scheme: dark` under its dark selector), which is what the Dineful pilot does today. M2 must remove the need:
+either the sheets a host compiles carry scheme-keyed values (`[data-color-scheme]`, as the channel knobs already
+do, §3.3) instead of `light-dark()`, or Vanguard ships its own `color-scheme` declarations under its switch. The story
+of this section is not enough to prove it: the Next.js 16 (Turbopack) case of plan 03's entry fixture also reads the
+computed fill of a primary button in both schemes.
+
 ### 7. Checker
 
 `vanguard theme-check <compiled.css>`: every contract variable that has a bare read in the look the host uses is
@@ -209,6 +222,44 @@ Described in the rc-webapp plan; the Vanguard side only has to make it possible:
 From this milestone on, rc-webapp's source needs a Vanguard that has the engine, and the control archive (upstream)
 has none. The control side of the loop therefore runs rc-webapp with its theme files from before the caller change,
 in a separate worktree. The rc-webapp plan describes it (its §5.3).
+
+### 9. What a host theme could not reach (measured in Dineful, 2026-12-16)
+
+A provisional theme was written by hand in Dineful on the unchanged archive of `2b683654`: 82 variables (5 theme
+variables, 48 look roles, 29 knobs) mapped onto the host's tokens, on a gallery of 36 specimen groups and 5 opened
+overlays. Of 1,426 themeable
+declarations that match those specimens, 310 (21.7 %) resolve through a mapped variable, 497 read a Vanguard variable
+the mapping did not set, and 619 are literals with no handle (an upper bound: it counts classic MUI rules that the
+default look overrides). Computed paint with the theme on against off, 519 elements: text colour changed on 500,
+background on 62 of 64, border colour on 35 of 35. The contract list of §1 and the engine must close these gaps, in
+this order of weight:
+
+1. `light-dark()` under a bundler that lowers it (§6, corrected above).
+2. The default look sets the font on the host's root: `@layer vanguard.defaults { :where(html:has(> body[data-design-language=default])) { font-family: var(--text-typeface, …) } }`.
+   A host must define `--text-typeface` on `<html>` while every other variable lives on `<body>`. One element for
+   every variable, and no rule on the host's root in a look.
+3. Variables are read on the switch element (`body[data-design-language]`) and overlays are portalled to `<body>`,
+   so a theme cannot be scoped to a subtree. A documented scope element, or portals that inherit from the provider.
+4. No type knob for field labels (`.MuiInputLabel-root` and the outer label: 16 px regular; the field knobs cover the
+   value text only).
+5. No fill knob per tone for `Alert` (border, ink and icon only).
+6. `LineAlert` of type info uses the accent; the look has no info role.
+7. `Tooltip` has no knob of its own: it reads `--fn-bg-dark` and `--fn-fg-on-dark`, names with a wider meaning.
+8. The modal veil is a literal (`--dl-overlay-color: oklch(0 0 0)` at 50 %).
+9. Shadows can only be replaced whole: the `--dl-sh-*` values and two knobs are complete lists with literal colours.
+10. Ported MUI base rules carry literal colours (`.MuiInputBase-root`, `.MuiSlider-root`, `.MuiLinearProgress-…`,
+    `.MuiPaginationItem-root`, a selected tab). The default look overrides them today; where an override is missing
+    they paint MUI blue with no handle.
+11. Found beside the theme, for plan 06: `ModalService.closeEv()` without an id closes nothing; Escape closes a
+    service modal only with `closeOnEsc` and `onClose`; `Button.targetRef` is typed for React 18 refs; `Loader` is a
+    full-page veil with no inline form; `DatePicker` cannot hide "Optional"; `Alert` and `LineAlert` take a string
+    and translate it themselves, with no way to pass translated text.
+
+Evidence: `~/Projects/vanguard-packs/runs/dineful/theme-preview/final/` (`inventory.txt`, `inventory.json`,
+`preview.json`, screenshots); the mapping is Dineful `apps/web/scripts/vanguard-pilot/vanguard-theme.map.json`.
+That run also shows that run-time references (`hsl(var(--token))`) set directly on Vanguard's variables follow the
+host's dark mode with no generated dark values, which BL-D4 (values resolved at compile time) does not allow for;
+asked in the decision inbox (`tema-dineful-referinte-runtime`).
 
 ## Decisions
 
