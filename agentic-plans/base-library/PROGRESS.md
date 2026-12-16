@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 02:54; on battery since 01:52)
+## Where the work stands (written 2026-12-16, 03:30; on mains power again since 03:19)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
@@ -27,10 +27,10 @@ gate environment and re-measured with the repaired tools, the release comparison
 plan 02, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 and the scripts
 `side.sh` and `compare-sides.mjs` (`cf9ed693426`, `1bfd11933b0`, `2c9470c2415`; self-test 35 cases). The candidate
 archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed, archive byte-identical to the control.
-Review part 1: repairs F1, F2, F4, F5 and the lock committed, F3 in work. Review part 2a (7 blockers): repairs F8
-(perf) and F9 (Dineful sweep helpers) committed, F6 and F7 in work.
+Review part 1: repairs F1, F2, F4, F5 and the lock committed, F3 in work. Review part 2a (7 blockers): repairs F6
+(test comparison and probes), F8 (perf) and F9 (Dineful sweep helpers) committed, F7 in work.
 
-**No result of a tool under repair counts.** Open before M0 can close: the repairs F3, F6, F7; the Vanguard
+**No result of a tool under repair counts.** Open before M0 can close: the repairs F3 and F7; the Vanguard
 control pixel sweep (D2); the perf gate pairs (mains power only); on the Vanguard candidate BL-G1 and the pixel pass;
 in rc-webapp the R0 records again with the repaired test tool, the R0 capture pass, sides C0 and K0 and their
 comparison; review part 2b (pixel sweep tool, consumer build tools as repaired, `side.sh`, `compare-sides.mjs`).
@@ -38,18 +38,19 @@ comparison; review part 2b (pixel sweep tool, consumer build tools as repaired, 
 **Lanes running** (each in its own thread; their work is uncommitted until the orchestrator has verified it; do not
 discard it, a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | State at 02:54 | To resume if it dies |
+| Lane | Files in the working tree | State at 03:30 | To resume if it dies |
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
 | D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts, waiting for its last part; told to re-hash PNG files in `compare` and `merge`, to survive a hung capture, and to settle the determinate-progressbar rule | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
-| F6 (rc-webapp) | `test-report-diff.mjs`, new `test-report-diff-selftest.mjs`, three probe files under `src/` | review part 2a findings 1, 2, 3, 8, 9, 18, 19, 21: a full-gate mode with a run manifest per side and kind | a new lane with the F6 brief (thread "M0 fixes F6") |
+| E4 (rc-webapp), second task | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | wiring the committed interface of F6 (run manifest after each test run, `--record --rerun` on a control, `--gate` in the comparison); the static-build call site waits for F7 | a new lane: read plan §4.5 and the BL-G6 row of §8, the tool's `--help`, and the marked call sites in the two scripts |
 | F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, new `static-build.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, `output-path.mjs`, `pixel-probe-dom-selftest.mjs` | findings 4, 5, 10, 11, 20, 22, 21: the list reconstructed by `--verify`, a receipt for the static build | a new lane with the F7 brief |
 
 **Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) wire the three
 marked call sites when F6 and F7 report: the run manifest (`side.sh`, function `write_run_manifest`), the BL-G6 gate
 (`compare-sides.mjs`, `g6FullGate`; until then BL-G6 is "not judged" and two identical sides are not green), the
-static build (`side.sh`, step `storybook`); (3) review part 2b by Codex; (4) on mains power: the perf A/A pair and
-the pair `2b683654` against the candidate; (5) rc-webapp sides, each as resumable locked steps: R0 again
+static build (`side.sh`, step `storybook`); (3) review part 2b by Codex; (4) the perf A/A pair and the pair `2b683654` against `60eba4a5` were started at 03:29 on mains power
+(log `~/Projects/vanguard-packs/runs/perf-gate-pairs-20261216.log`, results in `.work/perf/logs/gate-*.json`): read and
+record them; the pair is repeated on the M0-final candidate; (5) rc-webapp sides, each as resumable locked steps: R0 again
 (`side.sh R0 registry`), C0 (`side.sh C0 <control archive> --role control`), K0 on the M0-final candidate, then
 `compare-sides.mjs`; the capture pass is 9 parts per pass; (6) pack the M0-final candidate (head of the branch once
 the tool commits are in), BL-G1 in its worktree and the pixel pass against the control's frozen lists; (7) the M0
@@ -235,7 +236,7 @@ rc-webapp plan §4.5 and §4.6 against the evidence files, the six probe mutatio
 
 | Findings | Repair | State |
 |---|---|---|
-| 1, 2, 3, 8, 9, 21 (test diff): BL-G6 accepts another run or no run, a suite broken outside an assertion, every control failure as an exemption; re-runs can misclassify; test identity can overwrite evidence; 18, 19: provider-config spec checks spelling, first-render snapshot can be late | lane F6 (rc-webapp) | in work |
+| 1, 2, 3, 8, 9, 21 (test diff): BL-G6 accepts another run or no run, a suite broken outside an assertion, every control failure as an exemption; re-runs can misclassify; test identity can overwrite evidence; 18, 19: provider-config spec checks spelling, first-render snapshot can be late | lane F6 (rc-webapp) | done (rc-webapp `717a1c42a88`, `f9aeff960cf`, `f2a6ec30bd2`, `9b63832c7f5`; plan `6ace104e340`): 1, 2, 3, 8, 9, 21 reproduced on the committed tool with small fixtures, 18 by its own mutation log, 19 by reading. Only `--gate` gives a BL-G6 verdict, on run manifests for both kinds and both sides; every other comparison is diagnostic and never exits 0. Self-test 39 cases; the five probe specs 17 tests and the probe story pass; 8 mutations of real provider sites fail as they should. The orchestrator re-ran the self-test and the two false greens it had reproduced (now red), and `--gate R0 R0` (red: no manifests). **The R0 test records count as runs but not as a gate control: R0 is recorded again with `side.sh`.** Being wired into `side.sh` and `compare-sides.mjs` by lane E4 |
 | 4, 5, 10, 11, 20, 22, 21 (capture list, pixel probe): the list supplies its own expected inventory; a current index can accompany stale code; busy exemptions wider than their evidence; a skeleton counts as ready; a known headless hang is in the full sweep | lane F7 (rc-webapp) | in work |
 | 6, 7, 15, 16, 17, 23 (perf): a pair can pass without measured work or on another install than named; battery and noise get a verdict; a stored baseline can look like a gate; less work can look faster | lane F8 (Vanguard) | done (`aafcb0c0`, `819f926e`, `415243f3`): 6, 7, 15, 16 reproduced on the committed code with small inputs, 17 by reading it; the rules moved into `perf/core.mjs`; self-test 75 expectations. The orchestrator re-ran the self-test and checked that `--check` against `{}` and against a pair file, `--out` onto the baseline, and the old battery pair are all refused (exit 2). Plan 02 §1 and §5 corrected. Not done: the gate pairs, which need mains power |
 | 12, 13, 14, 21 (Dineful sweep helpers): the wrong screen or a failed preview can validate; the leak test can pass without the sheet; the control fails against itself on aborted prefetch requests | lane F9 (Dineful) | done (Dineful `ffe082e8d`, `97a74d1c0`, progress `1563fb76b`): all reproduced on the old probe (it passes 2 of the 26 self-test cases, the positive controls). `routes.json` version 2 states heading, panel, exact requests and fixtures per route. **Three control routes had been captured in error states on 2026-12-15.** Control against control: request mismatches 20 → 0 of 44, but still FAIL: three captures at 390 px never settle in both passes and one in one pass only (the settle check of the uncommitted pixel tool). Open: the hook `classifyFailedRequest` in `pixel-sweep.mjs` (with D2), the never-settles cause, the full candidate sweep |
