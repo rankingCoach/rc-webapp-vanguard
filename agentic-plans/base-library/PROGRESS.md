@@ -20,32 +20,61 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 14:21 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 15:48 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
-(Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** Running now, each in
-its own thread, files uncommitted until the orchestrator has verified them:
+(Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
+limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
+and all eight were sent back into their own threads at 15:46 with the same tasks. Their files are in the working
+trees, uncommitted until the orchestrator has verified them:
 
-| Lane | Files | Task |
+| Lane | Files | Task | State |
+|---|---|---|---|
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | resumed 15:46 |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | resumed 15:46 |
+| L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | resumed 15:46 |
+| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 | **done and committed** (rc-webapp `1349b910afb` tool, `9a7f3748625` self-test 61 of 61, `299f2abfd23` plan) |
+| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | resumed 15:46 |
+| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | resumed 15:46 |
+| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | resumed 15:46 |
+| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | resumed 15:46 |
+
+What F6's repair means for everything measured before it: `--gate` needs `--mode parity|regression` (M0 parity,
+M1 to M4 regression); run manifests are schema `/2`, records `/3`, verdicts `/2`. Every earlier manifest and record
+is void, so the tests run again on R0, C0 and K0.
+
+**The decision inbox cannot be reached since 15:47.** After the subscription change the session runs in another
+organization and the artifact answers `403 org_mismatch`. Until the owner says how to go on (told in chat at
+15:48): follow the plans' defaults, and keep what should have gone to the inbox in the list below.
+
+| Kept for the inbox | Kind | Text |
 |---|---|---|
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 |
-| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, its self-test | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract |
-| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 |
-| L2 (Vanguard, new) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.*`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty |
-| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 |
-| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, their self-test | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; finding 21 (pixel step) after F7 |
-| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side, resumed at 13:39 after the usage limit cut it at 05:55 |
-| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`, resumed at 13:39 |
-| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control, candidate sweep; resumed at 13:39 |
+| `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
+
+Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
+`builduri-b6-b9-rosii`, `constatari-rc-webapp-r0`, `dineful-scurgeri-stil`, `dineful-gate-g10-formulare`,
+`pnpm-agent-skills-vanguard`, `story-teste-sensibile-la-incarcare`, `tema-dineful-referinte-runtime`,
+`pixeli-control-excluderi`, `perf-aa-valabilitate`, `story-busy-instabile`, `pixeli-erori-story-imagine`,
+`pixeli-blank-at-rest`, `review-2c-cat-de-departe`.
 
 A lane that dies leaves only its files: give them to a new lane with the same task and the review text; do not
 discard them. **The Vanguard control sweep is not captured**: a trial with the committed tool ran for two of the
 five parts (`~/Projects/vanguard-packs/pixels/2b683654-v2/`, driver `run-parts.sh` beside it); it is evidence that
 the tool works at full scale, not a control, because a control is bound to the tool's bytes and the tool changes
-again. Capture all five parts once D2's and F11's repairs are committed. Then: `freeze` with a blank list that
-accepts nothing (inbox item `pixeli-blank-at-rest` asks the owner to review the list), the candidate sweep, the
-perf A/A and pair on mains power, in rc-webapp the pixel step wired into `side.sh` (finding 21), sides R0, C0, K0
-and the comparison, one closure review, the M0 evidence. The laptop is on mains power again since about 14:10
-(inbox item `laptop-pe-baterie`). What changed since the text below was written at 05:04:
+again. What the trial measured, 2,975 captures per part, two passes, then three re-measurements of the flagged
+captures with one worker:
+
+| Part | Wall time | Valid / invalid / single-colour, both passes | Flagged by the screen | After re-measurement |
+|---|---|---|---|---|
+| `hostless-classic` | 2,015 s | 2,770 / 205 / 182 | 213 | 8 valid, 205 invalid, 182 single-colour, the same in all six runs |
+| `hostless-designLanguage` | 3,076 s | 2,806 / 169 / 146 | 182 | 13 valid, 169 invalid, 146 single-colour in five runs; 12 / 170 / 146 in the first re-measurement of each pass |
+
+Nearly all invalid captures are stories listed in `BLANK_AT_REST` and not yet accepted by a person; F11 compares
+the rest with its tables. Capture all five parts once D2's and F11's repairs are committed. Then: `freeze` with a
+blank list that accepts nothing (inbox item `pixeli-blank-at-rest` asks the owner to review the list), the
+candidate sweep, the perf A/A and pair on mains power, in rc-webapp the pixel step wired into `side.sh` (finding
+21), sides R0, C0, K0 and the comparison, one closure review, the M0 evidence. The laptop is on mains power since
+14:11 (95 % at 15:45). What changed since the text below was written at 05:04:
 
 - Lane F11's repair of the Vanguard pixel probe is committed (`07129e36`, `9cff70c2`; self-test 49 of 49). Still to
   write from its report: the corrections of plan 02 §4 and the inbox item `pixeli-blank-at-rest` (review page
