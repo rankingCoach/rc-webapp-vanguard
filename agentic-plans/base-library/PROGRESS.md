@@ -20,6 +20,29 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
+**Paused by the owner on 2026-12-16 (the first lane run was stopped at 16:54, heavy-run log); every lane stopped
+by 16:59.** No lane runs, the heavy-run lock is
+free, both queues are empty, no server listens and no lane process is left (checked at 16:58). Nothing below was
+verified or committed by the orchestrator after the pause; the files are in the working trees. To go on, send each
+lane back into its own thread with "continue from your pause note". Where each one stopped:
+
+| Lane | Stopped at | First thing on resume |
+|---|---|---|
+| F12 | whole task finished and reported (lane's numbers, not yet run by the orchestrator: entry checks 63 of 63, theme capture 22 of 22, next adapter 22 of 22) | orchestrator verifies and commits; then adapt `entry-closure-check.mjs` `verifyManifest()` to F3's manifest format 3 (it still expects format 2 and the earlier digest) |
+| F3 | repairs finished (lane's numbers: build-manifest 28 of 28, build-all 28 of 28, bundle-diff 34 of 34, dup-check 32 of 32), report not written | run `build-all.sh R0`, then `R0-repeat`, re-derive the three reports, compare, report. **`~/Projects/vanguard-packs/rc-webapp/step0/R0/builds` and `step0/R0/stats` are empty and are not a result**: the stopped run had moved the earlier R0 evidence to `step0/R0/replaced/run-20261216T145439Z-28721/` before its first build got the lock |
+| L2 | repair of 2d-a findings 2, 3, 11, 25 finished in `with-heavy-lock.next.sh` and its self-test (lane's numbers: 17 of 27 on `842209f4`, 27 of 27 on the repair, twice); finding 1 kept as a known limit in the header; report not written | write the report with the swap check for a drained machine |
+| E4 | fixtures of `side-compare-selftest.mjs` follow the test gate's new rules; last full run 71 of 74 against a copy of the committed tools, the three cases since corrected, the confirming run cut by the pause | run the self-test again on the copy, report. In the working tree it cannot pass until F3's and F12's manifest formats agree |
+| F7 | probe, list, receipt version 2, new `pixel-part.sh` done (lane's numbers: self-tests 70 of 70 and 31 of 31); busy measurement on the committed tool: setups S2 and S3 done | 60-capture control part again (stopped mid-run, exit 143, no result), setup S1 again, generate the busy table, report |
+| F11 | probe with `inputs()`, generator with `inventory`, self-test 84 cases; four of five re-measurement sweeps done (`part2c/sweep/`); `host-directChannelShipped` and the second `hostless-classic` were interrupted and have no result | the two interrupted sweeps, `gen-data2.mjs` for `vanguard-at-rest.data.mjs` (still provisional), the receipted control run, report |
+| D2 | second task: nothing edited (`pixel-sweep.mjs` is still `b3f5a5bc`); the void-screen point reproduced (4, 10 and 44 differing captures: `compare` exits 1 with FAIL, writes 0 rows, says only "screen is void"); design for the rest written in the lane's notes | implement the per-capture rows first, then the Next.js served root, then cases and one short trial |
+
+Two things the lanes reported that change D2's task on resume. **The rc-webapp stories mocked through a service
+worker (MSW) cannot be gated in either serving mode of the pixel tool** (lane F7): from a static folder the worker
+never starts (0 of 300), from a server every mocked response is flagged `served-not-tree` (245 of 261). It is the
+same class as the Dineful refusal: responses no build file can be. And a `/_next/image` request makes `next start`
+write into the build folder (`cache/images/`), which breaks a receipt taken before; D2 removed the folder it had
+caused on F9's control build and the tree hash is the receipted one again (39bced8a).
+
 **State at 16:47 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
@@ -136,7 +159,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
 | `review-2d-nu-converge` | decizie, not blocking (the default above is followed) | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
-| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. |
 | `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
