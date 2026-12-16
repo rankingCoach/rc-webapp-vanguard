@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 16:37 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 16:47 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -29,7 +29,7 @@ trees, uncommitted until the orchestrator has verified them:
 
 | Lane | Files | Task | State |
 |---|---|---|---|
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) **Second task sent at 16:47: a Next.js served root** (below) |
 | F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 |
 | F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
 | L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
@@ -37,7 +37,7 @@ trees, uncommitted until the orchestrator has verified them:
 | E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | **done and committed except finding 21** (rc-webapp `38f4fdf2dd4` `side.sh`, `b8a15c6062b` `compare-sides.mjs`, `ac79c96eab7` self-test 74 of 74, 38 of them fail on the scripts before the repair; plan `e09d7baa804`). BL-G7 is "not judged" until the pixel step speaks schema 2, so no comparison can be green yet: **a new E4 task after F7 reports** |
 | F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | **done and committed** (Vanguard `21a1cb95`, `d06873dc`, plan 02 `44ab030d`; rc-webapp `08d0bc9d84b`, `89bba31f098`, `b82d211c474`, plan `c8507f36fe2`) |
 | F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | resumed 15:46 |
-| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | resumed 15:46 |
+| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | **setup done and committed** (Dineful `5c356a215`, self-test 36 of 36, 25 of 36 on the probe before; plans `7f572b0b4`). **No sweep ran on the committed tool: it refuses a `next start` server** (below). Waits for D2's second task |
 
 What the three lanes that reported at 15:49 to 15:53 leave to do (each verified by the orchestrator: self-tests
 run again, the reproductions run on a copy of the committed code and on the repair):
@@ -98,6 +98,23 @@ disposition per finding written by the orchestrator (repair, cheap part only, or
 | F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) |
 | F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) |
 
+**The pixel tool cannot yet sweep Dineful** (measured by lane F9 on the committed tool `b3f5a5bc`, run r6, and
+recorded in the Dineful PROGRESS entry F9c). The pilot is served by `next start`, not from a static folder. At start
+the tool compares `/` with `<served-root>/index.html`, and Dineful answers `/` with a redirect to a page rendered on
+demand: refused, exit 2. During a capture it wants every same-origin 200 to be a tree file at the same path: on
+`email-contract@1440-light` there are 51 such responses and none is (45 are byte-equal to `<root>/static/…` served
+under `/_next/static/…`, 1 is the document, 5 are answers rendered on demand or given by the probe's own mock).
+Third point: a screen is void above 5 % flagged captures, so on the 44-capture list a real leak that reaches more
+than 2 captures (modes B and C do, by design) gives "void" with no per-capture result. Lane D2 has the task since
+16:47: detect a Next.js dist root from the root and the receipt (never from a caller's option), prove at start that
+the server serves this build, map `/_next/static/*` to `<root>/static/*` with the same byte comparison, bind the
+responses no file can be through the receipted build and count them per capture, and report a stable broad
+difference as FAIL with its captures while void stays for a screen whose own measurement cannot be trusted. Nothing
+may get looser for a static root (the Vanguard sweep, the rc-webapp capture side). Until it is committed: no Dineful
+control-against-control, no mode A, B or C on the committed tool, and BL-G10.5 has no evidence. F9's trials on a
+copy of the earlier tool (control 44 of 44 valid in both passes in four runs, 0 flagged; mode A 4 captures differ by
+the pilot's nav leaf; mode B, 4 ids, all differ: both sheets stay after navigation) are trials only.
+
 **How this loop ends** (the default of `review-2c-cat-de-departe`, made precise because the loop does not converge
 by itself: part 2c found 38 points, part 2d-a 27 in half the scope). This is the last repair round for these tools.
 After it comes a narrow check of exactly the points above (closed or not, and whether the changed lines open a new
@@ -119,7 +136,8 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
 | `review-2d-nu-converge` | decizie, not blocking (the default above is followed) | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
-| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. |
+| `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
 `builduri-b6-b9-rosii`, `constatari-rc-webapp-r0`, `dineful-scurgeri-stil`, `dineful-gate-g10-formulare`,
