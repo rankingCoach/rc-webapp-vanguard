@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 04:54; on mains power again since 03:19)
+## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
@@ -40,20 +40,22 @@ repairs of part 2a).
 **Lanes running** (each in its own thread; their work is uncommitted until the orchestrator has verified it; do not
 discard it, a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | State at 04:54 | To resume if it dies |
+| Lane | Files in the working tree | State at 05:04 | To resume if it dies |
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
-| D2 (Vanguard), third task | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs` | the repairs of review part 2b in the sweep tool | a new lane with the review text and the brief in thread "M0 lane D2" |
+| F7 (rc-webapp), second task | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, the two self-tests | adapting the rc-webapp capture side to schema 2; taking the two unstable stories out of the busy table through its generator; the commands of a full pass for `side.sh` | a new lane with the contract list in the README of `pixel-sweep.mjs` ("Migration from schema 1") |
 | F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs` | review part 2b findings 8 and 14: why 637 control captures are blank, a reviewed list of intended blanks, busy and pin exceptions per story | a new lane with the F11 brief |
-| F9 (Dineful), second task | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs` and its self-test | finding why four captures at 390 px never settle on the Dineful control, with the committed pixel tool's new diagnostics; then control against control again | a new lane: Dineful `PROGRESS.md` entry of 2026-12-16 (sweep helpers) says what is open |
+| F9 (Dineful), third task | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs`, `routes.json`, the self-test | adapting the Dineful probe to schema 2 (`shot: viewport-once`), control against control with the committed tool, then the full candidate sweep in modes A, B and C | a new lane: Dineful `PROGRESS.md` entry of 2026-12-16 (sweep helpers) says what is open |
 
-**Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) in this order, because each step changes the next one's interface: D2 commits the repaired pixel tool
-(with the full-page fix of the Dineful lane); F7's thread adapts the rc-webapp probe, `--verify --pass` and the isolated
+**Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) in this order, because each step changes the next one's interface: the repaired pixel tool is committed
+(`5343a9e4`); F7's thread adapts the rc-webapp probe, `--verify --pass` and the isolated
 run to it and takes the two unstable stories out of the busy table through its generator; F9's thread adapts the
 Dineful probe; then E4's thread wires `side.sh` (static build through `static-build.mjs build --copy
 $RUN/<side>/static-build-receipt.json`, the list with `--stories-report`, parts, the isolated list, `--verify --pass`)
 and `compare-sides.mjs` (equal receipt source digest on both sides); `side.sh`'s capture steps do not match the
-committed `story-captures.mjs` until then; (3) commit the repairs of review part 2b, capture the control again, then start part 2c; (4) the perf gate is green on `60eba4a5` after its second repair (M0 detail); repeat the A/A and the pair on the
+committed `story-captures.mjs` until then; (3) commit F11's probe repair, then capture the Vanguard control again (one locked call per setup, 16 to 20
+minutes each: commands in `tools/pixel-sweep.README.md`; `merge`, `blanks`, `freeze`; with no blank accepted by a
+person yet, blank captures are frozen as invalid with their image), then start review part 2c; (4) the perf gate is green on `60eba4a5` after its second repair (M0 detail); repeat the A/A and the pair on the
 M0-final candidate (`run.mjs --control … --candidate … --aa <A/A result>`, about 6 minutes per attempt, up to three
 attempts); nothing else may run, not even a short script of the orchestrator, while a perf call holds the lock; (5) rc-webapp sides, each as resumable locked steps: R0 again
 (`side.sh R0 registry`), C0 (`side.sh C0 <control archive> --role control`), K0 on the M0-final candidate, then
@@ -243,7 +245,7 @@ whole fields, and "only the retry counts".
 
 | Findings | Repair | State |
 |---|---|---|
-| 1 to 7, 9 to 13, 15 to 24: `pixel-sweep.mjs` (overlay, freeze, evidence, re-measurement recipe, build binding, screen rules, retries, frozen classes and keys, masks, readiness around the settled shots, requests, hooks, navigation, the documented candidate command, output paths, browser recovery, the CLI) | lane D2, third task | in work |
+| 1 to 7, 9 to 13, 15 to 24: `pixel-sweep.mjs` (overlay, freeze, evidence, re-measurement recipe, build binding, screen rules, retries, frozen classes and keys, masks, readiness around the settled shots, requests, hooks, navigation, the documented candidate command, output paths, browser recovery, the CLI) | lane D2, third task | done (`5343a9e4`, schema `pixel-sweep/2`; plan 02 §4 corrected): every synthetic finding reproduced on the committed tool; self-test 73 cases; a browser self-test on test pages and a 25-capture cycle (a persistent 16 px mark stays a difference through three one-worker attempts on both sides; a first-capture-only mark is recorded as load-sensitive). The orchestrator ran the self-test and checked that the removed `--control-overlay` is refused. No browser regression case for findings 20 and 22. Also in it: the full-page finding of the Dineful lane, as a shot mode per capture. The consumer probes must follow the new contract (F7 and F9, second tasks) |
 | 8, 14: the Vanguard probe and capture list (blank captures counted valid; busy and pin exceptions wider than their subjects) | lane F11 | in work |
 
 **The control sweep of `2b683654` does not count until these repairs are committed and the control is captured
