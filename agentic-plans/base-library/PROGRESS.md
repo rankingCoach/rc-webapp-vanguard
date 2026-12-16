@@ -20,6 +20,26 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
+**Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
+
+1. *How the review loop ends.* The owner chose the default written below ("How this loop ends"), with the proposal
+   that was parked: finish the current repair round; then one narrow check of exactly the points already found
+   (closed or not), no further open review, also for part 2d-b; then **one candidate with planted differences** (a
+   changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through
+   the whole loop once, to show that each gate turns red; then the M0 gates.
+2. *Scope.* "Few modifications in Vanguard for now; the focus is the integration in rankingCoach; the rest is solved
+   later; other projects and libraries come afterwards, and what they miss is found then." How this is applied (the
+   orchestrator's reading, to be corrected by the owner if wrong):
+   - The rc-webapp loop of M0 comes first: R0, C0, K0 and `compare-sides.mjs --mode m0`, with the Vanguard archive
+     unchanged. The harness work continues ("you can do the harness too"), ordered by what that loop needs.
+   - What only another consumer needs waits. The pixel tool's support for a Next.js server (Dineful) is parked until
+     M5; lane D2 does first what blocks rc-webapp (stories mocked through a service worker) and the per-capture rows
+     of a broad difference. No Dineful sweep runs before M5; lane F9 stays idle.
+   - Before M1 starts, each work item of plans 03 to 06 is classed as "needed for the rc-webapp loop or already
+     agreed with the owner of `release/5.0` and additive" or "for other consumers, parked", and the list goes to the
+     owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
+     not there yet.
+
 **Paused by the owner on 2026-12-16 (the first lane run was stopped at 16:54, heavy-run log); every lane stopped
 by 16:59.** No lane runs, the heavy-run lock is
 free, both queues are empty, no server listens and no lane process is left (checked at 16:58). Nothing below was
@@ -158,8 +178,8 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 | Kept for the inbox | Kind | Text |
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
-| `review-2d-nu-converge` | decizie, not blocking (the default above is followed) | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
-| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. |
+| `review-2d-nu-converge` (**answered in chat on 2026-12-16, about 20:45: the default, plus the planted-differences candidate**) | decizie, answered | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. **On mains again: 100 % at 20:41; the perf gate can run.** |
 | `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,

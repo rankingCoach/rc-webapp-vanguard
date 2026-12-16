@@ -73,6 +73,7 @@ smallest components import: the HTML sanitiser and `react-spring` through `Text`
 | BL-D5 | Vanguard's stand-alone look is `default`. |
 | BL-D6 | `ddd-admin-ui` takes Vanguard as a peer dependency (the plan assumes its owner agrees). |
 | BL-D7 | Work only on `-radu` branches. Order: change Vanguard, build a local npm package, prove rankingCoach unchanged, then integrate Dineful and rebuild one admin page with Vanguard. |
+| BL-D8 | (2026-12-16) For now, few modifications in Vanguard: the focus is the integration in rankingCoach. What is left is solved later. Other projects and libraries are integrated afterwards, and what they miss (components, styles) is found then, not guessed now. |
 
 ### Decided on 2026-12-15, and what is still open
 
