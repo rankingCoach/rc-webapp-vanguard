@@ -32,19 +32,20 @@ export const ALL_BUSY = [...DEFAULT_BUSY, ...BUSY_SELECTORS];
 export const BUSY_AT_REST_MEASUREMENT = {
   "date": "2026-12-16",
   "control": "2b683654",
-  "how": "the candidate stories (every story whose id names a busy state, and every story of a folder whose sources use Skeleton, Loader, SmallLoader, ListLoader, ImgLoader, ImgWithLoader, MUI progress, aria-busy, progressbar or a loading prop) captured once with no exemption (no allowBusy) by the committed pixel-sweep with busy-measure-probe.mjs, which counts the visible elements of ALL_BUSY by pixel-sweep's own visibility rule; then every story found busy captured the same way in all five setups; finally the 56 stories that load external images re-measured in all five setups with the repaired probe's context (external images answered by STUB_IMAGE; busy-measure-probe2.mjs), whose readings replace the earlier ones",
-  "passes": [
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-1/pass-1",
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-2/pass-1",
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-3/pass-1",
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-4/pass-1",
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-5/pass-1",
-    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/busy-6/pass-1"
+  "how": "every story in every setup captured once by the committed pixel-sweep (role diagnostic, 8 workers) with the repaired probe, which counts the visible elements of ALL_BUSY twice: as a person sees them (checkVisibility through every ancestor) and as pixel-sweep counts them (the element's own style); every story with a count in any setup is listed with both counts for all five setups (gen-data2.mjs)",
+  "runs": [
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/host-directChannelShipped",
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/host-storybook",
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/hostless-classic",
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/hostless-classic-r2",
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/hostless-default",
+    "/Users/radu/Projects/vanguard-packs/pixels/2b683654/work/f11/part2c/sweep/hostless-designLanguage"
   ],
-  "stories": 1008,
-  "captures": 1702,
-  "storiesBusy": 87
+  "stories": 2975,
+  "captures": 14875,
+  "storiesBusy": 89
 };
+
 /**
  * Stories that stay busy at rest, per setup: the visible count per busy selector. The probe requires exactly these
  * counts (more: "busy indicator visible", class busy; fewer: the entry is stale). A setup without busy kinds, or a
@@ -52,856 +53,1364 @@ export const BUSY_AT_REST_MEASUREMENT = {
  */
 export const BUSY_AT_REST = {
   "autocomplete-autocomplete--with-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook .MuiSkeleton-root ×1; hostless-classic .MuiSkeleton-root ×1; hostless-designLanguage .MuiSkeleton-root ×1; hostless-default .MuiSkeleton-root ×1; host-directChannelShipped .MuiSkeleton-root ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic .MuiSkeleton-root ×1; hostless-designLanguage .MuiSkeleton-root ×1; hostless-default .MuiSkeleton-root ×1; host-storybook .MuiSkeleton-root ×1; host-directChannelShipped .MuiSkeleton-root ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          ".MuiSkeleton-root": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
           ".MuiSkeleton-root": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
         }
       },
       "hostless-default": {
         "busy": {
           ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
           ".MuiSkeleton-root": 1
         }
       }
     }
   },
-  "businesslogopicker--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
+  "buildingblocks-reviewcard--hostless-review-paint": {
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "hostless-designLanguage": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "hostless-default": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "host-directChannelShipped": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      }
+    }
+  },
+  "businesslogopicker--loading": {
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
+    "setups": {
+      "hostless-classic": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       }
     }
   },
   "charts-hsbchart-hsbchart--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
-  "competitorsmap--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+  "common-websitepreview-hostless-chrome--preview-paint": {
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "hostless-designLanguage": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "hostless-default": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-directChannelShipped": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      }
+    }
+  },
+  "competitorsmap--loading": {
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "setups": {
+      "hostless-classic": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "components-businessdirectories--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-businessdirectorieslistplaceholder--business-directories-list-placeholder-story": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       }
     }
   },
   "components-businessdirectorieslistplaceholder--cards": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×25",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×25; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×25",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 25
         }
       }
     }
   },
   "components-businessdirectorieslistplaceholder--hostless-list-surfaces": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       }
     }
   },
   "components-businessprofilecompleteness--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "components-engagementplannercalendarloader--engagement-planner-calendar-loader-story": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       }
     }
   },
   "components-mediacardskeleton--classic": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-mediacardskeleton--design-language": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-mediacardskeleton--design-language-dark": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-mediacardskeleton--hostless-skeleton-paint": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-presenceinsightsbodyplaceholder--hostless-placeholder-paint": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-presenceinsightsbodyplaceholder--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-publishingboardplaceholder--cards": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×20",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×20; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×20",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 20
         }
       }
     }
   },
   "components-publishingboardplaceholder--publishing-board-placeholder-story": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       }
     }
   },
   "components-webreputationvscompetitors--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "components-webreputationvscompetitors--loading-inline-row-layout": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×2",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×2",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       }
     }
   },
   "entitylistpage--initial-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×110",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×110",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       }
     }
   },
   "entitylistpage--slow-network": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×110",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×110; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×110",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 110
         }
       }
     }
   },
   "imgloader-imgloader--all-props": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgloader-imgloader--default": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgloader-imgloader--with-description": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgloader-imgloader--with-replacements": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgloader-imgloader--with-title": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgloader-imgloader--with-title-and-description": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"img-loader\"] ×1; hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"img-loader\"] ×1; hostless-designLanguage [data-slot=\"img-loader\"] ×1; hostless-default [data-slot=\"img-loader\"] ×1; host-storybook [data-slot=\"img-loader\"] ×1; host-directChannelShipped [data-slot=\"img-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"img-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"img-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"img-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"img-loader\"]": 1
         }
       }
     }
   },
   "imgwithloader-imgwithloader--with-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"img-with-loader-placeholder\"] ×1",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"img-with-loader-placeholder\"]": 1
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"img-with-loader-placeholder\"]": 1
         }
@@ -910,16 +1419,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"img-with-loader-placeholder\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"img-with-loader-placeholder\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"img-with-loader-placeholder\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"img-with-loader-placeholder\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"img-with-loader-placeholder\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"img-with-loader-placeholder\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"img-with-loader-placeholder\"]": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"img-with-loader-placeholder\"]": 1
         }
@@ -927,312 +1458,456 @@ export const BUSY_AT_REST = {
     }
   },
   "input-input--with-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook .MuiSkeleton-root ×1; hostless-classic .MuiSkeleton-root ×1; hostless-designLanguage .MuiSkeleton-root ×1; hostless-default .MuiSkeleton-root ×1; host-directChannelShipped .MuiSkeleton-root ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic .MuiSkeleton-root ×1; hostless-designLanguage .MuiSkeleton-root ×1; hostless-default .MuiSkeleton-root ×1; host-storybook .MuiSkeleton-root ×1; host-directChannelShipped .MuiSkeleton-root ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          ".MuiSkeleton-root": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
           ".MuiSkeleton-root": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
         }
       },
       "hostless-default": {
         "busy": {
           ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
+          ".MuiSkeleton-root": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          ".MuiSkeleton-root": 1
+        },
+        "tool": {
           ".MuiSkeleton-root": 1
         }
       }
     }
   },
   "internal-inputbase-skeletoncomputedparity--computed-styles-match-mui": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook .MuiSkeleton-root ×6; hostless-classic .MuiSkeleton-root ×6; hostless-designLanguage .MuiSkeleton-root ×6; hostless-default .MuiSkeleton-root ×6; host-directChannelShipped .MuiSkeleton-root ×6",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic .MuiSkeleton-root ×6; hostless-designLanguage .MuiSkeleton-root ×6; hostless-default .MuiSkeleton-root ×6; host-storybook .MuiSkeleton-root ×6; host-directChannelShipped .MuiSkeleton-root ×6",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          ".MuiSkeleton-root": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
           ".MuiSkeleton-root": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
         }
       },
       "hostless-default": {
         "busy": {
           ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
           ".MuiSkeleton-root": 6
         }
       }
     }
   },
   "internal-inputbase-skeletoncomputedparity--computed-styles-match-mui-in-vanguard-theme": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook .MuiSkeleton-root ×6; hostless-classic .MuiSkeleton-root ×6; hostless-designLanguage .MuiSkeleton-root ×6; hostless-default .MuiSkeleton-root ×6; host-directChannelShipped .MuiSkeleton-root ×6",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic .MuiSkeleton-root ×6; hostless-designLanguage .MuiSkeleton-root ×6; hostless-default .MuiSkeleton-root ×6; host-storybook .MuiSkeleton-root ×6; host-directChannelShipped .MuiSkeleton-root ×6",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          ".MuiSkeleton-root": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
           ".MuiSkeleton-root": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
         }
       },
       "hostless-default": {
         "busy": {
           ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
+          ".MuiSkeleton-root": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          ".MuiSkeleton-root": 6
+        },
+        "tool": {
           ".MuiSkeleton-root": 6
         }
       }
     }
   },
   "linechart--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "listingsupsell--dashboard-card-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "listpage--list-page-initial-load": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"list-loader\"] ×2; hostless-classic [data-slot=\"list-loader\"] ×2; hostless-designLanguage [data-slot=\"list-loader\"] ×2; hostless-default [data-slot=\"list-loader\"] ×2; host-directChannelShipped [data-slot=\"list-loader\"] ×2",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"list-loader\"] ×2; hostless-designLanguage [data-slot=\"list-loader\"] ×2; hostless-default [data-slot=\"list-loader\"] ×2; host-storybook [data-slot=\"list-loader\"] ×2; host-directChannelShipped [data-slot=\"list-loader\"] ×2",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"list-loader\"]": 2
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 2
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 2
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"list-loader\"]": 2
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"list-loader\"]": 2
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"list-loader\"]": 2
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 2
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 2
         }
       }
     }
   },
   "listpage--list-page-request-error-design-language-off": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×16; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×16; hostless-designLanguage none; hostless-default none; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×16",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×16; hostless-designLanguage none; hostless-default none; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×16; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×16",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
         }
       },
       "hostless-designLanguage": {
-        "busy": {}
+        "busy": {},
+        "tool": {}
       },
       "hostless-default": {
-        "busy": {}
+        "busy": {},
+        "tool": {}
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
+        }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 16
         }
       }
     }
   },
   "loader-loader--in-container": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "loader-loader--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "progressbar-progressbar--progress-bar-indeterminate": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×1; hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×1; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×1; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×1; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×1; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×1; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×1; host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×1; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[role=\"progressbar\"]:not([aria-valuenow])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1
         }
       }
     }
   },
   "progressbar-progressbarmuicontract--indeterminate-bars-animate": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×1, .MuiLinearProgress-indeterminate ×1",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1,
           ".MuiLinearProgress-indeterminate": 1
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1,
           ".MuiLinearProgress-indeterminate": 1
         }
@@ -1241,16 +1916,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1,
           ".MuiLinearProgress-indeterminate": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1,
+          ".MuiLinearProgress-indeterminate": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1,
           ".MuiLinearProgress-indeterminate": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1,
+          ".MuiLinearProgress-indeterminate": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1,
+          ".MuiLinearProgress-indeterminate": 1
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1,
+          ".MuiLinearProgress-indeterminate": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 1,
+          ".MuiLinearProgress-indeterminate": 1
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 1,
           ".MuiLinearProgress-indeterminate": 1
         }
@@ -1258,16 +1955,14 @@ export const BUSY_AT_REST = {
     }
   },
   "progressbar-progressbarparity--default-theme": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -1276,16 +1971,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -1293,16 +2010,14 @@ export const BUSY_AT_REST = {
     }
   },
   "progressbar-progressbarparity--vanguard-theme": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×4, .MuiLinearProgress-indeterminate ×2",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -1311,16 +2026,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 4,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 4,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -1328,886 +2065,1319 @@ export const BUSY_AT_REST = {
     }
   },
   "searchinput--search-input-loading-state-story": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       }
     }
   },
   "searchinputloader--search-input-loader-story": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×6; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×6",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 6
         }
       }
     }
   },
   "skeleton-skeleton--card-placeholder": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "skeleton-skeleton--circle": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "skeleton-skeleton--dark": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "skeleton-skeleton--default": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "skeleton-skeleton--fill": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "smallloader-smallloader--small-loader-story": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"small-loader\"] ×1; hostless-classic [data-slot=\"small-loader\"] ×1; hostless-designLanguage [data-slot=\"small-loader\"] ×1; hostless-default [data-slot=\"small-loader\"] ×1; host-directChannelShipped [data-slot=\"small-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"small-loader\"] ×1; hostless-designLanguage [data-slot=\"small-loader\"] ×1; hostless-default [data-slot=\"small-loader\"] ×1; host-storybook [data-slot=\"small-loader\"] ×1; host-directChannelShipped [data-slot=\"small-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"small-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"small-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"small-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"small-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"small-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"small-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"small-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"small-loader\"]": 1
         }
       }
     }
   },
   "table-common-tableplaceholder-tableplaceholder--table-placeholder-story": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "table-table--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "textarea-textarea--test-loading-hides-text": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook .MuiSkeleton-root ×4; hostless-classic .MuiSkeleton-root ×4; hostless-designLanguage .MuiSkeleton-root ×4; hostless-default .MuiSkeleton-root ×2; host-directChannelShipped .MuiSkeleton-root ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic .MuiSkeleton-root ×4; hostless-designLanguage .MuiSkeleton-root ×4; hostless-default .MuiSkeleton-root ×2; host-storybook .MuiSkeleton-root ×4; host-directChannelShipped .MuiSkeleton-root ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          ".MuiSkeleton-root": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          ".MuiSkeleton-root": 4
+        },
+        "tool": {
           ".MuiSkeleton-root": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
+          ".MuiSkeleton-root": 4
+        },
+        "tool": {
           ".MuiSkeleton-root": 4
         }
       },
       "hostless-default": {
         "busy": {
           ".MuiSkeleton-root": 2
+        },
+        "tool": {
+          ".MuiSkeleton-root": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          ".MuiSkeleton-root": 4
+        },
+        "tool": {
+          ".MuiSkeleton-root": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          ".MuiSkeleton-root": 4
+        },
+        "tool": {
           ".MuiSkeleton-root": 4
         }
       }
     }
   },
   "vanguard-businessdirectorieslist--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×52",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×52; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×52",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 52
         }
       }
     }
   },
   "vanguard-common-aivisibilityloading--dark": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×13",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×13",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       }
     }
   },
   "vanguard-common-aivisibilityloading--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×13",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×13; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×13",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 13
         }
       }
     }
   },
   "vanguard-common-aivisibilitypending--classic-accordion-direct-channel": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [aria-busy=\"true\"] ×1; hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-storybook [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[aria-busy=\"true\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       }
     }
   },
   "vanguard-common-aivisibilitypending--compact-dark": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [aria-busy=\"true\"] ×1; hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-storybook [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[aria-busy=\"true\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       }
     }
   },
   "vanguard-common-assistantsettingspageplaceholder--centered-phone-dark": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       }
     }
   },
   "vanguard-common-assistantsettingspageplaceholder--desktop": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×21; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×21",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 21
         }
       }
     }
   },
   "vanguard-common-customer-list-table--placeholder": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×4; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×4",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 4
         }
       }
     }
   },
   "vanguard-common-insightssummary--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"small-loader\"] ×6; hostless-classic [data-slot=\"small-loader\"] ×6; hostless-designLanguage [data-slot=\"small-loader\"] ×6; hostless-default [data-slot=\"small-loader\"] ×6; host-directChannelShipped [data-slot=\"small-loader\"] ×6",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"small-loader\"] ×6; hostless-designLanguage [data-slot=\"small-loader\"] ×6; hostless-default [data-slot=\"small-loader\"] ×6; host-storybook [data-slot=\"small-loader\"] ×6; host-directChannelShipped [data-slot=\"small-loader\"] ×6",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"small-loader\"]": 6
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"small-loader\"]": 6
+        },
+        "tool": {
           "[data-slot=\"small-loader\"]": 6
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"small-loader\"]": 6
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 6
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"small-loader\"]": 6
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 6
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"small-loader\"]": 6
+        },
+        "tool": {
+          "[data-slot=\"small-loader\"]": 6
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"small-loader\"]": 6
+        },
+        "tool": {
           "[data-slot=\"small-loader\"]": 6
         }
       }
     }
   },
   "vanguard-common-locationsummarypageheaderplaceholder--info-on-cover-dark": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×2",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×2; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×2",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 2
         }
       }
     }
   },
   "vanguard-common-locationsummarypageheaderplaceholder--short": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "vanguard-common-locationsummarypageheaderplaceholder--tall": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×3; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×3",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 3
         }
       }
     }
   },
   "vanguard-common-onlinevisibilityreportrankings--columns-empty": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       }
     }
   },
   "vanguard-common-onlinevisibilityreportrankings--columns-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       }
     }
   },
   "vanguard-common-onlinevisibilityreportrankings--tabs-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×10; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×10",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 10
         }
       }
     }
   },
   "vanguard-common-onlinevisibilityreportrankingstable--empty": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       }
     }
   },
   "vanguard-common-onlinevisibilityreportrankingstable--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       }
     }
   },
   "vanguard-common-placepermissionselect--saving": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [aria-busy=\"true\"] ×1; hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1; hostless-default [aria-busy=\"true\"] ×1; host-storybook [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[aria-busy=\"true\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       }
     }
   },
   "vanguard-common-reputationreviewboostersendinvitationmodal--design-language-template-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-classic [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-designLanguage [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-storybook [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
@@ -2216,16 +3386,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "hostless-default": {
         "busy": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
@@ -2233,20 +3425,22 @@ export const BUSY_AT_REST = {
     }
   },
   "vanguard-common-reputationreviewboostersendinvitationmodal--template-loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [aria-busy=\"true\"] ×1; hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-directChannelShipped [aria-busy=\"true\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [aria-busy=\"true\"] ×1; hostless-designLanguage [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; hostless-default [aria-busy=\"true\"] ×1, [data-slot=\"skeleton\"]:not([data-no-animation]) ×5; host-storybook [aria-busy=\"true\"] ×1; host-directChannelShipped [aria-busy=\"true\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[aria-busy=\"true\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
         }
@@ -2255,56 +3449,84 @@ export const BUSY_AT_REST = {
         "busy": {
           "[aria-busy=\"true\"]": 1,
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1,
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 5
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
+          "[aria-busy=\"true\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[aria-busy=\"true\"]": 1
+        },
+        "tool": {
           "[aria-busy=\"true\"]": 1
         }
       }
     }
   },
   "vanguard-engagementplannercalendarloader-hostless--calendar-outline": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×27; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×27",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 27
         }
       }
     }
   },
   "vanguard-hostless-split-view-and-blurred-progress--defaults-and-host-overrides": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; hostless-designLanguage [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; hostless-default [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; host-storybook [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2; host-directChannelShipped [role=\"progressbar\"]:not([aria-valuenow]) ×2, .MuiLinearProgress-indeterminate ×2",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 2,
           ".MuiLinearProgress-indeterminate": 2
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 2,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -2313,16 +3535,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 2,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 2,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "hostless-default": {
         "busy": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 2,
           ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 2,
+          ".MuiLinearProgress-indeterminate": 2
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 2,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 2,
+          ".MuiLinearProgress-indeterminate": 2
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[role=\"progressbar\"]:not([aria-valuenow])": 2,
+          ".MuiLinearProgress-indeterminate": 2
+        },
+        "tool": {
           "[role=\"progressbar\"]:not([aria-valuenow])": 2,
           ".MuiLinearProgress-indeterminate": 2
         }
@@ -2330,256 +3574,374 @@ export const BUSY_AT_REST = {
     }
   },
   "vanguard-listloader-hostless--loader-paint": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"list-loader\"] ×1; hostless-classic [data-slot=\"list-loader\"] ×1; hostless-designLanguage [data-slot=\"list-loader\"] ×1; hostless-default [data-slot=\"list-loader\"] ×1; host-directChannelShipped [data-slot=\"list-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"list-loader\"] ×1; hostless-designLanguage [data-slot=\"list-loader\"] ×1; hostless-default [data-slot=\"list-loader\"] ×1; host-storybook [data-slot=\"list-loader\"] ×1; host-directChannelShipped [data-slot=\"list-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"list-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 1
         }
       }
     }
   },
   "vanguard-listloader-hostless--runtime-pulse-end-paint": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"list-loader\"] ×1; hostless-classic [data-slot=\"list-loader\"] ×1; hostless-designLanguage [data-slot=\"list-loader\"] ×1; hostless-default [data-slot=\"list-loader\"] ×1; host-directChannelShipped [data-slot=\"list-loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"list-loader\"] ×1; hostless-designLanguage [data-slot=\"list-loader\"] ×1; hostless-default [data-slot=\"list-loader\"] ×1; host-storybook [data-slot=\"list-loader\"] ×1; host-directChannelShipped [data-slot=\"list-loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"list-loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"list-loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"list-loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"list-loader\"]": 1
         }
       }
     }
   },
   "vanguard-loader-hostless--spinner-paint": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-loader-hostless-roles--disc-shadow-role": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-loader-hostless-roles--hostless-light-backdrop-dims": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-loadingmodal-presets--loading-preset": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-modal-surface-fallbacks--dark": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-modal-surface-fallbacks--light": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"loader\"]": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"loader\"]": 1
         }
       }
     }
   },
   "vanguard-modal-veil-and-shimmer-fallbacks--dark": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
         }
@@ -2588,16 +3950,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
         }
@@ -2605,16 +3989,14 @@ export const BUSY_AT_REST = {
     }
   },
   "vanguard-modal-veil-and-shimmer-fallbacks--light": {
-    "reason": "a loading indicator stays visible at rest in the story as written (no state the story id names); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1",
+    "reason": "a loading indicator stays visible at rest in the story as written; measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1, [data-slot=\"loader\"] ×1",
     "setups": {
-      "host-storybook": {
+      "hostless-classic": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
-        }
-      },
-      "hostless-classic": {
-        "busy": {
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
         }
@@ -2623,16 +4005,38 @@ export const BUSY_AT_REST = {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
+          "[data-slot=\"loader\"]": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1,
           "[data-slot=\"loader\"]": 1
         }
@@ -2640,60 +4044,90 @@ export const BUSY_AT_REST = {
     }
   },
   "vanguard-skeleton-hostless-pulse--pulse-and-opt-out": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
     }
   },
   "websitescreenshotcard--loading": {
-    "reason": "the loading state is the subject (story id names it); measured at rest with no exemption: host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
+    "reason": "the loading state is the subject (the story id names it); measured at rest: hostless-classic [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-designLanguage [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; hostless-default [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-storybook [data-slot=\"skeleton\"]:not([data-no-animation]) ×1; host-directChannelShipped [data-slot=\"skeleton\"]:not([data-no-animation]) ×1",
     "setups": {
-      "host-storybook": {
-        "busy": {
-          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
-        }
-      },
       "hostless-classic": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-designLanguage": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "hostless-default": {
         "busy": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        }
+      },
+      "host-storybook": {
+        "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       },
       "host-directChannelShipped": {
         "busy": {
+          "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
+        },
+        "tool": {
           "[data-slot=\"skeleton\"]:not([data-no-animation])": 1
         }
       }
@@ -2701,7 +4135,6 @@ export const BUSY_AT_REST = {
   }
 };
 
-/** The classification behind BLANK_AT_REST; `reviewed` ({ by, at }) is filled by the person who reviewed it (blank-review.html). */
 export const BLANK_AT_REST_REVIEW = {
   "date": "2026-12-16",
   "control": "2b683654",
@@ -8112,3 +9545,48 @@ export const PINS_MEASUREMENT = {
  * scheme, stockDisabled, stockOnInHost, hosts, p100. A deviation from the setup is accepted only when it is exactly this.
  */
 export const PINS = {"accentcount--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accentcount--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accenteyebrow--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accenteyebrow--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accentpill--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accentpill--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accentsoftband--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accentsoftband--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"accordion-accordionmuicontract--hostless-accordion-divider":{"host-storybook":{"stockDisabled":true}},"actionbar-actionbar--design-language-desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"actionbar-actionbar--design-language-phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"actionbutton-actionbutton--explicit-ado-ink":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--explicit-hover-ink":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--host-focus-shadow":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--hostless-action-paint":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--interaction-contrast":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--near-threshold-contrast":{"host-storybook":{"stockDisabled":true}},"actionbutton-actionbutton--opposite-surface-contrast":{"host-storybook":{"stockDisabled":true}},"actioncard-actioncard--hostless-paint":{"host-storybook":{"stockDisabled":true}},"actioncard-actioncard--hostless-status-ink":{"host-storybook":{"stockDisabled":true}},"actioncard-actioncard--keyboard-card-actions":{"host-storybook":{"stockDisabled":true}},"adminonly--hostless-notice-paint":{"host-storybook":{"stockDisabled":true}},"adoicontile--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"adoicontile--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"adsupsell--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"agentface--hostless-paint":{"host-storybook":{"stockDisabled":true}},"aiassistant-aiassistentpanel-aiassistantpanelmuicontract--hostless-panel-paint":{"host-storybook":{"stockDisabled":true}},"aiglow-aiglow--hostless-glow-paint":{"host-storybook":{"stockDisabled":true}},"aiorb-aiorb--hostless-waiting-glow":{"host-storybook":{"stockDisabled":true}},"alert-alert--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"autocompletewithanchor-autocompletewithanchormuicontract--hostless-anchor-surface":{"host-storybook":{"stockDisabled":true}},"avatarcheckbox-stories-avatarcheckbox--hostless-border-paint":{"host-storybook":{"stockDisabled":true}},"avatarstack-avatarstack--hostless-avatar-stack-surfaces":{"host-storybook":{"stockDisabled":true}},"benchmarkgauge-stories-benchmarkgauge--hostless-pin-paint":{"host-storybook":{"stockDisabled":true}},"breadcrumbs-breadcrumbs--default-separator-shape":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"breadcrumbs-breadcrumbs--hostless-breadcrumb-ink":{"host-storybook":{"stockDisabled":true}},"breadcrumbs-breadcrumbs--hostless-link-and-page-paint":{"host-storybook":{"stockDisabled":true}},"breadcrumbs-breadcrumbs--right-to-left-separator":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"buildingblocks-agentshaderbackground--hostless-agent-fade":{"host-storybook":{"stockDisabled":true}},"buildingblocks-connectionchip--all-chips-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"buildingblocks-reviewcard--design-language-quiet-actions":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"buildingblocks-reviewcard--excluded-review-surfaces":{"host-storybook":{"stockDisabled":true}},"buildingblocks-reviewcard--hostless-review-paint":{"host-storybook":{"stockDisabled":true}},"buildingblocks-searchinput-compact-frame--hostless":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"buildingblocks-searchinput-compact-frame--rc-dark-enabled":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"buildingblocks-searchinput-compact-frame--rc-shipped":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"buildingblocks-searchinput-compact-frame--stock-theme":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"bundlebadge--hostless-badge-paint":{"host-storybook":{"stockDisabled":true}},"bundlebadge--interaction-contrast":{"host-storybook":{"stockDisabled":true}},"bundlebadge--malformed-host-fill":{"host-storybook":{"stockDisabled":true}},"businesslogopicker--hostless-empty-paint":{"host-storybook":{"stockDisabled":true}},"businesslogopicker--hostless-grid-paint":{"host-storybook":{"stockDisabled":true}},"button-button--button-muted-dark-theme":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"button-button--button-type-inverted-dark-theme":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"chartlegendline--figure-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"chartlegendline--lines-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"chartlegendline--lines-wrap-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"chartpeakmarker--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"chartpeakmarker--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"charts-barchart-barchart--default-series":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"charts-barchart-barchart--fallback-series-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"charts-barchart-barchart--fallback-series-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"charts-barchart-barchart--hostless-default-series-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"charts-barchart-barchart--hostless-default-series-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"charts-barchart-barchart--hostless-series-with-reseller-slot":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"charts-barchart-barchart--repaints-on-scheme-change":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"charts-barchart-barchart--shadcn-series-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"charts-barchart-barchart--shadcn-series-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"charts-barchart-barchart--shadcn-themed-series":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"charts-barchart-barchart--themed-series-and-axes":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"charts-barchart-barchart--themed-series-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"colorpicker-colorpickerdesignlanguage--round-swatch":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"common-landingpage--hostless-cards":{"host-storybook":{"stockDisabled":true}},"common-websitepreview-hostless-chrome--preview-paint":{"host-storybook":{"stockDisabled":true}},"competitorsmap--classic-rgb-overrides":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"competitorsmap--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"competitorsmap--hostless-paint":{"host-storybook":{"stockDisabled":true}},"components-accountinsightitem--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-accountinsightitem--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-accountinsightitem--hostless-summary-figure":{"host-storybook":{"stockDisabled":true}},"components-adpreview--hostless-paint":{"host-storybook":{"stockDisabled":true}},"components-adpreview--mobile":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-adpreview--only-mandatory-data":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adpreview--with-all-assets":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-adpreview--with-call":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adpreview--with-callouts":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adpreview--with-local-address":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adpreview--with-sitelinks":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adsvatinfo--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-adsvatinfo--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-agentincentivebanner--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-agentincentivebanner--hostless-banner-title":{"host-storybook":{"stockDisabled":true}},"components-agentincentivebanner--large-desktop":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--large-mobile":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--long-title-and-description":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--long-title-and-description-mobile":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--no-agent-access":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--slim-desktop":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-agentincentivebanner--slim-mobile":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-aicontentlabelinfobox--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-aicontentlabelinfobox--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilitycategories--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-aivisibilitycategories--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilitycategoriescard--hostless-category-card":{"host-storybook":{"stockDisabled":true}},"components-aivisibilityoverallcard--audit-running":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-aivisibilityoverallcard--classic-info-action-direct-channel":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"components-aivisibilityoverallcard--high-score":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--hostless-surface":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"components-aivisibilityoverallcard--legacy-ink-during-preset-switch":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"components-aivisibilityoverallcard--low-score":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--medium-score":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--no-score":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--one-time-audit-with-upgrade":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--rescan-cooldown":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityoverallcard--weekly-automatic-audit":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityupselltriggersmall--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-aivisibilityupselltriggersmall--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-aivisibilityupselltriggersmall--hostless-upsell-paint":{"host-storybook":{"stockDisabled":true}},"components-automatedrepliestutorial--hostless-tutorial-cards":{"host-storybook":{"stockDisabled":true}},"components-businessconnectaccountsboard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessconnectaccountsboard--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-businessconnectaccountsboard--hostless-connection-panel-border":{"host-storybook":{"stockDisabled":true}},"components-businessdirectories--checker":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessdirectories--hostless-status-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"components-businessdirectories--inline-checker":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-businessdirectories--loading":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-businessdirectories--service":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-businessdirectoriescard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessdirectoriescard--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-businessdirectoriescard--hostless-directory-card-paint":{"host-storybook":{"stockDisabled":true}},"components-businessdirectorieslistplaceholder--hostless-list-surfaces":{"host-storybook":{"stockDisabled":true}},"components-businessprofilecompleteness--complete":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessprofilecompleteness--green":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessprofilecompleteness--hostless-score-gradients":{"host-storybook":{"stockDisabled":true}},"components-businessprofilecompleteness--loading":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-businessprofilecompleteness--red":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-businessprofilecompleteness--yellow":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-capabilityicon--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-capabilityicon--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-chathistorycard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-chathistorycard--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-competitorbusinesspicture--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-competitorbusinesspicture--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-dashboardsteppercard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-dashboardsteppercard--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-engagementboxcard--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-engagementboxcards--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-engagementboxcards--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-fbandigconnectmodal--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-fbandigconnectmodal--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-fotopreview--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-fotopreview--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-googlelogo--mark":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-googlelogo--round-tile":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-googlelogo--tile":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-listingserviceconnectiondetails--disconnect-loading":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--facebook":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--facebook-connected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--google-connected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--google-my-business":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--in-card-connected-design-language":{"hostless-classic":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-listingserviceconnectiondetails--in-card-not-connected-design-language":{"hostless-classic":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-listingserviceconnectiondetails--in-card-ownership-request-pending-design-language":{"hostless-classic":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-listingserviceconnectiondetails--linked-in":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--linked-in-connected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--ownership-request-pending":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--simplified-view-connected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--simplified-view-disconnected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--x":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-listingserviceconnectiondetails--x-connected":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-mediacardskeleton--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-mediacardskeleton--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-mediacardskeleton--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-mediacardskeleton--hostless-skeleton-paint":{"host-storybook":{"stockDisabled":true}},"components-mediaoptiontiles--hostless-tile-paint":{"host-storybook":{"stockDisabled":true}},"components-mobileappsteplist--hostless-steps-paint":{"host-storybook":{"stockDisabled":true}},"components-opportunitycard--hostless-card-paint":{"host-storybook":{"stockDisabled":true}},"components-presenceinsightsbodyplaceholder--hostless-placeholder-paint":{"host-storybook":{"stockDisabled":true}},"components-publishingboardcta--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-publishingboardcta--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-pulsingscore--hostless-status-paint":{"host-storybook":{"stockDisabled":true}},"components-reputationanalysis--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-reputationanalysis--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-reputationanalysis--hostless-title-paint":{"host-storybook":{"stockDisabled":true}},"components-scheduleruntime--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-scheduleruntime--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-socialupselltrigger--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-socialupselltrigger--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-stackedimagespreview--hostless-badge-and-image-placeholders":{"host-storybook":{"stockDisabled":true}},"components-statusinfo--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-statusinfo--hostless-status-ink":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"components-statusinfo--requested-pause":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-statusinfo--status-row":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-statusinfo-disapprovalreasons--hostless-reason-link":{"host-storybook":{"stockDisabled":true}},"components-subtopicdetails--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-subtopicdetails--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-viewinsightsbtn--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-viewinsightsbtn--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-webreputationvscompetitors--default":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-webreputationvscompetitors--divider-debt-paint":{"host-storybook":{"stockDisabled":true}},"components-webreputationvscompetitors--inline":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-webreputationvscompetitors--loading":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-webreputationvscompetitors--loading-inline-row-layout":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-webreputationvscompetitors--row-layout":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-websitebuildprogresssummary--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-websitebuildprogresssummary--design-language":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-websitebuildprogresssummary--hostless-paint":{"host-storybook":{"stockDisabled":true}},"components-websitereleasestateline--changes-not-in-preview-yet":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--classic-preview":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"components-websitereleasestateline--compact-band-with-error":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"components-websitereleasestateline--hostless-compact-paint":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--live-up-to-date":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--newer-preview-than-live":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--preview-not-online-yet":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--preview-with-live-predecessor":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"components-websitereleasestateline--publish-not-in-plan":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"connectgbpupsell--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"customdrawers-texteditdrawer-texteditdrawer--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"customdrawers-texteditdrawer-texteditdrawer--restore-classic-title-font-size":{"host-storybook":{"stockDisabled":true}},"dashboardcard--card-title-typography":{"host-storybook":{"stockDisabled":true}},"daterangepicker-daterangepicker--calendar-weekday-geometry":{"host-storybook":{"stockDisabled":true}},"daterangepicker-daterangepicker--default-calendar-type-and-trigger-icons":{"host-storybook":{"stockDisabled":true}},"daterangepicker-daterangepicker--hostless-calendar-paint":{"host-storybook":{"stockDisabled":true}},"drawer-drawer--close-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"drawerlayout--design-language-with-footer":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"drawerlayout--design-language-without-footer":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"dropdownmenu-dropdownmenumuicontract--compact-default-placement":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"dropdownmenu-dropdownmenumuicontract--compact-default-top-placement":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"dropdownmenu-dropdownmenumuicontract--restore-arrow-in-default-look":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"flatpage--with-back-link-design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-adjust-menu":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-answer":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-closed":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-command":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-kept":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"formaiassistant--design-language-writing":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"freshdot--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"freshdot--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"infobox-infobox--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"internal-inputbase-inputbasedesignlanguage--field-states":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listingsupsell--dashboard-card-hostless-gradient":{"host-storybook":{"stockDisabled":true}},"listingsupsell--page-section-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpage--list-page-compact-filter-button-design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpage--list-page-no-match-design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpage--list-page-quick-filter-design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpage--list-page-request-error-design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpage--list-page-with-secondary-action-and-refresh":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpageempty--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"listpageempty--design-language-on-cards":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"modal-modalstepper-modalstepper--hostless-counter-ink":{"host-storybook":{"stockDisabled":true}},"notification-notification--hostless-metadata-ink":{"host-storybook":{"stockDisabled":true}},"notification-notification--hostless-surface-paint":{"host-storybook":{"stockDisabled":true}},"ordersummary--hostless-discount-ink":{"host-storybook":{"stockDisabled":true}},"ordersummary--hostless-summary-paint":{"host-storybook":{"stockDisabled":true}},"pagesection-pagesection--hostless-ground":{"host-storybook":{"stockDisabled":true}},"pagesectionrecommended--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"pagesectionrecommended--design-language-picture-with-large-root-font":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"pagesectionrecommended--design-language-recommended":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"pagesectionrecommended--design-language-recommended-on-a-phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"pagination-pagination--default-numeral-density":{"hostless-classic":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"pagination-pagination--direct-channel-selected-ink":{"host-storybook":{"stockDisabled":true}},"pagination-pagination--ellipsis-does-not-paint-on-hover":{"host-storybook":{"stockDisabled":true}},"pagination-pagination--hostless-outline-metrics":{"host-storybook":{"stockDisabled":true}},"pagination-pagination--hostless-outline-paint":{"host-storybook":{"stockDisabled":true}},"paymentmethodselector--hostless-payment-paint":{"host-storybook":{"stockDisabled":true}},"performancecard--design-language-broken-link-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"performancecard--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"performancecard--hostless-short-link-ink":{"host-storybook":{"stockDisabled":true}},"performancecard--hostless-strip-paint":{"host-storybook":{"stockDisabled":true}},"permissionnotice--design-language-custom-description":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"permissionnotice--design-language-in-card":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"permissionnotice--design-language-on-cloud":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"permissionnotice--design-language-rights-unknown":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"progressbar-progressbar--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"rating-ratingdistribution-ratingdistribution--hostless-rating-ink":{"host-storybook":{"stockDisabled":true}},"recommendationbadge--hostless-ribbon-paint":{"host-storybook":{"stockDisabled":true}},"recommendationcard--hostless-card-paint":{"host-storybook":{"stockDisabled":true}},"reputationupsell--cards-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"richtexteditor-richtexteditor--hostless-editor-paint":{"host-storybook":{"stockDisabled":true}},"searchinput--hostless-suggestion-paint":{"host-storybook":{"stockDisabled":true}},"sectionmissing--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"sectionmissing--design-language-read-only":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"sectionmissing--legacy-card-during-look-switch":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"selectionpill--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"selectionpill--nothing-selected":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"selectionpill--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"shortenurlmodal--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"shortenurlmodal--hostless-short-url-paint":{"host-storybook":{"stockDisabled":true}},"skeleton-skeleton--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"slidecarousel-slidecarousel--hostless-controls":{"host-storybook":{"stockDisabled":true}},"socialmedialink-socialmedialink--hostless-hover":{"host-storybook":{"stockDisabled":true}},"sparkledisc--desktop":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"sparkledisc--phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"spendingforecastsection--hostless-forecast-border":{"host-storybook":{"stockDisabled":true}},"splitdialog--design-language-phone-preview":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"splitdialog--design-language-steps":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"splitdialog--design-language-title":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"statisticsboarditem--classic-paint":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"statisticsboarditem--host-focus-shadow":{"host-storybook":{"stockDisabled":true}},"statisticsboarditem--hostless-paint":{"host-storybook":{"stockDisabled":true}},"statisticsboarditem--interaction-contrast":{"host-storybook":{"stockDisabled":true}},"statisticsboarditem--near-threshold-contrast":{"host-storybook":{"stockDisabled":true}},"statisticsboarditem--opposite-surface-contrast":{"host-storybook":{"stockDisabled":true}},"statusbadge-statusbadge--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"surfacecard--hostless-surface":{"host-storybook":{"stockDisabled":true}},"tabcount--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"table-tablefooter-tablefooter--footer-action-debt-paint":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true},"host-directChannelShipped":{"look":"default"}},"taglist-taglist--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"test-utils-contrast--async-runner-keeps-each-mode-across-await":{"host-directChannelShipped":{"stockOnInHost":true}},"test-utils-contrast--transparent-chain-lands-on-canvas":{"host-storybook":{"stockDisabled":true}},"textarea-textareadesignlanguage--counter-inside-field":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"textarea-textareadesignlanguage--counter-with-helper-text":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"textarea-textareadesignlanguage--reseller-field-radius":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"textarea-textareadesignlanguage--restore-legacy-minimum-rows":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"togglebuttongroup-togglebuttongroupconsumeroverride--appearance-hover-in-both-stylesheet-orders":{"host-storybook":{"stockDisabled":true}},"togglebuttongroup-togglebuttongroupconsumeroverride--consumer-hover-fills":{"host-storybook":{"stockDisabled":true}},"togglebuttongroup-togglebuttongroupconsumeroverride--selected-paint-uses-legacy-specificity":{"host-storybook":{"stockDisabled":true}},"togglechip--design-language-on":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"togglerwithtext-togglerwithtext--toggler-track-debt-paint":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"treeview-treeview--hostless-focus-outline":{"host-storybook":{"stockDisabled":true}},"treeview-treeview--preset-selection-and-focus":{"host-storybook":{"stockDisabled":true}},"treeview-treeview--selected-brand-marker":{"host-storybook":{"stockDisabled":true}},"treeview-treeview--tree-debt-paint":{"host-storybook":{"stockDisabled":true}},"trendindicator-trendindicator--delta-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"trendindicator-trendindicator--indicator-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"trendindicator-trendindicator--outline-delta-chip":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"upsellingtrigger--transparent-hover-on-local-surfaces":{"host-storybook":{"stockDisabled":true}},"upsellingtrigger--upselling-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-accordion-hostless-states--summary-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-accordion-hostless-states--summary-shape":{"host-storybook":{"stockDisabled":true}},"vanguard-actioncard-shape--uniform-card-insets":{"host-storybook":{"stockDisabled":true}},"vanguard-alert-notice-and-axis-colour-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-alert-notice-and-axis-colour-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-autocomplete-default-look--dark-floating-label-notch":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-autocomplete-default-look--dark-popup":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-autocomplete-default-look--legacy-floating-label-and-option-ink":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-autocomplete-default-look--light-floating-label-notch":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatar-hostless--hostless-initials-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatar-hostless--initials-backing":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-avatar-hostless--outline-and-notification":{"host-storybook":{"stockDisabled":true}},"vanguard-avatar-initials-shape--initials-contrast-with-host-backing":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatar-initials-shape--restore-initials-weight-with-host-typography":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatar-initials-shape--standalone-initials":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatarstack-compact-layout--hostless":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatarstack-compact-layout--rc-dark-enabled":{"hostless-classic":{"p100":"#ddf0f5","look":"default"},"hostless-designLanguage":{"p100":"#ddf0f5","look":"default"},"hostless-default":{"p100":"#ddf0f5"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatarstack-compact-layout--rc-shipped":{"hostless-classic":{"p100":"#ddf0f5","look":"default"},"hostless-designLanguage":{"p100":"#ddf0f5","look":"default"},"hostless-default":{"p100":"#ddf0f5"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatarstack-compact-layout--restore-distributed-layout":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-avatarstack-compact-layout--stock-theme":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--badge-fits-its-content":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--danger-with-only-host-fill":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--danger-with-only-host-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--danger-with-paired-host-colors":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--danger-without-host-palette":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--default-badge-shapes":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--glass-and-large-badge-surfaces":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--large-badges-keep-semantic-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--large-reverse-badges-keep-host-disc-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--pill-borders":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-badges-hostless-border--tone-variables-reach-badge-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-barchart-hostless-status-colours--reseller-status-colour":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-barchart-hostless-status-colours--status-colours-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-barchart-hostless-status-colours--status-colours-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-barchart-hostless-status-colours--tooltip-uses-one-surface":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-barchart-total-layout--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-barchart-total-layout--default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-barchart-total-layout--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-business-logo-square-editor-hostless--canvas-and-transparency":{"host-storybook":{"stockDisabled":true}},"vanguard-business-logo-square-editor-hostless--classic-crop-hint-rgb":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-business-logo-square-editor-hostless--hostless-crop-hint-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-businessdirectorieslist--all-cards":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--card-states":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--card-states-opened":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--checker-findings":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--classic-panel-group-spacing":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--classic-phone-listing-action":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--design-language-panel-group-spacing":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-businessdirectorieslist--design-language-phone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-businessdirectorieslist--design-language-phone-checker":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-businessdirectorieslist--design-language-phone-off":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--design-language-phone-open-states":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-businessdirectorieslist--design-language-phone-open-states-off":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--filtered-by-no-access":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--hostless-dark-phone":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-businessdirectorieslist--hostless-directory-filter-count":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-businessdirectorieslist--loading":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-businessdirectorieslist--published-directories":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-button-design-language--focus-accent":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-button-design-language--surface-effects":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-button-shadcn-preset--classic-state-baseline":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-button-shadcn-preset--design-language-reference":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-button-shadcn-preset--disabled-reseller-rgb-fallback":{"host-storybook":{"stockDisabled":true}},"vanguard-button-shadcn-preset--hostless-ado-link-border":{"host-storybook":{"stockDisabled":true}},"vanguard-button-shadcn-preset--hostless-button-states":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-button-shadcn-preset--hostless-disabled-labels-and-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-button-shadcn-preset--hostless-inverted-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-button-shadcn-preset--shadcn-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-button-shadcn-preset--shadcn-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-button-shadcn-preset--shadcn-with-reseller":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-button-shadcn-preset--small-icon-spacing":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-charts-hostless-paint--chart-details":{"host-storybook":{"stockDisabled":true}},"vanguard-charts-hostless-paint--chart-tooltip-default-animation":{"host-storybook":{"stockDisabled":true}},"vanguard-checkbox-design-language--size-accent-and-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-checkbox-hostless--disabled-checked-and-label-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-checkbox-hostless--disabled-checked-and-mixed-fill":{"host-storybook":{"stockDisabled":true}},"vanguard-checkbox-hostless--stroke-fill-and-glyph":{"host-storybook":{"stockDisabled":true}},"vanguard-chip-design-language--display-and-clickable":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-chip-design-language--hostless-badge-edges":{"host-storybook":{"stockDisabled":true}},"vanguard-common-ai-visibility-searches-and-answers--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-ai-visibility-searches-and-answers--compact":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-ai-visibility-searches-and-answers--default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-aivisibilityloading--dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-aivisibilitypending--classic-accordion-direct-channel":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-common-aivisibilitypending--compact-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-assistantsettingspageplaceholder--centered-phone-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-budgetusageslider--classic-translated-range":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-budgetusageslider--classic-unknown-range-type":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-budgetusageslider--classic-zero-and-unlabelled-ranges":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-budgetusageslider--range-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-common-budgetusageslider--range-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-capabilitychip--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-common-capabilitychip--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-common-categories--empty":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-common-customer-list-table--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-customer-list-table--default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-details--classic-website-security-direct-channel":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-common-engagementcard--classic-email-failure-direct-channel":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-common-engagementcard--scheduled-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-common-engagementplannerpreviewslot--populated-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-engagementplannerpreviewslotitem--dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-engagementpostslist--design-language-refresh-complete":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-fbandigtooltipmessage--dark-sheet":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-googleanalyticsinsightsfilters--date-only-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-insightssummary--failed-request":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-localvisibilityvscompetitorscontent--ranked-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-locationsummarypageheaderplaceholder--info-on-cover-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-mobileappbuildtoggle--hostless-hover":{"host-storybook":{"stockDisabled":true}},"vanguard-common-mobileappbuildtoggle--selected-tint-on-local-surfaces":{"host-storybook":{"stockDisabled":true}},"vanguard-common-mobileloginqrwithsigninsteps--narrow-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-common-onlinevisibilityreportrankingstable--classic-delta-transition":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-openingtimescard--business-summary-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-common-phonenumbers--design-language":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-common-placepermissionselect--dark-dialog-trigger":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-common-publishingboardpublishingmodal--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-publishingboardpublishingmodal--design-language":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationatglancereport--design-language-cards":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationreviewboostersendinvitationmodal--design-language-first-request":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationreviewboostersendinvitationmodal--design-language-many-customers":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationreviewboostersendinvitationmodal--design-language-template-loading":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationtopiccard--classic-disclosure":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-common-reputationwidget--design-language-cards":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-reputationwidget--hostless-panel-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-common-reputationyouvscompetitors--rank-badge-ink":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-common-reviewwidget--design-language-cards":{"hostless-classic":{"look":"designLanguage"},"hostless-designLanguage":{"look":"designLanguage"},"hostless-default":{"look":"designLanguage"},"host-storybook":{"look":"designLanguage"},"host-directChannelShipped":{"look":"designLanguage"}},"vanguard-common-serviceareas--design-language":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-common-toptasks--classic-unlocks-direct-channel":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-common-toptasks--day-one-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-common-toptasks--hostless-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-common-toptasks--hostless-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-competitionchart-markers--industry-and-best-in-class-at-the-five-star-edge":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-competitionchart-markers--own-score-far-from-the-others":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-competitionchart-markers--selected-own-card-between-close-cards":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-competitionchart-markers--shadcn-dark-narrow":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-competitionchart-markers--three-close-markers-in-a-narrow-chat":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-competitionchart-markers--wide-chart":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-competitionchart-markers--with-host-bubble-overlay":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-configuration-shared-palette--controls-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--controls-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--highlights-and-shadows-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--highlights-and-shadows-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--overlays-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--overlays-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--scores-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--scores-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--shell-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--shell-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--status-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--status-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-configuration-shared-palette--surfaces-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-configuration-shared-palette--surfaces-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-datatable-footer-controls--rows-per-page":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datatable-footer-controls--selection-count":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datatable-rendering-modes--hostless-dark-row-contrast":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-datatable-rendering-modes--legacy-on-default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datatable-rendering-modes--modern-dark-selection":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-datatable-rendering-modes--modern-on-design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-datatable-rendering-modes--nested-legacy":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datatable-rendering-modes--nested-legacy-typography":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-datatable-shadcn-regions--composed-selection-and-paging":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-calendar-preset--day-cells":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-calendar-preset--restore-classic-day-disabled-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-calendar-preset--restore-classic-day-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-calendar-preset--restore-classic-day-outside-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-default-look--dark-popup":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-datepicker-default-look--legacy-dark-popup":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-datepicker-default-look--legacy-light-popup":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-datepicker-desktop-shape--classic-calendar-header-padding-alone":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--classic-calendar-max-height-alone":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--classic-year-cell-width-alone":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--classic-year-grid-width-alone":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--classic-year-widths-together":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--compact-desktop-calendar":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--growing-calendar-fits-viewport":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--narrow-year-cells-keep-three-columns":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--restore-legacy-calendar-dimensions":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--restore-legacy-caption-font":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--restore-legacy-slide-layout":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-desktop-shape--shared-panel-overrides":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-datepicker-excluded-field-paint--field-states":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--calendar-selection-uses-the-host-primary":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--hostless-calendar-icon":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--hostless-paper-shadow":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--hostless-paper-surface":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--hostless-trigger-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-hostless-ink--selected-unavailable-day-uses-disabled-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-datepicker-sheet-order--classic-paper-matches-packed-order":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-datepicker-sheet-order-alone--classic-paper-matches-packed-order":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-default-look-gallery--all-review-types-off":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-default-look-gallery--bare-copy-font":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-default-look-gallery--check-box-marks-and-contrast":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-default-look-gallery--disabled-check-box-hover-fill":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-default-look-gallery--radio-button-group-ring-contrast":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-default-look-gallery--table-header-mixed-selection":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-design-language-hostless-dialog-surfaces--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-design-language-hostless-dialog-surfaces--design-language-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"vanguard-design-language-hostless-dialog-surfaces--shadcn-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-design-language-hostless-dialog-surfaces--shadcn-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-documents-hostless--inline-inks":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-documents-hostless--keyboard-upload":{"host-storybook":{"stockDisabled":true}},"vanguard-drawer-close-theme--hostless-sheet-title":{"host-storybook":{"stockDisabled":true}},"vanguard-drawer-close-theme--reseller-fill":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-drawer-close-theme--sheet-header-inset":{"host-storybook":{"stockDisabled":true}},"vanguard-drawer-close-theme--sheet-section-gap":{"host-storybook":{"stockDisabled":true}},"vanguard-editablecard-hostless--card-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-editcategories--hostless-drawer-body":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editcategories--modal":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editcategories--primary-chooser":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editcontactpersonform--classic-drawer":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editcontactpersonform--hostless-modal-body":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editdetailsform--classic-drawer":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editdetailsform--hostless-modal-body":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editopeningtimes--add-and-remove-hours":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--all-day-chip":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--copy-hours":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--copy-hours-on-phone":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--day-opens-with-most-common-hours":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--default-copy-hours":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editopeningtimes--fullscreen":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--in-chat-widget":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--in-wide-dialog":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--no-hours-yet":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--on-phone":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--switch-stays-in-the-same-column":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--week-loaded-later":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes--with-existing-notes":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editopeningtimes-hostless--all-day-label-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-editphonenumbersform--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editphonenumbersform--hostless-drawer":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editserviceareasform--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editserviceareasform--hostless-drawer":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editsocialmedialinksform--hostless-drawer":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-editsocialmedialinksform--modal-fields":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editwebsiteform--classic-drawer":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-editwebsiteform--hostless-modal-body":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-emptystateblock-layout--restore-legacy-layout":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-emptystateblock-layout--standard-and-narrow":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-engagementplannercalendarloader-hostless--calendar-outline":{"host-storybook":{"stockDisabled":true}},"vanguard-entity-list-page-hostless--sticky-surfaces-and-table-rules":{"host-storybook":{"stockDisabled":true}},"vanguard-errortext-hostless--error-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-fadedcarousel-hostless--edge-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-field-and-action-colour-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-field-and-action-colour-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-filedrop-hostless-overlay--overlay-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-filedrop-hostless-overlay--overlay-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-fotopreview-hostless--empty-preview":{"host-storybook":{"stockDisabled":true}},"vanguard-frostedglass-hostless--glass-surface":{"host-storybook":{"stockDisabled":true}},"vanguard-gallery-hostless--keyboard-gallery-actions":{"host-storybook":{"stockDisabled":true}},"vanguard-gallery-hostless--media-tile-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-gallery-hostless--media-tile-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-gallerysummary-hostless--overflow-tile":{"host-storybook":{"stockDisabled":true}},"vanguard-gapitchcard-hostless--pitch-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-generatedwithaipill-hostless--pill-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-globalstatecomponent-hostless--state-layers":{"host-storybook":{"stockDisabled":true}},"vanguard-googlelogo-hostless--tile-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-accent-ink-clipboard-and-file-dropzone--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-business-picture-discrepancy-and-dots--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-c-d-connectionchip-cropper-chathistorycard--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-c-d-dropdownmenu-datatable--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-cardmotion--glow-fill":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-chip-ink-and-icon--delete-only-focus-ring":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-chip-ink-and-icon--ink-and-delete-icon":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-color-picker-checkbox-and-multi-select-drawer--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-coming-soon-discount-and-documents--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-dashboardsteppercard--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-divider--hostless-light-and-dark":{"host-storybook":{"stockDisabled":true}},"vanguard-hostless-file-and-selected-range-ink--file-name-uses-closest-host-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-hostless-file-and-selected-range-ink--selected-range":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-hostless-split-view-and-blurred-progress--defaults-and-host-overrides":{"host-storybook":{"stockDisabled":true}},"vanguard-hoverablecard-hostless--card-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-hoverablecard-panel-and-card-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-hoverablecard-panel-and-card-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-icon-hostless-legacy-font--font-fallback":{"host-storybook":{"stockDisabled":true}},"vanguard-icon-hostless-paint--inherited-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"}},"vanguard-icon-hostless-paint--scoped-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-icon-semantic-paint--status-glyphs":{"host-storybook":{"stockDisabled":true}},"vanguard-iconbutton-accent--hover-and-pressed":{"host-storybook":{"stockDisabled":true}},"vanguard-iconbutton-accent--keyboard-activation":{"host-storybook":{"stockDisabled":true}},"vanguard-imgwithloader-hostless--media-badge-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-infobox-hostless--standalone-description-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-infobox-hostless--warning-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-inputbase-field-presets--default-dark-hostless-field-ink":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-inputbase-field-presets--default-dark-hostless-field-secondary-ink":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-inputbase-field-presets--default-hostless-placeholder-precedence":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-inputbase-field-presets--default-hostless-textarea-sizing":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-inputbase-field-presets--default-light-hostless-field-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-field-presets--design-language-field-styles":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-inputbase-field-presets--shadcn-dark-field-styles":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-inputbase-field-presets--shadcn-light-field-styles":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-field-presets--shadcn-outer-label-and-highlights":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-hostless-variants--classic-field-baseline":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-inputbase-hostless-variants--default-look-variants":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-hostless-variants--legacy-outlined-shapes":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-input-and-select-states--hostless-disabled-and-invalid":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-inputbase-local-placeholder-ink--local-light-textarea-in-dark-look":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-insightsphonerows-hostless--row-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-insightsreportcard-hostless--report-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-invoiceaddress-hostless--address-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-label-hostless--label-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-landingpage-hostless-cta-errors--carousel-bullets":{"host-storybook":{"stockDisabled":true}},"vanguard-landingpage-hostless-cta-errors--error-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-linealert-hostless--hostless":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-linealert-shape--compact-outlined-notice":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-link-hostless--disabled-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-link-hostless--hover-underline":{"host-storybook":{"stockDisabled":true}},"vanguard-list-hostless--icon-item-shape":{"host-storybook":{"stockDisabled":true}},"vanguard-list-hostless--keyboard-list-disclosure":{"host-storybook":{"stockDisabled":true}},"vanguard-list-hostless--list-note-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-list-plain-content-typography--plain-content":{"host-storybook":{"stockDisabled":true}},"vanguard-listingserviceconnectiondetails-hostless--listing-border":{"host-storybook":{"stockDisabled":true}},"vanguard-listingserviceconnectionstatus-hostless--account-borders":{"host-storybook":{"stockDisabled":true}},"vanguard-listingservicetitle-hostless--published-account-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-listitem-hostless--badge-and-selection":{"host-storybook":{"stockDisabled":true}},"vanguard-listitems-hostless--row-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-listloader-hostless--loader-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-listloader-hostless--runtime-pulse-end-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-listpage-hostless-filters--filter-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-loader-hostless--spinner-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-loader-hostless-roles--disc-shadow-role":{"host-storybook":{"stockDisabled":true}},"vanguard-loader-hostless-roles--hostless-light-backdrop-dims":{"host-storybook":{"stockDisabled":true}},"vanguard-localvisibilityvscompetitorscontent-hostless--rank-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-locationcard-hostless-map-surfaces--map-surfaces":{"host-storybook":{"stockDisabled":true}},"vanguard-menu-design-language--card-paper":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-menu-hostless-rows--disabled-opacity":{"host-storybook":{"stockDisabled":true}},"vanguard-menu-hostless-rows--dropdown-actions":{"host-storybook":{"stockDisabled":true}},"vanguard-menu-hostless-rows--menu-actions":{"host-storybook":{"stockDisabled":true}},"vanguard-menu-hostless-selection--selected-and-idle-glyphs":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-modal-appearance-preset--css-hidden-managed-close":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-modal-appearance-preset--preset-mobile-close-fallback":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-modal-hostless-family--family":{"host-storybook":{"stockDisabled":true}},"vanguard-modal-hostless-family--managed-and-immersive-panels":{"host-storybook":{"stockDisabled":true}},"vanguard-modal-hostless-family--standalone-close-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-modal-modal-and-drawer-text-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-modal-modal-and-drawer-text-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-modal-surface-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-modal-surface-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-modal-veil-and-shimmer-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-modal-veil-and-shimmer-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-notices-hostless--alert-container-tones":{"host-storybook":{"stockDisabled":true}},"vanguard-notices-hostless--alert-text":{"host-storybook":{"stockDisabled":true}},"vanguard-notices-hostless--info-box-ink-and-border":{"host-storybook":{"stockDisabled":true}},"vanguard-notificationsource--hostless-source-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-pagesectionrecommended-common-surface-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-pagesectionrecommended-common-surface-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-pagination-hostless-states--disabled-and-keyboard-focus":{"host-storybook":{"stockDisabled":true}},"vanguard-photocarouselmodal-hostless--hostless":{"host-storybook":{"stockDisabled":true}},"vanguard-popover-design-language--card-ground":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-popover-design-language--hostless-arrow":{"host-storybook":{"stockDisabled":true}},"vanguard-popover-design-language--hostless-description-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-presets-card-surfaces--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-presets-card-surfaces--design-language-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-presets-card-surfaces--shadcn-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-presets-card-surfaces--shadcn-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-presets-overlay-surfaces--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-presets-overlay-surfaces--design-language-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-presets-overlay-surfaces--shadcn-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-presets-overlay-surfaces--shadcn-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-presets-overlay-surfaces--shadcn-reseller":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-quotecontainer--hostless-quote-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-radiobutton-design-language--checked-accent-and-label-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-radiobutton-design-language--hostless-dial-shadow-and-focus":{"host-storybook":{"stockDisabled":true}},"vanguard-radiobutton-design-language--hostless-variant-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-radiobutton-design-language--standard-disabled-rings":{"host-storybook":{"stockDisabled":true}},"vanguard-radiobutton-disabled-native-input--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-radiobutton-disabled-native-input--default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-radiobutton-disabled-native-input--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-radiobutton-native-input--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-radiobutton-native-input--default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-radiobutton-native-input--design-language":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-radiobuttongroup-keyboard--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-radiobuttongroup-keyboard--default":{"hostless-classic":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-radiobuttongroup-label-shape--medium-standard-labels":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-radiobuttongroup-native-form-compatibility--classic-groups":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-radiobuttongroup-native-form-compatibility--classic-standalone":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-radiobuttongroup-native-form-compatibility--default-groups":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-radiobuttongroup-native-form-compatibility--default-standalone":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-root-paper--popup-paper-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-searchableselect-hostless--closed-trigger-backing":{"host-storybook":{"stockDisabled":true}},"vanguard-searchableselect-hostless--dark-caret-paint":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-searchableselect-hostless--hosted-selected-row-interaction":{"host-storybook":{"stockDisabled":true}},"vanguard-searchableselect-hostless--open-list-shape":{"host-storybook":{"stockDisabled":true}},"vanguard-searchableselect-hostless--open-trigger-and-menu-paint":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-searchableselect-hostless--selected-row-fill":{"host-storybook":{"stockDisabled":true}},"vanguard-select-custom-range-preview--selected-range-preview-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-select-hostless-options--autocomplete-options":{"host-storybook":{"stockDisabled":true}},"vanguard-select-hostless-options--legacy-menu-and-grey-surface":{"host-storybook":{"stockDisabled":true}},"vanguard-select-hostless-options--select-options":{"host-storybook":{"stockDisabled":true}},"vanguard-select-hostless-options--selected-option-retains-interaction-tint":{"host-storybook":{"stockDisabled":true}},"vanguard-shared-fallback-mixins--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-shared-fallback-mixins--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-skeleton-hostless-pulse--pulse-and-opt-out":{"host-storybook":{"stockDisabled":true}},"vanguard-slider-design-language--primary-rail-project-fill":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-slider-design-language--track-thumb-and-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-slider-hostless-rail--compact-default-footprint":{"host-storybook":{"stockDisabled":true}},"vanguard-slider-hostless-rail--primary-rail":{"host-storybook":{"stockDisabled":true}},"vanguard-slider-hostless-rail--thumb-hover-ring":{"host-storybook":{"stockDisabled":true}},"vanguard-snackbar-toast-shape--empty-host-fill":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--fill-only":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--hostless":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--hostless-without-relative-rgb":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--ink-only":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--malformed-host-fill":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--malformed-host-ink":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--rc-dark-enabled":{"hostless-classic":{"p100":"#ddf0f5","look":"default"},"hostless-designLanguage":{"p100":"#ddf0f5","look":"default"},"hostless-default":{"p100":"#ddf0f5"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--rc-shipped":{"hostless-classic":{"p100":"#ddf0f5","look":"default"},"hostless-designLanguage":{"p100":"#ddf0f5","look":"default"},"hostless-default":{"p100":"#ddf0f5"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--rc-without-relative-rgb":{"hostless-classic":{"p100":"#ddf0f5","look":"default"},"hostless-designLanguage":{"p100":"#ddf0f5","look":"default"},"hostless-default":{"p100":"#ddf0f5"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--restore-previous-toast-shape":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--stock-theme":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-snackbar-toast-shape--without-light-dark":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-standard-modals-colour-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-standard-modals-colour-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-standard-modals-shadcn-confirm-action--dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-standard-modals-shadcn-confirm-action--light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-standard-modals-shadcn-width--dialog-widths":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"vanguard-standard-modals-shadcn-width--result-dialog-width-and-descriptions-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-standard-modals-shadcn-width--result-dialog-width-and-descriptions-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-starrating-ink--disabled-interaction":{"host-storybook":{"stockDisabled":true}},"vanguard-starrating-ink--filled-and-empty":{"host-storybook":{"stockDisabled":true}},"vanguard-starrating-ink--neutral-rating-shape":{"host-storybook":{"stockDisabled":true}},"vanguard-statusbadge-tone-paint--classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-statusbadge-tone-paint--default-look-keeps-host-first":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-statusbadge-tone-paint--design-language-tone-wins":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-switch-design-language--accent-and-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-switch-design-language--hostless-thumb-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-switch-hostless-disabled--disabled-label-ink":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-switch-hostless-disabled--disabled-tracks":{"host-storybook":{"stockDisabled":true}},"vanguard-switch-hostless-disabled--track-border-and-thumb-shadows":{"host-storybook":{"stockDisabled":true}},"vanguard-switch-hostless-disabled--track-shadow-and-focus":{"host-storybook":{"stockDisabled":true}},"vanguard-table-hostless--hostless":{"host-storybook":{"stockDisabled":true}},"vanguard-table-hostless--sortable-header-focus":{"host-storybook":{"stockDisabled":true}},"vanguard-table-rendering-modes--legacy-on-default":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-table-rendering-modes--modern-header-paint":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-table-rendering-modes--modern-on-classic":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-table-rendering-modes--nested-modern":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-table-shadcn-foundation--foundation":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-tabs-default-density--non-floating-density":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-tabs-design-language--default-disabled-tabs":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-tabs-design-language--floating-selected":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-tabs-design-language--hostless-selected-geometry":{"host-storybook":{"stockDisabled":true}},"vanguard-tabs-design-language--hostless-tab-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-tabs-design-language--tab-focus-ring":{"host-storybook":{"stockDisabled":true}},"vanguard-tabs-design-language--tabs-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-tag-hostless-filled-chip--filled-chip-ink":{"host-storybook":{"stockDisabled":true}},"vanguard-tag-hostless-filled-chip--keyboard-removable-tag":{"host-storybook":{"stockDisabled":true}},"vanguard-tag-hostless-filled-chip--removable-tag-variant-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-tag-hostless-filled-chip--tag-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-text-hostless-typography--classic-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"look":null,"scheme":"dark"},"hostless-default":{"look":null,"scheme":"dark"},"host-storybook":{"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-text-hostless-typography--classic-light":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null}},"vanguard-text-hostless-typography--design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-text-hostless-typography--design-language-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-text-hostless-typography--hostless-classic-dark":{"hostless-classic":{"scheme":"dark"},"hostless-designLanguage":{"look":null,"scheme":"dark"},"hostless-default":{"look":null,"scheme":"dark"},"host-storybook":{"stockDisabled":true,"scheme":"dark"},"host-directChannelShipped":{"scheme":"dark"}},"vanguard-text-hostless-typography--hostless-classic-light":{"hostless-designLanguage":{"look":null},"hostless-default":{"look":null},"host-storybook":{"stockDisabled":true}},"vanguard-text-hostless-typography--hostless-dark":{"hostless-classic":{"look":"default","scheme":"dark"},"hostless-designLanguage":{"look":"default","scheme":"dark"},"hostless-default":{"scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"default","scheme":"dark"},"host-directChannelShipped":{"look":"default","scheme":"dark"}},"vanguard-text-hostless-typography--hostless-design-language-dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"stockDisabled":true,"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-text-hostless-typography--hostless-design-language-light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"stockDisabled":true,"look":""},"host-directChannelShipped":{"look":""}},"vanguard-text-hostless-typography--hostless-light":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-text-hostless-typography--restore-legacy-scale-and-weight":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-text-hostless-typography--shadcn-with-host-overrides":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-textarea-editor-insets--without-counter":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebutton-standalone--preset-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-default-density--large-pill-density":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-togglebuttongroup-design-language--hostless-default-footprint":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-design-language--segmented-track-and-focus":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-togglebuttongroup-hostless-paint--compact-segmented-items":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-hostless-paint--joined-ink-and-edges":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-hostless-paint--outline-state-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-hostless-paint--segmented-invalid-and-disabled":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-hostless-paint--segmented-variant-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-togglebuttongroup-selection-colour-fallbacks--dark":{"hostless-classic":{"look":"","scheme":"dark"},"hostless-designLanguage":{"scheme":"dark"},"hostless-default":{"look":"","scheme":"dark"},"host-storybook":{"look":"","scheme":"dark"},"host-directChannelShipped":{"look":"","scheme":"dark"}},"vanguard-togglebuttongroup-selection-colour-fallbacks--light":{"hostless-classic":{"look":""},"hostless-default":{"look":""},"host-storybook":{"look":""},"host-directChannelShipped":{"look":""}},"vanguard-tooltip-hostless-insets--dark-popover-tooltip":{"host-storybook":{"stockDisabled":true}},"vanguard-tooltip-hostless-insets--tooltip-arrow":{"host-storybook":{"stockDisabled":true}},"vanguard-tooltip-hostless-insets--tooltip-parts":{"host-storybook":{"stockDisabled":true}},"vanguard-verificationcodeinput-segmented-layout--keyboard-and-paste":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-verificationcodeinput-segmented-layout--restore-separate-layout":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-verificationcodeinput-segmented-layout--right-to-left":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-verificationcodeinput-segmented-layout--segmented":{"hostless-classic":{"look":"default"},"hostless-designLanguage":{"look":"default"},"host-storybook":{"stockDisabled":true,"look":"default"},"host-directChannelShipped":{"look":"default"}},"vanguard-verificationpininput-hostless--pin-debt-paint":{"host-storybook":{"stockDisabled":true}},"vanguard-videoplayer-hostless-skin--player-paint":{"host-storybook":{"stockDisabled":true}},"websitescreenshotcard--hostless-overlay-paint":{"host-storybook":{"stockDisabled":true}}};
+
+/** The five Vanguard setups (plan 02 §4); the probe derives a capture's setup from its name, never from the list. */
+export const SETUPS = {
+  "hostless-classic": {
+    "stock": "off",
+    "host": null,
+    "look": "classic",
+    "scheme": "light"
+  },
+  "hostless-designLanguage": {
+    "stock": "off",
+    "host": null,
+    "look": "designLanguage",
+    "scheme": "light"
+  },
+  "hostless-default": {
+    "stock": "off",
+    "host": null,
+    "look": "default",
+    "scheme": "light"
+  },
+  "host-storybook": {
+    "stock": "on",
+    "host": null,
+    "look": "classic",
+    "scheme": "light"
+  },
+  "host-directChannelShipped": {
+    "stock": "off",
+    "host": "direct-channel",
+    "look": "classic",
+    "scheme": "light",
+    "globals": "hostTheme:direct-channel"
+  }
+};
+
+/** Stories whose subject is the ErrorBoundary fallback ("Error info:"), from their source; nowhere else is it allowed. */
+export const EXPECTS_ERROR = {
+  "vanguard-rcerrorboundary--rc-error-boundary": {
+    "reason": "src/core/RcErrorBoundry/_RcErrorBoundary.stories.tsx renders a child that throws inside ErrorBoundary; the play function expects the fallback's \"Reload page\" button"
+  },
+  "vanguard-rcerrorboundary--custom-texts": {
+    "reason": "src/core/RcErrorBoundry/_RcErrorBoundary.stories.tsx renders a child that throws inside ErrorBoundary with custom texts; the play function expects \"rankingCoach was updated\""
+  }
+};
