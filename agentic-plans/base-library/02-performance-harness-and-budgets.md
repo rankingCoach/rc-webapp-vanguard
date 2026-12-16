@@ -202,8 +202,20 @@ that differs is a difference; only a capture that is equal in all three is recor
 the report with every attempt kept, and counted next to the control's own count. The re-measured control is compared
 with the frozen control (a control that drifted is a problem, not load-sensitivity), a re-measurement belongs to
 the candidate run it was made for, and a tool failure on the screen is never erased by retries (review part 2c). (Corrected 2026-12-16 after the
-review: one matching retry dropped a real first-visit difference silently.) A screen that flags more than 5 % of the
-list is void and cannot be read by any later step; the rule is the same code on both sides.
+review: one matching retry dropped a real first-visit difference silently.) A control pair that flags more than 5 % of
+the list is void and cannot be read by any later step: a build that disagrees with itself is not a control. A
+candidate screen is never void by count (corrected 2026-12-16, tool `0a14cf55`: the earlier rule voided both sides,
+so a real difference that reached many captures gave FAIL with no row per capture, measured with 4, 10 and 44 of 44).
+A candidate is re-measured in full; only a parallel screen above 5 % is not, and then the result is FAIL with every
+row written and the flagged rows marked unconfirmed, never load-sensitive, until the candidate is captured with one
+worker.
+
+**Stories mocked through a service worker** (MSW in rc-webapp) are captured from a served build (`--base-url` with
+`--served-root`), never from a static folder: the tool's routed origin is not a secure context, so no worker starts
+there. A response counts as made by a worker only on the browser's own report, and only for a path that is no file
+of the build; the worker script must be a same-origin file of the build whose served bytes are the build's. The
+paths a worker answered are part of the compared identity. A `next start` server cannot be swept yet (README of the
+tool, known limits); that waits for M5.
 
 **Inventory:** the list of ids must be identical for control and candidate. A story missing on one side fails the
 sweep. A gate list declares a complete inventory, which the tool checks against the build's `index.json` (stories)

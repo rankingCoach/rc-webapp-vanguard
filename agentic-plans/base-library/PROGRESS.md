@@ -63,7 +63,7 @@ same class as the Dineful refusal: responses no build file can be. And a `/_next
 write into the build folder (`cache/images/`), which breaks a receipt taken before; D2 removed the folder it had
 caused on F9's control build and the tree hash is the receipted one again (39bced8a).
 
-**State at 21:14 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 21:53 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -72,7 +72,7 @@ trees, uncommitted until the orchestrator has verified them:
 
 | Lane | Files | Task | State |
 |---|---|---|---|
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) **Second task sent at 16:47: a Next.js served root** (below) |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) **Second task sent at 16:47: a Next.js served root** (below) **Second task, re-scoped by the owner's direction, done and committed** (`0a14cf55` tool, `52eaf0ab` README, plan 02 §4 with this entry): service-worker responses bound to the build under `--base-url`, and a broad difference keeps its rows. Self-test 158 of 158. Run by the orchestrator on the tool of `b3f5a5bc`: the worker page is `served-not-tree`, and 4, 10 and 44 differing captures of 44 give FAIL with 0 rows; on `0a14cf55` the page is valid with its worker bound, an edited worker script and an extra file are refused, `compare` writes 44 rows. No option, field or hook changed; runs captured with `b3f5a5bc` are refused by the new reader. Next.js parked until M5 (known limit 9 in the README). |
 | F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 |
 | F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
 | L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
