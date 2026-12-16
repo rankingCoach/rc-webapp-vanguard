@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 02:06; on battery since 01:52, 99 % at 02:04)
+## Where the work stands (written 2026-12-16, 02:13; on battery since 01:52)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
@@ -31,17 +31,18 @@ repair F3, the pixel sweeps (Vanguard control and rc-webapp), on the Vanguard ca
 and the perf pair, sides C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
 
 **A network outage stopped every lane at 17:08 on 2026-12-15.** Four lanes were resumed at 02:00 on
-2026-12-16, each in its own thread (so it kept its context). F4 reported within minutes and is committed (Reviews).
-The work of the other three is uncommitted until the orchestrator has
+2026-12-16, each in its own thread (so it kept its context). F4 reported within minutes and is committed (Reviews);
+the Dineful theme lane (G3, an owner request in chat) reported next and is committed in Dineful (`29faafad8`,
+`cbdaccfa6`, `72a10a6c5`, `3e25d1439`; its findings for M2 are plan 04 §9). The work of the other two is uncommitted until the orchestrator has
 verified it (do not discard; a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | State at 02:06 | To resume if it dies again |
+| Lane | Files in the working tree | State at 02:13 | To resume if it dies again |
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; its R0 rebuild with the repaired scripts never ran before the outage | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
 | D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts: `hostless-classic` done; `hostless-designLanguage` ended with 2 invalid captures that cannot be frozen (to explain); `hostless-default` passes done, re-measure cut off; the two host parts not started | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
-| G3 (Dineful; owner request in chat, 2026-12-15) | Dineful worktree: `VanguardPilotProviders.tsx`, `VanguardSkeletonPage.tsx` modified; new `scripts/vanguard-pilot/{gen-vanguard-theme.mjs,theme-inventory.mjs,theme-preview.mjs,vanguard-theme.map.json}`, `vanguard-pilot/{gallery/,theme/}`, two provider hooks, a page stylesheet | a provisional Dineful theme for the control archive (before M2): Dineful's font, a generated variable sheet scoped to the pilot subtree, a wider gallery on the skeleton route; two builds done, screenshots of round 1 only | a new lane with the G3 brief (thread "Dineful: provisional Dineful theme…") |
 
-**Next steps in order:** (1) verify and commit F3, D2 and G3 as they report, one logical step per commit;
+**Next steps in order:** (1) verify and commit F3, D2 and the new lane E4 (`side.sh`, `compare-sides.mjs`) as they
+report, one logical step per commit; act on review part 2a (Codex, running: perf, test diff, probes, capture list);
 (2) the Vanguard candidate: BL-G1 in the worktree `.work/60eba4a5`, the pixel pass against the control's frozen
 lists once D2 has written them, the perf pair on mains power only; (3) rc-webapp (the test lane's plan
 corrections are applied, `d61af544b90`): write `side.sh` and `compare-sides.mjs`, the R0 capture pass in parts,
@@ -257,6 +258,11 @@ setup hook and navigation steps (02 §4).
 
 ## Log
 
+- 2026-12-16: **why the Vanguard buttons had no colour in Dineful** (finding F13 of the walking skeleton): the host's
+  bundler (Turbopack, Lightning CSS) lowers every `light-dark()` of Vanguard's sheet to switches that only a compiled
+  `color-scheme` declaration defines, and the host sets `color-scheme` inline. Found by the provisional Dineful theme
+  the owner asked for in chat; plan 04 §6 corrected and §9 added (eleven gaps a host theme could not close on the
+  unchanged package). The provisional theme and a gallery of Vanguard components are committed in Dineful.
 - 2026-12-16, 02:00: a network outage (the API was unreachable from about 17:08 on 2026-12-15) stopped the lanes F3,
   F4, D2 and the Dineful theme lane in the middle of their work; the heavy-run lock was left naming a dead owner and
   was recovered by the next waiter, as designed. The lanes were resumed in their own threads at 02:00. The laptop
