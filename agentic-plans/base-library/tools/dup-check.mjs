@@ -1,53 +1,70 @@
 #!/usr/bin/env node
 // Duplicate check for a consumer of Vanguard (plan 02 §1 and §3, gate BL-G8). Never shipped.
 //
-// Reads what the consumer really bundled (not only its lockfile) and reports:
-//   1. every package whose modules are bundled from more than one directory in one build (two copies of the same
-//      version count);
-//   2. packages Vanguard inlines into its dist (THIRD_PARTY_NOTICES.txt; per chunk from inlined-modules.json when
+// Reads what the consumer really bundled (not only its lockfile) and reports, per build:
+//   1. every package path the build bundles (package directory and version), so a package bundled from a path the
+//      control does not have is seen even when it is not (yet) a duplicate;
+//   2. every package whose modules are bundled from more than one directory (two copies of the same version count);
+//   3. packages Vanguard inlines into its dist (THIRD_PARTY_NOTICES.txt; per chunk from inlined-modules.json when
 //      the archive was packed locally) that the consumer also bundles from its own node_modules: "confirmed" when the
 //      inlined map shows the Vanguard chunk that carries the package is in the same build, "possible" when only the
 //      notices are known (the registry package has no inlined-modules.json);
-//   3. every package installed in more than one version (lockfile);
-//   4. inlined packages that are also direct dependencies of the consumer.
+//   4. every package installed in more than one version (lockfile, required);
+//   5. inlined packages that are also direct dependencies of the consumer;
+//   6. unresolved attribution: a Vanguard dist file the consumer bundles that inlined-modules.json does not map, an
+//      unresolved naming group of the packer, a JS file without a source map (next adapter). Never a silent zero.
 //
 // Usage:
-//   node dup-check.mjs [--adapter rollup] --consumer <dir> --stats <dir> --notices <THIRD_PARTY_NOTICES.txt>
-//        [--inlined <inlined-modules.json>] [--lock <package-lock.json>] [--out <dup.json>] [--check <baseline.json>]
+//   node dup-check.mjs [--adapter rollup] --consumer <dir> --stats <dir> [--builds <dir>] --lock <package-lock.json>
+//        --notices <THIRD_PARTY_NOTICES.txt> [--inlined <inlined-modules.json> --pack-manifest <manifest.json>]
+//        [--out <dup.json>] [--check <baseline.json>]
 //
 // Adapters (the consumer-specific part; everything else is shared):
-//   rollup  rc-webapp. --stats is a folder of rollup-plugin-visualizer raw-data files (one per build, named
-//           <build>.json; rc-webapp writes them with html/react/scripts/vanguard-base/vite.stats.config.ts).
-//           --lock is an npm lockfile v2/v3.
+//   rollup  rc-webapp. --stats is the folder of rollup-plugin-visualizer raw-data files that build-all.sh collects in
+//           the measured build itself (html/react/scripts/vanguard-base/vite.stats.config.ts); --builds (default
+//           <stats>/../builds) holds builds.json, the run's inventory of the builds of plan §4.4 with their exit
+//           status and the sha256 of each module list. A missing build, a module list of another run and an empty
+//           module list are evidence errors (exit 2). --lock is an npm lockfile v2/v3.
 //   next    Dineful (tools/next-adapter.mjs): Next's route bundle statistics, the client reference manifests and the
 //           chunks' own source maps, plus a pnpm lockfile; --stats is the dist dir (for example apps/web/.next-vg).
-//           It returns the same build shape as the rollup adapter (see `Build` below).
 //
-// --check fails (exit 1) when anything is new against the baseline (tolerance 0, plan 02 §1): a duplicate path set,
-// a confirmed or possible Vanguard duplicate, or a package installed in more versions. Usage errors exit 2.
+// --check fails (exit 1) when, against the baseline (tolerance 0, plan 02 §1): a build's status differs (a build red
+// on both sides is reported as such), the adapter or the lockfile kind differ, the evidence is weaker (notices only
+// against an inlined map), a package path is bundled that the baseline does not bundle in that build, a duplicate
+// path or a confirmed or possible Vanguard duplicate is new, a package is installed in a version the baseline's
+// multi-version list does not have, or an attribution is unresolved that the baseline does not have (one it has too
+// is reported as "unresolved on both sides"). Each path, version and finding is compared
+// individually; the one exemption is the synthetic "(inlined)" path of a package the baseline already listed as a
+// possible Vanguard duplicate in that build (the same finding, now confirmed). Usage and evidence errors exit 2.
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { EvidenceError, loadInventory } from './bundle-diff.mjs';
 import { dupCheckBuilds } from './next-adapter.mjs';
 
 const HELP = `
 dup-check.mjs: packages bundled from more than one path in a consumer of Vanguard (BL plan 02 §1, §3).
 
-  node dup-check.mjs [--adapter rollup|next] --consumer <dir> --stats <dir> --notices <THIRD_PARTY_NOTICES.txt>
-       [--inlined <inlined-modules.json>] [--lock <package-lock.json>] [--out <dup.json>] [--check <baseline.json>]
+  node dup-check.mjs [--adapter rollup|next] --consumer <dir> --stats <dir> [--builds <dir>] --lock <lockfile>
+       --notices <THIRD_PARTY_NOTICES.txt> [--inlined <inlined-modules.json> --pack-manifest <manifest.json>]
+       [--out <dup.json>] [--check <baseline.json>]
 
-  --adapter   rollup (default; rc-webapp: rollup-plugin-visualizer raw data + npm lockfile)
-              next (Dineful: Next.js dist dir + pnpm lockfile, tools/next-adapter.mjs)
-  --consumer  the consumer's package root (its package.json gives the direct dependencies)
-  --stats     folder of visualizer raw-data files, one per build (<build>.json)
-  --notices   the installed package's dist/THIRD_PARTY_NOTICES.txt
-  --inlined   inlined-modules.json beside a locally packed archive (pack-local.mjs); optional
-  --lock      the consumer's lockfile; optional (no multi-version list without it)
-  --out       write the full report as JSON
-  --check     compare with a baseline report; exit 1 when something is new
+  --adapter        rollup (default; rc-webapp: build-all.sh inventory + visualizer raw data + npm lockfile)
+                   next (Dineful: Next.js dist dir + pnpm lockfile, tools/next-adapter.mjs)
+  --consumer       the consumer's package root (its package.json gives the direct dependencies)
+  --stats          rollup: folder of visualizer raw-data files of the side; next: the dist dir
+  --builds         rollup: the side's builds folder with builds.json (default <stats>/../builds)
+  --lock           the consumer's lockfile (required; next: default <consumer>/pnpm-lock.yaml)
+  --notices        the installed package's dist/THIRD_PARTY_NOTICES.txt
+  --inlined        inlined-modules.json beside a locally packed archive (pack-local.mjs)
+  --pack-manifest  that archive's manifest.json (required with --inlined: binds the map to the archive)
+  --out            write the full report as JSON
+  --check          compare with a baseline report; exit 1 when something is new or not comparable
+
+Exit: 0 clean, 1 a check failed (record: a build failed or attribution is unresolved), 2 usage or evidence error.
 `;
 
-const VALUE_FLAGS = ['--adapter', '--consumer', '--stats', '--notices', '--inlined', '--lock', '--out', '--check'];
+const VALUE_FLAGS = ['--adapter', '--consumer', '--stats', '--builds', '--notices', '--inlined', '--pack-manifest', '--lock', '--out', '--check'];
 function parseArgs(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i++) {
@@ -65,28 +82,34 @@ function usage(message) {
   (message ? console.error : console.log)(HELP.trim());
   process.exit(message ? 2 : 0);
 }
-
-const opts = parseArgs(process.argv.slice(2));
-if (opts.help) usage();
+const evidence = (message) => { throw new EvidenceError(message); };
 const VG = '@rankingcoach/vanguard';
 const VG_INLINED_ROOT = `node_modules/${VG}/dist (inlined)`;
 const readJson = (f) => JSON.parse(readFileSync(f, 'utf8'));
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 // ---------------------------------------------------------------------------------------------------------------
 // Adapter boundary. An adapter returns
-//   { builds: Build[], installed: Map<name, Set<version>> | null }
-//   Build = { name, modules: [{ id: <absolute file path>, bytes: <rendered bytes> }] }
+//   { builds: Build[], installed: Map<name, Set<version>>, evidence: { adapter, lockKind, lock } }
+//   Build = { name, status: 'built'|'failed', exit?, modules: [{ id: <absolute file path>, bytes }], unresolved?: [] }
 // The module ids must be real file paths so the shared part can find each module's package directory.
 // ---------------------------------------------------------------------------------------------------------------
 const adapters = {
   rollup: {
     load(o) {
       if (!o.stats || !existsSync(o.stats)) usage('--stats <dir> is required and must exist');
-      const files = readdirSync(o.stats).filter((f) => f.endsWith('.json')).sort();
-      if (!files.length) usage(`no raw-data files in ${o.stats}`);
-      const builds = files.map((f) => {
-        const data = readJson(path.join(o.stats, f));
-        if (!data.nodeMetas || !data.nodeParts) usage(`${f} is not rollup-plugin-visualizer raw data`);
+      if (!o.lock || !existsSync(o.lock)) usage('--lock <package-lock.json> is required and must exist (the multi-version list is part of the gate)');
+      const buildsDir = path.resolve(o.builds ?? path.join(o.stats, '..', 'builds'));
+      const builds = loadInventory(buildsDir).map(({ id, folder, row }) => {
+        const name = `${id} ${folder}`;
+        if (row.status === 'failed') return { name, status: 'failed', exit: row.exit, modules: [] };
+        if (!row.stats?.file || !row.stats?.sha256) evidence(`${id}: builds.json records no module list for this build`);
+        const file = path.join(path.resolve(o.stats), path.basename(row.stats.file));
+        if (!existsSync(file)) evidence(`${id}: module list ${file} is missing`);
+        const buf = readFileSync(file);
+        if (sha256(buf) !== row.stats.sha256) evidence(`${id}: ${file} is not the module list of this run (sha256 differs from builds.json)`);
+        const data = JSON.parse(buf.toString('utf8'));
+        if (!data.nodeMetas || !data.nodeParts) evidence(`${file} is not rollup-plugin-visualizer raw data`);
         const modules = [];
         for (const meta of Object.values(data.nodeMetas)) {
           const parts = Object.values(meta.moduleParts ?? {});
@@ -95,12 +118,14 @@ const adapters = {
           // the visualizer writes ids relative to the project root (the cwd of the build) with a leading "/"
           // Rollup marks plugin modules (commonjs proxies and the like) with a leading NUL; they belong to the same file.
           const raw = meta.id.replace(/^\0/, '').split('?')[0];
-          const id = existsSync(raw) ? raw : path.join(path.resolve(o.consumer), raw);
-          modules.push({ id, bytes });
+          const id2 = existsSync(raw) ? raw : path.join(path.resolve(o.consumer), raw);
+          modules.push({ id: id2, bytes });
         }
-        return { name: f.replace(/\.json$/, ''), modules };
+        if (!modules.length) evidence(`${id}: ${file} lists no rendered module`);
+        return { name, status: 'built', exit: 0, modules };
       });
-      return { builds, installed: o.lock ? npmLockVersions(o.lock) : null };
+      const installed = npmLockVersions(o.lock);
+      return { builds, installed, evidence: { adapter: 'rollup', lockKind: 'npm', lock: path.resolve(o.lock) } };
     },
   },
   next: { load: (o) => dupCheckBuilds(o) },
@@ -108,7 +133,7 @@ const adapters = {
 
 function npmLockVersions(file) {
   const lock = readJson(file);
-  if (!lock.packages) usage(`${file}: not an npm lockfile v2/v3 (no "packages")`);
+  if (!lock.packages) evidence(`${file}: not an npm lockfile v2/v3 (no "packages")`);
   const map = new Map();
   for (const [key, v] of Object.entries(lock.packages)) {
     if (!key || !v.version || v.link) continue;
@@ -116,183 +141,290 @@ function npmLockVersions(file) {
     if (!map.has(name)) map.set(name, new Set());
     map.get(name).add(v.version);
   }
+  if (!map.size) evidence(`${file}: lists no package`);
   return map;
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// Shared part.
-// ---------------------------------------------------------------------------------------------------------------
-const adapter = adapters[opts.adapter ?? 'rollup'];
-if (!adapter) usage(`unknown adapter ${opts.adapter}`);
-if (!opts.consumer || !existsSync(path.join(opts.consumer, 'package.json'))) usage('--consumer <dir with package.json> is required');
-if (!opts.notices || !existsSync(opts.notices)) usage('--notices <THIRD_PARTY_NOTICES.txt> is required and must exist');
-const consumer = path.resolve(opts.consumer);
-const { builds, installed } = adapter.load(opts);
-
-// Vanguard's inlined packages: notices (name@version) and, when given, the per-chunk map of pack-local.mjs.
-// Entries after a separator line are bundled packages; "name@version (" lines without one belong to the derived
-// tail of the file (code ported into Vanguard's source, not a bundled copy) and are reported apart.
-const noticesText = readFileSync(opts.notices, 'utf8');
-const notices = [...noticesText.matchAll(/^={80}\n(\S+)@(\S+) \(/gm)].map((m) => ({ name: m[1], version: m[2] }));
-const noticesDerived = [...noticesText.matchAll(/^(?<!={80}\n)(@?[^\s@]+(?:\/[^\s@]+)?)@(\d\S*) \(/gm)]
-  .map((m) => `${m[1]}@${m[2]}`)
-  .filter((k) => !notices.some((n) => `${n.name}@${n.version}` === k));
-const noticeNames = new Set(notices.map((n) => n.name));
-let inlined = null; // Map<dist file, [{name, version}]>
-if (opts.inlined) {
-  if (!existsSync(opts.inlined)) usage(`--inlined ${opts.inlined} does not exist`);
-  const doc = readJson(opts.inlined);
-  inlined = new Map();
-  for (const [file, chunk] of Object.entries(doc.outputs?.dist?.files ?? {})) inlined.set(file, chunk.packages ?? []);
+// inlined-modules.json of pack-local.mjs, bound to its archive through the archive's manifest.json.
+function loadInlined(file, manifestFile, noticesSha) {
+  if (!existsSync(file)) usage(`--inlined ${file} does not exist`);
+  if (!manifestFile) usage('--inlined needs --pack-manifest <manifest.json> of the same archive');
+  if (!existsSync(manifestFile)) usage(`--pack-manifest ${manifestFile} does not exist`);
+  const buf = readFileSync(file);
+  const doc = JSON.parse(buf.toString('utf8'));
+  const manifest = readJson(manifestFile);
+  const problems = [];
+  if (doc.schema !== 2) problems.push(`schema ${doc.schema ?? 'none'}, expected 2`);
+  if (!/^[0-9a-f]{40}$/.test(doc.sha ?? '')) problems.push(`no commit sha (${doc.sha})`);
+  if (manifest.sha !== doc.sha) problems.push(`commit ${doc.sha} is not the archive's ${manifest.sha}`);
+  if (manifest.complete !== true) problems.push('the archive manifest is not complete');
+  if (manifest.inlinedModules?.sha256 !== sha256(buf)) problems.push(`sha256 ${sha256(buf).slice(0, 12)} is not the one the archive manifest records (${String(manifest.inlinedModules?.sha256).slice(0, 12)})`);
+  const filesManifest = manifest.archive?.filesManifest;
+  if (filesManifest && existsSync(filesManifest)) {
+    const listed = readJson(filesManifest).files?.['dist/THIRD_PARTY_NOTICES.txt']?.sha256;
+    if (listed !== noticesSha) problems.push(`the installed notices (${noticesSha.slice(0, 12)}) are not the archive's (${String(listed).slice(0, 12)}): the installed package is another archive`);
+  } else problems.push(`the archive's files manifest ${filesManifest} is missing`);
+  const dist = doc.outputs?.dist;
+  const files = dist?.files;
+  if (!files || typeof files !== 'object' || !Object.keys(files).length) problems.push('no chunk of outputs.dist');
+  else for (const [f, c] of Object.entries(files)) if (!Array.isArray(c?.packages)) { problems.push(`chunk ${f} has no package list`); break; }
+  if (problems.length) evidence(`--inlined ${file}: ${problems.join('; ')}`);
+  const map = new Map(Object.entries(files).map(([f, c]) => [f, c.packages]));
+  return { map, unresolvedNameGroups: dist.unresolvedNameGroups ?? [], sha: doc.sha, sha256: sha256(buf) };
 }
 
-const pkgCache = new Map();
-function packageOf(id) {
-  const clean = id.replace(/^\0/, '').split('?')[0];
-  const at = clean.lastIndexOf('/node_modules/');
-  if (at < 0) return null;
-  const rest = clean.slice(at + '/node_modules/'.length).split('/');
-  const name = rest[0].startsWith('@') ? `${rest[0]}/${rest[1]}` : rest[0];
-  const dir = `${clean.slice(0, at)}/node_modules/${name}`;
-  if (!pkgCache.has(dir)) {
-    let version = null;
-    try { version = readJson(path.join(dir, 'package.json')).version ?? null; } catch { /* virtual or missing */ }
-    pkgCache.set(dir, { name, dir: path.relative(consumer, dir) || dir, version });
+export function main(argv) {
+  const opts = parseArgs(argv);
+  if (opts.help) usage();
+  const adapterName = opts.adapter ?? 'rollup';
+  const adapter = adapters[adapterName];
+  if (!adapter) usage(`unknown adapter ${opts.adapter}`);
+  if (!opts.consumer || !existsSync(path.join(opts.consumer, 'package.json'))) usage('--consumer <dir with package.json> is required');
+  if (!opts.notices || !existsSync(opts.notices)) usage('--notices <THIRD_PARTY_NOTICES.txt> is required and must exist');
+  if (opts.out && opts.check && existsSync(opts.out) && existsSync(opts.check) && realpathSync(opts.out) === realpathSync(opts.check)) usage('--out must not name the --check file');
+  let base = null;
+  if (opts.check) {
+    if (!existsSync(opts.check)) usage(`--check ${opts.check} does not exist`);
+    base = readJson(opts.check);
+    if (base.tool !== 'dup-check.mjs') usage(`--check ${opts.check} is not a dup-check report`);
   }
-  return { ...pkgCache.get(dir), file: clean.slice(at + '/node_modules/'.length + name.length + 1) };
+  try {
+    return run(opts, adapterName, adapter, base);
+  } catch (e) {
+    if (e instanceof EvidenceError || (adapterName === 'next' && !(e instanceof TypeError))) { console.error(`EVIDENCE ERROR: ${e.message}`); return 2; }
+    throw e;
+  }
 }
 
-const direct = (() => {
-  const pj = readJson(path.join(consumer, 'package.json'));
-  return new Set([...Object.keys(pj.dependencies ?? {}), ...Object.keys(pj.devDependencies ?? {})]);
-})();
+function run(opts, adapterName, adapter, base) {
+  const consumer = path.resolve(opts.consumer);
+  const noticesBuf = readFileSync(opts.notices);
+  const noticesSha = sha256(noticesBuf);
+  const { builds, installed, evidence: ev } = adapter.load(opts);
+  if (!builds.length) evidence('the adapter returned no build');
 
-const perBuild = [];
-for (const b of builds) {
-  const pkgs = new Map(); // name -> Map(dir -> {version, modules, bytes, chunks?})
-  const add = (name, dir, version, bytes, chunk) => {
-    if (!pkgs.has(name)) pkgs.set(name, new Map());
-    const m = pkgs.get(name);
-    if (!m.has(dir)) m.set(dir, { version, modules: 0, bytes: 0, ...(chunk ? { chunks: [] } : {}) });
-    const e = m.get(dir);
-    e.modules += 1;
-    e.bytes += bytes;
-    if (chunk) e.chunks.push(chunk);
-  };
-  const vgFiles = [];
-  for (const mod of b.modules) {
-    const p = packageOf(mod.id);
-    if (!p) continue;
-    add(p.name, p.dir, p.version, mod.bytes);
-    if (p.name === VG && p.file.startsWith('dist/')) {
-      const file = p.file.slice('dist/'.length);
-      vgFiles.push(file);
-      if (inlined) for (const ip of inlined.get(file) ?? []) add(ip.name, VG_INLINED_ROOT, ip.version, 0, file);
+  // Vanguard's inlined packages: notices (name@version) and, when given, the per-chunk map of pack-local.mjs.
+  // Entries after a separator line are bundled packages; "name@version (" lines without one belong to the derived
+  // tail of the file (code ported into Vanguard's source, not a bundled copy) and are reported apart.
+  const noticesText = noticesBuf.toString('utf8');
+  const notices = [...noticesText.matchAll(/^={80}\n(\S+)@(\S+) \(/gm)].map((m) => ({ name: m[1], version: m[2] }));
+  if (!notices.length) evidence(`${opts.notices}: no package entry`);
+  const noticesDerived = [...noticesText.matchAll(/^(?<!={80}\n)(@?[^\s@]+(?:\/[^\s@]+)?)@(\d\S*) \(/gm)]
+    .map((m) => `${m[1]}@${m[2]}`)
+    .filter((k) => !notices.some((n) => `${n.name}@${n.version}` === k));
+  const noticeNames = new Set(notices.map((n) => n.name));
+  const inl = opts.inlined ? loadInlined(opts.inlined, opts['pack-manifest'], noticesSha) : null;
+  if (!inl && opts['pack-manifest']) usage('--pack-manifest is only used with --inlined');
+
+  const pkgCache = new Map();
+  function packageOf(id) {
+    const clean = id.replace(/^\0/, '').split('?')[0];
+    const at = clean.lastIndexOf('/node_modules/');
+    if (at < 0) return null;
+    const rest = clean.slice(at + '/node_modules/'.length).split('/');
+    const name = rest[0].startsWith('@') ? `${rest[0]}/${rest[1]}` : rest[0];
+    const dir = `${clean.slice(0, at)}/node_modules/${name}`;
+    if (!pkgCache.has(dir)) {
+      let version = null;
+      let versionFrom = 'package.json';
+      try { version = readJson(path.join(dir, 'package.json')).version ?? null; } catch { /* virtual or missing */ }
+      if (!version) {
+        // a source named by a package's own source map (code that package bundled from pnpm's store): the store
+        // folder encodes name and version, ".pnpm/<name with + for />@<version>[_peers]/node_modules/<name>"
+        const m = clean.slice(0, at + '/node_modules/'.length + name.length).match(/\.pnpm\/([^/]+)\/node_modules\/(@[^/]+\/[^/]+|[^/@][^/]*)$/);
+        const enc = m && m[1].match(/^(@?[^@]+)@([^_]+)/);
+        if (enc && enc[1].replace('+', '/') === name) { version = enc[2]; versionFrom = 'pnpm store path (the file does not exist)'; }
+      }
+      // a source that is not a file path (webpack://… from a package's own map) keeps its own text, so the key
+      // never depends on where the tool runs
+      pkgCache.set(dir, { name, dir: path.isAbsolute(dir) ? path.relative(consumer, dir) || dir : dir, version, versionFrom });
     }
+    return { ...pkgCache.get(dir), file: clean.slice(at + '/node_modules/'.length + name.length + 1) };
   }
-  const duplicates = [];
-  for (const [name, dirs] of pkgs) {
-    if (dirs.size < 2) continue;
-    duplicates.push({
-      package: name,
-      paths: [...dirs.entries()].map(([dir, e]) => ({ dir, version: e.version, modules: e.modules, bytes: e.bytes, ...(e.chunks ? { chunks: [...new Set(e.chunks)].sort() } : {}) })).sort((x, y) => x.dir.localeCompare(y.dir)),
-      vanguardInlined: dirs.has(VG_INLINED_ROOT),
+  const direct = (() => {
+    const pj = readJson(path.join(consumer, 'package.json'));
+    return new Set([...Object.keys(pj.dependencies ?? {}), ...Object.keys(pj.devDependencies ?? {})]);
+  })();
+
+  const perBuild = [];
+  for (const b of builds) {
+    if (b.status !== 'built') { perBuild.push({ build: b.name, status: b.status, exit: b.exit ?? null }); continue; }
+    if (!b.modules.length) evidence(`${b.name}: no bundled module`);
+    const pkgs = new Map(); // name -> Map(dir -> {version, modules, bytes, chunks?})
+    const add = (name, dir, version, bytes, chunk) => {
+      if (!pkgs.has(name)) pkgs.set(name, new Map());
+      const m = pkgs.get(name);
+      if (!m.has(dir)) m.set(dir, { version, modules: 0, bytes: 0, ...(chunk ? { chunks: [] } : {}) });
+      const e = m.get(dir);
+      e.modules += 1;
+      e.bytes += bytes;
+      if (chunk) e.chunks.push(chunk);
+    };
+    const vgFiles = [];
+    const unresolved = [...(b.unresolved ?? []).map((u) => ({ what: `JS file without a source map (${u.bytes} B)`, item: u.path }))];
+    for (const mod of b.modules) {
+      const p = packageOf(mod.id);
+      if (!p) continue;
+      add(p.name, p.dir, p.version, mod.bytes);
+      if (p.name === VG && p.file.startsWith('dist/')) {
+        const file = p.file.slice('dist/'.length);
+        vgFiles.push(file);
+        if (inl) {
+          if (!inl.map.has(file)) { if (file.endsWith('.js')) unresolved.push({ what: 'Vanguard dist file not in inlined-modules.json', item: file }); continue; }
+          for (const ip of inl.map.get(file)) add(ip.name, VG_INLINED_ROOT, ip.version, 0, file);
+        }
+      }
+    }
+    if (inl && vgFiles.length) for (const g of inl.unresolvedNameGroups) unresolved.push({ what: 'unresolved chunk naming group of the packer', item: JSON.stringify(g) });
+    const duplicates = [];
+    for (const [name, dirs] of pkgs) {
+      if (dirs.size < 2) continue;
+      duplicates.push({
+        package: name,
+        paths: [...dirs.entries()].map(([dir, e]) => ({ dir, version: e.version, modules: e.modules, bytes: e.bytes, ...(e.chunks ? { chunks: [...new Set(e.chunks)].sort() } : {}) })).sort((x, y) => x.dir.localeCompare(y.dir)),
+        vanguardInlined: dirs.has(VG_INLINED_ROOT),
+      });
+    }
+    duplicates.sort((x, y) => x.package.localeCompare(y.package));
+    // Possible duplicates: notices only, Vanguard code in this build, and the consumer bundles the package itself.
+    const possible = inl || !vgFiles.length
+      ? []
+      : [...pkgs.keys()].filter((n) => noticeNames.has(n) && n !== VG).sort().map((n) => ({
+        package: n,
+        consumerPaths: [...pkgs.get(n).entries()].map(([dir, e]) => ({ dir, version: e.version, bytes: e.bytes })),
+        vanguardNoticeVersions: notices.filter((x) => x.name === n).map((x) => x.version),
+      }));
+    // a package directory whose package.json cannot be read: the module list does not match --consumer
+    for (const [name, dirs] of pkgs) for (const [dir, e] of dirs) if (dir !== VG_INLINED_ROOT && !e.version) unresolved.push({ what: 'bundled package without a readable package.json or a pnpm store version (the module list does not match --consumer)', item: `${name} ${dir}` });
+    // every bundled package path; the package under test is keyed by directory only (its version changes by design)
+    const paths = [];
+    for (const [name, dirs] of pkgs) for (const [dir, e] of dirs) paths.push(name === VG ? `${name}|${dir}` : `${name}|${dir}@${e.version ?? '?'}`);
+    perBuild.push({
+      build: b.name,
+      status: 'built',
+      modules: b.modules.length,
+      packages: pkgs.size,
+      packagePaths: paths.sort(),
+      vanguardDistFiles: vgFiles.length,
+      duplicates,
+      possibleVanguardDuplicates: possible,
+      unresolved,
     });
   }
-  duplicates.sort((x, y) => x.package.localeCompare(y.package));
-  // Possible duplicates: notices only, Vanguard code in this build, and the consumer bundles the package itself.
-  const possible = inlined || !vgFiles.length
-    ? []
-    : [...pkgs.keys()].filter((n) => noticeNames.has(n) && n !== VG).sort().map((n) => ({
-      package: n,
-      consumerPaths: [...pkgs.get(n).entries()].map(([dir, e]) => ({ dir, version: e.version, bytes: e.bytes })),
-      vanguardNoticeVersions: notices.filter((x) => x.name === n).map((x) => x.version),
-    }));
-  perBuild.push({
-    build: b.name,
-    modules: b.modules.length,
-    packages: pkgs.size,
-    vanguardDistFiles: vgFiles.length,
-    duplicates,
-    possibleVanguardDuplicates: possible,
-  });
-}
 
-const multiVersion = installed
-  ? [...installed.entries()].filter(([, v]) => v.size > 1).map(([name, v]) => ({ package: name, versions: [...v].sort() })).sort((a, b) => a.package.localeCompare(b.package))
-  : null;
-const inlinedAndDirect = [...noticeNames].filter((n) => direct.has(n)).sort();
+  const multiVersion = [...installed.entries()].filter(([, v]) => v.size > 1).map(([name, v]) => ({ package: name, versions: [...v].sort() })).sort((a, b) => a.package.localeCompare(b.package));
+  const inlinedAndDirect = [...noticeNames].filter((n) => direct.has(n)).sort();
+  const built = perBuild.filter((b) => b.status === 'built');
 
-const dupKey = (b, d) => `${b}|${d.package}|${d.paths.map((p) => p.dir).join(',')}`;
-const keys = {
-  duplicates: perBuild.flatMap((b) => b.duplicates.map((d) => dupKey(b.build, d))).sort(),
-  vanguardConfirmed: perBuild.flatMap((b) => b.duplicates.filter((d) => d.vanguardInlined).map((d) => `${b.build}|${d.package}`)).sort(),
-  vanguardPossible: perBuild.flatMap((b) => b.possibleVanguardDuplicates.map((d) => `${b.build}|${d.package}`)).sort(),
-  multiVersion: multiVersion ? multiVersion.map((m) => `${m.package}@${m.versions.join('+')}`) : [],
-};
-const uniq = (arr) => [...new Set(arr)];
-const headline = {
-  builds: perBuild.length,
-  bundledModules: perBuild.reduce((s, b) => s + b.modules, 0),
-  duplicatePackageBuildPairs: keys.duplicates.length,
-  duplicatePackages: uniq(perBuild.flatMap((b) => b.duplicates.map((d) => d.package))).length,
-  vanguardConfirmedPackages: uniq(keys.vanguardConfirmed.map((k) => k.split('|')[1])).length,
-  vanguardPossiblePackages: uniq(keys.vanguardPossible.map((k) => k.split('|')[1])).length,
-  inlinedSource: inlined ? 'inlined-modules.json' : 'THIRD_PARTY_NOTICES.txt only (no per-chunk map)',
-  noticesPackages: noticeNames.size,
-  noticesDerivedEntries: noticesDerived.length,
-  inlinedAlsoDirectDependency: inlinedAndDirect.length,
-  installedMultiVersion: multiVersion ? multiVersion.length : null,
-};
+  const keys = {
+    bundledPaths: built.flatMap((b) => b.packagePaths.map((p) => `${b.build}|${p}`)).sort(),
+    duplicatePaths: built.flatMap((b) => b.duplicates.flatMap((d) => d.paths.map((p) => `${b.build}|${d.package}|${d.package === VG ? p.dir : `${p.dir}@${p.version ?? '?'}`}`))).sort(),
+    vanguardConfirmed: built.flatMap((b) => b.duplicates.filter((d) => d.vanguardInlined).map((d) => `${b.build}|${d.package}`)).sort(),
+    vanguardPossible: built.flatMap((b) => b.possibleVanguardDuplicates.map((d) => `${b.build}|${d.package}`)).sort(),
+    multiVersion: multiVersion.flatMap((m) => m.versions.map((v) => `${m.package}@${v}`)),
+    unresolved: built.flatMap((b) => b.unresolved.map((u) => `${b.build}|${u.what}|${u.item}`)).sort(),
+  };
+  const uniq = (arr) => [...new Set(arr)];
+  const failedBuilds = perBuild.filter((b) => b.status !== 'built').map((b) => b.build);
+  const headline = {
+    builds: perBuild.length,
+    builtBuilds: built.length,
+    failedBuilds: failedBuilds.length,
+    bundledModules: built.reduce((s, b) => s + b.modules, 0),
+    bundledPackagePaths: keys.bundledPaths.length,
+    duplicatePackageBuildPairs: built.reduce((s, b) => s + b.duplicates.length, 0),
+    duplicatePackages: uniq(built.flatMap((b) => b.duplicates.map((d) => d.package))).length,
+    vanguardConfirmedPackages: uniq(keys.vanguardConfirmed.map((k) => k.split('|')[1])).length,
+    vanguardPossiblePackages: uniq(keys.vanguardPossible.map((k) => k.split('|')[1])).length,
+    inlinedSource: inl ? 'inlined-modules.json' : 'THIRD_PARTY_NOTICES.txt only (no per-chunk map)',
+    noticesPackages: noticeNames.size,
+    noticesDerivedEntries: noticesDerived.length,
+    inlinedAlsoDirectDependency: inlinedAndDirect.length,
+    installedMultiVersion: multiVersion.length,
+    unresolved: keys.unresolved.length,
+  };
 
-const report = {
-  tool: 'dup-check.mjs',
-  generated: new Date().toISOString(),
-  adapter: opts.adapter ?? 'rollup',
-  inputs: {
-    consumer, stats: opts.stats && path.resolve(opts.stats), notices: path.resolve(opts.notices),
-    inlined: opts.inlined ? path.resolve(opts.inlined) : null, lock: opts.lock ? path.resolve(opts.lock) : null,
-    noticesSha256: createHash('sha256').update(readFileSync(opts.notices)).digest('hex'),
-  },
-  headline,
-  builds: perBuild,
-  inlinedAlsoDirectDependency: inlinedAndDirect,
-  noticesDerived,
-  multiVersion,
-  keys,
-};
+  const report = {
+    tool: 'dup-check.mjs',
+    format: 2,
+    generated: new Date().toISOString(),
+    adapter: adapterName,
+    evidence: { ...ev, inlined: Boolean(inl), inlinedSha: inl?.sha ?? null, inlinedSha256: inl?.sha256 ?? null, lockSha256: sha256(readFileSync(ev.lock)) },
+    inputs: {
+      consumer, stats: opts.stats && path.resolve(opts.stats), notices: path.resolve(opts.notices),
+      inlined: opts.inlined ? path.resolve(opts.inlined) : null, lock: ev.lock, noticesSha256: noticesSha,
+    },
+    headline,
+    inventory: perBuild.map((b) => ({ build: b.build, status: b.status, exit: b.exit ?? 0 })),
+    builds: perBuild,
+    inlinedAlsoDirectDependency: inlinedAndDirect,
+    noticesDerived,
+    multiVersion,
+    keys,
+  };
 
-console.table([headline]);
-console.table(perBuild.map((b) => ({
-  build: b.build, modules: b.modules, packages: b.packages, vanguardDistFiles: b.vanguardDistFiles,
-  duplicates: b.duplicates.length, vanguardConfirmed: b.duplicates.filter((d) => d.vanguardInlined).length,
-  vanguardPossible: b.possibleVanguardDuplicates.length,
-})));
-const dupRows = perBuild.flatMap((b) => b.duplicates.map((d) => ({ build: b.build, package: d.package, paths: d.paths.map((p) => `${p.dir}@${p.version ?? '?'}`).join(' | ') })));
-if (dupRows.length) console.table(dupRows.slice(0, 60));
+  console.table([headline]);
+  console.table(perBuild.map((b) => (b.status === 'built' ? {
+    build: b.build, modules: b.modules, packages: b.packages, paths: b.packagePaths.length, vanguardDistFiles: b.vanguardDistFiles,
+    duplicates: b.duplicates.length, vanguardConfirmed: b.duplicates.filter((d) => d.vanguardInlined).length,
+    vanguardPossible: b.possibleVanguardDuplicates.length, unresolved: b.unresolved.length,
+  } : { build: b.build, modules: `FAILED (exit ${b.exit})` })));
+  const dupRows = built.flatMap((b) => b.duplicates.map((d) => ({ build: b.build, package: d.package, paths: d.paths.map((p) => `${p.dir}@${p.version ?? '?'}`).join(' | ') })));
+  if (dupRows.length) console.table(dupRows.slice(0, 60));
+  if (failedBuilds.length) console.log(`RED on this side: ${failedBuilds.join(', ')} failed`);
+  if (keys.unresolved.length) { console.error('UNRESOLVED ATTRIBUTION:'); console.table(keys.unresolved.slice(0, 40)); }
 
-let worse = [];
-if (opts.check) {
-  if (!existsSync(opts.check)) usage(`--check ${opts.check} does not exist`);
-  const base = readJson(opts.check).keys;
-  // A baseline taken from the notices alone (registry package) lists Vanguard overlaps as "possible"; the same
-  // build|package confirmed through inlined-modules.json is the same finding, not a new one.
-  const possible = new Set(base.vanguardPossible ?? []);
-  const sameAsPossible = (k, v) =>
-    (k === 'vanguardConfirmed' && possible.has(v)) ||
-    (k === 'duplicates' && v.includes('(inlined)') && possible.has(v.split('|').slice(0, 2).join('|')));
-  for (const k of Object.keys(keys)) {
-    const known = new Set(base[k] ?? []);
-    for (const v of keys[k]) if (!known.has(v) && !sameAsPossible(k, v)) worse.push({ list: k, entry: v });
+  let exit = failedBuilds.length || keys.unresolved.length ? 1 : 0;
+  if (base) {
+    const worse = [];
+    const notComparable = [];
+    if (base.format !== 2) notComparable.push(`baseline format ${base.format ?? 'none'}, expected 2 (re-derive it with this tool)`);
+    if (base.adapter !== adapterName) notComparable.push(`adapter ${adapterName} against a baseline of adapter ${base.adapter}`);
+    if (base.evidence?.lockKind !== ev.lockKind) notComparable.push(`lockfile kind ${ev.lockKind} against ${base.evidence?.lockKind ?? 'none'}`);
+    if (base.evidence?.inlined && !inl) notComparable.push('the baseline was attributed with inlined-modules.json, this side with the notices only (weaker evidence)');
+    const baseInv = new Map((base.inventory ?? []).map((r) => [r.build, r]));
+    const redOnBothSides = [];
+    for (const r of report.inventory) {
+      const o = baseInv.get(r.build);
+      if (!o) notComparable.push(`${r.build}: not in the baseline`);
+      else if (o.status !== r.status) notComparable.push(`${r.build}: ${r.status} here, ${o.status} in the baseline`);
+      else if (r.status !== 'built') redOnBothSides.push(r.build);
+    }
+    for (const o of base.inventory ?? []) if (!baseInv.has(o.build) || !report.inventory.some((r) => r.build === o.build)) notComparable.push(`${o.build}: missing on this side`);
+    const bk = base.keys ?? {};
+    const possible = new Set(bk.vanguardPossible ?? []);
+    // The one exemption: a package the baseline listed as a possible Vanguard duplicate in a build (notices only),
+    // now confirmed through the inlined map. Its synthetic "(inlined)" path is exempt, and so are its consumer paths
+    // in the duplicate list when the baseline already bundled them; any other path of it stays a new entry.
+    const baseBundled = new Set(bk.bundledPaths ?? []);
+    const exempt = (list, v) => {
+      const [build, pkg, rest] = v.split('|');
+      if (list === 'vanguardConfirmed') return possible.has(v);
+      if (!possible.has(`${build}|${pkg}`)) return false;
+      if (list === 'bundledPaths') return rest?.startsWith(VG_INLINED_ROOT);
+      if (list === 'duplicatePaths') return rest?.startsWith(VG_INLINED_ROOT) || baseBundled.has(v);
+      return false;
+    };
+    for (const k of ['bundledPaths', 'duplicatePaths', 'vanguardConfirmed', 'vanguardPossible', 'multiVersion']) {
+      const known = new Set(bk[k] ?? []);
+      for (const v of keys[k]) if (!known.has(v) && !exempt(k, v)) worse.push({ list: k, entry: v });
+    }
+    // unresolved attribution: compared item by item like everything else; an item the baseline has too is reported as
+    // unresolved on both sides (the same result as the control), never dropped
+    const baseUnresolved = new Set(bk.unresolved ?? []);
+    const unresolvedOnBothSides = keys.unresolved.filter((v) => baseUnresolved.has(v));
+    for (const v of keys.unresolved) if (!baseUnresolved.has(v)) worse.push({ list: 'unresolved', entry: v });
+    const notes = [redOnBothSides.length ? 'builds red on both sides' : null, unresolvedOnBothSides.length ? `${unresolvedOnBothSides.length} unresolved attributions on both sides` : null].filter(Boolean);
+    report.check = { baseline: path.resolve(opts.check), notComparable, newEntries: worse, redOnBothSides, unresolvedOnBothSides, gate: notComparable.length || worse.length ? 'fail' : notes.length ? `pass, with ${notes.join(' and ')}` : 'pass' };
+    if (unresolvedOnBothSides.length) { console.log(`unresolved on both sides (${unresolvedOnBothSides.length}):`); console.table(unresolvedOnBothSides.slice(0, 20)); }
+    if (notComparable.length) { console.error('\nNOT COMPARABLE WITH THE BASELINE:'); for (const n of notComparable) console.error(`  ${n}`); }
+    if (worse.length) { console.error('\nNEW AGAINST THE BASELINE:'); console.table(worse.slice(0, 80)); }
+    if (redOnBothSides.length) console.log(`red on both sides: ${redOnBothSides.join(', ')}`);
+    console.log(`gate: ${report.check.gate}`);
+    exit = notComparable.length || worse.length ? 1 : 0;
   }
-  report.check = { baseline: path.resolve(opts.check), newEntries: worse };
+  if (opts.out) writeFileSync(opts.out, `${JSON.stringify(report, null, 1)}\n`);
+  return exit;
 }
-if (opts.out) writeFileSync(opts.out, `${JSON.stringify(report, null, 1)}\n`);
-if (opts.check) {
-  if (worse.length) {
-    console.error('\nNEW AGAINST THE BASELINE:');
-    console.table(worse);
-    process.exit(1);
-  }
-  console.log('\nno new duplicate against the baseline');
-}
+
+if (process.argv[1]?.endsWith('/dup-check.mjs')) process.exit(main(process.argv.slice(2)));
