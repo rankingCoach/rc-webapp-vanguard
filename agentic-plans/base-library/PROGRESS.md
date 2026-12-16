@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 15:58 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 16:17 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -34,7 +34,7 @@ trees, uncommitted until the orchestrator has verified them:
 | F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
 | L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
 | F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 | **done and committed** (rc-webapp `1349b910afb` tool, `9a7f3748625` self-test 61 of 61, `299f2abfd23` plan) |
-| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | resumed 15:46 |
+| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | **done and committed except finding 21** (rc-webapp `38f4fdf2dd4` `side.sh`, `b8a15c6062b` `compare-sides.mjs`, `ac79c96eab7` self-test 74 of 74, 38 of them fail on the scripts before the repair; plan `e09d7baa804`). BL-G7 is "not judged" until the pixel step speaks schema 2, so no comparison can be green yet: **a new E4 task after F7 reports** |
 | F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | **done and committed** (Vanguard `21a1cb95`, `d06873dc`, plan 02 `44ab030d`; rc-webapp `08d0bc9d84b`, `89bba31f098`, `b82d211c474`, plan `c8507f36fe2`) |
 | F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | resumed 15:46 |
 | F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | resumed 15:46 |
@@ -64,6 +64,12 @@ run again, the reproductions run on a copy of the committed code and on the repa
   held). Lanes E4, F7 and F9 were told at 15:57. During its swap experiment the lane broke its own isolation once
   (15:50:59 to 15:51:13): two harmless test calls (`sleep 8`, `sleep 2`) went through the real lock, lines 330 and
   331 of `heavy-log.tsv`, label `swaptest …`; nothing else was affected.
+- **Side scripts (E4).** A side's evidence is now only immutable copies in its own folders, so installing the
+  candidate in the same checkout no longer invalidates the control (finding 20). `compare-sides.mjs` needs
+  `--mode m0`. One `side.sh` per checkout; every locked job verifies the live install and the source (untracked
+  files included) before and after itself, so **no lane may edit `~/Projects/rc-webapp` while a side runs**: sides
+  R0, C0 and K0 start only after F7's and E4's last files are committed. A real trial of the steps install and
+  identity ran green (`tmp/runs/vanguard-base/e4-trial/R0-trial2`, snapshot of 6,172 files).
 - F3's scripts detect PhpStorm by the executable path (`ps -axo comm=`) because `pgrep -fil phpstorm` also matched
   a process that only named PhpStorm in its arguments and blocked a run. Both stop for a real PhpStorm.
 
