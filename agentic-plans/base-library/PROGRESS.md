@@ -52,10 +52,11 @@ run through the real commands, or loses work or evidence):
 | Point | What is left | Disposition |
 |---|---|---|
 | lock 11 | an `lsof` status above 1 was ignored once the control row was in the answer | **repaired and committed** (`881d3011`, `48f47d7e`; 28 of 28, the new case fails on `e85a6d28`) |
-| pixel 2 | a tool failure on the screen followed by clean one-worker attempts passes and freezes; plan 02 §4 says it never does | lane D2, in its rework of the re-measurement branch: code and plan must say the same |
-| pixel 4, 17 | a passing one-worker screen is taken before a missing or failing later attempt | lane D2, same branch: an attempt the rule requires must exist, an attempt that was made is never ignored |
-| pixel, screen rule of `0a14cf55` | the 5 % rule is counted per part, so with about 48 parts it never fires | lane D2: either over the merged run or removed where every flagged id is re-measured anyway |
-| pixel 22, 32, 37, worker script of `0a14cf55` | fonts keyed by path without query; a double fault in teardown; a parameterised data-URL GIF is not frozen; the worker script is fetched once per side and URL | known limits in the tool's README (lane D2), unless it shows a real run can hit one |
+| pixel 2 | a tool failure on the screen followed by clean one-worker attempts passes and freezes; plan 02 §4 says it never does | **repaired** (`228e9234`): it passes only on clean attempts on both sides, under its own status, counted, never as load-sensitive; plan 02 §4 corrected (`48412233`) |
+| pixel 4, 17 | a passing one-worker screen is taken before a missing or failing later attempt | **repaired** (`228e9234`): a missing attempt or one outside the rule refuses the run, a failing one is a difference; the reviewer's two scenarios pass on `0a14cf55` and fail on the repair (run by the orchestrator) |
+| pixel, screen rule of `0a14cf55` | the 5 % rule is counted per part, so with about 48 parts it never fires | **repaired by removal on the candidate side** (`228e9234`: every flagged id is re-measured, the count protects no verdict); for a control pair it stays, over the disagreeing flags, per part and over the merged run |
+| pixel 22 | fonts keyed by path without query | **repaired** (`228e9234`, a one-key change) |
+| pixel 32, 37, worker script of `0a14cf55` | a double fault in teardown; a parameterised data-URL GIF is not frozen (none exists in the three sources); the worker script is fetched once per side and URL | known limits 10 to 12 in the tool's README (`c1854b49`) |
 | perf 15 | `glyphsDrawn` accepts a path of one move closed at once (`M0 1Z`) | known limit, in the header of `perf/run.mjs` (`3fa3b4e1`) |
 | probe 23, 24, 33 | hostless accepts an unconfirmed theme when the stock owner is off and every token is also set by other CSS; a data-URL background and media inside an iframe count without their pixels; the shim matcher ignores rule order and letter case in values | known limits, in the probe's header (`b1b3e367`); plan 02 §4 corrected for point 23 |
 
@@ -449,8 +450,9 @@ both additions of `0a14cf55` open a path (the worker script is fetched once; the
 Probe: 23, 24, 33 not closed; generator 14, 15, 30 closed. Nothing outside the list.** Points 2, 4 and 17 are one
 defect in the retry branch.
 
-What was done with each open point is the triage table in "Where the work stands": one repaired (lock 11), four
-settled in lane D2's rework of the re-measurement branch, eight written as known limits. The part of the harness
+What was done with each open point is the triage table in "Where the work stands": six repaired (lock 11; pixel 2,
+4, 17, 22 and the screen rule, with the new re-measurement rule, `228e9234`), seven written as known limits (pixel
+32, 37 and the worker script; perf 15; probe 23, 24, 33). The part of the harness
 not yet checked (build tools, entry check, side scripts with the pixel step, capture side) gets narrow check B.
 
 ### 2026-12-16, M0 closure review, part 2d-a (test gate, perf, build tools, heavy-run lock), by Codex (gpt-6.3-astra), read-only
