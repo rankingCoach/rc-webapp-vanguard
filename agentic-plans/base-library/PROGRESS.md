@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 16:27 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 16:35 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -94,7 +94,7 @@ disposition per finding written by the orchestrator (repair, cheap part only, or
 |---|---|---|
 | L2 (Vanguard) | `tools/with-heavy-lock.next.sh`, `_selftest/heavy-lock.selftest.sh` | 2 and 3 in full (signal only on positive proof of ownership; start identity independent of time zone; generation-checked recovery), 11 cheap parts, 25; 1 is a known limit; the swap procedure for a drained machine |
 | F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 4, 5 (versions), 6, 12, 13 (limit text), 14 (measure on the real reports first), the child left behind on a signal |
-| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 15, 16 (cheap parts), 17 (limit text and one cross-check), 27 (perf part); no live round while on battery |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 15, 16 (cheap parts), 17 (limit text and one cross-check), 27 (perf part); no live round while on battery. **Done and committed** (`b0805345`, `27a6ddc3` self-test 192 of 192, plan 02 `9a5e2ba7`). An A/A that passes now exits 8, a pair within tolerance 0, a single run 7. Not measured live: the new timing boundaries; the first A/A on mains power shows whether all five style probes change on the control |
 | F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) |
 | F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) |
 
