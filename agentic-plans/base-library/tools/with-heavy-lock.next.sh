@@ -7,175 +7,207 @@
 #
 #   with-heavy-lock.sh <label> <command> [args...]
 #
-# It takes a ticket, waits until the lock is free and its ticket is the oldest one whose owner is still
-# alive, runs the command in its own process group, makes sure nothing the command started is still
-# running, releases the lock and exits with the command's status. Every run is appended to heavy-log.tsv
-# beside the lock (label, start, end, exit status, note), which is the record that runs did not overlap.
+# How it works. A caller takes a numbered ticket in the queue; the oldest ticket whose owner is alive holds
+# the lock, so the queue is the lock and there is nothing else to take or to release. The holder runs the
+# command in its own process group, makes sure nothing the command started is still running, logs the run,
+# removes its ticket and exits with the command's status. Every run that ends is appended to
+# heavy-log.tsv (label, start, end, exit status, note). The log alone does not prove that runs did not
+# overlap: a wrapper killed with KILL writes no line.
 #
-# What it guarantees, and since when:
-# - Arrival order (2026-12-15): without the queue a short run lost the race for the lock for 30 minutes
-#   behind a series of long ones and never started.
-# - A time limit (2026-12-15): a run may hold the lock for at most VG_HEAVY_MAX_SEC seconds (default 7200,
-#   two hours, wall clock). After that everything the command started is stopped, the lock is released
-#   and the wrapper exits 124. A capture sweep hung on its last captures and blocked every lane for 90
-#   minutes. Split long sweeps into parts; do not raise the limit to hide a hang.
+# Guarantees, and since when:
+# - Arrival order (2026-12-15). Tickets are numbered: a new ticket gets one more than the highest ticket in
+#   the queue and is valid only if no higher ticket exists after it was taken (otherwise it is taken again),
+#   so a ticket can never be placed in front of a holder. A ticket file is written completely before it is
+#   linked into the queue (one `ln`), so there is no moment in which a ticket exists without its owner.
+# - A time limit (2026-12-15): a run may last at most VG_HEAVY_MAX_SEC seconds (default 7200, two hours,
+#   wall clock). Then its processes are stopped and the wrapper exits 124. When the process query fails at
+#   that moment, the wrapper still stops its own command (its direct child) and exits 124 in bounded time,
+#   and keeps the lock (see "kept" below). Split long sweeps into parts; do not raise the limit.
 # - No new run on a nearly empty battery (2026-12-16): while the machine is on battery below
-#   VG_HEAVY_MIN_BATT percent (default 15) a waiter keeps its place in the queue and does not start. A run
-#   cut off by the machine going down is lost work, and one frozen by sleep is stopped by the time limit
-#   when the machine wakes. Runs already started are not touched.
-# - Nothing the command started survives its run (2026-12-16, review finding m0-2c/27). Processes that left
-#   the command's process group or session (Node `detached: true`, a browser) are found too, by four marks,
-#   any one of which suffices:
-#     1. the environment variable VG_HEAVY_TICKET=<ticket>, which every process the command starts inherits
-#        and which `ps -E` shows for every program that is not an Apple platform binary (node, browsers,
-#        esbuild; measured on Darwin 27: /bin/sh and /bin/sleep show no environment to `ps`);
-#     2. an open descriptor (fd 9) on the lease file of the run, which shells and Apple tools inherit and
-#        keep (Node closes it for its children, mark 1 covers those), found with `lsof`;
-#     3. the command's process group;
-#     4. descent: a process whose parent carries a mark, and every process that was a descendant of the
-#        command when the wrapper last looked (it looks every VG_HEAVY_TRACK_SEC seconds while the run is
-#        on, and records pid and start time in the lock, so the record survives the wrapper).
-#   When the command returns, what it left gets ten seconds to finish and is then stopped (TERM, then KILL
-#   after twenty seconds), the same at the time limit and on INT, TERM or HUP. The lock is released only
-#   after a process query has shown that none of them is alive. A tool must not leave a server running
-#   past its heavy run; a server needed across runs is started outside this wrapper.
-# - A dead wrapper does not free the lock while its work runs (same finding). A wrapper killed with KILL
-#   leaves its lock behind. A waiter that finds the owner dead looks for the processes of that run by the
-#   marks above, which all belong to that run's ticket and records, stops them (TERM, then KILL) and
-#   removes the lock only when none is left.
-# - A process query that fails, or comes back without the querying process itself in it, never counts as
-#   "the owner is dead": the lock stays held and the waiter says why. Start times are compared in the C
-#   locale, so a different rendering of `lstart` cannot turn a live owner into a dead one; an owner record
-#   of an older version written in another locale counts as alive while its pid exists.
-# - One machine, one lock (same finding): the lock, the queue and the log live in the user's
-#   ~/Projects/vanguard-packs, found from the account database, not from $HOME or VG_PACKS. VG_PACKS no
-#   longer moves the lock; a different VG_PACKS is reported and ignored. This is the location the older
-#   versions used, so a run started by an older version is still seen.
-# - An owner is a pid together with the time that process started, so a reused pid is not mistaken for a
-#   live owner; a stale lock is removed by one waiter at a time, after looking again (2026-12-15).
+#   VG_HEAVY_MIN_BATT percent (default 15) the next caller keeps its place and does not start.
+# - A run's processes are signalled only on positive proof that they belong to that run (review m0-2d-a/2).
+#   A process belongs to a run when one of these holds at the moment it is signalled:
+#     1. its environment (not its arguments) contains VG_HEAVY_TICKET=<run id>, which everything the command
+#        starts inherits. `ps -E` shows the environment of programs that are not Apple platform binaries
+#        (node, browsers, esbuild); the arguments are read separately and cut off, so text in the
+#        arguments proves nothing.
+#     2. it holds descriptor 9 open on the run's lease file. The wrapper opens the lease on descriptor 9 for
+#        the command only and then sets its mode to 000, so nobody opens it by accident afterwards; shells,
+#        Perl and Apple tools keep descriptor 9 (Node closes it for its children, mark 1 covers those).
+#        Another descriptor on the lease proves nothing.
+#     3. it is in the command's process group while the group's leader is the recorded command, checked by
+#        pid and start time. The wrapper never signals a group as such, only single verified pids.
+#     4. it was recorded as a descendant of the command (pid and start time, every VG_HEAVY_TRACK_SEC
+#        seconds, kept in the run's folder), or its parent is a process that belongs to the run.
+#   When the command returns, what it left gets ten seconds and is then stopped (TERM, then KILL after
+#   twenty seconds); the same at the time limit and on INT, TERM or HUP. Signals reach the wrapper even when
+#   it was started with INT ignored (a background start): it re-executes itself once with INT, TERM and
+#   HUP at their defaults.
+# - The lock is released only after a working process query has shown that nothing of the run is alive.
+#   When the query fails, or a process of the run survives KILL, the lock is kept: the ticket stays, the
+#   run's folder gets a note "kept" with what a person must check, and the wrapper exits with the command's
+#   status. A kept lock is released by the next waiter whose queries work and find nothing of the run.
+# - A dead owner's ticket is removed only by a waiter that has seen, with a working query, the owner gone
+#   and nothing of its run alive, after stopping what positively belonged to the run. It claims the ticket by
+#   renaming it to a unique name and checks that the claimed ticket is the one it judged (review
+#   m0-2d-a/3); a recoverer that was suspended meanwhile finds the ticket gone and does nothing. No mutex,
+#   nothing expires by age.
+# - A failed or empty process query never counts as "the owner is dead" (review m0-2c/27): a query is valid
+#   only if it succeeded and lists the querying process itself; `ps`, `lsof` and every filter are checked
+#   one by one. Start times are read with TZ=UTC0 and LC_ALL=C, so neither the caller's time zone nor its
+#   locale changes them.
+# - One machine, one lock: the queue and the log live in the account's ~/Projects/vanguard-packs, found from
+#   the account database, not from $HOME or VG_PACKS. A different VG_PACKS is reported and ignored.
+# - Writes are checked. A ticket that cannot be written stops the call (exit 74) before any work. A log line
+#   that cannot be written is reported, and a run that succeeded then exits 74. A run record that cannot be
+#   written keeps the lock at the end.
+# - The previous version of this script used ~/Projects/vanguard-packs/.heavy-lock and .heavy-queue. While
+#   that lock exists or a live caller of that version is queued, this version waits and says so. It never
+#   removes the old lock: a person checks that its pid and everything it started are gone and removes it.
 #
-# Test hook: VG_HEAVY_LOCK_ROOT moves the lock, queue and log, and VG_HEAVY_POLL_SEC, VG_HEAVY_TRACK_SEC,
-# VG_HEAVY_LEFTOVER_SEC and VG_HEAVY_TERM_GRACE_SEC shorten the waits, only together with
-# VG_HEAVY_SELFTEST=1 (tools/_selftest/heavy-lock.selftest.sh). Either one set without the other is refused.
+# Known limits (stated, not handled):
+# - A detached helper that leaves the process group and session, is an Apple platform binary (environment
+#   not readable), does not keep descriptor 9, and whose parent exits before the next look (every five
+#   seconds) is not found. Example (review m0-2d-a/1): a Node command waits 400 ms, spawns
+#   `/bin/sleep 9` with `detached: true` and ignored stdio, unrefs it and exits; the sleep survives the run and
+#   the next run starts beside it. Rule that follows: a command run under the lock must not start a detached
+#   helper that outlives it. The wrapper detects the cases listed above, not all cases.
+# - A process of the same account that deliberately makes the lease readable and opens it on descriptor 9,
+#   or puts the run's VG_HEAVY_TICKET into its own environment, is treated as part of that run.
+# - A pid is checked and then signalled a few milliseconds later; a reuse of that pid in between would need
+#   the pid counter to wrap and is not guarded. The direct child is signalled by pid without a query when the
+#   query fails.
+# - A call made from inside a run that holds the lock waits for itself until the outer run's time limit.
+# - Under heavy contention taking a ticket may be retried; after 100 attempts the call exits 75.
+#
+# Test hook: VG_HEAVY_ACCOUNT_HOME replaces the account's home directory (the root becomes
+# <it>/Projects/vanguard-packs, chosen by the same code as in production), and VG_HEAVY_POLL_SEC,
+# VG_HEAVY_TRACK_SEC, VG_HEAVY_LEFTOVER_SEC and VG_HEAVY_TERM_GRACE_SEC shorten the waits, only together with
+# VG_HEAVY_SELFTEST=1 (tools/_selftest/heavy-lock.selftest.sh). One without the other is refused, and so is
+# VG_HEAVY_LOCK_ROOT outside a test.
 set -u
+
+# Signals at their defaults: a non-interactive shell cannot trap a signal that was ignored when it started.
+if [ "${VG_HEAVY_REEXEC:-}" != "$$" ]; then
+  VG_HEAVY_REEXEC="$$"
+  export VG_HEAVY_REEXEC
+  exec /usr/bin/perl -e '$SIG{$_} = "DEFAULT" for qw(INT TERM HUP); exec { "/bin/sh" } "sh", @ARGV; exit 126' -- "$0" "$@"
+fi
+unset VG_HEAVY_REEXEC
 
 if [ "$#" -lt 2 ]; then
   echo "usage: with-heavy-lock.sh <label> <command> [args...]" >&2
   exit 64
 fi
+label="$1"
+shift
 
-# The test hook is all or nothing, and is checked before anything else is looked up.
+is_num() { case "$1" in '' | *[!0-9]*) return 1 ;; *) return 0 ;; esac; }
+
 selftest="${VG_HEAVY_SELFTEST:-}"
-if [ -n "${VG_HEAVY_LOCK_ROOT:-}" ] || [ -n "$selftest" ]; then
-  if [ "$selftest" != 1 ] || [ -z "${VG_HEAVY_LOCK_ROOT:-}" ]; then
-    echo "[heavy-lock] VG_HEAVY_LOCK_ROOT and VG_HEAVY_SELFTEST=1 are a test hook and go together: refusing to run" >&2
+fake_home="${VG_HEAVY_ACCOUNT_HOME:-}"
+if [ -n "$selftest" ] || [ -n "$fake_home" ]; then
+  if [ "$selftest" != 1 ] || [ -z "$fake_home" ]; then
+    echo "[heavy-lock] VG_HEAVY_ACCOUNT_HOME and VG_HEAVY_SELFTEST=1 are a test hook and go together: refusing to run" >&2
     exit 64
   fi
-  case "$VG_HEAVY_LOCK_ROOT" in
+  case "$fake_home" in
     /*) ;;
-    *) echo "[heavy-lock] VG_HEAVY_LOCK_ROOT must be absolute" >&2; exit 64 ;;
+    *) echo "[heavy-lock] VG_HEAVY_ACCOUNT_HOME must be absolute" >&2; exit 64 ;;
   esac
-fi
-
-# The machine-wide location: the account's home directory as the account database records it.
-user_name="$(id -un 2>/dev/null)"
-case "$user_name" in
-  '' | *[!A-Za-z0-9._-]*)
-    echo "[heavy-lock] cannot determine the user name ('$user_name'): refusing to run" >&2
-    exit 70
-    ;;
-esac
-user_home="$(eval "printf '%s' ~$user_name")"
-case "$user_home" in
-  /*) ;;
-  *)
-    echo "[heavy-lock] cannot determine the home directory of $user_name: refusing to run" >&2
-    exit 70
-    ;;
-esac
-FIXED_ROOT="$user_home/Projects/vanguard-packs"
-
-if [ "$selftest" = 1 ]; then
-  if [ "${VG_HEAVY_LOCK_ROOT%/}" = "$FIXED_ROOT" ]; then
-    echo "[heavy-lock] VG_HEAVY_LOCK_ROOT is the real lock root: refusing a test run there" >&2
-    exit 64
-  fi
-  ROOT="${VG_HEAVY_LOCK_ROOT%/}"
+  user_home="${fake_home%/}"
   poll="${VG_HEAVY_POLL_SEC:-5}"
   track_every="${VG_HEAVY_TRACK_SEC:-5}"
   leftover_sec="${VG_HEAVY_LEFTOVER_SEC:-10}"
   term_grace="${VG_HEAVY_TERM_GRACE_SEC:-20}"
 else
-  ROOT="$FIXED_ROOT"
+  if [ -n "${VG_HEAVY_LOCK_ROOT:-}" ]; then
+    echo "[heavy-lock] VG_HEAVY_LOCK_ROOT is not supported: the machine has one lock; refusing to run" >&2
+    exit 64
+  fi
+  user_name="$(id -un 2>/dev/null)"
+  case "$user_name" in
+    '' | *[!A-Za-z0-9._-]*)
+      echo "[heavy-lock] cannot determine the user name ('$user_name'): refusing to run" >&2
+      exit 70
+      ;;
+  esac
+  user_home="$(eval "printf '%s' ~$user_name")"
+  case "$user_home" in
+    /*) ;;
+    *) echo "[heavy-lock] cannot determine the home directory of $user_name: refusing to run" >&2; exit 70 ;;
+  esac
   poll=5
   track_every=5
   leftover_sec=10
   term_grace=20
-  if [ -n "${VG_PACKS:-}" ] && [ "${VG_PACKS%/}" != "$ROOT" ]; then
-    echo "[heavy-lock] VG_PACKS=$VG_PACKS is ignored here: the machine has one lock, in $ROOT" >&2
-  fi
 fi
+max_sec="${VG_HEAVY_MAX_SEC:-7200}"
+min_batt="${VG_HEAVY_MIN_BATT:-15}"
+for v in "$poll" "$track_every" "$term_grace" "$max_sec"; do
+  if ! is_num "$v" || [ "$v" -eq 0 ]; then
+    echo "[heavy-lock] a time setting is not a positive whole number ('$v'): refusing to run" >&2
+    exit 64
+  fi
+done
+for v in "$leftover_sec" "$min_batt"; do
+  if ! is_num "$v"; then
+    echo "[heavy-lock] a setting is not a whole number ('$v'): refusing to run" >&2
+    exit 64
+  fi
+done
 
-LOCK="$ROOT/.heavy-lock"
-RECOVER="$ROOT/.heavy-recover"
-QUEUE="$ROOT/.heavy-queue"
+ROOT="$user_home/Projects/vanguard-packs"
+if [ "$selftest" != 1 ] && [ -n "${VG_PACKS:-}" ] && [ "${VG_PACKS%/}" != "$ROOT" ]; then
+  echo "[heavy-lock] VG_PACKS=$VG_PACKS is ignored here: the machine has one lock, in $ROOT" >&2
+fi
+Q="$ROOT/.heavy-q"
+OLD_LOCK="$ROOT/.heavy-lock"
+OLD_QUEUE="$ROOT/.heavy-queue"
 LOG="$ROOT/heavy-log.tsv"
-label="$1"
-shift
 
-mkdir -p "$ROOT" "$QUEUE"
+if ! mkdir -p "$Q"; then
+  echo "[heavy-lock] cannot create the queue $Q: refusing to run" >&2
+  exit 74
+fi
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/heavy-lock.XXXXXX")" && : > "$WORK/ctl" || {
+  echo "[heavy-lock] cannot create a private work folder: refusing to run" >&2
+  exit 74
+}
 
 # ---------------------------------------------------------------------------------------------------
-# Process queries. PS_OK=1 only when `ps` succeeded and listed the querying process itself; anything else
-# is an unknown answer, never an empty machine.
+# Process queries. PS_OK=1 only when `ps` succeeded and listed this process itself.
 PS_TABLE=""
 PS_OK=0
 ps_refresh() {
-  PS_TABLE="$(LC_ALL=C ps -axo pid=,ppid=,pgid=,stat=,lstart= 2>/dev/null)"
-  if [ $? -eq 0 ] && printf '%s\n' "$PS_TABLE" | awk -v me="$$" '$1 == me { f = 1 } END { exit !f }'; then
-    PS_OK=1
-  else
-    PS_OK=0
-  fi
+  PS_OK=0
+  PS_TABLE="$(TZ=UTC0 LC_ALL=C ps -axo pid=,ppid=,pgid=,stat=,lstart= 2>/dev/null)" || return
+  if printf '%s\n' "$PS_TABLE" | awk -v me="$$" '$1 == me { f = 1 } END { exit !f }'; then PS_OK=1; fi
 }
-# Start time of a pid in the C locale, from the last table ("" when absent).
-start_c_in_table() {
+start_in_table() {
   printf '%s\n' "$PS_TABLE" | awk -v p="$1" '$1 == p { print $5 " " $6 " " $7 " " $8 " " $9; exit }'
 }
-# 0 alive, 1 dead, 2 unknown. $1 pid, $2 start in the C locale ("" if not recorded), $3 start as an older
-# version recorded it (the locale of whoever wrote it).
+# 0 alive, 1 dead, 2 unknown. $1 pid, $2 start ("" when it could not be recorded: alive while the pid
+# exists).
 owner_state() {
-  if [ -z "$1" ]; then return 1; fi
+  if ! is_num "$1"; then return 2; fi
   if [ "$PS_OK" -ne 1 ]; then return 2; fi
-  row="$(printf '%s\n' "$PS_TABLE" | awk -v p="$1" '$1 == p { print $4 "\t" $5 " " $6 " " $7 " " $8 " " $9; exit }')"
+  row="$(printf '%s\n' "$PS_TABLE" | awk -v p="$1" '$1 == p { print $4 "\t" $5 " " $6 " " $7 " " $8 " " $9; exit }')" || return 2
   if [ -z "$row" ]; then return 1; fi
   case "$row" in Z*) return 1 ;; esac
-  now_start="${row#*	}"
-  if [ -n "$2" ]; then
-    [ "$2" = "$now_start" ] && return 0
-    return 1
-  fi
-  if [ -n "${3:-}" ]; then
-    [ "$3" = "$now_start" ] && return 0
-    # A legacy record in the C rendering that differs is a reused pid; any other rendering cannot be
-    # compared, and the pid exists: alive.
-    if printf '%s\n' "$3" | grep -Eq '^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]+ [0-9:]+ [0-9]+$'; then
-      return 1
-    fi
-  fi
-  return 0
+  if [ -z "$2" ] || [ "$2" = "${row#*	}" ]; then return 0; fi
+  return 1
 }
 
-# The processes of the run whose lock is in $1, as "pid<TAB>start" lines in SURV. 0 when the answer is
-# known (SURV may be empty), 2 when a query failed.
+# The processes that positively belong to the run in folder $1 with id $2, as "pid<TAB>start" lines in
+# SURV. 0 when the answer is known (SURV may be empty), 2 when any query or filter failed.
 CLOSURE_AWK='
 { p = $1; pp[p] = $2; pg[p] = $3; st[p] = $4; ls[p] = $5 " " $6 " " $7 " " $8 " " $9; ord[++n] = p }
 END {
   cmd = ENVIRON["HL_CMD"]; cs = ENVIRON["HL_CMDSTART"]; self = ENVIRON["HL_SELF"]
-  if (cmd != "") {
-    leader_ok = !(cmd in ls) || cs == "" || ls[cmd] == cs
-    if ((cmd in ls) && (cs == "" || ls[cmd] == cs)) m[cmd] = 1
-    if (leader_ok) for (i = 1; i <= n; i++) if (pg[ord[i]] == cmd) m[ord[i]] = 1
+  if (cmd != "" && cs != "" && (cmd in ls) && ls[cmd] == cs) {
+    m[cmd] = 1
+    for (i = 1; i <= n; i++) if (pg[ord[i]] == cmd) m[ord[i]] = 1
   }
   k = split(ENVIRON["HL_SEEDS"], s, /[ \t\n]+/)
   for (i = 1; i <= k; i++) if (s[i] != "" && (s[i] in ls)) m[s[i]] = 1
@@ -186,150 +218,222 @@ END {
   delete m[0]; delete m[1]
   do {
     ch = 0
-    for (i = 1; i <= n; i++) { q = ord[i]; if (!(q in m) && (pp[q] in m) && q != 1) { m[q] = 1; ch = 1 } }
+    for (i = 1; i <= n; i++) { q = ord[i]; if (!(q in m) && q > 1 && (pp[q] in m)) { m[q] = 1; ch = 1 } }
   } while (ch)
   for (i = 1; i <= n; i++) { q = ord[i]; if ((q in m) && q != self && st[q] !~ /^Z/) print q "\t" ls[q] }
 }'
+# Pids whose environment (not arguments) holds the token; the last line is OK when both listings were whole.
+ENV_AWK='
+BEGIN { tok = " " ENVIRON["HL_TOKEN"] " "; self = ENVIRON["HL_SELF"] }
+$0 == "@ARGS@" { sec = 1; next }
+$0 == "@ENV@" { sec = 2; next }
+{
+  line = $0; sub(/^ +/, "", line); pid = line; sub(/ .*$/, "", pid)
+  if (pid !~ /^[0-9]+$/) next
+  rest = (length(line) > length(pid)) ? substr(line, length(pid) + 2) : ""
+  if (sec == 1) { a[pid] = rest; if (pid == self) okA = 1; next }
+  if (pid == self) okE = 1
+  if ((pid in a) && substr(rest, 1, length(a[pid])) == a[pid]) {
+    env = " " substr(rest, length(a[pid]) + 1) " "
+    if (index(env, tok) > 0) print pid
+  }
+}
+END { if (okA && okE) print "OK" }'
+# Pids with descriptor 9 on the lease; OK when the control (this process, descriptor 8) was seen.
+LSOF_AWK='
+/^p/ { p = substr($0, 2); next }
+/^f/ { fd = substr($0, 2); next }
+/^n/ {
+  name = substr($0, 2)
+  if (p == ENVIRON["HL_SELF"] && fd == "8" && substr(name, length(name) - length(ENVIRON["HL_CTL"]) + 1) == ENVIRON["HL_CTL"]) ok = 1
+  else if (fd == "9" && substr(name, length(name) - length(ENVIRON["HL_LEASE"]) + 1) == ENVIRON["HL_LEASE"]) print p
+}
+END { if (ok) print "OK" }'
 SURV=""
 find_survivors() {
-  d="$1"
-  s_ticket="$(cat "$d/ticket" 2>/dev/null)"
-  s_cmd="$(cat "$d/cmd" 2>/dev/null)"
-  s_cmdstart="$(cat "$d/cmd-started-c" 2>/dev/null)"
+  fs_dir="$1"
+  fs_id="$2"
   SURV=""
-  ps_refresh
-  if [ "$PS_OK" -ne 1 ]; then return 2; fi
   seeds=""
-  if [ -n "$s_ticket" ]; then
-    env_out="$(ps -axE -ww -o pid=,command= 2>/dev/null | HL_TOKEN="VG_HEAVY_TICKET=$s_ticket" HL_SELF="$$" awk '
-      BEGIN { t = " " ENVIRON["HL_TOKEN"] " " }
-      $1 == ENVIRON["HL_SELF"] { ok = 1 }
-      index($0 " ", t) > 0 { print $1 }
-      END { if (ok) print "OK" }')"
-    case "$env_out" in
-      OK | *"
-OK") ;;
-      *) return 2 ;;
-    esac
-    seeds="$(printf '%s\n' "$env_out" | grep -v '^OK$')"
+  fs_args="$(ps -axww -o pid=,command= 2>/dev/null)" || return 2
+  fs_argsenv="$(ps -axwwE -o pid=,command= 2>/dev/null)" || return 2
+  fs_env="$(printf '@ARGS@\n%s\n@ENV@\n%s\n' "$fs_args" "$fs_argsenv" | HL_TOKEN="VG_HEAVY_TICKET=$fs_id" HL_SELF="$$" awk "$ENV_AWK")" || return 2
+  case "$fs_env" in OK | *"
+OK") ;; *) return 2 ;; esac
+  seeds="$(printf '%s\n' "$fs_env" | grep -v '^OK$')"
+  if [ -f "$fs_dir/lease" ]; then
+    exec 8<"$WORK/ctl" || return 2
+    # lsof exits 1 when a named file has no matching descriptor, so its status cannot tell a failure from
+    # an unheld lease; the control (this process, descriptor 8 on its own file) must be in the answer.
+    fs_lsof="$(lsof -a -d 8,9 -F pfn -- "$fs_dir/lease" "$WORK/ctl" 2>/dev/null)"
+    exec 8<&-
+    fs_lease="$(printf '%s\n' "$fs_lsof" | HL_SELF="$$" HL_CTL="/$(basename "$WORK")/ctl" HL_LEASE="/$(basename "$fs_dir")/lease" awk "$LSOF_AWK")" || return 2
+    case "$fs_lease" in OK | *"
+OK") ;; *) return 2 ;; esac
+    seeds="$seeds $(printf '%s\n' "$fs_lease" | grep -v '^OK$')"
   fi
-  if [ -f "$d/lease" ]; then
-    lease_out="$(lsof -t -- "$d/lease" 2>/dev/null)"
-    lrc=$?
-    if [ "$lrc" -gt 1 ]; then return 2; fi
-    seeds="$seeds $lease_out"
-  fi
-  # The table is read again: processes the scans above found may have started after the first one.
+  # The table is read after the scans: what they found must still be there, with its start time.
   ps_refresh
   if [ "$PS_OK" -ne 1 ]; then return 2; fi
-  tracked=""
-  if [ -f "$d/tracked" ]; then tracked="$d/tracked"; fi
-  SURV="$(printf '%s\n' "$PS_TABLE" | HL_CMD="$s_cmd" HL_CMDSTART="$s_cmdstart" HL_SEEDS="$seeds" \
-    HL_TRACKED="$tracked" HL_SELF="$$" awk "$CLOSURE_AWK")"
+  fs_tracked=""
+  if [ -f "$fs_dir/tracked" ]; then fs_tracked="$fs_dir/tracked"; fi
+  SURV="$(printf '%s\n' "$PS_TABLE" | HL_CMD="$(cat "$fs_dir/cmd" 2>/dev/null)" \
+    HL_CMDSTART="$(cat "$fs_dir/cmd-start" 2>/dev/null)" HL_SEEDS="$seeds" HL_TRACKED="$fs_tracked" HL_SELF="$$" \
+    awk "$CLOSURE_AWK")" || { SURV=""; return 2; }
   return 0
 }
-surv_count() { if [ -z "$SURV" ]; then echo 0; else printf '%s\n' "$SURV" | wc -l | tr -d ' '; fi; }
 surv_pids() { printf '%s\n' "$SURV" | cut -f1 | tr '\n' ' '; }
 
-# Asks the processes of the run in $1 to stop, then kills them. 0 when none is left, 1 when some still
-# are, 2 when that cannot be known.
+# Stops the processes that belong to the run in $1 (id $2): TERM, then KILL, each round on a fresh proof.
+# 0 when none is left, 1 when some survive KILL, 2 when that cannot be known.
 stop_run() {
-  d="$1"
-  find_survivors "$d" || return 2
+  find_survivors "$1" "$2" || return 2
   if [ -z "$SURV" ]; then return 0; fi
-  s_cmd="$(cat "$d/cmd" 2>/dev/null)"
   # shellcheck disable=SC2046
   kill -TERM $(surv_pids) 2>/dev/null
-  if [ -n "$s_cmd" ]; then kill -TERM -"$s_cmd" 2>/dev/null; fi
-  n=0
-  while [ "$n" -lt "$term_grace" ]; do
+  sr_n=0
+  while [ "$sr_n" -lt "$term_grace" ]; do
     sleep 1
-    n=$((n + 1))
-    find_survivors "$d" || continue
-    if [ -z "$SURV" ]; then return 0; fi
+    sr_n=$((sr_n + 1))
+    if find_survivors "$1" "$2" && [ -z "$SURV" ]; then return 0; fi
   done
-  tries=0
-  while [ "$tries" -lt 5 ]; do
-    if find_survivors "$d"; then
+  sr_n=0
+  while [ "$sr_n" -lt 5 ]; do
+    if find_survivors "$1" "$2"; then
       if [ -z "$SURV" ]; then return 0; fi
       # shellcheck disable=SC2046
       kill -KILL $(surv_pids) 2>/dev/null
-      if [ -n "$s_cmd" ]; then kill -KILL -"$s_cmd" 2>/dev/null; fi
     fi
     sleep 1
-    tries=$((tries + 1))
+    sr_n=$((sr_n + 1))
   done
-  find_survivors "$d" || return 2
+  find_survivors "$1" "$2" || return 2
   [ -z "$SURV" ]
 }
 
-# Records the current descendants of the run (pid and start time) in the lock, so that a waiter can find
-# them after the wrapper is gone.
-track_run() {
-  ps_refresh
-  if [ "$PS_OK" -ne 1 ]; then return; fi
-  tracked=""
-  if [ -f "$LOCK/tracked" ]; then tracked="$LOCK/tracked"; fi
-  printf '%s\n' "$PS_TABLE" | HL_CMD="$cmd" HL_CMDSTART="$cmd_start_c" HL_SEEDS="" HL_TRACKED="$tracked" \
-    HL_SELF="$$" awk "$CLOSURE_AWK" > "$LOCK/tracked.new" 2>/dev/null && mv -f "$LOCK/tracked.new" "$LOCK/tracked"
-}
-
 # ---------------------------------------------------------------------------------------------------
+# The ticket: written whole, then linked into the queue under the next free number.
 ps_refresh
-my_start="$(ps -o lstart= -p "$$" 2>/dev/null | tr -s ' ' | sed 's/^ //; s/ $//')"
-my_start_c="$(start_c_in_table "$$")"
+my_start=""
+if [ "$PS_OK" -eq 1 ]; then my_start="$(start_in_table "$$")"; fi
+tid="$(od -An -N4 -tx4 /dev/urandom 2>/dev/null | tr -d ' \n')"
+case "$tid" in
+  [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+  *) echo "[heavy-lock] cannot read /dev/urandom: refusing to run" >&2; rm -rf "$WORK"; exit 74 ;;
+esac
+since="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+tmp_ticket="$Q/.new-$$-$tid"
+if ! printf '%s\n%s\n%s\n%s\n%s\n' "$$" "$my_start" "$label" "$since" "$tid" > "$tmp_ticket"; then
+  echo "[heavy-lock] cannot write a ticket in $Q: refusing to run" >&2
+  rm -f "$tmp_ticket"; rm -rf "$WORK"
+  exit 74
+fi
+numbers() { printf '%s\n' "$1" | awk 'length($0) == 12 && $0 !~ /[^0-9]/'; }
+ticket_name=""
+tries=0
+while [ -z "$ticket_name" ]; do
+  tries=$((tries + 1))
+  if [ "$tries" -gt 100 ]; then
+    echo "[heavy-lock] could not take a ticket after 100 attempts: refusing to run" >&2
+    rm -f "$tmp_ticket"; rm -rf "$WORK"
+    exit 75
+  fi
+  entries="$(ls -A "$Q")" || { sleep 1; continue; }
+  max="$(numbers "$entries" | sort | tail -1)"
+  n=$(( $(printf '%s' "${max:-0}" | sed 's/^0*//; s/^$/0/') + 1 ))
+  name="$(printf '%012d' "$n")"
+  if ln "$tmp_ticket" "$Q/$name" 2>/dev/null; then
+    entries="$(ls -A "$Q")" || { rm -f "$Q/$name"; continue; }
+    if [ -z "$(numbers "$entries" | awk -v me="$name" '$0 > me')" ]; then
+      ticket_name="$name"
+    else
+      rm -f "$Q/$name"
+    fi
+  fi
+done
+rm -f "$tmp_ticket"
+ticket="$Q/$ticket_name"
+run_id="$ticket_name-$tid"
+RUN="$Q/$run_id.run"
 
-# Ticket name: seconds since the epoch with microseconds, then the zero-padded pid. Names sort by arrival.
-# Lines: pid, start (as older versions write and read it), label, start in the C locale.
-stamp="$(perl -MTime::HiRes=time -e 'printf "%017.6f", time' 2>/dev/null || printf '%010d.000000' "$(date +%s)")"
-ticket_name="$stamp-$(printf '%07d' "$$")"
-ticket="$QUEUE/$ticket_name"
-printf '%s\n%s\n%s\n%s\n' "$$" "$my_start" "$label" "$my_start_c" > "$ticket"
-
-have_lock=0
+have_run=0
 finished=0
+keep=0
+keep_reason=""
+meta_fail=0
 cmd=""
-cmd_start_c=""
 start=""
-status=""
+status=0
 note=""
 why=""
 
-# The one place where a run ends: make sure nothing of it is left, log it, give the ticket back, release
-# the lock if it is ours and nothing of the run is alive.
+# The one place where a call ends: make sure nothing of the run is left, log it, give the ticket back if
+# nothing of the run is alive, otherwise keep it with a note.
 finish() {
   if [ "$finished" -eq 1 ]; then return; fi
   finished=1
   trap '' INT TERM HUP
-  rm -f "$ticket"
-  if [ "$have_lock" -eq 1 ]; then
-    release=1
-    if [ -n "$cmd" ]; then
-      stop_run "$LOCK"
-      rc=$?
-      if [ "$rc" -ne 0 ]; then
-        release=0
-        if [ "$rc" -eq 2 ]; then
-          reason="the process query failed, so it is unknown whether processes of the run are still alive"
-        else
-          reason="processes of the run are still alive after KILL: $(surv_pids)"
-        fi
-        echo "[heavy-lock] '$label': $reason; the lock stays held until a waiter finds the run gone" >&2
-        note="${note:+$note; }lock kept: $reason"
-        echo "$reason" > "$LOCK/kept" 2>/dev/null
+  if [ "$have_run" -eq 1 ]; then
+    if [ "$keep" -eq 0 ] && [ "$meta_fail" -eq 1 ]; then
+      keep=1
+      keep_reason="the run record could not be written completely"
+    fi
+    if [ "$keep" -eq 0 ]; then
+      stop_run "$RUN" "$run_id"
+      case $? in
+        0) ;;
+        2) keep=1; keep_reason="the process query failed, so it is unknown whether processes of the run are alive" ;;
+        *) keep=1; keep_reason="processes of the run survive KILL: $(surv_pids)" ;;
+      esac
+    fi
+    if [ "$keep" -eq 1 ]; then
+      advice="The lock stays held by ticket $ticket ('$label'): $keep_reason. A waiter whose process queries work releases it once nothing of the run is alive. If it stays held, a person checks and stops the run's processes: ps -axwwE -o pid,ppid,pgid,lstart,command | grep 'VG_HEAVY_TICKET=$run_id' (environment), lsof -a -d 9 -- $RUN/lease (descriptor 9), and the pids in $RUN/cmd and $RUN/tracked (compare their start times); then removes $ticket and $RUN."
+      echo "[heavy-lock] $advice" >&2
+      printf '%s\n' "$advice" > "$RUN/kept" 2>/dev/null || echo "[heavy-lock] (the note could not be written to $RUN/kept)" >&2
+      note="${note:+$note; }lock kept: $keep_reason"
+    fi
+    if ! printf '%s\t%s\t%s\t%s\t%s\n' "$label" "$start" "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$status" "$note" >> "$LOG"; then
+      echo "[heavy-lock] the log line could not be written to $LOG" >&2
+      if [ "$status" -eq 0 ]; then status=74; fi
+    fi
+    if [ "$keep" -eq 0 ]; then
+      if ! rm -rf "$RUN" || ! rm -f "$ticket"; then
+        echo "[heavy-lock] the ticket $ticket or its run folder could not be removed; a waiter will recover it" >&2
       fi
     fi
-    if [ -n "$start" ]; then
-      printf '%s\t%s\t%s\t%s\t%s\n' "$label" "$start" "$(date '+%Y-%m-%dT%H:%M:%S%z')" "${status:-unknown}" "$note" >> "$LOG"
-    fi
-    if [ "$release" -eq 1 ] && [ "$(cat "$LOCK/pid" 2>/dev/null)" = "$$" ]; then rm -rf "$LOCK"; fi
+  else
+    rm -f "$ticket"
   fi
+  rm -rf "$WORK"
+}
+# Stops the direct child without a query: it is this shell's own child.
+stop_child() {
+  if [ -z "$cmd" ] || ! kill -0 "$cmd" 2>/dev/null; then return; fi
+  kill -TERM "$cmd" 2>/dev/null
+  sc_n=0
+  while kill -0 "$cmd" 2>/dev/null && [ "$sc_n" -lt "$term_grace" ]; do sleep 1; sc_n=$((sc_n + 1)); done
+  kill -KILL "$cmd" 2>/dev/null
+  sc_n=0
+  while kill -0 "$cmd" 2>/dev/null && [ "$sc_n" -lt 5 ]; do sleep 1; sc_n=$((sc_n + 1)); done
+}
+# Ends the run now: everything that belongs to it is stopped; when that cannot be done on proof, the direct
+# child is stopped and the lock will be kept.
+end_run() {
+  stop_run "$RUN" "$run_id"
+  case $? in
+    0) return ;;
+    2) keep=1; keep_reason="the process query failed while the run was being stopped" ;;
+    *) keep=1; keep_reason="processes of the run survive KILL: $(surv_pids)" ;;
+  esac
+  stop_child
 }
 on_signal() {
   status="$1"
   note="$2"
-  if [ -n "$cmd" ]; then stop_run "$LOCK" >/dev/null 2>&1; fi
-  exit "$1"
+  if [ "$have_run" -eq 1 ]; then end_run; fi
+  finish
+  trap - EXIT
+  exit "$status"
 }
 trap 'finish' EXIT
 trap 'on_signal 130 interrupted' INT
@@ -343,100 +447,112 @@ say_why() {
   fi
 }
 
-# True when no older ticket belongs to a live process. Tickets of dead owners are removed on the way; an
-# owner whose state cannot be known keeps its place.
-my_turn() {
-  for name in $(ls "$QUEUE" 2>/dev/null | sort); do
-    if [ "$name" = "$ticket_name" ]; then return 0; fi
-    file="$QUEUE/$name"
-    opid="$(sed -n 1p "$file" 2>/dev/null)"
-    ostart="$(sed -n 2p "$file" 2>/dev/null)"
-    ostart_c="$(sed -n 4p "$file" 2>/dev/null)"
-    case "$opid" in
-      '' | *[!0-9]*)
-        # A ticket of an older version of this script: the pid is the end of its name.
-        opid="$(printf '%s' "${name##*-}" | sed 's/^0*//')"
-        ostart=""
-        ostart_c=""
-        ;;
-    esac
-    owner_state "$opid" "$ostart_c" "$ostart"
+# 0 when nothing of the previous version is active, 1 when it is (or its lock exists), 2 when unknown.
+LEGACY_WHY=""
+legacy_state() {
+  if [ -e "$OLD_LOCK" ]; then
+    LEGACY_WHY="a lock of the previous version of this script exists ($OLD_LOCK: pid $(cat "$OLD_LOCK/pid" 2>/dev/null), '$(cat "$OLD_LOCK/label" 2>/dev/null)', since $(cat "$OLD_LOCK/since" 2>/dev/null)). This version never removes it: check that this pid is not running and that nothing its command started is running (ps -axo pid,ppid,pgid,lstart,command), then remove $OLD_LOCK by hand"
+    return 1
+  fi
+  for f in "$OLD_QUEUE"/*; do
+    [ -f "$f" ] || continue
+    opid="$(sed -n 1p "$f" 2>/dev/null)"
+    is_num "$opid" || opid="$(printf '%s' "${f##*-}" | sed 's/^0*//')"
+    owner_state "$opid" ""
     case $? in
-      0) return 1 ;;
-      2) say_why "the process query failed; the ticket of pid $opid ahead keeps its place"; return 1 ;;
+      0) LEGACY_WHY="a caller of the previous version is queued (pid $opid, '$(sed -n 3p "$f" 2>/dev/null)')"; return 1 ;;
+      2) LEGACY_WHY="the process query failed, so it is unknown whether a caller of the previous version (pid $opid) is alive"; return 2 ;;
     esac
-    rm -f "$file"
   done
   return 0
 }
 
-# 0 when the lock exists and its owner is gone (or it has had no owner for more than a minute), 1 when it
-# is held or absent, 2 when the owner's state cannot be known.
-lock_is_stale() {
-  if [ ! -d "$LOCK" ]; then return 1; fi
-  lpid="$(cat "$LOCK/pid" 2>/dev/null || true)"
-  lstart="$(cat "$LOCK/started" 2>/dev/null || true)"
-  lstart_c="$(cat "$LOCK/started-c" 2>/dev/null || true)"
-  if [ -n "$lpid" ]; then
-    owner_state "$lpid" "$lstart_c" "$lstart"
-    case $? in
-      0) return 1 ;;
-      1) return 0 ;;
-      *) return 2 ;;
-    esac
+# Ticket $1 is older than ours. 0 when it is gone or was recovered now, 1 when it holds the lock or its
+# state cannot be proven.
+HEAD_DESC=""
+examine_ticket() {
+  ef="$Q/$1"
+  if ! econtent="$(cat "$ef" 2>/dev/null)"; then
+    if [ -e "$ef" ]; then say_why "ticket $ef cannot be read; a person checks it"; return 1; fi
+    return 0
   fi
-  [ -n "$(find "$LOCK" -maxdepth 0 -mmin +1 2>/dev/null)" ]
+  epid="$(printf '%s\n' "$econtent" | sed -n 1p)"
+  estart="$(printf '%s\n' "$econtent" | sed -n 2p)"
+  elabel="$(printf '%s\n' "$econtent" | sed -n 3p)"
+  esince="$(printf '%s\n' "$econtent" | sed -n 4p)"
+  eid="$(printf '%s\n' "$econtent" | sed -n 5p)"
+  case "$eid" in
+    [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;;
+    *) eid="" ;;
+  esac
+  if ! is_num "$epid" || [ -z "$eid" ]; then
+    say_why "ticket $ef is malformed; a person checks that its owner and run are gone and removes it"
+    return 1
+  fi
+  owner_state "$epid" "$estart"
+  case $? in
+    0) HEAD_DESC="'$elabel' (pid $epid, since $esince)"; return 1 ;;
+    2) say_why "the process query failed, so it is unknown whether pid $epid ('$elabel') is alive; the lock stays held"; return 1 ;;
+  esac
+  erun="$Q/$1-$eid.run"
+  if [ -d "$erun" ]; then
+    find_survivors "$erun" "$1-$eid"
+    case $? in
+      2) say_why "the owner of ticket $1 ('$elabel', pid $epid) is gone, but the process query failed, so it is unknown whether its run is alive; the lock stays held"; return 1 ;;
+    esac
+    if [ -n "$SURV" ]; then
+      echo "[heavy-lock] the owner of ticket $1 ('$elabel', pid $epid) is gone and processes of its run are alive ($(surv_pids)): stopping them" >&2
+      stop_run "$erun" "$1-$eid"
+      case $? in
+        0) ;;
+        2) say_why "the process query failed while stopping the run of '$elabel'; the lock stays held"; return 1 ;;
+        *) say_why "processes of the run of '$elabel' survive KILL ($(surv_pids)); the lock stays held; a person checks them"; return 1 ;;
+      esac
+    fi
+  fi
+  # Claim the ticket under a unique name, then make sure it is the one judged above.
+  eclaim="$Q/.gone-$1-$$-$tid"
+  if ! mv "$ef" "$eclaim" 2>/dev/null; then
+    if [ -e "$ef" ]; then return 1; fi
+    return 0
+  fi
+  if [ "$(sed -n 1p "$eclaim" 2>/dev/null)" = "$epid" ] && [ "$(sed -n 5p "$eclaim" 2>/dev/null)" = "$eid" ]; then
+    rm -rf "$erun"
+    rm -f "$eclaim"
+    echo "[heavy-lock] removed ticket $1 of '$elabel' (pid $epid): its owner is gone and nothing of its run is alive" >&2
+    return 0
+  fi
+  # Another ticket under this number can only be one being taken by a caller that has not yet seen ours
+  # (higher) and will take another: it is dropped, nothing of its run exists.
+  rm -f "$eclaim"
+  return 0
 }
 
-# One waiter at a time may remove a stale lock, and only after looking again while it holds the
-# recovery mutex: otherwise a second waiter would remove the lock the first one has just taken. The run
-# of the dead owner is stopped first; the lock goes only when none of its processes is alive.
-recover_stale_lock() {
-  lock_is_stale
-  case $? in
-    1) return ;;
-    2) say_why "the process query failed, so it is unknown whether the owner of the lock (pid $(cat "$LOCK/pid" 2>/dev/null)) is alive; the lock stays held"; return ;;
-  esac
-  if mkdir "$RECOVER" 2>/dev/null; then
-    ps_refresh
-    lock_is_stale
-    if [ $? -eq 0 ]; then
-      olabel="$(cat "$LOCK/label" 2>/dev/null)"
-      opid="$(cat "$LOCK/pid" 2>/dev/null)"
-      if [ ! -f "$LOCK/ticket" ]; then
-        echo "[heavy-lock] removing the stale lock of pid $opid ($olabel), written by an older version: its command cannot be checked" >&2
-        rm -rf "$LOCK"
-      else
-        find_survivors "$LOCK"
-        rc=$?
-        if [ "$rc" -eq 2 ]; then
-          say_why "the owner of the lock (pid $opid, '$olabel') is gone, but the process query failed, so it is unknown whether its run is still alive; the lock stays held"
-        elif [ -n "$SURV" ]; then
-          echo "[heavy-lock] the owner of the lock (pid $opid, '$olabel') is gone and $(surv_count) process(es) of its run are alive ($(surv_pids)): stopping them" >&2
-          stop_run "$LOCK"
-          rc=$?
-          if [ "$rc" -eq 0 ]; then
-            echo "[heavy-lock] removing the stale lock of pid $opid ($olabel); its run is gone" >&2
-            rm -rf "$LOCK"
-          elif [ "$rc" -eq 2 ]; then
-            say_why "the process query failed while stopping the run of '$olabel'; the lock stays held"
-          else
-            say_why "processes of the run of '$olabel' survive KILL ($(surv_pids)); the lock stays held"
-          fi
-        else
-          echo "[heavy-lock] removing the stale lock of pid $opid ($olabel); nothing of its run is alive" >&2
-          rm -rf "$LOCK"
-        fi
-      fi
-    fi
-    rmdir "$RECOVER" 2>/dev/null
-  elif [ -n "$(find "$RECOVER" -maxdepth 0 -mmin +2 2>/dev/null)" ]; then
-    rmdir "$RECOVER" 2>/dev/null
+# 0 when this ticket holds the lock.
+my_turn() {
+  if [ ! -f "$ticket" ] || [ "$(sed -n 1p "$ticket" 2>/dev/null)" != "$$" ]; then
+    echo "[heavy-lock] '$label': this call's ticket $ticket was removed by someone else; stopping without running" >&2
+    status=75
+    finish
+    trap - EXIT
+    exit 75
   fi
+  HEAD_DESC=""
+  legacy_state
+  case $? in
+    1) say_why "$LEGACY_WHY"; return 1 ;;
+    2) say_why "$LEGACY_WHY"; return 1 ;;
+  esac
+  if ! mt_entries="$(ls -A "$Q")"; then say_why "the queue $Q cannot be read"; return 1; fi
+  for mt_name in $(numbers "$mt_entries" | sort); do
+    if [ "$mt_name" = "$ticket_name" ]; then say_why ""; return 0; fi
+    examine_ticket "$mt_name" || return 1
+  done
+  say_why ""
+  return 0
 }
 
 # False while the machine runs on battery below the minimum charge. Any other state, or no reading, is fine.
-min_batt="${VG_HEAVY_MIN_BATT:-15}"
 power_ok() {
   batt="$(pmset -g batt 2>/dev/null)" || return 0
   case "$batt" in *"Battery Power"*) ;; *) return 0 ;; esac
@@ -450,53 +566,70 @@ next_note=0
 next_batt=0
 while :; do
   ps_refresh
-  if my_turn && ! power_ok; then
+  if my_turn; then
+    if power_ok; then break; fi
     if [ "$waited" -ge "$next_batt" ]; then
       echo "[heavy-lock] '$label' does not start: on battery below $min_batt %; waiting for mains power" >&2
       next_batt=$((waited + 600))
     fi
-  elif my_turn && mkdir "$LOCK" 2>/dev/null; then
-    echo "$$" > "$LOCK/pid"
-    echo "$my_start" > "$LOCK/started"
-    echo "$my_start_c" > "$LOCK/started-c"
-    echo "$label" > "$LOCK/label"
-    echo "$ticket_name" > "$LOCK/ticket"
-    : > "$LOCK/lease"
-    start="$(date '+%Y-%m-%dT%H:%M:%S%z')"
-    echo "$start" > "$LOCK/since"
-    have_lock=1
-    break
-  fi
-  recover_stale_lock
-  if [ "$waited" -ge "$next_note" ]; then
-    ahead="$(ls "$QUEUE" 2>/dev/null | sort | awk -v me="$ticket_name" '$0 < me' | wc -l | tr -d ' ')"
-    echo "[heavy-lock] '$label' waits for '$(cat "$LOCK/label" 2>/dev/null)' (pid $(cat "$LOCK/pid" 2>/dev/null), since $(cat "$LOCK/since" 2>/dev/null)); $ahead ahead in the queue${why:+; $why}" >&2
+  elif [ "$waited" -ge "$next_note" ]; then
+    ahead="$(numbers "$(ls -A "$Q" 2>/dev/null)" | awk -v me="$ticket_name" '$0 < me' | wc -l | tr -d ' ')"
+    echo "[heavy-lock] '$label' waits${HEAD_DESC:+ for $HEAD_DESC}; $ahead ahead in the queue${why:+; $why}" >&2
     next_note=$((waited + 120))
   fi
   sleep "$poll"
   waited=$((waited + poll))
 done
-rm -f "$ticket"
 
-max_sec="${VG_HEAVY_MAX_SEC:-7200}"
+# The run: its folder and lease first, then the command with the run id in its environment and the lease
+# on descriptor 9.
+if ! mkdir "$RUN" || ! : > "$RUN/lease"; then
+  echo "[heavy-lock] cannot create the run folder $RUN: stopping without running" >&2
+  status=74
+  finish
+  trap - EXIT
+  exit 74
+fi
+if ! exec 9<"$RUN/lease"; then
+  echo "[heavy-lock] cannot open the lease $RUN/lease: stopping without running" >&2
+  status=74; finish; trap - EXIT; exit 74
+fi
+chmod 000 "$RUN/lease" || meta_fail=1
+start="$(date '+%Y-%m-%dT%H:%M:%S%z')"
 began="$(date +%s)"
-# The command runs in its own process group, with the run's ticket in its environment and the lease
-# open on fd 9; everything it starts inherits both unless it takes pains to drop them.
+have_run=1
 set -m
-VG_HEAVY_TICKET="$ticket_name" "$@" 9<"$LOCK/lease" &
+VG_HEAVY_TICKET="$run_id" "$@" &
 cmd=$!
 set +m
-echo "$cmd" > "$LOCK/cmd"
+exec 9<&-
+echo "$cmd" > "$RUN/cmd" || meta_fail=1
 ps_refresh
-cmd_start_c="$(start_c_in_table "$cmd")"
-echo "$cmd_start_c" > "$LOCK/cmd-started-c"
+cmd_start=""
+if [ "$PS_OK" -eq 1 ]; then cmd_start="$(start_in_table "$cmd")"; fi
+printf '%s\n' "$cmd_start" > "$RUN/cmd-start" || meta_fail=1
+
+# Records the run's descendants (pid and start time), so that they can be proven after the wrapper is gone.
+track_run() {
+  ps_refresh
+  if [ "$PS_OK" -ne 1 ]; then return; fi
+  tr_tracked=""
+  if [ -f "$RUN/tracked" ]; then tr_tracked="$RUN/tracked"; fi
+  if printf '%s\n' "$PS_TABLE" | HL_CMD="$cmd" HL_CMDSTART="$cmd_start" HL_SEEDS="" HL_TRACKED="$tr_tracked" \
+    HL_SELF="$$" awk "$CLOSURE_AWK" > "$RUN/tracked.new" && mv -f "$RUN/tracked.new" "$RUN/tracked"; then
+    :
+  else
+    meta_fail=1
+  fi
+}
+
 last_track=0
 while kill -0 "$cmd" 2>/dev/null; do
   now="$(date +%s)"
   if [ $((now - began)) -ge "$max_sec" ]; then
     echo "[heavy-lock] '$label' held the lock for more than $max_sec s: stopping it" >&2
     note="stopped at the time limit of $max_sec s"
-    stop_run "$LOCK"
+    end_run
     break
   fi
   if [ $((now - last_track)) -ge "$track_every" ]; then
@@ -505,24 +638,31 @@ while kill -0 "$cmd" 2>/dev/null; do
   fi
   sleep 1
 done
-track_run
-wait "$cmd" 2>/dev/null
-status=$?
-if [ -n "$note" ]; then status=124; fi
+if kill -0 "$cmd" 2>/dev/null; then
+  status=124
+else
+  if [ -z "$note" ]; then track_run; fi
+  wait "$cmd" 2>/dev/null
+  status=$?
+  if [ -n "$note" ]; then status=124; fi
+fi
 
-# What the command left running, in its group or elsewhere: ten seconds to finish, then it is stopped.
-find_survivors "$LOCK"
-if [ -n "$SURV" ]; then
-  n=0
-  while [ "$n" -lt "$leftover_sec" ]; do
-    sleep 1
-    n=$((n + 1))
-    if find_survivors "$LOCK" && [ -z "$SURV" ]; then break; fi
-  done
-  if [ -n "$SURV" ]; then
-    echo "[heavy-lock] '$label' left processes running ($(surv_pids)): stopping them before the lock is released" >&2
-    if [ -z "$note" ]; then note="left processes running, stopped"; fi
+# What the command left running: ten seconds to finish, then it is stopped (finish).
+if [ -z "$note" ] && [ "$keep" -eq 0 ]; then
+  if find_survivors "$RUN" "$run_id" && [ -n "$SURV" ]; then
+    lo_n=0
+    while [ "$lo_n" -lt "$leftover_sec" ]; do
+      sleep 1
+      lo_n=$((lo_n + 1))
+      if find_survivors "$RUN" "$run_id" && [ -z "$SURV" ]; then break; fi
+    done
+    if [ -n "$SURV" ]; then
+      echo "[heavy-lock] '$label' left processes running ($(surv_pids)): stopping them before the lock is released" >&2
+      note="left processes running, stopped"
+    fi
   fi
 fi
 
+finish
+trap - EXIT
 exit "$status"
