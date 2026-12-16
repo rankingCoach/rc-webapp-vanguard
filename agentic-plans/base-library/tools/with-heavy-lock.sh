@@ -24,6 +24,10 @@
 #   tool that must leave a server running starts it in its own session.
 # - An owner is a pid together with the time that process started, so a reused pid is not mistaken for a
 #   live owner; a stale lock is removed by one waiter at a time, after looking again (same review).
+# - No new run on a nearly empty battery (2026-12-16): while the machine is on battery below
+#   VG_HEAVY_MIN_BATT percent (default 15) a waiter keeps its place in the queue and does not start. A run
+#   cut off by the machine going down is lost work, and one frozen by sleep is stopped by the time limit
+#   when the machine wakes. Runs already started are not touched.
 set -u
 
 if [ "$#" -lt 2 ]; then
@@ -146,9 +150,23 @@ recover_stale_lock() {
   fi
 }
 
+# False while the machine runs on battery below the minimum charge. Any other state, or no reading, is fine.
+min_batt="${VG_HEAVY_MIN_BATT:-15}"
+power_ok() {
+  batt="$(pmset -g batt 2>/dev/null)" || return 0
+  case "$batt" in *"Battery Power"*) ;; *) return 0 ;; esac
+  pct="$(printf '%s\n' "$batt" | sed -n 's/.*[^0-9]\([0-9][0-9]*\)%;.*/\1/p' | head -1)"
+  case "$pct" in '' | *[!0-9]*) return 0 ;; esac
+  [ "$pct" -ge "$min_batt" ]
+}
+
 waited=0
 while :; do
-  if my_turn && mkdir "$LOCK" 2>/dev/null; then
+  if my_turn && ! power_ok; then
+    if [ $((waited % 600)) -eq 0 ]; then
+      echo "[heavy-lock] '$label' does not start: on battery below $min_batt %; waiting for mains power" >&2
+    fi
+  elif my_turn && mkdir "$LOCK" 2>/dev/null; then
     echo "$$" > "$LOCK/pid"
     echo "$my_start" > "$LOCK/started"
     echo "$label" > "$LOCK/label"
