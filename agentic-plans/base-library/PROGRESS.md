@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 16:17 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 16:24 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -55,7 +55,9 @@ run again, the reproductions run on a copy of the committed code and on the repa
   logical files, B1 to B5 identical by complete normalised digest), `dup-check --check` exit 0, `entry-closure-check
   --check` exit 0, each with B6 to B9 (E5, E6, E7, E7s) red on both sides. These R0 builds were made before the
   side scripts' repair; side R0 is still taken again in full through `side.sh`.
-- **Heavy-run lock (L2).** `tools/with-heavy-lock.next.sh` replaces `with-heavy-lock.sh` by a rename **only when no
+- **Heavy-run lock (L2).** **On hold since review part 2d-a (findings 1 to 3): do not swap until L2's second repair
+  is committed, and then only when no lane is running at all.** As planned before the review:
+  `tools/with-heavy-lock.next.sh` replaces `with-heavy-lock.sh` by a rename **only when no
   run holds or waits for the lock and no wrapper is running**, and before R0 is taken again (`side.sh` hashes the
   script into its harness record): `[ ! -e $P/.heavy-lock ] && [ -z "$(ls -A $P/.heavy-queue)" ] && ! pgrep -f
   'with-heavy-lock\.sh'`, then `mv -f with-heavy-lock.next.sh with-heavy-lock.sh`, the self-test on the new file,
@@ -73,13 +75,29 @@ run again, the reproductions run on a copy of the committed code and on the repa
 - F3's scripts detect PhpStorm by the executable path (`ps -axo comm=`) because `pgrep -fil phpstorm` also matched
   a process that only named PhpStorm in its arguments and blocked a run. Both stop for a real PhpStorm.
 
-**The closure review runs in two halves**, so the first does not wait for the lanes still working. Part 2d-a
-(Codex `gpt-6.3-astra`, read-only, started at 15:59): the committed repairs of the test gate (F6), the perf harness
-(F8), the build tools on both sides (F3, never reviewed before) and the heavy-run lock (L2); report to
-`~/Projects/vanguard-packs/reviews/m0-part2d-a-codex.md`. It classifies each open point as possible in an honest
-run (blocks the gates) or needing hand-edited evidence (goes under "Known limits" in the tool). Part 2d-b follows
-when D2, F11, E4, F7 and F9 are committed: the pixel tool and probe, the side scripts, the capture side, the Dineful
-sweep setup.
+**The closure review runs in two halves.** Part 2d-a (Codex, read-only, 15:59 to 16:17) covered the committed
+repairs of the test gate, the perf harness, the build tools of both sides and the heavy-run lock: **27 findings, 10
+blockers; 25 of them possible in an honest run; of 26 earlier findings 6 closed, 20 partly closed** (Reviews, first
+entry). No tool in its scope may give M0 evidence yet, and **the lock swap is on hold**: the repaired script can
+stop a process that does not belong to the run. Second repair round, started at 16:24, one lane per tool, each with a
+disposition per finding written by the orchestrator (repair, cheap part only, or known limit):
+
+| Lane | Files | Findings of part 2d-a |
+|---|---|---|
+| L2 (Vanguard) | `tools/with-heavy-lock.next.sh`, `_selftest/heavy-lock.selftest.sh` | 2 and 3 in full (signal only on positive proof of ownership; start identity independent of time zone; generation-checked recovery), 11 cheap parts, 25; 1 is a known limit; the swap procedure for a drained machine |
+| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 4, 5 (versions), 6, 12, 13 (limit text), 14 (measure on the real reports first), the child left behind on a signal |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 15, 16 (cheap parts), 17 (limit text and one cross-check), 27 (perf part); no live round while on battery |
+| F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) |
+| F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) |
+
+**How this loop ends** (the default of `review-2c-cat-de-departe`, made precise because the loop does not converge
+by itself: part 2c found 38 points, part 2d-a 27 in half the scope). This is the last repair round for these tools.
+After it comes a narrow check of exactly the points above (closed or not, and whether the changed lines open a new
+fail-open path), not another open audit. What it or a later review finds beyond that is repaired only when it gives
+a wrong verdict through `side.sh` and `compare-sides.mjs` as they are really called, or loses work or evidence;
+everything else is written under "Known limits" in the tool. Part 2d-b (pixel tool and probe, side scripts with the
+pixel step, capture side, Dineful sweep setup) follows the same rule when lanes D2, F11, F7, F9 and E4's last task
+are committed. The owner may change this rule; it is in the list kept for the inbox below.
 
 What F6's repair means for everything measured before it: `--gate` needs `--mode parity|regression` (M0 parity,
 M1 to M4 regression); run manifests are schema `/2`, records `/3`, verdicts `/2`. Every earlier manifest and record
@@ -92,6 +110,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 | Kept for the inbox | Kind | Text |
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
+| `review-2d-nu-converge` | decizie, not blocking (the default above is followed) | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
 | `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
@@ -318,6 +337,34 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
+
+### 2026-12-16, M0 closure review, part 2d-a (test gate, perf, build tools, heavy-run lock), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-part2d-a-codex.md`. Scope: the commits of lanes F6 (rc-webapp `1349b910afb`,
+`9a7f3748625`), F8 (`98b68d16`, `4f5b6981`, `f266a42b`), F3 (Vanguard `21a1cb95`, `d06873dc`; rc-webapp
+`08d0bc9d84b`, `89bba31f098`, `b82d211c474`; never reviewed before) and L2 (`8e4947ab`, `842209f4`). Not in scope:
+the pixel tool and probe, `side.sh`, `compare-sides.mjs`, the capture side, Dineful. **27 findings: 10 blockers, 16
+major, 1 minor; 25 classed as possible in an honest run, 2 as needing hand-edited evidence. Of 26 earlier findings 6
+are closed (2c.34 tests; 2c.9, 2c.35, 2c.29, 2c.30 perf; 1.30), 20 partly closed, none open.** The reviewer counts
+faults, machine sleep, a changed checkout and two agents at once as an honest run.
+
+The blockers: (1) a detached child that shows no environment, holds no descriptor of the run and lost its parent
+between two looks survives into the next heavy run; (2) the repaired lock stops any process that has the lease file
+open or names the ticket in its command line, and signals a numeric group whose leader no longer matches; (3) a
+holder started under another time zone is declared dead and its command stopped, and a suspended recoverer can
+remove its successor's lock; (4) a title filter or a tracked test file changed on both sides still passes parity;
+(5) the runner and the installed code can change without voiding a run; (6) unhandled errors that differ after 300
+characters, and failures with a blank message, earn an exemption; (7) the build normalisation replaces every Rollup
+hash by one token, so a changed import target between two chunks of the same name gives equal digests; (8) an
+attribution unresolved on both sides passes the duplicate check and a second inlined version of a package
+disappears; (9) an entry invariant violated on both sides passes, and a module that only reads the registry
+satisfies registration; (10) a failure of the harness itself (script shell refusal, a missing tool) is recorded as
+a failed build and can match on both sides. Verdict per tool: no tool in scope may give M0 evidence yet, except
+the numerical comparison of `perf/core.mjs` and the collector `vite.stats.config.ts`.
+
+Each claim is reproduced by the repairing lane on the committed code before anything changes; a claim that does not
+reproduce is reported as such and changes nothing. Dispositions and the rule that ends the loop: "Where the work
+stands".
 
 ### 2026-12-16, M0 review of the harness, part 2c (the repairs of parts 2a and 2b), by Codex (gpt-6.3-astra), read-only
 
