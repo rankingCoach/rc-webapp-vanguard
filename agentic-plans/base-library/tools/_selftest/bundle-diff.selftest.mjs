@@ -153,6 +153,12 @@ try {
   symlinkSync(ctlCopy, soft);
   r = runTool('bundle-diff.mjs', ['--record', same.builds, '--check', ctlCopy, '--out', soft]);
   t.expect('finding 21: an --out that is a symlink is refused', r.status === 2 && /symbolic link/.test(r.out) && readFileSync(ctlCopy, 'utf8') === before, r.out);
+  // narrow review B1, finding 21: a mistyped --out naming other evidence (another side's inventory), on a call that
+  // then refuses, is not deleted
+  const otherInv = path.join(control.builds, 'builds.json');
+  const invBefore = readFileSync(otherInv, 'utf8');
+  r = runTool('bundle-diff.mjs', ['--record', same.builds, '--check', path.join(root, 'no-such-control.json'), '--out', otherInv]);
+  t.expect('B1 finding 21: an --out naming another side\'s builds.json is refused and that evidence survives', r.status === 2 && /is not an earlier output of bundle-diff\.mjs; nothing was touched/.test(r.out) && readFileSync(otherInv, 'utf8') === invBefore, r.out);
   r = runTool('bundle-diff.mjs', ['--record', same.builds, '--out', path.join(same.builds, 'x.json')]);
   t.expect('finding 21: an --out inside the record folder is refused', r.status === 2 && /inside the --record folder/.test(r.out), r.out);
   const earlier = path.join(root, 'earlier.json');

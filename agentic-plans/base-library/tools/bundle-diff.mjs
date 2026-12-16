@@ -55,6 +55,11 @@
 //     bytes (an import statement against import() with Vite's preload helper), which the digest covers. Measured with
 //     Vite 7 through vite.stats.config.ts on three variants of one entry (static, dynamic, both): the entry's
 //     idSha256 and the build digest differed each time (F3 round 3, repro/edgekind).
+//   - Positions of references are not in the identity: the digest holds the set of edges from a file, not where in the
+//     file each reference stands. It matters in one case only: a candidate whose one file references two chunks of
+//     the same Rollup name (for example `flag ? import("./index-<a>.js") : import("./index-<b>.js")`) and that swaps
+//     which of the two each branch loads, changing nothing else; both builds then have the same digest (narrow review
+//     B1, finding 7). Any other change of a reference changes the referring file's identity bytes or the edge set.
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -535,7 +540,15 @@ export function main(argv) {
     }
   }
   // an earlier file under the --out name is removed first: a refusal never leaves an earlier verdict there
-  if (opts.out && existsSync(opts.out)) unlinkSync(opts.out);
+  // An existing --out is removed only when it is an earlier output of this tool, so a refused call never leaves an old
+  // result that looks current; any other existing file (an input or other evidence, whatever its name) is refused and
+  // left untouched (narrow review B1, finding 21).
+  if (opts.out && existsSync(opts.out)) {
+    let own = false;
+    try { own = JSON.parse(readFileSync(opts.out, 'utf8'))?.tool === 'bundle-diff.mjs'; } catch { own = false; }
+    if (!own) usage(`--out ${opts.out} exists and is not an earlier output of bundle-diff.mjs; nothing was touched`);
+    unlinkSync(opts.out);
+  }
   // the control is read before anything is written, and must be a comparable record
   let base = null;
   if (opts.check) {
