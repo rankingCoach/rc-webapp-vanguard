@@ -66,8 +66,11 @@ counts yet.** What is left before the rc-webapp sides can run, in order:
    control sweep and candidate compare, the M0-final pack with BL-G1, the perf A/A and pair (mains power only), the
    M0 evidence; before M1 the list of work items of plans 03 to 06 by class, to the owner.
 
-Still to write: §4.6 and the BL-G7 row of §8 of the rc-webapp plan, from the interface of lanes F7 and E4
-(`tmp/runs/vanguard-base/step0/R0/f7/v2/SIDE-INTERFACE.md` and E4's row below), in their own commit.
+§4.6 and the BL-G7 row of §8 of the rc-webapp plan follow the wired pixel step (rc-webapp `8ffaa9e7b5f`); its
+worklog is current (`01163f229b8`). **Running since 00:20: lane F7, the probe repair of step 1 only** (`pixel-probe.mjs`
+and `pixel-probe-dom-selftest.mjs` in the rc-webapp working tree, uncommitted until verified; its note is
+`tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`). If the machine stopped before this line was replaced, those two
+files may be half edited: read the note, do not discard them.
 
 *Narrow check A (Codex, read-only, back at 23:08; Reviews, first entry): "ready for gate runs: no".* It checked
 exactly the points of parts 2c and 2d-a for the test gate, the perf harness, the lock, the pixel tool and the
