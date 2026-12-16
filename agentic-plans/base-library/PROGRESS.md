@@ -18,44 +18,55 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 02:13; on battery since 01:52)
+## Where the work stands (written 2026-12-16, 02:46; on battery since 01:52, 53 % at 02:46)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
 **M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
 gate environment and re-measured with the repaired tools, the release comparison, the tier manifest, the tools of
-plan 02, the perf harness, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 (probes,
-Vitest and story records). The candidate archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed,
-archive byte-identical to the control (M0 detail). The review repairs F1, F2, F4, F5 and the lock are committed. Open:
-repair F3, the pixel sweeps (Vanguard control and rc-webapp), on the Vanguard candidate BL-G1, the pixel pass
-and the perf pair, sides C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
+plan 02, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 and the scripts
+`side.sh` and `compare-sides.mjs` (`cf9ed693426`, `1bfd11933b0`, `2c9470c2415`; self-test 35 cases). The candidate
+archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed, archive byte-identical to the control.
+Review part 1: repairs F1, F2, F4, F5 and the lock committed, F3 in work. Review part 2a (7 blockers): repair F8
+(perf) committed, F6, F7 and F9 in work.
 
-**A network outage stopped every lane at 17:08 on 2026-12-15.** Four lanes were resumed at 02:00 on
-2026-12-16, each in its own thread (so it kept its context). F4 reported within minutes and is committed (Reviews);
-the Dineful theme lane (G3, an owner request in chat) reported next and is committed in Dineful (`29faafad8`,
-`cbdaccfa6`, `72a10a6c5`, `3e25d1439`; its findings for M2 are plan 04 §9). The work of the other two is uncommitted until the orchestrator has
-verified it (do not discard; a lane that dies leaves only these files):
+**No result of a tool under repair counts.** Open before M0 can close: the repairs F3, F6, F7, F9; the Vanguard
+control pixel sweep (D2); the perf gate pairs (mains power only); on the Vanguard candidate BL-G1 and the pixel pass;
+in rc-webapp the R0 records again with the repaired test tool, the R0 capture pass, sides C0 and K0 and their
+comparison; review part 2b (pixel sweep tool, consumer build tools as repaired, `side.sh`, `compare-sides.mjs`).
 
-| Lane | Files in the working tree | State at 02:13 | To resume if it dies again |
+**Lanes running** (each in its own thread; their work is uncommitted until the orchestrator has verified it; do not
+discard it, a lane that dies leaves only these files):
+
+| Lane | Files in the working tree | State at 02:46 | To resume if it dies |
 |---|---|---|---|
-| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; its R0 rebuild with the repaired scripts never ran before the outage | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
-| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts: `hostless-classic` done; `hostless-designLanguage` ended with 2 invalid captures that cannot be frozen (to explain); `hostless-default` passes done, re-measure cut off; the two host parts not started | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
+| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts, waiting for its last part; told to re-hash PNG files in `compare` and `merge`, to survive a hung capture, and to settle the determinate-progressbar rule | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
+| F6 (rc-webapp) | `test-report-diff.mjs`, new `test-report-diff-selftest.mjs`, three probe files under `src/` | review part 2a findings 1, 2, 3, 8, 9, 18, 19, 21: a full-gate mode with a run manifest per side and kind | a new lane with the F6 brief (thread "M0 fixes F6") |
+| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, new `static-build.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, `output-path.mjs`, `pixel-probe-dom-selftest.mjs` | findings 4, 5, 10, 11, 20, 22, 21: the list reconstructed by `--verify`, a receipt for the static build | a new lane with the F7 brief |
+| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs`, `routes.json`, the leak-test links of the gallery page, a new self-test | findings 12, 13, 14, 21; builds into `.next-vg-f9`, never into `.next-vg` (the owner's page is served from it) | a new lane with the F9 brief |
 
-**Next steps in order:** (1) verify and commit F3, D2 and the new lane E4 (`side.sh`, `compare-sides.mjs`) as they
-report, one logical step per commit; act on review part 2a (Codex, running: perf, test diff, probes, capture list);
-(2) the Vanguard candidate: BL-G1 in the worktree `.work/60eba4a5`, the pixel pass against the control's frozen
-lists once D2 has written them, the perf pair on mains power only; (3) rc-webapp (the test lane's plan
-corrections are applied, `d61af544b90`): write `side.sh` and `compare-sides.mjs`, the R0 capture pass in parts,
-sides C0 and K0; in the plan's BL-G5 row say how a build that is red on both sides is compared (by its failure, not
-only by its exit status) once F3 has settled what `build-manifest.mjs` records; (4) review part 2 by Codex (pixel-sweep, perf, test-report-diff, the probes, the capture
-list, the side scripts), then the M0 evidence.
+**Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) wire the three
+marked call sites when F6 and F7 report: the run manifest (`side.sh`, function `write_run_manifest`), the BL-G6 gate
+(`compare-sides.mjs`, `g6FullGate`; until then BL-G6 is "not judged" and two identical sides are not green), the
+static build (`side.sh`, step `storybook`); (3) review part 2b by Codex; (4) on mains power: the perf A/A pair and
+the pair `2b683654` against the candidate; (5) rc-webapp sides, each as resumable locked steps: R0 again
+(`side.sh R0 registry`), C0 (`side.sh C0 <control archive> --role control`), K0 on the M0-final candidate, then
+`compare-sides.mjs`; the capture pass is 9 parts per pass; (6) pack the M0-final candidate (head of the branch once
+the tool commits are in), BL-G1 in its worktree and the pixel pass against the control's frozen lists; (7) the M0
+evidence and the Dineful control-against-control sweep after F9.
 
 **Decisions the next session must know:** no M0 gate result counts as green until its tool is repaired and the result
 is taken again. The first candidate `61440d08` failed BL-G2 on the manifest and `90b4fb58` was built but never
 gated; both folders stay in `~/Projects/vanguard-packs/` as evidence. Run-time benchmarks gate in pair mode only, on
-mains power. Baselines of the tier gate and the closure check are checked against a commit
-(`--check-against-ref`), first usable from `97fa9d46`. A background command of the orchestrator is stopped after two
-hours even while it only waits in the queue: `pack-local.mjs` resumes from its manifest, so start it again.
+mains power; the tool now refuses to give a verdict otherwise. Baselines of the tier gate and the closure check are
+checked against a commit (`--check-against-ref`), first usable from `97fa9d46`. A background command of the
+orchestrator is stopped after two hours even while it only waits in the queue: `pack-local.mjs` resumes from its
+manifest, so start it again. The heavy-run wrapper starts no new run on battery below 15 %. A server started by a
+lane dies when the lane's turn ends: the orchestrator starts the Dineful viewing servers itself, detached in a new
+session (pid files in `~/Projects/vanguard-packs/runs/dineful/`; ports 3299 stub, 3202 `next start`, 3203 proxy).
+A lane that ends its turn "waiting" for a background run resumes by itself when the run ends; a message to it starts
+a new turn.
 
 ## M0 detail
 
