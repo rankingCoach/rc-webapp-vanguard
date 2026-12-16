@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Vanguard capture list for pixel-sweep.mjs (BL 02 §4): every story of a static Storybook's index.json × the five
-// Vanguard setups, with the expected identity per capture, plus the list of stories that pin globals, the look or
-// the stock sheet themselves (their attributes are recorded and compared across sides instead of asserted).
+// Vanguard setups, with the expected story identity per capture (the probe asserts the setup).
 //
 // Usage:
 //   node agentic-plans/base-library/tools/vanguard-captures.mjs --index <storybook-static/index.json | URL>
@@ -9,13 +8,14 @@
 //        [--setups hostless-classic,hostless-designLanguage,hostless-default,host-storybook,host-directChannelShipped]
 //        [--filter <regex on story id>] [--sample <n, evenly spaced>] [--limit <n>]
 //
-// Setups (02 §4): hostless × looks classic, designLanguage, default (theming.css removed); host themes storybook
-// (stock theming.css, classic) and directChannelShipped (theming.css removed, .storybook/rc-themes/direct-channel.css
-// added, classic; src/test-utils/host-themes/host-themes.ts:26). All light. Applied by vanguard-pixel-probe.mjs.
-// Pins are found per story FILE (the CSF source of importPath): a file that mentions `globals:` pins globals for
-// all its stories; data-design-language / VanguardThemeProvider / `designLanguage: true` pin the look;
-// withoutStorybookTheme / applyHostTheme / host-themes pin the stock sheet. Coarse on purpose: a pin only turns an
-// assertion into a recorded value that must be equal on both sides.
+// Setups (02 §4): hostless × looks classic, designLanguage, default (stock theming.css off); host themes storybook
+// (stock theming.css, classic) and directChannelShipped (stock off, .storybook/rc-themes/direct-channel.css, classic;
+// src/test-utils/host-themes/host-themes.ts:26). All light. Applied and asserted by vanguard-pixel-probe.mjs, which
+// also recreates the dev server's theming.css owner element in the static build; directChannelShipped goes through
+// the preview's own Host theme global (globals=hostTheme:direct-channel).
+// Pins (a story that sets the look, the scheme or the stock sheet itself) are detected by the probe at run time and
+// recorded; nothing is guessed from the story source. `record: ['html', 'body']` makes the final attributes part of
+// the identity both sides must share.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -32,10 +32,11 @@ export const SETUPS = {
   'hostless-designLanguage': { stock: 'off', host: null, look: 'designLanguage' },
   'hostless-default': { stock: 'off', host: null, look: 'default' },
   'host-storybook': { stock: 'on', host: null, look: 'classic' },
-  'host-directChannelShipped': { stock: 'off', host: 'direct-channel', look: 'classic' },
+  'host-directChannelShipped': { stock: 'off', host: 'direct-channel', look: 'classic', globals: 'hostTheme:direct-channel' },
 };
-const LOOK_ATTR = { classic: null, designLanguage: '', default: 'default' };
-const BUSY_SUBJECT = /(skeleton|spinner|loader|loading|progress|busy|placeholder|aiorb)/i;
+const BUSY_SUBJECT = /(skeleton|spinner|loader|loading|progress|busy|placeholder|aiorb|pending|saving)/i;
+// stories whose subject is the error fallback (Vanguard's ErrorBoundary): the fallback is content there, not a crash
+const ERROR_SUBJECT = /error-?boundary/i;
 
 const indexSrc = flag('--index');
 const raw = /^https?:/.test(indexSrc) ? Buffer.from(await (await fetch(indexSrc)).arrayBuffer()) : fs.readFileSync(indexSrc);
@@ -51,35 +52,18 @@ if (flag('--filter')) { const re = new RegExp(flag('--filter')); stories = stori
 if (flag('--sample')) { const n = Number(flag('--sample')); const step = stories.length / n; stories = Array.from({ length: Math.min(n, stories.length) }, (_, i) => stories[Math.floor(i * step)]); }
 if (flag('--limit')) stories = stories.slice(0, Number(flag('--limit')));
 
-const pinCache = new Map();
-const pinsOf = (importPath) => {
-  if (pinCache.has(importPath)) return pinCache.get(importPath);
-  const f = path.join(repo, importPath); const pins = [];
-  if (fs.existsSync(f)) {
-    const src = fs.readFileSync(f, 'utf8');
-    if (/\bglobals\s*:/.test(src)) pins.push('globals');
-    if (/data-design-language|VanguardThemeProvider|designLanguage\s*:\s*true/.test(src)) pins.push('look');
-    if (/withoutStorybookTheme|applyHostTheme|data-rc-host-theme|host-themes/.test(src)) pins.push('stock-sheet');
-  } else pins.push('source-missing');
-  pinCache.set(importPath, pins); return pins;
-};
-
-const captures = []; const pinned = [];
+const captures = [];
 for (const s of stories) {
-  const pins = pinsOf(s.importPath);
-  if (pins.length) pinned.push({ story: s.id, importPath: s.importPath, pins });
   for (const name of setupNames) {
-    const su = SETUPS[name];
-    const html = pins.includes('globals') || pins.includes('source-missing') ? {} : { 'data-color-scheme': 'light' };
-    const body = pins.includes('look') || pins.includes('source-missing') ? {} : { 'data-design-language': LOOK_ATTR[su.look] };
-    const attributes = {}; if (Object.keys(html).length) attributes.html = html; if (Object.keys(body).length) attributes.body = body;
+    const { globals, ...su } = SETUPS[name];
     captures.push({
       id: `${s.id}@${name}`, story: s.id, setup: name,
-      expect: { story: s.id, attributes },
+      ...(globals ? { globals } : {}),
+      expect: { story: s.id },
       record: ['html', 'body'],
       allowBusy: BUSY_SUBJECT.test(s.id) || undefined,
-      tags: s.tags,
-      probe: { ...su, scheme: 'light', pins },
+      tags: ERROR_SUBJECT.test(s.id) ? [...(s.tags ?? []), 'expects-error'] : s.tags,
+      probe: { ...su, scheme: 'light' },
     });
   }
 }
@@ -89,11 +73,10 @@ const out = {
   index: /^https?:/.test(indexSrc) ? indexSrc : path.resolve(indexSrc), indexSha256: createHash('sha256').update(raw).digest('hex'),
   repo, storiesInIndex: totalStories, storiesListed: stories.length, setups: setupNames.map((n) => ({ name: n, ...SETUPS[n] })),
   defaults: { viewport: { width: 1280, height: 800 }, fullPage: true },
-  pinned, captures,
+  captures,
 };
 fs.mkdirSync(path.dirname(path.resolve(flag('--out'))), { recursive: true });
 fs.writeFileSync(flag('--out'), JSON.stringify(out, null, 2) + '\n');
-const byPin = {}; for (const p of pinned) for (const k of p.pins) byPin[k] = (byPin[k] ?? 0) + 1;
 console.log(`stories in index: ${totalStories}; listed: ${stories.length}; setups: ${setupNames.length}; captures: ${captures.length}`);
-console.log(`stories with pins: ${pinned.length} (${Object.entries(byPin).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}); allowBusy: ${captures.filter((c) => c.allowBusy).length / setupNames.length} stories`);
+console.log(`allowBusy: ${captures.filter((c) => c.allowBusy).length / setupNames.length} stories`);
 console.log(`→ ${path.resolve(flag('--out'))}`);
