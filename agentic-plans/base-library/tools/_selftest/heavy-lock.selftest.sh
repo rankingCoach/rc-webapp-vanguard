@@ -51,6 +51,8 @@
 #   f11-log-write          the log cannot be written: the wrapper says so and exits non-zero (fails on 842209f4)
 #   f11-lsof-fails         `lsof` fails while the run left a `sleep` holding the lease: the lock is kept,
 #                          not released; a waiter with a working `lsof` stops the orphan, then runs
+#   f11-lsof-status        the same with an `lsof` that prints only the real control rows (descriptor 8) and
+#                          exits 2: a status above 1 is a failure, the lock is kept (fails on e85a6d28)
 #   signal-int-ignored     INT reaches the command although the wrapper was started with INT ignored (as a
 #                          background start does); exit 130 (fails on 842209f4)
 #   legacy-lock            a lock left by a killed holder of the previous version (.heavy-lock, pid dead)
@@ -84,7 +86,7 @@ elif grep -q 'PACKS="${VG_PACKS:-' "$SUT"; then PROTO=live
 else echo "refusing: $SUT honours none of the isolation variables this self-test sets" >&2; exit 2
 fi
 
-ALL="a-wrapper-killed b-detach-exit b-shell-orphan b-detach-term time-limit d-ps-empty d-ps-fail d-lstart-locale c-two-roots fifo exit-status signal-term signal-int battery hook-refused f2-lease-reader f2-group-recycled f3-tz f3-suspended-recoverer f11-time-limit-query f11-log-write f11-lsof-fails signal-int-ignored legacy-lock observer-late isolation-check"
+ALL="a-wrapper-killed b-detach-exit b-shell-orphan b-detach-term time-limit d-ps-empty d-ps-fail d-lstart-locale c-two-roots fifo exit-status signal-term signal-int battery hook-refused f2-lease-reader f2-group-recycled f3-tz f3-suspended-recoverer f11-time-limit-query f11-log-write f11-lsof-fails f11-lsof-status signal-int-ignored legacy-lock observer-late isolation-check"
 SEL="${*:-$ALL}"
 for k in $SEL; do
   case " $ALL " in *" $k "*) ;; *) echo "refusing: unknown case '$k'" >&2; exit 2 ;; esac
@@ -238,7 +240,7 @@ power() {
 }
 new_case() {
   C="$T/$1"
-  mkdir -p "$C/root" "$C/home" "$C/shim" "$C/psshim-empty" "$C/psshim-fail" "$C/psshim-flag" "$C/lsofshim" "$C/idshim"
+  mkdir -p "$C/root" "$C/home" "$C/shim" "$C/psshim-empty" "$C/psshim-fail" "$C/psshim-flag" "$C/lsofshim" "$C/lsofshim2" "$C/idshim"
   : > "$C/journal"
   roots
   power ac
@@ -248,8 +250,10 @@ new_case() {
   printf '#!/bin/sh\nexit 1\n' > "$C/psshim-fail/ps"
   printf '#!/bin/sh\nif [ -e "%s" ]; then exit 1; fi\nexec /bin/ps "$@"\n' "$C/psfail" > "$C/psshim-flag/ps"
   printf '#!/bin/sh\nexit 1\n' > "$C/lsofshim/lsof"
+  # a partial answer: only the real descriptor-8 (control) rows, then status 2
+  printf '#!/bin/sh\n/usr/sbin/lsof "$@" | awk '"'"'/^p/ { p = $0; next } /^f/ { f = $0; next } /^n/ { if (f == "f8") print p "\\n" f "\\n" $0 }'"'"'\nexit 2\n' > "$C/lsofshim2/lsof"
   printf '#!/bin/sh\necho hlst-no-such-user\n' > "$C/idshim/id"
-  chmod +x "$C/shim/pmset" "$C/psshim-empty/ps" "$C/psshim-fail/ps" "$C/psshim-flag/ps" "$C/lsofshim/lsof" "$C/idshim/id"
+  chmod +x "$C/shim/pmset" "$C/psshim-empty/ps" "$C/psshim-fail/ps" "$C/psshim-flag/ps" "$C/lsofshim/lsof" "$C/lsofshim2/lsof" "$C/idshim/id"
 }
 dead_pid() { sh -c 'exit 0' & dp=$!; wait "$dp" 2>/dev/null; echo "$dp"; }
 # forge_dead_holder <cmd pid or ''>: the lock of a holder that died while its run was on, in the layout of
@@ -528,14 +532,15 @@ case_f11_log_write() {
   said=$(grep -ci 'log' "$C/A.out" || true)
   verdict f11-log-write '[ "$ea" != 0 ] && [ "$ea" != timeout ] && [ "$said" -gt 0 ]' "wrapper exit $ea; lines about the log: $said"
 }
-case_f11_lsof_fails() {
-  needs_marks f11-lsof-fails || return
-  launch A "PATH=$C/lsofshim:$C/shim:$PATH" /usr/bin/perl -e "$ORPHAN_LATE" "$C/journal" A.sleep "hlst-sleep-$C" 10 1.5
-  seen '^start A\.sleep ' 15 || { record f11-lsof-fails FAIL "the orphan did not start"; return; }
+case_f11_lsof_fails() { # [case name] [shim dir]
+  lc="${1:-f11-lsof-fails}"
+  needs_marks "$lc" || return
+  launch A "PATH=$C/${2:-lsofshim}:$C/shim:$PATH" /usr/bin/perl -e "$ORPHAN_LATE" "$C/journal" A.sleep "hlst-sleep-$C" 10 1.5
+  seen '^start A\.sleep ' 15 || { record "$lc" FAIL "the orphan did not start"; return; }
   launch B "" $(job B 0.3)
   seen '^start B ' 40; b=$?
   sleep 0.5; ov=$(overlaps)
-  verdict f11-lsof-fails '[ "$b" -eq 0 ] && [ "$ov" -eq 0 ]' "B started: $(yn $b); overlaps: $ov"
+  verdict "$lc" '[ "$b" -eq 0 ] && [ "$ov" -eq 0 ]' "B started: $(yn $b); overlaps: $ov"
 }
 case_legacy_lock() {
   needs_marks legacy-lock || return
@@ -612,6 +617,7 @@ for k in $SEL; do
     f11-time-limit-query) case_f11_time_limit_query ;;
     f11-log-write) case_f11_log_write ;;
     f11-lsof-fails) case_f11_lsof_fails ;;
+    f11-lsof-status) case_f11_lsof_fails f11-lsof-status lsofshim2 ;;
     legacy-lock) case_legacy_lock ;;
     observer-late) case_observer_late ;;
     isolation-check) case_isolation_check ;;
