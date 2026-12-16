@@ -112,7 +112,10 @@ try {
   r = dup(rollupSide(root, 'unres-c', { failed: RED, modules: modules({}) }), [...partialArgs, '--out', unresolvedBase], LOCAL);
   t.expect('finding 8: a bundled Vanguard file the map does not attribute is red when recorded', r.status === 1 && /UNRESOLVED ATTRIBUTION/.test(r.out) && json(unresolvedBase).keys.unresolved.some((k) => k.includes('index-Button.js')), r.out);
   r = dup(rollupSide(root, 'unres-k', { failed: RED, modules: modules({}) }), [...partialArgs, '--check', unresolvedBase], LOCAL);
-  t.expect('finding 8: the same unresolved attribution on both sides fails the comparison (it is red on the side that has it)', r.status === 1 && /gate: fail/.test(r.out) && /unresolved/.test(r.out), r.out);
+  t.expect('finding 8: the same unresolved attribution on both sides never passes (the control is incomplete: not judged, exit 2)', r.status === 2 && /carries 1 unresolved attributions, so the comparison is not judged/.test(r.out) && !/gate: pass/.test(r.out), r.out);
+  // narrow review B1, finding 8: only the control has unresolved attribution (the candidate no longer bundles the file)
+  r = dup(rollupSide(root, 'unres-gone', { failed: RED, modules: modules({ B1: base.B1.filter(([id]) => !id.includes('index-Button.js')) }) }), [...partialArgs, '--check', unresolvedBase, '--out', path.join(root, 'unres-gone.json')], LOCAL);
+  t.expect('B1 finding 8: a control with unresolved attribution cannot be compared against (exit 2, no verdict), even when the candidate has none', r.status === 2 && /baseline .* carries 1 unresolved attributions, so the comparison is not judged: B1 app-build\|.*index-Button\.js/.test(r.out) && !existsSync(path.join(root, 'unres-gone.json')), r.out);
   const cardBase = path.join(root, 'card-base.json');
   dup(rollupSide(root, 'card-c', { failed: RED, modules: modules({}) }), [...archive(CLASSNAMES), '--out', cardBase], LOCAL);
   const two = archive({ 'index-Button.js': { packages: [{ name: 'classnames', version: '2.5.1' }] }, 'index-Card.js': { packages: [{ name: 'classnames', version: '9.0.0' }] } });
@@ -161,6 +164,13 @@ try {
   const before = readFileSync(baseCopy, 'utf8');
   r = dup(same, ['--check', baseCopy, '--out', hard]);
   t.expect('finding 21: an --out hard-linked to the baseline is refused and the baseline is untouched', r.status === 2 && readFileSync(baseCopy, 'utf8') === before, r.out);
+  // narrow review B1, finding 21: an --out that names an input the tool reads indirectly (the archive's files manifest,
+  // named inside --pack-manifest), on a call that then refuses, is not deleted
+  const bound = archive(CLASSNAMES);
+  const filesManifest = json(bound[3]).archive.filesManifest;
+  const filesBefore = readFileSync(filesManifest, 'utf8');
+  r = dup(same, [...bound, '--check', path.join(root, 'no-such-baseline.json'), '--out', filesManifest], LOCAL);
+  t.expect('B1 finding 21: an --out naming the archive\'s files manifest is refused and that input survives', r.status === 2 && /is not an earlier output of dup-check\.mjs; nothing was touched/.test(r.out) && existsSync(filesManifest) && readFileSync(filesManifest, 'utf8') === filesBefore, r.out);
   r = dup(same, ['--out', path.join(same.stats, 'x.json')]);
   t.expect('finding 21: an --out inside an input folder is refused', r.status === 2 && /inside an input folder/.test(r.out), r.out);
 } finally {

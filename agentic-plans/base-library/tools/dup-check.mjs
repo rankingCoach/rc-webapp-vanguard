@@ -46,7 +46,8 @@
 // --pack-manifest are those of the verified side's own install and archive, read in the same locked step as the build
 // evidence; notices only (no --inlined) is for the registry reference side alone.
 //
-// The baseline must be a dup-check report of format 3 and of the same adapter, or the run is a usage error. Every option
+// The baseline must be a dup-check report of format 3 and of the same adapter, or the run is a usage error; a baseline
+// that carries unresolved attributions is incomplete evidence and the comparison exits 2 (not judged), naming them. Every option
 // that takes a value needs a non-empty value; --out is written new and published by rename, may not be an input (a hard
 // link or a symlink included), and an earlier file under its name is removed first. Usage and evidence errors exit 2.
 import { createHash } from 'node:crypto';
@@ -224,7 +225,15 @@ export function main(argv) {
     }
   }
   // an earlier file under the --out name is removed first: a refusal never leaves an earlier verdict there
-  if (opts.out && existsSync(opts.out)) unlinkSync(opts.out);
+  // An existing --out is removed only when it is an earlier output of this tool, so a refused call never leaves an old
+  // result that looks current; any other existing file (an input or other evidence, whatever its name) is refused and
+  // left untouched (narrow review B1, finding 21).
+  if (opts.out && existsSync(opts.out)) {
+    let own = false;
+    try { own = JSON.parse(readFileSync(opts.out, 'utf8'))?.tool === 'dup-check.mjs'; } catch { own = false; }
+    if (!own) usage(`--out ${opts.out} exists and is not an earlier output of dup-check.mjs; nothing was touched`);
+    unlinkSync(opts.out);
+  }
   let base = null;
   if (opts.check) {
     if (!existsSync(opts.check)) usage(`--check ${opts.check} does not exist`);
@@ -232,6 +241,13 @@ export function main(argv) {
     if (base.tool !== 'dup-check.mjs') usage(`--check ${opts.check} is not a dup-check report`);
     if (base.format !== REPORT_FORMAT) usage(`--check ${opts.check} has report format ${base.format ?? 'none'}, expected ${REPORT_FORMAT}: re-derive the baseline with this tool`);
     if (base.adapter !== adapterName) usage(`--check ${opts.check} is a report of the ${base.adapter} adapter, this run uses ${adapterName}`);
+    // a baseline with unresolved attribution is incomplete evidence: what it bundled is not known, so nothing can be
+    // judged against it (narrow review B1, finding 8). Exit 2, as for any evidence error; no verdict is written.
+    const baseUnresolved = base.keys?.unresolved ?? [];
+    if (baseUnresolved.length) {
+      console.error(`EVIDENCE ERROR: the baseline ${opts.check} carries ${baseUnresolved.length} unresolved attributions, so the comparison is not judged: ${baseUnresolved.slice(0, 5).join('; ')}${baseUnresolved.length > 5 ? ' …' : ''}`);
+      return 2;
+    }
   }
   try {
     return run(opts, adapterName, adapter, base);
