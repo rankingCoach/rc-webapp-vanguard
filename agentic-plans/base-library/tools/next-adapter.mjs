@@ -3,8 +3,11 @@
 // Reads a production build of Next.js 16 with Turbopack (the dist dir of `NEXT_DIST_DIR=<dir> next build`):
 //   <dist>/diagnostics/route-bundle-stats.json      per route: firstLoadChunkPaths (relative to the app dir,
 //                                                   "<distName>/static/chunks/<hash>.js") and the uncompressed sum
+//   <dist>/app-path-routes-manifest.json            app path ("/(group)/x/page") -> route ("/x"); the client reference
+//                                                   manifests are keyed by app path, the statistics by route
 //   <dist>/server/app/**/*_client-reference-manifest.js
 //                                                   per route: entryCSSFiles (the stylesheets of each layout and page)
+//   <dist>/build-manifest.json                      polyfillFiles (the one JS file without a source map that is code)
 //   <dist>/static/**                                the files the browser loads; each JS chunk names its source map in
 //                                                   its last line (`//# sourceMappingURL=<other hash>.js.map`)
 //   the source maps                                 `sources` (turbopack:///[project]/<path from the Turbopack root>)
@@ -25,9 +28,17 @@
 //                                 opts.stats = the dist dir (or app dir), opts.consumer = the app dir,
 //                                 opts.lock = the pnpm lockfile (default <consumer>/pnpm-lock.yaml when it exists).
 //                                 Builds: "client" (every JS chunk in static/) and one "route <path>" per route whose
-//                                 first load contains a module of @rankingcoach/vanguard.
+//                                 first load contains a module of @rankingcoach/vanguard. Also `unresolved`: every JS
+//                                 file without a source map that is neither Next's polyfill nor one of its static
+//                                 manifests (its modules cannot be counted), per build that contains it; and
+//                                 `evidence` (adapter, lockfile). A lockfile is required.
 //   pnpmLockVersions(file)     -> Map<name, Set<version>> from a pnpm lockfile (v9, single or multi-document)
 //   readNextBuild(dir)         -> the parsed build (dist, routes, css per route, chunk -> modules) for other scripts
+//
+// The build is refused (an Error is thrown) when the evidence does not add up: a route of the statistics that no client
+// reference manifest describes (joined through app-path-routes-manifest.json, so route groups such as "(venue-layout)"
+// resolve), an app path the routes manifest does not know, a first-load chunk or a listed stylesheet that is not in
+// static/, or a route whose first-load chunks do not sum to Next's own firstLoadUncompressedJsBytes.
 //
 // Logical file names (bundle-diff matches files by logical name, and Turbopack names are pure content hashes):
 //   JS chunk   "js[<first package or app folder>+<n> modules]#<sha256 of its sorted module paths, 10 hex>"; the same
@@ -160,23 +171,32 @@ export function readNextBuild(dir) {
     return norm.startsWith(`${distName}/`) ? norm.slice(distName.length + 1) : norm.replace(/^\.\//, '');
   };
 
+  // app path -> route (route groups and the trailing /page or /route segment removed by Next itself)
+  const appPathRoutesFile = path.join(dist, 'app-path-routes-manifest.json');
+  if (!existsSync(appPathRoutesFile)) throw new Error(`${dist}: no app-path-routes-manifest.json (needed to join routes with their manifests)`);
+  const appPathRoutes = JSON.parse(readFileSync(appPathRoutesFile, 'utf8'));
+
   // entryCSSFiles per route
   const cssByRoute = new Map(); // route -> [{ entry, path }]
   const manifestsDir = path.join(dist, 'server', 'app');
   const manifests = existsSync(manifestsDir) ? walk(manifestsDir).filter((f) => f.endsWith('_client-reference-manifest.js')) : [];
+  const unknownAppPaths = [];
   for (const file of manifests) {
     const sandbox = {};
     sandbox.globalThis = sandbox;
     vm.runInNewContext(readFileSync(file, 'utf8'), sandbox);
-    for (const [manifestRoute, manifest] of Object.entries(sandbox.__RSC_MANIFEST ?? {})) {
-      const route = manifestRoute.replace(/\/(page|route)$/, '') || '/';
+    for (const [appPath, manifest] of Object.entries(sandbox.__RSC_MANIFEST ?? {})) {
+      const route = appPathRoutes[appPath];
+      if (route === undefined) { unknownAppPaths.push(appPath); continue; }
       const list = [];
       for (const [entry, files] of Object.entries(manifest.entryCSSFiles ?? {})) {
         for (const item of files) list.push({ entry, path: relToDist(typeof item === 'string' ? item : item.path) });
       }
+      if (cssByRoute.has(route)) throw new Error(`${dist}: two client reference manifests for route ${route}`);
       cssByRoute.set(route, list);
     }
   }
+  if (unknownAppPaths.length) throw new Error(`${dist}: client reference manifests for app paths app-path-routes-manifest.json does not list: ${unknownAppPaths.join(', ')}`);
 
   // files under static/
   const staticDir = path.join(dist, 'static');
@@ -253,14 +273,30 @@ export function readNextBuild(dir) {
     }
   }
 
-  const routes = stats.map((r) => ({
-    route: r.route,
-    firstLoadUncompressedJsBytes: r.firstLoadUncompressedJsBytes,
-    js: r.firstLoadChunkPaths.map(relToDist),
-    css: [...new Set((cssByRoute.get(r.route) ?? []).map((x) => x.path))],
+  if (!Array.isArray(stats) || !stats.length) throw new Error(`${dist}: route-bundle-stats.json lists no route`);
+  const problems = [];
+  const routes = stats.map((r) => {
+    const js = r.firstLoadChunkPaths.map(relToDist);
+    if (!cssByRoute.has(r.route)) problems.push(`route ${r.route}: no client reference manifest joins it`);
+    const css = [...new Set((cssByRoute.get(r.route) ?? []).map((x) => x.path))];
+    for (const p of [...js, ...css]) if (!byPath.has(p)) problems.push(`route ${r.route}: references ${p}, which is not in static/`);
+    const sum = js.reduce((acc, p) => acc + (byPath.get(p)?.raw ?? 0), 0);
+    if (sum !== r.firstLoadUncompressedJsBytes) problems.push(`route ${r.route}: first-load chunks sum to ${sum} B, Next's statistics say ${r.firstLoadUncompressedJsBytes} B`);
+    return { route: r.route, firstLoadUncompressedJsBytes: r.firstLoadUncompressedJsBytes, firstLoadJsSum: sum, js, css };
+  });
+  if (problems.length) throw new Error(`${dist}: the build evidence does not add up:\n  ${problems.join('\n  ')}`);
+
+  // JS files without a source map: Next's polyfill and its static manifests carry no module of the app; anything else
+  // is code whose modules cannot be counted
+  const buildManifestFile = path.join(dist, 'build-manifest.json');
+  const polyfills = new Set(existsSync(buildManifestFile) ? (JSON.parse(readFileSync(buildManifestFile, 'utf8')).polyfillFiles ?? []).map(relToDist) : []);
+  const unmapped = [...chunks].filter(([, c]) => !c.map).map(([p]) => ({
+    path: p,
+    bytes: byPath.get(p).raw,
+    class: polyfills.has(p) ? 'polyfill' : buildId && new RegExp(`^static/${buildId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/_[A-Za-z]+Manifest\\.js$`).test(p) ? 'next-manifest' : 'unresolved',
   }));
 
-  const build = { dist, appDir, distName, buildId, projectRoot, files, byPath, chunks, logicalOf, routes, cssByRoute };
+  const build = { dist, appDir, distName, buildId, projectRoot, files, byPath, chunks, logicalOf, routes, cssByRoute, unmapped };
   buildCache.set(dist, build);
   return build;
 }
@@ -275,7 +311,7 @@ export function bundleDiffBuilds(dir) {
     css: r.css.filter((p) => b.byPath.has(p)),
   }));
   const lazy = Object.fromEntries(entries.map((e) => [e.name, []]));
-  return [{ name: `next ${b.distName}`, files, entries, lazy }];
+  return [{ name: `next ${b.distName}`, status: 'built', files, entries, lazy, digest: sha256(b.files.map((f) => `${f.path}\t${f.sha256}`).sort().join('\n')) }];
 }
 
 // ───────────────────────────── dup-check ─────────────────────────────
@@ -308,11 +344,20 @@ export function dupCheckBuilds(opts) {
     for (const p of paths) for (const m of b.chunks.get(p)?.modules ?? []) acc.set(m.id, (acc.get(m.id) ?? 0) + m.bytes);
     return [...acc.entries()].map(([id, bytes]) => ({ id, bytes }));
   };
-  const builds = [{ name: 'client', modules: modulesOf([...b.chunks.keys()]) }];
+  const unresolvedIn = (paths) => b.unmapped.filter((u) => u.class === 'unresolved' && paths.includes(u.path));
+  const all = [...b.chunks.keys()];
+  const builds = [{ name: 'client', status: 'built', modules: modulesOf(all), unresolved: unresolvedIn(all) }];
   for (const r of b.routes) {
     const hasVanguard = r.js.some((p) => (b.chunks.get(p)?.modules ?? []).some((m) => m.id.includes(`/node_modules/${VG}/`)));
-    if (hasVanguard) builds.push({ name: `route ${r.route}`, modules: modulesOf(r.js) });
+    if (hasVanguard) builds.push({ name: `route ${r.route}`, status: 'built', modules: modulesOf(r.js), unresolved: unresolvedIn(r.js) });
   }
   const lock = opts.lock ?? (opts.consumer && existsSync(path.join(opts.consumer, 'pnpm-lock.yaml')) ? path.join(opts.consumer, 'pnpm-lock.yaml') : null);
-  return { builds, installed: lock ? pnpmLockVersions(lock) : null };
+  if (!lock || !existsSync(lock)) throw new Error('next adapter: a pnpm lockfile is required (--lock, or pnpm-lock.yaml in --consumer)');
+  const installed = pnpmLockVersions(lock);
+  if (!installed.size) throw new Error(`next adapter: ${lock} lists no package`);
+  return {
+    builds,
+    installed,
+    evidence: { adapter: 'next', lockKind: 'pnpm', lock: path.resolve(lock), unmappedJs: b.unmapped },
+  };
 }
