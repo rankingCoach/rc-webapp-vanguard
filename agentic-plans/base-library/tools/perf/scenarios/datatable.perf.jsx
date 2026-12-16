@@ -1,7 +1,7 @@
 // DataTable 200 rows × 8 columns (plan 02 §5): mount, then sort (a consumer-side sort: the same keyed rows reversed
 // by the first column, which moves every row).
 import { DataTable, DataTableBody, DataTableCell, DataTableHead, DataTableRow } from '@rankingcoach/vanguard/DataTable';
-import { forceLayout, frames, label, ProfiledRoot, scenario } from './harness';
+import { expectCount, expectThat, forceLayout, frames, label, ProfiledRoot, scenario } from './harness';
 const COLUMNS = ['Name', 'Clicks', 'Views', 'Rate', 'Rank', 'Change', 'Owner', 'Updated'];
 const ROWS = Array.from({ length: 200 }, (_, i) => ({
     id: i,
@@ -48,18 +48,22 @@ scenario('datatable-200x8', {
             forceLayout();
             sum.mountWallMs += performance.now() - t0;
             await frames(2);
+            r.requireWork('the table mount');
             sum.mountActualMs += r.actual;
-            if (r.host.querySelectorAll('tbody tr').length !== 200)
-                throw new Error('perf: table did not render 200 rows');
+            expectCount('body rows', r.host.querySelectorAll('tbody tr').length, 200);
+            expectCount('cells in the first body row', r.host.querySelector('tbody tr')?.children.length ?? 0, 8);
+            expectCount('header cells', r.host.querySelectorAll('thead tr > *').length, 8);
+            expectThat(`the first row starts with "${label(0)}"`, (r.host.querySelector('tbody tr')?.textContent ?? '').startsWith(label(0)));
             r.reset();
             t0 = performance.now();
             r.renderSync(<Table desc={true}/>);
             forceLayout();
             sum.sortWallMs += performance.now() - t0;
             await frames(2);
+            r.requireWork('the sort');
             sum.sortActualMs += r.actual;
-            if (!r.host.querySelector('tbody tr')?.textContent?.includes('199'))
-                throw new Error('perf: sort did not apply');
+            expectCount('body rows after the sort', r.host.querySelectorAll('tbody tr').length, 200);
+            expectThat(`the sort put "${label(199)}" first`, (r.host.querySelector('tbody tr')?.textContent ?? '').startsWith(label(199)));
             r.dispose();
         }
         return Object.fromEntries(Object.entries(sum).map(([k, v]) => [k, v / REPS]));

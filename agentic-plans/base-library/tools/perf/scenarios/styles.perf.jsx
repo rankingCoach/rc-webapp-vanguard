@@ -13,7 +13,7 @@ import { Input } from '@rankingcoach/vanguard/Input';
 import { Select } from '@rankingcoach/vanguard/Select';
 import { Switch } from '@rankingcoach/vanguard/Switch';
 import { Text } from '@rankingcoach/vanguard/Text';
-import { cdpMetrics, forceLayout, frames, label, ProfiledRoot, scenario, until } from './harness';
+import { cdpMetrics, expectCount, expectThat, forceLayout, frames, label, ProfiledRoot, scenario, until } from './harness';
 const ROWS = 250;
 const TOGGLES = 16;
 const ICONS = Object.values(IconNames).slice(0, 30);
@@ -50,6 +50,18 @@ const mountPage = async () => {
         stable = now === last ? stable + 1 : 0;
         last = now;
     }
+    // The page really is 250 rows of eight components (less markup would make every style step cheaper).
+    r.requireWork('the page mount');
+    expectCount('rows', r.host.firstElementChild?.childElementCount ?? 0, ROWS);
+    const short = [...r.host.firstElementChild.children].findIndex((row) => row.childElementCount !== 8);
+    expectThat(`every row holds its eight component roots (row ${short} does not)`, short === -1);
+    for (const slot of ['button', 'checkbox', 'switch', 'input', 'text']) {
+        const n = r.host.querySelectorAll(`[data-slot="${slot}"]`).length;
+        expectThat(`at least ${ROWS} [data-slot="${slot}"] (found ${n})`, n >= ROWS);
+    }
+    expectCount('comboboxes', r.host.querySelectorAll('[role="combobox"]').length, ROWS);
+    expectCount('icon glyphs', r.host.querySelectorAll('[data-testid="perf-icon"] svg').length, ROWS);
+    expectCount('parsed <b> elements', r.host.querySelectorAll('b').length, ROWS);
     return r;
 };
 const measureStep = async (step) => {
@@ -59,6 +71,8 @@ const measureStep = async (step) => {
     forceLayout();
     const wallMs = performance.now() - t0;
     const m1 = await cdpMetrics();
+    // A step with no style recalculation measured nothing (a missing sheet or look would read as free).
+    expectThat(`a style recalculation in the step (RecalcStyleCount ${m0.recalcStyleCount} -> ${m1.recalcStyleCount})`, m1.recalcStyleCount > m0.recalcStyleCount);
     return {
         recalcStyleMs: m1.recalcStyleMs - m0.recalcStyleMs,
         layoutMs: m1.layoutMs - m0.layoutMs,

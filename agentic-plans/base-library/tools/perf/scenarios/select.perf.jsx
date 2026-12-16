@@ -5,7 +5,7 @@
 //   type3SyncMs       the three key events plus a forced style and layout; type3ActualMs their Profiler time;
 //   type3WallMs       first key → the next painted frame (frame-bound).
 import { Select } from '@rankingcoach/vanguard/Select';
-import { afterPaint, forceLayout, frames, label, ProfiledRoot, scenario, stampWhen, until } from './harness';
+import { afterPaint, expectCount, forceLayout, frames, label, ProfiledRoot, scenario, stampWhen, until } from './harness';
 const OPTIONS = Array.from({ length: 1000 }, (_, i) => ({ key: i, value: `v${i}`, title: label(i) }));
 // Typeahead target: the option titles start with the 26 phonetic words; "yan" walks to the first "yankee" option.
 const TYPED = ['y', 'a', 'n'];
@@ -30,6 +30,8 @@ scenario('select-1000', {
         const openFirstOptionMs = performance.now() - t0;
         await until(() => options().length === 1000, '1000 options');
         await frames(2);
+        r.requireWork('the open');
+        expectCount('options in the open list', options().length, 1000);
         const openActualMs = r.actual;
         const focused = document.activeElement;
         if (!listbox()?.contains(focused) && focused !== listbox())

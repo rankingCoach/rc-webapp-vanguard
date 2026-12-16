@@ -55,15 +55,32 @@ export const stampWhen = (check, what, timeoutMs = 10_000) => new Promise((resol
 });
 /** Forces style recalculation and layout of the whole document. */
 export const forceLayout = () => document.body.getBoundingClientRect().height + document.documentElement.offsetHeight;
-/** CDP Performance.getMetrics, durations in milliseconds (CDP reports seconds). */
+/**
+ * CDP Performance.getMetrics, durations in milliseconds (CDP reports seconds). Every field is required: a missing or
+ * non-numeric one fails the sample instead of reading as zero cost (review m0-part2a finding 17).
+ */
+const CDP_FIELDS = ['RecalcStyleDuration', 'LayoutDuration', 'RecalcStyleCount', 'LayoutCount'];
 export const cdpMetrics = async () => {
     const m = await cmd.perfMetrics();
+    for (const f of CDP_FIELDS) {
+        if (typeof m?.[f] !== 'number' || !Number.isFinite(m[f]))
+            throw new Error(`perf: CDP Performance.getMetrics has no ${f} (got ${JSON.stringify(m?.[f])})`);
+    }
     return {
-        recalcStyleMs: (m.RecalcStyleDuration ?? 0) * 1000,
-        layoutMs: (m.LayoutDuration ?? 0) * 1000,
-        recalcStyleCount: m.RecalcStyleCount ?? 0,
-        layoutCount: m.LayoutCount ?? 0,
+        recalcStyleMs: m.RecalcStyleDuration * 1000,
+        layoutMs: m.LayoutDuration * 1000,
+        recalcStyleCount: m.RecalcStyleCount,
+        layoutCount: m.LayoutCount,
     };
+};
+/** Throws unless `actual === expected`: a postcondition of a sample (less work must not look faster). */
+export const expectCount = (what, actual, expected) => {
+    if (actual !== expected)
+        throw new Error(`perf: expected ${expected} ${what}, found ${actual}`);
+};
+export const expectThat = (what, ok) => {
+    if (!ok)
+        throw new Error(`perf: postcondition failed: ${what}`);
 };
 export const gc = () => cmd.perfGc();
 /** A React root inside a fresh host element, with a Profiler that sums actualDuration over all commits. */
@@ -80,6 +97,11 @@ export class ProfiledRoot {
     reset() {
         this.actual = 0;
         this.commits = 0;
+    }
+    /** Throws unless the Profiler saw at least one commit with render work since the last reset. */
+    requireWork(what) {
+        if (this.commits < 1 || !(this.actual > 0))
+            throw new Error(`perf: no profiled render work for ${what} (commits ${this.commits}, actualDuration ${this.actual})`);
     }
     onRender = (_id, _phase, actualDuration) => {
         this.actual += actualDuration;
@@ -100,8 +122,12 @@ export class ProfiledRoot {
  *   actualMs  — Profiler actualDuration summed over every commit until two frames after the mount (effects included);
  *   wallMs    — the synchronous render plus a forced style recalculation and layout, wall clock.
  * `ready` (optional) is awaited before the root is read and torn down (e.g. lazy glyphs).
+ * `post(host)` (required) asserts what must have been rendered (component count, representative output); with no
+ * profiled commit or a failed postcondition the sample throws, so a component that renders less cannot look faster.
  */
-export const mountOnce = async (element, ready) => {
+export const mountOnce = async (element, ready, post) => {
+    if (typeof post !== 'function')
+        throw new Error('perf: mountOnce needs a postcondition');
     const r = new ProfiledRoot();
     const t0 = performance.now();
     r.renderSync(element);
@@ -109,6 +135,8 @@ export const mountOnce = async (element, ready) => {
     const wallMs = performance.now() - t0;
     const extra = ready ? await ready(r.host) : undefined;
     await frames(2);
+    r.requireWork('the mount');
+    post(r.host);
     const sample = { actualMs: r.actual, wallMs, ...(extra || {}) };
     r.dispose();
     return sample;
