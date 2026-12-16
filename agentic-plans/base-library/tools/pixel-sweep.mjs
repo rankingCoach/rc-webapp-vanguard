@@ -54,7 +54,8 @@ Run from the repository whose Playwright is used. Every --out must not exist yet
   freeze    --run <control run> --out <lists dir> --blank-control <reviewed file> (--previous-lists <lists dir> | --first-approval)
   compare   --control <control run> --candidate <candidate run>... --lists <lists dir> --out <report dir>
             [--expect-lists <lists.json sha256>] [--diagnostic]
-  verify    --run <run> --list <captures.json>                        does the run cover exactly its selection of the list?
+  verify    --run <run> --list <captures.json> [--against <control run>]  does the run cover exactly its selection of the list?
+                                                                      (a candidate run needs --against)
   selftest  [--out <dir>]                                              regression cases on synthetic runs (no browser)
 
 Exit codes: 0 pass, 1 gate failure or refused evidence, 2 usage error, 3 a --diagnostic compare that found no
@@ -71,7 +72,7 @@ const OPTS = {
   blanks: { value: ['--run', '--out'], multi: [], bool: [] },
   freeze: { value: ['--run', '--out', '--blank-control', '--previous-lists'], multi: [], bool: ['--first-approval'] },
   compare: { value: ['--control', '--lists', '--out', '--expect-lists'], multi: ['--candidate'], bool: ['--diagnostic'] },
-  verify: { value: ['--run', '--list'], multi: [], bool: [] },
+  verify: { value: ['--run', '--list', '--against'], multi: [], bool: [] },
   selftest: { value: ['--out'], multi: [], bool: [] },
 };
 let mode = null; let args = {};
@@ -651,6 +652,9 @@ export async function workerProblems(side, urls, fetchBytes = async (u) => Buffe
   return out;
 }
 
+/** Fonts are evidence by path and query (a /font?w=400 and a /font?w=700 are two fonts; review narrow-a 22). */
+export const fontKey = (u) => { const x = new URL(u); return x.pathname + x.search; };
+
 async function captureInner(browser, c, side, att, guard) {
   const { probe, state, probeOptions, profile, baseUrl } = side;
   const t0 = Date.now(); const problems = []; const rec = { ...baseRecord(c, side, att), url: null, valid: false };
@@ -693,7 +697,7 @@ async function captureInner(browser, c, side, att, guard) {
           const type = r.resourceType(); let body = null;
           const sameOrigin = new URL(info.url).origin === origin;
           if (resp && (type === 'font' || type === 'image' || (sameOrigin && !side.staticDir && status === 200))) body = await resp.body();
-          if (body && type === 'font') reqs.fonts.set(new URL(info.url).pathname, sha256(body));
+          if (body && type === 'font') reqs.fonts.set(fontKey(info.url), sha256(body));
           if (body && type === 'image' && animatedKind(body)) reqs.animated.add(info.url);
           // finding 13: what an external server serves must be the tree the run is bound to, byte for byte
           // service-worker stories (point SW): a worker-made response of a non-tree path is bound through the worker script,
@@ -1112,7 +1116,7 @@ export const EXEMPTABLE_KEYS = new Set(['/identity/fonts', '/requests/fonts', '/
 function rawDiff(rootA, a, rootB, b) {
   const reasons = [];
   if (!a || !b) return { reasons: ['missing'] };
-  if (!a.valid || !b.valid) { if (a.valid !== b.valid || reasonClass(a.problems) !== reasonClass(b.problems) || stableJson(signatureOf(a.problems)) !== stableJson(signatureOf(b.problems))) reasons.push('validity'); else reasons.push('invalid'); }
+  if (!a.valid || !b.valid) { if (a.valid !== b.valid || reasonClass(a.problems) !== reasonClass(b.problems) || stableJson(signatureOf(a.problems)) !== stableJson(signatureOf(b.problems))) reasons.push('validity'); else reasons.push(reasonClass(a.problems).split('+').includes('tool') ? 'invalid:tool' : 'invalid'); }
   const ka = comparedIdentity(a), kb = comparedIdentity(b); const keys = [...new Set([...Object.keys(ka), ...Object.keys(kb)])].filter((k) => ka[k] !== kb[k]);
   if (keys.length) reasons.push(`identity:${keys.slice(0, 3).join(',')}`);
   if (a.file && b.file) {
@@ -1128,16 +1132,58 @@ function rawDiff(rootA, a, rootB, b) {
  * override). A candidate screen is never void by count: its flags are differences from the control, and a broad stable
  * difference is a FAIL with its rows, not a void (point D). `broad` marks the same count on a candidate screen. */
 export const screenVoid = (flagged, total) => flagged * 20 > total;
-/** Is a candidate screen re-measured? Always, unless a parallel screen flags more than 5 % (then the rows stay
- * unconfirmed and the compare is a FAIL: a broad difference is never waved through as load-sensitive). */
-const candidateRemeasured = (flagged, total, workers) => flagged > 0 && !(workers > 1 && screenVoid(flagged, total));
-const screenVoidFor = (side, flagged, total) => side === 'control-pair' && screenVoid(flagged, total);
+// a candidate's flags are always re-measured: the count protects no verdict there (every flagged id gets one-worker
+// attempts on both sides, an unflagged id equals the control already), and per part it never fired (review narrow-a)
+const candidateRemeasured = (flagged) => flagged > 0;
+const screenVoidFor = (side, ruleCount, total) => side === 'control-pair' && screenVoid(ruleCount, total);
 export const ATTEMPTS = 3;
+// ── confirmation of captures invalid the same way (point C) ──
+// A flag whose only reason is `invalid` says: both looks are invalid with the same class and signature, the same compared
+// identity and the same image (rawDiff), and the class is not `tool` (that is `invalid:tool`). Such a capture is not a
+// difference; it is frozen (control) or matched against its frozen entry (candidate). It is confirmed by ONE one-worker
+// attempt (pass 1, attempt 1), or by the screen itself when the screen ran with one worker; a confirmation that is not
+// invalid the same way escalates to the full ATTEMPTS. Every other flag is re-measured in full, as before.
+export const confirmable = (f) => f.reasons.length === 1 && f.reasons[0] === 'invalid';
+/** The flags the 5 % rule counts: disagreements between the looks, not captures invalid the same way on both. */
+export const ruleFlags = (flagged) => flagged.filter((f) => !confirmable(f));
+const sameInvalid = (R, a, b) => { if (!a || !b) return false; const r = rawDiff(R.root, a, R.root, b).reasons; return r.length === 1 && r[0] === 'invalid'; };
+const sortU = (xs) => [...new Set(xs)].sort();
+/** The re-measurement plan of a run's flags, derived from the evidence only (a recorded plan is never trusted):
+ *  first = the ids of pass 1 attempt 1 (full + confirm); escalated/confirmed/rest need that attempt (null before it);
+ *  rest = the ids of every later attempt (control: pass 1 attempts 2.., pass 2 attempts 1..; candidate: attempts 2.. and
+ *  the control re-measurement). */
+export function planOf(R, flagged, oneWorker) {
+  const conf = flagged.filter(confirmable).map((f) => f.id), full = sortU(flagged.filter((f) => !confirmable(f)).map((f) => f.id));
+  const byScreen = oneWorker ? sortU(conf) : [], confirm = oneWorker ? [] : sortU(conf);
+  const first = sortU([...full, ...confirm]); const a1 = R.attempts[1][1] ?? null;
+  const escalated = a1 ? confirm.filter((id) => !sameInvalid(R, R.attempts[1][0].byId.get(id), a1.byId.get(id))) : (first.length ? null : []);
+  return { full, confirm, byScreen, first, escalated, confirmed: escalated ? confirm.filter((id) => !escalated.includes(id)) : null, rest: escalated ? sortU([...full, ...escalated]) : null };
+}
+const screenWorkers = (R, passes) => passes.every((p) => R.attempts[p][0]?.workers === 1);
+export const controlPlan = (R, flagged) => planOf(R, flagged, screenWorkers(R, [1, 2]));
+export const candidatePlan = (K, flagged) => planOf(K, flagged, screenWorkers(K, [1]));
+/** Every re-measurement attempt present covers exactly what the plan gives; a missing one leaves its ids not re-measured. */
+function checkPlanCoverage(R, plan, passes) {
+  for (const p of passes) for (let k = 1; k < R.attempts[p].length; k++) {
+    const a = R.attempts[p][k]; if (!a) continue;
+    const want = p === 1 && k === 1 ? plan.first : plan.rest;
+    if (!want) throw new EvidenceError(`${R.root}: pass ${p} attempt ${k} exists before the confirmation attempt (pass 1 attempt 1)`);
+    const d = inventoryDelta(want, a.ids);
+    if (!want.length || d.missing.length || d.extra.length) throw new EvidenceError(`${R.root}: re-measurement pass ${p} attempt ${k} covers other ids than the plan derived from the evidence (missing ${d.missing.slice(0, 3).join(', ')}, extra ${d.extra.slice(0, 3).join(', ')})`);
+  }
+}
+/** One-worker captures the plan costs (before escalation, the confirmations are assumed to confirm). */
+export function remeasureSchedule(plan, side = 'control') {
+  const rest = plan.rest ?? plan.full;
+  const oneWorkerCaptures = plan.first.length + rest.length * (side === 'control' ? ATTEMPTS * 2 - 1 : ATTEMPTS - 1 + ATTEMPTS);
+  return { oneWorkerCaptures, confirm: plan.confirm.length, byScreen: plan.byScreen.length, full: plan.full.length, escalated: plan.escalated?.length ?? null };
+}
 // The rule's total is the sweep's inventory (the list's size), for a whole run and for a part alike.
 function writeScreen(root, rec) {
-  const ruleTotal = readJson(path.join(root, 'run.json')).list.total; const n = rec.flagged.length;
-  const cand = rec.side === 'candidate' ? { broad: screenVoid(n, ruleTotal), remeasured: candidateRemeasured(n, ruleTotal, rec.workers) } : {};
-  writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: rec.side === 'candidate' ? 'never void by count; re-measured unless a parallel screen flags more than 5 % (then unconfirmed, a FAIL)' : 'void when flagged × 20 > the list\'s total', ...rec, ruleTotal, void: screenVoidFor(rec.side, n, ruleTotal), ...cand });
+  const ruleTotal = readJson(path.join(root, 'run.json')).list.total; const n = rec.flagged.length; const rc = ruleFlags(rec.flagged).length;
+  const cand = rec.side === 'candidate' ? { broad: screenVoid(rc, ruleTotal), remeasured: candidateRemeasured(n) } : {};
+  const confirm = rec.flagged.filter(confirmable).map((f) => f.id).sort();
+  writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: rec.side === 'candidate' ? 'never void by count; every flag re-measured (broad is information only)' : 'void when the disagreeing flags × 20 > the list\'s total (flags that are only "invalid the same way" are confirmed, not counted)', ...rec, ruleTotal, ruleCount: rc, confirm, void: screenVoidFor(rec.side, rc, ruleTotal), ...cand });
 }
 const flagKey = (flagged) => stableJson([...flagged].map((f) => [f.id, [...f.reasons].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 /** Reads a screen record; with `recompute`, the flags are derived again from the evidence and must be the recorded ones
@@ -1147,11 +1193,13 @@ function loadScreen(R, recompute = null) {
   const s = readJson(f);
   if (s.schema !== SCHEMA || s.kind !== 'screen' || s.runDigest !== R.digest) throw new EvidenceError(`${R.root}: screen record bound to another run`);
   const side = R.run.role === 'candidate' ? 'candidate' : 'control-pair';
-  if (s.side !== side || s.ruleTotal !== R.run.list.total || s.void !== screenVoidFor(side, s.flagged.length, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
-  if (side === 'candidate' && (s.workers !== R.attempts[1][0].workers || s.broad !== screenVoid(s.flagged.length, s.ruleTotal) || s.remeasured !== candidateRemeasured(s.flagged.length, s.ruleTotal, s.workers))) throw new EvidenceError(`${R.root}: candidate screen record inconsistent (workers, broad, remeasured)`);
+  if (!Array.isArray(s.flagged)) throw new EvidenceError(`${R.root}: screen record inconsistent`);
+  const rc = ruleFlags(s.flagged).length;
+  if (s.side !== side || s.ruleTotal !== R.run.list.total || s.ruleCount !== rc || stableJson(s.confirm) !== stableJson(s.flagged.filter(confirmable).map((f) => f.id).sort()) || s.void !== screenVoidFor(side, rc, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
+  if (side === 'candidate' && (s.workers !== R.attempts[1][0].workers || s.broad !== screenVoid(rc, s.ruleTotal) || s.remeasured !== candidateRemeasured(s.flagged.length))) throw new EvidenceError(`${R.root}: candidate screen record inconsistent (workers, broad, remeasured)`);
   const sel = new Set(R.selected); if (s.flagged.some((x) => !sel.has(x.id))) throw new EvidenceError(`${R.root}: screen flags ids outside the run`);
   if (recompute) { const again = recompute(); if (flagKey(again) !== flagKey(s.flagged)) throw new EvidenceError(`${R.root}: the recorded screen flags are not the ones the evidence gives (${again.length} derived, ${s.flagged.length} recorded)`); }
-  if (s.void) throw new EvidenceError(`${R.root}: the screen is void (${s.flagged.length} flagged, list of ${s.ruleTotal}): capture the run again`);
+  if (s.void) throw new EvidenceError(`${R.root}: the screen is void (${rc} disagreeing flags, list of ${s.ruleTotal}): capture the run again`);
   return { ...s, sha256: sha256(fs.readFileSync(f)) };
 }
 /** Control pair: flags = raw differences between pass-1 and pass-2 attempt-0. */
@@ -1260,8 +1308,8 @@ async function captureCmd() {
     if (role === 'control') {
       const R = loadRun(out); const flagged = controlFlags(R);
       writeScreen(out, { runDigest: R.digest, side: 'control-pair', total: R.selected.length, flagged });
-      const isVoid = screenVoid(flagged.length, R.run.list.total);
-      console.log(`\nscreen (${workers} worker(s), control pair): ${flagged.length} of ${R.selected.length} flagged${isVoid ? ` — VOID (flagged × 20 > ${R.run.list.total}, the list's total): capture the run again` : ''}`);
+      const rc = ruleFlags(flagged).length; const isVoid = screenVoid(rc, R.run.list.total);
+      console.log(`\nscreen (${workers} worker(s), control pair): ${flagged.length} of ${R.selected.length} flagged, ${flagged.length - rc} of them invalid the same way in both passes (confirmed, not re-measured in full), ${rc} disagreeing${isVoid ? ` — VOID (disagreeing × 20 > ${R.run.list.total}, the list's total): capture the run again` : ''}`);
       if (isVoid) failed = true;
       else if (args['--remeasure']) await remeasureControl(browser, side, R, flagged, receipt);
     }
@@ -1272,10 +1320,16 @@ async function captureCmd() {
       const flagged = candidateFlags(C, K);
       writeScreen(out, { runDigest: K.digest, side: 'candidate', controlRunDigest: C.digest, listsDigest: L.digest, total: K.selected.length, workers, flagged });
       const screenSha = sha256(fs.readFileSync(path.join(out, 'screen.json')));
-      const broad = screenVoid(flagged.length, K.run.list.total), remeasured = candidateRemeasured(flagged.length, K.run.list.total, workers);
-      console.log(`\nscreen (${workers} worker(s), candidate against the control): ${flagged.length} of ${K.selected.length} flagged${broad ? ` — a broad difference (flagged × 20 > ${K.run.list.total})${remeasured ? ': every flagged id is re-measured; compare reports each row' : `: a parallel screen is not re-measured; compare reports FAIL with unconfirmed rows (capture with --workers 1 to confirm them)`}` : ''}`);
-      if (flagged.length && !remeasured) failed = true;
-      else if (flagged.length) {
+      const rcK = ruleFlags(flagged).length;
+      console.log(`\nscreen (${workers} worker(s), candidate against the control): ${flagged.length} of ${K.selected.length} flagged, ${flagged.length - rcK} of them invalid exactly like the control's frozen entry (confirmed on the candidate side only)`);
+      if (flagged.length) {
+        // point C: ids invalid exactly like the control's frozen entry are confirmed on the candidate side only, by one
+        // one-worker attempt (none after a one-worker screen); the rest, and every confirmation that does not confirm,
+        // get the full re-measurement on both sides
+        let plan = candidatePlan(K, flagged);
+        if (plan.first.length) { await runAttempt(browser, side, out, runDigest, { pass: 1, attempt: 1, workers: 1, ids: plan.first, kind: 'remeasure', label: `re-measure candidate 1/${ATTEMPTS} (${plan.full.length} full, ${plan.confirm.length} confirmation(s))`, receipt }); plan = candidatePlan(loadRun(out), flagged); }
+        console.log(`confirmation: ${plan.byScreen.length} by the one-worker screen, ${plan.confirmed?.length ?? 0} by one one-worker attempt, ${plan.escalated?.length ?? 0} escalated; ${plan.rest?.length ?? 0} id(s) re-measured in full on both sides`);
+        if (plan.rest?.length) {
         // the control is re-measured with ITS OWN recipe (list, probe, inputs, options, approved origins from its run.json),
         // on its own receipted build, into a run of its own bound to the control, THIS candidate run and its screen (finding 2, 4)
         const cList = loadList(C.run.list.path); const cProbe = await loadProbe(C.run.probe.path, C.run.probe.options, cList, { gate: true });
@@ -1287,11 +1341,12 @@ async function captureCmd() {
         const cBuild = await servedBuild(controlSide);
         if (!buildOk(cBuild) || cBuild.treeDigest !== C.run.build.treeDigest) throw new EvidenceError(`the served control build ${cBuild.treeDigest} is not the control run's ${C.run.build.treeDigest}`);
         const remRoot = path.join(out, 'control-remeasure'); fs.mkdirSync(remRoot);
-        writeJson(path.join(remRoot, 'run.json'), { ...C.run, kind: 'run', runId: randomUUID(), created: new Date().toISOString(), remeasureOf: C.digest, forCandidate: { runDigest: K.digest, screenSha256: screenSha }, flagged: flagged.map((f) => f.id), passes: 1, part: { name: 'control-remeasure', filter: null, ids: flagged.map((f) => f.id) } });
+        writeJson(path.join(remRoot, 'run.json'), { ...C.run, kind: 'run', runId: randomUUID(), created: new Date().toISOString(), remeasureOf: C.digest, forCandidate: { runDigest: K.digest, screenSha256: screenSha }, flagged: plan.rest, passes: 1, part: { name: 'control-remeasure', filter: null, ids: plan.rest } });
         const remDigest = sha256(fs.readFileSync(path.join(remRoot, 'run.json')));
         for (let k = 1; k <= ATTEMPTS; k++) {
-          await runAttempt(browser, side, out, runDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure candidate ${k}/${ATTEMPTS}`, receipt });
-          await runAttempt(browser, controlSide, remRoot, remDigest, { pass: 1, attempt: k, workers: 1, ids: flagged.map((f) => f.id), kind: 'remeasure', label: `re-measure control ${k}/${ATTEMPTS}`, receipt: cReceipt });
+          if (k > 1) await runAttempt(browser, side, out, runDigest, { pass: 1, attempt: k, workers: 1, ids: plan.rest, kind: 'remeasure', label: `re-measure candidate ${k}/${ATTEMPTS}`, receipt });
+          await runAttempt(browser, controlSide, remRoot, remDigest, { pass: 1, attempt: k, workers: 1, ids: plan.rest, kind: 'remeasure', label: `re-measure control ${k}/${ATTEMPTS}`, receipt: cReceipt });
+        }
         }
       }
     }
@@ -1304,10 +1359,14 @@ async function captureCmd() {
   return failed ? 1 : 0;
 }
 
-/** Control pair re-measurement: ATTEMPTS 1-worker attempts of every flagged id on both passes. */
+/** Control pair re-measurement (point C): pass 1 attempt 1 holds the full ids and the confirmations; the full ids and the
+ * escalated confirmations then get the rest of ATTEMPTS one-worker attempts on both passes. */
 async function remeasureControl(browser, side, R, flagged, receipt) {
-  const ids = flagged.map((f) => f.id); if (!ids.length) return;
-  for (let k = 1; k <= ATTEMPTS; k++) for (const p of [1, 2]) await runAttempt(browser, side, R.root, R.digest, { pass: p, attempt: k, workers: 1, ids, kind: 'remeasure', label: `re-measure pass ${p} ${k}/${ATTEMPTS}`, receipt });
+  let plan = controlPlan(R, flagged);
+  if (plan.first.length) { await runAttempt(browser, side, R.root, R.digest, { pass: 1, attempt: 1, workers: 1, ids: plan.first, kind: 'remeasure', label: `re-measure pass 1 1/${ATTEMPTS} (${plan.full.length} full, ${plan.confirm.length} confirmation(s))`, receipt }); plan = controlPlan(loadRun(R.root), flagged); }
+  console.log(`confirmation: ${plan.byScreen.length} by the one-worker passes, ${plan.confirmed?.length ?? 0} by one one-worker attempt, ${plan.escalated?.length ?? 0} escalated; ${plan.rest?.length ?? 0} id(s) re-measured in full`);
+  if (!plan.rest?.length) return;
+  for (let k = 1; k <= ATTEMPTS; k++) for (const p of [1, 2]) if (!(p === 1 && k === 1)) await runAttempt(browser, side, R.root, R.digest, { pass: p, attempt: k, workers: 1, ids: plan.rest, kind: 'remeasure', label: `re-measure pass ${p} ${k}/${ATTEMPTS}`, receipt });
 }
 async function remeasureCmd() {
   need('--run');
@@ -1330,7 +1389,7 @@ async function remeasureCmd() {
     await remeasureControl(browser, side, R, s.flagged, receipt);
   } finally { if (side) ok = await closeSide(side); await browser.close(); }
   if (!ok) { writeJson(path.join(R.root, 'teardown-failed.json'), { at: new Date().toISOString() }); console.error('pixel-sweep: probe teardown failed: the run is not published'); return 1; }
-  console.log(`re-measured ${s.flagged.length} flagged id(s) × ${ATTEMPTS} attempts × 2 passes → ${R.root}`);
+  console.log(`re-measured ${s.flagged.length} flagged id(s) (${s.confirm.length} confirmable) → ${R.root}`);
   return 0;
 }
 
@@ -1341,12 +1400,20 @@ const VERDICTS = new WeakMap();
 export function controlVerdicts(R) {
   if (VERDICTS.has(R)) return VERDICTS.get(R);
   const s = loadScreen(R, () => controlFlags(R)); const flagged = new Map(s.flagged.map((f) => [f.id, f]));
-  const want = [...flagged.keys()];
-  for (const p of [1, 2]) for (let k = 1; k < R.attempts[p].length; k++) { const d = inventoryDelta(want, R.attempts[p][k].ids); if (d.missing.length || d.extra.length) throw new EvidenceError(`${R.root}: re-measurement pass ${p} attempt ${k} covers other ids than the flags (missing ${d.missing.slice(0, 3).join(', ')}, extra ${d.extra.slice(0, 3).join(', ')})`); }
+  // the plan is derived from the evidence; every attempt must cover exactly what it gives (point C)
+  const plan = controlPlan(R, s.flagged); checkPlanCoverage(R, plan, [1, 2]);
+  const byScreen = new Set(plan.byScreen), confirm = new Set(plan.confirm), escalated = new Set(plan.escalated ?? []);
   const out = new Map();
   for (const id of R.selected) {
     const a0 = R.attempts[1][0].byId.get(id), b0 = R.attempts[2][0].byId.get(id);
     if (!flagged.has(id)) { out.set(id, { kind: 'stable', final: a0, records: [a0, b0], authoritative: [a0, b0] }); continue; }
+    // invalid the same way in two one-worker passes: confirmed by the screen itself
+    if (byScreen.has(id)) { out.set(id, { kind: 'confirmed-invalid', confirmedBy: 'one-worker passes', final: a0, records: [a0, b0], authoritative: [a0, b0], screen: flagged.get(id).reasons }); continue; }
+    if (confirm.has(id) && !escalated.has(id)) {
+      const c1 = R.attempts[1][1]?.byId.get(id);
+      if (!c1) { out.set(id, { kind: 'not-remeasured', final: a0, records: [a0, b0], authoritative: [] }); continue; }
+      out.set(id, { kind: 'confirmed-invalid', confirmedBy: 'one one-worker attempt', final: c1, records: [a0, b0, c1], authoritative: [c1], screen: flagged.get(id).reasons }); continue;
+    }
     const ones = [];
     for (let k = 1; k <= ATTEMPTS; k++) {
       const a = R.attempts[1][k]?.byId.get(id), b = R.attempts[2][k]?.byId.get(id);
@@ -1356,7 +1423,8 @@ export function controlVerdicts(R) {
     if (out.has(id)) continue;
     const first = ones[0];
     const allEqual = ones.every((r) => rawDiff(R.root, first, R.root, r).reasons.length === 0);
-    out.set(id, { kind: allEqual ? 'load-sensitive' : 'unstable', final: first, records: [a0, b0, ...ones], authoritative: ones, screen: flagged.get(id).reasons });
+    const isTool = (r) => !r.valid && reasonClass(r.problems).split('+').includes('tool');
+    out.set(id, { kind: allEqual ? 'load-sensitive' : 'unstable', final: first, records: [a0, b0, ...ones], authoritative: ones, screen: flagged.get(id).reasons, screenToolFailure: isTool(a0) || isTool(b0) });
   }
   VERDICTS.set(R, out);
   return out;
@@ -1388,8 +1456,10 @@ export function mergeRuns(parts, list, outDir, inputs) {
   if (inv.extra.length) problems.push(`${inv.extra.length} id(s) not in the list: ${inv.extra.slice(0, 5).join(', ')}`);
   if (problems.length) throw new EvidenceError(`merge refused:\n  ${problems.slice(0, 20).join('\n  ')}`);
   const screens = parts.map((p) => loadScreen(p, () => controlFlags(p)));
-  const flaggedSum = screens.reduce((t, x) => t + x.flagged.length, 0);
-  if (screenVoid(flaggedSum, list.captures.length)) throw new EvidenceError(`merge refused: the parts flag ${flaggedSum} captures together (× 20 > ${list.captures.length}): the sweep's screen is void`);
+  const flaggedSum = screens.reduce((t, x) => t + ruleFlags(x.flagged).length, 0);
+  if (screenVoid(flaggedSum, list.captures.length)) throw new EvidenceError(`merge refused: the parts have ${flaggedSum} disagreeing flags together (× 20 > ${list.captures.length}): the sweep's screen is void`);
+  // one screen method for the merged run: the confirmation rule depends on whether the passes ran with one worker
+  if (new Set(parts.map((p) => `${p.attempts[1][0].workers === 1}/${p.attempts[2][0].workers === 1}`)).size !== 1) throw new EvidenceError('merge refused: some parts screened with one worker and others in parallel (the confirmation rule differs)');
   const out = freshOut(outDir, inputs);
   const base = parts[0].run;
   writeJson(path.join(out, 'run.json'), { ...base, runId: randomUUID(), created: new Date().toISOString(), part: null, mergedFrom: parts.map((p) => ({ runDigest: p.digest, part: p.run.part?.name, ids: p.selected.length })) });
@@ -1431,16 +1501,25 @@ async function verifyCmd() {
     if (d.extra.length) problems.push(`pass ${p}: extra ${d.extra.join(', ')}`);
     for (const r of a0.records) if (list.specs[r.id] !== r.spec) problems.push(`pass ${p}: ${r.id} captured from another specification`);
   }
+  if (R.run.role === 'candidate' && !args['--against']) throw new UsageError('verify of a candidate run needs --against <the control run> (its flags are derived against the control, never read)');
   try {
     if (R.run.role === 'control') { const v = controlVerdicts(R); const nr = [...v].filter(([, x]) => x.kind === 'not-remeasured'); if (nr.length) problems.push(`${nr.length} flagged id(s) not re-measured`); }
     else {
       // a candidate's screen and, for its flags, the three one-worker attempts and the control re-measurement (finding 4)
-      const s = loadScreen(R); const want = s.flagged.map((f) => f.id);
-      if (want.length) {
-        for (let k = 1; k <= ATTEMPTS; k++) { const a = R.attempts[1][k]; const d = a ? inventoryDelta(want, a.ids) : { missing: want, extra: [] }; if (d.missing.length || d.extra.length) problems.push(`re-measurement attempt ${k} does not cover exactly the ${want.length} flagged id(s)`); }
-        const rem = loadRun(path.join(R.root, 'control-remeasure'));
-        if (rem.run.forCandidate?.runDigest !== R.digest || rem.run.forCandidate?.screenSha256 !== s.sha256) problems.push('the control re-measurement is not this run\'s');
-      } else if (R.attempts[1].length > 1) problems.push('re-measurement attempts without flags');
+      // a candidate's flags are derived against its control, never read (review narrow-a 4)
+      const C = loadRun(args['--against']);
+      const s = loadScreen(R, () => candidateFlags(C, R));
+      if (s.controlRunDigest !== C.digest) problems.push('the candidate screen was made against another control');
+      if (s.flagged.length) {
+        const plan = candidatePlan(R, s.flagged); checkPlanCoverage(R, plan, [1]);
+        if (plan.first.length && !R.attempts[1][1]) problems.push(`the ${plan.first.length} id(s) of the first re-measurement attempt were not re-measured`);
+        if (plan.rest?.length) {
+          for (let k = 2; k <= ATTEMPTS; k++) if (!R.attempts[1][k]) problems.push(`re-measurement attempt ${k} missing for ${plan.rest.length} id(s)`);
+          const rem = loadRun(path.join(R.root, 'control-remeasure'));
+          if (rem.run.forCandidate?.runDigest !== R.digest || rem.run.forCandidate?.screenSha256 !== s.sha256) problems.push('the control re-measurement is not this run\'s');
+          if (stableJson([...rem.selected].sort()) !== stableJson(plan.rest)) problems.push('the control re-measurement covers other ids than the plan');
+        } else if (fs.existsSync(path.join(R.root, 'control-remeasure'))) problems.push('a control re-measurement the plan does not call for');
+      } else if (R.attempts[1].length > 1) problems.push('re-measurement attempts without a re-measured screen');
     }
   } catch (e) { problems.push(e.message); }
   console.log(`verify: ${R.root}: ${R.run.role}${R.run.part ? ` part ${R.run.part.name}` : ''}, ${R.selected.length} of ${list.captures.length} ids, ${R.run.passes} pass(es): ${problems.length ? 'MISMATCH' : 'covers its selection exactly; screen complete and not void'}`);
@@ -1489,7 +1568,7 @@ async function freezeCmd() {
 const IMAGELESS = new Set(['page-blocked']);
 /** The frozen lists of a control run, derived only from its verified attempts. Run again at every compare (finding 4, 16). */
 export function freezeLists(R, blanks, prev = null) {
-  const problems = []; const exclusions = {}; const identity = {}; const invalid = {}; let loadSensitive = 0;
+  const problems = []; const exclusions = {}; const identity = {}; const invalid = {}; let loadSensitive = 0, screenToolFailures = 0, confirmedInvalid = 0;
   if (R.run.role !== 'control') problems.push(`role ${R.run.role}: only a control run is frozen`);
   if (R.run.passes !== 2) problems.push('a freeze needs two passes');
   if (R.attempts[1]?.[0]?.started === R.attempts[2]?.[0]?.started || R.attempts[1]?.[0]?.dir === R.attempts[2]?.[0]?.dir) problems.push('the two passes are not distinct');
@@ -1499,7 +1578,9 @@ export function freezeLists(R, blanks, prev = null) {
   let verdicts = new Map(); try { verdicts = controlVerdicts(R); } catch (e) { problems.push(e.message); }
   for (const [id, v] of verdicts) {
     if (v.kind === 'not-remeasured') { problems.push(`${id}: flagged by the screen but not re-measured`); continue; }
-    if (v.kind === 'load-sensitive') loadSensitive++;
+    // a screen tool failure is no measurement: the clean one-worker attempts decide, and it is counted, never as load-sensitive
+    if (v.screenToolFailure) screenToolFailures++; else if (v.kind === 'load-sensitive') loadSensitive++;
+    if (v.kind === 'confirmed-invalid') confirmedInvalid++;
     // the authoritative records: both passes when the screen agreed, the one-worker attempts when it flagged (finding 16)
     const recs = v.authoritative;
     const allInvalid = recs.every((r) => !r.valid), anyInvalid = recs.some((r) => !r.valid);
@@ -1551,7 +1632,7 @@ export function freezeLists(R, blanks, prev = null) {
   }
   if (prev) problems.push(...shrinkProblems({ exclusions, identity, invalid }, prev, blanks));
   const maskedArea = Object.values(exclusions).reduce((s, e) => s + e.area, 0);
-  return { ok: problems.length === 0, problems, exclusions, identity, invalid, counts: { excluded: Object.keys(exclusions).length, maskedArea, identityExempted: Object.keys(identity).length, invalidFrozen: Object.keys(invalid).length, blanks: Object.keys(blanks.ids).length, loadSensitive } };
+  return { ok: problems.length === 0, problems, exclusions, identity, invalid, counts: { excluded: Object.keys(exclusions).length, maskedArea, identityExempted: Object.keys(identity).length, invalidFrozen: Object.keys(invalid).length, blanks: Object.keys(blanks.ids).length, loadSensitive, screenToolFailures, confirmedInvalid } };
 }
 /** "The lists may only shrink", in image coordinates, values, reasons and blanks (finding 16). */
 function shrinkProblems(nw, prev, blanks) {
@@ -1628,12 +1709,14 @@ async function compareCmd() {
   writeFileAtomic(path.join(out, 'report.html'), reportHtml(report));
   const verdict = diagnostic ? `DIAGNOSTIC (not a gate): ${report.ok ? 'no difference' : 'differences'}` : report.ok ? 'PASS' : 'FAIL';
   console.log(`\ncompare: ${report.total} captures; ${Object.entries(report.counts).map(([k, v]) => `${k} ${v}`).join(', ')}; load-sensitive candidate ${report.loadSensitive.candidate} / control ${report.loadSensitive.control}; masked area ${report.maskedArea.total} px; ${verdict}`);
+  console.log(`  screen tool failures passed on clean one-worker attempts: candidate ${report.screenToolFailures.candidate}, control ${report.screenToolFailures.control}`);
+  console.log(`  frozen invalid, not compared by pixels: ${report.frozenInvalidNotCompared}; confirmations: ${report.confirmation.map((c) => `${c.byScreen} by the one-worker screen, ${c.byOneAttempt} by one one-worker attempt, ${c.escalated} escalated`).join(' | ') || 'none'}`);
   for (const r of report.rows.filter((x) => !PASSING.has(x.status)).slice(0, 30)) console.log(`  ${pad(r.status, 28)} ${pad(r.id, 60)} ${r.pixels || ''} ${r.notes[0] ?? ''}`);
   for (const p of report.runProblems) console.log(`  PROBLEM: ${p}`);
   console.log(`  report: ${path.join(out, 'report.html')}`);
   return diagnostic ? (report.ok ? 3 : 1) : report.ok ? 0 : 1;
 }
-const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive']);
+const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive', 'retried-after-tool-failure']);
 /** One record pair under the frozen lists: status, pixels outside and inside the mask, notes, panel. */
 function judge(Croot, c, Kroot, k, L, out) {
   const row = { status: '', pixels: 0, excludedPixels: 0, notes: [] };
@@ -1705,7 +1788,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   const rows = []; const masked = {};
   for (const id of inv.missing) rows.push({ id, status: 'missing-in-candidate', pixels: 0, excludedPixels: 0, notes: [] });
   for (const id of inv.extra) rows.push({ id, status: 'missing-in-control', pixels: 0, excludedPixels: 0, notes: [] });
-  let loadSensitiveCandidate = 0; const effective = [];
+  let loadSensitiveCandidate = 0, screenToolFailures = 0; const effective = []; const confirmation = [];
   for (const K of Ks) {
     // a candidate whose screen record is refused still gets its rows, judged from its screen capture, so a reader sees
     // what differs; the refusal makes the verdict FAIL (point D)
@@ -1713,15 +1796,18 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
     let screen; try { screen = loadScreen(K, () => candidateFlags(C, K)); } catch (e) { runProblems.push(e.message); screenOnly('screen record refused: this row is the screen capture only'); continue; }
     if (screen.controlRunDigest !== C.digest || screen.listsDigest !== L.digest) { runProblems.push(`${K.root}: its screen was made against another control or other lists`); screenOnly('screen made against another control or other lists: this row is the screen capture only'); continue; }
     const flagged = new Map(screen.flagged.map((f) => [f.id, f])); const want = [...flagged.keys()];
-    if (flagged.size && !screen.remeasured) runProblems.push(`${K.root}: a parallel screen flagged ${flagged.size} of ${K.selected.length} (more than 5 % of ${C.run.list.total}): not re-measured, so its ${flagged.size} rows are unconfirmed; capture the candidate with --workers 1 to confirm them`);
-    for (let k = 1; k < K.attempts[1].length; k++) { const d = inventoryDelta(want, K.attempts[1][k].ids); if (d.missing.length || d.extra.length) runProblems.push(`${K.root}: re-measurement attempt ${k} covers other ids than the flags`); }
+    // the plan is derived from the evidence (point C): confirmations on the candidate side only, the rest in full on both
+    const plan = candidatePlan(K, screen.flagged);
+    try { checkPlanCoverage(K, plan, [1]); } catch (e) { runProblems.push(e.message); }
+    const restSet = new Set(plan.rest ?? want), confirmedSet = new Set([...plan.byScreen, ...(plan.confirmed ?? [])]);
+    confirmation.push({ run: K.root, byScreen: plan.byScreen.length, byOneAttempt: plan.confirmed?.length ?? 0, escalated: plan.escalated?.length ?? 0, full: plan.full.length });
     let rem = null;
-    if (flagged.size && screen.remeasured) {
+    if (restSet.size) {
       try { rem = loadRun(path.join(K.root, 'control-remeasure')); } catch (e) { runProblems.push(`${K.root}: control re-measurement: ${e.message}`); }
       if (rem) {
         if (rem.run.remeasureOf !== C.digest) runProblems.push(`${K.root}: the control re-measurement is bound to another control`);
         if (rem.run.forCandidate?.runDigest !== K.digest || rem.run.forCandidate?.screenSha256 !== screen.sha256) runProblems.push(`${K.root}: the control re-measurement was made for another candidate run or screen (transplanted)`);
-        if (stableJson([...rem.selected].sort()) !== stableJson([...want].sort())) runProblems.push(`${K.root}: the control re-measurement covers other ids than the flagged ones`);
+        if (stableJson([...rem.selected].sort()) !== stableJson([...restSet].sort())) runProblems.push(`${K.root}: the control re-measurement covers other ids than the plan's (the full ids and the escalated confirmations)`);
         if (rem.run.build.treeDigest !== C.run.build.treeDigest || (rem.run.build.receiptDigest ?? null) !== (C.run.build.receiptDigest ?? null)) runProblems.push(`${K.root}: the control re-measurement served another build`);
         try { samePartRecipe(C, rem); } catch (e) { runProblems.push(`${K.root}: the control re-measurement used another recipe: ${e.message}`); }
       }
@@ -1735,7 +1821,13 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
       const k0 = K.attempts[1][0].byId.get(id);
       let row;
       if (!flagged.has(id)) row = { id, ...judge(C.root, cv.final, K.root, k0, L, out) };
-      else if (!screen.remeasured) row = { id, ...judge(C.root, cv.final, K.root, k0, L, out), unconfirmed: true };
+      else if (confirmedSet.has(id)) {
+        // invalid exactly like the frozen entry, confirmed by one one-worker look; judged against the frozen entry as always
+        const byScreen = plan.byScreen.includes(id); const kk = byScreen ? k0 : K.attempts[1][1].byId.get(id);
+        if (!L.invalid.entries[id]) runProblems.push(`${id}: confirmed invalid, but not frozen invalid on the control`);
+        row = { id, ...judge(C.root, cv.final, K.root, kk, L, out), screen: judge(C.root, cv.final, K.root, k0, L, null), confirmedBy: byScreen ? 'one-worker screen' : 'one one-worker attempt' };
+        row.notes = [...row.notes, `confirmed by ${row.confirmedBy}: invalid exactly like the control's frozen entry`];
+      } else if (!K.attempts[1][1] && plan.first.length) row = { id, status: 'not-remeasured', pixels: 0, excludedPixels: 0, notes: ['flagged, not re-measured'] };
       else {
         const screenRow = judge(C.root, cv.final, K.root, k0, L, out); const attempts = []; let drift = null;
         for (let a = 1; a <= ATTEMPTS; a++) {
@@ -1747,18 +1839,22 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
           if (!PASSING.has(cont.status) || cont.status === 'load-sensitive') drift = drift ?? { attempt: a, status: cont.status, notes: cont.notes };
           attempts.push({ attempt: a, controlContinuity: cont.status, ...judge(C.root, cv.final, K.root, kk, L, out) });
         }
+        // every attempt that was required and made is evidence: a missing or failing one fails the row, whatever the screen
+        // gave (review narrow-a, 4 and 17); a tool failure in a one-worker attempt is never a pass
         const failing = attempts.find((x) => !PASSING.has(x.status));
+        const screenTool = !k0.valid && reasonClass(k0.problems).split('+').includes('tool');
         if (drift) { row = { id, status: 'control-drifted', pixels: 0, excludedPixels: 0, notes: [`the re-measured control differs from the frozen control in attempt ${drift.attempt} (${drift.status}): capture a new control`], screen: screenRow, attempts }; runProblems.push(`${id}: the control drifted since its freeze: capture a new control`); }
-        else if (screenRow.toolFailure) row = { id, ...screenRow, status: 'screen-tool-failure', notes: [...screenRow.notes, 'a tool failure on the screen is never erased by clean retries'], screen: screenRow, attempts };
-        else if (oneWorkerScreen) row = { id, ...screenRow, notes: [...screenRow.notes, 'the screen ran with one worker: it is authoritative'], screen: screenRow, attempts };
         else if (failing) row = { id, ...failing, notes: [...(failing.notes ?? []), `screen: ${screenRow.status}; attempt ${failing.attempt} of ${ATTEMPTS}`], screen: screenRow, attempts };
+        // a tool failure on the screen is no measurement of the page: the three clean one-worker attempts on both sides are
+        // (review 2c.2 as settled in narrow-a); it stays recorded on the row and counted in the report, never as load-sensitive
+        else if (screenTool) { row = { id, status: 'retried-after-tool-failure', pixels: 0, excludedPixels: Math.max(0, ...attempts.map((x) => x.excludedPixels ?? 0)), notes: [`screen tool failure: ${k0.problems.map((p) => p.text).join(' | ').slice(0, 200)}; ${ATTEMPTS} clean one-worker attempts on both sides pass, the control unchanged`], screen: screenRow, attempts }; screenToolFailures++; }
+        else if (oneWorkerScreen) row = { id, ...screenRow, notes: [...screenRow.notes, 'the screen ran with one worker: it is authoritative'], screen: screenRow, attempts };
         else {
           const ls = !PASSING.has(screenRow.status);
           row = { id, status: ls ? 'load-sensitive' : screenRow.status, pixels: 0, excludedPixels: Math.max(screenRow.excludedPixels ?? 0, ...attempts.map((x) => x.excludedPixels ?? 0)), diff: screenRow.diff, notes: [`screen: ${screenRow.status} (${screenRow.pixels} px); ${ATTEMPTS} one-worker attempts on both sides pass, the control unchanged`], screen: screenRow, attempts };
           if (ls) loadSensitiveCandidate++;
         }
       }
-      if (row.unconfirmed) row.notes = [...row.notes, 'not re-measured: the parallel screen flagged more than 5 % (unconfirmed)'];
       row.story = cv.final.story; row.setup = cv.final.setup;
       if (L.exclusions.entries[id]) masked[id] = L.exclusions.entries[id].area;
       rows.push(row);
@@ -1774,6 +1870,10 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
     approvedMasks: C.list.gate.approvedMasks ?? {},
     ok: okAll, runProblems, total: rows.length, counts,
     loadSensitive: { candidate: loadSensitiveCandidate, control: loadSensitiveControl },
+    // captures not compared by pixels because they are frozen invalid (matched on class, signature, identity, image)
+    frozenInvalidNotCompared: rows.filter((r) => r.status === 'invalid-frozen').length, confirmation,
+    // candidate screen captures that failed for a tool reason and passed only on their clean one-worker attempts
+    screenToolFailures: { candidate: screenToolFailures, control: [...ctl.values()].filter((v) => v.screenToolFailure).length },
     maskedArea: { total: Object.values(masked).reduce((s, x) => s + x, 0), perCapture: masked },
     changedPixelsOutsideExclusions: rows.reduce((s, r) => s + (r.pixels ?? 0), 0), effective,
     rows: rows.sort((p, q) => Number(PASSING.has(p.status)) - Number(PASSING.has(q.status)) || (q.pixels ?? 0) - (p.pixels ?? 0) || (p.id < q.id ? -1 : 1)) };
@@ -1787,7 +1887,7 @@ function reviewHtml(res, R, out) {
   const idr = Object.entries(res.identity).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td><code>${esc(e.keys.join(', '))}</code>: ${esc(JSON.stringify(e.tuples).slice(0, 600))}</td></tr>`).join('');
   const inv = Object.entries(res.invalid).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(e.class)}</td><td>${esc(e.reason)}</td><td>${e.png ? `<a href="${esc(rel(e.png))}">png</a>` : ''}${e.lastChange?.panel ? ` · <a href="${esc(rel(e.lastChange.panel))}">last two shots</a>` : ''}</td></tr>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control lists review</title><style>${CSS_PAGE}</style></head><body>
-<h1>Control lists (frozen from ${esc(R.root)})</h1><p>${res.counts.excluded} exclusions, masked area ${res.counts.maskedArea.toLocaleString('en')} px · ${res.counts.identityExempted} identity exemptions · ${res.counts.invalidFrozen} frozen invalid · ${res.counts.blanks} reviewed blanks · ${res.counts.loadSensitive} load-sensitive</p>
+<h1>Control lists (frozen from ${esc(R.root)})</h1><p>${res.counts.excluded} exclusions, masked area ${res.counts.maskedArea.toLocaleString('en')} px · ${res.counts.identityExempted} identity exemptions · ${res.counts.invalidFrozen} frozen invalid · ${res.counts.blanks} reviewed blanks · ${res.counts.loadSensitive} load-sensitive · ${res.counts.screenToolFailures} screen tool failures passed on clean one-worker attempts · ${res.counts.confirmedInvalid} invalid captures confirmed by one one-worker look</p>
 <h2>Exclusions (exact masks from the one-worker captures)</h2>${ex ? `<table>${ex}</table>` : '<p>None.</p>'}<h2>Identity exemptions (whole tuples observed on the control)</h2>${idr ? `<table>${idr}</table>` : '<p>None.</p>'}
 <h2>Frozen invalid</h2>${inv ? `<table><tr><th>capture</th><th>class</th><th>reason</th><th></th></tr>${inv}</table>` : '<p>None.</p>'}</body></html>\n`;
 }
@@ -1856,10 +1956,18 @@ async function selftest() {
   const recsFor = (over = {}, only = null) => (only ?? ids).map((id) => ({ id, ...defRec(id), ...(over[id] ?? {}) }));
   let n = 0; const nm = (s) => `${s}-${String(++n).padStart(3, '0')}`;
   /** A control run: p2 overrides pass 2 (screen and 1-worker attempts); the flagged ids get ATTEMPTS attempts per pass. */
-  const ctlRun = ({ p1 = {}, p2 = {}, att1 = null, att2 = null, extra = {}, only = null } = {}) => {
+  /** Writes a control's re-measurement as captureCmd does: pass 1 attempt 1 (full + confirmations), then the rest. */
+  const synthRemeasureControl = (dir, R, flagged, recs) => {
+    let plan = controlPlan(R, flagged); const o = { build: R.run.build, toolSha: R.run.tool.sha256 };
+    if (!plan.first.length) return plan;
+    writeSyntheticAttempt(dir, R.digest, L0, 1, 1, recs(1, 1, plan.first), o); plan = controlPlan(loadRun(dir), flagged);
+    if (plan.rest.length) for (let k = 1; k <= ATTEMPTS; k++) for (const p of [1, 2]) if (!(p === 1 && k === 1)) writeSyntheticAttempt(dir, R.digest, L0, p, k, recs(p, k, plan.rest), o);
+    return plan;
+  };
+  const ctlRun = ({ p1 = {}, p2 = {}, att1 = null, att2 = null, extra = {}, only = null, noRemeasure = false } = {}) => {
     const dir = syntheticRun(root, { name: nm('ctl'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(p1, only), '2.0': recsFor(p2, only) }, ...extra });
-    const R = loadRun(dir); const flagged = controlFlags(R); const fl = flagged.map((f) => f.id);
-    if (fl.length) for (let k = 1; k <= ATTEMPTS; k++) { writeSyntheticAttempt(dir, R.digest, L0, 1, k, recsFor(att1 ? att1(k) : {}, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); writeSyntheticAttempt(dir, R.digest, L0, 2, k, recsFor(att2 ? att2(k) : p2, fl), { build: R.run.build, toolSha: R.run.tool.sha256 }); }
+    const R = loadRun(dir); const flagged = controlFlags(R);
+    if (!noRemeasure) synthRemeasureControl(dir, R, flagged, (p, k, ids) => recsFor(p === 1 ? (att1 ? att1(k) : {}) : (att2 ? att2(k) : p2), ids));
     writeScreen(dir, { runDigest: R.digest, side: 'control-pair', total: R.selected.length, flagged });
     return dir;
   };
@@ -1873,14 +1981,20 @@ async function selftest() {
     writeScreen(dir, { runDigest: K.digest, side: 'candidate', controlRunDigest: Cr.digest, listsDigest: L.digest, total: K.selected.length, workers: K.attempts[1][0].workers, flagged });
     const screenSha = sha256(fs.readFileSync(path.join(dir, 'screen.json')));
     const fl = flagged.map((f) => f.id);
-    if (remeasure && candidateRemeasured(fl.length, K.run.list.total, K.attempts[1][0].workers)) {
-      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(dir, K.digest, L0, 1, k, recsFor(attK ? attK(k) : p, fl), { build: K.run.build, toolSha: K.run.tool.sha256 });
-      const remRoot = path.join(dir, 'control-remeasure'); fs.mkdirSync(remRoot);
-      writeJson(path.join(remRoot, 'run.json'), { ...Cr.run, runId: randomUUID(), created: new Date().toISOString(), remeasureOf: Cr.digest, forCandidate: remFor ?? { runDigest: K.digest, screenSha256: screenSha }, flagged: fl, passes: 1, part: { name: 'control-remeasure', filter: null, ids: fl }, ...(remOver ?? {}) });
-      const rd = sha256(fs.readFileSync(path.join(remRoot, 'run.json')));
-      for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(remRoot, rd, L0, 1, k, recsFor(attC ? attC(k) : {}, fl), { build: Cr.run.build, toolSha: Cr.run.tool.sha256 });
+    let plan = null;
+    if (remeasure && candidateRemeasured(fl.length)) {
+      const o = { build: K.run.build, toolSha: K.run.tool.sha256 }; plan = candidatePlan(K, flagged);
+      if (plan.first.length) { writeSyntheticAttempt(dir, K.digest, L0, 1, 1, recsFor(attK ? attK(1) : p, plan.first), o); plan = candidatePlan(loadRun(dir), flagged); }
+      const rest = plan.rest ?? [];
+      if (rest.length) {
+        for (let k = 2; k <= ATTEMPTS; k++) writeSyntheticAttempt(dir, K.digest, L0, 1, k, recsFor(attK ? attK(k) : p, rest), o);
+        const remRoot = path.join(dir, 'control-remeasure'); fs.mkdirSync(remRoot);
+        writeJson(path.join(remRoot, 'run.json'), { ...Cr.run, runId: randomUUID(), created: new Date().toISOString(), remeasureOf: Cr.digest, forCandidate: remFor ?? { runDigest: K.digest, screenSha256: screenSha }, flagged: rest, passes: 1, part: { name: 'control-remeasure', filter: null, ids: rest }, ...(remOver ?? {}) });
+        const rd = sha256(fs.readFileSync(path.join(remRoot, 'run.json')));
+        for (let k = 1; k <= ATTEMPTS; k++) writeSyntheticAttempt(remRoot, rd, L0, 1, k, recsFor(attC ? attC(k) : {}, rest), { build: Cr.run.build, toolSha: Cr.run.tool.sha256 });
+      }
     }
-    return { dir, flagged: fl };
+    return { dir, flagged: fl, plan };
   };
   const cmp = (C, Ldir, Kdirs, o = {}) => { const out = path.join(root, nm('rep')); fs.mkdirSync(out); const r = mute(() => compareRuns(loadRun(C), loadLists(Ldir, loadRun(C)), Kdirs.map((d) => loadRun(d)), { ...o, out })); r._out = out; return r; };
   const statusOf = (rep, id) => rep.rows.find((r) => r.id === id)?.status;
@@ -1908,10 +2022,10 @@ async function selftest() {
   check('2b.2', 'only a run with the control role is frozen', !freezeLists(loadRun(Ccand), loadBlanks(blanksFile)).ok);
   const Cnoscreen = syntheticRun(root, { name: nm('ctln'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor() } });
   check('2b.6', 'a run without a completed screen record is never frozen', !freezeLists(loadRun(Cnoscreen), loadBlanks(blanksFile)).ok);
-  const voidOver = Object.fromEntries(fillers.slice(0, 4).map((id) => [id, { img: dot(base, 3, 3) }]));
+  const voidOver = Object.fromEntries(fillers.slice(0, 5).map((id) => [id, { img: dot(base, 3, 3) }]));
   const Cvoid = syntheticRun(root, { name: nm('ctlv'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
   { const Rv = loadRun(Cvoid); writeScreen(Cvoid, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
-  check('2b.6', 'the 5 % rule: 6 flagged of 106 voids the screen, and every reader refuses a void screen', throwsLike(() => controlVerdicts(loadRun(Cvoid)), /screen is void/));
+  check('2b.6', 'the 5 % rule: 6 disagreeing flags of 106 (5 pixel, 1 never-settles; the same-way invalid broken@S1 not counted) void the screen, and every reader refuses a void screen', throwsLike(() => controlVerdicts(loadRun(Cvoid)), /screen is void/));
   parseArgs(['verify', '--run', Cvoid, '--list', listFile]);
   check('2c.4', 'verify exits 1 for a run whose screen is void', (await muteAsync(() => verifyCmd())) === 1);
   const Ciso = syntheticRun(root, { name: nm('iso'), role: 'control', list: listFile, passes: 2, part: { name: 'isolated', filter: '^a@S1$', ids: ['a@S1'] }, attempts: { '1.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']), '2.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']) } });
@@ -1970,7 +2084,15 @@ async function selftest() {
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => red, attC: () => red }).dir]);
   check('2c.2', 'a control that drifted (all three re-measured controls equal the changed candidate) is a refusal, never load-sensitive', !rep.ok && statusOf(rep, 'a@S1') === 'control-drifted' && rep.runProblems.some((p) => /drifted/.test(p)), failing(rep));
   rep = cmp(C, Ld, [candRun(C, Ld, { p: { 'a@S1': toolP() }, attK: () => ({}) }).dir]);
-  check('2c.2', 'a tool failure on the screen is never erased by three clean retries', !rep.ok && statusOf(rep, 'a@S1') === 'screen-tool-failure', failing(rep));
+  check('2c.2', 'a tool failure on the screen, then three clean one-worker attempts on both sides: passes as retried-after-tool-failure, counted, never load-sensitive', rep.ok && statusOf(rep, 'a@S1') === 'retried-after-tool-failure' && rep.screenToolFailures.candidate === 1 && rep.loadSensitive.candidate === 0, failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: { 'a@S1': toolP() }, attK: (k) => (k === 2 ? { 'a@S1': toolP() } : {}) }).dir]);
+  check('2c.2', 'a tool failure in a one-worker attempt is never a pass', !rep.ok && statusOf(rep, 'a@S1') === 'invalid-candidate', failing(rep));
+  rep = cmp(C, Ld, [candRun(C, Ld, { p: { 'broken@S1': { img: undefined, problems: [toolP().problems[0]] } }, attK: () => ({}) }).dir]);
+  check('narrow-a.2', 'a frozen invalid id with a parallel tool error, then three retries invalid like the frozen entry: counted as a screen tool failure, never load-sensitive', rep.ok && statusOf(rep, 'broken@S1') === 'retried-after-tool-failure' && rep.loadSensitive.candidate === 0 && rep.screenToolFailures.candidate === 1, failing(rep));
+  { const Ct = ctlRun({ p1: { 'a@S1': toolP() } }); const Ft = freezeTo(Ct);
+    check('narrow-a.2', 'a control with a tool failure on pass 1 and clean one-worker attempts freezes, the failure counted (not as load-sensitive)', !!Ft.out && Ft.res.counts.screenToolFailures === 1 && Ft.res.counts.loadSensitive === 0, JSON.stringify(Ft.res.counts ?? Ft.res.problems));
+    const Ct2 = ctlRun({ p1: { 'a@S1': toolP() }, att2: (k) => (k === 3 ? { 'a@S1': toolP() } : {}) });
+    check('narrow-a.2', 'a control is never frozen on a capture whose one-worker attempts are not all clean', !freezeTo(Ct2).out); }
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), extra: { workers: 1 } }).dir]);
   check('2c.2', 'a one-worker screen is authoritative: clean retries do not overrule it', !rep.ok && statusOf(rep, 'a@S1') === 'differs', failing(rep));
   { const kA = candRun(C, Ld, { p: red, attK: () => ({}) }); const kB = candRun(C, Ld, { p: red, attK: () => ({}) });
@@ -2112,7 +2234,7 @@ async function selftest() {
     check('2c.4', 'an unflagged control PNG deleted after the freeze is refused (every PNG is re-read)', throwsLike(() => loadRun(C4), /missing PNG/) && !!L4); }
   { const C4 = cpRun(C); const L4 = freezeTo(C4).out; const f = path.join(C4, 'pass-1/attempt-0/attempt.json'); const j = readJson(f); const r = j.records.find((x) => x.id === 'a@S1'); const png = encodePng(red['a@S1'].img); fs.writeFileSync(path.join(C4, r.file), png); r.sha256 = sha256(png); fs.writeFileSync(f, JSON.stringify(j));
     check('2c.4', 'a control record and image replaced after the freeze (hash updated) are refused: the lists bind every attempt', throwsLike(() => loadLists(L4, loadRun(C4)), /not the ones the lists were frozen from|recorded screen flags/)); }
-  { const k = candRun(C, Ld, { p: red, attK: () => ({}) }); const f = path.join(k.dir, 'screen.json'); const s = readJson(f); s.flagged = []; s.void = false; s.broad = false; s.remeasured = false; fs.writeFileSync(f, JSON.stringify(s));
+  { const k = candRun(C, Ld, { p: red, attK: () => ({}) }); const f = path.join(k.dir, 'screen.json'); const s = readJson(f); s.flagged = []; s.void = false; s.broad = false; s.remeasured = false; s.ruleCount = 0; s.confirm = []; fs.writeFileSync(f, JSON.stringify(s));
     let msg = ''; try { const rr = cmp(C, Ld, [k.dir]); msg = rr.ok ? 'PASSED' : rr.runProblems.join(' | '); } catch (e) { msg = e.message; }
     check('2c.4', 'a candidate screen with a flag dropped (void, broad and remeasured corrected) is refused: flags are derived again', /recorded screen flags are not/.test(msg), msg); }
   { const C4 = cpRun(C); fs.cpSync(path.join(C4, 'pass-1/attempt-3'), path.join(C4, 'pass-1/attempt-4'), { recursive: true });
@@ -2160,7 +2282,7 @@ async function selftest() {
     const Fo = freezeTo(Cout); const e = Fo.res.exclusions?.['c@S1'];
     check('2c.16', 'a screen-only outlier next to a real instability is not frozen: the mask holds only the pixels that differed between one-worker captures', e?.area === 1 && stableJson(e.runs) === stableJson([[12, 20, 1]]), JSON.stringify(e ?? Fo.res.problems)); }
   // merge (2c.1/15/36)
-  const mk = (name, extra, only) => { const d = syntheticRun(root, { name: nm(name), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor({}, only), '2.0': recsFor({}, only) }, part: { name, filter: name, ids: only }, ...extra }); const x = loadRun(d); const fl = controlFlags(x); for (let k = 1; k <= ATTEMPTS && fl.length; k++) for (const pp of [1, 2]) writeSyntheticAttempt(d, x.digest, L0, pp, k, recsFor({}, fl.map((f) => f.id)), { build: x.run.build, toolSha: x.run.tool.sha256 }); writeScreen(d, { runDigest: x.digest, side: 'control-pair', total: x.selected.length, flagged: fl }); return d; };
+  const mk = (name, extra, only) => { const d = syntheticRun(root, { name: nm(name), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor({}, only), '2.0': recsFor({}, only) }, part: { name, filter: name, ids: only }, ...extra }); const x = loadRun(d); const fl = controlFlags(x); synthRemeasureControl(d, x, fl, (pp, k, ids) => recsFor({}, ids)); writeScreen(d, { runDigest: x.digest, side: 'control-pair', total: x.selected.length, flagged: fl }); return d; };
   const part1 = ['a@S1', ...fillers.slice(0, 50)]; const rest = ids.filter((id) => !part1.includes(id));
   check('2b.9', 'merge refuses parts captured by another tool version', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { toolSha: 'old' }, rest))], L0, path.join(root, nm('mo')), []), /differ in tool/));
   check('2c.15', 'merge refuses control parts with different probe options', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { probeOptions: { look: 'x' } }, rest))], L0, path.join(root, nm('mo')), []), /differ in options/));
@@ -2208,22 +2330,63 @@ async function selftest() {
     const r1 = cmp(C, Ld, [k1.dir]);
     check('2d.D', 'a broad stable difference (one-worker screen) is a FAIL with one row per capture and each differing capture named', !r1.ok && r1.verdict === 'FAIL' && r1.rows.length === ids.length && fillers.slice(0, 10).every((id) => statusOf(r1, id) === 'differs') && !r1.runProblems.some((p) => /void/.test(p)), failing(r1));
     const k8 = candRun(C, Ld, { p: broadP }); const s8 = readJson(path.join(k8.dir, 'screen.json'));
-    check('2d.D', 'a parallel candidate screen flagging 10 of 106 is not void, not re-measured, and marked broad', s8.void === false && s8.broad === true && s8.remeasured === false && !fs.existsSync(path.join(k8.dir, 'control-remeasure')));
+    check('narrow-a.D', 'the count decides nothing on the candidate path: a parallel screen flagging 10 of 106 is re-measured in full', s8.void === false && s8.broad === true && s8.remeasured === true && fs.existsSync(path.join(k8.dir, 'control-remeasure')));
     const r8 = cmp(C, Ld, [k8.dir]);
-    check('2d.D', 'a broad parallel screen gives FAIL with every row written, its flagged rows marked unconfirmed', !r8.ok && r8.rows.length === ids.length && fillers.slice(0, 10).every((id) => statusOf(r8, id) === 'differs' && r8.rows.find((r) => r.id === id).unconfirmed) && r8.runProblems.some((p) => /unconfirmed/.test(p)), failing(r8));
-    const lsP = Object.fromEntries(fillers.slice(0, 10).map((id) => [id, { img: dot(base, 30, 14) }]));
-    const kls = candRun(C, Ld, { p: lsP, attK: () => ({}) });
-    const rls = cmp(C, Ld, [kls.dir]);
-    check('2d.D', 'a broad parallel screen is never passed as load-sensitive, even when the page would equal the control on retry', !rls.ok && rls.loadSensitive.candidate === 0, failing(rls));
-    const f8 = path.join(k8.dir, 'screen.json'); const t8 = readJson(f8); t8.remeasured = true; fs.writeFileSync(f8, JSON.stringify(t8));
+    check('narrow-a.D', 'a broad stable difference on a parallel screen is a FAIL with its rows, each confirmed by its one-worker attempts', !r8.ok && r8.rows.length === ids.length && fillers.slice(0, 10).every((id) => statusOf(r8, id) === 'differs' && r8.rows.find((r) => r.id === id).attempts?.length === ATTEMPTS), failing(r8));
+    const f8 = path.join(k8.dir, 'screen.json'); const t8 = readJson(f8); t8.remeasured = false; fs.writeFileSync(f8, JSON.stringify(t8));
     let m8 = ''; try { const rr = cmp(C, Ld, [k8.dir]); m8 = rr.ok ? 'PASSED' : rr.runProblems.join(' | ') + ` rows ${rr.rows.length}`; } catch (e) { m8 = e.message; }
-    check('2d.D', 'a candidate screen record that claims a re-measurement its rule does not give is refused, and the rows are still written', /candidate screen record inconsistent/.test(m8) && new RegExp(`rows ${ids.length}$`).test(m8), m8);
-    const ksmall = candRun(C, Ld, { p: Object.fromEntries(fillers.slice(0, 3).map((id) => [id, { img: dot(base, 30, 14) }])), attK: () => ({}) });
-    const rsm = cmp(C, Ld, [ksmall.dir]); const sm = readJson(path.join(ksmall.dir, 'screen.json'));
-    check('2d.D', 'unchanged within 5 %: a parallel screen flagging 3 of 106 is re-measured and its load-sensitive rows pass', rsm.ok && rsm.loadSensitive.candidate === 3 && sm.remeasured === true && sm.broad === false, failing(rsm));
+    check('2d.D', 'a candidate screen record that denies its re-measurement is refused, and the rows are still written', /candidate screen record inconsistent/.test(m8) && new RegExp(`rows ${ids.length}$`).test(m8), m8);
     const Cv2 = syntheticRun(root, { name: nm('ctlv2'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
     { const Rv = loadRun(Cv2); writeScreen(Cv2, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
     check('2d.D', 'unchanged: a control pair disagreeing with itself in more than 5 % is still void and refused', readJson(path.join(Cv2, 'screen.json')).void === true && throwsLike(() => controlVerdicts(loadRun(Cv2)), /screen is void/)); }
+  // ── narrow-a 4/17: an attempt the plan requires is never skipped, and an attempt that was made always counts ──
+  { const k1 = candRun(C, Ld, { p: red, attK: () => red, attC: () => ({}), extra: { workers: 1 } });
+    fs.rmSync(path.join(k1.dir, 'pass-1', 'attempt-3'), { recursive: true });
+    let m = ''; try { const rr = cmp(C, Ld, [k1.dir]); m = rr.ok ? 'PASSED' : `${statusOf(rr, 'a@S1')}`; } catch (e) { m = e.message; }
+    check('narrow-a.4', 'a one-worker candidate without its third attempt is never a pass (not-remeasured fails, or the run is refused)', m !== 'PASSED', m);
+    const kq = candRun(C, Ld, { p: { 'a@S1': { img: dot(base, 7, 7) } }, attK: (k) => (k === 2 ? { 'a@S1': { img: dot(base, 7, 7) } } : { 'a@S1': { img: dot(base, 7, 7) } }), attC: () => ({}), extra: { workers: 1 } });
+    const kr = candRun(C, Ld, { p: {}, extra: { workers: 1 } });
+    check('narrow-a.17', 'unflagged ids need no attempt; a one-worker screen equal to the control passes without retries', cmp(C, Ld, [kr.dir]).ok && !fs.existsSync(path.join(kr.dir, 'pass-1', 'attempt-1')));
+    const kf = candRun(C, Ld, { p: brk({ img: dot(errImg, 30, 1) }), attK: (k) => (k === 2 ? brk({ img: dot(errImg, 30, 2) }) : brk({ img: dot(errImg, 30, 1) })), attC: () => ({}), extra: { workers: 1 } });
+    const rf = cmp(C, Ld, [kf.dir]);
+    check('narrow-a.17', 'a frozen invalid id whose one-worker retry 2 changes one pixel fails (the attempt that was made counts over the screen)', !rf.ok && /frozen-invalid-image-changed/.test(statusOf(rf, 'broken@S1') ?? ''), failing(rf));
+    parseArgs(['verify', '--run', kq.dir, '--list', listFile]);
+    check('narrow-a.4', 'verify of a candidate without --against is a usage error (its flags can only be derived against the control)', await rejectsLike(() => verifyCmd(), /--against/));
+    const kv = candRun(C, Ld, { p: red, remeasure: false }); const fv = path.join(kv.dir, 'screen.json'); const tv = readJson(fv); Object.assign(tv, { flagged: [], void: false, broad: false, remeasured: false, ruleCount: 0, confirm: [] }); fs.writeFileSync(fv, JSON.stringify(tv));
+    parseArgs(['verify', '--run', kv.dir, '--list', listFile, '--against', C]);
+    check('narrow-a.4', 'verify re-derives a candidate\'s flags: an unfinished candidate with its flags cleared exits 1', (await muteAsync(() => verifyCmd())) === 1); }
+  // ── point C: captures invalid the same way are confirmed by one one-worker look (F7: 48 of 56 flags) ──
+  { const busy = (o = {}) => ({ img: base, problems: [problem('busy', 'busy', 'busy at rest: 1 spinner', 'busy at rest')], ...o });
+    const invIds = fillers.slice(0, 8); const invP = Object.fromEntries(invIds.map((id) => [id, busy()]));
+    const Cc = ctlRun({ p1: invP, p2: invP, att1: () => invP, att2: () => invP }); const Rc = loadRun(Cc); const sc = readJson(path.join(Cc, 'screen.json'));
+    const plan = controlPlan(Rc, sc.flagged);
+    check('C', 'control, parallel passes: an id invalid the same way in both is confirmed by ONE one-worker attempt (pass 1 attempt 1), not three per pass', invIds.every((id) => plan.confirmed.includes(id)) && !Rc.attempts[2][1]?.ids.some((id) => invIds.includes(id)) && Rc.attempts[1][1].ids.filter((id) => invIds.includes(id)).length === invIds.length && !Rc.attempts[1][2]?.ids.some((id) => invIds.includes(id)), JSON.stringify({ confirmed: plan.confirmed?.length, a2: Rc.attempts[2][1]?.ids.length }));
+    check('C', 'the same-way invalid ids do not count against the 5 % rule (8 + ns of 106 is not void) and the screen says how many were confirmable', sc.void === false && sc.confirm.length === invIds.length + 1 && sc.ruleCount === sc.flagged.length - sc.confirm.length, JSON.stringify({ void: sc.void, confirm: sc.confirm.length, rc: sc.ruleCount }));
+    const Fc = freezeTo(Cc);
+    check('C', 'a confirmed invalid id is frozen with class, signature, identity and image', !!Fc.out && invIds.every((id) => Fc.res.invalid[id]?.class === 'busy' && !!Fc.res.invalid[id].image?.sha256) && Fc.res.counts.confirmedInvalid === invIds.length + 1, JSON.stringify(Fc.res.problems ?? Fc.res.counts));
+    const C1 = ctlRun({ p1: invP, p2: invP, extra: { workers: 1 } }); const R1 = loadRun(C1);
+    check('C', 'control, one-worker passes: no further attempt for a same-way invalid id (the passes are the one-worker looks)', !R1.attempts[1][1]?.ids.some((id) => invIds.includes(id)) && controlVerdicts(R1).get(invIds[0]).kind === 'confirmed-invalid', JSON.stringify(R1.attempts[1][1]?.ids.slice(0, 5)));
+    const Cesc = ctlRun({ p1: invP, p2: invP, att1: (k) => (k === 1 ? { ...invP, [invIds[0]]: { img: base } } : invP), att2: () => invP }); const Re = loadRun(Cesc); const pe = controlPlan(Re, readJson(path.join(Cesc, 'screen.json')).flagged);
+    check('C', 'a confirmation that comes back valid escalates to the full attempts on both passes', pe.escalated.includes(invIds[0]) && [1, 2].every((p) => [1, 2, 3].every((k) => Re.attempts[p][k]?.ids.includes(invIds[0]))) && !freezeTo(Cesc).out, JSON.stringify(pe.escalated));
+    const Cdiff = ctlRun({ p1: { [invIds[0]]: busy() }, p2: { [invIds[0]]: { img: base, problems: [problem('not-ready', 'not-ready', 'not ready after 30000 ms', 'not ready')] } } }); const Rd = loadRun(Cdiff);
+    check('C', 'an id invalid in different ways in the two passes still gets three attempts per pass', [1, 2].every((p) => [1, 2, 3].every((k) => Rd.attempts[p][k]?.ids.includes(invIds[0]))));
+    const Ctl = ctlRun({ p1: { [invIds[0]]: toolP() }, p2: { [invIds[0]]: toolP() } }); const Rt = loadRun(Ctl); const ft = readJson(path.join(Ctl, 'screen.json')).flagged.find((f) => f.id === invIds[0]);
+    check('C', 'a tool failure invalid the same way in both passes is never confirmed away: reason invalid:tool, full attempts, counted against the 5 % rule', ft?.reasons.join() === 'invalid:tool' && [1, 2].every((p) => [1, 2, 3].every((k) => Rt.attempts[p][k]?.ids.includes(invIds[0]))) && readJson(path.join(Ctl, 'screen.json')).ruleCount >= 1);
+    // forged: a run whose screen claims fewer confirmations, or whose attempts skip the escalation
+    const Cf = ctlRun({ p1: invP, p2: invP }); const ff = path.join(Cf, 'screen.json'); const tf = readJson(ff); tf.confirm = []; fs.writeFileSync(ff, JSON.stringify(tf));
+    check('C', 'a forged screen record (confirm list edited) is refused by the reader', throwsLike(() => controlVerdicts(loadRun(Cf)), /screen record inconsistent/));
+    const Cg = ctlRun({ p1: invP, p2: invP, att1: (k) => (k === 1 ? { ...invP, [invIds[0]]: { img: base } } : invP), att2: () => invP });
+    for (const [p, k] of [[1, 2], [1, 3], [2, 1], [2, 2], [2, 3]]) { const af = path.join(Cg, `pass-${p}`, `attempt-${k}`, 'attempt.json'); const a = readJson(af); a.ids = a.ids.filter((id) => id !== invIds[0]); a.records = a.records.filter((r) => r.id !== invIds[0]); fs.writeFileSync(af, JSON.stringify(a)); }
+    check('C', 'a forged "confirmed" run (escalation dropped after a valid confirmation) is refused by the reader', throwsLike(() => controlVerdicts(loadRun(Cg)), /covers other ids than the plan|bound to another run|re-measurement/));
+    // candidate: confirmation on the candidate side only; none after a one-worker screen
+    const Lc = Fc.out;
+    const kc = candRun(Cc, Lc, { p: invP, attK: () => invP }); const rc = cmp(Cc, Lc, [kc.dir]);
+    check('C', 'candidate, parallel: ids invalid exactly like the frozen entry get one one-worker attempt on the candidate side only, and pass as invalid-frozen', rc.ok && invIds.every((id) => statusOf(rc, id) === 'invalid-frozen') && !readJson(path.join(kc.dir, 'pass-1', 'attempt-2', 'attempt.json')).ids.some((id) => invIds.includes(id)) && !loadRun(path.join(kc.dir, 'control-remeasure')).selected.some((id) => invIds.includes(id)) && rc.confirmation[0].byOneAttempt === invIds.length + 1 && rc.frozenInvalidNotCompared >= invIds.length, failing(rc));
+    const kc1 = candRun(Cc, Lc, { p: invP, extra: { workers: 1 } }); const rc1 = cmp(Cc, Lc, [kc1.dir]);
+    check('C', 'candidate, one-worker screen: no further attempt for those ids', rc1.ok && !readJson(path.join(kc1.dir, 'pass-1', 'attempt-1', 'attempt.json')).ids.some((id) => invIds.includes(id)) && rc1.confirmation[0].byScreen === invIds.length + 1, failing(rc1));
+    const kcv = candRun(Cc, Lc, { p: invP, attK: () => ({ ...invP, [invIds[0]]: { img: base } }), attC: () => invP }); const rcv = cmp(Cc, Lc, [kcv.dir]);
+    check('C', 'candidate: a confirmation that comes back valid escalates (both sides, three attempts) and fails as frozen-invalid-now-valid', !rcv.ok && statusOf(rcv, invIds[0]) === 'frozen-invalid-now-valid' && loadRun(path.join(kcv.dir, 'control-remeasure')).selected.includes(invIds[0]) && [1, 2, 3].every((k) => readJson(path.join(kcv.dir, 'pass-1', `attempt-${k}`, 'attempt.json')).ids.includes(invIds[0])), failing(rcv)); }
+  check('narrow-a.22', 'fonts are keyed by path and query: /font?w=400 and /font?w=700 keep both hashes', fontKey('http://x/font?w=400') !== fontKey('http://x/font?w=700') && fontKey('http://x:1/a.woff2') === '/a.woff2');
   // ── point SW: responses made by a service worker (MSW stories under --base-url) ──
   { const tm = { 'index.html': sha256('i'), 'mockServiceWorker.js': sha256('sw'), 'app/x.json': sha256('x') };
     const fakeResp = (fromSW, headers = {}) => ({ fromServiceWorker: () => fromSW, headers: () => headers, allHeaders: async () => headers });
