@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 02:15; on battery since 01:52, 100 % at 02:02)
+## Where the work stands (written 2026-12-16, 02:06; on battery since 01:52, 99 % at 02:04)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
@@ -26,26 +26,27 @@ Read this first when a session starts. It is replaced, not appended to, each tim
 gate environment and re-measured with the repaired tools, the release comparison, the tier manifest, the tools of
 plan 02, the perf harness, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 (probes,
 Vitest and story records). The candidate archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed,
-archive byte-identical to the control (M0 detail). The review repairs F1, F2, F5 and the lock are committed. Open:
-repairs F3 and F4, the pixel sweeps (Vanguard control and rc-webapp), on the Vanguard candidate BL-G1, the pixel pass
+archive byte-identical to the control (M0 detail). The review repairs F1, F2, F4, F5 and the lock are committed. Open:
+repair F3, the pixel sweeps (Vanguard control and rc-webapp), on the Vanguard candidate BL-G1, the pixel pass
 and the perf pair, sides C0 and K0 in rc-webapp, `side.sh` and `compare-sides.mjs`, review part 2.
 
-**A network outage stopped every lane at 17:08 on 2026-12-15.** The four lanes below were resumed at 02:00 on
-2026-12-16, each in its own thread (so it kept its context). Their work is uncommitted until the orchestrator has
+**A network outage stopped every lane at 17:08 on 2026-12-15.** Four lanes were resumed at 02:00 on
+2026-12-16, each in its own thread (so it kept its context). F4 reported within minutes and is committed (Reviews).
+The work of the other three is uncommitted until the orchestrator has
 verified it (do not discard; a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | State at 02:15 | To resume if it dies again |
+| Lane | Files in the working tree | State at 02:06 | To resume if it dies again |
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review findings 6, 7, 10 to 12, 17 to 21, 26, 30; its R0 rebuild with the repaired scripts never ran before the outage | a new lane with the F3 brief: verify each file against its finding, run the self-tests, re-derive the R0 bundle, duplicate and entry reports |
-| F4 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, the plan file | reported at 02:07: findings 9, 22, 31 reproduced and closed, busy list of 211 stories measured, self-test 37 of 37; the orchestrator is verifying it | nothing to resume; verify and commit |
 | D2 (Vanguard) | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs`, `vanguard-captures.mjs`, `vanguard-pixel-probe.mjs`; output in `~/Projects/vanguard-packs/pixels/2b683654/` | the control sweep in five parts: `hostless-classic` done; `hostless-designLanguage` ended with 2 invalid captures that cannot be frozen (to explain); `hostless-default` passes done, re-measure cut off; the two host parts not started | a new lane starting from `pixels/2b683654/logs/run-all-parts.log` and the driver `run-all-parts.sh` beside it (it skips finished steps) |
 | G3 (Dineful; owner request in chat, 2026-12-15) | Dineful worktree: `VanguardPilotProviders.tsx`, `VanguardSkeletonPage.tsx` modified; new `scripts/vanguard-pilot/{gen-vanguard-theme.mjs,theme-inventory.mjs,theme-preview.mjs,vanguard-theme.map.json}`, `vanguard-pilot/{gallery/,theme/}`, two provider hooks, a page stylesheet | a provisional Dineful theme for the control archive (before M2): Dineful's font, a generated variable sheet scoped to the pilot subtree, a wider gallery on the skeleton route; two builds done, screenshots of round 1 only | a new lane with the G3 brief (thread "Dineful: provisional Dineful theme…") |
 
-**Next steps in order:** (1) verify and commit F4, F3, D2 and G3 as they report, one logical step per commit;
+**Next steps in order:** (1) verify and commit F3, D2 and G3 as they report, one logical step per commit;
 (2) the Vanguard candidate: BL-G1 in the worktree `.work/60eba4a5`, the pixel pass against the control's frozen
-lists once D2 has written them, the perf pair on mains power only; (3) rc-webapp: apply the test lane's plan
-corrections (run validity, the 8-test baseline, counts), write `side.sh` and `compare-sides.mjs`, the R0 capture
-pass, sides C0 and K0; (4) review part 2 by Codex (pixel-sweep, perf, test-report-diff, the probes, the capture
+lists once D2 has written them, the perf pair on mains power only; (3) rc-webapp (the test lane's plan
+corrections are applied, `d61af544b90`): write `side.sh` and `compare-sides.mjs`, the R0 capture pass in parts,
+sides C0 and K0; in the plan's BL-G5 row say how a build that is red on both sides is compared (by its failure, not
+only by its exit status) once F3 has settled what `build-manifest.mjs` records; (4) review part 2 by Codex (pixel-sweep, perf, test-report-diff, the probes, the capture
 list, the side scripts), then the M0 evidence.
 
 **Decisions the next session must know:** no M0 gate result counts as green until its tool is repaired and the result
@@ -74,7 +75,7 @@ hours even while it only waits in the queue: `pack-local.mjs` resumes from its m
 | `perf` project and baseline | done 2026-12-15 | `tools/perf/` runs 11 scenarios (38 metrics) on an installed archive; 36 metrics have a session spread of at most 10 %, the two `type3` metrics of the Select are informational. An A/A pair is within ±3.5 %. A check against the stored baseline two hours later read up to 34.5 % slower on battery: the gate is the pair mode, a stored baseline is a smoke signal. `baseline/perf-2b683654.json` |
 | Vanguard pixel sweep of the control (twice) | not started | |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
-| rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. In work: Vitest specs, probes, static Storybook, captures. Then `side.sh`, `compare-sides`, side C0 |
+| rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. Test side of R0 recorded 2026-12-15 with the probes: Vitest 1,435 files, 11,300 tests, 9 fail, all 9 alone three times out of three (2 from Node 24.14.1, 7 on the branch before this program); story tests 490 files, 3,841 tests, 14 fail, of which 8 fail alone three times out of three and are the baseline, 5 are load-sensitive, 1 is flaky (inbox `story-teste-sensibile-la-incarcare`). Static Storybook: 3,842 stories, 11,526 captures per pass; capture list and probe repaired after the review (F4). Open: F3's R0 rebuild with the repaired build scripts, `side.sh`, `compare-sides`, the R0 capture pass, sides C0 and K0 |
 | Dineful skeleton install | done 2026-12-15 (recorded; three inbox items open) | The control archive installs with pnpm 12 after two `allowBuilds: false` entries (the package `postinstall`, `core-js-pure`); `verify-install` passes (6,172 of 6,172 files). `next build` passes with no new warning; no hydration warning. Skeleton route (Button, Text, provider): 3 chunks beyond the shared ones, 398,186 B raw / 114,815 B gzip, 1.10 × the esbuild `Button` case; `static/chunks` grows from 848 to 2,895 files; the Vanguard sheet (1,059,977 B) is linked by the skeleton route only. **Leak confirmed:** after client navigation away from the skeleton the sheet stays in the document and `h3{margin:0}` removes 8 px on a host page. A server import of a flat entry fails the build (`createContext is not a function`). Dineful gates G10.5 and G10.7 are red as written (inbox `dineful-gate-g10-formulare`). Dineful `PROGRESS.md` and `2026-12-15-findings-01.md` |
 
 ## M0: is a local build the published build? (plan 01 §2, commit 2b683654, measured 2026-12-15)
@@ -199,7 +200,7 @@ comparison, the control gate record, both theme manifests, the five R0 build dig
 | 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | done (`4b7e4ca7` to `08d14951`): all 11 reproduced on the old tools and closed; 7 self-tests, 129 expectations; the orchestrator re-ran the tampered-manifest pairing (exit 3, was 0). Control re-measured without a rebuild; 151 import-cost cases. Exercised on a real candidate on 2026-12-15: `60eba4a5` paired strictly with the control and its comparison passed |
 | 4, 5, 23: tier gate and closure check | lane F2 | done (`902a7928`, `97fa9d46`): reproduced and closed; cycles are components (5 entries, 26 folders), outside imports 14, baseline 190; the closure check compares 1,117 exact modules and gives the same verdict on three graphs of the commit; spec 32 tests, self-test 28 cases. The first `--check-against-ref` must name this commit or a later one |
 | 6, 7, 10, 11, 12, 17 to 21, 26, 30: consumer build tools in Vanguard and rc-webapp | lane F3 | in work |
-| 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | in work |
+| 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | done (rc-webapp `cc42131389e`, `0289457dbcb`, `34a552f93b8`, `a9141ffc085`): 9 and 22 reproduced on the committed scripts and closed. The list is refused unless lockfile entry, install record, build stamp, the build's own index and (for a local archive) the pack manifest agree; `--verify` checks identity and inventory again. The busy exemption no longer comes from story names (345 stories) but from a list of 211 stories measured with no exemption, each with a reason; the probe requires the phase `finished`. Self-test 37 cases; both blindness proofs hold on the rebuilt static Storybook (wrong setup: 21 of 30 invalid; injected rule: 27 of 27 valid captures differ). The orchestrator re-ran the self-test and `--verify` (11,526 captures) before committing |
 | 24, 25: Dineful boundary check | lane F5 | done (Dineful `fd3f7fc5b`): 11 bypasses reproduced and closed; self-test 38 → 99 cases; the check passes on the committed skeleton |
 
 Each repair starts by reproducing the finding and ends with a regression self-test that keeps the false green closed.
