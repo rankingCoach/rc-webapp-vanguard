@@ -20,6 +20,26 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
+**Paused by the owner at 08:50 on 2026-12-16 (weekly usage limit). Nothing is running; the lock is free.** What
+changed since the text below was written at 05:04:
+
+- Lane F11's repair of the Vanguard pixel probe is committed (`07129e36`, `9cff70c2`; self-test 49 of 49). Still to
+  write from its report: the corrections of plan 02 §4 and the inbox item `pixeli-blank-at-rest` (review page
+  `~/Projects/vanguard-packs/pixels/2b683654/work/f11/blank-review.html`: 177 stories, 547 captures).
+- Lanes F3, F7 and F9 were cut by the API usage limit at about 05:55, in the middle of their tasks. Their files are
+  in the working trees, **unverified and uncommitted**. Vanguard: `tools/{bundle-diff,dup-check,next-adapter}.mjs`
+  and their self-tests (F3). rc-webapp: `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`,
+  `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` (F3); `busy-at-rest.mjs`,
+  `busy-at-rest.data.mjs`, `pixel-probe.mjs`, `pixel-probe-dom-selftest.mjs`, `story-captures.mjs`,
+  `capture-list-selftest.mjs`, `run-isolated.mjs`, `static-build.mjs` (F7, adaptation to pixel-sweep schema 2, how
+  far it got is unknown). Dineful: `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}`
+  (F9, the same adaptation). Do not discard them; a new lane verifies each against its task before any commit.
+- Next in order: the new Vanguard control sweep with the schema-2 tool (five locked calls, then `merge`, `blanks`,
+  `freeze` with an empty reviewed-blank list), F7 and F9, the static build and capture steps wired into `side.sh`,
+  review part 2c, sides R0, C0 and K0, then the M0-final candidate.
+- Local viewing of the Dineful gallery: `sh ~/Projects/vanguard-packs/runs/dineful/start-view.sh`, then
+  `http://127.0.0.1:3203/pilot` (signs the browser in with the stub's fake admin).
+
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
 **M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
