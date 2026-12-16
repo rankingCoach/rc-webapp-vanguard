@@ -53,10 +53,12 @@ The tool re-derives everything it can from the evidence and refuses what does no
    (they carry the build's id, `"b":"<BUILD_ID>"`, but the tool has no class for them), and `public/` files come from
    the app folder, outside the build folder. Also: a `/_next/image` request makes the server write into its build
    folder (`cache/images/…`), which breaks a receipt taken before (measured: 5,667 → 5,668 files).
-10. **A failed browser close after a failed teardown** (review narrow-a 32): when the probe's `teardown` throws, the
-   tool writes `teardown-failed.json` before it closes the browser. If closing the browser then also rejects in a way
-   that ends the process before that write, the marker is missing and the run looks finished. No real run has shown
-   it; the attempt files are then complete, and only the teardown is unchecked.
+10. **A failed browser close after a failed teardown** (review narrow-a 32; text corrected after narrow check B1,
+   which found it described the order the wrong way round): when the probe's `teardown` fails, the tool closes the
+   browser first and writes `teardown-failed.json` after. If the close also rejects, the command ends with that error
+   (not exit 0) but the marker is not written, so a later reader of the run folder does not see the failed teardown;
+   a failed write of the marker is not reported either. No real run has shown it; the attempt files are then
+   complete, and only the teardown is unchecked.
 11. **Data URLs with parameters are not frozen to frame 0** (narrow-a 37): the animated-image check recognises
    `data:image/<type>;base64,…`; a data URL with a parameter before `;base64` (`data:image/gif;charset=binary;base64,…`)
    is not decoded, so its animation is left to the settle loop (two identical shots, else `never-settles`). Searched
@@ -66,7 +68,11 @@ The tool re-derives everything it can from the evidence and refuses what does no
 12. **A service worker's script is fetched once per side and URL** (0a14cf55): the bytes checked against the tree are
    those of the first fetch in the run; a server that answers the same script URL with other bytes later in the same
    run is not seen. The tree is receipted and read before and after every attempt, so this needs a server that serves
-   bytes that are not its served root's.
+   bytes that are not its served root's. (Two captures that ask for the same script at the same moment may each fetch
+   it; after the first completed fetch the stored hash is used. Narrow check B1.)
+13. **Fonts are keyed by path and query, not by origin** (narrow check B1, point 22): two approved origins that serve
+   a font at the same path keep one hash, the one fetched last. The fonts of Vanguard and rc-webapp are files of the
+   served build, one origin; a font from another approved origin at a path the build also serves is not told apart.
 
 | File | What it is |
 |---|---|
@@ -141,8 +147,12 @@ reason is `invalid`; `screen.json` records them as `ruleCount`, and the `invalid
   on both sides and the control is unchanged, the row is `retried-after-tool-failure`: it passes, it is never counted
   as load-sensitive, and it is counted in `report.json` (`screenToolFailures.candidate`) and on the console. A tool
   failure in any one-worker attempt is a failing attempt. A control whose pass had a tool failure freezes only when its
-  one-worker attempts are all clean and equal; it is counted in the freeze counts (`screenToolFailures`) and in
-  `screenToolFailures.control` of every compare against it. Before this change (b3f5a5bc, 0a14cf55) a frozen-invalid
+  one-worker attempts are all clean; it is counted in the freeze counts (`screenToolFailures`) and in
+  `screenToolFailures.control` of every compare against it. (Corrected after narrow check B1: this said "clean and
+  equal". Clean attempts that disagree among themselves freeze like any unstable control capture, with exactly the
+  disagreeing pixels masked, so a candidate that differs only inside that mask passes as `excluded-only`; the mask is
+  in the lists a person reviews. And when they are all equal, `compare` counts the capture under
+  `screenToolFailures.control` and also under `loadSensitive.control`: read the first, the second counts it twice.) Before this change (b3f5a5bc, 0a14cf55) a frozen-invalid
   id with a screen tool failure and clean retries passed as `load-sensitive`, and a control tool failure was counted as
   load-sensitive; neither was intended. The compare
   report lists load-sensitive captures with the screen panel and every attempt (with its control-continuity status),

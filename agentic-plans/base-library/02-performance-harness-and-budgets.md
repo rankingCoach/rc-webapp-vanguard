@@ -237,7 +237,8 @@ same way every time):
   a transient failure followed by three clean, equal measurements is a measurement.)
 - *The 5 % rule* is for a control pair only: a pair whose passes disagree on more than 5 % of the list is void and
   cannot be read by any later step (a build that disagrees with itself is not a control). It counts the flags where
-  the passes disagree, not the captures invalid in the same way in both, per part and over the merged run. A
+  the passes disagree, not the captures invalid in the same way in both (except those invalid by a tool failure,
+  which always count: they are never confirmed away), per part and over the merged run. A
   candidate is never void by count and every flagged id of it is always re-measured, whatever the count and the
   workers (corrected twice: tool `0a14cf55` stopped voiding a candidate, measured with 4, 10 and 44 of 44; the rule
   it kept, counted per part, could never fire on a sweep of many parts and protected no verdict).
