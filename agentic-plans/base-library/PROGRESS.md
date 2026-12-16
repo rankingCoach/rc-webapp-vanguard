@@ -20,13 +20,32 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**Paused by the owner from 08:50 to 13:37 on 2026-12-16 (weekly usage limit); resumed at 13:38.** Running since
-then: the Vanguard control sweep with the schema-2 tool (driver `~/Projects/vanguard-packs/pixels/2b683654-v2/run-parts.sh
-<setup>…`, one locked call per part, a finished part's folder is never overwritten; logs in `logs/` beside it);
-lanes F3, F7 and F9, resumed in their threads with their unchanged tasks; lane F11, writing the plan 02 §4
-corrections and the text of the inbox item. The laptop is on battery (60 % at 13:39; inbox item `laptop-pe-baterie`
-reopened): a sweep part does not start below 30 %, any other heavy run not below 15 %. What changed since the text
-below was written at 05:04:
+**State at 14:21 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
+(Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** Running now, each in
+its own thread, files uncommitted until the orchestrator has verified them:
+
+| Lane | Files | Task |
+|---|---|---|
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, its self-test | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 |
+| L2 (Vanguard, new) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.*`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty |
+| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 |
+| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, their self-test | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; finding 21 (pixel step) after F7 |
+| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side, resumed at 13:39 after the usage limit cut it at 05:55 |
+| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`, resumed at 13:39 |
+| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control, candidate sweep; resumed at 13:39 |
+
+A lane that dies leaves only its files: give them to a new lane with the same task and the review text; do not
+discard them. **The Vanguard control sweep is not captured**: a trial with the committed tool ran for two of the
+five parts (`~/Projects/vanguard-packs/pixels/2b683654-v2/`, driver `run-parts.sh` beside it); it is evidence that
+the tool works at full scale, not a control, because a control is bound to the tool's bytes and the tool changes
+again. Capture all five parts once D2's and F11's repairs are committed. Then: `freeze` with a blank list that
+accepts nothing (inbox item `pixeli-blank-at-rest` asks the owner to review the list), the candidate sweep, the
+perf A/A and pair on mains power, in rc-webapp the pixel step wired into `side.sh` (finding 21), sides R0, C0, K0
+and the comparison, one closure review, the M0 evidence. The laptop is on mains power again since about 14:10
+(inbox item `laptop-pe-baterie`). What changed since the text below was written at 05:04:
 
 - Lane F11's repair of the Vanguard pixel probe is committed (`07129e36`, `9cff70c2`; self-test 49 of 49). Still to
   write from its report: the corrections of plan 02 §4 and the inbox item `pixeli-blank-at-rest` (review page
@@ -227,6 +246,40 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
+
+### 2026-12-16, M0 review of the harness, part 2c (the repairs of parts 2a and 2b), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-part2c-codex.md`. Scope: the repaired pixel tool and Vanguard probe, the perf
+harness, the heavy-run lock, and in rc-webapp `test-report-diff.mjs`, `side.sh` and `compare-sides.mjs`. The capture
+and build sides of rc-webapp were left out: lanes F3 and F7 are changing them. **38 findings: 9 blockers, 25 major,
+4 minor. Of the 36 earlier findings in scope 6 are closed, 30 partly closed, none open.** The reviewer reproduced
+false greens with synthetic input in the pixel comparison, the BL-G6 test gate and the stored perf pair.
+
+The blockers: (1) candidate parts taken from two different builds pass as one candidate; (2) three retries that
+agree with a re-measured control replace the frozen control, also after a tool failure; (3) a frozen font exemption
+accepts a capture with no font at all; (4) control images, attempts and flags can change after the freeze and are
+not derived again; (5) a test run of only the probe files on both sides is judged as a full gate; (6) a baseline
+exemption holds when the alone runs fail with another signature or are missing; (7) build results of an earlier
+call, and a killed `tsc`, can turn BL-G5 green; (8) a resumed side keeps its completion flag under a new header;
+(9) one stored round passes as a complete perf pair. Two more defects fail closed and block any real comparison:
+installing the candidate in the same checkout changes files the control's record points at (20), and the pixel step
+of `side.sh` still calls the schema-1 interface (21, known and planned). Finding 27 is real in this program: the
+lock can be granted while the previous command survives, and the orchestrator's background commands are stopped
+from outside after two hours.
+
+**No M0 gate result counts until its tool is repaired again and the result is retaken.** The first part of the new
+control sweep (`hostless-classic`: 2,975 captures, 2,770 valid, 205 invalid of which 182 single-colour, 213 flagged,
+the same in all three one-worker attempts of both passes; 2,015 s) is a trial of the tool at full scale, not a
+control.
+
+Repairs, lane per tool (table in "Where the work stands"). Method: reproduce each finding on the committed code,
+repair, add the regression case the review names and show it failing on the old code; where a path can be removed
+instead of guarded, remove it (a perf gate verdict only from a live run; comparison owns the list of required
+steps). **Rule to end the loop**, asked of the owner in the inbox (`review-2c-cat-de-departe`) and followed as the
+default until he answers: close every finding that can happen in an honest run (an interrupted or resumed run,
+stale or mixed evidence, a build or an install that changed between steps, a partial list) and every cheap integrity
+check; write the scenarios that need a person to edit evidence by hand under "Known limits" in each tool; then one
+closure review that checks each repaired finding, then the gates.
 
 ### 2026-12-15, M0 review of the harness, part 1, by Codex (gpt-6.3-astra), read-only
 
