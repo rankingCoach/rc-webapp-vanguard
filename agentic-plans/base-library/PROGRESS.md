@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (written 2026-12-16, 03:36; on mains power again since 03:19)
+## Where the work stands (written 2026-12-16, 03:45; on mains power again since 03:19)
 
 Read this first when a session starts. It is replaced, not appended to, each time the state changes.
 
@@ -32,16 +32,18 @@ Review part 1: repairs F1, F2, F4, F5 and the lock committed, F3 in work. Review
 
 **No result of a tool under repair counts.** Open before M0 can close: the repairs F3 and F7; the perf gate pairs (mains power only); on the Vanguard candidate BL-G1 and the pixel pass;
 in rc-webapp the R0 records again with the repaired test tool, the R0 capture pass, sides C0 and K0 and their
-comparison; review part 2b (the pixel sweep tool; started by Codex once the tool was committed) and a last part 2c
+comparison; the repairs after review part 2b (pixel tool: D2 and F11) and a new control sweep; a last review part 2c
 (the consumer build tools as repaired, `side.sh` and `compare-sides.mjs` as wired, the capture side after F7, and the
 repairs of part 2a).
 
 **Lanes running** (each in its own thread; their work is uncommitted until the orchestrator has verified it; do not
 discard it, a lane that dies leaves only these files):
 
-| Lane | Files in the working tree | State at 03:36 | To resume if it dies |
+| Lane | Files in the working tree | State at 03:45 | To resume if it dies |
 |---|---|---|---|
 | F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
+| D2 (Vanguard), third task | `tools/pixel-sweep.mjs`, `pixel-sweep.README.md`, `pixel-sweep-selftest-probe.mjs` | the repairs of review part 2b in the sweep tool | a new lane with the review text and the brief in thread "M0 lane D2" |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs` | review part 2b findings 8 and 14: why 637 control captures are blank, a reviewed list of intended blanks, busy and pin exceptions per story | a new lane with the F11 brief |
 | F9 (Dineful), second task | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs` and its self-test | finding why four captures at 390 px never settle on the Dineful control, with the committed pixel tool's new diagnostics; then control against control again | a new lane: Dineful `PROGRESS.md` entry of 2026-12-16 (sweep helpers) says what is open |
 | E4 (rc-webapp), second task | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | wiring the committed interface of F6 (run manifest after each test run, `--record --rerun` on a control, `--gate` in the comparison); the static-build call site waits for F7 | a new lane: read plan §4.5 and the BL-G6 row of §8, the tool's `--help`, and the marked call sites in the two scripts |
 | F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `capture-list-selftest.mjs`, new `static-build.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, `output-path.mjs`, `pixel-probe-dom-selftest.mjs` | findings 4, 5, 10, 11, 20, 22, 21: the list reconstructed by `--verify`, a receipt for the static build | a new lane with the F7 brief |
@@ -49,7 +51,7 @@ discard it, a lane that dies leaves only these files):
 **Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) wire the three
 marked call sites when F6 and F7 report: the run manifest (`side.sh`, function `write_run_manifest`), the BL-G6 gate
 (`compare-sides.mjs`, `g6FullGate`; until then BL-G6 is "not judged" and two identical sides are not green), the
-static build (`side.sh`, step `storybook`); (3) act on review part 2b, then start part 2c; (4) the perf A/A pair and the pair `2b683654` against `60eba4a5` were started at 03:29 on mains power
+static build (`side.sh`, step `storybook`); (3) commit the repairs of review part 2b, capture the control again, then start part 2c; (4) the perf A/A pair and the pair `2b683654` against `60eba4a5` were started at 03:29 on mains power
 (log `~/Projects/vanguard-packs/runs/perf-gate-pairs-20261216.log`, results in `.work/perf/logs/gate-*.json`): read and
 record them; the pair is repeated on the M0-final candidate; (5) rc-webapp sides, each as resumable locked steps: R0 again
 (`side.sh R0 registry`), C0 (`side.sh C0 <control archive> --role control`), K0 on the M0-final candidate, then
@@ -87,7 +89,7 @@ a new turn.
 | Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
 | `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | done 2026-12-15 | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive. The four size baselines were re-recorded on 2026-12-15 from the control archive with the repaired tools (151 import-cost cases in integer bytes; the 15 fixed cases equal the 2026-12-14 values in KB; an earlier archive run differed by 0.1 KB in 5 cases, within tolerance, cause not found). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe), `dup-check` and `bundle-diff` (Rollup adapter; the Next.js adapter is in work). `perf` is its own row |
 | `perf` project and baseline | tool repaired 2026-12-16 (review part 2a); **no gate pair yet: it needs mains power** | `tools/perf/` runs 12 scenario names (38 metrics) on an installed archive; 36 metrics have a session spread of at most 10 %, the two `type3` metrics of the Select are informational. The A/A pair of 2026-12-15 ran on battery, against a dev archive with the same dist, under the old rules: it passed while gating `select-1000/type3SyncMs` at 7.1 → 7.8 ms (+9.86 %); the other metrics are within ±3.6 % (largest +3.53 %). That is a retrospective reading, not a gate. A check against the stored baseline two hours later read up to 34.5 % slower on battery: the gate is the pair mode, a stored baseline is a smoke signal. After the repair (`aafcb0c0`, `819f926e`, `415243f3`; self-test 75 expectations) a pair gives a verdict only for the full declared run on mains power; a smoke pair on battery installed, verified and measured both archives and ended "not a gate verdict" (exit 3). To run on mains: the A/A pair of the control and the pair control `2b683654` against candidate `60eba4a5` (commands in plan 02 §5 terms: `tools/perf/run.mjs --control <archive> --candidate <archive> --out <file>`, about 6 to 7 minutes per attempt). `baseline/perf-2b683654.json` |
-| Vanguard pixel sweep of the control (twice) | done 2026-12-16; the tool's review (part 2b) is running, and a person reviews the frozen lists (inbox `pixeli-control-excluderi`) | Control `2b683654`: static Storybook 10.6.0, 2,975 stories in 627 files, five setups, 14,875 captures per pass, two passes (2,746 s and 2,686 s with an 8-worker screen and a 1-worker re-measurement of the 109 captures it flagged: 72 were load-sensitive, 37 still differed or were invalid). The control against itself: 14,845 captures with the same bytes, 17 excluded by pixels, 13 frozen as invalid (5 story errors, 5 that never settle, 3 whose page blocks), 11 with a frozen identity key, **0 changed pixels outside the exclusions**, exit 0. 177 captures have an empty canvas on the control (recorded and compared). Software raster (`--disable-gpu`): in an earlier pass the GPU raster fell back to software for about 1,750 captures. Tool `0da45adb`, `64772b6a` (self-test 25 cases); baseline `baseline/pixels-2b683654.json` (`b9df2e12`) with the command for a candidate pass; plan 02 §4 corrected (`0ce3a503`). Evidence: `~/Projects/vanguard-packs/pixels/2b683654/` (`control/review.html` for the person). The candidate pass waits for review part 2b: a change of the capture rules would need a new control |
+| Vanguard pixel sweep of the control (twice) | **captured 2026-12-16, not counted**: review part 2b found 8 blockers in the tool (Reviews); to be captured again after the repair | Control `2b683654`: static Storybook 10.6.0, 2,975 stories in 627 files, five setups, 14,875 captures per pass, two passes (2,746 s and 2,686 s with an 8-worker screen and a 1-worker re-measurement of the 109 captures it flagged: 72 were load-sensitive, 37 still differed or were invalid). The control against itself: 14,845 captures with the same bytes, 17 excluded by pixels, 13 frozen as invalid (5 story errors, 5 that never settle, 3 whose page blocks), 11 with a frozen identity key, **0 changed pixels outside the exclusions**, exit 0. 177 captures have an empty canvas on the control (recorded and compared). Software raster (`--disable-gpu`): in an earlier pass the GPU raster fell back to software for about 1,750 captures. Tool `0da45adb`, `64772b6a` (self-test 25 cases); baseline `baseline/pixels-2b683654.json` (`b9df2e12`) with the command for a candidate pass; plan 02 §4 corrected (`0ce3a503`). Evidence: `~/Projects/vanguard-packs/pixels/2b683654/` (`control/review.html` for the person). Known from the review: 637 captures of pass 1 (205 stories) are single-colour images recorded as valid |
 | rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
 | rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. Test side of R0 recorded 2026-12-15 with the probes: Vitest 1,435 files, 11,300 tests, 9 fail, all 9 alone three times out of three (2 from Node 24.14.1, 7 on the branch before this program); story tests 490 files, 3,841 tests, 14 fail, of which 8 fail alone three times out of three and are the baseline, 5 are load-sensitive, 1 is flaky (inbox `story-teste-sensibile-la-incarcare`). Static Storybook: 3,842 stories, 11,526 captures per pass; capture list and probe repaired after the review (F4). Open: F3's R0 rebuild with the repaired build scripts, `side.sh`, `compare-sides`, the R0 capture pass, sides C0 and K0 |
 | Dineful skeleton install | done 2026-12-15 (recorded; three inbox items open) | The control archive installs with pnpm 12 after two `allowBuilds: false` entries (the package `postinstall`, `core-js-pure`); `verify-install` passes (6,172 of 6,172 files). `next build` passes with no new warning; no hydration warning. Skeleton route (Button, Text, provider): 3 chunks beyond the shared ones, 398,186 B raw / 114,815 B gzip, 1.10 × the esbuild `Button` case; `static/chunks` grows from 848 to 2,895 files; the Vanguard sheet (1,059,977 B) is linked by the skeleton route only. **Leak confirmed:** after client navigation away from the skeleton the sheet stays in the document and `h3{margin:0}` removes 8 px on a host page. A server import of a flat entry fails the build (`createContext is not a function`). Dineful gates G10.5 and G10.7 are red as written (inbox `dineful-gate-g10-formulare`). Dineful `PROGRESS.md` and `2026-12-15-findings-01.md` |
@@ -219,6 +221,31 @@ comparison, the control gate record, both theme manifests, the five R0 build dig
 
 Each repair starts by reproducing the finding and ends with a regression self-test that keeps the false green closed.
 No M0 gate result is counted as green until its tool's repair is committed and the result is taken again.
+
+### 2026-12-16, M0 review of the harness, part 2b (the pixel sweep tool), by Codex (gpt-6.3-astra), read-only
+
+Given the committed tool, its contract, plan 02 §4 with the rule changes of `0ce3a503`, and the control sweep's
+evidence. Full text: [`reviews/2026-12-16-m0-part2b-codex.md`](reviews/2026-12-16-m0-part2b-codex.md).
+
+Result: 8 blockers, 13 major, 3 minor. The capture and comparison core held (a one-channel change outside the masks
+fails; all 29,956 PNGs hash as recorded; the control's numbers match its evidence), but the tool's side doors do
+not: a candidate pass can replace its own control through `--control-overlay` (1); a freeze that fails still writes
+lists that authorise the difference (2); empty, duplicate and wrong-target evidence passes (3); the re-measurement of
+the control uses the candidate's recipe (4); the build label does not prove which assets were served (5); a void
+parallel screen can still become evidence (6); a difference that disappears on one retry is dropped silently (7);
+and **a valid capture can be entirely blank** (8). The orchestrator checked finding 8 on the control's evidence
+before acting: 637 of the 14,875 captures of pass 1, in 205 stories, are single-colour images recorded as valid and
+not empty (`actionbutton-actionbutton--default@hostless-classic` is one). Of the rule changes of `0ce3a503` the review
+calls three a weakening as implemented: the same-class exemption for frozen invalid captures, identity keys frozen as
+whole fields, and "only the retry counts".
+
+| Findings | Repair | State |
+|---|---|---|
+| 1 to 7, 9 to 13, 15 to 24: `pixel-sweep.mjs` (overlay, freeze, evidence, re-measurement recipe, build binding, screen rules, retries, frozen classes and keys, masks, readiness around the settled shots, requests, hooks, navigation, the documented candidate command, output paths, browser recovery, the CLI) | lane D2, third task | in work |
+| 8, 14: the Vanguard probe and capture list (blank captures counted valid; busy and pin exceptions wider than their subjects) | lane F11 | in work |
+
+**The control sweep of `2b683654` does not count until these repairs are committed and the control is captured
+again**; the frozen lists will change, so the owner's review of them is on hold (inbox `pixeli-control-excluderi`).
 
 ### 2026-12-16, M0 review of the harness, part 2a, by Codex (gpt-6.3-astra), read-only
 
