@@ -5,13 +5,24 @@
 // archive. Scenarios import only public specifiers (`@rankingcoach/vanguard/Button`, ...) and the stylesheet
 // (`@rankingcoach/vanguard/style.css`) the way a consumer's bundler loads it.
 //
+// Known limits (review m0-part2c; each needs hand-editing of evidence or a browser, and is not closed by a self-test):
+//   - Validation proves a stored result is complete and consistent, not that it is authentic: a result written by hand
+//     with consistent session ids, power log, receipts and recomputed verdicts would validate. That is why a replay is
+//     never a gate verdict, and an A/A reference must carry this tool's fingerprint and be at most 24 h old.
+//   - A source edited between two unit runs is refused by the fingerprint and scenario-digest check before every unit;
+//     there is no browser-free regression case for it.
+//   - The postconditions read the DOM and computed style: a glyph with geometry drawn with no fill or stroke, an option
+//     covered by another element, or a probe property not in checks.mjs STYLE_PROPS is not detected.
+//   - Modal retention (retainedNodes against the setup reference) is checked only in a browser.
+//
 // Usage:
 //   node run.mjs --control <a.tgz> --candidate <b.tgz> --out <pair.json> [--work <dir>]          (the gate)
 //   node run.mjs --archive <path.tgz> --out <result.json> [--check <baseline.json>] [--work <dir>]  (diagnostic)
 //   node run.mjs --archive <path.tgz> --out <result.json> --repeat 3                     (noise: k sessions, spread)
 //   node run.mjs --from <result.json> --check <baseline.json>       (compare two stored results, measure nothing)
 //   node run.mjs --from <pair.json>                     (judge a stored pair again with these rules, measure nothing)
-// Options: --runs 15 --warmups 5 --rounds 3 (per scenario, per side), --only a,b (scenario names), --entry <template>
+// Options: --runs 15 --warmups 5 --rounds 3 (per scenario, per side), --only a,b (scenario names). (--entry was removed
+//          by review m0-part2c finding 11: the alias it set was not checked; lean entries come back with M1, checked.)
 //          (from M1: e.g. '@rankingcoach/vanguard/lean/{name}'), --install-only, --manifest / --control-manifest /
 //          --candidate-manifest <manifest.json> (default: manifest.json beside the archive, as pack-local writes it).
 //
@@ -52,14 +63,15 @@
 // @fingerprint-input vitest.config.mjs
 // @fingerprint-input scenarios/setup.mjs
 // @fingerprint-input scenarios/harness.jsx
+// @fingerprint-input scenarios/checks.mjs
 // @fingerprint-input scenarios/mount.perf.jsx
 // @fingerprint-input scenarios/select.perf.jsx
 // @fingerprint-input scenarios/datatable.perf.jsx
 // @fingerprint-input scenarios/modal.perf.jsx
 // @fingerprint-input scenarios/styles.perf.jsx
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { cpSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -68,7 +80,7 @@ import { readTarGz, sameFile, selfFingerprint } from '../lib/tool-common.mjs';
 import {
   PRESCRIBED, SCENARIOS, TOLERANCE_PCT, RESOLUTION_MS, SMALL_MS, INFORMATIONAL, gateOf, gateValidity, metricKeys, pairExit, pairKind,
   pairVerdict, pairWord, summarise, collect, thirdParty, thirdPartyDiff, validateRecords, validateStored, compareStored, r3,
-  UNITS, unitsFor, unitOrder, sameBytes, validateAaReference, loadSummary, AA_MAX_AGE_H,
+  UNITS, unitsFor, unitOrder, sameBytes, validateAaReference, loadSummary, AA_MAX_AGE_H, SCHEMA, validatePairResult, thirdPartyDigest, unitName,
 } from './core.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -83,7 +95,7 @@ const USAGE = `usage:
   node run.mjs --archive <path.tgz> --out <result.json> --repeat <k> [--work <dir>]
   node run.mjs --from <result.json> --check <baseline.json>      (offline, diagnostic)
   node run.mjs --from <pair.json>                                (offline: judge a stored pair again)
-options: --runs 15  --warmups 5  --rounds 3  --only <scenario,...>  --entry <specifier template with {name}>
+options: --runs 15  --warmups 5  --rounds 3  --only <scenario,...>
          --install-only  --manifest | --control-manifest | --candidate-manifest <manifest.json>
          --aa <A/A pair result.json>   (a control/candidate pair is a gate verdict only with a passing A/A reference)
 A pair with fewer runs, warm-ups or rounds, with --only, not on mains power, or (unless it is itself an A/A) without
@@ -94,7 +106,7 @@ Start measuring runs through tools/with-heavy-lock.sh (installs and timing runs 
 
 // ------------------------------------------------------------------------------------------------ arguments
 const VALUE_FLAGS = ['--archive', '--out', '--check', '--work', '--control', '--candidate', '--rounds', '--runs', '--warmups',
-  '--only', '--entry', '--repeat', '--from', '--manifest', '--control-manifest', '--candidate-manifest', '--aa'];
+  '--only', '--repeat', '--from', '--manifest', '--control-manifest', '--candidate-manifest', '--aa'];
 const BARE_FLAGS = ['--install-only', '--help', '-h'];
 const opts = {};
 {
@@ -102,6 +114,7 @@ const opts = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--baseline-from') usage('--baseline-from was removed: the informational set is the explicit list in core.mjs, never copied from a noise result');
+    if (a === '--entry') usage('--entry was removed (review m0-part2c finding 11): only the compatible public entries are measured until M1 adds checked lean entries');
     if (BARE_FLAGS.includes(a)) opts[a.replace(/^-+/, '')] = true;
     else if (VALUE_FLAGS.includes(a) && i + 1 < argv.length) opts[a.slice(2)] = argv[++i];
     else usage(`unknown or incomplete option ${a}`);
@@ -125,7 +138,7 @@ const offline = Boolean(opts.from);
 const pair = Boolean(opts.control || opts.candidate);
 if (offline) {
   if (opts.out) refuse('--from compares stored results and measures nothing; it takes no --out');
-  for (const f of ['archive', 'control', 'candidate', 'repeat', 'only', 'install-only', 'runs', 'warmups', 'rounds', 'entry', 'aa']) if (opts[f]) usage(`--from takes no --${f}`);
+  for (const f of ['archive', 'control', 'candidate', 'repeat', 'only', 'install-only', 'runs', 'warmups', 'rounds', 'aa']) if (opts[f]) usage(`--from takes no --${f}`);
 } else {
   if (pair && !(opts.control && opts.candidate)) usage('pair mode needs --control and --candidate');
   if (pair && opts.archive) usage('--archive and --control/--candidate exclude each other');
@@ -153,8 +166,15 @@ const scenarios = only.length ? SCENARIOS.filter((s) => only.includes(s)) : SCEN
 if (pair && runs % rounds !== 0) usage(`--runs (${runs}) must be divisible by --rounds (${rounds})`);
 if (opts.check && only.length) refuse('--check needs the full metric inventory; --only restricts it');
 
-// --out may name no input, under any spelling, link or hard link (review m0-part2a finding 16).
+// --out may name no input, under any spelling, link or hard link (review m0-part2a finding 16), and must not exist at
+// all (review m0-part2c findings 29, 30): a run publishes into a new file, so no earlier result can survive under the
+// name of this run, and no input, explicit or implicit (a manifest beside an archive, files.json, a lockfile), can be
+// overwritten. The result is written to a temporary file and linked into place only when the run completed.
 if (opts.out) {
+  let exists = false;
+  try { lstatSync(opts.out); exists = true; } catch { /* absent: good */ }
+  if (exists) refuse(`--out ${opts.out} exists; a run writes a new result file (choose a new name; move the old one away yourself)`);
+  if (!existsSync(path.dirname(path.resolve(opts.out)))) refuse(`--out ${opts.out}: its directory does not exist`);
   for (const input of ['check', 'from', 'archive', 'control', 'candidate', 'manifest', 'control-manifest', 'candidate-manifest', 'aa']) {
     if (opts[input] && sameFile(opts.out, opts[input])) refuse(`--out ${opts.out} and --${input} ${opts[input]} name the same file; a run must not overwrite its evidence`);
   }
@@ -206,9 +226,9 @@ if (offline) {
   const doc = readJson(opts.from, '--from');
   if (doc?.tool === 'perf' && doc.mode === 'pair') {
     if (opts.check) refuse('a pair is judged on its own records; --from <pair.json> takes no --check');
-    judgeStoredPair(doc);
+    replayStoredPair(doc);
   }
-  if (!opts.check) refuse('--from <result.json> needs --check <baseline.json> (or --from a schema-2 pair result)');
+  if (!opts.check) refuse('--from <result.json> needs --check <baseline.json> (or --from a pair result, replayed as a diagnostic)');
   const from = storedResult(opts.from, '--from');
   const baseline = storedResult(opts.check, 'baseline');
   if (sameFile(opts.from, opts.check)) refuse('--from and --check name the same file');
@@ -216,30 +236,23 @@ if (offline) {
   process.exit(worse.length ? 1 : 0);
 }
 
-function judgeStoredPair(doc) {
-  const problems = [];
-  if (doc.schema !== 2) problems.push(`schema ${JSON.stringify(doc.schema ?? null)}: a pair recorded before the repair carries no per-round records and cannot be judged again`);
-  if (!Array.isArray(doc.attempts) || !doc.attempts.length) problems.push('no attempts');
-  if (problems.length) refuse(`--from ${opts.from}:\n  ${problems.join('\n  ')}`);
-  const sc = doc.settings?.only?.length ? SCENARIOS.filter((s) => doc.settings.only.includes(s)) : SCENARIOS;
-  const per = doc.settings.runs / doc.settings.rounds;
-  for (const [i, a] of doc.attempts.entries()) {
-    for (const side of ['control', 'candidate']) {
-      const p = validateRecords(a.records?.[side], { side, rounds: a.rounds, warmups: doc.settings.warmups, perRound: per, scenarios: sc });
-      if (p.length) problems.push(...p.slice(0, 20).map((x) => `attempt ${i + 1}: ${x}`));
-    }
-  }
-  const reasons = [...new Set([...gateValidity({ settings: doc.settings, power: doc.power?.readings }), ...(doc.provenance?.refused ? ['provenance refused'] : []),
-    ...(Array.isArray(doc.notAGateVerdict) ? doc.notAGateVerdict : [])])];
-  const identical = Boolean(doc.control?.archive?.sha256) && doc.control.archive.sha256 === doc.candidate?.archive?.sha256;
+/**
+ * Replays a stored pair (review m0-part2c finding 9): the file is validated as a whole (core.mjs validatePairResult)
+ * and its records are judged again with these rules. A replay is DIAGNOSTIC: it never exits 0 and is never a gate
+ * verdict; a gate verdict comes only from a live run of this runner. Exit 3 always (2 when the file is not a pair).
+ */
+function replayStoredPair(doc) {
+  const { problems, verdict, reasons, identical } = validatePairResult(doc);
+  console.log(`perf: DIAGNOSTIC REPLAY of ${opts.from}: a stored result is not a gate verdict; only a live run of run.mjs is.`);
   if (problems.length) {
-    console.error(`not a gate verdict: the stored records are incomplete:\n  ${problems.join('\n  ')}`);
+    console.error(`\nthe stored pair does not validate (${problems.length} problem(s)):\n  ${problems.slice(0, 30).join('\n  ')}`);
     process.exit(3);
   }
-  const v = pairVerdict(doc.attempts.map((a) => a.records), sc);
-  printPair(v, reasons, identical);
-  if (identical && pairExit(v.verdict, reasons, true) === 6) console.error('\nHARNESS DIFFERENCE: the two archives are byte-identical; this difference was made by the harness or the machine.');
-  process.exit(pairExit(v.verdict, reasons, identical));
+  printPair(verdict, reasons, identical);
+  const would = pairExit(verdict.verdict, reasons, identical);
+  if (would === 6) console.error('\nHARNESS DIFFERENCE: the two archives are byte-identical; this difference was made by the harness or the machine.');
+  console.log(`\nreplay: the stored records validate and read "${pairWord(verdict.verdict, reasons, identical)}" (a live run would exit ${would}); this replay exits 3, not a gate verdict.`);
+  process.exit(3);
 }
 
 function printPair(v, reasons, identical = false) {
@@ -377,7 +390,8 @@ function install(side, prov, forceFresh = false) {
   const verify = reused || verifyInstalled(dir, prov, side);
   if (!verify.ok) fail(`the ${side} install in ${dir} does not match its archive (${verify.tool}: ${verify.detail})`);
   const lockRaw = readFileSync(path.join(dir, 'package-lock.json'));
-  return { side, dir, prov, pkg, fresh, durationS, installedAt: new Date().toISOString(), verify, lockSha256: sha256(lockRaw), thirdParty: thirdParty(JSON.parse(lockRaw.toString('utf8')), PKG) };
+  const tp = thirdParty(JSON.parse(lockRaw.toString('utf8')), PKG);
+  return { side, dir, prov, pkg, fresh, durationS, installedAt: new Date().toISOString(), verify, lockSha256: sha256(lockRaw), thirdParty: tp, thirdPartyDigest: thirdPartyDigest(tp) };
 }
 const lockHash = (project) => sha256(readFileSync(path.join(project.dir, 'package-lock.json')));
 
@@ -429,7 +443,20 @@ function foreignCpu(rootPid) {
 // (it is rebuilt at server start, before any timing), so no cache of another install or tool version is reused.
 const cleared = new Set();
 /** Runs one scenario file (a unit of core.mjs UNITS) once on one installed project; returns its sample records. */
+// The tool code and scenario sources as they were when the run started: every unit run checks them again, so a source
+// edited between units cannot be measured under the starting fingerprint (review m0-part2c finding 11).
+const dirDigest = (dir) => {
+  const parts = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else parts.push(`${path.relative(dir, p)} ${sha256(readFileSync(p))}`); } };
+  walk(dir);
+  return sha256(parts.join('\n'));
+};
+const START_FINGERPRINT = selfFingerprint(import.meta.url).sha256;
+const START_SCENARIOS = dirDigest(path.join(HERE, 'scenarios'));
 async function unitRun(project, side, round, measured, unit) {
+  if (selfFingerprint(import.meta.url).sha256 !== START_FINGERPRINT || dirDigest(path.join(HERE, 'scenarios')) !== START_SCENARIOS) {
+    fail('the tool or its scenario sources changed during the run; start again');
+  }
   linkRunner(project.dir);
   if (!cleared.has(project.dir)) {
     rmSync(path.join(project.dir, '.vite'), { recursive: true, force: true });
@@ -438,15 +465,16 @@ async function unitRun(project, side, round, measured, unit) {
   // The scenario directory is created clean for every unit: a file removed from the tool is not left behind.
   rmSync(path.join(project.dir, 'scenarios'), { recursive: true, force: true });
   cpSync(path.join(HERE, 'scenarios'), path.join(project.dir, 'scenarios'), { recursive: true });
-  const name = unit.replace(/\.perf\.jsx$/, '');
+  if (dirDigest(path.join(project.dir, 'scenarios')) !== START_SCENARIOS) fail(`the scenario copy in ${project.dir} differs from the sources the run started with`);
+  const name = unitName(unit);
+  const session = randomUUID();
   const samples = path.join(logs, `${stamp}-${process.pid}-${side}-r${round}-${name}.ndjson`);
   rmSync(samples, { force: true });
   const env = {
     ...process.env,
     VG_PERF_PROJECT: project.dir,
     VG_PERF_SAMPLES: samples,
-    VG_PERF_SETTINGS: JSON.stringify({ warmups, runs: measured, side, round, only }),
-    VG_PERF_ENTRY: opts.entry || '',
+    VG_PERF_SETTINGS: JSON.stringify({ warmups, runs: measured, side, round, only, session }),
   };
   delete env.NODE_OPTIONS;
   readPower(`before ${side} round ${round} ${name}`);
@@ -476,7 +504,10 @@ async function unitRun(project, side, round, measured, unit) {
   }
   if (lockHash(project) !== project.lockSha256) fail(`the lockfile of ${project.dir} changed during the run`);
   const records = existsSync(samples) ? readFileSync(samples, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
-  return { records, unit: { side, round, unit, startedAt, seconds, log: logFile, load: summary, loadSamples: load } };
+  // Every record of this unit run carries its session id, side and round, and one of the unit's scenarios.
+  const foreign = records.filter((r) => r.session !== session || r.side !== side || r.round !== round || !UNITS[unit].includes(r.scenario));
+  if (foreign.length) fail(`${foreign.length} records in ${samples} do not belong to this unit run (session ${session})`, 3);
+  return { records, unit: { side, round, unit, session, startedAt, seconds, log: logFile, load: summary, loadSamples: load } };
 }
 const UNIT_LIST = unitsFor(scenarios);
 
@@ -505,6 +536,19 @@ const facts = () => {
     loadavgStart: os.loadavg().map((x) => +x.toFixed(2)),
   };
 };
+
+/**
+ * Writes the result into --out, which must not exist: a temporary file in the same directory, linked into place
+ * (link fails if --out appeared meanwhile), then the temporary name removed. Nothing is written before this point.
+ */
+function publish(result) {
+  const out = path.resolve(opts.out);
+  const tmp = path.join(path.dirname(out), `.${path.basename(out)}.${process.pid}.tmp`);
+  writeFileSync(tmp, `${JSON.stringify(result, null, 2)}\n`, { flag: 'wx' });
+  try { linkSync(tmp, out); } catch (e) { unlinkSync(tmp); fail(`cannot publish ${out}: ${e.code ?? e.message} (it must not exist)`, 2); }
+  unlinkSync(tmp);
+  console.log(`\nperf: wrote ${out}${result.verdict ? ` (verdict: ${result.verdict})` : ''}`);
+}
 
 /** Validates the records of one side; on a problem nothing is written to --out (exit 3, diagnostics in the logs). */
 function requireValid(records, expect, label) {
@@ -535,15 +579,15 @@ if (pair) {
 }
 if (opts['install-only']) process.exit(0);
 
-const sideRecord = (p) => ({ archive: p.prov.archive, manifest: p.prov.manifest, version: p.pkg.version, project: p.dir, fresh: p.fresh, installedAt: p.installedAt, lockSha256: p.lockSha256, verifyInstall: p.verify });
+const sideRecord = (p) => ({ archive: p.prov.archive, manifest: p.prov.manifest, version: p.pkg.version, project: p.dir, fresh: p.fresh, installedAt: p.installedAt, lockSha256: p.lockSha256, verifyInstall: p.verify, thirdPartyDigest: p.thirdPartyDigest });
 const base = {
   tool: 'perf',
-  schema: 2,
+  schema: SCHEMA,
   measured: new Date().toISOString(),
-  entry: opts.entry || 'compatible',
+  entry: 'compatible',
   settings: { warmups, runs, rounds, repeat, tolerancePct: TOLERANCE_PCT, only },
   rules: { prescribed: PRESCRIBED, tolerancePct: TOLERANCE_PCT, resolutionMs: RESOLUTION_MS, smallMs: SMALL_MS, informational: INFORMATIONAL },
-  tool_fingerprint: selfFingerprint(import.meta.url).sha256,
+  tool_fingerprint: START_FINGERPRINT,
   facts: factsAtStart,
 };
 
@@ -619,8 +663,16 @@ if (pair) {
     pooledOverAttempts: Object.fromEntries(Object.entries(verdict.pooled.metrics).map(([k, m]) => [k, { control: m.control.median, candidate: m.candidate.median, changePct: m.changePct, verdict: m.verdict }])),
     attempts: attempts.map((a) => ({ attempt: a.attempt, rounds: a.rounds, units: a.sessions, records: a.records })),
   };
-  writeFileSync(path.resolve(opts.out), `${JSON.stringify(result, null, 2)}\n`);
-  console.log(`\nperf: wrote ${path.resolve(opts.out)} (verdict: ${result.verdict})`);
+  // The result must pass the same validation a later reader applies (an A/A reference, a replay): a harness defect
+  // that writes an inconsistent result stops here, with nothing written to --out.
+  const self = validatePairResult(JSON.parse(JSON.stringify(result)));
+  if (self.problems.length) {
+    const file = path.join(logs, `${stamp}-${process.pid}-invalid-result.json`);
+    writeFileSync(file, `${JSON.stringify({ problems: self.problems, result }, null, 2)}\n`);
+    console.error(`\nNOT A GATE VERDICT: the result does not validate (nothing written to --out; details ${file}):\n  ${self.problems.slice(0, 20).join('\n  ')}`);
+    process.exit(3);
+  }
+  publish(result);
   process.exit(pairExit(verdict.verdict, reasons, identical));
 }
 
@@ -671,8 +723,7 @@ const result = {
   ...(baselineDoc ? { check: { diagnosticOnly: true, baseline: path.resolve(opts.check), baselineSha256: sha256(readFileSync(opts.check)), baselinePower: baselineDoc.facts?.power ?? null, worse } } : {}),
   records: sessionResults.map((s) => s.records),
 };
-writeFileSync(path.resolve(opts.out), `${JSON.stringify(result, null, 2)}\n`);
-console.log(`\nperf: wrote ${path.resolve(opts.out)}`);
+publish(result);
 if (noise) {
   const over = Object.entries(noise).filter(([, v]) => !v.withinTolerance).map(([k, v]) => `${k} (${v.spreadPct} %)`);
   console.log(over.length ? `\nsession spread above ${TOLERANCE_PCT} %: ${over.join(', ')}` : `\nevery metric's session spread is within ${TOLERANCE_PCT} %`);

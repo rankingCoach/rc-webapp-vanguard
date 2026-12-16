@@ -5,10 +5,9 @@
 //                     <project>/scenarios). Vite's root: every import, `@rankingcoach/vanguard/*` and React included,
 //                     resolves from that project, as in a consumer.
 //   VG_PERF_SAMPLES   NDJSON file the browser appends one record per scenario run to (command perfReport).
-//   VG_PERF_SETTINGS  JSON { warmups, runs, side, round, only[] } handed to the scenarios through `provide`.
-//   VG_PERF_ENTRY     optional specifier template for other entries (from M1, e.g. `@rankingcoach/vanguard/lean/{name}`):
-//                     every `@rankingcoach/vanguard/<Name>` import of a scenario is rewritten to it. The stylesheet
-//                     import is never rewritten.
+//   VG_PERF_SETTINGS  JSON { warmups, runs, side, round, only[], session } handed to the scenarios through `provide`.
+// There is no alias of the measured imports (review m0-part2c finding 11 removed VG_PERF_ENTRY): every
+// `@rankingcoach/vanguard/<Name>` import resolves from the project's own install of the archive.
 //
 // React runs as its production build with the profiling renderer: NODE_ENV is "production" for the pre-bundled
 // dependencies, JSX compiles to the production runtime, and `react-dom/client` resolves to `react-dom/profiling`.
@@ -20,13 +19,14 @@ const project = process.env.VG_PERF_PROJECT;
 const samples = process.env.VG_PERF_SAMPLES;
 if (!project || !samples)
     throw new Error('perf: VG_PERF_PROJECT and VG_PERF_SAMPLES are set by run.mjs');
+if (process.env.VG_PERF_ENTRY)
+    throw new Error('perf: VG_PERF_ENTRY was removed (review m0-part2c finding 11); the measured imports are not aliased');
 const settings = JSON.parse(process.env.VG_PERF_SETTINGS || '{}');
-const entry = process.env.VG_PERF_ENTRY || '';
 const PKG = '@rankingcoach/vanguard';
 // The public subpaths the scenarios import; pre-bundled up front so no dependency is discovered mid-run (a discovery
 // reloads the browser runner).
 const SUBPATHS = ['Button', 'CheckBox', 'DataTable', 'Icon', 'Input', 'Modal', 'Select', 'Switch', 'Text'];
-const specifier = (name) => (entry ? entry.replace('{name}', name) : `${PKG}/${name}`);
+const specifier = (name) => `${PKG}/${name}`;
 const sessions = new WeakMap();
 const cdp = (ctx) => {
     const page = ctx.page;
@@ -53,9 +53,6 @@ export default defineConfig({
         dedupe: ['react', 'react-dom'],
         alias: [
             { find: /^react-dom\/client$/, replacement: 'react-dom/profiling' },
-            ...(entry
-                ? [{ find: new RegExp(`^${PKG.replace('/', '\\/')}\\/(${SUBPATHS.join('|')})$`), replacement: specifier('$1') }]
-                : []),
         ],
     },
     optimizeDeps: {

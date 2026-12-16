@@ -7,6 +7,8 @@
 //   - power, per-round paired statistics and an absolute allowance for small timings decide validity (15);
 //   - a stored result is checked against its schema and the exact inventory, and a comparison with it is diagnostic (16).
 
+import { createHash } from 'node:crypto';
+
 export const TOLERANCE_PCT = 10;
 
 /** The prescribed full run. A pair with anything less is measured and reported, but is not a gate verdict. */
@@ -70,11 +72,13 @@ const quantile = (sorted, q) => {
   const hi = Math.ceil(pos);
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
 };
+/** Rounds for display only. Verdicts are taken on raw values (review m0-part2c finding 35). */
 export const r3 = (x) => (x === null || x === undefined ? x : Math.round(x * 1000) / 1000);
 export const median = (values) => quantile([...values].sort((a, b) => a - b), 0.5);
+/** Raw statistics (no rounding). */
 export const stats = (values) => {
   const s = [...values].sort((a, b) => a - b);
-  return { median: r3(quantile(s, 0.5)), p25: r3(quantile(s, 0.25)), p75: r3(quantile(s, 0.75)), min: r3(s[0] ?? null), max: r3(s.at(-1) ?? null), runs: s.length };
+  return { median: quantile(s, 0.5), p25: quantile(s, 0.25), p75: quantile(s, 0.75), min: s[0] ?? null, max: s.at(-1) ?? null, runs: s.length };
 };
 
 // ------------------------------------------------------------------------------------------------ records
@@ -144,9 +148,9 @@ export function collect(records, scenarios = SCENARIOS) {
 }
 export const summarise = (collected) => Object.fromEntries(Object.entries(collected).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, {
   ...stats(v.values),
-  first: r3(v.first),
-  roundMedians: Object.fromEntries(Object.entries(v.rounds).map(([r, vals]) => [r, r3(median(vals))])),
-  samples: v.values.map(r3),
+  first: v.first,
+  roundMedians: Object.fromEntries(Object.entries(v.rounds).map(([r, vals]) => [r, median(vals)])),
+  samples: v.values,
 }]));
 
 // ------------------------------------------------------------------------------------------------ pair verdict
@@ -277,31 +281,178 @@ export const unitsFor = (scenarios) => Object.keys(UNITS).filter((u) => UNITS[u]
  */
 export const unitOrder = (round, u) => ((round + u) % 2 === 1 ? ['control', 'candidate'] : ['candidate', 'control']);
 
+// ------------------------------------------------------------------------------------------------ stored pair results
+/** Schema of pair results. 3: records carry their unit run's session id; units, power log and third-party digest. */
+export const SCHEMA = 3;
+const HEX64 = /^[0-9a-f]{64}$/;
+const HEX40 = /^[0-9a-f]{40}$/;
+const isIso = (x) => typeof x === 'string' && !Number.isNaN(Date.parse(x));
+export const unitName = (unit) => unit.replace(/\.perf\.jsx$/, '');
+/** The unit runs of one round, in the order run.mjs runs them. */
+export const expectedUnits = (round, scenarios = SCENARIOS) => unitsFor(scenarios).flatMap((unit, u) => unitOrder(round, u).map((side) => ({ side, round, unit })));
+/** The power log a pair writes: start, before and after every unit run, end. */
+export const expectedPowerLabels = (units) => ['start', ...units.flatMap((x) => [`before ${x.side} round ${x.round} ${unitName(x.unit)}`, `after ${x.side} round ${x.round} ${unitName(x.unit)}`]), 'end'];
+
+const stable = (v) => (v && typeof v === 'object'
+  ? (Array.isArray(v) ? `[${v.map(stable).join(',')}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`)
+  : JSON.stringify(v));
+/** sha256 of a third-party projection (thirdParty()), recorded per side. */
+export const thirdPartyDigest = (projection) => createHash('sha256').update(stable(projection)).digest('hex');
+
+/**
+ * Validates a stored pair result as a whole and judges its records again with these rules. Nothing in it is taken on
+ * trust (review m0-part2c findings 9 and 10): the rounds of each attempt are derived from the settings, every unit
+ * run is listed in the prescribed order with a distinct session id, every record belongs to the unit run that names
+ * its session, side and round, the power log has a reading before and after every unit run, both sides carry a full
+ * install receipt (archive, manifest, fresh project, lockfile, verify-install, third-party digest), the browser is
+ * identified, the stopping rule held, and the recorded verdicts and medians equal the ones recomputed here.
+ * Returns { problems, verdict (pairVerdict, or null), reasons (recomputed not-a-gate reasons), identical }.
+ */
+export function validatePairResult(doc) {
+  const problems = [];
+  const out = (verdict = null, reasons = [], identical = false) => ({ problems, verdict, reasons, identical });
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) { problems.push('not a JSON object'); return out(); }
+  if (doc.tool !== 'perf' || doc.mode !== 'pair') { problems.push('not a perf pair result'); return out(); }
+  if (doc.schema !== SCHEMA) { problems.push(`schema ${JSON.stringify(doc.schema ?? null)}: written before the repair of review m0-part2c (records without session ids, no unit list or third-party digest); it cannot be validated, measure again`); return out(); }
+  const st = doc.settings ?? {};
+  for (const k of ['runs', 'warmups', 'rounds']) if (!Number.isInteger(st[k]) || st[k] < (k === 'warmups' ? 0 : 1)) problems.push(`settings.${k} ${JSON.stringify(st[k])} is not a count`);
+  if (!Array.isArray(st.only) || st.only.some((x) => !SCENARIOS.includes(x))) problems.push('settings.only is not a list of known scenarios');
+  if (problems.length) return out();
+  if (st.runs % st.rounds) { problems.push(`settings.runs ${st.runs} is not divisible by settings.rounds ${st.rounds}`); return out(); }
+  if (st.entry !== undefined || (doc.entry && doc.entry !== 'compatible')) problems.push(`entry ${JSON.stringify(doc.entry)}: only the compatible public entries are measured`);
+  const scenarios = st.only.length ? SCENARIOS.filter((x) => st.only.includes(x)) : SCENARIOS;
+  const per = st.runs / st.rounds;
+  const staticReasons = gateValidity({ settings: st, power: ['AC Power'] });
+  const maxAttempts = staticReasons.length ? 1 : PRESCRIBED.attempts;
+  const attempts = Array.isArray(doc.attempts) ? doc.attempts : [];
+  if (!attempts.length || attempts.length > maxAttempts) { problems.push(`${attempts.length} attempts; 1 to ${maxAttempts} expected`); return out(); }
+
+  // Units, sessions and records, attempt by attempt.
+  const allUnits = [];
+  const sessions = new Set();
+  let lastStart = 0;
+  attempts.forEach((a, i) => {
+    const rounds = Array.from({ length: st.rounds }, (_, r) => i * st.rounds + r + 1);
+    if (JSON.stringify(a?.rounds) !== JSON.stringify(rounds)) problems.push(`attempt ${i + 1}: rounds ${JSON.stringify(a?.rounds)}, expected ${JSON.stringify(rounds)}`);
+    const want = rounds.flatMap((r) => expectedUnits(r, scenarios));
+    const got = Array.isArray(a?.units) ? a.units : [];
+    if (got.length !== want.length) problems.push(`attempt ${i + 1}: ${got.length} unit runs, expected ${want.length}`);
+    const bySession = new Map();
+    want.forEach((w, k) => {
+      const u = got[k];
+      if (!u || u.side !== w.side || u.round !== w.round || u.unit !== w.unit) { problems.push(`attempt ${i + 1} unit run ${k}: ${u ? `${u.side} round ${u.round} ${u.unit}` : 'missing'}, expected ${w.side} round ${w.round} ${w.unit}`); return; }
+      if (typeof u.session !== 'string' || u.session.length < 8 || sessions.has(u.session)) problems.push(`attempt ${i + 1} unit run ${k}: session id ${JSON.stringify(u.session)} missing or repeated`);
+      sessions.add(u.session);
+      const t = Date.parse(u.startedAt);
+      if (!isIso(u.startedAt) || t < lastStart) problems.push(`attempt ${i + 1} unit run ${k}: start ${JSON.stringify(u.startedAt)} missing or out of order`);
+      else lastStart = t;
+      if (!(typeof u.seconds === 'number' && u.seconds > 0)) problems.push(`attempt ${i + 1} unit run ${k}: duration ${JSON.stringify(u.seconds)}`);
+      bySession.set(u.session, u);
+      allUnits.push(u);
+    });
+    for (const side of ['control', 'candidate']) {
+      const recs = a?.records?.[side];
+      const p = validateRecords(recs, { side, rounds, warmups: st.warmups, perRound: per, scenarios });
+      problems.push(...p.slice(0, 10).map((x) => `attempt ${i + 1}: ${x}`));
+      if (Array.isArray(recs)) {
+        let bad = 0;
+        for (const rec of recs) {
+          const u = bySession.get(rec?.session);
+          if (!u || u.side !== rec.side || u.round !== rec.round || !UNITS[u.unit]?.includes(rec.scenario)) bad++;
+        }
+        if (bad) problems.push(`attempt ${i + 1}: ${bad} ${side} records do not belong to the unit run their session id names`);
+      }
+    }
+  });
+
+  // Power chronology.
+  const log = Array.isArray(doc.power?.log) ? doc.power.log : [];
+  const labels = expectedPowerLabels(allUnits);
+  if (log.length !== labels.length) problems.push(`power log has ${log.length} readings, expected ${labels.length} (start, before and after every unit run, end)`);
+  let lastAt = 0;
+  log.forEach((p, k) => {
+    if (p?.when !== labels[k]) { if (k < labels.length) problems.push(`power reading ${k} is "${p?.when}", expected "${labels[k]}"`); return; }
+    const t = Date.parse(p.at);
+    if (!isIso(p.at) || t < lastAt) problems.push(`power reading ${k} (${p.when}): time ${JSON.stringify(p.at)} missing or out of order`);
+    else lastAt = t;
+  });
+  const readings = log.map((p) => p?.power ?? null);
+  if (JSON.stringify(doc.power?.readings) !== JSON.stringify(readings)) problems.push('power.readings differs from the power log');
+
+  // Install receipts and provenance.
+  for (const side of ['control', 'candidate']) {
+    const x = doc[side] ?? {};
+    const w = (m) => problems.push(`${side}: ${m}`);
+    if (typeof x.archive?.file !== 'string' || !HEX64.test(x.archive?.sha256 ?? '') || !(x.archive?.bytes > 0)) w('archive file, sha256 or size missing');
+    if (!x.manifest || typeof x.manifest.file !== 'string' || !HEX64.test(x.manifest.sha256 ?? '') || !HEX40.test(x.manifest.sha ?? '') || x.manifest.sha8 !== x.manifest.sha?.slice(0, 8)) w('pack manifest receipt missing or malformed');
+    if (typeof x.project !== 'string' || !x.project) w('project directory missing');
+    if (x.fresh !== true || !isIso(x.installedAt)) w('not installed fresh for this pair');
+    if (!HEX64.test(x.lockSha256 ?? '')) w('lockfile hash missing');
+    if (x.verifyInstall?.ok !== true || x.verifyInstall?.tool !== 'verify-install.mjs') w('no passing verify-install.mjs receipt');
+    if (!HEX64.test(x.thirdPartyDigest ?? '')) w('third-party digest missing');
+  }
+  if (doc.control?.project && doc.control.project === doc.candidate?.project) problems.push('both sides name the same project directory');
+  if (doc.control?.thirdPartyDigest !== doc.candidate?.thirdPartyDigest) problems.push('the two sides resolved different third-party packages');
+  const f = doc.facts ?? {};
+  if (!f.chromium || typeof f.chromium.revision !== 'string' || !f.chromium.revision || typeof f.chromium.browserVersion !== 'string' || !f.chromium.browserVersion) problems.push('browser identity missing');
+  if (typeof f.node !== 'string' || typeof f.cpu !== 'string' || !Number.isInteger(f.cores)) problems.push('machine identity (node, cpu, cores) missing');
+  if (!HEX64.test(doc.tool_fingerprint ?? '')) problems.push('tool fingerprint missing');
+  if (problems.length) return out();
+
+  // Judge again and compare with what the file says.
+  const identical = doc.control.archive.sha256 === doc.candidate.archive.sha256;
+  if (doc.identicalBytes !== identical) problems.push(`identicalBytes ${doc.identicalBytes}, the archives say ${identical}`);
+  const kind = pairKind(doc.control, doc.candidate);
+  if (doc.pair?.kind !== kind) problems.push(`pair kind "${doc.pair?.kind}", the receipts say "${kind}"`);
+  const v = pairVerdict(attempts.map((a) => a.records), scenarios);
+  const judged = v.attempts.map((j) => j.verdict);
+  judged.slice(0, -1).forEach((j, i) => { if (j !== 'inconclusive') problems.push(`attempt ${i + 1} was ${j}, yet the run went on`); });
+  const onMains = readings.every((r) => r === 'AC Power');
+  if (judged.at(-1) === 'inconclusive' && attempts.length < maxAttempts && onMains) problems.push(`the run stopped after an inconclusive attempt ${attempts.length} of ${maxAttempts}`);
+  if (doc.measuredVerdict !== v.verdict) problems.push(`recorded verdict ${JSON.stringify(doc.measuredVerdict)}, recomputed ${v.verdict}`);
+  if (JSON.stringify(doc.attemptVerdicts) !== JSON.stringify(judged)) problems.push(`recorded attempt verdicts ${JSON.stringify(doc.attemptVerdicts)}, recomputed ${JSON.stringify(judged)}`);
+  const last = v.attempts.at(-1).metrics;
+  const keys = metricKeys(scenarios);
+  if (JSON.stringify(Object.keys(doc.metrics ?? {}).sort()) !== JSON.stringify(keys)) problems.push('recorded metric inventory differs from the manifest');
+  for (const k of keys) {
+    const m = doc.metrics?.[k];
+    if (!m || m.control?.median !== last[k].control.median || m.candidate?.median !== last[k].candidate.median || m.verdict !== last[k].verdict) problems.push(`metric ${k}: recorded ${JSON.stringify([m?.control?.median, m?.candidate?.median, m?.verdict])}, recomputed ${JSON.stringify([last[k].control.median, last[k].candidate.median, last[k].verdict])}`);
+  }
+  const reasons = gateValidity({ settings: st, power: readings });
+  const recorded = Array.isArray(doc.notAGateVerdict) ? doc.notAGateVerdict : null;
+  if (!recorded) problems.push('notAGateVerdict missing');
+  else for (const r of reasons) if (!recorded.includes(r)) problems.push(`reason "${r}" missing from notAGateVerdict`);
+  const all = recorded ?? reasons;
+  if (doc.gate !== (!all.length && v.verdict !== 'invalid')) problems.push(`gate ${JSON.stringify(doc.gate)} does not follow from the reasons and the verdict`);
+  if (doc.verdict !== pairWord(v.verdict, all, identical)) problems.push(`verdict ${JSON.stringify(doc.verdict)}, recomputed ${pairWord(v.verdict, all, identical)}`);
+  return out(v, all, identical);
+}
+
 // ------------------------------------------------------------------------------------------------ A/A reference
 /** How long an A/A reference stays valid for a pair (hours). A day of the same tool, browser and machine. */
 export const AA_MAX_AGE_H = 24;
 /**
- * Problems of an A/A result offered as the reference of a control/candidate pair (empty: usable). It must be a pair
- * of the same archive bytes as the control on both sides, both projects installed fresh, a gate verdict that passed,
- * by the same tool fingerprint, browser, Node and CPU, measured at most AA_MAX_AGE_H hours before.
+ * Problems of an A/A result offered as the reference of a control/candidate pair (empty: usable). It is validated as
+ * a complete pair result first (validatePairResult: attempts, rounds, unit runs and sessions, every sample, power log,
+ * both install receipts, browser identity, recomputed verdicts); then it must be the same archive on both sides
+ * (same bytes and same provenance), two distinct fresh projects, a passing gate verdict, the control's bytes, the same
+ * tool fingerprint, browser, Node and CPU as now, measured at most AA_MAX_AGE_H hours before.
  *   ctx: { controlSha256, fingerprint, facts, now: Date }
  */
 export function validateAaReference(doc, ctx) {
-  if (!doc || typeof doc !== 'object') return ['not a JSON object'];
-  const problems = [];
-  if (doc.tool !== 'perf' || doc.mode !== 'pair' || doc.schema !== 2) problems.push('not a schema-2 perf pair result');
-  if (doc.verdict !== 'pass' || doc.gate !== true) problems.push(`verdict ${JSON.stringify(doc.verdict)}, gate ${JSON.stringify(doc.gate)}: an A/A reference must be a passing gate verdict`);
-  const a = doc.control?.archive?.sha256;
-  const b = doc.candidate?.archive?.sha256;
-  if (!a || a !== b) problems.push('its two sides are not the same archive bytes');
-  if (a !== ctx.controlSha256) problems.push(`it measured archive ${a}, the control is ${ctx.controlSha256}`);
-  if (doc.control?.fresh !== true || doc.candidate?.fresh !== true) problems.push('its projects were not both installed fresh');
-  if (doc.tool_fingerprint !== ctx.fingerprint) problems.push(`tool fingerprint ${doc.tool_fingerprint}, now ${ctx.fingerprint}`);
-  for (const k of ['node', 'cpu', 'cores']) if (JSON.stringify(doc.facts?.[k]) !== JSON.stringify(ctx.facts?.[k])) problems.push(`${k} ${JSON.stringify(doc.facts?.[k])}, now ${JSON.stringify(ctx.facts?.[k])}`);
-  if (JSON.stringify(doc.facts?.chromium) !== JSON.stringify(ctx.facts?.chromium)) problems.push('another browser build');
+  const { problems, verdict, reasons } = validatePairResult(doc);
+  if (problems.length) return problems;
+  const p = [];
+  if (!doc.pair.kind.startsWith('A/A')) p.push(`it is not an A/A (${doc.pair.kind})`);
+  if (verdict.verdict !== 'pass' || doc.verdict !== 'pass' || doc.gate !== true || reasons.length) p.push(`verdict ${doc.verdict} (recomputed ${verdict.verdict}), gate ${doc.gate}: an A/A reference must be a passing gate verdict`);
+  if (doc.control.archive.sha256 !== ctx.controlSha256) p.push(`it measured archive ${doc.control.archive.sha256}, the control is ${ctx.controlSha256}`);
+  if (doc.tool_fingerprint !== ctx.fingerprint) p.push(`tool fingerprint ${doc.tool_fingerprint}, now ${ctx.fingerprint}`);
+  for (const k of ['node', 'cpu', 'cores']) if (JSON.stringify(doc.facts[k]) !== JSON.stringify(ctx.facts?.[k])) p.push(`${k} ${JSON.stringify(doc.facts[k])}, now ${JSON.stringify(ctx.facts?.[k])}`);
+  if (!ctx.facts?.chromium?.revision) p.push('the browser of this run is not identified');
+  else if (stable(doc.facts.chromium) !== stable(ctx.facts.chromium)) p.push('another browser build');
   const age = (ctx.now - new Date(doc.measured)) / 3.6e6;
-  if (!Number.isFinite(age) || age < 0 || age > AA_MAX_AGE_H) problems.push(`measured ${doc.measured}, more than ${AA_MAX_AGE_H} h before (or not a date)`);
-  return problems;
+  if (!isIso(doc.measured) || !Number.isFinite(age) || age < 0 || age > AA_MAX_AGE_H) p.push(`measured ${doc.measured}, more than ${AA_MAX_AGE_H} h before (or not a date, or in the future)`);
+  return p;
 }
 
 // ------------------------------------------------------------------------------------------------ machine load
@@ -318,14 +469,17 @@ export function loadSummary(samples) {
 }
 
 // ------------------------------------------------------------------------------------------------ provenance
-/** Third-party resolutions of a package-lock.json document: every entry but the root and the archive itself. */
+/**
+ * Third-party resolutions of a package-lock.json document: every entry but the root and the archive's own entry,
+ * including packages nested under the archive (node_modules/<pkg>/node_modules/..., review m0-part2c finding 11).
+ */
 export function thirdParty(lock, pkg = '@rankingcoach/vanguard') {
   return Object.fromEntries(Object.entries(lock?.packages ?? {})
-    .filter(([p]) => p && p !== `node_modules/${pkg}` && !p.startsWith(`node_modules/${pkg}/`))
+    .filter(([p]) => p && p !== `node_modules/${pkg}`)
     .map(([p, v]) => [p, { version: v.version ?? null, integrity: v.integrity ?? null, resolved: v.resolved ?? null, link: v.link ?? false }])
     .sort(([a], [b]) => a.localeCompare(b)));
 }
-/** Differences between two third-party sets (path present on one side, other version, other integrity). */
+/** Differences between two third-party sets (path present on one side, other version, integrity, resolved location or link). */
 export function thirdPartyDiff(a, b) {
   const out = [];
   for (const p of new Set([...Object.keys(a), ...Object.keys(b)])) {
@@ -333,7 +487,7 @@ export function thirdPartyDiff(a, b) {
     const y = b[p];
     if (!x) out.push(`candidate only: ${p}@${y.version}`);
     else if (!y) out.push(`control only: ${p}@${x.version}`);
-    else if (x.version !== y.version || x.integrity !== y.integrity || x.link !== y.link) out.push(`${p}: control ${x.version} ${x.integrity}, candidate ${y.version} ${y.integrity}`);
+    else if (x.version !== y.version || x.integrity !== y.integrity || x.resolved !== y.resolved || x.link !== y.link) out.push(`${p}: control ${x.version} ${x.integrity} ${x.resolved}, candidate ${y.version} ${y.integrity} ${y.resolved}`);
   }
   return out.sort();
 }
@@ -357,7 +511,7 @@ export function validateStored(doc) {
   const problems = [];
   if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['not a JSON object'];
   if (doc.tool !== 'perf') return [`tool is ${JSON.stringify(doc.tool ?? null)}, not "perf"`];
-  if (![1, 2].includes(doc.schema)) problems.push(`schema ${JSON.stringify(doc.schema ?? null)} is not 1 or 2`);
+  if (![1, 2, 3].includes(doc.schema)) problems.push(`schema ${JSON.stringify(doc.schema ?? null)} is not 1, 2 or 3`);
   if (!['single', 'repeat'].includes(doc.mode)) problems.push(`mode ${JSON.stringify(doc.mode ?? null)}: only a single or repeat result can be compared with (a pair is judged with --from <pair.json>)`);
   const s = doc.settings ?? {};
   if (s.only?.length) problems.push(`restricted with only=${s.only.join(',')}`);
@@ -370,6 +524,7 @@ export function validateStored(doc) {
     if (!m) problems.push(`metric ${k} missing`);
     else if (typeof m.median !== 'number' || !Number.isFinite(m.median)) problems.push(`metric ${k}: median ${JSON.stringify(m.median)} is not a finite number`);
     else if (!Number.isInteger(m.runs) || m.runs < PRESCRIBED.runs) problems.push(`metric ${k}: ${m.runs} measured runs, at least ${PRESCRIBED.runs} expected`);
+    else if (kindOf(k) === 'count' && !(typeof m.max === 'number' && Number.isFinite(m.max))) problems.push(`metric ${k}: a count without its maximum`);
   }
   for (const k of Object.keys(metrics)) if (!want.includes(k)) problems.push(`metric ${k} is not in the manifest`);
   return problems;
@@ -391,6 +546,8 @@ export function compareStored(current, baseline) {
     let check = 'ok';
     if (gate === 'none') check = 'info';
     else if (c.median > limitFor(key, b.median) + 1e-9) check = 'WORSE';
+    // A count gates its maximum too, as in the pair (review m0-part2c finding 35); a count without a maximum is worse.
+    else if (gate === 'abs' && !(Number.isFinite(b.max) && Number.isFinite(c.max) && c.max <= b.max)) check = 'WORSE';
     if (check === 'WORSE') worse.push(key);
     rows.push({ metric: key, baseline: b.median, current: c.median, change: b.median ? `${(((c.median - b.median) / b.median) * 100).toFixed(1)} %` : '', check });
   }
