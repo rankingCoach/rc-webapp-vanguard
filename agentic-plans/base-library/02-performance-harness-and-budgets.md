@@ -52,7 +52,7 @@ present on one side only (a case, a stylesheet, a build, an entry) counts as wor
 | `dup-check.mjs` | exists | In a consumer build: any package whose modules are bundled from more than one path (two copies of the same version count); packages Vanguard inlines that the consumer also bundles | 0 new |
 | `bundle-diff.mjs` | exists | Two consumer builds compared by logical entry and route, not by hashed file name: JS and CSS, raw and gzip | 0 on the total of each entry; per-file changes are listed |
 | `pixel-sweep.mjs` | exists | Screenshots of a URL list with identity and readiness assertions; byte-equal fast path, pixel difference otherwise | 0 pixels |
-| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median, in pair mode |
+| `tools/perf/` (its own Vitest browser setup; runs on the installed archive) | exists | Mount and update time, style recalculation, per scenario | +10 % median in pair mode; below 1 ms, 10 % + 0.2 ms; counts: no increase of median or maximum; a gate verdict only for the full run (§5) on mains power |
 
 When a tool is stable it moves to `scripts/perf/` with a spec in the `scripts` project, and `files` in `package.json`
 gets a negation so it is not shipped.
@@ -205,6 +205,22 @@ A stored `baseline/perf-*.json` is a smoke signal only: on 2026-12-15 the same a
 hours after its baseline, on battery. The scenarios run against the packed archive, not against `src/`, because the
 control is an upstream commit that does not contain them. The Select's "type three characters" update is
 informational: the typeahead buffer resets after 500 ms and React does about 0.2 ms of work there.
+
+**What counts as a gate verdict** (tightened on 2026-12-16 after the independent review, part 2a; the rules are
+`tools/perf/core.mjs`). The pair measures one declared list (12 scenario names, 38 metrics) on both sides: 15 runs
+after 5 warm-ups, in 3 interleaved rounds, every scenario. Both archives are checked against their pack manifests,
+both installs are verified file by file and must resolve the same third-party versions and integrity; two archives
+with identical bytes and different provenance (control and candidate in M0) are a valid pair. The power source is
+read before and after every session and must be mains throughout. A pair whose pooled medians are within the limit
+while one paired round is outside it is inconclusive: it is repeated, at most 3 attempts in all, and then reported
+inconclusive, not passed. A missing metric, an empty or non-finite sample, a run restricted with `--only` or with
+fewer runs, rounds or warm-ups, and a run on battery end as "not a gate verdict". Exit codes: 0 pass, 1 slower,
+2 usage or refused, 3 not a gate verdict, 4 a step failed, 5 inconclusive. The informational set is the explicit
+list in `core.mjs` (the Select's `type3SyncMs` and `type3ActualMs`); nothing becomes informational because it is
+small. Every scenario asserts what it rendered (counts and representative output), so less work cannot read as
+faster. A comparison with a stored `baseline/perf-*.json` (`--from <result> --check <baseline>`) prints
+"DIAGNOSTIC ONLY". The stored baseline of `2b683654` was recorded on battery with the old tool: it passes the new
+schema check and stays a smoke reference until it is recorded again on mains power.
 
 ## 6. Server rendering and Next.js
 
