@@ -2,12 +2,42 @@
 
 Master plan 02 §4 (BL-G7, BL-G10, risk BL-R3). One tool for three uses: Vanguard stories, rc-webapp stories, Dineful
 pages. `node pixel-sweep.mjs --help` prints the commands. Schema 2 is the repair of the 2026-12-16 review
-(`reviews/2026-12-16-m0-part2b-codex.md`); finding numbers are cited as (F*n*). Nothing of schema 1 is read: runs,
-passes and lists made before schema 2 must be captured again.
+(`reviews/2026-12-16-m0-part2b-codex.md`); finding numbers are cited as (F*n*). The part 2c repair
+(`reviews/m0-part2c-codex.md`) is cited as (2c.*n*). Nothing of schema 1 is read: runs, passes and lists made before
+schema 2 must be captured again; the 2c changes are listed under **Migration from 5343a9e4** below.
+
+## Known limits (read these first)
+
+The tool re-derives everything it can from the evidence and refuses what does not add up. What it cannot see:
+
+1. **A consistent forgery.** Someone who edits a control image, updates its record hash and the attempt, re-freezes the
+   lists from it and hands over the new `lists.json` produces evidence that is internally consistent. Every honest
+   accident (an interrupted or resumed run, parts at different times or from different builds, stale or mixed evidence,
+   a control that drifted, a changed probe input, a wrong or partial list) is refused; a deliberate rewrite of the whole
+   chain is caught only by pinning the approved lists digest (`compare --expect-lists <sha256 of lists.json>`, recorded
+   at approval) and by the receipts.
+2. **A receipt proves binding, not provenance.** `receipt` hashes the archive file, the install's lock files and the
+   output tree at the time it is written; it cannot prove that the output was built from that archive. The lane's build
+   step must write it immediately after the build, into the evidence folder, and never re-write it.
+3. **Probe inputs are declared, not discovered.** The tool hashes every file a probe declares in `inputs()` and refuses
+   undeclared *relative* imports of the probe and of its declared modules. Packages imported by bare name (resolved in
+   the repository the tool runs from) and files a probe reads at run time without declaring them are not seen.
+4. **Served bytes behind an external server** (`--base-url`) are checked for every same-origin `200` response the page
+   receives against the receipted tree. Responses of other origins, redirects and `304`s carry no body to check; a
+   static build (`--static-dir`) is served from the tree itself.
+5. **Client navigation** is checked with a nonce in the original document (a reload loses it) and a DOM mutation after
+   the click (a history-only update has none). An application that resets part of its own state without reloading is
+   not detected.
+6. **Animated images** are recognised by content (GIF with more than one frame, APNG, animated WebP) in `<img>`
+   elements and in CSS (`background-image`, `mask-image`, `border-image-source`, `list-style-image`, `content`, on
+   elements and `::before`/`::after`). `<img>` animations are replaced by frame 0 (`createImageBitmap`, which takes the default image); CSS animations are a
+   refusal. `<video>`, `<canvas>` and SVG SMIL animations are left to the settle loop (two identical shots).
+7. **A page-blocked verdict** needs two 3-second probes in which the browser opens a context and the page answers no
+   script. A page that blocks for exactly the length of one probe is reported as a `tool` stall (never frozen).
 
 | File | What it is |
 |---|---|
-| `pixel-sweep.mjs` | the tool: `capture`, `remeasure`, `merge`, `blanks`, `freeze`, `compare`, `selftest` |
+| `pixel-sweep.mjs` | the tool: `receipt`, `capture`, `remeasure`, `merge`, `blanks`, `freeze`, `compare`, `verify`, `selftest` |
 | `vanguard-captures.mjs` | Vanguard capture list: `index.json` × the five setups (lane F11 owns it) |
 | `vanguard-pixel-probe.mjs` | Vanguard probe: applies and asserts the five setups in a static build (lane F11 owns it) |
 | `pixel-sweep-selftest-probe.mjs` | test-only probe: wraps a probe and injects one CSS rule (proves the gate is not blind) |
@@ -38,13 +68,63 @@ passes and lists made before schema 2 must be captured again.
   that total; a void screen is never read by merge, freeze or compare (F6). (A one-capture isolated part whose capture
   is flagged is therefore not void; a part that flags 1,366 of 2,975 against a list of 14,875 is.)
 - **Re-measurement**: every flagged id gets three one-worker attempts on both sides, each side with its own recipe
-  (its list, probe and options from its own `run.json`) (F4). For a candidate the control's re-measurement is a run of
-  its own (`<candidate run>/control-remeasure/`), bound to the control's digest, its recipe, its served build (tree
-  digest checked) and exactly the flagged ids; anything else is refused; there is no overlay of any kind (F1).
-- **Verdicts are computed by the readers from the attempts.** A flagged capture is *load-sensitive* only if the screen
-  differed and all three one-worker attempts pass on both sides; if any attempt differs it is a difference (F7). The
-  compare report lists load-sensitive captures with the screen panel and every attempt, and states their count next to
-  the control's own load-sensitive count.
+  (its list, probe, declared inputs, options and approved origins from its own `run.json`) (F4, 2c.15). For a candidate
+  the control's re-measurement is a run of its own (`<candidate run>/control-remeasure/`), bound to the control's
+  digest, **this candidate run's digest and its screen record's sha256** (a re-measurement made for another candidate is
+  refused, 2c.2), its recipe, its receipted build and exactly the flagged ids; there is no overlay of any kind (F1).
+- **Verdicts are computed by the readers from the attempts**, never read from a record (2c.4): every reader derives the
+  screen flags again from the attempts and refuses a `screen.json` that differs; the re-measurement attempts must cover
+  exactly the flagged ids. A flagged capture is *load-sensitive* only if (a) every re-measured control is still the
+  frozen control (judged against the frozen control under the frozen lists; otherwise the row is `control-drifted` and
+  the run asks for a new control, 2c.2), (b) the screen ran with more than one worker (a one-worker screen is
+  authoritative), (c) the screen did not fail for a `tool` reason (`screen-tool-failure` is never erased by retries),
+  and (d) all three one-worker attempts pass on both sides; if any attempt differs it is a difference (F7). The compare
+  report lists load-sensitive captures with the screen panel and every attempt (with its control-continuity status),
+  and states their count next to the control's own load-sensitive count.
+
+## Build receipts (2c.1, 2c.13)
+
+```sh
+$PS receipt --root <build output dir> --archive <the installed archive> [--install <install dir>] [--label <s>] --out <file>
+```
+
+Written by the lane's build step immediately after each build, one per side (control and candidate are separate
+builds even when the M0 archives are byte-identical). A receipt (`pixel-sweep-receipt/1`) holds a random `receiptId`,
+the archive's path and sha256, the install's lock files (`package.json`, `package-lock.json`, `pnpm-lock.yaml`,
+`yarn.lock`, `node_modules/.package-lock.json`, `node_modules/.modules.yaml`, whichever exist) and the output root
+with its tree digest. A `control` or `candidate` capture needs `--build-receipt`; the receipt must hold (same output
+root, same tree, archive and lock files unchanged) before the run and **before and after every attempt**, or the run
+stops with an error. Every attempt records the receipt digest; every reader checks it against the run. A candidate that
+re-measures the control also needs `--control-receipt` (the control run's receipt). `compare` decides "the candidate
+is the control's own build" by the receipts (same `receiptId` or the same output directory), never by bytes: two
+separate builds with byte-identical trees are a valid gate (M0), the control's build under a second receipt is not
+(another directory is another receipt's output root only if it was built there). **One candidate is one build**: all
+candidate parts given to `compare` (and all control parts given to `merge`) must have the same tree digest, the same
+receipt, the same served root and the same own and shared recipe; anything else is refused (2c.1).
+
+## Probe inputs (2c.15) — the contract for probe owners (F11 Vanguard, F7 rc-webapp, F9 Dineful)
+
+A probe used by a `control` or `candidate` run must export `inputs({ options, list })`, which returns
+
+```js
+{ shared: { name: '/abs/file', … },   // must be byte-equal on both sides: imported data modules, rule tables, the probe's helpers
+  own:    { name: '/abs/file', … },   // belong to one side, may differ between control and candidate (e.g. the candidate's theme sheet from M2 on)
+  sharedOptions: ['optionName', …] }  // probe options whose values must be equal on both sides
+```
+
+- The tool hashes every declared file (sha256 by name) into `run.json` (`probe.inputs`: `shared`, `own`,
+  `sharedOptions`, `paths`). `compare`, the candidate's screen and the control re-measurement refuse two sides whose
+  **shared** inputs (by name and hash), shared option values, tool, probe module, hooks, list, profile, browser,
+  Playwright or approved origins differ. **Parts of one side** must in addition have equal **own** inputs, equal
+  options (all of them), the same build, receipt and served root.
+- Every relative import of the probe module (static, dynamic or re-export) and of each declared `.mjs`/`.js` input must
+  itself be declared; an undeclared one is a usage error. Declare every data module and CSS file the probe reads.
+- Every exported hook must be a function (a `null` or non-function export is a usage error; `steps` is an object of
+  functions); `gate.requiredHooks` names hooks that must exist.
+- The probe module keeps per-side state in the value `setup` returns, never in module globals: the tool runs the
+  control's re-measurement in the same process as the candidate.
+- A probe without `inputs` can still be used with `--role diagnostic`.
+
 
 ## Profile (F23)
 
@@ -56,15 +136,25 @@ diagnostic run is never a gate run. Both sides must carry the identical profile.
 
 ## A capture is valid only if
 
-Problems are **typed**: `{ class, code, text, signature }`. Classes: `story-error`, `not-ready`, `busy`,
+Problems are **typed**: `{ class, code, text, sig?, signature }`. Classes: `story-error`, `not-ready`, `busy`,
 `never-settles`, `page-blocked`, `renders-nothing` (all freezable) and `tool` (never freezable). The signature is the
-code plus the text with volatile parts removed (URL origins, asset hashes, numbers) (F10).
+code plus `sig` (when given) or the text, with URL origins and ports, asset hashes, source positions (`:line:col`) and
+hex runs of 12 or more removed; **every other digit is kept** (HTTP 404 is not 500, 2c.17). `sig` is the stable part
+of a text whose numbers are measurements (a never-settles pixel box, a timing); a probe may return `sig` too. Readers
+always recompute signatures from code and sig/text; the failure signature of a capture is the sorted list of its
+problems' signatures **with duplicates kept** (two equal errors are not one) (F10, 2c.17).
 
 - **Readiness** (F13): Storybook phase exactly `finished` (`completed` is not the end in Storybook 10.6; `errored` /
   `aborted` are story errors); a preparing overlay never satisfies the wait; a failure overlay (Storybook error
   display, Vite, Next.js) ends it as a failure; no request in flight and no network event for 300 ms (events reset the
-  quiet time, so short requests are not missed); fonts ready; late requests after that are a problem; two animation
-  frames must run (a timeout is a problem).
+  quiet time, so short requests are not missed); fonts ready (`document.fonts.status` must be `loaded` at both reads);
+  late requests after that are a problem; two animation frames must run (a timeout is a problem). **Nothing may happen
+  from the accepted pair on** (2c.22): a request (not in `ignoreRequests`) that was still open when the first shot of
+  the equal pair began, or started at or after it, up to the end of the capture, is `not-ready`
+  (`activity-during-settle`, the first URLs in the text). Requests that started and ended during earlier, unequal shots
+  are what settling waits out and are allowed; without a settled pair the first shot is the reference. Times are when
+  the tool saw the events, so a borderline request counts against the page. A request still open at the end is `not-ready`
+  (`open-at-end`); response reads are drained until none is pending (including ones queued while draining).
 - **Shot mode** (capture field `shot`, recorded in the identity as `identity.shot`, so both sides must agree; never
   exempted). `full-page` (default): Playwright's full-page shot, which resizes the viewport to the page and back on every
   shot; measured stable on Vanguard's stories (a whole control sweep; the textarea story equal in 4 of 4 loads).
@@ -78,59 +168,92 @@ code plus the text with volatile parts removed (URL origins, asset hashes, numbe
   capture is that settled shot. Readiness (phase, overlays, busy, attributes, classes, recorded elements, marker,
   fonts, URL) and the probe identity are read again **after** the settled pair and must equal what was read before
   (F13). A page that never settles records what changed between its last two shots (box, pixels, a three-panel image
-  inside its attempt, with its sha256) (F22).
+  inside its attempt, with its sha256, padded when the two sizes differ) (F22); a panel that cannot be written is a
+  `tool` problem, and every reader re-hashes every panel (2c.36).
 - **Uncaught page errors** are recorded by signature and make the capture invalid (`story-error`,
   `uncaught-page-error`) unless the capture has `expectPageErrors: true` or the tag `expects-page-errors` (F13).
-- **GIFs**: same-origin `<img>` GIFs are replaced by their first frame; a GIF that could not be frozen (not loaded,
-  failed, or a CSS background) is a `tool` problem, counted (F23).
-- **Known requests** (F15): `requests` entries `{ url (substring), method (GET), status (2xx), step }`; every matching
-  response (by step, method and URL) must have the expected status. Pending response reads are drained before the
-  evidence is read; any swallowed exception is recorded and is a `tool` problem; requests matching `ignoreRequests` are
-  recorded in `requestsIgnored` (an audit list, counted in the report).
-- **Routes** (F17): a `url` capture needs a destination marker (`expect.selector` visible or `expect.text`), a
-  successful navigation (non-2xx is a `story-error`), an approved origin (the served origin or `--approved-origin`),
-  and a client navigation must go through a link or the router: a history-only transition is refused.
+- **Animated images** (2c.37): recognised by content, whatever the URL (an extensionless `/image/123`, a data URL):
+  GIF with more than one frame, APNG, animated WebP. `<img>` ones are replaced by frame 0 decoded with `createImageBitmap`
+  (`record.animated.frozen`); one that cannot be decoded, and any animated image in CSS (elements and `::before` /
+  `::after`; `background-image`, `mask-image`, `border-image-source`, `list-style-image`, `content`) is a `tool` problem
+  (`animation-not-frozen`). A single-frame GIF is a still image.
+- **Known requests** (F15, 2c.22): `requests` entries are a path (`/api/a`) or an absolute URL, or
+  `{ url, method (GET), status (2xx; a number or a list), step }`. Matching is exact: the path (and the query when the
+  entry has one; and the origin for an absolute entry); `/api/a` is never `/api/another`. Every matching response must
+  have an allowed status, and a matching request that failed is a `story-error` even if another one succeeded. Requests
+  in `ignoreRequests` still count for known requests and fonts. Any swallowed exception is a `tool` problem; ignored
+  requests are recorded in `requestsIgnored`. **Fonts** are recorded as `[path, sha256 of the body]` pairs
+  (`requests.fonts`), ignored font requests included.
+- **Routes** (F17, 2c.14, 2c.31): a route capture needs a destination marker (`expect.selector` visible or
+  `expect.text`) and must end at its **intended URL**: `expect.url`, else its last `goto`/`clientNavigate` step, else
+  its `url` — path and query exactly (and the fragment when the intended URL has one). A `goto` that is redirected
+  (HTTP, or a different URL after load) is a `tool` problem (`redirected`); non-2xx is a `story-error`; the origin must
+  be approved. A `clientNavigate` must go through a link or the router, keep the document (a nonce set before must
+  survive: a full reload is `hard-navigation`) and change the content (a URL-only update is `history-only`).
+- **Story captures** (2c.14) are the story: no `url`, `expect.url`, `goto` or `clientNavigate`, and `expect.story` (if given) must be the capture's own story id.
+- **Selector masks** (2c.14): in a gate run every `mask` selector must be listed in the list's `gate.approvedMasks`
+  (`{ selector: reason }`); the report shows them.
 - **Single colour** (F8): the tool records `uniform: { color }` for every image that is one colour, and counts them;
   such a capture is valid only if its id is on the reviewed blank list (`--blank-control`) with that colour. The tool
   does not decide what an intended blank is.
-- **Hard limits** (F20): a capture without a result after `--capture-timeout` is classified once the page and the
-  browser have been asked: browser not answering → `tool` (`browser-unresponsive`, relaunched, one recovery at a time);
-  page answering no script while the browser answers → `page-blocked`; otherwise → `tool` (`capture-hung`). Every
-  capture that ran on a browser generation that was replaced is void (`tool`). Cleanup is bounded.
+- **Hard limits** (F20, 2c.32): a capture without a result after `--capture-timeout` is classified with its context
+  still open, by asking the page (3 s) and the browser (a fresh context) at the same time: browser not answering (twice)
+  → `tool` (`browser-unresponsive`, relaunched, one recovery at a time); **twice** the page answers no script while the
+  browser answers → `page-blocked`; anything else (a browser pause, a page that answers) → `tool` (`capture-hung`).
+  The abandoned capture must then end within 15 s (its context is closed; every step checks that it was abandoned) or it
+  is `tool` (`late-work`). Every capture that ran on a browser generation that was replaced is void (`tool`). A probe
+  teardown that rejects or does not finish in 15 s fails the command (exit 1) and writes `teardown-failed.json`; such a
+  run is never read.
 
-## Lists (F2, F10, F11, F12)
+## Lists (F2, F10, F11, F12, 2c.3, 2c.16, 2c.17)
 
 `freeze` writes, into a fresh directory and **only when it succeeds**, a set of files frozen together and bound to one
-control run (`lists.json` holds the binding — control run digest, list sha256, inventory, attempt digests, blank list
-digest — and the sha256 of each file):
+control run (`lists.json` holds the binding — control run digest and root, list sha256, inventory, **the sha256 of every
+attempt.json of both passes**, blank list digest — the approval (`firstApproval`, or the digest of the previous
+lists), and the sha256 of each file):
 
-- `exclusions.json`: per capture the **exact** mask (run-length rows) of every pixel that differed between any two
-  control images of that id (screen and one-worker attempts of both passes); no tile, no margin (a pixel next to the
-  mask fails, deliberately); `area` per capture and in total. A size change between control captures cannot be
-  frozen. Identity exemptions per capture and key: the **values** seen on the control (or, for a list-valued key, its
-  **members**); a value never seen on the control is a difference. Only `/identity/fonts`, `/requests/fontSha256`,
-  `/requests/failed`, `/requests/external` can be exempted; story, setup, look, scheme, emptiness, pins or any probe
-  identity never.
-- `invalid-control.json`: per capture the class, the normalised signature, the identity that could be read and the
-  image sha256 when the class has a defined image (not for `never-settles` / `page-blocked`); a candidate must
-  reproduce all of them. Invalid in some control captures only, or with different signatures, or for a `tool` reason:
-  the freeze fails.
+- The **authoritative** control captures of an id are the two screen captures when the screen agreed, and the six
+  one-worker captures when it flagged the id (a screen-only outlier is never frozen, 2c.16).
+- `exclusions.json`: per capture the **exact** mask (run-length rows) of every pixel that differed between the
+  authoritative captures of an unstable id; no tile, no margin (a pixel next to the mask fails, deliberately); `area`
+  per capture and in total. A size change cannot be frozen. **Identity exemptions** (2c.3): per capture the exempted
+  keys that varied, and the whole **tuples** of their values observed together in one control capture; a candidate
+  passes only with a tuple observed on the control (no subset, no new combination; a duplicate member refuses the
+  freeze). Only `/identity/fonts`, `/requests/fonts`, `/requests/failed`, `/requests/external` can be exempted;
+  story, setup, look, scheme, emptiness, pins or any probe identity never.
+- `invalid-control.json`: per capture the class, the full signature (duplicates kept), the **whole compared identity**
+  (identity, requests, page errors, uniformity) and the **image** (sha256 and size) whenever the class has one —
+  `never-settles` included, with the exact mask of the pixels that moved between the control captures; `page-blocked`
+  has none and must have none. A candidate must reproduce all of them (a missing image where the control had one, an
+  image where it had none, another identity, another signature: each fails). Invalid in some control captures only,
+  with different signatures, identities or (except the moving pixels of never-settles) images, or for a `tool`
+  reason: the freeze fails.
 - `blank-control.json`: the reviewed blank list given to the freeze.
 
-The freeze needs a control run with two distinct complete passes covering the whole list, a non-void screen and all
-flagged ids re-measured. `--previous-lists <dir>` (the last approved lists) makes it fail on any added exclusion,
-larger or new mask pixels, added identity key or value, or added frozen invalid ("the list may only shrink").
-`compare` refuses lists bound to another control run, files that are not the pair recorded in `lists.json`,
-non-freezable classes and non-exemptable keys.
+The freeze needs a control run with two distinct complete passes covering the whole list, a build receipt, a non-void
+screen and all flagged ids re-measured, and **exactly one of** `--first-approval` or `--previous-lists <dir>` (the last
+approved lists). With previous lists it fails on any added exclusion, a mask of another image size, any new mask
+pixel (compared in image coordinates), an added identity key or tuple, an added or changed frozen invalid (class,
+signature, identity or image) or an added or changed reviewed blank ("the lists may only shrink").
+
+Every reader of lists (`compare`, `capture --role candidate`) requires **exactly** the three named files in
+`lists.json`, each matching its digest, the binding equal to the control run as it is now (every attempt digest), and
+**regenerates the lists from the control's verified attempts**: exclusions, identity exemptions and frozen invalid must
+equal what the control gives now, or the lists are refused (2c.4, 2c.16). `compare --expect-lists <sha256>` pins the
+approved `lists.json`.
 
 ## Compare
 
-`compare --control <run> --candidate <run>... --lists <dir> --out <dir>`: the candidate parts together must cover the
-control's inventory exactly (every missing and extra id is a row). Both sides need the same tool, probe, hooks, list,
-profile, browser and Playwright; a candidate that is the control, has the control role or serves the control's own build
-is refused unless `--diagnostic` (then the report says it is not a gate). Statuses that pass: `same-bytes`,
+`compare --control <run> --candidate <run>... --lists <dir> --out <dir> [--expect-lists <sha256>] [--diagnostic]`: the
+candidate parts together must cover the control's inventory exactly (every missing and extra id is a row) and be one
+build with one recipe (2c.1). Both sides need the same shared recipe (see Probe inputs), receipts, and a complete,
+checked inventory; a candidate that is the control, has the control role or is the control's own receipted build is
+refused unless `--diagnostic`. **A diagnostic is never a pass** (2c.38): it prints `DIAGNOSTIC (not a gate): …`,
+`report.json` has `gate: false, verdict: "DIAGNOSTIC"`, and it exits **3** when nothing differs (1 when something
+does); a gate prints `PASS`/`FAIL` with `verdict` `PASS`/`FAIL` and exits 0/1. Statuses that pass: `same-bytes`,
 `same-pixels`, `excluded-only` (differences inside the mask only), `invalid-frozen`, `load-sensitive`. Everything else
-fails, including `uniform-unapproved` and every `frozen-invalid-*-changed`. The report (`report.json`, `report.html`)
+fails, including `uniform-unapproved`, `control-drifted`, `screen-tool-failure`, `size-differs` (with a padded
+three-panel image) and every `frozen-invalid-*-changed`. The report (`report.json`, `report.html`)
 shows every raw difference with a panel (control | candidate | difference; differences inside a mask in orange),
 the masked area per capture and in total, the identity exemptions used, per side the effective hooks and the
 classified and ignored requests, and the load-sensitive counts.
@@ -147,7 +270,8 @@ must stay inside the root.
 ## Capture list
 
 ```json
-{ "version": 1, "gate": { "requiredHooks": ["context", "assert"] },
+{ "version": 1, "gate": { "requiredHooks": ["context", "assert"], "approvedMasks": { ".live-clock": "live clock, reviewed 2026-12-16" } },
+  "inventory": { "kind": "storybook-index", "complete": true, "setups": ["S1"] },
   "defaults": { "viewport": { "width": 1280, "height": 800 }, "fullPage": true },
   "captures": [ { "id": "button--primary@S1", "story": "button--primary", "setup": "S1", "record": ["html", "body"] } ] }
 ```
@@ -155,15 +279,17 @@ must stay inside the root.
 | Field | Meaning |
 |---|---|
 | `gate.requiredHooks` | probe hooks the gate needs; a probe without one is a usage error (F16) |
+| `gate.approvedMasks` | `{ selector: reason }`: the only selectors a gate capture may mask (2c.14) |
+| `inventory` | `{ kind, complete, setups? }`. A gate run (`control`, `candidate`) needs `complete: true`. `kind: "storybook-index"`: the list's stories must be exactly the `type: "story"` entries of the served build's `index.json`, each with every setup in `setups` (a sample, a subset or a story only in the build never gates; checked per build). `kind: "declared"`: route lists; the list's author declares it complete (2c.14) |
 | `id` | unique; the inventory key on both sides |
 | `story` / `url` | Storybook story id (→ `iframe.html?id=…&viewMode=story[&globals=…][&args=…]`) or a page path |
 | `globals`, `args`, `setup`, `tags`, `probe` | appended to the story URL / recorded / free data for the probe |
-| `expect` | `story`, `url`, `attributes`, `classes`, `text` (visible), `selector` (visible) |
+| `expect` | `url` (route captures), `attributes`, `classes`, `text` (visible), `selector` (visible); `story`, if given, must equal the capture's `story` |
 | `record` | elements whose attributes are recorded and compared across sides |
 | `steps` | `goto`, `click`, `hover`, `press`, `fill`, `waitFor`, `waitForUrl`, `clientNavigate` (link or router only), `evaluate`, `wait`, `probe`; steps are numbered from 0 (the implicit first `goto` is step 0) |
 | `viewport`, `fullPage`, `shot`, `region`, `mask`, `colorScheme` | shot geometry; `shot` is `full-page` (default) or `viewport-once` (pages that react to resize) |
 | `allowBusy`, `busySelectors` | busy check off when busy is the subject; extra busy selectors |
-| `requests` | `[ "substring" \| { "url", "method", "status", "step" } ]` (F15) |
+| `requests` | `[ "/path" \| "https://…" \| { "url", "method", "status": n \| [n…], "step" } ]`, matched exactly (2c.22) |
 | `ignoreRequests` | substrings never waited for, recorded in `requestsIgnored` |
 | `expectPageErrors` | uncaught page errors are the subject (else they invalidate the capture) |
 
@@ -174,7 +300,8 @@ capture with the list's `defaults` merged in), so changing it changes the specif
 
 ## Probe contract
 
-Default export or named exports; every hook is optional unless the list's `gate.requiredHooks` names it.
+Default export or named exports; every hook is optional unless the list's `gate.requiredHooks` names it (and `inputs`
+is required for gate runs, see **Probe inputs**). A hook is a function; a `null` export is refused.
 
 | Hook | When | Contract |
 |---|---|---|
@@ -184,28 +311,34 @@ Default export or named exports; every hook is optional unless the list's `gate.
 | `steps.<name>(…)` | `{ "probe": "<name>" }` steps | |
 | `assert({ page, capture, state, options, openRequests })` | **twice**: before and after the settled pair | `openRequests`: the requests open at that moment, `[{ url, method, step }]`, including those `ignoreRequests` lets stay open (a loading story's held-open requests); nothing is drained or aborted before the hooks run. Must return `{ problems: [], identity: {}, diagnostics? }`; anything else is a `tool` problem; the two identities must be equal. The list at the second call is also recorded as `openRequestsAtAssert` |
 | `classifyFailedRequest({ url, method, headers, failure, resourceType, isNavigationRequest })` | per failed request (awaited) | a non-empty string (label) or `null`; anything else, or a rejection, is a recorded `tool` error and the failure stays compared |
-| `teardown({ state })` | once per side (bounded) | |
+| `inputs({ options, list })` | once per side, before setup | `{ shared, own, sharedOptions }` (see Probe inputs) |
+| `teardown({ state })` | once per side (bounded, 15 s) | a rejection or a timeout fails the command |
 
-Problems a probe returns: `{ class, code, text }` with `class` one of the classes above (typed); a plain string is
-class `tool`. Identity a probe returns is compared whole, before and after the settled pair, and across sides; it can
+Problems a probe returns: `{ class, code, text, sig? }` with `class` one of the classes above (typed); a plain string
+is class `tool`. Identity a probe returns is compared whole, before and after the settled pair, and across sides; it can
 never be exempted.
 
 ## Commands
 
 ```sh
 L=<BL>/tools/with-heavy-lock.sh; PS="node <BL>/tools/pixel-sweep.mjs"
+# right after each build (control and candidate are separate builds)
+$PS receipt --root <control>/storybook-static --archive <control archive> --install <control install dir> --out <control>/receipt.json
 # a control, per part (one locked call per part: two passes, screen, three 1-worker attempts per flagged id)
 $L "<lane>: control part <p>" $PS capture --role control --list <captures.json> --part <p> --filter '<regex>' \
-   --static-dir storybook-static --probe <probe> --probe-opt k=v --build-id-file <archive> --workers 8 --remeasure --out <control>/parts/<p>
-$PS merge --out <control>/run --list <captures.json> <control>/parts/*      # full inventory, files copied
+   --static-dir <control>/storybook-static --build-receipt <control>/receipt.json --probe <probe> --probe-opt k=v \
+   --workers 8 --remeasure --out <control>/parts/<p>
+$PS merge --out <control>/run --list <captures.json> <control>/parts/*      # full inventory, one build, files copied
 $PS blanks --run <control>/run --out <control>/blanks                       # single-colour captures, for a person
-$PS freeze --run <control>/run --out <control>/lists --blank-control <reviewed blank list> [--previous-lists <approved>]
+$PS freeze --run <control>/run --out <control>/lists --blank-control <reviewed blank list> (--first-approval | --previous-lists <approved>)
 # a candidate, per part, against the merged control and its lists (same list file, same tool and probe files)
 $L "<lane>: candidate part <p>" $PS capture --role candidate --list <captures.json> --part <p> --filter '<regex>' \
-   --static-dir storybook-static --probe <probe> --probe-opt k=v --build-id-file <archive> --workers 8 \
-   --against <control>/run --lists <control>/lists --control-static-dir <control static build> --out <candidate>/parts/<p>
-# the gate: all candidate parts at once, so the full inventory is checked
-$PS compare --control <control>/run --lists <control>/lists --candidate <candidate>/parts/<p1> --candidate … --out <candidate>/compare
+   --static-dir <candidate>/storybook-static --build-receipt <candidate>/receipt.json --probe <probe> --probe-opt k=v --workers 8 \
+   --against <control>/run --lists <control>/lists --control-static-dir <control>/storybook-static \
+   --control-receipt <control>/receipt.json --out <candidate>/parts/<p>
+# the gate: all candidate parts at once, so the full inventory and the one-build rule are checked
+$PS compare --control <control>/run --lists <control>/lists --expect-lists <approved lists.json sha256> \
+   --candidate <candidate>/parts/<p1> --candidate … --out <candidate>/compare
 ```
 
 Each part's screen obeys the 5 % rule on its own ids. The candidate uses the control's capture list file: a candidate
@@ -216,17 +349,20 @@ build with other stories is an inventory difference, which needs a new control.
 ```
 <run>/run.json                      manifest: schema "pixel-sweep/2", role, tool/probe/list sha256, part, profile, build
 <run>/screen.json                   flagged ids, total (selection), ruleTotal (list), void
-<run>/pass-<n>/attempt-<k>/attempt.json   runDigest (sha256 of run.json), pass, attempt, workers, ids, buildBefore/After, records
+<run>/pass-<n>/attempt-<k>/attempt.json   runDigest (sha256 of run.json), pass, attempt, workers, ids, buildBefore/After, receiptDigest, records
+<run>/teardown-failed.json          present only when the probe teardown failed: the run is never read
 <run>/pass-<n>/attempt-<k>/png/*.png      the images (record.file is relative to <run>)
-<candidate run>/control-remeasure/  the control's one-worker re-measurement (a run of its own: run.json with remeasureOf)
+<candidate run>/control-remeasure/  the control's one-worker re-measurement (a run of its own: run.json with remeasureOf, forCandidate)
 ```
 
 - A **merged** control is the same layout: `run.json` with `part: null` and `mergedFrom: [{ runDigest, part, ids }]`,
   every part's attempts joined per pass and attempt number (`attempt.json.mergedFrom`), files copied, and one
   `screen.json` (the union of the parts' flags; `parts` lists each part's).
 - **Coverage check**: `node pixel-sweep.mjs verify --run <run> --list <captures.json>` exits 0 only when the run was
-  captured from exactly that list file (sha256), every selected id is captured in every pass, and every record's `spec`
-  equals that list's `specDigest` for the id; it prints every missing, extra or changed id. A consumer that checks
+  captured from exactly that list file (sha256), every selected id is captured in every pass, every record's `spec`
+  equals that list's `specDigest` for the id, every image and panel matches its hash, the screen exists, is not void
+  and its flags are the ones the evidence gives (control), and every flagged id has its three one-worker attempts (and,
+  for a candidate, its control re-measurement) (2c.4); it prints every missing, extra or changed id. A consumer that checks
   itself reads `run.json` (`list.sha256`, `part.ids`) and `pass-<n>/attempt-0/attempt.json` (`ids`, `records[].spec`)
   — through `loadRun` (exported), which applies all the reader checks.
 - **An isolated capture** (one story that can freeze headless Chromium, run in its own process behind a process-level
@@ -260,10 +396,36 @@ build with other stories is an inventory difference, which needs a new control.
 11. Parts: run each part with the full list plus `--part <name> --filter <regex>`; merge with `merge --list`.
 12. Every `--out` must be new, under an evidence root, and disjoint from the inputs.
 
+## Migration from 5343a9e4 (part 2c; breaking changes for F7, F9, F11)
+
+Every run, part and lists directory captured or frozen with 5343a9e4 must be captured and frozen again (the tool
+sha256 is part of every recipe, and records now carry fields the readers require).
+
+| # | Old (5343a9e4) | New |
+|---|---|---|
+| 1 | `capture --role control\|candidate …` without a receipt | `--build-receipt <file>` required (from the new `receipt` command); a candidate that re-measures the control also needs `--control-receipt <file>`; `remeasure` needs `--build-receipt` for a receipted run |
+| 2 | `freeze … [--previous-lists <dir>]` | exactly one of `--previous-lists <dir>` and `--first-approval` |
+| 3 | `compare --diagnostic` printed `PASS`/`FAIL`, exit 0/1 | prints `DIAGNOSTIC (not a gate): …`, exit 3 (no difference) or 1; `report.json` gains `verdict` |
+| 4 | a gate probe without `inputs` | gate probes must export `inputs()` and declare every relative import (Probe inputs); `null` hook exports are refused |
+| 5 | gate list without `inventory` | `inventory: { kind, complete: true, … }` required for control and candidate runs (`vanguard-captures.mjs` must write `storybook-index` with `setups`; route lists `declared`) |
+| 6 | `requests: ["api/a"]` (substring) | a path `"/api/a"` or an absolute URL, matched exactly; `status` may be a list |
+| 7 | story capture with another `expect.story`, a `url`, `goto` or `clientNavigate` | refused (an `expect.story` equal to `story`, as `vanguard-captures.mjs` writes it, is accepted) |
+| 8 | `mask` selectors from the list | gate runs need each selector in `gate.approvedMasks` |
+| 9 | route capture: URL checked only against `url` | checked against the intended URL (`expect.url`, last `goto`/`clientNavigate`, `url`); a redirected `goto` is a `tool` problem |
+| 10 | `requests.fontSha256: [sha…]` in records | `requests.fonts: [[path, sha]…]`; exemptable key `/requests/fonts` |
+| 11 | identity exemptions `{ key: { kind: 'values'\|'members', values } }` | `{ keys: [...], tuples: [[...]...] }` |
+| 12 | frozen invalid without image for `never-settles` | image sha256, size and moving-pixel mask; whole compared identity |
+| 13 | signatures replaced every digit by `#` and deduplicated | digits kept (except ports, source positions, hashes); duplicates kept; a probe may give `sig` |
+| 14 | probe teardown failure logged | exit 1 and `teardown-failed.json`; the run is unreadable |
+| 15 | parts of one side checked for list/tool only | parts must share build, receipt, served root, options (all) and own inputs |
+| 16 | probe module globals for per-side state | state returned by `setup` (the self-test probe now needs `base=<module>` or `base=none`) |
+
 ## Self-test
 
-`node pixel-sweep.mjs selftest [--out <dir>]`: regression cases on synthetic runs in the real format (no browser), one
-or more per review finding; exit 1 when a case fails. The browser-level cases use `pixel-sweep-selftest-probe.mjs`:
-control and candidate both run it (so the recipes match), the control with `--probe-opt 'match=^$'` (inject nothing),
+`node pixel-sweep.mjs selftest [--out <dir>]`: regression cases on synthetic runs in the real format (no browser; the
+hang classification uses a fake browser), one or more per review finding, labelled `2b.n` / `2c.n`; exit 1 when a case
+fails. The browser-level cases use `pixel-sweep-selftest-probe.mjs`:
+control and candidate both run it (so the recipes match) with `--probe-opt base=<probe module>` or `base=none`, the
+control with `--probe-opt 'match=^$'` (inject nothing),
 the candidate with `--probe-opt 'match=<ids>'` (a persistent mark: compare must fail) or with `once=1` added (a mark on
 the first capture only: the flagged id must pass as load-sensitive after three one-worker attempts on both sides).
