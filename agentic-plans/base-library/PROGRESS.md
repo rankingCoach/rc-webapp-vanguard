@@ -86,6 +86,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 | Kept for the inbox | Kind | Text |
 |---|---|---|
 | `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. |
 
 Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
 `builduri-b6-b9-rosii`, `constatari-rc-webapp-r0`, `dineful-scurgeri-stil`, `dineful-gate-g10-formulare`,
@@ -109,8 +110,8 @@ Nearly all invalid captures are stories listed in `BLANK_AT_REST` and not yet ac
 the rest with its tables. Capture all five parts once D2's and F11's repairs are committed. Then: `freeze` with a
 blank list that accepts nothing (inbox item `pixeli-blank-at-rest` asks the owner to review the list), the
 candidate sweep, the perf A/A and pair on mains power, in rc-webapp the pixel step wired into `side.sh` (finding
-21), sides R0, C0, K0 and the comparison, one closure review, the M0 evidence. The laptop is on mains power since
-14:11 (95 % at 15:45). What changed since the text below was written at 05:04:
+21), sides R0, C0, K0 and the comparison, one closure review, the M0 evidence. The laptop was on mains power from
+14:11 to about 16:00 and is on battery again (98 % at 16:00). What changed since the text below was written at 05:04:
 
 - Lane F11's repair of the Vanguard pixel probe is committed (`07129e36`, `9cff70c2`; self-test 49 of 49). Still to
   write from its report: the corrections of plan 02 §4 and the inbox item `pixeli-blank-at-rest` (review page
