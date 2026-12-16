@@ -182,7 +182,7 @@ const stored = (over = {}, median = () => 10) => ({
   expect('--baseline-from is gone (informational marks are not copied)', run(['--archive', fakeArchive, '--out', p('o4.json'), '--repeat', '3', '--baseline-from', base]), 2, /removed/);
   // Offline comparison (plan 02 §1: --from <result> --check <baseline>).
   const same = writeJson(p('same.json'), stored());
-  expect('--from <result> --check <baseline>: within, and labelled diagnostic', run(['--from', same, '--check', base]), 0, /DIAGNOSTIC ONLY, not a gate verdict[\s\S]*within the stored result/);
+  expect('--from <result> --check <baseline>: within, and labelled diagnostic', run(['--from', same, '--check', base]), 7, /DIAGNOSTIC ONLY, not a gate verdict[\s\S]*within the stored result/);
   const slower = writeJson(p('slower.json'), stored({}, (k) => (k === K ? 11.5 : 10)));
   expect('--from <slower result> --check <baseline>: worse, exit 1', run(['--from', slower, '--check', base]), 1, /WORSE THAN THE STORED RESULT[\s\S]*mount-button-500\/actualMs/);
   const partial = stored(); delete partial.metrics[K];
@@ -236,7 +236,7 @@ console.log('\nfinding 7: the archive named is the archive measured');
     writeJson(path.join(proj, '.vg-perf-install.json'), { recipe });
   };
   forge(files['dist/index.js']);
-  expect('a cached install with the archive bytes is reused', run(['--archive', S, '--install-only', '--work', p('work')]), 0, /install reused; archive bytes: 2 files in the archive; 0 missing, 0 different or extra/);
+  expect('a cached install with the archive bytes is reused (install only: exit 7, nothing measured)', run(['--archive', S, '--install-only', '--work', p('work')]), 7, /install reused; archive bytes: 2 files in the archive; 0 missing, 0 different or extra/);
   forge('export const NOT_THE_ARCHIVE = 1;\n');
   expect('a cached install with other bytes and a matching marker is not reused (was "install reused")', run(['--archive', S, '--install-only', '--work', p('work')]), 4, /does not verify[\s\S]*VG_PERF_NO_NPM/);
 }
@@ -269,8 +269,10 @@ console.log('\nidentical bytes measured different (orchestrator, 2026-12-16)');
   const ls = loadSummary([{ load1: 4, foreignCpu: 10 }, { load1: 6, foreignCpu: 30 }]);
   expectTrue('load is summarised per unit (mean and maximum)', ls.load1Mean === 5 && ls.foreignCpuMax === 30 && ls.foreignCpuMean === 20);
   // The stored failed pair of 2026-12-16 (schema 2) is replayed: it no longer validates, and a replay exits 3.
-  const failed = path.join(process.env.HOME, 'Projects/vanguard-packs/.work/perf/logs/gate-pair-2b683654-60eba4a5.json');
-  if (existsSync(failed)) expect('the stored schema-2 pair of 2026-12-16 does not validate; replay exits 3', run(['--from', failed]), 3, /DIAGNOSTIC REPLAY[\s\S]*schema 2/);
+  // A schema-2 pair (the shape of the stored pair of 2026-12-16), built here so that the case never depends on a file
+  // outside the repository (review m0-part2d-a: under another HOME the case was skipped, 149 instead of 150).
+  const schema2 = writeJson(p('schema2-pair.json'), { tool: 'perf', schema: 2, mode: 'pair', settings: full, power: { readings: AC }, attempts: [{ rounds: [1, 2, 3], records: { control: side('control'), candidate: side('candidate') } }] });
+  expect('a stored schema-2 pair does not validate; replay exits 3', run(['--from', schema2]), 3, /DIAGNOSTIC REPLAY[\s\S]*schema 2/);
   const fakeArchive = p('a.tgz');
   expect('--aa applies to pair mode only', run(['--archive', fakeArchive, '--out', p('o6.json'), '--aa', p('base.json')]), 2, /--aa applies to pair mode/);
 }
@@ -283,7 +285,7 @@ const HEX = (c) => c.repeat(64);
 const sideReceipt = (name, sha8, archiveSha, tpDigest, o = {}) => ({
   archive: { file: `/packs/${sha8}/v.tgz`, sha256: archiveSha, bytes: 5966614 },
   manifest: { file: `/packs/${sha8}/manifest.json`, sha256: HEX('d'), sha: sha8.padEnd(40, '0'), sha8 },
-  project: `/work/projects/${name}-${sha8}`, fresh: true, installedAt: '2026-12-16T03:59:00.000Z', lockSha256: HEX('e'),
+  project: `/work/projects/${name}-${sha8}`, fresh: true, installedAt: name === 'control' ? '2026-12-16T03:59:52.000Z' : '2026-12-16T03:59:53.000Z', lockSha256: HEX('e'),
   verifyInstall: { ok: true, tool: 'verify-install.mjs', detail: 'PASS' }, thirdPartyDigest: tpDigest, ...o,
 });
 const FACTS = { node: 'v24.14.1', cpu: 'Apple M', cores: 10, chromium: { browserVersion: '141.0', revision: '1234', build: 'chromium-headless-shell' }, power: 'AC Power' };
@@ -292,14 +294,17 @@ const FP = HEX('f');
  * value(side, key, round, index) for every sample; attempts: number of attempts (rounds 1..3, 4..6, ...).
  * candidateSha8 '2b683654' (same provenance) makes an A/A.
  */
-function makePair({ attempts = 1, value = () => 10, candidateSha8 = '2b683654', settings = {}, power = 'AC Power', mutate } = {}) {
+const AA_RECEIPT = { file: '/logs/gate-aa.json', sha256: HEX('b'), measured: '2026-12-16T03:00:00.000Z', problems: [] };
+function makePair({ attempts = 1, value = () => 10, candidateSha8 = '2b683654', settings = {}, power = 'AC Power', aaRef = AA_RECEIPT, mutate } = {}) {
   const st = { warmups: 5, runs: 15, rounds: 3, repeat: 1, tolerancePct: 10, only: [], ...settings };
   const per = st.runs / st.rounds;
   const sc = st.only.length ? SCENARIOS.filter((x) => st.only.includes(x)) : SCENARIOS;
-  let clock = Date.parse('2026-12-16T04:00:00.000Z');
+  // One time window, as run.mjs writes it: power start, the two installs, measured, the unit runs, final check, end.
+  let clock = Date.parse('2026-12-16T03:59:50.000Z');
   const tick = () => new Date((clock += 1000)).toISOString();
   const atts = [];
   const log = [{ when: 'start', at: tick(), power }];
+  tick(); tick(); tick(); // 03:59:52 control installed, 03:59:53 candidate installed, 03:59:54 measured
   for (let a = 0; a < attempts; a++) {
     const rounds = Array.from({ length: st.rounds }, (_, r) => a * st.rounds + r + 1);
     const units = [];
@@ -320,10 +325,11 @@ function makePair({ attempts = 1, value = () => 10, candidateSha8 = '2b683654', 
     }
     atts.push({ attempt: a + 1, rounds, units, records });
   }
+  const finalIdentityCheck = { checkedAt: tick(), projects: ['control', 'candidate'], ok: true };
   log.push({ when: 'end', at: tick(), power });
   const tp = HEX('7');
   const doc = {
-    tool: 'perf', schema: SCHEMA, mode: 'pair', measured: '2026-12-16T04:00:00.000Z', entry: 'compatible', settings: st, tool_fingerprint: FP, facts: { ...FACTS },
+    tool: 'perf', schema: SCHEMA, mode: 'pair', measured: '2026-12-16T03:59:54.000Z', entry: 'compatible', settings: st, tool_fingerprint: FP, facts: { ...FACTS }, finalIdentityCheck,
     control: sideReceipt('control', '2b683654', HEX('a'), tp), candidate: sideReceipt('candidate', candidateSha8, HEX('a'), tp),
     power: { readings: log.map((x) => x.power), log }, attempts: atts,
   };
@@ -331,6 +337,9 @@ function makePair({ attempts = 1, value = () => 10, candidateSha8 = '2b683654', 
   doc.pair = { kind: pairKind(doc.control, doc.candidate), thirdPartyIdentical: true };
   const v = pairVerdict(atts.map((x) => x.records), sc);
   const reasons = gateValidity({ settings: st, power: doc.power.readings });
+  const isAA = doc.pair.kind.startsWith('A/A');
+  doc.aaReference = isAA ? 'this pair is an A/A' : aaRef;
+  if (!isAA && !(aaRef && !aaRef.problems?.length)) reasons.push('no passing A/A reference');
   const identical = doc.control.archive.sha256 === doc.candidate.archive.sha256;
   Object.assign(doc, {
     identicalBytes: identical, measuredVerdict: v.verdict, attemptVerdicts: v.attempts.map((x) => x.verdict), notAGateVerdict: reasons,
@@ -474,6 +483,178 @@ console.log('\nreview m0-part2c findings 29, 30: --out is a new file; no earlier
   expectTrue('the manifest is untouched', sha256(readFileSync(man)) === manSha);
   symlinkSync(p('c30/nowhere.json'), p('c30/dangling.json'));
   expect('a dangling symlink as --out is refused (writing would create its target)', run(['--archive', arch, '--out', p('c30/dangling.json')]), 2, /--out .* exists/);
+}
+
+// ================================================================================================ review m0-part2d-a
+console.log('\nreview m0-part2d-a finding 15: work is present when it is stamped; every probe changes');
+{
+  const { JSDOM } = createRequire(path.join(REPO, 'package.json'))('jsdom');
+  const doc = (html) => { const w = new JSDOM(`<!doctype html><body>${html}</body>`).window; return { w, root: w.document.body }; };
+  // Audit: the empty-path case repeated one icon. Thirty DIFFERENT move-only paths keep uniqueness satisfied, so only
+  // the drawing guard can catch them (the reviewer's "M0 1" .. "M29 1" fixture).
+  const moveOnly = doc(Array.from({ length: 300 }, (_, i) => `<span data-slot="icon"><svg><path d="M${i % 30} 1"/></svg></span>`).join(''));
+  expectTrue('30 distinct move-only paths draw nothing: glyphChecks fails (was 0 problems)', checks.glyphChecks(moveOnly.root, 300).length > 0);
+  expectTrue('30 distinct move-only paths do not stop the icon timer (glyphsDrawn false)', checks.glyphsDrawn(moveOnly.root, 300) === false);
+  const drawn = doc(Array.from({ length: 300 }, (_, i) => `<span data-slot="icon"><svg><path d="M${i % 30} 1l2 2z"/></svg></span>`).join(''));
+  expectTrue('drawing paths stop the timer and pass', checks.glyphsDrawn(drawn.root, 300) && checks.glyphChecks(drawn.root, 300).length === 0);
+  const shells = doc(Array.from({ length: 300 }, () => '<span data-slot="icon"><svg></svg></span>').join(''));
+  expectTrue('300 SVG shells do not stop the timer (glyphs not yet drawn)', checks.glyphsDrawn(shells.root, 300) === false);
+  const el = (tag, attrs) => doc(`<svg><${tag} ${attrs}/></svg>`).root.querySelector(tag);
+  expectTrue('draws(): zero radius, zero-size rect, one-point polygon, zero-length line, fill and stroke none draw nothing',
+    !checks.draws(el('circle', 'r="0"')) && !checks.draws(el('rect', 'width="0" height="4"')) && !checks.draws(el('polygon', 'points="1 1"')) && !checks.draws(el('line', 'x1="1" y1="1" x2="1" y2="1"')) && !checks.draws(el('path', 'd="M0 0l4 4" fill="none"')));
+  expectTrue('draws(): a circle, a rect, a closed path draw', checks.draws(el('circle', 'r="2"')) && checks.draws(el('rect', 'width="2" height="2"')) && checks.draws(el('path', 'd="M0 0h4v4z"')));
+  // Audit: the names fixture was built from the list under test. This list is typed here independently.
+  const PINNED = ['hamburger-menu', 'search', 'location', 'calendar', 'language', 'check', 'close', 'close-canvas', 'warning', 'info',
+    'help', 'add', 'save', 'save-active', 'login', 'user', 'user-active', 'settings', 'settings-active', 'link', 'mail',
+    'phone', 'message', 'attachment', 'download', 'upload', 'refresh', 'filter', 'home', 'home-active'];
+  expectTrue('the 30 pinned icon names are exactly the 30 recorded from control 2b683654', JSON.stringify(checks.ICON_NAMES) === JSON.stringify(PINNED));
+  const enumOf = (names) => Object.fromEntries(names.map((n) => [n.toUpperCase(), n]));
+  expectTrue('a reordered enumeration that still holds the 30 names passes (the order no longer chooses the icons)', checks.iconNameChecks(enumOf([...PINNED].reverse().concat(['extra']))).length === 0);
+  expectTrue('an enumeration missing one pinned name fails, naming it', has(checks.iconNameChecks(enumOf(PINNED.filter((n) => n !== 'refresh'))), /lacks refresh/));
+  // Audit: the table fixture had two columns. 200 rows x 8 columns, the scenario's shape.
+  const COLS = ['Name', 'Clicks', 'Views', 'Rate', 'Rank', 'Change', 'Owner', 'Updated'];
+  const rows = Array.from({ length: 200 }, (_, i) => COLS.map((c, j) => (j ? `${c[0]}${i}` : `name ${i}`)));
+  const tableHtml = (rs, cellsOf = (r) => r) => `<table><thead><tr>${COLS.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rs.map((r, i) => `<tr>${cellsOf(r, i).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  expectTrue('200 x 8 table: complete passes', checks.tableChecks(doc(tableHtml(rows)).root, COLS, rows).length === 0);
+  expectTrue('200 x 8 table: one missing cell in row 137 fails', checks.tableChecks(doc(tableHtml(rows, (r, i) => (i === 137 ? r.slice(0, 7) : r))).root, COLS, rows).length > 0);
+  expectTrue('200 x 8 table: one wrong cell text in column 6 of row 64 fails', checks.tableChecks(doc(tableHtml(rows, (r, i) => (i === 64 ? r.map((c, j) => (j === 6 ? 'x' : c)) : r))).root, COLS, rows).length > 0);
+  expectTrue('200 x 8 table: a header with 7 cells fails', checks.tableChecks(doc(tableHtml(rows)).root, COLS.concat(['Ninth']), rows).length > 0);
+  // Select: the stamped frame must show the option's text, not only an empty visible box.
+  const box = (text) => { const d = doc(`<div role="option" style="color: black">${text}</div>`); d.w.HTMLElement.prototype.getBoundingClientRect = () => ({ width: 100, height: 20 }); return d; };
+  const empty = box('');
+  expectTrue('an empty visible option box is not stamped as the first option', checks.visibleTextChecks(empty.root.firstElementChild, 'alpha bravo 0', empty.w).length > 0);
+  const full = box('alpha alpha 0');
+  expectTrue('a visible option showing its label is stamped', checks.visibleTextChecks(full.root.firstElementChild, 'alpha alpha 0', full.w).length === 0);
+  // Styles: every probe must change; one property on one probe is not enough; the inverse step returns.
+  const five = doc(['a', 'b', 'c', 'd', 'e'].map((x) => `<button id=${x}>x</button>`).join(''));
+  const probes = [...five.root.querySelectorAll('button')];
+  const s0 = checks.styleSnapshot(probes, five.w);
+  probes[0].style.color = 'blue';
+  const s1 = checks.styleSnapshot(probes, five.w);
+  expectTrue('one changed property on one of five probes fails, naming the four unchanged (was accepted)', checks.styleChangedChecks(s0, s1, 'look', ['button', 'input', 'checkbox', 'switch', 'text']).length === 4);
+  for (const pr of probes) pr.style.color = 'blue';
+  const s2 = checks.styleSnapshot(probes, five.w);
+  expectTrue('all five probes changed passes', checks.styleChangedChecks(s0, s2, 'look').length === 0);
+  for (const pr of probes) pr.style.color = '';
+  expectTrue('the inverse step returns every probe to its earlier state', checks.styleSameChecks(s0, checks.styleSnapshot(probes, five.w), 'back').length === 0);
+  probes[3].style.fontSize = '30px';
+  expectTrue('an inverse step that leaves one probe changed fails', checks.styleSameChecks(s0, checks.styleSnapshot(probes, five.w), 'back').length === 1);
+}
+
+console.log('\nreview m0-part2d-a findings 15 and audit: the scenario modules themselves, in jsdom with stub components');
+{
+  // The real scenario files (harness.jsx, mount.perf.jsx, datatable.perf.jsx, checks.mjs) are bundled with esbuild and run
+  // in jsdom; only @rankingcoach/vanguard, vitest and vitest/browser are stubs. Removing a postcondition call from a
+  // scenario (for example must(glyphChecks(...)) in mount.perf.jsx) makes a case below fail.
+  // PERF_SELFTEST_SCENARIOS may point at another scenarios folder (used to run these cases on an older tree).
+  const SCN = process.env.PERF_SELFTEST_SCENARIOS || path.join(REPO, 'agentic-plans/base-library/tools/perf/scenarios');
+  const R = createRequire(path.join(REPO, 'package.json'));
+  const { build } = R('esbuild');
+  const { JSDOM } = R('jsdom');
+  const w = new JSDOM('<!doctype html><body></body>', { pretendToBeVisual: true }).window;
+  for (const k of Object.getOwnPropertyNames(w)) if (!(k in globalThis)) { try { globalThis[k] = w[k]; } catch { /* read-only */ } }
+  Object.assign(globalThis, { window: w, document: w.document, requestAnimationFrame: w.requestAnimationFrame.bind(w), cancelAnimationFrame: w.cancelAnimationFrame.bind(w) });
+  const stubs = {
+    vitest: 'export const tests = (globalThis.__perfTests ??= []); export const test = (n, f) => tests.push({ n, f }); test.skip = () => {}; export const inject = () => globalThis.__perfSettings;',
+    'vitest/browser': 'export const commands = { perfReport: async (r) => { globalThis.__perfRecords.push(r); }, perfMetrics: async () => ({ RecalcStyleDuration: 0.001, LayoutDuration: 0.001, RecalcStyleCount: 1, LayoutCount: 1 }), perfGc: async () => {} };',
+    van: `import React from 'react';
+const mode = () => globalThis.__perfMode;
+export const IconNames = Object.fromEntries(${JSON.stringify(checks.ICON_NAMES)}.map((n) => [n.toUpperCase(), n]));
+const idx = (n) => ${JSON.stringify(checks.ICON_NAMES)}.indexOf(n);
+export const Icon = ({ children }) => {
+  const i = idx(children);
+  const [drawn, setDrawn] = React.useState(mode() !== 'deferred');
+  React.useEffect(() => { if (!drawn) { const id = requestAnimationFrame(() => setDrawn(true)); return () => cancelAnimationFrame(id); } }, [drawn]);
+  if (mode() === 'empty') return <span data-slot="icon"><svg></svg></span>;
+  if (mode() === 'moveonly') return <span data-slot="icon"><svg><path d={'M' + i + ' 1'} /></svg></span>;
+  if (mode() === 'samegeom') return <span data-slot="icon"><svg><path d="M0 0h4v4z" /></svg></span>;
+  return <span data-slot="icon"><svg>{drawn ? <path d={'M' + i + ' ' + i + 'h' + (i + 1) + 'v2z'} /> : null}</svg></span>;
+};
+export const Button = ({ children }) => <button>{children}</button>;
+export const Text = ({ children }) => <span data-slot="text">{children}</span>;
+export const Input = () => <input />; export const CheckBox = () => <input type="checkbox" />; export const Select = () => <div role="combobox" />;
+export const DataTable = ({ children }) => <table>{children}</table>;
+export const DataTableHead = ({ children }) => <thead>{children}</thead>;
+const dropping = (children) => {
+  const asc = String(React.Children.toArray(children)[0]?.key).endsWith('$0'); // the mount renders row 0 first, the sort row 199
+  return mode() === 'dropcells' || (mode() === 'dropcells-mount' && asc) || (mode() === 'dropcells-sort' && !asc);
+};
+export const DataTableBody = ({ children }) => { const drop = dropping(children); return <tbody>{React.Children.map(children, (c, i) => (drop && i > 0 ? React.cloneElement(c, { only: 1 }) : c))}</tbody>; };
+export const DataTableRow = ({ children, only }) => <tr>{only ? React.Children.toArray(children).slice(0, only) : children}</tr>;
+export const DataTableCell = ({ children, header }) => (header ? <th>{children}</th> : <td>{children}</td>);`,
+  };
+  const plugin = { name: 'perf-stubs', setup(b) {
+    b.onResolve({ filter: /^vitest(\/browser)?$/ }, (a) => ({ path: a.path, namespace: 'stub' }));
+    b.onResolve({ filter: /^@rankingcoach\/vanguard\// }, () => ({ path: 'van', namespace: 'stub' }));
+    b.onLoad({ filter: /.*/, namespace: 'stub' }, (a) => ({ contents: stubs[a.path], loader: 'jsx', resolveDir: REPO }));
+  } };
+  globalThis.__perfSettings = { warmups: 0, runs: 1, side: 'control', round: 1, only: [], session: 'selftest' };
+  const load = async (file) => {
+    globalThis.__perfTests = [];
+    const out = await build({ entryPoints: [path.join(SCN, file)], bundle: true, write: false, format: 'esm', platform: 'browser', jsx: 'automatic', plugins: [plugin], define: { 'process.env.NODE_ENV': '"development"' }, logLevel: 'error', nodePaths: [path.join(REPO, 'node_modules')] });
+    const f = p(`bundle-${file}.mjs`);
+    writeFileSync(f, out.outputFiles[0].text);
+    await import(`file://${f}`);
+    return Object.fromEntries(globalThis.__perfTests.map((t) => [t.n, t.f]));
+  };
+  /** Runs one registered scenario test with the stubs in `mode`; { ok, sample, error }. */
+  const runIn = async (tests, name, mode) => {
+    w.document.body.innerHTML = ''; // a failed sample leaves its root behind; every case starts from an empty page
+    globalThis.__perfMode = mode;
+    globalThis.__perfRecords = [];
+    try { await tests[name](); return { ok: true, sample: globalThis.__perfRecords.at(-1)?.sample }; } catch (e) { return { ok: false, error: e.message }; }
+  };
+  const mount = await load('mount.perf.jsx');
+  const good = await runIn(mount, 'icon-300x30', 'good');
+  expectTrue('icon-300x30 with drawing glyphs: the scenario passes and reports allGlyphsMs', good.ok && Number.isFinite(good.sample?.allGlyphsMs), good.error ?? '');
+  const empty = await runIn(mount, 'icon-300x30', 'empty');
+  expectTrue('icon-300x30 with 300 empty SVGs: the scenario fails', !empty.ok, JSON.stringify(empty.sample));
+  const moveonly = await runIn(mount, 'icon-300x30', 'moveonly');
+  expectTrue('icon-300x30 with 30 distinct move-only paths: the scenario fails (passed on f266a42b)', !moveonly.ok, JSON.stringify(moveonly.sample));
+  const same = await runIn(mount, 'icon-300x30', 'samegeom');
+  expectTrue('icon-300x30 drawing one glyph for all 30 names: the scenario fails (only its glyphChecks call sees this)', !same.ok, JSON.stringify(same.sample));
+  const deferred = await runIn(mount, 'icon-300x30', 'deferred');
+  // Paths arrive one frame (about 16 ms in jsdom) after the SVG shells, inside the two frames after which the old
+  // scenario checked them: the old timer stopped at the shells and still passed. The timer must include the wait.
+  const lag = deferred.ok ? deferred.sample.allGlyphsMs - deferred.sample.wallMs : null;
+  expectTrue('icon-300x30 with paths one frame after the shells: allGlyphsMs includes the wait (>= 10 ms after the render)', deferred.ok && lag >= 10, deferred.ok ? `allGlyphsMs - wallMs = ${lag.toFixed(1)} ms` : deferred.error);
+  const btn = await runIn(mount, 'mount-button-500', 'good');
+  expectTrue('mount-button-500 with real buttons passes (positive control of the stubs)', btn.ok, btn.error ?? '');
+  const table = await load('datatable.perf.jsx');
+  const t1 = await runIn(table, 'datatable-200x8', 'good');
+  expectTrue('datatable-200x8 with every cell passes', t1.ok, t1.error ?? '');
+  const t2 = await runIn(table, 'datatable-200x8', 'dropcells-mount');
+  expectTrue('datatable-200x8 whose rows lose their cells in the mount only fails (only the mount check sees this)', !t2.ok, JSON.stringify(t2.sample));
+  const t3 = await runIn(table, 'datatable-200x8', 'dropcells-sort');
+  expectTrue('datatable-200x8 whose rows lose their cells in the sort only fails (only the sort check sees this)', !t3.ok, JSON.stringify(t3.sample));
+}
+
+console.log('\nreview m0-part2d-a finding 17: one time window; a C/K pair needs its A/A receipt');
+{
+  const ctx = { controlSha256: HEX('a'), fingerprint: FP, facts: FACTS, now: new Date('2026-12-16T05:00:00Z') };
+  expectTrue('the fixture A/A is a usable reference', validateAaReference(makePair(), ctx).length === 0, validateAaReference(makePair(), ctx).slice(0, 2).join('; '));
+  const renewed = makePair({ mutate: (d) => { d.measured = '2026-12-18T03:59:54.000Z'; } });
+  expectTrue('an A/A with only "measured" moved two days forward is refused (was [])', has(validateAaReference(renewed, { ...ctx, now: new Date('2026-12-18T05:00:00Z') }), /installed at|first unit run/), validateAaReference(renewed, { ...ctx, now: new Date('2026-12-18T05:00:00Z') }).slice(0, 2).join('; '));
+  expectTrue('an install time outside the window is refused', has(valid(makePair({ mutate: (d) => { d.candidate.installedAt = '2026-12-15T03:59:53.000Z'; } })), /installed at/));
+  expectTrue('a unit start outside its power readings is refused', has(valid(makePair({ mutate: (d) => { d.attempts[0].units[4].startedAt = '2026-12-16T03:58:00.000Z'; } })), /outside its power readings|out of order/));
+  expectTrue('a missing final identity check is refused', has(valid(makePair({ mutate: (d) => { delete d.finalIdentityCheck; } })), /no final identity check/));
+  const noRef = makePair({ candidateSha8: '60eba4a5', aaRef: null });
+  expectTrue('a distinct-provenance pair without an A/A receipt validates only as not a gate verdict', valid(noRef).length === 0 && noRef.gate === false && noRef.verdict === 'not-a-gate-verdict');
+  const forged = makePair({ candidateSha8: '60eba4a5', aaRef: null, mutate: (d) => { d.gate = true; d.verdict = 'pass'; d.notAGateVerdict = []; } });
+  expectTrue('the same pair claiming gate true, pass is refused (was gate true, pass)', has(valid(forged), /no passing A\/A reference/), valid(forged).slice(0, 2).join('; '));
+  const stale = makePair({ candidateSha8: '60eba4a5', aaRef: { ...AA_RECEIPT, measured: '2026-12-14T03:00:00.000Z' }, mutate: (d) => { d.gate = true; d.verdict = 'pass'; d.notAGateVerdict = []; } });
+  expectTrue('an A/A receipt older than 24 h before the pair cannot make it a gate verdict', has(valid(stale), /no passing A\/A reference/));
+  expectTrue('a C/K pair with a good A/A receipt validates as a gate pass', valid(makePair({ candidateSha8: '60eba4a5' })).length === 0 && makePair({ candidateSha8: '60eba4a5' }).gate === true);
+}
+
+console.log('\nreview m0-part2d-a finding 27: 0 means a control/candidate gate pass, nothing else');
+{
+  expectTrue('an A/A that passed exits 8, not 0', pairExit('pass', [], true, true) === 8);
+  expectTrue('a control/candidate pass exits 0', pairExit('pass', [], true, false) === 0 && pairExit('pass', [], false, false) === 0);
+  const base27 = writeJson(p('c27-base.json'), stored());
+  expect('a stored comparison within the baseline exits 7 (was 0)', run(['--from', writeJson(p('c27-same.json'), stored()), '--check', base27]), 7, /DIAGNOSTIC ONLY/);
+  expect('a replay of a passing A/A exits 3 and says what a live run would exit (8)', run(['--from', writeJson(p('c27-aa.json'), makePair())]), 3, /a live run would exit 8/);
+  expect('a replay of a passing C/K pair exits 3 and says a live run would exit 0', run(['--from', writeJson(p('c27-ck.json'), makePair({ candidateSha8: '60eba4a5' }))]), 3, /a live run would exit 0/);
 }
 
 finish('perf');
