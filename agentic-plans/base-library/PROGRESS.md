@@ -20,7 +20,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (written 2026-12-16, 05:04; on mains power again since 03:19)
 
-**State at 15:48 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+**State at 15:58 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
 resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
 (Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
 limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
@@ -31,13 +31,41 @@ trees, uncommitted until the orchestrator has verified them:
 |---|---|---|---|
 | D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | resumed 15:46 |
 | F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 |
-| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | resumed 15:46 |
-| L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | resumed 15:46 |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
+| L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
 | F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 | **done and committed** (rc-webapp `1349b910afb` tool, `9a7f3748625` self-test 61 of 61, `299f2abfd23` plan) |
 | E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | resumed 15:46 |
-| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | resumed 15:46 |
+| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | **done and committed** (Vanguard `21a1cb95`, `d06873dc`, plan 02 `44ab030d`; rc-webapp `08d0bc9d84b`, `89bba31f098`, `b82d211c474`, plan `c8507f36fe2`) |
 | F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | resumed 15:46 |
 | F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | resumed 15:46 |
+
+What the three lanes that reported at 15:49 to 15:53 leave to do (each verified by the orchestrator: self-tests
+run again, the reproductions run on a copy of the committed code and on the repair):
+
+- **Perf (F8).** Result schema 3; every schema-2 result is void (`gate-aa2-2b683654.json`,
+  `gate-pair2-2b683654-60eba4a5.json`). `--from` is a diagnostic replay (exit 3), `--out` must be a new file,
+  `--entry` is gone. The A/A and the pair are run by the orchestrator on the M0-final candidate, on mains power,
+  with nothing else running: `with-heavy-lock.sh "perf: A/A <control>" node tools/perf/run.mjs --control <control
+  tgz> --candidate <control tgz> --out <new file>`, then the pair with `--aa <that file> --out <new file>`; about 6
+  minutes per attempt, up to three attempts. `select-1000/openFirstOptionMs` has a new definition (first visible
+  frame) that no full run has measured yet.
+- **Build tools (F3).** R0 was built twice with the repaired `build-all.sh` (runs `20261216T114009Z-24795` and
+  `20261216T130945Z-9629`, evidence `~/Projects/vanguard-packs/rc-webapp/step0/{R0,R0-repeat}/`). The second
+  against the first, run again by the orchestrator: `bundle-diff --check --require-identical` exit 0 (0 changed
+  logical files, B1 to B5 identical by complete normalised digest), `dup-check --check` exit 0, `entry-closure-check
+  --check` exit 0, each with B6 to B9 (E5, E6, E7, E7s) red on both sides. These R0 builds were made before the
+  side scripts' repair; side R0 is still taken again in full through `side.sh`.
+- **Heavy-run lock (L2).** `tools/with-heavy-lock.next.sh` replaces `with-heavy-lock.sh` by a rename **only when no
+  run holds or waits for the lock and no wrapper is running**, and before R0 is taken again (`side.sh` hashes the
+  script into its harness record): `[ ! -e $P/.heavy-lock ] && [ -z "$(ls -A $P/.heavy-queue)" ] && ! pgrep -f
+  'with-heavy-lock\.sh'`, then `mv -f with-heavy-lock.next.sh with-heavy-lock.sh`, the self-test on the new file,
+  and one commit. With the swap go: rule 4 of `~/Projects/vanguard-packs/lane-rules.md` and README §7 (nothing a
+  run started may outlive it, ten seconds of grace; `VG_PACKS` does not move the lock; a failed `ps` keeps the lock
+  held). Lanes E4, F7 and F9 were told at 15:57. During its swap experiment the lane broke its own isolation once
+  (15:50:59 to 15:51:13): two harmless test calls (`sleep 8`, `sleep 2`) went through the real lock, lines 330 and
+  331 of `heavy-log.tsv`, label `swaptest …`; nothing else was affected.
+- F3's scripts detect PhpStorm by the executable path (`ps -axo comm=`) because `pgrep -fil phpstorm` also matched
+  a process that only named PhpStorm in its arguments and blocked a run. Both stop for a real PhpStorm.
 
 What F6's repair means for everything measured before it: `--gate` needs `--mode parity|regression` (M0 parity,
 M1 to M4 regression); run manifests are schema `/2`, records `/3`, verdicts `/2`. Every earlier manifest and record
