@@ -209,19 +209,40 @@ tests cover behaviour.
 **Speed and the authoritative result:** one worker is authoritative. A sweep may be screened with several workers
 (8 on the Vanguard control: 171 ms per capture against 1,012 ms with one, measured under load on 400 captures; against
 the 1-worker passes the first 4- and 8-worker passes were byte-identical and the second differed in 1 and 2
-captures, which is what the screen is for); everything the screen flags, by pixels, validity or identity, is
+captures, which is what the screen is for); what the screen flags, by pixels, validity or identity, is
 measured with one worker three times, on both sides, each side with its own list, probe and options. Any attempt
 that differs is a difference; only a capture that is equal in all three is recorded as load-sensitive, listed in
 the report with every attempt kept, and counted next to the control's own count. The re-measured control is compared
-with the frozen control (a control that drifted is a problem, not load-sensitivity), a re-measurement belongs to
-the candidate run it was made for, and a tool failure on the screen is never erased by retries (review part 2c). (Corrected 2026-12-16 after the
-review: one matching retry dropped a real first-visit difference silently.) A control pair that flags more than 5 % of
-the list is void and cannot be read by any later step: a build that disagrees with itself is not a control. A
-candidate screen is never void by count (corrected 2026-12-16, tool `0a14cf55`: the earlier rule voided both sides,
-so a real difference that reached many captures gave FAIL with no row per capture, measured with 4, 10 and 44 of 44).
-A candidate is re-measured in full; only a parallel screen above 5 % is not, and then the result is FAIL with every
-row written and the flagged rows marked unconfirmed, never load-sensitive, until the candidate is captured with one
-worker.
+with the frozen control (a control that drifted is a problem, not load-sensitivity) and a re-measurement belongs to
+the candidate run it was made for. (Corrected 2026-12-16 after the review: one matching retry dropped a real
+first-visit difference silently.)
+
+Corrected 2026-12-16 after the narrow check and the first measured rc-webapp control part (tool `228e9234`; 52
+minutes for 300 captures, half of it three one-worker attempts per pass for 48 captures that were invalid in the
+same way every time):
+
+- *One exception to "three times".* A flag that says only "invalid in the same way" (control pass 1 and pass 2, or
+  the candidate screen and the control's frozen entry: same class, signature, compared identity and image) is
+  confirmed by one one-worker look, and by none when the screen itself ran with one worker. Anything other than
+  exactly the same invalid record escalates to the three attempts per pass. A capture whose class is a tool failure
+  is never confirmed this way. Such a capture can only end as "invalid, as frozen", which both sides already agree
+  on; what is lost is the chance that five more looks would have shown it valid.
+- *Every attempt that was made counts.* A run in which an attempt the rule requires is missing is refused, an
+  attempt outside the rule is refused, and a failing attempt is a difference whatever the screen said (before, a
+  passing one-worker screen was taken first).
+- *A tool failure on the screen* is re-measured like any flag and passes only when every one-worker attempt on both
+  sides is clean. It is reported under its own status and counted in the freeze and in every comparison, never as
+  load-sensitive. A control is never frozen on a capture whose one-worker attempts are not all clean. (This text said
+  "never erased by retries"; the tool did not do that, and on a sweep of thousands of captures with several workers
+  a transient failure followed by three clean, equal measurements is a measurement.)
+- *The 5 % rule* is for a control pair only: a pair whose passes disagree on more than 5 % of the list is void and
+  cannot be read by any later step (a build that disagrees with itself is not a control). It counts the flags where
+  the passes disagree, not the captures invalid in the same way in both, per part and over the merged run. A
+  candidate is never void by count and every flagged id of it is always re-measured, whatever the count and the
+  workers (corrected twice: tool `0a14cf55` stopped voiding a candidate, measured with 4, 10 and 44 of 44; the rule
+  it kept, counted per part, could never fire on a sweep of many parts and protected no verdict).
+- The report of a comparison says how many captures were passed as frozen-invalid and so not compared; that number
+  is read with the verdict.
 
 **Stories mocked through a service worker** (MSW in rc-webapp) are captured from a served build (`--base-url` with
 `--served-root`), never from a static folder: the tool's routed origin is not a secure context, so no worker starts
