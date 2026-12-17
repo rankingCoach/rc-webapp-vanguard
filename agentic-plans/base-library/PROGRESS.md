@@ -20,7 +20,37 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 16:26 on 2026-12-17 (newest; it continues the block of 14:39 below).** **M0 is not done and no M0 gate
+**State at 20:23 on 2026-12-17 (newest).** **M0 is not done and no M0 gate result counts.** The laptop has been on
+battery since about 16:31, mostly asleep with the lid closed; nothing of the program runs until it is on mains power.
+
+*Trial3 (two identical builds, 960 captures, tool `c82416e5`) has no comparison yet.* Its control parts p01 to p03
+are complete on the second run of p01 (the first slept from 16:41 to 17:07 and is kept under `trial3/refused/`); 128
+`fetches` records, none needed a second try. Part p04 ran through the sleeps from 18:14 on and is void (moved aside).
+The lane's turn ended and its run with it. **The rest runs from
+`~/Projects/vanguard-packs/orchestrator/trial3-rest.sh`** (started detached at 20:14; log `trial3-rest.log` beside
+it): control p04 again, merge and freeze, the four candidate parts, `compare`. It starts a run only on mains power
+(`VG_HEAVY_MIN_BATT=101`) and captures a part again when a heartbeat shows the machine slept during it. To restart
+it: the same command; complete candidate parts are moved aside and captured again, so restart only if it stopped.
+
+*Committed in rc-webapp at 17:52: `0e85360d077`* (lane E4): `compare-sides.mjs` never lists `not-judged` rows as
+differences and carries their number and the total into `verdict.json`, `summary.md` and the console, green or
+red. Run by the orchestrator through the lock: `side-compare-selftest.mjs` 93 of 93; its two new cases on the scripts
+of `0970305dedc`: both fail. Nothing else in the side scripts assumes three list files or a void screen (the lane
+read `side.sh`, `pixel-part.sh`, `story-captures.mjs`).
+
+*Rules learned today for a capture run on this laptop.* (1) Closing the lid puts it to sleep whatever is running;
+a part that slept completes with exit 0 and hung captures, and `side.sh` keeps a complete part, so the orchestrator
+must look for sleeps (`pmset -g log`, or a heartbeat) over every part's time in the heavy log and move a part that
+slept aside before the side is resumed. (2) Capture runs start on mains only (`VG_HEAVY_MIN_BATT=101` in the
+launcher's environment). (3) A lane's background run dies with the lane's turn: long runs are started by the
+orchestrator, detached.
+
+*Next, in this order:* trial3's result; if two identical builds compare without a judged difference, the new control
+side (label `C0-2`: every commit in rc-webapp voids a side, and the old `C0` is bound to `c603f6b6a07`), first its
+non-capture steps, then captures and merge; then the candidates. Open with the owner: the blank story, one setup or
+three (default three).
+
+**State at 16:26 on 2026-12-17 (history; it continues the block of 14:39 below).** **M0 is not done and no M0 gate
 result counts.** No side is kept: the next control starts from its first step, after the trial below.
 
 *The trial of 14:39 (trial2, lane F7) ended without a comparison.* Its control of 960 captures froze with the
