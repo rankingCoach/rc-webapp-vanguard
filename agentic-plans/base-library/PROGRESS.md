@@ -18,9 +18,9 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (first block written 2026-12-17, 06:07; on mains power since 01:02)
+## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 06:07 on 2026-12-17 (newest; the blocks below it are the history of the night).** Everything verified is
+**State at 07:12 on 2026-12-17 (newest; the blocks below it are the history of the night).** Everything verified is
 committed; the working trees of Vanguard and rc-webapp hold no lane file. **M0 is not done and no M0 gate result
 counts.** The review loop is over (narrow checks A, B1, B2); repairs are verified by self-tests, old against new.
 
@@ -79,16 +79,45 @@ captures; a commit in rc-webapp after a side started makes every step of that si
 final first: the port repair, then whatever the owner's answer asks for, then the sides, with nothing committed in
 rc-webapp from the first step of C0 to the comparison.
 
-*Running since 06:06: side C0, without its captures* (`side.sh C0 <archive of 2b683654> --role control --approval
-first --pixel-workers 4`, steps install, identity, builds, tsc, vitest first; then stories, tests-record, storybook,
-capture-list, bundle, dup, entries). It is the first real side through `side.sh`. Its steps count if no commit
-follows in rc-webapp before the comparison; if the owner's answer needs a harness change there, they are run again
-(about an hour and a half by the heavy log's earlier runs) and this run was the rehearsal. **While it runs and
-afterwards `html/react/package.json` is pinned to the control archive (uncommitted, as the plan's §5.2 says):
-PhpStorm stays closed on that checkout.**
+*Side C0 is the first real side through `side.sh`; every step but the captures is recorded with complete evidence
+(06:06 to 07:09; rc-webapp `c603f6b6a07`, the archive of `2b683654`).* install and identity passed (lock diff, the
+installed package against the archive's manifest); builds: B1 to B5 built, B6 to B9 red as on the published package;
+`tsc`: no error in the three programs; Vitest: 11,305 tests, 11,287 passed, 9 failed, 7 skipped, 2 todo, and the 9
+fail alone three times of three; story tests: the third attempt counts (the first two were cut by late dependency
+discovery after the install), 3,841 tests, 3,817 passed, 24 failed, of which 8 fail alone, 14 pass alone
+(load-sensitive), 1 is flaky alone and 1 fails alone with another signature; static Storybook kept with its
+receipts; the capture list has 11,526 captures in 49 parts; bundle and entries recorded (red only for B6 to B9);
+duplicates: 27,195 bundled modules, 93 duplicate package and build pairs in 42 packages, 28 confirmed Vanguard
+duplicates, 0 unresolved, 2 forwarders attributed. These are the control's own records, not gate results.
 
-*Order from here.* (1) Done: lane D2's repair (`c7c51050`). (2) The owner's
-answer applied in the harness, self-tested, committed. (3) Side C0 complete with its captures and frozen lists (a
+**The real run found a defect that no self-test had: `dup-check.mjs` refused every real archive** ("the archive's
+files manifest [object Object] is missing"). `pack-local.mjs` has always written `archive.filesManifest` as
+`{ path, sha256, count }` and the tool read it as a path; the self-test's fixtures had the string. Repaired by lane
+F3 and committed (`a11db362`): the object is read and bound (sha256, count, commit and archive of the file), and,
+found on C0's data once that worked, a bundled `dist/subpaths/*.js` file that is nothing but re-exports of mapped
+files counts as attributed instead of unresolved (it is outside Rollup's graph, so never in `inlined-modules.json`;
+with it unresolved no control could be compared against). Run by the orchestrator through the lock: 41 of 41, 24
+of 41 with the tool before; `bundle-diff` 35 of 35, `next-adapter` 22 of 22; then C0's `dup` step again through
+`side.sh`: recorded. The lane read the other readers of the pack manifest (`verify-install.mjs`, `side.sh`): their
+fields have the real shapes.
+
+**Running since 07:10: C0's captures (49 parts, 4 workers) and `captures-merge`, by the plan's default** (three
+setups, exact comparison), started detached by `~/Projects/vanguard-packs/orchestrator/c0-captures.sh` (log and pid
+beside it; resumable per part with the same command line; about nine hours). This changes what the block above and
+the rc-webapp plan's §4.6 say ("no capture starts before the answer"), for two reasons: the program's rule is to
+follow the plan's default while a question is open, and the control's two passes over the whole list are the
+measurement of rendering noise the owner's decision needs (how many captures differ between two passes of one
+build, by how many pixels and levels). If the owner answers B to both questions these captures are the control;
+if he answers A to either they are a measurement only and the control is captured again with the changed harness.
+The rc-webapp plan's sentence is corrected with the next commit there, which must wait: **from 06:06 until the
+comparison of the sides nothing is committed in rc-webapp** (every step of a side is bound to `HEAD`, and
+`compare-sides.mjs` refuses sides of different commits or harness files). `html/react/package.json` is pinned to
+the control archive, uncommitted (§5.2): PhpStorm stays closed on that checkout. If PhpStorm starts, the next part
+is refused (exit 3) and the side resumes later from its parts.
+
+*Order from here.* (1) Done: lane D2's repair (`c7c51050`) and lane F3's (`a11db362`). (2) The owner's
+answer; if it is A to either question, the harness change, self-tested and committed, and the control captured
+again. (3) Side C0 complete with its captures and frozen lists (a
 reviewed blank list from the owner if the control has valid single-colour captures); sides R0 and K0 as candidates
 (`--control-side`); `compare-sides.mjs --mode m0`. (4) The candidate with planted differences (waits for
 `candidat-plantat-cum-exista`). (5) On the Vanguard side: the control sweep and candidate compare with the final
