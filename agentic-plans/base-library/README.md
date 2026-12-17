@@ -73,7 +73,7 @@ smallest components import: the HTML sanitiser and `react-spring` through `Text`
 | BL-D5 | Vanguard's stand-alone look is `default`. |
 | BL-D6 | `ddd-admin-ui` takes Vanguard as a peer dependency (the plan assumes its owner agrees). |
 | BL-D7 | Work only on `-radu` branches. Order: change Vanguard, build a local npm package, prove rankingCoach unchanged, then integrate Dineful and rebuild one admin page with Vanguard. |
-| BL-D8 | (2026-12-16) For now, few modifications in Vanguard: the focus is the integration in rankingCoach. What is left is solved later. Other projects and libraries are integrated afterwards, and what they miss (components, styles) is found then, not guessed now. |
+| BL-D8 | (2026-12-16) For now, few modifications in Vanguard: the focus is the integration in rankingCoach. What is left is solved later. Other projects and libraries are integrated afterwards, and what they miss (components, styles) is found then, not guessed now. The classing of plans 03 to 06 that follows from it: [`classing-03-06.md`](classing-03-06.md). |
 
 ### Decided on 2026-12-15, and what is still open
 
@@ -267,6 +267,7 @@ Lanes that can run in parallel: 02 beside 01; 04 beside 03 once M0 is done; 07 b
 | [`06-open-contract-and-extension.md`](06-open-contract-and-extension.md) | Slots, variants, forms, `"use client"`, overlays |
 | [`07-agent-surface.md`](07-agent-surface.md) | AGENTS.md, skill, generated docs, MCP, checkers, evaluation |
 | [`08-libraries.md`](08-libraries.md) | `ddd-clouddrive` pilot, `ddd-admin-ui` families |
+| [`classing-03-06.md`](classing-03-06.md) | Every work item of plans 03 to 06 classed as "now" or "parked" under BL-D8 (a proposal until the owner answers), with the inventory it rests on |
 | [`PROGRESS.md`](PROGRESS.md) | Status, evidence and review log |
 | `baseline/` | Recorded measurements |
 | `tools/` | Measurement scripts (not shipped; `agentic-plans/` is outside `files`) |
