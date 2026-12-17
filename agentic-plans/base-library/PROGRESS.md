@@ -42,8 +42,9 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 **State at 02:00 on 2026-12-17: everything verified is committed and the working trees of Vanguard and rc-webapp
 hold no lane file; the repaired lock script is the live one (swapped at 01:47, step 2 below); the probe repair of
-step 1 is committed (rc-webapp `5c07895fc91`). Running: lane F7 (the rest of step 1), narrow check B2 (Codex, step
-3), and a read-only lane that lists the work items of plans 03 to 06 for the classing before M1.** The laptop ran
+step 1 is committed (rc-webapp `5c07895fc91`). Narrow check B2 is back ("not ready", step 3). Running: lane F7
+(the rest of step 1 and three repairs after B2) and lane E4 (the repairs of the side scripts after B2). The classing
+of plans 03 to 06 is written and waits for the owner.** The laptop ran
 down to 3 % and is on mains power again since 01:02 (power log; 57 % at 01:48). **M0 is not done and no M0 gate
 result counts yet.** What is left before the rc-webapp sides can run, in order:
 
@@ -87,8 +88,26 @@ at 01:49. Times here come from `date` again.)*
    `e7e30fec8c1`, and the probe repair `5c07895fc91`). Points: part 2c findings 7, 8, 18, 19, 20, 21, 28, 29 and the
    side-script parts of 26 and 34; part 2a findings 4, 5, 10, 11, 20, 21 (capture list), 22, and 2c.23 and 2c.24 on
    the rc-webapp probe; for the pixel step, which no review had seen, six questions about a wrong verdict, a
-   mixed or lost side, a wrong server and a false red. Narrow, by the rule below; it is the last one. Its answer is
-   triaged by the same rule: repair only what gives a wrong verdict or loses work or evidence in a real run.
+   mixed or lost side, a wrong server and a false red. Narrow, by the rule below; it is the last one.
+   **Back at about 02:06: "not ready", 18 of 25 rows closed, 7 not closed** (Reviews, first entry). The
+   orchestrator read the named lines for each point before acting. Triage by the rule (repair only what gives a
+   wrong verdict, or loses work or evidence, in a real run):
+
+   | Row | What it is | Disposition |
+   |---|---|---|
+   | 2c.20 | `side.sh` records the archive's `inlined-modules.json` beside the pack as evidence of `dup`; `compare-sides.mjs` refuses evidence outside the side's folders: **every comparison of two archive sides exits 2** | repair, lane E4 (the side keeps its own copy) |
+   | 3f | the candidate's list check in `captures-merge` calls `story-captures.mjs --verify` without `--against`; the tool answers "the pass is void": **no candidate side can complete** | repair, lane E4 |
+   | 3c | on a resume after a part hit its time limit the part's log is truncated, not set aside: evidence lost | repair, lane E4 |
+   | noticed | a control that `freeze` refused for valid single-colour captures cannot be continued with `--blank-control <reviewed list>` on the same label (the list's sha256 is an immutable option): **the captures of the whole control would be taken again** | repair, lane E4 (the list becomes an input of `captures-merge` only) |
+   | 2c.23, 3e | with the design language in force (pinned, or written by the story) the probe accepts an S3 capture whose `--p500` loses, against the plan's row "its `--p500` winning the cascade" | repair, lane F7 (the sheet's `--p500` must reach `:root` in the relaxed rule too) |
+   | noticed | `capture-list-selftest.mjs` fails since `5c07895fc91` (its mock has no write tracking); the orchestrator had not run it again after the probe change | repair of the mock, lane F7; rule from now on: after a probe change both suites run |
+   | 2c.21 | `--redo captures` keeps complete parts whose inputs are unchanged and prints "passed" | known limit, stated in the usage text and in the step's line (E4): no wrong verdict, nothing lost |
+   | 2a.4 | a reviewed story without the `test` tag that is absent from the index is not reported | known limit, stated in the header of `story-captures.mjs` (F7): both sides share rc-webapp's source and a candidate's list must equal its control's |
+
+   **Running since about 02:08:** lane E4 on the four repairs and the stated limit of the side scripts; lane F7 gets
+   its three items between the whole-list parts and the real control part. `side.sh`, `compare-sides.mjs`,
+   `side-compare-selftest.mjs`, `pixel-probe.mjs`, both probe and capture self-tests and `story-captures.mjs` may be
+   modified in the rc-webapp working tree until those reports are verified and committed.
 4. **Sides R0, C0, K0** through `side.sh` with nothing else editing rc-webapp, then `compare-sides.mjs --mode m0`.
    Options a caller must give are in lane E4's row below. **The pixel step needs an owner decision first if its
    measured cost stays near the estimate** (`pixeli-rc-webapp-cost` in the list kept for the inbox).
@@ -506,6 +525,19 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
+
+### 2026-12-17, M0 narrow check B2 (side scripts with the pixel step, rc-webapp capture side), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-17-m0-narrow-b2-codex.md`. Started at 01:58, back at about 02:06. Scope: rc-webapp
+`side.sh`, `compare-sides.mjs` and the capture side at `5c07895fc91`; the points of part 2c for the side scripts,
+of part 2a for the capture side, 2c.23 and 2c.24 on the rc-webapp probe, and six questions on the pixel step that no
+review had seen. **"Ready for gate runs: no."** 25 rows: 18 closed (2 of them with a truthfully stated limit), 7 not
+closed (2c.20, 2c.21, 2a.4, 2c.23, 3c, 3e, 3f). No real sequence of commands was found that ends in a green verdict
+with bad pixels; two refusals block every archive loop; one acceptance error is in the probe. Outside the list:
+nothing reproduced; noticed: the capture-list self-test fails since the probe repair, and a control refused by
+`freeze` cannot take the owner's blank list on the same label. This was the last review of these scripts: the
+repairs below are verified by their self-tests (old against new), not reviewed again. Triage: "Where the work
+stands", step 3.
 
 ### 2026-12-16, M0 narrow check B1 (build tools, entry check, theme capture, lock 11, pixel re-measurement), by Codex (gpt-6.3-astra), read-only
 
