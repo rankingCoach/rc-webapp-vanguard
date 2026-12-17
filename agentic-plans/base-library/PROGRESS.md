@@ -20,7 +20,34 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 14:39 on 2026-12-17 (newest).** The capture run of side C0 was stopped by the orchestrator at 14:28:57,
+**State at 16:26 on 2026-12-17 (newest; it continues the block of 14:39 below).** **M0 is not done and no M0 gate
+result counts.** No side is kept: the next control starts from its first step, after the trial below.
+
+*The trial of 14:39 (trial2, lane F7) ended without a comparison.* Its control of 960 captures froze with the
+repaired tool (71 minutes; 100 disagreeing flags, information only; 26 exclusions, 1 identity exemption, 101 frozen
+invalid, 50 load-sensitive, 11 not judged; no single-colour capture). Its first candidate part was refused twice in
+two tries: the tool's fetch of the served build, made 25 to 30 s after the screen, failed on a connection that
+`static-serve.mjs` had closed after 5 s of idleness. On a real candidate nearly every part would have been refused.
+
+*Repaired and committed at 16:23 (`c82416e5`, lane D2; `pixel-sweep.mjs` sha256 `907bc63b3d58e144…`):* a
+served-build fetch that throws is tried up to three times on a new connection and every try is recorded; an answer
+is never retried. Run by the orchestrator through the lock: `selftest` 218 of 218; the four new cases on the tool of
+`24d612a3`: all four fail (two on behaviour: the dropped first connection and the stale connection, three rounds of
+three; two only for the missing record). Not run: a real capture with it (trial3 is the first).
+
+*In progress.* Lane F7, trial3 (sent 16:23): the same 960 captures from the start with the tool of `c82416e5`,
+control, freeze, candidate, compare. Lane E4 (sent 16:24): `compare-sides.mjs` lists `not-judged` rows as
+differences when BL-G7 is red and does not carry their number into the verdict; a small repair with self-test.
+
+*rc-webapp:* plan corrected and committed (`0970305dedc`: the first real control, the fourth list, the moved 5 %
+limit, the default that holds while the owner's answer is open). The worklog follows with the trial's result.
+
+*Needed from the owner before a control can freeze:* the whole list has one story with valid single-colour
+captures, `agentcustomerprogressstepper--no-steps` in its three setups (counted in the whole-list pass of the
+night of 2026-12-16 to 17 and in today's parts); `freeze` refuses until a person has reviewed them. Asked in chat at 16:26.
+Still open: one setup or three (the default, three, is followed).
+
+**State at 14:39 on 2026-12-17 (history).** The capture run of side C0 was stopped by the orchestrator at 14:28:57,
 after part 32 of 49 (7,680 captures in 6.97 hours, 13.1 minutes a part; the parts stay on disk as a measurement and
 are void for any gate: the tool changed). **M0 is not done and no M0 gate result counts.**
 
