@@ -1148,7 +1148,11 @@ export const screenVoid = (flagged, total) => flagged * 20 > total;
 // a candidate's flags are always re-measured: the count protects no verdict there (every flagged id gets one-worker
 // attempts on both sides, an unflagged id equals the control already), and per part it never fired (review narrow-a)
 const candidateRemeasured = (flagged) => flagged > 0;
-const screenVoidFor = (side, ruleCount, total) => side === 'control-pair' && screenVoid(ruleCount, total);
+// no screen is void by count any more (C0, 2026-12-17: 662 disagreeing flags in 7,680 four-worker captures, 190 of 335
+// re-measured ids equal and valid with one worker): every disagreeing flag is re-measured with one worker, and the 5 %
+// limit applies to the authoritative outcome instead (the ids the freeze cannot judge, freezeLists). The count stays
+// recorded (ruleCount, broad) as information.
+const screenVoidFor = () => false;
 export const ATTEMPTS = 3;
 // ── confirmation of captures invalid the same way (point C) ──
 // A flag whose only reason is `invalid` says: both looks are invalid with the same class and signature, the same compared
@@ -1194,9 +1198,9 @@ export function remeasureSchedule(plan, side = 'control') {
 // The rule's total is the sweep's inventory (the list's size), for a whole run and for a part alike.
 function writeScreen(root, rec) {
   const ruleTotal = readJson(path.join(root, 'run.json')).list.total; const n = rec.flagged.length; const rc = ruleFlags(rec.flagged).length;
-  const cand = rec.side === 'candidate' ? { broad: screenVoid(rc, ruleTotal), remeasured: candidateRemeasured(n) } : {};
+  const cand = rec.side === 'candidate' ? { broad: screenVoid(rc, ruleTotal), remeasured: candidateRemeasured(n) } : { broad: screenVoid(rc, ruleTotal) };
   const confirm = rec.flagged.filter(confirmable).map((f) => f.id).sort();
-  writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: rec.side === 'candidate' ? 'never void by count; every flag re-measured (broad is information only)' : 'void when the disagreeing flags × 20 > the list\'s total (flags that are only "invalid the same way" are confirmed, not counted)', ...rec, ruleTotal, ruleCount: rc, confirm, void: screenVoidFor(rec.side, rc, ruleTotal), ...cand });
+  writeJson(path.join(root, 'screen.json'), { schema: SCHEMA, kind: 'screen', created: new Date().toISOString(), threshold: rec.side === 'candidate' ? 'never void by count; every flag re-measured (broad is information only)' : 'never void by count; every disagreeing flag re-measured with one worker (broad is information only); the 5 % limit is on the ids the freeze cannot judge', ...rec, ruleTotal, ruleCount: rc, confirm, void: screenVoidFor(rec.side, rc, ruleTotal), ...cand });
 }
 const flagKey = (flagged) => stableJson([...flagged].map((f) => [f.id, [...f.reasons].sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 /** Reads a screen record; with `recompute`, the flags are derived again from the evidence and must be the recorded ones
@@ -1210,6 +1214,8 @@ function loadScreen(R, recompute = null) {
   const rc = ruleFlags(s.flagged).length;
   if (s.side !== side || s.ruleTotal !== R.run.list.total || s.ruleCount !== rc || stableJson(s.confirm) !== stableJson(s.flagged.filter(confirmable).map((f) => f.id).sort()) || s.void !== screenVoidFor(side, rc, s.ruleTotal) || s.total !== R.selected.length) throw new EvidenceError(`${R.root}: screen record inconsistent`);
   if (side === 'candidate' && (s.workers !== R.attempts[1][0].workers || s.broad !== screenVoid(rc, s.ruleTotal) || s.remeasured !== candidateRemeasured(s.flagged.length))) throw new EvidenceError(`${R.root}: candidate screen record inconsistent (workers, broad, remeasured)`);
+  // a control pair's broad is information; checked when present (screens written before it was recorded have none)
+  if (side === 'control-pair' && 'broad' in s && s.broad !== screenVoid(rc, s.ruleTotal)) throw new EvidenceError(`${R.root}: control screen record inconsistent (broad)`);
   const sel = new Set(R.selected); if (s.flagged.some((x) => !sel.has(x.id))) throw new EvidenceError(`${R.root}: screen flags ids outside the run`);
   if (recompute) { const again = recompute(); if (flagKey(again) !== flagKey(s.flagged)) throw new EvidenceError(`${R.root}: the recorded screen flags are not the ones the evidence gives (${again.length} derived, ${s.flagged.length} recorded)`); }
   if (s.void) throw new EvidenceError(`${R.root}: the screen is void (${rc} disagreeing flags, list of ${s.ruleTotal}): capture the run again`);
@@ -1222,9 +1228,9 @@ function controlFlags(R) {
   return flagged;
 }
 /** Candidate: flags = raw differences of attempt-0 against the control's final records. */
-function candidateFlags(C, K) {
+function candidateFlags(C, K, notJudged = new Set()) {
   const fin = controlFinal(C); const flagged = [];
-  for (const id of K.selected) { const d = rawDiff(C.root, fin.get(id), K.root, K.attempts[1][0].byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
+  for (const id of K.selected) { if (notJudged.has(id)) continue; const d = rawDiff(C.root, fin.get(id), K.root, K.attempts[1][0].byId.get(id)); if (d.reasons.length) flagged.push({ id, reasons: d.reasons }); }
   return flagged;
 }
 
@@ -1321,16 +1327,15 @@ async function captureCmd() {
     if (role === 'control') {
       const R = loadRun(out); const flagged = controlFlags(R);
       writeScreen(out, { runDigest: R.digest, side: 'control-pair', total: R.selected.length, flagged });
-      const rc = ruleFlags(flagged).length; const isVoid = screenVoid(rc, R.run.list.total);
-      console.log(`\nscreen (${workers} worker(s), control pair): ${flagged.length} of ${R.selected.length} flagged, ${flagged.length - rc} of them invalid the same way in both passes (confirmed, not re-measured in full), ${rc} disagreeing${isVoid ? ` — VOID (disagreeing × 20 > ${R.run.list.total}, the list's total): capture the run again` : ''}`);
-      if (isVoid) failed = true;
-      else if (args['--remeasure']) await remeasureControl(browser, side, R, flagged, receipt);
+      const rc = ruleFlags(flagged).length; const broad = screenVoid(rc, R.run.list.total);
+      console.log(`\nscreen (${workers} worker(s), control pair): ${flagged.length} of ${R.selected.length} flagged, ${flagged.length - rc} of them invalid the same way in both passes (confirmed, not re-measured in full), ${rc} disagreeing${broad ? ` (information: disagreeing × 20 > ${R.run.list.total}, the list's total; every one is re-measured with one worker)` : ''}`);
+      if (args['--remeasure']) await remeasureControl(browser, side, R, flagged, receipt);
     }
     if (role === 'candidate') {
       const C = loadRun(args['--against']); if (C.run.role !== 'control') throw new EvidenceError('--against is not a control run');
       const L = loadLists(args['--lists'], C);
       const K = loadRun(out); sameRecipe(C, K);
-      const flagged = candidateFlags(C, K);
+      const flagged = candidateFlags(C, K, notJudgedIds(L));
       writeScreen(out, { runDigest: K.digest, side: 'candidate', controlRunDigest: C.digest, listsDigest: L.digest, total: K.selected.length, workers, flagged });
       const screenSha = sha256(fs.readFileSync(path.join(out, 'screen.json')));
       const rcK = ruleFlags(flagged).length;
@@ -1470,7 +1475,8 @@ export function mergeRuns(parts, list, outDir, inputs) {
   if (problems.length) throw new EvidenceError(`merge refused:\n  ${problems.slice(0, 20).join('\n  ')}`);
   const screens = parts.map((p) => loadScreen(p, () => controlFlags(p)));
   const flaggedSum = screens.reduce((t, x) => t + ruleFlags(x.flagged).length, 0);
-  if (screenVoid(flaggedSum, list.captures.length)) throw new EvidenceError(`merge refused: the parts have ${flaggedSum} disagreeing flags together (× 20 > ${list.captures.length}): the sweep's screen is void`);
+  // information only (the 5 % limit is on the ids the freeze cannot judge)
+  console.log(`merge: the parts have ${flaggedSum} disagreeing flags together, list of ${list.captures.length}${screenVoid(flaggedSum, list.captures.length) ? ' (× 20 > the total: information only; every one was re-measured with one worker)' : ''}`);
   // one screen method for the merged run: the confirmation rule depends on whether the passes ran with one worker
   if (new Set(parts.map((p) => `${p.attempts[1][0].workers === 1}/${p.attempts[2][0].workers === 1}`)).size !== 1) throw new EvidenceError('merge refused: some parts screened with one worker and others in parallel (the confirmation rule differs)');
   const out = freshOut(outDir, inputs);
@@ -1521,7 +1527,8 @@ async function verifyCmd() {
       // a candidate's screen and, for its flags, the three one-worker attempts and the control re-measurement (finding 4)
       // a candidate's flags are derived against its control, never read (review narrow-a 4)
       const C = loadRun(args['--against']);
-      const s = loadScreen(R, () => candidateFlags(C, R));
+      // the ids the control's lists do not judge, derived from the control (they need no blank list)
+      const s = loadScreen(R, () => candidateFlags(C, R, new Set(Object.keys(freezeLists(C, { ids: {}, digest: null }).inconsistent))));
       if (s.controlRunDigest !== C.digest) problems.push('the candidate screen was made against another control');
       if (s.flagged.length) {
         const plan = candidatePlan(R, s.flagged); checkPlanCoverage(R, plan, [1]);
@@ -1582,6 +1589,9 @@ const IMAGELESS = new Set(['page-blocked']);
 /** The frozen lists of a control run, derived only from its verified attempts. Run again at every compare (finding 4, 16). */
 export function freezeLists(R, blanks, prev = null) {
   const problems = []; const exclusions = {}; const identity = {}; const invalid = {}; let loadSensitive = 0, screenToolFailures = 0, confirmedInvalid = 0;
+  // ids whose authoritative control captures disagree in a way no list can describe: recorded, never judged (C0, 2026-12-17)
+  const inconsistent = {};
+  const notJudged = (id, v, kind, text, recs) => { delete exclusions[id]; delete identity[id]; inconsistent[id] = { story: v.final.story, setup: v.final.setup, kind, problem: text, captures: recs.map((r) => ({ pass: r.pass, attempt: r.attempt, valid: r.valid, class: r.valid ? null : reasonClass(r.problems), sha256: r.sha256 ?? null })) }; };
   if (R.run.role !== 'control') problems.push(`role ${R.run.role}: only a control run is frozen`);
   if (R.run.passes !== 2) problems.push('a freeze needs two passes');
   if (R.attempts[1]?.[0]?.started === R.attempts[2]?.[0]?.started || R.attempts[1]?.[0]?.dir === R.attempts[2]?.[0]?.dir) problems.push('the two passes are not distinct');
@@ -1596,28 +1606,32 @@ export function freezeLists(R, blanks, prev = null) {
     if (v.kind === 'confirmed-invalid') confirmedInvalid++;
     // the authoritative records: both passes when the screen agreed, the one-worker attempts when it flagged (finding 16)
     const recs = v.authoritative;
+    // tool reasons: in every authoritative capture a harness defect (fix it, never freeze); in some only, an entry of its own
+    const tools = recs.filter((r) => !r.valid && reasonClass(r.problems).split('+').includes('tool')).length;
+    if (tools === recs.length) { problems.push(`${id}: invalid for a tool reason in every control capture (${recs[0].problems.map((p) => p.text).join(' | ')}): fix it, never freeze`); continue; }
+    if (tools) { notJudged(id, v, 'partly-tool', `invalid for a tool reason in some control captures only (${recs.map((r) => (r.valid ? 'valid' : reasonClass(r.problems))).join(', ')})`, recs); continue; }
     const allInvalid = recs.every((r) => !r.valid), anyInvalid = recs.some((r) => !r.valid);
-    if (anyInvalid && !allInvalid) { problems.push(`${id}: invalid in some control captures only (${recs.map((r) => (r.valid ? 'valid' : reasonClass(r.problems))).join(', ')})`); continue; }
+    if (anyInvalid && !allInvalid) { const t = `invalid in some control captures only (${recs.map((r) => (r.valid ? 'valid' : reasonClass(r.problems))).join(', ')})`; notJudged(id, v, 'partly-invalid', t, recs); continue; }
     if (allInvalid) {
       const cls = new Set(recs.map((r) => reasonClass(r.problems))), sig = new Set(recs.map((r) => stableJson(signatureOf(r.problems))));
-      if (cls.size !== 1 || sig.size !== 1) { problems.push(`${id}: invalid with different classes or failure signatures across the control captures`); continue; }
+      if (cls.size !== 1 || sig.size !== 1) { const t = 'invalid with different classes or failure signatures across the control captures'; notJudged(id, v, 'invalid-mixed', t, recs); continue; }
       const c = [...cls][0]; if (!freezable(c)) { problems.push(`${id}: invalid for a tool reason (${recs[0].problems.map((p) => p.text).join(' | ')}): fix it, never freeze`); continue; }
       const idents = new Set(recs.map((r) => stableJson(comparedIdentity(r))));
-      if (idents.size !== 1) { problems.push(`${id}: frozen invalid, but its identity (identity, requests, page errors) differs between the control captures`); continue; }
+      if (idents.size !== 1) { notJudged(id, v, 'invalid-identity-differs', 'frozen invalid, but its identity (identity, requests, page errors) differs between the control captures', recs); continue; }
       const entry = { story: v.final.story, setup: v.final.setup, class: c, signature: signatureOf(v.final.problems), reason: v.final.problems.map((p) => p.text).join(' | '), identity: comparedIdentity(v.final), image: null };
       if (c.split('+').some((x) => IMAGELESS.has(x))) {
-        if (recs.some((r) => r.file)) { problems.push(`${id}: ${c} with an image in some control captures`); continue; }
+        if (recs.some((r) => r.file)) { notJudged(id, v, 'image-presence-differs', `${c} with an image in some control captures`, recs); continue; }
       } else {
-        if (recs.some((r) => !r.file)) { problems.push(`${id}: frozen invalid (${c}) without an image in every control capture`); continue; }
+        if (recs.some((r) => !r.file)) { notJudged(id, v, 'image-presence-differs', `frozen invalid (${c}) without an image in every control capture`, recs); continue; }
         const imgs = recs.map((r) => decodePng(pngOfRec(R.root, r)));
-        if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { problems.push(`${id}: frozen invalid, image size changes between control captures`); continue; }
+        if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { notJudged(id, v, 'size-changes', 'frozen invalid, image size changes between control captures', recs); continue; }
         if (c.split('+').includes('never-settles')) {
           // a page that never settles is compared outside the pixels that changed between the control captures
           const m = new Uint8Array(imgs[0].width * imgs[0].height); let n = 0;
           for (const im of imgs.slice(1)) { const d = diffMask(imgs[0], im); for (let p = 0; p < m.length; p++) if (d.mask[p] && !m[p]) { m[p] = 1; n++; } }
           entry.image = { sha256: v.final.sha256, width: imgs[0].width, height: imgs[0].height, movingArea: n, movingRuns: maskToRuns(m, imgs[0].width) };
         } else {
-          if (new Set(recs.map((r) => r.sha256)).size !== 1) { problems.push(`${id}: frozen invalid (${c}), but its image differs between the control captures`); continue; }
+          if (new Set(recs.map((r) => r.sha256)).size !== 1) { notJudged(id, v, 'invalid-image-differs', `frozen invalid (${c}), but its image differs between the control captures`, recs); continue; }
           entry.image = { sha256: v.final.sha256, width: imgs[0].width, height: imgs[0].height, movingArea: 0, movingRuns: [] };
         }
       }
@@ -1629,7 +1643,7 @@ export function freezeLists(R, blanks, prev = null) {
     if (v.kind === 'stable' || v.kind === 'load-sensitive') continue;
     // unstable: the exact set of pixels that differed between the one-worker control captures (no screen outliers)
     const imgs = recs.map((r) => decodePng(pngOfRec(R.root, r)));
-    if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { problems.push(`${id}: the control image size changes between captures: cannot be frozen`); continue; }
+    if (new Set(imgs.map((i) => `${i.width}x${i.height}`)).size !== 1) { notJudged(id, v, 'size-changes', 'the control image size changes between captures: cannot be frozen', recs); continue; }
     const m = new Uint8Array(imgs[0].width * imgs[0].height); let n = 0;
     for (const im of imgs.slice(1)) { const d = diffMask(imgs[0], im); for (let p = 0; p < m.length; p++) if (d.mask[p] && !m[p]) { m[p] = 1; n++; } }
     if (n) exclusions[id] = { story: v.final.story, setup: v.final.setup, width: imgs[0].width, height: imgs[0].height, area: n, runs: maskToRuns(m, imgs[0].width) };
@@ -1637,38 +1651,44 @@ export function freezeLists(R, blanks, prev = null) {
     const fl = recs.map(comparedIdentity); const all = [...new Set(fl.flatMap((f) => Object.keys(f)))];
     const varying = all.filter((k) => new Set(fl.map((f) => f[k] ?? 'undefined')).size > 1);
     const bad = varying.filter((k) => !EXEMPTABLE_KEYS.has(k));
-    if (bad.length) { problems.push(`${id}: required identity key(s) ${bad.join(', ')} differ between the control captures: cannot be frozen`); continue; }
+    if (bad.length) { notJudged(id, v, 'required-identity-differs', `required identity key(s) ${bad.join(', ')} differ between the control captures: cannot be frozen`, recs); continue; }
     if (varying.length) {
-      for (const f of fl) for (const k of varying) { const val = f[k] === undefined ? undefined : JSON.parse(f[k]); if (Array.isArray(val) && new Set(val.map((x) => stableJson(x))).size !== val.length) problems.push(`${id}: ${k} has duplicate members in a control capture`); }
+      const dup = varying.find((k) => fl.some((f) => { const val = f[k] === undefined ? undefined : JSON.parse(f[k]); return Array.isArray(val) && new Set(val.map((x) => stableJson(x))).size !== val.length; }));
+      if (dup) { notJudged(id, v, 'duplicate-members', `${dup} has duplicate members in a control capture`, recs); continue; }
       identity[id] = { keys: varying.sort(), tuples: [...new Set(fl.map((f) => stableJson(varying.map((k) => f[k] ?? null))))].sort().map((t) => JSON.parse(t)) };
     }
   }
-  if (prev) problems.push(...shrinkProblems({ exclusions, identity, invalid }, prev, blanks));
+  // the 5 % limit, on the authoritative outcome: the tool never silently judges less than 95 % of a list
+  const nNot = Object.keys(inconsistent).length; if (screenVoid(nNot, R.run.list.total)) problems.push(`${nNot} id(s) the control does not agree with itself on (× 20 > ${R.run.list.total}, the list's total): more than 5 % of the list would not be judged`);
+  if (prev) problems.push(...shrinkProblems({ exclusions, identity, invalid, inconsistent }, prev, blanks));
   const maskedArea = Object.values(exclusions).reduce((s, e) => s + e.area, 0);
-  return { ok: problems.length === 0, problems, exclusions, identity, invalid, counts: { excluded: Object.keys(exclusions).length, maskedArea, identityExempted: Object.keys(identity).length, invalidFrozen: Object.keys(invalid).length, blanks: Object.keys(blanks.ids).length, loadSensitive, screenToolFailures, confirmedInvalid } };
+  return { ok: problems.length === 0, problems, exclusions, identity, invalid, inconsistent, counts: { excluded: Object.keys(exclusions).length, maskedArea, identityExempted: Object.keys(identity).length, invalidFrozen: Object.keys(invalid).length, blanks: Object.keys(blanks.ids).length, loadSensitive, screenToolFailures, confirmedInvalid, notJudged: Object.keys(inconsistent).length } };
 }
 /** "The lists may only shrink", in image coordinates, values, reasons and blanks (finding 16). */
 function shrinkProblems(nw, prev, blanks) {
   const p = [];
+  // an id the previous lists did not judge may gain an entry: judging it at all is narrower than not judging it
+  const wasNotJudged = (id) => !!prev.inconsistent?.entries?.[id];
+  for (const id of Object.keys(nw.inconsistent ?? {})) if (!wasNotJudged(id)) p.push(`shrink check: inconsistent ${id} is new (it would not be judged)`);
   for (const [id, e] of Object.entries(nw.exclusions)) {
-    const o = prev.exclusions.entries[id]; if (!o) { p.push(`shrink check: exclusion ${id} is new`); continue; }
+    const o = prev.exclusions.entries[id]; if (!o) { if (!wasNotJudged(id)) p.push(`shrink check: exclusion ${id} is new`); continue; }
     if (o.width !== e.width || o.height !== e.height) { p.push(`shrink check: exclusion ${id} changes image size ${o.width}x${o.height} → ${e.width}x${e.height}`); continue; }
     const om = runsToMask(o.runs, o.width, o.height), nm = runsToMask(e.runs, e.width, e.height);
     for (let i = 0; i < nm.length; i++) if (nm[i] && !om[i]) { p.push(`shrink check: exclusion ${id} covers pixel (${i % e.width}, ${(i / e.width) | 0}) the previous one did not`); break; }
   }
   for (const [id, e] of Object.entries(nw.identity)) {
-    const o = prev.exclusions.identity?.[id]; if (!o) { p.push(`shrink check: identity exemption ${id} is new`); continue; }
+    const o = prev.exclusions.identity?.[id]; if (!o) { if (!wasNotJudged(id)) p.push(`shrink check: identity exemption ${id} is new`); continue; }
     if (stableJson(o.keys) !== stableJson(e.keys)) { p.push(`shrink check: identity exemption ${id} changes its keys`); continue; }
     for (const t of e.tuples) if (!o.tuples.some((x) => stableJson(x) === stableJson(t))) { p.push(`shrink check: identity exemption ${id} adds ${JSON.stringify(t).slice(0, 80)}`); break; }
   }
   for (const [id, e] of Object.entries(nw.invalid)) {
-    const o = prev.invalid.entries[id]; if (!o) { p.push(`shrink check: frozen invalid ${id} is new`); continue; }
+    const o = prev.invalid.entries[id]; if (!o) { if (!wasNotJudged(id)) p.push(`shrink check: frozen invalid ${id} is new`); continue; }
     for (const k of ['class', 'signature', 'identity', 'image']) if (stableJson(o[k]) !== stableJson(e[k])) { p.push(`shrink check: frozen invalid ${id} changes its ${k}`); break; }
   }
   for (const [id, e] of Object.entries(blanks.ids)) { const o = prev.blanks.ids[id]; if (!o || stableJson(o.color) !== stableJson(e.color)) p.push(`shrink check: reviewed blank ${id} is new or changed`); }
   return p;
 }
-const LIST_FILES = ['exclusions.json', 'invalid-control.json', 'blank-control.json'];
+const LIST_FILES = ['exclusions.json', 'invalid-control.json', 'blank-control.json', 'inconsistent-control.json'];
 function listsBinding(R, blanks) { return { controlRunDigest: R.digest, controlRoot: R.root, listSha256: R.list.sha, inventory: R.selected.length, blankControlDigest: blanks.digest, attempts: Object.fromEntries([1, 2].map((p) => [p, R.attempts[p].map((a) => a.digest)])) }; }
 function writeLists(out, res, R, blanks, approval) {
   const binding = listsBinding(R, blanks);
@@ -1676,6 +1696,7 @@ function writeLists(out, res, R, blanks, approval) {
     'exclusions.json': { schema: SCHEMA, kind: 'exclusions', binding, counts: { excluded: res.counts.excluded, maskedArea: res.counts.maskedArea, identityExempted: res.counts.identityExempted }, entries: res.exclusions, identity: res.identity },
     'invalid-control.json': { schema: SCHEMA, kind: 'invalid-control', binding, count: res.counts.invalidFrozen, entries: res.invalid },
     'blank-control.json': blankContent(blanks),
+    'inconsistent-control.json': { schema: SCHEMA, kind: 'inconsistent-control', binding, count: res.counts.notJudged, entries: res.inconsistent },
   };
   const digests = {}; for (const [n, v] of Object.entries(files)) { writeJson(path.join(out, n), v); digests[n] = sha256(fs.readFileSync(path.join(out, n))); }
   writeJson(path.join(out, 'lists.json'), { schema: SCHEMA, kind: 'lists', created: new Date().toISOString(), binding, approval, files: digests, counts: res.counts });
@@ -1685,16 +1706,17 @@ function loadListsFile(dir) {
   if (!fs.existsSync(path.join(dir, 'lists.json'))) throw new EvidenceError(`${dir}: no lists.json (not the output of a successful freeze)`);
   const root = fs.realpathSync(dir); const l = readJson(path.join(root, 'lists.json'));
   if (l.schema !== SCHEMA || l.kind !== 'lists') throw new EvidenceError(`${dir}: not a lists dir`);
-  // exactly the three named files, each with its digest (finding 16)
+  // exactly the four named files, each with its digest (finding 16)
   if (stableJson(Object.keys(l.files ?? {}).sort()) !== stableJson([...LIST_FILES].sort())) throw new EvidenceError(`${dir}: lists.json must name exactly ${LIST_FILES.join(', ')}`);
   for (const n of LIST_FILES) if (sha256(fs.readFileSync(path.join(root, n))) !== l.files[n]) throw new EvidenceError(`${dir}/${n} does not match lists.json (the files are frozen together)`);
-  const exclusions = readJson(path.join(root, 'exclusions.json')), invalid = readJson(path.join(root, 'invalid-control.json'));
+  const exclusions = readJson(path.join(root, 'exclusions.json')), invalid = readJson(path.join(root, 'invalid-control.json')), inconsistent = readJson(path.join(root, 'inconsistent-control.json'));
   const blanks = loadBlanks(path.join(root, 'blank-control.json'));
-  for (const f of [exclusions, invalid]) if (stableJson(f.binding) !== stableJson(l.binding)) throw new EvidenceError(`${dir}: file bindings disagree`);
+  if (inconsistent.schema !== SCHEMA || inconsistent.kind !== 'inconsistent-control' || typeof inconsistent.entries !== 'object' || !inconsistent.entries) throw new EvidenceError(`${dir}: inconsistent-control.json is not an inconsistent-control list`);
+  for (const f of [exclusions, invalid, inconsistent]) if (stableJson(f.binding) !== stableJson(l.binding)) throw new EvidenceError(`${dir}: file bindings disagree`);
   if (blanks.digest !== l.binding.blankControlDigest) throw new EvidenceError(`${dir}: blank-control.json is not the reviewed list the freeze bound`);
   for (const e of Object.values(invalid.entries)) if (!freezable(e.class)) throw new EvidenceError(`${dir}: frozen class ${e.class} is not freezable`);
   for (const [id, e] of Object.entries(exclusions.identity ?? {})) for (const k of e.keys ?? ['?']) if (!EXEMPTABLE_KEYS.has(k)) throw new EvidenceError(`${dir}: identity key ${k} of ${id} can never be exempted`);
-  return { root, lists: l, exclusions, invalid, blanks, digest: sha256(fs.readFileSync(path.join(root, 'lists.json'))) };
+  return { root, lists: l, exclusions, invalid, inconsistent, blanks, digest: sha256(fs.readFileSync(path.join(root, 'lists.json'))) };
 }
 /** Lists bound to exactly this control run, its attempts unchanged, and equal to what a freeze of it gives NOW
  * (finding 4, 16): any edit of the lists, of the control's attempts, images or flags is a refusal. */
@@ -1704,9 +1726,10 @@ export function loadLists(dir, C) {
   if (stableJson(L.lists.binding) !== stableJson(listsBinding(C, L.blanks))) throw new EvidenceError(`${dir}: the control's attempts are not the ones the lists were frozen from`);
   const again = freezeLists(C, L.blanks, null);
   if (!again.ok) throw new EvidenceError(`${dir}: the control no longer freezes: ${again.problems.slice(0, 3).join('; ')}`);
-  for (const [k, a, b] of [['exclusions', again.exclusions, L.exclusions.entries], ['identity exemptions', again.identity, L.exclusions.identity], ['frozen invalid', stripPaths(again.invalid), stripPaths(L.invalid.entries)]]) if (stableJson(a) !== stableJson(b)) throw new EvidenceError(`${dir}: the ${k} are not what the control gives (edited lists or changed control)`);
+  for (const [k, a, b] of [['exclusions', again.exclusions, L.exclusions.entries], ['identity exemptions', again.identity, L.exclusions.identity], ['frozen invalid', stripPaths(again.invalid), stripPaths(L.invalid.entries)], ['inconsistent (not judged)', again.inconsistent, L.inconsistent.entries]]) if (stableJson(a) !== stableJson(b)) throw new EvidenceError(`${dir}: the ${k} are not what the control gives (edited lists or changed control)`);
   return L;
 }
+const notJudgedIds = (L) => new Set(Object.keys(L.inconsistent?.entries ?? {}));
 const stripPaths = (inv) => Object.fromEntries(Object.entries(inv ?? {}).map(([id, e]) => [id, { ...e, png: undefined, lastChange: undefined }]));
 
 // ───────────────────────────── compare (the gate) ─────────────────────────────
@@ -1723,16 +1746,19 @@ async function compareCmd() {
   const verdict = diagnostic ? `DIAGNOSTIC (not a gate): ${report.ok ? 'no difference' : 'differences'}` : report.ok ? 'PASS' : 'FAIL';
   console.log(`\ncompare: ${report.total} captures; ${Object.entries(report.counts).map(([k, v]) => `${k} ${v}`).join(', ')}; load-sensitive candidate ${report.loadSensitive.candidate} / control ${report.loadSensitive.control}; masked area ${report.maskedArea.total} px; ${verdict}`);
   console.log(`  screen tool failures passed on clean one-worker attempts: candidate ${report.screenToolFailures.candidate}, control ${report.screenToolFailures.control}`);
+  console.log(`  not judged (the control does not agree with itself, inconsistent-control.json): ${report.notJudged}`);
   console.log(`  frozen invalid, not compared by pixels: ${report.frozenInvalidNotCompared}; confirmations: ${report.confirmation.map((c) => `${c.byScreen} by the one-worker screen, ${c.byOneAttempt} by one one-worker attempt, ${c.escalated} escalated`).join(' | ') || 'none'}`);
   for (const r of report.rows.filter((x) => !PASSING.has(x.status)).slice(0, 30)) console.log(`  ${pad(r.status, 28)} ${pad(r.id, 60)} ${r.pixels || ''} ${r.notes[0] ?? ''}`);
   for (const p of report.runProblems) console.log(`  PROBLEM: ${p}`);
   console.log(`  report: ${path.join(out, 'report.html')}`);
   return diagnostic ? (report.ok ? 3 : 1) : report.ok ? 0 : 1;
 }
-const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive', 'retried-after-tool-failure']);
+const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive', 'retried-after-tool-failure', 'not-judged']);
 /** One record pair under the frozen lists: status, pixels outside and inside the mask, notes, panel. */
 function judge(Croot, c, Kroot, k, L, out) {
   const row = { status: '', pixels: 0, excludedPixels: 0, notes: [] };
+  const nj = L.inconsistent?.entries?.[c.id];
+  if (nj) { row.status = 'not-judged'; row.notes.push(`not judged: the control does not agree with itself (${nj.kind}): ${nj.problem}`); return row; }
   const fz = L.invalid.entries[c.id];
   if (fz) {
     const cc = c.valid ? 'valid' : reasonClass(c.problems), kc = k.valid ? 'valid' : reasonClass(k.problems);
@@ -1806,7 +1832,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
     // a candidate whose screen record is refused still gets its rows, judged from its screen capture, so a reader sees
     // what differs; the refusal makes the verdict FAIL (point D)
     const screenOnly = (why) => { for (const id of K.selected) { const cv = ctl.get(id); if (!cv) continue; const row = { id, ...judge(C.root, cv.final, K.root, K.attempts[1][0].byId.get(id), L, out), unconfirmed: true }; row.notes = [...row.notes, why]; row.story = cv.final.story; row.setup = cv.final.setup; rows.push(row); } };
-    let screen; try { screen = loadScreen(K, () => candidateFlags(C, K)); } catch (e) { runProblems.push(e.message); screenOnly('screen record refused: this row is the screen capture only'); continue; }
+    let screen; try { screen = loadScreen(K, () => candidateFlags(C, K, notJudgedIds(L))); } catch (e) { runProblems.push(e.message); screenOnly('screen record refused: this row is the screen capture only'); continue; }
     if (screen.controlRunDigest !== C.digest || screen.listsDigest !== L.digest) { runProblems.push(`${K.root}: its screen was made against another control or other lists`); screenOnly('screen made against another control or other lists: this row is the screen capture only'); continue; }
     const flagged = new Map(screen.flagged.map((f) => [f.id, f])); const want = [...flagged.keys()];
     // the plan is derived from the evidence (point C): confirmations on the candidate side only, the rest in full on both
@@ -1879,12 +1905,14 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
   const okAll = failing.length === 0 && runProblems.length === 0;
   return { schema: SCHEMA, kind: 'compare', created: new Date().toISOString(), diagnostic, gate: !diagnostic, verdict: diagnostic ? 'DIAGNOSTIC' : okAll ? 'PASS' : 'FAIL',
     control: { root: C.root, digest: C.digest, build: C.run.build.treeDigest, receipt: C.run.build.receipt?.receiptId ?? null, hooks: C.run.probe.hooks }, candidates: Ks.map((K) => ({ root: K.root, digest: K.digest, build: K.run.build.treeDigest, receipt: K.run.build.receipt?.receiptId ?? null, part: K.run.part?.name ?? null })),
-    lists: { root: L.root, digest: L.digest, exclusions: Object.keys(L.exclusions.entries).length, identityExemptions: L.exclusions.identity ?? {}, invalidFrozen: Object.keys(L.invalid.entries).length, blanks: Object.keys(L.blanks.ids).length },
+    lists: { root: L.root, digest: L.digest, exclusions: Object.keys(L.exclusions.entries).length, identityExemptions: L.exclusions.identity ?? {}, invalidFrozen: Object.keys(L.invalid.entries).length, blanks: Object.keys(L.blanks.ids).length, notJudged: Object.keys(L.inconsistent?.entries ?? {}).length },
     approvedMasks: C.list.gate.approvedMasks ?? {},
     ok: okAll, runProblems, total: rows.length, counts,
     loadSensitive: { candidate: loadSensitiveCandidate, control: loadSensitiveControl },
     // captures not compared by pixels because they are frozen invalid (matched on class, signature, identity, image)
     frozenInvalidNotCompared: rows.filter((r) => r.status === 'invalid-frozen').length, confirmation,
+    // captures of ids the control does not agree with itself on (inconsistent-control.json): captured, never judged
+    notJudged: rows.filter((r) => r.status === 'not-judged').length,
     // candidate screen captures that failed for a tool reason and passed only on their clean one-worker attempts
     screenToolFailures: { candidate: screenToolFailures, control: [...ctl.values()].filter((v) => v.screenToolFailure).length },
     maskedArea: { total: Object.values(masked).reduce((s, x) => s + x, 0), perCapture: masked },
@@ -1898,20 +1926,22 @@ function reviewHtml(res, R, out) {
   const rel = (p) => (p ? path.relative(out, p) : null);
   const ex = Object.entries(res.exclusions).sort((a, b) => b[1].area - a[1].area).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${e.area.toLocaleString('en')} px of ${(e.width * e.height).toLocaleString('en')} (${((100 * e.area) / (e.width * e.height)).toFixed(2)} %)</td></tr>`).join('');
   const idr = Object.entries(res.identity).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td><code>${esc(e.keys.join(', '))}</code>: ${esc(JSON.stringify(e.tuples).slice(0, 600))}</td></tr>`).join('');
+  const nj = Object.entries(res.inconsistent ?? {}).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(e.kind)}</td><td>${esc(e.problem)}</td><td>${esc(e.captures.map((x) => `${x.pass}.${x.attempt} ${x.valid ? 'valid' : x.class} ${(x.sha256 ?? 'no image').slice(0, 12)}`).join(' · '))}</td></tr>`).join('');
   const inv = Object.entries(res.invalid).map(([id, e]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(e.class)}</td><td>${esc(e.reason)}</td><td>${e.png ? `<a href="${esc(rel(e.png))}">png</a>` : ''}${e.lastChange?.panel ? ` · <a href="${esc(rel(e.lastChange.panel))}">last two shots</a>` : ''}</td></tr>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Control lists review</title><style>${CSS_PAGE}</style></head><body>
-<h1>Control lists (frozen from ${esc(R.root)})</h1><p>${res.counts.excluded} exclusions, masked area ${res.counts.maskedArea.toLocaleString('en')} px · ${res.counts.identityExempted} identity exemptions · ${res.counts.invalidFrozen} frozen invalid · ${res.counts.blanks} reviewed blanks · ${res.counts.loadSensitive} load-sensitive · ${res.counts.screenToolFailures} screen tool failures passed on clean one-worker attempts · ${res.counts.confirmedInvalid} invalid captures confirmed by one one-worker look</p>
+<h1>Control lists (frozen from ${esc(R.root)})</h1><p>${res.counts.excluded} exclusions, masked area ${res.counts.maskedArea.toLocaleString('en')} px · ${res.counts.identityExempted} identity exemptions · ${res.counts.invalidFrozen} frozen invalid · ${res.counts.blanks} reviewed blanks · ${res.counts.loadSensitive} load-sensitive · ${res.counts.screenToolFailures} screen tool failures passed on clean one-worker attempts · ${res.counts.confirmedInvalid} invalid captures confirmed by one one-worker look · ${res.counts.notJudged} not judged (the control does not agree with itself)</p>
 <h2>Exclusions (exact masks from the one-worker captures)</h2>${ex ? `<table>${ex}</table>` : '<p>None.</p>'}<h2>Identity exemptions (whole tuples observed on the control)</h2>${idr ? `<table>${idr}</table>` : '<p>None.</p>'}
-<h2>Frozen invalid</h2>${inv ? `<table><tr><th>capture</th><th>class</th><th>reason</th><th></th></tr>${inv}</table>` : '<p>None.</p>'}</body></html>\n`;
+<h2>Frozen invalid</h2>${inv ? `<table><tr><th>capture</th><th>class</th><th>reason</th><th></th></tr>${inv}</table>` : '<p>None.</p>'}
+<h2>Not judged (inconsistent-control.json)</h2>${nj ? `<table><tr><th>capture</th><th>kind</th><th>problem</th><th>authoritative captures</th></tr>${nj}</table>` : '<p>None.</p>'}</body></html>\n`;
 }
 function reportHtml(r) {
-  const shown = r.rows.filter((x) => !PASSING.has(x.status) || x.excludedPixels || x.status === 'load-sensitive' || x.notes?.some((n) => n.startsWith('exempted')));
+  const shown = r.rows.filter((x) => !PASSING.has(x.status) || x.status === 'not-judged' || x.excludedPixels || x.status === 'load-sensitive' || x.notes?.some((n) => n.startsWith('exempted')));
   const rows = shown.map((x) => `<section class="row"><h2>${esc(x.id)} <small>${esc(x.status)}${x.pixels ? ` · ${x.pixels.toLocaleString('en')} px outside the mask` : ''}${x.excludedPixels ? ` · ${x.excludedPixels.toLocaleString('en')} px inside the mask (excluded, orange)` : ''}</small></h2>${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${x.diff ? `<img loading="lazy" src="${esc(x.diff)}" alt="control | candidate | difference">` : ''}${(x.attempts ?? []).map((a) => (a.diff ? `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small><br><img loading="lazy" src="${esc(a.diff)}"></p>` : `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small></p>`)).join('')}${x.screen?.diff ? `<p><small>screen: ${esc(x.screen.status)}</small><br><img loading="lazy" src="${esc(x.screen.diff)}"></p>` : ''}</section>`).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel sweep report</title><style>${CSS_PAGE}</style></head><body>
 <h1>Pixel sweep: ${r.diagnostic ? `DIAGNOSTIC, not a gate (${r.ok ? 'no difference' : 'differences'})` : r.ok ? 'PASS' : 'FAIL'}</h1>
 <table><tr><td>control</td><td><code>${esc(r.control.root)}</code> build ${esc(r.control.build.slice(0, 16))} receipt ${esc(r.control.receipt ?? 'none')}</td></tr>${r.candidates.map((k) => `<tr><td>candidate${k.part ? ` (${esc(k.part)})` : ''}</td><td><code>${esc(k.root)}</code> build ${esc(k.build.slice(0, 16))} receipt ${esc(k.receipt ?? 'none')}</td></tr>`).join('')}
 <tr><td>lists</td><td><code>${esc(r.lists.root)}</code>: ${r.lists.exclusions} exclusions (masked area ${r.maskedArea.total.toLocaleString('en')} px), ${Object.keys(r.lists.identityExemptions).length} identity exemptions, ${r.lists.invalidFrozen} frozen invalid, ${r.lists.blanks} reviewed blanks; approved masks: ${esc(Object.keys(r.approvedMasks).join(', ') || 'none')}</td></tr>
-<tr><td>counts</td><td>${Object.entries(r.counts).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td></tr><tr><td>load-sensitive</td><td>candidate ${r.loadSensitive.candidate}, control ${r.loadSensitive.control}</td></tr>
+<tr><td>counts</td><td>${Object.entries(r.counts).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td></tr><tr><td>not judged</td><td>${r.notJudged} (the control does not agree with itself; listed below)</td></tr><tr><td>load-sensitive</td><td>candidate ${r.loadSensitive.candidate}, control ${r.loadSensitive.control}</td></tr>
 <tr><td>effective recipe</td><td>${r.effective.map((e) => `candidate hooks ${esc(e.hooks.join(','))}, inputs ${esc(JSON.stringify(e.inputs ?? {}).slice(0, 200))}, origins ${esc((e.approvedOrigins ?? []).join(',') || 'none')} / control hooks ${esc(e.controlHooks.join(','))}; classified requests: candidate ${e.classified.length}, control re-measurement ${e.controlClassified.length}; ignored ${e.ignored.length}`).join('<br>')}</td></tr></table>
 ${r.runProblems.length ? `<ul>${r.runProblems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
 <p>Every raw difference is shown, failures first; differences inside a frozen mask are marked excluded (orange in the third panel).</p>${rows || '<p>No raw difference.</p>'}</body></html>\n`;
@@ -1990,7 +2020,7 @@ async function selftest() {
   /** A candidate run with its screen and, for flagged ids, ATTEMPTS one-worker attempts on itself and a control re-measurement. */
   const candRun = (C, Ldir, { p = {}, attK = null, attC = null, extra = {}, remeasure = true, remOver = null, remFor = null, only = null } = {}) => {
     const dir = syntheticRun(root, { name: nm('cand'), role: 'candidate', list: listFile, passes: 1, attempts: { '1.0': recsFor(p, only) }, build: 'build-B', ...extra });
-    const K = loadRun(dir); const Cr = loadRun(C); const L = loadLists(Ldir, Cr); const flagged = candidateFlags(Cr, K);
+    const K = loadRun(dir); const Cr = loadRun(C); const L = loadLists(Ldir, Cr); const flagged = candidateFlags(Cr, K, new Set(Object.keys(L.inconsistent?.entries ?? {})));
     writeScreen(dir, { runDigest: K.digest, side: 'candidate', controlRunDigest: Cr.digest, listsDigest: L.digest, total: K.selected.length, workers: K.attempts[1][0].workers, flagged });
     const screenSha = sha256(fs.readFileSync(path.join(dir, 'screen.json')));
     const fl = flagged.map((f) => f.id);
@@ -2038,19 +2068,20 @@ async function selftest() {
   const voidOver = Object.fromEntries(fillers.slice(0, 5).map((id) => [id, { img: dot(base, 3, 3) }]));
   const Cvoid = syntheticRun(root, { name: nm('ctlv'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
   { const Rv = loadRun(Cvoid); writeScreen(Cvoid, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
-  check('2b.6', 'the 5 % rule: 6 disagreeing flags of 106 (5 pixel, 1 never-settles; the same-way invalid broken@S1 not counted) void the screen, and every reader refuses a void screen', throwsLike(() => controlVerdicts(loadRun(Cvoid)), /screen is void/));
+  { const sv = readJson(path.join(Cvoid, 'screen.json')); check('2b.6', 'the count is information on a control too: 6 disagreeing flags of 106 (5 pixel, 1 never-settles; the same-way invalid broken@S1 not counted) give broad, never void', sv.void === false && sv.broad === true && sv.ruleCount === 6 && !throwsLike(() => controlVerdicts(loadRun(Cvoid)), /./), JSON.stringify({ void: sv.void, broad: sv.broad, ruleCount: sv.ruleCount })); }
   parseArgs(['verify', '--run', Cvoid, '--list', listFile]);
-  check('2c.4', 'verify exits 1 for a run whose screen is void', (await muteAsync(() => verifyCmd())) === 1);
+  check('2c.4', 'verify exits 1 for a run whose flagged ids are not re-measured', (await muteAsync(() => verifyCmd())) === 1);
+  { const sv = path.join(Cvoid, 'screen.json'); const t = readJson(sv); t.broad = false; fs.writeFileSync(sv, JSON.stringify(t)); check('2b.6', 'a control screen record whose broad is not what the count gives is refused', throwsLike(() => loadScreen(loadRun(Cvoid)), /inconsistent \(broad\)/)); }
   const Ciso = syntheticRun(root, { name: nm('iso'), role: 'control', list: listFile, passes: 2, part: { name: 'isolated', filter: '^a@S1$', ids: ['a@S1'] }, attempts: { '1.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']), '2.0': recsFor({ 'a@S1': { img: undefined, problems: [problem('page-blocked', 'page-blocked', 'page blocked: x')] } }, ['a@S1']) } });
   { const Ri = loadRun(Ciso); writeScreen(Ciso, { runDigest: Ri.digest, side: 'control-pair', total: 1, flagged: controlFlags(Ri) }); }
   check('2b.6', 'an isolated one-capture part with its capture flagged is not void: the rule\'s total is the list\'s', (() => { try { loadScreen(loadRun(Ciso)); return true; } catch { return false; } })());
   check('2b.6', 'screenVoid is flagged × 20 > total, with no override (44 pages: 2 pass, 3 void)', screenVoid(3, 44) && !screenVoid(2, 44) && !OPTS.capture.value.includes('--remeasure-max'));
   const Csize = ctlRun({ p2: { 'c@S1': { img: img(32, 17, () => [1, 2, 3, 255]) } } });
-  check('2b.12', 'a size change between control captures can never be frozen', (() => { const r = freezeLists(loadRun(Csize), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /size changes/.test(p)); })());
+  check('2b.12', 'a size change between control captures can never be frozen: the id is not judged (size-changes)', (() => { const r = freezeLists(loadRun(Csize), loadBlanks(blanksFile)); return r.inconsistent?.['c@S1']?.kind === 'size-changes' && !r.exclusions['c@S1'] && !r.problems.some((p) => /size changes/.test(p)); })());
   const Clook = ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal'], probe: { look: 'default' } } } } });
-  check('2b.11', 'a required identity key (look) can never be frozen', (() => { const r = freezeLists(loadRun(Clook), loadBlanks(blanksFile)); return !r.ok && r.problems.some((p) => /required identity key\(s\) \/identity\/probe/.test(p)); })(), JSON.stringify(freezeLists(loadRun(Clook), loadBlanks(blanksFile)).problems));
+  check('2b.11', 'a required identity key (look) can never be frozen: the id is not judged (inconsistent-control), never exempted', (() => { const r = freezeLists(loadRun(Clook), loadBlanks(blanksFile)); return r.ok && r.inconsistent['a@S1']?.kind === 'required-identity-differs' && /\/identity\/probe/.test(r.inconsistent['a@S1'].problem) && !r.identity['a@S1'] && !r.exclusions['a@S1']; })(), JSON.stringify(freezeLists(loadRun(Clook), loadBlanks(blanksFile)).problems));
   const Cinv2 = ctlRun({ p2: { 'broken@S1': { problems: [ERR('failure indicator: Storybook error display (another text)')] } } });
-  check('2b.10', 'invalid with different failure signatures across the control captures is never frozen', !freezeLists(loadRun(Cinv2), loadBlanks(blanksFile)).ok);
+  check('2b.10', 'invalid with different failure signatures across the control captures is never frozen: the id is not judged (inconsistent-control)', (() => { const r = freezeLists(loadRun(Cinv2), loadBlanks(blanksFile)); return r.ok && r.inconsistent['broken@S1']?.kind === 'invalid-mixed' && !r.invalid['broken@S1']; })());
   const toolP = () => ({ img: undefined, problems: [problem('tool', 'capture-threw', 'capture threw: ErrorBoundary fallback check broke')] });
   const Ctool = ctlRun({ p1: { 'a@S1': toolP() }, p2: { 'a@S1': toolP() }, att1: () => ({ 'a@S1': toolP() }) });
   check('2b.10', 'a tool failure mentioning ErrorBoundary stays class tool and is never frozen', reasonClass([problem('tool', 'capture-threw', 'capture threw: ErrorBoundary fallback check broke')]) === 'tool' && !freezeLists(loadRun(Ctool), loadBlanks(blanksFile)).ok);
@@ -2069,7 +2100,7 @@ async function selftest() {
   check('2b.11', 'a font set never seen on the control fails even on an exempted key', !rep.ok && statusOf(rep, 'a@S1') === 'identity-mismatch');
   rep = fontCase(F47);
   check('2c.3', 'a value observed on the control passes on the exempted key', rep.ok, failing(rep));
-  check('2c.3', 'a duplicate member in a control capture refuses the freeze', !freezeLists(loadRun(ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal', 'Inter|400|normal'] } } } })), loadBlanks(blanksFile)).ok);
+  check('2c.3', 'a duplicate member in a control capture is never exempted: the id is not judged (duplicate-members)', (() => { const r = freezeLists(loadRun(ctlRun({ p2: { 'a@S1': { identity: { fonts: ['Inter|400|normal', 'Inter|400|normal'] } } } })), loadBlanks(blanksFile)); return r.inconsistent?.['a@S1']?.kind === 'duplicate-members' && !r.identity['a@S1']; })());
   const ex2 = (fonts, ext) => ({ identity: { fonts }, requests: { failed: [], external: ext, fonts: [] } });
   const C2k = ctlRun({ p1: { 'a@S1': ex2(F400, ['http://a.test']) }, p2: { 'a@S1': ex2(F47, ['http://b.test']) }, att1: () => ({ 'a@S1': ex2(F400, ['http://a.test']) }) });
   const F2k = freezeTo(C2k);
@@ -2105,7 +2136,7 @@ async function selftest() {
   { const Ct = ctlRun({ p1: { 'a@S1': toolP() } }); const Ft = freezeTo(Ct);
     check('narrow-a.2', 'a control with a tool failure on pass 1 and clean one-worker attempts freezes, the failure counted (not as load-sensitive)', !!Ft.out && Ft.res.counts.screenToolFailures === 1 && Ft.res.counts.loadSensitive === 0, JSON.stringify(Ft.res.counts ?? Ft.res.problems));
     const Ct2 = ctlRun({ p1: { 'a@S1': toolP() }, att2: (k) => (k === 3 ? { 'a@S1': toolP() } : {}) });
-    check('narrow-a.2', 'a control is never frozen on a capture whose one-worker attempts are not all clean', !freezeTo(Ct2).out); }
+    { const r = freezeTo(Ct2).res; check('narrow-a.2', 'a control capture whose one-worker attempts are not all clean is never frozen: it is not judged (kind partly-tool), counted apart', r.inconsistent?.['a@S1']?.kind === 'partly-tool' && !r.invalid['a@S1'] && !r.exclusions['a@S1'], JSON.stringify(r.problems.slice(0, 2))); } }
   rep = cmp(C, Ld, [candRun(C, Ld, { p: red, attK: () => ({}), extra: { workers: 1 } }).dir]);
   check('2c.2', 'a one-worker screen is authoritative: clean retries do not overrule it', !rep.ok && statusOf(rep, 'a@S1') === 'differs', failing(rep));
   { const kA = candRun(C, Ld, { p: red, attK: () => ({}) }); const kB = candRun(C, Ld, { p: red, attK: () => ({}) });
@@ -2302,6 +2333,11 @@ async function selftest() {
   check('2c.1', 'merge refuses control parts of two builds', throwsLike(() => mergeRuns([loadRun(mk('m1', {}, part1)), loadRun(mk('m2', { build: 'build-A2' }, rest))], L0, path.join(root, nm('mo')), []), /differ in build/));
   check('2b.3', 'merge refuses an incomplete union and names the missing ids', throwsLike(() => mergeRuns([loadRun(mk('m3', {}, rest))], L0, path.join(root, nm('mo')), []), /in no part: a@S1/));
   check('2b.19', 'merge copies files: the merged control shares no inode with a part, and reads back with every check', (() => { const p1 = mk('i1', {}, part1), p2 = mk('i2', {}, rest); const o = path.join(root, nm('mi')); mute(() => mergeRuns([loadRun(p1), loadRun(p2)], L0, o, [])); const M = loadRun(o); const r = M.attempts[1][0].byId.get('a@S1'); controlVerdicts(M); return fs.statSync(inRun(M.root, r.file)).ino !== fs.statSync(path.join(p1, 'pass-1/attempt-0/png', `${fileSafe('a@S1')}.png`)).ino; })());
+  { const mkD = (name, only, over) => { const d = syntheticRun(root, { name: nm(name), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor({}, only), '2.0': recsFor(over, only) }, part: { name, filter: name, ids: only } }); const x = loadRun(d); const fl = controlFlags(x); synthRemeasureControl(d, x, fl, (pp, k, ids2) => recsFor(pp === 2 ? over : {}, ids2)); writeScreen(d, { runDigest: x.digest, side: 'control-pair', total: x.selected.length, flagged: fl }); return d; };
+    const ov = (list) => Object.fromEntries(list.map((id) => [id, { img: dot(base, 4, 4) }]));
+    const o = path.join(root, nm('mv')); let ok = true; try { mute(() => mergeRuns([loadRun(mkD('v1', part1, ov(fillers.slice(0, 4)))), loadRun(mkD('v2', rest, ov(fillers.slice(60, 64))))], L0, o, [])); } catch (e) { ok = e.message; }
+    const sm = ok === true ? readJson(path.join(o, 'screen.json')) : {};
+    check('2b.6', 'merge is never refused by count: parts with 8 + ns disagreeing flags together (× 20 > 106) merge, the count recorded as broad', ok === true && sm.void === false && sm.broad === true && sm.ruleCount >= 8, String(ok)); }
   // 2c.38: a diagnostic is never a PASS
   { const out = path.join(root, nm('diag')); parseArgs(['compare', '--control', C, '--lists', Ld, '--candidate', candRun(C, Ld, { extra: { build: 'build-A', receipt: syntheticReceipt('build-A') } }).dir, '--out', out, '--diagnostic']);
     const lines = []; console.log = (...m) => lines.push(m.join(' ')); let code; try { code = await compareCmd(); } finally { console.log = quiet; }
@@ -2351,7 +2387,8 @@ async function selftest() {
     check('2d.D', 'a candidate screen record that denies its re-measurement is refused, and the rows are still written', /candidate screen record inconsistent/.test(m8) && new RegExp(`rows ${ids.length}$`).test(m8), m8);
     const Cv2 = syntheticRun(root, { name: nm('ctlv2'), role: 'control', list: listFile, passes: 2, attempts: { '1.0': recsFor(), '2.0': recsFor(voidOver) } });
     { const Rv = loadRun(Cv2); writeScreen(Cv2, { runDigest: Rv.digest, side: 'control-pair', total: Rv.selected.length, flagged: controlFlags(Rv) }); }
-    check('2d.D', 'unchanged: a control pair disagreeing with itself in more than 5 % is still void and refused', readJson(path.join(Cv2, 'screen.json')).void === true && throwsLike(() => controlVerdicts(loadRun(Cv2)), /screen is void/)); }
+    const Cb = ctlRun({ p2: voidOver }); const Fb = freezeTo(Cb);
+    check('2d.D', 'a control pair disagreeing with itself in more than 5 % is not void: re-measured with one worker, it freezes (5 exclusions), the count recorded', readJson(path.join(Cv2, 'screen.json')).void === false && readJson(path.join(Cb, 'screen.json')).broad === true && !!Fb.out && Fb.res.counts.excluded === 5, JSON.stringify(Fb.res.problems?.slice(0, 3))); }
   // ── narrow-a 4/17: an attempt the plan requires is never skipped, and an attempt that was made always counts ──
   { const k1 = candRun(C, Ld, { p: red, attK: () => red, attC: () => ({}), extra: { workers: 1 } });
     fs.rmSync(path.join(k1.dir, 'pass-1', 'attempt-3'), { recursive: true });
@@ -2380,7 +2417,7 @@ async function selftest() {
     const C1 = ctlRun({ p1: invP, p2: invP, extra: { workers: 1 } }); const R1 = loadRun(C1);
     check('C', 'control, one-worker passes: no further attempt for a same-way invalid id (the passes are the one-worker looks)', !R1.attempts[1][1]?.ids.some((id) => invIds.includes(id)) && controlVerdicts(R1).get(invIds[0]).kind === 'confirmed-invalid', JSON.stringify(R1.attempts[1][1]?.ids.slice(0, 5)));
     const Cesc = ctlRun({ p1: invP, p2: invP, att1: (k) => (k === 1 ? { ...invP, [invIds[0]]: { img: base } } : invP), att2: () => invP }); const Re = loadRun(Cesc); const pe = controlPlan(Re, readJson(path.join(Cesc, 'screen.json')).flagged);
-    check('C', 'a confirmation that comes back valid escalates to the full attempts on both passes', pe.escalated.includes(invIds[0]) && [1, 2].every((p) => [1, 2, 3].every((k) => Re.attempts[p][k]?.ids.includes(invIds[0]))) && !freezeTo(Cesc).out, JSON.stringify(pe.escalated));
+    check('C', 'a confirmation that comes back valid escalates to the full attempts on both passes', pe.escalated.includes(invIds[0]) && [1, 2].every((p) => [1, 2, 3].every((k) => Re.attempts[p][k]?.ids.includes(invIds[0]))) && freezeTo(Cesc).res.inconsistent[invIds[0]]?.kind === 'partly-invalid', JSON.stringify(pe.escalated));
     const Cdiff = ctlRun({ p1: { [invIds[0]]: busy() }, p2: { [invIds[0]]: { img: base, problems: [problem('not-ready', 'not-ready', 'not ready after 30000 ms', 'not ready')] } } }); const Rd = loadRun(Cdiff);
     check('C', 'an id invalid in different ways in the two passes still gets three attempts per pass', [1, 2].every((p) => [1, 2, 3].every((k) => Rd.attempts[p][k]?.ids.includes(invIds[0]))));
     const Ctl = ctlRun({ p1: { [invIds[0]]: toolP() }, p2: { [invIds[0]]: toolP() } }); const Rt = loadRun(Ctl); const ft = readJson(path.join(Ctl, 'screen.json')).flagged.find((f) => f.id === invIds[0]);
@@ -2400,6 +2437,68 @@ async function selftest() {
     const kcv = candRun(Cc, Lc, { p: invP, attK: () => ({ ...invP, [invIds[0]]: { img: base } }), attC: () => invP }); const rcv = cmp(Cc, Lc, [kcv.dir]);
     check('C', 'candidate: a confirmation that comes back valid escalates (both sides, three attempts) and fails as frozen-invalid-now-valid', !rcv.ok && statusOf(rcv, invIds[0]) === 'frozen-invalid-now-valid' && loadRun(path.join(kcv.dir, 'control-remeasure')).selected.includes(invIds[0]) && [1, 2, 3].every((k) => readJson(path.join(kcv.dir, 'pass-1', `attempt-${k}`, 'attempt.json')).ids.includes(invIds[0])), failing(rcv)); }
   check('narrow-a.22', 'fonts are keyed by path and query: /font?w=400 and /font?w=700 keep both hashes', fontKey('http://x/font?w=400') !== fontKey('http://x/font?w=700') && fontKey('http://x:1/a.woff2') === '/a.woff2');
+  // ── inconsistent control (C0, 2026-12-17): ids whose authoritative control captures disagree are recorded, never judged ──
+  { const BUSY = (t = 'busy at rest: 1 spinner') => problem('busy', 'busy', t, 'busy at rest');
+    const TOOLX = problem('tool', 'capture-threw', 'capture threw: page closed');
+    const P1 = { f001: { img: base, problems: [BUSY()] }, f003: { img: base, problems: [BUSY()] }, f004: { img: base, problems: [BUSY()] } };
+    const P2 = { f000: { img: base, problems: [BUSY()] }, f001: { img: dot(base, 1, 1), problems: [BUSY()] }, f002: { identity: { fonts: ['Inter|400|normal'], probe: { look: 'other' } } },
+      f003: { img: base, problems: [ERR()] }, f004: { img: base, problems: [BUSY()], requests: { failed: ['net::ERR_FAILED /x.js'], external: [], fonts: [] } } };
+    const k5 = (o, only) => Object.fromEntries(Object.entries(o).filter(([k]) => only.includes(k)).map(([k, v]) => [`${k}@S1`, v]));
+    // two controls, so ns@S1 (always flagged) plus the inconsistent ids stay under the 5 % rule (106 ids)
+    const A = ['f000', 'f002', 'f003'], B = ['f001', 'f004'];
+    const Cinc = ctlRun({ p1: k5(P1, A), p2: k5(P2, A), att1: () => k5(P1, A) }), CincB = ctlRun({ p1: k5(P1, B), p2: k5(P2, B), att1: () => k5(P1, B) });
+    const Fi = freezeTo(Cinc), FiB = freezeTo(CincB);
+    const kinds = { 'f000@S1': ['partly-invalid', Fi], 'f001@S1': ['invalid-image-differs', FiB], 'f002@S1': ['required-identity-differs', Fi], 'f003@S1': ['invalid-mixed', Fi], 'f004@S1': ['invalid-identity-differs', FiB] };
+    for (const [id, [kind, F]] of Object.entries(kinds)) { const inc = F.res.inconsistent ?? {}; check('inconsistent', `${kind} lands in inconsistent-control.json (the control freezes; the id is in no other list)`, F.res.ok && inc[id]?.kind === kind && !F.res.invalid[id] && !F.res.exclusions[id] && !F.res.identity[id] && inc[id].captures.length >= 2 && inc[id].captures.every((c) => 'valid' in c && 'sha256' in c && c.pass && c.attempt !== undefined), JSON.stringify({ problems: F.res.problems.slice(0, 3), got: inc[id] })); }
+    check('inconsistent', 'lists.json names inconsistent-control.json with its digest; review.html and the counts name the number', !!Fi.out && readJson(path.join(Fi.out, 'lists.json')).files['inconsistent-control.json'] === sha256(fs.readFileSync(path.join(Fi.out, 'inconsistent-control.json'))) && readJson(path.join(Fi.out, 'lists.json')).counts.notJudged === 3 && /3 not judged/.test(fs.readFileSync(path.join(Fi.out, 'review.html'), 'utf8')));
+    // the 5 % limit on the outcome: 5 ids not judged of 106 freeze, 6 do not
+    { const look = (n) => Object.fromEntries(fillers.slice(20, 20 + n).map((id) => [id, { identity: { fonts: ['Inter|400|normal'], probe: { look: 'other' } } }]));
+      const r5 = freezeTo(ctlRun({ p2: look(5) })).res, r6 = freezeTo(ctlRun({ p2: look(6) })).res;
+      check('inconsistent', 'the 5 % limit: 5 ids not judged of 106 (× 20 = 100) freeze', r5.ok && Object.keys(r5.inconsistent).length === 5, JSON.stringify(r5.problems.slice(0, 2)));
+      check('inconsistent', 'the 5 % limit: 6 ids not judged of 106 (× 20 = 120) refuse the freeze', !r6.ok && r6.problems.some((x) => /6 id\(s\) the control does not agree with itself on .* more than 5 %/.test(x)), JSON.stringify(r6.problems.slice(0, 2))); }
+    // the general list (orchestrator addition B): every per-id disagreement is an entry of its own kind
+    { const PB = problem('page-blocked', 'page-blocked', 'page blocked: x');
+      const Cg = ctlRun({ p1: { 'f030@S1': { img: undefined, problems: [PB] }, 'f031@S1': { img: base, problems: [BUSY()] } }, p2: { 'f030@S1': { img: base, problems: [PB] }, 'f031@S1': { img: img(32, 17, (x) => (x < 4 ? [0, 98, 255, 255] : [255, 255, 255, 255])), problems: [BUSY()] }, 'f032@S1': { img: img(32, 18, (x) => (x < 4 ? [0, 98, 255, 255] : [255, 255, 255, 255])) }, 'f033@S1': { requests: { failed: ['net::ERR_FAILED /a', 'net::ERR_FAILED /a'], external: [], fonts: [] } } },
+        att1: () => ({ 'f030@S1': { img: undefined, problems: [PB] }, 'f031@S1': { img: base, problems: [BUSY()] } }) });
+      const g = freezeTo(Cg).res; const want = { 'f030@S1': 'image-presence-differs', 'f031@S1': 'size-changes', 'f032@S1': 'size-changes', 'f033@S1': 'duplicate-members' };
+      for (const [id, kind] of Object.entries(want)) check('inconsistent', `${kind} (${id}) is an entry, not a refusal`, g.inconsistent?.[id]?.kind === kind && !g.problems.some((x) => x.startsWith(id)), JSON.stringify({ got: g.inconsistent?.[id], problems: g.problems.slice(0, 3) })); }
+    // refusals that stay
+    const Ct = ctlRun({ p2: { 'f000@S1': { img: undefined, problems: [TOOLX] } }, att2: () => ({ 'f000@S1': { img: undefined, problems: [TOOLX] } }) });
+    { const r = freezeLists(loadRun(Ct), loadBlanks(blanksFile)); check('inconsistent', 'a tool reason in some authoritative captures only is an entry of its own kind (partly-tool), counted apart', r.ok && r.inconsistent?.['f000@S1']?.kind === 'partly-tool', JSON.stringify(r.problems.slice(0, 2))); }
+    const Ctt = ctlRun({ p1: { 'f000@S1': { img: undefined, problems: [TOOLX] } }, p2: { 'f000@S1': { img: undefined, problems: [TOOLX] } }, att1: () => ({ 'f000@S1': { img: undefined, problems: [TOOLX] } }), att2: () => ({ 'f000@S1': { img: undefined, problems: [TOOLX] } }) });
+    { const r = freezeLists(loadRun(Ctt), loadBlanks(blanksFile)); check('inconsistent', 'still refused: an id invalid for a tool reason in every authoritative capture', !r.ok && r.problems.some((x) => /f000@S1: invalid for a tool reason in every control capture/.test(x)) && !(r.inconsistent ?? {})['f000@S1']); }
+    { const Cnr = ctlRun({ p2: { 'f000@S1': { img: dot(base, 1, 1) } }, noRemeasure: true }); const r = freezeLists(loadRun(Cnr), loadBlanks(blanksFile)); check('inconsistent', 'still refused: a flagged id that was not re-measured', !r.ok && r.problems.some((x) => /f000@S1: flagged by the screen but not re-measured/.test(x))); }
+    { const r = freezeLists(loadRun(Cinc), loadBlanks(noBlanks)); check('inconsistent', 'still refused: a single-colour capture outside the reviewed blank list', !r.ok && r.problems.some((x) => /blank@S1: single-colour/.test(x))); }
+    if (Fi.out) {
+      // candidate side
+      const kd = candRun(Cinc, Fi.out, { p: { 'f002@S1': { img: dot(base, 3, 3) }, 'f000@S1': { img: undefined, problems: [ERR()] } } });
+      const r1 = cmp(Cinc, Fi.out, [kd.dir]);
+      check('inconsistent', 'candidate: a difference on a listed id is not-judged, never flagged, passes and is counted', r1.ok && statusOf(r1, 'f002@S1') === 'not-judged' && statusOf(r1, 'f000@S1') === 'not-judged' && !kd.flagged.includes('f002@S1') && r1.notJudged === 3 && r1.counts['not-judged'] === 3 && /not judged/.test(reportHtml(r1)) && reportHtml(r1).includes('f002@S1'), failing(r1));
+      const kc = candRun(Cinc, Fi.out, { p: { 'f010@S1': { img: dot(base, 3, 3) } } });
+      const r2 = cmp(Cinc, Fi.out, [kc.dir]);
+      check('inconsistent', 'candidate: the same difference on a consistent id still fails', !r2.ok && statusOf(r2, 'f010@S1') === 'differs', failing(r2));
+      const km = candRun(Cinc, Fi.out, { only: ids.filter((id) => id !== 'f000@S1'), extra: { part: { name: 'p', filter: 'x', ids: ids.filter((id) => id !== 'f000@S1') } } });
+      const r3 = cmp(Cinc, Fi.out, [km.dir]);
+      check('inconsistent', 'candidate: a listed id missing from the candidate fails the inventory', !r3.ok && statusOf(r3, 'f000@S1') === 'missing-in-candidate', failing(r3));
+      parseArgs(['verify', '--run', kd.dir, '--list', listFile, '--against', Cinc]);
+      check('inconsistent', 'verify of that candidate derives the not-judged ids from the control and accepts its screen', (await muteAsync(() => verifyCmd())) === 0);
+      // the fourth file is part of the frozen set
+      const put = (f, j) => fs.writeFileSync(f, JSON.stringify(j));
+      const copyL = () => { const d = path.join(root, nm('lcopy')); fs.cpSync(Fi.out, d, { recursive: true }); return d; };
+      { const d = copyL(); fs.rmSync(path.join(d, 'inconsistent-control.json')); check('inconsistent', 'refused: lists whose inconsistent-control.json is missing', throwsLike(() => loadLists(d, loadRun(Cinc)), /no such file|ENOENT|inconsistent-control/)); }
+      { const d = copyL(); const l = readJson(path.join(d, 'lists.json')); delete l.files['inconsistent-control.json']; put(path.join(d, 'lists.json'), l); check('inconsistent', 'refused: lists.json that does not name inconsistent-control.json', throwsLike(() => loadLists(d, loadRun(Cinc)), /must name exactly/)); }
+      { const d = copyL(); const f = path.join(d, 'inconsistent-control.json'); const j = readJson(f); delete j.entries['f003@S1']; put(f, j); check('inconsistent', 'refused: an inconsistent-control.json changed after the freeze', throwsLike(() => loadLists(d, loadRun(Cinc)), /does not match lists.json/)); }
+      { const d = copyL(); const f = path.join(d, 'inconsistent-control.json'); const j = readJson(f); delete j.entries['f003@S1']; j.count = 2; put(f, j); const l = readJson(path.join(d, 'lists.json')); l.files['inconsistent-control.json'] = sha256(fs.readFileSync(f)); put(path.join(d, 'lists.json'), l);
+        check('inconsistent', 'refused: an inconsistent-control.json the control does not reproduce (digest updated too)', throwsLike(() => loadLists(d, loadRun(Cinc)), /inconsistent \(not judged\) are not what the control gives/)); }
+      // shrink check
+      const Cok = ctlRun(); const Fok = freezeTo(Cok);
+      { const r = freezeLists(loadRun(Cinc), loadBlanks(blanksFile), loadListsFile(Fok.out)); check('inconsistent', 'shrink check: an inconsistent id the previous lists did not have is a problem', !r.ok && A.every((id) => r.problems.some((x) => x.includes(`inconsistent ${id}@S1 is new`)))); }
+      { const r = freezeLists(loadRun(Cinc), loadBlanks(blanksFile), loadListsFile(Fi.out)); check('inconsistent', 'shrink check: the same inconsistent ids again pass', r.ok, JSON.stringify(r.problems.slice(0, 3))); }
+      const bz = { img: base, problems: [BUSY()] };
+      const Cnow = ctlRun({ p1: { 'f000@S1': bz }, p2: { 'f002@S1': { img: dot(base, 2, 2) }, 'f000@S1': bz }, att1: () => ({ 'f000@S1': bz }), att2: () => ({ 'f002@S1': { img: dot(base, 2, 2) }, 'f000@S1': bz }) });
+      { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fi.out)); check('inconsistent', 'shrink check: an id that was not judged may gain an exclusion or a frozen-invalid entry (judging it is narrower)', r.problems.every((x) => /ns@S1/.test(x)) && !!r.exclusions['f002@S1'] && !!r.invalid['f000@S1'], JSON.stringify(r.problems.slice(0, 3))); }
+      { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fok.out)); check('inconsistent', 'shrink check: the same new entries on an id that was judged are still new', !r.ok && r.problems.some((x) => /exclusion f002@S1 is new/.test(x))); }
+     } else check('inconsistent', 'the candidate, lists-file and shrink cases ran (they need that control to freeze)', false, JSON.stringify(Fi.res.problems.slice(0, 3))); }
   // ── own host and port under another scheme (rc-webapp trial: https://127.0.0.1:6021 → :6022 on identical builds) ──
   { const has = typeof ownRelative === 'function' && typeof externalKey === 'function';
     const ctlO = 'http://127.0.0.1:6021', candO = 'http://127.0.0.1:6022';

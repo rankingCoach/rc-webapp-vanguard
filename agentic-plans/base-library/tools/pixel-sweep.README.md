@@ -104,19 +104,19 @@ The tool re-derives everything it can from the evidence and refuses what does no
   any identity key (identity, requests, page errors, uniformity), validity, or any invalid capture (frozen invalid ones
   included) (F6). A capture invalid in both passes with the same class and signature is flagged `invalid`; when the
 class contains `tool` the reason is `invalid:tool` instead (a tool failure is never confirmed away, see Confirmation).
-**A control pair is void when its disagreeing flags × 20 > the list's total** (every flag except the ones whose only
-reason is `invalid`; `screen.json` records them as `ruleCount`, and the `invalid`-only ids as `confirm`) (the sweep's inventory, for a whole
-  run and for a part alike), no override: two passes of one build that disagree that often are not a measurement;
-  merge also checks the sum of the parts' flags against that total; a void screen is never read by merge or freeze
-  (F6). (A one-capture isolated part whose capture is flagged is therefore not void; a part that flags 1,366 of 2,975
-  against a list of 14,875 is.)
+**No screen is void by count.** `screen.json` records the disagreeing flags (every flag except the ones whose only
+reason is `invalid`) as `ruleCount`, the `invalid`-only ids as `confirm`, and `broad` when `ruleCount` × 20 > the
+list's total; merge prints the sum of its parts. These are information: every disagreeing flag is re-measured with
+one worker, and the 5 % limit applies to the outcome instead (the freeze refuses when the ids it cannot judge are more
+than 5 % of the list; see Lists). Measured on rankingCoach's control C0 (2026-12-17): 662 disagreeing flags in 7,680
+four-worker captures; of 335 ids re-measured, 190 were equal and valid with one worker.
 - **A candidate screen is never void by count** (point D): its flags are differences from the control, and a broad
   difference is the answer, not a broken measurement. `screen.json` records `workers`, `broad` (disagreeing flags × 20
   > the list's total; information only, no verdict reads it) and `remeasured` (true when anything is flagged). Every
   flagged id is re-measured, whatever the count and the workers. `compare` always writes one row per capture, also when
   a candidate's screen record is refused (then every row of that part is its screen capture, marked `unconfirmed`, and
   the verdict is FAIL). The count protects nothing on the candidate side (every flag is re-measured and every
-  difference fails), so the 5 % rule applies to a control pair only, per part and over the merged run.
+  difference fails).
 - **Confirmation (point C)**: a flag whose only reason is `invalid` (invalid the same way twice: control pass 1 and
   pass 2, or candidate screen and the control's frozen entry) is *confirmed*, not re-measured three times per pass:
   - when the screen ran with one worker (both passes for a control), the screen itself is the confirmation: no attempt;
@@ -300,29 +300,42 @@ lists), and the sha256 of each file):
   one-worker captures when it flagged the id (a screen-only outlier is never frozen, 2c.16).
 - `exclusions.json`: per capture the **exact** mask (run-length rows) of every pixel that differed between the
   authoritative captures of an unstable id; no tile, no margin (a pixel next to the mask fails, deliberately); `area`
-  per capture and in total. A size change cannot be frozen. **Identity exemptions** (2c.3): per capture the exempted
-  keys that varied, and the whole **tuples** of their values observed together in one control capture; a candidate
-  passes only with a tuple observed on the control (no subset, no new combination; a duplicate member refuses the
-  freeze). Only `/identity/fonts`, `/requests/fonts`, `/requests/failed`, `/requests/external` can be exempted;
+  per capture and in total. A size change cannot be frozen (the id is not judged). **Identity exemptions** (2c.3): per
+  capture the exempted keys that varied, and the whole **tuples** of their values observed together in one control
+  capture; a candidate passes only with a tuple observed on the control (no subset, no new combination; a duplicate
+  member makes the id not judged). Only `/identity/fonts`, `/requests/fonts`, `/requests/failed`, `/requests/external` can be exempted;
   story, setup, look, scheme, emptiness, pins or any probe identity never.
 - `invalid-control.json`: per capture the class, the full signature (duplicates kept), the **whole compared identity**
   (identity, requests, page errors, uniformity) and the **image** (sha256 and size) whenever the class has one —
   `never-settles` included, with the exact mask of the pixels that moved between the control captures; `page-blocked`
   has none and must have none. A candidate must reproduce all of them (a missing image where the control had one, an
-  image where it had none, another identity, another signature: each fails). Invalid in some control captures only,
-  with different signatures, identities or (except the moving pixels of never-settles) images, or for a `tool`
-  reason: the freeze fails.
+  image where it had none, another identity, another signature: each fails). Invalid for a `tool` reason in every
+  authoritative capture: the freeze fails (a harness defect: fix it, never freeze).
+- `inconsistent-control.json`: the ids whose authoritative control captures disagree in a way no list above can
+  describe. They are **recorded, never judged**: per id the story, setup, `kind`, the problem text and, per
+  authoritative capture, pass, attempt, `valid`, class and sha256. The kinds: `partly-invalid` (invalid in some control
+  captures only), `invalid-mixed` (different classes or signatures), `invalid-identity-differs`,
+  `invalid-image-differs` (except the moving pixels of never-settles), `required-identity-differs` (a required
+  identity key, one that can never be exempted, varies), `size-changes`, `image-presence-differs` (an imageless class
+  with an image in some captures, or the reverse), `duplicate-members` (in a varying exempted key) and `partly-tool`
+  (invalid for a `tool` reason in some authoritative captures only; counted apart from the pages that are themselves
+  inconsistent). The freeze still fails, and only, for: a `tool` reason in every authoritative capture, a flagged id
+  not re-measured, an unreviewed single-colour capture, **more than 5 % of the list not judged** (entries × 20 > the
+  list's total; the tool never silently judges less than 95 % of a list), and everything run-level.
 - `blank-control.json`: the reviewed blank list given to the freeze.
 
-The freeze needs a control run with two distinct complete passes covering the whole list, a build receipt, a non-void
-screen and all flagged ids re-measured, and **exactly one of** `--first-approval` or `--previous-lists <dir>` (the last
+The freeze needs a control run with two distinct complete passes covering the whole list, a build receipt, a screen
+record and all flagged ids re-measured, and **exactly one of** `--first-approval` or `--previous-lists <dir>` (the last
 approved lists). With previous lists it fails on any added exclusion, a mask of another image size, any new mask
 pixel (compared in image coordinates), an added identity key or tuple, an added or changed frozen invalid (class,
-signature, identity or image) or an added or changed reviewed blank ("the lists may only shrink").
+signature, identity or image), an added inconsistent (not judged) id, or an added or changed reviewed blank ("the lists
+may only shrink"). An id that the previous lists did not judge may gain an exclusion, identity exemption or frozen
+invalid entry: judging it at all is narrower than not judging it.
 
-Every reader of lists (`compare`, `capture --role candidate`) requires **exactly** the three named files in
+Every reader of lists (`compare`, `capture --role candidate`) requires **exactly** the four named files in
 `lists.json`, each matching its digest, the binding equal to the control run as it is now (every attempt digest), and
-**regenerates the lists from the control's verified attempts**: exclusions, identity exemptions and frozen invalid must
+**regenerates the lists from the control's verified attempts**: exclusions, identity exemptions, frozen invalid and the
+inconsistent ids must
 equal what the control gives now, or the lists are refused (2c.4, 2c.16). `compare --expect-lists <sha256>` pins the
 approved `lists.json`.
 
@@ -343,6 +356,12 @@ the masked area per capture and in total, the identity exemptions used, per side
 classified and ignored requests, and the load-sensitive counts. `report.json` also has `frozenInvalidNotCompared`
 (rows passed as `invalid-frozen`), `confirmation` (per candidate part: `byScreen`, `byOneAttempt`, `escalated`,
 `full`) and `screenToolFailures: { candidate, control }`; the console prints all three.
+
+**Not judged.** An id of `inconsistent-control.json` is still captured on the candidate (a missing or extra id fails
+the inventory as always), is never flagged and never re-measured, and its row has the status `not-judged` with the
+frozen reason in its notes. Such rows pass; `report.json` counts them (`notJudged`, and `not-judged` in `counts`), the
+console prints the number, and `report.html` lists every one. `verify` of a candidate derives these ids from the
+control given with `--against`.
 
 ## Outputs (F19, F24)
 
@@ -427,8 +446,7 @@ $PS compare --control <control>/run --lists <control>/lists --expect-lists <appr
    --candidate <candidate>/parts/<p1> --candidate … --out <candidate>/compare
 ```
 
-Each control part's screen obeys the 5 % rule over its disagreeing flags (against the list's total), and merge checks
-the sum; candidate parts are never void by count. Merge refuses parts whose screens differ in being one-worker or
+No screen is void by count (control or candidate); the 5 % limit is on the ids the freeze cannot judge. Merge refuses parts whose screens differ in being one-worker or
 parallel (the confirmation plan depends on it). The candidate uses the control's capture list file: a candidate
 build with other stories is an inventory difference, which needs a new control.
 
@@ -436,7 +454,7 @@ build with other stories is an inventory difference, which needs a new control.
 
 ```
 <run>/run.json                      manifest: schema "pixel-sweep/2", role, tool/probe/list sha256, part, profile, build
-<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), ruleCount, confirm, void; candidate: workers, broad, remeasured
+<run>/screen.json                   flagged ids, total (selection), ruleTotal (list), ruleCount, confirm, broad, void (always false); candidate: workers, remeasured
 <run>/pass-<n>/attempt-<k>/attempt.json   runDigest (sha256 of run.json), pass, attempt, workers, ids, buildBefore/After, receiptDigest, records
 <run>/teardown-failed.json          present only when the probe teardown failed: the run is never read
 <run>/pass-<n>/attempt-<k>/png/*.png      the images (record.file is relative to <run>)
