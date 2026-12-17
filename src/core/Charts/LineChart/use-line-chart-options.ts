@@ -71,6 +71,7 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
       labels: labels ?? [],
       chart: {
         id: 'rcLineChart',
+        fontFamily: 'var(--theme-typeface)',
         toolbar: {
           show: false,
         },
@@ -123,7 +124,6 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
         horizontalAlign: deviceService.isMobile() ? 'left' : 'right',
         floating: false,
         fontSize: '12px',
-        fontFamily: 'Roboto',
         fontWeight: 400,
         formatter: (seriesName, opts) => {
           if (customLegendItems) {
@@ -211,6 +211,8 @@ export const useLineChartOptions = (opts: LineChartBaseProps) => {
         width: 2,
       },
       ...options,
+      // A consumer `chart` replaces the whole default `chart` (shallow spread): keep the theme font unless it sets its own
+      ...(options?.chart ? { chart: { fontFamily: 'var(--theme-typeface)', ...options.chart } } : {}),
     };
   };
   const [lineChartOptions, setLineChartOptions] = useState<ApexOptions>(getApexChartOptions(series));

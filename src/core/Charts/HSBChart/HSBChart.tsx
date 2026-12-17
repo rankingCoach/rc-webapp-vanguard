@@ -140,6 +140,7 @@ export const HSBChart = (props: HSBChartProps) => {
    */
   const options: ApexOptions = {
     chart: {
+      fontFamily: 'var(--theme-typeface)',
       stacked: isStacked,
       stackType: '100%',
       toolbar: {
@@ -184,7 +185,6 @@ export const HSBChart = (props: HSBChartProps) => {
         show: true,
         style: {
           fontSize: '12px',
-          fontFamily: 'Roboto',
           fontWeight: 400,
         },
       },
@@ -194,7 +194,6 @@ export const HSBChart = (props: HSBChartProps) => {
       showForSingleSeries: true,
       position: 'bottom',
       fontSize: '12px',
-      fontFamily: 'Roboto',
       fontWeight: 400,
       markers: {
         width: 15,
