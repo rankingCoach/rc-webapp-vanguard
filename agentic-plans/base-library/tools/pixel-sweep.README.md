@@ -210,6 +210,14 @@ at `2026-01-15T12:00:00.000Z` and flowing (callable `Date()`, integral `Date.now
 `--capture-timeout 90000`, settle 20 shots 100 ms apart. Options that change it need `--profile diagnostic`, and a
 diagnostic run is never a gate run. Both sides must carry the identical profile.
 
+**External origins in a record.** `requests.external` lists the origins other than the served one that the page asked
+for. A request to the side's own host and port under another scheme (an `http://` page asking `https://` on its own
+host, as a service-worker story can) is recorded as `https://<own>` (one marker per scheme), and the same marker stands
+for `scheme://host:port` in `requests.failed`, `requestsClassified`, `requestsIgnored`, `swallowed` and page error
+signatures. Each side is served on its own port, so the port stays out of the compared identity; that the page asked
+its own host under another scheme stays in it. Same-origin requests are recorded by path and query; every other origin
+as it is. What is blocked or approved does not change.
+
 ## A capture is valid only if
 
 Problems are **typed**: `{ class, code, text, sig?, signature }`. Classes: `story-error`, `not-ready`, `busy`,
@@ -530,6 +538,7 @@ Runs, parts and lists made with 0a14cf55 are refused (the tool sha256 is in ever
 | `verify` | candidate flags read from `screen.json` | candidate needs `--against <control run>`; flags derived |
 | `merge` | — | refuses parts with one-worker and parallel screens mixed |
 | `requests.fonts` key | pathname | pathname + query |
+| own host and port under another scheme | `https://127.0.0.1:6021` (the side's port) in `requests.external` and in request strings | `https://<own>` (since the fix for rc-webapp's two-port trial) |
 
 ## Self-test
 

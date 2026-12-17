@@ -652,6 +652,19 @@ export async function workerProblems(side, urls, fetchBytes = async (u) => Buffe
   return out;
 }
 
+/** A request to the side's own host and port under another scheme (an http:// page asking https:// on its own host,
+ * answered by its service worker) is recorded with a fixed marker for `scheme://host:port`: each side is served on its
+ * own port, so the port never enters the compared identity; that the page asked it does. */
+export const OWN = '<own>';
+const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A URL or text as recorded: the served origin removed (as before), the own host and port under another scheme marked. */
+export function ownRelative(u, origin) {
+  const o = new URL(origin); const re = new RegExp(`\\b([a-z][a-z0-9+.-]*):\\/\\/${escRe(o.host)}(?![\\w.:-])`, 'gi');
+  return String(u).replace(origin, '').replace(re, (m, sc) => (`${sc.toLowerCase()}:` === o.protocol ? m : `${sc.toLowerCase()}://${OWN}`));
+}
+/** The key of a request's origin in `requests.external` (`h` a URL of another origin than the served one). */
+export const externalKey = (h, origin) => (h.host === new URL(origin).host ? `${h.protocol}//${OWN}` : h.origin);
+
 /** Fonts are evidence by path and query (a /font?w=400 and a /font?w=700 are two fonts; review narrow-a 22). */
 export const fontKey = (u) => { const x = new URL(u); return x.pathname + x.search; };
 
@@ -681,12 +694,12 @@ async function captureInner(browser, c, side, att, guard) {
     live(); if (probe.context) await probe.context({ context, capture: c, state, options: probeOptions });
     live(); const page = await context.newPage(); guard.page = page;
     const pageErrors = [];
-    page.on('pageerror', (e) => pageErrors.push(pageErrorSignature(e.message)));
+    page.on('pageerror', (e) => pageErrors.push(ownRelative(pageErrorSignature(e.message), origin)));
     const netEvent = () => { lastNetEvent = Date.now(); };
     page.on('request', (r) => {
       netEvent(); const u = r.url(); if (/^(data|blob):/.test(u)) return;
-      try { const h = new URL(u); if (h.origin !== origin) reqs.external.add(h.origin); } catch { /* ignore */ }
-      if (ignored(u)) { reqs.ignored.push(`${r.method()} ${u.replace(origin, '')}`); reqs.openIgnored.set(r, { url: u, method: r.method(), step, ignored: true }); return; }
+      try { const h = new URL(u); if (h.origin !== origin) reqs.external.add(externalKey(h, origin)); } catch { /* ignore */ }
+      if (ignored(u)) { reqs.ignored.push(`${r.method()} ${ownRelative(u, origin)}`); reqs.openIgnored.set(r, { url: u, method: r.method(), step, ignored: true }); return; }
       started++; const rq = { url: u, method: r.method(), step, t0: Date.now(), t1: null }; reqs.all.push(rq); reqs.inflight.set(r, rq);
     });
     page.on('requestfinished', (r) => {
@@ -706,7 +719,7 @@ async function captureInner(browser, c, side, att, guard) {
             const pn = new URL(info.url).pathname; const cls = servedClass(side.treeMap, pn, sha256(body), resp.fromServiceWorker());
             if (cls === 'tree') reqs.servedTree++; else if (cls === 'worker') { reqs.servedWorker++; reqs.worker.add(`${info.method} ${pn}`); } else reqs.notTree.push(pn);
           }
-        } catch (e) { swallowed.push(`response read ${info.url.replace(origin, '')}: ${e.message}`); }
+        } catch (e) { swallowed.push(ownRelative(`response read ${info.url}: ${e.message}`, origin)); }
       })());
     });
     page.on('requestfailed', (r) => {
@@ -716,9 +729,9 @@ async function captureInner(browser, c, side, att, guard) {
       if (info.ignored) return;
       track((async () => {
         const res = await classifyFailure(probe, () => ({ url: info.url, method: r.method(), headers: r.headers(), failure, resourceType: r.resourceType(), isNavigationRequest: r.isNavigationRequest() }));
-        if (res.error) swallowed.push(res.error);
-        if (res.label) reqs.classified.push(`${res.label} ${failure} ${info.url.replace(origin, '')}`);
-        else reqs.failed.push(`${failure} ${info.url.replace(origin, '')}`);
+        if (res.error) swallowed.push(ownRelative(res.error, origin));
+        if (res.label) reqs.classified.push(`${res.label} ${failure} ${ownRelative(info.url, origin)}`);
+        else reqs.failed.push(`${failure} ${ownRelative(info.url, origin)}`);
       })());
     });
     live(); if (probe.page) await probe.page({ page, capture: c, state, options: probeOptions });
@@ -2387,6 +2400,20 @@ async function selftest() {
     const kcv = candRun(Cc, Lc, { p: invP, attK: () => ({ ...invP, [invIds[0]]: { img: base } }), attC: () => invP }); const rcv = cmp(Cc, Lc, [kcv.dir]);
     check('C', 'candidate: a confirmation that comes back valid escalates (both sides, three attempts) and fails as frozen-invalid-now-valid', !rcv.ok && statusOf(rcv, invIds[0]) === 'frozen-invalid-now-valid' && loadRun(path.join(kcv.dir, 'control-remeasure')).selected.includes(invIds[0]) && [1, 2, 3].every((k) => readJson(path.join(kcv.dir, 'pass-1', `attempt-${k}`, 'attempt.json')).ids.includes(invIds[0])), failing(rcv)); }
   check('narrow-a.22', 'fonts are keyed by path and query: /font?w=400 and /font?w=700 keep both hashes', fontKey('http://x/font?w=400') !== fontKey('http://x/font?w=700') && fontKey('http://x:1/a.woff2') === '/a.woff2');
+  // ── own host and port under another scheme (rc-webapp trial: https://127.0.0.1:6021 → :6022 on identical builds) ──
+  { const has = typeof ownRelative === 'function' && typeof externalKey === 'function';
+    const ctlO = 'http://127.0.0.1:6021', candO = 'http://127.0.0.1:6022';
+    check('own-origin', 'requests.external: https:// on the side\'s own host and port is one marker on both sides, whatever the port', has && externalKey(new URL('https://127.0.0.1:6021/'), ctlO) === 'https://<own>' && externalKey(new URL('https://127.0.0.1:6022/'), candO) === 'https://<own>');
+    check('own-origin', 'failed, classified, ignored and swallowed strings: the own host and port under another scheme are marked, equal on both sides', has && ownRelative('https://127.0.0.1:6021/app/api/x?a=1', ctlO) === 'https://<own>/app/api/x?a=1' && ownRelative('https://127.0.0.1:6022/app/api/x?a=1', candO) === ownRelative('https://127.0.0.1:6021/app/api/x?a=1', ctlO) && ownRelative('wss://127.0.0.1:6021/s', ctlO) === 'wss://<own>/s');
+    check('own-origin', 'page error signatures: a non-http URL on the own host and port is marked (http(s) URLs were already reduced to their path)', has && ownRelative(normaliseText('WebSocket wss://127.0.0.1:6022/s failed'), candO) === ownRelative(normaliseText('WebSocket wss://127.0.0.1:6021/s failed'), ctlO));
+    check('own-origin', 'unchanged: same-origin URLs keep path and query, other hosts and other ports keep their origin', has && ownRelative('http://127.0.0.1:6021/a?b=1', ctlO) === '/a?b=1' && externalKey(new URL('https://127.0.0.1:6022/'), ctlO) === 'https://127.0.0.1:6022' && externalKey(new URL('https://cdn.example.com/'), ctlO) === 'https://cdn.example.com' && ownRelative('https://127.0.0.1:60210/x', ctlO) === 'https://127.0.0.1:60210/x');
+    const xrec = (ext) => ({ img: base, requests: { failed: [], external: ext, fonts: [] } }); const xIds = ['a@S1', 'b@S1'];
+    const Cx = ctlRun({ p1: Object.fromEntries(xIds.map((id) => [id, xrec(['https://<own>'])])), p2: Object.fromEntries(xIds.map((id) => [id, xrec(['https://<own>'])])) }); const Fx = freezeTo(Cx);
+    const rx = cmp(Cx, Fx.out, [candRun(Cx, Fx.out, { p: Object.fromEntries(xIds.map((id) => [id, xrec(['https://<own>'])])) }).dir]);
+    check('own-origin', 'the marker on both sides compares equal (same-bytes)', rx.ok && statusOf(rx, 'a@S1') === 'same-bytes', failing(rx));
+    const gone = { 'a@S1': xrec([]), 'b@S1': xrec(['https://<own>']) };
+    const rg = cmp(Cx, Fx.out, [candRun(Cx, Fx.out, { p: gone, attK: () => gone, attC: () => Object.fromEntries(xIds.map((id) => [id, xrec(['https://<own>'])])) }).dir]);
+    check('own-origin', 'the fact stays identity: a page that stops asking its own host under https fails', !rg.ok && statusOf(rg, 'a@S1') !== 'same-bytes', failing(rg)); }
   // ── point SW: responses made by a service worker (MSW stories under --base-url) ──
   { const tm = { 'index.html': sha256('i'), 'mockServiceWorker.js': sha256('sw'), 'app/x.json': sha256('x') };
     const fakeResp = (fromSW, headers = {}) => ({ fromServiceWorker: () => fromSW, headers: () => headers, allHeaders: async () => headers });
