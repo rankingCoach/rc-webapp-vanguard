@@ -18,7 +18,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (first block written 2026-12-17, 01:52; on mains power again since 01:02)
+## Where the work stands (first block written 2026-12-17, 02:00; on mains power again since 01:02)
 
 **Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
 
@@ -40,19 +40,33 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
      owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
      not there yet.
 
-**State at 01:52 on 2026-12-17: every lane is idle, everything verified is committed, the working trees of Vanguard
-and rc-webapp hold no lane file, the repaired lock script is the live one (swapped at 01:47, step 2 below), the lock
-is free and its queue empty.** The laptop ran down to 3 % and is on mains power again since 01:02 (power log; 57 %
-at 01:48). **M0 is not done and no M0 gate result counts yet.** What is left before the rc-webapp sides can run, in
-order:
+**State at 02:00 on 2026-12-17: everything verified is committed and the working trees of Vanguard and rc-webapp
+hold no lane file; the repaired lock script is the live one (swapped at 01:47, step 2 below); the probe repair of
+step 1 is committed (rc-webapp `5c07895fc91`). Running: lane F7 (the rest of step 1), narrow check B2 (Codex, step
+3), and a read-only lane that lists the work items of plans 03 to 06 for the classing before M1.** The laptop ran
+down to 3 % and is on mains power again since 01:02 (power log; 57 % at 01:48). **M0 is not done and no M0 gate
+result counts yet.** What is left before the rc-webapp sides can run, in order:
 
-1. **On mains power, lane F7** (its thread, or a new lane with `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`):
-   parts p02 to p04 and the isolated story of the whole-list diagnostic pass (`measure-full.sh`, about 34 minutes a
-   part, now on a copy of the committed tool `228e9234`); the busy table generated from the whole list
-   (`gen-table-v3.mjs`); the probe repair for `adodashboardpage--hub-scroll` (a design-language attribute set by the
-   story is identity, not a `tool` problem: as it is, this one story refuses the control freeze); the trial of a
-   candidate part through `compare` (`v3/trial/run-trial.sh`); one real 4-worker control part, to replace the cost
-   estimate with a measurement.
+*(The times "01:52" that this block carried in commit `bcfa9bde` were not read from the clock: that commit was made
+at 01:49. Times here come from `date` again.)*
+
+1. **On mains power, lane F7** (its thread, or a new lane with `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`).
+   **Done: the probe repair for `adodashboardpage--hub-scroll`** (rc-webapp `5c07895fc91`, plan row `c692bd082f7`).
+   The probe logs every write of the two design-language attributes on `<body>` with its call stack; when the last
+   write left the state the page shows and the story's own CSF module is on that stack, the state is identity
+   (`designLanguageWrittenByStory`, compared across sides) and, with the design language written on, the Strato
+   token rule of the design language applies; the setup's own code, an unseen write or no write stays `tool`.
+   Reproduced on the p01 record (2 captures, 5 problems: the "other four captures" of the earlier note were
+   problems of the same two captures). Run by the orchestrator through the lock: `pixel-probe-dom-selftest.mjs` 38
+   of 38 on the repaired probe, 35 of 38 with `PIXEL_PROBE` on the probe before (the two story-wrote cases and
+   "the setup writes last"). The lane's check on the kept R0 build (4 pages): `hub-scroll` S1 and S3 valid, the
+   writes carry `_AdoDashboardPage.stories-k9wYUGVA.js`. Known limit: a story that writes the attributes from a
+   shared component stays `tool` (a refusal, never a hidden difference). **Running since about 01:58, in this
+   order:** the trial of a candidate part through `compare` (`v3/trial/run-trial.sh`, never run before); parts p02
+   to p04 and the isolated story of the whole-list diagnostic pass (`measure-full.sh`, about 34 minutes a part, on a
+   copy of the committed tool `228e9234`, now with the repaired probe); the busy table generated from the whole
+   list (`gen-table-v3.mjs`; only `busy-at-rest.data.mjs` may change among the committed scripts while B2 reads
+   them); one real 4-worker control part, to replace the cost estimate with a measurement.
 2. **The lock swap: done at 01:47 on 2026-12-17**, by lane L2's 13 steps, on a drained machine and before any
    side (`side.sh` hashes the lock script). Before it: no old lock, old queue empty, no `.heavy-q`, no wrapper, no
    process with a run's ticket in its environment; the self-test on the new file `28 cases, 28 passed, 0 failed`
@@ -66,10 +80,15 @@ order:
    condition could not come true: the trial never got its turn (its last log line is a wait at 23:57 and the heavy
    log has no line for it), and the waiter's own command line matched its `pgrep -f run-trial.sh`. Stopped by the
    orchestrator at 01:44 with TERM; nothing ran from it (the heavy log has one whole-list line, p01, 23:24 to 23:57).
-3. **Narrow check B2 (Codex)**, after F7's probe repair so that it reads final files: `side.sh` and
-   `compare-sides.mjs` with the pixel step (rc-webapp `c3e0c2cccf5`, `20d8ecfbe72`, self-test `ea057167259`), the
-   capture side (`18511fa3305`, `a198e96dd0e`, `77876a79cb1`, and the earlier `e0bd1b4e376`, `03190b98cc2`,
-   `76a356f322e`, `baad21acc93`, `e7e30fec8c1`). Narrow, by the rule below; it is the last one.
+3. **Narrow check B2 (Codex), started at 01:58 on 2026-12-17, read-only; report in
+   `~/Projects/vanguard-packs/reviews/m0-narrow-b2-codex.md`.** Scope: `side.sh` and `compare-sides.mjs` with the
+   pixel step (rc-webapp `c3e0c2cccf5`, `20d8ecfbe72`, self-test `ea057167259`), the capture side (`18511fa3305`,
+   `a198e96dd0e`, `77876a79cb1`, the earlier `e0bd1b4e376`, `03190b98cc2`, `76a356f322e`, `baad21acc93`,
+   `e7e30fec8c1`, and the probe repair `5c07895fc91`). Points: part 2c findings 7, 8, 18, 19, 20, 21, 28, 29 and the
+   side-script parts of 26 and 34; part 2a findings 4, 5, 10, 11, 20, 21 (capture list), 22, and 2c.23 and 2c.24 on
+   the rc-webapp probe; for the pixel step, which no review had seen, six questions about a wrong verdict, a
+   mixed or lost side, a wrong server and a false red. Narrow, by the rule below; it is the last one. Its answer is
+   triaged by the same rule: repair only what gives a wrong verdict or loses work or evidence in a real run.
 4. **Sides R0, C0, K0** through `side.sh` with nothing else editing rc-webapp, then `compare-sides.mjs --mode m0`.
    Options a caller must give are in lane E4's row below. **The pixel step needs an owner decision first if its
    measured cost stays near the estimate** (`pixeli-rc-webapp-cost` in the list kept for the inbox).
@@ -78,12 +97,19 @@ order:
    M0 evidence; before M1 the list of work items of plans 03 to 06 by class, to the owner.
 
 §4.6 and the BL-G7 row of §8 of the rc-webapp plan follow the wired pixel step (rc-webapp `8ffaa9e7b5f`); its
-worklog is current (`01163f229b8`). **Lane F7's probe repair of step 1, started at 00:20, did not run:** the task
-failed at once on the lanes' five-hour usage limit (reset at 01:40) and changed no file (rc-webapp `git status`
-clean at 01:40, apart from the two generated skills `.gitignore` files). It is sent again after this commit,
-together with the rest of step 1 now that the machine is on mains power; while it runs, `pixel-probe.mjs` and
-`pixel-probe-dom-selftest.mjs` in the rc-webapp working tree are uncommitted until verified (its note is
-`tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`): if the machine stopped, read the note, do not discard them.
+worklog is current (`a639a2be462`). Lane F7's probe repair, first started at 00:20, failed at once on the lanes'
+five-hour usage limit (reset at 01:40) and changed no file; sent again at about 01:50, it reported at 01:56 and is
+committed (step 1). While lane F7 works, `busy-at-rest.data.mjs` in the rc-webapp working tree may be regenerated
+and is uncommitted until verified (its note is `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`): if the machine
+stopped, read the note, do not discard the file. **The lanes share a usage limit of five hours**: a lane that is cut
+off answers with one line ("You've hit your 5-hour limit") and leaves its work unreported, so its note and the
+heavy log are where to look.
+
+**For the classing before M1 (owner direction, point 4):** a read-only lane writes the inventory of every work item
+of plans 03 to 06 (what it touches in Vanguard's source, whether it can change what rankingCoach receives today,
+which gate proves it, who needs it per the plans, which sign-off covers it) to
+`~/Projects/vanguard-packs/m1-classing/work-items-inventory.md`. The orchestrator classes from it and shows the
+list to the owner before any change to Vanguard's source.
 
 *Narrow check A (Codex, read-only, back at 23:08; Reviews, first entry): "ready for gate runs: no".* It checked
 exactly the points of parts 2c and 2d-a for the test gate, the perf harness, the lock, the pixel tool and the
