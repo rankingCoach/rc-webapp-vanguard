@@ -20,7 +20,35 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 10:30 on 2026-12-17 (newest; the block of 07:12 below it is the state it continues).** Side C0's
+**State at 12:31 on 2026-12-17 (newest).** The captures of side C0 run again since 10:33 (mains power; 26 of 49
+parts complete at 12:18, 11.7 minutes a part since the restart). **This run cannot become the control: the tool's
+freeze would refuse it.** It goes on as the measurement of the whole list; M0 is not done and no gate result counts.
+
+*Measured at 12:27, read-only, with the tool's own `freezeLists` on each of the 26 complete parts (6,240 captures;
+`~/Projects/vanguard-packs/orchestrator/noise/freeze-preview.mjs` and `.json`).* Besides the three single-colour
+captures of one story (for a person's blank list), **121 captures in 54 stories would each make the freeze refuse the
+whole control**: 33 valid in some control captures and invalid in others, 31 invalid with an image that differs
+between captures, 22 with `/requests/worker` differing between captures, 18 invalid with different classes or
+signatures, 14 invalid with a differing identity. No tool reason, no size change. They are rankingCoach stories that
+do not render the same way twice (ads parity pages, conversation widgets, charts, the shader background). What the
+freeze can describe it does: 63 exclusions (8,894,501 masked pixels), 10 identity exemptions, 559 frozen invalid,
+216 load-sensitive.
+
+*The plan was wrong here* (the tool's README and the rc-webapp plan §4.6 let one such capture stop the freeze, and
+no remedy is written): on this story set a control of 11,526 captures does not agree with itself everywhere, so it
+would never be frozen. *Correction under way (lane D2, started shortly before 12:31; the plan text changes with the tool, in its own
+commit):* such a capture becomes an entry of a fourth frozen list, is captured and counted but not judged, and the
+report names the number; tool reasons, size changes and unreviewed blanks still stop the freeze. About 1.9 % of the
+captures so far. The owner is told, and his sign-off of M0 covers the list; the comparison stays exact.
+
+*Order from here.* (1) The measurement run ends (about 16:45) and `freeze-preview` is run over all 49 parts, so every
+kind of refusal on the whole list is known before the next long run. (2) The repaired tool is verified (self-test old
+against new; the kept parts loaded by the old tool and judged by the new freeze) and committed. (3) A trial of two
+identical builds on a few hundred captures must end without a judged difference. (4) Only then the control is
+captured again (the tool change voids every capture; the rc-webapp plan and worklog are corrected first, since a
+commit there voids the side as well).
+
+**State at 10:30 on 2026-12-17 (history).** Side C0's
 captures were stopped by the orchestrator at 10:24: the laptop has been on battery since 08:37 and was at 17 %
 (11 % at 10:29). Parts p01 to p17 of 48 are complete and kept (4,080 captures, 186.1 minutes, 10.9 minutes a part
 on average); part p18 was stopped (exit 143) and is captured again on resume; 31 parts and the isolated one are
