@@ -20,7 +20,41 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 07:12 on 2026-12-17 (newest; the blocks below it are the history of the night).** Everything verified is
+**State at 10:30 on 2026-12-17 (newest; the block of 07:12 below it is the state it continues).** Side C0's
+captures were stopped by the orchestrator at 10:24: the laptop has been on battery since 08:37 and was at 17 %
+(11 % at 10:29). Parts p01 to p17 of 48 are complete and kept (4,080 captures, 186.1 minutes, 10.9 minutes a part
+on average); part p18 was stopped (exit 143) and is captured again on resume; 31 parts and the isolated one are
+left, about 5.6 hours. Nothing of the program runs, the lock queue is empty. **M0 is not done and no M0 gate result
+counts.** Nothing is committed in rc-webapp since `c603f6b6a07` (a commit there would void the side).
+
+*To resume, on mains power and with PhpStorm not running:* `nohup ~/Projects/vanguard-packs/orchestrator/c0-captures.sh
+> ~/Projects/vanguard-packs/orchestrator/c0-captures.log 2>&1 < /dev/null &` (the same `side.sh` command line with
+`--steps captures,captures-merge`; complete parts are kept). Not if the owner answers A to either open question
+(noise rule; one setup): then the harness changes first and the control is captured again from the start.
+
+*What the 17 complete control parts say about rendering noise (counted by the orchestrator from the kept records;
+scripts and outputs in `~/Projects/vanguard-packs/orchestrator/noise/`; the control's own data, not a gate result).*
+
+- Valid captures: 3,803 of 4,080 in pass 1, 3,782 in pass 2.
+- The two passes with four workers: 235 captures differ in bytes (5.8 %), 160 of them valid in both passes (3.9 %),
+  in 110 stories. Of the 160: median 41 pixels and 4 levels; 61 within 25 pixels and 10 levels, 88 within 100 pixels
+  and 16 levels, 120 within 1,000 pixels, 40 above 1,000 pixels (largest 1,281,888).
+- Flagged by the screen: 514. 201 were put up for confirmation as "invalid the same way": 179 confirmed by one
+  capture, 22 not confirmed. 335 were re-measured six times with one worker (the 313 that disagreed and those 22).
+- Of the 335 re-measured: 190 are equal and valid in all six (they differ only under load), 29 equal and invalid,
+  25 change validity, 32 are invalid and not equal, and **59 are valid and not equal even with one worker**, in 36
+  stories. Of the 59: 25 within 25 pixels and 10 levels, 31 within 100 pixels and 16 levels, 37 within 1,000 pixels,
+  22 above 1,000 pixels (9 stories: the agent shader background, a fading chat message, a report at 390 pixels;
+  largest 915,102 pixels). 35 show two images among the six, 6 show three, 18 show four or more.
+
+*What this changes.* The noise is not only a few pixels by a few levels: about 1.4 % of the captures are unstable
+with one worker and four in ten of those differ over large areas (animation, fading, shaders). A numeric noise rule
+of the size proposed to the owner at 06:00 would cover about half of them. The other half needs either the tool's
+exact masks plus a class "unstable in the control, not judged", written from the control's own six captures before
+any candidate is seen and signed by the owner, or judging by hand. The question to the owner is kept open and is
+put again with these numbers.
+
+**State at 07:12 on 2026-12-17 (history; the block above is the current state).** Everything verified is
 committed; the working trees of Vanguard and rc-webapp hold no lane file. **M0 is not done and no M0 gate result
 counts.** The review loop is over (narrow checks A, B1, B2); repairs are verified by self-tests, old against new.
 
