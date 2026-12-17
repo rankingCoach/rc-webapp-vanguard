@@ -13,6 +13,8 @@ const root = tempDir('dup-check');
 const RED = ['B6', 'B7', 'B8', 'B9'];
 const SEP = '='.repeat(80);
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
+// a tool output that may be missing (an older tool refused the run): {} instead of a crash, so every case is reported
+const out = (f) => (existsSync(f) ? json(f) : {});
 try {
   // a consumer with one copy of classnames, a nested second copy, Vanguard with two dist chunks, three copies of "x"
   const C = path.join(root, 'consumer');
@@ -25,7 +27,12 @@ try {
   const notices = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/THIRD_PARTY_NOTICES.txt'), `${SEP}\nclassnames@2.5.1 (MIT)\ntext\n`);
   const button = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/index-Button.js'), 'export const Button = 1;');
   const card = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/index-Card.js'), 'export const Card = 1;');
+  // generated forwarders (dist/subpaths/*.js): re-exports only, never in the inlined map
+  const fwd = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Button.js'), "export { Button } from '../index-Button.js';\nexport * from '../index-Card.js';\n");
+  const fwdCode = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Odd.js'), "export { Button } from '../index-Button.js';\nexport const odd = 1;\n");
+  const fwdGone = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Gone.js'), "export { Gone } from '../index-Gone.js';\n");
   const INTEGRITY = 'sha512-THEARCHIVE';
+  const ARCHIVE_SHA = 'e'.repeat(64);
   // npm lockfiles: foo in the given versions; Vanguard from the registry or from the local archive
   const lock = (versionsOfFoo, vg = 'registry') => write(path.join(root, `lock-${versionsOfFoo.join('-')}-${vg}.json`), {
     lockfileVersion: 3,
@@ -47,9 +54,12 @@ try {
   const archive = (files, over = {}) => {
     const k = Math.random().toString(36).slice(2);
     const inl = write(path.join(root, `inlined-${k}.json`), { schema: 2, sha: 'a'.repeat(40), outputs: { dist: { unresolvedNameGroups: over.unresolvedNameGroups ?? [], files } } });
-    const listed = { 'dist/THIRD_PARTY_NOTICES.txt': { sha256: sha256(readFileSync(notices)) }, 'dist/index-Button.js': { sha256: over.buttonSha ?? sha256(readFileSync(button)) }, 'dist/index-Card.js': { sha256: sha256(readFileSync(card)) } };
-    const fj = write(path.join(root, `files-${k}.json`), { files: listed });
-    const man = write(path.join(root, `manifest-${k}.json`), { sha: 'a'.repeat(40), complete: true, inlinedModules: { sha256: sha256(readFileSync(inl)) }, archive: { filesManifest: fj, integrity: INTEGRITY }, ...(over.manifest ?? {}) });
+    const listed = { 'dist/THIRD_PARTY_NOTICES.txt': { sha256: sha256(readFileSync(notices)) }, 'dist/index-Button.js': { sha256: over.buttonSha ?? sha256(readFileSync(button)) }, 'dist/index-Card.js': { sha256: sha256(readFileSync(card)) },
+      ...(over.withForwarders ? Object.fromEntries([fwd, fwdCode, fwdGone].map((f) => [`dist/subpaths/${path.basename(f)}`, { sha256: sha256(readFileSync(f)) }])) : {}) };
+    // the shapes pack-local.mjs writes: files.json { sha, archiveSha256, files } and archive.filesManifest { path, sha256, count }
+    const fj = write(path.join(root, `files-${k}.json`), { sha: 'a'.repeat(40), archiveSha256: ARCHIVE_SHA, files: listed });
+    const filesManifest = { path: fj, sha256: sha256(readFileSync(fj)), count: Object.keys(listed).length, ...(over.filesManifest ?? {}) };
+    const man = write(path.join(root, `manifest-${k}.json`), { sha: 'a'.repeat(40), complete: true, inlinedModules: { sha256: sha256(readFileSync(inl)) }, archive: { sha256: ARCHIVE_SHA, filesManifest, integrity: INTEGRITY }, ...(over.manifest ?? {}) });
     return ['--inlined', inl, '--pack-manifest', man];
   };
   const CLASSNAMES = { 'index-Button.js': { packages: [{ name: 'classnames', version: '2.5.1' }] }, 'index-Card.js': { packages: [] } };
@@ -92,9 +102,9 @@ try {
   // ---------------------------------------------------------------- finding 11 (part 1)
   const nested = rollupSide(root, 'nested', { failed: RED, modules: modules({ B1: [...base.B1, [m('node_modules/other/node_modules/classnames/index.js'), 40]] }) });
   r = dup(nested, [...archive(CLASSNAMES), '--check', baseline, '--out', path.join(root, 'nested.json')], LOCAL);
-  const n = json(path.join(root, 'nested.json'));
-  t.expect('finding 11: a nested second classnames path is new although classnames was a possible duplicate', r.status === 1 && n.check.newEntries.some((e) => e.entry.includes('node_modules/other/node_modules/classnames')), r.out);
-  t.expect('finding 11: the newly confirmed synthetic inlined path of the noticed version is the one exemption', !n.check.newEntries.some((e) => e.entry.includes('(inlined')) && !n.check.newEntries.some((e) => e.list === 'vanguardConfirmed'), JSON.stringify(n.check.newEntries));
+  const n = out(path.join(root, 'nested.json'));
+  t.expect('finding 11: a nested second classnames path is new although classnames was a possible duplicate', r.status === 1 && (n.check?.newEntries ?? []).some((e) => e.entry.includes('node_modules/other/node_modules/classnames')), r.out);
+  t.expect('finding 11: the newly confirmed synthetic inlined path of the noticed version is the one exemption', !(n.check?.newEntries ?? []).some((e) => e.entry.includes('(inlined')) && !(n.check?.newEntries ?? []).some((e) => e.list === 'vanguardConfirmed'), JSON.stringify((n.check?.newEntries ?? [])));
   r = dup(rollupSide(root, 'confirmed', { failed: RED, modules: modules({}) }), [...archive(CLASSNAMES), '--check', baseline], LOCAL);
   t.expect('finding 11: the same overlap, now confirmed through the inlined map, passes', r.status === 0 && /gate: pass/.test(r.out), r.out);
   r = dup(rollupSide(root, 'shrink', { failed: RED, modules: modules({ B1: base.B1.filter(([id]) => !id.includes('/c/node_modules/x')) }) }), ['--check', baseline]);
@@ -110,7 +120,7 @@ try {
   const partialArgs = archive({ 'index-Other.js': { packages: [] }, 'index-Card.js': { packages: [] } });
   const unresolvedBase = path.join(root, 'unresolved-base.json');
   r = dup(rollupSide(root, 'unres-c', { failed: RED, modules: modules({}) }), [...partialArgs, '--out', unresolvedBase], LOCAL);
-  t.expect('finding 8: a bundled Vanguard file the map does not attribute is red when recorded', r.status === 1 && /UNRESOLVED ATTRIBUTION/.test(r.out) && json(unresolvedBase).keys.unresolved.some((k) => k.includes('index-Button.js')), r.out);
+  t.expect('finding 8: a bundled Vanguard file the map does not attribute is red when recorded', r.status === 1 && /UNRESOLVED ATTRIBUTION/.test(r.out) && (out(unresolvedBase).keys?.unresolved ?? []).some((k) => k.includes('index-Button.js')), r.out);
   r = dup(rollupSide(root, 'unres-k', { failed: RED, modules: modules({}) }), [...partialArgs, '--check', unresolvedBase], LOCAL);
   t.expect('finding 8: the same unresolved attribution on both sides never passes (the control is incomplete: not judged, exit 2)', r.status === 2 && /carries 1 unresolved attributions, so the comparison is not judged/.test(r.out) && !/gate: pass/.test(r.out), r.out);
   // narrow review B1, finding 8: only the control has unresolved attribution (the candidate no longer bundles the file)
@@ -120,13 +130,32 @@ try {
   dup(rollupSide(root, 'card-c', { failed: RED, modules: modules({}) }), [...archive(CLASSNAMES), '--out', cardBase], LOCAL);
   const two = archive({ 'index-Button.js': { packages: [{ name: 'classnames', version: '2.5.1' }] }, 'index-Card.js': { packages: [{ name: 'classnames', version: '9.0.0' }] } });
   r = dup(rollupSide(root, 'card-k', { failed: RED, modules: modules({ B1: [...base.B1, [m('node_modules/@rankingcoach/vanguard/dist/index-Card.js'), 20]] }) }), [...two, '--check', cardBase, '--out', path.join(root, 'card-k.json')], LOCAL);
-  t.expect('finding 8: a second inlined version on the candidate is a new duplicate path', r.status === 1 && json(path.join(root, 'card-k.json')).check.newEntries.some((e) => e.entry.includes('(inlined classnames@9.0.0)')), r.out);
+  t.expect('finding 8: a second inlined version on the candidate is a new duplicate path', r.status === 1 && (out(path.join(root, 'card-k.json')).check?.newEntries ?? []).some((e) => e.entry.includes('(inlined classnames@9.0.0)')), r.out);
   r = dup(same, archive(CLASSNAMES, { buttonSha: 'f'.repeat(64) }), LOCAL);
   t.expect('finding 8: an installed dist file that is not the archive\'s is an evidence error', r.status === 2 && /bundled Vanguard dist files are not the archive's/.test(r.out), r.out);
   r = dup(same, archive(CLASSNAMES), lock(['1', '2', '3'], 'other'));
   t.expect('finding 8: a lockfile integrity that is not the archive\'s is an evidence error', r.status === 2 && /integrity of @rankingcoach\/vanguard .* is not the archive's/.test(r.out), r.out);
   r = dup(same, [], LOCAL);
   t.expect('finding 8: a local-archive install without its inlined map is an evidence error (notices-only is for the registry side)', r.status === 2 && /from a local archive/.test(r.out), r.out);
+
+  // ---------------------------------------------------------------- the files manifest as pack-local.mjs records it
+  // (side C0, 2026-12-17: every real archive was refused with "files manifest [object Object] is missing")
+  r = dup(same, [...archive(CLASSNAMES), '--out', path.join(root, 'real-shape.json')], LOCAL);
+  t.expect('files manifest: the real shape { path, sha256, count } is accepted (recorded, red only for B6 to B9)', r.status === 1 && !/EVIDENCE/.test(r.out) && /RED on this side: B6/.test(r.out) && out(path.join(root, 'real-shape.json')).headline?.inlinedSource === 'inlined-modules.json', r.out);
+  r = dup(same, archive(CLASSNAMES, { filesManifest: { sha256: 'd'.repeat(64) } }), LOCAL);
+  t.expect('files manifest: a file whose sha256 is not the recorded one is refused, naming both hashes', r.status === 2 && /files manifest .*files-[a-z0-9]+\.json has sha256 [0-9a-f]{64}, the archive manifest records d{64}/.test(r.out), r.out);
+  r = dup(same, archive(CLASSNAMES, { filesManifest: { path: path.join(root, 'no-such-files.json') } }), LOCAL);
+  t.expect('files manifest: a missing file is refused, naming its path', r.status === 2 && /files manifest .*no-such-files\.json is missing/.test(r.out), r.out);
+  // side C0, 2026-12-17: the real archive's dist/subpaths/*.js forwarders are bundled but never in the inlined map
+  const VGF = (n) => [m(`node_modules/@rankingcoach/vanguard/dist/subpaths/${n}.js`), 0];
+  r = dup(rollupSide(root, 'fwd', { failed: RED, modules: modules({ B1: [...base.B1, VGF('Button')] }) }), [...archive(CLASSNAMES, { withForwarders: true }), '--out', path.join(root, 'fwd.json')], LOCAL);
+  t.expect('forwarders: a re-export-only dist file missing from the map is attributed, not unresolved', r.status === 1 && !/UNRESOLVED/.test(r.out) && out(path.join(root, 'fwd.json')).headline?.forwardersAttributed === 1 && out(path.join(root, 'fwd.json')).headline?.unresolved === 0, r.out);
+  r = dup(rollupSide(root, 'fwd-code', { failed: RED, modules: modules({ B1: [...base.B1, VGF('Odd')] }) }), archive(CLASSNAMES, { withForwarders: true }), LOCAL);
+  t.expect('forwarders: a dist file missing from the map with code of its own stays unresolved', r.status === 1 && /UNRESOLVED/.test(r.out) && /subpaths\/Odd\.js/.test(r.out), r.out);
+  r = dup(rollupSide(root, 'fwd-gone', { failed: RED, modules: modules({ B1: [...base.B1, VGF('Gone')] }) }), archive(CLASSNAMES, { withForwarders: true }), LOCAL);
+  t.expect('forwarders: a re-export of a file that is not in the map stays unresolved', r.status === 1 && /UNRESOLVED/.test(r.out) && /subpaths\/Gone\.js/.test(r.out), r.out);
+  r = dup(same, archive(CLASSNAMES, { filesManifest: { count: 99 } }), LOCAL);
+  t.expect('files manifest: a count that is not the file\'s is refused', r.status === 2 && /lists 3 files, the archive manifest records 99/.test(r.out), r.out);
 
   // ---------------------------------------------------------------- finding 12 (part 1)
   r = dup(same, archive({}), LOCAL);
@@ -167,7 +196,7 @@ try {
   // narrow review B1, finding 21: an --out that names an input the tool reads indirectly (the archive's files manifest,
   // named inside --pack-manifest), on a call that then refuses, is not deleted
   const bound = archive(CLASSNAMES);
-  const filesManifest = json(bound[3]).archive.filesManifest;
+  const filesManifest = json(bound[3]).archive.filesManifest.path;
   const filesBefore = readFileSync(filesManifest, 'utf8');
   r = dup(same, [...bound, '--check', path.join(root, 'no-such-baseline.json'), '--out', filesManifest], LOCAL);
   t.expect('B1 finding 21: an --out naming the archive\'s files manifest is refused and that input survives', r.status === 2 && /is not an earlier output of dup-check\.mjs; nothing was touched/.test(r.out) && existsSync(filesManifest) && readFileSync(filesManifest, 'utf8') === filesBefore, r.out);

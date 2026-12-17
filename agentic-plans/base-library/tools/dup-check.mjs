@@ -180,18 +180,33 @@ function loadInlined(file, manifestFile, noticesSha) {
   if (manifest.sha !== doc.sha) problems.push(`commit ${doc.sha} is not the archive's ${manifest.sha}`);
   if (manifest.complete !== true) problems.push('the archive manifest is not complete');
   if (manifest.inlinedModules?.sha256 !== sha256(buf)) problems.push(`sha256 ${sha256(buf).slice(0, 12)} is not the one the archive manifest records (${String(manifest.inlinedModules?.sha256).slice(0, 12)})`);
-  const filesManifest = manifest.archive?.filesManifest;
-  if (filesManifest && existsSync(filesManifest)) {
-    const listed = readJson(filesManifest).files?.['dist/THIRD_PARTY_NOTICES.txt']?.sha256;
-    if (listed !== noticesSha) problems.push(`the installed notices (${noticesSha.slice(0, 12)}) are not the archive's (${String(listed).slice(0, 12)}): the installed package is another archive`);
-  } else problems.push(`the archive's files manifest ${filesManifest} is missing`);
+  // the archive's files manifest, recorded by pack-local.mjs as { path, sha256, count } (the only shape it has ever
+  // written): the file at path must have that sha256 and count, and belong to this commit and archive
+  const fm = manifest.archive?.filesManifest;
+  let archiveFiles = {};
+  if (!fm || typeof fm !== 'object' || typeof fm.path !== 'string' || !/^[0-9a-f]{64}$/.test(fm.sha256 ?? '') || !Number.isInteger(fm.count))
+    problems.push(`the archive manifest records no files manifest { path, sha256, count } (found ${JSON.stringify(fm ?? null)})`);
+  else if (!existsSync(fm.path)) problems.push(`the archive's files manifest ${fm.path} is missing`);
+  else {
+    const raw = readFileSync(fm.path);
+    if (sha256(raw) !== fm.sha256) problems.push(`the archive's files manifest ${fm.path} has sha256 ${sha256(raw)}, the archive manifest records ${fm.sha256}`);
+    else {
+      const fdoc = JSON.parse(raw.toString('utf8'));
+      archiveFiles = fdoc.files ?? {};
+      if (Object.keys(archiveFiles).length !== fm.count) problems.push(`the archive's files manifest ${fm.path} lists ${Object.keys(archiveFiles).length} files, the archive manifest records ${fm.count}`);
+      if (fdoc.sha !== manifest.sha) problems.push(`the archive's files manifest belongs to commit ${fdoc.sha}, not ${manifest.sha}`);
+      if (fdoc.archiveSha256 !== manifest.archive?.sha256) problems.push(`the archive's files manifest belongs to archive ${fdoc.archiveSha256}, not ${manifest.archive?.sha256}`);
+      const listed = archiveFiles['dist/THIRD_PARTY_NOTICES.txt']?.sha256;
+      if (listed !== noticesSha) problems.push(`the installed notices (${noticesSha.slice(0, 12)}) are not the archive's (${String(listed).slice(0, 12)}): the installed package is another archive`);
+    }
+  }
   const dist = doc.outputs?.dist;
   const files = dist?.files;
   if (!files || typeof files !== 'object' || !Object.keys(files).length) problems.push('no chunk of outputs.dist');
   else for (const [f, c] of Object.entries(files)) if (!Array.isArray(c?.packages)) { problems.push(`chunk ${f} has no package list`); break; }
   if (problems.length) evidence(`--inlined ${file}: ${problems.join('; ')}`);
   const map = new Map(Object.entries(files).map(([f, c]) => [f, c.packages]));
-  return { map, unresolvedNameGroups: dist.unresolvedNameGroups ?? [], sha: doc.sha, sha256: sha256(buf), archiveFiles: readJson(filesManifest).files ?? {}, archiveIntegrity: manifest.archive?.integrity ?? null };
+  return { map, unresolvedNameGroups: dist.unresolvedNameGroups ?? [], sha: doc.sha, sha256: sha256(buf), archiveFiles, archiveIntegrity: manifest.archive?.integrity ?? null };
 }
 
 export function main(argv) {
@@ -284,6 +299,30 @@ function run(opts, adapterName, adapter, base) {
     if (!inl.archiveIntegrity || vgLock.integrity !== inl.archiveIntegrity) evidence(`the lockfile's integrity of ${VG} (${String(vgLock.integrity).slice(0, 20)}…) is not the archive's (${String(inl.archiveIntegrity).slice(0, 20)}…): the map belongs to another archive`);
   }
   const allVgFiles = new Set();
+  // A forwarder: a dist file whose installed bytes are only `export … from`, `export * from` or `import` statements of
+  // other dist files, each in the inlined map or itself a forwarder. Its bytes are checked against the archive's files
+  // manifest below like every other bundled Vanguard file.
+  const forwarders = new Set();
+  const forwarderMemo = new Map();
+  const STATEMENT = /^(?:export\s*\{[^}]*\}\s*from|export\s*\*\s*(?:as\s+[\w$]+\s*)?from|import)\s*(['"])(\.{1,2}\/[^'"]+\.js)\1\s*;?$/;
+  const isForwarder = (file, seen = new Set()) => {
+    if (forwarderMemo.has(file)) return forwarderMemo.get(file);
+    if (seen.has(file)) return false;
+    seen.add(file);
+    let ok = false;
+    const p = path.join(consumer, 'node_modules', VG, 'dist', file);
+    if (inl && existsSync(p)) {
+      const lines = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split(/\n|(?<=;)/).map((l) => l.trim()).filter(Boolean);
+      ok = lines.length > 0 && lines.every((l) => {
+        const m = l.match(STATEMENT);
+        if (!m) return false;
+        const target = path.posix.normalize(path.posix.join(path.posix.dirname(file), m[2]));
+        return !target.startsWith('..') && (inl.map.has(target) || isForwarder(target, seen));
+      });
+    }
+    forwarderMemo.set(file, ok);
+    return ok;
+  };
   if (!inl && opts['pack-manifest']) usage('--pack-manifest is only used with --inlined');
 
   const pkgCache = new Map();
@@ -341,7 +380,13 @@ function run(opts, adapterName, adapter, base) {
         vgFiles.push(file);
         allVgFiles.add(file);
         if (inl) {
-          if (!inl.map.has(file)) { if (file.endsWith('.js')) unresolved.push({ what: 'Vanguard dist file not in inlined-modules.json', item: file }); continue; }
+          if (!inl.map.has(file)) {
+            // a generated forwarder (dist/subpaths/*.js) is not in Rollup's graph and so not in the map; it holds no code
+            // of its own, so it inlines nothing. Anything else missing from the map stays unresolved.
+            if (file.endsWith('.js') && !isForwarder(file)) unresolved.push({ what: 'Vanguard dist file not in inlined-modules.json', item: file });
+            else if (file.endsWith('.js')) forwarders.add(file);
+            continue;
+          }
           for (const ip of inl.map.get(file)) add(ip.name, `${VG_INLINED_ROOT} ${ip.name}@${ip.version})`, ip.version, 0, file);
         }
       }
@@ -393,6 +438,7 @@ function run(opts, adapterName, adapter, base) {
       if (!listed || !existsSync(p) || sha256(readFileSync(p)) !== listed) wrong.push(f);
     }
     if (wrong.length) evidence(`${wrong.length} bundled Vanguard dist files are not the archive's (installed bytes differ or are not listed): ${wrong.slice(0, 3).join(', ')}`);
+    if (forwarders.size) console.log(`${forwarders.size} bundled Vanguard forwarders (re-exports only, not in the inlined map) attributed to the files they forward to`);
   }
   const multiVersion = [...installed.entries()].filter(([, v]) => v.size > 1).map(([name, v]) => ({ package: name, versions: [...v].sort() })).sort((a, b) => a.package.localeCompare(b.package));
   const inlinedAndDirect = [...noticeNames].filter((n) => direct.has(n)).sort();
@@ -420,6 +466,7 @@ function run(opts, adapterName, adapter, base) {
     vanguardConfirmedPackages: uniq(keys.vanguardConfirmed.map((k) => k.split('|')[1])).length,
     vanguardPossiblePackages: uniq(keys.vanguardPossible.map((k) => k.split('|')[1])).length,
     inlinedSource: inl ? 'inlined-modules.json' : 'THIRD_PARTY_NOTICES.txt only (no per-chunk map)',
+    forwardersAttributed: forwarders.size,
     noticesPackages: noticeNames.size,
     noticesDerivedEntries: noticesDerived.length,
     inlinedAlsoDirectDependency: inlinedAndDirect.length,
