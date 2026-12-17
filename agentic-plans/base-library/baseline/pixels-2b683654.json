@@ -1,0 +1,760 @@
+{
+  "tool": "pixel-sweep",
+  "kind": "control-baseline",
+  "control": "2b683654",
+  "createdAt": "2026-12-16T01:32:27.395Z",
+  "source": {
+    "commit": "2b683654 (= origin/release/5.0)",
+    "worktree": "~/Projects/vanguard-packs/.work/2b683654",
+    "staticBuild": "~/Projects/vanguard-packs/.work/2b683654/storybook-static",
+    "buildCommand": "pnpm run build-storybook (Storybook 10.6.0)",
+    "buildSeconds": 28,
+    "indexSha256": "55dbcf16a576b3b66dac9dd9a8b266974254e13133b84505cc7aa5415be2dbd4",
+    "archive": "/Users/radu/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz",
+    "archiveSha256": "fa47e49259ac4f7e7224c46c0c497d1f125b4c16297bab9fd45ff85b5e771726",
+    "fingerprint": {
+      "/index.json": "55dbcf16a576b3b66dac9dd9a8b266974254e13133b84505cc7aa5415be2dbd4",
+      "/iframe.html": "f5281d33cd09815ac131d087dc727469e44a1e6f4e195a6b3b87b18edc8bce22"
+    }
+  },
+  "storyCount": 2975,
+  "setups": [
+    "hostless-classic",
+    "hostless-designLanguage",
+    "hostless-default",
+    "host-storybook",
+    "host-directChannelShipped"
+  ],
+  "capturesPerPass": 14875,
+  "passes": [
+    {
+      "pass": 1,
+      "captures": 14875,
+      "valid": 14862,
+      "invalid": 13,
+      "remeasuredWithOneWorker": 109,
+      "seconds": 2745.7,
+      "pngBytes": 354408632
+    },
+    {
+      "pass": 2,
+      "captures": 14875,
+      "valid": 14862,
+      "invalid": 13,
+      "remeasuredWithOneWorker": 109,
+      "seconds": 2686.2,
+      "pngBytes": 354404022
+    }
+  ],
+  "exclusions": {
+    "count": 17,
+    "compared": 14862,
+    "identical": 14845,
+    "unfreezable": 0,
+    "problems": [],
+    "entries": [
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@host-storybook",
+        "pixels": 203776,
+        "rects": 6,
+        "full": false
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-classic",
+        "pixels": 118837,
+        "rects": 21,
+        "full": false
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-designLanguage",
+        "pixels": 118752,
+        "rects": 21,
+        "full": false
+      },
+      {
+        "id": "imgwithloader-imgwithloader--all-props@host-directChannelShipped",
+        "pixels": 96913,
+        "rects": 2,
+        "full": false
+      },
+      {
+        "id": "text-stories-text--text-long@host-storybook",
+        "pixels": 62447,
+        "rects": 3,
+        "full": false
+      },
+      {
+        "id": "text-stories-text--text-long@host-directChannelShipped",
+        "pixels": 59596,
+        "rects": 9,
+        "full": false
+      },
+      {
+        "id": "text-stories-text--text-long@hostless-classic",
+        "pixels": 52298,
+        "rects": 19,
+        "full": false
+      },
+      {
+        "id": "text-stories-text--text-long@hostless-designLanguage",
+        "pixels": 51594,
+        "rects": 16,
+        "full": false
+      },
+      {
+        "id": "text-stories-text--text-long@hostless-default",
+        "pixels": 48166,
+        "rects": 17,
+        "full": false
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-default",
+        "pixels": 36859,
+        "rects": 10,
+        "full": false
+      },
+      {
+        "id": "slidecarousel-slidecarousel--slide-carousel-with-bullets@host-storybook",
+        "pixels": 1051,
+        "rects": 3,
+        "full": false
+      },
+      {
+        "id": "slidecarousel-slidecarousel--slide-carousel-with-bullets@hostless-default",
+        "pixels": 1040,
+        "rects": 4,
+        "full": false
+      },
+      {
+        "id": "slidecarousel-slidecarousel--slide-carousel-custom-arrows@host-storybook",
+        "pixels": 1034,
+        "rects": 3,
+        "full": false
+      },
+      {
+        "id": "slidecarousel-slidecarousel--slide-carousel-with-bullets@hostless-classic",
+        "pixels": 992,
+        "rects": 3,
+        "full": false
+      },
+      {
+        "id": "agentface--reading@host-storybook",
+        "pixels": 589,
+        "rects": 3,
+        "full": false
+      },
+      {
+        "id": "button-button--button-muted-surface-matrix@host-directChannelShipped",
+        "pixels": 86,
+        "rects": 10,
+        "full": false
+      },
+      {
+        "id": "agentface--happy@host-directChannelShipped",
+        "pixels": 10,
+        "rects": 3,
+        "full": false
+      }
+    ]
+  },
+  "identityExclusions": {
+    "count": 11,
+    "entries": [
+      {
+        "id": "components-aicontentlabelinfobox--classic@host-directChannelShipped",
+        "keys": [
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "components-aicontentlabelinfobox--design-language@host-directChannelShipped",
+        "keys": [
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "components-aicontentlabelinfobox--design-language@host-storybook",
+        "keys": [
+          "identity.fonts",
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "iconbutton-iconbutton--set-active@host-directChannelShipped",
+        "keys": [
+          "identity.fonts",
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "imgwithloader-imgwithloader--all-props@host-directChannelShipped",
+        "keys": [
+          "identity.fonts",
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@host-directChannelShipped",
+        "keys": [
+          "requests.failed"
+        ]
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@host-storybook",
+        "keys": [
+          "requests.failed"
+        ]
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-classic",
+        "keys": [
+          "requests.failed"
+        ]
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-default",
+        "keys": [
+          "requests.failed",
+          "requests.fontSha256"
+        ]
+      },
+      {
+        "id": "showcase-rctransparentshowcase-stories-rctransparentshowcase--all-components-grid@hostless-designLanguage",
+        "keys": [
+          "requests.failed"
+        ]
+      },
+      {
+        "id": "videoplayer-videoplayer--with-fallback@hostless-classic",
+        "keys": [
+          "requests.failed"
+        ]
+      }
+    ]
+  },
+  "controlAgainstItself": {
+    "ok": true,
+    "counts": {
+      "same-bytes": 14845,
+      "invalid-frozen": 13,
+      "excluded-only": 17
+    },
+    "changedPixelsOutsideExclusions": 0,
+    "report": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/self-compare/report.html"
+  },
+  "invalidControl": {
+    "count": 13,
+    "byClass": {
+      "story-error": 5,
+      "page-blocked": 3,
+      "never-settles": 5
+    },
+    "entries": [
+      {
+        "id": "actionbar-actionbar--design-language-phone@host-directChannelShipped",
+        "class": "story-error",
+        "reason": "failure indicator: Storybook error display (story threw or failed to load)",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/actionbar-actionbar--design-language-phone_host-directChannelShipped-0ea41fce.png"
+      },
+      {
+        "id": "actionbar-actionbar--design-language-phone@host-storybook",
+        "class": "story-error",
+        "reason": "failure indicator: Storybook error display (story threw or failed to load)",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/actionbar-actionbar--design-language-phone_host-storybook-afd9f730.png"
+      },
+      {
+        "id": "actionbar-actionbar--design-language-phone@hostless-classic",
+        "class": "story-error",
+        "reason": "failure indicator: Storybook error display (story threw or failed to load)",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/actionbar-actionbar--design-language-phone_hostless-classic-71311ee0.png"
+      },
+      {
+        "id": "actionbar-actionbar--design-language-phone@hostless-default",
+        "class": "story-error",
+        "reason": "failure indicator: Storybook error display (story threw or failed to load)",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/actionbar-actionbar--design-language-phone_hostless-default-40d4e27d.png"
+      },
+      {
+        "id": "actionbar-actionbar--design-language-phone@hostless-designLanguage",
+        "class": "story-error",
+        "reason": "failure indicator: Storybook error display (story threw or failed to load)",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/actionbar-actionbar--design-language-phone_hostless-designLanguage-d10a15d4.png"
+      },
+      {
+        "id": "button-button--button-focus-states@hostless-designLanguage",
+        "class": "page-blocked",
+        "reason": "page blocked: no result after 90000 ms and the page's main thread answers no script (3 s)",
+        "png": null
+      },
+      {
+        "id": "featurebox--feature-box-story@host-directChannelShipped",
+        "class": "never-settles",
+        "reason": "never settles: no two consecutive shots identical in 20 shots 100 ms apart; last two shots differ in 330 px inside x 737, y 347, 229×50",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/featurebox--feature-box-story_host-directChannelShipped-f73130ab.png"
+      },
+      {
+        "id": "featurebox--feature-box-story@host-storybook",
+        "class": "never-settles",
+        "reason": "never settles: no two consecutive shots identical in 20 shots 100 ms apart",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/featurebox--feature-box-story_host-storybook-696e480e.png"
+      },
+      {
+        "id": "featurebox--feature-box-story@hostless-classic",
+        "class": "never-settles",
+        "reason": "never settles: no two consecutive shots identical in 20 shots 100 ms apart",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/featurebox--feature-box-story_hostless-classic-9bb6b1fb.png"
+      },
+      {
+        "id": "featurebox--feature-box-story@hostless-default",
+        "class": "never-settles",
+        "reason": "never settles: no two consecutive shots identical in 20 shots 100 ms apart",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/featurebox--feature-box-story_hostless-default-30aaf5d5.png"
+      },
+      {
+        "id": "featurebox--feature-box-story@hostless-designLanguage",
+        "class": "never-settles",
+        "reason": "never settles: no two consecutive shots identical in 20 shots 100 ms apart",
+        "png": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1/png-remeasure/featurebox--feature-box-story_hostless-designLanguage-99da3d8e.png"
+      },
+      {
+        "id": "slider-slidermuicontract--drag-in-real-browser@hostless-default",
+        "class": "page-blocked",
+        "reason": "page blocked: no result after 90000 ms and the page's main thread answers no script (3 s)",
+        "png": null
+      },
+      {
+        "id": "slider-slidermuicontract--drag-in-real-browser@hostless-designLanguage",
+        "class": "page-blocked",
+        "reason": "page blocked: no result after 90000 ms and the page's main thread answers no script (3 s)",
+        "png": null
+      }
+    ]
+  },
+  "screen": {
+    "workers": 8,
+    "remeasureWorkers": 1,
+    "flagged": 109,
+    "loadSensitive": 72,
+    "stillDiffering": 37,
+    "perPart": [
+      {
+        "part": "hostless-classic",
+        "flagged": 21,
+        "loadSensitive": 16,
+        "stillDiffering": 5
+      },
+      {
+        "part": "hostless-designLanguage",
+        "flagged": 20,
+        "loadSensitive": 11,
+        "stillDiffering": 9,
+        "secondRoundFlagged": 9
+      },
+      {
+        "part": "hostless-default",
+        "flagged": 19,
+        "loadSensitive": 13,
+        "stillDiffering": 6
+      },
+      {
+        "part": "host-storybook",
+        "flagged": 23,
+        "loadSensitive": 16,
+        "stillDiffering": 7
+      },
+      {
+        "part": "host-directChannelShipped",
+        "flagged": 26,
+        "loadSensitive": 16,
+        "stillDiffering": 10,
+        "secondRoundFlagged": 10
+      }
+    ]
+  },
+  "parts": [
+    {
+      "part": "hostless-classic",
+      "captures": 2975,
+      "validPass1": 2973,
+      "validPass2": 2973,
+      "excluded": 3,
+      "invalidFrozen": 2,
+      "byClass": {
+        "story-error": 1,
+        "never-settles": 1
+      },
+      "unfreezable": 0,
+      "secondsPasses": 895.7,
+      "secondsRemeasure": 65.9
+    },
+    {
+      "part": "hostless-designLanguage",
+      "captures": 2975,
+      "validPass1": 2971,
+      "validPass2": 2971,
+      "excluded": 2,
+      "invalidFrozen": 4,
+      "byClass": {
+        "story-error": 1,
+        "page-blocked": 2,
+        "never-settles": 1
+      },
+      "unfreezable": 0,
+      "secondsPasses": 963.4,
+      "secondsRemeasure": 393
+    },
+    {
+      "part": "hostless-default",
+      "captures": 2975,
+      "validPass1": 2972,
+      "validPass2": 2972,
+      "excluded": 3,
+      "invalidFrozen": 3,
+      "byClass": {
+        "story-error": 1,
+        "never-settles": 1,
+        "page-blocked": 1
+      },
+      "unfreezable": 0,
+      "secondsPasses": 942.7,
+      "secondsRemeasure": 229.1
+    },
+    {
+      "part": "host-storybook",
+      "captures": 2975,
+      "validPass1": 2973,
+      "validPass2": 2973,
+      "excluded": 5,
+      "invalidFrozen": 2,
+      "byClass": {
+        "story-error": 1,
+        "never-settles": 1
+      },
+      "unfreezable": 0,
+      "secondsPasses": 947.8,
+      "secondsRemeasure": 53.8
+    },
+    {
+      "part": "host-directChannelShipped",
+      "captures": 2975,
+      "validPass1": 2973,
+      "validPass2": 2973,
+      "excluded": 4,
+      "invalidFrozen": 2,
+      "byClass": {
+        "story-error": 1,
+        "never-settles": 1
+      },
+      "unfreezable": 0,
+      "secondsPasses": 912.5,
+      "secondsRemeasure": 28
+    }
+  ],
+  "emptyOnControl": {
+    "count": 177,
+    "note": "valid captures whose canvas is empty (recorded in the identity, compared across sides); for review",
+    "ids": [
+      "animatedconditional-animatedconditional--with-condition-false@hostless-classic",
+      "animatedconditional-animatedconditional--with-condition-false@hostless-designLanguage",
+      "animatedconditional-animatedconditional--with-condition-false@hostless-default",
+      "animatedconditional-animatedconditional--with-condition-false@host-storybook",
+      "animatedconditional-animatedconditional--with-condition-false@host-directChannelShipped",
+      "animatedswitchconditional-animatedswitchconditional--with-condition-false@hostless-classic",
+      "animatedswitchconditional-animatedswitchconditional--with-condition-false@hostless-designLanguage",
+      "animatedswitchconditional-animatedswitchconditional--with-condition-false@hostless-default",
+      "animatedswitchconditional-animatedswitchconditional--with-condition-false@host-storybook",
+      "animatedswitchconditional-animatedswitchconditional--with-condition-false@host-directChannelShipped",
+      "avatarstack-avatarstack--empty@hostless-classic",
+      "avatarstack-avatarstack--empty@hostless-designLanguage",
+      "avatarstack-avatarstack--empty@hostless-default",
+      "avatarstack-avatarstack--empty@host-storybook",
+      "avatarstack-avatarstack--empty@host-directChannelShipped",
+      "campaignupsellingtrigger--no-upgrade@hostless-classic",
+      "campaignupsellingtrigger--no-upgrade@hostless-designLanguage",
+      "campaignupsellingtrigger--no-upgrade@hostless-default",
+      "campaignupsellingtrigger--no-upgrade@host-storybook",
+      "campaignupsellingtrigger--no-upgrade@host-directChannelShipped",
+      "charts-biglegend-biglegend--loading@hostless-classic",
+      "charts-biglegend-biglegend--loading@hostless-designLanguage",
+      "charts-biglegend-biglegend--loading@hostless-default",
+      "charts-biglegend-biglegend--loading@host-storybook",
+      "charts-biglegend-biglegend--loading@host-directChannelShipped",
+      "components-adpreview-callasset--no-asset@hostless-classic",
+      "components-adpreview-callasset--no-asset@hostless-designLanguage",
+      "components-adpreview-callasset--no-asset@hostless-default",
+      "components-adpreview-callasset--no-asset@host-storybook",
+      "components-adpreview-callasset--no-asset@host-directChannelShipped",
+      "components-statusinfo-disapprovalreasons--no-reasons@hostless-classic",
+      "components-statusinfo-disapprovalreasons--no-reasons@hostless-designLanguage",
+      "components-statusinfo-disapprovalreasons--no-reasons@hostless-default",
+      "components-statusinfo-disapprovalreasons--no-reasons@host-storybook",
+      "components-statusinfo-disapprovalreasons--no-reasons@host-directChannelShipped",
+      "errortext--error-text-story@hostless-classic",
+      "errortext--error-text-story@hostless-designLanguage",
+      "errortext--error-text-story@hostless-default",
+      "errortext--error-text-story@host-storybook",
+      "errortext--error-text-story@host-directChannelShipped",
+      "illustrationblob-illustrationblob--with-image-alignments@hostless-classic",
+      "illustrationblob-illustrationblob--with-image-alignments@hostless-designLanguage",
+      "illustrationblob-illustrationblob--with-image-alignments@hostless-default",
+      "illustrationblob-illustrationblob--with-image-alignments@host-storybook",
+      "illustrationblob-illustrationblob--with-image-alignments@host-directChannelShipped",
+      "illustrationblob-illustrationblob--with-image-only@hostless-classic",
+      "illustrationblob-illustrationblob--with-image-only@hostless-designLanguage",
+      "illustrationblob-illustrationblob--with-image-only@hostless-default",
+      "illustrationblob-illustrationblob--with-image-only@host-storybook",
+      "illustrationblob-illustrationblob--with-image-only@host-directChannelShipped",
+      "imgwithloader-imgwithloader--hidden@hostless-classic",
+      "imgwithloader-imgwithloader--hidden@hostless-designLanguage",
+      "imgwithloader-imgwithloader--hidden@hostless-default",
+      "imgwithloader-imgwithloader--hidden@host-storybook",
+      "imgwithloader-imgwithloader--hidden@host-directChannelShipped",
+      "incentivebox--incentive-box-story@hostless-classic",
+      "incentivebox--incentive-box-story@hostless-designLanguage",
+      "incentivebox--incentive-box-story@hostless-default",
+      "incentivebox--incentive-box-story@host-storybook",
+      "incentivebox--incentive-box-story@host-directChannelShipped",
+      "label-label--undefined-value@hostless-classic",
+      "label-label--undefined-value@hostless-designLanguage",
+      "label-label--undefined-value@hostless-default",
+      "label-label--undefined-value@host-storybook",
+      "label-label--undefined-value@host-directChannelShipped",
+      "loader-loader--not-loading@hostless-classic",
+      "loader-loader--not-loading@hostless-designLanguage",
+      "loader-loader--not-loading@hostless-default",
+      "loader-loader--not-loading@host-storybook",
+      "loader-loader--not-loading@host-directChannelShipped",
+      "locationcategorieslist--location-categories-list-story@hostless-classic",
+      "locationcategorieslist--location-categories-list-story@hostless-designLanguage",
+      "locationcategorieslist--location-categories-list-story@hostless-default",
+      "locationcategorieslist--location-categories-list-story@host-storybook",
+      "locationcategorieslist--location-categories-list-story@host-directChannelShipped",
+      "locationserviceareaslist--location-service-areas-list-story@hostless-classic",
+      "locationserviceareaslist--location-service-areas-list-story@hostless-designLanguage",
+      "locationserviceareaslist--location-service-areas-list-story@hostless-default",
+      "locationserviceareaslist--location-service-areas-list-story@host-storybook",
+      "locationserviceareaslist--location-service-areas-list-story@host-directChannelShipped",
+      "modal-modalstepper-modalstepper--modal-stepper-story@hostless-classic",
+      "modal-modalstepper-modalstepper--modal-stepper-story@hostless-designLanguage",
+      "modal-modalstepper-modalstepper--modal-stepper-story@hostless-default",
+      "modal-modalstepper-modalstepper--modal-stepper-story@host-storybook",
+      "modal-modalstepper-modalstepper--modal-stepper-story@host-directChannelShipped",
+      "notificationaction-notificationaction--small-loader-story@hostless-classic",
+      "notificationaction-notificationaction--small-loader-story@hostless-designLanguage",
+      "notificationaction-notificationaction--small-loader-story@hostless-default",
+      "notificationaction-notificationaction--small-loader-story@host-storybook",
+      "notificationaction-notificationaction--small-loader-story@host-directChannelShipped",
+      "permissionnotice--default@hostless-designLanguage",
+      "permissionnotice--default@hostless-default",
+      "selectionpill--nothing-selected@hostless-classic",
+      "selectionpill--nothing-selected@hostless-designLanguage",
+      "selectionpill--nothing-selected@hostless-default",
+      "selectionpill--nothing-selected@host-storybook",
+      "selectionpill--nothing-selected@host-directChannelShipped",
+      "statisticsboard--statistics-board-story@hostless-classic",
+      "statisticsboard--statistics-board-story@hostless-designLanguage",
+      "statisticsboard--statistics-board-story@hostless-default",
+      "statisticsboard--statistics-board-story@host-storybook",
+      "statisticsboard--statistics-board-story@host-directChannelShipped",
+      "statusbadge-statusbadge--status-badge-info@hostless-designLanguage",
+      "statusbadge-statusbadge--status-badge-info@hostless-default",
+      "table-tablebody-tablebody--table-body-story@hostless-classic",
+      "table-tablebody-tablebody--table-body-story@hostless-designLanguage",
+      "table-tablebody-tablebody--table-body-story@hostless-default",
+      "table-tablebody-tablebody--table-body-story@host-storybook",
+      "table-tablebody-tablebody--table-body-story@host-directChannelShipped",
+      "table-tablebody-tablebodyrenderer-tablebodyrenderer--table-body-renderer-story@hostless-classic",
+      "table-tablebody-tablebodyrenderer-tablebodyrenderer--table-body-renderer-story@hostless-designLanguage",
+      "table-tablebody-tablebodyrenderer-tablebodyrenderer--table-body-renderer-story@hostless-default",
+      "table-tablebody-tablebodyrenderer-tablebodyrenderer--table-body-renderer-story@host-storybook",
+      "table-tablebody-tablebodyrenderer-tablebodyrenderer--table-body-renderer-story@host-directChannelShipped",
+      "table-tablecell-tablecell--table-cell-story@hostless-classic",
+      "table-tablecell-tablecell--table-cell-story@hostless-designLanguage",
+      "table-tablecell-tablecell--table-cell-story@hostless-default",
+      "table-tablecell-tablecell--table-cell-story@host-storybook",
+      "table-tablecell-tablecell--table-cell-story@host-directChannelShipped",
+      "tabs-tabpanel-tabpanel--inactive-panel@hostless-classic",
+      "tabs-tabpanel-tabpanel--inactive-panel@hostless-designLanguage",
+      "tabs-tabpanel-tabpanel--inactive-panel@hostless-default",
+      "tabs-tabpanel-tabpanel--inactive-panel@host-storybook",
+      "tabs-tabpanel-tabpanel--inactive-panel@host-directChannelShipped",
+      "tutorialstep--tutorial-step-story@hostless-classic",
+      "tutorialstep--tutorial-step-story@hostless-designLanguage",
+      "tutorialstep--tutorial-step-story@hostless-default",
+      "tutorialstep--tutorial-step-story@host-storybook",
+      "tutorialstep--tutorial-step-story@host-directChannelShipped",
+      "vanguard-common-reputationyouvscompetitors--loading@hostless-classic",
+      "vanguard-common-reputationyouvscompetitors--loading@hostless-designLanguage",
+      "vanguard-common-reputationyouvscompetitors--loading@hostless-default",
+      "vanguard-common-reputationyouvscompetitors--loading@host-storybook",
+      "vanguard-common-reputationyouvscompetitors--loading@host-directChannelShipped",
+      "vanguard-drawer-transition-release--escape-close@hostless-classic",
+      "vanguard-drawer-transition-release--escape-close@hostless-designLanguage",
+      "vanguard-drawer-transition-release--escape-close@hostless-default",
+      "vanguard-drawer-transition-release--escape-close@host-storybook",
+      "vanguard-drawer-transition-release--escape-close@host-directChannelShipped",
+      "vanguard-drawer-transition-release--escape-close-repeat@hostless-classic",
+      "vanguard-drawer-transition-release--escape-close-repeat@hostless-designLanguage",
+      "vanguard-drawer-transition-release--escape-close-repeat@hostless-default",
+      "vanguard-drawer-transition-release--escape-close-repeat@host-storybook",
+      "vanguard-drawer-transition-release--escape-close-repeat@host-directChannelShipped",
+      "vanguard-filedrop-hostless-overlay--overlay-ink@hostless-classic",
+      "vanguard-filedrop-hostless-overlay--overlay-ink@hostless-designLanguage",
+      "vanguard-filedrop-hostless-overlay--overlay-ink@hostless-default",
+      "vanguard-filedrop-hostless-overlay--overlay-ink@host-storybook",
+      "vanguard-filedrop-hostless-overlay--overlay-ink@host-directChannelShipped",
+      "vanguard-filedrop-hostless-overlay--overlay-paint@hostless-classic",
+      "vanguard-filedrop-hostless-overlay--overlay-paint@hostless-designLanguage",
+      "vanguard-filedrop-hostless-overlay--overlay-paint@hostless-default",
+      "vanguard-filedrop-hostless-overlay--overlay-paint@host-storybook",
+      "vanguard-filedrop-hostless-overlay--overlay-paint@host-directChannelShipped",
+      "vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark@hostless-classic",
+      "vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark@hostless-designLanguage",
+      "vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark@hostless-default",
+      "vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark@host-storybook",
+      "vanguard-hostless-c-d-datepicker-paper--hostless-light-and-dark@host-directChannelShipped",
+      "vanguard-hostless-divider--hostless-light-and-dark@hostless-classic",
+      "vanguard-hostless-divider--hostless-light-and-dark@hostless-designLanguage",
+      "vanguard-hostless-divider--hostless-light-and-dark@host-storybook",
+      "vanguard-statusbadge-pre-hydration-paint--marker-paints-whatever-the-body-says@hostless-classic",
+      "vanguard-statusbadge-pre-hydration-paint--marker-paints-whatever-the-body-says@hostless-designLanguage",
+      "vanguard-statusbadge-pre-hydration-paint--marker-paints-whatever-the-body-says@hostless-default",
+      "vanguard-statusbadge-pre-hydration-paint--marker-paints-whatever-the-body-says@host-storybook",
+      "vanguard-statusbadge-pre-hydration-paint--marker-paints-whatever-the-body-says@host-directChannelShipped",
+      "vanguard-statusbadge-pre-hydration-paint--missing-host-channels-paint-as-package-ten@hostless-classic",
+      "vanguard-statusbadge-pre-hydration-paint--missing-host-channels-paint-as-package-ten@hostless-designLanguage",
+      "vanguard-statusbadge-pre-hydration-paint--missing-host-channels-paint-as-package-ten@hostless-default",
+      "vanguard-statusbadge-pre-hydration-paint--missing-host-channels-paint-as-package-ten@host-storybook",
+      "vanguard-statusbadge-pre-hydration-paint--missing-host-channels-paint-as-package-ten@host-directChannelShipped",
+      "vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch@hostless-classic",
+      "vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch@hostless-designLanguage",
+      "vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch@hostless-default",
+      "vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch@host-storybook",
+      "vanguard-statusbadge-tone-paint--server-markup-paints-without-body-switch@host-directChannelShipped"
+    ]
+  },
+  "pinsByStory": {
+    "look set by the story": 1893,
+    "stock sheet disabled by the story": 413,
+    "host theme not applied": 1,
+    "scheme set by the story": 620,
+    "stock sheet switched back on by the story (media removed)": 1,
+    "--p100 set by the story's own CSS": 15
+  },
+  "workersChoice": {
+    "chosen": 8,
+    "rule": "every capture the 8-worker screen flags (pass-to-pass, or against the control) is captured again with 1 worker on both sides; only what still differs counts",
+    "sample": "80 stories x 5 setups = 400 captures (work/sample-captures.json), two passes per worker count, under load (12 CPU burner threads, work/stress.sh)",
+    "workers1": {
+      "msPerCapturePass1": 1011.8,
+      "msPerCapturePass2": 1037.2,
+      "valid": [
+        400,
+        400
+      ],
+      "flaggedBetweenPasses": 1,
+      "compared": 400
+    },
+    "workers4": {
+      "msPerCapturePass1": 306.2,
+      "msPerCapturePass2": 304.2,
+      "valid": [
+        400,
+        400
+      ],
+      "flaggedBetweenPasses": 0,
+      "compared": 400
+    },
+    "workers8": {
+      "msPerCapturePass1": 171.4,
+      "msPerCapturePass2": 183,
+      "valid": [
+        400,
+        400
+      ],
+      "flaggedBetweenPasses": 1,
+      "compared": 400
+    },
+    "eightAndFourVsOneWorker": {
+      "w4-p1": {
+        "same-bytes": 400
+      },
+      "w4-p2": {
+        "same-bytes": 399,
+        "differs": 1
+      },
+      "w8-p1": {
+        "same-bytes": 400
+      },
+      "w8-p2": {
+        "same-bytes": 398,
+        "differs": 2
+      }
+    },
+    "history": {
+      "partStopped0804": "pass 1 hung at 2950/2975 (no per-capture limit); stopped by the orchestrator",
+      "part1254": {
+        "flagged": 1366,
+        "of": 2975,
+        "note": "GPU raster fell back to software raster for ~1,750 captures of pass 2; odd captures byte-identical to --disable-gpu; fixed by --disable-gpu"
+      },
+      "part1110": {
+        "flagged": 1384,
+        "of": 2975,
+        "loadSensitive": 1339,
+        "stillDiffering": 45,
+        "note": "before the settle loop and the shimmer hold; 66 min in one lock call"
+      }
+    }
+  },
+  "settle": {
+    "tries": 20,
+    "intervalMs": 100,
+    "triesHistogramPass1": {
+      "2": 14483,
+      "3": 320,
+      "4": 41,
+      "5": 13,
+      "6": 2,
+      "7": 1,
+      "8": 1,
+      "11": 1,
+      "12": 4,
+      "15": 1,
+      "20": 5,
+      "n/a": 3
+    }
+  },
+  "runtime": {
+    "playwright": "1.49.0",
+    "chromium": "131.0.6778.33",
+    "node": "v24.14.1",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "fixedTime": "2026-01-15T12:00:00.000Z",
+    "blockExternal": true
+  },
+  "disk": {
+    "controlBytes": 864182272,
+    "note": "control/pass-* are hard links into parts/*; this is the real total"
+  },
+  "candidateCommand": {
+    "note": "run from the candidate worktree (its own Playwright must be 1.49.0, same Chromium build); build its static Storybook first; one locked call per setup if needed",
+    "captures": "node <BL>/tools/vanguard-captures.mjs --index storybook-static/index.json --repo . --out <cand>/captures.json   # inventory must equal the control list (14875 ids)",
+    "sweep": "node <BL>/tools/pixel-sweep.mjs --list <cand>/captures.json --static-dir storybook-static --probe <BL>/tools/vanguard-pixel-probe.mjs --probe-opt vanguardRoot=. --build-id-file <candidate archive.tgz> --block-external --browser-arg --disable-gpu --workers 8 --remeasure --against /Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1 --exclusions /Users/radu/Projects/vanguard-packs/pixels/2b683654/control/exclusions.json --invalid-control /Users/radu/Projects/vanguard-packs/pixels/2b683654/control/invalid-control.json --control-static-dir ~/Projects/vanguard-packs/.work/2b683654/storybook-static --control-probe-opt vanguardRoot=$HOME/Projects/vanguard-packs/.work/2b683654 --out <cand>/pixels",
+    "rule": "every capture the 8-worker screen flags against the control is captured again with 1 worker on the control (from its static build, fingerprint checked) and on the candidate; only what still differs fails; report: <cand>/pixels/compare/report.html (screen table included), screen-only report: <cand>/pixels/compare-screen/",
+    "split": "to keep each locked call under ~45 min, run it per setup with --filter \"@<setup>$\" into separate --out dirs (each compares only its own ids; inventory per part = the control part list)"
+  },
+  "paths": {
+    "root": "/Users/radu/Projects/vanguard-packs/pixels/2b683654",
+    "pass1": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-1",
+    "pass2": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/pass-2",
+    "exclusions": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/exclusions.json",
+    "invalidControl": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/invalid-control.json",
+    "review": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/control/review.html",
+    "captures": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/captures.json",
+    "logs": "/Users/radu/Projects/vanguard-packs/pixels/2b683654/logs"
+  }
+}

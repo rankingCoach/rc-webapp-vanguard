@@ -1,0 +1,981 @@
+# Progress
+
+**Local only for now: do not push `release/5.0-radu`, do not start a TeamCity publish.** Owner's instruction of
+2026-12-15 (README, BL-O10). Commits are local.
+
+Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
+
+## Milestones
+
+| # | Milestone | Status | Control | Candidate | Evidence |
+|---|---|---|---|---|---|
+| M0 | Baselines, harness, tier manifest, walking skeleton | in progress | `2b683654` | `60eba4a5` (BL-G2 green, comparison passed) | See "M0 detail" |
+| M1 | Lean entries and package hygiene | not started | | | |
+| M2 | Theme engine and default theme | not started | | | |
+| M3 | Boundary gate, stylesheet products | not started | | | |
+| M4 | Open contract, extension, server components | not started | | | |
+| M5 | Dineful pilot | not started | | | |
+| M6 | Agent surface | not started | | | |
+| M7 | Libraries | not started | | | |
+
+## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
+
+**State at 12:31 on 2026-12-17 (newest).** The captures of side C0 run again since 10:33 (mains power; 26 of 49
+parts complete at 12:18, 11.7 minutes a part since the restart). **This run cannot become the control: the tool's
+freeze would refuse it.** It goes on as the measurement of the whole list; M0 is not done and no gate result counts.
+
+*Measured at 12:27, read-only, with the tool's own `freezeLists` on each of the 26 complete parts (6,240 captures;
+`~/Projects/vanguard-packs/orchestrator/noise/freeze-preview.mjs` and `.json`).* Besides the three single-colour
+captures of one story (for a person's blank list), **121 captures in 54 stories would each make the freeze refuse the
+whole control**: 33 valid in some control captures and invalid in others, 31 invalid with an image that differs
+between captures, 22 with `/requests/worker` differing between captures, 18 invalid with different classes or
+signatures, 14 invalid with a differing identity. No tool reason, no size change. They are rankingCoach stories that
+do not render the same way twice (ads parity pages, conversation widgets, charts, the shader background). What the
+freeze can describe it does: 63 exclusions (8,894,501 masked pixels), 10 identity exemptions, 559 frozen invalid,
+216 load-sensitive.
+
+*The plan was wrong here* (the tool's README and the rc-webapp plan §4.6 let one such capture stop the freeze, and
+no remedy is written): on this story set a control of 11,526 captures does not agree with itself everywhere, so it
+would never be frozen. *Correction under way (lane D2, started shortly before 12:31; the plan text changes with the tool, in its own
+commit):* such a capture becomes an entry of a fourth frozen list, is captured and counted but not judged, and the
+report names the number; tool reasons, size changes and unreviewed blanks still stop the freeze. About 1.9 % of the
+captures so far. The owner is told, and his sign-off of M0 covers the list; the comparison stays exact.
+
+*Order from here.* (1) The measurement run ends (about 16:45) and `freeze-preview` is run over all 49 parts, so every
+kind of refusal on the whole list is known before the next long run. (2) The repaired tool is verified (self-test old
+against new; the kept parts loaded by the old tool and judged by the new freeze) and committed. (3) A trial of two
+identical builds on a few hundred captures must end without a judged difference. (4) Only then the control is
+captured again (the tool change voids every capture; the rc-webapp plan and worklog are corrected first, since a
+commit there voids the side as well).
+
+**State at 10:30 on 2026-12-17 (history).** Side C0's
+captures were stopped by the orchestrator at 10:24: the laptop has been on battery since 08:37 and was at 17 %
+(11 % at 10:29). Parts p01 to p17 of 48 are complete and kept (4,080 captures, 186.1 minutes, 10.9 minutes a part
+on average); part p18 was stopped (exit 143) and is captured again on resume; 31 parts and the isolated one are
+left, about 5.6 hours. Nothing of the program runs, the lock queue is empty. **M0 is not done and no M0 gate result
+counts.** Nothing is committed in rc-webapp since `c603f6b6a07` (a commit there would void the side).
+
+*To resume, on mains power and with PhpStorm not running:* `nohup ~/Projects/vanguard-packs/orchestrator/c0-captures.sh
+> ~/Projects/vanguard-packs/orchestrator/c0-captures.log 2>&1 < /dev/null &` (the same `side.sh` command line with
+`--steps captures,captures-merge`; complete parts are kept). Not if the owner answers A to either open question
+(noise rule; one setup): then the harness changes first and the control is captured again from the start.
+
+*What the 17 complete control parts say about rendering noise (counted by the orchestrator from the kept records;
+scripts and outputs in `~/Projects/vanguard-packs/orchestrator/noise/`; the control's own data, not a gate result).*
+
+- Valid captures: 3,803 of 4,080 in pass 1, 3,782 in pass 2.
+- The two passes with four workers: 235 captures differ in bytes (5.8 %), 160 of them valid in both passes (3.9 %),
+  in 110 stories. Of the 160: median 41 pixels and 4 levels; 61 within 25 pixels and 10 levels, 88 within 100 pixels
+  and 16 levels, 120 within 1,000 pixels, 40 above 1,000 pixels (largest 1,281,888).
+- Flagged by the screen: 514. 201 were put up for confirmation as "invalid the same way": 179 confirmed by one
+  capture, 22 not confirmed. 335 were re-measured six times with one worker (the 313 that disagreed and those 22).
+- Of the 335 re-measured: 190 are equal and valid in all six (they differ only under load), 29 equal and invalid,
+  25 change validity, 32 are invalid and not equal, and **59 are valid and not equal even with one worker**, in 36
+  stories. Of the 59: 25 within 25 pixels and 10 levels, 31 within 100 pixels and 16 levels, 37 within 1,000 pixels,
+  22 above 1,000 pixels (9 stories: the agent shader background, a fading chat message, a report at 390 pixels;
+  largest 915,102 pixels). 35 show two images among the six, 6 show three, 18 show four or more.
+
+*What this changes.* The noise is not only a few pixels by a few levels: about 1.4 % of the captures are unstable
+with one worker and four in ten of those differ over large areas (animation, fading, shaders). A numeric noise rule
+of the size proposed to the owner at 06:00 would cover about half of them. The other half needs either the tool's
+exact masks plus a class "unstable in the control, not judged", written from the control's own six captures before
+any candidate is seen and signed by the owner, or judging by hand. The question to the owner is kept open and is
+put again with these numbers.
+
+**State at 07:12 on 2026-12-17 (history; the block above is the current state).** Everything verified is
+committed; the working trees of Vanguard and rc-webapp hold no lane file. **M0 is not done and no M0 gate result
+counts.** The review loop is over (narrow checks A, B1, B2); repairs are verified by self-tests, old against new.
+
+*Committed since 02:00.* rc-webapp: lane E4's repairs after B2 (`2be20da83fa`, `c08f4e290cf`, plan `6a89a04598e`);
+lane F7's (`66f1ee416bf` the Strato rule requires strato.css's own `--p500` to reach `:root` with the design language
+in force too, `6c9606b8f03` the capture-list self-test answers the probe's write tracking, `ea555ae5c63` the stated
+limit of row 2a.4, `985e12a79b2` the busy table from the whole list); plan `1485fdc701f`, worklog `c603f6b6a07`.
+Run by the orchestrator through the lock at 05:52: `pixel-probe-dom-selftest.mjs` 40 of 40 on the probe, 39 of 40
+with `PIXEL_PROBE` on the probe of `6a89a04598e` (the losing `--p500` case); `capture-list-selftest.mjs` 77 of 77.
+Counted by the orchestrator from the table and from the kept check run: 399 stories listed (242 with indicators
+only, 78 with open requests only, 79 with both), 11 unstable; 219 entries with the same setups as the table before,
+180 new, 2 gone; the check run has 1,230 captures, 1,211 valid, and its 19 invalid ones are all in the 11 unstable
+stories.
+
+*Measured cost of the rc-webapp pixel gate (4 workers, the kept R0 build; rc-webapp plan §4.6).* One screen pass
+over the whole list: 151.4 minutes (11,523 captures in four parts; 9,002 valid without any exemption). A real control
+part of 240 captures: 624 s (screens 174.9 s and 176.9 s; 19 flagged, 6 confirmed once, 13 re-measured three times
+per pass, 272.1 s). **About 9.1 hours for a full control and 5.4 for a full candidate**; the terms that are assumed
+(part 24 typical; a candidate flag rate of 4 in 60) are named in the plan. The estimate of 19 and 13 hours is
+withdrawn.
+
+*The trial of two identical builds through `compare` ended red, and this blocks every capture.* 60 captures, the
+kept R0 build served as control (port 6021) and as candidate (port 6022): 56 same bytes, 3 identity mismatches, 1
+drifted control; `compare` exit 1.
+
+1. **The side's own port in the identity: a defect of the pixel tool, repaired and committed at 06:09
+   (`c7c51050`, lane D2).** One story in three setups asks for `https://` on its own host and port, and
+   `pixel-sweep.mjs` recorded that origin, port included, in `/requests/external`. In the whole-list pass 351
+   captures of 117 stories do so: each would have been a false mismatch between a control and a candidate. Now the
+   side's own host and port under another scheme are recorded as `<scheme>://<own>`, there and in the request
+   strings and page error signatures; that the page asks it stays in the identity. Run by the orchestrator through
+   the lock: `selftest` 184 of 184; the six new cases on a copy of the tool of `544226cb` 180 of 184 (the four
+   helper cases fail); in a browser, one page served on two ports: on the tool before, `/requests/failed` and
+   `/requests/external` differ between the ports, on the repaired tool no compared key differs. The lane read all
+   11,523 whole-list records: no other compared field carries the served host or port. Not run: a capture of the
+   kept rc-webapp build with the repaired tool. **The tool's sha256 is now `146a839c36016c88…`; every earlier
+   capture is void for a gate.**
+2. **Rendering noise of stories (not a defect of the tool; an owner decision).** The drifted capture,
+   `createpostsetupdialog--design-language-accent-phone@S1`, gave three different images in nine captures of one
+   build (both control screens and two candidate attempts one image, the candidate screen a second, one candidate
+   attempt and the three re-measured controls a third); they differ in 8 to 15 pixels by 1 to 9 levels of a colour
+   channel. Other pairs of runs of the same build, counted from the kept runs: 3 of 240 captures differ between the
+   two screens of the real control part, 4 of 240 and 4 of 60 between the whole-list pass and later runs; in the
+   eight pairs where both captures are valid the difference is 8 to 21 pixels of 1,024,000 with at most 9 levels.
+   The tool compares exactly and a flagged capture whose re-measured control is not the frozen control fails the
+   run ("capture a new control", plan 02 §4). A new control does not help: the noise is in the story. On the whole
+   list two identical builds are therefore expected to compare red, against the rc-webapp plan's §6 ("zero changed
+   pixels outside the exclusions"). **Asked in chat at about 06:00 (`pixeli-zgomot-si-numar-setup-uri` below):** how
+   noise is judged, and one setup or three. Rule 5 of the program (no raised tolerance to get a green result) makes
+   this the owner's decision; nothing is changed without his word.
+
+*Why no capture starts before the answer.* The pixel tool binds every run to its own bytes (`the tool changed since
+this run: capture the part again`; `compare` refuses a candidate captured by another tool version), and `side.sh`
+binds every step to rc-webapp's `HEAD`. A change of the tool after a control is captured voids nine hours of
+captures; a commit in rc-webapp after a side started makes every step of that side stale. So the harness must be
+final first: the port repair, then whatever the owner's answer asks for, then the sides, with nothing committed in
+rc-webapp from the first step of C0 to the comparison.
+
+*Side C0 is the first real side through `side.sh`; every step but the captures is recorded with complete evidence
+(06:06 to 07:09; rc-webapp `c603f6b6a07`, the archive of `2b683654`).* install and identity passed (lock diff, the
+installed package against the archive's manifest); builds: B1 to B5 built, B6 to B9 red as on the published package;
+`tsc`: no error in the three programs; Vitest: 11,305 tests, 11,287 passed, 9 failed, 7 skipped, 2 todo, and the 9
+fail alone three times of three; story tests: the third attempt counts (the first two were cut by late dependency
+discovery after the install), 3,841 tests, 3,817 passed, 24 failed, of which 8 fail alone, 14 pass alone
+(load-sensitive), 1 is flaky alone and 1 fails alone with another signature; static Storybook kept with its
+receipts; the capture list has 11,526 captures in 49 parts; bundle and entries recorded (red only for B6 to B9);
+duplicates: 27,195 bundled modules, 93 duplicate package and build pairs in 42 packages, 28 confirmed Vanguard
+duplicates, 0 unresolved, 2 forwarders attributed. These are the control's own records, not gate results.
+
+**The real run found a defect that no self-test had: `dup-check.mjs` refused every real archive** ("the archive's
+files manifest [object Object] is missing"). `pack-local.mjs` has always written `archive.filesManifest` as
+`{ path, sha256, count }` and the tool read it as a path; the self-test's fixtures had the string. Repaired by lane
+F3 and committed (`a11db362`): the object is read and bound (sha256, count, commit and archive of the file), and,
+found on C0's data once that worked, a bundled `dist/subpaths/*.js` file that is nothing but re-exports of mapped
+files counts as attributed instead of unresolved (it is outside Rollup's graph, so never in `inlined-modules.json`;
+with it unresolved no control could be compared against). Run by the orchestrator through the lock: 41 of 41, 24
+of 41 with the tool before; `bundle-diff` 35 of 35, `next-adapter` 22 of 22; then C0's `dup` step again through
+`side.sh`: recorded. The lane read the other readers of the pack manifest (`verify-install.mjs`, `side.sh`): their
+fields have the real shapes.
+
+**Running since 07:10: C0's captures (49 parts, 4 workers) and `captures-merge`, by the plan's default** (three
+setups, exact comparison), started detached by `~/Projects/vanguard-packs/orchestrator/c0-captures.sh` (log and pid
+beside it; resumable per part with the same command line; about nine hours). This changes what the block above and
+the rc-webapp plan's §4.6 say ("no capture starts before the answer"), for two reasons: the program's rule is to
+follow the plan's default while a question is open, and the control's two passes over the whole list are the
+measurement of rendering noise the owner's decision needs (how many captures differ between two passes of one
+build, by how many pixels and levels). If the owner answers B to both questions these captures are the control;
+if he answers A to either they are a measurement only and the control is captured again with the changed harness.
+The rc-webapp plan's sentence is corrected with the next commit there, which must wait: **from 06:06 until the
+comparison of the sides nothing is committed in rc-webapp** (every step of a side is bound to `HEAD`, and
+`compare-sides.mjs` refuses sides of different commits or harness files). `html/react/package.json` is pinned to
+the control archive, uncommitted (§5.2): PhpStorm stays closed on that checkout. If PhpStorm starts, the next part
+is refused (exit 3) and the side resumes later from its parts.
+
+*Order from here.* (1) Done: lane D2's repair (`c7c51050`) and lane F3's (`a11db362`). (2) The owner's
+answer; if it is A to either question, the harness change, self-tested and committed, and the control captured
+again. (3) Side C0 complete with its captures and frozen lists (a
+reviewed blank list from the owner if the control has valid single-colour captures); sides R0 and K0 as candidates
+(`--control-side`); `compare-sides.mjs --mode m0`. (4) The candidate with planted differences (waits for
+`candidat-plantat-cum-exista`). (5) On the Vanguard side: the control sweep and candidate compare with the final
+tool, the M0-final pack with BL-G1, the perf A/A and pair on mains power; the M0 evidence.
+
+
+**Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
+
+1. *How the review loop ends.* The owner chose the default written below ("How this loop ends"), with the proposal
+   that was parked: finish the current repair round; then one narrow check of exactly the points already found
+   (closed or not), no further open review, also for part 2d-b; then **one candidate with planted differences** (a
+   changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through
+   the whole loop once, to show that each gate turns red; then the M0 gates.
+2. *Scope.* "Few modifications in Vanguard for now; the focus is the integration in rankingCoach; the rest is solved
+   later; other projects and libraries come afterwards, and what they miss is found then." How this is applied (the
+   orchestrator's reading, to be corrected by the owner if wrong):
+   - The rc-webapp loop of M0 comes first: R0, C0, K0 and `compare-sides.mjs --mode m0`, with the Vanguard archive
+     unchanged. The harness work continues ("you can do the harness too"), ordered by what that loop needs.
+   - What only another consumer needs waits. The pixel tool's support for a Next.js server (Dineful) is parked until
+     M5; lane D2 does first what blocks rc-webapp (stories mocked through a service worker) and the per-capture rows
+     of a broad difference. No Dineful sweep runs before M5; lane F9 stays idle.
+   - Before M1 starts, each work item of plans 03 to 06 is classed as "needed for the rc-webapp loop or already
+     agreed with the owner of `release/5.0` and additive" or "for other consumers, parked", and the list goes to the
+     owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
+     not there yet.
+
+**State at 02:00 on 2026-12-17 (history; the current state is the block above): everything verified is committed and the working trees of Vanguard and rc-webapp
+hold no lane file; the repaired lock script is the live one (swapped at 01:47, step 2 below); the probe repair of
+step 1 is committed (rc-webapp `5c07895fc91`). Narrow check B2 is back ("not ready", step 3). Lane E4's repairs
+after B2 are committed (rc-webapp `2be20da83fa`, `c08f4e290cf`). Running: lane F7 (the rest of step 1 and three
+repairs after B2). The classing of plans 03 to 06 is written and waits for the owner.** The laptop ran
+down to 3 % and is on mains power again since 01:02 (power log; 57 % at 01:48). **M0 is not done and no M0 gate
+result counts yet.** What is left before the rc-webapp sides can run, in order:
+
+*(The times "01:52" that this block carried in commit `bcfa9bde` were not read from the clock: that commit was made
+at 01:49. Times here come from `date` again.)*
+
+1. **On mains power, lane F7** (its thread, or a new lane with `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`).
+   **Done: the probe repair for `adodashboardpage--hub-scroll`** (rc-webapp `5c07895fc91`, plan row `c692bd082f7`).
+   The probe logs every write of the two design-language attributes on `<body>` with its call stack; when the last
+   write left the state the page shows and the story's own CSF module is on that stack, the state is identity
+   (`designLanguageWrittenByStory`, compared across sides) and, with the design language written on, the Strato
+   token rule of the design language applies; the setup's own code, an unseen write or no write stays `tool`.
+   Reproduced on the p01 record (2 captures, 5 problems: the "other four captures" of the earlier note were
+   problems of the same two captures). Run by the orchestrator through the lock: `pixel-probe-dom-selftest.mjs` 38
+   of 38 on the repaired probe, 35 of 38 with `PIXEL_PROBE` on the probe before (the two story-wrote cases and
+   "the setup writes last"). The lane's check on the kept R0 build (4 pages): `hub-scroll` S1 and S3 valid, the
+   writes carry `_AdoDashboardPage.stories-k9wYUGVA.js`. Known limit: a story that writes the attributes from a
+   shared component stays `tool` (a refusal, never a hidden difference). **Running since about 01:58, in this
+   order:** the trial of a candidate part through `compare` (`v3/trial/run-trial.sh`, never run before); parts p02
+   to p04 and the isolated story of the whole-list diagnostic pass (`measure-full.sh`, about 34 minutes a part, on a
+   copy of the committed tool `228e9234`, now with the repaired probe); the busy table generated from the whole
+   list (`gen-table-v3.mjs`; only `busy-at-rest.data.mjs` may change among the committed scripts while B2 reads
+   them); one real 4-worker control part, to replace the cost estimate with a measurement.
+2. **The lock swap: done at 01:47 on 2026-12-17**, by lane L2's 13 steps, on a drained machine and before any
+   side (`side.sh` hashes the lock script). Before it: no old lock, old queue empty, no `.heavy-q`, no wrapper, no
+   process with a run's ticket in its environment; the self-test on the new file `28 cases, 28 passed, 0 failed`
+   (191 s, isolated: no trace in the real log); sha256 `5cae5b10f6f5cf22…` before and after the rename. After it:
+   `with-heavy-lock.sh "orchestrator: swap check" true` exit 0, its line in `heavy-log.tsv` with status 0, the
+   queue empty. With it: rule 4 of `~/Projects/vanguard-packs/lane-rules.md` (and a new report heading "Left
+   running"), README §7. Rollback: `git show 46c3fa42:agentic-plans/base-library/tools/with-heavy-lock.sh`, made
+   executable and renamed over the live file, on a drained machine. **Found by the swap's own check:** a waiting
+   shell of lane F7 (pid 74066, started 23:37 on 2026-12-16, parent gone) was still alive. It waited for the trial
+   log to show a result and would then have started parts p02 to p04 and the isolated story under the lock. Its
+   condition could not come true: the trial never got its turn (its last log line is a wait at 23:57 and the heavy
+   log has no line for it), and the waiter's own command line matched its `pgrep -f run-trial.sh`. Stopped by the
+   orchestrator at 01:44 with TERM; nothing ran from it (the heavy log has one whole-list line, p01, 23:24 to 23:57).
+3. **Narrow check B2 (Codex), started at 01:58 on 2026-12-17, read-only; report in
+   `~/Projects/vanguard-packs/reviews/m0-narrow-b2-codex.md`.** Scope: `side.sh` and `compare-sides.mjs` with the
+   pixel step (rc-webapp `c3e0c2cccf5`, `20d8ecfbe72`, self-test `ea057167259`), the capture side (`18511fa3305`,
+   `a198e96dd0e`, `77876a79cb1`, the earlier `e0bd1b4e376`, `03190b98cc2`, `76a356f322e`, `baad21acc93`,
+   `e7e30fec8c1`, and the probe repair `5c07895fc91`). Points: part 2c findings 7, 8, 18, 19, 20, 21, 28, 29 and the
+   side-script parts of 26 and 34; part 2a findings 4, 5, 10, 11, 20, 21 (capture list), 22, and 2c.23 and 2c.24 on
+   the rc-webapp probe; for the pixel step, which no review had seen, six questions about a wrong verdict, a
+   mixed or lost side, a wrong server and a false red. Narrow, by the rule below; it is the last one.
+   **Back at about 02:06: "not ready", 18 of 25 rows closed, 7 not closed** (Reviews, first entry). The
+   orchestrator read the named lines for each point before acting. Triage by the rule (repair only what gives a
+   wrong verdict, or loses work or evidence, in a real run):
+
+   | Row | What it is | Disposition |
+   |---|---|---|
+   | 2c.20 | `side.sh` records the archive's `inlined-modules.json` beside the pack as evidence of `dup`; `compare-sides.mjs` refuses evidence outside the side's folders: **every comparison of two archive sides exits 2** | repair, lane E4 (the side keeps its own copy) |
+   | 3f | the candidate's list check in `captures-merge` calls `story-captures.mjs --verify` without `--against`; the tool answers "the pass is void": **no candidate side can complete** | repair, lane E4 |
+   | 3c | on a resume after a part hit its time limit the part's log is truncated, not set aside: evidence lost | repair, lane E4 |
+   | noticed | a control that `freeze` refused for valid single-colour captures cannot be continued with `--blank-control <reviewed list>` on the same label (the list's sha256 is an immutable option): **the captures of the whole control would be taken again** | repair, lane E4 (the list becomes an input of `captures-merge` only) |
+   | 2c.23, 3e | with the design language in force (pinned, or written by the story) the probe accepts an S3 capture whose `--p500` loses, against the plan's row "its `--p500` winning the cascade" | repair, lane F7 (the sheet's `--p500` must reach `:root` in the relaxed rule too) |
+   | noticed | `capture-list-selftest.mjs` fails since `5c07895fc91` (its mock has no write tracking); the orchestrator had not run it again after the probe change | repair of the mock, lane F7; rule from now on: after a probe change both suites run |
+   | 2c.21 | `--redo captures` keeps complete parts whose inputs are unchanged and prints "passed" | known limit, stated in the usage text and in the step's line (E4): no wrong verdict, nothing lost |
+   | 2a.4 | a reviewed story without the `test` tag that is absent from the index is not reported | known limit, stated in the header of `story-captures.mjs` (F7): both sides share rc-webapp's source and a candidate's list must equal its control's |
+
+   **Lane E4's repairs are verified and committed at 05:18** (rc-webapp `2be20da83fa` `side.sh` and
+   `compare-sides.mjs`, `c08f4e290cf` self-test, plan `6a89a04598e`): 2c.20 (the side copies the map at the identity
+   step, bound to the archive by `manifest.inlinedModules.sha256`; both real packs record that sha256 and it equals
+   the file beside the pack), 3f (`--against` in the candidate's list check), 3c (a part's earlier log is set aside
+   and kept as evidence), the reviewed blank list as an input of `captures-merge` (given on a resume of the same
+   label it runs merge, verify, blanks and freeze again and captures no part), and the stated limit of
+   `--redo captures`. Run by the orchestrator through the lock: `side-compare-selftest.mjs` 91 of 91 on the working
+   tree; 75 of 91 with `VB_SELFTEST_SCRIPTS` on the scripts of `a639a2be462` (the 6 new cases, and 10 earlier ones
+   that need a candidate side to complete, which the old `side.sh` cannot do once the stand-in tools refuse a verify
+   without `--against`, as the real tool does). Not verified: the real `dup-check.mjs` on the side's copy of a real
+   map (first real side), and replacing a blank list after `captures-merge` has passed (binding only, no case).
+   **Still running: lane F7** (the busy table, its three items after B2, the real control part); `pixel-probe.mjs`,
+   the probe and capture self-tests, `story-captures.mjs` and `busy-at-rest.data.mjs` are modified in the rc-webapp
+   working tree until its report is verified and committed.
+4. **Sides R0, C0, K0** through `side.sh` with nothing else editing rc-webapp, then `compare-sides.mjs --mode m0`.
+   Options a caller must give are in lane E4's row below. **The pixel step needs an owner decision first if its
+   measured cost stays near the estimate** (`pixeli-rc-webapp-cost` in the list kept for the inbox).
+5. The candidate with planted differences (lane P1's row; waits for `candidat-plantat-cum-exista`), the Vanguard
+   control sweep and candidate compare, the M0-final pack with BL-G1, the perf A/A and pair (mains power only), the
+   M0 evidence; before M1 the list of work items of plans 03 to 06 by class, to the owner.
+
+§4.6 and the BL-G7 row of §8 of the rc-webapp plan follow the wired pixel step (rc-webapp `8ffaa9e7b5f`); its
+worklog is current (`a639a2be462`). Lane F7's probe repair, first started at 00:20, failed at once on the lanes'
+five-hour usage limit (reset at 01:40) and changed no file; sent again at about 01:50, it reported at 01:56 and is
+committed (step 1). While lane F7 works, `busy-at-rest.data.mjs` in the rc-webapp working tree may be regenerated
+and is uncommitted until verified (its note is `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`): if the machine
+stopped, read the note, do not discard the file. **The lanes share a usage limit of five hours**: a lane that is cut
+off answers with one line ("You've hit your 5-hour limit") and leaves its work unreported, so its note and the
+heavy log are where to look.
+
+**The classing before M1 (owner direction, point 4) is written and waits for the owner:**
+[`classing-03-06.md`](classing-03-06.md), shown to him in chat on 2026-12-17 at about 02:04. A read-only lane listed
+every work item of plans 03 to 06 (106 rows: what it touches in Vanguard's source, whether it can change what
+rankingCoach receives today, which gate proves it, who needs it per the plans, which sign-off covers it); the
+orchestrator classed them: 3 exist already or change no source, **9 proposed now** (`03 §7A.a`, and the theme lift
+with rankingCoach as its caller: `04 §2.1` to `§2.3`, `§2.5` to `§2.8`, `§8`), 6 parked earlier by sign-off 3,
+**88 proposed parked** (lean entries and capabilities, theme contract and default theme, boundary repairs,
+stylesheet products, all of plan 06); 37 of the parked rows would edit something rankingCoach already receives.
+Three questions for the owner are at the end of part 1 of that file (also in the list kept for the inbox,
+`clasare-planuri-03-06`). **Until answered, nothing of plans 03 to 06 changes Vanguard's source**; M1, M3 and M4 are
+not started as milestones, and M5 does not start in its written form (it needs parked rows).
+
+*Narrow check A (Codex, read-only, back at 23:08; Reviews, first entry): "ready for gate runs: no".* It checked
+exactly the points of parts 2c and 2d-a for the test gate, the perf harness, the lock, the pixel tool and the
+Vanguard probe and generator: 26 closed (11 of them with a truthfully stated limit), 13 not closed, nothing found
+outside the list. Triage by the rule below ("How this loop ends": repair only what gives a wrong verdict in a real
+run through the real commands, or loses work or evidence):
+
+| Point | What is left | Disposition |
+|---|---|---|
+| lock 11 | an `lsof` status above 1 was ignored once the control row was in the answer | **repaired and committed** (`881d3011`, `48f47d7e`; 28 of 28, the new case fails on `e85a6d28`) |
+| pixel 2 | a tool failure on the screen followed by clean one-worker attempts passes and freezes; plan 02 §4 says it never does | **repaired** (`228e9234`): it passes only on clean attempts on both sides, under its own status, counted, never as load-sensitive; plan 02 §4 corrected (`48412233`) |
+| pixel 4, 17 | a passing one-worker screen is taken before a missing or failing later attempt | **repaired** (`228e9234`): a missing attempt or one outside the rule refuses the run, a failing one is a difference; the reviewer's two scenarios pass on `0a14cf55` and fail on the repair (run by the orchestrator) |
+| pixel, screen rule of `0a14cf55` | the 5 % rule is counted per part, so with about 48 parts it never fires | **repaired by removal on the candidate side** (`228e9234`: every flagged id is re-measured, the count protects no verdict); for a control pair it stays, over the disagreeing flags, per part and over the merged run |
+| pixel 22 | fonts keyed by path without query | **repaired** (`228e9234`, a one-key change) |
+| pixel 32, 37, worker script of `0a14cf55` | a double fault in teardown; a parameterised data-URL GIF is not frozen (none exists in the three sources); the worker script is fetched once per side and URL | known limits 10 to 12 in the tool's README (`c1854b49`) |
+| perf 15 | `glyphsDrawn` accepts a path of one move closed at once (`M0 1Z`) | known limit, in the header of `perf/run.mjs` (`3fa3b4e1`) |
+| probe 23, 24, 33 | hostless accepts an unconfirmed theme when the stock owner is off and every token is also set by other CSS; a data-URL background and media inside an iframe count without their pixels; the shim matcher ignores rule order and letter case in values | known limits, in the probe's header (`b1b3e367`); plan 02 §4 corrected for point 23 |
+
+*The rc-webapp pixel gate is too slow as first measured, and that is now the main open problem for the rankingCoach
+loop.* Lane F7's first receipted control part (300 of 11,526 captures, served mode, one worker, tool `0a14cf55`)
+took 52 minutes: two passes at about 2.6 s a capture, 252 valid and 48 invalid in each (mocked captures: 249 of 288
+valid), 56 flagged (48 invalid in the same way in both passes, 8 real differences between the passes), and the
+re-measurement of the 56 three times per pass at about 4.7 s each. At that rate one control of the whole list
+(3,842 stories × 3 setups) is about 33 hours and a candidate the same order. Invalid by class in the sample: busy
+25, changed around the settle 15, activity during the settle 11, never settles 8, uncaught page error 6, requests
+open 6, renders nothing 3 (17 stories). Two tasks run on it:
+
+| Lane | Task (sent 22:50 to 23:10) | State |
+|---|---|---|
+| D2 (Vanguard) | `pixel-sweep.mjs`: captures invalid in the same way in both passes are confirmed by one one-worker attempt instead of three per pass, none when the screen itself ran with one worker; on a candidate only for ids frozen as invalid; a `tool` failure is never confirmed away; the counts are visible. With it the narrow-check points 2, 4, 17 and the screen rule, and the README limits | **done and committed at 23:28** (`228e9234` tool, sha256 `6d7010ef…`; `c1854b49` README; plan 02 §4 with this entry). Run by the orchestrator: self-test 178 of 178; the lane's scenarios on the tool of `0a14cf55` and on this one, rebuilt from both sources: the reviewer's two cases (attempt 3 deleted; one pixel off in retry 2 only) pass there and fail here, a tool error before clean retries was `load-sensitive` there and is `retried-after-tool-failure` and counted here, `verify` of an unfinished candidate with cleared flags exited 0 there and 1 here, a control with 9 same-way invalid captures of 100 was void there and freezes here. Points 2, 4, 17, 22 and the screen rule repaired; 32, 37 and the worker script are README limits 10 to 12. **Breaking: runs made with `0a14cf55` are refused; `verify` of a candidate needs `--against <control run>`; `merge` refuses one-worker and parallel screens mixed.** Told to F7 and E4. Lane's estimate on F7's 300-capture shape: one-worker re-measure captures per control part 336 → 48 after one-worker passes, 96 after a 4-worker screen; whole list about 19 h per control and 11 h per candidate with one-worker passes, so the passes are now what costs: F7's 4- and 8-worker measurement decides |
+| F7 (rc-webapp) | (1) a plain static file server inside `pixel-part.sh` for each side's kept folder, and one candidate part through `compare`; (2) the screen with 4 and 8 workers on the same 300 ids against the one-worker pass; (3) why the 17 stories are invalid, one diagnostic pass over the whole list without busy exemption, the busy table regenerated from every story, and the estimated hours per control and candidate | **(1) committed on 2026-12-17 at 00:00** (rc-webapp `18511fa3305` `static-serve.mjs`, `pixel-part.sh`, `static-build.mjs`: control on port 6021, candidate 6022 plus its control on 6021, diagnostic 6023, servers stopped on exit and signals; `a198e96dd0e` `verify --against` for a candidate part; `77876a79cb1` self-test). Run by the orchestrator: `capture-list-selftest.mjs` 77 of 77 (on the scripts before 22 of 77: the server file does not exist there). By the lane on the real tool: a 60-capture control part with 8 workers and a candidate part on two servers. **Not run: a candidate part through `compare`** (prepared: `tmp/runs/vanguard-base/step0/R0/f7/v3/trial/run-trial.sh`, on `228e9234`). **(2) measured** on the 300 ids, tool `0a14cf55`: one worker 2,592 ms a capture; 4 workers 842 ms, 23 ids differ from the one-worker pass only under load (7 with another validity or class); 8 workers 590 ms, 31 ids (12); the two one-worker passes differ in 18. The lane recommends 4 workers: each load flag costs one-worker re-measurements. **(3) one quarter only** (stopped for the battery): `p01-of-04`, 2,880 captures of 960 stories, 4 workers, no exemption: 2,404 valid, 476 invalid (16.5 %); 128 stories invalid in every setup, 69 in some; 91 are invalid only as busy at rest, 57 of them already in the table and **34 never measured** (the table came from 261 candidate stories, not from the whole list). By class: busy 395, activity during the settle 81, renders nothing 57, changed around the settle 47, requests open 46, never settles 11, uncaught page error 9, tool (theme identity) 5. Of the 17 invalid stories of the 300-id sample, 6 are busy only and become valid with measured counts, 11 need a change of the story (never settle, change around the shots, page errors). **Found: `adodashboardpage--hub-scroll` sets the design language itself and the rc-webapp probe reports it as a `tool` problem, which can never be frozen, so this one story would refuse the whole control freeze; the probe needs a repair (a story's own attribute belongs to the identity).** Estimates, not measurements (4 workers, rule of `228e9234`, 12 % load flags assumed): about 19 h per control and 13 h per candidate; the cost is the one-worker re-measurement of flagged captures, not the screen. To continue on mains power: parts p02 to p04 and the isolated story with `measure-full.sh` (command in the lane's report and in `tmp/runs/vanguard-base/step0/R0/f7/v2/NOTE.md`, about 34 minutes a part), then the table from the whole list, then one real 4-worker control part to replace the estimate |
+| E4 (rc-webapp) | review 2c finding 21: the pixel step (BL-G7) in `side.sh`, `compare-sides.mjs` and the self-test, from F7's interface (`tmp/runs/vanguard-base/step0/R0/f7/v2/SIDE-INTERFACE.md`) | **done and committed on 2026-12-17 at 00:18** (rc-webapp `c3e0c2cccf5` `side.sh`, `20d8ecfbe72` `compare-sides.mjs`, `ea057167259` self-test). Run by the orchestrator through the lock: 87 of 87 on the working tree, 24 of 87 on the committed scripts before. Tools it ran against: pixel-sweep `228e9234`, dup-check `67e71ae7`, bundle-diff `1688ba3e`. **No real capture ran through it yet.** A side now runs: install, identity, builds, tsc, vitest, stories, the record of failures, the kept static build, the list and its parts, one locked `pixel-part.sh` call per part (each resumes on its own), then for a control merge, verify, blanks, `freeze`, for a candidate `verify --against` per part; then bundle, duplicates, entries. A caller gives `--role control|candidate`, `--loop`, the target, `--base`; a control `--approval first` (or the previous control's lists folder) and optionally `--blank-control <reviewed file>`; a candidate `--control-side <RUN/<control label>>`; both `--pixel-parts <n>` (default 48) and `--pixel-workers <n>` (default 1), recorded, a resume that changes them is refused. `compare-sides.mjs` is green on BL-G7 only for exit 0 with verdict PASS of one `pixel-sweep compare --expect-lists`, and its verdict carries how many captures were not compared because frozen invalid. **Found: `freeze` refuses a control that has a valid single-colour capture missing from the reviewed blank list, so with the default empty list such a control cannot be frozen at all** (it is not frozen as invalid, as this file said in places); a person reviews and signs the list, then `--blank-control`. Not verified: dup-check's exit 2 for a control with unresolved attributions (read in the code only, no fixture); `--approval <previous lists>` only as a dry run |
+| Codex (read-only) | **narrow check B1** on what is committed: build tools, entry check and theme capture, lock point 11, the pixel points and the new confirmation rule of `228e9234`. Finding 20 (Next.js adapter) is not checked: that consumer is parked until M5 | **back at 23:43: "not ready"** (Reviews, first entry). Closed: 2d-a 18, 19, 22, 24, 26, 27, lock 11, pixel 4, 17, the screen rule, and the confirmation rule (no false pass found in it; parallel controls merge and freeze). Not closed, with the triage by the rule below: **repair, small** (lanes F3 and F12, sent 23:43): 21, a regression of the repair, a mistyped `--out` that names an input deletes it before the call refuses (`dup-check.mjs`, `build-manifest.mjs`, `entry-closure-check.mjs`); 8, a control whose record has unresolved attributions must not be a comparable baseline (reachable through `side.sh` and `compare-sides.mjs`); 23, the theme capture's recovery misses a run whose name starts with a dot. **Known limits, text only**: 7 (two same-named chunks referenced from one file: their positions are not in the digest), 9 (a registry write is recognised on any receiver), 10 (an error of the stats wrapper under Vite's header is a failed build whose signature names the wrapper), pixel 22 (fonts keyed without the origin, README limit 13), pixel 2 (README corrected: clean attempts that disagree freeze as an unstable capture with its mask, as any other), the 5 % count (a tool failure invalid in both passes counts, by design; plan 02 §4 made precise), README limits 10 and 12 reworded to what the code does. B2 follows for `side.sh`, `compare-sides.mjs` and the capture side when E4 and F7 are committed | **the three repairs and the limit texts are committed at 23:47**, each run by the orchestrator, the new cases on a copy of the committed tools: finding 21 in `entry-closure-check.mjs` (rc-webapp `f2b64b8265b`, 71 of 71, 70 of 71 before), `build-manifest.mjs` (`1ce3e876529`, 30 of 30), `bundle-diff.mjs` (`1688ba3e`, 35 of 35, 34 of 35 before) and `dup-check.mjs` (`67e71ae7`, 34 of 34, 31 of 34 before): an existing `--out` is removed only when it is an earlier output of the same tool, anything else is exit 2 with nothing touched; finding 8 in `dup-check.mjs` (`67e71ae7`): a control record with unresolved attributions is not judged against, exit 2 (the real R0 record has 0 unresolved); finding 23 (`1437c4554a8`, 23 of 23, 22 of 23 before): the theme capture refuses a name that starts with a dot. Known limits in the headers: 7 (`1688ba3e`, `1ce3e876529`), 9 (`f2b64b8265b`), 10 (`feb05e1f1a2`, comments only; `build-all.sh --self-test` not run again). E4 told of the new exit code. **No further review round for these tools.** |
+| P1 (new, read-only) | the candidate with planted differences, designed. Files outside the repositories, in `~/Projects/vanguard-packs/planted/m0/`: `m0-planted.patch` (sha256 `83639231…`, 5 files, 25 added lines, every plant marked `PLANTED-M0 <n>`), `EXPECTED.md` (a row per gate of the loop, 15 for Vanguard and 14 for rc-webapp), `NOTES.md` | **done at 23:51; nothing built, every expectation is a prediction.** The orchestrator checked only that the patch applies to an export of `60eba4a5` (`git apply --check` exit 0). Plants: (1) style, a 3 px magenta border on `SegmentBar` (10 of 14,875 Vanguard captures; 7 rc-webapp stories, at most 21 captures); (2) bundle, 64 KiB of incompressible text in `VanguardThemeProvider.tsx` (rc-webapp builds B1 and B3); (3) test, `MobileAppBuildToggle` no longer reports a switch from Dev to Preview (one rc-webapp test, `_MobileAppSettingsPage.spec.tsx:135`, passing on R0; no story, no Vanguard test); (4) duplicate, `LineAlert.tsx` deep-imports `redux-persist/es/createMigrate`, which gets inlined into `dist` while rc-webapp bundles redux-persist itself (no lockfile change); (5) perf, `CheckBox` busy-waits 0.15 ms per render (`mount-checkbox-200`, at least +30 ms on 9.5 ms against a limit of 10.45). Expected red: css-stats, treeshake-probe, vite-probe, the pack comparison, the perf pair, both pixel sweeps; in rc-webapp BL-G5 (builds not identical), BL-G6, BL-G7, BL-G8 and the overall verdict. Expected green: install, lock diff, tsc, BL-G1, BL-G2, BL-G4, entry closure. Least certain: plant 4 may renumber other `dist` files; package-footprint is near its limit (+0.83 % against +1 %); a second perf scenario may turn red; dup-check sees plant 4 only if `inlined-modules.json` lists redux-persist. **`--mode m0` requires identical builds, so a budget gate cannot be shown on its own before an M1 mode exists.** Cost from the heavy-run log: the pack about 59 minutes, the perf pair about 31, plus one more rc-webapp candidate side. How the planted commit may exist is the owner's (`candidat-plantat-cum-exista` below). Found on the way: Vanguard's redux check matches bare imports only, so a redux package inlined into `dist` passes it (to report upstream; plant 4 relies on it) |
+
+*Decision taken by the orchestrator, the owner may change it: how the rc-webapp sides are served for captures.* The
+service-worker mocks need a server, and the repository's rule allows one Storybook server per machine. `pixel-part.sh`
+serves each side's kept `storybook-static` folder with a plain loopback static file server that it starts and stops
+inside its own locked call (two for a candidate part). It is not a Storybook process: the rule is about `storybook
+dev`, which costs about half a core and 8 GB each. `storybook.py static` stays the only way the build is made, and the
+pixel tool proves every served byte against the kept folder.
+
+**State at 23:02 on 2026-12-16.** The work was paused by the owner from 08:50 to 13:37 (weekly usage limit) and
+resumed at 13:38. **Review part 2c (Codex) of the repairs came back at 14:15 with 38 findings, 9 of them blockers
+(Reviews, first entry): no M0 gate result counts, and every gate tool is under repair again.** The weekly usage
+limit then cut every repair lane except F6 at about 14:45 (F3 at about 15:12); the owner changed the subscription
+and all eight were sent back into their own threads at 15:46 with the same tasks. Their files are in the working
+trees, uncommitted until the orchestrator has verified them:
+
+| Lane | Files | Task | State |
+|---|---|---|---|
+| D2 (Vanguard) | `tools/pixel-sweep.mjs`, its README and self-test probe | 2c findings 1 to 4, 13 to 17, 22, 31, 32, 36 to 38 | **done and committed** (`b3f5a5bc` tool, `737221db` README, `66b301b3` self-test probe; self-test 139 of 139; on the earlier tool the lane's cases show 27 defects, run again by the orchestrator; plan 02 `67032398`) **Second task sent at 16:47: a Next.js served root** (below) **Second task, re-scoped by the owner's direction, done and committed** (`0a14cf55` tool, `52eaf0ab` README, plan 02 §4 with this entry): service-worker responses bound to the build under `--base-url`, and a broad difference keeps its rows. Self-test 158 of 158. Run by the orchestrator on the tool of `b3f5a5bc`: the worker page is `served-not-tree`, and 4, 10 and 44 differing captures of 44 give FAIL with 0 rows; on `0a14cf55` the page is valid with its worker bound, an edited worker script and an extra file are refused, `compare` writes 44 rows. No option, field or hook changed; runs captured with `b3f5a5bc` are refused by the new reader. Next.js parked until M5 (known limit 9 in the README). |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs`, `vanguard-at-rest.data.mjs`, `_selftest/vanguard-probe.selftest.mjs`, new `_selftest/vanguard-probe.browser-selftest.mjs` | 2c findings 23, 24, 33 and the generator's part of 14, 15, 30; then its side of D2's probe-input contract | resumed 15:46 **Done and committed** (`8952184b` probe and data, `bb46dc01` generator, `51e4c046` self-tests; plan 02 §4 with this entry). Run by the orchestrator: jsdom 87 of 87 (54 of 87 on the probe before), Chromium 16 of 16 (7 of 16 before), the list of 14,875 captures generated and verified on the control build, `verify` exit 0 on the lane's receipted sample (60 captures, two passes, 57 valid, the 3 invalid are listed blanks). The five re-measurement sweeps (diagnostic, one pass each): valid 2,775 / 2,818 / 2,867 / 2,665 / 2,761 of 2,975. The reviewed blank list (177 stories, 547 captures, seven causes) is unsigned; 14 stories (58 captures) stay unlisted and invalid for the owner. The commands of the real five-part control sweep are in the lane's report; about 15 minutes a part with 8 workers plus the one-worker re-measurement. |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 2c findings 9 to 12, 35 and the perf part of 29, 30 | **done and committed** (`98b68d16`, `4f5b6981`, `f266a42b` self-test 150 of 150, plan 02 `9e7a7fcc`) |
+| L2 (Vanguard) | writes `tools/with-heavy-lock.next.sh` and `_selftest/heavy-lock.selftest.sh`; never edits the live script | 2c finding 27; the orchestrator swaps the script in with a rename when the queue is empty | **done and committed** (`8e4947ab` self-test, `842209f4` script; committed script 6 of 16, repaired 16 of 16); **the swap is still to do** |
+| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 2c findings 5, 6, 25, 26 and the test part of 30, 34 | **done and committed** (rc-webapp `1349b910afb` tool, `9a7f3748625` self-test 61 of 61, `299f2abfd23` plan) |
+| E4 (rc-webapp) | `side.sh`, `compare-sides.mjs`, `side-compare-selftest.mjs` | 2c findings 7, 8, 18 to 20, 28, 29 and the comparison part of 30, 34; F6's five interface changes; finding 21 (pixel step) after F7 | **done and committed except finding 21** (rc-webapp `38f4fdf2dd4` `side.sh`, `b8a15c6062b` `compare-sides.mjs`, `ac79c96eab7` self-test 74 of 74, 38 of them fail on the scripts before the repair; plan `e09d7baa804`). BL-G7 is "not judged" until the pixel step speaks schema 2, so no comparison can be green yet: **a new E4 task after F7 reports** **Self-test fixtures for the test gate's second repair committed** (rc-webapp `ce49dda0071`; 74 of 74 against a copy of the committed tools and 74 of 74 against the working tree's format-3 build tools, both run by the orchestrator; it was 15 of 74 before). |
+| F3 (Vanguard and rc-webapp) | `tools/{bundle-diff,dup-check,next-adapter}.mjs` and self-tests; rc-webapp `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`, `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 repairs of the build side; the B8/B9 evidence-folder name | **done and committed** (Vanguard `21a1cb95`, `d06873dc`, plan 02 `44ab030d`; rc-webapp `08d0bc9d84b`, `89bba31f098`, `b82d211c474`, plan `c8507f36fe2`) |
+| F7 (rc-webapp) | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `static-build.mjs`, `run-isolated.mjs`, two self-tests | capture side adapted to `pixel-sweep/2`; whether 2c findings 23, 24, 33 also hold for the rc-webapp probe | **done and committed** (rc-webapp `e0bd1b4e376` static build with receipt version 2 and a kept folder per side, `03190b98cc2` list, isolated run and the new `pixel-part.sh`, the only capture call site, `76a356f322e` probe and busy measurement, `baad21acc93` busy table of 221 stories with 6 recorded as unstable, `e7e30fec8c1` self-tests). Run by the orchestrator: list self-test 71 of 71, probe self-test in Chromium 32 of 32 (14 of 32 on the probe before). The list has 11,526 captures (3,842 stories, 3 setups). **Third task running** (first block above) |
+| F9 (Dineful) | `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}` | sweep setup adapted to `pixel-sweep/2`, control against control (trial), candidate sweep after D2 | **setup done and committed** (Dineful `5c356a215`, self-test 36 of 36, 25 of 36 on the probe before; plans `7f572b0b4`). **No sweep ran on the committed tool: it refuses a `next start` server** (below). Waits for D2's second task |
+
+What the three lanes that reported at 15:49 to 15:53 leave to do (each verified by the orchestrator: self-tests
+run again, the reproductions run on a copy of the committed code and on the repair):
+
+- **Perf (F8).** Result schema 3; every schema-2 result is void (`gate-aa2-2b683654.json`,
+  `gate-pair2-2b683654-60eba4a5.json`). `--from` is a diagnostic replay (exit 3), `--out` must be a new file,
+  `--entry` is gone. The A/A and the pair are run by the orchestrator on the M0-final candidate, on mains power,
+  with nothing else running: `with-heavy-lock.sh "perf: A/A <control>" node tools/perf/run.mjs --control <control
+  tgz> --candidate <control tgz> --out <new file>`, then the pair with `--aa <that file> --out <new file>`; about 6
+  minutes per attempt, up to three attempts. `select-1000/openFirstOptionMs` has a new definition (first visible
+  frame) that no full run has measured yet.
+- **Build tools (F3).** R0 was built twice with the repaired `build-all.sh` (runs `20261216T114009Z-24795` and
+  `20261216T130945Z-9629`, evidence `~/Projects/vanguard-packs/rc-webapp/step0/{R0,R0-repeat}/`). The second
+  against the first, run again by the orchestrator: `bundle-diff --check --require-identical` exit 0 (0 changed
+  logical files, B1 to B5 identical by complete normalised digest), `dup-check --check` exit 0, `entry-closure-check
+  --check` exit 0, each with B6 to B9 (E5, E6, E7, E7s) red on both sides. These R0 builds were made before the
+  side scripts' repair; side R0 is still taken again in full through `side.sh`.
+- **Heavy-run lock (L2).** **Swapped in at 01:47 on 2026-12-17 (step 2 of "Where the work stands"); what follows
+  is the history.** On hold since review part 2d-a (findings 1 to 3): do not swap until L2's second repair
+  is committed, and then only when no lane is running at all. As planned before the review:
+  `tools/with-heavy-lock.next.sh` replaces `with-heavy-lock.sh` by a rename **only when no
+  run holds or waits for the lock and no wrapper is running**, and before R0 is taken again (`side.sh` hashes the
+  script into its harness record): `[ ! -e $P/.heavy-lock ] && [ -z "$(ls -A $P/.heavy-queue)" ] && ! pgrep -f
+  'with-heavy-lock\.sh'`, then `mv -f with-heavy-lock.next.sh with-heavy-lock.sh`, the self-test on the new file,
+  and one commit. With the swap go: rule 4 of `~/Projects/vanguard-packs/lane-rules.md` and README §7 (nothing a
+  run started may outlive it, ten seconds of grace; `VG_PACKS` does not move the lock; a failed `ps` keeps the lock
+  held). Lanes E4, F7 and F9 were told at 15:57. During its swap experiment the lane broke its own isolation once
+  (15:50:59 to 15:51:13): two harmless test calls (`sleep 8`, `sleep 2`) went through the real lock, lines 330 and
+  331 of `heavy-log.tsv`, label `swaptest …`; nothing else was affected.
+- **Pixel tool (D2).** Breaking for every caller: the 16 rows of "Migration from 5343a9e4" in
+  `tools/pixel-sweep.README.md` (build receipts, a complete inventory in the list, probes that declare their inputs,
+  exact requests, `freeze --first-approval | --previous-lists`). Sent to F11, F7 and F9 at 16:27; until F11 has
+  adapted the Vanguard list and probe, a control or candidate run refuses them. Everything captured with the
+  earlier tool is void, the two trial parts included. One measured problem went to F11: under the repaired settle
+  rule all 5 sampled stories of the setup `host-directChannelShipped` are not ready, because Inter font files are
+  requested during the accepted shots (`~/Projects/vanguard-packs/pixels/2b683654/work/bst2c-settle-20261216-162239`);
+  the cause is to be found, the requests are not to be ignored.
+- **Side scripts (E4).** A side's evidence is now only immutable copies in its own folders, so installing the
+  candidate in the same checkout no longer invalidates the control (finding 20). `compare-sides.mjs` needs
+  `--mode m0`. One `side.sh` per checkout; every locked job verifies the live install and the source (untracked
+  files included) before and after itself, so **no lane may edit `~/Projects/rc-webapp` while a side runs**: sides
+  R0, C0 and K0 start only after F7's and E4's last files are committed. A real trial of the steps install and
+  identity ran green (`tmp/runs/vanguard-base/e4-trial/R0-trial2`, snapshot of 6,172 files).
+- F3's scripts detect PhpStorm by the executable path (`ps -axo comm=`) because `pgrep -fil phpstorm` also matched
+  a process that only named PhpStorm in its arguments and blocked a run. Both stop for a real PhpStorm.
+
+**The closure review runs in two halves.** Part 2d-a (Codex, read-only, 15:59 to 16:17) covered the committed
+repairs of the test gate, the perf harness, the build tools of both sides and the heavy-run lock: **27 findings, 10
+blockers; 25 of them possible in an honest run; of 26 earlier findings 6 closed, 20 partly closed** (Reviews, first
+entry). No tool in its scope may give M0 evidence yet, and **the lock swap is on hold**: the repaired script can
+stop a process that does not belong to the run. Second repair round, started at 16:24, one lane per tool, each with a
+disposition per finding written by the orchestrator (repair, cheap part only, or known limit):
+
+| Lane | Files | Findings of part 2d-a |
+|---|---|---|
+| L2 (Vanguard) | `tools/with-heavy-lock.next.sh`, `_selftest/heavy-lock.selftest.sh` | 2 and 3 in full (signal only on positive proof of ownership; start identity independent of time zone; generation-checked recovery), 11 cheap parts, 25; 1 is a known limit; the swap procedure for a drained machine **Done and committed** (`b573401c` self-test, `e85a6d28` script; run by the orchestrator: 17 of 27 on the script of `842209f4`, 27 of 27 on the repair, nothing of the self-test in the real root). The queue of tickets is now the lock (`.heavy-q`); a failed `ps` or `lsof` keeps the lock held and says what a person checks. Finding 1 is a known limit in the header. **Not swapped in yet**: only on a drained machine, and before the sides R0, C0, K0 (`side.sh` hashes the lock script, `compare-sides.mjs` refuses sides recorded with different harness files); the lane's 13-step procedure is in its report. **Narrow check point 11 repaired** (`881d3011` self-test, `48f47d7e` script; 28 of 28, the new case fails on `e85a6d28`). |
+| F6 (rc-webapp) | `test-report-diff.mjs`, its self-test | 4, 5 (versions), 6, 12, 13 (limit text), 14 (measure on the real reports first), the child left behind on a signal. **Done and committed** (rc-webapp `2986219b4a4` tool, `5adbf325d05` self-test 115 of 115, 30 of them fail on the tool before; plan `d8026a3024c`). Manifest schema `/3`, record `/4`. Finding 14 is a known limit: on all 10 retained Step 0 reports the derived suite counts equal the reporter's. **`side-compare-selftest.mjs` passes only 15 of 74 against this tool until E4 has updated its fixtures (task sent at 16:37)** |
+| F8 (Vanguard) | `tools/perf/**`, `_selftest/perf.selftest.mjs` | 15, 16 (cheap parts), 17 (limit text and one cross-check), 27 (perf part); no live round while on battery. **Done and committed** (`b0805345`, `27a6ddc3` self-test 192 of 192, plan 02 `9a5e2ba7`). An A/A that passes now exits 8, a pair within tolerance 0, a single run 7. Not measured live: the new timing boundaries; the first A/A on mains power shows whether all five style probes change on the control |
+| F3 (both) | rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`; Vanguard `bundle-diff.mjs`, `dup-check.mjs`, their self-tests, `_selftest/fixtures.mjs` | 7 (normalisation hides a changed import target), 8, 10, 18, 19, 21, 24, 26, 27 (its parts) **Done and committed** (Vanguard `ec4bd066` bundle-diff with its self-test and fixtures, `4f83af66` dup-check; rc-webapp `5c57e6a6eeb` build manifest and stats config, `9df8e8aca89` `build-all.sh`). Run by the orchestrator: bundle-diff 34 of 34, dup-check 32 of 32, build-manifest 28 of 28, `build-all.sh --self-test` 28 of 28 with real Vite builds. R0 and R0-repeat were built again after the pause (runs `20261216T184935Z-91401` and `20261216T210135Z-54083`); the second against the first with the committed tools: `bundle-diff --require-identical` exit 0 (0 changed logical files, B1 to B5 identical by complete digest), `dup-check --check` exit 0, `entry-closure-check --check` exit 0, each with B6 to B9 red on both sides. Manifest format 3, record format 3, identity method `vg-identity-2`: every earlier manifest and record is void. A harness failure is now `evidence-error`, not a failed build. |
+| F12 (both, new) | rc-webapp `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh`; Vanguard `next-adapter.mjs` and its self-test | 9, 19, 21, 24 (entry parts), 20, 22, 23, 26 (theme part) **Theme capture done and committed** (rc-webapp `9e9a4ee5358`; self-test 22 of 22, 4 of 22 on the script before). Next adapter verified (22 of 22, 12 of 22 on the adapter before), committed after F3's Vanguard files, which its self-test reads. Entry check adapted to F3's manifest format 3, committed after F3's `build-manifest.mjs`, which it imports (rc-webapp `2de7846d113`; 70 of 70 run by the orchestrator; the lane reports 21 of 70 on the tool before). Next adapter committed (`37b2caab`). |
+
+**The pixel tool cannot yet sweep Dineful** (measured by lane F9 on the committed tool `b3f5a5bc`, run r6, and
+recorded in the Dineful PROGRESS entry F9c). The pilot is served by `next start`, not from a static folder. At start
+the tool compares `/` with `<served-root>/index.html`, and Dineful answers `/` with a redirect to a page rendered on
+demand: refused, exit 2. During a capture it wants every same-origin 200 to be a tree file at the same path: on
+`email-contract@1440-light` there are 51 such responses and none is (45 are byte-equal to `<root>/static/…` served
+under `/_next/static/…`, 1 is the document, 5 are answers rendered on demand or given by the probe's own mock).
+Third point: a screen is void above 5 % flagged captures, so on the 44-capture list a real leak that reaches more
+than 2 captures (modes B and C do, by design) gives "void" with no per-capture result. Lane D2 has the task since
+16:47: detect a Next.js dist root from the root and the receipt (never from a caller's option), prove at start that
+the server serves this build, map `/_next/static/*` to `<root>/static/*` with the same byte comparison, bind the
+responses no file can be through the receipted build and count them per capture, and report a stable broad
+difference as FAIL with its captures while void stays for a screen whose own measurement cannot be trusted. Nothing
+may get looser for a static root (the Vanguard sweep, the rc-webapp capture side). Until it is committed: no Dineful
+control-against-control, no mode A, B or C on the committed tool, and BL-G10.5 has no evidence. F9's trials on a
+copy of the earlier tool (control 44 of 44 valid in both passes in four runs, 0 flagged; mode A 4 captures differ by
+the pilot's nav leaf; mode B, 4 ids, all differ: both sheets stay after navigation) are trials only.
+
+**How this loop ends** (the default of `review-2c-cat-de-departe`, made precise because the loop does not converge
+by itself: part 2c found 38 points, part 2d-a 27 in half the scope). This is the last repair round for these tools.
+After it comes a narrow check of exactly the points above (closed or not, and whether the changed lines open a new
+fail-open path), not another open audit. What it or a later review finds beyond that is repaired only when it gives
+a wrong verdict through `side.sh` and `compare-sides.mjs` as they are really called, or loses work or evidence;
+everything else is written under "Known limits" in the tool. Part 2d-b (pixel tool and probe, side scripts with the
+pixel step, capture side, Dineful sweep setup) follows the same rule when lanes D2, F11, F7, F9 and E4's last task
+are committed. The owner may change this rule; it is in the list kept for the inbox below.
+
+What F6's repair means for everything measured before it: `--gate` needs `--mode parity|regression` (M0 parity,
+M1 to M4 regression); run manifests are schema `/2`, records `/3`, verdicts `/2`. Every earlier manifest and record
+is void, so the tests run again on R0, C0 and K0.
+
+**The decision inbox cannot be reached since 15:47.** After the subscription change the session runs in another
+organization and the artifact answers `403 org_mismatch`. Until the owner says how to go on (told in chat at
+15:48): follow the plans' defaults, and keep what should have gone to the inbox in the list below.
+
+| Kept for the inbox | Kind | Text |
+|---|---|---|
+| `inbox-inaccesibil` | actiune, not blocking | The inbox is owned by the old organization; the owner either reads it from the old account and answers in chat, or asks for a new inbox in the new organization with the 15 open items moved there. |
+| `review-2d-nu-converge` (**answered in chat on 2026-12-16, about 20:45: the default, plus the planted-differences candidate**) | decizie, answered | The review loop does not converge by itself: part 2c 38 findings, part 2d-a 27 in half the scope (25 possible in an honest run, by the reviewer's wide definition: faults, sleep, two agents at once). Default followed: one more repair round, then a narrow check of exactly those points, the rest under "Known limits". Alternatives for the owner: (a) keep open reviews until one comes back clean; (b) stop now and run the gates with the limits written down. Proposal, parked until he answers: one candidate with planted differences (a changed style, a larger bundle, a failing story, a second copy of a dependency, a slower component) run through the whole loop once, to show that each gate turns red; cost about one more side run. |
+| `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. On mains from 17:05 to about 22:26 (power log). **On battery again since about 22:26: 87 % at 23:14, 81 % at 23:20, about 2 h 30 min left with two lanes running. Told in chat at the next report. No perf gate run until mains power is back; F7's whole-list pass (hours) cannot finish on this charge and resumes from its parts.** At 23:47: 56%, 0:48 left.** **On mains power again since 01:02 on 2026-12-17 (power log: 3 % at that moment; 57 % at 01:48, charging).** |
+| `candidat-plantat-cum-exista` (asked in chat 23:33) | decizie, blocks only the planted run | `pack-local.mjs` packs a commit, and the planted differences must never sit in the source of `release/5.0-radu`. Two ways: (a) a local branch `release/5.0-planted-radu` from the candidate commit, in its own worktree, one commit, never merged, never pushed (no tool change; it is a fifth branch, which the program's rule does not list); (b) the patch is a file among the tools and `pack-local.mjs` learns to apply it to its detached worktree and to label the archive as planted (no commit of planted source anywhere; a change to a reviewed tool). Recommended: (a). Until answered: lane P1 prepares the patch and the expectations, nothing is packed. |
+| `pixeli-rc-webapp-cost` (told in chat on 2026-12-17, 00:00) | decizie, blocks the rc-webapp sides | The pixel gate of rc-webapp as planned (3,842 stories × 3 setups = 11,526 captures) is estimated at about 19 h per control and 13 h per candidate, on mains power; M0 needs a control and at least two candidate passes, each later milestone one more. The cost is the 16.5 % invalid captures and the captures that differ only under load, each re-measured with one worker. Default followed, no check weakened: first make the measurement cheaper where that is legitimate (the busy table from the whole list, the probe repair for `adodashboardpage--hub-scroll`, a real 4-worker control part), then report the measured cost. For the owner if it stays too high: one setup instead of three, a list limited to stories that render Vanguard components, or a machine that stays on mains power; none of these is taken without his word. |
+| `pixeli-zgomot-si-numar-setup-uri` (asked in chat on 2026-12-17, about 06:00; replaces `pixeli-rc-webapp-cost`) | decizie, blocks every capture of the rc-webapp sides | Measured: about 9.1 h per control and 5.4 h per candidate with three setups (11,526 captures). Two identical builds compare red: besides the tool's port defect (in repair), 1 capture of 60 drifted by rendering noise (8 to 15 pixels, 1 to 9 levels), and between two runs of one build 3 of 240, 4 of 240 and 4 of 60 captures differ. Question 1, how noise is judged: (A, proposed) a noise rule signed by the owner, its thresholds (pixel count and channel difference) taken from the control's own two passes and fixed before any real candidate, every row that passes by it counted and shown with its images; (B) the comparison stays exact and the owner judges every red row from the report, at each comparison. Question 2, how many captures: (A, proposed) setup S1 only, every story (3,842 captures, a third of the cost; S2 and S3 once, at the step that touches the themes); (B) three setups as planned, three to four nights for M0 since sides run only with PhpStorm closed. Both A answers need a harness change before the first capture. Until answered: no capture starts; the port repair and side C0's other steps go on. |
+| `clasare-planuri-03-06` (shown in chat on 2026-12-17) | decizie, blocks every change to Vanguard's source after M0 | The classing of the 106 work items of plans 03 to 06 under the direction "few modifications in Vanguard now" (`classing-03-06.md`). Questions: (1) `03 §7A.a` (six packages imported instead of inlined; rankingCoach's duplicates shrink) now, as its own loop after M0? Proposed: yes. (2) The theme lift with rankingCoach as its caller (new files only in Vanguard; the 84 themes must compile to the same bytes) now, or parked with the rest of plan 04? Proposed: now; it needs the load path and the deploy order agreed before the caller leaves the branch. (3) Any parked row to do now, or a "now" row to park? Until answered: nothing of plans 03 to 06 changes Vanguard's source; work continues on M0. |
+| `lista-blank-rc-webapp` (told in chat on 2026-12-17) | actiune, blocks the first rc-webapp control only if it has such captures | `freeze` refuses a control with a valid single-colour capture that is not in the reviewed blank list (found by lane E4). An agent signs only an empty list, so if the first rc-webapp control has any, the owner reviews the proposal of `blanks` and signs; until then that control cannot be frozen and no candidate can be captured against it. How many there are is known only after the control's captures. |
+| `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
+
+Open items at the last successful read (13:38, none answered): `review-manifest-tiers`, `mediu-gate-release`,
+`builduri-b6-b9-rosii`, `constatari-rc-webapp-r0`, `dineful-scurgeri-stil`, `dineful-gate-g10-formulare`,
+`pnpm-agent-skills-vanguard`, `story-teste-sensibile-la-incarcare`, `tema-dineful-referinte-runtime`,
+`pixeli-control-excluderi`, `perf-aa-valabilitate`, `story-busy-instabile`, `pixeli-erori-story-imagine`,
+`pixeli-blank-at-rest`, `review-2c-cat-de-departe`.
+
+A lane that dies leaves only its files: give them to a new lane with the same task and the review text; do not
+discard them. **The Vanguard control sweep is not captured**: a trial with the committed tool ran for two of the
+five parts (`~/Projects/vanguard-packs/pixels/2b683654-v2/`, driver `run-parts.sh` beside it); it is evidence that
+the tool works at full scale, not a control, because a control is bound to the tool's bytes and the tool changes
+again. What the trial measured, 2,975 captures per part, two passes, then three re-measurements of the flagged
+captures with one worker:
+
+| Part | Wall time | Valid / invalid / single-colour, both passes | Flagged by the screen | After re-measurement |
+|---|---|---|---|---|
+| `hostless-classic` | 2,015 s | 2,770 / 205 / 182 | 213 | 8 valid, 205 invalid, 182 single-colour, the same in all six runs |
+| `hostless-designLanguage` | 3,076 s | 2,806 / 169 / 146 | 182 | 13 valid, 169 invalid, 146 single-colour in five runs; 12 / 170 / 146 in the first re-measurement of each pass |
+
+Nearly all invalid captures are stories listed in `BLANK_AT_REST` and not yet accepted by a person; F11 compares
+the rest with its tables. Capture all five parts once D2's and F11's repairs are committed. Then: `freeze` with a
+blank list that accepts nothing (inbox item `pixeli-blank-at-rest` asks the owner to review the list), the
+candidate sweep, the perf A/A and pair on mains power, in rc-webapp the pixel step wired into `side.sh` (finding
+21), sides R0, C0, K0 and the comparison, one closure review, the M0 evidence. The laptop was on mains power from
+14:11 to about 16:00 and is on battery again (98 % at 16:00). What changed since the text below was written at 05:04:
+
+- Lane F11's repair of the Vanguard pixel probe is committed (`07129e36`, `9cff70c2`; self-test 49 of 49). Still to
+  write from its report: the corrections of plan 02 §4 and the inbox item `pixeli-blank-at-rest` (review page
+  `~/Projects/vanguard-packs/pixels/2b683654/work/f11/blank-review.html`: 177 stories, 547 captures).
+- Lanes F3, F7 and F9 were cut by the API usage limit at about 05:55, in the middle of their tasks. Their files are
+  in the working trees, **unverified and uncommitted** (resumed at 13:39). Vanguard: `tools/{bundle-diff,dup-check,next-adapter}.mjs`
+  and their self-tests (F3). rc-webapp: `build-all.sh`, `build-manifest.mjs`, `entry-closure-check.mjs`,
+  `vite.stats.config.ts`, `scripts/vanguard-base/theme-build-capture.sh` (F3); `busy-at-rest.mjs`,
+  `busy-at-rest.data.mjs`, `pixel-probe.mjs`, `pixel-probe-dom-selftest.mjs`, `story-captures.mjs`,
+  `capture-list-selftest.mjs`, `run-isolated.mjs`, `static-build.mjs` (F7, adaptation to pixel-sweep schema 2, how
+  far it got is unknown). Dineful: `apps/web/scripts/vanguard-pilot/{routes.json,sweep-setup.mjs,sweep-setup.selftest.mjs}`
+  (F9, the same adaptation). Do not discard them; a new lane verifies each against its task before any commit.
+- Next in order: the new Vanguard control sweep with the schema-2 tool (five locked calls, then `merge`, `blanks`,
+  `freeze` with an empty reviewed-blank list), F7 and F9, the static build and capture steps wired into `side.sh`,
+  review part 2c, sides R0, C0 and K0, then the M0-final candidate.
+- Local viewing of the Dineful gallery: `sh ~/Projects/vanguard-packs/runs/dineful/start-view.sh`, then
+  `http://127.0.0.1:3203/pilot` (signs the browser in with the stub's fake admin).
+
+Read this first when a session starts. It is replaced, not appended to, each time the state changes.
+
+**M0 is not done.** Done and committed: the baselines, the control archive of `2b683654` with BL-G2 green in the
+gate environment and re-measured with the repaired tools, the release comparison, the tier manifest, the tools of
+plan 02, the Dineful walking skeleton; in rc-webapp the build side and the test side of R0 and the scripts
+`side.sh` and `compare-sides.mjs`, wired to the repaired test gate (`1c4b1eecdc8`, `776f51ac014`, `463adf8c55d`;
+self-test 39 cases; two identical sides are green overall; the static-build call site waits for F7). The candidate
+archive of `60eba4a5` is gated and compared: BL-G2 green, comparison passed, archive byte-identical to the control.
+Review part 1: repairs F1, F2, F4, F5 and the lock committed, F3 in work. Review part 2a (7 blockers): all four
+repairs committed (F6 test comparison and probes, F7 capture side, F8 perf, F9 Dineful sweep helpers).
+
+**No result of a tool under repair counts.** Open before M0 can close: the repair F3; the perf gate pairs (mains power only); on the Vanguard candidate BL-G1 and the pixel pass;
+in rc-webapp the R0 records again with the repaired test tool, the R0 capture pass, sides C0 and K0 and their
+comparison; the repairs after review part 2b (pixel tool: D2 and F11) and a new control sweep; a last review part 2c
+(the consumer build tools as repaired, `side.sh` and `compare-sides.mjs` as wired, the capture side after F7, and the
+repairs of part 2a).
+
+**Lanes running** (each in its own thread; their work is uncommitted until the orchestrator has verified it; do not
+discard it, a lane that dies leaves only these files):
+
+| Lane | Files in the working tree | State at 05:04 | To resume if it dies |
+|---|---|---|---|
+| F3 (Vanguard and rc-webapp) | `tools/dup-check.mjs`, `bundle-diff.mjs`, `next-adapter.mjs`, `tools/_selftest/{bundle-diff,dup-check,next-adapter}.selftest.mjs`, `_selftest/fixtures.mjs`; rc-webapp `build-all.sh`, `build-manifest.mjs`, `vite.stats.config.ts`, `entry-closure-check.mjs`, `scripts/vanguard-base/theme-build-capture.sh` | review part 1 findings 6, 7, 10 to 12, 17 to 21, 26, 30; it rebuilt R0 twice after the outage; **told after E4 reported of a blocker in its own files**: `build-all.sh` records the folders of B8 and B9 as `EVID:design-runtime…` and `bundle-diff.mjs` and `dup-check.mjs` refuse that name, so `side.sh` cannot produce bundle and duplicate evidence | a new lane with the F3 brief and that finding |
+| F7 (rc-webapp), second task | `story-captures.mjs`, `pixel-probe.mjs`, `busy-at-rest*.mjs`, `run-isolated.mjs`, the two self-tests | adapting the rc-webapp capture side to schema 2; taking the two unstable stories out of the busy table through its generator; the commands of a full pass for `side.sh` | a new lane with the contract list in the README of `pixel-sweep.mjs` ("Migration from schema 1") |
+| F11 (Vanguard) | `tools/vanguard-pixel-probe.mjs`, `vanguard-captures.mjs` | review part 2b findings 8 and 14: why 641 control captures (207 stories) are blank, a reviewed list of intended blanks, busy and pin exceptions per story | a new lane with the F11 brief |
+| F9 (Dineful), third task | `apps/web/scripts/vanguard-pilot/sweep-setup.mjs`, `routes.json`, the self-test | adapting the Dineful probe to schema 2 (`shot: viewport-once`), control against control with the committed tool, then the full candidate sweep in modes A, B and C | a new lane: Dineful `PROGRESS.md` entry of 2026-12-16 (sweep helpers) says what is open |
+
+**Next steps in order:** (1) verify and commit each lane as it reports, one logical step per commit; (2) in this order, because each step changes the next one's interface: the repaired pixel tool is committed
+(`5343a9e4`); F7's thread adapts the rc-webapp probe, `--verify --pass` and the isolated
+run to it and takes the two unstable stories out of the busy table through its generator; F9's thread adapts the
+Dineful probe; then E4's thread wires `side.sh` (static build through `static-build.mjs build --copy
+$RUN/<side>/static-build-receipt.json`, the list with `--stories-report`, parts, the isolated list, `--verify --pass`)
+and `compare-sides.mjs` (equal receipt source digest on both sides); `side.sh`'s capture steps do not match the
+committed `story-captures.mjs` until then; (3) commit F11's probe repair, then capture the Vanguard control again (one locked call per setup, 16 to 20
+minutes each: commands in `tools/pixel-sweep.README.md`; `merge`, `blanks`, `freeze`; with no blank accepted by a
+person yet, blank captures are frozen as invalid with their image), then start review part 2c; (4) the perf gate is green on `60eba4a5` after its second repair (M0 detail); repeat the A/A and the pair on the
+M0-final candidate (`run.mjs --control … --candidate … --aa <A/A result>`, about 6 minutes per attempt, up to three
+attempts); nothing else may run, not even a short script of the orchestrator, while a perf call holds the lock; (5) rc-webapp sides, each as resumable locked steps: R0 again
+(`side.sh R0 registry`), C0 (`side.sh C0 <control archive> --role control`), K0 on the M0-final candidate, then
+`compare-sides.mjs`; the capture pass is 9 parts per pass; (6) pack the M0-final candidate (head of the branch once
+the tool commits are in), BL-G1 in its worktree and the pixel pass against the control's frozen lists; (7) the M0
+evidence and the Dineful control-against-control sweep after F9.
+
+**Decisions the next session must know:** no M0 gate result counts as green until its tool is repaired and the result
+is taken again. The first candidate `61440d08` failed BL-G2 on the manifest and `90b4fb58` was built but never
+gated; both folders stay in `~/Projects/vanguard-packs/` as evidence. Run-time benchmarks gate in pair mode only, on
+mains power; the tool now refuses to give a verdict otherwise. Baselines of the tier gate and the closure check are
+checked against a commit (`--check-against-ref`), first usable from `97fa9d46`. A background command of the
+orchestrator is stopped after two hours even while it only waits in the queue: `pack-local.mjs` resumes from its
+manifest, so start it again. The heavy-run wrapper starts no new run on battery below 15 %. A server started by a
+lane dies when the lane's turn ends, and one the orchestrator starts detached dies when its own turn ends: the
+Dineful viewing servers run as a background task of the orchestrator, which lasts at most two hours (pid files in
+`~/Projects/vanguard-packs/runs/dineful/`; ports 3299 stub, 3202 `next start`, 3203 proxy); start them again on request.
+A lane that ends its turn "waiting" for a background run resumes by itself when the run ends; a message to it starts
+a new turn.
+
+## M0 detail
+
+| Item | Status | Result |
+|---|---|---|
+| Branches `-radu` in four repositories | done 2026-12-14 | README, table at the top |
+| `pnpm run build-lib` on `2b683654` | done 2026-12-14 | passes, 171 s, no tracked file changed |
+| Import cost baseline (esbuild) | done 2026-12-14 | `baseline/treeshake-2b683654.json`; 00 §2; `--check` passes against itself |
+| Stylesheet and package baseline | done 2026-12-14 | 00 §1 and §3 |
+| Install footprint baseline | done 2026-12-14 | 167.0 MB; 00 §3 |
+| Storybook tests, all | done 2026-12-14 | 2,970 tests; 2,968 pass in the full run, 2 pass alone; `baseline/storybook-2b683654.json` |
+| `spec`, `scripts`, `codemods`, `knob-sweep` projects | done 2026-12-15 | `spec` 8,073 tests in 809 files, 8,071 pass; `scripts` 408 in 45, 407 pass; `codemods` 314 in 10, all pass; `knob-sweep` 50 in 1, all pass. The 3 failures come from this machine, not from the code: two locale specs expect `1.3K` and Node 24 (CLDR 48) gives `1.3k` (they pass under Node 22); the WordPress packed-declarations check needs install scripts and `~/.npmrc` sets `ignore-scripts=true` (it passes with `npm_config_ignore_scripts=false`). `baseline/vitest-2b683654.json` |
+| Tier manifest `src/tiers.json`, reviewed | written 2026-12-15, review by a person asked (inbox `review-manifest-tiers`) | 338 folders: 2 engine, 63 primitives, 54 core in `src/core` (40 composites, 14 infrastructure), 24 core in `src/common`, 195 common; 97 shared files, 77 `pure` and 20 `host`. Boundary gate in report mode: 188 baseline entries (`baseline/tier-boundary.json`), spec 21 tests. `closure-check`: 127 entries, 94 with a deny-list hit (`baseline/closure-check-2b683654.json`). Judgement calls: `tiers-review.md` |
+| `tools/pack-local.mjs`, first control archive, BL-G2 on it | done 2026-12-15 | Control `2b683654`: `~/Projects/vanguard-packs/2b683654/rankingcoach-vanguard-5.0.0-rc.1.tgz`, sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files, `manifest.json` beside it. BL-G2 passes in the gate environment of plan 01 §1 (Node 22.20.0, pnpm pinned, install scripts on; 492 s): `spec` 8,073 of 8,073, `scripts` 408 of 408, `knob-sweep` 50 of 50, fixtures 176 of 176, 0 unexpected findings. On the machine defaults it is red for the three environment reasons of plan 01 §1 |
+| Candidate archive of the branch head, gated and compared with the control | done 2026-12-15 | Candidate `60eba4a5`: 62 files differ from `2b683654` (60 under `agentic-plans/base-library`, `src/tiers.json`, `scripts/_tier-boundary.spec.ts`), none of them is packed, and the archive is byte-identical to the control (`cmp`; sha256 `fa47e492…5e771726`, 5,966,614 B, 6,172 files). BL-G2 passes in the gate environment (Node 22.20.0, pnpm 11.5.1, install scripts on): `spec` 8,073 of 8,073 in 809 files, `scripts` 440 of 440 in 46 files, `knob-sweep` 50 of 50, fixtures 176 of 176, fallback audit 0 unexpected. Comparison phase of `pack-local` (the first on a real candidate): both stylesheets equal by sha256, `css-stats`, `package-footprint`, `vite-probe` (151 cases) and `treeshake-probe` (151 cases) within the control's values; `manifest.json` verdict: built, gate passed, measured, comparison passed. Evidence: `~/Projects/vanguard-packs/60eba4a5/` (`manifest.json`, `gate.log`, `measure/`, `comparison/`), run log `~/Projects/vanguard-packs/runs/pack-candidate-60eba4a5.run2.log`. Still owed on this candidate: BL-G1, the pixel pass, the perf pair |
+| Release-style build equals published `…release-5-0.2814` | done 2026-12-15 | Yes: two release-style builds have the published archive's sha256 `e951ae5a…132a985b`. The local control differs from it in one place, the `version` field of `package.json`. See "M0: is a local build the published build?" below |
+| `vite-probe`, `css-stats`, `package-footprint`, `closure-check`, `lock-diff`, `verify-install`, `dup-check`, `bundle-diff`, `pixel-sweep` | done 2026-12-15 | Committed with baselines on the control archive: `css-stats`, `package-footprint`, `vite-probe`, `closure-check`, and `treeshake-probe` now reads an archive. The four size baselines were re-recorded on 2026-12-15 from the control archive with the repaired tools (151 import-cost cases in integer bytes; the 15 fixed cases equal the 2026-12-14 values in KB; an earlier archive run differed by 0.1 KB in 5 cases, within tolerance, cause not found). Committed: `lock-diff`, `verify-install`, `pixel-sweep` (with `vanguard-captures` and the Vanguard probe), `dup-check` and `bundle-diff` (Rollup adapter; the Next.js adapter is in work). `perf` is its own row |
+| `perf` project and baseline | tool repaired twice on 2026-12-16; **gate pair green at the third attempt** (on `60eba4a5`; to repeat on the M0-final candidate) | `tools/perf/` runs 12 scenario names (38 metrics) on an installed archive; 36 metrics have a session spread of at most 10 %, the two `type3` metrics of the Select are informational. The A/A pair of 2026-12-15 ran on battery, against a dev archive with the same dist, under the old rules: it passed while gating `select-1000/type3SyncMs` at 7.1 → 7.8 ms (+9.86 %); the other metrics are within ±3.6 % (largest +3.53 %). That is a retrospective reading, not a gate. A check against the stored baseline two hours later read up to 34.5 % slower on battery: the gate is the pair mode, a stored baseline is a smoke signal. After the repair (`aafcb0c0`, `819f926e`, `415243f3`; self-test 75 expectations) a pair gives a verdict only for the full declared run on mains power; a smoke pair on battery installed, verified and measured both archives and ended "not a gate verdict" (exit 3). Gate pairs on mains power, 2026-12-16 (log `~/Projects/vanguard-packs/runs/perf-gate-pairs-20261216.log`, results `.work/perf/logs/gate-*.json`): the **A/A pair** of `2b683654` (03:29 to 03:37) **passed** in one attempt, every paired round within, largest increase among gated metrics +4.82 % (`mount-checkbox-200/actualMs`, 8.3 → 8.7 ms). The **pair control `2b683654` against candidate `60eba4a5`** (03:44 to 03:50) **failed**: `modal-20/openToDialogMs` 18.5 → 22.1 ms (+19.46 %), `modal-20/cyclesActualMs` and `select-1000/openActualMs` slower too, four `datatable` metrics outside the limit in rounds 2 and 3. The two archives are byte-identical, so this says nothing about the candidate and everything about the harness: the difference is by side, not by time (control about 18 ms, candidate about 22 ms in rounds 2 and 3, in either session order), with a lower machine load than during the A/A. The cause could not be proven: installed trees, caches, file order and project state were ruled out (24,011 files hashed; 6 differ, all of them paths and caches); the per-sample data shows only the tails of the two back-to-back control sessions fast (three scenario files, 13 to 18 % below the run median), so the most likely cause is a stretch of the machine that fell on one side. Repair (`668aa5e3`, `0d126998`; self-test 94 expectations): each scenario file is its own run and the sides alternate file by file, both projects fresh, an A/A reference required, identical bytes that differ reported as a harness difference (the stored failed pair judged again: exit 6), load recorded per file. **After the repair** (04:06 to 04:47, mains power): the A/A of `2b683654` passed at the second attempt (first inconclusive; largest increase among gated metrics in the final attempt +3.90 %), and the pair `2b683654` against `60eba4a5` passed at the third attempt (two inconclusive; final attempt: `modal-20/openToDialogMs` 22.2 → 22.5 ms, largest increase +5.00 %; pooled over all attempts within). Results `.work/perf/logs/gate-aa2-2b683654.json`, `gate-pair2-2b683654-60eba4a5.json`. Three of five attempts were inconclusive: other agents' processes ran outside the lock at up to 407 % CPU. `baseline/perf-2b683654.json` |
+| Vanguard pixel sweep of the control (twice) | **captured 2026-12-16, not counted**: review part 2b found 8 blockers in the tool (Reviews); to be captured again after the repair | Control `2b683654`: static Storybook 10.6.0, 2,975 stories in 627 files, five setups, 14,875 captures per pass, two passes (2,746 s and 2,686 s with an 8-worker screen and a 1-worker re-measurement of the 109 captures it flagged: 72 were load-sensitive, 37 still differed or were invalid). The control against itself: 14,845 captures with the same bytes, 17 excluded by pixels, 13 frozen as invalid (5 story errors, 5 that never settle, 3 whose page blocks), 11 with a frozen identity key, **0 changed pixels outside the exclusions**, exit 0. 177 captures have an empty canvas on the control (recorded and compared). Software raster (`--disable-gpu`): in an earlier pass the GPU raster fell back to software for about 1,750 captures. Tool `0da45adb`, `64772b6a` (self-test 25 cases); baseline `baseline/pixels-2b683654.json` (`b9df2e12`) with the command for a candidate pass; plan 02 §4 corrected (`0ce3a503`). Evidence: `~/Projects/vanguard-packs/pixels/2b683654/` (`control/review.html` for the person). Known from the review: 637 captures of pass 1 (205 stories) are single-colour images recorded as valid |
+| rc-webapp, side R0: fresh install of the published 2814, all story tests | done 2026-12-15 | 3,840 tests: 3,816 pass, 24 fail; 12 of the 24 also fail alone (8 files), 12 are load-sensitive. Evidence: rc-webapp `tmp/artifacts/2026-12-15-radu-vanguard-base-rc-webapp-before/` |
+| rc-webapp: rest of side R0, harness, side C0, zero-difference install | in progress | Side R0, 2026-12-15: builds B1 to B5 (app, nexus, components, widgets, editor bridge) pass; **B6 to B9 (widget image, widget preview, design runtime ×2) fail on the published package** with a missing export, so they are red on the control (inbox `builduri-b6-b9-rosii`). `tsc` 0 errors. Themes: 84 themes, 410 files, same manifest in two runs. Duplicates: 14 packages bundled from two or more paths, 28 possible overlaps with Vanguard's inlined copies. Build-side harness committed (rc-webapp `0cebf192edf`, `6f97e477b29`); `dup-check` and `bundle-diff` committed here. Test side of R0 recorded 2026-12-15 with the probes: Vitest 1,435 files, 11,300 tests, 9 fail, all 9 alone three times out of three (2 from Node 24.14.1, 7 on the branch before this program); story tests 490 files, 3,841 tests, 14 fail, of which 8 fail alone three times out of three and are the baseline, 5 are load-sensitive, 1 is flaky (inbox `story-teste-sensibile-la-incarcare`). Static Storybook: 3,842 stories, 11,526 captures per pass; capture list and probe repaired after the review (F4). Open: F3's R0 rebuild with the repaired build scripts, `side.sh`, `compare-sides`, the R0 capture pass, sides C0 and K0 |
+| Dineful skeleton install | done 2026-12-15 (recorded; three inbox items open) | The control archive installs with pnpm 12 after two `allowBuilds: false` entries (the package `postinstall`, `core-js-pure`); `verify-install` passes (6,172 of 6,172 files). `next build` passes with no new warning; no hydration warning. Skeleton route (Button, Text, provider): 3 chunks beyond the shared ones, 398,186 B raw / 114,815 B gzip, 1.10 × the esbuild `Button` case; `static/chunks` grows from 848 to 2,895 files; the Vanguard sheet (1,059,977 B) is linked by the skeleton route only. **Leak confirmed:** after client navigation away from the skeleton the sheet stays in the document and `h3{margin:0}` removes 8 px on a host page. A server import of a flat entry fails the build (`createContext is not a function`). Dineful gates G10.5 and G10.7 are red as written (inbox `dineful-gate-g10-formulare`). Dineful `PROGRESS.md` and `2026-12-15-findings-01.md` |
+
+## M0: is a local build the published build? (plan 01 §2, commit 2b683654, measured 2026-12-15)
+
+Evidence: `~/Projects/vanguard-packs/2b683654/release-comparison/` (script `release-style.sh`, comparer
+`compare-archives.mjs`, logs, the three archives); control archive and manifest in `~/Projects/vanguard-packs/2b683654/`.
+
+| Archive | How it was made | sha256 | Bytes | Unpacked | Files |
+|---|---|---|---|---|---|
+| published `5.0.0-rc.1-release-5-0.2814` | `npm pack` from npm.rankingcoach.com; integrity `sha512-/4WNkXOE…Z1vAog==`, the same string rc-webapp's `html/react/package-lock.json` records | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| release-style build 1 | detached worktree, Node 22.20.0, pnpm 11.5.1, `pnpm install --frozen-lockfile --ignore-scripts`, `npm version 5.0.0-rc.1-release-5-0.2814 --no-git-tag-version`, then `npx npm@11.6.2 pack --ignore-scripts=false` (its `prepare` runs `pnpm run build`, as `npm publish` does on CI) | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| release-style build 2 | the same again in the same worktree, after deleting `dist`, `dist-wordpress`, `.vg-build` | `e951ae5a…132a985b` | 5,966,629 | 19,722,873 | 6,172 |
+| local control (`pack-local.mjs --ref origin/release/5.0 --label control`) | detached worktree, Node 24.14.1, pnpm 11.5.1, npm 11.11.0, version unchanged, `pnpm run build`, `npm pack --ignore-scripts` | `fa47e492…5e771726` | 5,966,614 | 19,722,856 | 6,172 |
+
+Full hashes: published and release-style `e951ae5abbf34541b707dff644d8cdea40eec91cd01246da767eb394132a985b`;
+control `fa47e49259ac4f7e7224c46c0c497d1f125b4c16297bab9fd45ff85b5e771726`.
+
+**Release-style vs published: identical.** The whole `.tgz` has the same sha256 (so every file, the file list and even
+the gzip stream are equal), although the release ran on ubuntu-latest x64 and this build on macOS arm64.
+
+**Local control vs published: one file.** Same 6,172 paths. The only differing file is `package.json`
+(61,587 → 61,570 B), and the difference is the version string only (`compare-archives.mjs --version-a
+5.0.0-rc.1-release-5-0.2814 --version-b 5.0.0-rc.1`: "version-only"). Every file under `dist/` and `dist-wordpress/`,
+including both `vanguard.css`, is byte-identical between Node 24 and Node 22. The version string occurs in no shipped
+file except `package.json`: `vite.config.lib.ts:207` defines `__APP_VERSION__`, but nothing in `src/` uses it.
+**This is the known, accepted difference between "local" and "published": `package.json` `version`, nothing else.**
+
+**Reproducibility.** Four builds of 2b683654 were compared: release-style 1 and 2 (identical archives), the control,
+and the build in the main checkout of 2026-12-14 that `00-baseline.md` measured. Their `dist/` and `dist-wordpress/`
+are identical except one file: `dist/index-apiKeys.js` of the main-checkout build (69 B instead of 65 B). That
+checkout has an untracked, gitignored `.env` with an empty `VITE_GOOGLE_MAPS_API_KEY`. The build therefore compiles
+`googleMapsApiKey: ""` there and `googleMapsApiKey: void 0` in a fresh worktree (and on CI). That accounts for the
++4 B in the baseline's `dist` total and the 22 B difference in archive size. `dist/index-Parser2.js` (known issue
+1.7) was identical in all four builds: the residual non-determinism was not reproduced here.
+The build metadata is *not* reproducible: `.vg-build/module-graph.dist.json` (not shipped) differs between
+release-style builds 1 and 2 in 46 of 3,235 entries. This is because the `moduleGraph` plugin writes chunk names
+before `deterministicChunkNumbering` re-numbers same-name groups. In one build, 430 dist chunk names in the graph
+differ from the shipped names. `pack-local.mjs` re-applies the numbering rule when it writes `inlined-modules.json`.
+After that, both builds agree on all 3,235 chunk names and modules.
+
+**Absolute paths.** No shipped file of the control archive contains the worktree path, the repository path or
+`/Users/radu` (`manifest.json` → `absolutePathHits`, all empty). The published archive contains no `/Users/`,
+`/home/runner`, `vanguard-packs` or `.work/` string.
+
+**Consequences.**
+- A local archive of a commit equals the published package of that commit except for `package.json` `version`.
+  Comparisons between control and candidate need no normalisation beyond that.
+- Build inputs outside git change shipped bytes: `.env` (at least `VITE_GOOGLE_MAPS_API_KEY`) and, per the build
+  stamp, `.vanguardrc`. Building in a fresh worktree (as `pack-local.mjs` does) avoids both. A build in the main
+  checkout is not comparable with a worktree build.
+- Plan 01 "Current state" needs a correction: the version is defined but not compiled into any shipped file. Also,
+  Node 22 vs 24 makes no byte difference in the package; it matters only for the tests (two CLDR specs, see BL-G2).
+
+## Sign-offs (README §8)
+
+| # | Item | Asked | Answer |
+|---|---|---|---|
+| 1 | Layered stylesheets as additional products | 2026-12-15, by Radu | Agreed by the owner of `release/5.0` |
+| 2 | New exports: lean tier paths, capability entries, theme entries | 2026-12-15, by Radu | Agreed by the owner of `release/5.0` |
+| 3 | Packaging changes of plan 03 §7B (versioning, codemods, WordPress, peers) | 2026-12-15, inbox `pachete-separate` | "lasam asa cum e": it stays as it is. Only 03 §7A is done; nothing of 7B starts |
+| 4 | Class-name hash (two collisions today) | 2026-12-15, inbox `hash-clase` | "lasa asa momentan, vom repara ulterior": the hash is not changed now; new sheets are checked for collisions |
+| 5 | What an omitted preset means | 2026-12-15, inbox `preset-omis` | "look classic": an omitted preset stays `classic`; new hosts name `preset: 'default'` |
+| 6 | How the branch returns to `release/5.0` | 2026-12-15, inbox `intoarcere-branch` | "totul ramane pe -radu pana la final! Eu ma ocup de push": all work stays on the `-radu` branches until the end; Radu pushes |
+| BL-O10 | Does a push publish? | 2026-12-15 | No: builds and publishes are started by hand in TeamCity. Work stays local for now; nothing is published |
+
+## Open decisions (README §3)
+
+Decided on 2026-12-15: BL-O1, BL-O2, BL-O4, BL-O7, BL-O10, and through the decision inbox BL-O3, BL-O5, BL-O6 and
+BL-O12 (README §3). BL-O8, BL-O9 and BL-O11 are open; the plans follow the defaults.
+
+Two more inbox answers of 2026-12-15 concern rc-webapp and are recorded in its worklog: no change to
+`optimizeDeps.include` for now (`optimize-deps`: "momentan nu"), and the 12 story tests that fail on the published
+package stay as the baseline, the candidate must show the same failures (`teste-care-pica`).
+
+## Found on the way, to report upstream
+
+- Two CSS module class tokens are each defined by two components in the current build (`container_9N`, `hr_yd`):
+  00 §1, 05 "Current state".
+- `build:analyze` promises a file nothing writes; `skills/vanguard/SKILL.md` and the `llms.txt` header describe
+  import paths that no longer exist: 07 "Current state".
+- `react-is` is imported by two shipped files (`dist/index-prop-types.js`, `dist/index-factoryWithTypeCheckers.js`:
+  prop-types inlined into `dist`) and is not declared by the package. A consumer that does not have it by chance
+  fails to resolve it; the probes install `react-is@16.13.1` themselves (`tools/probe-cases.mjs`).
+- The `moduleGraph` plugin writes chunk names before `deterministicChunkNumbering` renames them: 430 of 3,235 names
+  in `.vg-build/module-graph.dist.json` are not the shipped file names. A gate that attributes code to a shipped
+  chunk by name from that graph may attribute it to the wrong file (02 "Current state").
+- Production code imports from outside the product roots: `core/AnimatedConditional` imports
+  `src/test-utils/timings.ts`, `core/DateRangePicker` imports `src/app-loaders/load-component/moment.config.ts`,
+  and `core/SvgImage` calls `require` with a non-literal path (`tiers-review.md` §6).
+- The main checkout's `storybook-static/` is a build of September 2025 (Storybook 9.1.3, 400 stories).
+- From the Dineful walking skeleton (pnpm 12.16.1, Next.js 16.4.6 with Turbopack):
+  - pnpm stops an install of the archive with `ERR_PNPM_IGNORED_BUILDS` (Vanguard's `postinstall`, and
+    `core-js-pure` through `imask`) and asks for approval of the package's agent skills on every install.
+  - A server import of a flat entry fails `next build`: `(0, n.createContext) is not a function` (06 §5).
+  - `vanguard.defaults` sets `font-family` on the host's `<html>` while a provider with `preset: 'default'` is mounted
+    (05 §3).
+  - After client navigation the stylesheet and `window.translationHelper` stay; `h3{margin:0}` removes 8 px on a host
+    page (05 §3).
+  - Turbopack's CSS step rewrites the layer statement into `@layer vanguard.defaults{…}` plus
+    `@layer vanguard.preset,vanguard.config;` (05 §3).
+  - Packages Vanguard inlines that Dineful bundles as well: `entities`, `inline-style-parser`, `style-to-js`,
+    `style-to-object`, `tslib`; also direct Dineful dependencies: `@react-google-maps/api`, `jszip`,
+    `libphonenumber-js`, `lucide-react` (BL-O6, as information).
+  - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
+
+## Reviews
+
+### 2026-12-17, M0 narrow check B2 (side scripts with the pixel step, rc-webapp capture side), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-17-m0-narrow-b2-codex.md`. Started at 01:58, back at about 02:06. Scope: rc-webapp
+`side.sh`, `compare-sides.mjs` and the capture side at `5c07895fc91`; the points of part 2c for the side scripts,
+of part 2a for the capture side, 2c.23 and 2c.24 on the rc-webapp probe, and six questions on the pixel step that no
+review had seen. **"Ready for gate runs: no."** 25 rows: 18 closed (2 of them with a truthfully stated limit), 7 not
+closed (2c.20, 2c.21, 2a.4, 2c.23, 3c, 3e, 3f). No real sequence of commands was found that ends in a green verdict
+with bad pixels; two refusals block every archive loop; one acceptance error is in the probe. Outside the list:
+nothing reproduced; noticed: the capture-list self-test fails since the probe repair, and a control refused by
+`freeze` cannot take the owner's blank list on the same label. This was the last review of these scripts: the
+repairs below are verified by their self-tests (old against new), not reviewed again. Triage: "Where the work
+stands", step 3.
+
+### 2026-12-16, M0 narrow check B1 (build tools, entry check, theme capture, lock 11, pixel re-measurement), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-narrow-b1-codex.md`. Same form as narrow check A, on the commits not covered by it:
+rc-webapp `5c57e6a6eeb`, `9df8e8aca89`, `2de7846d113`, `9e9a4ee5358`; Vanguard `ec4bd066`, `4f83af66`, `48f47d7e`,
+`228e9234`, `c1854b49`. The reviewer ran the Node self-tests (28, 34, 32, 70 and 178 cases, all passing) and its own
+fixtures through the real command lines; no build, browser or theme run. **Verdict: not ready. Closed: part 2d-a
+findings 18, 19, 22, 24, 26, 27; lock 11; pixel 4, 17, the screen rule, the confirmation rule and its attempts
+(asked directly: no sequence of commands found in which the shortened confirmation lets a differing capture pass;
+controls screened with 8 + 8 and 8 + 4 workers merged and froze). Not closed: 2d-a 7, 8, 9, 10, 21, 23; pixel 2
+and 22; the 5 % count as the brief worded it. Known limit 11 of the pixel README is stated truthfully, 10 was not,
+12 partly. Nothing outside the list.**
+
+Triage (the rule in "How this loop ends"): three small repairs (21, 8, 23) to lanes F3 and F12; the rest is text.
+Point 21 is repaired although the committed callers never hit it, because the repair itself introduced it and it
+destroys evidence. Pixel 2 is not a new path: a control whose clean one-worker attempts disagree in a pixel is
+frozen with that pixel masked whether or not its screen had a tool failure; the README said otherwise and is
+corrected. The 5 % count is as designed (a tool failure that repeats is not confirmed away); the brief's wording was
+looser than the tool's rule.
+
+### 2026-12-16, M0 narrow check A (closure of the points of parts 2c and 2d-a), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-narrow-a-codex.md`. Not an open audit: for each listed point "closed", "closed
+with a stated known limit" or "not closed", with the lines read, and whether the repair lines open a new fail-open
+path. Scope: the test gate (rc-webapp `2986219b4a4`), the perf harness (`b0805345`), the lock (`e85a6d28`), the
+pixel tool (`b3f5a5bc`, `0a14cf55`), the Vanguard probe, generator and data (`8952184b`, `bb46dc01`). The reviewer
+ran the self-tests (115, 192, 158 and 87 cases, all passing) and built its own fixtures; no build, browser run or
+live lock. **Verdict: not ready. Test gate: 7 of 7 closed (4 with a stated limit). Perf: 3 of 4, point 15 not
+closed. Lock: 4 of 5, point 11 not closed. Pixel tool: 9 of 15 points closed; 2, 4, 17, 22, 32, 37 not closed, and
+both additions of `0a14cf55` open a path (the worker script is fetched once; the screen rule is counted per part).
+Probe: 23, 24, 33 not closed; generator 14, 15, 30 closed. Nothing outside the list.** Points 2, 4 and 17 are one
+defect in the retry branch.
+
+What was done with each open point is the triage table in "Where the work stands": six repaired (lock 11; pixel 2,
+4, 17, 22 and the screen rule, with the new re-measurement rule, `228e9234`), seven written as known limits (pixel
+32, 37 and the worker script; perf 15; probe 23, 24, 33). The part of the harness
+not yet checked (build tools, entry check, side scripts with the pixel step, capture side) gets narrow check B.
+
+### 2026-12-16, M0 closure review, part 2d-a (test gate, perf, build tools, heavy-run lock), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-part2d-a-codex.md`. Scope: the commits of lanes F6 (rc-webapp `1349b910afb`,
+`9a7f3748625`), F8 (`98b68d16`, `4f5b6981`, `f266a42b`), F3 (Vanguard `21a1cb95`, `d06873dc`; rc-webapp
+`08d0bc9d84b`, `89bba31f098`, `b82d211c474`; never reviewed before) and L2 (`8e4947ab`, `842209f4`). Not in scope:
+the pixel tool and probe, `side.sh`, `compare-sides.mjs`, the capture side, Dineful. **27 findings: 10 blockers, 16
+major, 1 minor; 25 classed as possible in an honest run, 2 as needing hand-edited evidence. Of 26 earlier findings 6
+are closed (2c.34 tests; 2c.9, 2c.35, 2c.29, 2c.30 perf; 1.30), 20 partly closed, none open.** The reviewer counts
+faults, machine sleep, a changed checkout and two agents at once as an honest run.
+
+The blockers: (1) a detached child that shows no environment, holds no descriptor of the run and lost its parent
+between two looks survives into the next heavy run; (2) the repaired lock stops any process that has the lease file
+open or names the ticket in its command line, and signals a numeric group whose leader no longer matches; (3) a
+holder started under another time zone is declared dead and its command stopped, and a suspended recoverer can
+remove its successor's lock; (4) a title filter or a tracked test file changed on both sides still passes parity;
+(5) the runner and the installed code can change without voiding a run; (6) unhandled errors that differ after 300
+characters, and failures with a blank message, earn an exemption; (7) the build normalisation replaces every Rollup
+hash by one token, so a changed import target between two chunks of the same name gives equal digests; (8) an
+attribution unresolved on both sides passes the duplicate check and a second inlined version of a package
+disappears; (9) an entry invariant violated on both sides passes, and a module that only reads the registry
+satisfies registration; (10) a failure of the harness itself (script shell refusal, a missing tool) is recorded as
+a failed build and can match on both sides. Verdict per tool: no tool in scope may give M0 evidence yet, except
+the numerical comparison of `perf/core.mjs` and the collector `vite.stats.config.ts`.
+
+Each claim is reproduced by the repairing lane on the committed code before anything changes; a claim that does not
+reproduce is reported as such and changes nothing. Dispositions and the rule that ends the loop: "Where the work
+stands".
+
+### 2026-12-16, M0 review of the harness, part 2c (the repairs of parts 2a and 2b), by Codex (gpt-6.3-astra), read-only
+
+Full text: `reviews/2026-12-16-m0-part2c-codex.md`. Scope: the repaired pixel tool and Vanguard probe, the perf
+harness, the heavy-run lock, and in rc-webapp `test-report-diff.mjs`, `side.sh` and `compare-sides.mjs`. The capture
+and build sides of rc-webapp were left out: lanes F3 and F7 are changing them. **38 findings: 9 blockers, 25 major,
+4 minor. Of the 36 earlier findings in scope 6 are closed, 30 partly closed, none open.** The reviewer reproduced
+false greens with synthetic input in the pixel comparison, the BL-G6 test gate and the stored perf pair.
+
+The blockers: (1) candidate parts taken from two different builds pass as one candidate; (2) three retries that
+agree with a re-measured control replace the frozen control, also after a tool failure; (3) a frozen font exemption
+accepts a capture with no font at all; (4) control images, attempts and flags can change after the freeze and are
+not derived again; (5) a test run of only the probe files on both sides is judged as a full gate; (6) a baseline
+exemption holds when the alone runs fail with another signature or are missing; (7) build results of an earlier
+call, and a killed `tsc`, can turn BL-G5 green; (8) a resumed side keeps its completion flag under a new header;
+(9) one stored round passes as a complete perf pair. Two more defects fail closed and block any real comparison:
+installing the candidate in the same checkout changes files the control's record points at (20), and the pixel step
+of `side.sh` still calls the schema-1 interface (21, known and planned). Finding 27 is real in this program: the
+lock can be granted while the previous command survives, and the orchestrator's background commands are stopped
+from outside after two hours.
+
+**No M0 gate result counts until its tool is repaired again and the result is retaken.** The first part of the new
+control sweep (`hostless-classic`: 2,975 captures, 2,770 valid, 205 invalid of which 182 single-colour, 213 flagged,
+the same in all three one-worker attempts of both passes; 2,015 s) is a trial of the tool at full scale, not a
+control.
+
+Repairs, lane per tool (table in "Where the work stands"). Method: reproduce each finding on the committed code,
+repair, add the regression case the review names and show it failing on the old code; where a path can be removed
+instead of guarded, remove it (a perf gate verdict only from a live run; comparison owns the list of required
+steps). **Rule to end the loop**, asked of the owner in the inbox (`review-2c-cat-de-departe`) and followed as the
+default until he answers: close every finding that can happen in an honest run (an interrupted or resumed run,
+stale or mixed evidence, a build or an install that changed between steps, a partial list) and every cheap integrity
+check; write the scenarios that need a person to edit evidence by hand under "Known limits" in each tool; then one
+closure review that checks each repaired finding, then the gates.
+
+### 2026-12-15, M0 review of the harness, part 1, by Codex (gpt-6.3-astra), read-only
+
+Given the diffs of the three repositories and the gates, not the conclusions. Scope: every committed tool except
+`pixel-sweep`, the Vanguard capture list and probe, and `perf` (still in work; part 2 covers them together with the
+rc-webapp test tools and the side scripts). Full text: [`reviews/2026-12-15-m0-part1-codex.md`](reviews/2026-12-15-m0-part1-codex.md).
+
+Result: 10 blockers, 17 major and 4 minor findings, nearly all of one kind: a tool reports "no difference" or
+"pairable" on missing, empty, stale or mismatched evidence, or can bless its own baseline. The orchestrator reproduced
+findings 1 and 4 as described before acting. Found sound: the control archive and its hashes, the release
+comparison, the control gate record, both theme manifests, the five R0 build digests, the heavy-run log (no overlap).
+
+| Findings | Repair | State |
+|---|---|---|
+| 8, 29: the heavy-run lock could admit overlapping runs | recovery mutex, owner = pid and start time, left-behind processes stopped, wall-clock limit, one logged end | done (`6a4660c7`), tested with six simultaneous waiters on a stale lock |
+| 1, 2, 3, 13, 14, 15, 16, 27, 28, 4 (size tools): pairing, the missing candidate comparison, install verification, cases generated from the manifest, lockfile contract | lane F1 | done (`4b7e4ca7` to `08d14951`): all 11 reproduced on the old tools and closed; 7 self-tests, 129 expectations; the orchestrator re-ran the tampered-manifest pairing (exit 3, was 0). Control re-measured without a rebuild; 151 import-cost cases. Exercised on a real candidate on 2026-12-15: `60eba4a5` paired strictly with the control and its comparison passed |
+| 4, 5, 23: tier gate and closure check | lane F2 | done (`902a7928`, `97fa9d46`): reproduced and closed; cycles are components (5 entries, 26 folders), outside imports 14, baseline 190; the closure check compares 1,117 exact modules and gives the same verdict on three graphs of the commit; spec 32 tests, self-test 28 cases. The first `--check-against-ref` must name this commit or a later one |
+| 6, 7, 10, 11, 12, 17 to 21, 26, 30: consumer build tools in Vanguard and rc-webapp | lane F3 | in work |
+| 9, 22, 31: rc-webapp capture list, pixel probe, plan install lines | lane F4 | done (rc-webapp `cc42131389e`, `0289457dbcb`, `34a552f93b8`, `a9141ffc085`): 9 and 22 reproduced on the committed scripts and closed. The list is refused unless lockfile entry, install record, build stamp, the build's own index and (for a local archive) the pack manifest agree; `--verify` checks identity and inventory again. The busy exemption no longer comes from story names (345 stories) but from a list of 211 stories measured with no exemption, each with a reason; the probe requires the phase `finished`. Self-test 37 cases; both blindness proofs hold on the rebuilt static Storybook (wrong setup: 21 of 30 invalid; injected rule: 27 of 27 valid captures differ). The orchestrator re-ran the self-test and `--verify` (11,526 captures) before committing |
+| 24, 25: Dineful boundary check | lane F5 | done (Dineful `fd3f7fc5b`): 11 bypasses reproduced and closed; self-test 38 → 99 cases; the check passes on the committed skeleton |
+
+Each repair starts by reproducing the finding and ends with a regression self-test that keeps the false green closed.
+No M0 gate result is counted as green until its tool's repair is committed and the result is taken again.
+
+### 2026-12-16, M0 review of the harness, part 2b (the pixel sweep tool), by Codex (gpt-6.3-astra), read-only
+
+Given the committed tool, its contract, plan 02 §4 with the rule changes of `0ce3a503`, and the control sweep's
+evidence. Full text: [`reviews/2026-12-16-m0-part2b-codex.md`](reviews/2026-12-16-m0-part2b-codex.md).
+
+Result: 8 blockers, 13 major, 3 minor. The capture and comparison core held (a one-channel change outside the masks
+fails; all 29,956 PNGs hash as recorded; the control's numbers match its evidence), but the tool's side doors do
+not: a candidate pass can replace its own control through `--control-overlay` (1); a freeze that fails still writes
+lists that authorise the difference (2); empty, duplicate and wrong-target evidence passes (3); the re-measurement of
+the control uses the candidate's recipe (4); the build label does not prove which assets were served (5); a void
+parallel screen can still become evidence (6); a difference that disappears on one retry is dropped silently (7);
+and **a valid capture can be entirely blank** (8). The orchestrator checked finding 8 on the control's evidence
+before acting: 637 of the 14,875 captures of pass 1, in 205 stories, are single-colour images recorded as valid and
+not empty (`actionbutton-actionbutton--default@hostless-classic` is one; the repair lane counted 641 captures in 207
+stories, because it also counts a colour that only one image has). Of the rule changes of `0ce3a503` the review
+calls three a weakening as implemented: the same-class exemption for frozen invalid captures, identity keys frozen as
+whole fields, and "only the retry counts".
+
+| Findings | Repair | State |
+|---|---|---|
+| 1 to 7, 9 to 13, 15 to 24: `pixel-sweep.mjs` (overlay, freeze, evidence, re-measurement recipe, build binding, screen rules, retries, frozen classes and keys, masks, readiness around the settled shots, requests, hooks, navigation, the documented candidate command, output paths, browser recovery, the CLI) | lane D2, third task | done (`5343a9e4`, schema `pixel-sweep/2`; plan 02 §4 corrected): every synthetic finding reproduced on the committed tool; self-test 73 cases; a browser self-test on test pages and a 25-capture cycle (a persistent 16 px mark stays a difference through three one-worker attempts on both sides; a first-capture-only mark is recorded as load-sensitive). The orchestrator ran the self-test and checked that the removed `--control-overlay` is refused. No browser regression case for findings 20 and 22. Also in it: the full-page finding of the Dineful lane, as a shot mode per capture. The consumer probes must follow the new contract (F7 and F9, second tasks) |
+| 8, 14: the Vanguard probe and capture list (blank captures counted valid; busy and pin exceptions wider than their subjects) | lane F11 | in work |
+
+**The control sweep of `2b683654` does not count until these repairs are committed and the control is captured
+again**; the frozen lists will change, so the owner's review of them is on hold (inbox `pixeli-control-excluderi`).
+
+### 2026-12-16, M0 review of the harness, part 2a, by Codex (gpt-6.3-astra), read-only
+
+Given the committed diffs of the three repositories and the gates, not the conclusions. Scope: the perf harness, the
+rc-webapp test comparison, the six first-render probes, the capture list and pixel probe as repaired after part 1,
+and the Dineful sweep helpers. Full text: [`reviews/2026-12-16-m0-part2a-codex.md`](reviews/2026-12-16-m0-part2a-codex.md).
+Part 2b (the pixel sweep tool, the consumer build tools as repaired, the side scripts) follows when those are committed.
+
+Result: 7 blockers, 14 major and 2 minor findings. The same kind as in part 1, one level deeper: the tools now reject
+missing evidence but still accept evidence of the wrong thing (a report of another run, a list that states its own
+expected inventory, a static build of other code under a current index, a perf pair in which one side measured
+nothing). The orchestrator reproduced findings 1, 2 and 4 on small inputs before acting (two empty reports compare
+green; a file that fails in a hook with its tests passed compares green; a capture list cut to one invented capture
+verifies as "inventory 1 captures as expected") and read the code path of finding 6. Found sound: the numbers of the
+rc-webapp plan §4.5 and §4.6 against the evidence files, the six probe mutations, the perf baseline's inventory.
+
+| Findings | Repair | State |
+|---|---|---|
+| 1, 2, 3, 8, 9, 21 (test diff): BL-G6 accepts another run or no run, a suite broken outside an assertion, every control failure as an exemption; re-runs can misclassify; test identity can overwrite evidence; 18, 19: provider-config spec checks spelling, first-render snapshot can be late | lane F6 (rc-webapp) | done (rc-webapp `717a1c42a88`, `f9aeff960cf`, `f2a6ec30bd2`, `9b63832c7f5`; plan `6ace104e340`): 1, 2, 3, 8, 9, 21 reproduced on the committed tool with small fixtures, 18 by its own mutation log, 19 by reading. Only `--gate` gives a BL-G6 verdict, on run manifests for both kinds and both sides; every other comparison is diagnostic and never exits 0. Self-test 39 cases; the five probe specs 17 tests and the probe story pass; 8 mutations of real provider sites fail as they should. The orchestrator re-ran the self-test and the two false greens it had reproduced (now red), and `--gate R0 R0` (red: no manifests). **The R0 test records count as runs but not as a gate control: R0 is recorded again with `side.sh`.** Being wired into `side.sh` and `compare-sides.mjs` by lane E4 |
+| 4, 5, 10, 11, 20, 22, 21 (capture list, pixel probe): the list supplies its own expected inventory; a current index can accompany stale code; busy exemptions wider than their evidence; a skeleton counts as ready; a known headless hang is in the full sweep | lane F7 (rc-webapp) | done against the pixel tool of `64772b6a` (rc-webapp `be25da6d66a`, `eb4414637b2`, `03a350b34bc`, `f768b202bbd`, `b11e06636e7`; plan `5d65e3c0594`): all seven reproduced on the committed scripts. `static-build.mjs` writes a receipt that binds archive, install, source and the hash of every served file (3,745 on R0); `--verify` rebuilds the canonical list and compares every field; the busy exemption is a measured table per story and setup (255 stories), matched exactly; a visible Vanguard skeleton is busy and readiness needs painted content. Self-tests 57 cases and 18 cases in Chromium (the old probe fails 13 of those); the orchestrator ran both and the receipt check through the lock. **Not ready for a full pass:** the probe and `--verify --pass` must follow the repaired pixel tool (its run records and parts change, and at assert time it no longer showed held-open requests: 116 of 255 listed captures failed on D2's working copy); two busy entries are unstable between runs (inbox `story-busy-instabile`) |
+| 6, 7, 15, 16, 17, 23 (perf): a pair can pass without measured work or on another install than named; battery and noise get a verdict; a stored baseline can look like a gate; less work can look faster | lane F8 (Vanguard) | done (`aafcb0c0`, `819f926e`, `415243f3`): 6, 7, 15, 16 reproduced on the committed code with small inputs, 17 by reading it; the rules moved into `perf/core.mjs`; self-test 75 expectations. The orchestrator re-ran the self-test and checked that `--check` against `{}` and against a pair file, `--out` onto the baseline, and the old battery pair are all refused (exit 2). Plan 02 §1 and §5 corrected. Not done: the gate pairs, which need mains power |
+| 12, 13, 14, 21 (Dineful sweep helpers): the wrong screen or a failed preview can validate; the leak test can pass without the sheet; the control fails against itself on aborted prefetch requests | lane F9 (Dineful) | done (Dineful `ffe082e8d`, `97a74d1c0`, progress `1563fb76b`): all reproduced on the old probe (it passes 2 of the 26 self-test cases, the positive controls). `routes.json` version 2 states heading, panel, exact requests and fixtures per route. **Three control routes had been captured in error states on 2026-12-15.** Control against control: request mismatches 20 → 0 of 44, but still FAIL: three captures at 390 px never settle in both passes and one in one pass only (the settle check of the uncommitted pixel tool). Open: the hook `classifyFailedRequest` in `pixel-sweep.mjs` (with D2), the never-settles cause, the full candidate sweep |
+
+As after part 1: each repair starts by reproducing the finding and ends with a regression self-test, and no gate
+result of these tools counts until its repair is committed. That includes the R0 test records and the perf baseline.
+
+### 2026-12-15, independent review of the plan set by Codex (GPT-6.2), read-only
+
+Given the plan set and the three repositories, not the reasoning behind them. It verified a sample of the factual
+claims and found six blockers and thirteen major points. What changed because of it:
+
+| Finding | Change |
+|---|---|
+| A registration import in the consumer fails silently per bundle, server graph and test module graph; CSS imports are not a reliable place for it | 03 redesigned: today's paths stay compatible, lean paths are new, the registry is process-wide, rc-webapp edits nothing, an entry fixture proves four bundlers on the packed archive |
+| A development warning would miss most `Text` behaviours; validators also run outside React; importing `PhoneNumber` must not decide whether a field validates | 03: lean behaviour is a written table with its own spec project; lean phone validation throws; characterisation covers both modes |
+| The Sass copy list was incomplete (`btn_def`, `logos`, 13 generator modules), gulp has no load path, a failed theme can go unnoticed | 04: file set found by following imports, a legacy and a modern entry, the real gulp task compared by file list and bytes |
+| Adding a layer to the shared generator, anchoring globals or changing the hash would change `style.css` | 04, 05: new sheets carry their own statement; `style.css` gated by sha256; hash change is the owner's decision (BL-O12) |
+| The release gate would run on a different pack than the consumers install; version and Node differ from the release | 01: build once, pack once, gate with `PACKAGE_FIXTURE_TGZ`, verify installed files, release-style comparison |
+| Pixel gate can pass on two identical error pages or stale builds; exclusions recomputed on the candidate hide regressions | 02 §4: validity assertions, frozen exclusions, identical inventory, rebuild keyed to the archive hash |
+| Probe bypassed `exports`, had no `--check`, counted unreachable chunks as lazy; esbuild does not predict other bundlers | Probe rewritten and re-run (DataTable has 0 lazy chunks); Vite and Next.js measured as well |
+| Input, Select, DatePicker and Modal import the translation service themselves | 03 §3 inventory (26 files); their lean targets marked provisional |
+| One neutral value per variable cannot guarantee identical paint; a provider with no config inherits | 04 §3 rule tightened, scoped defaults allowed; 04 §5 names the preset instead of changing the default |
+| Layer and `!important` statements too broad; a second Vite pass cannot keep rule order; collisions are real | 05 §3: projection from tagged rules, corrected statements, collision audit (2 found and verified) |
+| `'use client'` does not cover the root barrel, `export *` forwarders or compound parts on the server | 06 §5 |
+| A blanket `slotProps` rule does not fit Button, Link, Input, Menu, Tabs; `render` semantics already decided | 06 §1: per-component contract tables, §41.5 kept, declared variants only |
+| `lucide-react` peer range conflicts with Dineful; an extra export does not remove WordPress files; removals need a versioning decision | 03 §7 split into 7A (safe in 5.x) and 7B (needs decisions and the WordPress consumer) |
+| Milestones depended on a manifest scheduled later; primitives may import primitives; integrations unclassified | Manifest moved to M0; rule corrected; `integration` class added |
+| Daily merges mix upstream changes into the comparison | Control and candidate from the same upstream commit in every loop |
+| Accessibility, right-to-left, built-in strings, forced colours, platforms, rollback missing | README §10 (BL-G11) and §7 |
+
+Not verified by anyone yet: TeamCity's branch triggers; that a release-style local build equals the published
+package; the WordPress consumer; Turbopack's handling of the directive on forwarders; byte parity of all themes; the
+lean size targets.
+
+### 2026-12-15, findings from writing the rc-webapp plan (Opus)
+
+The agent that wrote `rc-webapp/plans/2026-12-14-vanguard-base-library-integration.md` checked the master set against
+that repository. Changed because of it: evidence paths follow rc-webapp's `tmp/` rules (01 §3, 04 §8);
+`mixins.scss` is split instead of moved, because it imports rankingCoach partials by bare name (04 §2.2); themes are
+compiled by three toolchains there, and from M2 the control side needs its own worktree (04 §2.6, §8); bundle
+tolerance is 0 per entry (02 §1); every build that contains Vanguard code is compared, not two (02 §3); the deploy
+does not install before the theme build by itself (04, risks).
+
+Two things block running anything in rc-webapp and are in its plan: Playwright 1.65.1 needs a Chromium build that is
+not installed on this machine, and the IDE's `rsync-webapp` watcher has no exclude for `tmp/`, so with PhpStorm open
+it would copy every build and capture to the `rpn` workspace.
+
+### 2026-12-15, findings from writing the Dineful plan set (Opus)
+
+Changed because of it: only entries that can reach a capability are routed through the registration, so `./config`
+stays lean (03); blocks classified `core` get a lean path wherever their folder sits, `SurfaceCard` included (05 §1);
+the host layer statement starts with `properties` (05 §3, 08); the list of unanchored rules was wrong and is
+corrected from a scan of the built sheet (05); Dineful is captured on a production build and the pixel tool takes a
+setup hook and navigation steps (02 §4).
+
+## Log
+
+- 2026-12-16: **why the Vanguard buttons had no colour in Dineful** (finding F13 of the walking skeleton): the host's
+  bundler (Turbopack, Lightning CSS) lowers every `light-dark()` of Vanguard's sheet to switches that only a compiled
+  `color-scheme` declaration defines, and the host sets `color-scheme` inline. Found by the provisional Dineful theme
+  the owner asked for in chat; plan 04 §6 corrected and §9 added (eleven gaps a host theme could not close on the
+  unchanged package). The provisional theme and a gallery of Vanguard components are committed in Dineful.
+- 2026-12-16, 02:00: a network outage (the API was unreachable from about 17:08 on 2026-12-15) stopped the lanes F3,
+  F4, D2 and the Dineful theme lane in the middle of their work; the heavy-run lock was left naming a dead owner and
+  was recovered by the next waiter, as designed. The lanes were resumed in their own threads at 02:00. The laptop
+  runs on battery since 01:52 (inbox `laptop-pe-baterie`).
+- 2026-12-15, 16:48: **the first candidate archive passed gate and comparison** (`60eba4a5`, the head of
+  `release/5.0-radu`). Its archive is byte-identical to the control, which is what M0 expects: nothing that is
+  packed has changed yet. The orchestrator's background run was stopped three times at its two-hour limit while
+  the measurements waited in the queue; the pipeline resumed from the manifest each time.
+- 2026-12-15, 06:31: **BL-G2 failed on the first candidate archive** (`61440d08`): `scripts/_tier-boundary.spec.ts` reported
+  "manifest names a missing folder: core/ChromaSquare". The directory is empty and untracked in the main checkout, so
+  the spec passed there and failed in the clean worktree the archive is built from. Everything else in that gate run
+  passed (`spec` 8,073 of 8,073, `knob-sweep` 50 of 50, fixtures 176 of 176, `scripts` 428 of 429). Fixed in the
+  manifest and the gate; the candidate is packed again from the fixed commit. Lesson kept: gates are judged in the
+  clean worktree, never in the main checkout.
+- 2026-12-15, 06:38 to 08:04: the first part of the Vanguard control pixel sweep hung at capture 2,950 of 2,975 and
+  held the heavy-run lock for 86 minutes; the orchestrator stopped it. The lock now serves waiters in arrival order
+  and stops any run that holds it for more than two hours (`tools/with-heavy-lock.sh`).
+- 2026-12-15: every heavy run (build, test suite, install, capture sweep) of every lane goes through `tools/with-heavy-lock.sh`; the record of runs is `~/Projects/vanguard-packs/heavy-log.tsv`.
+- 2026-12-15, 04:20: scheduled run started. The six inbox items were answered; answers applied to README §3 and §8
+  and to the sign-off table above. `origin/release/5.0` is still `2b683654`: no merge needed, the control is
+  `2b683654`.
+
+- 2026-12-15: rc-webapp story tests run on the published package (side R0). 12 tests fail there before any change
+  of this program; they are the baseline, not regressions. A fresh `node_modules` needs two warm-up runs before a
+  story run counts (rc-webapp plan §4.5).
+
+- 2026-12-14: plan set written; baselines measured; nothing built.
+- 2026-12-15: Radu confirmed BL-O2, the sign-offs 1 and 2, and BL-O10; asked for the plans to be committed and for
+  rc-webapp's Storybook tests to be run.
+- 2026-12-15: independent review; plans 01 to 07 and the README revised; probe rewritten and baseline refreshed.
+- 2026-12-15: experiment for plan 03: a bare registration import inside a re-export forwarder is dropped by Vite /
+  Rollup even when the registration module is listed in `sideEffects`; an identity function exported by the
+  registration module is kept by esbuild and Vite, keeps object identity between compatible and lean paths, and
+  tree-shakes when unused. Plan 03 uses the identity function.

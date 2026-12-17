@@ -1,0 +1,15 @@
+{
+  "vanguardCommit": "2b683654",
+  "measured": "2026-12-14",
+  "command": "pnpm exec vitest run --project storybook",
+  "wallSeconds": 161,
+  "suites": 627,
+  "tests": 2970,
+  "passed": 2968,
+  "failedUnderFullLoad": [
+    "src/core/Tabs/_TabsVisual.stories.tsx > Overflow Scroll",
+    "src/core/Popover/PopoverPopper/_TooltipParity.stories.tsx > Computed Styles Match Mui In Vanguard Theme"
+  ],
+  "failedInIsolation": [],
+  "note": "Both failures pass when the two files run alone (32/32): load-dependent, not regressions."
+}
