@@ -42,9 +42,9 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 **State at 02:00 on 2026-12-17: everything verified is committed and the working trees of Vanguard and rc-webapp
 hold no lane file; the repaired lock script is the live one (swapped at 01:47, step 2 below); the probe repair of
-step 1 is committed (rc-webapp `5c07895fc91`). Narrow check B2 is back ("not ready", step 3). Running: lane F7
-(the rest of step 1 and three repairs after B2) and lane E4 (the repairs of the side scripts after B2). The classing
-of plans 03 to 06 is written and waits for the owner.** The laptop ran
+step 1 is committed (rc-webapp `5c07895fc91`). Narrow check B2 is back ("not ready", step 3). Lane E4's repairs
+after B2 are committed (rc-webapp `2be20da83fa`, `c08f4e290cf`). Running: lane F7 (the rest of step 1 and three
+repairs after B2). The classing of plans 03 to 06 is written and waits for the owner.** The laptop ran
 down to 3 % and is on mains power again since 01:02 (power log; 57 % at 01:48). **M0 is not done and no M0 gate
 result counts yet.** What is left before the rc-webapp sides can run, in order:
 
@@ -104,10 +104,20 @@ at 01:49. Times here come from `date` again.)*
    | 2c.21 | `--redo captures` keeps complete parts whose inputs are unchanged and prints "passed" | known limit, stated in the usage text and in the step's line (E4): no wrong verdict, nothing lost |
    | 2a.4 | a reviewed story without the `test` tag that is absent from the index is not reported | known limit, stated in the header of `story-captures.mjs` (F7): both sides share rc-webapp's source and a candidate's list must equal its control's |
 
-   **Running since about 02:08:** lane E4 on the four repairs and the stated limit of the side scripts; lane F7 gets
-   its three items between the whole-list parts and the real control part. `side.sh`, `compare-sides.mjs`,
-   `side-compare-selftest.mjs`, `pixel-probe.mjs`, both probe and capture self-tests and `story-captures.mjs` may be
-   modified in the rc-webapp working tree until those reports are verified and committed.
+   **Lane E4's repairs are verified and committed at 05:18** (rc-webapp `2be20da83fa` `side.sh` and
+   `compare-sides.mjs`, `c08f4e290cf` self-test, plan `6a89a04598e`): 2c.20 (the side copies the map at the identity
+   step, bound to the archive by `manifest.inlinedModules.sha256`; both real packs record that sha256 and it equals
+   the file beside the pack), 3f (`--against` in the candidate's list check), 3c (a part's earlier log is set aside
+   and kept as evidence), the reviewed blank list as an input of `captures-merge` (given on a resume of the same
+   label it runs merge, verify, blanks and freeze again and captures no part), and the stated limit of
+   `--redo captures`. Run by the orchestrator through the lock: `side-compare-selftest.mjs` 91 of 91 on the working
+   tree; 75 of 91 with `VB_SELFTEST_SCRIPTS` on the scripts of `a639a2be462` (the 6 new cases, and 10 earlier ones
+   that need a candidate side to complete, which the old `side.sh` cannot do once the stand-in tools refuse a verify
+   without `--against`, as the real tool does). Not verified: the real `dup-check.mjs` on the side's copy of a real
+   map (first real side), and replacing a blank list after `captures-merge` has passed (binding only, no case).
+   **Still running: lane F7** (the busy table, its three items after B2, the real control part); `pixel-probe.mjs`,
+   the probe and capture self-tests, `story-captures.mjs` and `busy-at-rest.data.mjs` are modified in the rc-webapp
+   working tree until its report is verified and committed.
 4. **Sides R0, C0, K0** through `side.sh` with nothing else editing rc-webapp, then `compare-sides.mjs --mode m0`.
    Options a caller must give are in lane E4's row below. **The pixel step needs an owner decision first if its
    measured cost stays near the estimate** (`pixeli-rc-webapp-cost` in the list kept for the inbox).
