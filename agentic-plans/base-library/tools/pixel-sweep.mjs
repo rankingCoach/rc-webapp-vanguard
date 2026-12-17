@@ -958,16 +958,34 @@ async function runStep(page, s, c, side) {
 /** The build a side serves: the hashed tree of the root that is served (statically by the tool, or by an external server
  * whose root is --served-root), plus, for an external server, the bytes it served for the entry documents. Every response
  * of a capture is also checked against this tree (captureInner), so the tree is the code on screen (finding 13). */
-async function servedBuild(side) {
-  const root = side.staticDir ?? side.servedRoot; if (!root) throw new UsageError('--base-url needs --served-root (the directory that server serves)');
-  const tree = treeManifest(root); side.treeMap = tree.map; const served = {};
-  if (!side.staticDir) {
-    for (const p of side.list.captures.some((c) => c.story) ? ['/index.json', '/iframe.html'] : ['/']) {
-      try { const r = await fetch(new URL(p, side.baseUrl + '/')); const body = Buffer.from(await r.arrayBuffer()); const disk = resolveStatic(root, p);
-        served[p] = r.ok && disk.status === 200 && sha256(body) === sha256(fs.readFileSync(disk.file)) ? 'matches-tree' : `differs (HTTP ${r.status})`; } catch (e) { served[p] = `error ${e.message}`; }
+/** A fetch that throws (no answer at all: a connection the server closed while this process was busy, measured with a
+ * 5 s keep-alive and a 6 s synchronous pause: ECONNRESET) is tried again, up to SERVED_FETCH_TRIES in all, with a short
+ * pause; the failed socket is discarded, so each try opens a new connection. An answer is never retried: its bytes are
+ * judged as they are. Returns the response body or the last error, with every thrown try's reason. */
+export const SERVED_FETCH_TRIES = 3; const SERVED_FETCH_PAUSE_MS = 250;
+export async function fetchServed(url, { tries = SERVED_FETCH_TRIES, pause = SERVED_FETCH_PAUSE_MS } = {}) {
+  const errors = [];
+  for (let i = 1; i <= tries; i++) {
+    try { const r = await fetch(url); return { status: r.status, ok: r.ok, body: Buffer.from(await r.arrayBuffer()), tries: i, errors }; } catch (e) {
+      errors.push(`${e.message}${e.cause ? ` (${e.cause.code ?? e.cause.message ?? String(e.cause)})` : ''}`);
+      if (i < tries) await new Promise((res) => setTimeout(res, pause));
     }
   }
-  return { treeDigest: tree.digest, files: tree.files, served };
+  return { error: errors.at(-1), tries, errors };
+}
+async function servedBuild(side) {
+  const root = side.staticDir ?? side.servedRoot; if (!root) throw new UsageError('--base-url needs --served-root (the directory that server serves)');
+  const tree = treeManifest(root); side.treeMap = tree.map; const served = {}; const fetches = {};
+  if (!side.staticDir) {
+    for (const p of side.list.captures.some((c) => c.story) ? ['/index.json', '/iframe.html'] : ['/']) {
+      // tries and the reason of every thrown try stay in the record, so a transient failure is visible and countable
+      const f = await fetchServed(new URL(p, side.baseUrl + '/')); fetches[p] = { tries: f.tries, errors: f.errors };
+      if (f.error) { served[p] = `error ${f.error}`; continue; }
+      const disk = resolveStatic(root, p);
+      served[p] = f.ok && disk.status === 200 && sha256(f.body) === sha256(fs.readFileSync(disk.file)) ? 'matches-tree' : `differs (HTTP ${f.status})`;
+    }
+  }
+  return { treeDigest: tree.digest, files: tree.files, served, ...(side.staticDir ? {} : { fetches }) };
 }
 const buildOk = (b) => !!b && typeof b.treeDigest === 'string' && Object.values(b.served ?? {}).every((v) => v === 'matches-tree');
 
@@ -2499,6 +2517,27 @@ async function selftest() {
       { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fi.out)); check('inconsistent', 'shrink check: an id that was not judged may gain an exclusion or a frozen-invalid entry (judging it is narrower)', r.problems.every((x) => /ns@S1/.test(x)) && !!r.exclusions['f002@S1'] && !!r.invalid['f000@S1'], JSON.stringify(r.problems.slice(0, 3))); }
       { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fok.out)); check('inconsistent', 'shrink check: the same new entries on an id that was judged are still new', !r.ok && r.problems.some((x) => /exclusion f002@S1 is new/.test(x))); }
      } else check('inconsistent', 'the candidate, lists-file and shrink cases ran (they need that control to freeze)', false, JSON.stringify(Fi.res.problems.slice(0, 3))); }
+  // ── served-build check: a fetch that throws is tried again (lane F7 trial, 2026-12-17: one `fetch failed` on /index.json) ──
+  { const http = await import('node:http'); const { spawn } = await import('node:child_process');
+    const dir = path.join(root, nm('served')); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'index.json'), '{"v":5}'); fs.writeFileSync(path.join(dir, 'iframe.html'), '<!doctype html><p>x</p>');
+    const sideOf = (port) => ({ servedRoot: dir, baseUrl: `http://127.0.0.1:${port}`, list: { captures: [{ id: 'x@S1', story: 'x' }] } });
+    const serve = (onConn, body = null) => new Promise((res) => { let n = 0; const req = []; const s = http.createServer((q, r) => { req.push(q.url); r.end(body ?? fs.readFileSync(path.join(dir, q.url.slice(1)))); }); s.on('connection', (c) => onConn(c, ++n)); s.listen(0, '127.0.0.1', () => res({ s, port: s.address().port, req })); });
+    const stop = (x) => { x.s.closeAllConnections?.(); x.s.close(); };
+    { const x = await serve((c, n) => { if (n === 1) c.destroy(); }); let b; try { b = await servedBuild(sideOf(x.port)); } finally { stop(x); }
+      check('served-retry', 'a server that drops the first connection: matches-tree, with the retry and its reason recorded', buildOk(b) && b.fetches?.['/index.json']?.tries === 2 && b.fetches['/index.json'].errors.length === 1 && b.fetches['/iframe.html']?.tries === 1, JSON.stringify(b)); }
+    { const x = await serve((c) => c.destroy()); let b; try { b = await servedBuild(sideOf(x.port)); } finally { stop(x); }
+      check('served-retry', 'a server that always drops: the build is not read (refused as before), every try and its reason recorded', !buildOk(b) && /^error /.test(b.served['/index.json']) && b.fetches?.['/index.json']?.tries === 3 && b.fetches['/index.json'].errors.length === 3, JSON.stringify(b)); }
+    { const x = await serve(() => {}, 'other bytes'); let b; try { b = await servedBuild(sideOf(x.port)); } finally { stop(x); }
+      check('served-retry', 'an answer with other bytes is never retried: differs, one request per path', !buildOk(b) && b.served['/index.json'] === 'differs (HTTP 200)' && x.req.length === 2 && b.fetches?.['/index.json']?.tries === 1, JSON.stringify({ b, req: x.req })); }
+    // the stale connection itself: static-serve's 5 s keep-alive, the server in its own process, a synchronous 6 s pause
+    { const child = spawn(process.execPath, ['-e', `const http=require('node:http'),fs=require('node:fs'),p=require('node:path');const s=http.createServer((q,r)=>r.end(fs.readFileSync(p.join(${JSON.stringify(dir)},q.url.slice(1)))));s.keepAliveTimeout=5000;s.listen(0,'127.0.0.1',()=>console.log(s.address().port));`], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const rounds = [];
+      try {
+        const port = await new Promise((res, rej) => { child.stdout.once('data', (d) => res(Number(String(d).trim()))); child.once('exit', () => rej(new Error('server exited'))); });
+        for (let i = 0; i < 3; i++) { await servedBuild(sideOf(port)); const t = Date.now(); while (Date.now() - t < 6000) { /* synchronous, like the candidate's flags */ } rounds.push(await servedBuild(sideOf(port))); await new Promise((res) => setTimeout(res, 300)); }
+      } finally { child.kill(); }
+      check('served-retry', 'a connection the server closed during a synchronous 6 s pause (keep-alive 5 s, 3 rounds): every build read matches the tree', rounds.length === 3 && rounds.every(buildOk), JSON.stringify(rounds.map((r) => ({ served: r.served, fetches: r.fetches })))); 
+      log(`served-retry: stale-connection rounds: ${rounds.map((r) => JSON.stringify(r.fetches ?? r.served)).join(' | ')}`); } }
   // ── own host and port under another scheme (rc-webapp trial: https://127.0.0.1:6021 → :6022 on identical builds) ──
   { const has = typeof ownRelative === 'function' && typeof externalKey === 'function';
     const ctlO = 'http://127.0.0.1:6021', candO = 'http://127.0.0.1:6022';

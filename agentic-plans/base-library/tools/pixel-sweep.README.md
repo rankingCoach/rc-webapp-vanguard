@@ -97,7 +97,9 @@ The tool re-derives everything it can from the evidence and refuses what does no
   re-read; records must be unique, from the list's specification for that id (spec digest, story, setup), carry their
   own pass and attempt, agree with their problems (`valid` ⇔ no problem), and a valid record needs settled image
   evidence; the served build must read the same tree digest before and after every attempt, with every read
-  successful; every PNG is re-hashed before use; inventories are compared by id and every missing or extra id is
+  successful; a fetch of an entry document that throws (no answer at all) is tried again, up to 3 tries on a new
+  connection, and `buildBefore`/`buildAfter.fetches` keep the tries and each thrown try's reason (an answer with other
+  bytes is never retried); every PNG is re-hashed before use; inventories are compared by id and every missing or extra id is
   reported.
 - The **screen record** (`screen.json`) holds the flagged ids of a run: for a control, raw differences between pass 1
   and pass 2; for a candidate, raw differences against the control's final records. Raw difference = pixels, size,
