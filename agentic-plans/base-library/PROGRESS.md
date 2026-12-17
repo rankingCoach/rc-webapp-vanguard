@@ -20,7 +20,41 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 12:31 on 2026-12-17 (newest).** The captures of side C0 run again since 10:33 (mains power; 26 of 49
+**State at 14:39 on 2026-12-17 (newest).** The capture run of side C0 was stopped by the orchestrator at 14:28:57,
+after part 32 of 49 (7,680 captures in 6.97 hours, 13.1 minutes a part; the parts stay on disk as a measurement and
+are void for any gate: the tool changed). **M0 is not done and no M0 gate result counts.**
+
+*Why it was stopped: a second refusal, measured at 14:16.* Over the 32 parts the two four-worker passes disagree on
+662 captures (1,281 flagged, 619 of them put up for confirmation), and the merge refused above 576 for the list of
+11,526. The parts left took ever longer (part 31: 26.5 minutes, part 32: 49.2).
+
+*The 32 parts through the committed tool's `freezeLists` (read-only, through the lock, 14:30;
+`~/Projects/vanguard-packs/orchestrator/noise/freeze-preview-32.json`):* 137 captures of 65 stories that the control
+does not agree with itself on, and the 3 single-colour captures of one story. A kind the first 26 parts did not
+show: 5 captures whose image size changes between captures.
+
+*Repair, committed at 14:38:* plan 02 corrected (`386afccb`), then the tool (`24d612a3`, lane D2; `pixel-sweep.mjs`
+sha256 `4677d4b95c2e4c00…`). A capture the control disagrees with itself on goes to a fourth frozen list
+(`inconsistent-control.json`, nine kinds), is captured and counted on a candidate and reads `not-judged`; no screen
+is void by count; the freeze refuses when more than 5 % of the list is not judged; a tool reason in every capture,
+a flagged id not re-measured and an unreviewed blank still refuse. Run by the orchestrator through the lock:
+`selftest` 214 of 214 (28 cases labelled `inconsistent`); the new cases injected into the tool of `1d70b4a4`: 186 of
+201, 15 of the 17 that can run there fail and the 2 that pass are refusals in both versions; the 32 real parts
+loaded by a byte-identical copy of the tool that captured them (`146a839c…`) and judged by the new freeze: 137 not
+judged (43 partly invalid, 31 invalid with a differing image, 23 required identity, 21 invalid mixed, 14 invalid
+identity, 5 size changes), 134 exclusions, 12 identity exemptions, 688 frozen invalid, 311 load-sensitive, and only
+the 3 single-colour captures left as refusals. Not run: a capture with the new tool (the trial below is the first).
+
+*In progress (lane F7, sent at 14:39):* a trial of two identical builds, about 960 captures sampled over the whole
+list, the kept build of side C0 served as control and as candidate, through control, merge, freeze, candidate and
+compare. It must show what the same build compared with itself gives before the control is captured again; the
+first trial (60 captures) ended with one `control-drifted` row.
+
+*Then:* the rc-webapp plan and worklog are corrected (a commit there is free while no side is kept), the control is
+captured again (about 10.7 hours for three setups at the measured pace, about 3.6 for one: an estimate), then the
+candidates. Open with the owner: one setup or three; the list of captures that are not judged, for his sign-off.
+
+**State at 12:31 on 2026-12-17 (history).** The captures of side C0 run again since 10:33 (mains power; 26 of 49
 parts complete at 12:18, 11.7 minutes a part since the restart). **This run cannot become the control: the tool's
 freeze would refuse it.** It goes on as the measurement of the whole list; M0 is not done and no gate result counts.
 
