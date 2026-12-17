@@ -191,8 +191,21 @@ exclusions: a capture that is invalid in both control passes for the same typed 
 `busy`, `never-settles`, `page-blocked`, `renders-nothing`) is frozen with its class, its normalised failure
 signature, the whole compared identity and its image (hash and size; for `never-settles` also the mask of the
 pixels that kept moving; `page-blocked` has no image), and the candidate must reproduce all of them for that id. (Corrected 2026-12-16 after the independent review, part 2b: "the same class" let
-an unrelated new failure pass.) A capture that is invalid in one pass only, or for a tool reason, cannot be frozen:
-it is a problem to fix.
+an unrelated new failure pass.) A capture that is invalid for a tool reason in every authoritative control capture
+cannot be frozen: it is a harness defect to fix.
+
+**A capture the control does not agree with itself on is recorded and not judged** (corrected 2026-12-17 from the
+first real control, rc-webapp side C0; before, one such capture made the freeze refuse the whole control, and no
+remedy was written). In 32 of its 49 parts (7,680 captures) 137 captures of 65 stories were of this kind, 1.8 %:
+valid in some one-worker captures and invalid in others (43), invalid with an image that differs (31), a required
+identity key that differs (23), invalid with different classes or signatures (21), invalid with a differing identity
+(14), an image size that changes (5). They are application stories that do not render the same way twice, so a
+control of this size would never freeze. The freeze writes them to a fourth list, `inconsistent-control.json`, with
+the kind and every authoritative capture; a candidate still captures them (the inventory rule holds), never flags
+them, and their rows read `not-judged`, counted in the report beside the verdict. A freeze with more than 5 % of the
+list not judged is refused, so no comparison silently judges less than 95 % of a list; with previous lists a new
+entry is a shrink problem like a new exclusion. Still a refusal: a tool reason in every capture, a flagged id that
+was not re-measured, an unreviewed single-colour capture.
 
 **Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
 and hides carets; `Date` starts at a fixed instant and flows (corrected 2026-12-16 from the control sweep: a fixed
@@ -235,13 +248,14 @@ same way every time):
   load-sensitive. A control is never frozen on a capture whose one-worker attempts are not all clean. (This text said
   "never erased by retries"; the tool did not do that, and on a sweep of thousands of captures with several workers
   a transient failure followed by three clean, equal measurements is a measurement.)
-- *The 5 % rule* is for a control pair only: a pair whose passes disagree on more than 5 % of the list is void and
-  cannot be read by any later step (a build that disagrees with itself is not a control). It counts the flags where
-  the passes disagree, not the captures invalid in the same way in both (except those invalid by a tool failure,
-  which always count: they are never confirmed away), per part and over the merged run. A
-  candidate is never void by count and every flagged id of it is always re-measured, whatever the count and the
-  workers (corrected twice: tool `0a14cf55` stopped voiding a candidate, measured with 4, 10 and 44 of 44; the rule
-  it kept, counted per part, could never fire on a sweep of many parts and protected no verdict).
+- *The 5 % rule* no longer voids a screen (corrected a third time, 2026-12-17, from side C0): two four-worker
+  passes of the same build disagreed on 662 of 7,680 captures, 8.6 %, and of the 335 ids re-measured in the first 17
+  parts 190 were equal and valid with one worker, so the rule refused a control for the load of the machine, not for
+  the build. The count of disagreeing flags (not the captures invalid in the same way in both passes) stays in the
+  screen record and in the merge output as information, on the control as on the candidate, and every disagreeing
+  flag is re-measured with one worker. The limit of 5 % now applies to the authoritative outcome: the captures the
+  freeze cannot judge (above). (Before: tool `0a14cf55` stopped voiding a candidate, measured with 4, 10 and 44 of
+  44; the rule it kept for the control was counted per part and over the merged run.)
 - The report of a comparison says how many captures were passed as frozen-invalid and so not compared; that number
   is read with the verdict.
 
@@ -265,7 +279,8 @@ passes of the control and are bound to that run. Its size is reported and may on
 the tool checks against the previous approved lists (ids, identity values, masked area, image dimensions, invalid
 reasons and blanks); a freeze names either those lists (`--previous-lists`) or that it is the first approval
 (`--first-approval`). The mask of an exclusion is the exact set of pixels that differed between the authoritative
-one-worker captures of the control, a size change cannot be frozen, and every
+one-worker captures of the control, a size change between them makes the capture one the control does not agree
+with itself on (not judged, above), and every
 difference inside a mask is still shown in the candidate's report. Identity values that differ between the two
 control passes (a font loaded or not by shot time, a request the browser refused for lack of resources) are frozen
 per capture as the whole tuples of values seen together on the control (so neither an empty set nor a combination
