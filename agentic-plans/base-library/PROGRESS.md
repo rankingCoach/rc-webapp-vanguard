@@ -18,7 +18,82 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 | M6 | Agent surface | not started | | | |
 | M7 | Libraries | not started | | | |
 
-## Where the work stands (first block written 2026-12-17, 02:00; on mains power again since 01:02)
+## Where the work stands (first block written 2026-12-17, 06:07; on mains power since 01:02)
+
+**State at 06:07 on 2026-12-17 (newest; the blocks below it are the history of the night).** Everything verified is
+committed; the working trees of Vanguard and rc-webapp hold no lane file. **M0 is not done and no M0 gate result
+counts.** The review loop is over (narrow checks A, B1, B2); repairs are verified by self-tests, old against new.
+
+*Committed since 02:00.* rc-webapp: lane E4's repairs after B2 (`2be20da83fa`, `c08f4e290cf`, plan `6a89a04598e`);
+lane F7's (`66f1ee416bf` the Strato rule requires strato.css's own `--p500` to reach `:root` with the design language
+in force too, `6c9606b8f03` the capture-list self-test answers the probe's write tracking, `ea555ae5c63` the stated
+limit of row 2a.4, `985e12a79b2` the busy table from the whole list); plan `1485fdc701f`, worklog `c603f6b6a07`.
+Run by the orchestrator through the lock at 05:52: `pixel-probe-dom-selftest.mjs` 40 of 40 on the probe, 39 of 40
+with `PIXEL_PROBE` on the probe of `6a89a04598e` (the losing `--p500` case); `capture-list-selftest.mjs` 77 of 77.
+Counted by the orchestrator from the table and from the kept check run: 399 stories listed (242 with indicators
+only, 78 with open requests only, 79 with both), 11 unstable; 219 entries with the same setups as the table before,
+180 new, 2 gone; the check run has 1,230 captures, 1,211 valid, and its 19 invalid ones are all in the 11 unstable
+stories.
+
+*Measured cost of the rc-webapp pixel gate (4 workers, the kept R0 build; rc-webapp plan §4.6).* One screen pass
+over the whole list: 151.4 minutes (11,523 captures in four parts; 9,002 valid without any exemption). A real control
+part of 240 captures: 624 s (screens 174.9 s and 176.9 s; 19 flagged, 6 confirmed once, 13 re-measured three times
+per pass, 272.1 s). **About 9.1 hours for a full control and 5.4 for a full candidate**; the terms that are assumed
+(part 24 typical; a candidate flag rate of 4 in 60) are named in the plan. The estimate of 19 and 13 hours is
+withdrawn.
+
+*The trial of two identical builds through `compare` ended red, and this blocks every capture.* 60 captures, the
+kept R0 build served as control (port 6021) and as candidate (port 6022): 56 same bytes, 3 identity mismatches, 1
+drifted control; `compare` exit 1.
+
+1. **The side's own port in the identity: a defect of the pixel tool, repaired and committed at 06:09
+   (`c7c51050`, lane D2).** One story in three setups asks for `https://` on its own host and port, and
+   `pixel-sweep.mjs` recorded that origin, port included, in `/requests/external`. In the whole-list pass 351
+   captures of 117 stories do so: each would have been a false mismatch between a control and a candidate. Now the
+   side's own host and port under another scheme are recorded as `<scheme>://<own>`, there and in the request
+   strings and page error signatures; that the page asks it stays in the identity. Run by the orchestrator through
+   the lock: `selftest` 184 of 184; the six new cases on a copy of the tool of `544226cb` 180 of 184 (the four
+   helper cases fail); in a browser, one page served on two ports: on the tool before, `/requests/failed` and
+   `/requests/external` differ between the ports, on the repaired tool no compared key differs. The lane read all
+   11,523 whole-list records: no other compared field carries the served host or port. Not run: a capture of the
+   kept rc-webapp build with the repaired tool. **The tool's sha256 is now `146a839c36016c88…`; every earlier
+   capture is void for a gate.**
+2. **Rendering noise of stories (not a defect of the tool; an owner decision).** The drifted capture,
+   `createpostsetupdialog--design-language-accent-phone@S1`, gave three different images in nine captures of one
+   build (both control screens and two candidate attempts one image, the candidate screen a second, one candidate
+   attempt and the three re-measured controls a third); they differ in 8 to 15 pixels by 1 to 9 levels of a colour
+   channel. Other pairs of runs of the same build, counted from the kept runs: 3 of 240 captures differ between the
+   two screens of the real control part, 4 of 240 and 4 of 60 between the whole-list pass and later runs; in the
+   eight pairs where both captures are valid the difference is 8 to 21 pixels of 1,024,000 with at most 9 levels.
+   The tool compares exactly and a flagged capture whose re-measured control is not the frozen control fails the
+   run ("capture a new control", plan 02 §4). A new control does not help: the noise is in the story. On the whole
+   list two identical builds are therefore expected to compare red, against the rc-webapp plan's §6 ("zero changed
+   pixels outside the exclusions"). **Asked in chat at about 06:00 (`pixeli-zgomot-si-numar-setup-uri` below):** how
+   noise is judged, and one setup or three. Rule 5 of the program (no raised tolerance to get a green result) makes
+   this the owner's decision; nothing is changed without his word.
+
+*Why no capture starts before the answer.* The pixel tool binds every run to its own bytes (`the tool changed since
+this run: capture the part again`; `compare` refuses a candidate captured by another tool version), and `side.sh`
+binds every step to rc-webapp's `HEAD`. A change of the tool after a control is captured voids nine hours of
+captures; a commit in rc-webapp after a side started makes every step of that side stale. So the harness must be
+final first: the port repair, then whatever the owner's answer asks for, then the sides, with nothing committed in
+rc-webapp from the first step of C0 to the comparison.
+
+*Running since 06:06: side C0, without its captures* (`side.sh C0 <archive of 2b683654> --role control --approval
+first --pixel-workers 4`, steps install, identity, builds, tsc, vitest first; then stories, tests-record, storybook,
+capture-list, bundle, dup, entries). It is the first real side through `side.sh`. Its steps count if no commit
+follows in rc-webapp before the comparison; if the owner's answer needs a harness change there, they are run again
+(about an hour and a half by the heavy log's earlier runs) and this run was the rehearsal. **While it runs and
+afterwards `html/react/package.json` is pinned to the control archive (uncommitted, as the plan's §5.2 says):
+PhpStorm stays closed on that checkout.**
+
+*Order from here.* (1) Done: lane D2's repair (`c7c51050`). (2) The owner's
+answer applied in the harness, self-tested, committed. (3) Side C0 complete with its captures and frozen lists (a
+reviewed blank list from the owner if the control has valid single-colour captures); sides R0 and K0 as candidates
+(`--control-side`); `compare-sides.mjs --mode m0`. (4) The candidate with planted differences (waits for
+`candidat-plantat-cum-exista`). (5) On the Vanguard side: the control sweep and candidate compare with the final
+tool, the M0-final pack with BL-G1, the perf A/A and pair on mains power; the M0 evidence.
+
 
 **Owner direction of 2026-12-16, given in chat at about 20:45 (README BL-D8); work resumed at 20:48.** Two things.
 
@@ -40,7 +115,7 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
      owner before any of it changes Vanguard's source. No component, style or API is added for a consumer that is
      not there yet.
 
-**State at 02:00 on 2026-12-17: everything verified is committed and the working trees of Vanguard and rc-webapp
+**State at 02:00 on 2026-12-17 (history; the current state is the block above): everything verified is committed and the working trees of Vanguard and rc-webapp
 hold no lane file; the repaired lock script is the live one (swapped at 01:47, step 2 below); the probe repair of
 step 1 is committed (rc-webapp `5c07895fc91`). Narrow check B2 is back ("not ready", step 3). Lane E4's repairs
 after B2 are committed (rc-webapp `2be20da83fa`, `c08f4e290cf`). Running: lane F7 (the rest of step 1 and three
@@ -307,6 +382,7 @@ organization and the artifact answers `403 org_mismatch`. Until the owner says h
 | `laptop-pe-baterie` (again) | actiune, blocking for the perf gate only | On battery since about 16:00 on 2026-12-16 (98 %, about 1 h 14 min left with the lanes running; on mains from 14:11 until then). Told in chat at 16:01. The wrapper starts no heavy run below 15 %; perf gate runs wait for mains power. At 16:47: 52 %, about 43 minutes left. If the machine sleeps, every lane stops where it is; their files stay in the working trees and each lane thread can be sent back to its task. At 16:58: 39 %, about 31 minutes left, nothing running. On mains from 17:05 to about 22:26 (power log). **On battery again since about 22:26: 87 % at 23:14, 81 % at 23:20, about 2 h 30 min left with two lanes running. Told in chat at the next report. No perf gate run until mains power is back; F7's whole-list pass (hours) cannot finish on this charge and resumes from its parts.** At 23:47: 56%, 0:48 left.** **On mains power again since 01:02 on 2026-12-17 (power log: 3 % at that moment; 57 % at 01:48, charging).** |
 | `candidat-plantat-cum-exista` (asked in chat 23:33) | decizie, blocks only the planted run | `pack-local.mjs` packs a commit, and the planted differences must never sit in the source of `release/5.0-radu`. Two ways: (a) a local branch `release/5.0-planted-radu` from the candidate commit, in its own worktree, one commit, never merged, never pushed (no tool change; it is a fifth branch, which the program's rule does not list); (b) the patch is a file among the tools and `pack-local.mjs` learns to apply it to its detached worktree and to label the archive as planted (no commit of planted source anywhere; a change to a reviewed tool). Recommended: (a). Until answered: lane P1 prepares the patch and the expectations, nothing is packed. |
 | `pixeli-rc-webapp-cost` (told in chat on 2026-12-17, 00:00) | decizie, blocks the rc-webapp sides | The pixel gate of rc-webapp as planned (3,842 stories × 3 setups = 11,526 captures) is estimated at about 19 h per control and 13 h per candidate, on mains power; M0 needs a control and at least two candidate passes, each later milestone one more. The cost is the 16.5 % invalid captures and the captures that differ only under load, each re-measured with one worker. Default followed, no check weakened: first make the measurement cheaper where that is legitimate (the busy table from the whole list, the probe repair for `adodashboardpage--hub-scroll`, a real 4-worker control part), then report the measured cost. For the owner if it stays too high: one setup instead of three, a list limited to stories that render Vanguard components, or a machine that stays on mains power; none of these is taken without his word. |
+| `pixeli-zgomot-si-numar-setup-uri` (asked in chat on 2026-12-17, about 06:00; replaces `pixeli-rc-webapp-cost`) | decizie, blocks every capture of the rc-webapp sides | Measured: about 9.1 h per control and 5.4 h per candidate with three setups (11,526 captures). Two identical builds compare red: besides the tool's port defect (in repair), 1 capture of 60 drifted by rendering noise (8 to 15 pixels, 1 to 9 levels), and between two runs of one build 3 of 240, 4 of 240 and 4 of 60 captures differ. Question 1, how noise is judged: (A, proposed) a noise rule signed by the owner, its thresholds (pixel count and channel difference) taken from the control's own two passes and fixed before any real candidate, every row that passes by it counted and shown with its images; (B) the comparison stays exact and the owner judges every red row from the report, at each comparison. Question 2, how many captures: (A, proposed) setup S1 only, every story (3,842 captures, a third of the cost; S2 and S3 once, at the step that touches the themes); (B) three setups as planned, three to four nights for M0 since sides run only with PhpStorm closed. Both A answers need a harness change before the first capture. Until answered: no capture starts; the port repair and side C0's other steps go on. |
 | `clasare-planuri-03-06` (shown in chat on 2026-12-17) | decizie, blocks every change to Vanguard's source after M0 | The classing of the 106 work items of plans 03 to 06 under the direction "few modifications in Vanguard now" (`classing-03-06.md`). Questions: (1) `03 §7A.a` (six packages imported instead of inlined; rankingCoach's duplicates shrink) now, as its own loop after M0? Proposed: yes. (2) The theme lift with rankingCoach as its caller (new files only in Vanguard; the 84 themes must compile to the same bytes) now, or parked with the rest of plan 04? Proposed: now; it needs the load path and the deploy order agreed before the caller leaves the branch. (3) Any parked row to do now, or a "now" row to park? Until answered: nothing of plans 03 to 06 changes Vanguard's source; work continues on M0. |
 | `lista-blank-rc-webapp` (told in chat on 2026-12-17) | actiune, blocks the first rc-webapp control only if it has such captures | `freeze` refuses a control with a valid single-colour capture that is not in the reviewed blank list (found by lane E4). An agent signs only an empty list, so if the first rc-webapp control has any, the owner reviews the proposal of `blanks` and signs; until then that control cannot be frozen and no candidate can be captured against it. How many there are is known only after the control's captures. |
 | `lista-blank-semnata-de-agent` | decizie, not blocking yet (blocks the first real freeze) | The reviewed list of intended blank captures has to be signed at `freeze --first-approval`. In F9's Dineful trials the list was empty (0 single-colour captures proposed) and the lane signed it itself, as an agent. Question for the owner: may an agent sign an empty list, or does he sign every list, empty or not? Default followed: an agent signs only an empty list and says so in the record; a list with entries waits for the owner. |
