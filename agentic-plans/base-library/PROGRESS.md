@@ -78,6 +78,16 @@ when these steps end (the capture steps bind the tool's sha256, now `701071b7…
 during which the machine slept is captured again. Estimate from side C0: 10.7 hours for the 49 parts. **No commit in
 rc-webapp until the comparison of the sides.** `html/react/package.json` there stays uncommitted (the pin, plan §5.6).
 
+*`C0-2` at 02:47: every step but the captures has its evidence* (02:00:28 to 02:46:31, on mains, no sleep; `side.sh`
+exit 0). Install and identity passed; builds B1 to B5 green, B6 to B9 red as on side C0 (recorded; `bundle`, `dup`
+and `entries` are red with them); `tsc` no error; vitest 11,305 tests in 1,435 files, 9 failed in 8 files; story
+tests 3,841 in 490 files, 18 failed in 11 files, attempt 1 counts; the control's failures re-run alone and recorded;
+static Storybook kept; capture list 11,526 captures in 49 parts. These are the control's own numbers: a gate reads
+them only against a candidate. **The captures started at 02:46:50** (`c02-side.sh captures`, log
+`c02-side.captures.log`, pid in `c02-side.captures.pid`). If it stopped: the same command resumes it, complete parts
+are kept. Its merge will stop at the freeze until the owner's blank list exists (`--blank-control`, added on a
+resume; only `captures-merge` runs again).
+
 *Open with the owner (asked in chat):* (1) the blank story (below): without his reviewed list the freeze of `C0-2`
 refuses, and no candidate can start; (2) one setup or three (three is followed); (3) the judging policy above; (4)
 mains power and an open lid during the capture hours.
