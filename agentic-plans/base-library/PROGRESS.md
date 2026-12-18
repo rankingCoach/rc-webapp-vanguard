@@ -53,13 +53,28 @@ list, and which of those rows may pass is not a harness detail. Captures, freeze
 with a drifted control are judged (`exact`, today's behaviour and the default without a policy, or `not-judged` with a
 limit in percent of the list). The owner signs the policy; the orchestrator never does. **Until then BL-G7 is judged
 without a policy**, and the comparison is run a second time, as a diagnostic, with the proposed policy, so that the
-owner sees both. Because nothing captured depends on the policy, his answer needs no new capture. Lane D2 implements
-it (sent 01:55); plan 02 §4 is corrected with it.
+owner sees both. Because nothing captured depends on the policy, his answer needs no new capture. Plan 02 §4 is
+corrected with it (`6d906201`).
+
+*Committed at 02:15: `aaec1c0a`* (lane D2; `pixel-sweep.mjs` sha256 `701071b75f86d864…`): `compare --policy`. The
+policy file is `pixel-sweep-policy/1` with `reviewed {by, at}`, `unstableOnControl` (`exact` or `not-judged`),
+`controlDrift` (`refuse` or `not-judged`) and `notJudgedLimitPercent`, every key required. New passing statuses
+`not-judged-unstable` and `not-judged-drift`, each row with what it would have been; above the limit the verdict is
+FAIL. A drift on an id that is unstable on the control counts as unstable. Run by the orchestrator through the lock:
+`selftest` 233 of 233 (15 cases labelled `policy`); the 15 new cases on the tool of `c82416e5`: 12 fail, the 3 that
+pass check behaviour that did not change. Trial3 judged again by the new tool
+(`~/Projects/vanguard-packs/orchestrator/policy-check/`): without a policy, the status of all 960 rows and the 26 run
+problems are those of trial3's report; with a diagnostic policy (both `not-judged`, limit 10 %, signed "orchestrator,
+diagnostic, not the owner") 22 rows are `not-judged-unstable`, 12 `not-judged-drift`, 46 of 960 not judged in all
+(4.8 %), no row that passed changes, and **one row still fails**: `editresellerprojectmodal--last-ordinary-
+subscription-off@S2`, `differs`, 28 pixels, in attempt 2 of 3, on a control that repeats. Not done: no pass-through
+of the policy in rc-webapp's `compare-sides.mjs` (not needed while no policy is signed; the diagnostic comparison
+calls the tool directly, and a commit in rc-webapp now would void the running side).
 
 *Started at 02:00: the new control side `C0-2`* (rc-webapp HEAD `89fa0ed5b0d`; the docs of the trial were committed
 first, since every commit there voids a side). `~/Projects/vanguard-packs/orchestrator/c02-side.sh pre` runs every
 step but the captures (log `c02-side.pre.log`; side C0 needed 54 minutes for them). `c02-side.sh captures` follows
-when the policy change is committed (the capture steps bind the tool's sha256): mains only, a heartbeat, a part
+when these steps end (the capture steps bind the tool's sha256, now `701071b7…`): mains only, a heartbeat, a part
 during which the machine slept is captured again. Estimate from side C0: 10.7 hours for the 49 parts. **No commit in
 rc-webapp until the comparison of the sides.** `html/react/package.json` there stays uncommitted (the pin, plan §5.6).
 
