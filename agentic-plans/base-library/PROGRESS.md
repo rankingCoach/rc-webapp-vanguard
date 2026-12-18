@@ -20,7 +20,25 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 02:01 on 2026-12-18 (newest).** **M0 is not done and no M0 gate result counts.** On mains power since
+**State at 01:01 on 2026-12-19 (newest).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
+of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
+
+*The launcher of 18:41 never captured and died at 23:43.* The laptop stayed on battery from 17:55 (4 % at 23:25); the
+heartbeat's last lines are 23:25:04 and 23:43:39, after which the launcher (pid 5488) was gone with the orchestrator's
+session, although it was started with `nohup`. Its ticket stayed in the queue; nothing was captured in between (38
+done records before and after, rc-webapp HEAD `89fa0ed5b0d`, the two uncommitted harness files with the sha256 above).
+**Started again at 00:59:22, on mains, in a session of its own** (`perl -MPOSIX … setsid`, parent pid 1; log
+`c02-side.captures.log`, the two earlier logs are `c02-side.captures.run1.log` and `.run2.log`), so that the end of an
+orchestrator session cannot take it down. The lock removed the dead owner's ticket and the new call holds ticket 2.
+First numbers of p39: pass 1 at about 1.0 s a capture (yesterday 2.3 s).
+
+*The blank story, read in rc-webapp's source for the owner's answer:* `_AgentCustomerProgressStepper.stories.tsx`
+says of `NoSteps` "no steps (an unpurposed conversation) must render nothing at all", and
+`AgentCustomerProgressStepper.tsx` returns `null` when `steps` is empty. The single-colour captures are what the story
+is written to show. The list is still the owner's to confirm; asked again in chat at 01:01 with the setups and the
+judging policy.
+
+**State at 02:01 on 2026-12-18 (history).** **M0 is not done and no M0 gate result counts.** On mains power since
 about 00:30.
 
 *Trial3 ended at 01:49: two identical builds do not compare clean.* The same build as control and as candidate, 960
