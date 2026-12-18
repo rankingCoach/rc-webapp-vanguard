@@ -207,6 +207,23 @@ list not judged is refused, so no comparison silently judges less than 95 % of a
 entry is a shrink problem like a new exclusion. Still a refusal: a tool reason in every capture, a flagged id that
 was not re-measured, an unreviewed single-colour capture.
 
+**How a comparison judges what the control does not repeat is the owner's decision, given as a reviewed policy**
+(added 2026-12-18 from the trial of two identical builds; before, this plan assumed that a candidate equal to the
+control compares clean). The same rc-webapp build as control and as candidate, 960 captures through the whole flow:
+35 rows fail, 3.6 %. 22 are on ids whose six one-worker control captures are not equal, so the frozen mask or record
+does not cover a seventh rendering; 12 have a control that is not the frozen one when it is re-measured hours later;
+1 is a candidate that renders two ways against a control that repeats. On the real list 5.5 % of a control's captures
+are of the first kind (419 of 7,680). The gate as written is therefore red for every candidate, and which of these
+rows may pass decides what the gate proves; that is not a harness detail. The capture procedure, the freeze and the
+lists do not change. `pixel-sweep compare --policy <file>` takes a file reviewed by a person (schema
+`pixel-sweep-policy/1`, `reviewed.by` and `reviewed.at`): `unstableOnControl` is `exact` or `not-judged`,
+`controlDrift` is `refuse` or `not-judged`, and `notJudgedLimitPercent` is the share of the compared rows that may
+be not judged for any reason before the verdict is FAIL. Without a policy the comparison is exact, as before. A row
+not judged by the policy is listed with what it would have been, and a row that fails on an id with a stable control
+stays red under every policy. An agent never signs a policy: until the owner has, a gate is judged without one and
+the same comparison is run a second time, as a diagnostic, with the proposed policy. Since nothing captured depends
+on the policy, the owner's answer never needs a new capture.
+
 **Determinism:** `prefers-reduced-motion: reduce`, a stylesheet that sets `animation: none` and `transition: none`
 and hides carets; `Date` starts at a fixed instant and flows (corrected 2026-12-16 from the control sweep: a fixed
 `Date` drew charts with no bars and made a story hang, and a shot taken with the clock paused differed from the page
