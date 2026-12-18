@@ -88,6 +88,12 @@ them only against a candidate. **The captures started at 02:46:50** (`c02-side.s
 are kept. Its merge will stop at the freeze until the owner's blank list exists (`--blank-control`, added on a
 resume; only `captures-merge` runs again).
 
+*`C0-2` at 10:00: 31 of 49 parts complete, the run waits for mains power.* Parts p01 to p31 ran from 02:46:52 to
+08:26:37 on mains without a sleep (the heartbeat has no gap), each exit 0, 11.0 minutes a part. From 08:40:37 the
+laptop was on battery and asleep most of the time; part p32 ran through it into its time limit (exit 124 at
+09:57:36) and is void. The launcher saw the sleep, began round 2 at 09:57:38, and `side.sh` holds its place in the
+lock until mains power returns; then p32 is captured again and the rest follows. Nothing to restart by hand.
+
 *Open with the owner (asked in chat):* (1) the blank story (below): without his reviewed list the freeze of `C0-2`
 refuses, and no candidate can start; (2) one setup or three (three is followed); (3) the judging policy above; (4)
 mains power and an open lid during the capture hours.
