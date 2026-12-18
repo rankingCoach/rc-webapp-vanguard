@@ -20,7 +20,17 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 01:01 on 2026-12-19 (newest).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
+**State at 01:12 on 2026-12-19 (newest): the owner changed the direction; the fast track is in force.** In chat,
+after the questions of 01:01: the program went a wrong way and must close quickly; Vanguard must be includable in
+rankingCoach, Dineful and the `ddd-framework` libraries, and work very well with agentic coding. Recorded as README
+BL-D9; the plan is [`09-fast-track.md`](09-fast-track.md) (five deliverables F1 to F5, the cheap proof for
+rankingCoach, one full pixel comparison at the end). **The milestone table above is history**: M0 as written is closed
+without its remaining runs and none of its gates is reported as passed; M1 to M7 are replaced by F1 to F5. The
+orchestrator decides what was asked of the owner: the blank story is accepted on the evidence of its source, no pixel
+sweep per step, no signed policy (the final comparison is read both ways). Control side `C0-2` goes on to its end as
+the base of the final comparison. Next: lanes for F1 (package) and F4 (agent surface).
+
+**State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 
 *The launcher of 18:41 never captured and died at 23:43.* The laptop stayed on battery from 17:55 (4 % at 23:25); the
