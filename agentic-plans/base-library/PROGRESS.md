@@ -20,7 +20,54 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 20:23 on 2026-12-17 (newest).** **M0 is not done and no M0 gate result counts.** The laptop has been on
+**State at 02:01 on 2026-12-18 (newest).** **M0 is not done and no M0 gate result counts.** On mains power since
+about 00:30.
+
+*Trial3 ended at 01:49: two identical builds do not compare clean.* The same build as control and as candidate, 960
+captures, tool `c82416e5`, the whole flow (control in four parts, merge, freeze, four candidate parts, `compare
+--diagnostic`). No served-build refusal any more. The freeze passed: 19 exclusions, 105 frozen invalid, 39
+load-sensitive, 12 not judged; 93 disagreeing flags (information). The comparison: 925 rows pass (788 same bytes, 81
+invalid as frozen, 38 load-sensitive, 12 not judged, 6 inside exclusions) and **35 rows fail, 3.6 %**: 26
+`control-drifted`, 5 `differs`, 3 `frozen-invalid-image-changed`, 1 `frozen-invalid-identity-changed`. Report:
+`~/Projects/vanguard-packs/pixels/2b683654/work/trial3/compare/report.json`.
+
+*What the 35 rows are* (`orchestrator/noise/trial-rows.mjs` → `trial3-rows.json`: every capture of each row, frozen,
+re-measured control, candidate): **22** are on ids whose control verdict is `unstable` (six one-worker captures that
+are not equal; the mask or the frozen record made from six does not cover a seventh rendering); **12** have a control
+that was stable or load-sensitive at the freeze and is not the frozen one when re-measured during the candidate (in 8
+of the 35 rows the three re-measured controls and the three candidate captures are all equal, and none is the frozen
+capture); **1** has a
+control that repeats (frozen and three re-measurements equal) and a candidate that renders two ways
+(`editresellerprojectmodal--last-ordinary-subscription-off@S2`). By part: p04 17, p03 12, p01 4, p02 2; control p04
+was captured about seven hours after p01 to p03.
+
+*How much of a control is unstable* (`orchestrator/noise/kinds.mjs`, control verdict kinds): 64 of 960 in trial3
+(6.7 %); 419 of the 7,680 captures of side C0's 32 parts (5.5 %): 142 valid with differing images, 108 invalid with
+the same image, 95 invalid with differing images, 43 valid in some captures only, 31 valid with the same image and a
+differing identity.
+
+*Decision of the orchestrator (2026-12-18): the judging of these rows is the owner's and becomes data.* A candidate
+identical to the control fails BL-G7 on 3 to 4 rows in a hundred, so the gate as written cannot be green on the real
+list, and which of those rows may pass is not a harness detail. Captures, freeze and lists stay as they are;
+`pixel-sweep compare` gets `--policy <reviewed file>` that says how a row on an id unstable on the control and a row
+with a drifted control are judged (`exact`, today's behaviour and the default without a policy, or `not-judged` with a
+limit in percent of the list). The owner signs the policy; the orchestrator never does. **Until then BL-G7 is judged
+without a policy**, and the comparison is run a second time, as a diagnostic, with the proposed policy, so that the
+owner sees both. Because nothing captured depends on the policy, his answer needs no new capture. Lane D2 implements
+it (sent 01:55); plan 02 §4 is corrected with it.
+
+*Started at 02:00: the new control side `C0-2`* (rc-webapp HEAD `89fa0ed5b0d`; the docs of the trial were committed
+first, since every commit there voids a side). `~/Projects/vanguard-packs/orchestrator/c02-side.sh pre` runs every
+step but the captures (log `c02-side.pre.log`; side C0 needed 54 minutes for them). `c02-side.sh captures` follows
+when the policy change is committed (the capture steps bind the tool's sha256): mains only, a heartbeat, a part
+during which the machine slept is captured again. Estimate from side C0: 10.7 hours for the 49 parts. **No commit in
+rc-webapp until the comparison of the sides.** `html/react/package.json` there stays uncommitted (the pin, plan §5.6).
+
+*Open with the owner (asked in chat):* (1) the blank story (below): without his reviewed list the freeze of `C0-2`
+refuses, and no candidate can start; (2) one setup or three (three is followed); (3) the judging policy above; (4)
+mains power and an open lid during the capture hours.
+
+**State at 20:23 on 2026-12-17 (history).** **M0 is not done and no M0 gate result counts.** The laptop has been on
 battery since about 16:31, mostly asleep with the lid closed; nothing of the program runs until it is on mains power.
 
 *Trial3 (two identical builds, 960 captures, tool `c82416e5`) has no comparison yet.* Its control parts p01 to p03
