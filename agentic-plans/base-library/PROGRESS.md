@@ -88,7 +88,29 @@ them only against a candidate. **The captures started at 02:46:50** (`c02-side.s
 are kept. Its merge will stop at the freeze until the owner's blank list exists (`--blank-control`, added on a
 resume; only `captures-merge` runs again).
 
-*`C0-2` at 10:00: 31 of 49 parts complete, the run waits for mains power.* Parts p01 to p31 ran from 02:46:52 to
+*`C0-2` at 18:42: 38 of 49 parts complete; part p39 cannot fit the part deadline, which is raised, uncommitted.*
+Part p32 was void twice by sleep (08:26 and 12:29, both stopped at the limit) and complete on the third run (14:48
+to 15:36, on mains); p33 to p38 followed without a sleep. **Part p39 ran from 17:04:03 without a heartbeat gap (on
+mains until 17:55, then on battery with the machine awake; the capture rate did not change) into the limit of
+5,400 s (exit 124 at 18:34:07).** Its log: 240 captures of the reputation pages
+(`reputationinsights` 129, `reputationdashboard` 81), two four-worker screens of 561 s each, 88 of 240 flagged as
+disagreeing, six one-worker passes over the 88 at 9.5 s a capture, 839 s each; the fifth was running. About 6,300 s
+in all, so the part can never complete in 5,400 s, and a candidate's p39 is of the same order. The launcher stopped
+as written ("exit 1 and no part slept").
+
+*Repair, by the orchestrator, in rc-webapp's working tree:* `side.sh` `LOCK_SECS_PART` 5400 → 7100 with the reason
+in a comment, and the expected value in `side-compare-selftest.mjs`. The deadline is there to stop a frozen browser
+and stays below the lock's own two hours; it is no tolerance of a gate. Checked through the lock:
+`node --test scripts/vanguard-base/side-compare-selftest.mjs` 93 tests, 93 pass; a dry run of `C0-2` shows
+`VG_HEAVY_MAX_SEC=7100` for a part. **The two files are not committed** (sha256 `a253592e177f…` and
+`aa7c03e6a051…`): a commit in rc-webapp would void the 38 parts, and neither file is a tool a step binds; the side
+records them under `harness` and `rcWebapp.harnessChanges`. They are committed with the plan's sentence about the
+deadline right after the comparison of the sides, byte for byte. The margin is 13 %: if a part needs more than
+7,100 s the remedy is `--pixel-parts` above 48, which means a new control from its first part. The launcher was
+started again at 18:41:26 (log `c02-side.captures.log`; the first run's log is `c02-side.captures.run1.log`) and
+waits for mains power (on battery since 17:55).
+
+*`C0-2` at 10:00 (history): 31 of 49 parts complete, the run waits for mains power.* Parts p01 to p31 ran from 02:46:52 to
 08:26:37 on mains without a sleep (the heartbeat has no gap), each exit 0, 11.0 minutes a part. From 08:40:37 the
 laptop was on battery and asleep most of the time; part p32 ran through it into its time limit (exit 124 at
 09:57:36) and is void. The launcher saw the sleep, began round 2 at 09:57:38, and `side.sh` holds its place in the
