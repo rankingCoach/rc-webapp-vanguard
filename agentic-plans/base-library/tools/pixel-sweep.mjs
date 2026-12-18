@@ -71,7 +71,7 @@ const OPTS = {
   merge: { value: ['--out', '--list'], multi: [], bool: [], positional: true },
   blanks: { value: ['--run', '--out'], multi: [], bool: [] },
   freeze: { value: ['--run', '--out', '--blank-control', '--previous-lists'], multi: [], bool: ['--first-approval'] },
-  compare: { value: ['--control', '--lists', '--out', '--expect-lists'], multi: ['--candidate'], bool: ['--diagnostic'] },
+  compare: { value: ['--control', '--lists', '--out', '--expect-lists', '--policy'], multi: ['--candidate'], bool: ['--diagnostic'] },
   verify: { value: ['--run', '--list', '--against'], multi: [], bool: [] },
   selftest: { value: ['--out'], multi: [], bool: [] },
 };
@@ -1588,6 +1588,28 @@ export function loadBlanks(file) {
   for (const [id, e] of Object.entries(b.ids)) if (!Array.isArray(e.color) || e.color.length !== 4 || !e.color.every((x) => Number.isInteger(x) && x >= 0 && x <= 255)) throw new EvidenceError(`${file}: ${id} without a valid colour`);
   return { ...blankContent(b), digest: digestOf(blankContent(b)) };
 }
+/** The judging policy of `compare` (a reviewed file, like the blank list): how rows on ids whose control is unstable and
+ * rows whose control drifted are judged. The freeze and the lists do not change; without a policy compare is exact. */
+export const POLICY_SCHEMA = 'pixel-sweep-policy/1';
+const POLICY_KEYS = ['schema', 'reviewed', 'unstableOnControl', 'controlDrift', 'notJudgedLimitPercent'];
+export function loadPolicy(file) {
+  if (!fs.existsSync(file)) throw new EvidenceError(`${file}: no such policy file`);
+  const raw = fs.readFileSync(file); let p; try { p = JSON.parse(raw); } catch (e) { throw new EvidenceError(`${file}: not JSON (${e.message})`); }
+  const bad = [];
+  if (!p || typeof p !== 'object' || Array.isArray(p)) bad.push('not an object');
+  else {
+    for (const k of Object.keys(p)) if (!POLICY_KEYS.includes(k)) bad.push(`unknown key ${k}`);
+    for (const k of POLICY_KEYS) if (!(k in p)) bad.push(`missing ${k}`);
+    if (p.schema !== POLICY_SCHEMA) bad.push(`schema must be ${POLICY_SCHEMA}`);
+    const r = p.reviewed; if (!r || typeof r !== 'object' || Object.keys(r).some((k) => !['by', 'at'].includes(k)) || typeof r.by !== 'string' || !r.by.trim() || typeof r.at !== 'string' || !r.at.trim()) bad.push('reviewed must be { by, at }, both non-empty');
+    if (!['exact', 'not-judged'].includes(p.unstableOnControl)) bad.push('unstableOnControl is "exact" or "not-judged"');
+    if (!['refuse', 'not-judged'].includes(p.controlDrift)) bad.push('controlDrift is "refuse" or "not-judged"');
+    if (typeof p.notJudgedLimitPercent !== 'number' || !Number.isFinite(p.notJudgedLimitPercent) || p.notJudgedLimitPercent <= 0 || p.notJudgedLimitPercent > 100) bad.push('notJudgedLimitPercent is a number above 0 and at most 100');
+  }
+  if (bad.length) throw new EvidenceError(`${file}: not a judging policy (${bad.join('; ')})`);
+  return { path: path.resolve(file), sha256: sha256(raw), content: p };
+}
+const NOT_JUDGED = new Set(['not-judged', 'not-judged-unstable', 'not-judged-drift']);
 const blankApproved = (blanks, r) => !!r.uniform && !!blanks.ids[r.id] && stableJson(blanks.ids[r.id].color) === stableJson(r.uniform.color);
 
 // ───────────────────────────── freeze (findings 2, 3, 10, 11, 12, 16, 17) ─────────────────────────────
@@ -1756,22 +1778,24 @@ async function compareCmd() {
   const C = loadRun(args['--control']); const L = loadLists(args['--lists'], C);
   if (args['--expect-lists'] && L.digest !== args['--expect-lists']) throw new EvidenceError(`--lists ${L.digest} is not the approved --expect-lists ${args['--expect-lists']}`);
   const Ks = args['--candidate'].map((d) => loadRun(d));
-  const out = freshOut(args['--out'], [args['--control'], args['--lists'], ...args['--candidate']]);
+  const policy = args['--policy'] ? loadPolicy(args['--policy']) : null;
+  const out = freshOut(args['--out'], [args['--control'], args['--lists'], ...args['--candidate'], ...(args['--policy'] ? [args['--policy']] : [])]);
   const diagnostic = !!args['--diagnostic'];
-  const report = compareRuns(C, L, Ks, { diagnostic, out });
+  const report = compareRuns(C, L, Ks, { diagnostic, out, policy });
   writeJson(path.join(out, 'report.json'), report);
   writeFileAtomic(path.join(out, 'report.html'), reportHtml(report));
   const verdict = diagnostic ? `DIAGNOSTIC (not a gate): ${report.ok ? 'no difference' : 'differences'}` : report.ok ? 'PASS' : 'FAIL';
   console.log(`\ncompare: ${report.total} captures; ${Object.entries(report.counts).map(([k, v]) => `${k} ${v}`).join(', ')}; load-sensitive candidate ${report.loadSensitive.candidate} / control ${report.loadSensitive.control}; masked area ${report.maskedArea.total} px; ${verdict}`);
   console.log(`  screen tool failures passed on clean one-worker attempts: candidate ${report.screenToolFailures.candidate}, control ${report.screenToolFailures.control}`);
   console.log(`  not judged (the control does not agree with itself, inconsistent-control.json): ${report.notJudged}`);
+  console.log(`  policy: ${report.policy === 'none: exact' ? 'none: exact' : `${report.policy.path} (sha256 ${report.policy.sha256.slice(0, 12)}…, reviewed by ${report.policy.content.reviewed.by} at ${report.policy.content.reviewed.at}): unstable on the control ${report.policy.content.unstableOnControl}, control drift ${report.policy.content.controlDrift}, limit ${report.policy.content.notJudgedLimitPercent} %`}; rows not judged: ${report.notJudgedByReason.inconsistent} inconsistent, ${report.notJudgedByReason.unstable} unstable, ${report.notJudgedByReason.drift} drift; unstable on the control: ${report.unstableOnControl.ids} ids, ${report.unstableOnControl.passedInsideFrozen} passed inside what was frozen, ${report.unstableOnControl.notJudged} not judged`);
   console.log(`  frozen invalid, not compared by pixels: ${report.frozenInvalidNotCompared}; confirmations: ${report.confirmation.map((c) => `${c.byScreen} by the one-worker screen, ${c.byOneAttempt} by one one-worker attempt, ${c.escalated} escalated`).join(' | ') || 'none'}`);
   for (const r of report.rows.filter((x) => !PASSING.has(x.status)).slice(0, 30)) console.log(`  ${pad(r.status, 28)} ${pad(r.id, 60)} ${r.pixels || ''} ${r.notes[0] ?? ''}`);
   for (const p of report.runProblems) console.log(`  PROBLEM: ${p}`);
   console.log(`  report: ${path.join(out, 'report.html')}`);
   return diagnostic ? (report.ok ? 3 : 1) : report.ok ? 0 : 1;
 }
-const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive', 'retried-after-tool-failure', 'not-judged']);
+const PASSING = new Set(['same-bytes', 'same-pixels', 'excluded-only', 'invalid-frozen', 'load-sensitive', 'retried-after-tool-failure', 'not-judged', 'not-judged-unstable', 'not-judged-drift']);
 /** One record pair under the frozen lists: status, pixels outside and inside the mask, notes, panel. */
 function judge(Croot, c, Kroot, k, L, out) {
   const row = { status: '', pixels: 0, excludedPixels: 0, notes: [] };
@@ -1821,7 +1845,18 @@ function judge(Croot, c, Kroot, k, L, out) {
   row.status = row.identity ? 'identity-mismatch' : row.pixels ? 'differs' : row.excludedPixels ? 'excluded-only' : 'same-pixels';
   return row;
 }
-export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
+export function compareRuns(C, L, Ks, { diagnostic = false, out = null, policy = null } = {}) {
+  // the judging policy (none: exact). A row on an id whose control is unstable, or whose control drifted, is not judged
+  // when the policy says so: it keeps everything it had and says what it would have been
+  const pc = policy?.content ?? null;
+  const unstableNJ = (cv) => pc?.unstableOnControl === 'not-judged' && cv.kind === 'unstable';
+  const driftNJ = (cv) => unstableNJ(cv) || pc?.controlDrift === 'not-judged';
+  const applyPolicy = (row, cv) => {
+    if (!pc || PASSING.has(row.status)) return row;
+    if (unstableNJ(cv)) return { ...row, status: 'not-judged-unstable', wouldBe: row.status, notes: [...(row.notes ?? []), `not judged (policy: the control of this id is unstable): would be ${row.status}`] };
+    if (row.status === 'control-drifted' && pc.controlDrift === 'not-judged') return { ...row, status: 'not-judged-drift', wouldBe: row.status, notes: [...(row.notes ?? []), 'not judged (policy: the control drifted; the evidence is the control build alone, frozen against re-measured)'] };
+    return row;
+  };
   const runProblems = [];
   if (C.run.role !== 'control') runProblems.push(`--control is a ${C.run.role} run`);
   if (!Ks.length) runProblems.push('no candidate run');
@@ -1900,7 +1935,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
         // gave (review narrow-a, 4 and 17); a tool failure in a one-worker attempt is never a pass
         const failing = attempts.find((x) => !PASSING.has(x.status));
         const screenTool = !k0.valid && reasonClass(k0.problems).split('+').includes('tool');
-        if (drift) { row = { id, status: 'control-drifted', pixels: 0, excludedPixels: 0, notes: [`the re-measured control differs from the frozen control in attempt ${drift.attempt} (${drift.status}): capture a new control`], screen: screenRow, attempts }; runProblems.push(`${id}: the control drifted since its freeze: capture a new control`); }
+        if (drift) { row = { id, status: 'control-drifted', pixels: 0, excludedPixels: 0, notes: [`the re-measured control differs from the frozen control in attempt ${drift.attempt} (${drift.status}): capture a new control`], screen: screenRow, attempts }; if (!driftNJ(cv)) runProblems.push(`${id}: the control drifted since its freeze: capture a new control`); }
         else if (failing) row = { id, ...failing, notes: [...(failing.notes ?? []), `screen: ${screenRow.status}; attempt ${failing.attempt} of ${ATTEMPTS}`], screen: screenRow, attempts };
         // a tool failure on the screen is no measurement of the page: the three clean one-worker attempts on both sides are
         // (review 2c.2 as settled in narrow-a); it stays recorded on the row and counted in the report, never as load-sensitive
@@ -1912,12 +1947,19 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
           if (ls) loadSensitiveCandidate++;
         }
       }
+      row = applyPolicy(row, cv);
       row.story = cv.final.story; row.setup = cv.final.setup;
       if (L.exclusions.entries[id]) masked[id] = L.exclusions.entries[id].area;
       rows.push(row);
     }
   }
   const counts = {}; for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
+  // the rows not judged, by reason, and the limit of the policy: a drift that touches many captures still fails
+  const notJudgedByReason = { inconsistent: counts['not-judged'] ?? 0, unstable: counts['not-judged-unstable'] ?? 0, drift: counts['not-judged-drift'] ?? 0 };
+  const notJudgedAll = notJudgedByReason.inconsistent + notJudgedByReason.unstable + notJudgedByReason.drift;
+  if (pc && notJudgedAll * 100 > pc.notJudgedLimitPercent * rows.length) runProblems.push(`${notJudgedAll} of ${rows.length} rows are not judged (${notJudgedByReason.inconsistent} inconsistent, ${notJudgedByReason.unstable} unstable, ${notJudgedByReason.drift} drift): more than the policy's ${pc.notJudgedLimitPercent} %: capture a new control`);
+  const unstableRows = rows.filter((r) => ctl.get(r.id)?.kind === 'unstable');
+  const unstableOnControl = { ids: unstableRows.length, passedInsideFrozen: unstableRows.filter((r) => PASSING.has(r.status) && !NOT_JUDGED.has(r.status)).length, notJudged: unstableRows.filter((r) => r.status === 'not-judged-unstable').length, inconsistent: unstableRows.filter((r) => r.status === 'not-judged').length, failing: unstableRows.filter((r) => !PASSING.has(r.status)).length };
   const failing = rows.filter((r) => !PASSING.has(r.status));
   const loadSensitiveControl = [...ctl.values()].filter((v) => v.kind === 'load-sensitive').length;
   const okAll = failing.length === 0 && runProblems.length === 0;
@@ -1926,6 +1968,7 @@ export function compareRuns(C, L, Ks, { diagnostic = false, out = null } = {}) {
     lists: { root: L.root, digest: L.digest, exclusions: Object.keys(L.exclusions.entries).length, identityExemptions: L.exclusions.identity ?? {}, invalidFrozen: Object.keys(L.invalid.entries).length, blanks: Object.keys(L.blanks.ids).length, notJudged: Object.keys(L.inconsistent?.entries ?? {}).length },
     approvedMasks: C.list.gate.approvedMasks ?? {},
     ok: okAll, runProblems, total: rows.length, counts,
+    policy: policy ? { path: policy.path, sha256: policy.sha256, content: policy.content } : 'none: exact', notJudgedByReason, unstableOnControl,
     loadSensitive: { candidate: loadSensitiveCandidate, control: loadSensitiveControl },
     // captures not compared by pixels because they are frozen invalid (matched on class, signature, identity, image)
     frozenInvalidNotCompared: rows.filter((r) => r.status === 'invalid-frozen').length, confirmation,
@@ -1953,13 +1996,14 @@ function reviewHtml(res, R, out) {
 <h2>Not judged (inconsistent-control.json)</h2>${nj ? `<table><tr><th>capture</th><th>kind</th><th>problem</th><th>authoritative captures</th></tr>${nj}</table>` : '<p>None.</p>'}</body></html>\n`;
 }
 function reportHtml(r) {
-  const shown = r.rows.filter((x) => !PASSING.has(x.status) || x.status === 'not-judged' || x.excludedPixels || x.status === 'load-sensitive' || x.notes?.some((n) => n.startsWith('exempted')));
-  const rows = shown.map((x) => `<section class="row"><h2>${esc(x.id)} <small>${esc(x.status)}${x.pixels ? ` · ${x.pixels.toLocaleString('en')} px outside the mask` : ''}${x.excludedPixels ? ` · ${x.excludedPixels.toLocaleString('en')} px inside the mask (excluded, orange)` : ''}</small></h2>${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${x.diff ? `<img loading="lazy" src="${esc(x.diff)}" alt="control | candidate | difference">` : ''}${(x.attempts ?? []).map((a) => (a.diff ? `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small><br><img loading="lazy" src="${esc(a.diff)}"></p>` : `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small></p>`)).join('')}${x.screen?.diff ? `<p><small>screen: ${esc(x.screen.status)}</small><br><img loading="lazy" src="${esc(x.screen.diff)}"></p>` : ''}</section>`).join('\n');
+  const shown = r.rows.filter((x) => !PASSING.has(x.status) || NOT_JUDGED.has(x.status) || x.excludedPixels || x.status === 'load-sensitive' || x.notes?.some((n) => n.startsWith('exempted')));
+  const rows = shown.map((x) => `<section class="row"><h2>${esc(x.id)} <small>${esc(x.status)}${x.wouldBe ? ` (would be ${esc(x.wouldBe)})` : ''}${x.pixels ? ` · ${x.pixels.toLocaleString('en')} px outside the mask` : ''}${x.excludedPixels ? ` · ${x.excludedPixels.toLocaleString('en')} px inside the mask (excluded, orange)` : ''}</small></h2>${x.notes?.length ? `<ul>${x.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}${x.diff ? `<img loading="lazy" src="${esc(x.diff)}" alt="control | candidate | difference">` : ''}${(x.attempts ?? []).map((a) => (a.diff ? `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small><br><img loading="lazy" src="${esc(a.diff)}"></p>` : `<p><small>attempt ${a.attempt}: ${esc(a.status)} (control continuity: ${esc(a.controlContinuity ?? '?')})</small></p>`)).join('')}${x.screen?.diff ? `<p><small>screen: ${esc(x.screen.status)}</small><br><img loading="lazy" src="${esc(x.screen.diff)}"></p>` : ''}</section>`).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel sweep report</title><style>${CSS_PAGE}</style></head><body>
 <h1>Pixel sweep: ${r.diagnostic ? `DIAGNOSTIC, not a gate (${r.ok ? 'no difference' : 'differences'})` : r.ok ? 'PASS' : 'FAIL'}</h1>
 <table><tr><td>control</td><td><code>${esc(r.control.root)}</code> build ${esc(r.control.build.slice(0, 16))} receipt ${esc(r.control.receipt ?? 'none')}</td></tr>${r.candidates.map((k) => `<tr><td>candidate${k.part ? ` (${esc(k.part)})` : ''}</td><td><code>${esc(k.root)}</code> build ${esc(k.build.slice(0, 16))} receipt ${esc(k.receipt ?? 'none')}</td></tr>`).join('')}
 <tr><td>lists</td><td><code>${esc(r.lists.root)}</code>: ${r.lists.exclusions} exclusions (masked area ${r.maskedArea.total.toLocaleString('en')} px), ${Object.keys(r.lists.identityExemptions).length} identity exemptions, ${r.lists.invalidFrozen} frozen invalid, ${r.lists.blanks} reviewed blanks; approved masks: ${esc(Object.keys(r.approvedMasks).join(', ') || 'none')}</td></tr>
-<tr><td>counts</td><td>${Object.entries(r.counts).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td></tr><tr><td>not judged</td><td>${r.notJudged} (the control does not agree with itself; listed below)</td></tr><tr><td>load-sensitive</td><td>candidate ${r.loadSensitive.candidate}, control ${r.loadSensitive.control}</td></tr>
+<tr><td>counts</td><td>${Object.entries(r.counts).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</td></tr><tr><td>not judged</td><td>${r.notJudged} (the control does not agree with itself; listed below)</td></tr>
+<tr><td>policy</td><td>${r.policy === 'none: exact' ? 'none: exact' : `<code>${esc(r.policy.path)}</code> sha256 ${esc(r.policy.sha256)}: ${esc(JSON.stringify(r.policy.content))}`}</td></tr><tr><td>not judged by reason</td><td>inconsistent ${r.notJudgedByReason.inconsistent} · unstable ${r.notJudgedByReason.unstable} · drift ${r.notJudgedByReason.drift}</td></tr><tr><td>unstable on the control</td><td>${r.unstableOnControl.ids} ids: ${r.unstableOnControl.passedInsideFrozen} passed inside what was frozen, ${r.unstableOnControl.notJudged} not judged</td></tr><tr><td>load-sensitive</td><td>candidate ${r.loadSensitive.candidate}, control ${r.loadSensitive.control}</td></tr>
 <tr><td>effective recipe</td><td>${r.effective.map((e) => `candidate hooks ${esc(e.hooks.join(','))}, inputs ${esc(JSON.stringify(e.inputs ?? {}).slice(0, 200))}, origins ${esc((e.approvedOrigins ?? []).join(',') || 'none')} / control hooks ${esc(e.controlHooks.join(','))}; classified requests: candidate ${e.classified.length}, control re-measurement ${e.controlClassified.length}; ignored ${e.ignored.length}`).join('<br>')}</td></tr></table>
 ${r.runProblems.length ? `<ul>${r.runProblems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
 <p>Every raw difference is shown, failures first; differences inside a frozen mask are marked excluded (orange in the third panel).</p>${rows || '<p>No raw difference.</p>'}</body></html>\n`;
@@ -2517,6 +2561,48 @@ async function selftest() {
       { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fi.out)); check('inconsistent', 'shrink check: an id that was not judged may gain an exclusion or a frozen-invalid entry (judging it is narrower)', r.problems.every((x) => /ns@S1/.test(x)) && !!r.exclusions['f002@S1'] && !!r.invalid['f000@S1'], JSON.stringify(r.problems.slice(0, 3))); }
       { const r = freezeLists(loadRun(Cnow), loadBlanks(blanksFile), loadListsFile(Fok.out)); check('inconsistent', 'shrink check: the same new entries on an id that was judged are still new', !r.ok && r.problems.some((x) => /exclusion f002@S1 is new/.test(x))); }
      } else check('inconsistent', 'the candidate, lists-file and shrink cases ran (they need that control to freeze)', false, JSON.stringify(Fi.res.problems.slice(0, 3))); }
+  // ── judging policy (trial3, 2026-12-18): rows on unstable control ids and drifted controls, judged as a reviewed file says ──
+  { const pol = (o = {}, raw = null) => { const f = path.join(root, `${nm('policy')}.json`); fs.writeFileSync(f, raw ?? JSON.stringify({ schema: 'pixel-sweep-policy/1', reviewed: { by: 'selftest', at: '2026-12-18' }, unstableOnControl: 'exact', controlDrift: 'refuse', notJudgedLimitPercent: 10, ...o })); return f; };
+    // on a tool without policies (the old-against-new run) the cases fail one by one instead of stopping the self-test
+    const hasPolicy = typeof loadPolicy === 'function';
+    const P = (o) => { const f = pol(o); return hasPolicy ? loadPolicy(f) : { path: f, sha256: sha256(fs.readFileSync(f)), content: readJson(f) }; };
+    const out5 = { 'c@S1': { img: dot(base, 5, 5) } };                  // c@S1 is unstable on the control (1 px masked at 20,12)
+    const red2 = { 'a@S1': { img: dot(base, 2, 2) } };                 // a@S1 is stable on the control
+    const kU = candRun(C, Ld, { p: out5 }).dir;                                          // differs outside the mask of an unstable id
+    const kD = candRun(C, Ld, { p: red2, attK: () => red2, attC: () => red2 }).dir;      // the re-measured control drifted (stable id)
+    const kB = candRun(C, Ld, { p: { ...out5, ...red2 }, attK: () => ({ ...out5, ...red2 }), attC: () => red2 }).dir; // both
+    const kS = candRun(C, Ld, { p: red2, attK: () => red2 }).dir;                         // a stable id that differs, control unchanged
+    const r0 = cmp(C, Ld, [kU]);
+    check('policy', 'without a policy compare is exact: the unstable row fails as differs, the report says "none: exact"', !r0.ok && statusOf(r0, 'c@S1') === 'differs' && r0.policy === 'none: exact' && r0.notJudgedByReason?.unstable === 0, failing(r0));
+    const rE = cmp(C, Ld, [kU], { policy: P({}) });
+    check('policy', 'the defaults written out (exact, refuse) judge as without a policy', !rE.ok && statusOf(rE, 'c@S1') === 'differs' && rE.policy?.content?.unstableOnControl === 'exact', failing(rE));
+    const rU = cmp(C, Ld, [kU], { policy: P({ unstableOnControl: 'not-judged' }) }); const rowU = rU.rows.find((r) => r.id === 'c@S1');
+    check('policy', 'unstableOnControl not-judged alone: the unstable row is not-judged-unstable, passes, keeps what it would have been', rU.ok && rowU.status === 'not-judged-unstable' && rowU.wouldBe === 'differs' && rowU.pixels > 0 && rowU.attempts?.length === 3 && rU.notJudgedByReason?.unstable === 1 && rU.unstableOnControl?.notJudged === 1 && rU.unstableOnControl?.ids >= 1, failing(rU));
+    const rUd = cmp(C, Ld, [kD], { policy: P({ unstableOnControl: 'not-judged' }) });
+    check('policy', 'unstableOnControl alone does not touch a drifted stable control: control-drifted, refused', !rUd.ok && statusOf(rUd, 'a@S1') === 'control-drifted' && rUd.runProblems.some((x) => /drifted/.test(x)), failing(rUd));
+    const rD = cmp(C, Ld, [kD], { policy: P({ controlDrift: 'not-judged' }) }); const rowD = rD.rows.find((r) => r.id === 'a@S1');
+    check('policy', 'controlDrift not-judged alone: the drifted row is not-judged-drift, passes, and no drift run problem is raised', rD.ok && rowD.status === 'not-judged-drift' && rowD.wouldBe === 'control-drifted' && !rD.runProblems.some((x) => /drifted/.test(x)) && rD.notJudgedByReason?.drift === 1, failing(rD));
+    const rDu = cmp(C, Ld, [kU], { policy: P({ controlDrift: 'not-judged' }) });
+    check('policy', 'controlDrift alone does not touch an unstable row that differs', !rDu.ok && statusOf(rDu, 'c@S1') === 'differs', failing(rDu));
+    const full = (lim = 10) => P({ unstableOnControl: 'not-judged', controlDrift: 'not-judged', notJudgedLimitPercent: lim });
+    const rB = cmp(C, Ld, [kB], { policy: full() });
+    check('policy', 'both together: the unstable row and the drifted row are not judged, each by its reason', rB.ok && statusOf(rB, 'c@S1') === 'not-judged-unstable' && statusOf(rB, 'a@S1') === 'not-judged-drift' && rB.notJudgedByReason?.unstable === 1 && rB.notJudgedByReason?.drift === 1, failing(rB));
+    const rS = cmp(C, Ld, [kS], { policy: full() });
+    check('policy', 'a failing row on a stable control id stays red under the full policy', !rS.ok && statusOf(rS, 'a@S1') === 'differs', failing(rS));
+    // the limit: 2 rows not judged of 106 (1.89 %)
+    const rL1 = cmp(C, Ld, [kB], { policy: full(1.9) }), rL2 = cmp(C, Ld, [kB], { policy: full(1.8) });
+    check('policy', 'the limit just under: 2 of 106 not judged with a limit of 1.9 % passes', rL1.ok && !rL1.runProblems.length, failing(rL1));
+    check('policy', 'the limit just over: 2 of 106 not judged with a limit of 1.8 % is a run problem and FAIL', !rL2.ok && rL2.runProblems.some((x) => /2 of 106 rows are not judged .* more than the policy's 1.8 %/.test(x)), JSON.stringify(rL2.runProblems));
+    // refused files
+    const refuses = (o, raw = null) => hasPolicy && throwsLike(() => loadPolicy(pol(o, raw)), /not a judging policy|not JSON/);
+    check('policy', 'refused: an unknown key', refuses({ strict: true }));
+    check('policy', 'refused: no reviewer (reviewed.by missing or empty)', refuses({ reviewed: { at: '2026-12-18' } }) && refuses({ reviewed: { by: ' ', at: '2026-12-18' } }));
+    check('policy', 'refused: a bad value (unstableOnControl, controlDrift, limit 0, limit 101, schema)', refuses({ unstableOnControl: 'loose' }) && refuses({ controlDrift: 'accept' }) && refuses({ notJudgedLimitPercent: 0 }) && refuses({ notJudgedLimitPercent: 101 }) && refuses({ schema: 'pixel-sweep-policy/2' }));
+    check('policy', 'refused: a missing option (every choice is stated in the reviewed file)', refuses(null, JSON.stringify({ schema: 'pixel-sweep-policy/1', reviewed: { by: 'x', at: 'y' }, unstableOnControl: 'exact', controlDrift: 'refuse' })));
+    // the report: policy in force, counts, html with what the row would have been; the command line takes --policy
+    const pf = pol({ unstableOnControl: 'not-judged', controlDrift: 'not-judged' }); const pout = path.join(root, nm('pcmp'));
+    let code = null, rj = {}, html = ''; try { parseArgs(['compare', '--control', C, '--lists', Ld, '--candidate', kB, '--out', pout, '--policy', pf]); code = await muteAsync(() => compareCmd()); rj = readJson(path.join(pout, 'report.json')); html = fs.readFileSync(path.join(pout, 'report.html'), 'utf8'); } catch (e) { code = `threw: ${e.message.slice(0, 80)}`; }
+    check('policy', 'the report names the policy (path, sha256, content), the rows not judged by reason and the unstable control ids; report.html lists them with what they would have been', code === 0 && rj.policy?.sha256 === sha256(fs.readFileSync(pf)) && rj.policy.path === path.resolve(pf) && rj.policy.content.controlDrift === 'not-judged' && stableJson(rj.notJudgedByReason) === stableJson({ inconsistent: 0, unstable: 1, drift: 1 }) && rj.unstableOnControl?.notJudged === 1 && /would be differs/.test(html) && /would be control-drifted/.test(html) && /not judged by reason/.test(html), JSON.stringify({ code, p: rj.policy, n: rj.notJudgedByReason, u: rj.unstableOnControl }).slice(0, 300)); }
   // ── served-build check: a fetch that throws is tried again (lane F7 trial, 2026-12-17: one `fetch failed` on /index.json) ──
   { const http = await import('node:http'); const { spawn } = await import('node:child_process');
     const dir = path.join(root, nm('served')); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'index.json'), '{"v":5}'); fs.writeFileSync(path.join(dir, 'iframe.html'), '<!doctype html><p>x</p>');

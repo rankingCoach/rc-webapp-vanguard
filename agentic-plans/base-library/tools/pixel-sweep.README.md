@@ -142,7 +142,8 @@ four-worker captures; of 335 ids re-measured, 190 were equal and valid with one 
   and an attempt that fails is a difference even when others pass; the order is: control drift → any failing or missing
   attempt → screen tool failure → one-worker screen → load-sensitive. A flagged capture is *load-sensitive* only if
   (a) every re-measured control is still the frozen control (judged against the frozen control under the frozen lists;
-  otherwise the row is `control-drifted` and the run asks for a new control, 2c.2), (b) the screen ran with more than
+  otherwise the row is `control-drifted` and the run asks for a new control, 2c.2; a reviewed judging policy may say
+  otherwise, see Compare), (b) the screen ran with more than
   one worker (a one-worker screen is authoritative), (c) the screen did not fail for a `tool` reason, and (d) all three
   one-worker attempts pass on both sides; if any attempt differs it is a difference (F7).
 - **A `tool` failure on the screen** (narrow-a 2) is re-measured like any flag. When all three one-worker attempts pass
@@ -364,6 +365,22 @@ the inventory as always), is never flagged and never re-measured, and its row ha
 frozen reason in its notes. Such rows pass; `report.json` counts them (`notJudged`, and `not-judged` in `counts`), the
 console prints the number, and `report.html` lists every one. `verify` of a candidate derives these ids from the
 control given with `--against`.
+
+**Judging policy** (`compare … --policy <file>`). How rows on ids whose control is unstable and rows whose control
+drifted are judged is the owner's decision, so it is a reviewed file, not a rule of the tool; capture, freeze and the
+lists do not change with it, and changing it needs no new capture. The file is
+`{ "schema": "pixel-sweep-policy/1", "reviewed": { "by", "at" }, "unstableOnControl": "exact" | "not-judged",
+"controlDrift": "refuse" | "not-judged", "notJudgedLimitPercent": <above 0, at most 100> }`, every key required, no
+other key; anything else refuses the file. Without `--policy` compare is exact and a drifted control is refused, as
+above. With `unstableOnControl: "not-judged"`, a row that would not pass on an id whose control verdict is `unstable`
+becomes `not-judged-unstable` (passing; a drift on such an id included, without its run problem). With
+`controlDrift: "not-judged"`, a `control-drifted` row becomes `not-judged-drift` (passing) and its run problem is not
+raised. Every such row keeps what it had (`wouldBe`, pixels, attempts, panel). When the rows not judged for any reason
+(`not-judged`, `not-judged-unstable`, `not-judged-drift`) are more than `notJudgedLimitPercent` of the compared rows,
+a run problem says so and the verdict is FAIL. A row that fails on a stable control id stays red. `report.json` has
+`policy` (path, sha256, content, or `"none: exact"`), `notJudgedByReason` and `unstableOnControl` (ids, passed inside
+what was frozen, not judged, inconsistent, failing); the console and `report.html` say the same, and `report.html`
+lists every row not judged with what it would have been.
 
 ## Outputs (F19, F24)
 
