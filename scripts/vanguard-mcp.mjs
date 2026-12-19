@@ -6,7 +6,8 @@
  * The eight tools and the shape of their results are the ones of the earlier `vanguard-mcp` server (rc-webapp's agents
  * call them by name): search_components, get_component_details, get_component_examples, get_related_components,
  * search_hooks, get_hook_details, search_helpers, get_helper_details. Details also carry `tier` and `import` where the
- * package has them.
+ * package has them. Details and examples are brief by default (a few chosen stories; `full: true` gives the earlier
+ * server's complete answer), and answers are compact JSON.
  *
  * Usage: vanguard mcp [--data <file>]      (stdout is the protocol; logs go to stderr)
  */
@@ -116,33 +117,126 @@ export const getRelatedComponents = (data, { componentName, relationshipType = '
   return { component: ref.name, related: related.slice(0, limit) };
 };
 
-export const getComponentDetails = (data, { componentName, includeRelated = true }) => {
+// ---- examples: the brief default ----------------------------------------------------------------------------------------
+
+export const EXAMPLES_DEFAULT_LIMIT = 3;
+/** Story source longer than this (after the brief cut) is not picked by default; it stays reachable by name or `full`. */
+export const EXAMPLE_PICK_MAX_CHARS = 2000;
+
+/** The story object without its `play` member (interaction-test steps, not usage). Source left as is when unsure. */
+export const withoutPlay = (code) => {
+  const m = /\n([ \t]*)play\s*:\s*/.exec(code);
+  if (!m) return code;
+  let depth = 0;
+  let j = m.index + m[0].length;
+  for (; j < code.length; j++) {
+    const c = code[j];
+    if (c === '"' || c === "'" || c === '`') {
+      for (j++; j < code.length && code[j] !== c; j++) if (code[j] === '\\') j++;
+      continue;
+    }
+    if (c === '(' || c === '{' || c === '[') depth++;
+    else if (c === ')' || c === '}' || c === ']') {
+      if (depth === 0) break; // end of the story object: play was its last member
+      depth--;
+    } else if (c === ',' && depth === 0) {
+      j++;
+      break;
+    }
+  }
+  if (depth !== 0) return code;
+  return `${code.slice(0, m.index)}\n${code.slice(j).replace(/^[ \t]*\n/, '')}`;
+};
+
+const DEPRECATED = /@deprecated|\bdeprecated\b/i;
+const usesProp = (code, prop) => new RegExp(`(?:^|[\\s{,(])${prop.replace(/[$]/g, '\\$')}\\s*[:=]`).test(code);
+
+/**
+ * The stories shown by default, chosen from the data: stories whose source renders the component (`<Name`, `<Name.`,
+ * or `args` with Storybook's default render), is at most EXAMPLE_PICK_MAX_CHARS long without its `play` steps, has no
+ * "deprecated"/"legacy" in its name and sets no prop documented as deprecated. Among them, greedily: a story that
+ * shows a prop not shown yet, then one that is not an interaction test (no `play`), then the most new props per log2
+ * of its length (short examples that cover much), then the shorter.
+ */
+export const pickStories = (component, limit = EXAMPLES_DEFAULT_LIMIT) => {
+  const fields = component.props?.fields ?? [];
+  const props = fields.filter((f) => !DEPRECATED.test(f.description ?? '')).map((f) => f.name);
+  const deprecated = fields.filter((f) => DEPRECATED.test(f.description ?? '')).map((f) => f.name);
+  const renders = new RegExp(`<${component.name}[\\s.>/]`);
+  // An args-only story renders the component with Storybook's default render.
+  const rendersIt = (code) => renders.test(code) || (/\bargs\s*:/.test(code) && !/\brender\s*:/.test(code));
+  const candidates = (component.stories ?? [])
+    .filter((s) => s.code && !/deprecat|legacy/i.test(s.name))
+    .map((s) => ({ story: s, code: withoutPlay(s.code), test: /\n\s*play\s*:/.test(s.code) }))
+    .filter((c) => c.code.length <= EXAMPLE_PICK_MAX_CHARS && rendersIt(c.code) && !deprecated.some((p) => usesProp(c.code, p)))
+    .map((c) => ({ ...c, shows: new Set(props.filter((p) => usesProp(c.code, p))) }));
+  const picked = [];
+  const shown = new Set();
+  // Order of preference: shows a prop not shown yet; is not an interaction test (no `play`); props per log2(length);
+  // shorter.
+  const better = (a, b) => a.useful - b.useful || b.c.test - a.c.test || a.score - b.score || b.c.code.length - a.c.code.length;
+  while (picked.length < limit && picked.length < candidates.length) {
+    let best = null;
+    for (const c of candidates) {
+      if (picked.includes(c)) continue;
+      const gain = [...c.shows].filter((p) => !shown.has(p)).length;
+      const next = { c, useful: gain > 0 ? 1 : 0, score: gain / Math.log2(c.code.length + 64) };
+      if (!best || better(next, best) > 0) best = next;
+    }
+    picked.push(best.c);
+    for (const p of best.c.shows) shown.add(p);
+  }
+  return picked.map((c) => ({ story: c.story, code: c.code }));
+};
+
+/**
+ * Details of a component. Brief by default: the fields an agent writes code from first (import lines, tier, props,
+ * their types), then related components, then `storyCount` and the stories the examples tool shows by default.
+ * `full: true` lists every story, as the earlier server did.
+ */
+export const getComponentDetails = (data, { componentName, includeRelated = true, full = false }) => {
   const c = findByName(data.components, componentName);
   if (!c) return null;
+  const stories = full ? (c.stories ?? []) : pickStories(c).map((p) => p.story);
   const result = {
     name: c.name,
-    storyCount: c.storyCount ?? 0,
-    stories: (c.stories ?? []).map((s) => ({ name: s.name, id: s.id })),
-    ...(c.props?.raw ? { propsInterface: c.props.raw } : {}),
-    props: c.props?.fields ?? [],
-    componentPath: c.source?.path,
-    ...(c.props?.dependentTypes ? { dependentTypes: c.props.dependentTypes } : {}),
     metadata: { summary: c.summary, keywords: c.keywords, tags: c.tags, category: c.category },
-    recommendations: (c.recommendations ?? []).map(({ id, reason }) => (id ? { id, reason } : { reason })),
     ...(c.tier ? { tier: c.tier } : {}),
     import: c.import,
-    ...(c.parts ? { parts: c.parts } : {}),
     page: c.page,
+    componentPath: c.source?.path,
+    ...(c.props?.raw ? { propsInterface: c.props.raw } : {}),
+    props: c.props?.fields ?? [],
+    ...(c.props?.dependentTypes ? { dependentTypes: c.props.dependentTypes } : {}),
+    ...(c.parts ? { parts: c.parts } : {}),
+    recommendations: (c.recommendations ?? []).map(({ id, reason }) => (id ? { id, reason } : { reason })),
   };
   if (includeRelated) result.relatedComponents = getRelatedComponents(data, { componentName: c.name, relationshipType: 'all', limit: 5 })?.related ?? [];
+  result.storyCount = c.storyCount ?? (c.stories ?? []).length;
+  result.stories = stories.map((s) => ({ name: s.name, id: s.id }));
   return result;
 };
 
-export const getComponentExamples = (data, { componentName, storyName }) => {
+/**
+ * Story sources of a component. Default: the few stories pickStories chooses, without their `play` steps, and the
+ * names of the others. `storyName`: the story with that name or id, else every story whose name contains it
+ * (case-insensitive). `limit`: how many stories at most. `full: true`: complete sources, every story unless
+ * `storyName` or `limit` narrows them (the earlier server's answer).
+ */
+export const getComponentExamples = (data, { componentName, storyName, limit, full = false }) => {
   const c = findByName(data.components, componentName);
   if (!c) return null;
-  const stories = (c.stories ?? []).filter((s) => !storyName || s.name === storyName || s.id === storyName);
-  return { componentName: c.name, stories: stories.map((s) => ({ name: s.name, ...(s.code ? { code: s.code } : {}) })) };
+  const all = c.stories ?? [];
+  const cap = limit === undefined ? (full || storyName ? Infinity : EXAMPLES_DEFAULT_LIMIT) : Math.max(1, Math.floor(limit));
+  let chosen;
+  if (storyName) {
+    const exact = all.filter((s) => s.name === storyName || s.id === storyName);
+    chosen = (exact.length ? exact : all.filter((s) => lower(s.name).includes(lower(storyName)))).slice(0, cap).map((s) => ({ story: s, code: s.code }));
+  } else chosen = full ? all.slice(0, cap).map((s) => ({ story: s, code: s.code })) : pickStories(c, cap);
+  const stories = chosen.map(({ story, code }) => ({ name: story.name, ...(story.code ? { code: full ? story.code : withoutPlay(code ?? story.code) } : {}) }));
+  const shown = new Set(chosen.map((x) => x.story.name));
+  const others = all.filter((s) => !shown.has(s.name)).map((s) => s.name);
+  return { componentName: c.name, storyCount: all.length, stories, ...(others.length ? { otherStories: others } : {}) };
 };
 
 const searchByName = (items, query) => items.filter((x) => lower(x.name).includes(lower(query))).map((x) => ({ name: x.name, filePath: x.source?.path }));
@@ -192,12 +286,13 @@ export const TOOLS = [
   {
     name: 'get_component_details',
     description:
-      'Get detailed information about a component including its props interface, available stories, dependent types (enums, type aliases, etc.), metadata (summary, keywords, tags, category), related components, its tier and its import lines.',
+      'Get detailed information about a component: its import lines and tier, props interface, dependent types (enums, type aliases, etc.), metadata (summary, keywords, tags, category), related components, then its story count and the stories get_component_examples shows by default (full: true lists every story).',
     inputSchema: {
       type: 'object',
       properties: {
         componentName: str('Name of the component'),
         includeRelated: { type: 'boolean', default: true, description: 'Whether to include related components (default: true)' },
+        full: { type: 'boolean', default: false, description: 'List every story instead of the ones shown by default (default: false)' },
       },
       required: ['componentName'],
     },
@@ -205,12 +300,15 @@ export const TOOLS = [
   },
   {
     name: 'get_component_examples',
-    description: 'Get code examples from Storybook stories for a component. Can request all stories or a specific story.',
+    description:
+      'Get code examples from Storybook stories for a component. By default: the 3 stories that show the most props in the least code (no deprecated or legacy ones, interaction-test steps removed), and the names of the others. storyName picks a story by name or id, or every story whose name contains it; limit caps the count; full: true returns complete sources (every story unless storyName or limit narrows them).',
     inputSchema: {
       type: 'object',
       properties: {
         componentName: str('Name of the component'),
-        storyName: str('Optional: specific story name to get, if not provided returns all stories'),
+        storyName: str('Optional: a story name or id, or part of a name (case-insensitive); without it the default stories are returned'),
+        limit: { type: 'number', description: 'Optional: at most this many stories (default 3; with full or storyName, no limit)' },
+        full: { type: 'boolean', default: false, description: 'Complete story sources, every story unless storyName or limit narrows them (default: false)' },
       },
       required: ['componentName'],
     },
@@ -268,7 +366,8 @@ export const callTool = (data, name, args) => {
   if (!tool) throw { code: -32602, message: `Unknown tool: ${name}` };
   const { input, error } = validateArgs(tool, args);
   if (error) throw { code: -32602, message: error };
-  return { content: [{ type: 'text', text: JSON.stringify(tool.run(data, input), null, 2) }] };
+  // Compact JSON: an agent pays for every character of the answer.
+  return { content: [{ type: 'text', text: JSON.stringify(tool.run(data, input)) }] };
 };
 
 // ---- JSON-RPC over stdio ------------------------------------------------------------------------------------------------
