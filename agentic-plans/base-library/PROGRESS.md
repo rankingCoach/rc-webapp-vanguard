@@ -30,6 +30,16 @@ orchestrator decides what was asked of the owner: the blank story is accepted on
 sweep per step, no signed policy (the final comparison is read both ways). Control side `C0-2` goes on to its end as
 the base of the final comparison. Next: lanes for F1 (package) and F4 (agent surface).
 
+*At 02:44: control side `C0-2` paused at 39 of 49 parts.* Part p39 ran from 00:59:29 to 02:44:05 (6,276 s, exit 0,
+no heartbeat gap), inside the raised deadline of 7,100 s. During it the builds of lanes A1 and P1 waited in the lock
+since 01:27 and 01:44. The orchestrator stopped the launcher when p39's done record existed (TERM to its process
+group; nothing of it is left, no ticket of it in the queue). The plan is corrected with it (`09-fast-track.md`, the
+proof for rankingCoach, point 3): a pixel comparison is run only where the built bytes differ, and the control is
+completed only if a comparison of the whole list is needed. To resume it: `c02-side.sh captures` as before (the 39
+complete parts are kept; rc-webapp HEAD must still be `89fa0ed5b0d`). Lanes started at about 01:12: P1 (`'use
+client'` on the forwarders, brief `~/Projects/vanguard-packs/orchestrator/briefs/P1a-use-client.md`) and A1 (agent
+surface, brief `A1-agent-surface.md` beside it).
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 

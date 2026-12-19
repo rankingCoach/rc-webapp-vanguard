@@ -23,7 +23,7 @@ policy) came out of that harness; he does not answer them, the orchestrator deci
 | F2 | **Dineful pilot.** One real admin page built with Vanguard controls in Dineful's colours | `next build` passes, the page works in light and dark, no other route changes |
 | F3 | **Library proof.** On `ddd-admin-ui` `main-radu`: Vanguard as a peer dependency, one or two primitives drawn with Vanguard beside Tailwind 4 | The library builds, its render fixtures pass, the showcase shows the Vanguard-backed controls. The library is not rewritten |
 | F4 | **Agent surface** (plan 07 §1, §2, §3 without the new MCP tools): the generator is the one writer of the skill, `llms.txt`, the component pages and the MCP data; they ship in the package and state nothing stale; `AGENTS.md`; `vanguard link-skills` | A new agent with only the shipped material builds three screens in a fixture: type check and build pass, screenshots looked at by the orchestrator, with two agent families (Claude, Codex) |
-| F5 | **rankingCoach is unchanged.** Per step the cheap proof below; once, at the end, the full pixel comparison against the control side | The final report with both readings |
+| F5 | **rankingCoach is unchanged.** The cheap proof below on the archive that holds F1 and F4; a pixel comparison only where the built bytes differ | The final report: identical bytes, or the differences with their images |
 
 Order: F1 and F4 start together; F2 and F3 start when F1's archive exists; F5 closes. One bounded Codex review per
 deliverable (the diff and its checks; blockers are repaired, no second round).
@@ -36,13 +36,21 @@ deliverable (the diff and its checks; blockers are repaired, no second round).
 2. **The side's steps without captures** in rc-webapp, control and candidate on the same commit and lockfile:
    install, identity, builds, `tsc`, Vitest, story tests, bundle, duplicates, entries (about 46 minutes on side
    `C0-2`). The built bundles are compared; identical bytes need no pixel comparison.
-3. **One full pixel comparison at the end**, final archive against control side `C0-2` (three setups). It is read as
-   a report: exact, and a second time with the ids that the control itself does not repeat set apart (the policy
-   file of `pixel-sweep compare`, limit 10 %, written by the orchestrator and named as such). Every remaining
+3. **A pixel comparison only where bytes differ** (corrected 2026-12-19, 02:37). When the builds of point 2 and the
+   kept static Storybook are byte-identical on control and candidate, the browser receives the same files and no
+   pixel comparison is run: it could only measure the noise of the captures (trial3: 3.6 % of the rows of two
+   identical builds fail). When they differ, the stories that load the changed chunks are compared, and if that set
+   cannot be named, the control side `C0-2` is completed and the whole list is compared once. A pixel comparison is
+   read as a report: exact, and a second time with the ids that the control itself does not repeat set apart (the
+   policy file of `pixel-sweep compare`, limit 10 %, written by the orchestrator and named as such). Every remaining
    difference goes to the owner with its images.
 
-A step that changes bytes rankingCoach ships (point 2 shows it) gets a pixel comparison of the affected stories
-before the next step.
+**The control side `C0-2` is paused at 39 of 49 capture parts** (2026-12-19). Its parts take the heavy-run lock for
+up to 105 minutes each and held the builds of the lanes for over an hour; the product work comes first. Its steps
+without captures are complete and are the control of point 2. The candidate of point 2 is a side of its own label
+made with `side.sh --role control` and the steps without captures (a candidate role needs a complete control), and
+the comparison calls the tools directly (`lock-diff`, `bundle-diff --require-identical`, `test-report-diff --check`,
+`entry-closure-check --check`, the digests of the two static Storybook builds).
 
 ## Decided by the orchestrator in place of the open questions
 
@@ -50,7 +58,8 @@ before the next step.
   rc-webapp's source: the story's comment says it "must render nothing at all", the component returns `null` for no
   steps. The blank list names the orchestrator and that evidence, not the owner. (Before: only a person signs a list
   with entries.)
-- **Setups.** No pixel sweep per step, so no choice per step. The final comparison uses the three setups of `C0-2`.
+- **Setups.** No pixel sweep per step, so no choice per step. A comparison of the whole list, if one is needed, uses
+  the three setups of `C0-2`.
 - **Judging policy.** No signature is asked. Point 3 above.
 - **M0 as written is closed without its remaining runs**: the pixel candidates `R0-2` and `K0-2` (the archive of
   `60eba4a5` is byte-identical to the control's, and trial3 measured what an identical build gives: 3.6 % failing
