@@ -13,8 +13,9 @@ export is in `src/index.ts`; `package.json` `exports` is closed (only its keys r
    imports a higher tier; a primitive never imports a host ability (`host` files: translation, the store, services,
    URL rewriting, the asset map). Third-party packages per tier and the full rules: the header of
    `agentic-plans/base-library/tools/tier-boundary.mjs`; gate: `scripts/_tier-boundary.spec.ts`.
-3. **Generated files are never edited by hand.** `skills/vanguard/SKILL.md`, `docs/` (gitignored, shipped),
-   `codemods/export-map.json`: `scripts/generate-agent-docs.mjs` and the build write them. Knob files under
+3. **Generated files are never edited by hand.** `skills/vanguard/SKILL.md`, `docs/` and
+   `codemods/export-map.json` are build outputs (gitignored, never committed, shipped): `scripts/generate-agent-docs.mjs`
+   and the build write them, so a checkout has them only after `pnpm run build-lib`. Knob files under
    `src/vanguard-config/` named `*.generated.*`: `node scripts/generate-vanguard-config.mjs` (see that folder's
    README). Change the source (`src/`, `src/exports-meta/*.json`, `src/vanguard-config/knobs.registry.json`) and
    regenerate.
@@ -30,7 +31,7 @@ export is in `src/index.ts`; `package.json` `exports` is closed (only its keys r
 | Any `src/` code | `pnpm run check` (Biome on `src`), `pnpm exec vitest run --project spec <dir>`, the component's stories: `pnpm exec vitest run --project storybook <dir>` |
 | Types or exports | `pnpm exec vitest run --project scripts scripts/_typecheck.spec.ts scripts/_package-exports.spec.ts scripts/_subpath-exports.spec.ts` |
 | Build, packaging, `scripts/` | `pnpm run build-lib`, then `pnpm exec vitest run --project scripts` |
-| Agent docs, skill, MCP | `node scripts/generate-agent-docs.mjs`, then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts` |
+| Agent docs, skill, MCP, theme template | `node scripts/generate-agent-docs.mjs` (needs a built `dist/`), then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_host-theme.spec.ts scripts/_package-contents.spec.ts` |
 | Knobs and looks | `node scripts/generate-vanguard-config.mjs --check`, `pnpm exec vitest run --project spec src/vanguard-config` |
 | Release | the gates of `agentic-plans/mui-upgrade-gates/README.md` (`package.sh` runs the specs against the packed archive) |
 
@@ -44,4 +45,5 @@ Builds and browser test runs are heavy: run one at a time.
   and specs (`_*.spec.tsx`); its metadata in `src/exports-meta/<Name>.json` (summary, keywords, tags), which the
   generated docs, skill and MCP read.
 - What agents in host repositories read is shipped and generated: `skills/vanguard/SKILL.md`, `docs/llms.txt`,
-  `docs/components/`, `docs/mcp/` (served by `vanguard mcp`, `scripts/vanguard-mcp.mjs`).
+  `docs/components/`, `docs/mcp/` (served by `vanguard mcp`, `scripts/vanguard-mcp.mjs`), `docs/theme/` (the host
+  theme template).

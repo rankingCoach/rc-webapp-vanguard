@@ -8,8 +8,8 @@ import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSo
 /**
  * docs/ is build output of scripts/generate-agent-docs.mjs (gitignored, shipped in the tarball). This spec generates it
  * into temp directories and checks determinism and the content rules (llms.txt, pages and docs/mcp/). The same
- * generator writes skills/vanguard/SKILL.md (tracked, generated): its import paths, marker and the MCP server are
- * checked by scripts/_agent-surface.spec.ts.
+ * generator writes skills/vanguard/SKILL.md (build output as well: gitignored, shipped); this spec reads the copy it
+ * generates, and scripts/_agent-surface.spec.ts checks its import paths, marker and the MCP server.
  */
 const root = resolve(__dirname, '..');
 
@@ -21,18 +21,21 @@ const listFiles = (dir: string): string[] =>
 
 let fresh = '';
 let second = '';
+let skillDir = '';
 let sources: Record<string, string> = {};
 
 beforeAll(() => {
   fresh = mkdtempSync(join(tmpdir(), 'vg-agent-docs-'));
   second = mkdtempSync(join(tmpdir(), 'vg-agent-docs-'));
-  sources = generate(fresh).sources;
+  skillDir = mkdtempSync(join(tmpdir(), 'vg-agent-skill-'));
+  sources = generate(fresh, { skillFile: join(skillDir, 'SKILL.md') }).sources;
   generate(second);
 }, 120_000);
 
 afterAll(() => {
   rmSync(fresh, { recursive: true, force: true });
   rmSync(second, { recursive: true, force: true });
+  rmSync(skillDir, { recursive: true, force: true });
 });
 
 describe('agent docs (docs/)', () => {
@@ -198,20 +201,20 @@ describe('agent docs: compound parts', () => {
 });
 
 describe('skills/vanguard/SKILL.md', () => {
-  const skill = readFileSync(join(root, 'skills', 'vanguard', 'SKILL.md'), 'utf8');
+  const skill = () => readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
 
   it('has the skill frontmatter', () => {
-    expect(skill).toMatch(/^---\nname: vanguard\ndescription: .+\n---\n/);
+    expect(skill()).toMatch(/^---\nname: vanguard\ndescription: .+\n---\n/);
   });
 
   it('only names exports that exist and pages that exist', () => {
     const exported = parseEntryExports(join(root, 'src', 'index.ts')) as Set<string>;
     const named = new Set(
-      [...skill.matchAll(/`(?:<)?([A-Z][A-Za-z0-9]+|use[A-Z][A-Za-z0-9]+|snackbarService)\b/g)].map((m) => m[1]),
+      [...skill().matchAll(/`(?:<)?([A-Z][A-Za-z0-9]+|use[A-Z][A-Za-z0-9]+|snackbarService)\b/g)].map((m) => m[1]),
     );
     const notExports = new Set(['Values', 'Name', 'Mui']);
     for (const n of named) if (!notExports.has(n)) expect(exported.has(n), n).toBe(true);
-    for (const m of skill.matchAll(/docs\/components\/([A-Za-z0-9]+)\.md/g)) {
+    for (const m of skill().matchAll(/docs\/components\/([A-Za-z0-9]+)\.md/g)) {
       expect(listFiles(join(fresh, 'components')), m[1]).toContain(`${m[1]}.md`);
     }
   });

@@ -119,6 +119,7 @@ const NOT_MEASURING = new Set(['pack-local.mjs', 'verify-install.mjs', 'lock-dif
 // untracked or ignored is a possible build input and refuses the build and the gate.
 const KNOWN_OUTPUTS = new Set([
   'node_modules/', 'dist/', 'dist-wordpress/', 'dist-root-css/', '.vg-build/', 'docs/', 'codemods/export-map.json',
+  'skills/', 'skills/vanguard/', 'skills/vanguard/SKILL.md',
   'dynamic-import-analysis.json', 'dynamic-import-analysis-simple.json', 'storybook-static/',
 ]);
 
