@@ -1,10 +1,16 @@
 #!/usr/bin/env node
 // Package gate (Track 2): the packed tarball must ship docs/llms.txt, skills/vanguard/SKILL.md, the rest of the agent
-// surface (AGENT_SURFACE_ENTRIES) and one docs/components/<Name>.md per value export of src/index.ts. Usage: node scripts/check-package-contents.mjs <tgz>
+// surface (AGENT_SURFACE_ENTRIES) and one docs/components/<Name>.md per value export of src/index.ts, and the shipped
+// docs must belong to the shipped code: the fingerprint the generator recorded (docs/agent-surface.inputs.json,
+// scripts/agent-inputs.mjs) must equal the one recomputed from the archive (version, exports, declarations,
+// stylesheets) and from this checkout (generator modules, src/ with its stories). Usage: node scripts/check-package-contents.mjs <tgz>
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+
+import { differingParts, INPUTS_FILE, INPUTS_FORMAT, shippedParts, sourceParts } from './agent-inputs.mjs';
 import { parseEntryExports } from './generate-agent-docs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,13 +46,32 @@ export const missingDerivedNoticeLines = (text) => DERIVED_NOTICE_LINES.filter((
 export const AGENT_SURFACE_ENTRIES = [
   'package/docs/mcp/vanguard-mcp.json',
   'package/docs/theme/host-theme.template.css',
+  'package/docs/theme/host-collisions.md',
+  `package/docs/${INPUTS_FILE}`,
   'package/scripts/vanguard-mcp.mjs',
   'package/scripts/vanguard-link-skills.mjs',
   'package/scripts/agent-surface.mjs',
   'package/scripts/agent-skill.mjs',
   'package/scripts/agent-mcp-data.mjs',
   'package/scripts/agent-theme.mjs',
+  'package/scripts/agent-typecheck.mjs',
+  'package/scripts/agent-examples.mjs',
+  'package/scripts/agent-inputs.mjs',
+  'package/scripts/agent-collisions.mjs',
 ];
+
+/**
+ * Why the docs in an extracted package (`pkgDir`, the archive's package/) do not belong to it, or null: the recorded
+ * fingerprint against the shipped parts recomputed from `pkgDir` and the source parts from the checkout `root`.
+ */
+export const docsInputsProblem = (pkgDir, root = ROOT) => {
+  const file = path.join(pkgDir, 'docs', INPUTS_FILE);
+  if (!fs.existsSync(file)) return `docs/${INPUTS_FILE} is missing`;
+  const recorded = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const actual = { format: INPUTS_FORMAT, ...shippedParts(pkgDir), ...sourceParts(root) };
+  const differ = differingParts(recorded, actual);
+  return differ.length ? `docs/${INPUTS_FILE}: the shipped docs were generated from other inputs (${differ.join(', ')} differ); rebuild (pnpm run build-lib) and pack again` : null;
+};
 
 /**
  * Required tarball entries that are absent, in a stable order (llms.txt, skill, the rest of the agent surface, then
@@ -82,11 +107,21 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const text = execFileSync('tar', ['-xOzf', tgz, notices], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     for (const line of missingDerivedNoticeLines(text)) missing.push(`${notices}: ${line}`);
   }
+  if (entries.includes(`package/docs/${INPUTS_FILE}`)) {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vg-pack-'));
+    try {
+      execFileSync('tar', ['-xzf', tgz, '-C', tmp, 'package/package.json', 'package/docs', 'package/dist'], { maxBuffer: 64 * 1024 * 1024 });
+      const problem = docsInputsProblem(path.join(tmp, 'package'));
+      if (problem) missing.push(problem);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
   if (missing.length > 0) {
     console.error(`package contents: ${missing.length} missing\n${missing.join('\n')}`);
     process.exit(1);
   }
   console.log(
-    `package contents: llms.txt, SKILL.md, the MCP server and data, the theme template, ${names.size} component pages and the derived-code notices (both bundles) present`,
+    `package contents: llms.txt, SKILL.md, the MCP server and data, the theme template and collision lists, ${names.size} component pages and the derived-code notices (both bundles) present; the docs match the shipped code and this checkout`,
   );
 }
