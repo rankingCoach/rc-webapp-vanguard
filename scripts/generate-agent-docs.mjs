@@ -6,17 +6,25 @@
  *   docs/components/<Name>.md         one page per value export of src/index.ts
  *   docs/mcp/vanguard-mcp.json        the data `vanguard mcp` serves (scripts/agent-mcp-data.mjs, scripts/vanguard-mcp.mjs)
  *   docs/theme/host-theme.template.css  what a host copies to theme Vanguard (scripts/agent-theme.mjs)
+ *   docs/theme/host-collisions.md     class names and root variables a host may share with Vanguard (scripts/agent-collisions.mjs)
+ *   docs/agent-surface.inputs.json    what all of it was generated from (scripts/agent-inputs.mjs)
  *   skills/vanguard/SKILL.md          the agent skill (scripts/agent-skill.mjs)
  * All of it is build output: gitignored, never committed, shipped through package.json `files`. A tracked copy would
  * change with every commit that changes what it describes, and a build in a clean worktree would modify it. Inputs, all in the repo: src/index.ts and src/index-wordpress.ts (export lists),
- * src/exports-meta/*.json (summaries), the TS compiler path of scripts/generate-exports-props.js (props), the `args`
- * of each component's stories/*.story.tsx (usage examples), data-slot literals in its source (DOM contract), and the
+ * src/exports-meta/*.json (summaries), the shipped declarations read by a strict TypeScript program as a host sees
+ * them (scripts/agent-typecheck.mjs: props, signatures, enum members, service members, the names each specifier
+ * exports), each component's stories turned into stand-alone examples and compiled in that program
+ * (scripts/agent-examples.mjs; only what compiles ships), data-slot literals in its source (DOM contract), and the
  * package facts of scripts/agent-surface.mjs (package.json `exports`, peers and scripts, src/tiers.json, the knobs
- * registry, dist/ as built: the stylesheet for the theme template). No import path, dependency or version is written by
- * hand: they come from those facts.
+ * registry, dist/ as built: the stylesheets for the theme template and the collision lists). No import path,
+ * dependency or version is written by hand: they come from those facts. The generator fails when a build fact is
+ * missing or older than its sources, and records what it read in docs/agent-surface.inputs.json for the package gate
+ * (scripts/agent-inputs.mjs). scripts/generate-exports-props.js still classifies the exports and supplies the props
+ * interface text and dependent types of the MCP data.
  *
  * Deterministic: sorted, no timestamps, no absolute paths. Checked by scripts/_agent-docs.spec.ts,
- * scripts/_agent-surface.spec.ts and scripts/_host-theme.spec.ts.
+ * scripts/_agent-surface.spec.ts, scripts/_agent-examples.spec.ts, scripts/_host-theme.spec.ts and
+ * scripts/_package-contents.spec.ts.
  *
  * Usage: node scripts/generate-agent-docs.mjs [outDir] [--dist <dir>] [--skill <file> | --no-skill]
  *   outDir default docs; the skill is written to skills/vanguard/SKILL.md when outDir is the default, else only with
@@ -30,7 +38,12 @@ import { fileURLToPath } from 'node:url';
 import { buildMcpData, MCP_DATA_FILE } from './agent-mcp-data.mjs';
 import { buildSkill, GENERATED_MARKER } from './agent-skill.mjs';
 import { exportFacts, packageFacts, themeFacts } from './agent-surface.mjs';
+import { COLLISION_SENTENCES, collisionLists, COLLISIONS_FILE } from './agent-collisions.mjs';
+import { minimalExample, storySnippets } from './agent-examples.mjs';
+import { inputsRecord, INPUTS_FILE, staleBuildProblem } from './agent-inputs.mjs';
 import { buildHostTheme, HOST_THEME_FILE } from './agent-theme.mjs';
+import { checkSnippets, exportTypes, PKG as PACKAGE_NAME, propsDigest, publicIndex } from './agent-typecheck.mjs';
+import { pickStories } from './vanguard-mcp.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -106,198 +119,19 @@ export const scrapeSlots = (file) => {
   return { slots: [...slots].sort(), states: [...states].sort(), files: files.map(rel) };
 };
 
-const prodFiles = (dir) =>
-  fs
-    .readdirSync(dir, { recursive: true })
-    .map((f) => path.join(dir, String(f)))
-    .filter((f) => /\.(tsx?|jsx?)$/.test(f) && !/\.(spec|stories|story|test)\./.test(f) && !f.includes(`${path.sep}stories${path.sep}`));
-
-/** True when the component's own folder still imports MUI at runtime (plan §23: internals pending rebuild). */
-const usesMui = (file) => {
-  const dir = path.dirname(file);
-  if (!dir.includes(`${path.sep}src${path.sep}core${path.sep}`) && !dir.includes(`${path.sep}src${path.sep}common${path.sep}`)) return false;
-  return prodFiles(dir)
-    .filter((f) => !/(^|[\\/])_[^\\/]*\.reference\.tsx?$|mui-reference\.tsx?$|Fallback\.tsx?$/.test(f))
-    .some((f) => /^\s*import\s+(?!type\b)[^;]*from\s+['"]@mui\//m.test(read(f)));
-};
-
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-const INTERNAL_HOST_RE = /\b[a-z0-9.-]*rankingcoach\.(?:com|de|net|io|local)\b/i;
-const ABS_PATH_RE = /(?:\/Users\/|\/home\/|[A-Z]:\\)/;
-const MAX_ARGS_EXAMPLES = 3;
-const MAX_EXAMPLE_JSX = 320;
-
-/** JSX attribute for one story arg, or null when the value is not a plain literal (then the story is skipped). */
-const attrFor = (ts, key, node, exported, uses, consts = new Map()) => {
-  const lit = (n) => {
-    while (n && (ts.isAsExpression(n) || ts.isSatisfiesExpression?.(n) || ts.isParenthesizedExpression(n))) n = n.expression;
-    if (ts.isIdentifier(n) && consts.has(n.text)) return lit(consts.get(n.text));
-    if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && consts.has(n.expression.text)) {
-      let obj = consts.get(n.expression.text);
-      while (obj && (ts.isAsExpression(obj) || ts.isSatisfiesExpression?.(obj))) obj = obj.expression;
-      if (obj && ts.isObjectLiteralExpression(obj)) {
-        const prop = obj.properties.find((pr) => ts.isPropertyAssignment(pr) && pr.name && pr.name.getText() === n.name.text);
-        return prop ? lit(prop.initializer) : null;
-      }
-      return null;
-    }
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return JSON.stringify(n.text);
-    if (ts.isNumericLiteral(n)) return n.text;
-    if (n.kind === ts.SyntaxKind.TrueKeyword) return 'true';
-    if (n.kind === ts.SyntaxKind.FalseKeyword) return 'false';
-    if (n.kind === ts.SyntaxKind.NullKeyword) return 'null';
-    if (ts.isPrefixUnaryExpression(n) && ts.isNumericLiteral(n.operand)) return `-${n.operand.text}`;
-    if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && exported.has(n.expression.text)) {
-      uses.add(n.expression.text);
-      return `${n.expression.text}.${n.name.text}`;
-    }
-    if (ts.isArrayLiteralExpression(n)) {
-      const items = n.elements.map(lit);
-      return items.includes(null) ? null : `[${items.join(', ')}]`;
-    }
-    if (ts.isObjectLiteralExpression(n)) {
-      const items = n.properties.map((pr) => {
-        if (!ts.isPropertyAssignment(pr)) return null;
-        const v = lit(pr.initializer);
-        const k = ts.isIdentifier(pr.name) ? pr.name.text : ts.isStringLiteral(pr.name) ? JSON.stringify(pr.name.text) : null;
-        return v === null || k === null ? null : `${k}: ${v}`;
-      });
-      return items.includes(null) ? null : `{ ${items.join(', ')} }`;
-    }
-    return null;
-  };
-  const v = lit(node);
-  if (v === null) return null;
-  if (v === 'true') return key;
-  if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !node.text.includes('"')) return `${key}=${v}`;
-  return `${key}={${v}}`;
-};
-
-
-/** Top-level `const` initialisers of a story file and of the relative modules it imports (helpers like testMessages). */
-const collectConsts = (ts, sf, file) => {
-  const consts = new Map();
-  const addFrom = (source, onlyNames) => {
-    for (const st of source.statements) {
-      if (!ts.isVariableStatement(st)) continue;
-      for (const d of st.declarationList.declarations) {
-        if (ts.isIdentifier(d.name) && d.initializer && (!onlyNames || onlyNames.has(d.name.text))) consts.set(d.name.text, d.initializer);
-      }
-    }
-  };
-  addFrom(sf);
-  for (const st of sf.statements) {
-    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !st.moduleSpecifier.text.startsWith('.')) continue;
-    const names = new Set((st.importClause?.namedBindings && ts.isNamedImports(st.importClause.namedBindings) ? st.importClause.namedBindings.elements : []).map((e) => e.name.text));
-    if (!names.size) continue;
-    const base = path.resolve(path.dirname(file), st.moduleSpecifier.text);
-    const target = ['.ts', '.tsx', '/index.ts'].map((e) => base + e).find((f) => fs.existsSync(f));
-    if (!target) continue;
-    addFrom(ts.createSourceFile(target, read(target), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX), names);
-  }
-  return consts;
-};
-
 /**
- * Usage examples generated from story `args` (not story source): `import { X } from '<pkg>'` plus the JSX the args
- * describe. Plain identifiers and `helper.key` lookups resolve through top-level consts of the story file and its
- * relative imports (e.g. `testMessages.danger`). Stories with a custom `render`, spread args or other non-literal values are skipped; event-handler and test-id
- * args (`on*`, `testId`) are dropped. At most three examples with distinct args.
+ * What a component's runtime files (its file and the same-folder files it imports, as scrapeSlots follows them) say
+ * about MUI: a value import of `@mui/…` means it still renders MUI internally; a call of warnIgnoredMuiProps or
+ * dropIgnoredMuiProps means props its type inherits from MUI and does not model are ignored with a development warning.
  */
-const examplesFor = (name, file, exported) => {
-  const dir = path.dirname(file);
-  if (path.basename(dir) !== name) return [];
-  const storyDir = path.join(dir, 'stories');
-  // stories/*.story.tsx first, then the folder's own collected _*.stories.tsx files.
-  const storyFiles = [
-    ...(fs.existsSync(storyDir) ? fs.readdirSync(storyDir).filter((x) => x.endsWith('.story.tsx')).sort().map((x) => path.join(storyDir, x)) : []),
-    ...fs.readdirSync(dir).filter((x) => /^_.*\.stories\.tsx$/.test(x)).sort().map((x) => path.join(dir, x)),
-  ];
-  if (!storyFiles.length) return [];
-  const ts = require('typescript5');
-  const seen = new Set();
-  const out = [];
-  for (const file of storyFiles) {
-    const f = path.basename(file);
-    const src = read(file);
-    const sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    const consts = collectConsts(ts, sf, file);
-    for (const stmt of sf.statements) {
-      if (!ts.isVariableStatement(stmt) || !stmt.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
-      for (const decl of stmt.declarationList.declarations) {
-        const init = decl.initializer;
-        if (!init || !ts.isObjectLiteralExpression(init)) continue;
-        const keys = init.properties.map((p) => (p.name && ts.isIdentifier(p.name) ? p.name.text : '?'));
-        if (keys.includes('render') || init.properties.some((p) => ts.isSpreadAssignment(p))) continue;
-        const argsProp = init.properties.find((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === 'args');
-        if (!argsProp || !ts.isObjectLiteralExpression(argsProp.initializer)) continue;
-        const uses = new Set([name]);
-        const attrs = [];
-        let children = null;
-        let ok = true;
-        for (const p of argsProp.initializer.properties) {
-          if (!ts.isPropertyAssignment(p)) {
-            ok = false;
-            break;
-          }
-          const key = ts.isIdentifier(p.name) ? p.name.text : ts.isStringLiteral(p.name) ? p.name.text : null;
-          if (!key || /^on[A-Z]/.test(key) || key === 'testId' || key.startsWith('data-')) continue;
-          if (key === 'children') {
-            const v = attrFor(ts, 'children', p.initializer, exported, uses, consts);
-            if (v === null || !/^children=".*"$|^children=\{".*"\}$/.test(v)) {
-              ok = false;
-              break;
-            }
-            children = JSON.parse(v.replace(/^children=\{?/, '').replace(/\}?$/, ''));
-            continue;
-          }
-          if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(key)) {
-            ok = false;
-            break;
-          }
-          const a = attrFor(ts, key, p.initializer, exported, uses, consts);
-          if (a === null) {
-            ok = false;
-            break;
-          }
-          attrs.push(a);
-        }
-        if (!ok || (!attrs.length && children === null)) continue;
-        const open = [name, ...attrs].join(' ');
-        const jsx = children !== null ? `<${open}>${children}</${name}>` : `<${open} />`;
-        // Long literal data (chart series, big option lists) makes a poor usage example; skip it.
-        if (jsx.length > MAX_EXAMPLE_JSX || seen.has(jsx) || EMAIL_RE.test(jsx) || INTERNAL_HOST_RE.test(jsx) || ABS_PATH_RE.test(jsx)) continue;
-        seen.add(jsx);
-        out.push(`import { ${[...uses].sort().join(', ')} } from '${PKG}';\n\n${jsx}`);
-        if (out.length >= MAX_ARGS_EXAMPLES) return out;
-      }
-    }
-  }
-  return out;
-};
-
-/**
- * Plan §23 ("Paths still on MUI") is more precise than a folder-level `@mui` import for components that are partly on
- * the own core. `null` = fully on the own core (no note even if the folder still imports MUI for a type or a fallback).
- */
-const MUI_NOTES = {
-  Input: 'Outlined text field: own core. Filled/standard variants (`textFieldProps.variant`) and a custom `inputComponent`: pending rebuild (MUI).',
-  Textarea: 'Outlined multiline field: own core. Filled/standard variants: pending rebuild (MUI).',
-  Select: 'Outlined select and its menu: own core. Native select (`SelectProps.native`) and filled/standard variants: pending rebuild (MUI).',
-  ToggleButton: null,
-  ToggleButtonGroup: null,
-  PopoverPopper: 'Positioning: own core (own Popper). The surrounding popper shell: pending rebuild (MUI).',
-  MenuItem: 'Inside Select and Menu it renders the own-core menu option; standalone rendering: pending rebuild (MUI).',
-  Autocomplete:
-    'Own core for the props Vanguard and rc-webapp pass. Consumer `slots`, `slotProps`, `componentsProps`, `sx`, `ListboxProps`, `ListboxComponent`, `ChipProps`, `PaperComponent`, `PopperComponent` or `renderGroup`: MUI Autocomplete route (pending rebuild).',
-  Menu: 'Own core for the modelled props, slots and items. Right-to-left, unmodelled props or slots, or function slot props: MUI Menu route (pending rebuild).',
-  ProgressBar: '`determinate` and `indeterminate`: own core. `buffer` and `query`: MUI LinearProgress route (pending rebuild).',
-  AppBar: 'Own core for the modelled props (the Navbar shape). Other props (e.g. `sx`, `component`, `classes`): MUI AppBar route (pending rebuild).',
-  Toolbar: 'Own core for the modelled props. Other props (e.g. `sx`, `component`, `classes`): MUI Toolbar route (pending rebuild).',
-  Snackbar: 'Own core for the modelled props. Any other prop: MUI Snackbar route (pending rebuild).',
-  Popover: 'Own core, including positioning. Popper options the own Popper does not support, `slots` or `component`: MUI Popper route (pending rebuild).',
-  InputBase:
-    'Outlined text and select fields: own core, including a custom `inputComponent`. Filled/standard variants, a native select, MUI `classes`/`slots`/`sx`/`inputProps` on the input, or function-valued slot props: MUI TextField route (pending rebuild).',
+const rendersMui = (texts) => texts.some((t) => /^\s*import\s+(?!type\b)[^;]*from\s+['"]@mui\//m.test(t));
+const muiNote = (files) => {
+  const texts = files.map(read);
+  if (rendersMui(texts))
+    return 'Internals pending rebuild: this component still renders MUI internally. Its DOM contract (data-slot parts) is not final yet; style it through the props and classes it documents.';
+  if (texts.some((t) => /\b(?:warnIgnoredMuiProps|dropIgnoredMuiProps)\(/.test(t)))
+    return 'Renders on its own core. Props its type still inherits from MUI that it does not model are ignored, with a warning in development: use the props this page lists as Vanguard\'s.';
+  return null;
 };
 
 /**
@@ -448,25 +282,115 @@ const loadMeta = (name) => {
   return fs.existsSync(p) ? JSON.parse(read(p)) : null;
 };
 
+/** A sentence that names an MUI component (`MUI \`LinearProgress\``) or an `@mui/` module. */
+const MUI_CLAIM = /\bMUI\s+`?[A-Z]\w+|@mui\//;
+
+/**
+ * exports-meta of one record, minus the recommendations that name an MUI component when the component's runtime files
+ * (as scrapeSlots follows them) no longer import MUI: such a sentence sends an agent to an MUI API the code does not
+ * have (src/exports-meta/ProgressBar.json says height and width "map to MUI `LinearProgress` sx styles"). The source
+ * file keeps the sentence; it is reported by the CLI as dropped.
+ */
+export const metaOf = (r, dropped = []) => {
+  const meta = loadMeta(r.name);
+  if (!meta?.recommendations?.length || !['component', 'parts'].includes(kindOf(r))) return meta;
+  if (rendersMui(scrapeSlots(path.join(ROOT, r.from)).files.map((f) => read(path.join(ROOT, f))))) return meta;
+  const keep = meta.recommendations.filter((x) => !MUI_CLAIM.test(typeof x === 'string' ? x : (x?.reason ?? '')));
+  if (keep.length !== meta.recommendations.length) dropped.push(r.name);
+  return { ...meta, recommendations: keep };
+};
+
 const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 
-const propsSection = (r) => {
-  const entries = Object.entries(r.expandedProps || {}).sort(([a], [b]) => a.localeCompare(b, 'en'));
-  const own = entries.filter(([, v]) => (v.source || '').startsWith('src/'));
-  const inherited = {};
-  for (const [, v] of entries) {
-    if ((v.source || '').startsWith('src/')) continue;
-    const src = v.source || '';
-    const key = src.includes('@types/react') ? 'React DOM attributes' : src.includes('@mui/') ? 'MUI props' : 'other';
-    inherited[key] = (inherited[key] || 0) + 1;
+const MAX_PAGE_TYPE = 160;
+/** A type for a page table: as printed by the strict program, cut at MAX_PAGE_TYPE (the declaration has it whole). */
+const pageType = (t) => (t.length <= MAX_PAGE_TYPE ? t : `${t.slice(0, MAX_PAGE_TYPE).trimEnd()} …`);
+const code = (t) => `\`${esc(t).replace(/`/g, "'")}\``;
+
+/** Rows of a props table from strict prop facts (agent-typecheck propsDigest). */
+const propRows = (listed) => {
+  const rows = ['| Prop | Type | Required | Description |', '|---|---|---|---|'];
+  for (const p of listed) {
+    const req = p.only ? `${p.required ? 'yes' : 'no'}, only with ${p.only.map((v) => code(v)).join(' or ')}` : p.requiredIn ? `with ${p.requiredIn.map((v) => code(v)).join(' or ')}` : p.required ? 'yes' : 'no';
+    const notes = [
+      ...(p.deprecated ? ['Deprecated.'] : []),
+      ...(p.untyped
+        ? [`Typed \`any\` in the declarations: \`${p.untyped.alias}\` includes ${p.untyped.anyFrom.map((a) => `\`${a}\``).join(', ')}, which is \`any\`. Values its declaration names: ${p.untyped.values.map((v) => `\`'${v}'\``).join(', ')}.`]
+        : []),
+      ...(p.description ? [p.description] : []),
+    ].join(' ');
+    rows.push(`| \`${p.name}\` | ${code(pageType(p.type))} | ${req} | ${esc(notes)} |`);
   }
+  return rows;
+};
+
+/** "Props": every prop a strict consumer can pass, from the shipped declarations (agent-typecheck). */
+const propsSection = (pf) => {
+  const { listed, summarised } = propsDigest(pf);
   const lines = ['## Props', ''];
-  if (own.length) {
-    lines.push('| Prop | Type | Required | Description |', '|---|---|---|---|');
-    for (const [k, v] of own) lines.push(`| \`${k}\` | \`${esc(shortType(v.type))}\` | ${v.optional ? 'no' : 'yes'} | ${esc(v.description || '')} |`);
-  } else lines.push('No own props.');
-  const inh = Object.entries(inherited).sort(([a], [b]) => a.localeCompare(b, 'en'));
-  if (inh.length) lines.push('', `Also accepts: ${inh.map(([k, n]) => `${n} ${k}`).join(', ')} (not listed).`);
+  if (pf.propsType) lines.push(`Props type: ${code(pageType(pf.propsType))}, as declared in \`${pf.declaredIn}\`. Types as a strict consumer sees them (strictNullChecks); types longer than ${MAX_PAGE_TYPE} characters are cut (…).`, '');
+  if (pf.variants)
+    lines.push(
+      `The props are a union of ${pf.variants.length} variants: ${pf.variants.map((v) => code(v)).join('; ')}. A prop marked "only with" exists in that variant alone; passing it otherwise does not compile.`,
+      '',
+    );
+  if (listed.length) lines.push(...propRows(listed));
+  else lines.push('No props.');
+  for (const g of summarised)
+    lines.push('', `Also accepts ${g.count} optional ${g.kind} declared in \`${g.file}\`${g.count <= 12 ? `: ${g.names.map((n) => `\`${n}\``).join(', ')}` : ''}.`);
+  return lines;
+};
+
+/** Declarations of the package types a page's props or signature name (TabProps, SnackBarServiceProps, …). */
+const typesSection = (types) => {
+  if (!types?.length) return [];
+  const lines = ['## Types used here', ''];
+  for (const t of types) {
+    const text = t.text.length > 2500 ? `${t.text.slice(0, 2500)}\n// … cut; the whole declaration is in ${t.declaredIn}` : t.text;
+    lines.push(`\`${t.name}\` (\`${t.declaredIn}\`):`, '', '```ts', text, '```', '');
+  }
+  return lines;
+};
+
+/** Enum members: name = value; a long enum whose names equal their values in a compact list. */
+const membersSection = (members) => {
+  if (!members?.length) return [];
+  const same = members.every((m) => m.value === m.name);
+  if (members.length > 40)
+    return ['## Members', '', `${members.length} members${same ? '' : ' (name = value)'}:`, '', members.map((m) => (same || m.value === undefined ? m.name : `${m.name} = ${JSON.stringify(m.value)}`)).join(', '), ''];
+  return ['## Members', '', '| Member | Value |', '|---|---|', ...members.map((m) => `| \`${m.name}\` | ${m.value === undefined ? '' : `\`${JSON.stringify(m.value)}\``} |`), ''];
+};
+
+/** Signature (and options object) of a function export, as declared. */
+const signatureSection = (tf) => {
+  const lines = ['## Signature', '', ...tf.signatures.map((x) => `\`${esc(x)}\``), ''];
+  if (tf.options) lines.push('Options:', '', ...propRows(propsDigest(tf.options).listed), '');
+  return lines;
+};
+
+/** Members of an object value (a service): methods with their signatures. */
+const apiSection = (members) => {
+  if (!members?.length) return [];
+  return [
+    '## API',
+    '',
+    '| Member | Signature | Description |',
+    '|---|---|---|',
+    ...members.map((m) => `| \`${m.name}\` | ${(m.signatures ?? [m.type]).map((x) => code(pageType(x))).join('<br>')} | ${esc([m.deprecated ? 'Deprecated.' : '', m.description ?? ''].filter(Boolean).join(' '))} |`),
+    '',
+  ];
+};
+
+/** Examples of a component page: the MCP default answer (compiled stories), else the minimal example, else why none. */
+const examplesSection = (mcpComponent, storyTotal) => {
+  const picked = mcpComponent ? pickStories(mcpComponent) : [];
+  const lines = ['## Examples', ''];
+  if (picked.length) {
+    lines.push(`Stand-alone, compiled against the shipped declarations (strict). From its stories; \`get_component_examples\` of the MCP server lists the others.`, '');
+    for (const p of picked) lines.push(`### ${p.story.name}`, '', '```tsx', p.code.trimEnd(), '```', '');
+  } else if (mcpComponent?.minimalExample) {
+    lines.push(`None of its ${storyTotal} stories compiles stand-alone against the shipped declarations; this minimal example sets its required props with placeholder values (compiled, strict):`, '', '```tsx', mcpComponent.minimalExample.trimEnd(), '```', '');
+  } else lines.push(`No example: none of its ${storyTotal} stories compiles stand-alone against the shipped declarations, and its required props have no placeholder value. Use the Props table.`, '');
   return lines;
 };
 
@@ -497,40 +421,43 @@ const factLines = (name, facts) => {
   ];
 };
 
-export const buildPages = (records, wordpress, facts = null) => {
+export const buildPages = (records, wordpress, facts = null, { typeFacts = new Map(), mcpByName = new Map(), storyTotals = new Map() } = {}) => {
   const pages = new Map();
   const exported = new Set(records.map((r) => r.name));
   for (const r of records) {
     const file = path.join(ROOT, r.from);
-    const meta = loadMeta(r.name);
+    const meta = metaOf(r);
     const kind = kindOf(r);
+    const tf = typeFacts.get(r.name) ?? null;
     const lines = [generatedLine(facts), '', `# ${r.name}`, ''];
     if (meta?.summary) lines.push(meta.summary, '');
-    lines.push(`- Kind: ${kind}`, ...factLines(r.name, facts));
     const parts = partsRows(r.name, r.statics ?? null);
+    // A parts-only export says what it is before anything else (e.g. Tooltip: no <Tooltip>, Popover is the ready one).
+    if (kind === 'parts' && parts?.after?.length) lines.push(...parts.after.flatMap((x) => [x, '']));
+    lines.push(`- Kind: ${tf?.kind === 'enum' ? 'enum' : kind}`, ...factLines(r.name, facts));
     const wpParts = parts && wordpress.has(r.name) && !wordpressStatics(r.name) ? ' (without the parts)' : '';
     lines.push(`- WordPress bundle: ${wordpress.has(r.name) ? `yes${wpParts}` : 'no'}`);
     if (meta?.keywords?.length) lines.push(`- Keywords: ${meta.keywords.join(', ')}`);
     lines.push('');
     if (kind === 'component' || kind === 'parts') {
-      const note = kind === 'parts' ? null : Object.hasOwn(MUI_NOTES, r.name)
-        ? MUI_NOTES[r.name]
-        : usesMui(file)
-          ? 'Internals pending rebuild: this component still renders MUI internally. Its DOM contract (data-slot parts) is not final yet; style it through the props and classes it documents.'
-          : null;
+      const { slots, states, files } = scrapeSlots(file);
+      const note = muiNote(files.map((f) => path.join(ROOT, f)));
       if (note) lines.push(`> ${note}`, '');
-      const { slots, states } = scrapeSlots(file);
       lines.push('## DOM contract', '');
       if (slots.length) {
         lines.push(`Slots: ${slots.map((s) => `\`[data-slot="${s}"]\``).join(', ')}`);
         if (states.length) lines.push('', `State / variant attributes: ${states.map((s) => `\`${s}\``).join(', ')}`);
       } else lines.push('No slots yet.');
       lines.push('');
-      if (parts) lines.push(...partsSection(r.name, parts));
-      if (kind === 'component') lines.push(...propsSection(r), '');
-    } else if (r.props && kind === 'hook') {
-      lines.push('## Parameters', '', `\`${esc(shortType(r.props))}\``, '');
-      if (r.expandedProps && Object.keys(r.expandedProps).length) lines.push(...propsSection(r).slice(1), '');
+      if (parts) lines.push(...partsSection(r.name, kind === 'parts' ? { ...parts, after: [] } : parts));
+      if (kind === 'component' && tf?.kind === 'component') lines.push(...propsSection(tf), '');
+      lines.push(...typesSection(tf?.types));
+    } else if (tf?.kind === 'function') {
+      lines.push(...signatureSection(tf), ...typesSection(tf.types));
+    } else if (tf?.kind === 'enum') {
+      lines.push(...membersSection(tf.members));
+    } else if (tf?.kind === 'value') {
+      lines.push(...(tf.members ? apiSection(tf.members) : [`Type: ${code(pageType(tf.type))}`, '']), ...typesSection(tf.types));
     }
     const related = recommendationsOf(meta, exported);
     if (related.length) {
@@ -538,11 +465,7 @@ export const buildPages = (records, wordpress, facts = null) => {
       for (const x of related) lines.push(`- ${x.target ? `[${x.target}](${x.target}.md): ` : ''}${esc(x.reason)}`);
       lines.push('');
     }
-    const ex = kind === 'component' ? examplesFor(r.name, file, exported) : [];
-    if (ex.length) {
-      lines.push('## Examples', '');
-      for (const e of ex) lines.push('```tsx', e, '```', '');
-    }
+    if (kind === 'component' || kind === 'parts') lines.push(...examplesSection(mcpByName.get(r.name), storyTotals.get(r.name) ?? 0));
     pages.set(r.name, `${lines.join('\n').trimEnd()}\n`);
   }
   return pages;
@@ -566,10 +489,10 @@ const llmsHead = (facts) => {
     '',
     '## Imports',
     '',
-    `- \`package.json\` \`exports\` is closed: only its keys resolve. Every public export is a named export of the root: \`import { Button, Text } from '${PKG}';\`.`,
+    `- \`package.json\` \`exports\` is closed: only its keys resolve. The root exports the components, hooks and helpers this file indexes (${facts?.rootExports ? `${facts.rootExports} names, values and types` : 'the names below'}): \`import { Button, Text } from '${PKG}';\`.${facts?.commonOnly?.length ? ` It does not export the ${facts.commonOnly.length} names that exist only under \`${PKG}/common/<Name>\` (listed in "Only under common subpaths" below): \`import { ${facts.commonOnly[0].name} } from '${facts.commonOnly[0].specifier}';\`.` : ''}`,
     ...(components ? [`- ${components} component folders also have a subpath that re-exports the same objects: \`${facts.subpathOf?.('Button') ?? `${PKG}/<Folder>`}\`. Each page lists the import lines of its export.`] : []),
     ...(groups.length ? [`- Groups: ${groups.join(', ')}.`] : []),
-    ...(common ? [`- ${common} subpaths \`${PKG}/common/<Name>\` export rankingCoach product blocks (tier \`common\`); those that are not also root exports have no page here.`] : []),
+    ...(common ? [`- ${common} subpaths \`${PKG}/common/<Name>\` export rankingCoach product blocks (tier \`common\`); those that are not also root exports have no page here and must be imported from their subpath.`] : []),
     ...(flat ? [`- Stylesheet: \`import '${flat.specifier}';\` once per app.${layered ? ` Hosts with their own cascade layers (Tailwind 4): \`import '${layered.specifier}';\` instead (see the skill).` : ''}`] : []),
     ...(facts?.wordpress ? ['- WordPress hosts use the single bundle in `dist-wordpress/` (its export list is a curated subset; each component page says "WordPress bundle: yes/no"); import from the root there.'] : []),
     '- Do not import any other path (no deep `dist/…` paths, no source files).',
@@ -662,6 +585,18 @@ export const buildLlms = (records, wordpress, special = [], noPage = [], facts =
     out.push(`### ${title}`, '', ...groups[key].sort((a, b) => a.localeCompare(b, 'en')), '');
   }
   if (noPage.length) out.push('### No page', '', ...noPage.sort().map((n) => `- \`${n}\`: exported, not documented yet`), '');
+  if (facts?.commonOnly?.length) {
+    const bySpec = new Map();
+    for (const { name, specifier } of facts.commonOnly) bySpec.set(specifier, [...(bySpec.get(specifier) ?? []), name]);
+    out.push(
+      '### Only under common subpaths',
+      '',
+      `Value exports the root does not have; import them from the subpath shown (\`import { X } from '<subpath>';\`). ${facts.commonOnly.length} names.`,
+      '',
+      ...[...bySpec].map(([spec, list]) => `- \`${spec}\`: ${list.map((n) => `\`${n}\``).join(', ')}`),
+      '',
+    );
+  }
   out.push(...themeTokensSection(theme));
   return `${out.join('\n').trimEnd()}\n`;
 };
@@ -711,38 +646,133 @@ const serverFacts = (records, facts) => {
   return { enums, parts, serverEntries };
 };
 
+/** TSX code blocks of a markdown text (the skill's examples). */
+export const tsxBlocks = (md) => [...md.matchAll(/```tsx\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+
+/**
+ * Stories, stand-alone examples and minimal examples of the components, compiled in one strict program against the
+ * shipped declarations. Returns { examples: Map name → { stories, minimal }, report: { perComponent, dropped } }.
+ */
+const compiledExamples = (records, typeFacts, index, specOf, pkgRoot) => {
+  const candidates = new Map();
+  const perName = new Map();
+  const enumMembers = (enumName) => enumFirst.get(enumName) ?? null;
+  const enumFirst = new Map([...typeFacts].filter(([, f]) => f?.kind === 'enum' && f.members.length).map(([n, f]) => [n, f.members[0].name]));
+  for (const r of records) {
+    const kind = kindOf(r);
+    if (kind !== 'component' && kind !== 'parts') continue;
+    const prefer = specOf(r.name);
+    const stories = storySnippets(r.name, path.join(ROOT, r.from), { index, prefer });
+    for (const st of stories) if (st.snippet) candidates.set(`${r.name}/story/${st.id}`, st.snippet);
+    const tf = typeFacts.get(r.name);
+    const minimal = kind === 'component' && tf?.kind === 'component' ? minimalExample(r.name, tf, { index, prefer, enumMembers }) : null;
+    if (minimal) candidates.set(`${r.name}/minimal`, minimal);
+    perName.set(r.name, { stories, minimal });
+  }
+  const diagnostics = checkSnippets(candidates, { root: pkgRoot });
+  const dropped = {};
+  const drop = (reason) => (dropped[reason] = (dropped[reason] ?? 0) + 1);
+  const examples = new Map();
+  const perComponent = {};
+  for (const [name, { stories, minimal }] of perName) {
+    const out = stories.map((st) => {
+      if (!st.snippet) {
+        drop(st.why.replace(/^uses \S+ from \S+, which/, 'uses a name from a module').replace(/^renders \S+, which/, 'renders a component').replace(/named \S+/, 'named …').replace(/arg \S+/, 'an arg'));
+        return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}) };
+      }
+      const d = diagnostics.get(`${name}/story/${st.id}`);
+      if (d.length) {
+        drop(`does not compile (TS${d[0].code})`);
+        return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}) };
+      }
+      return { name: st.name, id: st.id, ...(st.code ? { code: st.code } : {}), example: st.snippet };
+    });
+    const kept = out.filter((x) => x.example).length;
+    const minimalOk = minimal && !diagnostics.get(`${name}/minimal`).length ? minimal : null;
+    const offered = out.filter((x) => x.code || x.example).length;
+    if (out.length > offered) dropped['story not offered: no shippable source, no example'] = (dropped['story not offered: no shippable source, no example'] ?? 0) + out.length - offered;
+    examples.set(name, { stories: out, ...(kept ? {} : minimalOk ? { minimal: minimalOk } : {}) });
+    perComponent[name] = { stories: out.length, offered, examples: kept, minimal: !kept && Boolean(minimalOk) };
+  }
+  return { examples, report: { perComponent, dropped } };
+};
+
+/**
+ * Functions (not hooks, not components) that only `'use client'` entries export: a server component gets a client
+ * reference for them. Common subpaths first (they have no other entry), then by name.
+ */
+const clientFunctions = (index, decl, facts) => {
+  const withDirective = new Set(facts.useClient?.withDirective ?? []);
+  const keyOf = (spec) => (spec === PACKAGE_NAME ? '.' : `.${spec.slice(PACKAGE_NAME.length)}`);
+  const out = [];
+  for (const [name, hits] of index) {
+    if (!/^[a-z]/.test(name) || /^use[A-Z]/.test(name) || !hits.some((h) => h.value)) continue;
+    const subs = hits.filter((h) => h.specifier !== PACKAGE_NAME);
+    if (!subs.length || !subs.every((h) => withDirective.has(keyOf(h.specifier)))) continue;
+    if (decl.of(subs[0].specifier, name)?.kind !== 'function') continue;
+    out.push({ name, specifier: subs[0].specifier });
+  }
+  const common = (x) => Number(!x.specifier.includes('/common/'));
+  return out.sort((a, b) => common(a) - common(b) || a.name.localeCompare(b.name, 'en'));
+};
+
+/** Names exported only under `<pkg>/common/<Name>` (not by the root), with their specifier. */
+const commonOnly = (index) =>
+  [...index]
+    .filter(([, hits]) => hits.length && hits.every((h) => h.specifier.startsWith(`${PACKAGE_NAME}/common/`)) && hits.some((h) => h.value))
+    .map(([name, hits]) => ({ name, specifier: hits[0].specifier }))
+    .sort((a, b) => a.specifier.localeCompare(b.specifier, 'en') || a.name.localeCompare(b.name, 'en'));
+
 export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const { main } = require('./generate-exports-props.js');
   const all = [...parseEntryExports(path.join(ROOT, 'src', 'index.ts'))].sort();
   const special = all.filter((n) => Object.hasOwn(SPECIAL_PAGES, n));
   const names = all.filter((n) => !special.includes(n));
+  const facts = packageFacts({ distDir });
+  // The build facts must exist and be newer than their sources: no section is written from a missing or stale build.
+  const pkgRoot = path.dirname(facts.distDir);
+  const stale = staleBuildProblem({ root: ROOT, pkgRoot });
+  if (stale) throw new Error(`[generate-agent-docs] ${stale}`);
   const records = main({ write: false, quiet: true, names }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
   for (const r of records) r.statics = staticsOfSource(read(path.join(ROOT, r.from)), r.name);
   const lost = Object.keys(PARTS).filter((n) => !records.some((r) => r.name === n));
   if (lost.length) throw new Error(`[generate-agent-docs] PARTS documents ${lost.join(', ')}, which src/index.ts does not export`);
-  const facts = packageFacts({ distDir });
   facts.subpathOf = (name) => exportFacts(name, facts).import.subpath ?? null;
+  // The package as a strict consumer sees it: prop facts, signatures, enum members, the public names per specifier.
+  const decl = exportTypes(null, { root: pkgRoot });
+  const index = publicIndex(decl);
+  const specOf = (name) => facts.subpathOf(name) ?? PACKAGE_NAME;
+  const typeFacts = new Map();
+  const unresolved = [];
+  for (const r of records) {
+    const tf = decl.of(specOf(r.name), r.name) ?? decl.of(PACKAGE_NAME, r.name);
+    if (!tf) unresolved.push(r.name);
+    typeFacts.set(r.name, tf);
+  }
+  if (unresolved.length) throw new Error(`[generate-agent-docs] not found in the shipped declarations: ${unresolved.join(', ')}`);
+  const { examples, report } = compiledExamples(records, typeFacts, index, specOf, pkgRoot);
   const theme = themeFacts();
   const wordpress = parseEntryExports(path.join(ROOT, 'src', 'index-wordpress.ts'));
-  const pages = buildPages(records, wordpress, facts);
+  const staleMui = [];
+  const byName = new Map(records.map((r) => [r.name, r]));
+  const mcp = buildMcpData({ records, kindOf, loadMeta: (n) => metaOf(byName.get(n), staleMui), facts, typeFacts, examples });
+  const mcpByName = new Map(mcp.components.map((c) => [c.name, c]));
+  const storyTotals = new Map([...examples].map(([n, e]) => [n, e.stories.length]));
+  const pages = buildPages(records, wordpress, facts, { typeFacts, mcpByName, storyTotals });
   for (const name of special) pages.set(name, SPECIAL_PAGES[name].page(wordpress.has(name), facts));
   const recorded = new Set(records.map((r) => r.name));
   const noPage = names.filter((n) => !recorded.has(n));
   if (noPage.length) console.warn(`[generate-agent-docs] exported without a page: ${noPage.join(', ')}`);
   const flatCss = facts.sheets.flat?.path && fs.existsSync(facts.sheets.flat.path) ? read(facts.sheets.flat.path) : null;
-  const hostTheme = flatCss && theme ? buildHostTheme({ css: flatCss, theme, facts }) : null;
+  const layeredCss = facts.sheets.layered?.path && fs.existsSync(facts.sheets.layered.path) ? read(facts.sheets.layered.path) : null;
+  const collisions = flatCss ? collisionLists({ css: flatCss, layeredCss, facts }) : null;
+  if (collisions) facts.collisions = { file: COLLISIONS_FILE, counts: collisions.counts, sentences: COLLISION_SENTENCES };
+  // A built sheet and no template is an error, not a missing section (buildHostTheme throws with the reason).
+  const hostTheme = flatCss ? buildHostTheme({ css: flatCss, theme, facts }) : null;
   if (hostTheme && !facts.hostTheme) facts.hostTheme = { file: HOST_THEME_FILE };
-  const mcp = buildMcpData({ records, kindOf, loadMeta, facts });
-  fs.rmSync(outDir, { recursive: true, force: true });
-  fs.mkdirSync(path.join(outDir, 'components'), { recursive: true });
-  fs.mkdirSync(path.join(outDir, 'mcp'), { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'llms.txt'), buildLlms(records, wordpress, special, noPage, facts, theme));
-  for (const [name, md] of pages) fs.writeFileSync(path.join(outDir, 'components', `${name}.md`), md);
-  fs.writeFileSync(path.join(outDir, 'mcp', MCP_DATA_FILE), `${JSON.stringify(mcp)}\n`);
-  if (hostTheme) {
-    fs.mkdirSync(path.join(outDir, path.basename(path.dirname(HOST_THEME_FILE))), { recursive: true });
-    fs.writeFileSync(path.join(outDir, path.basename(path.dirname(HOST_THEME_FILE)), path.basename(HOST_THEME_FILE)), hostTheme);
-  }
+  const common = commonOnly(index);
+  facts.rootExports = decl.exportsOf(PACKAGE_NAME).length;
+  facts.commonOnly = common;
   let skill = null;
   if (skillFile) {
     const exported = new Set(all);
@@ -753,16 +783,38 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
       entries,
       exported,
       cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0,
-      server: serverFacts(records, facts),
+      server: serverFacts(records, facts) && { ...serverFacts(records, facts), functions: clientFunctions(index, decl, facts) },
     });
+    // The skill's own examples are hand-written: they must compile, or the build fails.
+    const blocks = new Map(tsxBlocks(skill).map((b, i) => [`skill/${i}`, b]));
+    const failed = [...checkSnippets(blocks, { root: pkgRoot })].filter(([, d]) => d.length);
+    if (failed.length)
+      throw new Error(`[generate-agent-docs] skill examples do not compile: ${failed.map(([id, d]) => `${id}: ${d.map((x) => `TS${x.code} line ${x.line} ${x.message}`).join('; ')}`).join(' | ')}`);
+  }
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(path.join(outDir, 'components'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'mcp'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'llms.txt'), buildLlms(records, wordpress, special, noPage, facts, theme));
+  for (const [name, md] of pages) fs.writeFileSync(path.join(outDir, 'components', `${name}.md`), md);
+  fs.writeFileSync(path.join(outDir, 'mcp', MCP_DATA_FILE), `${JSON.stringify(mcp)}\n`);
+  const themeDir = path.join(outDir, path.basename(path.dirname(HOST_THEME_FILE)));
+  if (hostTheme || collisions) fs.mkdirSync(themeDir, { recursive: true });
+  if (hostTheme) fs.writeFileSync(path.join(themeDir, path.basename(HOST_THEME_FILE)), hostTheme);
+  if (collisions) fs.writeFileSync(path.join(themeDir, path.basename(COLLISIONS_FILE)), collisions.text);
+  if (skillFile) {
     fs.mkdirSync(path.dirname(skillFile), { recursive: true });
     fs.writeFileSync(skillFile, skill);
   }
+  // What these files were generated from (scripts/agent-inputs.mjs), for the package gate.
+  fs.writeFileSync(path.join(outDir, INPUTS_FILE), `${JSON.stringify(inputsRecord({ root: ROOT, pkgRoot }), null, 2)}\n`);
   return {
     count: pages.size,
     sources: Object.fromEntries(records.map((r) => [r.name, r.from])),
     mcp: { components: mcp.components.length, hooks: mcp.hooks.length, helpers: mcp.helpers.length },
     themeTemplate: hostTheme !== null,
+    collisions: collisions?.counts ?? null,
+    examples: report,
+    staleMui,
     skill,
     facts,
   };
@@ -784,8 +836,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         ? null
         : path.join(ROOT, 'skills', 'vanguard', 'SKILL.md');
   const distDir = option('--dist') ? path.resolve(option('--dist')) : undefined;
-  const { count, mcp, themeTemplate } = generate(outDir, { distDir, skillFile });
+  const { count, mcp, themeTemplate, examples, staleMui } = generate(outDir, { distDir, skillFile });
+  const per = Object.values(examples.perComponent);
+  const kept = per.reduce((n, c) => n + c.examples, 0);
   console.log(
     `[generate-agent-docs] ${count} pages + llms.txt + MCP data (${mcp.components} components, ${mcp.hooks} hooks, ${mcp.helpers} helpers)${themeTemplate ? ' + theme template' : ''} → ${rel(outDir) || outDir}${skillFile ? `; skill → ${rel(skillFile)}` : ''}`,
   );
+  console.log(
+    `[generate-agent-docs] examples: ${kept} stand-alone story examples compile (${per.filter((c) => c.examples).length} components), ${per.filter((c) => c.minimal).length} minimal, ${per.filter((c) => !c.examples && !c.minimal).length} components without; dropped: ${Object.entries(examples.dropped).map(([k, v]) => `${v} ${k}`).join(', ')}`,
+  );
+  if (staleMui.length) console.log(`[generate-agent-docs] recommendations naming MUI internals left out (the runtime no longer imports MUI; fix src/exports-meta): ${staleMui.join(', ')}`);
 }

@@ -299,17 +299,23 @@ const cobrandLines = (cobrand) => {
 const comment = (lines, indent = '') => [`${indent}/*`, ...lines.map((l) => `${indent} *${l ? ` ${l}` : ''}`), `${indent} */`];
 
 /**
- * The template text, or null when the registry or the sheet lacks what it needs. `css`: the built flat sheet; `theme`:
- * themeFacts (roles, switch, scheme, cobrand); `facts`: packageFacts (name, version, sheets, configEntry).
+ * The template text. Throws with the reason when the registry or the sheet lacks what it needs (a built sheet with no
+ * template is a build error, not a missing section). `css`: the built flat sheet; `theme`: themeFacts (roles, switch,
+ * scheme, cobrand); `facts`: packageFacts (name, version, sheets, configEntry).
  */
 export const buildHostTheme = ({ css, theme, facts }) => {
-  if (!theme?.switch?.element || !theme.defaultValue) return null;
+  const fail = (why) => {
+    throw new Error(`[agent-theme] cannot build the host theme template: ${why}`);
+  };
+  if (!theme) fail('no knobs registry (themeFacts returned nothing)');
+  if (!theme.switch?.element) fail('the knobs registry names no design-language switch element');
+  if (!theme.defaultValue) fail('the knobs registry names no default value of the design-language switch');
   const tree = parseCss(css);
   const layerOrder = facts.sheets.layered?.layers ?? facts.sheets.flat?.layers ?? [];
-  if (!layerOrder.includes('vanguard.config')) return null;
+  if (!layerOrder.includes('vanguard.config')) fail(`the sheet declares no layer vanguard.config (layers: ${layerOrder.join(', ') || 'none'})`);
   const contexts = roleDeclarations(tree, theme, layerOrder);
   const light = contexts.find((c) => c.prefix === '' && c.conditions.length === 0);
-  if (!light) return null;
+  if (!light) fail(`no unconditioned rule on ${theme.switch.element}[${theme.switch.attribute}] declares the role tokens`);
   const missing = theme.roles.filter((r) => !light.decls.has(r.var)).map((r) => r.var);
   if (missing.length) throw new Error(`[agent-theme] role tokens not declared on the switch element: ${missing.join(', ')}`);
   const usage = roleUsage(tree, theme);
@@ -371,6 +377,13 @@ export const buildHostTheme = ({ css, theme, facts }) => {
     ...cobrandLines(theme.cobrand ?? []),
     `Component knobs (--vgk-*) go into the same block; their names are VANGUARD_TOKEN_KNOBS of ${facts.configEntry ?? facts.name}.`,
     'No !important: the layer order decides.',
+    ...(facts.collisions
+      ? [
+          '',
+          `Names to avoid in the host: ${facts.collisions.file} (beside this file) lists the ${facts.collisions.counts.bare + facts.collisions.counts.other} class names`,
+          `Vanguard styles without an anchor of its own and the ${facts.collisions.counts.rootVars} custom properties it declares on the root.`,
+        ]
+      : []),
   ]);
 
   const groups = new Map(GROUPS.map(([k]) => [k, []]));

@@ -211,9 +211,11 @@ export const themeFacts = (root = ROOT) => {
     .map((k) => ({
       id: k.id,
       var: k.var,
-      // The default look: its overlay column where the knob has one, else the design-language column it keeps.
+      // The default look: its overlay column where the knob has one, else the design-language column it keeps. Dark:
+      // with an overlay value, only its own dark pair (`defaultDarkFixed` or none: the same in both schemes); without
+      // one, the design-language dark value unless the knob is `darkFixed`.
       light: plainCss(k.default ?? k.designLanguage),
-      dark: plainCss(k.defaultDark ?? k.dark),
+      dark: plainCss(k.default !== undefined ? k.defaultDark : k.darkFixed !== undefined ? undefined : k.dark),
     }))
     .sort((a, b) => a.var.localeCompare(b.var, 'en'));
   const { $comment: _s, ...sw } = registry.switch ?? {};

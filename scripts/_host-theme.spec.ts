@@ -180,4 +180,33 @@ describe('host theme template', () => {
   it('is deterministic', () => {
     expect(buildHostTheme({ css: sheet, theme, facts })).toBe(template);
   });
+
+  it('fails with the reason when the sheet or the registry lacks what it needs (review R-F1 finding 8)', () => {
+    expect(() => buildHostTheme({ css: sheet.replace(/vanguard\.config/g, 'vanguard.other'), theme, facts: { ...facts, sheets: { flat: { ...facts.sheets.flat, layers: ['vanguard.defaults'] } } } })).toThrow(/vanguard\.config/);
+    expect(() => buildHostTheme({ css: sheet, theme: { ...theme, defaultValue: undefined }, facts })).toThrow(/default value/);
+    expect(() => buildHostTheme({ css: '', theme, facts })).toThrow(/unconditioned rule/);
+  });
+
+  it('names the collision lists in its header when the build has them', () => {
+    const counts = { bare: 1, other: 2, rootVars: 3 };
+    const head = (buildHostTheme({ css: sheet, theme, facts: { ...facts, collisions: { file: 'docs/theme/host-collisions.md', counts } } }) as string).split('*/')[0];
+    expect(head).toContain('docs/theme/host-collisions.md');
+  });
+});
+
+describe('theme tokens: dark values (review R-F4 finding 10)', () => {
+  it('a role has a dark value in the facts exactly when the default look changes it in dark (registry defaultDarkFixed respected)', () => {
+    const layerOrder = layerStatement(template) as string[];
+    const decls = declarations(sheet, 0);
+    const light = resolveTokens(decls, layerOrder, SCENARIOS[0]);
+    const dark = resolveTokens(decls, layerOrder, SCENARIOS[1]);
+    const wrong: string[] = [];
+    for (const r of theme.roles) {
+      const l = light.get(r.var)?.value ?? '';
+      const switches = l.includes('light-dark(') || dark.get(r.var)?.value !== l;
+      if (Boolean(r.dark) !== switches) wrong.push(`${r.var}: facts dark ${r.dark ?? 'none'}, sheet light ${l}, dark ${dark.get(r.var)?.value}`);
+    }
+    expect(wrong).toEqual([]);
+    expect(theme.roles.find((r) => r.var === '--dl-pop-shadow-color')?.dark ?? null).toBeNull();
+  });
 });

@@ -99,6 +99,18 @@ const stylesheetSection = (facts, theme) => {
       '```',
       '',
     );
+    if (theme?.roles?.some((r) => r.var === '--dl-font-sans'))
+      lines.push(
+        "With the layered sheet, text that is not inside a Vanguard text component inherits the host's font: the sheet sets no font on the host's root. For one face across the page, set the host's root font and `--dl-font-sans` to the same family.",
+        '',
+      );
+  }
+  if (facts.collisions) {
+    const c = facts.collisions;
+    lines.push(
+      `Name collisions: \`node_modules/${PKG}/${c.file}\` lists the ${c.counts.bare + c.counts.other} class names Vanguard styles without an anchor of its own (the ${c.counts.bare} it styles alone first) and the ${c.counts.rootVars} custom properties it declares on the root. Avoid them in host markup and host theme variables. ${(c.sentences ?? []).join(' ')}`,
+      '',
+    );
   }
   return lines;
 };
@@ -107,27 +119,53 @@ const providerSection = (facts, theme, exported) => {
   if (!exported.has('VanguardThemeProvider')) return [];
   const imports = (names, spec) => `import { ${names.join(', ')} } from '${spec}';`;
   const configSpec = facts.configEntry;
+  const withConfig = Boolean(configSpec && exported.has('defineVanguardConfig') && theme?.presets.includes('default'));
+  const roots = {
+    modal: exported.has('ModalRoot') && exported.has('ModalProvider'),
+    drawer: exported.has('DrawerRoot'),
+    snackbar: exported.has('SnackbarRoot'),
+  };
+  const bySpec = new Map();
+  for (const n of ['VanguardThemeProvider', ...(roots.modal ? ['ModalProvider', 'ModalRoot'] : []), ...(roots.drawer ? ['DrawerRoot'] : []), ...(roots.snackbar ? ['SnackbarRoot'] : [])]) {
+    const spec = facts.subpathOf(n) ?? PKG;
+    bySpec.set(spec, [...(bySpec.get(spec) ?? []), n]);
+  }
+  const rootImports = [
+    ...[...bySpec].map(([spec, names]) => imports(names.sort((a, b) => a.localeCompare(b, 'en')), spec)),
+    ...(withConfig ? [imports(['defineVanguardConfig'], configSpec)] : []),
+  ];
   const lines = ['## Provider and look', ''];
   lines.push(
-    'Wrap every React root once:',
+    'Wrap every React root once, with the roots of the services:',
     '',
     '```tsx',
     "import type { ReactNode } from 'react';",
-    imports(['VanguardThemeProvider'], facts.subpathOf('VanguardThemeProvider') ?? PKG),
-    ...(configSpec && exported.has('defineVanguardConfig') ? [imports(['defineVanguardConfig'], configSpec)] : []),
     '',
-    ...(configSpec && theme?.presets.includes('default')
-      ? [
-          "const vanguardConfig = defineVanguardConfig({ preset: 'default' });",
-          '',
-          'export const Root = ({ children }: { children: ReactNode }) => (',
-          '  <VanguardThemeProvider config={vanguardConfig}>{children}</VanguardThemeProvider>',
-          ');',
-        ]
-      : ['export const Root = ({ children }: { children: ReactNode }) => <VanguardThemeProvider>{children}</VanguardThemeProvider>;']),
+    ...rootImports,
+    '',
+    ...(withConfig ? ["const vanguardConfig = defineVanguardConfig({ preset: 'default' });", ''] : []),
+    'export const Root = ({ children }: { children: ReactNode }) => (',
+    `  <VanguardThemeProvider${withConfig ? ' config={vanguardConfig}' : ''}>`,
+    ...(roots.modal ? ['    <ModalProvider>', '      {children}', '      <ModalRoot />', '    </ModalProvider>'] : ['    {children}']),
+    ...(roots.drawer ? ['    <DrawerRoot />'] : []),
+    ...(roots.snackbar ? ['    <SnackbarRoot />'] : []),
+    '  </VanguardThemeProvider>',
+    ');',
     '```',
     '',
   );
+  if (roots.modal || roots.drawer || roots.snackbar)
+    lines.push(
+      [
+        roots.modal ? '`ModalRoot` renders the modals opened through `ModalService` and must be inside `ModalProvider` (it throws "useModalContext must be used within a ModalProvider" elsewhere).' : '',
+        roots.drawer || roots.snackbar
+          ? `Mount ${[roots.drawer && '`DrawerRoot`', roots.snackbar && '`SnackbarRoot`'].filter(Boolean).join(' and ')} once each when you use ${[roots.drawer && '`DrawerService`', roots.snackbar && '`snackbarService`'].filter(Boolean).join(' / ')}: they render what the service opens, and nothing opens without them.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      '',
+    );
   if (theme) {
     const sw = theme.switch;
     lines.push(
@@ -209,6 +247,11 @@ const serverLines = (facts, server) => {
       : []),
     '- passes a function: an event handler (`onClick`) or a render function (the build fails: "Event handlers cannot be passed to Client Component props");',
     '- calls a hook (React allows hooks only in client components);',
+    ...(server.functions?.length
+      ? [
+          `- calls a function a \`'use client'\` entry exports (${server.functions.length}, e.g. \`${server.functions[0].name}\` from \`${server.functions[0].specifier}\`): a server component receives a client reference, not the function, and cannot call it;`,
+        ]
+      : []),
     '- reads an enum member in code rather than in markup.',
     '',
     `Plain data passes from the server: strings, numbers, booleans, plain objects, JSX children. The provider takes \`config={defineVanguardConfig({ … })}\` in a server layout.${server.serverEntries.length ? ` ${list(server.serverEntries)} have no directive: their functions run on the server too.` : ''}`,
@@ -248,11 +291,18 @@ const importsSection = (facts) => {
   const sheets = keys.filter((k) => k.endsWith('.css')).map((k) => `${PKG}${k.slice(1)}`);
   const lines = ['## Imports', ''];
   lines.push(
-    `\`exports\` is closed: only these specifiers resolve. Root: \`${PKG}\` (every public export). ${components ? `One subpath per component folder (${components}): \`${facts.subpathOf('Button') ?? `${PKG}/<Folder>`}\`. ` : ''}${groups.length ? `Groups: ${list(groups)}. ` : ''}${common ? `Product blocks (${common}): \`${PKG}/common/<Name>\`. ` : ''}${sheets.length ? `Stylesheets: ${list(sheets)}.` : ''}`,
+    `\`exports\` is closed: only these specifiers resolve. Root: \`${PKG}\`${facts.rootExports ? ` (${facts.rootExports} names: the components, hooks and helpers of \`docs/llms.txt\`)` : ''}. ${components ? `One subpath per component folder (${components}): \`${facts.subpathOf('Button') ?? `${PKG}/<Folder>`}\`. ` : ''}${groups.length ? `Groups: ${list(groups)}. ` : ''}${common ? `Product blocks (${common}): \`${PKG}/common/<Name>\`. ` : ''}${sheets.length ? `Stylesheets: ${list(sheets)}.` : ''}`,
     '',
     'A subpath re-exports the root\'s own modules (same objects), so mixing them is safe. Every component page lists its import lines; never import a deep `dist/…` path or any other path.',
     '',
   );
+  if (facts.commonOnly?.length) {
+    const ex = facts.commonOnly[0];
+    lines.push(
+      `The root does not export everything: ${facts.commonOnly.length} names exist only under \`${PKG}/common/<Name>\` (\`import { ${ex.name} } from '${ex.specifier}';\` compiles, the same name from \`${PKG}\` does not). \`docs/llms.txt\` lists them under "Only under common subpaths".`,
+      '',
+    );
+  }
   if (facts.wordpress)
     lines.push('WordPress hosts (`.vanguardrc` mode `wordpress`) get the single bundle of `dist-wordpress`: import from the root only there, and check "WordPress bundle: yes" on the component page.', '');
   return lines;
@@ -358,7 +408,7 @@ const usageSection = (exported, lineFor) => {
     lines.push(
       '## Modals, drawers, snackbars',
       '',
-      `Open them through ${list(services)}, or render \`Modal\` / \`Drawer\` directly; mount \`ModalRoot\` once near the app root.`,
+      `Open them through ${list(services)}, or render \`Modal\` / \`Drawer\` directly. The services need their roots mounted once (see Provider and look): \`ModalRoot\` inside \`ModalProvider\`${exported.has('DrawerRoot') ? ', `DrawerRoot`' : ''}${exported.has('SnackbarRoot') ? ', `SnackbarRoot`' : ''}.`,
       '',
     );
   return lines;
@@ -380,7 +430,7 @@ const referenceSection = (facts) => {
     `- \`node_modules/${PKG}/docs/components/<Name>.md\`: tier, import lines, props, \`data-slot\` parts, examples of one export.`,
     ...(bin
       ? [
-          `- MCP server with the same data: \`vanguard mcp\` (stdio; tools \`search_components\`, \`get_component_details\`, \`get_component_examples\`, \`get_related_components\`, \`search_hooks\`, \`get_hook_details\`, \`search_helpers\`, \`get_helper_details\`). Details and examples answer briefly by default; their \`full\`, \`limit\` and \`story\` arguments give more.`,
+          `- MCP server with the same data: \`vanguard mcp\` (stdio; tools \`search_components\`, \`get_component_details\`, \`get_component_examples\`, \`get_related_components\`, \`search_hooks\`, \`get_hook_details\`, \`search_helpers\`, \`get_helper_details\`). Details and examples answer briefly by default: examples are stand-alone snippets compiled against the installed declarations. \`get_component_examples\` takes \`storyName\` (a story name or id), \`limit\` and \`full\` (complete story sources); details take \`full\`.`,
           '- `vanguard link-skills` (run in the host root) copies this skill into `.claude/skills/vanguard/` (and `.agents/skills/vanguard/` when `.agents/` exists) and prints the lines for the agent rules file of the host (AGENTS.md or CLAUDE.md).',
           ...(facts.hostTheme ? [`- \`node_modules/${PKG}/${facts.hostTheme.file}\`: the host theme template (see Theming).`] : []),
           '',

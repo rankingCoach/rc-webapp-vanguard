@@ -3,16 +3,20 @@
  * on every library build and served by `vanguard mcp` (scripts/vanguard-mcp.mjs) from the installed package, so the
  * server always answers for the installed version.
  *
- * Per root export: metadata (src/exports-meta), tier and import lines (scripts/agent-surface.mjs), props and the types
- * they reference (the TS compiler path of scripts/generate-exports-props.js), the declaration file and, for hooks and
- * helpers, the signature as declared in dist/types, and the story sources of a component's own folder. A field whose
- * source does not exist is left out. Deterministic: sorted, no timestamps, no absolute paths.
+ * Per root export: metadata (src/exports-meta), tier and import lines (scripts/agent-surface.mjs), props as a strict
+ * consumer sees them in the shipped declarations (scripts/agent-typecheck.mjs: every required prop wherever declared,
+ * per-variant props of a union, types under strictNullChecks), the declaration file and, for hooks and helpers, the
+ * signature as declared in dist/types, enum members, the members of a service object, and the stories of a
+ * component's own folder with the stand-alone example of each story that compiles (scripts/agent-examples.mjs). A
+ * story with neither source nor example is not listed. A field whose source does not exist is left out.
+ * Deterministic: sorted, no timestamps, no absolute paths.
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { exportFacts, ROOT } from './agent-surface.mjs';
+import { exportFacts } from './agent-surface.mjs';
+import { propsDigest } from './agent-typecheck.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -23,7 +27,6 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 const INTERNAL_HOST_RE = /\b[a-z0-9.-]*rankingcoach\.(?:com|de|net|io|local)\b/i;
 const ABS_PATH_RE = /(?:\/Users\/|\/home\/|[A-Z]:\\)/;
 const SRC_RE = /\bsrc\//;
-const MAX_STORY_CODE = 6000;
 
 /** Clean for shipping: no absolute import() prefixes, no local paths. */
 const cleanType = (t) => (t || '').replace(/import\("[^"]*"\)\./g, '').replace(/\s+/g, ' ').trim();
@@ -44,20 +47,34 @@ const dependentTypesOf = (record) => {
   return Object.keys(out).length ? out : undefined;
 };
 
-const propsOf = (record) => {
-  const fields = Object.entries(record.expandedProps ?? {})
-    .filter(([, v]) => (v.source || '').startsWith('src/'))
-    .sort(([a], [b]) => a.localeCompare(b, 'en'))
-    .map(([name, v]) => ({
-      name,
-      type: cleanType(v.type),
-      required: !v.optional,
-      optional: Boolean(v.optional),
-      ...(v.description ? { description: v.description.replace(/\s+/g, ' ').trim() } : {}),
-      ...(/@deprecated/.test(v.description ?? '') ? { deprecated: true } : {}),
-    }));
+/**
+ * Props of a component from its strict facts (agent-typecheck exportTypes().of): the listed ones in full, the rest
+ * (optional, declared in node_modules) as counts per declaring file. `raw`: the props interface as written in source.
+ */
+const propsOf = (record, pf) => {
+  const { listed, summarised } = propsDigest(pf);
+  const fields = listed.map((p) => ({
+    name: p.name,
+    type: p.type,
+    required: p.required,
+    optional: !p.required,
+    ...(p.description ? { description: p.description } : {}),
+    ...(p.deprecated ? { deprecated: true } : {}),
+    ...(p.only ? { only: p.only } : {}),
+    ...(p.requiredIn ? { requiredIn: p.requiredIn } : {}),
+    ...(p.untyped ? { untyped: p.untyped } : {}),
+    declaredIn: p.declaredIn,
+  }));
   const raw = cleanType(record.props);
-  return { fields, ...(raw && shippable(raw) ? { raw } : {}), ...(dependentTypesOf(record) ? { dependentTypes: dependentTypesOf(record) } : {}) };
+  return {
+    ...(pf?.propsType ? { propsType: pf.propsType } : {}),
+    ...(pf?.variants ? { variants: pf.variants } : {}),
+    fields,
+    ...(summarised.length ? { inherited: summarised.map(({ file, kind, count }) => ({ file, kind, count })) } : {}),
+    ...(raw && shippable(raw) ? { raw } : {}),
+    ...(pf?.types?.length ? { types: pf.types } : {}),
+    ...(dependentTypesOf(record) ? { dependentTypes: dependentTypesOf(record) } : {}),
+  };
 };
 
 /**
@@ -112,49 +129,13 @@ export const declarationOf = (name, startFile, distDir) => {
   return { file: `dist/${path.relative(distDir, abs).split(path.sep).join('/')}`, ...rest };
 };
 
-/** Story sources of a component's own folder: stories/*.story.tsx, then its _*.stories.tsx files. */
-export const storiesOf = (name, componentFile) => {
-  const dir = path.dirname(componentFile);
-  if (path.basename(dir) !== name) return [];
-  const ts = require('typescript5');
-  const storyDir = path.join(dir, 'stories');
-  const files = [
-    ...(fs.existsSync(storyDir) ? fs.readdirSync(storyDir).filter((f) => f.endsWith('.story.tsx')).sort().map((f) => path.join(storyDir, f)) : []),
-    ...fs.readdirSync(dir).filter((f) => /^_.*\.stories\.tsx$/.test(f)).sort().map((f) => path.join(dir, f)),
-  ];
-  const out = [];
-  const seen = new Set();
-  for (const file of files) {
-    const text = fs.readFileSync(file, 'utf8');
-    const sf = ts.createSourceFile(path.basename(file), text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-    for (const st of sf.statements) {
-      if (!ts.isVariableStatement(st) || !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) continue;
-      for (const d of st.declarationList.declarations) {
-        if (!ts.isIdentifier(d.name) || !d.initializer) continue;
-        const exportName = d.name.text;
-        if (seen.has(exportName)) continue;
-        let init = d.initializer;
-        while (ts.isAsExpression(init) || ts.isSatisfiesExpression?.(init) || ts.isParenthesizedExpression(init)) init = init.expression;
-        if (!ts.isObjectLiteralExpression(init)) continue;
-        seen.add(exportName);
-        const nameProp = init.properties.find((p) => ts.isPropertyAssignment(p) && p.name?.getText(sf) === 'name' && ts.isStringLiteral(p.initializer));
-        const code = st.getText(sf);
-        out.push({
-          name: nameProp ? nameProp.initializer.text : exportName,
-          id: exportName,
-          ...(code.length <= MAX_STORY_CODE && shippable(code) ? { code } : {}),
-        });
-      }
-    }
-  }
-  return out;
-};
-
 /**
  * The MCP data. `records`: generate-exports-props records of the documented root exports (with `statics`); `kindOf`:
- * the generator's kind function; `loadMeta(name)`: exports-meta of a name; `facts`: packageFacts.
+ * the generator's kind function; `loadMeta(name)`: exports-meta of a name; `facts`: packageFacts; `typeFacts`: Map
+ * name → strict facts (agent-typecheck); `examples`: Map name → { stories, minimal } (stories with `code` and/or a
+ * compiled `example`; `minimal`: a compiled example from the required props, when no story gave one).
  */
-export const buildMcpData = ({ records, kindOf, loadMeta, facts, root = ROOT }) => {
+export const buildMcpData = ({ records, kindOf, loadMeta, facts, typeFacts = new Map(), examples = new Map() }) => {
   const byId = new Map(records.map((r) => [normalizeId(r.name), r.name]));
   const components = [];
   const hooks = [];
@@ -183,16 +164,19 @@ export const buildMcpData = ({ records, kindOf, loadMeta, facts, root = ROOT }) 
       import: ef.import,
       source: decl?.file ? { path: decl.file } : ef.declaration ? { path: ef.declaration } : {},
     };
+    const tf = typeFacts.get(r.name) ?? null;
     if (kind === 'component' || kind === 'parts') {
-      const stories = storiesOf(r.name, path.join(root, r.from));
+      const ex = examples.get(r.name) ?? { stories: [] };
+      const stories = ex.stories.filter((x) => x.code || x.example).map(({ name, id, code, example }) => ({ name, id, ...(code ? { code } : {}), ...(example ? { example } : {}) }));
       components.push({
         id: `component:${normalizeId(r.name)}`,
         kind: 'component',
         ...common,
         ...(kind === 'parts' ? { parts: r.statics } : r.statics ? { parts: r.statics } : {}),
         category: r.from.includes('/common/') ? 'common' : 'core',
-        props: propsOf(r),
+        props: kind === 'parts' && tf?.kind !== 'component' ? { fields: [] } : propsOf(r, tf),
         stories,
+        ...(ex.minimal ? { minimalExample: ex.minimal } : {}),
         storyCount: stories.length,
         hasStorybook: stories.length > 0,
         recommendations,
@@ -206,6 +190,10 @@ export const buildMcpData = ({ records, kindOf, loadMeta, facts, root = ROOT }) 
         ...(decl
           ? { signature: { name: r.name, ...(decl.parameters ? { parameters: decl.parameters } : {}), ...(decl.returnType ? { returnType: decl.returnType } : {}), raw: decl.text } }
           : {}),
+        ...(tf?.kind === 'function' ? { signatures: tf.signatures, ...(tf.options ? { options: propsOf({}, tf.options) } : {}) } : {}),
+        ...(tf?.kind === 'enum' ? { members: tf.members } : {}),
+        ...(tf?.kind === 'value' && tf.members ? { api: tf.members } : {}),
+        ...(tf?.types?.length ? { types: tf.types } : {}),
         ...(dependentTypesOf(r) ? { dependentTypes: dependentTypesOf(r) } : {}),
         recommendations,
         page: `docs/components/${r.name}.md`,

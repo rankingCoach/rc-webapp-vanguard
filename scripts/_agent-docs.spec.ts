@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -30,7 +30,7 @@ beforeAll(() => {
   skillDir = mkdtempSync(join(tmpdir(), 'vg-agent-skill-'));
   sources = generate(fresh, { skillFile: join(skillDir, 'SKILL.md') }).sources;
   generate(second);
-}, 120_000);
+}, 300_000);
 
 afterAll(() => {
   rmSync(fresh, { recursive: true, force: true });
@@ -100,7 +100,7 @@ describe('agent docs (docs/)', () => {
       expect(text, f).not.toMatch(/\b[a-z0-9.-]*rankingcoach\.(?:com|de|net|io|local)\b/i);
       for (const block of text.matchAll(/```tsx\n([\s\S]*?)```/g)) {
         expect(block[1].split('\n').length, `${f} example`).toBeLessThanOrEqual(41);
-        expect(block[1], `${f} example`).not.toMatch(/from\s+['"]\.|storybook|play:|expect\(/);
+        expect(block[1], `${f} example`).not.toMatch(/from\s+['"]\.|storybook|\bplay:|expect\(/);
       }
       expect(text, f).not.toMatch(/\bsrc\//);
     }
@@ -111,6 +111,45 @@ describe('agent docs (docs/)', () => {
       .filter((f) => /\.(tsx?|jsx?|s?css)$/.test(f))
       .filter((f) => /from\s+['"][^'"]*\/(docs|skills)\//.test(readFileSync(join(root, 'src', f), 'utf8')));
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('agent docs: what the code does (review R-F4 findings 7, 9, 14; Dineful pilot)', () => {
+  const page = (name: string) => readFileSync(join(fresh, 'components', `${name}.md`), 'utf8');
+
+  it('no page describes an MUI route the code no longer has (finding 9)', () => {
+    for (const f of listFiles(join(fresh, 'components'))) expect(readFileSync(join(fresh, 'components', f), 'utf8'), f).not.toMatch(/route \(pending rebuild\)/);
+    expect(page('ProgressBar')).not.toMatch(/LinearProgress/);
+    const mcp = JSON.parse(readFileSync(join(fresh, 'mcp', 'vanguard-mcp.json'), 'utf8'));
+    expect(JSON.stringify(mcp.components.find((c: { name: string }) => c.name === 'ProgressBar').recommendations)).not.toMatch(/LinearProgress/);
+    expect(page('Snackbar')).toMatch(/ignored, with a warning in development/);
+  });
+
+  it('llms.txt does not claim the root has every export, and lists the common-only exports (finding 7)', () => {
+    const llms = readFileSync(join(fresh, 'llms.txt'), 'utf8');
+    expect(llms).not.toMatch(/Every public export is a named export of the root/);
+    expect(llms.split('### Only under common subpaths')[1]).toMatch(/`@rankingcoach\/vanguard\/common\/Address`: [^\n]*`Address`/);
+  });
+
+  it('AGENTS.md names only .github paths that exist (finding 14)', () => {
+    const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+    const paths = [...agents.matchAll(/`(\.github\/[^`]+)`/g)].map((m) => m[1]);
+    expect(paths).toContain('.github/workflows/publish.yml');
+    for (const p of paths) expect(existsSync(join(root, p)), p).toBe(true);
+  });
+
+  it('enum pages list their members; a service page its API; props pages the types they name (Dineful pilot)', () => {
+    expect(page('ButtonTypes')).toMatch(/^\| `muted` \| `"muted"` \|$/m);
+    expect(page('IconNames').split('## Members')[1]).toMatch(/hamburgerMenu = "hamburger-menu"/);
+    expect(page('snackbarService').split('## API')[1]).toMatch(/^\| `openErrorSnackbar` \| `\(message: SnackBarMessage, onClose\?: \(\) => void\): void` \|/m);
+    expect(page('Tabs').split('## Types used here')[1]).toMatch(/`TabProps`/);
+    expect(page('StatusBadge')).toMatch(/Typed `any` in the declarations: `StatusBadgeStatus` includes `StatusBadgeReviewStatus`/);
+  });
+
+  it('a parts-only page says what it is before the facts (Tooltip: Popover is the ready-made one)', () => {
+    const md = page('Tooltip');
+    expect(md.indexOf('Popover')).toBeGreaterThan(-1);
+    expect(md.indexOf('Popover')).toBeLessThan(md.indexOf('- Kind:'));
   });
 });
 
