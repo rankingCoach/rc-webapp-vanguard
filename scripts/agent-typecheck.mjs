@@ -41,11 +41,11 @@ const fileName = (id, i) => `${String(i).padStart(4, '0')}-${String(id).replace(
  * A strict program over the shipped declarations plus `snippets` (Map or entries of id → TSX source). Throws when the
  * build has no declarations. Returns { ts, program, checker, files: Map id → absolute file name, diagnosticsOf(id) }.
  */
-export const consumerProgram = ({ root = ROOT, snippets = [], extraFiles = [], oldProgram } = {}) => {
+export const consumerProgram = ({ root = ROOT, snippets = [], extraFiles = [], oldProgram, overrides = {}, hide = null } = {}) => {
   const ts = require('typescript5');
   const entry = path.join(root, 'dist', 'types', 'index.d.ts');
   if (!fs.existsSync(entry)) throw new Error(`[agent-typecheck] ${path.relative(root, entry)} is missing: build the library first (pnpm run build-lib).`);
-  const options = consumerOptions(ts);
+  const options = { ...consumerOptions(ts), ...overrides };
   const dir = path.join(root, EXAMPLE_DIR);
   const files = new Map();
   const texts = new Map();
@@ -60,7 +60,12 @@ export const consumerProgram = ({ root = ROOT, snippets = [], extraFiles = [], o
   const fileExists = host.fileExists.bind(host);
   const readFile = host.readFile.bind(host);
   host.getSourceFile = (f, lang, ...rest) => (texts.has(f) ? ts.createSourceFile(f, texts.get(f), lang, true, f.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS) : getSourceFile(f, lang, ...rest));
-  host.fileExists = (f) => texts.has(f) || fileExists(f);
+  host.fileExists = (f) => texts.has(f) || (!(hide && hide(f)) && fileExists(f));
+  // `hide`: paths a host would not have (libCheckFacts), invisible to module resolution.
+  if (hide && host.directoryExists) {
+    const directoryExists = host.directoryExists.bind(host);
+    host.directoryExists = (d) => !hide(d) && directoryExists(d);
+  }
   host.readFile = (f) => (texts.has(f) ? texts.get(f) : readFile(f));
   host.writeFile = () => {};
   const program = ts.createProgram([...texts.keys()], options, host, oldProgram);
@@ -255,7 +260,24 @@ export const exportTypes = (specs = null, { root = ROOT } = {}) => {
       };
     });
     // Types named by the props a reader is shown (declared by the package): their declarations.
-    const shownTypes = perMember.flatMap((m) => [...m].filter(([, e]) => e.declaredIn?.startsWith('dist/') || e.required).map(([, e]) => e.t));
+    // The declared type nodes too: `shape?: ButtonShape` and `checked?: LoadingBoolean | null` lose the alias in the
+    // checked type (an optional or `| null` union of literals), the node keeps it.
+    const declaredTypes = (sym) => {
+      const out = [];
+      const walk = (node) => {
+        if (!node) return;
+        if (ts.isUnionTypeNode(node) || ts.isIntersectionTypeNode(node)) return node.types.forEach(walk);
+        if (ts.isParenthesizedTypeNode(node)) return walk(node.type);
+        if (!ts.isTypeReferenceNode(node)) return;
+        // the alias itself: a union of literals is interned, so its type may carry another alias's name
+        let sym = checker.getSymbolAtLocation(node.typeName);
+        if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym);
+        if (sym) out.push({ aliasSymbol: sym, isUnion: () => false, isIntersection: () => false, getSymbol: () => undefined });
+      };
+      walk(sym.declarations?.[0]?.type);
+      return out;
+    };
+    const shownTypes = perMember.flatMap((m) => [...m].filter(([, e]) => e.declaredIn?.startsWith('dist/') || e.required).flatMap(([, e]) => [e.t, ...declaredTypes(e.sym)]));
     return { variants: variantLabels, props, types: typesNamedBy(shownTypes) };
   };
   const of = (spec, name) => {
@@ -392,4 +414,89 @@ export const propsDigest = (facts) => {
     .sort(([a], [b]) => a.localeCompare(b, 'en'))
     .map(([file, names]) => ({ file, kind: declarationKind(file), count: names.length, names }));
   return { listed, summarised };
+};
+
+const packageNameOf = (spec) => (spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0]);
+const packageOfFile = (file) => {
+  const m = file.match(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g);
+  return m ? m[m.length - 1].replace(/^node_modules\//, '').replace(/\/$/, '') : null;
+};
+const readPkg = (dir) => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * What the shipped declarations need that the package does not declare (A1e addendum): for each public specifier,
+ * the packages its reachable declarations import (`import`, `export … from`, `import('…')`, `/// <reference types>`)
+ * or whose global namespace they name (`google.maps.LatLng` → @types/google.maps), that are neither the package's
+ * dependencies or peer dependencies nor installed with one of them (`csstype` comes with `@types/react`). Then, as a
+ * host without those packages, the declaration errors `skipLibCheck: false` reports: the packages are hidden from the
+ * program and the diagnostics of the package's own declaration files counted.
+ *
+ *   libCheckFacts({ root, specifiers }) → { [specifier]: { needs: [{ package, via, names, globals }], errors,
+ *     installedErrors } }   (`installedErrors`: the same count with every package of this checkout installed)
+ */
+export const libCheckFacts = ({ root = ROOT, specifiers = [PKG] } = {}) => {
+  const ts = require('typescript5');
+  const pkg = readPkg(root) ?? {};
+  const declared = new Set([pkg.name, ...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.peerDependencies ?? {})]);
+  // Installed with a declared package (its own dependencies, and those of its @types package).
+  const comesWith = new Set();
+  for (const d of declared) {
+    for (const dir of [path.join(root, 'node_modules', d), path.join(root, 'node_modules', '@types', d.replace(/^@/, '').replace('/', '__'))]) {
+      const p = readPkg(dir);
+      for (const k of Object.keys({ ...(p?.dependencies ?? {}), ...(p?.peerDependencies ?? {}) })) comesWith.add(k);
+    }
+    comesWith.add(`@types/${d.replace(/^@/, '').replace('/', '__')}`);
+  }
+  const allowed = (name) => declared.has(name) || comesWith.has(name) || name.startsWith('node:');
+  const distRoot = `${path.join(root, 'dist')}${path.sep}`;
+  const out = {};
+  for (const spec of specifiers) {
+    const snippet = [['x', `import * as m from '${spec}';\nexport { m };\n`]];
+    const { program, checker } = consumerProgram({ root, snippets: snippet, overrides: { skipLibCheck: false } });
+    let installedErrors = 0;
+    for (const sf of program.getSourceFiles()) if (sf.fileName.startsWith(distRoot)) installedErrors += program.getSemanticDiagnostics(sf).length;
+    const needs = new Map();
+    const add = (name, via, what) => {
+      if (allowed(name)) return;
+      if (!needs.has(name)) needs.set(name, { package: name, via, names: new Set(), globals: new Set() });
+      if (what) needs.get(name).names.add(what);
+      if (what && via === 'namespace') needs.get(name).globals.add(what);
+    };
+    for (const sf of program.getSourceFiles()) {
+      if (!sf.fileName.startsWith(distRoot)) continue;
+      const walk = (node) => {
+        let s = null;
+        if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) s = node.moduleSpecifier.text;
+        else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) s = node.argument.literal.text;
+        if (s && !s.startsWith('.')) add(packageNameOf(s), 'import', s);
+        if (ts.isQualifiedName(node) && ts.isIdentifier(node.left)) {
+          const sym = checker.getSymbolAtLocation(node.left);
+          const file = sym?.declarations?.[0]?.getSourceFile().fileName ?? '';
+          const owner = file.includes('node_modules') && !sym.declarations.some((d) => ts.isImportSpecifier(d) || ts.isNamespaceImport(d) || ts.isImportClause(d)) ? packageOfFile(file) : null;
+          if (owner) add(owner, 'namespace', node.left.text);
+        }
+        ts.forEachChild(node, walk);
+      };
+      walk(sf);
+      for (const r of sf.typeReferenceDirectives) add(`@types/${r.fileName}`, 'import', r.fileName);
+    }
+    // The same program in a host without them.
+    const hidden = [...needs.keys()];
+    const hide = (f) => hidden.some((n) => f.includes(`${path.sep}node_modules${path.sep}${n}${path.sep}`) || f.endsWith(`${path.sep}node_modules${path.sep}${n}`));
+    const bare = consumerProgram({ root, snippets: snippet, overrides: { skipLibCheck: false }, hide });
+    let errors = 0;
+    for (const sf of bare.program.getSourceFiles()) if (sf.fileName.startsWith(distRoot)) errors += bare.program.getSemanticDiagnostics(sf).length;
+    out[spec] = {
+      needs: [...needs.values()].map((n) => ({ ...n, names: [...n.names].sort(), globals: [...n.globals].sort() })).sort((a, b) => a.package.localeCompare(b.package, 'en')),
+      errors,
+      installedErrors,
+    };
+  }
+  return out;
 };

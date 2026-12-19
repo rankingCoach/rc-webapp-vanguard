@@ -7,6 +7,7 @@
  *   docs/mcp/vanguard-mcp.json        the data `vanguard mcp` serves (scripts/agent-mcp-data.mjs, scripts/vanguard-mcp.mjs)
  *   docs/theme/host-theme.template.css  what a host copies to theme Vanguard (scripts/agent-theme.mjs)
  *   docs/theme/host-collisions.md     class names and root variables a host may share with Vanguard (scripts/agent-collisions.mjs)
+ *   docs/theme/knobs.md               the component knobs (--vgk-*) with the default look's values (scripts/agent-knobs.mjs)
  *   docs/agent-surface.inputs.json    what all of it was generated from (scripts/agent-inputs.mjs)
  *   skills/vanguard/SKILL.md          the agent skill (scripts/agent-skill.mjs)
  * All of it is build output: gitignored, never committed, shipped through package.json `files`. A tracked copy would
@@ -42,7 +43,9 @@ import { COLLISION_SENTENCES, collisionLists, COLLISIONS_FILE } from './agent-co
 import { minimalExample, storySnippets } from './agent-examples.mjs';
 import { inputsRecord, INPUTS_FILE, staleBuildProblem } from './agent-inputs.mjs';
 import { buildHostTheme, HOST_THEME_FILE } from './agent-theme.mjs';
-import { checkSnippets, exportTypes, PKG as PACKAGE_NAME, propsDigest, publicIndex } from './agent-typecheck.mjs';
+import { channelTokens, moduleFacts, serverRenderFacts, validationMessageKeys } from './agent-host-facts.mjs';
+import { knobFacts, knobRows, knobsDoc, KNOBS_FILE, literalRadiusKnobs } from './agent-knobs.mjs';
+import { libCheckFacts, checkSnippets, exportTypes, PKG as PACKAGE_NAME, propsDigest, publicIndex } from './agent-typecheck.mjs';
 import { pickStories } from './vanguard-mcp.mjs';
 
 const require = createRequire(import.meta.url);
@@ -421,7 +424,7 @@ const factLines = (name, facts) => {
   ];
 };
 
-export const buildPages = (records, wordpress, facts = null, { typeFacts = new Map(), mcpByName = new Map(), storyTotals = new Map() } = {}) => {
+export const buildPages = (records, wordpress, facts = null, { typeFacts = new Map(), mcpByName = new Map(), storyTotals = new Map(), knobsByPage = null } = {}) => {
   const pages = new Map();
   const exported = new Set(records.map((r) => r.name));
   for (const r of records) {
@@ -437,6 +440,15 @@ export const buildPages = (records, wordpress, facts = null, { typeFacts = new M
     lines.push(`- Kind: ${tf?.kind === 'enum' ? 'enum' : kind}`, ...factLines(r.name, facts));
     const wpParts = parts && wordpress.has(r.name) && !wordpressStatics(r.name) ? ' (without the parts)' : '';
     lines.push(`- WordPress bundle: ${wordpress.has(r.name) ? `yes${wpParts}` : 'no'}`);
+    // Measured with renderToString (scripts/_agent-dark-wrapper.spec.ts): Tabs keeps its own index until `value` is set.
+    if (r.name === 'Tabs')
+      lines.push('- Uncontrolled start: without `value`, Tabs selects index 0, which matches a tab only when the tabs have no `value`; with string `value`s no tab is selected. Pass `value` (and `onValueChange`) with string values.');
+    // Measured in Chromium (scripts/_agent-forms.spec.ts); the declaration comments below still say otherwise (src/).
+    if (r.name === 'Form' || r.name === 'useFormStore')
+      lines.push('- Pending: `useFormStatus().pending` inside `<Form action={form.formAction}>` stays `false` while the action runs (measured), although the comments below say to read it there. Set a `useOptimistic` flag inside the action instead (the skill, "Forms").');
+    const serverOnly = facts?.ssr?.serverOnly?.find((x) => x.name === r.name);
+    if (serverOnly)
+      lines.push(`- Server rendering: does not render on a server (\`${serverOnly.error}\`); in Next.js load it with \`next/dynamic\` and \`{ ssr: false }\` from a \`'use client'\` file, or mount it after hydration.`);
     if (meta?.keywords?.length) lines.push(`- Keywords: ${meta.keywords.join(', ')}`);
     lines.push('');
     if (kind === 'component' || kind === 'parts') {
@@ -452,6 +464,9 @@ export const buildPages = (records, wordpress, facts = null, { typeFacts = new M
       if (parts) lines.push(...partsSection(r.name, kind === 'parts' ? { ...parts, after: [] } : parts));
       if (kind === 'component' && tf?.kind === 'component') lines.push(...propsSection(tf), '');
       lines.push(...typesSection(tf?.types));
+      const knobs = knobsByPage?.get(r.name);
+      if (knobs) lines.push('## Knobs', '', `${knobs.length} custom properties, default look (all knobs: \`${KNOBS_FILE}\`):`, '', ...knobRows(knobs), '');
+      else if (facts?.knobs) lines.push('## Knobs', '', `None of its own in the registry; the knobs of the components it renders are in \`${KNOBS_FILE}\`.`, '');
     } else if (tf?.kind === 'function') {
       lines.push(...signatureSection(tf), ...typesSection(tf.types));
     } else if (tf?.kind === 'enum') {
@@ -496,6 +511,8 @@ const llmsHead = (facts) => {
     ...(flat ? [`- Stylesheet: \`import '${flat.specifier}';\` once per app.${layered ? ` Hosts with their own cascade layers (Tailwind 4): \`import '${layered.specifier}';\` instead (see the skill).` : ''}`] : []),
     ...(facts?.wordpress ? ['- WordPress hosts use the single bundle in `dist-wordpress/` (its export list is a curated subset; each component page says "WordPress bundle: yes/no"); import from the root there.'] : []),
     '- Do not import any other path (no deep `dist/…` paths, no source files).',
+    ...(facts?.moduleResolution?.importOnly?.length ? [`- ES modules only: ${facts.moduleResolution.importOnly.length} entries resolve under the \`import\` condition only (\`require.resolve\` of a subpath throws \`ERR_PACKAGE_PATH_NOT_EXPORTED\`; use \`import.meta.resolve\`).`] : []),
+    ...(facts?.knobs ? [`- Component knobs (\`--vgk-*\`, ${facts.knobs.count}): \`${facts.knobs.file.replace(/^docs\//, '')}\`, per component with the default look's values.`] : []),
     '',
   ];
   if (flat)
@@ -539,7 +556,7 @@ const LLMS_REST = `## DOM contract: data-slot is the contract, Mui* classes are 
 
 ## Forms
 
-- New forms: \`const form = useFormStore<Values>({ initialValues, inputs, action })\`, render \`<Form config={form.formConfig} action={form.formAction}>\` and bind inputs by name with \`field="email"\` (any depth, no prop drilling; \`index\` for array fields). The action receives typed values; read pending with React's \`useFormStatus()\` in a child of the form; \`form.result\` holds the action's result. No Redux store or Provider needed.
+- New forms: \`const form = useFormStore<Values>({ initialValues, inputs, action })\`, render \`<Form config={form.formConfig} action={form.formAction}>\` and bind inputs by name with \`field="email"\` (any depth, no prop drilling; \`index\` for array fields). The action receives typed values; for a pending state set a \`useOptimistic\` flag inside the action (\`useFormStatus().pending\` stays false there, measured; see the skill, "Forms"); \`form.result\` holds the action's result. Validation errors are translation keys (e.g. \`validation_required\`): map them in \`window.TranslationsData\` (the skill lists them). No Redux store or Provider needed.
 - Legacy (supported, do not use for new code): \`useFormConfig\` + a Redux slice, inputs receive \`formconfig={...}\`. Existing forms keep working unchanged.
 
 ## Components, hooks and helpers
@@ -593,7 +610,10 @@ export const buildLlms = (records, wordpress, special = [], noPage = [], facts =
       '',
       `Value exports the root does not have; import them from the subpath shown (\`import { X } from '<subpath>';\`). ${facts.commonOnly.length} names.`,
       '',
-      ...[...bySpec].map(([spec, list]) => `- \`${spec}\`: ${list.map((n) => `\`${n}\``).join(', ')}`),
+      ...[...bySpec].map(([spec, list]) => {
+        const serverOnly = (facts.ssr?.serverOnly ?? []).filter((x) => `${PKG}/${x.forwarder}` === spec).map((x) => (x.export === 'default' ? 'the default export' : `\`${x.export}\``));
+        return `- \`${spec}\`: ${list.map((n) => `\`${n}\``).join(', ')}${serverOnly.length ? ` (${serverOnly.join(', ')} does not render on a server: see the skill, "Next.js")` : ''}`;
+      }),
       '',
     );
   }
@@ -758,12 +778,22 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const mcp = buildMcpData({ records, kindOf, loadMeta: (n) => metaOf(byName.get(n), staleMui), facts, typeFacts, examples });
   const mcpByName = new Map(mcp.components.map((c) => [c.name, c]));
   const storyTotals = new Map([...examples].map(([n, e]) => [n, e.stories.length]));
-  const pages = buildPages(records, wordpress, facts, { typeFacts, mcpByName, storyTotals });
+  // Host facts from the build: what renders on a server (ssr-probe), the knobs, the channel tokens, module resolution.
+  const flatCss = facts.sheets.flat?.path && fs.existsSync(facts.sheets.flat.path) ? read(facts.sheets.flat.path) : null;
+  facts.ssr = serverRenderFacts(facts.distDir);
+  facts.moduleResolution = moduleFacts(JSON.parse(read(path.join(pkgRoot, 'package.json'))));
+  // What the declarations need beyond the package's dependencies: the root and the entries of the skill's setup.
+  facts.libCheck = libCheckFacts({ root: pkgRoot, specifiers: [PACKAGE_NAME, ...['Button', 'Switch', 'VanguardThemeProvider', 'defineVanguardConfig'].map((n) => facts.subpathOf(n)).filter(Boolean)] });
+  const knobs = knobFacts(ROOT, flatCss);
+  if (knobs) facts.knobs = { file: KNOBS_FILE, count: knobs.count, onSwitch: knobs.onSwitch ?? knobs.count };
+  if (knobs) facts.radiusKnobs = literalRadiusKnobs(knobs, flatCss ?? '');
+  if (flatCss && theme?.scheme?.attribute) facts.channels = channelTokens(flatCss, theme.scheme.attribute);
+  const knobsByPage = knobs ? new Map(knobs.components.filter((c) => records.some((r) => r.name === c.name)).map((c) => [c.name, c.knobs])) : null;
+  const pages = buildPages(records, wordpress, facts, { typeFacts, mcpByName, storyTotals, knobsByPage });
   for (const name of special) pages.set(name, SPECIAL_PAGES[name].page(wordpress.has(name), facts));
   const recorded = new Set(records.map((r) => r.name));
   const noPage = names.filter((n) => !recorded.has(n));
   if (noPage.length) console.warn(`[generate-agent-docs] exported without a page: ${noPage.join(', ')}`);
-  const flatCss = facts.sheets.flat?.path && fs.existsSync(facts.sheets.flat.path) ? read(facts.sheets.flat.path) : null;
   const layeredCss = facts.sheets.layered?.path && fs.existsSync(facts.sheets.layered.path) ? read(facts.sheets.layered.path) : null;
   const collisions = flatCss ? collisionLists({ css: flatCss, layeredCss, facts }) : null;
   if (collisions) facts.collisions = { file: COLLISIONS_FILE, counts: collisions.counts, sentences: COLLISION_SENTENCES };
@@ -784,6 +814,7 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
       exported,
       cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0,
       server: serverFacts(records, facts) && { ...serverFacts(records, facts), functions: clientFunctions(index, decl, facts) },
+      messageKeys: validationMessageKeys(pkgRoot),
     });
     // The skill's own examples are hand-written: they must compile, or the build fails.
     const blocks = new Map(tsxBlocks(skill).map((b, i) => [`skill/${i}`, b]));
@@ -801,6 +832,10 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   if (hostTheme || collisions) fs.mkdirSync(themeDir, { recursive: true });
   if (hostTheme) fs.writeFileSync(path.join(themeDir, path.basename(HOST_THEME_FILE)), hostTheme);
   if (collisions) fs.writeFileSync(path.join(themeDir, path.basename(COLLISIONS_FILE)), collisions.text);
+  if (knobs) {
+    fs.mkdirSync(themeDir, { recursive: true });
+    fs.writeFileSync(path.join(themeDir, path.basename(KNOBS_FILE)), knobsDoc(knobs, { marker: `${GENERATED_MARKER} from ${PKG}${facts.version ? ` ${facts.version}` : ''}`, pages: new Set(pages.keys()) }));
+  }
   if (skillFile) {
     fs.mkdirSync(path.dirname(skillFile), { recursive: true });
     fs.writeFileSync(skillFile, skill);
@@ -813,6 +848,8 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
     mcp: { components: mcp.components.length, hooks: mcp.hooks.length, helpers: mcp.helpers.length },
     themeTemplate: hostTheme !== null,
     collisions: collisions?.counts ?? null,
+    knobs: knobs ? { count: knobs.count, groups: knobs.components.length, onPages: knobsByPage?.size ?? 0 } : null,
+    ssr: facts.ssr,
     examples: report,
     staleMui,
     skill,

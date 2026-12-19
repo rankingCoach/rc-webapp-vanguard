@@ -29,7 +29,9 @@ export const INPUTS_FORMAT = 1;
 export const GENERATOR_MODULES = [
   'scripts/agent-collisions.mjs',
   'scripts/agent-examples.mjs',
+  'scripts/agent-host-facts.mjs',
   'scripts/agent-inputs.mjs',
+  'scripts/agent-knobs.mjs',
   'scripts/agent-mcp-data.mjs',
   'scripts/agent-skill.mjs',
   'scripts/agent-surface.mjs',
@@ -38,6 +40,9 @@ export const GENERATOR_MODULES = [
   'scripts/generate-agent-docs.mjs',
   'scripts/generate-exports-props.js',
   'scripts/layer-css.mjs',
+  // the server-render facts of the skill and the pages (agent-host-facts.mjs runs the probe)
+  'scripts/ssr-probe.mjs',
+  'scripts/build-subpaths.mjs',
   'scripts/vanguard-mcp.mjs',
 ];
 

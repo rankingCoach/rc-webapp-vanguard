@@ -375,7 +375,9 @@ export const buildHostTheme = ({ css, theme, facts }) => {
       : []),
     '',
     ...cobrandLines(theme.cobrand ?? []),
-    `Component knobs (--vgk-*) go into the same block; their names are VANGUARD_TOKEN_KNOBS of ${facts.configEntry ?? facts.name}.`,
+    facts.knobs
+      ? `Component knobs (--vgk-*) go into the same block; ${facts.knobs.file} (beside this file) lists all ${facts.knobs.count} per component with the default look's values.`
+      : `Component knobs (--vgk-*) go into the same block; their names are VANGUARD_TOKEN_KNOBS of ${facts.configEntry ?? facts.name}.`,
     'No !important: the layer order decides.',
     ...(facts.collisions
       ? [
@@ -407,6 +409,13 @@ export const buildHostTheme = ({ css, theme, facts }) => {
     vars.sort((a, b) => total(usage.paints[b]) - total(usage.paints[a]) || a.localeCompare(b, 'en'));
     body.push('', `    /* ${title}${key === 'other' && usage.otherProps.length ? ` (${usage.otherProps.join(', ')})` : ''} */`);
     for (const v of vars) body.push(`    ${v}: ${light.decls.get(v).value};${note(v)}`);
+    // Controls that do not follow these tokens: their radius knob holds a literal (agent-knobs.mjs literalRadiusKnobs).
+    if (key === 'radius' && facts.radiusKnobs?.length) {
+      body.push(`    /* Not following the tokens above: ${facts.radiusKnobs.length} radius knobs hold a literal in the default look. Set the knob here:`);
+      for (const k of facts.radiusKnobs)
+        body.push(`     *   ${k.var}: ${k.value} (${k.component}${k.cobrandFirst ? `; reads ${k.cobrandVar} first, so that variable, which other controls read too, also changes it` : ''})`);
+      body.push('     */');
+    }
   }
 
   const extra = [];

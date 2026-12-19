@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { channelTokens } from './agent-host-facts.mjs';
+import { exportTypes, libCheckFacts, publicIndex } from './agent-typecheck.mjs';
 import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSource } from './generate-agent-docs.mjs';
+import { ssrProbe } from './ssr-probe.mjs';
 
 /**
  * docs/ is build output of scripts/generate-agent-docs.mjs (gitignored, shipped in the tarball). This spec generates it
@@ -251,10 +254,99 @@ describe('skills/vanguard/SKILL.md', () => {
     const named = new Set(
       [...skill().matchAll(/`(?:<)?([A-Z][A-Za-z0-9]+|use[A-Z][A-Za-z0-9]+|snackbarService)\b/g)].map((m) => m[1]),
     );
-    const notExports = new Set(['Values', 'Name', 'Mui']);
+    // Names of the common subpaths count too (the skill names common-only entries, e.g. the server-only ones): the
+    // names the strict program finds under a `common/` specifier, and a default export by its subpath's name.
+    for (const [name, where] of publicIndex(exportTypes(null, { root })))
+      for (const w of where as { specifier: string }[])
+        if (w.specifier.includes('/common/')) exported.add(name === 'default' ? w.specifier.split('/').pop() ?? name : name);
+    // React's own hooks the Forms section names (useFormStatus: the measured non-pattern; useOptimistic: the pattern)
+    const notExports = new Set(['Values', 'Name', 'Mui', 'useFormStatus', 'useOptimistic']);
     for (const n of named) if (!notExports.has(n)) expect(exported.has(n), n).toBe(true);
     for (const m of skill().matchAll(/docs\/components\/([A-Za-z0-9]+)\.md/g)) {
       expect(listFiles(join(fresh, 'components')), m[1]).toContain(`${m[1]}.md`);
     }
+  });
+});
+
+describe('server rendering, knobs, dark mode, modules (A1e)', () => {
+  const skill = () => readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+  const page = (name: string) => readFileSync(join(fresh, 'components', `${name}.md`), 'utf8');
+
+  it('the skill names exactly the entries the probe finds rendering in a DOM but not on a server', async () => {
+    const probe = await ssrProbe({ distDir: join(root, 'dist') });
+    const expected: string[] = [];
+    for (const [forwarder, entry] of Object.entries(probe.forwarders as Record<string, { exports: Record<string, { kind: string; render?: string; dom?: string }> }>))
+      for (const [name, fact] of Object.entries(entry.exports)) if (fact.kind === 'component' && fact.render && fact.render !== 'yes' && fact.dom === 'yes') expected.push(`${forwarder}#${name}`);
+    const line = skill().split('\n').find((l) => l.startsWith('Server pass:')) ?? '';
+    const named = [...line.matchAll(/`(\w+)` \(`@rankingcoach\/vanguard\/([^`]+)`(, default export)?\)/g)].map((m) => `${m[2]}#${m[3] ? 'default' : m[1]}`);
+    expect(named.sort()).toEqual(expected.sort());
+    expect(line).toMatch(/next\/dynamic/);
+    expect(line).toMatch(/ssr: false/);
+  }, 120_000);
+
+  it('ships the knobs list, links it from the skill, llms.txt and the template, and lists a component\'s own knobs on its page', () => {
+    const registry = JSON.parse(readFileSync(join(root, 'src', 'vanguard-config', 'knobs.registry.json'), 'utf8'));
+    const vgk = registry.knobs.filter((k: { var?: unknown }) => typeof k.var === 'string' && (k.var as string).startsWith('--vgk-'));
+    const knobs = readFileSync(join(fresh, 'theme', 'knobs.md'), 'utf8');
+    expect(knobs).toContain(`${vgk.length} custom properties`);
+    for (const k of vgk) expect(knobs, k.var).toContain(`| \`${k.var}\` |`);
+    expect(skill()).toContain('docs/theme/knobs.md');
+    expect(readFileSync(join(fresh, 'llms.txt'), 'utf8')).toContain('theme/knobs.md');
+    expect(readFileSync(join(fresh, 'theme', 'host-theme.template.css'), 'utf8')).toContain('docs/theme/knobs.md');
+    expect(page('Button')).toMatch(/\| `--vgk-button-small-height` \| `2rem` \|/);
+  });
+
+  it('says where the dark selector must sit, and counts the channel tokens from the sheet', () => {
+    const channels = channelTokens(readFileSync(join(root, 'dist', 'vanguard.css'), 'utf8'), 'data-color-scheme');
+    expect(skill()).toContain(`The ${channels.length} channel tokens (${channels.map((n) => `\`${n}\``).join(', ')})`);
+    expect(skill()).toMatch(/With the dark class on `<html>` the mapping follows/);
+    expect(skill()).toMatch(/put `color-scheme: dark` on the pane/);
+  });
+
+  it('says the entries are ES modules for import only, and where the look attribute goes for the first paint', () => {
+    expect(skill()).toMatch(/throws `ERR_PACKAGE_PATH_NOT_EXPORTED`. A tool that resolves with CommonJS must use `import.meta.resolve`/);
+    expect(skill()).toMatch(/failing on Node 20\.18\.0 .* working on 22\.14\.0/);
+    expect(skill()).toMatch(/after hydration: its server HTML does not carry it/);
+    expect(skill()).toContain('`<body data-design-language="default">`');
+  });
+
+  it('names exactly the packages the root declarations need beyond the dependencies, and the subpaths that stay clean', () => {
+    const PKG = '@rankingcoach/vanguard';
+    const facts = libCheckFacts({ root, specifiers: [PKG, `${PKG}/Button`] });
+    const line = skill().split('\n').find((l) => l.startsWith('Type-checking library declarations')) ?? '';
+    // the packages: the code spans before "A host without them", the parenthesised global names left out
+    const listed = line.split(' A host without them')[0].split('does not depend on: ')[1].replace(/ \(the global [^)]*\)/g, '');
+    const named = [...listed.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+    expect(named.sort()).toEqual(facts[PKG].needs.map((n: { package: string }) => n.package).sort());
+    expect(line).toContain(`gets ${facts[PKG].errors} errors`);
+    expect(facts[`${PKG}/Button`].needs).toEqual([]);
+    expect(line).toContain(`\`${PKG}/Button\``);
+  }, 120_000);
+
+  it('acceptance repairs (A1f): pending, validation keys, radius knobs, Tabs start', () => {
+    const md = skill();
+    expect(md).not.toMatch(/const \{ pending \} = useFormStatus\(\)/);
+    expect(md).toContain('useOptimistic(false)');
+    for (const f of ['Form', 'useFormStore']) expect(page(f), f).toMatch(/- Pending: `useFormStatus\(\)\.pending` .* stays `false`/);
+    expect(readFileSync(join(fresh, 'llms.txt'), 'utf8')).not.toMatch(/read pending with React's `useFormStatus\(\)`/);
+    // every validator key of the shipped declaration is in the skill's table
+    const dts = readFileSync(join(root, 'dist', 'types', 'helpers', 'validators', 'valid-input', 'validate-input-errors.d.ts'), 'utf8');
+    const keys = [...(dts.match(/enum ErrorsKeys \{([\s\S]*?)\n\}/)?.[1] ?? '').matchAll(/=\s*"([^"\s]+)"/g)].map((m) => m[1]);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const k of keys) expect(md, k).toContain(`| \`${k}\` |`);
+    expect(md).toContain('window.TranslationsData');
+    // the template's radii block names every radius knob with a literal default
+    const registry = JSON.parse(readFileSync(join(root, 'src', 'vanguard-config', 'knobs.registry.json'), 'utf8'));
+    const literal = registry.knobs.filter((k: { var?: string; default?: string; designLanguage?: string }) => typeof k.var === 'string' && k.var.startsWith('--vgk-') && /radius/.test(k.var) && !/var\(/.test(String(k.default ?? k.designLanguage)));
+    const template = readFileSync(join(fresh, 'theme', 'host-theme.template.css'), 'utf8');
+    expect(template).toContain(`${literal.length} radius knobs hold a literal`);
+    for (const k of literal) expect(template, k.var).toContain(`*   ${k.var}: `);
+    expect(md).toMatch(/The button's is `--vgk-button-radius`/);
+    expect(page('Tabs')).toMatch(/with string `value`s no tab is selected/);
+  });
+
+  it('a type a props table names gets its declaration on the page (ButtonShape, LoadingBoolean)', () => {
+    expect(page('Button')).toContain("type ButtonShape = 'default' | 'round';");
+    expect(page('Switch')).toContain("type LoadingBoolean = boolean | 'loading';");
   });
 });

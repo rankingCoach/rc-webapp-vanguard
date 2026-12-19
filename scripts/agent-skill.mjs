@@ -169,7 +169,7 @@ const providerSection = (facts, theme, exported) => {
   if (theme) {
     const sw = theme.switch;
     lines.push(
-      `Looks (presets): ${list(theme.presets)}. A look is selected on the DOM by \`${sw.element}[${sw.attribute}]\`: absent = \`${sw.absent}\`, present = \`${sw.presence}\`${theme.defaultValue ? `, value \`${theme.defaultValue}\` = \`default\`` : ''}. \`config.preset\` makes the provider write that attribute while it is mounted (a value the host already set wins unless \`ownSwitch: true\`); without \`config\` the provider leaves the DOM alone and components follow whatever the attribute says. For a first paint in the right look, also put the attribute in the server HTML.`,
+      `Looks (presets): ${list(theme.presets)}. A look is selected on the DOM by \`${sw.element}[${sw.attribute}]\`: absent = \`${sw.absent}\`, present = \`${sw.presence}\`${theme.defaultValue ? `, value \`${theme.defaultValue}\` = \`default\`` : ''}. \`config.preset\` makes the provider write that attribute while it is mounted (a value the host already set wins unless \`ownSwitch: true\`); without \`config\` the provider leaves the DOM alone and components follow whatever the attribute says. The provider writes the attribute in an effect, after hydration: its server HTML does not carry it. For a first paint in the right look, put it in the server HTML yourself${sw.element === 'body' ? `: in the Next.js App Router on \`<body>\` in the root layout (\`app/layout.tsx\`), the only layout that renders \`<body>\` (\`<body ${sw.attribute}${theme.defaultValue ? `="${theme.defaultValue}"` : ''}>\`)` : ''}.`,
       '',
     );
   }
@@ -196,12 +196,30 @@ const themeSection = (facts, theme) => {
     '}',
     '```',
     '',
-    'Set tokens on the switch element only: a value on a wrapper wins by inheritance and splits the look. No `!important` in the layers.',
+    'Set the look\'s tokens on the switch element only: a value on a wrapper wins by inheritance and splits the look. No `!important` in the layers. (A dark pane inside the page is the exception below.)',
     '',
   );
+  if (facts.knobs)
+    lines.push(
+      `Each component also has its own knobs, \`--vgk-<component>-*\` (${facts.knobs.count}; ${facts.knobs.onSwitch} declared on the switch element). \`${facts.knobs.specifier ?? `node_modules/${PKG}/${facts.knobs.file}`}\` lists them per component with the default look's values, light and dark; a component page lists its own. Set one on the switch element, like a token, to change that component everywhere.`,
+      '',
+    );
+  const buttonRadius = facts.radiusKnobs?.find((k) => k.component === 'Button');
+  if (buttonRadius) {
+    const readers = (theme.cobrand ?? []).find((c) => c.var === buttonRadius.cobrandVar)?.readers ?? [];
+    lines.push(
+      `Corner radius of controls (measured in Chromium): ${facts.radiusKnobs.length} radius knobs hold a literal in the default look, so the radius tokens do not move those controls; the template's "Corner radii" block lists them. The button's is \`${buttonRadius.var}\` (\`${buttonRadius.value}\`): set it to change the button.${buttonRadius.cobrandFirst ? ` The sheet reads \`${buttonRadius.cobrandVar}\` before it, a co-brand variable that ${readers.length} knobs read first; setting that variable also works, wins over the knob, and changes every control that reads it.` : ''}`,
+      '',
+    );
+  }
   if (scheme?.attribute)
     lines.push(
       `Dark mode: Vanguard reads the CSS \`color-scheme\` (its colours use \`light-dark()\`) and \`${scheme.element}[${scheme.attribute}=${scheme.dark}]\`. A host that switches with a class must set both (with next-themes: \`attribute={['class', '${scheme.attribute}']}\`).`,
+      '',
+      // Measured in Chromium by scripts/_agent-dark-wrapper.spec.ts (it pins each statement).
+      `Where the dark selector sits (measured in Chromium): a host mapping such as \`--dl-accent: var(--primary)\` on \`${sw.element}[${sw.attribute}]\` is resolved on \`${sw.element}\`, and so are the \`--vgk-*\` knobs that read it. With the dark class on \`<html>\` the mapping follows, because \`--primary\` changes above \`${sw.element}\`. A dark element inside \`${sw.element}\` inherits the light value, even when it declares the mapping again (its own \`--dl-accent\` changes, the knobs the components read do not).`,
+      '',
+      `A dark pane inside \`${sw.element}\`: write the mapping with \`light-dark()\` on the switch element (\`--dl-accent: light-dark(var(--primary-light), var(--primary-dark))\`) and put \`color-scheme: dark\` on the pane; Vanguard's own values use \`light-dark()\` and follow such a pane too.${facts.channels?.length ? ` The ${facts.channels.length} channel tokens (${list(facts.channels)}) switch only under \`${scheme.element}[${scheme.attribute}=${scheme.dark}]\`: \`light-dark()\` cannot hold a channel triplet, so a pane keeps their light values unless it declares them itself.` : ''}`,
       '',
     );
   return lines;
@@ -275,6 +293,13 @@ const nextSection = (facts, cssLightDark, server) => {
       '',
     );
   }
+  if (facts.ssr)
+    lines.push(
+      facts.ssr.serverOnly.length
+        ? `Server pass: ${facts.ssr.serverOnly.length} component entries do not render on a server (they read \`document\` or \`window\` while rendering) and render in a browser: ${facts.ssr.serverOnly.map((x) => `\`${x.name}\` (\`${PKG}/${x.forwarder}\`${x.export === 'default' ? ', default export' : ''})`).join(', ')}. A client component is still rendered on the server for the first HTML, so load such a component with \`next/dynamic\` and \`{ ssr: false }\` from a \`'use client'\` file, or mount it after hydration (render it only after an effect has run in the browser). Measured by rendering each of the ${facts.ssr.components} component entries with \`renderToString\` in Node.`
+        : `Server pass: every one of the ${facts.ssr.components} component entries that renders in a browser also renders with \`renderToString\` in Node.`,
+      '',
+    );
   if (cssLightDark)
     lines.push(
       "Next.js compiles CSS with Lightning CSS, which rewrites `light-dark()` into variables that only a `color-scheme` declaration it compiles itself defines. If the host sets `color-scheme` only inline (next-themes does), every such Vanguard colour is invalid (a primary button without fill). Add a compiled rule: `color-scheme: light` on the host's scope and `color-scheme: dark` under its dark selector.",
@@ -300,6 +325,27 @@ const importsSection = (facts) => {
     const ex = facts.commonOnly[0];
     lines.push(
       `The root does not export everything: ${facts.commonOnly.length} names exist only under \`${PKG}/common/<Name>\` (\`import { ${ex.name} } from '${ex.specifier}';\` compiles, the same name from \`${PKG}\` does not). \`docs/llms.txt\` lists them under "Only under common subpaths".`,
+      '',
+    );
+  }
+  if (facts.moduleResolution?.importOnly?.length)
+    lines.push(
+      `ES modules only: ${facts.moduleResolution.importOnly.length} entries resolve under the \`import\` condition only${facts.moduleResolution.withRequire.length ? ` (${facts.moduleResolution.withRequire.map((k) => (k === '.' ? 'the root' : `\`${PKG}${k.slice(1)}\``)).join(', ')} also ${facts.moduleResolution.withRequire.length === 1 ? 'has' : 'have'} \`require\`, pointing at the same ES module file)` : ''}, so \`require.resolve('${facts.subpathOf('Button') ?? `${PKG}/<Name>`}')\` throws \`ERR_PACKAGE_PATH_NOT_EXPORTED\`. A tool that resolves with CommonJS must use \`import.meta.resolve\`.`,
+      '',
+    );
+  if (facts.moduleResolution && facts.moduleResolution.type !== 'module')
+    lines.push(
+      'Node without a bundler: `package.json` declares no `"type"` and `dist/` holds ES modules named `.js`. Bundlers (Vite, Next.js, webpack) are not affected. A native Node import (a server without a bundler, a test runner that does not transform dependencies) needs a Node that detects module syntax: measured failing on Node 20.18.0 ("Unexpected token \'export\'") and working on 22.14.0.',
+      '',
+    );
+  const lib = facts.libCheck;
+  const rootLib = lib?.[PKG];
+  if (rootLib?.needs.length) {
+    const subs = Object.entries(lib).filter(([spec]) => spec !== PKG);
+    const clean = subs.filter(([, v]) => !v.needs.length).map(([spec]) => `\`${spec}\``);
+    const dirty = subs.filter(([, v]) => v.needs.length).map(([spec, v]) => `\`${spec}\` needs ${v.needs.map((n) => `\`${n.package}\``).join(', ')}`);
+    lines.push(
+      `Type-checking library declarations (\`skipLibCheck: false\`): the root entry's declarations use ${rootLib.needs.length} packages this package does not depend on: ${rootLib.needs.map((n) => `\`${n.package}\`${n.globals?.length ? ` (the global ${n.globals.join(', ')})` : ''}`).join(', ')}. A host without them gets ${rootLib.errors} errors, all inside Vanguard's declarations; with \`skipLibCheck: true\` it gets none. Subpaths reach fewer declarations${clean.length ? `: ${clean.join(', ')} need none of them` : ''}${dirty.length ? `; ${dirty.join('; ')}` : ''}. So keep \`skipLibCheck: true\`, or import from subpaths, or install the packages${rootLib.installedErrors ? ` (with the versions this package is built against, ${rootLib.installedErrors} errors still remain)` : ''}.`,
       '',
     );
   }
@@ -359,7 +405,47 @@ const forbiddenSection = (exported) => {
   ];
 };
 
-const usageSection = (exported, lineFor) => {
+/**
+ * The Forms example, verbatim (scripts/_agent-forms.spec.ts bundles it from dist and runs it in Chromium: the flag is
+ * true while the action runs). Imports: the package's (`lineFor`) and `useOptimistic` from react.
+ */
+export const FORM_EXAMPLE_BODY = [
+  'type Values = { name: string };',
+  'const save = async (values: Values) => { /* your API call */ };',
+  '',
+  'export const ProfileForm = () => {',
+  '  const [saving, setSaving] = useOptimistic(false); // true while the action runs',
+  '  const form = useFormStore<Values, string>({',
+  "    initialValues: { name: '' },",
+  "    inputs: { name: { fieldType: 'Input', validation: { required: true } } },",
+  "    action: async (values) => { setSaving(true); await save(values); return 'Saved'; },",
+  '  });',
+  '  return (',
+  '    <Form config={form.formConfig} action={form.formAction}>',
+  '      <Input label="Name" field="name" />',
+  '      <Button htmlType="submit" disabled={saving} isLoading={saving}>Save</Button>',
+  '    </Form>',
+  '  );',
+  '};',
+];
+
+/** Validation messages: the validators' translation keys (agent-host-facts.mjs validationMessageKeys), and how a host maps them. */
+const validationLines = (keys = []) => {
+  const own = keys.filter((k) => k.isKey);
+  if (!own.length) return [];
+  return [
+    `Validation messages: the built-in validators show translation keys, so without the host's text a field shows e.g. \`${own[0].key}\`. Text (\`<Text>\` and every label and error) is looked up in \`window.TranslationsData\` (key → text; a missing key renders as itself). Set it before the first render, e.g. to \`{ ${own[0].key}: '${own[0].english ?? 'Required'}' }\` (measured in Chromium). The validators' keys (from the shipped declarations; \`{x}\` are replacements):`,
+    '',
+    '| Key | Text in the declaration |',
+    '|---|---|',
+    ...own.map((k) => `| \`${k.key}\` | ${k.english ? k.english.replace(/\|/g, '\\|') : ''} |`),
+    '',
+    `The other ${keys.length - own.length} messages are English sentences shown as they are; map them in the same object to translate them.`,
+    '',
+  ];
+};
+
+const usageSection = (exported, lineFor, messageKeys = []) => {
   const lines = [];
   if (exported.has('Text'))
     lines.push(
@@ -375,33 +461,16 @@ const usageSection = (exported, lineFor) => {
       '',
       '```tsx',
       lineFor(['Button', 'Form', 'Input', 'useFormStore']),
-      "import { useFormStatus } from 'react-dom';",
+      "import { useOptimistic } from 'react';",
       '',
-      'type Values = { name: string };',
-      'const save = async (values: Values) => { /* your API call */ };',
-      '',
-      'const SaveButton = () => {',
-      '  const { pending } = useFormStatus(); // a child of <Form action>',
-      '  return <Button htmlType="submit" disabled={pending} isLoading={pending}>Save</Button>;',
-      '};',
-      '',
-      'export const ProfileForm = () => {',
-      '  const form = useFormStore<Values, string>({',
-      "    initialValues: { name: '' },",
-      "    inputs: { name: { fieldType: 'Input', validation: { required: true } } },",
-      "    action: async (values) => { await save(values); return 'Saved'; },",
-      '  });',
-      '  return (',
-      '    <Form config={form.formConfig} action={form.formAction}>',
-      '      <Input label="Name" field="name" />',
-      '      <SaveButton />',
-      '    </Form>',
-      '  );',
-      '};',
+      ...FORM_EXAMPLE_BODY,
       '```',
       '',
       '`field="<key>"` binds an input to the nearest `<Form config>` at any depth. An invalid form does not start the action. No Redux store or Provider is needed; the older `useFormConfig` path takes a store through `VanguardThemeProvider store={…}`.',
       '',
+      'Pending (measured in Chromium): `useFormStatus().pending` in a child of `<Form action={form.formAction}>` stays `false` while the action runs, so a button that reads it never loads. A flag from `useOptimistic`, set inside the action as above, is `true` while the action runs and `false` when it ends.',
+      '',
+      ...validationLines(messageKeys),
     );
   const services = ['ModalService', 'DrawerService', 'snackbarService'].filter((n) => exported.has(n));
   if (services.length && exported.has('ModalRoot'))
@@ -453,7 +522,7 @@ const referenceSection = (facts) => {
  * uses `light-dark()`; `server`: what a server component meets in the `'use client'` entries (enums with their members
  * and the props that take them, components with parts, entries without the directive), or null.
  */
-export const buildSkill = ({ facts, theme, entries, exported, cssLightDark, server = null }) => {
+export const buildSkill = ({ facts, theme, entries, exported, cssLightDark, server = null, messageKeys = [] }) => {
   const lineFor = (names) => `import { ${[...names].sort((a, b) => a.localeCompare(b, 'en')).join(', ')} } from '${PKG}';`;
   const body = [
     '---',
@@ -475,7 +544,7 @@ export const buildSkill = ({ facts, theme, entries, exported, cssLightDark, serv
     ...importsSection(facts),
     ...choosingSection(facts, entries),
     ...forbiddenSection(exported),
-    ...usageSection(exported, lineFor),
+    ...usageSection(exported, lineFor, messageKeys),
     ...referenceSection(facts),
   ];
   return `${body.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
