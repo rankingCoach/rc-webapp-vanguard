@@ -107,8 +107,13 @@ const MEASURE_TOOLS = [
   { name: 'vite-probe', file: 'vite-probe/index.mjs', heavy: true },
   { name: 'treeshake-probe', file: 'treeshake-probe.mjs', heavy: true },
 ];
-/** Tools in this folder that take --archive but are not measuring tools. */
-const NOT_MEASURING = new Set(['pack-local.mjs', 'verify-install.mjs', 'lock-diff.mjs']);
+/**
+ * Tools in this folder that take --archive but are not measuring tools. pixel-sweep.mjs takes it for its `receipt`
+ * subcommand (the archive a build output was installed from); it is no measurement of the archive. Without this
+ * entry every pack since that subcommand exists ended "measure failed" and its manifest was never complete
+ * (found 2026-12-19 on dc88aec3).
+ */
+const NOT_MEASURING = new Set(['pack-local.mjs', 'verify-install.mjs', 'lock-diff.mjs', 'pixel-sweep.mjs']);
 
 // Build outputs a reused worktree may contain (git status --ignored lists them collapsed). Anything else that is
 // untracked or ignored is a possible build input and refuses the build and the gate.
