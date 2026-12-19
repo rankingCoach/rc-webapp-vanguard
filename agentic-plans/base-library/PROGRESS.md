@@ -5,7 +5,19 @@
 
 Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
-## Milestones
+## Fast track (plan `09-fast-track.md`, in force since 2026-12-19; it replaces the milestones below)
+
+| # | Deliverable | Status | Where |
+|---|---|---|---|
+| F1 | The package can be put into any host | done | Vanguard `7f62cf77` (`'use client'` on 335 forwarders), `eda1983f` (`style.layered.css`), `26d8f6b1` (host theme template); archive `5807ffd8` |
+| F2 | Dineful pilot page `/admin/emails/[key]/vanguard` | done, reviewed once, repaired | Dineful `fiscal-by-country-plans-radu`, `9df911b26` to `edc47719e` |
+| F3 | Library proof on `ddd-admin-ui` | done, reviewed once, repaired | `ddd-admin-ui` `main-radu`, `52ab293` to `140f824` |
+| F4 | Agent surface | done, reviewed once, repaired; accepted by two agent families | Vanguard `e1d3d41d` to `5807ffd8`; `runs/acceptance/` |
+| F5 | rankingCoach unchanged | **proof complete; the story-test verdict of the tool stays red and is the owner's to judge** | rc-webapp `feature/vanguard-5-radu`, `960b2f58f2b` to `9932437113d`; `orchestrator/fast-proof/{F1,F2}/` |
+
+Nothing is pushed, published or deployed. Every host installs the archive of `5807ffd8` from a path of this machine.
+
+## Milestones (replaced on 2026-12-19 by the fast track; kept as history)
 
 | # | Milestone | Status | Control | Candidate | Evidence |
 |---|---|---|---|---|---|
@@ -20,7 +32,83 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
-**State at 06:03 on 2026-12-19 (newest): both acceptance runs pass; the two hosts are repaired after their review;
+**State at 06:59 on 2026-12-19 (newest): the fast track is closed. Every deliverable is committed on its `-radu`
+branch, the last archive is installed in the three hosts, and what remains is the owner's to decide.**
+
+- **Lane A1's last task, committed** (`c1e7ebe4` generator and skill, `72730bf7` package gate, `5807ffd8` README and
+  AGENTS.md; briefs `A1e-ssr-knobs-scoped-dark.md`, `A1f-acceptance-findings.md`). The skill states the measured
+  facts of a Next.js host (what renders on the server, where the provider goes), dark mode on a wrapper, a pending
+  pattern for forms that works (`useOptimistic`; `useFormStatus().pending` stays false inside Vanguard's
+  `<Form action>`) and how a host supplies the text of validation messages; `docs/theme/knobs.md` lists the 676
+  `--vgk-*` knobs. Run by the orchestrator through the lock: eight spec files, 94 tests, all pass
+  (`orchestrator/verify-a1e/specs.log`); both of rankingCoach's sheets keep their sha256. From the lane's report, not
+  run again: `build-lib` exit 0 with the `dist` JS hashes unchanged, the guard tests failing on the defects put back.
+  **Skipped by the lane and not done:** the Button types in the default look, a `Select` bound to a form field,
+  notes on the `Menu` compound parts.
+- **The last archive, `5807ffd8`** (`~/Projects/vanguard-packs/5807ffd8/`, sha256 `b124e846…ca9b86`, 6,921,078 B
+  packed, 25,620,104 B unpacked, 6,192 files, manifest complete; log `orchestrator/pack/5807ffd8.log`). BL-G2 passed
+  under Node 22.20.0: `spec` 8,073 of 8,073 in 809 files, `scripts` 530 of 530 in 56 files, `knob-sweep` 50 of 50,
+  the fixtures in four configurations. `dist/vanguard.css` and `dist-wordpress/vanguard.css` equal the control's;
+  `vite-probe` and `treeshake-probe` within the control's values. Red as intended, no baseline edited: `css-stats`
+  (two more sheets) and `package-footprint` (archive +16.00 %, unpacked +29.90 %: `dist` 15,651,744 → 16,726,906 B,
+  the layered sheet; `docs` 335,444 → 4,892,824 B; `scripts` 376,095 → 623,931 B; the skill 5,103 → 23,691 B).
+  - Against the control `2b683654`, by the file lists: `dist` outside `subpaths` 3,174 files the same and one added
+    (`vanguard.layered.css`); `dist/subpaths` 350 the same, 335 changed (the directive line); `dist/types` 1,260
+    and `dist-wordpress` 657 the same; `package.json` and `README.md` changed; `docs`, `scripts`, the skill changed
+    or added. Nothing removed.
+  - Against `74f27c24` (the archive the tests of rankingCoach ran on): `dist` 5,120 and `dist-wordpress` 657 files
+    the same, `package.json`, the codemods and the install script the same; changed: `README.md`, `docs` (301
+    changed, 4 added), `scripts` (8 changed, 8 added), the skill.
+- **F5 on the last archive: side `F2` against control side `C0-2`** (rc-webapp `89fa0ed5b0d`, 06:38 to 06:46; plan
+  09 point 4 added first, `8cea8c27`: the same built bytes, so no unit and story tests on this side; files in
+  `orchestrator/fast-proof/F2/`). `lock-diff` PASS (the Vanguard entry only). `bundle-diff --require-identical`: 0
+  changed logical files, B1 to B5 identical by complete normalised digest, B6 to B9 red on both sides, gate pass.
+  `entry-closure-check --check`: pass. The three `tsc` lists equal, no error. Installed `vanguard.css`: the control's
+  sha256. Static Storybook, 3,745 files: the sha256 lists differ in 950 hashed names that follow from the entry's
+  timestamp name; with those normalised (`orchestrator/storybook-normalised-diff.mjs`, tried on planted
+  differences: a changed chunk and a changed key of `project.json` both end "DIFFERENT") one file differs,
+  `project.json`, in `generatedAt` only. Side `F1` read again with the same script: the same.
+- **Found in that comparison, and repaired in the tool: the duplicate check called two forwarders unresolved.** On
+  the candidate sides `F1` and `F2` `dup-check` reported `subpaths/AIAssistant.js` and `subpaths/VideoPlayer.js`
+  (the two forwarders rankingCoach bundles) as "Vanguard dist file not in inlined-modules.json": 3 keys the control
+  does not have, with every duplicate number equal (93 pairs, 42 packages, 28 confirmed in Vanguard, 139 installed
+  in several versions). The tool knew a forwarder as re-export statements only, and since F1 each opens with
+  `'use client'`. **This was missed when `F1` was read at 05:09** (the script compared lock, bundle, entries, `tsc`,
+  sheet and Storybook, not the duplicates report). Repaired in `abeb5508`: that one directive, as the first
+  statement, of a file that still forwards something; self-test 46 of 46, the new case fails on the tool before, four
+  new cases stay unresolved. Run again on side `F2`'s inputs with `--check` against the control's report
+  (`fast-proof/F2/dup.repaired.log`): 2 forwarders attributed, 0 unresolved, headline, builds and keys equal to the
+  control's, "gate: pass, with builds red on both sides".
+- **The story tests stay as judged in the block of 05:36** (they ran on `74f27c24`): `test-report-diff` red in both
+  modes; one candidate-only failure fails alone, and the control's own static build shows the same 7 cells. Nothing
+  was changed to turn it green. Unit tests: the same 9 failures.
+- **rc-webapp commits** (`feature/vanguard-5-radu`, held back until the control side was no longer needed):
+  `960b2f58f2b` plan §13 (the fast track, its proof, the results of both sides, what was not run); `99379339fc5`
+  `side.sh` part limit 7,100 s with its self-test, byte for byte as sides `F1` and `F2` ran them; `ca2fd920305` the
+  pin of archive `5807ffd8`, its message carrying the result with the red story verdict (a record of what is
+  installed, not a green loop of the plan's §5.6); `9932437113d` worklog. Uncommitted there: the two generated
+  `.gitignore` files of `ddd-web link-skills`, as before.
+- **The last archive in the other hosts** (`orchestrator/repin-hosts.sh`; after each install every one of the
+  archive's 6,192 files is in `node_modules` with the archive's sha256):
+  - Dineful `cd0694c07` (pin; `tsc --noEmit` exit 0, pre-commit hooks passed; `next build` and the captures not run
+    again) and `edc47719e` (pilot `PROGRESS.md`).
+  - `ddd-admin-ui` `140f824` (`runs/ddd-admin-ui/final-5807ffd8/proof/`): build, typecheck, unit tests 767 of 767,
+    `test:render` 546 ok, `check-package` rules 1 to 13, the consumer run with the new archive (`next build`, 39
+    static pages) and the `./vanguard` browser check (65 ok) exit 0; the contexts screenshot looked at.
+  - Vanguard's skill is **not linked** into either host (`vanguard link-skills`, or pnpm's "Agent skills awaiting
+    approval"): which skills a repository loads is its owner's choice.
+- **Not run, and said so in the reports:** captures and every pixel comparison for the fast track (the bytes are
+  the same); the rest of control side `C0-2` (39 of 49 parts); unit and story tests of rankingCoach on the exact
+  archive `5807ffd8`; theme builds on sides `F1` and `F2`; rc-webapp's checks with the dev backend (its plan §9);
+  the lanes' builds and captures in Dineful and `ddd-admin-ui` before the last archive (the lock's record and the
+  screenshots were read instead); the pilot page in a browser window by a person.
+- **For the owner** (also in "Found on the way" below): the red story verdict and the racing story in rc-webapp;
+  how the archive becomes a published version and how the four branches leave this machine; whether the package
+  gets a module type (Node 20) and declares the types its root declarations import (`skipLibCheck: false`); the
+  two defects of Dineful's original email screen; the lists of what Vanguard lacks, from the pilot, the library
+  proof and the acceptance agents; whether the agent material (about 5.9 MB unpacked) ships in the same package.
+
+**State at 06:03 on 2026-12-19 (history): both acceptance runs pass; the two hosts are repaired after their review;
 the last additions to the agent material are in work.**
 
 - **Archive `49c92089`** (the review repairs of the agent material): sha256 `48844857…`, 6,839,317 B packed,
@@ -70,7 +158,7 @@ the last additions to the agent material are in work.**
 - **Open:** lane A1's last task (A1e and A1f), then the last archive, its file comparison with `74f27c24`, the new
   archive in the hosts, and the rc-webapp commits.
 
-**State at 05:36 on 2026-12-19 (newest): the cheap proof for rankingCoach is judged; the library proof and the
+**State at 05:36 on 2026-12-19 (history): the cheap proof for rankingCoach is judged; the library proof and the
 review repairs of the agent material are committed; one review of the two hosts returned.**
 
 - **F5, rankingCoach with archive `74f27c24` against control `2b683654`** (rc-webapp `89fa0ed5b0d`, sides `C0-2` and
@@ -121,7 +209,7 @@ review repairs of the agent material are committed; one review of the two hosts 
 - **Next:** the acceptance runs (three screens, Claude and Codex) on the archive of `49c92089`; then the last
   archive, the side steps for it, and the rc-webapp commits.
 
-**State at 01:12 on 2026-12-19 (newest): the owner changed the direction; the fast track is in force.** In chat,
+**State at 01:12 on 2026-12-19 (history): the owner changed the direction; the fast track is in force.** In chat,
 after the questions of 01:01: the program went a wrong way and must close quickly; Vanguard must be includable in
 rankingCoach, Dineful and the `ddd-framework` libraries, and work very well with agentic coding. Recorded as README
 BL-D9; the plan is [`09-fast-track.md`](09-fast-track.md) (five deliverables F1 to F5, the cheap proof for
@@ -1254,10 +1342,18 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   typed text; `Autocomplete` `hideOptionalLabel` does not hide the "Optional" hint; `Input` with a start adornment
   at medium size lets the icon touch the placeholder; `Menu` compound parts do not close on choosing an item and
   `Menu.Trigger` is an unstyled native button; a `Select` bound to a form field starts blank; no empty state for
-  tables, no helper text on `Switch`, no label on `SearchableSelect`, no plain card. From the Dineful pilot's
+  tables, no helper text on `Switch`, no label on `SearchableSelect`, no plain card; `useFormStatus().pending` stays
+  false inside `<Form action>` (the skill now shows `useOptimistic`); `Tabs` has no default value. From the Dineful pilot's
   review: `Select` has no accessible name when its label is hidden (its combobox points `aria-labelledby` at
   itself); `ToggleButtonGroup` has no single tab stop and no selection on arrow keys; `Alert` has no `role`;
   `SnackbarRoot`'s message bypasses the snackbar's `role="alert"`; `Text` has no element override.
+- **The agent material makes the package larger:** unpacked 19,722,856 → 25,620,104 B, of which `docs` 4,557,380 B
+  more (fuller component pages and the MCP data) and `dist` 1,075,162 B more (the layered sheet is 1,062,718 B of it). A host's bundle does not grow
+  (the probes are within the control's values); the install does. Splitting the material into a package of its own
+  was not done.
+- **Left open in the agent material** (need `src/` or a decision): the JSDoc size table, descriptions that say
+  "Ado", exports without a summary in `exports-meta`, the ProgressBar sentence; the three points lane A1 skipped
+  (block of 06:59 above).
 - **rc-webapp, a story that races:** `_EmbeddedWidgets.stories.tsx` "Compact Hydration Failed" expects 8 cells; the
   grid has 7 once the SEO Rankings snapshot's hydration fails (control and candidate builds alike), and the assertion
   does not wait. The story's own comment says "the grid keeps its cells".
