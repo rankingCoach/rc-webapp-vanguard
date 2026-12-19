@@ -2,26 +2,13 @@
 
 A comprehensive React component library optimized for performance and flexibility.
 
-## 🚀 Quick Setup
+## Using the package
 
-### Essential Setup Commands
-
-```bash
-# Install the library
-npm install @rankingcoach/vanguard
-
-# Build the library
-npm run build-lib
-```
-
-## 📦 Installation
-
-### Full Mode
-- **Bundle Size**: ~2.5MB
-- **Components**: All available (~50+ components)
-- **Assets**: All asset categories included
-- **Setup**: Zero configuration required
-- **Best for**: All use cases - development, prototyping, and production
+How to install it, which stylesheet to load, the provider and look, theming, Next.js notes, import lines and how to
+choose a component: `skills/vanguard/SKILL.md` and `docs/llms.txt` in the installed package. Both are generated from
+the code of the version they ship with (`scripts/generate-agent-docs.mjs`), as are the component pages
+(`docs/components/<Name>.md`) and the MCP server data (`npx vanguard mcp`). `npx vanguard link-skills` copies the skill
+into a repository's `.claude/skills/`.
 
 ## 🛠️ CLI Commands
 
@@ -38,68 +25,6 @@ npx vanguard build
 
 # Force rebuild the library (same as postinstall build)
 npx vanguard rebuild
-```
-
-## 💻 Usage Examples
-
-### Basic Component Usage
-```typescript
-import { Button, Icon, Text } from 'vanguard';
-
-function MyComponent() {
-  return (
-    <div>
-      <Text variant="h1">Welcome</Text>
-      <Button variant="primary" onClick={() => console.log('clicked')}>
-        <Icon name="star" />
-        Click me!
-      </Button>
-    </div>
-  );
-}
-```
-
-### Per-component entry points
-Each exported component directory is also a subpath, next to the unchanged root entry:
-```typescript
-import { Button, ButtonSizes } from '@rankingcoach/vanguard/Button';
-```
-A subpath re-exports the root entry's own modules (`Button` from the subpath is the root's `Button`).
-Default bundle only: in the WordPress bundle (`"mode": "wordpress"`, where `dist` is replaced by `dist-wordpress`)
-the subpaths do not resolve; import from the root `@rankingcoach/vanguard` there.
-
-### Enhanced Dynamic Import
-```typescript
-import { useSelectiveDynamicImport } from 'vanguard';
-
-function MyIcon({ iconName }) {
-  const { SvgIcon, loading, error, isSelectiveMode, assetEnabled } = useSelectiveDynamicImport(
-    `icons/${iconName}.svg`,
-    { 
-      shouldRequest: true,
-      fallbackBehavior: 'placeholder' // 'error' | 'empty' | 'placeholder'
-    }
-  );
-
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
-
-  return <img src={SvgIcon} alt={iconName} />;
-}
-```
-
-### Standard Dynamic Import
-```typescript
-import { useDynamicImport } from 'vanguard';
-
-function MyIcon({ iconName }) {
-  const { SvgIcon, loading, error } = useDynamicImport(`icons/${iconName}.svg`);
-
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
-
-  return <img src={SvgIcon} alt={iconName} />;
-}
 ```
 
 ## 🎯 Asset Categories
@@ -194,30 +119,7 @@ Enable verbose logging:
 DEBUG=vanguard:* npm run build-lib
 ```
 
-## 🔄 Migration Guide
-
-### From Previous Versions
-
-**No breaking changes** - existing code continues to work exactly as before.
-
-**Optional enhancements**:
-1. Use `useSelectiveDynamicImport` for enhanced error handling
-2. Configure build options for optimization
-
-### Updating Existing Projects
-
-```bash
-# Update package
-npm update vanguard
-
-# Optional: Configure build options
-npx vanguard build
-```
-
 ## 📋 Important Notes
-
-### Redux Dependencies
-`@reduxjs/toolkit` (>=1.7.1) and `react-redux` (>=7.2.6) are peer dependencies (see `peerDependencies` in package.json); the packed fixture is verified with `@reduxjs/toolkit` 2.13.0 and `react-redux` 9.3.1. Forms built on `useFormStore` need no Redux store or Provider; the legacy `useFormConfig` path needs `react-redux`.
 
 ### Automatic Build Process
 The package ships prebuilt (`dist/`, `dist-wordpress/`). Its `postinstall` only runs `scripts/clean-assets-based-on-vanguardrc.js`: it removes asset categories excluded by the consumer's `.vanguardrc` and, in `"mode": "wordpress"`, replaces `dist` with `dist-wordpress`. It does not build.
