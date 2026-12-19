@@ -122,6 +122,7 @@ export const getRelatedComponents = (data, { componentName, relationshipType = '
 export const EXAMPLES_DEFAULT_LIMIT = 3;
 /** Story source longer than this (after the brief cut) is not picked by default; it stays reachable by name or `full`. */
 export const EXAMPLE_PICK_MAX_CHARS = 2000;
+export const EXAMPLE_PICK_MAX_LINES = 40;
 
 /** The story object without its `play` member (interaction-test steps, not usage). Source left as is when unsure. */
 export const withoutPlay = (code) => {
@@ -149,30 +150,32 @@ export const withoutPlay = (code) => {
 };
 
 const DEPRECATED = /@deprecated|\bdeprecated\b/i;
-const usesProp = (code, prop) => new RegExp(`(?:^|[\\s{,(])${prop.replace(/[$]/g, '\\$')}\\s*[:=]`).test(code);
+/** The code sets `prop`: `prop: …`, `prop={…}`, `prop="…"`, or a bare JSX attribute (`<Button w100>`). */
+const usesProp = (code, prop) => {
+  const p = prop.replace(/[$]/g, '\\$');
+  return new RegExp(`(?:^|[\\s{,(])${p}\\s*[:=]`).test(code) || new RegExp(`<[A-Z][\\w.]*\\b[^<>]*\\s${p}(?=\\s|/?>)`).test(code);
+};
 
 /**
- * The stories shown by default, chosen from the data: stories whose source renders the component (`<Name`, `<Name.`,
- * or `args` with Storybook's default render), is at most EXAMPLE_PICK_MAX_CHARS long without its `play` steps, has no
- * "deprecated"/"legacy" in its name and sets no prop documented as deprecated. Among them, greedily: a story that
- * shows a prop not shown yet, then one that is not an interaction test (no `play`), then the most new props per log2
- * of its length (short examples that cover much), then the shorter.
+ * The stories shown by default, chosen from the data: stories with a stand-alone `example` (compiled against the
+ * shipped declarations by the generator), at most EXAMPLE_PICK_MAX_CHARS long and EXAMPLE_PICK_MAX_LINES lines, with no "deprecated"/"legacy" in the
+ * name and no prop documented as deprecated. Among them, greedily: a story that shows a prop not shown yet, then one
+ * whose story is not an interaction test (no `play`), then the most new props per square root of its length (short
+ * examples that cover much), then the shorter. Returns [{ story, code }] with `code` = the example.
  */
 export const pickStories = (component, limit = EXAMPLES_DEFAULT_LIMIT) => {
   const fields = component.props?.fields ?? [];
-  const props = fields.filter((f) => !DEPRECATED.test(f.description ?? '')).map((f) => f.name);
-  const deprecated = fields.filter((f) => DEPRECATED.test(f.description ?? '')).map((f) => f.name);
-  const renders = new RegExp(`<${component.name}[\\s.>/]`);
-  // An args-only story renders the component with Storybook's default render.
-  const rendersIt = (code) => renders.test(code) || (/\bargs\s*:/.test(code) && !/\brender\s*:/.test(code));
+  const isDeprecated = (f) => f.deprecated || DEPRECATED.test(f.description ?? '');
+  const props = fields.filter((f) => !isDeprecated(f)).map((f) => f.name);
+  const deprecated = fields.filter(isDeprecated).map((f) => f.name);
   const candidates = (component.stories ?? [])
-    .filter((s) => s.code && !/deprecat|legacy/i.test(s.name))
-    .map((s) => ({ story: s, code: withoutPlay(s.code), test: /\n\s*play\s*:/.test(s.code) }))
-    .filter((c) => c.code.length <= EXAMPLE_PICK_MAX_CHARS && rendersIt(c.code) && !deprecated.some((p) => usesProp(c.code, p)))
+    .filter((s) => s.example && !/deprecat|legacy/i.test(`${s.name} ${s.id ?? ''}`))
+    .map((s) => ({ story: s, code: s.example, test: /\n\s*play\s*:/.test(s.code ?? '') }))
+    .filter((c) => c.code.length <= EXAMPLE_PICK_MAX_CHARS && c.code.trimEnd().split('\n').length <= EXAMPLE_PICK_MAX_LINES && !deprecated.some((p) => usesProp(c.code, p)))
     .map((c) => ({ ...c, shows: new Set(props.filter((p) => usesProp(c.code, p))) }));
   const picked = [];
   const shown = new Set();
-  // Order of preference: shows a prop not shown yet; is not an interaction test (no `play`); props per log2(length);
+  // Order of preference: shows a prop not shown yet; is not an interaction test (no `play`); props per sqrt(length);
   // shorter.
   const better = (a, b) => a.useful - b.useful || b.c.test - a.c.test || a.score - b.score || b.c.code.length - a.c.code.length;
   while (picked.length < limit && picked.length < candidates.length) {
@@ -180,7 +183,7 @@ export const pickStories = (component, limit = EXAMPLES_DEFAULT_LIMIT) => {
     for (const c of candidates) {
       if (picked.includes(c)) continue;
       const gain = [...c.shows].filter((p) => !shown.has(p)).length;
-      const next = { c, useful: gain > 0 ? 1 : 0, score: gain / Math.log2(c.code.length + 64) };
+      const next = { c, useful: gain > 0 ? 1 : 0, score: gain / Math.sqrt(c.code.length + 64) };
       if (!best || better(next, best) > 0) best = next;
     }
     picked.push(best.c);
@@ -218,25 +221,32 @@ export const getComponentDetails = (data, { componentName, includeRelated = true
 };
 
 /**
- * Story sources of a component. Default: the few stories pickStories chooses, without their `play` steps, and the
- * names of the others. `storyName`: the story with that name or id, else every story whose name contains it
- * (case-insensitive). `limit`: how many stories at most. `full: true`: complete sources, every story unless
- * `storyName` or `limit` narrows them (the earlier server's answer).
+ * Examples of a component. Default: the stand-alone examples of the stories pickStories chooses (each compiled
+ * against the shipped declarations), and the names of the others; when no story has one, the minimal example built
+ * from the required props. `storyName` (alias `story`): the story with that name or id, else every story whose name
+ * contains it (case-insensitive), as its stand-alone example when it has one, else its story source marked
+ * `standalone: false`. `limit`: how many stories at most. `full: true`: complete story sources (and the stand-alone
+ * example beside each that has one), every story unless `storyName` or `limit` narrows them.
  */
-export const getComponentExamples = (data, { componentName, storyName, limit, full = false }) => {
+export const getComponentExamples = (data, { componentName, storyName, story, limit, full = false }) => {
   const c = findByName(data.components, componentName);
   if (!c) return null;
+  const wanted = storyName ?? story;
   const all = c.stories ?? [];
-  const cap = limit === undefined ? (full || storyName ? Infinity : EXAMPLES_DEFAULT_LIMIT) : Math.max(1, Math.floor(limit));
+  const cap = limit === undefined ? (full || wanted ? Infinity : EXAMPLES_DEFAULT_LIMIT) : Math.max(1, Math.floor(limit));
   let chosen;
-  if (storyName) {
-    const exact = all.filter((s) => s.name === storyName || s.id === storyName);
-    chosen = (exact.length ? exact : all.filter((s) => lower(s.name).includes(lower(storyName)))).slice(0, cap).map((s) => ({ story: s, code: s.code }));
-  } else chosen = full ? all.slice(0, cap).map((s) => ({ story: s, code: s.code })) : pickStories(c, cap);
-  const stories = chosen.map(({ story, code }) => ({ name: story.name, ...(story.code ? { code: full ? story.code : withoutPlay(code ?? story.code) } : {}) }));
-  const shown = new Set(chosen.map((x) => x.story.name));
+  if (wanted) {
+    const exact = all.filter((s) => s.name === wanted || s.id === wanted);
+    chosen = (exact.length ? exact : all.filter((s) => lower(s.name).includes(lower(wanted)))).slice(0, cap);
+  } else chosen = full ? all.slice(0, cap) : pickStories(c, cap).map((p) => p.story);
+  const stories = chosen.map((s) => {
+    if (full) return { name: s.name, code: s.code ?? s.example, ...(s.code && s.example ? { example: s.example } : {}) };
+    return s.example ? { name: s.name, code: s.example } : { name: s.name, code: withoutPlay(s.code), standalone: false };
+  });
+  const shown = new Set(chosen.map((x) => x.name));
   const others = all.filter((s) => !shown.has(s.name)).map((s) => s.name);
-  return { componentName: c.name, storyCount: all.length, stories, ...(others.length ? { otherStories: others } : {}) };
+  const minimal = !wanted && !full && !stories.length && c.minimalExample ? { minimalExample: c.minimalExample } : {};
+  return { componentName: c.name, storyCount: all.length, stories, ...minimal, ...(others.length ? { otherStories: others } : {}) };
 };
 
 const searchByName = (items, query) => items.filter((x) => lower(x.name).includes(lower(query))).map((x) => ({ name: x.name, filePath: x.source?.path }));
@@ -301,12 +311,13 @@ export const TOOLS = [
   {
     name: 'get_component_examples',
     description:
-      'Get code examples from Storybook stories for a component. By default: the 3 stories that show the most props in the least code (no deprecated or legacy ones, interaction-test steps removed), and the names of the others. storyName picks a story by name or id, or every story whose name contains it; limit caps the count; full: true returns complete sources (every story unless storyName or limit narrows them).',
+      'Get code examples for a component, from its Storybook stories. By default: stand-alone examples (imports from the package and react only, compiled against the installed declarations) of the 3 stories that show the most props in the least code (no deprecated or legacy ones), and the names of the others; when no story compiles stand-alone, a minimal example from the required props. storyName (alias story) picks a story by name or id, or every story whose name contains it (its stand-alone example, else its story source with standalone: false); limit caps the count; full: true returns complete story sources (every story unless storyName or limit narrows them).',
     inputSchema: {
       type: 'object',
       properties: {
         componentName: str('Name of the component'),
         storyName: str('Optional: a story name or id, or part of a name (case-insensitive); without it the default stories are returned'),
+        story: str('Alias of storyName'),
         limit: { type: 'number', description: 'Optional: at most this many stories (default 3; with full or storyName, no limit)' },
         full: { type: 'boolean', default: false, description: 'Complete story sources, every story unless storyName or limit narrows them (default: false)' },
       },
@@ -372,12 +383,24 @@ export const callTool = (data, name, args) => {
 
 // ---- JSON-RPC over stdio ------------------------------------------------------------------------------------------------
 
-/** Answers one JSON-RPC message; returns the response object, or null for a notification. */
+const INVALID = (message = 'Invalid request') => ({ jsonrpc: '2.0', id: null, error: { code: -32600, message } });
+const validId = (id) => typeof id === 'string' || (typeof id === 'number' && Number.isFinite(id));
+
+/**
+ * Answers one JSON-RPC 2.0 message; returns the response object, or null for a notification (a valid message without
+ * an `id` member). Anything that is not a valid request object gets -32600 with `id: null` (JSON-RPC 2.0 §5: the id of
+ * an invalid request is not trusted, even when it looks valid); ids are strings or numbers. An unknown method with an id gets -32601, a `notifications/*` one included.
+ */
 export const handleMessage = (data, msg) => {
-  const isRequest = msg && msg.id !== undefined && msg.id !== null;
-  const reply = (result) => (isRequest ? { jsonrpc: '2.0', id: msg.id, result } : null);
-  const fail = (code, message) => (isRequest ? { jsonrpc: '2.0', id: msg.id, error: { code, message } } : null);
-  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return isRequest ? fail(-32600, 'Invalid request') : null;
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return INVALID();
+  const hasId = Object.hasOwn(msg, 'id');
+  if (hasId && !validId(msg.id)) return INVALID('Invalid request: id must be a string or a number');
+  if (msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return INVALID();
+  if (msg.params !== undefined && (msg.params === null || typeof msg.params !== 'object')) return INVALID('Invalid request: params must be an object or an array');
+  const id = hasId ? msg.id : null;
+  if (!hasId) return null; // a notification: never answered, known or not
+  const reply = (result) => ({ jsonrpc: '2.0', id, result });
+  const fail = (code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
   switch (msg.method) {
     case 'initialize': {
       const asked = msg.params?.protocolVersion;
@@ -403,7 +426,7 @@ export const handleMessage = (data, msg) => {
     case 'prompts/list':
       return reply({ prompts: [] });
     default:
-      return msg.method.startsWith('notifications/') ? null : fail(-32601, `Method not found: ${msg.method}`);
+      return fail(-32601, `Method not found: ${msg.method}`);
   }
 };
 
@@ -418,6 +441,11 @@ export const serve = ({ dataFile = DEFAULT_DATA, input = process.stdin, output =
       msg = JSON.parse(line);
     } catch {
       output.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
+      return;
+    }
+    // An empty batch is one invalid request; a batch answers each member that is not a notification.
+    if (Array.isArray(msg) && msg.length === 0) {
+      output.write(`${JSON.stringify(INVALID())}\n`);
       return;
     }
     const batch = Array.isArray(msg) ? msg : [msg];

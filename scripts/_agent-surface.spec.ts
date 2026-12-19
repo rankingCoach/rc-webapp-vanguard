@@ -1,14 +1,15 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { COLLISION_SENTENCES } from './agent-collisions.mjs';
 import { GENERATED_MARKER, MCP_JSON } from './agent-skill.mjs';
 import { hostReachingRules } from './agent-surface.mjs';
 import { layerCss } from './layer-css.mjs';
 import { generate } from './generate-agent-docs.mjs';
-import { linkSkills } from './vanguard-link-skills.mjs';
+import { linkSkills, MANIFEST_FILE } from './vanguard-link-skills.mjs';
 import { callTool, EXAMPLES_DEFAULT_LIMIT, handleMessage, loadData, pickStories, TOOLS, withoutPlay } from './vanguard-mcp.mjs';
 
 /**
@@ -158,7 +159,13 @@ describe('MCP server', () => {
 
     const examples = run('get_component_examples', { componentName: 'Button' });
     expect(examples.componentName).toBe('Button');
-    expect(examples.stories.some((s: { code?: string }) => s.code?.startsWith('export const'))).toBe(true);
+    // The default answer is stand-alone examples (finding 3); the story source is in the full answer.
+    expect(examples.stories.length).toBeGreaterThan(0);
+    for (const s of examples.stories) {
+      expect(s.code, s.name).toMatch(/^import /);
+      expect(s.standalone, s.name).toBeUndefined();
+    }
+    expect(run('get_component_examples', { componentName: 'Button', full: true }).stories.some((s: { code?: string }) => s.code?.startsWith('export const'))).toBe(true);
     const one = run('get_component_examples', { componentName: 'Button', storyName: examples.stories[0].name });
     expect(one.stories).toHaveLength(1);
 
@@ -249,32 +256,157 @@ describe('MCP server', () => {
     expect(handleMessage(data, { jsonrpc: '2.0', id: 9, method: 'nope' })).toMatchObject({ id: 9, error: { code: -32601 } });
     expect(handleMessage(data, { jsonrpc: '2.0', id: 10, method: 'initialize', params: { protocolVersion: '1999-01-01' } })?.result.protocolVersion).toBe('2025-06-18');
   });
+
+  it('answers invalid requests with -32600 and id null; ids are strings or numbers; an unknown method with an id gets -32601', () => {
+    const data = loadData(dataFile);
+    const invalid = { jsonrpc: '2.0', id: null, error: { code: -32600 } };
+    for (const msg of [{}, null, [], 7, 'ping', { jsonrpc: '2.0', id: true, method: 'ping' }, { jsonrpc: '2.0', id: { a: 1 }, method: 'ping' }, { jsonrpc: '2.0', id: null, method: 'ping' }, { id: 3, method: 'ping' }]) {
+      expect(handleMessage(data, msg), JSON.stringify(msg)).toMatchObject(invalid);
+    }
+    expect(handleMessage(data, { jsonrpc: '2.0', id: 4, method: 'ping', params: 'x' })).toMatchObject({ id: null, error: { code: -32600 } });
+    expect(handleMessage(data, { jsonrpc: '2.0', id: 5, method: 'notifications/foo' })).toMatchObject({ id: 5, error: { code: -32601 } });
+    expect(handleMessage(data, { jsonrpc: '2.0', id: 'x', method: 'ping' })).toEqual({ jsonrpc: '2.0', id: 'x', result: {} });
+    expect(handleMessage(data, { jsonrpc: '2.0', method: 'nope' })).toBeNull();
+  });
+
+  it('over stdio: an empty batch, null and a parse error each get one error with id null', async () => {
+    const child = spawn(process.execPath, [join(__dirname, 'vanguard-mcp.mjs'), '--data', dataFile], { stdio: ['pipe', 'pipe', 'ignore'] });
+    let text = '';
+    child.stdout.on('data', (b) => (text += b));
+    child.stdin.write('[]\nnull\n{oops\n[{"jsonrpc":"2.0","id":1,"method":"ping"},{"jsonrpc":"2.0","method":"notifications/x"},5]\n');
+    child.stdin.end();
+    await new Promise((done) => child.on('close', done));
+    const replies = text.trim().split('\n').map((l) => JSON.parse(l));
+    expect(replies[0]).toMatchObject({ id: null, error: { code: -32600 } });
+    expect(replies[1]).toMatchObject({ id: null, error: { code: -32600 } });
+    expect(replies[2]).toMatchObject({ id: null, error: { code: -32700 } });
+    expect(replies[3]).toEqual([{ jsonrpc: '2.0', id: 1, result: {} }, expect.objectContaining({ id: null, error: expect.objectContaining({ code: -32600 }) })]);
+  }, 30_000);
 });
 
 describe('vanguard link-skills', () => {
-  it('copies the skill into .claude/skills/vanguard and, when .agents exists, .agents/skills/vanguard', () => {
+  const skillDir = () => join(out, 'skill');
+
+  it('copies the skill into .claude/skills/vanguard and, when .agents exists, .agents/skills/vanguard; leaves unrelated files', () => {
     const host = mkdtempSync(join(tmpdir(), 'vg-host-'));
     try {
-      const skillDir = join(out, 'skill');
-      const plain = linkSkills({ hostRoot: host, skillDir });
+      const plain = linkSkills({ hostRoot: host, skillDir: skillDir() });
       expect(plain.targets.map((t) => t.dir)).toEqual([join('.claude', 'skills', 'vanguard')]);
       mkdirSync(join(host, '.agents'));
-      writeFileSync(join(host, '.claude', 'skills', 'vanguard', 'stale.md'), 'old');
-      const both = linkSkills({ hostRoot: host, skillDir });
+      writeFileSync(join(host, '.claude', 'skills', 'vanguard', 'personal.md'), 'mine');
+      const both = linkSkills({ hostRoot: host, skillDir: skillDir() });
       expect(both.targets.map((t) => t.dir)).toEqual([join('.claude', 'skills', 'vanguard'), join('.agents', 'skills', 'vanguard')]);
       for (const t of both.targets) {
-        expect(readdirSync(join(host, t.dir))).toEqual(['SKILL.md']);
         expect(readFileSync(join(host, t.dir, 'SKILL.md'), 'utf8')).toBe(readFileSync(skillFile, 'utf8'));
+        expect(JSON.parse(readFileSync(join(host, t.dir, MANIFEST_FILE), 'utf8')).files).toEqual(['SKILL.md']);
       }
+      expect(readFileSync(join(host, '.claude', 'skills', 'vanguard', 'personal.md'), 'utf8')).toBe('mine');
       expect(both.lines.join('\n')).toMatch(/SKILL\.md/);
     } finally {
       rmSync(host, { recursive: true, force: true });
     }
   });
+
+  it('removes only files an earlier run recorded and the package no longer ships', () => {
+    const host = mkdtempSync(join(tmpdir(), 'vg-host-'));
+    try {
+      const dir = join(host, '.claude', 'skills', 'vanguard');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, 'old-reference.md'), 'shipped by an older version');
+      writeFileSync(join(dir, 'personal.md'), 'mine');
+      writeFileSync(join(dir, MANIFEST_FILE), JSON.stringify({ files: ['SKILL.md', 'old-reference.md', '../outside.md'] }));
+      writeFileSync(join(host, '.claude', 'skills', 'outside.md'), 'not in the skill directory');
+      const r = linkSkills({ hostRoot: host, skillDir: skillDir() });
+      expect(r.targets[0].removed).toEqual(['old-reference.md']);
+      expect(readdirSync(dir).sort()).toEqual([MANIFEST_FILE, 'SKILL.md', 'personal.md'].sort());
+      expect(existsSync(join(host, '.claude', 'skills', 'outside.md'))).toBe(true);
+    } finally {
+      rmSync(host, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a destination that resolves outside the host root, and writes nothing', () => {
+    const base = mkdtempSync(join(tmpdir(), 'vg-link-'));
+    try {
+      const host = join(base, 'host');
+      const sibling = join(base, 'sibling');
+      mkdirSync(join(sibling, 'skills', 'vanguard'), { recursive: true });
+      mkdirSync(host);
+      writeFileSync(join(sibling, 'skills', 'vanguard', 'personal.md'), 'mine');
+      symlinkSync(sibling, join(host, '.claude'));
+      expect(() => linkSkills({ hostRoot: host, skillDir: skillDir() })).toThrow(/outside the host root/);
+      expect(readdirSync(join(sibling, 'skills', 'vanguard'))).toEqual(['personal.md']);
+      const cli = spawnSync(process.execPath, [join(__dirname, 'vanguard-link-skills.mjs'), '--dir', host], { encoding: 'utf8' });
+      expect(cli.status).toBe(1);
+      // The CLI copies the repository's own skill: a build output, so an unbuilt checkout stops earlier (build first).
+      expect(cli.stderr).toMatch(existsSync(join(root, 'skills', 'vanguard', 'SKILL.md')) ? /outside the host root/ : /build/);
+      expect(readdirSync(join(sibling, 'skills', 'vanguard'))).toEqual(['personal.md']);
+    } finally {
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('stories the MCP server offers (review R-F4 finding 11)', () => {
+  it('every listed story has its source or a stand-alone example; full gives source for each', () => {
+    const data = loadData(dataFile);
+    for (const c of data.components) {
+      for (const st of c.stories ?? []) expect(Boolean(st.code || st.example), `${c.name}/${st.name}`).toBe(true);
+      const full = JSON.parse(callTool(data, 'get_component_examples', { componentName: c.name, full: true }).content[0].text);
+      for (const st of full.stories) expect(st.code, `${c.name}/${st.name} full`).toBeTruthy();
+    }
+  });
+
+  it('accepts story as an alias of storyName, and the skill names the real argument', () => {
+    const data = loadData(dataFile);
+    const story = data.components.find((c: { name: string }) => c.name === 'Button').stories[0].name;
+    const viaAlias = callTool(data, 'get_component_examples', { componentName: 'Button', story }).content[0].text;
+    expect(viaAlias).toBe(callTool(data, 'get_component_examples', { componentName: 'Button', storyName: story }).content[0].text);
+    expect(JSON.parse(viaAlias).stories[0].name).toBe(story);
+    expect(readFileSync(skillFile, 'utf8')).toMatch(/`get_component_examples` takes `storyName`/);
+  });
+});
+
+describe('collision lists (review R-F1 findings 1 and 2)', () => {
+  const file = () => readFileSync(join(out, 'docs', 'theme', 'host-collisions.md'), 'utf8');
+
+  it('lists the bare class names, the other unanchored class names and the root custom properties of the built sheet', () => {
+    const text = file();
+    const bare = text.split(/^## Bare class names/m)[1].split(/^## /m)[0];
+    expect(bare).toMatch(/^- `\.rating` /m);
+    expect(text.split(/^## Custom properties declared on the root/m)[1]).toMatch(/^- `--shadow-small`$/m);
+    expect(text).toContain(GENERATED_MARKER);
+  });
+
+  it('the skill names the file and says what a collision does; the template names it too', () => {
+    const skill = readFileSync(skillFile, 'utf8');
+    expect(skill).toContain(`node_modules/${PKG}/docs/theme/host-collisions.md`);
+    for (const sentence of COLLISION_SENTENCES) expect(skill).toContain(sentence);
+    expect(readFileSync(join(out, 'docs', 'theme', 'host-theme.template.css'), 'utf8').split('*/')[0]).toContain('docs/theme/host-collisions.md');
+  });
 });
 
 describe('skill sections from the build', () => {
   const skill = () => readFileSync(skillFile, 'utf8');
+
+  it('mounts ModalRoot inside ModalProvider, and DrawerRoot and SnackbarRoot (review R-F4 finding 2)', () => {
+    const section = skill().split('## Provider and look')[1].split('\n## ')[0];
+    expect(section).toMatch(/<ModalProvider>[\s\S]*<ModalRoot \/>[\s\S]*<\/ModalProvider>/);
+    expect(section).toMatch(/<DrawerRoot \/>/);
+    expect(section).toMatch(/<SnackbarRoot \/>/);
+    expect(skill()).not.toMatch(/mount `ModalRoot` once near the app root/);
+  });
+
+  it('does not claim the root exports everything; names the common-only exports (review R-F4 finding 7)', () => {
+    expect(skill()).not.toMatch(/every public export/i);
+    expect(skill()).toMatch(/names exist only under `@rankingcoach\/vanguard\/common\/<Name>`/);
+  });
+
+  it('says the layered sheet leaves the host font, and that functions of use-client entries are client references (review R-F1)', () => {
+    expect(skill()).toMatch(/inherits the host's font/);
+    expect(skill()).toMatch(/--dl-font-sans` to the same family/);
+    expect(skill()).toMatch(/a server component receives a client reference, not the function/);
+  });
 
   it('names the host theme template where the package ships it', () => {
     expect(skill()).toContain(`node_modules/${PKG}/docs/theme/host-theme.template.css`);
