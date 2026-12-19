@@ -129,6 +129,52 @@ rankingCoach side `F1` is running.*
   pilot) and L1 (`ddd-admin-ui` proof). **Next:** the archive of this HEAD for the lanes (it has the theme template),
   after the chain frees rc-webapp.
 
+*At 04:01: first reading of rankingCoach's builds; the two Codex reviews are back and their repairs are with the
+lanes.*
+
+- **rankingCoach's built files against the control, first reading** (side `F1` on the archive of `74f27c24`, control
+  side `C0-2`; compared by the orchestrator with a script of its own, file by file; the comparison of the harness tool
+  runs at the end of the chain): `build` 2,388 files, `build-nexus` 527, `build-widgets` 3,062 and
+  `build-editor-bridge` 5 are **byte-identical with the same names**. `app-build` (2,792 files): 2,413 identical; the
+  other 379 differ only by the build's timestamp in the entry file's name (`index-1797552106312.bundle.js` on the
+  control, `index-1797643850640.bundle.js` on the candidate) and by the hashed names that follow from it; with those
+  names normalised, no file differs. The builds that are red on the candidate (B6 to B9) are the ones red on the
+  control. One Rollup warning about the directive in one build log (B5, `common/WebsitePreview.js`). `tsc`: no type
+  error. `vitest` on the side ended with failures recorded; whether they are the control's nine is read from the
+  parity comparison at the end, not assumed.
+- **Review R-F1 (package), Codex `gpt-6.3-astra`:** 3 blockers, 3 majors, 4 minors; on "can any of this change what
+  rankingCoach receives": checked, nothing found (its own comparison of 338 forwarders and 251 rewritten star exports
+  found no mismatch). The blockers are about a new host, not rankingCoach. Verified by the orchestrator: the layered
+  sheet styles 119 bare class names of everyday form (`.rating`, `.tooltip`, `.modal-body`, `.uppercase`, …; 199
+  distinct leftmost anchors) and declares 44 custom properties on the root (`--0` … `--9`, `--shadow-small`, …), so a
+  host that uses one of those names gets Vanguard's declarations; the flat sheet has the same reach. In Dineful and in
+  `ddd-admin-ui` the only shared name is the class `uppercase`, with the declaration Tailwind gives it; no shared root
+  variable. **Decided: documented, not renamed** (renaming class names changes what rankingCoach renders; it is not
+  part of the fast track): the package ships both lists and the skill says what a collision does. The font finding
+  (text outside a Vanguard text component inherits the host's font with the layered sheet) is the intended behaviour
+  and is to be said plainly. `common/Portal` reads `document` while rendering, so it throws on a server render even
+  behind the directive: older than this work; lane P1 measures every entry before anything in `src/` is touched.
+- **Review R-F4 (agent surface), Codex `gpt-6.3-astra`:** 8 blockers, 4 majors, 2 minors. The material says things
+  that are false for the installed package: 22 of 147 page examples do not type-check under `strict`; required
+  inherited props are missing (Menu, Snackbar); union props are flattened (Button's `pressed` needs
+  `type={ButtonTypes.muted}`); callback types are printed without `null`/`undefined`; "every public export is in the
+  root" is wrong (`Address` is under `./common/Address` only); the default Modal and Select examples need names the
+  package does not export; the skill's `ModalRoot` instruction throws without `ModalProvider`; `link-skills` removes
+  the whole destination folder. Confirmed by the orchestrator by reading: the `rmSync` of the destination, the skill's
+  sentence about `ModalRoot`, the root claim. The others are for the lane to reproduce before it repairs them.
+- **Repairs, no second review round:** lane A1 (brief `A1d-review-repairs.md`): each finding reproduced and repaired
+  in the generator or the tool, with tests that fail on the defect (every shipped example compiles against the shipped
+  declarations; required props; the provider instruction renders; `link-skills` leaves unrelated files; JSON-RPC
+  cases), plus the collision lists and the three sentences from R-F1. Lane P1 (brief
+  `P1c-ssr-and-sheet-equivalence.md`): a probe of which entries import and render on a server, a browser test that
+  compares real components under the two sheets property by property, nothing in `src/` or `dist` changed. Results
+  and review texts: `orchestrator/reviews/`.
+- **Acceptance (F4) waits for the repairs:** fixture skeleton and briefs are ready (`runs/acceptance/`, briefs
+  `X1-acceptance-claude.md` and `X1-acceptance-codex.md`: sign-in, settings, orders; only the installed package as
+  source); it would measure known defects if it ran now.
+- **Running:** the chain (side `F1`: story tests, static Storybook, bundle, dup, entries, then the comparison);
+  `pack-local` on `5718a5c3` for lanes D1 and L1; lanes D1, L1, A1, P1.
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 
@@ -1020,6 +1066,14 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
 
 ## Reviews
+
+### 2026-12-19, fast track F1 (package) and F4 (agent surface), by Codex (gpt-6.3-astra), read-only, one round each
+
+Briefs and results as returned: `~/Projects/vanguard-packs/orchestrator/reviews/R-F1-package.md`,
+`R-F1-result.md`, `R-F4-agent-surface.md`, `R-F4-result.md`. R-F1: 3 blockers, 3 majors, 4 minors, nothing found that
+changes what rankingCoach receives. R-F4: 8 blockers, 4 majors, 2 minors. What was verified, decided and handed to the
+lanes is in the block of 2026-12-19 above. By the fast track's rule there is no second round: the repairs are guarded
+by tests and then tried by the acceptance run.
 
 ### 2026-12-17, M0 narrow check B2 (side scripts with the pixel step, rc-webapp capture side), by Codex (gpt-6.3-astra), read-only
 
