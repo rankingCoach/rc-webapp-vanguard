@@ -31,6 +31,12 @@ try {
   const fwd = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Button.js'), "export { Button } from '../index-Button.js';\nexport * from '../index-Card.js';\n");
   const fwdCode = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Odd.js'), "export { Button } from '../index-Button.js';\nexport const odd = 1;\n");
   const fwdGone = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Gone.js'), "export { Gone } from '../index-Gone.js';\n");
+  // since the archive of 74f27c24 (fast track F1) every component forwarder opens with the 'use client' directive
+  const fwdClient = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Client.js'), "'use client';\nexport { Button } from '../index-Button.js';\n");
+  const fwdClientCode = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/ClientOdd.js'), "'use client';\nexport { Button } from '../index-Button.js';\nexport const odd = 1;\n");
+  const fwdClientOnly = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/ClientOnly.js'), "'use client';\n");
+  const fwdClientLate = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/ClientLate.js'), "export { Button } from '../index-Button.js';\n'use client';\n");
+  const fwdServer = write(path.join(C, 'node_modules/@rankingcoach/vanguard/dist/subpaths/Server.js'), "'use server';\nexport { Button } from '../index-Button.js';\n");
   const INTEGRITY = 'sha512-THEARCHIVE';
   const ARCHIVE_SHA = 'e'.repeat(64);
   // npm lockfiles: foo in the given versions; Vanguard from the registry or from the local archive
@@ -55,7 +61,7 @@ try {
     const k = Math.random().toString(36).slice(2);
     const inl = write(path.join(root, `inlined-${k}.json`), { schema: 2, sha: 'a'.repeat(40), outputs: { dist: { unresolvedNameGroups: over.unresolvedNameGroups ?? [], files } } });
     const listed = { 'dist/THIRD_PARTY_NOTICES.txt': { sha256: sha256(readFileSync(notices)) }, 'dist/index-Button.js': { sha256: over.buttonSha ?? sha256(readFileSync(button)) }, 'dist/index-Card.js': { sha256: sha256(readFileSync(card)) },
-      ...(over.withForwarders ? Object.fromEntries([fwd, fwdCode, fwdGone].map((f) => [`dist/subpaths/${path.basename(f)}`, { sha256: sha256(readFileSync(f)) }])) : {}) };
+      ...(over.withForwarders ? Object.fromEntries([fwd, fwdCode, fwdGone, fwdClient, fwdClientCode, fwdClientOnly, fwdClientLate, fwdServer].map((f) => [`dist/subpaths/${path.basename(f)}`, { sha256: sha256(readFileSync(f)) }])) : {}) };
     // the shapes pack-local.mjs writes: files.json { sha, archiveSha256, files } and archive.filesManifest { path, sha256, count }
     const fj = write(path.join(root, `files-${k}.json`), { sha: 'a'.repeat(40), archiveSha256: ARCHIVE_SHA, files: listed });
     const filesManifest = { path: fj, sha256: sha256(readFileSync(fj)), count: Object.keys(listed).length, ...(over.filesManifest ?? {}) };
@@ -154,6 +160,13 @@ try {
   t.expect('forwarders: a dist file missing from the map with code of its own stays unresolved', r.status === 1 && /UNRESOLVED/.test(r.out) && /subpaths\/Odd\.js/.test(r.out), r.out);
   r = dup(rollupSide(root, 'fwd-gone', { failed: RED, modules: modules({ B1: [...base.B1, VGF('Gone')] }) }), archive(CLASSNAMES, { withForwarders: true }), LOCAL);
   t.expect('forwarders: a re-export of a file that is not in the map stays unresolved', r.status === 1 && /UNRESOLVED/.test(r.out) && /subpaths\/Gone\.js/.test(r.out), r.out);
+  // side F1, 2026-12-19: the forwarders of the candidate archive open with 'use client' and were reported unresolved
+  r = dup(rollupSide(root, 'fwd-client', { failed: RED, modules: modules({ B1: [...base.B1, VGF('Client')] }) }), [...archive(CLASSNAMES, { withForwarders: true }), '--out', path.join(root, 'fwd-client.json')], LOCAL);
+  t.expect("forwarders: a re-export-only file that opens with 'use client' is attributed, not unresolved", r.status === 1 && !/UNRESOLVED/.test(r.out) && out(path.join(root, 'fwd-client.json')).headline?.forwardersAttributed === 1 && out(path.join(root, 'fwd-client.json')).headline?.unresolved === 0, r.out);
+  for (const [n, why] of [['ClientOdd', 'with code of its own'], ['ClientOnly', 'that forwards nothing'], ['ClientLate', 'whose directive is not the first statement'], ['Server', 'with another directive']]) {
+    r = dup(rollupSide(root, `fwd-${n}`, { failed: RED, modules: modules({ B1: [...base.B1, VGF(n)] }) }), archive(CLASSNAMES, { withForwarders: true }), LOCAL);
+    t.expect(`forwarders: a 'use client' file ${why} stays unresolved`.replace("a 'use client' file with another directive", 'a file with another directive'), r.status === 1 && /UNRESOLVED/.test(r.out) && new RegExp(`subpaths/${n}\\.js`).test(r.out), r.out);
+  }
   r = dup(same, archive(CLASSNAMES, { filesManifest: { count: 99 } }), LOCAL);
   t.expect('files manifest: a count that is not the file\'s is refused', r.status === 2 && /lists 3 files, the archive manifest records 99/.test(r.out), r.out);
 

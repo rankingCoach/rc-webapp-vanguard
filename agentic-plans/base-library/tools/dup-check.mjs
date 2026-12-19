@@ -301,10 +301,14 @@ function run(opts, adapterName, adapter, base) {
   const allVgFiles = new Set();
   // A forwarder: a dist file whose installed bytes are only `export … from`, `export * from` or `import` statements of
   // other dist files, each in the inlined map or itself a forwarder. Its bytes are checked against the archive's files
-  // manifest below like every other bundled Vanguard file.
+  // manifest below like every other bundled Vanguard file. It may open with the 'use client' directive (2026-12-19: since
+  // the archive of 74f27c24 every component forwarder does, and sides F1 and F2 reported the two that rc-webapp bundles
+  // as unresolved): a directive is no code of a package. Only that directive, only as the first statement, and the file
+  // must still forward something.
   const forwarders = new Set();
   const forwarderMemo = new Map();
   const STATEMENT = /^(?:export\s*\{[^}]*\}\s*from|export\s*\*\s*(?:as\s+[\w$]+\s*)?from|import)\s*(['"])(\.{1,2}\/[^'"]+\.js)\1\s*;?$/;
+  const CLIENT_DIRECTIVE = /^(['"])use client\1\s*;?$/;
   const isForwarder = (file, seen = new Set()) => {
     if (forwarderMemo.has(file)) return forwarderMemo.get(file);
     if (seen.has(file)) return false;
@@ -312,7 +316,8 @@ function run(opts, adapterName, adapter, base) {
     let ok = false;
     const p = path.join(consumer, 'node_modules', VG, 'dist', file);
     if (inl && existsSync(p)) {
-      const lines = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split(/\n|(?<=;)/).map((l) => l.trim()).filter(Boolean);
+      const all = readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').split(/\n|(?<=;)/).map((l) => l.trim()).filter(Boolean);
+      const lines = all.length && CLIENT_DIRECTIVE.test(all[0]) ? all.slice(1) : all;
       ok = lines.length > 0 && lines.every((l) => {
         const m = l.match(STATEMENT);
         if (!m) return false;
