@@ -20,6 +20,56 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
+**State at 06:03 on 2026-12-19 (newest): both acceptance runs pass; the two hosts are repaired after their review;
+the last additions to the agent material are in work.**
+
+- **Archive `49c92089`** (the review repairs of the agent material): sha256 `48844857…`, 6,839,317 B packed,
+  25,226,603 B unpacked, 6,189 files, manifest complete. BL-G2 passed: `spec` 8,073 of 8,073 in 809 files, `scripts`
+  510 of 510 in 54 files, `knob-sweep` 50 of 50, fixtures 176 of 176. Both of rankingCoach's stylesheets equal the
+  control's; `vite-probe` and `treeshake-probe` (151 cases each) within the control's values. Red as intended, no
+  baseline edited: `css-stats` (two more sheets) and `package-footprint` (archive +14.63 %, unpacked +27.91 %; `docs`
+  335,444 → 4,537,674 B, `scripts` 376,095 → 592,024 B). **Against `74f27c24`, by the tool's file lists
+  (`files.json`): `dist` 5,120 files and `dist-wordpress` 657 files identical, `package.json` identical; only `docs`
+  (301 changed, 3 added), `scripts` (8 changed, 6 added) and the skill differ.** What rankingCoach imports is the same
+  bytes, so the proof of the block below carries over to this archive.
+- **F4 acceptance: passed by both agent families** on that archive (fixture Vite 6.3.5, React 19.2.0, TypeScript
+  5.9.3; briefs `X1-acceptance-claude.md`, `X1-acceptance-codex.md`; folders `~/Projects/vanguard-packs/runs/
+  acceptance/{claude,codex}/` with `REPORT.md`, logs, and the orchestrator's captures under `shots/`). Each agent had
+  only the installed package and built sign-in, settings and orders. Checked by the orchestrator: both final
+  type-check and build logs exit 0, `tsconfig.json` unchanged from the skeleton, no `any` cast or `@ts-ignore` in
+  either `src`; `acceptance-shots.mjs` reaches 11 of 11 states on each with 0 page errors, the primary button
+  computed as `rgb(15, 118, 110)` with a `10px` radius on both; six screenshots looked at. Type-check runs needed:
+  Claude 4 (the first failed), Codex 3 (all passed). **Limit:** both sessions started inside the Vanguard checkout
+  (its `AGENTS.md` was in their context); the brief forbade reading the repository and that cannot be proven.
+  What the material got wrong or left out, handed to lane A1 (brief `A1f-acceptance-findings.md`): the skill's
+  pending pattern for forms does not work (`useFormStatus().pending` stays false; both agents); nothing says how a
+  host supplies the text of validation messages (raw keys showed); the button's radius is a literal knob that the
+  role tokens do not move (both agents); smaller points on Tabs, Select, Menu and the README's install lines.
+- **Found by the orchestrator in the fixture:** with `--skipLibCheck false` the type check fails with 58 errors, all
+  inside the package's declarations (log `runs/acceptance/codex/logs/orchestrator-typecheck-strict-lib.log`): they
+  import types of packages the archive does not declare (`google` namespace 35, `@react-google-maps/api` 5,
+  `react-date-range` 3, `cropperjs` 3, `libphonenumber-js` 2, `compressorjs` 2, `@react-google-maps/
+  marker-clusterer` 2, `apexcharts` 2, `video.js`, `rxjs`, `lottie-web`, `@googlemaps/markerclusterer` 1 each). With
+  `skipLibCheck: true` (the fixture's and Next.js's default) it passes. Not repaired; lane A1 documents it.
+- **F3, review repairs committed in `ddd-admin-ui`** (`59cf100`, `14668ac`, `13bf9af`, `9b12aed`, `0660ee6`; lane
+  L1, brief `L1b-review-repairs.md`): all eight findings reproduced and repaired. The lock's record after the last
+  file change (05:43:26): build, typecheck, unit tests (767 of 767), `test:render` (546 ok), `check-package`, the
+  consumer run and the browser check (65 ok) exit 0; the contexts and page screenshots looked at. The adapters are no
+  longer described as a drop-in replacement: the README lists what Vanguard draws differently and every fallback.
+- **F2, review repairs committed in Dineful** (`d7ac0483a`, `3165a43d2`, `8b0dbc2c8`, `85f890032`; lane D1, brief
+  `D1b-review-repairs.md`): all six findings reproduced in the browser and repaired in the pilot only. Run by the
+  orchestrator on the repaired tree: `tsc` exit 0, `check:breadcrumbs` (126 pages), the boundary check (no finding),
+  Biome on the pilot files (1 warning, as before); the pre-commit hooks passed on every commit; the build and the 43
+  captures (`r6-review`) are the lane's run (the lock's record: exit 0 after the last source change). Two defects
+  exist on the original screen too (the `.eml` download goes out without the bearer token: 401; Send test can send
+  the previous scenario while the new preview loads): written up in the pilot's `PROGRESS.md` for the owner.
+  **The rectangle in the animated background is closed:** the same captures taken with the installed Google Chrome
+  instead of Playwright's headless shell (`runs/dineful/pilot/r7-chrome/`) show a continuous background (three
+  captures looked at, light and dark); the lane's sentence that it never shows in a viewport capture was wrong and is
+  corrected there.
+- **Open:** lane A1's last task (A1e and A1f), then the last archive, its file comparison with `74f27c24`, the new
+  archive in the hosts, and the rc-webapp commits.
+
 **State at 05:36 on 2026-12-19 (newest): the cheap proof for rankingCoach is judged; the library proof and the
 review repairs of the agent material are committed; one review of the two hosts returned.**
 
@@ -1197,6 +1247,17 @@ package stay as the baseline, the candidate must show the same failures (`teste-
   native Node import works only where Node detects module syntax: measured failing on 20.18.0, working on 22.14.0.
   Bundlers are not affected. A repair (a module type for `dist` that leaves what bundlers resolve, `sideEffects`
   included, as it is) was not made in the fast track.
+- **The root entry's declarations need types the package does not declare:** a host with `skipLibCheck: false` gets
+  58 errors from `dist/types` (list in the block of 06:03 above). A repair (declare those packages, or ship
+  declarations that do not import them) was not made.
+- **Library defects met by the acceptance agents** (not repaired): `SearchableSelect`'s search icon overlaps the
+  typed text; `Autocomplete` `hideOptionalLabel` does not hide the "Optional" hint; `Input` with a start adornment
+  at medium size lets the icon touch the placeholder; `Menu` compound parts do not close on choosing an item and
+  `Menu.Trigger` is an unstyled native button; a `Select` bound to a form field starts blank; no empty state for
+  tables, no helper text on `Switch`, no label on `SearchableSelect`, no plain card. From the Dineful pilot's
+  review: `Select` has no accessible name when its label is hidden (its combobox points `aria-labelledby` at
+  itself); `ToggleButtonGroup` has no single tab stop and no selection on arrow keys; `Alert` has no `role`;
+  `SnackbarRoot`'s message bypasses the snackbar's `role="alert"`; `Text` has no element override.
 - **rc-webapp, a story that races:** `_EmbeddedWidgets.stories.tsx` "Compact Hydration Failed" expects 8 cells; the
   grid has 7 once the SEO Rankings snapshot's hydration fails (control and candidate builds alike), and the assertion
   does not wait. The story's own comment says "the grid keeps its cells".
