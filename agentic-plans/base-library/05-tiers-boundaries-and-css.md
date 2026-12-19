@@ -148,6 +148,17 @@ Order of repairs, smallest risk first:
 
 ## 3. Stylesheet products
 
+**Built on 2026-12-19 (fast track F1b, `eda1983f`): one layered sheet of the whole of `style.css`**, exported as
+`./style.layered.css` (`scripts/layer-css.mjs`, step 4 below applied without the tier projection; `core.css` and
+`common.css` are left out by `09-fast-track.md`). Measured by that script on the built sheet, which corrects the
+"Current state" above: **four** rules reach host markup, not one (`h3 { margin: 0 }`, the `html` font rule of the
+default look, `body.vjs-full-window`, and the bare `video::-webkit-media-text-track-display` rule); they are left out
+of the layered sheet and the `h3` and video rules come back under Vanguard anchors. Selectors anchored only by an
+everyday class name: 855 occurrences, 198 distinct single-class selectors, by the script's definition (the "83" above
+was a narrower first scan). 611 `!important` declarations are inside layers, 35 of them on selectors without a
+Vanguard anchor; none was removed. `@keyframes` and `@font-face` sit in the layer, so a host's unlayered definition
+of the same name wins; `@property` stays unlayered.
+
 | Sheet | Content | For |
 |---|---|---|
 | `style.css` | Exactly today's bytes. Gated by hash against the control | rc-webapp, WordPress |

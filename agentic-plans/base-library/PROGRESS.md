@@ -66,6 +66,32 @@ surface, brief `A1-agent-surface.md` beside it).
   (brief `P1b-layered-css.md`), lane A1 on the host theme template and four smaller points (`A1c-theme-template.md`).
 - Plans 06 §5 and 07 are corrected with what the lanes found.
 
+*At 03:12: the layered stylesheet is committed, the first archive is gated, the rankingCoach proof is running.*
+
+- **F1b, `style.layered.css` (`eda1983f`, lane P1).** `scripts/layer-css.mjs`, `scripts/_layered-css.spec.ts`, the
+  export and the build step. Run by the orchestrator through the lock: `_layered-css`, `_subpath-exports`,
+  `_exports-closed`, 26 tests in 3 files, all pass (one of them in Chromium: with the layered sheet a host's `html`
+  font and an `h3.mb-2` margin are what the host set, with `vanguard.css` they are not). Scanned by the orchestrator
+  in the built sheet: no style rule outside a layer; `dist/vanguard.css` keeps `f7355b1c…`; the new sheet is
+  1,062,718 B. From the lane's report, not run again: 7,868 rules moved into `vanguard.components`, 7 already
+  layered, 4 left out, 2 re-anchored; the `scripts` project 466 tests, 452 pass, 14 skipped; plan 05 §3 corrected
+  with it.
+- **Archive `dc88aec3`** (F1a and the first part of F4; `pack-local`, gate with Node 22.20.0, install scripts on):
+  sha256 `3860efc0…`, 6,423,362 B. **BL-G2 passed on the archive:** `spec` 8,073 of 8,073 in 809 files, `scripts`
+  458 of 458 in 48 files, `knob-sweep` 50 of 50, fixtures 176 of 176. Against the control: both stylesheets equal by
+  sha256; `css-stats`, `vite-probe` (151 cases) and `treeshake-probe` (151 cases) within the control's values;
+  **`package-footprint` is worse than the control and stays red**: archive +7.66 %, unpacked 19,722,856 →
+  22,315,966 B (+13.15 %), of which `docs` 335,444 → 2,833,644 B (the MCP data). That growth is the agent material
+  of F4, not code a host bundles.
+- **A defect of `pack-local`, repaired (`5a64a136`):** it took `pixel-sweep.mjs` for an unregistered measuring tool
+  (the tool names `--archive` for its `receipt` subcommand), so the manifest of `dc88aec3` ended "measure failed" and
+  not complete, and `side.sh` refused to install the archive (side `F1a`: install blocked, nothing ran).
+- **Running:** `orchestrator/chain-pack-proof.sh F1` (started 03:11): `pack-local` on `5a64a136` (F1a, F1b, first
+  part of F4), then `fast-proof.sh F1`: the side's steps without captures in rc-webapp and the comparison with
+  `C0-2`, tool by tool, into `orchestrator/fast-proof/F1/`. Lanes: A1 (theme template and four points), D1 (Dineful
+  pilot, brief `D1-dineful-pilot.md`, on the archive of `dc88aec3`, then `5a64a136`), L1 (`ddd-admin-ui` proof, brief
+  `L1-library-proof.md`). Lane P1 has no task.
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 
