@@ -40,6 +40,32 @@ complete parts are kept; rc-webapp HEAD must still be `89fa0ed5b0d`). Lanes star
 client'` on the forwarders, brief `~/Projects/vanguard-packs/orchestrator/briefs/P1a-use-client.md`) and A1 (agent
 surface, brief `A1-agent-surface.md` beside it).
 
+*At 02:56: the first two results of the fast track are committed* (Vanguard `release/5.0-radu`, HEAD `dc88aec3`).
+
+- **F1a, `'use client'` (`7f62cf77`, lane P1).** `scripts/build-subpaths.mjs` marks the forwarders that export a
+  component or a hook; `scripts/_use-client.spec.ts`. Run by the orchestrator through the lock: `_use-client` and
+  `_subpath-exports`, 12 tests in 2 files, all pass. Counted in the built `dist`: 338 forwarders, 335 start with the
+  directive, the three without are `OverlayStacking`, `config`, `helpers`; no `export *` is left in a forwarder;
+  `dist/vanguard.css` has the control's sha256 (`f7355b1c…`). From the lane's report, not run again: against the
+  control archive 4,783 files identical, 139 root forwarders changed by the directive line, 196 `common` forwarders by
+  the directive and named exports, the exported names of all 338 forwarders equal (660 names); one more file differs
+  in the checkout's build only, `index-apiKeys.js`, from the git-ignored `.env` of this checkout (the archive is
+  built in a clean worktree); the `scripts` project 458 tests, 444 pass, 14 skipped.
+- **F4, agent surface, first part (`e1d3d41d`, `155192a3`, `83128720`, `afcd425e`, `dc88aec3`, lane A1).** The
+  generator writes the skill, `docs/llms.txt`, 323 pages and the MCP data; `vanguard mcp` and `vanguard link-skills`;
+  `AGENTS.md`, `CLAUDE.md`; the README without its stale part. Run by the orchestrator: `_agent-docs` and
+  `_agent-surface` through the lock, 29 tests in 2 files, all pass; the server driven from the checkout answers
+  `initialize`, `tools/list` and the eight tools (204 components, 19 hooks, 99 helpers); the generator run again
+  leaves the tracked skill unchanged; `package.json` is untouched. From the lane's report, not run again: a packed
+  copy installed with pnpm 12.16.1 into an empty folder serves the eight tools and `link-skills` writes the skill;
+  the archive grows by 452,151 B (2,572,290 B unpacked, 2,390,209 B of it the MCP data).
+- **Not yet proven:** that Next.js accepts the boundary (Dineful, finding F8), and the rc-webapp side. rc-webapp's
+  Vite `onwarn` does not filter `MODULE_LEVEL_DIRECTIVE`: one warning per bundled subpath is expected, the bundle
+  bytes should not change; `fast-proof.sh` (orchestrator folder) measures it on the archive.
+- **Running:** `pack-local` on `dc88aec3` (candidate, gate with Node 22.20.0), lane P1 on the layered stylesheet
+  (brief `P1b-layered-css.md`), lane A1 on the host theme template and four smaller points (`A1c-theme-template.md`).
+- Plans 06 §5 and 07 are corrected with what the lanes found.
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 

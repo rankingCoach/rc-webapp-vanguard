@@ -109,7 +109,12 @@ Work:
 
 1. `scripts/build-subpaths.mjs` writes `'use client';` as the first line of every forwarder that exports a component
    or a hook, compatible and lean. Forwarders that use `export *` are rewritten to named exports first. `./helpers`,
-   `./config`, the theme entries and type-only subpaths get none.
+   `./config`, the theme entries, type-only subpaths and every forwarder whose declarations export no component or
+   hook (today `./OverlayStacking`: a service and a constant) get none. **Done 2026-12-19 (`7f62cf77`):** 335 of the
+   338 forwarders are boundaries; "component or hook" is read from the shipped declarations. Two consequences for the
+   docs: a compound export (`Tooltip` with `Root`, `Trigger`, `Popup`, `Arrow`) is a boundary whose parts a server
+   component cannot read, and the values a boundary exports beside its component (`ButtonSizes`, `TextTypes`,
+   `IconNames`) are client references there, so server code cannot read `ButtonSizes.small`.
 2. `scripts/_use-client.spec.ts`: every component forwarder starts with the directive; no helper forwarder does.
 3. The root barrel mixes helpers and components. It gets no directive; the docs tell server code to import helpers
    from `./helpers` and components from their subpaths.

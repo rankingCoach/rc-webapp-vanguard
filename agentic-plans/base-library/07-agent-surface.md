@@ -28,6 +28,16 @@ a check can tell when it did not. "Good-looking" gets a number.
   command and checkers (`check-tokens`, `check-contrast`, `check-radix`); its standards say "a screen never re-draws
   the look".
 
+**Superseded on 2026-12-19 (fast track F4, commits `e1d3d41d` to `dc88aec3`):** the skill is generated and tracked;
+`scripts/generate-agent-docs.mjs` is the one writer of the skill, `docs/llms.txt`, the pages and the MCP data
+(`docs/mcp/vanguard-mcp.json`); the MCP server ships as `scripts/vanguard-mcp.mjs` behind `vanguard mcp`, with no
+dependency and the same eight tool names (the old `vanguard-mcp/src` is not shipped and its `start` script runs the
+new server); `vanguard link-skills` exists; `AGENTS.md` and `CLAUDE.md` exist at the root; the README no longer
+describes an older package. Measured with pnpm 12.16.1: an approved package skill is linked by pnpm itself as
+`.claude/skills/pnpm-<package>-<skill>` (a symlink and its own `.gitignore`), never into `.agents/`, and for a
+`file:` install the permission key must be the resolved spec, the bare name does not match. Of the work below, §4 to
+§6 are left out by `09-fast-track.md`.
+
 ## Work
 
 ### 1. Rules for agents working in this repository
