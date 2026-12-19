@@ -1,0 +1,342 @@
+/**
+ * Vanguard MCP server: `vanguard mcp` (scripts/vanguard-cli.js). Speaks MCP over stdio (JSON-RPC 2.0, one message per
+ * line) with no dependency, and serves the data the library build wrote into this package (docs/mcp/vanguard-mcp.json,
+ * scripts/agent-mcp-data.mjs), so its answers match the installed version.
+ *
+ * The eight tools and the shape of their results are the ones of the earlier `vanguard-mcp` server (rc-webapp's agents
+ * call them by name): search_components, get_component_details, get_component_examples, get_related_components,
+ * search_hooks, get_hook_details, search_helpers, get_helper_details. Details also carry `tier` and `import` where the
+ * package has them.
+ *
+ * Usage: vanguard mcp [--data <file>]      (stdout is the protocol; logs go to stderr)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+
+const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const DEFAULT_DATA = path.join(PACKAGE_ROOT, 'docs', 'mcp', 'vanguard-mcp.json');
+const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+
+export const loadData = (file = DEFAULT_DATA) => {
+  if (!fs.existsSync(file)) {
+    throw new Error(
+      `Vanguard MCP data not found at ${file}. It is written by the library build (scripts/generate-agent-docs.mjs); in a checkout run \`node scripts/generate-agent-docs.mjs\` first.`,
+    );
+  }
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const key of ['components', 'hooks', 'helpers']) if (!Array.isArray(data[key])) throw new Error(`Vanguard MCP data: "${key}" is missing`);
+  return data;
+};
+
+const lower = (s) => String(s ?? '').toLowerCase();
+const findByName = (items, name) => items.find((x) => x.name === name) ?? items.find((x) => lower(x.name) === lower(name));
+
+// ---- tools (pure functions of the data; the result objects keep the earlier server's shapes) -------------------------
+
+export const searchComponents = (data, { query, searchMode = 'all', tags, category, limit = 20 }) => {
+  const q = lower(query);
+  const results = [];
+  for (const item of data.components) {
+    let score = 0;
+    const reasons = [];
+    if ((searchMode === 'name' || searchMode === 'all') && lower(item.name).includes(q)) {
+      score += lower(item.name) === q ? 20 : 10;
+      reasons.push(lower(item.name) === q ? 'Matched name exactly' : 'Matched name');
+    }
+    if (searchMode === 'keyword' || searchMode === 'semantic' || searchMode === 'all') {
+      const hits = (item.keywords ?? []).filter((k) => lower(k).includes(q));
+      if (hits.length) {
+        score += 5 * hits.length;
+        reasons.push(`Matched keywords: ${hits.join(', ')}`);
+      }
+    }
+    if (searchMode === 'semantic' || searchMode === 'all') {
+      const hits = (item.tags ?? []).filter((t) => lower(t).includes(q));
+      if (hits.length) {
+        score += 3 * hits.length;
+        reasons.push(`Matched tags: ${hits.join(', ')}`);
+      }
+      if (lower(item.summary).includes(q)) {
+        score += 2;
+        reasons.push('Matched summary');
+      }
+    }
+    if (category && lower(item.category) !== lower(category) && lower(item.tier) !== lower(category)) continue;
+    if (tags?.length) {
+      const own = (item.tags ?? []).map(lower);
+      if (!tags.every((t) => own.some((o) => o.includes(lower(t))))) continue;
+    }
+    if (score > 0)
+      results.push({
+        score,
+        name: item.name,
+        kind: 'component',
+        storyCount: item.storyCount ?? 0,
+        componentPath: item.source?.path,
+        summary: item.summary,
+        keywords: item.keywords,
+        tags: item.tags,
+        category: item.category,
+        matchReason: reasons.join('; '),
+        relevanceScore: Math.min(score / 10, 1),
+      });
+  }
+  // Sorted by the uncapped score (an exact name first), then by name; relevanceScore stays the earlier 0-1 value.
+  results.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'en'));
+  return results.slice(0, limit).map(({ score: _score, ...r }) => r);
+};
+
+export const getRelatedComponents = (data, { componentName, relationshipType = 'all', limit = 10 }) => {
+  const ref = data.components.find((c) => lower(c.name) === lower(componentName));
+  if (!ref) return null;
+  const refTags = (ref.tags ?? []).map(lower);
+  const refKeywords = (ref.keywords ?? []).map(lower);
+  const related = [];
+  for (const c of data.components) {
+    if (c.name === ref.name) continue;
+    let score = 0;
+    const reasons = [];
+    const sharedTags = refTags.filter((t) => (c.tags ?? []).map(lower).includes(t));
+    if (sharedTags.length) {
+      score += 5 * sharedTags.length;
+      reasons.push(`Shares ${sharedTags.length} tags: ${sharedTags.join(', ')}`);
+    }
+    if (relationshipType === 'similar' || relationshipType === 'all') {
+      const sharedKeywords = refKeywords.filter((k) => (c.keywords ?? []).map(lower).includes(k));
+      if (sharedKeywords.length) {
+        score += 3 * sharedKeywords.length;
+        reasons.push(`Shares ${sharedKeywords.length} keywords: ${sharedKeywords.join(', ')}`);
+      }
+    }
+    if (score > 0) related.push({ name: c.name, summary: c.summary, relationshipReason: reasons.join('; '), similarityScore: Math.min(score / 10, 1) });
+  }
+  related.sort((a, b) => b.similarityScore - a.similarityScore || a.name.localeCompare(b.name, 'en'));
+  return { component: ref.name, related: related.slice(0, limit) };
+};
+
+export const getComponentDetails = (data, { componentName, includeRelated = true }) => {
+  const c = findByName(data.components, componentName);
+  if (!c) return null;
+  const result = {
+    name: c.name,
+    storyCount: c.storyCount ?? 0,
+    stories: (c.stories ?? []).map((s) => ({ name: s.name, id: s.id })),
+    ...(c.props?.raw ? { propsInterface: c.props.raw } : {}),
+    props: c.props?.fields ?? [],
+    componentPath: c.source?.path,
+    ...(c.props?.dependentTypes ? { dependentTypes: c.props.dependentTypes } : {}),
+    metadata: { summary: c.summary, keywords: c.keywords, tags: c.tags, category: c.category },
+    recommendations: (c.recommendations ?? []).map(({ id, reason }) => (id ? { id, reason } : { reason })),
+    ...(c.tier ? { tier: c.tier } : {}),
+    import: c.import,
+    ...(c.parts ? { parts: c.parts } : {}),
+    page: c.page,
+  };
+  if (includeRelated) result.relatedComponents = getRelatedComponents(data, { componentName: c.name, relationshipType: 'all', limit: 5 })?.related ?? [];
+  return result;
+};
+
+export const getComponentExamples = (data, { componentName, storyName }) => {
+  const c = findByName(data.components, componentName);
+  if (!c) return null;
+  const stories = (c.stories ?? []).filter((s) => !storyName || s.name === storyName || s.id === storyName);
+  return { componentName: c.name, stories: stories.map((s) => ({ name: s.name, ...(s.code ? { code: s.code } : {}) })) };
+};
+
+const searchByName = (items, query) => items.filter((x) => lower(x.name).includes(lower(query))).map((x) => ({ name: x.name, filePath: x.source?.path }));
+export const searchHooks = (data, { query }) => searchByName(data.hooks, query);
+export const searchHelpers = (data, { query }) => searchByName(data.helpers, query);
+export const getHookDetails = (data, { name }) => findByName(data.hooks, name) ?? null;
+export const getHelperDetails = (data, { name }) => findByName(data.helpers, name) ?? null;
+
+// ---- tool table: JSON Schemas (the earlier zod shapes), descriptions, handlers ----------------------------------------
+
+const str = (description) => ({ type: 'string', description });
+export const TOOLS = [
+  {
+    name: 'search_components',
+    description:
+      'Search for components with multiple modes: name (component name), keyword (metadata keywords), semantic (all text fields), or all (combined). Supports filtering by tags and category (core, common, or a tier: primitives, core, common), with relevance scoring.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: str('Search query to find components (case-insensitive)'),
+        searchMode: { type: 'string', enum: ['name', 'keyword', 'semantic', 'all'], default: 'all', description: 'Search mode: name (component name), keyword (metadata keywords), semantic (all text fields), all (combined)' },
+        tags: { type: 'array', items: { type: 'string' }, description: 'Filter by tags (e.g., ["forms", "input"])' },
+        category: str('Filter by category (e.g., "core", "common") or tier ("primitives")'),
+        limit: { type: 'number', default: 20, description: 'Maximum number of results to return' },
+      },
+      required: ['query'],
+    },
+    run: (data, input) => {
+      const results = searchComponents(data, input);
+      return { results, totalMatches: results.length };
+    },
+  },
+  {
+    name: 'get_related_components',
+    description: 'Discover components related to a reference component based on shared tags, keywords, or category. Helps find similar or alternative components.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        componentName: str('Name of the reference component'),
+        relationshipType: { type: 'string', enum: ['similar', 'same-tags', 'all'], default: 'all', description: 'Type of relationship: similar (shared keywords), same-tags (shared tags only), all (combined)' },
+        limit: { type: 'number', default: 10, description: 'Maximum number of related components to return' },
+      },
+      required: ['componentName'],
+    },
+    run: (data, input) => getRelatedComponents(data, input) ?? { error: `Component "${input.componentName}" not found` },
+  },
+  {
+    name: 'get_component_details',
+    description:
+      'Get detailed information about a component including its props interface, available stories, dependent types (enums, type aliases, etc.), metadata (summary, keywords, tags, category), related components, its tier and its import lines.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        componentName: str('Name of the component'),
+        includeRelated: { type: 'boolean', default: true, description: 'Whether to include related components (default: true)' },
+      },
+      required: ['componentName'],
+    },
+    run: (data, input) => getComponentDetails(data, input) ?? { error: `Component "${input.componentName}" not found` },
+  },
+  {
+    name: 'get_component_examples',
+    description: 'Get code examples from Storybook stories for a component. Can request all stories or a specific story.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        componentName: str('Name of the component'),
+        storyName: str('Optional: specific story name to get, if not provided returns all stories'),
+      },
+      required: ['componentName'],
+    },
+    run: (data, input) => getComponentExamples(data, input) ?? { error: `Component "${input.componentName}" not found` },
+  },
+  {
+    name: 'search_hooks',
+    description: 'Search for hooks by name',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    run: (data, input) => ({ results: searchHooks(data, input) }),
+  },
+  {
+    name: 'get_hook_details',
+    description: 'Get details for a hook (signature, dependent types)',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    run: (data, input) => getHookDetails(data, input) ?? { error: `Hook "${input.name}" not found` },
+  },
+  {
+    name: 'search_helpers',
+    description: 'Search for helpers by name',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    run: (data, input) => ({ results: searchHelpers(data, input) }),
+  },
+  {
+    name: 'get_helper_details',
+    description: 'Get details for a helper (signature, dependent types)',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    run: (data, input) => getHelperDetails(data, input) ?? { error: `Helper "${input.name}" not found` },
+  },
+];
+
+/** Checks arguments against a tool's schema and fills defaults; returns { input } or { error }. */
+export const validateArgs = (tool, args) => {
+  const input = { ...(args && typeof args === 'object' ? args : {}) };
+  const { properties, required = [] } = tool.inputSchema;
+  for (const key of required) if (input[key] === undefined) return { error: `${tool.name}: "${key}" is required` };
+  for (const [key, value] of Object.entries(input)) {
+    const schema = properties[key];
+    if (!schema) continue;
+    const ok =
+      schema.type === 'array'
+        ? Array.isArray(value) && value.every((v) => typeof v === 'string')
+        : schema.type === 'number'
+          ? typeof value === 'number' && Number.isFinite(value)
+          : typeof value === schema.type;
+    if (!ok || (schema.enum && !schema.enum.includes(value))) return { error: `${tool.name}: "${key}" must be ${schema.enum ? `one of ${schema.enum.join(', ')}` : `a ${schema.type}`}` };
+  }
+  for (const [key, schema] of Object.entries(properties)) if (input[key] === undefined && schema.default !== undefined) input[key] = schema.default;
+  return { input };
+};
+
+/** Runs one tool by name; returns the MCP `tools/call` result. Throws { code, message } for invalid params. */
+export const callTool = (data, name, args) => {
+  const tool = TOOLS.find((t) => t.name === name);
+  if (!tool) throw { code: -32602, message: `Unknown tool: ${name}` };
+  const { input, error } = validateArgs(tool, args);
+  if (error) throw { code: -32602, message: error };
+  return { content: [{ type: 'text', text: JSON.stringify(tool.run(data, input), null, 2) }] };
+};
+
+// ---- JSON-RPC over stdio ------------------------------------------------------------------------------------------------
+
+/** Answers one JSON-RPC message; returns the response object, or null for a notification. */
+export const handleMessage = (data, msg) => {
+  const isRequest = msg && msg.id !== undefined && msg.id !== null;
+  const reply = (result) => (isRequest ? { jsonrpc: '2.0', id: msg.id, result } : null);
+  const fail = (code, message) => (isRequest ? { jsonrpc: '2.0', id: msg.id, error: { code, message } } : null);
+  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return isRequest ? fail(-32600, 'Invalid request') : null;
+  switch (msg.method) {
+    case 'initialize': {
+      const asked = msg.params?.protocolVersion;
+      return reply({
+        protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'vanguard-mcp', version: data.version ?? '0.0.0' },
+        instructions: `Vanguard ${data.version ?? ''} components, hooks and helpers (${data.components.length}/${data.hooks.length}/${data.helpers.length}), generated from the installed package.`,
+      });
+    }
+    case 'ping':
+      return reply({});
+    case 'tools/list':
+      return reply({ tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) });
+    case 'tools/call':
+      try {
+        return reply(callTool(data, msg.params?.name, msg.params?.arguments));
+      } catch (e) {
+        return fail(e.code ?? -32603, e.message ?? String(e));
+      }
+    case 'resources/list':
+      return reply({ resources: [] });
+    case 'prompts/list':
+      return reply({ prompts: [] });
+    default:
+      return msg.method.startsWith('notifications/') ? null : fail(-32601, `Method not found: ${msg.method}`);
+  }
+};
+
+export const serve = ({ dataFile = DEFAULT_DATA, input = process.stdin, output = process.stdout, log = (m) => process.stderr.write(`${m}\n`) } = {}) => {
+  const data = loadData(dataFile);
+  log(`vanguard-mcp ${data.version}: ${data.components.length} components, ${data.hooks.length} hooks, ${data.helpers.length} helpers`);
+  const rl = readline.createInterface({ input, crlfDelay: Infinity });
+  rl.on('line', (line) => {
+    if (!line.trim()) return;
+    let msg;
+    try {
+      msg = JSON.parse(line);
+    } catch {
+      output.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
+      return;
+    }
+    const batch = Array.isArray(msg) ? msg : [msg];
+    const replies = batch.map((m) => handleMessage(data, m)).filter(Boolean);
+    if (replies.length) output.write(`${JSON.stringify(Array.isArray(msg) ? replies : replies[0])}\n`);
+  });
+  return new Promise((resolve) => rl.on('close', resolve));
+};
+
+export const main = async (argv = []) => {
+  const i = argv.indexOf('--data');
+  const dataFile = i >= 0 && argv[i + 1] ? path.resolve(argv[i + 1]) : DEFAULT_DATA;
+  try {
+    await serve({ dataFile });
+  } catch (e) {
+    process.stderr.write(`${e.message}\n`);
+    process.exitCode = 1;
+  }
+};
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
