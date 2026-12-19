@@ -45,6 +45,15 @@ deliverable (the diff and its checks; blockers are repaired, no second round).
    policy file of `pixel-sweep compare`, limit 10 %, written by the orchestrator and named as such). Every remaining
    difference goes to the owner with its images.
 
+4. **A later archive with the same built bytes** (added 2026-12-19, 06:41, while the side of the last archive ran its builds).
+   The agent material changed after the archive that went through point 2 (`74f27c24`), so the archive that stays
+   pinned is a later one. When the tool's file lists (`files.json`) show that `dist`, `dist-wordpress`,
+   `package.json` and the install script are the same bytes in both, the later archive's side runs install,
+   identity, builds, `tsc`, the static Storybook, bundle, duplicates and entries, and **leaves out the unit and story
+   tests**: they would execute the same files (rc-webapp reads nothing of the package's `docs`, `scripts` or
+   `skills`; searched). The report says which archive the tests ran on. A difference in any of those four parts
+   means the whole of point 2 again.
+
 **The control side `C0-2` is paused at 39 of 49 capture parts** (2026-12-19). Its parts take the heavy-run lock for
 up to 105 minutes each and held the builds of the lanes for over an hour; the product work comes first. Its steps
 without captures are complete and are the control of point 2. The candidate of point 2 is a side of its own label
