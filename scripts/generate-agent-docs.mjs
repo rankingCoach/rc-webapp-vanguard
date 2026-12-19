@@ -5,15 +5,18 @@
  *   docs/llms.txt                     index of every export, quick start, theme tokens
  *   docs/components/<Name>.md         one page per value export of src/index.ts
  *   docs/mcp/vanguard-mcp.json        the data `vanguard mcp` serves (scripts/agent-mcp-data.mjs, scripts/vanguard-mcp.mjs)
- *   skills/vanguard/SKILL.md          the agent skill (scripts/agent-skill.mjs; tracked, generated, do not edit)
- * docs/ is build output (gitignored). Inputs, all in the repo: src/index.ts and src/index-wordpress.ts (export lists),
+ *   docs/theme/host-theme.template.css  what a host copies to theme Vanguard (scripts/agent-theme.mjs)
+ *   skills/vanguard/SKILL.md          the agent skill (scripts/agent-skill.mjs)
+ * All of it is build output: gitignored, never committed, shipped through package.json `files`. A tracked copy would
+ * change with every commit that changes what it describes, and a build in a clean worktree would modify it. Inputs, all in the repo: src/index.ts and src/index-wordpress.ts (export lists),
  * src/exports-meta/*.json (summaries), the TS compiler path of scripts/generate-exports-props.js (props), the `args`
  * of each component's stories/*.story.tsx (usage examples), data-slot literals in its source (DOM contract), and the
  * package facts of scripts/agent-surface.mjs (package.json `exports`, peers and scripts, src/tiers.json, the knobs
- * registry, dist/ as built). No import path, dependency or version is written by hand: they come from those facts.
+ * registry, dist/ as built: the stylesheet for the theme template). No import path, dependency or version is written by
+ * hand: they come from those facts.
  *
- * Deterministic: sorted, no timestamps, no absolute paths. Checked by scripts/_agent-docs.spec.ts and
- * scripts/_agent-surface.spec.ts.
+ * Deterministic: sorted, no timestamps, no absolute paths. Checked by scripts/_agent-docs.spec.ts,
+ * scripts/_agent-surface.spec.ts and scripts/_host-theme.spec.ts.
  *
  * Usage: node scripts/generate-agent-docs.mjs [outDir] [--dist <dir>] [--skill <file> | --no-skill]
  *   outDir default docs; the skill is written to skills/vanguard/SKILL.md when outDir is the default, else only with
@@ -27,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { buildMcpData, MCP_DATA_FILE } from './agent-mcp-data.mjs';
 import { buildSkill, GENERATED_MARKER } from './agent-skill.mjs';
 import { exportFacts, packageFacts, themeFacts } from './agent-surface.mjs';
+import { buildHostTheme, HOST_THEME_FILE } from './agent-theme.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -663,9 +667,50 @@ export const buildLlms = (records, wordpress, special = [], noPage = [], facts =
 };
 
 /**
- * Writes llms.txt, the pages and the MCP data into `outDir` (replaced), and the skill to `skillFile` when given.
+ * Writes llms.txt, the pages, the MCP data and the host theme template into `outDir` (replaced), and the skill to
+ * `skillFile` when given.
  * `distDir`: the built dist the package facts are read from (default <root>/dist; missing → no build facts).
  */
+/**
+ * What a Next.js server component meets in the `'use client'` entries, for the skill: the enums those entries export
+ * (members from the source, the component props typed with them), the components with parts, and the group entries
+ * without the directive. Null when the build has no `'use client'` entry.
+ */
+const serverFacts = (records, facts) => {
+  const withDirective = new Set(facts.useClient?.withDirective ?? []);
+  if (!withDirective.size) return null;
+  const keyOf = (name) => {
+    const spec = facts.subpathOf(name);
+    return spec ? `.${spec.slice(PKG.length)}` : null;
+  };
+  const enums = [];
+  for (const r of records) {
+    const key = keyOf(r.name);
+    if (!key || !withDirective.has(key)) continue;
+    const body = read(path.join(ROOT, r.from)).match(new RegExp(`export\\s+(?:const\\s+)?enum\\s+${r.name}\\s*\\{([^}]*)\\}`))?.[1];
+    if (body === undefined) continue;
+    const members = [...body.matchAll(/['"]?([A-Za-z_$][\w$]*)['"]?\s*=\s*(['"])([^'"]*)\2/g)].map((m) => [m[1], m[3]]);
+    // Props typed with the enum, in components of the same entry first (one import line for the example).
+    const usedBy = records
+      .filter((c) => kindOf(c) === 'component')
+      .flatMap((c) =>
+        Object.entries(c.expandedProps ?? {})
+          .filter(([, p]) => p?.type === r.name)
+          .map(([prop]) => ({ component: c.name, prop, sameEntry: keyOf(c.name) === key })),
+      )
+      .sort((a, b) => Number(b.sameEntry) - Number(a.sameEntry));
+    enums.push({ name: r.name, subpath: facts.subpathOf(r.name), members, usedBy });
+  }
+  // Most used first: the enums an agent meets most often.
+  enums.sort((a, b) => b.usedBy.length - a.usedBy.length || a.name.localeCompare(b.name, 'en'));
+  const parts = Object.keys(PARTS).filter((n) => withDirective.has(keyOf(n) ?? ''));
+  const serverEntries = ['./config', './helpers', './hooks']
+    .filter((k) => facts.exportKeys.has(k))
+    .filter((k) => !withDirective.has(k))
+    .map((k) => `${PKG}${k.slice(1)}`);
+  return { enums, parts, serverEntries };
+};
+
 export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const { main } = require('./generate-exports-props.js');
   const all = [...parseEntryExports(path.join(ROOT, 'src', 'index.ts'))].sort();
@@ -684,6 +729,9 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const recorded = new Set(records.map((r) => r.name));
   const noPage = names.filter((n) => !recorded.has(n));
   if (noPage.length) console.warn(`[generate-agent-docs] exported without a page: ${noPage.join(', ')}`);
+  const flatCss = facts.sheets.flat?.path && fs.existsSync(facts.sheets.flat.path) ? read(facts.sheets.flat.path) : null;
+  const hostTheme = flatCss && theme ? buildHostTheme({ css: flatCss, theme, facts }) : null;
+  if (hostTheme && !facts.hostTheme) facts.hostTheme = { file: HOST_THEME_FILE };
   const mcp = buildMcpData({ records, kindOf, loadMeta, facts });
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, 'components'), { recursive: true });
@@ -691,11 +739,22 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   fs.writeFileSync(path.join(outDir, 'llms.txt'), buildLlms(records, wordpress, special, noPage, facts, theme));
   for (const [name, md] of pages) fs.writeFileSync(path.join(outDir, 'components', `${name}.md`), md);
   fs.writeFileSync(path.join(outDir, 'mcp', MCP_DATA_FILE), `${JSON.stringify(mcp)}\n`);
+  if (hostTheme) {
+    fs.mkdirSync(path.join(outDir, path.basename(path.dirname(HOST_THEME_FILE))), { recursive: true });
+    fs.writeFileSync(path.join(outDir, path.basename(path.dirname(HOST_THEME_FILE)), path.basename(HOST_THEME_FILE)), hostTheme);
+  }
   let skill = null;
   if (skillFile) {
     const exported = new Set(all);
     const entries = [...mcp.components, ...mcp.hooks, ...mcp.helpers];
-    skill = buildSkill({ facts, theme, entries, exported, cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0 });
+    skill = buildSkill({
+      facts,
+      theme,
+      entries,
+      exported,
+      cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0,
+      server: serverFacts(records, facts),
+    });
     fs.mkdirSync(path.dirname(skillFile), { recursive: true });
     fs.writeFileSync(skillFile, skill);
   }
@@ -703,6 +762,7 @@ export const generate = (outDir, { distDir, skillFile = null } = {}) => {
     count: pages.size,
     sources: Object.fromEntries(records.map((r) => [r.name, r.from])),
     mcp: { components: mcp.components.length, hooks: mcp.hooks.length, helpers: mcp.helpers.length },
+    themeTemplate: hostTheme !== null,
     skill,
     facts,
   };
@@ -724,8 +784,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         ? null
         : path.join(ROOT, 'skills', 'vanguard', 'SKILL.md');
   const distDir = option('--dist') ? path.resolve(option('--dist')) : undefined;
-  const { count, mcp } = generate(outDir, { distDir, skillFile });
+  const { count, mcp, themeTemplate } = generate(outDir, { distDir, skillFile });
   console.log(
-    `[generate-agent-docs] ${count} pages + llms.txt + MCP data (${mcp.components} components, ${mcp.hooks} hooks, ${mcp.helpers} helpers) → ${rel(outDir) || outDir}${skillFile ? `; skill → ${rel(skillFile)}` : ''}`,
+    `[generate-agent-docs] ${count} pages + llms.txt + MCP data (${mcp.components} components, ${mcp.hooks} hooks, ${mcp.helpers} helpers)${themeTemplate ? ' + theme template' : ''} → ${rel(outDir) || outDir}${skillFile ? `; skill → ${rel(skillFile)}` : ''}`,
   );
 }

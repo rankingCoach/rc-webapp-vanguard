@@ -10,6 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCss, splitSelectors } from './agent-theme.mjs';
+import { hostReach } from './layer-css.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PKG = '@rankingcoach/vanguard';
@@ -88,24 +90,25 @@ export const exportFacts = (name, facts) => {
 };
 
 /**
- * Selectors of the built stylesheet that reach host markup outside Vanguard: rules on bare elements (`h3{…}`) and on
- * `html` / `:where(html…)`, outside `@keyframes`. Read from the minified sheet; empty when there is no sheet.
+ * Selectors of a sheet's rules that reach the host's own markup, by lane P1's rule (scripts/layer-css.mjs `hostReach`,
+ * which also decides what style.layered.css leaves out, so the skill and the sheet agree): a subject `html`, `body` or
+ * `:root` that sets anything but custom properties, or a selector with no class, id or attribute (`h3`). Keyframe
+ * steps are not rules of elements.
  */
 export const hostReachingRules = (css) => {
   if (!css) return [];
   const found = new Set();
-  // Drop keyframes blocks (their `from`/`to`/`%` selectors are not element rules).
-  let text = css.replace(/@(?:-webkit-)?keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
-  text = text.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const m of text.matchAll(/(?<=^|[{};])\s*([^{};@][^{};]*)\{([^{}]*)\}/g)) {
-    const selectors = m[1].split(',').map((s) => s.trim());
-    const decls = m[2];
-    if (!decls.trim() || /^(?:\s*--[^:]+:[^;]*;?)+\s*$/.test(decls)) continue; // custom properties only: tokens
-    for (const s of selectors) {
-      if (/^(?:html|body|h[1-6]|p|a|ul|ol|li|button|input|select|textarea|table|img|label|hr)$/.test(s)) found.add(s);
-      else if (/^:where\(html\b/.test(s) || /^html\b/.test(s)) found.add(s);
+  const visit = (node) => {
+    for (const child of node.nodes ?? []) {
+      if (child.type === 'atrule' && /keyframes$/i.test(child.name)) continue;
+      if (child.type === 'rule' && child.decls.length) {
+        const props = child.decls.map((d) => d.prop);
+        for (const s of splitSelectors(child.selector)) if (hostReach(s, props)) found.add(s);
+      }
+      visit(child);
     }
-  }
+  };
+  visit(parseCss(css));
   return [...found].sort();
 };
 
@@ -119,7 +122,7 @@ const sheetFacts = (key, pkg, resolve) => {
   const css = readText(file);
   if (css === null) return null;
   const layers = css.match(/@layer\s+([a-z0-9_.-]+(?:\s*,\s*[a-z0-9_.-]+)+)\s*;/i)?.[1]?.split(/\s*,\s*/) ?? null;
-  return { key, specifier: `${PKG}${key.slice(1)}`, file: target.replace(/^\.\//, ''), layers, hostRules: hostReachingRules(css), lightDark: (css.match(/light-dark\(/g) ?? []).length };
+  return { key, specifier: `${PKG}${key.slice(1)}`, file: target.replace(/^\.\//, ''), path: file, layers, hostRules: hostReachingRules(css), lightDark: (css.match(/light-dark\(/g) ?? []).length };
 };
 
 /** Forwarders of dist/subpaths that start with a `'use client'` directive (Next.js client boundary). */
@@ -215,12 +218,16 @@ export const themeFacts = (root = ROOT) => {
     .sort((a, b) => a.var.localeCompare(b.var, 'en'));
   const { $comment: _s, ...sw } = registry.switch ?? {};
   const { $comment: _c, ...scheme } = registry.scheme ?? {};
+  // Co-brand variables (`cobrandVar`): a host theme variable some knobs read before their own value.
+  const cobrand = new Map();
+  for (const k of knobs) if (k.cobrandVar) cobrand.set(k.cobrandVar, [...(cobrand.get(k.cobrandVar) ?? []), k.var]);
   return {
     presets,
     switch: sw,
     defaultValue: overlay?.value ?? null,
     scheme,
     roles,
+    cobrand: [...cobrand].sort((a, b) => a[0].localeCompare(b[0], 'en')).map(([v, readers]) => ({ var: v, readers })),
     knobCount: knobs.length,
   };
 };

@@ -145,14 +145,14 @@ const themeSection = (facts, theme) => {
   const lines = ['## Theming from the host', ''];
   if (facts.hostTheme)
     lines.push(
-      `Start from the template \`${facts.hostTheme.specifier ?? `node_modules/${PKG}/${facts.hostTheme.file}`}\`: the variables a host sets, with neutral values. Copy it into the host and change the values.`,
+      `Start from the template \`${facts.hostTheme.specifier ?? `node_modules/${PKG}/${facts.hostTheme.file}`}\`: every role token at the value the default look already has (so the file unchanged paints nothing differently), grouped by what it paints, with the few tokens to set first and the dark-mode and font notes at the top. Copy it into the host's CSS and change the values there; do not import it from the package.`,
       '',
     );
   lines.push(
     `The colours, radii and fonts of the default look are the ${theme.roles.length} design-language role tokens (\`--dl-*\`; the list with their light and dark values is in \`docs/llms.txt\`, "Theme tokens"). Vanguard declares them on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`. A host overrides them on that same element in \`@layer vanguard.config\`, after the layer statement:`,
     '',
     '```css',
-    ...(facts.sheets.flat?.layers ? [`@layer ${facts.sheets.flat.layers.join(', ')};`] : []),
+    ...((facts.sheets.layered?.layers ?? facts.sheets.flat?.layers) ? [`@layer ${(facts.sheets.layered?.layers ?? facts.sheets.flat.layers).join(', ')};`] : []),
     `@layer vanguard.config {`,
     `  ${sw.element}[${sw.attribute}] { --dl-accent: …; --dl-fg: …; }`,
     '}',
@@ -169,14 +169,63 @@ const themeSection = (facts, theme) => {
   return lines;
 };
 
-const nextSection = (facts, cssLightDark) => {
+/**
+ * What a server component can do with the `'use client'` entries. The behaviour (client references) is React's and
+ * Next.js's, measured with `next build` (Next.js 16.4.6, App Router) on this package; the names, values and props in
+ * the text come from `server` (built by the generator from the sources and the forwarders).
+ */
+const serverLines = (facts, server) => {
+  const lines = [];
+  const example = server.enums.find((e) => e.members.length && e.usedBy.some((u) => u.sameEntry && u.prop !== 'children'));
+  if (server.enums.length) {
+    lines.push(
+      `Server components (measured with \`next build\`, Next.js 16.4.6): a server component receives every export of a \`'use client'\` entry as a client reference. A component renders; any other value is not there. Reading a member of an enum such as ${list(server.enums.slice(0, 6).map((e) => e.name))} (${server.enums.length} enums in \`'use client'\` entries) gives \`undefined\` on the server, with no error: the component silently falls back to its default.`,
+      '',
+    );
+    if (example) {
+      const [member, value] = example.members[0];
+      const use = example.usedBy.find((u) => u.sameEntry && u.prop !== 'children');
+      lines.push(
+        `In a server component, write the enum's value with a type-only import of the enum (\`${example.name}.${member}\` is \`'${value}'\`):`,
+        '',
+        '```tsx',
+        `import { ${use.component}, type ${example.name} } from '${example.subpath}';`,
+        '',
+        `export default function Page() {`,
+        `  return <${use.component} ${use.prop}={'${value}' as ${example.name}}>…</${use.component}>;`,
+        '}',
+        '```',
+        '',
+      );
+    }
+  }
+  lines.push(
+    'Put the code in a file marked `\'use client\'` (and render that file from the server component) when it:',
+    '',
+    ...(server.parts.length
+      ? [
+          `- uses compound parts (the static members of ${list(server.parts)}): on the server \`${server.parts.includes('Menu') ? 'Menu.Root' : `${server.parts[0]}.Root`}\` is \`undefined\` and the build fails ("Element type is invalid … got: undefined");`,
+        ]
+      : []),
+    '- passes a function: an event handler (`onClick`) or a render function (the build fails: "Event handlers cannot be passed to Client Component props");',
+    '- calls a hook (React allows hooks only in client components);',
+    '- reads an enum member in code rather than in markup.',
+    '',
+    `Plain data passes from the server: strings, numbers, booleans, plain objects, JSX children. The provider takes \`config={defineVanguardConfig({ … })}\` in a server layout.${server.serverEntries.length ? ` ${list(server.serverEntries)} have no directive: their functions run on the server too.` : ''}`,
+    '',
+  );
+  return lines;
+};
+
+const nextSection = (facts, cssLightDark, server) => {
   const lines = ['## Next.js (App Router)', ''];
   const uc = facts.useClient;
   if (uc && uc.withDirective.length) {
     lines.push(
-      `${uc.withDirective.length} of the ${uc.total} subpath entries start with \`'use client'\`, so a server component may import a component from its subpath (\`${facts.subpathOf('Button') ?? `${PKG}/<Name>`}\`) and render it. The root entry \`${PKG}\` has ${uc.rootHasDirective ? '' : 'no '}directive${uc.rootHasDirective ? '' : ': import it only in `\'use client\'` files'}.`,
+      `${uc.withDirective.length} of the ${uc.total} subpath entries start with \`'use client'\`, so a server component may import a component from its subpath (\`${facts.subpathOf('Button') ?? `${PKG}/<Name>`}\`) and render it. The root entry \`${PKG}\` has ${uc.rootHasDirective ? '' : 'no '}directive${uc.rootHasDirective ? '' : ': import it only in `\'use client\'` files (a server component that imports it fails `next build`: `createContext is not a function`)'}.`,
       '',
     );
+    if (server) lines.push(...serverLines(facts, server));
   } else if (uc) {
     lines.push(
       `No entry of this build has a \`'use client'\` directive. Import Vanguard only in files marked \`'use client'\`: a server component that imports it fails \`next build\` at "Collecting page data" (\`createContext is not a function\`).`,
@@ -315,6 +364,13 @@ const usageSection = (exported, lineFor) => {
   return lines;
 };
 
+/** The `.mcp.json` a host writes (Claude Code project scope); the path is relative to the host root, where the client starts it. */
+export const MCP_JSON = JSON.stringify(
+  { mcpServers: { vanguard: { type: 'stdio', command: 'node', args: [`node_modules/${PKG}/scripts/vanguard-cli.js`, 'mcp'] } } },
+  null,
+  2,
+);
+
 const referenceSection = (facts) => {
   const bin = Object.keys(facts.bin).find((b) => b === 'vanguard');
   return [
@@ -324,8 +380,17 @@ const referenceSection = (facts) => {
     `- \`node_modules/${PKG}/docs/components/<Name>.md\`: tier, import lines, props, \`data-slot\` parts, examples of one export.`,
     ...(bin
       ? [
-          `- MCP server with the same data: \`vanguard mcp\` (stdio; tools \`search_components\`, \`get_component_details\`, \`get_component_examples\`, \`get_related_components\`, \`search_hooks\`, \`get_hook_details\`, \`search_helpers\`, \`get_helper_details\`). Configure it as \`{ "command": "node", "args": ["node_modules/${PKG}/scripts/vanguard-cli.js", "mcp"] }\`.`,
+          `- MCP server with the same data: \`vanguard mcp\` (stdio; tools \`search_components\`, \`get_component_details\`, \`get_component_examples\`, \`get_related_components\`, \`search_hooks\`, \`get_hook_details\`, \`search_helpers\`, \`get_helper_details\`). Details and examples answer briefly by default; their \`full\`, \`limit\` and \`story\` arguments give more.`,
           '- `vanguard link-skills` (run in the host root) copies this skill into `.claude/skills/vanguard/` (and `.agents/skills/vanguard/` when `.agents/` exists) and prints the lines for the agent rules file of the host (AGENTS.md or CLAUDE.md).',
+          ...(facts.hostTheme ? [`- \`node_modules/${PKG}/${facts.hostTheme.file}\`: the host theme template (see Theming).`] : []),
+          '',
+          'To give the host\'s agents the MCP server, write `.mcp.json` in the host root (Claude Code starts it there, so the path is relative to that root):',
+          '',
+          '```json',
+          ...MCP_JSON.split('\n'),
+          '```',
+          '',
+          'Codex reads the same `command` and `args` from `[mcp_servers.vanguard]` in `.codex/config.toml`.',
         ]
       : []),
     '',
@@ -335,9 +400,10 @@ const referenceSection = (facts) => {
 /**
  * The skill text. `facts`: packageFacts plus `subpathOf(name)` (the subpath specifier or null); `theme`: themeFacts;
  * `entries`: documented root exports; `exported`: the value names of the root entry; `cssLightDark`: the flat sheet
- * uses `light-dark()`.
+ * uses `light-dark()`; `server`: what a server component meets in the `'use client'` entries (enums with their members
+ * and the props that take them, components with parts, entries without the directive), or null.
  */
-export const buildSkill = ({ facts, theme, entries, exported, cssLightDark }) => {
+export const buildSkill = ({ facts, theme, entries, exported, cssLightDark, server = null }) => {
   const lineFor = (names) => `import { ${[...names].sort((a, b) => a.localeCompare(b, 'en')).join(', ')} } from '${PKG}';`;
   const body = [
     '---',
@@ -355,7 +421,7 @@ export const buildSkill = ({ facts, theme, entries, exported, cssLightDark }) =>
     ...stylesheetSection(facts, theme),
     ...providerSection(facts, theme, exported),
     ...themeSection(facts, theme),
-    ...nextSection(facts, cssLightDark),
+    ...nextSection(facts, cssLightDark, server),
     ...importsSection(facts),
     ...choosingSection(facts, entries),
     ...forbiddenSection(exported),
