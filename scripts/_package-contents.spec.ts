@@ -10,6 +10,7 @@ const AGENT_SURFACE = [
   'package/docs/mcp/vanguard-mcp.json',
   'package/docs/theme/host-theme.template.css',
   'package/docs/theme/host-collisions.md',
+  'package/docs/theme/knobs.md',
   'package/docs/agent-surface.inputs.json',
   'package/scripts/vanguard-mcp.mjs',
   'package/scripts/vanguard-link-skills.mjs',
@@ -21,6 +22,8 @@ const AGENT_SURFACE = [
   'package/scripts/agent-examples.mjs',
   'package/scripts/agent-inputs.mjs',
   'package/scripts/agent-collisions.mjs',
+  'package/scripts/agent-knobs.mjs',
+  'package/scripts/agent-host-facts.mjs',
 ];
 
 const complete = (names: string[]) => [

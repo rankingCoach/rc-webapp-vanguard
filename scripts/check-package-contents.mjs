@@ -47,6 +47,7 @@ export const AGENT_SURFACE_ENTRIES = [
   'package/docs/mcp/vanguard-mcp.json',
   'package/docs/theme/host-theme.template.css',
   'package/docs/theme/host-collisions.md',
+  'package/docs/theme/knobs.md',
   `package/docs/${INPUTS_FILE}`,
   'package/scripts/vanguard-mcp.mjs',
   'package/scripts/vanguard-link-skills.mjs',
@@ -58,6 +59,8 @@ export const AGENT_SURFACE_ENTRIES = [
   'package/scripts/agent-examples.mjs',
   'package/scripts/agent-inputs.mjs',
   'package/scripts/agent-collisions.mjs',
+  'package/scripts/agent-knobs.mjs',
+  'package/scripts/agent-host-facts.mjs',
 ];
 
 /**
@@ -122,6 +125,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   console.log(
-    `package contents: llms.txt, SKILL.md, the MCP server and data, the theme template and collision lists, ${names.size} component pages and the derived-code notices (both bundles) present; the docs match the shipped code and this checkout`,
+    `package contents: llms.txt, SKILL.md, the MCP server and data, the theme template, collision lists and knobs list, ${names.size} component pages and the derived-code notices (both bundles) present; the docs match the shipped code and this checkout`,
   );
 }
