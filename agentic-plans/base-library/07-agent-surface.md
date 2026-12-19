@@ -28,7 +28,9 @@ a check can tell when it did not. "Good-looking" gets a number.
   command and checkers (`check-tokens`, `check-contrast`, `check-radix`); its standards say "a screen never re-draws
   the look".
 
-**Superseded on 2026-12-19 (fast track F4, commits `e1d3d41d` to `dc88aec3`):** the skill is generated and tracked;
+**Superseded on 2026-12-19 (fast track F4, commits `e1d3d41d` to `dc88aec3`):** the skill is generated (tracked at
+first; a build output since `73aebb78`: gitignored, shipped through `files`, written by every `build-lib`, because a
+tracked copy changed with every commit that changed an export and `pack-local` refused such a worktree);
 `scripts/generate-agent-docs.mjs` is the one writer of the skill, `docs/llms.txt`, the pages and the MCP data
 (`docs/mcp/vanguard-mcp.json`); the MCP server ships as `scripts/vanguard-mcp.mjs` behind `vanguard mcp`, with no
 dependency and the same eight tool names (the old `vanguard-mcp/src` is not shipped and its `start` script runs the
@@ -59,7 +61,7 @@ The generator becomes the single writer of the skill, `llms.txt`, the component 
   the stories tagged `recipe` that use it. A field whose source does not exist yet (the contract tables of plan 06,
   probe results in a build that skipped them) is left out with a marker; the generator never fails the pack for it
   and never invents a value.
-- **Skill** (`skills/vanguard/SKILL.md`, generated): how to choose a component (a decision table: "one choice of few"
+- **Skill** (`skills/vanguard/SKILL.md`, generated, a build output like `docs/`, not tracked): how to choose a component (a decision table: "one choice of few"
   → ToggleButtonGroup, "one of many" → Select, and so on), the theme contract in one screen, the extension levels and
   what to do instead of overriding, the Next.js notes, the forbidden list of §4.
 - **`vanguard link-skills`** copies the skill into a consumer's `.claude/skills/` and prints the snippet for its
@@ -143,6 +145,6 @@ needs:       plan 05 §1 (tiers, in M0) for the docs; an archive for the evaluat
 effort:      M (generator, skill, MCP), M (checker), M (recipes), M (evaluation)
 model:       Sonnet-class for generator and checker; recipes by an Opus- or Fable-class agent with design review by a person
 risk:        low for the code; the evaluation rubric needs a person's judgement to calibrate
-verify:      test -f scripts/generate-agent-docs.mjs && test -f skills/vanguard/SKILL.md
+verify:      test -f scripts/generate-agent-docs.mjs && pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_host-theme.spec.ts
 needs-human: rubric calibration; review of the first recipe set
 ```

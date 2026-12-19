@@ -238,6 +238,10 @@ this order of weight:
 2. The default look sets the font on the host's root: `@layer vanguard.defaults { :where(html:has(> body[data-design-language=default])) { font-family: var(--text-typeface, …) } }`.
    A host must define `--text-typeface` on `<html>` while every other variable lives on `<body>`. One element for
    every variable, and no rule on the host's root in a look.
+   Corrected on 2026-12-19 (fast track F1b and F1c, `eda1983f`, `26d8f6b1`): this holds for the flat sheet
+   (`./style.css`) only. `./style.layered.css` leaves that rule out, so a host that imports the layered sheet sets
+   its own font on its own root and gives Vanguard's components theirs with `--dl-font-sans` on the switch element;
+   the host theme template (`docs/theme/host-theme.template.css`) says both.
 3. Variables are read on the switch element (`body[data-design-language]`) and overlays are portalled to `<body>`,
    so a theme cannot be scoped to a subtree. A documented scope element, or portals that inherit from the provider.
 4. No type knob for field labels (`.MuiInputLabel-root` and the outer label: 16 px regular; the field knobs cover the

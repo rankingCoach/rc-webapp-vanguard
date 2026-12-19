@@ -92,6 +92,43 @@ surface, brief `A1-agent-surface.md` beside it).
   pilot, brief `D1-dineful-pilot.md`, on the archive of `dc88aec3`, then `5a64a136`), L1 (`ddd-admin-ui` proof, brief
   `L1-library-proof.md`). Lane P1 has no task.
 
+*At 03:49: the second part of the agent surface is committed; the archive of `74f27c24` is gated and complete; the
+rankingCoach side `F1` is running.*
+
+- **The chain of 03:11 was refused and restarted.** `pack-local` refused the clean worktree of `5a64a136` (exit 4):
+  its build modified the tracked `skills/vanguard/SKILL.md` (the skill names the exports, and the layered sheet added
+  one). `74f27c24` commits the skill as that clean build writes it; the chain was started again at 03:14:30 on
+  `74f27c24`. The cause is removed in `73aebb78` (below).
+- **Archive `74f27c24`** (F1a, F1b, first part of F4): sha256 `ce118b8e…`, 6,589,349 B packed, 23,392,131 B
+  unpacked, 6,180 files; manifest complete. **BL-G2 passed on the archive** (Node 22.20.0, install scripts on):
+  `spec` 8,073 of 8,073 in 809 files, `scripts` 466 of 466 in 49 files, `knob-sweep` 50 of 50, fixtures 176 of 176.
+  Against the control `2b683654`: `dist/vanguard.css` and `dist-wordpress/vanguard.css` equal by sha256;
+  `vite-probe` and `treeshake-probe` (151 cases each) within the control's values. **Two comparisons are red and
+  stay red, both intended growth:** `css-stats` (a third sheet, `dist/vanguard.layered.css`, 1,062,718 B, that the
+  control does not have) and `package-footprint` (archive +10.44 %, unpacked +18.60 %; `docs` 335,444 →
+  2,833,772 B, `dist` 15,651,744 → 16,726,906 B). No baseline was edited.
+- **rankingCoach side `F1`** (archive `74f27c24`, rc-webapp HEAD `89fa0ed5b0d`, started 03:29:56), so far: `install`
+  and `identity` passed; `builds` B1 to B5 green and B6 to B9 red, the same builds as on the control side `C0-2`;
+  `tsc` no type error. `vitest`, the story tests, the static Storybook, bundle, dup and entries are still to run,
+  and the comparison with `C0-2` after them. **Nothing is proven about rankingCoach yet.**
+- **F1c and F4, second part (`26d8f6b1`, `1e4304e2`, `73aebb78`, `e104d8bb`, lane A1).** The generator writes
+  `docs/theme/host-theme.template.css` from the knobs registry and the built sheet (122 role tokens on the switch
+  element in `@layer vanguard.config`, each at the default look's value; the tokens to set first; the co-brand
+  variables); the skill has a Next.js section from the build's facts (enum members are `undefined` in a server
+  component, parts need a client file) and the `.mcp.json` lines; the MCP server answers briefly by default (`full`,
+  `limit`, `storyName` for more); the skill is a build output like `docs/` (gitignored, shipped), which also removes
+  the cause of the refusal above; the package gate requires the MCP server, its data and the template in the
+  archive. Run by the orchestrator through the lock: `_host-theme`, `_agent-surface`, `_agent-docs`,
+  `_package-contents`, 47 tests in 4 files, all pass; the server driven from the checkout: Button details 9,955
+  characters (18,345 before), examples 4,405 (100,159 before). From the lane's report, not run again: a packed copy
+  in a pnpm 12.16.1 consumer (16 replies, `link-skills`, the template byte-identical), a Next.js 16.4.6 fixture, a
+  clean-clone `pack-local --check-worktree` with exit 0.
+- Plan 07 (the skill is a build output) and plan 04 §9 item 2 (the root font rule holds for the flat sheet only) are
+  corrected with it.
+- **Running:** the chain (side `F1`, then the comparison into `orchestrator/fast-proof/F1/`); lanes D1 (Dineful
+  pilot) and L1 (`ddd-admin-ui` proof). **Next:** the archive of this HEAD for the lanes (it has the theme template),
+  after the chain frees rc-webapp.
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 
