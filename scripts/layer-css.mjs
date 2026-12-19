@@ -242,6 +242,12 @@ export const writeLayeredCss = (root) => {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('Usage: node scripts/layer-css.mjs [root] [--report <file.json>]\n' +
+      '  reads <root>/dist/vanguard.css, writes <root>/dist/vanguard.layered.css, prints the counts;\n' +
+      '  --report writes the lists (left out, re-anchored, !important without a Vanguard anchor).');
+    process.exit(0);
+  }
   const at = args.indexOf('--report');
   const reportFile = at >= 0 ? args.splice(at, 2)[1] : null;
   const root = path.resolve(args[0] ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
