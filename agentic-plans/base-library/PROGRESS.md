@@ -210,6 +210,49 @@ lanes.*
   Not judged yet: after the chain, `test-report-diff.mjs --check … --mode parity --runs 3` re-runs each of them alone
   on the candidate install (`orchestrator/rerun-F1.sh`, started detached).
 
+*At 05:09: the cheap proof for rankingCoach on the archive of `74f27c24` is complete except for five story tests.*
+
+- **Side `F1` against control side `C0-2`** (rc-webapp `89fa0ed5b0d` on both; `orchestrator/fast-proof/F1/`), by the
+  harness tools:
+  - `lock-diff`: PASS, changes only within the contract (the Vanguard entry of the lock file).
+  - `bundle-diff --check … --tolerance 0 --require-identical`: 0 changed logical files (maps included); identical
+    builds by complete normalised digest: B1 `app-build`, B2 `build-nexus`, B3 `build`, B4 `build-widgets`, B5
+    `build-editor-bridge`; not identical: none; B6 to B9 red on both sides with the same failure. Totals on both
+    sides: JS 123,923,290 B raw, 32,196,452 B gzip; CSS 4,240,763 B raw, 717,262 B gzip.
+  - `entry-closure-check --check`: pass, with the entries of the red builds not checked on either side.
+  - The three `tsc` error lists: equal (no error). `vanguard.css` as installed: the same sha256.
+  - Static Storybook (`kept/storybook-static`, 3,745 files on each side): the sha256 lists differ by name; compared
+    by the orchestrator with the entry's timestamp name (`iframe-<13 digits>.bundle.js`) and the hashed names that
+    follow from it normalised, **one file differs: `project.json`, in its `generatedAt` value only**. So the bytes the
+    captures are taken from are the control's, and by the plan's point 3 no pixel comparison is owed for this
+    archive.
+  - `test-report-diff` in the chain was **refused (exit 64)**: the orchestrator's script gave it an `--out` path
+    outside rc-webapp's `tmp/runs`. Not a result. Read from the reports instead (block above): unit tests equal;
+    story tests differ in six. The re-runs of those alone (3 runs each, the tool's own classification) were started
+    again at 05:08 with a valid path; until they end, **F5 is not claimed**.
+- **Archive `5718a5c3`** (adds the theme template, the brief MCP answers, the skill as a build output): sha256
+  `f8e2a1c0…`, 6,604,299 B packed, 23,448,601 B unpacked, 6,182 files, manifest complete. BL-G2 passed: `spec` 8,073
+  of 8,073, `scripts` 479 of 479 in 50 files, `knob-sweep` 50 of 50, fixtures 176 of 176. Both of rankingCoach's
+  stylesheets equal the control's; `vite-probe` and `treeshake-probe` within the control's values; `css-stats` (two
+  more sheets than the control: the layered sheet and the theme template) and `package-footprint` (archive
+  +10.69 %, `docs` 335,444 → 2,851,206 B) red as before, intended.
+- **Lane P1, task (c), committed** (`84b86d44`, `8d8c70ce`, `e6ffb34c`, `b8f124ff`); run by the orchestrator through
+  the lock: six specs, 25 tests, all pass; both sheets keep their sha256; nothing in `src/` or `dist` changed.
+  - Server rendering, measured over `dist` (`scripts/ssr-probe.mjs`, 4 s): all 338 forwarders import without a DOM;
+    of 469 components 22 do not render alone with the least props. **Three fail on a server only**
+    (`common/Portal`, `common/FileDrop` `FileDropOverlay`, `common/CommentItem`: `document` read while rendering);
+    `SvgImage` (a `require` in ES module output) and `GoogleMapsMarker` fail in a DOM too; four are parts that need
+    their parent; thirteen need real data. The list is pinned and may only shrink. The repairs are one line each in
+    `src/` and are **not made**: they change rankingCoach's built bytes; they are for after the fast track.
+  - The two sheets, in Chromium over 16 real components and an open menu, 31 computed properties and the box of
+    every element: with the same root font no difference. With another host root font the only differences are text
+    a host passes in as plain strings and the boxes that hold it (pinned lists). 35 `!important` declarations on
+    selectors without a Vanguard anchor, pinned.
+  - Forwarder names: 338 forwarders, 660 run-time names equal the declarations' value names.
+- Plans 05 §3 (the host's font, the collision lists) and 06 §5 (no import-time DOM access in the subpaths; where the
+  server failures are) corrected with it.
+- **Running:** the story-test re-runs on side `F1`; lane A1 (review repairs, its last locked run); lane L1.
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 

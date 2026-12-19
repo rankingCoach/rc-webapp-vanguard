@@ -104,6 +104,11 @@ What can be promised, and what cannot:
   application. The docs say so and show the pattern.
 - Client components still render on the server for the first paint, so import-time `window` access breaks them
   there. `src/_ssr.spec.ts` guards that for root exports; it gains the `./common/*` subpaths.
+  Corrected on 2026-12-19 (measured, `8d8c70ce`): no built subpath reads the DOM at import time; all 338 forwarders
+  import in Node without a DOM. What fails on a server is render-time access in three `common/` entries
+  (`Portal`, `FileDrop`'s `FileDropOverlay`, `CommentItem`). The guard for the subpaths is `scripts/ssr-probe.mjs`
+  with `scripts/_ssr-probe.spec.ts`, over `dist`; `src/_ssr.spec.ts` stays on the root barrels. The three repairs
+  are in `src/` and are not made in the fast track (they change rankingCoach's built bytes).
 
 Work:
 

@@ -159,6 +159,13 @@ was a narrower first scan). 611 `!important` declarations are inside layers, 35 
 Vanguard anchor; none was removed. `@keyframes` and `@font-face` sit in the layer, so a host's unlayered definition
 of the same name wins; `@property` stays unlayered.
 
+**The host's font (added 2026-12-19, `e6ffb34c`).** The layered sheet does not set the root font. Text that Vanguard
+renders itself (`Text`, buttons, inputs, menu items) sets its own font; plain strings a host passes in (the contents
+of an accordion, a modal body, a tab panel) inherit the host's root font. With the same root font the two sheets paint
+the probed components identically, property by property (`scripts/_layered-css-render.spec.ts`, Chromium). The sheet
+also styles class names of everyday form and declares custom properties on the root: 119 bare class names, 44 root
+variables, measured on `74f27c24`; they are documented for hosts, not renamed (review R-F1, PROGRESS).
+
 | Sheet | Content | For |
 |---|---|---|
 | `style.css` | Exactly today's bytes. Gated by hash against the control | rc-webapp, WordPress |
