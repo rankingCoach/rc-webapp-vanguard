@@ -59,13 +59,20 @@ The generator becomes the single writer of the skill, `llms.txt`, the component 
 - **Component page** gains: tier; the lean and the compatible import line; import cost (gzip, from the probe); slots
   with `slotProps` examples; variants and sizes; keyboard behaviour; "use it when" and "use something else when";
   the stories tagged `recipe` that use it. A field whose source does not exist yet (the contract tables of plan 06,
-  probe results in a build that skipped them) is left out with a marker; the generator never fails the pack for it
-  and never invents a value.
+  probe results in a build that skipped them) is left out with a marker and never invented. *Corrected 2026-12-19
+  (review R-F4): "the generator never fails the pack" was wrong as a rule.* The generator fails the build when
+  `dist/` is older than `src/` or when a built sheet gives no theme template, and the package gate
+  (`check-package-contents.mjs`) fails when the fingerprint the generator recorded (`docs/agent-surface.inputs.json`)
+  differs from the one recomputed from the archive and the checkout: stale docs do not ship. A story ships as an
+  example only when it compiles stand-alone against the shipped declarations.
 - **Skill** (`skills/vanguard/SKILL.md`, generated, a build output like `docs/`, not tracked): how to choose a component (a decision table: "one choice of few"
   → ToggleButtonGroup, "one of many" → Select, and so on), the theme contract in one screen, the extension levels and
   what to do instead of overriding, the Next.js notes, the forbidden list of §4.
-- **`vanguard link-skills`** copies the skill into a consumer's `.claude/skills/` and prints the snippet for its
-  `AGENTS.md`.
+- **`vanguard link-skills`** copies the skill into a consumer's `.claude/skills/` (and `.agents/skills/` when the
+  host has `.agents/`) and prints the snippet for its `AGENTS.md`. *Added 2026-12-19 (review R-F4):* it never removes
+  a directory; it keeps a manifest of the files it wrote and removes only files of that manifest the package no
+  longer ships; it refuses a destination that resolves outside the host root and never writes through a symbolic
+  link.
 - `exports-meta` gains `tier`, `useWhen`, `avoidWhen`; `check-meta-coverage.js` becomes a spec; coverage goes from
   206 of 329 to all exports in the engine-facing tiers first.
 - The missing migration guide is written or the references are removed.

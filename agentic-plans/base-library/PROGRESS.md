@@ -20,6 +20,57 @@ Status words: `not started`, `in progress`, `done`, `blocked (reason)`.
 
 ## Where the work stands (first block written 2026-12-17, 07:12; on mains power since 01:02)
 
+**State at 05:36 on 2026-12-19 (newest): the cheap proof for rankingCoach is judged; the library proof and the
+review repairs of the agent material are committed; one review of the two hosts returned.**
+
+- **F5, rankingCoach with archive `74f27c24` against control `2b683654`** (rc-webapp `89fa0ed5b0d`, sides `C0-2` and
+  `F1`; files in `~/Projects/vanguard-packs/orchestrator/fast-proof/F1/`). Equal by the tools: the lock (changes only
+  within the contract), the five green builds B1 to B5 (complete normalised digest identical, 0 changed logical
+  files), the entry closure, the three type-check lists, the installed stylesheet, the static Storybook (3,745 files,
+  only `generatedAt` differs), the unit tests (11,305 tests, the same 9 failures). **Story tests** (3,841 tests;
+  control 18 failures, candidate 22): `test-report-diff` ends **red in both modes, as a diagnostic** (parity names
+  every new failure red without running it alone; regression, `tests-regression.log`, re-ran 15 tests alone, 3 runs
+  each). What the alone runs give for the five candidate-only failures: `_EmbeddedWidgets` Compact Cells 280,
+  Compact Cells 360, Compact Hydration Pending and `_MandatesDrawer` Revoke All Confirm pass alone 3 of 3
+  (load-sensitive); `_EmbeddedWidgets` **Compact Hydration Failed fails alone 3 of 3** ("expected 7 to be 8"). The
+  orchestrator then opened that story in the kept static Storybook of both sides (`story-cells.mjs`,
+  `story-cells.log`): **the control's own build draws 7 cells too** (the SEO Rankings cell is gone once its hydration
+  answers 503), the three other compact stories draw 8 on both sides. The story's assertion does not wait, so it races
+  with that cell; the control's full run passed it under load. The other red line of the regression run is
+  `_EngagementPlannerScheduleStepper` "Back Should Not Trigger Request": a control failure that fails alone with
+  varying signatures on both sides. Left as the tool printed them, not re-run: a changed signature under the same id
+  (`_AdoPageComposer` "Files Dragged Over The Whole Window", fails alone on the control), two unhandled-error
+  signatures that occur once more (2 → 3, 25 → 26), one control failure that passes on the candidate
+  (`_GoogleAdsConversionsPanel`). **Reading: no difference that comes from the package was found; the tool's verdict
+  stays red and no baseline or rule was changed.** The proof holds for `74f27c24`; the final archive must be shown
+  to carry the same `dist` (or the side steps are run again).
+- **F4, review repairs committed** (`e00e0cae` link-skills and mcp, `0f08f37d` generator, examples, skill,
+  collisions, `5da3db31` package gate, `49c92089` AGENTS.md; lane A1, brief `A1d-review-repairs.md`). Run by the
+  orchestrator through the lock: six spec files, 74 tests, all pass; both sheets keep their sha256. A first commit
+  that swallowed all 18 files (three messages had failed commitlint's line length) was undone at once with a soft
+  reset and made again as four. Plan 07 corrected (the generator and the gate now fail on stale docs; link-skills
+  keeps a manifest). Archive of `49c92089` is being packed. Lane A1 has its last task (brief
+  `A1e-ssr-knobs-scoped-dark.md`): the server-rendering facts of the probe in the skill, a shipped list of the
+  `--vgk-*` knobs, dark mode on a wrapper, three small lines.
+- **F3, the library proof, committed in `ddd-admin-ui`** on `main-radu`: `52ab293`, `e1eccd8`, `ac67bb8`, `e6ad5ec`
+  (lane L1). Vanguard is an optional peer; a new entry `./vanguard` (bridge, `VanguardButton`, `VanguardSwitch`) and
+  `./vanguard.css` map the library's tokens onto Vanguard's roles and knobs; the library is not rewritten. Not run
+  again by the orchestrator: the lock's own record shows, after the last file change (05:06:18), build, typecheck,
+  unit tests (758 of 758), `test:render` (546 ok), `check-package`, the consumer run (`next build`, 38 static pages)
+  and the browser check (44 ok) all exit 0; screenshots looked at (twins match in light and dark; Vanguard's disabled
+  switch does not dim and has no size as small as the library's `sm`). A route with Button and Switch gains about
+  126 KB gzip of JavaScript and 164 KB gzip of CSS. The dev dependency is the machine-local archive, marked TEMPORARY.
+- **Review of F2 and F3 (Codex, one round):** 14 findings (10 blockers, 3 majors, 1 minor), text in
+  `reviews/R-F2-F3-result.md`. Verified by the orchestrator: the showcase section is unconditional (it follows the
+  library's convention for `./notify-sonner`, so the changelog sentence is what is wrong); with Node 20.18.0 a native
+  import of any Vanguard subpath fails (`Unexpected token 'export'`: the package declares no module type), with
+  Node 22.14.0 it works. Decisions: the adapters are a proof, not a drop-in replacement (fall back where Vanguard
+  loses behaviour, otherwise name the difference); Vanguard's packaging is not changed for Node 20 now (on the list
+  below); the two defects the Dineful original shares are repaired in the pilot only if they reproduce, and reported.
+  Repairs by the lanes, no second round: briefs `L1b-review-repairs.md` and `D1b-review-repairs.md`.
+- **Next:** the acceptance runs (three screens, Claude and Codex) on the archive of `49c92089`; then the last
+  archive, the side steps for it, and the rc-webapp commits.
+
 **State at 01:12 on 2026-12-19 (newest): the owner changed the direction; the fast track is in force.** In chat,
 after the questions of 01:01: the program went a wrong way and must close quickly; Vanguard must be includable in
 rankingCoach, Dineful and the `ddd-framework` libraries, and work very well with agentic coding. Recorded as README
@@ -1142,8 +1193,31 @@ package stay as the baseline, the candidate must show the same failures (`teste-
     `style-to-object`, `tslib`; also direct Dineful dependencies: `@react-google-maps/api`, `jszip`,
     `libphonenumber-js`, `lucide-react` (BL-O6, as information).
   - The flat `Button` costs 1.10 × its esbuild gzip under Turbopack and adds 2,047 files to `static/chunks` (03).
+- **The package declares no module type** (`package.json` has no `"type"`; `dist/` holds ES modules named `.js`). A
+  native Node import works only where Node detects module syntax: measured failing on 20.18.0, working on 22.14.0.
+  Bundlers are not affected. A repair (a module type for `dist` that leaves what bundlers resolve, `sideEffects`
+  included, as it is) was not made in the fast track.
+- **rc-webapp, a story that races:** `_EmbeddedWidgets.stories.tsx` "Compact Hydration Failed" expects 8 cells; the
+  grid has 7 once the SEO Rankings snapshot's hydration fails (control and candidate builds alike), and the assertion
+  does not wait. The story's own comment says "the grid keeps its cells".
+- **What Vanguard lacks, from the library proof (lane L1):** Button: text-only `children` (an icon beside the label
+  is not possible), no `ref`, `id`, `name`, `form`, `title`, `aria-*`, `data-*` passthrough, handlers on a wrapping
+  `span`, a loading button that stays enabled and has no `aria-busy`, no destructive type, labels parsed as markup
+  even with `translate={false}`. Switch: an `<input type="checkbox">` without `role="switch"`, no `id`, `name`,
+  `value`, `required`, `aria-*`, `ref`; the disabled state does not dim; no size below 32 × 18 px. Theming: role
+  tokens mapped with `var()` resolve on `body`, so a dark wrapper inside `body` keeps light values; the button
+  radius, the switch's unchecked fill and the outline hover fill are literals, not roles; `lucide-react`, `imask` and
+  `react-imask` are exact versions (a second copy of `lucide-react` in the host); `typescript5` (23 MB) is a run-time
+  dependency.
 
 ## Reviews
+
+### 2026-12-19, fast track F2 (Dineful pilot) and F3 (ddd-admin-ui), by Codex (gpt-6.3-astra), read-only, one round
+
+Brief `~/Projects/vanguard-packs/orchestrator/reviews/R-F2-F3-hosts.md`, result `R-F2-F3-result.md`: 10 blockers, 3
+majors, 1 minor; no unrelated dependency upgrade, no mandatory Vanguard import in the existing entries, no version
+bump found. Not verified by the reviewer (nothing built or run): CSS isolation in a browser, dark mode on `<html>`,
+the npm install. What was verified, decided and handed to the lanes is in the block of 05:36 above. No second round.
 
 ### 2026-12-19, fast track F1 (package) and F4 (agent surface), by Codex (gpt-6.3-astra), read-only, one round each
 
