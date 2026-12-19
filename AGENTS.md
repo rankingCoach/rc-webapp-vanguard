@@ -33,7 +33,7 @@ closed (only its keys resolve for consumers).
 | Any `src/` code | `pnpm run check` (Biome on `src`), `pnpm exec vitest run --project spec <dir>`, the component's stories: `pnpm exec vitest run --project storybook <dir>` |
 | Types or exports | `pnpm exec vitest run --project scripts scripts/_typecheck.spec.ts scripts/_package-exports.spec.ts scripts/_subpath-exports.spec.ts` |
 | Build, packaging, `scripts/` | `pnpm run build-lib`, then `pnpm exec vitest run --project scripts` |
-| Agent docs, skill, MCP, theme template | `node scripts/generate-agent-docs.mjs` (needs a built `dist/` newer than `src/`), then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_agent-examples.spec.ts scripts/_host-theme.spec.ts scripts/_package-contents.spec.ts` |
+| Agent docs, skill, MCP, theme template | `node scripts/generate-agent-docs.mjs` (needs a built `dist/` newer than `src/`), then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_agent-examples.spec.ts scripts/_host-theme.spec.ts scripts/_package-contents.spec.ts scripts/_agent-dark-wrapper.spec.ts scripts/_agent-forms.spec.ts` (the last two need Playwright's Chromium) |
 | Knobs and looks | `node scripts/generate-vanguard-config.mjs --check`, `pnpm exec vitest run --project spec src/vanguard-config` |
 | Release | the gates of `agentic-plans/mui-upgrade-gates/README.md` (`package.sh` runs the specs against the packed archive) |
 

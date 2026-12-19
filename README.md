@@ -4,6 +4,17 @@ A comprehensive React component library optimized for performance and flexibilit
 
 ## Using the package
 
+Install it with its peer dependencies, at the versions `peerDependencies` in this `package.json` names (`imask` and
+`react-imask` are pinned to one version; the skill prints the exact command for each release):
+
+```bash
+pnpm add @rankingcoach/vanguard imask@<version> react react-dom react-imask@<version>
+```
+
+pnpm 12 stops that install with `ERR_PNPM_IGNORED_BUILDS` for this package's `postinstall` script and for
+`core-js-pure` (pulled in by `imask`). Decide both in `pnpm-workspace.yaml` under `allowBuilds`; the skill below shows
+the lines and why denying them loses nothing without a `.vanguardrc`.
+
 How to install it, which stylesheet to load, the provider and look, theming, Next.js notes, import lines and how to
 choose a component: `skills/vanguard/SKILL.md` and `docs/llms.txt` in the installed package. Both are generated from
 the code of the version they ship with (`scripts/generate-agent-docs.mjs`), as are the component pages
