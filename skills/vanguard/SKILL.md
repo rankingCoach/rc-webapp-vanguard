@@ -33,6 +33,12 @@ Load one stylesheet once per app. `import '@rankingcoach/vanguard/style.css';` i
 
 This sheet also has rules that reach the host's own markup: `:where(html:has(>body[data-design-language=default]))`, `h3` (the `html` rule applies while `body[data-design-language=default]` is set). Expect them on host pages that load it.
 
+Hosts with their own cascade layers (Tailwind 4): load `import '@rankingcoach/vanguard/style.layered.css';` instead. It is the whole sheet inside `vanguard.theme`, `vanguard.defaults`, `vanguard.preset`, `vanguard.config`, `vanguard.components`; it sets nothing on the host's root or bare elements. The host's first layer statement must name `vanguard` between its base and components layers:
+
+```css
+@layer properties, theme, base, vanguard, components, utilities;
+```
+
 ## Provider and look
 
 Wrap every React root once:
@@ -74,7 +80,7 @@ Next.js compiles CSS with Lightning CSS, which rewrites `light-dark()` into vari
 
 ## Imports
 
-`exports` is closed: only these specifiers resolve. Root: `@rankingcoach/vanguard` (every public export). One subpath per component folder (138): `@rankingcoach/vanguard/Button`. Groups: `@rankingcoach/vanguard/hooks`, `@rankingcoach/vanguard/helpers`, `@rankingcoach/vanguard/config`. Product blocks (201): `@rankingcoach/vanguard/common/<Name>`. Stylesheets: `@rankingcoach/vanguard/style.css`.
+`exports` is closed: only these specifiers resolve. Root: `@rankingcoach/vanguard` (every public export). One subpath per component folder (138): `@rankingcoach/vanguard/Button`. Groups: `@rankingcoach/vanguard/hooks`, `@rankingcoach/vanguard/helpers`, `@rankingcoach/vanguard/config`. Product blocks (201): `@rankingcoach/vanguard/common/<Name>`. Stylesheets: `@rankingcoach/vanguard/style.css`, `@rankingcoach/vanguard/style.layered.css`.
 
 A subpath re-exports the root's own modules (same objects), so mixing them is safe. Every component page lists its import lines; never import a deep `dist/…` path or any other path.
 
