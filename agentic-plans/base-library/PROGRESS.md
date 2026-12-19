@@ -175,6 +175,41 @@ lanes.*
 - **Running:** the chain (side `F1`: story tests, static Storybook, bundle, dup, entries, then the comparison);
   `pack-local` on `5718a5c3` for lanes D1 and L1; lanes D1, L1, A1, P1.
 
+*At 05:02: F2, the Dineful pilot page, is committed; rankingCoach's unit tests equal the control's.*
+
+- **F2 (Dineful, lane D1), committed in `~/Personal/Projects/Dineful-radu` on `fiscal-by-country-plans-radu`:**
+  `9df911b26` (archive of `74f27c24`), `3f2d0483a` (the layered sheet behind the host's layer statement),
+  `2966e3096` (`/admin/emails/[key]/vanguard`, the email template screen built from Vanguard components in Dineful's
+  theme), `ea1219c5c` (capture script), `8c0096711` (its plans: progress, plan 04 corrected). Run by the orchestrator
+  on the committed tree: `tsc --noEmit` no error; `check:breadcrumbs` passes; Dineful's boundary check has no finding
+  with the check unchanged; `next build` exit 0; captures 43 pages, no hydration message, no page error (216 console
+  errors are the mocked API's 404s). The pre-commit hooks passed on each commit. Captures looked at (original beside
+  pilot, light and dark, 1440 and 390 wide): the same screen in Dineful's colours;
+  `~/Projects/vanguard-packs/runs/dineful/pilot/r5-final/`.
+  - The lane's server-import probe page proved finding F8 gone (a server page renders a Vanguard `Button`, the build
+    passes). It is **not committed**: Dineful's contract keeps Vanguard imports in client files and its boundary check
+    enforces that; the orchestrator did not change the check. The page, its screenshot and the build log are kept in
+    `runs/dineful/pilot/f8-probe/`.
+  - With the flat sheet the original page's Contract heading lost its margin after a client navigation from the
+    pilot (F12); with the layered sheet it keeps it. That is the layered sheet doing its job in a real host.
+  - **Open:** a lighter or darker rectangle in Dineful's animated background behind the header, in the pilot's
+    captures only; no DOM element paints there; cause not found; not checked in a real browser.
+  - **What Vanguard lacks, from this page** (each worked around in the pilot; candidates for later component work):
+    `Snackbar` drops `title`; `Button` has no link or render prop and takes only a string and `IconNames`; `Alert`
+    has no title and no tinted fill; the icon set lacks sun, moon, monitor, copy, x-circle; `Select` ignores a value
+    that arrives together with its options; `Chip` hard-codes Roboto; the Popover used as tooltip has no delay prop;
+    `IconButton` requires `isActive` and has no label or link.
+  - Where the shipped agent material failed the lane (eight points: enum pages without values, no `TabProps`,
+    `StatusBadge` status untyped, no API on the snackbar pages, a deprecated first Button example, …): sent to lane A1
+    beside the review findings.
+- **rankingCoach, tests of side `F1` against `C0-2`** (read by the orchestrator from the two reports; the harness
+  tool's comparison follows): `vitest` 11,305 tests on both sides, the same 9 failed, no test with another status.
+  Story tests 3,841 on both sides: 17 failed on both; **5 failed on the candidate only** (four of
+  `_EmbeddedWidgets.stories.tsx`, "expected 7 to be 8"; `_MandatesDrawer.stories.tsx` "Revoke All Confirm", a modal
+  heading not visible) and 1 on the control only (`_GoogleAdsConversionsPanel.stories.tsx` "Design Language Tiles").
+  Not judged yet: after the chain, `test-report-diff.mjs --check … --mode parity --runs 3` re-runs each of them alone
+  on the candidate install (`orchestrator/rerun-F1.sh`, started detached).
+
 **State at 01:01 on 2026-12-19 (history).** **M0 is not done and no M0 gate result counts.** Control side `C0-2`: 38
 of 49 parts complete, part p39 running since 00:59:29 on mains power with the part deadline of 7,100 s.
 
