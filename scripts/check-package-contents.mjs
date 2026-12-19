@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Package gate (Track 2): the packed tarball must ship docs/llms.txt, skills/vanguard/SKILL.md and one
-// docs/components/<Name>.md per value export of src/index.ts. Usage: node scripts/check-package-contents.mjs <tgz>
+// Package gate (Track 2): the packed tarball must ship docs/llms.txt, skills/vanguard/SKILL.md, the rest of the agent
+// surface (AGENT_SURFACE_ENTRIES) and one docs/components/<Name>.md per value export of src/index.ts. Usage: node scripts/check-package-contents.mjs <tgz>
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,12 +33,31 @@ export const DERIVED_NOTICE_LINES = [
 
 export const missingDerivedNoticeLines = (text) => DERIVED_NOTICE_LINES.filter((line) => !text.includes(line));
 
-/** Required tarball entries that are absent, in a stable order (llms.txt, skill, then pages by export order). */
+/**
+ * The rest of the agent surface (fast track F4): the MCP data and the host theme template the generator writes, the
+ * MCP server and `vanguard link-skills` (scripts/vanguard-cli.js starts them), and the generator's modules.
+ */
+export const AGENT_SURFACE_ENTRIES = [
+  'package/docs/mcp/vanguard-mcp.json',
+  'package/docs/theme/host-theme.template.css',
+  'package/scripts/vanguard-mcp.mjs',
+  'package/scripts/vanguard-link-skills.mjs',
+  'package/scripts/agent-surface.mjs',
+  'package/scripts/agent-skill.mjs',
+  'package/scripts/agent-mcp-data.mjs',
+  'package/scripts/agent-theme.mjs',
+];
+
+/**
+ * Required tarball entries that are absent, in a stable order (llms.txt, skill, the rest of the agent surface, then
+ * pages by export order).
+ */
 export const missingPackageEntries = (entries, exportNames) => {
   const present = new Set(entries.map((e) => e.replace(/\/$/, '')));
   const required = [
     'package/docs/llms.txt',
     'package/skills/vanguard/SKILL.md',
+    ...AGENT_SURFACE_ENTRIES,
     ...[...exportNames].map((n) => `package/docs/components/${n}.md`),
   ];
   return required.filter((e) => !present.has(e));
@@ -68,6 +87,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   console.log(
-    `package contents: llms.txt, SKILL.md, ${names.size} component pages and the derived-code notices (both bundles) present`,
+    `package contents: llms.txt, SKILL.md, the MCP server and data, the theme template, ${names.size} component pages and the derived-code notices (both bundles) present`,
   );
 }

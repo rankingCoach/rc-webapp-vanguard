@@ -5,10 +5,22 @@ import { describe, expect, it } from 'vitest';
 import { parseEntryExports } from './generate-agent-docs.mjs';
 import { documentedExports, missingDerivedNoticeLines, missingPackageEntries } from './check-package-contents.mjs';
 
+const AGENT_SURFACE = [
+  'package/docs/mcp/vanguard-mcp.json',
+  'package/docs/theme/host-theme.template.css',
+  'package/scripts/vanguard-mcp.mjs',
+  'package/scripts/vanguard-link-skills.mjs',
+  'package/scripts/agent-surface.mjs',
+  'package/scripts/agent-skill.mjs',
+  'package/scripts/agent-mcp-data.mjs',
+  'package/scripts/agent-theme.mjs',
+];
+
 const complete = (names: string[]) => [
   'package/package.json',
   'package/docs/llms.txt',
   'package/skills/vanguard/SKILL.md',
+  ...AGENT_SURFACE,
   ...names.map((n) => `package/docs/components/${n}.md`),
 ];
 
@@ -24,6 +36,13 @@ describe('package contents gate (agent docs, Track 2)', () => {
       'package/skills/vanguard/SKILL.md',
       'package/docs/components/Text.md',
     ]);
+  });
+
+  it('requires the MCP server and data, link-skills, the generator modules and the theme template (fast track F4)', () => {
+    for (const entry of AGENT_SURFACE) {
+      const entries = complete(['Button']).filter((e) => e !== entry);
+      expect(missingPackageEntries(entries, ['Button']), entry).toEqual([entry]);
+    }
   });
 
   it('checks every value export of src/index.ts (298 when Track 2 landed)', () => {
