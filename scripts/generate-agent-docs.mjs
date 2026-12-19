@@ -1,19 +1,32 @@
 #!/usr/bin/env node
 /**
- * Generates the agent-readable docs shipped in the package: docs/llms.txt (index) and docs/components/<Name>.md (one
- * page per value export of src/index.ts). Build output (gitignored), produced during the library build so it ships
- * in the tarball. Inputs, all in the repo: src/index.ts and src/index-wordpress.ts (export lists),
+ * The one writer of everything an agent reads about Vanguard, run at the end of the library build so it ships in the
+ * tarball and matches the installed version:
+ *   docs/llms.txt                     index of every export, quick start, theme tokens
+ *   docs/components/<Name>.md         one page per value export of src/index.ts
+ *   docs/mcp/vanguard-mcp.json        the data `vanguard mcp` serves (scripts/agent-mcp-data.mjs, scripts/vanguard-mcp.mjs)
+ *   skills/vanguard/SKILL.md          the agent skill (scripts/agent-skill.mjs; tracked, generated, do not edit)
+ * docs/ is build output (gitignored). Inputs, all in the repo: src/index.ts and src/index-wordpress.ts (export lists),
  * src/exports-meta/*.json (summaries), the TS compiler path of scripts/generate-exports-props.js (props), the `args`
- * of each component's stories/*.story.tsx (usage examples) and data-slot literals in its source (DOM contract).
+ * of each component's stories/*.story.tsx (usage examples), data-slot literals in its source (DOM contract), and the
+ * package facts of scripts/agent-surface.mjs (package.json `exports`, peers and scripts, src/tiers.json, the knobs
+ * registry, dist/ as built). No import path, dependency or version is written by hand: they come from those facts.
  *
- * Deterministic: sorted, no timestamps, no absolute paths. Checked by scripts/_agent-docs.spec.ts.
+ * Deterministic: sorted, no timestamps, no absolute paths. Checked by scripts/_agent-docs.spec.ts and
+ * scripts/_agent-surface.spec.ts.
  *
- * Usage: node scripts/generate-agent-docs.mjs [outDir]   (default: docs)
+ * Usage: node scripts/generate-agent-docs.mjs [outDir] [--dist <dir>] [--skill <file> | --no-skill]
+ *   outDir default docs; the skill is written to skills/vanguard/SKILL.md when outDir is the default, else only with
+ *   --skill. --dist reads the build facts from another built dist (default: dist).
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { buildMcpData, MCP_DATA_FILE } from './agent-mcp-data.mjs';
+import { buildSkill, GENERATED_MARKER } from './agent-skill.mjs';
+import { exportFacts, packageFacts, themeFacts } from './agent-surface.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -453,16 +466,43 @@ const propsSection = (r) => {
   return lines;
 };
 
-export const buildPages = (records, wordpress) => {
+/** Recommendations of exports-meta as { target?, reason }: a string is a reason; an id that names no export is dropped. */
+export const recommendationsOf = (meta, exported) =>
+  (meta?.recommendations || [])
+    .map((x) => (typeof x === 'string' ? { reason: x } : x))
+    .filter((x) => x?.reason)
+    .map((x) => {
+      if (!x.id) return { reason: x.reason };
+      const id = String(x.id).replace(/^[a-z]+:/, '');
+      const target = [...exported].find((n) => n.replace(/([A-Z])/g, (_, c, o) => (o > 0 ? `-${c}` : c)).toLowerCase() === id);
+      return target ? { target, reason: x.reason } : null;
+    })
+    .filter(Boolean);
+
+const generatedLine = (facts) => `<!-- ${GENERATED_MARKER} from ${PKG}${facts?.version ? ` ${facts.version}` : ''}. Do not edit. -->`;
+
+/** Tier and import lines of one export, from the package facts (package.json exports, src/tiers.json). */
+const factLines = (name, facts) => {
+  if (!facts) return [`- Import: \`import { ${name} } from '${PKG}';\``];
+  const ef = exportFacts(name, facts);
+  return [
+    ...(ef.tier ? [`- Tier: ${ef.tier}`] : ef.shared ? [`- Tier: shared module (${ef.shared})`] : []),
+    `- Import: \`${ef.import.root}\``,
+    ...(ef.import.subpathLine ? [`- Import from its subpath (same object): \`${ef.import.subpathLine}\``] : []),
+    ...(ef.declaration ? [`- Declaration: \`${ef.declaration}\``] : []),
+  ];
+};
+
+export const buildPages = (records, wordpress, facts = null) => {
   const pages = new Map();
   const exported = new Set(records.map((r) => r.name));
   for (const r of records) {
     const file = path.join(ROOT, r.from);
     const meta = loadMeta(r.name);
     const kind = kindOf(r);
-    const lines = [`# ${r.name}`, ''];
+    const lines = [generatedLine(facts), '', `# ${r.name}`, ''];
     if (meta?.summary) lines.push(meta.summary, '');
-    lines.push(`- Kind: ${kind}`, `- Import: \`import { ${r.name} } from '${PKG}';\``);
+    lines.push(`- Kind: ${kind}`, ...factLines(r.name, facts));
     const parts = partsRows(r.name, r.statics ?? null);
     const wpParts = parts && wordpress.has(r.name) && !wordpressStatics(r.name) ? ' (without the parts)' : '';
     lines.push(`- WordPress bundle: ${wordpress.has(r.name) ? `yes${wpParts}` : 'no'}`);
@@ -488,10 +528,10 @@ export const buildPages = (records, wordpress) => {
       lines.push('## Parameters', '', `\`${esc(shortType(r.props))}\``, '');
       if (r.expandedProps && Object.keys(r.expandedProps).length) lines.push(...propsSection(r).slice(1), '');
     }
-    const related = (meta?.recommendations || []).filter((x) => x.reason);
+    const related = recommendationsOf(meta, exported);
     if (related.length) {
       lines.push('## Related', '');
-      for (const x of related) lines.push(`- ${x.id ? `\`${x.id}\`: ` : ''}${esc(x.reason)}`);
+      for (const x of related) lines.push(`- ${x.target ? `[${x.target}](${x.target}.md): ` : ''}${esc(x.reason)}`);
       lines.push('');
     }
     const ex = kind === 'component' ? examplesFor(r.name, file, exported) : [];
@@ -504,21 +544,60 @@ export const buildPages = (records, wordpress) => {
   return pages;
 };
 
-const LLMS_HEAD = `# ${PKG}
+/**
+ * Head of llms.txt: what the package is, imports and stylesheets, all from the package facts (the stylesheet-order
+ * rule and the sections after it are hand-written behaviour, not paths or versions).
+ */
+const llmsHead = (facts) => {
+  const keys = facts ? [...facts.exportKeys] : ['.'];
+  const components = keys.filter((k) => /^\.\/[A-Z][A-Za-z0-9]*$/.test(k)).length;
+  const common = keys.filter((k) => k.startsWith('./common/')).length;
+  const groups = ['./hooks', './helpers', './config'].filter((k) => keys.includes(k)).map((k) => `\`${PKG}${k.slice(1)}\``);
+  const flat = facts?.sheets?.flat;
+  const layered = facts?.sheets?.layered;
+  const lines = [
+    `# ${PKG}`,
+    '',
+    `> React 19 component library${facts?.version ? `, version ${facts.version}` : ''}. ${GENERATED_MARKER}; this file, docs/components/*.md, docs/mcp/ and skills/vanguard/SKILL.md ship inside the package, so they match the installed version. Start with skills/vanguard/SKILL.md (install, stylesheet, provider, theming, Next.js, choosing a component).`,
+    '',
+    '## Imports',
+    '',
+    `- \`package.json\` \`exports\` is closed: only its keys resolve. Every public export is a named export of the root: \`import { Button, Text } from '${PKG}';\`.`,
+    ...(components ? [`- ${components} component folders also have a subpath that re-exports the same objects: \`${facts.subpathOf?.('Button') ?? `${PKG}/<Folder>`}\`. Each page lists the import lines of its export.`] : []),
+    ...(groups.length ? [`- Groups: ${groups.join(', ')}.`] : []),
+    ...(common ? [`- ${common} subpaths \`${PKG}/common/<Name>\` export rankingCoach product blocks (tier \`common\`); those that are not also root exports have no page here.`] : []),
+    ...(flat ? [`- Stylesheet: \`import '${flat.specifier}';\` once per app.${layered ? ` Hosts with their own cascade layers (Tailwind 4): \`import '${layered.specifier}';\` instead (see the skill).` : ''}`] : []),
+    ...(facts?.wordpress ? ['- WordPress hosts use the single bundle in `dist-wordpress/` (its export list is a curated subset; each component page says "WordPress bundle: yes/no"); import from the root there.'] : []),
+    '- Do not import any other path (no deep `dist/…` paths, no source files).',
+    '',
+  ];
+  if (flat)
+    lines.push(
+      '## Stylesheet order (consumers get this wrong)',
+      '',
+      `Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 1. the app's entry-chunk CSS, 2. \`${flat.specifier}\`, 3. route-chunk (lazy) CSS. Load the Vanguard stylesheet after the entry CSS and before any route chunk (e.g. a dynamic \`import('${flat.specifier}')\` right after the first render). Moving it into a route chunk or bundling it ahead of the app's entry CSS flips which rules win.`,
+      '',
+    );
+  return lines.join('\n');
+};
 
-> rankingCoach React component library (React 19). This file and docs/components/*.md ship inside the package, so they always match the installed version (see ../package.json).
+/** "Theme tokens": the design-language role tokens of the default look, from the knobs registry. */
+const themeTokensSection = (theme) => {
+  if (!theme?.roles?.length) return [];
+  const sw = theme.switch;
+  return [
+    '## Theme tokens',
+    '',
+    `The default look's ${theme.roles.length} role tokens, declared on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`; a host overrides them on the same element in \`@layer vanguard.config\` (see the skill). Values of the default look, light and dark (empty: the same in both, or derived).`,
+    '',
+    '| Token | Light | Dark |',
+    '|---|---|---|',
+    ...theme.roles.map((r) => `| \`${r.var}\` | ${r.light ? `\`${esc(r.light)}\`` : ''} | ${r.dark ? `\`${esc(r.dark)}\`` : ''} |`),
+    '',
+  ];
+};
 
-## Imports
-
-- Everything public is a named export of the root: \`import { Button, Text } from '${PKG}';\`. Load the stylesheet once: \`import '${PKG}/style.css';\`.
-- WordPress hosts use the single bundle in \`dist-wordpress/\` (its export list is a curated subset; each component page says "WordPress bundle: yes/no").
-- Deep paths that must keep working: \`${PKG}/dist/*\` (e.g. \`dist/index-OverlayStackingService.js\`). Do not import other internal paths.
-
-## Stylesheet order (consumers get this wrong)
-
-Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 1. the app's entry-chunk CSS, 2. \`${PKG}/style.css\`, 3. route-chunk (lazy) CSS. Load the Vanguard stylesheet after the entry CSS and before any route chunk (e.g. a dynamic \`import('${PKG}/style.css')\` right after the first render). Moving it into a route chunk or bundling it ahead of the app's entry CSS flips which rules win.
-
-## DOM contract: data-slot is the contract, Mui* classes are an alias
+const LLMS_REST = `## DOM contract: data-slot is the contract, Mui* classes are an alias
 
 - Rebuilt components mark their parts with \`data-slot="<component>"\` / \`data-slot="<component>-<part>"\` (kebab-case) and expose state as attributes on the same element: booleans present-empty or absent (\`data-disabled\`, \`data-selected\`, \`data-open\`, \`data-pressed\`, \`data-checked\`, \`data-loading\`, ...), enums as values (\`data-size\`, \`data-variant\`, \`data-type\`, \`data-orientation\`). Style and test against these: \`[data-slot="switch"][data-checked]\`.
 - \`Mui*\` class names still present on some elements are a compatibility alias kept during the rebuild; they will go away. Never introduce new selectors on them.
@@ -547,21 +626,23 @@ Vanguard's CSS decides equal-specificity ties by position. Keep the head order: 
 export const SPECIAL_PAGES = {
   lottieAnimation: {
     summary: "Deprecated placeholder (the empty string), kept only so existing imports compile; use LottieAnimationLoader.",
-    page: (wp) =>
+    page: (wp, facts) =>
       [
+        generatedLine(facts),
+        '',
         '# lottieAnimation',
         '',
         "Deprecated placeholder: its value is the empty string `''`. It exists only so existing imports keep compiling. It is not an animation and not an asset; passed as an image URL it draws nothing. For animations use `LottieAnimationLoader`.",
         '',
         '- Kind: value (deprecated)',
-        `- Import: \`import { lottieAnimation } from '${PKG}';\``,
+        ...factLines('lottieAnimation', facts),
         `- WordPress bundle: ${wp ? 'yes' : 'no'}`,
         '',
       ].join('\n'),
   },
 };
 
-export const buildLlms = (records, wordpress, special = [], noPage = []) => {
+export const buildLlms = (records, wordpress, special = [], noPage = [], facts = null, theme = null) => {
   const groups = { component: [], hook: [], helper: [] };
   for (const r of records) {
     const meta = loadMeta(r.name);
@@ -572,15 +653,20 @@ export const buildLlms = (records, wordpress, special = [], noPage = []) => {
     const wp = wordpress.has(name) ? ' (WordPress)' : '';
     groups.helper.push(`- [${name}](components/${name}.md)${wp}: ${esc(SPECIAL_PAGES[name].summary)}`);
   }
-  const out = [LLMS_HEAD];
+  const out = [llmsHead(facts), LLMS_REST];
   for (const [title, key] of [['Components', 'component'], ['Hooks', 'hook'], ['Helpers and values', 'helper']]) {
     out.push(`### ${title}`, '', ...groups[key].sort((a, b) => a.localeCompare(b, 'en')), '');
   }
   if (noPage.length) out.push('### No page', '', ...noPage.sort().map((n) => `- \`${n}\`: exported, not documented yet`), '');
+  out.push(...themeTokensSection(theme));
   return `${out.join('\n').trimEnd()}\n`;
 };
 
-export const generate = (outDir) => {
+/**
+ * Writes llms.txt, the pages and the MCP data into `outDir` (replaced), and the skill to `skillFile` when given.
+ * `distDir`: the built dist the package facts are read from (default <root>/dist; missing → no build facts).
+ */
+export const generate = (outDir, { distDir, skillFile = null } = {}) => {
   const { main } = require('./generate-exports-props.js');
   const all = [...parseEntryExports(path.join(ROOT, 'src', 'index.ts'))].sort();
   const special = all.filter((n) => Object.hasOwn(SPECIAL_PAGES, n));
@@ -589,21 +675,57 @@ export const generate = (outDir) => {
   for (const r of records) r.statics = staticsOfSource(read(path.join(ROOT, r.from)), r.name);
   const lost = Object.keys(PARTS).filter((n) => !records.some((r) => r.name === n));
   if (lost.length) throw new Error(`[generate-agent-docs] PARTS documents ${lost.join(', ')}, which src/index.ts does not export`);
+  const facts = packageFacts({ distDir });
+  facts.subpathOf = (name) => exportFacts(name, facts).import.subpath ?? null;
+  const theme = themeFacts();
   const wordpress = parseEntryExports(path.join(ROOT, 'src', 'index-wordpress.ts'));
-  const pages = buildPages(records, wordpress);
-  for (const name of special) pages.set(name, SPECIAL_PAGES[name].page(wordpress.has(name)));
+  const pages = buildPages(records, wordpress, facts);
+  for (const name of special) pages.set(name, SPECIAL_PAGES[name].page(wordpress.has(name), facts));
   const recorded = new Set(records.map((r) => r.name));
   const noPage = names.filter((n) => !recorded.has(n));
   if (noPage.length) console.warn(`[generate-agent-docs] exported without a page: ${noPage.join(', ')}`);
+  const mcp = buildMcpData({ records, kindOf, loadMeta, facts });
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, 'components'), { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'llms.txt'), buildLlms(records, wordpress, special, noPage));
+  fs.mkdirSync(path.join(outDir, 'mcp'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'llms.txt'), buildLlms(records, wordpress, special, noPage, facts, theme));
   for (const [name, md] of pages) fs.writeFileSync(path.join(outDir, 'components', `${name}.md`), md);
-  return { count: pages.size, sources: Object.fromEntries(records.map((r) => [r.name, r.from])) };
+  fs.writeFileSync(path.join(outDir, 'mcp', MCP_DATA_FILE), `${JSON.stringify(mcp)}\n`);
+  let skill = null;
+  if (skillFile) {
+    const exported = new Set(all);
+    const entries = [...mcp.components, ...mcp.hooks, ...mcp.helpers];
+    skill = buildSkill({ facts, theme, entries, exported, cssLightDark: (facts.sheets.flat?.lightDark ?? 0) > 0 });
+    fs.mkdirSync(path.dirname(skillFile), { recursive: true });
+    fs.writeFileSync(skillFile, skill);
+  }
+  return {
+    count: pages.size,
+    sources: Object.fromEntries(records.map((r) => [r.name, r.from])),
+    mcp: { components: mcp.components.length, hooks: mcp.hooks.length, helpers: mcp.helpers.length },
+    skill,
+    facts,
+  };
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const outDir = path.resolve(ROOT, process.argv[2] || 'docs');
-  const { count } = generate(outDir);
-  console.log(`[generate-agent-docs] ${count} pages + llms.txt → ${rel(outDir) || outDir}`);
+  const args = process.argv.slice(2);
+  const option = (flag) => {
+    const i = args.indexOf(flag);
+    return i >= 0 ? args[i + 1] : undefined;
+  };
+  const positional = args.filter((a, i) => !a.startsWith('--') && !['--dist', '--skill'].includes(args[i - 1]));
+  const outDir = path.resolve(ROOT, positional[0] || 'docs');
+  const skillFile = args.includes('--no-skill')
+    ? null
+    : option('--skill')
+      ? path.resolve(option('--skill'))
+      : positional[0]
+        ? null
+        : path.join(ROOT, 'skills', 'vanguard', 'SKILL.md');
+  const distDir = option('--dist') ? path.resolve(option('--dist')) : undefined;
+  const { count, mcp } = generate(outDir, { distDir, skillFile });
+  console.log(
+    `[generate-agent-docs] ${count} pages + llms.txt + MCP data (${mcp.components} components, ${mcp.hooks} hooks, ${mcp.helpers} helpers) → ${rel(outDir) || outDir}${skillFile ? `; skill → ${rel(skillFile)}` : ''}`,
+  );
 }

@@ -7,7 +7,9 @@ import { generate, PARTS, parseEntryExports, partsRows, scrapeSlots, staticsOfSo
 
 /**
  * docs/ is build output of scripts/generate-agent-docs.mjs (gitignored, shipped in the tarball). This spec generates it
- * into temp directories and checks determinism and the content rules; skills/vanguard/SKILL.md is hand-written.
+ * into temp directories and checks determinism and the content rules (llms.txt, pages and docs/mcp/). The same
+ * generator writes skills/vanguard/SKILL.md (tracked, generated): its import paths, marker and the MCP server are
+ * checked by scripts/_agent-surface.spec.ts.
  */
 const root = resolve(__dirname, '..');
 
