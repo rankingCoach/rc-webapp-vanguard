@@ -1,8 +1,10 @@
 # Rules for agents working in this repository
 
 `@rankingcoach/vanguard`: React 19 component library consumed by rankingCoach (`rc-webapp`, `html/react`) and other
-hosts. Source in `src/`, built into `dist/` (library) and `dist-wordpress/` (single WordPress bundle). Every public
-export is in `src/index.ts`; `package.json` `exports` is closed (only its keys resolve for consumers).
+hosts. Source in `src/`, built into `dist/` (library) and `dist-wordpress/` (single WordPress bundle). The root entry
+`src/index.ts` exports the components, hooks and helpers; rankingCoach product blocks under `src/common/` that it does
+not re-export are public only through their `@rankingcoach/vanguard/common/<Name>` subpath. `package.json` `exports` is
+closed (only its keys resolve for consumers).
 
 ## Rules that do not bend
 
@@ -22,7 +24,7 @@ export is in `src/index.ts`; `package.json` `exports` is closed (only its keys r
 4. **Never weaken a check** to get it green: no edited baselines, skipped tests or raised tolerances.
 5. **Git.** Commits follow commitlint (`feat`, `fix`, `chore`,
    `refactor`, `style`, `test`, `perf`; lower-case scope; subject without a full stop). Never push or publish unless
-   the owner asks; publishing is `.github/publish.yml`.
+   the owner asks; publishing is `.github/workflows/publish.yml`.
 
 ## Gates per kind of change
 
@@ -31,7 +33,7 @@ export is in `src/index.ts`; `package.json` `exports` is closed (only its keys r
 | Any `src/` code | `pnpm run check` (Biome on `src`), `pnpm exec vitest run --project spec <dir>`, the component's stories: `pnpm exec vitest run --project storybook <dir>` |
 | Types or exports | `pnpm exec vitest run --project scripts scripts/_typecheck.spec.ts scripts/_package-exports.spec.ts scripts/_subpath-exports.spec.ts` |
 | Build, packaging, `scripts/` | `pnpm run build-lib`, then `pnpm exec vitest run --project scripts` |
-| Agent docs, skill, MCP, theme template | `node scripts/generate-agent-docs.mjs` (needs a built `dist/`), then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_host-theme.spec.ts scripts/_package-contents.spec.ts` |
+| Agent docs, skill, MCP, theme template | `node scripts/generate-agent-docs.mjs` (needs a built `dist/` newer than `src/`), then `pnpm exec vitest run --project scripts scripts/_agent-docs.spec.ts scripts/_agent-surface.spec.ts scripts/_agent-examples.spec.ts scripts/_host-theme.spec.ts scripts/_package-contents.spec.ts` |
 | Knobs and looks | `node scripts/generate-vanguard-config.mjs --check`, `pnpm exec vitest run --project spec src/vanguard-config` |
 | Release | the gates of `agentic-plans/mui-upgrade-gates/README.md` (`package.sh` runs the specs against the packed archive) |
 
