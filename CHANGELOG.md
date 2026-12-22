@@ -38,6 +38,11 @@ All notable changes to this project will be documented in this file. See [standa
 * **TagList, Tag:** `data-design-language=""` no longer restyles tags. A tag without a delete button is the classic one: 40px
   tall (it was 22px) with 8px corners and regular 16px text in the inherited colour, and the primary tag has the classic
   tint. The `tagList.*` knobs now act in the default look only. Classic and the default look are unchanged.
+* **ToggleButtonGroup:** `data-design-language=""` no longer restyles the segmented control (`variant="segmented"`). It is
+  the classic one: a track in the muted button's fill with a 2px inset (it was 4px), 6px corners (4px on the items) unless
+  `rounded`, and no shadow, so it is 4px less tall; the pressed item is a white glass chip at weight 500 (it was 600), and
+  keyboard focus shows the outline without the ring around it. The `toggleButtonGroup.*` knobs now act in the default look
+  only. Classic, the default look and the outlined group are unchanged.
 * **CheckBox:** `data-design-language=""` no longer restyles the checkbox. It is the classic one: a 20px box (it was 18px)
   with 4px corners, the theme's border and fill colours, and no focus ring: keyboard focus changes only the border and fill
   colour. The `checkBox.*` knobs now act in the default look only. Classic and the default look are unchanged.

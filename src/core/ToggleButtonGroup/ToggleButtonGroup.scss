@@ -130,8 +130,10 @@
   }
 }
 
+// The restyled segmented control is the default look's only: the empty attribute keeps the classic one (review point 21
+// "Segmented control", rejected).
 .ToggleButtonGroup-segmented .MuiToggleButtonGroup-root {
-  @include design-language {
+  @include default-look {
     padding: var(--vgk-toggle-button-group-track-padding, #{$x0_25});
     background-color: var(--button-muted-background-color, var(--vgk-toggle-button-group-track-fill, transparent));
     box-shadow: var(--vgk-toggle-button-group-track-shadow, none);
@@ -161,7 +163,7 @@
 }
 
 .ToggleButtonGroup-segmented:not(.ToggleButtonGroup-segmented-rounded) .MuiToggleButtonGroup-root {
-  @include design-language {
+  @include default-look {
     border-radius: var(--buttons-border-radius, var(--vgk-toggle-button-group-track-radius, #{$x0_5 + $x0_25}));
 
     .MuiToggleButton-root {
