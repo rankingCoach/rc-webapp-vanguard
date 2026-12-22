@@ -49,6 +49,12 @@ describe('agent docs (docs/)', () => {
     for (const f of a) expect(readFileSync(join(second, f), 'utf8'), f).toBe(readFileSync(join(fresh, f), 'utf8'));
   });
 
+  it('mention no removed design-language token (pages, llms.txt, skill)', () => {
+    const prefix = `--${'dl'}-`;
+    for (const f of listFiles(fresh)) expect(readFileSync(join(fresh, f), 'utf8').includes(prefix), f).toBe(false);
+    expect(readFileSync(join(skillDir, 'SKILL.md'), 'utf8').includes(prefix), 'SKILL.md').toBe(false);
+  });
+
   it('link every page from llms.txt and every link resolves', () => {
     const llms = readFileSync(join(fresh, 'llms.txt'), 'utf8');
     const links = [...llms.matchAll(/\]\((components\/[^)]+\.md)\)/g)].map((m) => m[1]).sort();
