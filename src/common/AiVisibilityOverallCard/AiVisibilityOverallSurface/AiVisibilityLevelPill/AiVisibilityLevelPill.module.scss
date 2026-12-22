@@ -33,7 +33,7 @@
   color: inherit !important;
 }
 
-// The score scale (src/styles/_design-language.scss the score role tokens), the same steps as the category cards.
+// The score scale (the score role tokens in knobs.registry.json), the same steps as the category cards.
 .bad {
   --level: var(--vgk-role-score-bad);
   --level-fg: var(--vgk-role-score-bad-fg);

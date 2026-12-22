@@ -60,6 +60,7 @@ export const substituteCssValue = (
 type Override = ReturnType<typeof findCobrandOverrides>[number];
 type StateSetting = { hit: Override; knob: string; value: string };
 const { element, attribute } = registry.switch;
+const lookPrefixes = lookTokenPrefixes(registry);
 const defaultRoot = `${element}[${attribute}]`;
 const inConfig = (defaults: Map<string, string>, knob: string, setting?: string) => {
   const root = new Map(defaults);
@@ -180,7 +181,7 @@ export const prepareRestorations = (sheets: Sheet[], stateSettings: StateSetting
       // Some states have their own reseller-first paint. The broader knob does not set that theme value.
       const outer = outerVariable(rule.value);
       if (outer && themeVars.has(outer)) return [];
-      if (isLookToken(outer, lookTokenPrefixes(registry))) {
+      if (isLookToken(outer, lookPrefixes)) {
         const role = scopes.findLast((scope) => scope.has(outer))?.get(outer) ?? defaults.get(outer);
         if (role && themeVars.has(outerVariable(role) ?? '')) return [];
       }

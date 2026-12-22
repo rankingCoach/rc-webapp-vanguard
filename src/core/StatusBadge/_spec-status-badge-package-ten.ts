@@ -1,6 +1,6 @@
 /**
  * Review 64b test oracle: package 10's (470f1087) default-look, default-size danger paint, spelled out per body state.
- * Package 10 painted `var(--status-badge-fill)` / `var(--status-badge-fg)` inline (StatusBadge.tsx:225,227, host ink inline at
+ * Package 10 painted the old tag tokens (now `--status-badge-fill` / `--status-badge-fg`) inline (StatusBadge.tsx:225,227, host ink inline at
  * :230); only its body-scoped sheet defined them: StatusBadge.module.scss:223-228 under the shadcn body (paired
  * paint), :188-191 under any body value (danger tone), nothing without a body. Proven against the real package 10
  * sheet: inventory/g3-statusbadge-css/r64c3/pkg10-reference.md.

@@ -113,12 +113,18 @@ const SUCCESSORS = new Map([
 
 const cell = (value) => value.trim().replace(/^`|`$/g, '');
 
-for (const line of fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dl-token-migration.md'), 'utf8').split('\n')) {
-  const cells = line.split('|').slice(1, -1).map(cell);
-  if (cells.length !== 4 || !cells[0].startsWith('--dl-')) continue;
-  const [oldVar, , newVar, newId] = cells;
-  SUCCESSORS.set(oldVar, newVar === 'removed' ? NO_SUCCESSOR : `${newVar} (${newId})`);
-}
+const MIGRATION_TABLE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dl-token-migration.md');
+
+const readMigrationRows = () => {
+  for (const line of fs.readFileSync(MIGRATION_TABLE, 'utf8').split('\n')) {
+    const cells = line.split('|').slice(1, -1).map(cell);
+    if (cells.length !== 4 || !cells[0].startsWith('--dl-')) continue;
+    const [oldVar, , newVar, newId] = cells;
+    SUCCESSORS.set(oldVar, newVar === 'removed' ? NO_SUCCESSOR : `${newVar} (${newId})`);
+  }
+};
+
+readMigrationRows();
 
 const REMOVED_TOKENS = new RegExp(
   `(?:${[...SUCCESSORS.keys()].sort((a, b) => b.length - a.length).join('|')})(?![\\w-])`,

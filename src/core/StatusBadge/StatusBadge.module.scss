@@ -156,7 +156,7 @@ body[data-design-language]:where([data-design-language='default']) {
   margin-left: 8px;
 }
 
-// Tone fill and ink. Classic has no role tokens, so each falls back to that token's own value (_design-language.scss).
+// Tone fill and ink. Classic has no role tokens, so each falls back to that token's own value (knobs.registry.json).
 $status-badge-tones: (
   success: (var(--vgk-role-ok-soft, color-mix(in srgb, var(--s500, light-dark(#1ba138, #36c34f)) 12%, transparent)), var(--vgk-role-ok-fg, light-dark(#137a2a, #36c34f))),
   warning: (var(--vgk-role-warn-soft, color-mix(in srgb, var(--w500, light-dark(#db7d0a, #ef8700)) 14%, transparent)), var(--vgk-role-warn-fg, light-dark(#9a5806, #ef8700))),

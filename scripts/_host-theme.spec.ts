@@ -163,12 +163,12 @@ describe('host theme template', () => {
 
   it('names the tokens to set first (no role token in their value, many variables derive from them) and the two notes', () => {
     const head = template.slice(0, template.indexOf('*/'));
-    const first = [...head.matchAll(/^ \* {3}(--vgk-role-[\w-]+) \((\d+)\)$/gm)];
+    const first = [...head.matchAll(/^ \* {3}(--vgk-(?:role|ground)-[\w-]+) \((\d+)\)$/gm)];
     expect(first.length).toBeGreaterThan(0);
     for (const [, v, n] of first) {
       expect(theme.roles.map((r) => r.var), v).toContain(v);
       expect(Number(n)).toBeGreaterThanOrEqual(FIRST_THRESHOLD);
-      expect(template.match(new RegExp(`\\n    ${v}: ([^;]*);`))?.[1], v).not.toMatch(/var\(--vgk-role-/);
+      expect(template.match(new RegExp(`\\n    ${v}: ([^;]*);`))?.[1], v).not.toMatch(/var\(--vgk-(?:role|ground)-/);
     }
     expect(head).toMatch(/light-dark\(\)/);
     expect(head).toMatch(/Lightning CSS/);

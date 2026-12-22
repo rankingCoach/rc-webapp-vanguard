@@ -11,6 +11,7 @@ import {
   renderAll,
   switchSelectors,
 } from '../../scripts/generate-vanguard-config.mjs';
+import { lookTokenPrefixes } from '../../scripts/look-tokens.mjs';
 import { DESIGN_LANGUAGE_BODY_ATTRIBUTE } from '../helpers/is-design-language';
 import { compileScssFile, stripCssComments } from './_spec-scss';
 
@@ -81,8 +82,9 @@ const sourceFiles = (dir: string): string[] =>
 
 /** The role token prefix, joined at run time so the fixtures below mention no registered-looking name. */
 const ROLE = `--vgk-role${'-'}`;
-/** A read of a role token: CSS function names are case-insensitive (`VAR(`), custom property names are not. */
-const DL_READ = new RegExp(`[vV][aA][rR]\\(\\s*(${ROLE}[\\w-]+)`, 'g');
+/** A read of a look token (role or ground): CSS function names are case-insensitive (`VAR(`), custom property names are not. */
+const LOOK_PREFIXES = lookTokenPrefixes(registry).join('|');
+const DL_READ = new RegExp(`[vV][aA][rR]\\(\\s*((?:${LOOK_PREFIXES})[\\w-]+)`, 'g');
 /** The role token names a stylesheet text reads; CSS comments are removed first, also inside var() (R1-15 F3). */
 const dlReads = (text: string): string[] => [...stripCssComments(text).matchAll(DL_READ)].map((m) => m[1]);
 
@@ -217,9 +219,8 @@ describe('knob registry', () => {
     expect(dead).toEqual([]);
   });
 
-  test('every var(--vgk-role-*) read in src is a registered knob with a default value, or component-scoped and set in src', () => {
+  test('every var(--vgk-role-*) or var(--vgk-ground-*) read in src is a registered knob with a default value', () => {
     const registered = new Map(knobs.filter((k) => k.kind === 'token').map((k) => [k.var!, k]));
-    const allowed = new Map(scoped);
     const problems: string[] = [];
     const used = new Set<string>();
     for (const file of sourceFiles('src')) {
@@ -230,10 +231,7 @@ describe('knob registry', () => {
           if (knob.designLanguage === UNSET) problems.push(`${name} (${file}): registered without a default value`);
           continue;
         }
-        const entry = allowed.get(name);
-        if (!entry) problems.push(`${name} (${file}): neither a knob nor component-scoped`);
-        else if (!entry.setBy.startsWith('src/') || !read(entry.setBy).includes(`${name}:`))
-          problems.push(`${name} (${file}): component-scoped, but ${entry.setBy} (not in src or not setting it)`);
+        problems.push(`${name} (${file}): not a knob`);
       }
     }
     expect(problems).toEqual([]);
@@ -451,7 +449,7 @@ describe('switch selectors', () => {
     });
   });
 
-  test('generated token CSS: the 99 role tokens (+ 4 overlay-only roles) and 13 ground knobs only under the switch, in the defaults layer, no preset layer', () => {
+  test('generated token CSS: the 103 role tokens and 13 ground knobs only under the switch, in the defaults layer, no preset layer', () => {
     for (const rel of [
       'src/vanguard-config/vanguard-tokens.generated.css',
       'src/vanguard-config/vanguard-tokens.wordpress.generated.css',

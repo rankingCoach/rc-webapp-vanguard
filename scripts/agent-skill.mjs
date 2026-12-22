@@ -187,7 +187,7 @@ const themeSection = (facts, theme) => {
       '',
     );
   lines.push(
-    `The colours, radii and fonts of the default look are the ${theme.roles.length} design-language role tokens (\`--vgk-role-*\`; the list with their light and dark values is in \`docs/llms.txt\`, "Theme tokens"). Vanguard declares them on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`. A host overrides them on that same element in \`@layer vanguard.config\`, after the layer statement:`,
+    `The colours, radii and fonts of the default look are the ${theme.roles.length} design-language tokens (\`--vgk-role-*\` and \`--vgk-ground-*\`; the list with their light and dark values is in \`docs/llms.txt\`, "Theme tokens"). Vanguard declares them on \`${sw.element}[${sw.attribute}]\` in \`@layer vanguard.defaults\`. A host overrides them on that same element in \`@layer vanguard.config\`, after the layer statement:`,
     '',
     '```css',
     ...((facts.sheets.layered?.layers ?? facts.sheets.flat?.layers) ? [`@layer ${(facts.sheets.layered?.layers ?? facts.sheets.flat.layers).join(', ')};`] : []),

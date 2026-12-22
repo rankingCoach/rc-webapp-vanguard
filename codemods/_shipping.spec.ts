@@ -90,4 +90,10 @@ describe('codemods ship with a compiler and without src/', () => {
     expect(out).toMatch(/statements-rewritten: 1/);
     fs.rmSync(dir, { recursive: true });
   });
+
+  it('the removed-token migration table the mui-class-selectors codemod reads is inside the package', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    expect(manifest.files).toContain('codemods');
+    expect(fs.existsSync(path.join(root, 'codemods/dl-token-migration.md'))).toBe(true);
+  });
 });

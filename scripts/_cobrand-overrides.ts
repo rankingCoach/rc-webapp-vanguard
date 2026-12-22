@@ -411,9 +411,10 @@ export const inspectCobrandOverrides = (sheets: Sheet[]) => {
     }
     return [...targets.values()];
   };
+  const lookPrefixes = lookTokenPrefixes(registry);
   const roles = new Map<string, Set<string | undefined>>();
   for (const decl of declarations) {
-    if (!decl.switched || !isLookToken(decl.property, lookTokenPrefixes(registry))) continue;
+    if (!decl.switched || !isLookToken(decl.property, lookPrefixes)) continue;
     const values = roles.get(decl.property) ?? new Set();
     values.add(outerVariable(decl.value));
     roles.set(decl.property, values);
