@@ -20,6 +20,11 @@ All notable changes to this project will be documented in this file. See [standa
   `DrawerLayout` the drawer drops its own header row and 40px 48px inset, and the footer sits at the bottom.
 * **TextEditDrawer:** the classic look now has the design-language layout: a 20px title, a small "Restore to default"
   button, and a footer at the bottom with Cancel left of Save (40px buttons, 48px on phones). The input is unchanged.
+* **Input, Select, Textarea, Autocomplete, DatePicker, ColorPicker:** `data-design-language=""` no longer restyles the field. It is the
+  classic one: a visible outline, 4px corners, no shadow or focus ring, and a label with its own background. The counter
+  of a `Textarea` is back on its own line under the field, and `ColorPicker` has its 48px square beside the field instead
+  of a round swatch inside it. The `field.*`, `textarea.*` and `colorPicker.*` styling knobs now act in the default look
+  only. Classic and the default look are unchanged.
 * **Modal:** `.rc-modal` is `border-box` in every look. Hosts without a global `box-sizing` rule get centred dialogs (they
   sat 16px to the right and up to 100px low) and can scroll to the end of a tall one. Remove any offset you added for that.
 * **styles:** the default entry no longer exports `VanguardStyle`. Move any utility declarations you use into your own styles. The WordPress entry retains a deprecated `VanguardStyle` with the 27 classes used by WordPress.

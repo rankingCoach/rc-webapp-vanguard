@@ -41,8 +41,9 @@
   font-size: $x1_75;
 }
 
+// The default look only: the empty attribute keeps the classic square beside the field (review point "Colour field", parked).
 .container {
-  @include design-language {
+  @include default-look {
     > :has(> .colorInput) {
       position: relative;
       display: flex;

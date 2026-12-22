@@ -544,8 +544,9 @@
   }
 }
 
+// The default look only: the empty attribute keeps the classic field (review point "Inputs and selects", parked).
 .vanguard-input {
-  @include design-language {
+  @include default-look {
     &:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root {
       border-radius: var(--buttons-border-radius, var(--vgk-field-radius, 4px));
       // Resolve the ground tokens on the field. Dialogs and dark surfaces publish their own fills and shadow.
@@ -924,8 +925,9 @@ body[data-design-language='default'] [data-slot='textarea'] .vanguard-input:not(
   }
 }
 
+// The default look only: the empty attribute keeps the classic counter under the field (review point "Text area counter", rejected).
 [data-slot="textarea"] {
-  @include design-language {
+  @include default-look {
     .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey)
       .MuiFormControl-root:has(> .MuiInputBase-multiline):has(.vanguard-input-counter):not(:has(.Mui-error)) {
       position: relative;

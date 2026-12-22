@@ -9142,10 +9142,11 @@
       "kind": "token",
       "var": "--vgk-color-picker-swatch-size",
       "classic": "48px",
-      "designLanguage": "20px",
+      "designLanguage": "48px",
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
-      }
+      },
+      "default": "20px"
     },
     {
       "id": "colorPicker.swatchInset",
@@ -9154,10 +9155,11 @@
       "kind": "token",
       "var": "--vgk-color-picker-swatch-inset",
       "classic": "0px",
-      "designLanguage": "16px",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
-      }
+      },
+      "default": "16px"
     },
     {
       "id": "colorPicker.swatchRadius",
@@ -9165,10 +9167,11 @@
       "kind": "token",
       "var": "--vgk-color-picker-swatch-radius",
       "classic": "0px",
-      "designLanguage": "50%",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
-      }
+      },
+      "default": "50%"
     },
     {
       "id": "colorPicker.swatchLineWidth",
@@ -9189,10 +9192,11 @@
       "kind": "token",
       "var": "--vgk-color-picker-text-inset",
       "classic": "18px",
-      "designLanguage": "44px",
+      "designLanguage": "18px",
       "source": {
         "file": "src/core/ColorPicker/ColorPicker.module.scss"
-      }
+      },
+      "default": "44px"
     },
     {
       "id": "listItem.rowPadding",
@@ -9753,7 +9757,7 @@
       "kind": "token",
       "var": "--vgk-field-radius",
       "classic": "4px",
-      "designLanguage": "var(--dl-ctl-radius)",
+      "designLanguage": "4px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9767,7 +9771,7 @@
       "kind": "token",
       "var": "--vgk-field-fill",
       "classic": "var(--dl-control-fill)",
-      "designLanguage": "initial",
+      "designLanguage": "var(--dl-control-fill)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9775,7 +9779,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
+          "selector": "body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root",
           "property": "background"
         }
       ],
@@ -9788,7 +9792,7 @@
       "kind": "token",
       "var": "--vgk-field-hover-fill",
       "classic": "var(--dl-control-fill-hov)",
-      "designLanguage": "initial",
+      "designLanguage": "var(--dl-control-fill-hov)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9796,7 +9800,7 @@
         {
           "var": "--fn-bg",
           "file": "src/core/_internal/InputBase/InputBase.scss",
-          "selector": "body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
+          "selector": "body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)",
           "property": "background"
         }
       ],
@@ -9809,7 +9813,7 @@
       "kind": "token",
       "var": "--vgk-field-shadow",
       "classic": "var(--dl-field-shadow)",
-      "designLanguage": "initial",
+      "designLanguage": "var(--dl-field-shadow)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9823,10 +9827,11 @@
       "kind": "token",
       "var": "--vgk-field-transition-duration",
       "classic": "200ms",
-      "designLanguage": "150ms",
+      "designLanguage": "200ms",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "default": "150ms"
     },
     {
       "id": "field.errorGap",
@@ -9858,7 +9863,7 @@
       "kind": "token",
       "var": "--vgk-field-multiline-radius",
       "classic": "4px",
-      "designLanguage": "var(--dl-r-xl)",
+      "designLanguage": "4px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
       },
@@ -9871,7 +9876,7 @@
       "kind": "token",
       "var": "--vgk-field-label-patch-opacity",
       "classic": "calc(0%)",
-      "designLanguage": "0%",
+      "designLanguage": "calc(0%)",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss",
         "classicFallback": "100%"
@@ -10136,10 +10141,11 @@
       "kind": "token",
       "var": "--vgk-textarea-counter-clearance",
       "classic": "0px",
-      "designLanguage": "28px",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "default": "28px"
     },
     {
       "id": "textarea.counterInlineInset",
@@ -10148,10 +10154,11 @@
       "kind": "token",
       "var": "--vgk-textarea-counter-inline-inset",
       "classic": "0px",
-      "designLanguage": "16px",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "default": "16px"
     },
     {
       "id": "textarea.counterBlockInset",
@@ -10160,10 +10167,11 @@
       "kind": "token",
       "var": "--vgk-textarea-counter-block-inset",
       "classic": "0px",
-      "designLanguage": "8px",
+      "designLanguage": "0px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "default": "8px"
     },
     {
       "id": "textarea.counterFontSize",
@@ -10182,10 +10190,11 @@
       "kind": "token",
       "var": "--vgk-textarea-counter-line-height",
       "classic": "14px",
-      "designLanguage": "16px",
+      "designLanguage": "14px",
       "source": {
         "file": "src/core/_internal/InputBase/InputBase.scss"
-      }
+      },
+      "default": "16px"
     },
     {
       "id": "pagination.itemSize",

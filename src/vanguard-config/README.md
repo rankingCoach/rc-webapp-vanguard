@@ -10,6 +10,10 @@ confirm, accept, success and error dialogs, `Drawer` and `TextEditDrawer` carry 
 classic too. Their knobs have that value as `classic`, and their rules use the `every-look` mixin
 (`src/styles/_design-language.scss`). The solid red confirm button and the ring loading dialog are the default look's only.
 
+Fields go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker` and every other `InputBase` field
+look classic under **designLanguage** too, so the `field.*`, `textarea.*` and `colorPicker.*` knobs have the classic value
+there and their rules use the `default-look` mixin.
+
 This file lives here and not under `docs/`: `/docs/` is gitignored and rebuilt by `scripts/generate-agent-docs.mjs`.
 
 ## Files

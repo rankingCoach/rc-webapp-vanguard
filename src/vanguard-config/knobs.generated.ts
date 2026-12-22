@@ -1709,10 +1709,10 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--fn-bg-var","file":"src/core/Slider/Slider.scss","selector":"body[data-design-language] .vng-slider-container.vng-slider-primary","property":"--vanguard-slider-rail-fill"},
   ],
   'field.fill': [
-    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root","property":"background"},
   ],
   'field.hoverFill': [
-    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
+    {"var":"--fn-bg","file":"src/core/_internal/InputBase/InputBase.scss","selector":"body[data-design-language='default'] .vanguard-input:not(.vanguard-input-small):not(.vanguard-input-grey) .MuiOutlinedInput-root:hover:not(.Mui-disabled):not(.Mui-focused)","property":"background"},
   ],
 } as const;
 

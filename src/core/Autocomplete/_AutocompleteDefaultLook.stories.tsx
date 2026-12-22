@@ -93,10 +93,11 @@ export const LegacyFloatingLabelAndOptionInk: Story = {
     const listbox = await within(document.body).findByRole('listbox');
     const option = within(listbox).getByRole('option', { name: 'Apple' });
     expect({
-      labelBackgroundIsTransparent: ['rgba(0, 0, 0, 0)', 'color(srgb 0 0 0 / 0)'].includes(getComputedStyle(label).backgroundColor),
+      labelBackground: getComputedStyle(label).backgroundColor,
       optionInk: getComputedStyle(option).color,
     }).toEqual({
-      labelBackgroundIsTransparent: true,
+      // the classic label patch, so the outline does not run through the text
+      labelBackground: 'rgb(255, 255, 255)',
       optionInk: 'rgba(0, 0, 0, 0.87)',
     });
   },

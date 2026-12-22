@@ -66,6 +66,7 @@ const field = (canvas: HTMLElement, name: string) =>
 const dateField = (canvas: HTMLElement) => canvas.querySelector<HTMLElement>('[data-testid=preset-date] .MuiPickersInputBase-root')!;
 const border = (root: HTMLElement) => getComputedStyle(root.querySelector('fieldset')!);
 
+/** The empty attribute keeps the classic fields: outlined, 4px corners whatever the brand's button radius. */
 export const DesignLanguageFieldStyles: Story = {
   globals: { theme: 'light' },
   beforeEach: look(''),
@@ -77,21 +78,23 @@ export const DesignLanguageFieldStyles: Story = {
         getComputedStyle(root.querySelector('legend')!).display];
     });
     expect(readings).toEqual([
-      ['input', 47, '16px', 'rgba(0, 0, 0, 0)', 'none'],
+      ['input', 47, '16px', 'rgb(185, 197, 216)', 'none'],
       ['input-small', 32, '13px', 'rgba(0, 0, 0, 0.87)', 'none'],
-      ['select', 48, '16px', 'rgba(0, 0, 0, 0)', 'none'],
-      ['textarea', 76, '16px', 'rgba(0, 0, 0, 0)', 'none'],
-      ['autocomplete', 47, '16px', 'rgba(0, 0, 0, 0)', 'none'],
+      ['select', 48, '16px', 'rgb(185, 197, 216)', 'none'],
+      ['textarea', 48, '16px', 'rgb(185, 197, 216)', 'none'],
+      ['autocomplete', 47, '16px', 'rgb(185, 197, 216)', 'none'],
       ['date', 47, '16px', 'rgb(185, 197, 216)', 'none'],
     ]);
 
-    expect(getComputedStyle(field(canvas, 'reseller')).borderRadius).toBe('17px');
-    expect(getComputedStyle(field(canvas, 'reseller-multiline')).borderRadius).toBe('17px');
-    expect(getComputedStyle(field(canvas, 'input-invalid')).boxShadow).toContain('rgb(170, 0, 80) 0px 0px 0px 4px');
+    expect(getComputedStyle(field(canvas, 'reseller')).borderRadius).toBe('4px');
+    expect(getComputedStyle(field(canvas, 'reseller-multiline')).borderRadius).toBe('4px');
+    expect(getComputedStyle(field(canvas, 'input-invalid')).boxShadow).toBe('none');
+    expect(border(field(canvas, 'input-invalid')).borderTopColor).toBe('rgb(170, 0, 80)');
     expect(getComputedStyle(field(canvas, 'input-disabled')).boxShadow).toBe('none');
     await userEvent.click(control(canvas, 'input'));
     await waitFor(() => expect(getComputedStyle(field(canvas, 'input')).backgroundColor).toBe('rgb(255, 255, 255)'));
-    expect(border(field(canvas, 'input')).borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    await waitFor(() => expect(border(field(canvas, 'input')).borderTopColor).toBe('rgb(0, 98, 255)'));
+    expect(getComputedStyle(field(canvas, 'input')).boxShadow).toBe('none');
   },
 };
 
@@ -361,7 +364,7 @@ export const LegacyTextareaSizing: Story = {
 
     const designLanguage = look('')();
     try {
-      await waitFor(() => expect(height()).toEqual([124, 100, 148]));
+      await waitFor(() => expect(height()).toEqual([96, 72, 120]));
     } finally {
       designLanguage();
     }
@@ -394,7 +397,7 @@ export const ShadcnOuterLabelAndHighlights: Story = {
 export const PresetResponsiveTypography: Story = {
   render: () => (
     <div data-field-typography-probe="">
-      <style>{'[data-field-typography-probe] * { transition: none }'}</style>
+      <style>{'[data-field-typography-probe] * { transition: none !important }'}</style>
       <Fields />
     </div>
   ),

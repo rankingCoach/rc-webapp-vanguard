@@ -7,11 +7,40 @@ import { expect, waitFor } from 'storybook/test';
 
 import { Textarea } from './Textarea';
 
-export const CounterInsideField: StoryObj<typeof Textarea> = {
-  beforeEach: () => {
-    document.body.setAttribute('data-design-language', '');
-    return () => document.body.removeAttribute('data-design-language');
+const setLook = (look: string | null) => {
+  if (look === null) document.body.removeAttribute('data-design-language');
+  else document.body.setAttribute('data-design-language', look);
+};
+const look = (value: string) => () => {
+  const previous = document.body.getAttribute('data-design-language');
+  setLook(value);
+  return () => setLook(previous);
+};
+
+/** The empty attribute keeps the classic counter: on its own line under the field, which takes no room for it. */
+export const CounterBelowField: StoryObj<typeof Textarea> = {
+  beforeEach: look(''),
+  render: () => <Textarea id="dl-note-below" label="Notes" defaultValue="Some notes" counter maxLength={100} />,
+  play: async ({ canvasElement }) => {
+    const field = canvasElement.querySelector('#dl-note-below')!.closest('.MuiFormControl-root')!;
+    const inputBox = field.querySelector('.MuiInputBase-multiline')!;
+    const counter = field.querySelector('.vanguard-input-counter')!;
+    const read = () => ({
+      height: inputBox.getBoundingClientRect().height,
+      gap: counter.getBoundingClientRect().top - inputBox.getBoundingClientRect().bottom,
+      position: getComputedStyle(counter).position,
+      lineHeight: getComputedStyle(counter).lineHeight,
+    });
+    for (const value of ['', null]) {
+      setLook(value);
+      await waitFor(() => expect(read()).toEqual({ height: 96, gap: 8, position: 'static', lineHeight: '14px' }));
+    }
   },
+};
+
+/** The default look only. */
+export const CounterInsideField: StoryObj<typeof Textarea> = {
+  beforeEach: look('default'),
   render: () => (
     <div style={{ '--fn-fg-light': '#465768', '--buttons-border-radius': 'initial' } as CSSProperties}>
       <Textarea id="dl-note" label="Notes" value="Some notes" counter maxLength={100} />
@@ -30,7 +59,7 @@ export const CounterInsideField: StoryObj<typeof Textarea> = {
     const helper = field.querySelector('.MuiFormHelperText-root')!;
     const counter = helper.querySelector('.vanguard-input-counter')!;
     await expect(field).toHaveStyle({ position: 'relative' });
-    await expect(inputBox).toHaveStyle({ borderRadius: '20px', paddingBottom: '28px' });
+    await waitFor(() => expect(inputBox).toHaveStyle({ borderRadius: '8px', paddingBottom: '28px' }));
     await expect(helper).toHaveStyle({ position: 'relative' });
     await expect(helper.getBoundingClientRect().height).toBe(0);
     await expect(counter).toHaveStyle({
@@ -48,8 +77,9 @@ export const CounterInsideField: StoryObj<typeof Textarea> = {
   },
 };
 
+/** The default look only: classic fields, with or without the empty attribute, have fixed 4px corners. */
 export const ResellerFieldRadius: StoryObj<typeof Textarea> = {
-  beforeEach: CounterInsideField.beforeEach,
+  beforeEach: look('default'),
   render: () => (
     <div style={{ '--vgk-field-multiline-radius': '6px', '--buttons-border-radius': 'initial' } as CSSProperties}>
       <div style={{ '--buttons-border-radius': '60px' } as CSSProperties}>
@@ -69,7 +99,7 @@ export const ResellerFieldRadius: StoryObj<typeof Textarea> = {
 };
 
 export const CounterWithHelperText: StoryObj<typeof Textarea> = {
-  beforeEach: CounterInsideField.beforeEach,
+  beforeEach: look('default'),
   render: () => (
     <div style={{ width: 220 }}>
       <Textarea
@@ -110,14 +140,7 @@ export const CounterWithHelperText: StoryObj<typeof Textarea> = {
 };
 
 export const RestoreLegacyMinimumRows: StoryObj<typeof Textarea> = {
-  beforeEach: () => {
-    const previous = document.body.getAttribute('data-design-language');
-    document.body.setAttribute('data-design-language', 'default');
-    return () => {
-      if (previous === null) document.body.removeAttribute('data-design-language');
-      else document.body.setAttribute('data-design-language', previous);
-    };
-  },
+  beforeEach: look('default'),
   render: () => (
     <div style={{ width: 280 }}>
       <Textarea id="default-rows" label="Default rows" counter={false} />
