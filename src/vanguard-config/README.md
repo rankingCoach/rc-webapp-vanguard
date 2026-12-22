@@ -11,11 +11,12 @@ The modal family, the drawers, the progress bar, the status badge and the chip a
 Their knobs have that value as `classic`, and their rules use the `every-look` mixin
 (`src/styles/_design-language.scss`). The solid red confirm button and the ring loading dialog are the default look's only.
 
-Fields, buttons, the slider, the checkbox, the switch, the radio and the alert go the other way: `Input`, `Select`, `Textarea`
-with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox`, `Switch`, `RadioButton` and
-`Alert` look classic under **designLanguage** too, so the `field.*`, `textarea.*`, `colorPicker.*`, `button.*`, `slider.*`,
-`checkBox.*`, `switch.*`, `radioButton.*` and `alert.*` knobs have the classic value there and their rules use the
-`default-look` mixin. `switch.smallHeight` and `switch.smallWidth` are read in every look.
+Fields, buttons, the slider, the checkbox, the switch, the radio, the alert and tags go the other way: `Input`, `Select`,
+`Textarea` with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox`, `Switch`,
+`RadioButton`, `Alert` and `TagList` look classic under **designLanguage** too, so the `field.*`, `textarea.*`,
+`colorPicker.*`, `button.*`, `slider.*`, `checkBox.*`, `switch.*`, `radioButton.*`, `alert.*` and `tagList.*` knobs have the
+classic value there and their rules use the `default-look` mixin. `switch.smallHeight` and `switch.smallWidth` are read in
+every look.
 `button.mutedFocusRingColor` keeps its design-language value: other components read it for their focus ring through
 `interactive-focus`.
 

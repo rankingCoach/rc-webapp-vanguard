@@ -9,7 +9,7 @@ import { userEvent } from '@test-utils/storybook-browser-events';
 export default { title: 'Vanguard/Field and action colour fallbacks' };
 
 const colours = (
-  scheme: 'light' | 'dark', muted: string, confirmFill: string, confirmHover: string,
+  scheme: 'light' | 'dark', muted: string, tagMuted: string, confirmFill: string, confirmHover: string,
 ): StoryObj => ({
   globals: { theme: scheme },
   beforeEach: () => {
@@ -44,13 +44,19 @@ const colours = (
       '--e900': '#456789',
       '--n400': 'initial',
     };
-    const check = (colour: string) => expect({
+    // Only the default look paints the tag from the muted ink; the empty attribute keeps the classic tag.
+    const tagInDefaultLook = () => {
+      document.body.setAttribute('data-design-language', 'default');
+      try {
+        return getComputedStyle(canvas.getByText('Public directory')).color;
+      } finally {
+        document.body.setAttribute('data-design-language', '');
+      }
+    };
+    const check = (badge: string, tag: string) => expect({
       badge: getComputedStyle(canvas.getByText('Draft status')).color,
-      tag: getComputedStyle(canvas.getByText('Public directory')).color,
-    }).toEqual({
-      badge: colour,
-      tag: colour,
-    });
+      tag: tagInDefaultLook(),
+    }).toEqual({ badge, tag });
     const checkConfirmHover = async (fill: string, shade: string) => {
       probe.style.backgroundColor = `color-mix(in srgb, ${fill} 88%, ${shade})`;
       await userEvent.hover(confirm);
@@ -61,10 +67,10 @@ const colours = (
     try {
       Object.keys(theme).forEach((name) => root.style.setProperty(name, 'initial'));
       await checkConfirmHover(confirmFill, confirmHover);
-      await waitFor(() => check(muted));
+      await waitFor(() => check(muted, tagMuted));
 
       Object.entries(theme).forEach(([name, value]) => root.style.setProperty(name, value));
-      await waitFor(() => check('rgb(35, 69, 103)'));
+      await waitFor(() => check('rgb(35, 69, 103)', 'rgb(35, 69, 103)'));
       await checkConfirmHover('#345678', '#456789');
     } finally {
       Object.keys(theme).forEach((name) => root.style.removeProperty(name));
@@ -73,5 +79,5 @@ const colours = (
   },
 });
 
-export const Light = colours('light', 'rgb(80, 101, 134)', '#f44034', '#5c0a05');
-export const Dark = colours('dark', 'rgb(185, 197, 216)', '#ff5242', '#ffece6');
+export const Light = colours('light', 'rgb(80, 101, 134)', 'oklch(0.556 0 0)', '#f44034', '#5c0a05');
+export const Dark = colours('dark', 'rgb(185, 197, 216)', 'oklch(0.708 0 0)', '#ff5242', '#ffece6');

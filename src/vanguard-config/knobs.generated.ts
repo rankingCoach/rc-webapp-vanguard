@@ -1704,7 +1704,7 @@ export const VANGUARD_THEME_OVERRIDES = {
     {"var":"--w100","file":"src/core/Alert/Alert.scss","selector":"body[data-design-language]:where([data-design-language=default]) .Alert-container .rc-alert.rc-alert-warn","property":"background-color"},
   ],
   'tagList.primaryInk': [
-    {"var":"--fn-fg-light","file":"src/core/TagList/Tag/Tag.scss","selector":"body[data-design-language] .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]","property":"color"},
+    {"var":"--fn-fg-light","file":"src/core/TagList/Tag/Tag.scss","selector":"body[data-design-language]:where([data-design-language=default]) .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot=tag-delete])).tag-primary > [data-slot=text]","property":"color"},
   ],
   'actionBar.shadow': [
     {"var":"--fn-shadow","file":"src/core/ActionBar/ActionBar.module.scss","selector":"body[data-design-language] .container","property":"box-shadow","restore":"0px -8px 24px color-mix(in srgb, var(--fn-shadow) 8%, transparent), 0px -4px 8px color-mix(in srgb, var(--fn-shadow) 5%, transparent), 0px -2px 2px color-mix(in srgb, var(--fn-shadow) 3%, transparent)"},

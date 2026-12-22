@@ -126,8 +126,9 @@
   }
 }
 
+// The small pill is the default look's only: the empty attribute keeps the classic tag (review point 23 "Tags", parked).
 .Tag-container .tag:is(.tag-default, .tag-primary):not(:has([data-slot="tag-delete"])) {
-  @include design-language {
+  @include default-look {
     box-sizing: border-box;
     min-height: var(--vgk-tag-list-height, 0);
     padding: var(--vgk-tag-list-padding, 6px 16px);
