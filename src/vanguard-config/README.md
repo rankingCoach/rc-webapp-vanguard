@@ -13,11 +13,12 @@ Their knobs have that value as `classic`, and their rules use the `every-look` m
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
 ground (`dl.skeletonFill`, `dl.skeletonShadow`) is the default look's.
 
-Fields, buttons, the slider, the checkbox, the switch, the radio and the alert go the other way: `Input`, `Select`, `Textarea`
-with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox`, `Switch`, `RadioButton` and
-`Alert` look classic under **designLanguage** too, so the `field.*`, `textarea.*`, `colorPicker.*`, `button.*`, `slider.*`,
-`checkBox.*`, `switch.*`, `radioButton.*` and `alert.*` knobs have the classic value there and their rules use the
-`default-look` mixin. `switch.smallHeight` and `switch.smallWidth` are read in every look.
+Fields, buttons, the slider, the checkbox, the switch, the radio, the alert and the notice go the other way: `Input`,
+`Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase` field, `Button`, `Slider`, `CheckBox`, `Switch`,
+`RadioButton`, `Alert` and `InfoBox` look classic under **designLanguage** too, so the `field.*`, `textarea.*`,
+`colorPicker.*`, `button.*`, `slider.*`, `checkBox.*`, `switch.*`, `radioButton.*`, `alert.*` and `infoBox.*` knobs have the
+classic value there and their rules use the `default-look` mixin. `switch.smallHeight` and `switch.smallWidth` are read in
+every look.
 `button.mutedFocusRingColor` keeps its design-language value: other components read it for their focus ring through
 `interactive-focus`.
 

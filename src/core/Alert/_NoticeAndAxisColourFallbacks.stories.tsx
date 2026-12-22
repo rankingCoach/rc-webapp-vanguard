@@ -41,8 +41,8 @@ type Story = StoryObj<typeof meta>;
 
 const checkColours = (
   scheme: 'light' | 'dark',
-  foreground: string,
   axis: string,
+  notice: { title: string; description: string },
   alertText: string,
   icons: [danger: string, warning: string, success: string],
 ): Story['play'] => async ({ canvasElement }) => {
@@ -51,16 +51,16 @@ const checkColours = (
   const root = canvas.getByTestId('notice-and-axis-colours');
   const chart = canvas.getByTestId('colour-chart');
   const readColours = () => ({
-    title: getComputedStyle(canvas.getByText('Traffic summary')).color,
-    description: getComputedStyle(canvas.getByText('Weekly report')).color,
     xAxis: getComputedStyle(chart.querySelector('.apexcharts-xaxis-label')!).fill,
     yAxis: getComputedStyle(chart.querySelector('.apexcharts-yaxis-label')!).fill,
   });
-  // Only the default look paints the alert from its knobs; the empty attribute keeps the classic alert.
-  const expectAlertColours = async (colours: { text: string; icons: string[] }) => {
+  // Only the default look paints the notice and the alert from their knobs; the empty attribute keeps the classic ones.
+  const expectNoticeColours = async (colours: { title: string; description: string; text: string; icons: string[] }) => {
     document.body.setAttribute('data-design-language', 'default');
     try {
       await waitFor(() => expect({
+        title: getComputedStyle(canvas.getByText('Traffic summary')).color,
+        description: getComputedStyle(canvas.getByText('Weekly report')).color,
         text: getComputedStyle(canvas.getByText('Reports may be delayed.')).color,
         icons: ['danger', 'warn', 'success'].map((type) =>
           getComputedStyle(root.querySelector(`[data-slot="alert"][data-type="${type}"]`)!, '::before').backgroundColor,
@@ -81,21 +81,19 @@ const checkColours = (
   try {
     Object.keys(theme).forEach((name) => root.style.setProperty(name, 'initial'));
     await waitFor(() => expect(readColours()).toEqual({
-      title: foreground,
-      description: foreground,
       xAxis: axis,
       yAxis: axis,
     }));
-    await expectAlertColours({ text: alertText, icons });
+    await expectNoticeColours({ ...notice, text: alertText, icons });
 
     Object.entries(theme).forEach(([name, value]) => root.style.setProperty(name, value));
     await waitFor(() => expect(readColours()).toEqual({
-      title: 'rgb(18, 52, 86)',
-      description: 'rgb(18, 52, 86)',
       xAxis: 'rgb(35, 69, 103)',
       yAxis: 'rgb(35, 69, 103)',
     }));
-    await expectAlertColours({
+    await expectNoticeColours({
+      title: 'rgb(18, 52, 86)',
+      description: 'rgb(18, 52, 86)',
       text: 'rgb(18, 52, 86)',
       icons: ['rgb(52, 86, 120)', 'rgb(69, 103, 137)', 'rgb(86, 120, 154)'],
     });
@@ -106,14 +104,14 @@ const checkColours = (
 
 export const Light: Story = {
   globals: { theme: 'light' },
-  play: checkColours('light', 'rgb(38, 51, 73)', 'rgb(80, 101, 134)', 'oklch(0.145 0 0)', [
+  play: checkColours('light', 'rgb(80, 101, 134)', { title: 'oklch(0.145 0 0)', description: 'oklch(0.556 0 0)' }, 'oklch(0.145 0 0)', [
     'oklch(0.577 0.245 27.325)', 'rgb(219, 125, 10)', 'rgb(27, 161, 56)',
   ]),
 };
 
 export const Dark: Story = {
   globals: { theme: 'dark' },
-  play: checkColours('dark', 'rgb(246, 249, 252)', 'rgb(185, 197, 216)', 'oklch(0.985 0 0)', [
+  play: checkColours('dark', 'rgb(185, 197, 216)', { title: 'oklch(0.985 0 0)', description: 'oklch(0.708 0 0)' }, 'oklch(0.985 0 0)', [
     'oklch(0.704 0.191 22.216)', 'rgb(239, 135, 0)', 'rgb(54, 195, 79)',
   ]),
 };

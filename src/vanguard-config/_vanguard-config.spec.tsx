@@ -690,6 +690,10 @@ describe('W3: behaviour and component-default knobs follow the host switch under
     expect(expected('classic')).not.toEqual(expected('designLanguage'));
     expect(expected('classic').pictureWidth).toBe(204);
     expect(expected('designLanguage').pictureWidth).toBeUndefined();
+    // The bare tone glyph is the default look's only: the design language keeps the classic InfoBox icon.
+    expect(
+      (['classic', 'designLanguage', 'default'] as const).map((p) => expected(p).behaviour['infoBox.toneGlyphOnly']),
+    ).toEqual([false, false, true]);
   });
 
   test.each([
