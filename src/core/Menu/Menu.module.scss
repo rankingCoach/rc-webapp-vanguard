@@ -6,10 +6,10 @@
   }
 }
 
+// The controls inside a menu are tinted in the default look only: the empty attribute keeps the classic ones (review point 3
+// "White surfaces" takes only the panel's shadow, which TextField.scss draws for Menu and Select alike).
 :global([data-slot="menu-paper"]) {
-  @include design-language {
+  @include default-look {
     @include card-ground;
-    border-radius: var(--vgk-menu-paper-radius, 4px);
-    box-shadow: var(--vgk-menu-paper-shadow, var(--Paper-shadow));
   }
 }

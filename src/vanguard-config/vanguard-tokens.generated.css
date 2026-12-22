@@ -187,7 +187,6 @@
     --vgk-button-muted-fill: light-dark(rgba(185, 197, 216, 0.25), rgba(255, 255, 255, 0.1));
     --vgk-button-muted-hover-fill: light-dark(rgba(185, 197, 216, 0.16), rgba(255, 255, 255, 0.1));
     --vgk-button-muted-ink: light-dark(#263349, #f6f9fc);
-    --vgk-menu-paper-radius: var(--dl-r-lg);
     --vgk-menu-paper-shadow: var(--dl-sh-pop);
     --vgk-dashboard-card-radius: var(--dl-r-lg);
     --vgk-review-card-radius: var(--dl-r-2xl);

@@ -7,6 +7,7 @@ const meta = { title: 'Vanguard/Popover/Design Language', component: Popover } s
 export default meta;
 type Story = StoryObj<typeof Popover>;
 
+/** The controls inside a popover are the page's under the empty attribute; the default look tints them. */
 export const CardGround: Story = {
   beforeEach: () => {
     document.body.setAttribute('data-design-language', '');
@@ -22,6 +23,14 @@ export const CardGround: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Information' }));
     const tooltip = await within(document.body).findByRole('tooltip');
+    const read = (element: HTMLElement) => {
+      const css = getComputedStyle(element);
+      return ['--dl-control-fill', '--dl-control-shadow', '--button-muted-background-color'].map((name) =>
+        css.getPropertyValue(name));
+    };
+    await expect(read(tooltip)).toEqual(read(document.body));
+
+    document.body.setAttribute('data-design-language', 'default');
     await expect(getComputedStyle(tooltip).getPropertyValue('--dl-control-shadow').trim()).toBe('none');
   },
 };

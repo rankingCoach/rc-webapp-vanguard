@@ -6449,9 +6449,9 @@
       "kind": "token",
       "var": "--vgk-menu-paper-radius",
       "classic": "4px",
-      "designLanguage": "var(--dl-r-lg)",
+      "designLanguage": "4px",
       "source": {
-        "file": "src/core/Menu/Menu.module.scss"
+        "file": "src/primitives/react/TextField/TextField.scss"
       },
       "default": "var(--dl-r-md)"
     },
@@ -6461,10 +6461,11 @@
       "standaloneReason": "no-witness",
       "kind": "token",
       "var": "--vgk-menu-paper-shadow",
-      "classic": "var(--Paper-shadow)",
+      "classic": "0 12px 40px color-mix(in srgb, light-dark(#01040b, #ffffff) 16%, transparent), 0 2px 6px color-mix(in srgb, light-dark(#01040b, #ffffff) 7%, transparent)",
       "designLanguage": "var(--dl-sh-pop)",
       "source": {
-        "file": "src/core/Menu/Menu.module.scss"
+        "file": "src/primitives/react/TextField/TextField.scss",
+        "classicFallback": "var(--menu-panel-shadow)"
       },
       "default": "var(--dl-sh-pop)"
     },

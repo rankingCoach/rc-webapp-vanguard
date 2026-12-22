@@ -79,6 +79,10 @@ All notable changes to this project will be documented in this file. See [standa
   only and the button is full width. The bar fills with `--fn-bg-surface` instead of `--fn-bg`, and the page's bottom margin also clears
   the gap under the bar. Under `data-design-language=""` it no longer covers a menu beside the page. The default look is
   unchanged.
+* **Menu, Select, SearchableSelect:** the classic look now lifts the open menu or list with the design-language pop shadow,
+  which is wider and softer. Under `data-design-language=""` the panel is back to 4px corners (it was 16px), and the
+  controls inside a menu or a `Popover` are no longer tinted. `menu.paperRadius` now acts in the default look only. The
+  default look is unchanged.
 * **Charts:** in the classic look the bar, stacked bar and area charts now draw their grid lines and ticks as the theme's
   hairline (in dark, a tenth of the text colour, because the hairline is the colour of the cards), and axis labels are 11px in
   `--fn-fg-light`, also in the line chart. The line chart keeps its dashed grid, now under `data-design-language=""` too. A

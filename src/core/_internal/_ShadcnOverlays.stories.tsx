@@ -132,7 +132,6 @@ const designLanguageOverlays = (scheme: 'light' | 'dark') => story('', scheme, a
   };
   const menuPaint = {
     ...frame,
-    borderTopLeftRadius: '16px',
     borderTopColor: 'rgba(0, 0, 0, 0.87)',
     color: 'rgba(0, 0, 0, 0.87)',
     boxShadow: `color(srgb ${base} / 0.16) 0px 12px 40px 0px, color(srgb ${base} / 0.07) 0px 2px 6px 0px`,

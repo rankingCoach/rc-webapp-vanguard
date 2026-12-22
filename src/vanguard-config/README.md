@@ -12,6 +12,8 @@ and the charts' grid and axes carry the accepted design-language styling in clas
 `classic`, and their rules use the `every-look` mixin (`src/styles/_design-language.scss`); the loader's are plain rules.
 The solid red confirm button, the ring loading dialog and a loader veil that follows the theme's `--fn-shadow` are the
 default look's only.
+The panel of `Menu`, `Select` and `SearchableSelect` takes only the shadow (`menu.paperShadow`): its corners, and the tinted
+controls inside a menu or a `Popover` (`card-ground`), are the default look's.
 `Skeleton` takes only the 8px corners: classic and **designLanguage** share one grey fill without a shadow, and the fill per
 ground (`dl.skeletonFill`, `dl.skeletonShadow`) is the default look's.
 

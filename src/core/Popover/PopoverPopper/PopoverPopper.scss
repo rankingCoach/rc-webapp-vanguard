@@ -1,7 +1,8 @@
 @import "@styles/color-functions";
 @import "@styles/design-language";
 .vanguard-popover[data-slot="popper"][role="tooltip"] {
-  @include design-language {
+  // The empty attribute keeps the classic controls inside a popover (review point 3 "White surfaces").
+  @include default-look {
     @include card-ground;
   }
 }
