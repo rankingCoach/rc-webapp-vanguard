@@ -10,9 +10,9 @@
   gap: $x0_25;
   padding: $x0_5;
   border-radius: var(--dl-ctl-radius, 999px);
-  @include dl-control-radius;
+  @include control-radius;
   corner-shape: var(--dl-ctl-corner, round);
-  @include dl-control-corner;
+  @include control-corner;
 }
 
 .glass {
@@ -29,9 +29,9 @@
   padding: 0 $x2;
   border: 0;
   border-radius: var(--dl-ctl-radius, 999px);
-  @include dl-control-radius;
+  @include control-radius;
   corner-shape: var(--dl-ctl-corner, round);
-  @include dl-control-corner;
+  @include control-corner;
   background: transparent;
   color: var(--fn-fg-light, #506586);
   cursor: pointer;

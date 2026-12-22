@@ -38,7 +38,7 @@
     opacity: 0.45;
   }
 
-  @include dl-control-radius($x2);
+  @include control-radius($x2);
 }
 
 .chevron {

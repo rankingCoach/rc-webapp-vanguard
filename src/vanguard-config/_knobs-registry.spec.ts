@@ -132,7 +132,8 @@ describe('knob registry', () => {
         expect([k.classic, k.designLanguage, typeof k.default]).toEqual([UNSET, UNSET, 'string']);
       } else if (k.classic === UNSET) {
         expect(ns![1].lookTokens, 'only look-token namespaces may be unset in classic').toBeTruthy();
-        expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
+        if (k.source.file === REGISTRY) expect(ns![1].lookTokens, `${k.var} is a look token`).toBeTruthy();
+        else expect(read(k.source.file)).toContain(k.source.match ?? `${k.var}:`);
       } else {
         const { classicFallback } = k.source;
         if (classicFallback !== undefined) {
@@ -270,20 +271,24 @@ describe('knob registry', () => {
     expect(scoped.map(([name]) => name).filter((name) => vars.has(name))).toEqual([]);
   });
 
-  test('--dl-* knob values equal the design-language mixins they were ported from (src/styles/_design-language.scss)', () => {
+  test('the ground knobs equal the declarations of the `cloud-ground` mixin (src/styles/_design-language.scss)', () => {
     const css = compileString(
-      '@import "design-language";\nbody[data-design-language] {\n  @include design-language-tokens;\n  @include cloud-ground;\n}\n',
+      '@import "design-language";\nbody[data-design-language] {\n  @include cloud-ground;\n}\n',
       { loadPaths: [path.join(root, 'src/styles')], logger: { warn: () => {} } },
     ).css;
     const declared = [...css.matchAll(/^\s*(--dl-[a-z0-9-]+):\s*([^;]+);/gm)].map((m) => [m[1], m[2].trim()] as const);
     const knobbed = knobs
-      .filter((k) => k.var?.startsWith('--dl-') && k.overlayOnly === undefined)
+      .filter((k) => k.var?.startsWith('--dl-') && k.source.file === 'src/styles/_design-language.scss')
       .map((k) => [k.var, knobValue(k)]);
     expect(knobbed).toEqual(declared);
-    expect(knobbed.length).toBe(117);
+    expect(knobbed.length).toBe(13);
+  });
 
+  test('the colour aliases of the --dl-* role knobs read the host theme first (registry values)', () => {
     // The computed colour alias is invalid when the RGB token is absent, so the subsequent fallback can pair by scheme.
-    const declarations = new Map(declared);
+    const declarations = new Map(
+      knobs.filter((k) => k.var?.startsWith('--dl-') && k.overlayOnly === undefined).map((k) => [k.var, knobValue(k)]),
+    );
     const resellerReads = [
       ['accent', '--p500-rgb', ['--dl-accent-soft', '--dl-sh-cta', '--dl-ring']],
       ['warn', '--w500-rgb', ['--dl-warn-soft']],

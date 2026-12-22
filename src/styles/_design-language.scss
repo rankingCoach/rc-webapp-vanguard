@@ -22,14 +22,6 @@ $design-language-selector: "body[data-design-language]";
 $card-radius-page: $x3;
 $field-radius-multiline: $x2_5;
 
-// The data colours (GEN `--data-alt`, GST-62 note 5, GST-65): chart series read petrol, violet, cyan; never yellow (the
-// highlight's colour) and never status green next to green deltas. The values live here because two places need them:
-// the body tokens below and the chart re-point on the root element (design-language-global.scss).
-$dl-data-alt: #7b4fd6;
-$dl-data-alt-rgb: 123, 79, 214;
-$dl-data-third: var(--agent-glow-accent, var(--dl-data-third-fallback));
-$dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
-
 // Applies the content only while the design language is on: `.x { @include design-language { … } }`.
 @mixin design-language {
   #{$design-language-selector} & {
@@ -63,141 +55,6 @@ $dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
   }
 }
 
-// The tokens. Emitted once, on the body, by src/styles/design-language.scss.
-@mixin design-language-tokens {
-  --dl-accent: var(--p500, var(--dl-accent-fallback));
-  // The hostless sans stack is supplied by the default look's overlay.
-  --dl-font-sans: initial;
-  --dl-accent-fallback: light-dark(#006a85, #358cff);
-  --dl-fg: light-dark(#263349, #f6f9fc);
-  --dl-fg-muted: light-dark(#506586, #b9c5d8);
-  --dl-surface-variant: light-dark(#f2f5f9, #01040b);
-  --dl-surface: light-dark(#ffffff, #18212f);
-  --dl-background: light-dark(#ffffff, #090d17);
-  --dl-danger-action-hover-base: light-dark(#5c0a05, #ffece6);
-  --dl-accent-rgb: var(--p500-rgb, 0, 106, 133);
-  --dl-accent-strong-fallback: light-dark(#00495d, #6db3ff);
-  --dl-accent-strong: var(--p700, var(--dl-accent-strong-fallback));
-  --dl-ctl-radius: var(--buttons-border-radius, 999px);
-  --dl-ctl-corner: var(--button-corner-shape, round);
-
-  // scheme pairs (dark-ready contract): light-dark() follows the inherited color-scheme, like the host's --fn-* tokens
-  --dl-glass: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent);
-  --dl-glass-hov: color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent);
-  --dl-tint: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent);
-  --dl-tint-hov: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent);
-  --dl-on-dark-sec: var(--agent-surface-secondary, rgba(255, 255, 255, 0.16));
-  --dl-on-dark-sec-hov: rgba(255, 255, 255, 0.26);
-  --dl-selection-surface: light-dark(#ddf0f5, #263349);
-  --dl-selected: var(--p100, var(--dl-selection-surface));
-  --dl-selection-ink: light-dark(#00495d, #6db3ff);
-  --dl-selected-fg: var(--p700, var(--dl-selection-ink));
-  --dl-selection-pressed: light-dark(#c8e6ee, #00369e);
-  --dl-selected-press: var(--p200, var(--dl-selection-pressed));
-  // the hairline (GEN `--line`): row dividers, bar tracks, chart grid lines
-  --dl-line-fallback: light-dark(#e6eaf0, #263349);
-  --dl-line: var(--fn-divider-gl, var(--dl-line-fallback));
-
-  --dl-hi-fallback: light-dark(#ffb800, #ffcf5e);
-  --dl-hi: var(--agent-accent, var(--dl-hi-fallback));
-  --dl-hi-on-fallback: light-dark(#2b1d00, #090d17);
-  --dl-hi-on: var(--agent-accent-text, var(--dl-hi-on-fallback));
-  --dl-hi-soft-fallback: light-dark(#fff1cc, #464438);
-  --dl-hi-strong-fallback: light-dark(#8c6500, #ffe7ab);
-  --dl-hi-strong: var(--agent-accent-dark, var(--dl-hi-strong-fallback));
-
-  // The warning tone (GEN `.cnt.warn`, `.tone-warn`): counts and tags of items in a warning state, never the highlight.
-  // The theme has the fill (`--w500`) but no dark warning text.
-  --dl-warn-fg: light-dark(#9a5806, #ef8700);
-  --dl-warn-soft-base: light-dark(#db7d0a, #ef8700);
-  --dl-warn-theme-color: rgb(var(--w500-rgb));
-  --dl-warn-soft: color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent);
-  // The success tone of tags (GEN `.tone-ok`); the theme has no dark success text either.
-  --dl-ok-fg: light-dark(#137a2a, #36c34f);
-  --dl-ok-soft-base: light-dark(#1ba138, #36c34f);
-  --dl-ok-theme-color: rgb(var(--s500-rgb));
-  --dl-ok-soft: color-mix(in srgb, var(--dl-ok-theme-color, var(--s500, var(--dl-ok-soft-base))) 12%, transparent);
-  // The neutral tag (GEN `.tone-neu`).
-  --dl-neutral-theme-color: rgb(var(--n500-rgb));
-  --dl-neutral-soft: color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 10%, transparent);
-  // The danger tone of tags and discs (GEN `.tone-err`); the theme has no dark error text.
-  --dl-err-fg: light-dark(#c0271c, #fe6b5e);
-  --dl-err-soft-base: light-dark(#f44034, #ff5242);
-  --dl-err-theme-color: rgb(var(--e500-rgb));
-  --dl-err-soft: color-mix(in srgb, var(--dl-err-theme-color, var(--e500, var(--dl-err-soft-base))) 12%, transparent);
-  // The accent tone of tags (GEN `.tone-info`): work in progress (publishing, fetching).
-  --dl-accent-theme-color: rgb(var(--p500-rgb));
-  --dl-accent-soft: color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 10%, transparent);
-
-  // The score scale (GST-24A / 24D `.lv-*`): five fixed steps with the same values in every theme, each with its dark
-  // step for text on white (5.4 : 1 or more). The AI visibility header's level pill: the dot takes the step, the word
-  // its `-fg`.
-  --dl-score-bad-fallback: light-dark(#f44034, #ff5242);
-  --dl-score-bad: var(--score-bad, var(--dl-score-bad-fallback));
-  --dl-score-bad-fg-fallback: light-dark(#c0271c, #fe6b5e);
-  --dl-score-bad-fg: var(--score-bad-fg, var(--dl-score-bad-fg-fallback));
-  --dl-score-unstable-fallback: light-dark(#e14d12, #f76d21);
-  --dl-score-unstable: var(--score-unstable, var(--dl-score-unstable-fallback));
-  --dl-score-unstable-fg-fallback: light-dark(#a8380b, #f76d21);
-  --dl-score-unstable-fg: var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback));
-  --dl-score-stable-fallback: light-dark(#db7d0a, #ffcf5e);
-  --dl-score-stable: var(--score-stable, var(--dl-score-stable-fallback));
-  --dl-score-stable-fg-fallback: light-dark(#9a5806, #ffcf5e);
-  --dl-score-stable-fg: var(--score-stable-fg, var(--dl-score-stable-fg-fallback));
-  --dl-score-good-fallback: light-dark(#259a87, #6accb8);
-  --dl-score-good: var(--score-good, var(--dl-score-good-fallback));
-  --dl-score-good-fg-fallback: light-dark(#17695c, #6accb8);
-  --dl-score-good-fg: var(--score-good-fg, var(--dl-score-good-fg-fallback));
-  --dl-score-excellent-fallback: light-dark(#1ba138, #36c34f);
-  --dl-score-excellent: var(--score-excellent, var(--dl-score-excellent-fallback));
-  --dl-score-excellent-fg-fallback: light-dark(#137a2a, #36c34f);
-  --dl-score-excellent-fg: var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback));
-
-  // Data series (petrol, violet, cyan); the chart variables themselves are re-pointed on the root element.
-  --dl-data-alt: light-dark(#{$dl-data-alt}, #93a1ff);
-  --dl-data-alt-rgb: #{$dl-data-alt-rgb};
-  --dl-data-third-fallback: light-dark(#00ace7, #34dfdf);
-  --dl-data-third: #{$dl-data-third};
-  --dl-data-third-rgb: #{$dl-data-third-rgb};
-
-  --dl-shadow-color: light-dark(#01040b, #ffffff);
-  --dl-shadow-theme-color: rgb(var(--fn-shadow-rgb));
-  --dl-sh-card: 0 4px 12px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent);
-  --dl-sh-ctl: 0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent);
-  --dl-sh-ctl-hov: 0 2px 4px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 9%, transparent);
-  --dl-sh-field: 0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4.5%, transparent);
-  --dl-pop-shadow-color: light-dark(#01040b, #ffffff);
-  --dl-sh-pop: 0 12px 40px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 7%, transparent);
-  --dl-sh-cta: 0 1px 2px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent);
-  // the veil behind a dialog (SWP-26): the ink at 38 %, never black, so the cloud stays readable behind it
-  --dl-overlay-color: light-dark(#263349, #090d17);
-  --dl-veil: color-mix(in srgb, var(--dl-overlay-color) 38%, transparent);
-  // the veil of the full-screen loader (SWP-30): the page dims to a frost, it does not go dark
-  --dl-loader-overlay-color: light-dark(#ffffff, #18212f);
-  --dl-skeleton-highlight: light-dark(#ffffff, #b9c5d8);
-  // the ADO dark surface (the mobile app card, the ADO tile): a soft petrol drop (GEN `--sh-dark`)
-  --dl-sh-dark: 0 16px 32px -16px
-    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent);
-  --dl-ring-gap-fallback: light-dark(#ffffff, #f6f9fc);
-  --dl-ring-gap: var(--fn-bg-surface, var(--dl-ring-gap-fallback));
-  --dl-ring-color: var(--dl-accent);
-  --dl-ring: 0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent);
-  --dl-ring-dark: 0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff);
-
-  --dl-r-xs: 6px;
-  --dl-r-sm: #{$x1};
-  --dl-r-md: #{$x1_5};
-  --dl-r-lg: #{$x2};
-  --dl-r-xl: #{$x2_5};
-  --dl-r-2xl: #{$x3};
-  --dl-r-pill: 999px;
-
-  // P48 (sweep batch 5): the dark petrol of ADO's voice button (the phone's Menü pill, the sheet's close button) and
-  // the cloud's base colour (the fades under the shell's bottom bar and the menu's list, the rings around counts).
-  --dl-ado-strong: var(--agent-face-gradient-start, #00495d);
-  --dl-cloud-base-fallback: light-dark(#f5fcff, #090d17);
-}
-
 // The ddd-agents package (0.33.1) reads its own variables. An alias resolves where it is declared, so every ground
 // that re-points --dl-control-* re-declares these aliases on the same element. With data-agents-design-language the
 // level switch's track (Short / Normal / Verbose) takes the fill, the shadow and the blur.
@@ -206,41 +63,6 @@ $dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
   --agents-control-fill-hover: var(--dl-control-fill-hov);
   --agents-control-shadow: var(--dl-control-shadow);
   --agents-control-blur: var(--dl-control-blur);
-}
-
-// The package variables that do not depend on the ground, set once on the body (with data-agents-design-language,
-// which gates the package's pill shadow, hover fill and focus rings). Widgets are white frames: their buttons,
-// fields and tab tracks take the tint.
-@mixin agents-package-variables {
-  --agents-selected: var(--dl-selected);
-  --agents-selected-fg: var(--dl-selected-fg);
-  --agents-control-edge: transparent;
-  --agents-control-tint: var(--dl-tint);
-  --agents-control-tint-hover: var(--dl-tint-hov);
-  --agents-focus-ring: var(--dl-ring);
-  --agents-focus-outline: none;
-  --agents-card-radius: #{$card-radius-page};
-  --agents-card-shadow: var(--dl-sh-card);
-  // the running step of the work plan: the selected state without a line (GEN rule 8); the text colour and the corner
-  // need data-agents-design-language, which CustomerLayout sets
-  --agents-plan-running-row-fill: var(--dl-selected);
-  --agents-plan-running-row-fg: var(--dl-selected-fg);
-  --agents-plan-running-row-edge: transparent;
-  --agents-plan-running-row-radius: var(--dl-r-md);
-  // the room between two messages, also between the lines of a turn's trace and the voice captions
-  --agents-chat-message-gap: #{$x2};
-  --agents-own-message-radius: var(--dl-r-xl);
-  // the phone chat (ddd-agents 0.36.0, SWP-95 tokens): the own message is glass with the field shadow, a sheet is the
-  // white surface with the pop shadow over the veil
-  --agents-own-message-fill: var(--dl-glass);
-  --agents-own-message-shadow: var(--dl-sh-field);
-  --agents-sheet-surface: var(--fn-bg-surface);
-  --agents-sheet-shadow: var(--dl-sh-pop);
-  --agents-sheet-veil: var(--dl-veil);
-  // the tiles of the package's ImageGallery (`[data-slot="image-gallery-tile"]`): no solid edge (card rule 1), the
-  // picture's own --agents-bg-var ground sets the tile apart; the selected tile keeps its CTA ring. Read from the
-  // ddd-agents release after 0.41.0 on; an older package ignores it.
-  --agents-gallery-tile-edge: transparent;
 }
 
 // Controls placed straight on the cloud: glass (GEN rule 3). The glass takes no backdrop blur: behind it is only the
@@ -410,13 +232,13 @@ $dl-data-third-rgb: var(--agent-glow-accent-rgb, 0, 172, 231);
 // A control's shape in the default look: the reseller's shape variables stay outermost, so a project override of
 // --dl-ctl-radius / --dl-ctl-corner applies only where the theme sets none (R1-12 F4). Next to the plain read, which
 // keeps the classic CSS as it is.
-@mixin dl-control-radius($fallback: 999px) {
+@mixin control-radius($fallback: 999px) {
   @include design-language {
     border-radius: var(--buttons-border-radius, var(--dl-ctl-radius, #{$fallback}));
   }
 }
 
-@mixin dl-control-corner($fallback: round) {
+@mixin control-corner($fallback: round) {
   @include design-language {
     corner-shape: var(--button-corner-shape, var(--dl-ctl-corner, #{$fallback}));
   }

@@ -53,9 +53,9 @@ Regenerate after every registry edit: `node scripts/generate-vanguard-config.mjs
    Look tokens live in the namespaces the registry flags with `lookTokens` (`--vgk-role-*` with ids `role.*`,
    `--vgk-ground-*` with ids `ground.*`, and for now `--dl-*`): unset in classic, declared only under the switch; no other
    namespace may be unset in classic.
-   The 84 `--dl-*` tokens of the design language (`design-language-tokens` + `cloud-ground` of
-   `src/styles/_design-language.scss`) are knobs with `classic: "unset"`: classic never declares them, the default look
-   declares them on `body[data-design-language]`. A gate compiles those mixins and requires the same 84 values.
+   The `--dl-*` tokens of the design language are knobs with `classic: "unset"`: classic never declares them, the default
+   look declares them on `body[data-design-language]` from the registry. The 13 ground tokens are also declared by
+   `cloud-ground` of `src/styles/_design-language.scss`; a gate compiles that mixin and requires the same 13 values.
    Variables a component sets for its own subtree (e.g. `--status-badge-fill`) are not knobs: they are listed in
    `componentScoped` with the `src` file that sets them, and a gate checks that file sets each and `src` reads it; every
    `var(--dl-*)` in `src` must be a knob.
@@ -217,7 +217,7 @@ Low to high: Vanguard default look (`@layer vanguard.defaults`) < preset (`@laye
    `button.radius` (`--buttons-border-radius`), `button.cornerShape` (`--button-corner-shape`).
    The same holds for the `--dl-*` tokens that alias a reseller shape variable (`dl.ctlRadius`, `dl.ctlCorner`, registry
    `cobrandVar`): a project may override the token, but every default-look read is
-   `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))` (mixins `dl-control-radius` / `dl-control-corner`),
+   `var(--buttons-border-radius, var(--dl-ctl-radius, 999px))` (mixins `control-radius` / `control-corner`),
    so the reseller's value still wins (R1-12 F4; D7.2 decided: faithful port, reseller wins).
 6. Known limit (rc-webapp): while rc-webapp still emits its own unlayered copy of the `--dl-*` tokens on `body`, those
    beat `@layer vanguard.config`, so a project cannot tune a `--dl-*` token there until rc-webapp drops its copy.

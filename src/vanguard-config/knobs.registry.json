@@ -534,8 +534,7 @@
       "classic": "unset",
       "designLanguage": "var(--p500, var(--dl-accent-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.205 0 0)",
       "defaultDark": "oklch(0.922 0 0)"
@@ -549,7 +548,7 @@
       "classic": "unset",
       "designLanguage": "initial",
       "source": {
-        "file": "src/styles/_design-language.scss"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "ui-sans-serif, system-ui, sans-serif"
     },
@@ -563,8 +562,7 @@
       "designLanguage": "#006a85",
       "dark": "#358cff",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -577,8 +575,7 @@
       "designLanguage": "#263349",
       "dark": "#f6f9fc",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.145 0 0)",
       "defaultDark": "oklch(0.985 0 0)"
@@ -593,8 +590,7 @@
       "designLanguage": "#506586",
       "dark": "#b9c5d8",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-fg-muted:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.556 0 0)",
       "defaultDark": "oklch(0.708 0 0)"
@@ -609,8 +605,7 @@
       "designLanguage": "#f2f5f9",
       "dark": "#01040b",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-surface-variant:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.97 0 0)",
       "defaultDark": "oklch(0.269 0 0)"
@@ -625,8 +620,7 @@
       "designLanguage": "#ffffff",
       "dark": "#18212f",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-surface:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(1 0 0)",
       "defaultDark": "oklch(0.205 0 0)"
@@ -641,8 +635,7 @@
       "designLanguage": "#ffffff",
       "dark": "#090d17",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-background:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(1 0 0)",
       "defaultDark": "oklch(0.145 0 0)"
@@ -657,8 +650,7 @@
       "designLanguage": "#5c0a05",
       "dark": "#ffece6",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-danger-action-hover-base:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -672,8 +664,7 @@
       "dark": "var(--p500-rgb, 53, 140, 255)",
       "channels": true,
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-rgb:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "23, 23, 23",
       "defaultDark": "229, 229, 229"
@@ -688,8 +679,7 @@
       "designLanguage": "#00495d",
       "dark": "#6db3ff",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-strong-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -701,8 +691,7 @@
       "classic": "unset",
       "designLanguage": "var(--p700, var(--dl-accent-strong-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-strong:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.145 0 0)",
       "defaultDark": "oklch(0.985 0 0)"
@@ -716,8 +705,7 @@
       "classic": "unset",
       "designLanguage": "var(--buttons-border-radius, 999px)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ctl-radius:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "cobrandVar": "--buttons-border-radius",
       "default": "var(--buttons-border-radius, 0.5rem)"
@@ -731,8 +719,7 @@
       "classic": "unset",
       "designLanguage": "var(--button-corner-shape, round)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ctl-corner:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "cobrandVar": "--button-corner-shape"
     },
@@ -745,8 +732,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 72%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-glass:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -758,8 +744,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--fn-bg-surface, var(--dl-surface)) 94%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-glass-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -771,8 +756,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 8%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-tint:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -844,8 +828,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 14%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-tint-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -886,8 +869,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-surface-secondary, rgba(255, 255, 255, 0.16))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-on-dark-sec:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "darkFixed": "The ADO face stays locally dark in either page scheme; its secondary control keeps the translucent white fill for on-dark text."
     },
@@ -901,8 +883,7 @@
       "designLanguage": "rgba(255, 255, 255, 0.26)",
       "darkFixed": "white overlay on the local ADO dark face, which stays dark in both schemes",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-on-dark-sec-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -915,8 +896,7 @@
       "designLanguage": "#ddf0f5",
       "dark": "#263349",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selection-surface:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -928,8 +908,7 @@
       "classic": "unset",
       "designLanguage": "var(--p100, var(--dl-selection-surface))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selected:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.97 0 0)",
       "defaultDark": "oklch(0.269 0 0)"
@@ -944,8 +923,7 @@
       "designLanguage": "#00495d",
       "dark": "#6db3ff",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selection-ink:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -957,8 +935,7 @@
       "classic": "unset",
       "designLanguage": "var(--p700, var(--dl-selection-ink))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selected-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.205 0 0)",
       "defaultDark": "oklch(0.985 0 0)"
@@ -973,8 +950,7 @@
       "designLanguage": "#c8e6ee",
       "dark": "#00369e",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selection-pressed:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -986,8 +962,7 @@
       "classic": "unset",
       "designLanguage": "var(--p200, var(--dl-selection-pressed))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-selected-press:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.922 0 0)",
       "defaultDark": "oklch(0.371 0 0)"
@@ -1002,8 +977,7 @@
       "designLanguage": "#e6eaf0",
       "dark": "#263349",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-line-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1015,8 +989,7 @@
       "classic": "unset",
       "designLanguage": "var(--fn-divider-gl, var(--dl-line-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-line:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.922 0 0)",
       "defaultDark": "oklch(1 0 0 / 10%)"
@@ -1031,8 +1004,7 @@
       "designLanguage": "#ffb800",
       "dark": "#ffcf5e",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1044,8 +1016,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-accent, var(--dl-hi-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1058,8 +1029,7 @@
       "designLanguage": "#2b1d00",
       "dark": "#090d17",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-on-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1071,8 +1041,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-accent-text, var(--dl-hi-on-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-on:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1085,8 +1054,7 @@
       "designLanguage": "#fff1cc",
       "dark": "#464438",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-soft-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1099,8 +1067,7 @@
       "designLanguage": "#8c6500",
       "dark": "#ffe7ab",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-strong-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1112,8 +1079,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-accent-dark, var(--dl-hi-strong-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-hi-strong:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1125,8 +1091,7 @@
       "classic": "unset",
       "designLanguage": "#9a5806",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-warn-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "dark": "#ef8700"
     },
@@ -1140,8 +1105,7 @@
       "designLanguage": "#db7d0a",
       "dark": "#ef8700",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-warn-soft-base:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1153,8 +1117,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--w500-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-warn-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1166,8 +1129,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-warn-theme-color, var(--w500, var(--dl-warn-soft-base))) 14%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-warn-soft:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -1187,8 +1149,7 @@
       "classic": "unset",
       "designLanguage": "#137a2a",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ok-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "dark": "#36c34f"
     },
@@ -1202,8 +1163,7 @@
       "designLanguage": "#1ba138",
       "dark": "#36c34f",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ok-soft-base:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1215,8 +1175,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--s500-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ok-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1228,8 +1187,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-ok-theme-color, var(--s500, var(--dl-ok-soft-base))) 12%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ok-soft:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -1249,8 +1207,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--n500-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-neutral-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1262,8 +1219,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-neutral-theme-color, var(--n500, var(--dl-fg-muted))) 10%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-neutral-soft:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1275,8 +1231,7 @@
       "classic": "unset",
       "designLanguage": "#c0271c",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-err-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "dark": "#fe6b5e",
       "default": "oklch(0.577 0.245 27.325)",
@@ -1292,8 +1247,7 @@
       "designLanguage": "#f44034",
       "dark": "#ff5242",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-err-soft-base:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.577 0.245 27.325)",
       "defaultDark": "oklch(0.704 0.191 22.216)"
@@ -1307,8 +1261,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--e500-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-err-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1320,8 +1273,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-err-theme-color, var(--e500, var(--dl-err-soft-base))) 12%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-err-soft:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1333,8 +1285,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--p500-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "var(--dl-accent)"
     },
@@ -1347,8 +1298,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 10%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-accent-soft:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1361,8 +1311,7 @@
       "designLanguage": "#f44034",
       "dark": "#ff5242",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-bad-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1374,8 +1323,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-bad, var(--dl-score-bad-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-bad:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:38 reads the score marker for the AI visibility score pill."
     },
@@ -1389,8 +1337,7 @@
       "designLanguage": "#c0271c",
       "dark": "#fe6b5e",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-bad-fg-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1402,8 +1349,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-bad-fg, var(--dl-score-bad-fg-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-bad-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:39 reads the label ink for the AI visibility score pill."
     },
@@ -1417,8 +1363,7 @@
       "designLanguage": "#e14d12",
       "dark": "#f76d21",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-unstable-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1430,8 +1375,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-unstable, var(--dl-score-unstable-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-unstable:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:43 reads the score marker for the AI visibility score pill."
     },
@@ -1445,8 +1389,7 @@
       "designLanguage": "#a8380b",
       "dark": "#f76d21",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-unstable-fg-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1458,8 +1401,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-unstable-fg, var(--dl-score-unstable-fg-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-unstable-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:44 reads the label ink for the AI visibility score pill."
     },
@@ -1473,8 +1415,7 @@
       "designLanguage": "#db7d0a",
       "dark": "#ffcf5e",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-stable-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1486,8 +1427,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-stable, var(--dl-score-stable-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-stable:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:48 reads the score marker for the AI visibility score pill."
     },
@@ -1501,8 +1441,7 @@
       "designLanguage": "#9a5806",
       "dark": "#ffcf5e",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-stable-fg-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1514,8 +1453,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-stable-fg, var(--dl-score-stable-fg-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-stable-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:49 reads the label ink for the AI visibility score pill."
     },
@@ -1529,8 +1467,7 @@
       "designLanguage": "#259a87",
       "dark": "#6accb8",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-good-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1542,8 +1479,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-good, var(--dl-score-good-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-good:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:53 reads the score marker for the AI visibility score pill."
     },
@@ -1557,8 +1493,7 @@
       "designLanguage": "#17695c",
       "dark": "#6accb8",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-good-fg-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1570,8 +1505,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-good-fg, var(--dl-score-good-fg-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-good-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:54 reads the label ink for the AI visibility score pill."
     },
@@ -1585,8 +1519,7 @@
       "designLanguage": "#1ba138",
       "dark": "#36c34f",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-excellent-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1598,8 +1531,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-excellent, var(--dl-score-excellent-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-excellent:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:58 reads the score marker for the AI visibility score pill."
     },
@@ -1613,8 +1545,7 @@
       "designLanguage": "#137a2a",
       "dark": "#36c34f",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-excellent-fg-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1626,8 +1557,7 @@
       "classic": "unset",
       "designLanguage": "var(--score-excellent-fg, var(--dl-score-excellent-fg-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-score-excellent-fg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "hostReaders": "rc-webapp html/react/src/components/ai-visibility/AiVisibilityOverview/AiVisibilityOverallCard/AiVisibilityOverallSurface/AiVisibilityLevelPill/AiVisibilityLevelPill.module.scss:59 reads the label ink for the AI visibility score pill."
     },
@@ -1640,8 +1570,7 @@
       "classic": "unset",
       "designLanguage": "#7b4fd6",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-alt:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "dark": "#93a1ff"
     },
@@ -1654,8 +1583,7 @@
       "classic": "unset",
       "designLanguage": "123, 79, 214",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-alt-rgb:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "channels": true,
       "dark": "147, 161, 255"
@@ -1670,8 +1598,7 @@
       "designLanguage": "#00ace7",
       "dark": "#34dfdf",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-third-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1683,8 +1610,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-glow-accent, var(--dl-data-third-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-third:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1696,8 +1622,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-glow-accent-rgb, 0, 172, 231)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-data-third-rgb:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "channels": true,
       "dark": "var(--agent-glow-accent-rgb, 52, 223, 223)"
@@ -1712,8 +1637,7 @@
       "designLanguage": "#01040b",
       "dark": "#ffffff",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shadow-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1725,8 +1649,7 @@
       "classic": "unset",
       "designLanguage": "rgb(var(--fn-shadow-rgb))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-shadow-theme-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1738,8 +1661,7 @@
       "classic": "unset",
       "designLanguage": "0 4px 12px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-card:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "overridesTheme": [
         {
@@ -1762,8 +1684,7 @@
       "classic": "unset",
       "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 5%, transparent), 0 4px 14px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-ctl:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
@@ -1777,8 +1698,7 @@
       "classic": "unset",
       "designLanguage": "0 2px 4px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 6%, transparent), 0 10px 24px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 9%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-ctl-hov:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
@@ -1792,8 +1712,7 @@
       "classic": "unset",
       "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4%, transparent), 0 3px 10px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-shadow-color))) 4.5%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-field:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
@@ -1808,8 +1727,7 @@
       "designLanguage": "#01040b",
       "dark": "#ffffff",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-pop-shadow-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "#000000",
       "defaultDarkFixed": "Tailwind uses black at low alpha in both schemes. DatePicker preserves its reseller --fn-shadow tint ahead of this role."
@@ -1823,8 +1741,7 @@
       "classic": "unset",
       "designLanguage": "0 12px 40px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 16%, transparent), 0 2px 6px color-mix(in srgb, var(--dl-shadow-theme-color, var(--fn-shadow, var(--dl-pop-shadow-color))) 7%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-pop:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
       "defaultDarkFixed": "Tailwind shadow: black at low alpha in both schemes, as shadcn ships it"
@@ -1838,8 +1755,7 @@
       "classic": "unset",
       "designLanguage": "0 1px 2px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent), 0 4px 12px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 22%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-cta:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "none"
     },
@@ -1853,8 +1769,7 @@
       "designLanguage": "#263349",
       "dark": "#090d17",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-overlay-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0 0 0)",
       "defaultDarkFixed": "shadcn overlay is black at 50% in both schemes"
@@ -1868,8 +1783,7 @@
       "classic": "unset",
       "designLanguage": "color-mix(in srgb, var(--dl-overlay-color) 38%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-veil:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "color-mix(in srgb, var(--dl-overlay-color) 50%, transparent)"
     },
@@ -1883,8 +1797,7 @@
       "designLanguage": "#ffffff",
       "dark": "#18212f",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-loader-overlay-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0 0 0)",
       "defaultDark": "oklch(0.145 0 0)"
@@ -1899,8 +1812,7 @@
       "designLanguage": "#ffffff",
       "dark": "#b9c5d8",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-skeleton-highlight:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1912,8 +1824,7 @@
       "classic": "unset",
       "designLanguage": "0 16px 32px -16px\n    color-mix(in srgb, var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)) 70%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-sh-dark:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "darkFixed": "The score overview always uses this shadow under the dark ADO face, so the shadow retains the local face hue in both schemes."
     },
@@ -1927,8 +1838,7 @@
       "designLanguage": "#ffffff",
       "dark": "#f6f9fc",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ring-gap-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1940,8 +1850,7 @@
       "classic": "unset",
       "designLanguage": "var(--fn-bg-surface, var(--dl-ring-gap-fallback))",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ring-gap:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -1953,8 +1862,7 @@
       "classic": "unset",
       "designLanguage": "var(--dl-accent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ring-color:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "oklch(0.708 0 0 / 50%)",
       "defaultDark": "oklch(0.556 0 0 / 50%)"
@@ -2028,8 +1936,7 @@
       "classic": "unset",
       "designLanguage": "0 0 0 2px var(--dl-ring-gap), 0 0 0 4px var(--dl-accent), 0 0 0 7px color-mix(in srgb, var(--dl-accent-theme-color, var(--dl-accent)) 18%, transparent)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ring:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0 0 0 3px var(--dl-ring-color)"
     },
@@ -2042,8 +1949,7 @@
       "classic": "unset",
       "designLanguage": "0 0 0 2px var(--agent-surface-start, var(--agent-face-gradient-start, #00495d)), 0 0 0 4px var(--agent-base-accent-on-dark, #7cffff)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ring-dark:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "darkFixed": "The ADO face retains the same gap color and cyan focus accent in both page schemes because the local focus ground stays dark."
     },
@@ -2056,8 +1962,7 @@
       "classic": "unset",
       "designLanguage": "6px",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-xs:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "4px"
     },
@@ -2070,8 +1975,7 @@
       "classic": "unset",
       "designLanguage": "0.5rem",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-sm:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0.375rem"
     },
@@ -2084,8 +1988,7 @@
       "classic": "unset",
       "designLanguage": "0.75rem",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-md:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0.5rem"
     },
@@ -2098,8 +2001,7 @@
       "classic": "unset",
       "designLanguage": "1rem",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-lg:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0.625rem"
     },
@@ -2112,8 +2014,7 @@
       "classic": "unset",
       "designLanguage": "1.25rem",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-xl:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "0.875rem"
     },
@@ -2126,8 +2027,7 @@
       "classic": "unset",
       "designLanguage": "1.5rem",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-2xl:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "default": "1.125rem"
     },
@@ -2140,8 +2040,7 @@
       "classic": "unset",
       "designLanguage": "999px",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-r-pill:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
@@ -2153,8 +2052,7 @@
       "classic": "unset",
       "designLanguage": "var(--agent-face-gradient-start, #00495d)",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-ado-strong:"
+        "file": "src/vanguard-config/knobs.registry.json"
       },
       "darkFixed": "Mobile menu actions use this locally dark ADO face color with on-dark ink in both page schemes."
     },
@@ -2168,8 +2066,7 @@
       "designLanguage": "#f5fcff",
       "dark": "#090d17",
       "source": {
-        "file": "src/styles/_design-language.scss",
-        "match": "--dl-cloud-base-fallback:"
+        "file": "src/vanguard-config/knobs.registry.json"
       }
     },
     {
