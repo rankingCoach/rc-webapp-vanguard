@@ -11,10 +11,11 @@ The modal family, the drawers, the progress bar and the status badge are the exc
 as `classic`, and their rules use the `every-look` mixin (`src/styles/_design-language.scss`). The solid red confirm
 button and the ring loading dialog are the default look's only.
 
-Fields and buttons go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other `InputBase`
-field and `Button` look classic under **designLanguage** too, so the `field.*`, `textarea.*`, `colorPicker.*` and `button.*`
-knobs have the classic value there and their rules use the `default-look` mixin. `button.mutedFocusRingColor` keeps its
-design-language value: other components read it for their focus ring through `interactive-focus`.
+Fields, buttons and the slider go the other way: `Input`, `Select`, `Textarea` with its counter, `ColorPicker`, every other
+`InputBase` field, `Button` and `Slider` look classic under **designLanguage** too, so the `field.*`, `textarea.*`,
+`colorPicker.*`, `button.*` and `slider.*` knobs have the classic value there and their rules use the `default-look` mixin.
+`button.mutedFocusRingColor` keeps its design-language value: other components read it for their focus ring through
+`interactive-focus`.
 
 This file lives here and not under `docs/`: `/docs/` is gitignored and rebuilt by `scripts/generate-agent-docs.mjs`.
 

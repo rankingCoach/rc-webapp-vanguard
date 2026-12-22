@@ -39,16 +39,14 @@ export const PrimaryRail: Story = {
         valueInk: getComputedStyle(value).color,
       };
     });
+    // The empty attribute keeps the classic slider, which has no rail colour without a host theme.
     expect(styles.designLanguageLight).toEqual({
-      rail: ['6px', 'rgb(230, 234, 240)'],
+      rail: ['8px', 'rgba(0, 0, 0, 0)'],
       tick: 'rgb(25, 118, 210)',
       tickText: 'rgba(0, 0, 0, 0.6)',
       valueInk: 'rgb(25, 118, 210)',
     });
-    expect(styles.designLanguageDark).toEqual({
-      ...styles.designLanguageLight,
-      rail: ['6px', 'rgb(38, 51, 73)'],
-    });
+    expect(styles.designLanguageDark).toEqual(styles.designLanguageLight);
     expect(styles.defaultLookLight).toEqual({
       rail: ['6px', 'oklch(0.97 0 0)'],
       tick: 'oklch(0.556 0 0)',
